@@ -1,0 +1,52 @@
+[
+ {
+  "name": "the + comes back as a circle in an app bar",
+  "file": "stmt/page.js",
+  "find": "adm\" data-mood=\"lagoon\">'",
+  "replace": "adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"><div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-circle\" id=\"oAdd\" data-act=\"nav.add\" aria-label=\"Record an entry\"></button></div></div>'"
+ },
+ {
+  "name": "an app bar comes back with nothing in it",
+  "file": "stmt/page.js",
+  "find": "adm\" data-mood=\"lagoon\">'",
+  "replace": "adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"></div>'"
+ },
+ {
+  "name": "the rail's + comes back",
+  "file": "stmt/page.js",
+  "find": "adm\" data-mood=\"lagoon\">'",
+  "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" id=\"oAddRail\" data-act=\"rail.add\"></button>'"
+ },
+ {
+  "name": "the page places the + again",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-column: 2; } .adm #oAdd{position:fixed;right:16px}"
+ },
+ {
+  "name": "the orb comes back as a pill with the retired act",
+  "file": "stmt/page.js",
+  "find": "adm\" data-mood=\"lagoon\">'",
+  "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" class=\"amb-pill\" id=\"oAdd\" data-act=\"nav.add\"></button>'"
+ },
+ {
+  "name": "a tap on Vendors in the dock opens Settings",
+  "file": "stmt/owner.js",
+  "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors') mm='shop'; if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "note": "06 Dec 2026, Vendors part 7 review round 2 (the class swept): was \"a tap on Record in the dock opens Settings\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, and re-aimed this section's checks at Vendors but not this mutation, which then changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
+ },
+ {
+  "name": "Record's old address opens a place that is not Vendors",
+  "file": "stmt/owner.js",
+  "find": "vendors:['vendors',''], record:['vendors',''], shop:['shop','']",
+  "replace": "vendors:['vendors',''], record:['customers',''], shop:['shop','']"
+ },
+ {
+  "name": "Vendors' dock button names another act",
+  "file": "stmt/page.js",
+  "find": "' data-act=\"nav.' + (p || m) + '\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'",
+  "replace": "' data-act=\"nav.' + (p || m) + (m === \"vendors\" ? \"x\" : \"\") + '\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'",
+  "note": "06 Dec 2026, Vendors part 7 review round 2 (the class swept): was \"Record's dock button names another act\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, and re-aimed this section's checks at Vendors but not this mutation, which then changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button"
+ }
+]

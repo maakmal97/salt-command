@@ -1,0 +1,56 @@
+[
+  {
+    "name": "the list is not drawn",
+    "file": "stmt/owner.js",
+    "find": "      sec.appendChild(list); rlist.appendChild(sec);",
+    "replace": "      rlist.appendChild(sec);"
+  },
+  {
+    "name": "the state's word",
+    "file": "stmt/owner.js",
+    "find": "sub.appendChild(el('span',s.sev==='now'||s.late?'amb-neg':null,s.word));",
+    "replace": "sub.appendChild(el('span',null,''));"
+  },
+  {
+    "name": "what is owed",
+    "file": "stmt/owner.js",
+    "find": "if(+s.rm>0.004){ sub.appendChild(document.createTextNode(', ')); sub.appendChild(el('span',s.mine?'amb-neg':null,rmShort(s.rm))); }",
+    "replace": ""
+  },
+  {
+    "name": "the text opens the account (Vendors part 5a, the line moved with the lift)",
+    "file": "stmt/owner.js",
+    "find": "    open.addEventListener('click', function(){ S.open(id); });\n    li.appendChild(open);",
+    "replace": "    li.appendChild(open);"
+  },
+  {
+    "name": "Message opens the thread",
+    "file": "stmt/owner.js",
+    "find": "ms.addEventListener('click', function(){ showPlace('customers','messages',{fresh:true, push:true}); openMakerThread(a.username); });",
+    "replace": ""
+  },
+  {
+    "name": "the open account does not take the list's place",
+    "file": "stmt/statement-css.js",
+    "find": "#oAccts.open .afind, #oAccts.open #rlist,",
+    "replace": "#oAccts.open .afind, #oAccts.open .zzz,"
+  },
+  {
+    "name": "the account in columns",
+    "file": "stmt/statement-css.js",
+    "find": ".apct__prev:empty { display: none; }",
+    "replace": ".apct__prev:empty { display: none; } .oacct { column-count: 2; }"
+  },
+  {
+    "name": "the way back stays beside the list",
+    "file": "stmt/statement-css.js",
+    "find": "@container amb (min-width: 960px) { .aback { display: none; } }",
+    "replace": ""
+  },
+  {
+    "name": "the account pane shows with nothing open",
+    "file": "stmt/statement-css.js",
+    "find": "#oAccts:not(.open) #aside",
+    "replace": "#oAccts:not(.open) #asidx"
+  }
+]

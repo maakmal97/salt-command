@@ -1,0 +1,50 @@
+[
+ {
+  "name": "the again card draws no ask when the Desk asks a reason",
+  "file": "stmt/owner.js",
+  "find": "        if(error&&error.detail&&error.detail.outside){ makerAskWhy(figs,order,error,function(raw){ said.className='amb-field__hint msg bad'; said.textContent=raw; },function(){},againRead); return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "the again card's ask does not say the Desk's sentence",
+  "file": "stmt/owner.js",
+  "find": "function(raw){ said.className='amb-field__hint msg bad'; said.textContent=raw; }",
+  "replace": "function(raw){}"
+ },
+ {
+  "name": "Let it stand on the again card reads without the reason",
+  "file": "stmt/owner.js",
+  "find": "refs(route+'/preview',why?{oneOff:why}:{})",
+  "replace": "refs(route+'/preview',{})"
+ },
+ {
+  "name": "Let it stand hands no reason back to the read",
+  "file": "stmt/owner.js",
+  "find": "read(why.value.trim());",
+  "replace": "read();"
+ },
+ {
+  "name": "a reason the vault holds goes all the same",
+  "file": "stmt/owner.js",
+  "find": "heldSay.hidden=!held; if(held) return;",
+  "replace": "heldSay.hidden=!held;"
+ },
+ {
+  "name": "the again card's quote keeps no reason",
+  "file": "stmt/owner.js",
+  "find": "if(pv.why) makerQuotes[key].oneOff=pv.why; ",
+  "replace": ""
+ },
+ {
+  "name": "Agree again sends no reason",
+  "file": "stmt/owner.js",
+  "find": " if(held&&held.result===result&&held.oneOff) body.oneOff=held.oneOff;",
+  "replace": ""
+ },
+ {
+  "name": "a failed read with a reason is read again without it",
+  "file": "stmt/owner.js",
+  "find": "function(){ againRead(pv.why); }",
+  "replace": "againRead"
+ }
+]

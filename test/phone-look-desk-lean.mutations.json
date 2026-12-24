@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a row's way to Salt Admin is a jump button",
+  "file": "master/salt_command.html",
+  "find": "+(x.admin?adminLink(x.admin[0],x.admin[1]):'');",
+  "replace": "+(x.admin?'<button type=\"button\">Go</button>':'');"
+ }
+]

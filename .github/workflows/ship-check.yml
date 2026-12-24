@@ -1,0 +1,72 @@
+# SHIP CHECK.
+#
+# THE ONE QUESTION IT ASKS: is the thing on his phone the thing in this repo?
+#
+# Without it a sync pass that rebuilds identical bytes sees no difference and reports the phone
+# current while a new bundle sits undeployed, or a run ships the master but not the cloud.
+# Both failures are SILENT: every exit code is zero and every log reads healthy.
+#
+# So it compares two recorded facts that cannot drift innocently: the build id committed in
+# public/rev.json, and the id the live Worker serves at /rev. If they differ, something was
+# committed and never deployed, or deployed and never committed, and either way somebody
+# should be told rather than finding out from a stale figure on a phone.
+#
+# /rev carries no trade, but the Desk's Access gate covers it. CI reads it with the Access service
+# token in CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, sent only when both are set.
+name: Ship check
+
+on:
+  schedule:
+    # 03:00 UTC is 11:00 in Kuala Lumpur.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  level:
+    runs-on: ubuntu-latest
+    # it runs in seconds; GitHub's default is six hours.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09      # v5, which runs on Node 24; v4 targeted the retired Node 20 (09 Sep 2026)
+
+      - name: The live Worker serves what this repo committed
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          repo_id=$(node -p "require('./public/rev.json').id")
+          repo_v=$(node -p "require('./public/rev.json').v")
+          live=$(curl -fsS --max-time 20 "${acc[@]}" https://salt-command.qyts8mh72kyg.workers.dev/rev)
+          live_id=$(node -p "JSON.parse(process.argv[1]).id" "$live")
+          live_v=$(node -p "JSON.parse(process.argv[1]).v" "$live")
+          echo "repo  $repo_v  $repo_id"
+          echo "live  $live_v  $live_id"
+          if [ "$repo_id" != "$live_id" ]; then
+            echo "::error::The phone is not running what this repo committed. repo=$repo_id live=$live_id. Something was committed and not deployed, or deployed and not committed."
+            exit 1
+          fi
+          echo "Level."
+
+      # A BUILD ID THAT NEVER MOVES IS ITS OWN KIND OF FAULT. The book is traded most days, so
+      # a week of an unchanged id means the fold stopped running and nobody noticed. Reported
+      # as a warning rather than a failure, because a quiet week is possible and a red cross
+      # nobody believes is worse than no cross at all.
+      #
+      # `built` IS WHEN THE ID LAST MOVED, NOT WHEN A BUILD LAST RAN, which is the
+      # question this step is actually asking. It used to be minted on every build, and that made
+      # this warning WEAKER, not stronger: any no-op `node tools/update.mjs` reset the clock, so a
+      # fold that had stopped could be hidden here indefinitely by rebuilds that produced identical
+      # bytes. A rebuild of the same bytes never was evidence that the fold ran. tools/build.mjs
+      # now keeps the stamp whenever the id and the version both stand, which also stopped those
+      # rebuilds committing a timestamp and setting off the whole cloud-commit chain.
+      - name: The build id is still moving
+        run: |
+          set -euo pipefail
+          built=$(node -p "require('./public/rev.json').built")
+          age=$(( ( $(date -u +%s) - $(date -u -d "$built" +%s) ) / 86400 ))
+          echo "the build id last moved: $built ($age days ago)"
+          if [ "$age" -gt 7 ]; then
+            echo "::warning::The build id has not moved for $age days. If the book has traded in that time, the fold is not running."
+          fi

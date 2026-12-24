@@ -1,0 +1,4 @@
+[
+  { "name": "the fold's own bound is ignored", "file": "tools/foldcall.mjs", "find": "timeout: t > 0 ? t : 90_000", "replace": "timeout: 90_000" },
+  { "name": "the retries asked for are ignored", "file": "tools/foldcall.mjs", "find": "maxRetries: Number.isInteger(r) && r >= 0 ? r : 3,", "replace": "maxRetries: 3," }
+]

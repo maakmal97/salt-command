@@ -1,0 +1,102 @@
+[
+  {
+    "name": "T1.1 an item drawn as a div",
+    "find": "return `<li class=\"act amb-row\" data-sev",
+    "replace": "return `<div class=\"act amb-row\" data-sev"
+  },
+  {
+    "name": "T1.2 Now reads Open",
+    "find": "const STATE={now:['Due','neg'],",
+    "replace": "const STATE={now:['Open','neg'],"
+  },
+  {
+    "name": "T1.3 no why",
+    "find": "<div class=\"amb-task__text actw\">${x.why}</div>",
+    "replace": "<div class=\"actw\">${x.why}</div>"
+  },
+  {
+    "name": "T1.4 the money left out",
+    "find": "<span class=\"amb-row__amount actm${m?'':' nil amb-muted'}\">${m?fmt0(x.rm):NIL}</span>",
+    "replace": "<span class=\"amb-row__amount actm${m?'':' nil amb-muted'}\">${NIL}</span>"
+  },
+  {
+    "name": "T2.1 the Salt Admin link dropped",
+    "find": "+(x.admin?adminLink(x.admin[0],x.admin[1]):'');",
+    "replace": "+'';"
+  },
+  {
+    "name": "T2.2 Copy reminder a filled pill",
+    "find": "class=\"navlink amb-pill amb-pill--sm amb-pill--quiet\" data-remind=",
+    "replace": "class=\"navlink amb-pill amb-pill--sm\" data-remind="
+  },
+  {
+    "name": "T2.3 Copy reminder renamed",
+    "find": ">Copy reminder</button>`",
+    "replace": ">Copy</button>`"
+  },
+  {
+    "name": "T3.1 the meter's max the item",
+    "find": "max=\"${+peak.toFixed(2)}\" value=\"${+x.rm.toFixed(2)}\"",
+    "replace": "max=\"${+x.rm.toFixed(2)}\" value=\"${+x.rm.toFixed(2)}\""
+  },
+  {
+    "name": "T3.2 the meter's label without the largest",
+    "find": "aria-label=\"${fmt0(x.rm)} of the ${fmt0(peak)} largest item\"",
+    "replace": "aria-label=\"${fmt0(x.rm)} at stake\""
+  },
+  {
+    "name": "T4.1 the kind off by one",
+    "find": "function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+1;",
+    "replace": "function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+2;"
+  },
+  {
+    "name": "T4.2 the hue on the chip's style",
+    "find": "return `<span class=\"prodtag amb-chip${prodKind(pr)}\" title=",
+    "replace": "return `<span class=\"prodtag amb-chip${prodKind(pr)}\" style=\"--h:${P.accent}\" title="
+  },
+  {
+    "name": "T5 Their rows opens the page",
+    "find": "data-party=\"${esc(x.party)}\" onclick=\"goParty(this.dataset.party)\">Their rows",
+    "replace": "data-party=\"${esc(x.party)}\" onclick=\"switchTab('receivables')\">Their rows"
+  },
+  {
+    "name": "T6.1 Noticed not a fold",
+    "find": "return `<details class=\"obsec noticed amb-disclose amb-disclose--fold\"",
+    "replace": "return `<details class=\"obsec noticed amb-disclose\""
+  },
+  {
+    "name": "T6.2 the Act tile's tone gone",
+    "find": "<span class=\"n amb-tile__delta ${acts?'amb-neg':'amb-muted'}\">",
+    "replace": "<span class=\"n amb-tile__delta\">"
+  },
+  {
+    "name": "T6.3 an observation's state not a chip",
+    "find": "<span class=\"obsk amb-chip${OBS_TONE[o.sev]||''}\">",
+    "replace": "<span class=\"obsk\">"
+  },
+  {
+    "name": "T7.1 the recovery panel's rows a table",
+    "find": "const rows=un.map(q=>{const a=esc(q.at);\n    return `<li class=\"amb-row\">",
+    "replace": "const rows=un.map(q=>{const a=esc(q.at);\n    return `<li class=\"row\">"
+  },
+  {
+    "name": "T7.2 Discard drops another stamp",
+    "find": "onclick=\"qRecDiscard('${a}')\">Discard</button>",
+    "replace": "onclick=\"qRecDiscard('${esc(q.raw)}')\">Discard</button>"
+  },
+  {
+    "name": "T7.3 the status not a chip",
+    "find": "<span class=\"tag amb-chip${st[1]?' amb-chip--'+st[1]:''}\">${st[0]}</span>",
+    "replace": "<span class=\"tag\">${st[0]}</span>"
+  },
+  {
+    "name": "T8 the held-name Discard is a filled pill",
+    "find": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"wbVaultDiscard()\">",
+    "replace": "<button type=\"button\" class=\"amb-pill amb-pill--sm\" onclick=\"wbVaultDiscard()\">"
+  },
+  {
+    "name": "T8 the held-name notice has no Salt Admin link",
+    "find": "'+adminLink('needs','Open Salt Admin')+'<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"wbVaultDiscard()\">",
+    "replace": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"wbVaultDiscard()\">"
+  }
+]

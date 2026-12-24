@@ -1,0 +1,6 @@
+[
+ {"name":"Order again's row says a word, not the size","file":"stmt/page.js","find":"thumb:markThumb(a.product), title:bookUnits(a.product,a.q,P.unit)","replace":"thumb:markThumb(a.product), title:pshape(a.product)"},
+ {"name":"the order's band draws the shape word under the mark","file":"stmt/page.js","find":"var f=el('span','mq',words);","replace":"var f=el('span','mq',pshape(product));"},
+ {"name":"the live statement's line draws the shape word beside the mark","file":"tools/make_statements.mjs","find":"<span class=\"stm-size\">'+units(r.qty)","replace":"<span class=\"stm-size\">'+shapeOf(r.product)+units(r.qty)"},
+ {"name":"the check's line carries no mark","file":"stmt/page.js","find":"var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookUnits(l.product,l.q,l.unit)","replace":"var r=hRow({tag:'li', title:bookUnits(l.product,l.q,l.unit)"}
+]

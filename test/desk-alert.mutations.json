@@ -1,0 +1,9 @@
+[
+ {"name":"Alert me asks after the waits","file":"master/salt_command.html","find":"if(what==='on'){try{asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());}catch(e){asked=Promise.resolve('default');}}","replace":"if(what==='on'){await new Promise(r=>setTimeout(r,0));asked=Promise.resolve(Notification.requestPermission());}"},
+ {"name":"Alert me keeps a stale subscription","file":"master/salt_command.html","find":"let old=sub;if(old&&!ordSameKey(old,kj.key)){","replace":"let old=sub;if(false){"},
+ {"name":"the desk's stale key taken for the same","file":"master/salt_command.html","find":"if(x.length!==y.length)return false;for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true;}catch(e){return true;}}","replace":"return true;}catch(e){return true;}}"},
+ {"name":"opening keeps a stale desk subscription","file":"master/salt_command.html","find":"ordTopicsSync(sub);ordKeyCheck(sub);return say(","replace":"ordTopicsSync(sub);return say("},
+ {"name":"ready waited on alone","file":"master/salt_command.html","find":"function ordReady(){return Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('the alert worker did not start')),15000))]);}","replace":"function ordReady(){return navigator.serviceWorker.ready;}"},
+ {"name":"the draw waits on ready","file":"master/salt_command.html","find":"const sw=navigator.serviceWorker,reg=sw.getRegistration?await sw.getRegistration():await ordReady();","replace":"const reg=await ordReady();"},
+ {"name":"Turn off does not wait for the opening's job","file":"master/salt_command.html","find":"if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}","replace":""}
+]

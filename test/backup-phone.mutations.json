@@ -1,0 +1,290 @@
+[
+ {
+  "name": "E1 the decisions' verdict carries a row",
+  "file": "engine/backup-open.mjs",
+  "find": ": { name: n, rows, check: want === rows ? \"Count matches\" : \"Count differs\", ok: want === rows });",
+  "replace": ": { name: n, rows, sample: plain.tables[n][0], check: want === rows ? \"Count matches\" : \"Count differs\", ok: want === rows });"
+ },
+ {
+  "name": "E2 a table the copy lacks is taken as good",
+  "file": "engine/backup-open.mjs",
+  "find": "tables.push(rows === null ? { name: n, rows: null, check: \"Missing\", ok: false }",
+  "replace": "tables.push(rows === null ? { name: n, rows: null, check: \"Missing\", ok: true }"
+ },
+ {
+  "name": "E3 the orders' hashes are not compared",
+  "file": "engine/backup-open.mjs",
+  "find": "const sealedOk = hashes[x.name] === plain.hashes[x.name], countOk",
+  "replace": "const sealedOk = true, countOk"
+ },
+ {
+  "name": "E4 the Book's revision is not held against the header",
+  "file": "engine/backup-open.mjs",
+  "find": "revOk = rev !== null && count(e.rev) === rev;",
+  "replace": "revOk = rev !== null;"
+ },
+ {
+  "name": "E5 a key that does not open the copy throws the cipher's own error",
+  "file": "engine/backup-open.mjs",
+  "find": "try { bytes = await backupOpen(privKey, e); } catch (x) { throw said(\"This key did not open that copy.\"); }",
+  "replace": "try { bytes = await backupOpen(privKey, e); } catch (x) { throw x; }"
+ },
+ {
+  "name": "E6 a copy with no ciphertext is opened anyway",
+  "file": "engine/backup-open.mjs",
+  "find": "|| typeof e.iv !== \"string\" || typeof e.ct !== \"string\") throw said(\"That is not a sealed copy.\");",
+  "replace": "|| typeof e.iv !== \"string\") throw said(\"That is not a sealed copy.\");"
+ },
+ {
+  "name": "E7 a copy that is not JSON throws the parser's message",
+  "file": "engine/backup-open.mjs",
+  "find": "try { plain = JSON.parse(new TextDecoder().decode(bytes)); } catch (x) { throw whole(\"it is not JSON\"); }",
+  "replace": "try { plain = JSON.parse(new TextDecoder().decode(bytes)); } catch (x) { throw x; }"
+ },
+ {
+  "name": "E8 the laptop's tool carries an opener of its own",
+  "file": "tools/backup-open.mjs",
+  "find": "export { openBackup, openBookExport, openOrderExport };",
+  "replace": "const openBackupOwn = (...a) => openBackup(...a);\nexport { openBackupOwn as openBackup, openBookExport, openOrderExport };"
+ },
+ {
+  "name": "S1 Salt Admin's copy of the opener drifts from the engine",
+  "file": "stmt/backup-open.js",
+  "find": "This key did not open that copy.",
+  "replace": "This key did not open that copy!"
+ },
+ {
+  "name": "S2 the sync lets a backtick through",
+  "file": "tools/backupsite.mjs",
+  "find": "if (/[`\\\\]|<\\/?script|<!--/i.test(text))",
+  "replace": "if (/[\\\\]|<\\/?script|<!--/i.test(text))"
+ },
+ {
+  "name": "D1 the list answers 200 with no bucket",
+  "file": "src/worker.js",
+  "find": "const result = await backupList(env);\n    return json(result, result.ok ? 200 : result.status || 503);",
+  "replace": "const result = await backupList(env);\n    return json(result, 200);"
+ },
+ {
+  "name": "D2 the days are not put newest first",
+  "file": "src/backup.js",
+  "find": "days.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));",
+  "replace": "days.sort(() => 0);"
+ },
+ {
+  "name": "D3 a copy may be cached",
+  "file": "src/backup.js",
+  "find": "return new Response(obj.body, { status: 200, headers: { \"content-type\": \"application/json; charset=utf-8\", \"cache-control\": \"no-store\" } });",
+  "replace": "return new Response(obj.body, { status: 200, headers: { \"content-type\": \"application/json; charset=utf-8\", \"cache-control\": \"max-age=300\" } });"
+ },
+ {
+  "name": "D4 the list takes a POST",
+  "file": "src/worker.js",
+  "find": "if (p === \"/_internal/maker/backups\") {\n    if (m !== \"GET\")",
+  "replace": "if (p === \"/_internal/maker/backups\") {\n    if (false)"
+ },
+ {
+  "name": "D5 backupFetch makes a key of any kind and date",
+  "file": "src/backup.js",
+  "find": "if (!Object.prototype.hasOwnProperty.call(BACKUP_KINDS, kind) || typeof date !== \"string\" || !BACKUP_DAY.test(date)) return answer",
+  "replace": "if (typeof date !== \"string\") return answer"
+ },
+ {
+  "name": "D6 a copy over the cap is sent",
+  "file": "src/backup.js",
+  "find": "if (!(obj.size <= BACKUP_FETCH_CAP)) {",
+  "replace": "if (false) {"
+ },
+ {
+  "name": "D7 a fetch writes to the bucket",
+  "file": "src/backup.js",
+  "find": "const obj = await env.BACKUP.get(BACKUP_KINDS[kind] + date + \".json\");",
+  "replace": "await env.BACKUP.put(\"seen/\" + date, \"1\"); const obj = await env.BACKUP.get(BACKUP_KINDS[kind] + date + \".json\");"
+ },
+ {
+  "name": "C1 the bridge does not let the list through",
+  "file": "stmt/maker.js",
+  "find": "    || path === \"/_internal/maker/backups\" && method === \"GET\"\n",
+  "replace": ""
+ },
+ {
+  "name": "C2 anyone may ask",
+  "file": "stmt/maker.js",
+  "find": "if (!allowedOwner(verifiedIdentity)) return json({ ok: false, error: \"Admin access required\" }, 403);",
+  "replace": "if (false) return json({ ok: false, error: \"Admin access required\" }, 403);"
+ },
+ {
+  "name": "C3 a relayed copy may be cached",
+  "file": "stmt/maker.js",
+  "find": "if (response.status === 200 && response.body) return new Response(response.body, { status: 200, headers: HEADERS });",
+  "replace": "if (response.status === 200 && response.body) return new Response(response.body, { status: 200, headers: { \"content-type\": \"application/json\" } });"
+ },
+ {
+  "name": "C4 the Desk's other answers are left unread, not cancelled",
+  "file": "stmt/maker.js",
+  "find": "  try { if (response.body) await response.body.cancel(); } catch (e) { /* nothing to read */ }\n",
+  "replace": ""
+ },
+ {
+  "name": "C5 a copy is fetched on a POST",
+  "file": "stmt/maker.js",
+  "find": "if (op.kind === \"backup\") {\n      if (method !== \"GET\")",
+  "replace": "if (op.kind === \"backup\") {\n      if (false)"
+ },
+ {
+  "name": "C6 the test surface answers the backups",
+  "file": "stmt/maker.js",
+  "find": "const TEST_KINDS = { review: [\"GET\"],",
+  "replace": "const TEST_KINDS = { backups: [\"GET\"], backup: [\"GET\"], review: [\"GET\"],"
+ },
+ {
+  "name": "P1 the row is drawn on the test surface",
+  "file": "stmt/page.js",
+  "find": "(test ? \"\" : backupRow())",
+  "replace": "backupRow()"
+ },
+ {
+  "name": "P2 the copies are not listed as the Sheet opens",
+  "file": "stmt/owner.js",
+  "find": "backupNightsDraw(); backupPaint(); backupList();",
+  "replace": "backupNightsDraw(); backupPaint();"
+ },
+ {
+  "name": "P3 the hourly orders lose their hour",
+  "file": "stmt/owner.js",
+  "find": "concat(kind==='orderexport'&&at?[at.hm]:[])",
+  "replace": "concat([])"
+ },
+ {
+  "name": "P4 a key file not in service is taken",
+  "file": "stmt/owner.js",
+  "find": "mine.fileWord=mine.list&&mine.list.pub&&(mine.list.pub.x!==mine.file.pub.x||mine.list.pub.y!==mine.file.pub.y)?'This key file is not the key in service.':'Key file chosen.';",
+  "replace": "mine.fileWord='Key file chosen.';"
+ },
+ {
+  "name": "P4 a key file over 8 KB is read",
+  "file": "stmt/owner.js",
+  "find": "if(!(f.size<=BACKUP_KEY_MAX)){",
+  "replace": "if(false){"
+ },
+ {
+  "name": "P5 a locked check goes on",
+  "file": "stmt/owner.js",
+  "find": "if(!makerVault){ say('Unlock names first.'); return; }",
+  "replace": ""
+ },
+ {
+  "name": "P6 the unlock drops the key file",
+  "file": "stmt/owner.js",
+  "find": "    kmRepaint();\n    if(vSh&&vSh.paint) vSh.paint();",
+  "replace": "    kmRepaint(); if(bk){ bk.file=null; bk.fileWord=''; backupPaint(); }\n    if(vSh&&vSh.paint) vSh.paint();"
+ },
+ {
+  "name": "P7 the decisions are said as hashed",
+  "file": "stmt/owner.js",
+  "find": "(v.kind==='orderexport'?'Every table matches its hash.':'Every count matches.')",
+  "replace": "'Every table matches its hash.'"
+ },
+ {
+  "name": "P8 the copy's request carries the key file",
+  "file": "stmt/owner.js",
+  "find": "{redirect:'manual',cache:'no-store',signal:mine.ctl?mine.ctl.signal:undefined}",
+  "replace": "{redirect:'manual',cache:'no-store',signal:mine.ctl?mine.ctl.signal:undefined,headers:{'x-k':JSON.stringify(file)}}"
+ },
+ {
+  "name": "P8 the verdict is kept in storage",
+  "file": "stmt/owner.js",
+  "find": "mine.ctl=null; mine.verdict=v; mine.busy=false;",
+  "replace": "mine.ctl=null; mine.verdict=v; try{ sessionStorage.setItem('salt-backup-last', JSON.stringify(v.tables)); }catch(e){} mine.busy=false;"
+ },
+ {
+  "name": "P9 a table that differs is drawn in the good tone",
+  "file": "stmt/owner.js",
+  "find": "check=el('td',t.ok?'amb-pos':'amb-neg',t.check)",
+  "replace": "check=el('td','amb-pos',t.check)"
+ },
+ {
+  "name": "P10 the Book's revision is said bare",
+  "file": "stmt/owner.js",
+  "find": "' entries, revision '+backupNum(v.rev)+'. Counts match.'",
+  "replace": "' entries, revision '+v.rev+'. Counts match.'"
+ },
+ {
+  "name": "P11 a night not kept is said as a failed fetch",
+  "file": "stmt/owner.js",
+  "find": "if(r.status===404) throw backupWord('That night is not kept.');",
+  "replace": ""
+ },
+ {
+  "name": "P12 a copy past the cap is left unread, not cancelled",
+  "file": "stmt/owner.js",
+  "find": "try{ await reader.cancel(); }catch(e){} throw backupWord",
+  "replace": "throw backupWord"
+ },
+ {
+  "name": "P13 a lock does not stop the check",
+  "file": "stmt/owner.js",
+  "find": "bkGen=(bkGen|0)+1;",
+  "replace": ""
+ },
+ {
+  "name": "P13 a lock drops the key file",
+  "file": "stmt/owner.js",
+  "find": "bk.verdict=null; backupPaint(); }\n  }\n  function backupShut(){",
+  "replace": "bk.verdict=null; backupPaint(); } if(bk){ bk.file=null; bk.fileWord=''; backupPaint(); }\n  }\n  function backupShut(){"
+ },
+ {
+  "name": "P14 Close does not close",
+  "file": "stmt/owner.js",
+  "find": "x.addEventListener('click', backupShut);",
+  "replace": ""
+ },
+ {
+  "name": "P15 a key file the password does not open is said as a failed open",
+  "file": "stmt/owner.js",
+  "find": "catch(e){ throw backupWord('The names password does not open this key file.'); }",
+  "replace": "catch(e){ throw e; }"
+ },
+ {
+  "name": "P15 a lapsed sign-in is said as a failed fetch",
+  "file": "stmt/owner.js",
+  "find": "if(r.type==='opaqueredirect'||r.status===401){ mine.busy=false; say('Sign in again.');",
+  "replace": "if(r.type==='opaqueredirect'){ mine.busy=false; say('Sign in again.');"
+ },
+ {
+  "name": "P16 a list that fails says none is kept",
+  "file": "stmt/owner.js",
+  "find": "mine.listSay=mine.list?'':'Backups could not be listed.';",
+  "replace": "mine.listSay=mine.list?'':'No copy kept.';"
+ },
+ {
+  "name": "P10b the Book's revision line keeps a space at its end",
+  "file": "stmt/owner.js",
+  "find": "'do not match.'):''].filter(Boolean).join(' ');",
+  "replace": "'do not match.'):''].join(' ');"
+ },
+ {
+  "name": "P11 the phone opens up to the Desk's 32 MB",
+  "file": "stmt/owner.js",
+  "find": "BACKUP_CAP=24*1048576,",
+  "replace": "BACKUP_CAP=32*1048576,"
+ },
+ {
+  "name": "P13 a lock leaves the fetch running",
+  "file": "stmt/owner.js",
+  "find": "bkGen=(bkGen|0)+1; backupStop();",
+  "replace": "bkGen=(bkGen|0)+1;"
+ },
+ {
+  "name": "P17 a copy filed under another night is not said",
+  "file": "stmt/owner.js",
+  "find": "other=taken&&taken.day!==backupDay(night)?'Taken on '+taken.day+', not the night asked for. ':'';",
+  "replace": "other='';"
+ },
+ {
+  "name": "P8b a refusal is kept in storage",
+  "file": "stmt/owner.js",
+  "find": "      mine.ctl=null; mine.busy=false; mine.verdict=null;",
+  "replace": "      mine.ctl=null; try{ localStorage.setItem('salt-backup-said', String(e&&e.message)); }catch(x){} mine.busy=false; mine.verdict=null;"
+ }
+]

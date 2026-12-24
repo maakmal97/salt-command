@@ -1,0 +1,140 @@
+# Salt Command: operational memory
+
+Standing facts only for the simulation: Workers, endpoints, migrations, switches and known reds. What a version did is in `master/changelog.json`, how a
+thing works is in `docs/`, and the rules are in `CLAUDE.md`. **A live switch is read from Cloudflare before it is acted on**: a value written here is the
+last one recorded.
+Never store a real name, password, token, key or local user path in this file.
+
+## Workers
+
+| Surface | Config | Address | Lock |
+|---|---|---|---|
+| The Desk, `/desk` | `wrangler.jsonc` | `https://salt-command.qyts8mh72kyg.workers.dev` | Cloudflare Access, then the Worker's own check (`REQUIRE_ACCESS` `"1"`) |
+| Salt Counter | `wrangler.stmt.jsonc` | the Worker that file names; never in the public desk | an account's own sign-in, or its one-time link |
+| Salt Admin, `/all` | `wrangler.stmt.jsonc` | the same Worker | the same Access application, the owner's exact email |
+| Staff, `/staff` | `wrangler.stmt.jsonc` | the same Worker | a staff key alone |
+
+- D1 is `salt_ledger`, the Desk's binding `SALT_LEDGER`. The Book is the Durable Object class `Book`, binding `BOOK`.
+
+## Access
+- One owner Access application covers the Desk's host and the Counter's `/all`; its team and audience are `ACCESS_TEAM` and `ACCESS_AUD` in both wrangler
+  files. A hostname policy set outside the repo stands in front too: an unauthenticated `/rev` answers 302.
+- The CI service token `salt-desk-ci` reaches `CI_ROUTES` in `src/worker.js` and nothing else.
+- `ADMIN_DOOR` is empty: Salt Admin opens by Access alone. It is turned on only on his yes, once he has signed in at the door once.
+- The maintenance guard is in both Workers and QR Command: `MAINTENANCE_UNTIL`, `YYYY-MM-DDTHH:MM:SSZ`, empty is off. His own switch on Salt Admin holds
+  the Counter alone, Counter KV `maint`; the later of the two holds.
+
+## Fold and publish dispatch
+- The workflow is `.github/workflows/cloud-commit.yml`. The Worker starts it on each approval as the GitHub App `salt-desk-dispatch-mk` (App ID 5222854,
+  Actions read and write), which must be installed on this repository; `STAGE_REPO` in `src/worker.js` names it. Its key is the Worker secret
+  `GH_APP_KEY`, PKCS#8 (GitHub's own download is PKCS#1). `SALT_GITHUB_TOKEN` is read only while that is unset. Proof of health: Worker log
+  `stage dispatch: 204`. While it fails, every fold waits for GitHub's own schedule, four a day.
+- The Desk's minute cron sends a `stage_only` run when KV `publish:wanted` is marked, five minutes apart at most, and once each Kuala Lumpur day between
+  00:05 and 03:00 MYT.
+- Counter KV `publish-level` holds the digests of the last good publish, and a run whose inputs match stands down. A hand repair of the Counter's store
+  deletes it first: `npx wrangler kv key delete --remote --binding STMT publish-level -c wrangler.stmt.jsonc`.
+- Repository secrets, by name only: `CLOUDFLARE_API_TOKEN`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `SALT_BOOK_KEY`, `SALT_PUSH_KEY`, `STMT_KEY`,
+  `STMT_MASTER`, `ANTHROPIC_API_KEY`.
+- `Salt fold (manual backup)` is `trig_01UrnjQMWA3f6GXN5R6Dzi4S`, disabled: the old fold, fired by hand only if the Fold step fails.
+
+## Migrations
+- **To apply one**: that file alone, to the live D1, BEFORE the deploy that needs it (`npx wrangler d1 execute salt_ledger --remote
+  --file=migrations/<file>`), then read the schema and any flag back. Never re-run an older one: a rebuild copies through its narrower CHECK and drops the
+  rows it refuses. A rebuild drops the table's indexes, so it makes them all again.
+- A new table joins `BACKUP_TABLES` only once it is live: the nightly dump fails on a table the live D1 lacks.
+- Applied: `0001` to `0026`, the newest file.
+
+| File | What it did |
+|---|---|
+| `0001_ledger` | The shape of the book in D1 |
+| `0002_draft`, `0003_refused` | The approval step between a queued entry and a row; the entries the drafter will not draft |
+| `0004_amend`, `0005_bookkeeping`, `0007_loan`, `0008_rename`, `0009_place`, `0010_tier` | `draft` rebuilt to name each new kind of entry |
+| `0006_clock` | The clock on every approval (`live_at`) |
+| `0011_preapproval`, `0017_preapproval_amend` | His yes given before its row exists. `0017` is the newest rebuild of `preapproval`: its CHECK names `amend`; two indexes |
+| `0012_draft_reads` | Two indexes, so the reads that run every minute do not read the whole of `draft` |
+| `0013_maker_requests`, `0014_input_admission` | Salt Admin's requests, and what admits an entry |
+| `0015_vault_pair`, `0016_vault_write_gate` | Names and places in D1 as ciphertext, and the gate on writing them |
+| `0018_book_read` to `0023_book_source` | The Book's six switches, below |
+| `0024_draft_edit` | The newest rebuild of `draft`: its CHECK names `edit`; four indexes, `draft_status`, `draft_amends`, `draft_committed`, `draft_status_committed` |
+| `0025_sale_recovery`, `0026_own_yes` | Two more switches, below |
+
+## Known red in the suite
+- None.
+- Off the laptop some checks stand down and say so: the name scan with no `salt_bio.json`, the pay store's leak scan, and S1, whose staged batches are read
+  from git and are not in this repository.
+- Not the suite but the chain: "Export the Book to the checkout for the publish" can fail with Access `401 not authenticated` in the minutes after a Desk
+  deploy while `GET /rev` passes. Nothing moves on a refused call: `gh run rerun <id> --failed`.
+
+## The Book and its switches
+- The Book is the source of the ledger. Git's `ledger/book.json` is its daily export, D1's mirror stands still, and `drafts.mjs --approve`, `update.mjs` and
+  `d1.mjs --seed` refuse (`tools/source-flag.mjs`, failing closed).
+- A load of the Book is an import only (`?import=1`, the `book-hand-edit` skill). `SALT_BOOK_KEY` is one value on the Worker and in GitHub, with no laptop
+  copy: an import from the laptop sets a fresh one in both.
+
+| Switch | Where | Last recorded | Who moves it |
+|---|---|---|---|
+| `book_source`, `book_read` | D1, one row | `book` | **Never by hand**: back only together, by `tools/flip.mjs --back`, on his typed words |
+| `book_tap`, `book_roster` | D1, one row | `on` | the same; with `book_tap` off nothing books at all |
+| `book_page`, `book_outbox` | D1, one row | `on` | off with no deploy: `UPDATE <table> SET mode='off' WHERE one=1` |
+| `sale_recovery` | D1, one row | shipped off | his to turn on: Salt Admin's sale with no order |
+| `own_yes_mode` | D1, one row | shipped off | his to turn on: his own entries approved by their Send |
+| `ORDER_HOME` | both wrangler files, the same word | `shadow` | `book` only on his typed go. Now the Counter's own store serves the orders and the Desk copies it nightly |
+
+## S0b backup
+- R2 `salt-d1-backup`: each night the D1 tables and the Book, each hour the Counter's orders, all sealed to `BACKUP_PUBLIC_JWK`. The key,
+  `salt_backupkey.json`, is in the data home and opens with his passphrase; without it no copy opens. Mechanism, drill and check on the phone:
+  `docs/BACKUP.md`.
+
+## Counter maker
+- `/all/maker/*` is Salt Admin's road, for a verified Access identity with the owner's exact email. The Desk answers it at `/_internal/maker/*` through the
+  binding `DESK_MAKER`, with `COUNTER_MAKER_KEY`; names and places come back as ciphertext only.
+- Names and places are the D1 vault pair (`VAULT_STORE` `pair`). The old KV copies are recovery material, never a rollback. The write gate is `0016`'s.
+
+## Partner
+- Known limit, his call (`queueOffer` in `src/orders.js`): a take refused where no yes of his is on file leaves the order placed and taken, with Decline its
+  only way on. Accept and Withdraw then answer that a row is drafted, which is untrue.
+
+## The data home
+- **On the laptop, which was lost on 17 Dec 2026.** Until he has a computer again nothing here can be read, and a tool marked laptop only cannot run.
+- `%USERPROFILE%\Claude\System\Code\Vault\salt`, `DATA_DIR` in `tools/book.mjs` (`SALT_DATA` overrides): the directory, the places, the vault pair, the slip
+  and backup keys, the queue files and the flip's way back. On the laptop a missing `salt_bio.json` refuses the gate's name check.
+
+## The one Salt board
+- The `moderator-board` skill's page, `System\Code\Artifacts\carrying-salt-lanes-board`: `docs/WORKING.md` 7, "Board updates ask nothing".
+
+## Endpoints
+
+The Desk, keyed by `X-Salt-Key` unless it says otherwise:
+
+| Road | What it is |
+|---|---|
+| `GET /desk`, `GET /rev` | The built Desk; the live build's id, which the phone polls |
+| `POST /push/send`, `POST /book/load\|compact\|derived\|notes\|pitr`, `GET /book/window\|readcheck\|ledger\|roster` | With `/rev`, what CI's token passes Access for: the pushes under `SALT_PUSH_KEY`, the Book under `SALT_BOOK_KEY` |
+| `GET /drafts?status=`, `POST /drafts/<id>/approve\|reject\|committed`, `POST /draft-now?dry=1` | The approvals |
+| `GET /orders`, `POST /orders/<id>/preview` | The orders; the row an Accept would make, stored nowhere |
+| `POST /orders/<id>/accept\|handed\|cash\|received\|notfound\|again\|offer\|withdraw` | One tap a stage |
+| `POST /claims/<id>/preview\|received\|notfound` | A payment against the account |
+| `GET /threads`, `POST /threads/<username>`, `GET /slips/<username>/<id>` | The conversations; a slip, as ciphertext |
+| `GET\|POST /vault`, `GET\|POST /vault/addr`, `GET /vault/key`, `POST /geo/expand` | Names, places and the slip key, sealed (only `seed-vault.mjs --slip-key` writes the key); a map link read |
+| `GET\|POST /hush`, `GET /expected`, `GET /targets` | The tips he snoozed or dismissed; the restock day (set on Salt Admin alone); the targets |
+| `GET /stmt/rev` | The Counter alone, by `X-Stmt-Desk` with `STMT_DESK_KEY` |
+
+The statements Worker:
+
+| Who | Roads |
+|---|---|
+| Salt Admin, under `/all/maker/` | `orders/<id>/hold\|offer\|withdraw`, `inputs/*`, `turned`, `week`, `expected`, `staff`, `pools`, `pools/<id>/close`, `backups`, `backup/<kind>/<date>`, `maintenance`, `geo/open`, `geo/search` (Photon, then Geoapify by the Counter's secret `GEOAPIFY_KEY`) |
+| A customer's session | `POST /orders/<id>/amend`, `POST /place/search`, `GET /pools`, `POST /pools/<id>/join` |
+| A staff key alone (`stmt/staff.js`) | `GET /staff`, `GET /staff/data`, `POST /staff/order/<id>/handed\|cash\|handpaid`, `POST /staff/chat/<code>`, `/staff/keep`, `/staff/leave` |
+
+## Retired surfaces
+
+Gone, and not to be made again.
+
+| What | Now |
+|---|---|
+| The phone app `public/index.html`, `public/data.json` and the claude.ai mirror | `/desk` is the one surface |
+| The laptop's Names page (`serve_desk.py`, `Open Salt Command.bat`) and the Names panel's laptop branch | A name is filed on the phone and reaches the laptop by `node tools/pull-vault.mjs` |
+| `salt_sync.ps1` | Rule 8's deployers |
+| The Worker's `/bio` and `/bye` | Unknown roads, refused, storing nothing |
+| Night, Tide, the clock's picker and the four times of day | Light and dark follow the device (rule 6) |

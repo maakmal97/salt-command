@@ -1,0 +1,20 @@
+[
+ {
+  "name": "Orders' title is hidden again",
+  "file": "stmt/page.js",
+  "find": "+ aHero(\"Orders\") +",
+  "replace": "+ '<h1 class=\"sr\">Orders</h1>' +"
+ },
+ {
+  "name": "Settings' title is hidden again",
+  "file": "stmt/page.js",
+  "find": "+ aHero(\"Settings\") +",
+  "replace": "+ '<h1 class=\"sr\">Settings</h1>' +"
+ },
+ {
+  "name": "the hidden class shows",
+  "file": "stmt/statement-css.js",
+  "find": ".sr { position: absolute; width: 1px;",
+  "replace": ".sr { position: static; width: 1px;"
+ }
+]

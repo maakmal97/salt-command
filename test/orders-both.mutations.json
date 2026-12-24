@@ -1,0 +1,380 @@
+[
+  {
+    "name": "C1 a purchase is drawn by a lookalike of the card, not by orderCard",
+    "file": "stmt/owner.js",
+    "find": "else if(e.lot) orderCard(root,lotOrder(e.lot),{parts:e.parts});",
+    "replace": "else if(e.lot) (function(){ var o=lotOrder(e.lot), c=makerCard(root,o.id,'ocard'); c.setAttribute('data-side','purchase'); c.setAttribute('data-in',e.parts); lotHead(c,o); })();"
+  },
+  {
+    "name": "C2 the pill's two words are taken the wrong way round",
+    "file": "stmt/owner.js",
+    "find": "var goods=+o.oweUnits>0.004, owes=+o.oweRM>0.004;",
+    "replace": "var goods=+o.oweRM>0.004, owes=+o.oweUnits>0.004;"
+  },
+  {
+    "name": "C3 Expected stays once the lot would be wholly received",
+    "file": "stmt/owner.js",
+    "find": "function lotDueDraw(){ dueBox.hidden=Number(got.value||0)>=Number(qty.value||0)-0.005; }",
+    "replace": "function lotDueDraw(){ dueBox.hidden=false; }"
+  },
+  {
+    "name": "C4 the ember rows stay once goods are in",
+    "file": "stmt/owner.js",
+    "find": "if(!lotLive(o)||+o.recv>0.0001) return;",
+    "replace": "if(!lotLive(o)) return;"
+  },
+  {
+    "name": "C5a the card posts to another route",
+    "file": "stmt/owner.js",
+    "find": "return lotPost('/all/maker/inputs/ledger-amend',Object.assign(",
+    "replace": "return lotPost('/all/maker/inputs/purchase',Object.assign("
+  },
+  {
+    "name": "C5a a purchase control also posts to a road outside the inputs (review round 1: the window counts every POST, not those under /all/maker/inputs/ or /orders/ alone)",
+    "file": "stmt/owner.js",
+    "find": "function lotAmend(o,kind,more,day,button){ return lotPost(",
+    "replace": "function lotAmend(o,kind,more,day,button){ refs('/all/maker/lot-copy',{rid:o.rid}).catch(function(){}); return lotPost("
+  },
+  {
+    "name": "C5b a payment is sent without its rid",
+    "file": "stmt/owner.js",
+    "find": "try{ var own=await lotAmend(o,'Payment',{cash:v},on.value||tripToday(),send);",
+    "replace": "try{ var own=await lotPost('/all/maker/inputs/ledger-amend',{kind:'Payment', date:on.value||tripToday(), cash:v});"
+  },
+  {
+    "name": "C5c a mark carries the lot as a rid",
+    "file": "stmt/owner.js",
+    "find": "Object.assign({kind:'lotMark', party:o.code, lot:o.rid},m)",
+    "replace": "Object.assign({kind:'lotMark', party:o.code, lot:o.rid, rid:o.rid},m)"
+  },
+  {
+    "name": "C6a the mark goes before the receipt",
+    "file": "stmt/owner.js",
+    "find": "if(!gone){ goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send);",
+    "replace": "if(m) await lotPost('/all/maker/inputs/edit',Object.assign({kind:'lotMark', party:o.code, lot:o.rid},m)); m=null; if(!gone){ goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send);"
+  },
+  {
+    "name": "C6b the goods leave before the line is read against the vault",
+    "file": "stmt/owner.js",
+    "find": "var held=m&&m.note?editWords({note:m.note}):''; if(held){ S.say.textContent=held+' Nothing was sent.'; return; }",
+    "replace": "var held='';"
+  },
+  {
+    "name": "C7 the Bill opens on no meter",
+    "file": "stmt/owner.js",
+    "find": "if(lotLive(o)){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "C8 To pay folds the freight in",
+    "file": "stmt/owner.js",
+    "find": "R.push({k:'To pay', v:rm(owe),",
+    "replace": "R.push({k:'To pay', v:rm(owe+f),"
+  },
+  {
+    "name": "C9 the card's log takes every note and mark of the vendor",
+    "file": "stmt/owner.js",
+    "find": "n.how==='delivery'?n.lot===o.rid:n.how==='note'&&String(n.date||'')>=String(o.date||'')",
+    "replace": "true"
+  },
+  {
+    "name": "C9b a log whose read failed is never read again on the tick",
+    "file": "stmt/owner.js",
+    "find": "function lotLogAgain(){",
+    "replace": "function lotLogAgain(){ return;"
+  },
+  {
+    "name": "O1 Purchases counts and shows the sales",
+    "file": "stmt/owner.js",
+    "find": "purchases:function(e){ return !!e.lot; }",
+    "replace": "purchases:function(e){ return !e.lot; }"
+  },
+  {
+    "name": "O2 the side word comes first",
+    "file": "stmt/owner.js",
+    "find": "sub.appendChild(el('span','ordsub__what',f.sub)); sub.appendChild(el('span','ordsub__side',' · '+f.side));",
+    "replace": "sub.appendChild(el('span','ordsub__side',f.side+' · ')); sub.appendChild(el('span','ordsub__what',f.sub));"
+  },
+  {
+    "name": "O2b the side gives way to the ellipsis",
+    "file": "stmt/statement-css.js",
+    "find": ".ordsides > .ordsub__side { flex: none; white-space: pre; }",
+    "replace": ".ordsides > .ordsub__side { white-space: pre; }"
+  },
+  {
+    "name": "O3 Open's heads are not a step at a time",
+    "file": "stmt/owner.js",
+    "find": "['ordered','confirmed','onway','ready','partin','paid']",
+    "replace": "['confirmed','ready','paid']"
+  },
+  {
+    "name": "O4 the find takes no vendor's code",
+    "file": "stmt/owner.js",
+    "find": "return e.lot?e.lot.code:",
+    "replace": "return e.lot?'':"
+  },
+  {
+    "name": "O4b Their orders opens Orders with nothing found",
+    "file": "stmt/owner.js",
+    "find": "if(q) q.value=c; ordQ=c.toLowerCase()",
+    "replace": "if(q) q.value=c; ordQ=''; if(false) ordQ=c.toLowerCase()"
+  },
+  {
+    "name": "O5 a purchase row draws no pace",
+    "file": "stmt/owner.js",
+    "find": "if(lp&&lp.draw) f.pace=lp;",
+    "replace": "if(false) f.pace=lp;"
+  },
+  {
+    "name": "O6 To do's line leaves out what is his to pay",
+    "file": "stmt/owner.js",
+    "find": "var pay=sum(list,function(e){ var l=e.lot; return l&&+l.recv>0.0001&&!lotHeld(l)?+l.oweRM||0:0; });",
+    "replace": "var pay=0;"
+  },
+  {
+    "name": "O7 To do files its purchases after its sales",
+    "file": "stmt/owner.js",
+    "find": "entries=lotsFirst.concat(entries);",
+    "replace": "entries=entries.concat(lotsFirst);"
+  },
+  {
+    "name": "O8 Done adds the money paid on a purchase to the money the sales brought in",
+    "file": "stmt/owner.js",
+    "find": "if(dLots) return (dSales.length?rmShort(sum(dSales,due))",
+    "replace": "if(dLots) return (dSales.length?rmShort(sum(dSales,due)+sum(list,function(e){ return e.lot?+e.lot.total||0:0; }))"
+  },
+  {
+    "name": "N1 a lot expected today draws no card",
+    "file": "stmt/owner.js",
+    "find": "l.expectedOn===today;",
+    "replace": "false;"
+  },
+  {
+    "name": "N2 the rail counts the sales alone",
+    "file": "stmt/owner.js",
+    "find": "return ordLots().filter(lotLive).length",
+    "replace": "return 0"
+  },
+  {
+    "name": "N3 a failed read of the purchases is swallowed again",
+    "file": "stmt/owner.js",
+    "find": "var was=lotsFail; lotsFail=e?'Purchases could not be read.':'';",
+    "replace": "var was=lotsFail; lotsFail='';"
+  },
+  {
+    "name": "N3 Needs you's banner leaves the purchases out",
+    "file": "stmt/owner.js",
+    "find": ".concat(lotsFail?['purchases']:[])",
+    "replace": ".concat([])"
+  },
+  {
+    "name": "N3 Orders' lead leaves the failed read unsaid",
+    "file": "stmt/owner.js",
+    "find": "if(lotsFail){ status.hidden=false;",
+    "replace": "if(false){ status.hidden=false;"
+  },
+  {
+    "name": "N3 a tick's failed read of the purchases is swallowed",
+    "file": "stmt/owner.js",
+    "find": "},function(e){ lotsFailed(e); }).then(function(){ lotsReading=false; });",
+    "replace": "},function(){}).then(function(){ lotsReading=false; });"
+  },
+  {
+    "name": "H1 a lot's waiting move is matched by any purchase under Approve, not by its rid",
+    "file": "stmt/owner.js",
+    "find": "return !!d&&d.amends===rid;",
+    "replace": "return !!d&&d.collection==='purchases';"
+  },
+  {
+    "name": "H1 the row keeps its reason and its move while a move waits",
+    "file": "stmt/owner.js",
+    "find": "if(lotHeld(l)){ f.why='Waits under Approve'; f.move=''; }",
+    "replace": "if(false){ f.why='Waits under Approve'; f.move=''; }"
+  },
+  {
+    "name": "H1 the card offers its pill while a move waits",
+    "file": "stmt/owner.js",
+    "find": "if(lotHeld(o)){ var w=el(",
+    "replace": "if(false){ var w=el("
+  },
+  {
+    "name": "H1 To do counts a lot his to pay while its payment waits",
+    "file": "stmt/owner.js",
+    "find": "+l.recv>0.0001&&!lotHeld(l)?",
+    "replace": "+l.recv>0.0001?"
+  },
+  {
+    "name": "H1 Needs you draws a card for a lot whose move waits",
+    "file": "stmt/owner.js",
+    "find": "if(lotHeld(l)) return;   /* review round 1",
+    "replace": "if(false) return;   /* review round 1"
+  },
+  {
+    "name": "H2 the Change sheet draws Paid now and Goods received while a move waits (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "    if(held) [cash,got].forEach(function(c){ c.closest('.amb-field').hidden=true; });\n",
+    "replace": ""
+  },
+  {
+    "name": "H2 the Change sheet does not say why its money and goods are held (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "hw.setAttribute('data-lot-held',''); b.appendChild(hw); }",
+    "replace": "hw.setAttribute('data-lot-held',''); }"
+  },
+  {
+    "name": "H2 a Send sends the goods and the money a hidden field holds (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "if(held){ up=false; down=false; pay=0; }",
+    "replace": "if(false){ up=false; down=false; pay=0; }"
+  },
+  {
+    "name": "H2 a held sheet sends no terms either (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "if(held){ up=false; down=false; pay=0; }",
+    "replace": "if(held){ up=false; down=false; pay=0; fields={}; terms=false; }"
+  },
+  {
+    "name": "H2 every lot's Change sheet holds its money and goods, a move waiting or not (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "var held=lotHeld(o)>0;",
+    "replace": "var held=true;"
+  },
+  {
+    "name": "T1 the fold forgets what a payment was measured on",
+    "file": "engine/apply.mjs",
+    "find": "if (r.cash != null && Number.isFinite(+r.cash)) entry.pay.drafted = +r.cash;",
+    "replace": "if (false) entry.pay.drafted = +r.cash;"
+  },
+  {
+    "name": "D1 This vendor's act is not the table's (review round 1: an act the D1 block never clicks, so the block runs to its own assertion)",
+    "file": "stmt/owner.js",
+    "find": "lot?'lot.vendor':'order.customer'",
+    "replace": "lot?'lot.vendor-x':'order.customer'"
+  },
+  {
+    "name": "D2 a star is shorter than a finger",
+    "file": "stmt/owner.js",
+    "find": "var lab=el('label','amb-rating__star')",
+    "replace": "var lab=el('label','amb-rating__pip')"
+  },
+  {
+    "name": "D3 a sheet is wider than the screen",
+    "file": "stmt/owner.js",
+    "find": "sh.box.setAttribute('data-lot',o.rid);",
+    "replace": "sh.box.setAttribute('data-lot',o.rid); sh.body.style.minWidth='2400px';"
+  },
+  {
+    "name": "D4 the purchase's log wears a class no rule styles",
+    "file": "stmt/owner.js",
+    "find": "var sec=el('section','amb-stack olotlog')",
+    "replace": "var sec=el('section','amb-stack olotlog lotwrap')"
+  },
+  {
+    "name": "H2c a lot whose move waits under Approve is still offered Other fields",
+    "file": "stmt/owner.js",
+    "find": "    if(!held) b.appendChild(othG);",
+    "replace": "    b.appendChild(othG);"
+  },
+  {
+    "name": "C10 the terms a Send sent stay open (Fable's whole-diff review, round 1)",
+    "file": "stmt/owner.js",
+    "find": "gone.terms=true; [qty,tot,fr,due].forEach(lotShut);",
+    "replace": "gone.terms=true;"
+  },
+  {
+    "name": "C10 Goods received raised by a Receipt that went stays open",
+    "file": "stmt/owner.js",
+    "find": "{movedUnits:+(g-recv).toFixed(3)},day,mine); gone.goods=true; lotShut(got);",
+    "replace": "{movedUnits:+(g-recv).toFixed(3)},day,mine); gone.goods=true;"
+  },
+  {
+    "name": "C10 Goods received lowered by a Correction that went stays open",
+    "file": "stmt/owner.js",
+    "find": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got);",
+    "replace": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true;"
+  },
+  {
+    "name": "C10 a shut field's stepper still steps it",
+    "file": "stmt/owner.js",
+    "find": "var st=c.closest('.amb-stepper'); if(st) [].forEach.call(st.querySelectorAll('button'),function(b){ b.disabled=true; });",
+    "replace": ""
+  },
+  {
+    "name": "C10 Goods received now's stepper still steps it once its Receipt went",
+    "file": "stmt/owner.js",
+    "find": "gone=true; [n,on].forEach(lotShut);",
+    "replace": "gone=true; [n,on].forEach(function(c){ c.disabled=true; });"
+  },
+  {
+    "name": "C10 Paid now is shut with the goods, though the payment did not go",
+    "file": "stmt/owner.js",
+    "find": "{movedUnits:+(g-recv).toFixed(3)},day,mine); gone.goods=true; lotShut(got);",
+    "replace": "{movedUnits:+(g-recv).toFixed(3)},day,mine); gone.goods=true; lotShut(got); lotShut(cash);"
+  },
+  {
+    "name": "C10 the terms and Paid now are shut with a lowered Goods received, though neither went",
+    "file": "stmt/owner.js",
+    "find": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got);",
+    "replace": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got); [qty,tot,fr,due,cash].forEach(lotShut);"
+  },
+  {
+    "name": "C10 the mark's fields are shut with the goods, though the mark did not go",
+    "file": "stmt/owner.js",
+    "find": "gone=true; [n,on].forEach(lotShut);",
+    "replace": "gone=true; [n,on,short,ta].forEach(lotShut);"
+  },
+  {
+    "name": "C11a the list reading carries units received at two places",
+    "file": "src/maker-inputs.js",
+    "find": "recv: +E.poRecvUnits(p).toFixed(4),",
+    "replace": "recv: +E.poRecvUnits(p).toFixed(2),"
+  },
+  {
+    "name": "C11b a refusal as moved leaves the sheet on the units it read",
+    "file": "stmt/owner.js",
+    "find": "if(error.detail&&error.detail.stale&&Number.isFinite(error.detail.received)) recv=+error.detail.received;",
+    "replace": ""
+  },
+  {
+    "name": "C6c the gate is not drawn above the Note",
+    "file": "stmt/owner.js",
+    "find": "b.insertBefore(wGate,lab);",
+    "replace": ""
+  },
+  {
+    "name": "C6c the gate shows with no words in the note",
+    "file": "stmt/owner.js",
+    "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
+    "replace": "gate.hidden=!!makerVault;"
+  },
+  {
+    "name": "C6c the gate stays with the vault open",
+    "file": "stmt/owner.js",
+    "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
+    "replace": "gate.hidden=!noteTokens(field.value).length;"
+  },
+  {
+    "name": "C6c a note of marks alone draws the gate",
+    "file": "stmt/owner.js",
+    "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
+    "replace": "gate.hidden=!!makerVault||!field.value.trim();"
+  },
+  {
+    "name": "C6b the On time tile is hidden for every lot",
+    "file": "stmt/owner.js",
+    "find": "if(o.expectedOn&&timeBox) timeBox.hidden=true;",
+    "replace": "if(timeBox) timeBox.hidden=true;"
+  },
+  {
+    "name": "C6b the tile's word is never sent",
+    "file": "stmt/owner.js",
+    "find": "if(time.value&&!o.expectedOn) m.onTime=time.value==='yes';",
+    "replace": ""
+  },
+  {
+    "name": "C6a the tile's word is sent for a lot with an expected day",
+    "file": "stmt/owner.js",
+    "find": "if(time.value&&!o.expectedOn) m.onTime=",
+    "replace": "if(time.value) m.onTime="
+  }
+]

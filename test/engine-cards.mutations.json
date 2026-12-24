@@ -1,0 +1,34 @@
+[
+ {
+  "name": "a lift figure changes in the engine module (the lift held, or nought, up by 0.01); the page is untouched, so only the node comparison can see it",
+  "file": "engine/snapshot.mjs",
+  "find": "d:hand!=null?hand:0,sig:sig",
+  "replace": "d:hand!=null?hand:0.01,sig:sig"
+ },
+ {
+  "name": "the same lift figure changes inside the master's inlined copy (the snapshot leaves the fixture, and the page leaves the module)",
+  "file": "master/salt_command.html",
+  "find": "d:hand!=null?hand:0,sig:sig",
+  "replace": "d:hand!=null?hand:0.01,sig:sig"
+ },
+ {
+  "name": "isPartner is false for everyone in the engine module: no card is struck at cost and no drift reads 'partner'",
+  "file": "engine/snapshot.mjs",
+  "find": "function isPartner(C,code){return C.B.partners.includes(ownerOf(code)||code);}",
+  "replace": "function isPartner(C,code){return false&&C.B.partners.includes(ownerOf(code)||code);}"
+ },
+ {
+  "name": "a full body of lateOf is restored in the master's own script (in a block as a named expression, so the page still loads)",
+  "file": "master/salt_command.html",
+  "find": "function lateOf(code){return SNAPSHOT_ENGINE.lateOf(snapCtx(),code);}",
+  "replace": "function lateOf(code){return SNAPSHOT_ENGINE.lateOf(snapCtx(),code);}\n{\nconst second=function lateOf(code){return POSITION_ENGINE.lateOffer(POSITION_ENGINE.payDelays(sales,ownerOf(code)||code,TODAY.toISOString().slice(0,10),RULES),RULES);};\n}"
+ },
+ {
+  "name": "the master's snapshot suggestion carries no reason",
+  "file": "tools/book.mjs",
+  "find": "o[id]={pct:g.pct,why:PRICING_ENGINE.suggestWhy(g).join(', ')};",
+  "replace": "o[id]={pct:g.pct,why:''};"
+ },
+ {"name":"S1c-3 suppliers left off the cards","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"},
+ {"name":"S1c-3 suppliers left off the master's inlined cards","file":"master/salt_command.html","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"}
+]

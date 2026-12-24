@@ -1,0 +1,38 @@
+[
+ {
+  "name": "the Counter's hero does not lead",
+  "file": "stmt/page.js",
+  "find": "amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh\">' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"'",
+  "replace": "amb-hero amb-hero--compact amb-hero--title amb-mesh\">' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"'"
+ },
+ {
+  "name": "To pay now is a stat tile again",
+  "file": "stmt/page.js",
+  "find": "var st=hLede(tw('pay.now'),rm(tot));",
+  "replace": "var st=hStat(tw('pay.now'),rm(tot));"
+ },
+ {
+  "name": "the lede's figure stands before its label",
+  "file": "stmt/page.js",
+  "find": "d.appendChild(el('p','amb-lede__label',label)); d.appendChild(el('p','amb-lede__figure',value));",
+  "replace": "d.appendChild(el('p','amb-lede__figure',value)); d.appendChild(el('p','amb-lede__label',label));"
+ },
+ {
+  "name": "the lines are a ruled list again",
+  "file": "stmt/page.js",
+  "find": "var ul=el('ul','amb-list amb-list--card'); rows.forEach",
+  "replace": "var ul=el('ul','amb-list amb-list--ruled'); rows.forEach"
+ },
+ {
+  "name": "the lede keeps its own margin in the contents box",
+  "file": "stmt/statement-css.js",
+  "find": "#payHead > .amb-lede { margin-inline: 0; }",
+  "replace": ""
+ },
+ {
+  "name": "the lede's figure in a split's column keeps the display size",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-split > .amb-stack .amb-lede__figure { font-size: var(--amb-text-large); }",
+  "replace": ""
+ }
+]

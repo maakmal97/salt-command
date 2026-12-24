@@ -1,0 +1,160 @@
+/* design/desk/kit.css: THE DESK'S OWN LAYER OVER AMBIENT, THE KIT.
+   The Desk wears Ambient's parts; each place keeps its own file in
+   design/desk/ (today, money, stock, pricing, network, record, names) and this one holds what every place shares. A layer file reads
+   --amb-* tokens only and names no colour: tools/designsync.mjs refuses one, and carries each file into the master as its own
+   DESIGN desk block after Ambient's parts. A part Ambient lacks is added in Code/ambient-ds first, never drawn here. */
+
+/* ---- The shell (K2) ---- */
+/* the places' pages stand on the screen's gutter, as an amb-stack's do, until each place is redrawn into Ambient's own stacks */
+.desk .sec { padding-inline: var(--amb-space-4); }
+/* a row of tiles in a place stands on that gutter, so it takes none of its own (it stood 32px in, the cards beside it 16px) */
+.desk .sec .amb-tiles { padding-inline: 0; }
+/* a section's heading keeps one room above it, whatever step its markup asked of the spacing classes below */
+.desk .sec h2:is(.dmt4, .dmt5, .dmt6) { margin-top: var(--amb-space-7); }
+/* a book's block opens close under the switch that chose it, and its first heading close under its name */
+.desk .prodblock { margin-top: 0; }
+.desk .prodblock > :first-child + h2 { margin-top: var(--amb-space-3); }
+/* a tile on a card is a well in it, never a second card: no line, no shadow */
+.desk :is(.card, .pend, details.rcard) .amb-tile { border-color: transparent; background: var(--amb-well); box-shadow: none; }
+/* the title is Ambient's, in the device's face and the mesh's ink: salt-ds's heading rules (a face, a gradient filled into the words) stand down */
+.desk .amb-hero__title { font-family: inherit; background: none; color: var(--amb-ink); -webkit-text-fill-color: currentColor; }
+/* the bar's indicators stand in the status's end themselves (deskLiveDraw), so Ambient's full end draws and fits them; the layer
+   only greys a nought */
+.desk #deskEnd > .amb-pill > .amb-segment__count[data-zero] { color: var(--amb-ink-3); }
+.desk #revealCtrl { display: inline-flex; }
+/* the key and the bell are pressed while a name shows or while this device's alerts are on */
+.desk .idkey.on, .desk .dlbell.is-on { color: var(--amb-accent); }
+
+/* ---- Figure tiles (K3) ---- */
+/* every figure is Ambient's tile; its tone stays on the tile as the desk's own class (r, g, gold) and colours the tile's word, never a
+   rule on its edge (his A12, "a tile's tone on its word") */
+.desk .kpi.r > .amb-tile__delta { color: var(--amb-neg); }
+.desk .kpi.g > .amb-tile__delta { color: var(--amb-pos); }
+.desk .kpi.gold > .amb-tile__delta { color: var(--amb-warn); }
+
+/* ---- State tags (K4 on) ---- */
+/* a state tag is Ambient's chip; its tone follows the desk's own word class: paid a gain, a default a loss, what is still open or
+   provisioned a warning, the rest plain. The word says it too, so nothing is told by colour alone. */
+.desk .tag.amb-chip.paid { color: var(--amb-pos); }
+.desk .tag.amb-chip:is(.def, .unpaid) { color: var(--amb-neg); }
+.desk .tag.amb-chip:is(.open, .prov, .buychip, .mod, .partial) { color: var(--amb-warn); }
+
+/* what the Desk's markup wrote as a style attribute is a class here, the
+   room in Ambient's spacing steps and the words' tone in Ambient's tone classes (amb-muted, amb-neg, amb-warn, amb-pos) */
+.desk .dmt0 { margin-top: 0; }
+.desk .dmt1 { margin-top: var(--amb-space-1); }
+.desk .dmt2 { margin-top: var(--amb-space-2); }
+.desk .dmt3 { margin-top: var(--amb-space-3); }
+.desk .dmt4 { margin-top: var(--amb-space-4); }
+.desk .dmt5 { margin-top: var(--amb-space-5); }
+.desk .dmt6 { margin-top: var(--amb-space-6); }
+.desk .dmb0 { margin-bottom: 0; }
+.desk .dmb1 { margin-bottom: var(--amb-space-1); }
+.desk .dmb2 { margin-bottom: var(--amb-space-2); }
+.desk .dmb3 { margin-bottom: var(--amb-space-3); }
+.desk .dmb4 { margin-bottom: var(--amb-space-4); }
+.desk .dmb5 { margin-bottom: var(--amb-space-5); }
+.desk .dmb6 { margin-bottom: var(--amb-space-6); }
+.desk .dm0 { margin: 0; }
+.desk .dw4 { font-weight: 400; }
+.desk .dw6 { font-weight: 600; }
+.desk .dw7 { font-weight: 700; }
+.desk .dsm { font-size: var(--amb-text-footnote); }
+.desk .dlg { font-size: var(--amb-text-title3); }
+.desk .dwrap { white-space: normal; }
+.desk .dnowrap { white-space: nowrap; }
+.desk .ddim { opacity: .55; }
+.desk .dinert { pointer-events: none; }
+.desk .dcenter { text-align: center; }
+.desk .dright { text-align: right; }
+.desk .dtap { min-height: var(--amb-tap); }
+.desk .dmy2 { margin-block: var(--amb-space-2); }
+.desk .dmy3 { margin-block: var(--amb-space-3); }
+.desk .dpt3 { padding-top: var(--amb-space-3); }
+.desk .dpb3 { padding-bottom: var(--amb-space-3); }
+.desk .dpad { padding: var(--amb-space-3) var(--amb-space-1); }
+.desk .dflex { display: flex; }
+.desk .dinflex { display: inline-flex; }
+.desk .dfwrap { flex-wrap: wrap; }
+.desk .dac { align-items: center; }
+.desk .dabase { align-items: baseline; }
+.desk .daend { align-items: flex-end; }
+.desk .dasc { align-self: center; }
+.desk .djsb { justify-content: space-between; }
+.desk .dgap2 { gap: var(--amb-space-2); }
+.desk .dgap3 { gap: var(--amb-space-3); }
+.desk .dgrow { flex: 1 1 6rem; }
+.desk .done { grid-template-columns: minmax(0, 1fr); }
+.desk .dfull { width: 100%; }
+.desk .dcaps { font-size: var(--amb-text-caption); letter-spacing: .05em; text-transform: uppercase; }
+.desk .dbneg { border-left-color: var(--amb-neg); }
+.desk .dbwarn { border-left-color: var(--amb-warn); }
+.desk .dbpos { border-left-color: var(--amb-pos); }
+.desk .dhr { height: 1px; background: var(--amb-line); margin: var(--amb-space-3) 0 var(--amb-space-2); }
+.desk .dlist { margin: var(--amb-space-2) 0 0 var(--amb-space-5); padding: 0; }
+.desk .dcheck { width: 1.25rem; height: 1.25rem; }
+.desk .dauto { height: auto; min-height: 0; }
+/* a chart's box, its height a step the script picks from what it draws */
+.desk .dh180 { height: 180px; } .desk .dh210 { height: 210px; } .desk .dh240 { height: 240px; } .desk .dh270 { height: 270px; }
+.desk .dh300 { height: 300px; } .desk .dh360 { height: 360px; } .desk .dh420 { height: 420px; } .desk .dh480 { height: 480px; } .desk .dh600 { height: 600px; }
+/* a chart box that grows with its rows, 18px a row over 90px of axis and legend (the associates chart) */
+.desk .drows5 { height: 180px; } .desk .drows6 { height: 198px; } .desk .drows7 { height: 216px; } .desk .drows8 { height: 234px; }
+.desk .drows9 { height: 252px; } .desk .drows10 { height: 270px; } .desk .drows11 { height: 288px; } .desk .drows12 { height: 306px; }
+.desk .drows13 { height: 324px; } .desk .drows14 { height: 342px; } .desk .drows15 { height: 360px; } .desk .drows16 { height: 378px; }
+.desk .drows17 { height: 396px; } .desk .drows18 { height: 414px; } .desk .drows19 { height: 432px; } .desk .drows20 { height: 450px; }
+.desk .drows21 { height: 468px; } .desk .drows22 { height: 486px; } .desk .drows23 { height: 504px; } .desk .drows24 { height: 522px; }
+.desk .drows25 { height: 540px; } .desk .drows26 { height: 558px; } .desk .drows27 { height: 576px; } .desk .drows28 { height: 594px; }
+.desk .drows29 { height: 612px; } .desk .drows30 { height: 630px; } .desk .drows31 { height: 648px; } .desk .drows32 { height: 666px; }
+.desk .drows33 { height: 684px; } .desk .drows34 { height: 702px; } .desk .drows35 { height: 720px; } .desk .drows36 { height: 738px; }
+.desk .drows37 { height: 756px; } .desk .drows38 { height: 774px; } .desk .drows39 { height: 792px; } .desk .drows40 { height: 810px; }
+/* a row that needs his eye, and the current one, on a wash of its tone */
+.desk tr.drow--neg > * { background: color-mix(in srgb, var(--amb-neg) 8%, transparent); }
+.desk tr.drow--now > * { background: color-mix(in srgb, var(--amb-warn) 8%, transparent); }
+/* the copy field the clipboard reads from stands off the page (appended to body, so not under .desk) */
+.doff { position: fixed; top: -1000px; left: 0; opacity: 0; }
+/* the coverage map's key and month */
+.desk .mapsw { flex: none; }
+.desk .mapkey { margin-right: var(--amb-space-3); }
+.desk .mapmonth { width: 9.375rem; min-height: var(--amb-tap); }
+/* the network's tree: You, then each column's stem and node */
+.desk .ntree { text-align: center; margin: var(--amb-space-2) 0 var(--amb-space-4); }
+.desk .nnode { display: inline-block; min-width: 6rem; padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); text-align: center; }
+.desk .nnode--you { padding-inline: var(--amb-space-5); border-color: transparent; background: var(--amb-pill); box-shadow: none; font-weight: 600; color: var(--amb-on-pill); }
+.desk .nnode__t { font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .03em; color: var(--amb-ink-2); }
+.desk .nnode--warn > .nnode__t { color: var(--amb-warn); }
+.desk .nstem { width: 0; margin: 2px auto; border-left: 1px solid var(--amb-line); }
+.desk .nstem--12 { height: 12px; } .desk .nstem--16 { height: 16px; } .desk .nstem--30 { height: 30px; } .desk .nstem--48 { height: 48px; }
+.desk #nwStand { margin: calc(-1 * var(--amb-space-2)) 0 var(--amb-space-3); text-align: center; }
+/* the reward scheme's two long chips wrap inside the page, never past its edge */
+.desk #nwRwWin, .desk #nwRwPartner { white-space: normal; max-width: 100%; }
+/* the coverage key's three state chips, drawn as keys and not controls */
+.desk .apkey { display: inline-block; width: auto; margin: 0; padding: 2px var(--amb-space-2); pointer-events: none; }
+/* K10: a stacked line's own label cell (the Desk's td.l, where Ambient's row head is a th) heads its block, with no label of its own */
+@container amb (max-width: 719px) {
+  .desk .amb-table--stack td.l { display: block; font-weight: 600; }
+  .desk .amb-table--stack td.l::before { content: none; }
+  .desk .amb-table--stack td[data-label=""]::before, .desk .amb-table--stack td:not([data-label])::before { content: none; }
+  /* the statement stacked. A period's rule between groups of columns has no column to stand beside, and a figure's second
+     line (a margin's share, "held against goods") stands under its figure, not under the period's name. */
+  .desk .amb-table--stack.pgrid :is(.g0, .fy) { border-left: 0; }
+  .desk .amb-table--stack.pgrid :is(th, td) { padding-inline: 0; }
+  .desk .amb-table--stack td > .finpct { grid-column: 2; }
+}
+/* the Timings sheet (/desk#perf) is Ambient's sheet, standing open over a scrim of the Desk's own; it is no dialog, so it is lifted by hand */
+.perf-scrim{position:fixed;inset:0;z-index:1000;background:var(--amb-scrim);}
+.perf-sheet{z-index:1001;}
+.perf-text{width:100%;font-family:var(--amb-font-mono);font-size:var(--amb-text-field);}
+/* a day's field on a phone: its label over it, so the field has the row and its three controls stand beside it */
+/* A FINDING STANDS AT ITS CARD'S EDGE. Ambient's prose pads its sides for a page
+   it stands on alone; the Desk's findings stand inside a card or a section that already holds the
+   margin, so the sentence began 16px in from the table over it. */
+.desk .insight.amb-prose { padding-inline: 0; }
+.desk :is(.card, .pend, details) > :is(table, .tscroll, .amb-wide) + .insight.amb-prose { margin-top: var(--amb-space-3); }
+/* Coverage's period: the dates stand on a line of their own under the month's controls, as a pair,
+   at every width (they wrapped one at a time: From on the first line, To alone on the second). */
+.desk .mapperiod::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+.desk .mapperiod > label { order: 2; }
+@media (max-width: 560px) {
+  .desk .mapperiod > label { display: grid; gap: var(--amb-space-1); width: 100%; }
+  .desk .mapperiod > label > .amb-date { width: 100%; }
+}

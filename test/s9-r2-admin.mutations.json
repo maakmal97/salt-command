@@ -1,0 +1,8 @@
+[
+ {
+  "name": "An ID with no account no longer says its account comes with the next update",
+  "file": "stmt/owner.js",
+  "find": "function waitLine(){ return 'Their account comes with the next update.'; }",
+  "replace": "function waitLine(){ return 'Waiting.'; }"
+ }
+]

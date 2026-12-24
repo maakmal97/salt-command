@@ -1,0 +1,306 @@
+# CI.
+#
+# WHAT THIS IS FOR, STATED NARROWLY. It does not fold anything and it does not deploy. It is
+# the deterministic half of the arrangement: the cloud agent does the judgement, and this
+# proves afterwards that the mechanical facts still hold. The failures it is aimed at are
+# both silent:
+#
+#   - a build that ships but does not match the master it claims to come from
+#   - a ledger left out of date order, or a version in the master with no changelog entry
+#
+# It runs with NO SECRETS by design. A workflow that can deploy is a workflow that can deploy
+# by accident, and the deploy already has an owner.
+name: CI
+
+# while the repo is private its minutes are billed; public, they are free. A newer push to the same branch or pull
+# request cancels the run still going on it; master is never cancelled, and its group carries the
+# run id so a queued master run is not replaced by a newer one either. paths-ignore holds only
+# what no check reads: the suite scans CLAUDE.md, MEMORY.md and every docs/*.md for the banned
+# word, so they, and *.md generally, must still run CI. A required check on an ignored push stays
+# pending, not skipped green.
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/master' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+on:
+  push:
+    branches: [master]
+    paths-ignore: ['README.md', '.claude/launch.json']
+  pull_request:
+    paths-ignore: ['README.md', '.claude/launch.json']
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # the longest run seen took 8.1 min, and 18.8 with the
+    # suite in this job; GitHub's default is six hours. The suite is job tests's.
+    timeout-minutes: 20
+    outputs:
+      covered: ${{ steps.chain.outputs.covered }}
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09      # v5, which runs on Node 24; v4 targeted the retired Node 20 (09 Sep 2026)
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # FIRST, because a workflow that cannot parse runs nothing, and CI can stay green while
+      # cloud-commit.yml is dead.
+      - name: The workflows themselves parse
+        run: node tools/lint-workflows.mjs
+
+      - name: The book is in date order
+        run: node tools/sort-ledger.mjs --check
+
+      - name: The master's version is in the changelog
+        run: node tools/changelog.mjs --check
+
+      - name: Every screen says the one version
+        run: node tools/version.mjs --check
+
+      # THE ENGINE IN THE MASTER IS THE MODULE. The desk carries engine/pricing.mjs inlined
+      # between markers because it must load nothing; this proves the copy is the file, so there
+      # is one pricing engine and not one plus a copy drifting from it.
+      - name: The engine in the master is the module
+        run: node tools/engine.mjs --check
+
+      # THE BOOK IN THE MASTER IS THE FILE. ledger/book.json is the source of the book; the
+      # desk carries a generated copy between markers. This proves the copy is the file.
+      - name: The book in the master is ledger/book.json
+        run: node tools/booksync.mjs --check
+
+      # THE GEOGRAPHY IN THE MASTER IS THE FILES. geo/basemap.json holds the drawn outlines
+      # with their provenance and geo/places.json the gazetteer; the desk carries both inlined.
+      # Same rule as the engine and the book: the copy is proved, never trusted.
+      - name: The geography in the master is the files in geo/
+        run: node tools/geosync.mjs --check
+
+      # THE DESIGN IN THE MASTER IS THE FILES. The master carries Ambient (design/ambient/) and the
+      # Desk's own layer files (design/desk/*.css), and no salt-ds block, face or public/fonts/.
+      # Same rule again: the copy is proved.
+      - name: The design in the master is design/ambient/ and design/desk/
+        run: node tools/designsync.mjs --check
+
+      # THE STATEMENT STYLESHEET THE SITE SERVES IS THE ONE THE GENERATOR WRITES. The landing
+      # page is served by the statements Worker, which has no filesystem, so it cannot read
+      # design/salt-ds.css the way tools/stmt-style.mjs does; stmt/statement-css.js is that
+      # stylesheet baked flat. Same rule as the four checks above: the copy is proved, never
+      # trusted, so a retune of the design system cannot leave a customer's page behind.
+      - name: The statement stylesheet the Worker serves is the one the generator writes
+        run: node tools/stmt-style.mjs --check
+
+      # AND AMBIENT IS THE COPY THAT WAS PULLED. design/ambient/ carries
+      # Code/ambient-ds's tokens, ambient.css, ambient.js and icons, written only by tools/ambientsync.mjs
+      # --pull with a SHA-256 of each in tools/ambient.lock.json. The runner has no ambient-ds, so the lock
+      # alone decides: a hand edit or a preview pull fails here.
+      - name: Ambient in design/ambient is the copy that was pulled
+        run: node tools/ambientsync.mjs --check
+
+      # AND THE SITE'S QR ENCODER IS THE ONE ENCODER. The statements Worker draws a QR for each
+      # guest referral link and may import only a sibling, so engine/qr.mjs is carried into
+      # stmt/qr.js verbatim. Same rule again: the copy is proved rather than trusted, because two
+      # encoders drift exactly as two pricing engines would.
+      - name: The site's QR encoder is engine/qr.mjs
+        run: node tools/qrsync.mjs --check
+
+      # AND THE PAY CODE CHECK IS SALT QR'S ONE RULE. stmt/paycrc.js carries its crc16 and payloadError; the check stands down where qr-command is absent, as here.
+      - name: The pay code check is Salt QR's (stands down without it)
+        run: node tools/paycrcsync.mjs --check
+
+      # AND SALT ADMIN'S BACKUP OPENER IS THE DESK'S. The phone opens one sealed copy with engine/backup-open.mjs's
+      # function, carried into stmt/backup-open.js as text, so the copy is proved rather than trusted, as the QR encoder's is.
+      - name: Salt Admin's backup opener is engine/backup-open.mjs
+        run: node tools/backupsite.mjs --check
+
+      # AND THE ORDER CODE THE DESK WILL RUN IS THE COUNTER'S, BYTE FOR BYTE. src/ may not import
+      # stmt/, so stmt/orderbook.js and every sibling it imports are carried into src/ob/ by tools/ordersync.mjs, after the syncs
+      # above that write some of them; a copy that drifted, is missing or is no longer imported fails here.
+      - name: The order code in src/ob is stmt's
+        run: node tools/ordersync.mjs --check
+
+      # AND THE BRAND FACES THE SITE SERVES ARE THE DESIGN SYSTEM'S FILES. The Worker serves no
+      # files, so the two woff2 in design/fonts/ ride in stmt/fonts.js as bytes.
+      - name: The site's fonts are design/fonts, as bytes
+        run: node tools/stmt-fonts.mjs --check
+
+      # ONE SUITE RUN PER LAPTOP PUSH. cloud-commit.yml runs the same `npm test` on the
+      # same runner image after the phone is live, on every push touching its paths, so on such a
+      # push this suite was a second run of the same thing. This step asks the compare API what the
+      # push changed and says whether cloud-commit is testing it; Tests alone stands down. Every
+      # other check here still runs, because they are the net when cloud-commit is refused. The
+      # pattern is cloud-commit's on.push.paths exactly (`**` is `.*`), and the suite holds the two
+      # lists together. It fails toward running: a first push, a compare that errors, or a push of
+      # 300 files or more (the API's cap) reads as not covered. The token is the run's own, read only.
+      # THE OTHER DIRECTION: cloud-commit's job suite stands down when a run of this workflow
+      # passed verify and all three parts of job tests on the tree it deployed (tools/suite-proved.mjs). A run
+      # where this guard stood Tests down proves nothing there, so the two never both stand down on one tree.
+      - name: Is cloud-commit testing this push?
+        id: chain
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          covered=0
+          zero=$(printf '%040d' 0)
+          if [ "$BEFORE" != "$zero" ]; then
+            files=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --paginate --jq '.files[]?.filename') || files=""
+            n=$(grep -c . <<< "$files" || true)
+            if [ "$n" -lt 300 ] && grep -Eq '^(public/rev\.json|statements/.*|stmt/.*|wrangler\.stmt\.jsonc|tools/stmt-publish\.mjs|tools/make_statements\.mjs)$' <<< "$files"; then covered=1; fi
+          fi
+          echo "covered=$covered" >> "$GITHUB_OUTPUT"
+          echo "cloud-commit tests this push: $covered"
+
+      # NOTES ALONE RUN THE NOTES SECTIONS, NOT THE SUITE (fix 6). A push or a
+      # pull request touching only CLAUDE.md, MEMORY.md, README.md or docs/*.md is the Notes kind of salt-command's
+      # CLAUDE.md ("Which check a push needs"): job tests stands down and job notes runs those sections on one runner.
+      # Every check in this job still runs. It fails toward the whole suite: a first push, a list the API will not give,
+      # 300 paths or more, or any path outside the four reads as not Notes, and a moved file counts its old path too, so
+      # a file moved out of src/ is code. A run that stood job tests down passes no part of it, so tools/suite-proved.mjs
+      # never counts it as the whole suite. It replaces the docs tier of pull requests, which ran inside
+      # job tests, passed all three parts on a run that never ran the suite, and missed the Counter's pay-code scan.
+      - name: Does this change touch only Notes?
+        id: notes
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          notes=0
+          files=""
+          zero=$(printf '%040d' 0)
+          if [ "$EVENT" = "pull_request" ]; then
+            files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)') || files=""
+          elif [ "$BEFORE" != "$zero" ]; then
+            files=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --paginate --jq '.files[]? | .filename, (.previous_filename // empty)') || files=""
+          fi
+          n=$(grep -c . <<< "$files" || true)
+          if [ "$n" -gt 0 ] && [ "$n" -lt 300 ] && ! grep -Evq '^(CLAUDE\.md|MEMORY\.md|README\.md|docs/[^/]*\.md)$' <<< "$files"; then notes=1; fi
+          echo "notes=$notes" >> "$GITHUB_OUTPUT"
+          echo "Notes alone: $notes ($n paths)"
+
+      # THE COMMITTED BUILD MATCHES THE MASTER, JUDGED BY THE ID AND NOT BY THE BYTES.
+      # public/desk.html and public/rev.json are committed on purpose so the
+      # data lives in the repo, and that is only worth anything if they correspond to the
+      # master beside them.
+      #
+      # BUT A PLAIN `git diff -- public/` IS THE WRONG TEST AND FAILS EVERY TIME. rev.json
+      # carries `built` and data.json carries `generated`, both wall-clock stamps, so two
+      # builds of an identical master differ in bytes a second apart. The same holds on
+      # the deploy side: "a deploy is decided by rev.json.id against
+      # .deployed.json.id, NEVER by hashing the build output before and after". Same fault,
+      # same fix. The id hashes the master, the app, the service worker and every src/*.js,
+      # which is the question actually being asked.
+      - name: The committed build matches the master
+        run: |
+          set -euo pipefail
+          before=$(node -p "require('./public/rev.json').id")
+          npm run build
+          after=$(node -p "require('./public/rev.json').id")
+          if [ "$before" != "$after" ]; then
+            echo "::error::public/ is not what this master builds (committed $before, rebuilt $after). Run 'npm run build' and commit the result."
+            exit 1
+          fi
+          # Everything except the two timestamps must be byte-identical.
+          if ! git diff --quiet -- public/desk.html public/sw.js; then
+            echo "::error::the built desk differs from the committed one. Run 'npm run build' and commit."
+            git --no-pager diff --stat -- public/desk.html public/sw.js
+            exit 1
+          fi
+          echo "public/ matches the master at $after."
+
+  # ONE PART A RUNNER, as cloud-commit's job suite. A private
+  # repo's runners have two cores, so three shards in one job run as two
+  # fighting over them (up to 11.3 min). Three runners each run a third, cut the same way by
+  # tools/suite-split.mjs --part and packed by test/suite-costs.json. It stands down only when the
+  # guard in verify says cloud-commit is testing this push, or the change touches only Notes (job notes); a red check in verify still runs it. It runs the whole suite, never a tier.
+  tests:
+    needs: verify
+    if: "!cancelled() && needs.verify.outputs.covered != '1' && needs.verify.outputs.notes != '1'"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    # BOUNDED: a checkout, npm ci and a third of the suite; 20 is a hang guard.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Tests
+        run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
+
+  # THE ORDER TESTS A SECOND TIME, THROUGH THE DESK'S DOOR: every section that drives the Counter's order
+  # book through test/orderbook-harness.mjs runs again against the Desk's Book behind OrdersDoor (test/door-register.mjs), the harness
+  # unchanged, and passes but for the checks test/door-differs.json names with their reasons (tools/door-run.mjs). It runs beside job
+  # tests on every change but Notes alone, and stands down for no cloud-commit run, whose suite does not run it; it is no part of what
+  # tools/suite-proved.mjs reads.
+  door:
+    needs: verify
+    if: "needs.verify.outputs.notes != '1' && !cancelled()"
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, npm ci and about two hundred sections, 86 s on three shards in the cloud container and about two minutes on two; 15 is a hang guard.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: The order tests through the door
+        run: node tools/door-run.mjs --jobs 2
+
+  # THE NOTES SECTIONS ON ONE RUNNER (fix 6): what CLAUDE.md runs on the laptop for a Notes push,
+  # named by title in tools/suite-split.mjs (TIERS.notes, the list the suite holds to CLAUDE.md's). A job of its
+  # own and never a part of job tests, so no run passes the three parts without the whole suite.
+  notes:
+    needs: verify
+    if: "!cancelled() && needs.verify.outputs.notes == '1'"
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, npm ci and seven sections, about a minute and a half on the laptop; 10 is a hang guard.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: The Notes sections
+        run: npm test -- --tier notes --jobs 2
+
+  # THE COMPILED ENGINE IS ITS CRATE, BUILT HERE (R0 of docs/plan-engine-rust.html). The binary
+  # of record is engine-rs/pkg/salt_engine.wasm, committed beside tools/wasm.lock.json; this job builds the crate on Linux with the
+  # compiler engine-rs/rust-toolchain.toml fixes (rustup, already on the runner, installs it and the target from that file) and
+  # fails unless the bytes are the committed ones, then runs the crate's own tests. No third-party action: the crate has no
+  # dependency yet, so there is nothing to cache; R3 adds the cache with its first crates. The gate and job verify need no Rust.
+  engine-rs:
+    runs-on: ubuntu-latest
+    # BOUNDED: a toolchain install and a build of seconds; 15 is a hang guard.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: The compiler the crate fixes
+        working-directory: engine-rs
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: CI's build is the committed binary, byte for byte
+        run: node tools/wasm.mjs --reproduce
+      - name: The crate's own tests
+        working-directory: engine-rs
+        run: cargo test --locked

@@ -1,0 +1,152 @@
+[
+ {
+  "name": "both empty draws a pace",
+  "file": "stmt/page.js",
+  "find": "draw:!(g==='none'&&m==='none')&&",
+  "replace": "draw:"
+ },
+ {
+  "name": "both complete draws a pace",
+  "file": "stmt/page.js",
+  "find": "&&!(g==='full'&&m==='full')}",
+  "replace": "}"
+ },
+ {
+  "name": "the goods lane takes the whole as its figure",
+  "file": "stmt/page.js",
+  "find": "g.setAttribute('value',String(p.moved))",
+  "replace": "g.setAttribute('value',String(p.qty))"
+ },
+ {
+  "name": "the money lane takes what is paid as its whole",
+  "file": "stmt/page.js",
+  "find": "m.setAttribute('max',String(p.whole))",
+  "replace": "m.setAttribute('max',String(p.paid))"
+ },
+ {
+  "name": "the lanes stand money first",
+  "file": "stmt/page.js",
+  "find": "s.appendChild(g); s.appendChild(m); return s;",
+  "replace": "s.appendChild(m); s.appendChild(g); return s;"
+ },
+ {
+  "name": "goods count as out only at the whole",
+  "file": "stmt/page.js",
+  "find": "mv>=qty-0.0004?'full'",
+  "replace": "mv>=qty?'full'"
+ },
+ {
+  "name": "goods count as nothing only at zero",
+  "file": "stmt/page.js",
+  "find": "mv<=0.0004?'none'",
+  "replace": "mv<=0?'none'"
+ },
+ {
+  "name": "money is never nothing",
+  "file": "stmt/page.js",
+  "find": "paid<=0.004?'none'",
+  "replace": "paid<0?'none'"
+ },
+ {
+  "name": "money is never full",
+  "file": "stmt/page.js",
+  "find": "left<=0.004?'full'",
+  "replace": "left<0?'full'"
+ },
+ {
+  "name": "the money whole leaves out the delivery",
+  "file": "stmt/page.js",
+  "find": "var qty=+o.qty||0, whole=(+o.total||0)+(+o.delivery||0);",
+  "replace": "var qty=+o.qty||0, whole=(+o.total||0);"
+ },
+ {
+  "name": "the paid lane loses its own class",
+  "file": "stmt/page.js",
+  "find": "el('progress','amb-meter amb-pace__lane amb-pace__lane--paid')",
+  "replace": "el('progress','amb-meter amb-pace__lane')"
+ },
+ {
+  "name": "a lane is labelled",
+  "file": "stmt/page.js",
+  "find": "g.setAttribute('max',String(p.qty));",
+  "replace": "g.setAttribute('aria-label','goods'); g.setAttribute('max',String(p.qty));"
+ },
+ {
+  "name": "the pace is not hidden from the reader",
+  "file": "stmt/page.js",
+  "find": "s.setAttribute('aria-hidden','true');\n    g.setAttribute('max'",
+  "replace": "g.setAttribute('max'"
+ },
+ {
+  "name": "their credit is not counted as paid",
+  "file": "stmt/owner.js",
+  "find": "var pc=paceOf(o,ordDue(o));",
+  "replace": "var pc=paceOf(o,Math.max(0,(+o.total||0)+(+o.delivery||0)-(+o.paid||0)));"
+ },
+ {
+  "name": "a claim not yet received fills the money lane",
+  "file": "stmt/owner.js",
+  "find": "var pc=paceOf(o,ordDue(o));",
+  "replace": "var pc=paceOf(o,ordDue(o)-ordPays(o).reduce(function(s,x){ return s+(+x.amount||0); },0));"
+ },
+ {
+  "name": "Agreed rows draw no pace",
+  "file": "stmt/owner.js",
+  "find": "(st==='confirmed'||st==='ready'||st==='paid')){ var pc",
+  "replace": "(st==='ready'||st==='paid')){ var pc"
+ },
+ {
+  "name": "Ready rows draw no pace",
+  "file": "stmt/owner.js",
+  "find": "(st==='confirmed'||st==='ready'||st==='paid')){ var pc",
+  "replace": "(st==='confirmed'||st==='paid')){ var pc"
+ },
+ {
+  "name": "Out or paid rows draw no pace",
+  "file": "stmt/owner.js",
+  "find": "(st==='confirmed'||st==='ready'||st==='paid')){ var pc",
+  "replace": "(st==='confirmed'||st==='ready')){ var pc"
+ },
+ {
+  "name": "Done rows draw a pace",
+  "file": "stmt/owner.js",
+  "find": "(st==='confirmed'||st==='ready'||st==='paid')){ var pc",
+  "replace": "(st==='confirmed'||st==='ready'||st==='paid'||st==='done')){ var pc"
+ },
+ {
+  "name": "a practice order draws a pace",
+  "file": "stmt/owner.js",
+  "find": "if(!o.test&&(st==='confirmed'",
+  "replace": "if((st==='confirmed'"
+ },
+ {
+  "name": "the label says goods all out as a part",
+  "file": "stmt/owner.js",
+  "find": "(f.pace.goods==='part'?",
+  "replace": "(f.pace.goods!=='none'?"
+ },
+ {
+  "name": "the label says money all paid as a part",
+  "file": "stmt/owner.js",
+  "find": "(f.pace.money==='part'?",
+  "replace": "(f.pace.money!=='none'?"
+ },
+ {
+  "name": "a delivery says collected",
+  "file": "stmt/owner.js",
+  "find": "(o.mode==='deliver'?' delivered':' collected')",
+  "replace": "' collected'"
+ },
+ {
+  "name": "the pace stands inside the second line",
+  "file": "stmt/owner.js",
+  "find": "if(f.pace) tx.appendChild(paceNode(f.pace)); open.appendChild(tx);",
+  "replace": "if(f.pace) sub.appendChild(paceNode(f.pace)); open.appendChild(tx);"
+ },
+ {
+  "name": "the pace stands before the second line",
+  "file": "stmt/owner.js",
+  "find": "tx.appendChild(ti); tx.appendChild(sub); if(f.pace) tx.appendChild(paceNode(f.pace));",
+  "replace": "tx.appendChild(ti); if(f.pace) tx.appendChild(paceNode(f.pace)); tx.appendChild(sub);"
+ }
+]

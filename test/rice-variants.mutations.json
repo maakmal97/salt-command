@@ -1,0 +1,308 @@
+[
+ {
+  "name": "1 the registry names Jelly 100",
+  "file": "ledger/book.json",
+  "find": "\"name\": \"Rice Jelly 100\"",
+  "replace": "\"name\": \"Rice Jelly\""
+ },
+ {
+  "name": "2 PVAR loses Black 200",
+  "file": "stmt/page.js",
+  "find": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jelly 100\" };",
+  "replace": "export const PVAR = { ricejelly: \"Jelly 100\" };"
+ },
+ {
+  "name": "3 the server mark ignores the family",
+  "file": "stmt/page.js",
+  "find": "const d = PSYM[famOf(String(product || \"\").toLowerCase())] || RING;",
+  "replace": "const d = PSYM[String(product || \"\").toLowerCase()] || RING;"
+ },
+ {
+  "name": "3 the server thumb ignores the family",
+  "file": "stmt/page.js",
+  "find": "  const k = famOf(String(product || \"\").toLowerCase()), b = Object.keys(PSYM)",
+  "replace": "  const k = String(product || \"\").toLowerCase(), b = Object.keys(PSYM)"
+ },
+ {
+  "name": "3 the kit's chip ignores the family",
+  "file": "stmt/page.js",
+  "find": "if (fam && Object.prototype.hasOwnProperty.call(fam, book)) book = fam[book]; ",
+  "replace": ""
+ },
+ {
+  "name": "3 the Counter is told no family",
+  "file": "stmt/page.js",
+  "find": ".replace(\"__PFAM__\", JSON.stringify(PFAM))",
+  "replace": ".replace(\"__PFAM__\", \"{}\")"
+ },
+ {
+  "name": "4 a card tells a reader no variant",
+  "file": "stmt/page.js",
+  "find": "(v ? \" \" + esc(v) + \",\" : \"\")",
+  "replace": "\"\""
+ },
+ {
+  "name": "4 a card draws a variant as its mark",
+  "file": "stmt/page.js",
+  "find": "(v ? markThumbHtml(product, \"md\") : psymSvg(product, px || 28))",
+  "replace": "psymSvg(product, px || 28)"
+ },
+ {
+  "name": "3 the server draws no element",
+  "file": "stmt/page.js",
+  "find": "  if (v) {   /* a variant is its family's coin, its word a superscript and its number a subscript */",
+  "replace": "  if (false) {"
+ },
+ {
+  "name": "3 the server element is drawn at 44px",
+  "file": "stmt/page.js",
+  "find": "z = size === \"sm\" || size === \"md\" ? \"\" : size;",
+  "replace": "z = size;"
+ },
+ {
+  "name": "3 the server element keeps its words whole",
+  "file": "stmt/page.js",
+  "find": "export const pvarParts = (v) => { const m = /^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(",
+  "replace": "export const pvarParts = (v) => { const m = /^(x)(y)$/.exec("
+ },
+ {
+  "name": "4b a statement tells a reader no variant",
+  "file": "tools/make_statements.mjs",
+  "find": "const saidOf=p=>shapeOf(p)+(pvarOf(p)?' '+esc(pvarOf(p))+',':'');",
+  "replace": "const saidOf=p=>shapeOf(p);"
+ },
+ {
+  "name": "4b a statement's line still to collect writes the variant",
+  "file": "tools/make_statements.mjs",
+  "find": "<span class=\"amb-setting__name\">'+units(qOf(p))+",
+  "replace": "<span class=\"amb-setting__name\">'+(pvarOf(p)?esc(pvarOf(p))+', ':'')+units(qOf(p))+"
+ },
+ {
+  "name": "4b a statement's row writes the variant under its size",
+  "file": "tools/make_statements.mjs",
+  "find": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'   /* a variant is its element, told to a reader */\n",
+  "replace": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'\n          +sub(pvarOf(r.product)?esc(pvarOf(r.product)):'')\n"
+ },
+ {
+  "name": "5 Jelly 100 at 4 moves",
+  "file": "engine/rules.mjs",
+  "find": "fixed:{\"1\":20,\"4\":75,\"7\":100}",
+  "replace": "fixed:{\"1\":20,\"4\":76,\"7\":100}"
+ },
+ {
+  "name": "5 Jelly 100 in any number",
+  "file": "engine/rules.mjs",
+  "find": " grid:{min:1, step:1, max:70, only:[1,4,7,14,21,28,35,42,49,56,63,70]}",
+  "replace": " grid:{min:1, step:1, max:70}"
+ },
+ {
+  "name": "6 a Prices head writes the name beside the mark",
+  "file": "stmt/page.js",
+  "find": "h.appendChild(markThumb(product,'md'));   /* a variant's element carries its name */",
+  "replace": "h.appendChild(markThumb(product,'md')); var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));"
+ },
+ {
+  "name": "6 the Counter's thumb ignores the family",
+  "file": "stmt/page.js",
+  "find": "var NS='http://www.w3.org/2000/svg', k=pfam(product), b=COINB.indexOf(k)",
+  "replace": "var NS='http://www.w3.org/2000/svg', k=String(product||'').toLowerCase(), b=COINB.indexOf(k)"
+ },
+ {
+  "name": "6 an order's title writes the variant",
+  "file": "stmt/page.js",
+  "find": "  function bookUnits(product,q,u){ return unitsOf(q,u); }",
+  "replace": "  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }"
+ },
+ {
+  "name": "6 the Counter draws no element",
+  "file": "stmt/page.js",
+  "find": "b=COINB.indexOf(k), v=pvar(product);",
+  "replace": "b=COINB.indexOf(k), v='';"
+ },
+ {
+  "name": "6 the Counter's element is drawn at 44px",
+  "file": "stmt/page.js",
+  "find": "var e=pvarParts(v), z=size==='sm'||size==='md'?'':size,",
+  "replace": "var e=pvarParts(v), z=size,"
+ },
+ {
+  "name": "6 the Counter's element keeps its words whole",
+  "file": "stmt/page.js",
+  "find": "function pvarParts(v){ var m=/^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(",
+  "replace": "function pvarParts(v){ var m=/^(x)(y)$/.exec("
+ },
+ {
+  "name": "6 a row tells a reader no variant",
+  "file": "stmt/page.js",
+  "find": "x.setAttribute('data-shape',pshape(product)+',');",
+  "replace": "x.setAttribute('data-shape',shapeWord(product));"
+ },
+ {
+  "name": "6 the mini bar tells a reader no variant",
+  "file": "stmt/page.js",
+  "find": "tx.appendChild(el('span','amb-vh',pshape(o.product)+(pvar(o.product)?',':'')));",
+  "replace": "tx.appendChild(el('span','amb-vh',shapeWord(o.product)));"
+ },
+ {
+  "name": "6 Home's light writes the variant",
+  "file": "stmt/page.js",
+  "find": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';   /* a variant's light",
+  "replace": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):''; if(pvar(p.product)) sub=sub?pvar(p.product)+DOT+sub:pvar(p.product);   /* a variant's light"
+ },
+ {
+  "name": "6 the mini bar writes the variant",
+  "file": "stmt/page.js",
+  "find": "tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))",
+  "replace": "tx.appendChild(el('span','amb-mini__sub',(pvar(o.product)?pvar(o.product)+DOT:'')+miniWhen(lastMoved(o))"
+ },
+ {
+  "name": "7 Salt Admin's word is the book id",
+  "file": "stmt/owner.js",
+  "find": "f=pfam(k), v=pvar(k); if(Object.prototype",
+  "replace": "f=k, v=''; if(Object.prototype"
+ },
+ {
+  "name": "7 a Desk sentence keeps the variant's Desk name",
+  "file": "stmt/owner.js",
+  "find": "    return noVariant(text).replace(BOOKS,",
+  "replace": "    return String(text==null?'':text).replace(BOOKS,"
+ },
+ {
+  "name": "8 the Desk counts every book for a hue",
+  "file": "master/salt_command.html",
+  "find": "function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+1;",
+  "replace": "function prodKind(pr){const n=PROD_ORDER.indexOf(pr)+1;"
+ },
+ {
+  "name": "9 a variant goes last in PROD_ORDER",
+  "file": "tools/product.mjs",
+  "find": "  if (of) b.PROD_ORDER.splice(b.PROD_ORDER.indexOf(familyOf(b, of).filter((p) => p !== id).pop()) + 1, 0, id);\n  else b.PROD_ORDER.push(id);",
+  "replace": "  b.PROD_ORDER.push(id);"
+ },
+ {
+  "name": "9 a family's first book is removed under its variant",
+  "file": "tools/product.mjs",
+  "find": "  if (kin.length) die(",
+  "replace": "  if (false) die("
+ },
+ {
+  "name": "9 put leaves the family's names",
+  "file": "tools/book-open.mjs",
+  "find": "  if (reg.kin) for (const [q, f] of Object.entries(reg.kin)) {",
+  "replace": "  if (false) for (const [q, f] of Object.entries(reg.kin || {})) {"
+ },
+ {
+  "name": "6 an order's spoken name drops the variant",
+  "file": "stmt/page.js",
+  "find": "function Bq(product,q,u){ return function(L){ var v=pvar(product), w=unitsOf(q,u,L); return v?v+', '+w:w; }; }",
+  "replace": "function Bq(product,q,u){ return function(L){ return unitsOf(q,u,L); }; }"
+ },
+ {
+  "name": "9 take opens a variant whose family is unnamed",
+  "file": "tools/book-open.mjs",
+  "find": "  if (fam && fam !== id && !(book.PRODUCTS[fam] && book.PRODUCTS[fam].family === fam))",
+  "replace": "  if (false)"
+ },
+ {
+  "name": "9 a variant's name may be any words",
+  "file": "tools/product.mjs",
+  "find": "const VARIANT = /^[A-Za-z0-9]{1,5} [0-9][0-9.,]{0,3}$/;",
+  "replace": "const VARIANT = /^[A-Za-z0-9][A-Za-z0-9 ]{0,18}[A-Za-z0-9]$/;"
+ },
+ {
+  "name": "3 a variant's name outgrows its element",
+  "file": "stmt/page.js",
+  "find": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jelly 100\" };",
+  "replace": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jellys 100\" };"
+ },
+ {
+  "name": "6 the twins draw apart",
+  "file": "stmt/page.js",
+  "find": "x.setAttribute('aria-hidden','true'); x.setAttribute('data-shape',pshape(product)+',');",
+  "replace": "x.setAttribute('data-shape',pshape(product)+',');"
+ },
+ {
+  "name": "6 an order's band tells a reader no comma",
+  "file": "stmt/page.js",
+  "find": "w.appendChild(el('span','sr',pshape(product)+(pvar(product)?',':'')+' '+unitsOf(q,u)));",
+  "replace": "w.appendChild(el('span','sr',pshape(product)+' '+unitsOf(q,u)));"
+ },
+ {
+  "name": "3 the server coin draws another shape",
+  "file": "stmt/page.js",
+  "find": "'</span><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"' + (PSYM[k] || RING)",
+  "replace": "'</span><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"' + RING"
+ },
+ {
+  "name": "6 the Counter's coin draws no shape",
+  "file": "stmt/page.js",
+  "find": "if(v){ x.appendChild(svg); if(e.num)",
+  "replace": "if(v){ if(e.num)"
+ },
+ {
+  "name": "6b a sentence's variant has no superscript",
+  "file": "stmt/page.js",
+  "find": "if(e) into.appendChild(sup('sup',e.word));",
+  "replace": ""
+ },
+ {
+  "name": "6b a sentence's variant has no subscript",
+  "file": "stmt/page.js",
+  "find": "if(e&&e.num) into.appendChild(sup('sub',e.num));",
+  "replace": ""
+ },
+ {
+  "name": "6b a sentence's word and number are heard",
+  "file": "stmt/page.js",
+  "find": "s.setAttribute('aria-hidden','true'); return s;",
+  "replace": "return s;"
+ },
+ {
+  "name": "6b a sentence's reader hears no variant",
+  "file": "stmt/page.js",
+  "find": "into.appendChild(el('span','sr',shapeWord(product)+(v?' '+v+',':'')));",
+  "replace": "into.appendChild(el('span','sr',shapeWord(product)));"
+ },
+ {
+  "name": "6b the pay sheet's note writes the variant beside its mark",
+  "file": "stmt/page.js",
+  "find": "function markHtml(pr,px){ return pvMark(el('span'),pr,px).innerHTML; }",
+  "replace": "function markHtml(pr,px){ var w=el('span'), v=pvar(pr); w.appendChild(psym(pr,px)); w.appendChild(el('span','sr',shapeWord(pr))); if(v) w.appendChild(document.createTextNode(' '+v+',')); return w.innerHTML; }"
+ },
+ {
+  "name": "6b a reward line writes the variant beside its mark",
+  "file": "stmt/page.js",
+  "find": "var f=document.createDocumentFragment(); pvMark(f,product,px); f.appendChild(document.createTextNode(' '));",
+  "replace": "var f=document.createDocumentFragment(), v=pvar(product); f.appendChild(psym(product,px)); f.appendChild(el('span','sr',shapeWord(product))); f.appendChild(document.createTextNode(' '+(v?v+', ':'')));"
+ },
+ {
+  "name": "9 a variant's word may be six letters",
+  "file": "tools/product.mjs",
+  "find": "const VARIANT = /^[A-Za-z0-9]{1,5} [0-9][0-9.,]{0,3}$/;",
+  "replace": "const VARIANT = /^[A-Za-z0-9]{1,6} [0-9][0-9.,]{0,3}$/;"
+ },
+ {
+  "name": "9 a variant's word may be any width",
+  "file": "tools/product.mjs",
+  "find": "return n > 2750 ?",
+  "replace": "return n > 99999 ?"
+ },
+ {
+  "name": "9 a variant's width cap below White",
+  "file": "tools/product.mjs",
+  "find": "return n > 2750 ?",
+  "replace": "return n > 2700 ?"
+ },
+ {
+  "name": "9 a family of any shape takes variants",
+  "file": "tools/product.mjs",
+  "find": "return sh === \"Capsule\" ? null",
+  "replace": "return true ? null"
+ },
+ {
+  "name": "9 labelling never asks the shape",
+  "file": "tools/product.mjs",
+  "find": "if (familyShapeFault(a[i + 1])) die(familyShapeFault(a[i + 1])); ",
+  "replace": ""
+ }
+]

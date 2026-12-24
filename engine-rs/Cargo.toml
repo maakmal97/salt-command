@@ -1,0 +1,24 @@
+# engine-rs: THE PRICING ENGINE IN RUST (docs/plan-engine-rust.html). R0, the spike: one module, engine/pinned.mjs, through every
+# runtime. No dependency yet; R3 names the first (serde, serde_json, ryu-js, proptest for tests). The binary of record is built by
+# CI on Linux (tools/wasm.mjs, D6) and committed in pkg/ beside tools/wasm.lock.json.
+[package]
+name = "salt_engine"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[features]
+# R0 item 6 only: pads the binary with generated code to the expected size of the whole engine, for the page's compile test. Never shipped.
+pad = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false

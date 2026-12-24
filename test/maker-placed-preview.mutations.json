@@ -1,0 +1,104 @@
+[
+  {
+    "name": "a delivery charge is preset",
+    "file": "stmt/owner.js",
+    "find": "dsel.value=chip.value;\n",
+    "replace": "dsel.value='0';\n"
+  },
+  {
+    "name": "the Preview button is back",
+    "file": "stmt/owner.js",
+    "find": "qsay.setAttribute('role','status'); figs.appendChild(qsay); figs.appendChild(qfigs);",
+    "replace": "qsay.setAttribute('role','status'); figs.appendChild(qsay); figs.appendChild(qfigs); makerButton(card,['Preview','order.preview'],makerPlacedRead,false);"
+  },
+  {
+    "name": "opening the order reads nothing",
+    "file": "stmt/owner.js",
+    "find": "      if(quoteStart) quoteStart();\n",
+    "replace": "\n"
+  },
+  {
+    "name": "choosing a charge reads nothing",
+    "file": "stmt/owner.js",
+    "find": "makerPlacedInvalidate(); makerPlacedRead();\n          });\n          feeWrap=makerRow(form,'Delivery',dsel)",
+    "replace": "makerPlacedInvalidate();\n          });\n          feeWrap=makerRow(form,'Delivery',dsel)"
+  },
+  {
+    "name": "an edited total keeps Accept",
+    "file": "stmt/owner.js",
+    "find": "        total.addEventListener('input',makerPlacedInvalidate);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "a finished edit reads nothing",
+    "file": "stmt/owner.js",
+    "find": "        total.addEventListener('change',makerPlacedRead);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "a failed or in-flight read leaves Accept",
+    "file": "stmt/owner.js",
+    "find": "          var accept=card.querySelector('[data-accept]'); if(accept) accept.remove();\n          waitDraw(bad);",
+    "replace": "          waitDraw(bad);"
+  },
+  {
+    "name": "a failed read offers no second read",
+    "file": "stmt/owner.js",
+    "find": "            if(makerPlacedDelivery()!=null) makerButton(qfigs,['Read the figures again','order.reread'],makerPlacedRead,false);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "a raise is accepted",
+    "file": "stmt/owner.js",
+    "find": "(askOpen?'Offer them, ':yes?'Ask them, ':'Agree, ')",
+    "replace": "(askOpen?'Offer them, ':'Agree, ')"
+  },
+  {
+    "name": "Accept is not labelled with the delivery",
+    "file": "stmt/owner.js",
+    "find": "rmShort((+q.result.quote||0)+(+q.result.delivery||0))",
+    "replace": "rmShort(+q.result.quote||0)"
+  },
+  {
+    "name": "a sheet's later order asks for a charge",
+    "file": "stmt/owner.js",
+    "find": "var deliver=order.mode==='deliver'&&!follower;",
+    "replace": "var deliver=order.mode==='deliver';"
+  },
+  {
+    "name": "a retried Accept sends another body",
+    "file": "stmt/owner.js",
+    "find": "var body={total:s.total,delivery:s.delivery,qty:s.qty,mode:s.mode,hash:s.hash};",
+    "replace": "var body={total:s.total,delivery:s.delivery,qty:s.qty,mode:s.mode,hash:s.hash,again:Math.random()};"
+  },
+  {
+    "name": "a later line asks a charge once the first is agreed",
+    "file": "stmt/owner.js",
+    "find": "        var follower=order.mode==='deliver'&&group.length>1&&group[0].id!==order.id&&leadToday;",
+    "replace": "        var follower=group.length>1&&group.every(function(o){ return o.status==='placed'; })&&group[0].id!==order.id;"
+  },
+  {
+    "name": "a first line agreed another day still carries the charge",
+    "file": "stmt/owner.js",
+    "find": "&&group[0].id!==order.id&&leadToday;",
+    "replace": "&&group[0].id!==order.id;"
+  },
+  {
+    "name": "the sheet's lines are read off the open list",
+    "file": "stmt/owner.js",
+    "find": "        var group=((makerData&&makerData.orders)||[]).filter(function(o){ return order.sheet",
+    "replace": "        var group=open.filter(function(o){ return order.sheet"
+  },
+  {
+    "name": "the Floor tile reads no held figure",
+    "file": "stmt/owner.js",
+    "find": "held=heldMark&&typeof result.held.rm==='number'?result.held.rm:null;",
+    "replace": "held=null;"
+  },
+  {
+    "name": "the Floor tile is ember at his partner price",
+    "file": "stmt/owner.js",
+    "find": "else if(held!=null) tiles.appendChild(kpiTile(quote!=null&&quote>=held-0.004?'verdigris':'ember','Floor',rm(floor),",
+    "replace": "else if(held!=null) tiles.appendChild(kpiTile('ember','Floor',rm(floor),"
+  }
+]

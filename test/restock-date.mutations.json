@@ -1,0 +1,86 @@
+[
+ {
+  "name": "Restock date: not set carries no link to Salt Admin",
+  "file": "master/salt_command.html",
+  "find": "      out[out.length-1].admin=['needs','Set it on Salt Admin'];}",
+  "replace": "      }"
+ },
+ {
+  "name": "a row draws a Set again",
+  "file": "master/salt_command.html",
+  "find": "      +`</div>`;\n  }).join('')+'</div>'",
+  "replace": "      +`<button type=\"button\" class=\"amb-pill amb-pill--sm\" data-expset=\"${esc(p)}\">Set</button></div>`;\n  }).join('')+'</div>'"
+ },
+ {
+  "name": "the card's foot names no Salt Admin",
+  "file": "master/salt_command.html",
+  "find": "  }).join('')+'</div>'\n    +`<p class=\"amb-disclose__text expadmin\">A day is set or cleared on Salt Admin, under Needs you, Stock by book.</p><div class=\"dmt2\">${adminLink('needs','Set it on Salt Admin')}</div>`;",
+  "replace": "  }).join('')+'</div>';"
+ },
+ {
+  "name": "the foot's link goes to the approvals",
+  "file": "master/salt_command.html",
+  "find": "<div class=\"dmt2\">${adminLink('needs','Set it on Salt Admin')}</div>`;",
+  "replace": "${adminLink('orders/approve','Set it on Salt Admin')}`;"
+ },
+ {
+  "name": "a held day no longer says what customers read",
+  "file": "master/salt_command.html",
+  "find": ":'Customers read: More by '+dShow(d)+'.')",
+  "replace": ":'Set for '+dShow(d)+'.')"
+ },
+ {
+  "name": "the Desk posts a day again",
+  "file": "master/salt_command.html",
+  "find": "async function hushLoad(quiet){\n",
+  "replace": "async function expPost(p,clear){return fetch('expected',{method:'POST',headers:qHeaders(),body:JSON.stringify({product:p,on:null})});}\nasync function hushLoad(quiet){\n"
+ },
+ {
+  "name": "a redraw posts the day",
+  "file": "master/salt_command.html",
+  "find": "  const next=expLive(j.expected);\n",
+  "replace": "  const next=expLive(j.expected);fetch('expected',{method:'POST',headers:qHeaders(),body:'{}'});\n"
+ },
+ {
+  "name": "the row keeps a second column",
+  "file": "master/salt_command.html",
+  "find": ".desk .exprow { display: grid; grid-template-columns: minmax(0, 1fr); gap:",
+  "replace": ".desk .exprow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap:"
+ },
+ {
+  "name": "a passed day stays a day on the desk",
+  "file": "master/salt_command.html",
+  "find": "&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&v>=t)out[k]=v;return out;}",
+  "replace": "&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v))out[k]=v;return out;}"
+ },
+ {
+  "name": "the Counter's read keeps a passed day",
+  "file": "stmt/worker.js",
+  "find": "expected: expectedLive(await cur()) });",
+  "replace": "expected: await cur() });"
+ },
+ {
+  "name": "expectedLive keeps a passed day",
+  "file": "stmt/orders.js",
+  "find": "for (const [k, v] of Object.entries(cur && typeof cur === \"object\" ? cur : {})) if (typeof v === \"string\" && v >= today) next[k] = v;\n  return next;",
+  "replace": "for (const [k, v] of Object.entries(cur && typeof cur === \"object\" ? cur : {})) if (typeof v === \"string\") next[k] = v;\n  return next;"
+ },
+ {
+  "name": "coming back to the tab reads nothing",
+  "file": "master/salt_command.html",
+  "find": "document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudMode()&&saltWriteKey())expLoad(true);});",
+  "replace": ""
+ },
+ {
+  "name": "coming back reads with no write key",
+  "file": "master/salt_command.html",
+  "find": "if(!document.hidden&&cloudMode()&&saltWriteKey())expLoad(true);",
+  "replace": "if(!document.hidden&&cloudMode())expLoad(true);"
+ },
+ {
+  "name": "Item 4 step E1: the Desk's /expected sets the day again",
+  "file": "src/worker.js",
+  "find": "      if (m === \"POST\") return json({ ok: false, error: \"The restock day is set on Salt Admin.\", code: \"desk-read-only\" }, 405);",
+  "replace": "      if (m === \"POST\") { let b = {}; try { b = await request.json(); } catch { b = {}; } const r = await setExpected(env, b); return json(r.body, r.status); }"
+ }
+]

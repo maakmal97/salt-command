@@ -1,0 +1,86 @@
+[
+  {
+    "name": "G1 Partner in a glass card again",
+    "file": "stmt/owner.js",
+    "find": "var s=el('section','asec apart');",
+    "replace": "var s=el('section','asec apart salt-glass-card salt-glass-card--radius-lg');"
+  },
+  {
+    "name": "G1 Sign-ins a div again",
+    "file": "stmt/owner.js",
+    "find": "var sty=el('section','asec astory');",
+    "replace": "var sty=el('div','asec astory');"
+  },
+  {
+    "name": "G1 This customer in a glass card again",
+    "file": "stmt/owner.js",
+    "find": "var cust=el('section','asec acust'),",
+    "replace": "var cust=el('section','asec acust salt-glass-card'),"
+  },
+  {
+    "name": "G2 Loans headed by a copper eyebrow",
+    "file": "stmt/owner.js",
+    "find": "box.appendChild(el('h2','amb-section','Loans and reward'));",
+    "replace": "box.appendChild(el('h3','salt-eyebrow salt-eyebrow--copper','Loans and reward'));"
+  },
+  {
+    "name": "G2 Their % headed by a copper eyebrow",
+    "file": "stmt/owner.js",
+    "find": "s.appendChild(el('h2','amb-section',word));",
+    "replace": "s.appendChild(el('h3','salt-eyebrow salt-eyebrow--copper',word));"
+  },
+  {
+    "name": "G2 This customer's head a copper eyebrow",
+    "file": "stmt/owner.js",
+    "find": "var h=el('h2','amb-section ahead2',t);",
+    "replace": "var h=el('h3','salt-eyebrow salt-eyebrow--copper ahead2',t);"
+  },
+  {
+    "name": "G3 Make partner a ghost again",
+    "file": "stmt/owner.js",
+    "find": "    b.classList.add('apart__go');",
+    "replace": "    b.classList.add('apart__go'); b.classList.add('salt-ghost');"
+  },
+  {
+    "name": "a device's Sign out a ghost again",
+    "file": "stmt/owner.js",
+    "find": "so=aPill('Sign out','acct.device-signout',d.id,true,true);",
+    "replace": "so=ghost(['Sign out','acct.device-signout',d.id]);"
+  },
+  {
+    "name": "Remove as stale not in ember",
+    "file": "stmt/owner.js",
+    "find": "},function(){ at=null; },k[1]==='refundRemove');",
+    "replace": "},function(){ at=null; });"
+  },
+  {
+    "name": "a loan a ghost again",
+    "file": "stmt/owner.js",
+    "find": "go.classList.add('aloan'); go.setAttribute('data-loan', item.rid);",
+    "replace": "go.classList.add('aloan','salt-ghost'); go.setAttribute('data-loan', item.rid);"
+  },
+  {
+    "name": "the account's wrapper takes a place of its own",
+    "file": "stmt/statement-css.js",
+    "find": "#aopen, .oacct, .amore, #makerChatOpen { display: contents; }",
+    "replace": "#aopen, .amore, #makerChatOpen { display: contents; }"
+  },
+  {
+    "name": "a group keeps no gap",
+    "file": "stmt/statement-css.js",
+    "find": ".asec, .ahead, .agroup, .athreads { display: grid; gap: var(--amb-space-3);",
+    "replace": ".asec, .ahead, .agroup, .athreads { display: grid; gap: 0;"
+  },
+  {
+    "name": "the account is in columns again",
+    "file": "stmt/statement-css.js",
+    "find": ".apct__prev:empty { display: none; }",
+    "replace": ".apct__prev:empty { display: none; } .oacct { column-count: 2; }"
+  },
+  {
+    "name": "a device's line the long sentence again",
+    "file": "stmt/owner.js",
+    "find": "?'Kept since '+dayMon(d.at)+', used '+when(d.last)",
+    "replace": "?'Kept signed in since '+dayMon(d.at)+', last used '+when(d.last)+'.'"
+  }
+]

@@ -1,0 +1,578 @@
+[
+ {
+  "name": "a row has no book thumb",
+  "file": "stmt/owner.js",
+  "find": "if(f.tags[0]) open.appendChild(markThumb(f.tags[0],'md'));",
+  "replace": ""
+ },
+ {
+  "name": "a row names no one",
+  "file": "stmt/owner.js",
+  "find": "ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti);",
+  "replace": "ordTagNodes(f,ti);"
+ },
+ {
+  "name": "a waiting row is not copper",
+  "file": "stmt/owner.js",
+  "find": "f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';",
+  "replace": "f.subTone=owes&&f.late?'late':'';"
+ },
+ {
+  "name": "a row does not say a payment is sent",
+  "file": "stmt/owner.js",
+  "find": ":ordPays(o).length?'Says sent '+rmShort(sent):",
+  "replace": ":"
+ },
+ {
+  "name": "a row does not say a stage is rejected",
+  "file": "stmt/owner.js",
+  "find": ":o.again&&o.again.length?'Send again':",
+  "replace": ":"
+ },
+ {
+  "name": "a practice order is not marked",
+  "file": "stmt/owner.js",
+  "find": "f.why=o.test?'Practice':makerCashHeld",
+  "replace": "f.why=makerCashHeld"
+ },
+ {
+  "name": "a row shows no age",
+  "file": "stmt/owner.js",
+  "find": "f.age=st==='done'||st==='ended'?ordDay(e):ageOf(o.at);",
+  "replace": "f.age='';"
+ },
+ {
+  "name": "a row's figure leaves out the delivery",
+  "file": "stmt/owner.js",
+  "find": "f.total=(+o.total||0)+(+o.delivery||0); f.owed=Math.max(0,ordDue(o));",
+  "replace": "f.total=(+o.total||0); f.owed=Math.max(0,ordDue(o));"
+ },
+ {
+  "name": "a row says nothing of the units",
+  "file": "stmt/owner.js",
+  "find": "f.way=ordWayWord(o,st); f.units=units(o.qty);",
+  "replace": "f.way=ordWayWord(o,st);"
+ },
+ {
+  "name": "listing the orders previews each",
+  "file": "stmt/owner.js",
+  "find": "row=el('li','amb-row ordcard'), out=[row];\n    row.setAttribute('data-rowof',e.id);",
+  "replace": "row=el('li','amb-row ordcard'), out=[row];\n    row.setAttribute('data-rowof',e.id); refs('/all/maker/orders/'+encodeURIComponent(e.id)+'/preview',{}).catch(function(){});"
+ },
+ {
+  "name": "a closed order is not listed in any stage",
+  "file": "stmt/owner.js",
+  "find": "    if(!ordOpen(order)&&order.test) return '';\n    if(order.writtenOff)",
+  "replace": "    if(!ordOpen(order)) return '';\n    if(order.writtenOff)"
+ },
+ {
+  "name": "a row opens no card",
+  "file": "stmt/owner.js",
+  "find": "    ordOpened=id; drawOrderPane(); sweep();",
+  "replace": "    ordOpened=id; sweep();"
+ },
+ {
+  "name": "a card is added to the card before it",
+  "file": "stmt/owner.js",
+  "find": "    if(!root) return;\n    root.textContent=''; dirty.makerReview=false;\n    var e=ordOpened",
+  "replace": "    if(!root) return;\n    dirty.makerReview=false;\n    var e=ordOpened"
+ },
+ {
+  "name": "the row opened is not marked",
+  "file": "stmt/owner.js",
+  "find": "if((r.getAttribute('data-order')||r.getAttribute('data-rowof'))===ordOpened&&!r.classList.contains('oask')) r.setAttribute('aria-current','true'); else r.removeAttribute('aria-current'); });",
+  "replace": "r.removeAttribute('aria-current'); });"
+ },
+ {
+  "name": "the list is not set beside the card",
+  "file": "stmt/owner.js",
+  "find": "    if(split) split.classList.toggle('open', !!e);",
+  "replace": ""
+ },
+ {
+  "name": "the card has no reply",
+  "file": "stmt/owner.js",
+  "find": "      ordMessages(card,order);\n      /* plan 4: an agreed order's History",
+  "replace": "      /* plan 4: an agreed order's History"
+ },
+ {
+  "name": "Preview sends the total alone",
+  "file": "stmt/owner.js",
+  "find": "payload.delivery=delivery; ",
+  "replace": ""
+ },
+ {
+  "name": "the way back is gone",
+  "file": "stmt/owner.js",
+  "find": "    root.appendChild(ordBack('orders','All orders','order.back'));",
+  "replace": ""
+ },
+ {
+  "name": "Back leaves him nowhere",
+  "file": "stmt/owner.js",
+  "find": "[data-order=\"'+was+'\"]'); if(row&&row.focus) row.focus(); }catch(x){}",
+  "replace": "[data-order=\"'+was+'\"]'); }catch(x){}"
+ },
+ {
+  "name": "leaving the part or the place keeps the card",
+  "file": "stmt/owner.js",
+  "find": "    if(moved2&&(ordOpened||placeNow==='orders')){ ordOpened=null; drawOrderPane(); }",
+  "replace": ""
+ },
+ {
+  "name": "tapping the part he is in closes the card",
+  "file": "stmt/owner.js",
+  "find": "moved2=place!==placeNow||part!==partNow;",
+  "replace": "moved2=true;"
+ },
+ {
+  "name": "an order that left the part keeps its card",
+  "file": "stmt/owner.js",
+  "find": "    if(e&&!ordInPart(e)) e=null;\n",
+  "replace": ""
+ },
+ {
+  "name": "a read that finds the same draws again",
+  "file": "stmt/owner.js",
+  "find": "      if(!changed('review', reading)&&poll) return;",
+  "replace": "      changed('review', reading);"
+ },
+ {
+  "name": "the panes swap at 960px",
+  "file": "stmt/statement-css.js",
+  "find": "#oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord",
+  "replace": "#oSplit.open .ordrecord, #oSplit:not(.open) .ordqueue"
+ },
+ {
+  "name": "below 960px the card does not take the queue's place",
+  "file": "stmt/statement-css.js",
+  "find": "#oSplit.open .ordqueue, ",
+  "replace": ""
+ },
+ {
+  "name": "the split is not panes",
+  "file": "stmt/page.js",
+  "find": "<div id=\"oSplit\" class=\"amb-split amb-split--panes\"",
+  "replace": "<div id=\"oSplit\" class=\"amb-split\""
+ },
+ {
+  "name": "a question on an order is only FYI",
+  "file": "stmt/owner.js",
+  "find": "L.push(item('now','messages','Message','om:'+o.id,",
+  "replace": "L.push(item('watch','messages','Message','om:'+o.id,"
+ },
+ {
+  "name": "a question on an order is Pending, not To do",
+  "file": "stmt/owner.js",
+  "find": "L.push(item('now','messages','Message','om:'",
+  "replace": "L.push(item('soon','messages','Message','om:'"
+ },
+ {
+  "name": "a question on an order is not a Message",
+  "file": "stmt/owner.js",
+  "find": "L.push(item('now','messages','Message','om:'",
+  "replace": "L.push(item('now','orders','Order','om:'"
+ },
+ {
+  "name": "a practice order's question is counted",
+  "file": "stmt/owner.js",
+  "find": "why:'On their order.', practice:t,",
+  "replace": "why:'On their order.', practice:false,"
+ },
+ {
+  "name": "a question on a closed order is not asked of him",
+  "file": "stmt/owner.js",
+  "find": "    return !order.test&&(again||orderAsked(order));",
+  "replace": "    return !order.test&&again;"
+ },
+ {
+  "name": "a question on an open order does not wait on him",
+  "file": "stmt/owner.js",
+  "find": "||again||orderAsked(order);\n    return !order.test",
+  "replace": "||again;\n    return !order.test"
+ },
+ {
+  "name": "an answered question is still asked",
+  "file": "stmt/owner.js",
+  "find": "return !!(last&&last.by==='customer'&&!(order.quiet",
+  "replace": "return !!(last&&!(order.quiet"
+ },
+ {
+  "name": "a question he marked as needing no reply is still asked",
+  "file": "stmt/owner.js",
+  "find": "last.by==='customer'&&!(order.quiet&&String(order.quiet)>=String(last.at)));",
+  "replace": "last.by==='customer');"
+ },
+ {
+  "name": "Open does not open the order's card",
+  "file": "stmt/owner.js",
+  "find": "showPlace('orders',st,{fresh:true, push:true}); openOrder(id); }; }",
+  "replace": "showPlace('orders',st,{fresh:true, push:true}); }; }"
+ },
+ {
+  "name": "Open goes to the wrong part of Orders",
+  "file": "stmt/owner.js",
+  "find": "showPlace('orders',st,{fresh:true, push:true}); openOrder(id); }; }",
+  "replace": "showPlace('orders','done',{fresh:true, push:true}); openOrder(id); }; }"
+ },
+ {
+  "name": "the 30-second read goes on while an account is viewed as them",
+  "file": "stmt/owner.js",
+  "find": "    if(roster.hidden) return;\n",
+  "replace": ""
+ },
+ {
+  "name": "the 30-second read is silent on Needs you only",
+  "file": "stmt/owner.js",
+  "find": "    if(roster.hidden) return;\n",
+  "replace": "    if(roster.hidden&&placeNow==='needs') return;\n"
+ },
+ {
+  "name": "Vendors' dock button opens the wrong part",
+  "file": "stmt/owner.js",
+  "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors'){ showPlace('vendors','compare',{fresh:true,push:true}); return; } if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button opens the wrong part\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button, whose check now says the tap opens Vendors on its list"
+ },
+ {
+  "name": "Vendors' dock button opens nothing",
+  "file": "stmt/owner.js",
+  "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors') return; if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button opens nothing\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
+ },
+ {
+  "name": "Vendors' dock button is not marked where he is",
+  "file": "stmt/owner.js",
+  "find": "if(b.getAttribute('data-m')===placeNow&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page');",
+  "replace": "if(b.getAttribute('data-m')===placeNow&&b.getAttribute('data-m')!=='vendors'&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page');",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button is not marked where he is\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
+ },
+ {
+  "name": "Vendors' dock button is hidden on Orders",
+  "file": "stmt/owner.js",
+  "find": "else b.removeAttribute('aria-current'); });",
+  "replace": "else b.removeAttribute('aria-current'); if(b.getAttribute('data-m')==='vendors') b.hidden=placeNow==='orders'; });",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button is hidden on Orders\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
+ },
+ {
+  "name": "Vendors' dock button has no act",
+  "file": "stmt/page.js",
+  "find": "' data-act=\"nav.' + (p || m) + '\" aria-label=\"",
+  "replace": "(m === \"vendors\" ? ' data-x=\"nav.' : ' data-act=\"nav.') + (p || m) + '\" aria-label=\"",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button has no act\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at m === \"record\" changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button"
+ },
+ {
+  "name": "Vendors' dock button has no name",
+  "file": "stmt/page.js",
+  "find": "'\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'",
+  "replace": "'\" ' + (m === \"vendors\" ? \"\" : 'aria-label=\"' + w + '\" data-word=\"' + w + '\"') + '>'",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button has no name\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at m === \"record\" changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button. Vendors' tab carries a count, and the count's drawing (tabCount) names a tab from its data-word, so the button drawn with no name has no word either (with the label alone gone the count put it back, and nothing turned red)"
+ },
+ {
+  "name": "the stock count is not named",
+  "file": "stmt/owner.js",
+  "find": "countForm.appendChild(el('h3','amb-section','Stock count'));",
+  "replace": "countForm.appendChild(el('h3','amb-section','Count'));"
+ },
+ {
+  "name": "opening a form reads",
+  "file": "stmt/owner.js",
+  "find": "    fOpen=slug; sweep();\n",
+  "replace": "    fOpen=slug; sweep(); refs('/all/maker/inputs').catch(function(){});\n"
+ },
+ {
+  "name": "the owner's script names a variable the customer page names a function",
+  "file": "stmt/owner.js",
+  "find": "  var ordOpened=null, ordEntries={}, makerOpenOrders=[], ordFocus=null, ordMore={};",
+  "replace": "  var oOpen=null, ordOpened=null, ordEntries={}, makerOpenOrders=[], ordFocus=null, ordMore={};"
+ },
+ {
+  "name": "a row tap always takes him to the top",
+  "file": "stmt/owner.js",
+  "find": "      if(!ordPanes()) pageTop();\n      else if(card&&card.scrollIntoView) card.scrollIntoView({block:'nearest'});",
+  "replace": "      pageTop();"
+ },
+ {
+  "name": "the card is not brought into view from 860px",
+  "file": "stmt/owner.js",
+  "find": "\n      else if(card&&card.scrollIntoView) card.scrollIntoView({block:'nearest'});",
+  "replace": ""
+ },
+ {
+  "name": "a row tap scrolls the wrong way round",
+  "file": "stmt/owner.js",
+  "find": "if(!ordPanes()) pageTop();",
+  "replace": "if(ordPanes()) pageTop();"
+ },
+ {
+  "name": "the split never says it holds an order",
+  "file": "stmt/owner.js",
+  "find": "    if(split) split.classList.toggle('open', !!e);",
+  "replace": ""
+ },
+ {
+  "name": "the invitation stays beside an open order",
+  "file": "stmt/owner.js",
+  "find": "var none=document.getElementById('ordnone'); if(none) none.hidden=!!e;",
+  "replace": ""
+ },
+ {
+  "name": "a move's ask is never drawn",
+  "file": "stmt/owner.js",
+  "find": "out.push(ordAskNodes(e,o));",
+  "replace": ""
+ },
+ {
+  "name": "the owner's script names a customer function second in a var list",
+  "file": "stmt/owner.js",
+  "find": "  var placeNow='needs', partNow='', PARTS={}, fOpen=null, needPartLast='todo';",
+  "replace": "  var placeNow='needs', partNow='', PARTS={}, fOpen=null, needPartLast='todo', oFind=null;"
+ },
+ {
+  "name": "the owner's pay ways overwrite the customer's again",
+  "file": "stmt/owner.js",
+  "find": "  var HOW_IN={password:",
+  "replace": "  var HOW={password:"
+ },
+ {
+  "name": "the closed note counts only the closed orders with nothing else asked",
+  "file": "stmt/owner.js",
+  "find": "var shownN=entries.filter(function(e){ return e.stage===st; }).length;",
+  "replace": "var shownN=entries.filter(function(e){ return e.stage===st&&!e.waits; }).length;"
+ },
+ {
+  "name": "the closed note does not count an order that also waits on him",
+  "file": "stmt/owner.js",
+  "find": "        closedAll[stage]=(closedAll[stage]||0)+1;\n        if(!waits&&",
+  "replace": "        if(!waits&&"
+ },
+ {
+  "name": "The closed note leaves out an order written off on the book",
+  "file": "stmt/owner.js",
+  "find": "      else if(o.writtenOff) closedAll[stage]=(closedAll[stage]||0)+1;\n",
+  "replace": ""
+ },
+ {
+  "name": "the closed list drops an order that also waits on him",
+  "file": "stmt/owner.js",
+  "find": "if(!waits&&(settled[stage]=(settled[stage]||0)+1)>ordShown(stage)) return;",
+  "replace": "if((settled[stage]=(settled[stage]||0)+1)>ordShown(stage)) return;"
+ },
+ {
+  "name": "leaving the part keeps the form open",
+  "file": "stmt/owner.js",
+  "find": "    if(moved2) fOpen=null;\n",
+  "replace": ""
+ },
+ {
+  "name": "a count is doubled",
+  "file": "stmt/owner.js",
+  "find": "Object.prototype.hasOwnProperty.call(n,st)) n[st]++;",
+  "replace": "Object.prototype.hasOwnProperty.call(n,st)) n[st]+=2;"
+ },
+ {
+  "name": "an order stands in two stages",
+  "file": "stmt/owner.js",
+  "find": "    return 'orders.'+st;\n  }",
+  "replace": "    return 'orders.'+st+(orderWaits(order)?' orders.placed':'');\n  }"
+ },
+ {
+  "name": "the count includes practice orders",
+  "file": "stmt/owner.js",
+  "find": "var e=ordEntries[k]; if(e.order&&e.order.test) return;",
+  "replace": "var e=ordEntries[k];"
+ },
+ {
+  "name": "no count is drawn on To do",
+  "file": "stmt/owner.js",
+  "find": "if(c){ c.textContent=said?String(v):''; c.hidden=!said; }",
+  "replace": ""
+ },
+ {
+  "name": "from 960px an order opens by itself",
+  "file": "stmt/owner.js",
+  "find": "    if(!e) ordOpened=null;\n    if(split) split.classList.toggle('open', !!e);",
+  "replace": "    if(!e&&placeNow==='orders'){ var first=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(x){ return ordInPart(x); })[0]; if(first){ e=first; ordOpened=first.id; } }\n    if(!e) ordOpened=null;\n    if(split) split.classList.toggle('open', !!e);"
+ },
+ {
+  "name": "the floating placeholder returns",
+  "file": "stmt/owner.js",
+  "find": "    if(!e) return;\n    root.appendChild(ordBack(",
+  "replace": "    if(!e){ root.appendChild(el('p','rnone','Choose an order to see it here.')); return; }\n    root.appendChild(ordBack("
+ },
+ {
+  "name": "the repeated Orders heading returns",
+  "file": "stmt/page.js",
+  "find": "orders.ended\" role=\"region\" aria-label=\"Orders\">'",
+  "replace": "orders.ended\" aria-labelledby=\"makerReviewTitle\"><h2 id=\"makerReviewTitle\">Orders</h2>'"
+ },
+ {
+  "name": "a payment claim does not wait on him",
+  "file": "stmt/owner.js",
+  "find": "(order.payments||[]).some(function(p){ return p.claim==='waiting'; })",
+  "replace": "false"
+ },
+ {
+  "name": "why is not drawn in copper",
+  "file": "stmt/owner.js",
+  "find": "f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';",
+  "replace": "f.subTone='';"
+ },
+ {
+  "name": "a practice order carries a move",
+  "file": "stmt/owner.js",
+  "find": "    if(o.test) return '';\n",
+  "replace": ""
+ },
+ {
+  "name": "a reward offset is listed as a customer's",
+  "file": "stmt/owner.js",
+  "find": "kind=offer.associate===false?'customer':'reward'",
+  "replace": "kind=offer.associate===false?'reward':'customer'"
+ },
+ {
+  "name": "the offsets instruction paragraph returns",
+  "file": "stmt/owner.js",
+  "find": "parent.appendChild(offsets);",
+  "replace": "parent.appendChild(offsets);offsets.appendChild(el('p','msg','One unit off the oldest unpaid order of someone holding a reward.'));"
+ },
+ {
+  "name": "the offset button says Send the offset again",
+  "file": "stmt/owner.js",
+  "find": "makerButton(row._go,['Add','record.offset.send']",
+  "replace": "makerButton(row._go,['Send the offset','record.offset.send']"
+ },
+ {
+  "name": "Orders counts what waits on him, not the orders open",
+  "file": "stmt/owner.js",
+  "find": "    setCount('orders', ordOpenCount());",
+  "replace": "    setCount('orders', (makerData&&makerData.orders||[]).filter(function(o){ return !o.test&&ordWaits(o); }).length+waitingClaims().filter(function(c){ return !c.test; }).length);"
+ },
+ {
+  "name": "Ledger check leaves Orders' status row (the place head, the More group is split up)",
+  "file": "stmt/page.js",
+  "find": "(o.acts ? '<div class=\"amb-status__end\">'",
+  "replace": "(o.acts && o.live ? '<div class=\"amb-status__end\">'"
+ },
+ {
+  "name": "Ended is not in the Segment",
+  "file": "stmt/page.js",
+  "find": "const ADMIN_ORDER_STAGES = [\"todo\", \"open\", \"done\", \"ended\"];",
+  "replace": "const ADMIN_ORDER_STAGES = [\"todo\", \"open\", \"done\"];"
+ },
+ {
+  "name": "a row says the size twice",
+  "file": "stmt/owner.js",
+  "find": "ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti);",
+  "replace": "ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ti.appendChild(el('span',null,f.units)); ordTagNodes(f,ti);"
+ },
+ {
+  "name": "a placed row says to decide",
+  "file": "stmt/owner.js",
+  "find": "    return d?'Deliver':o.mode==='collect'?",
+  "replace": "    return o.status==='placed'?'To decide':d?'Deliver':o.mode==='collect'?"
+ },
+ {
+  "name": "a tap on Orders keeps the card open",
+  "file": "stmt/owner.js",
+  "find": "if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } ",
+  "replace": ""
+ },
+ {
+  "name": "a part is a pill again",
+  "file": "stmt/page.js",
+  "find": "class=\"amb-segment__opt\" data-part=\"' + k + '\" data-act=\"part.orders.",
+  "replace": "class=\"amb-pill\" data-part=\"' + k + '\" data-act=\"part.orders."
+ },
+ {
+  "name": "the move is not drawn",
+  "file": "stmt/owner.js",
+  "find": "if(!f.move) return null;",
+  "replace": "return null;"
+ },
+ {
+  "name": "a payment's move is Ready",
+  "file": "stmt/owner.js",
+  "find": "    if(ordPays(o).length) return 'Received';\n",
+  "replace": ""
+ },
+ {
+  "name": "the back pill is a plain button",
+  "file": "stmt/owner.js",
+  "find": "var b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback',act);",
+  "replace": "var b=aBtn('','aback',act);"
+ },
+ {
+  "name": "the rail's + comes back",
+  "file": "stmt/page.js",
+  "find": "adm\" data-mood=\"lagoon\">'",
+  "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" data-act=\"rail.add\" id=\"oAddRail\"></button>'"
+ },
+ {
+  "name": "the + comes back in an app bar",
+  "file": "stmt/page.js",
+  "find": "adm\" data-mood=\"lagoon\">'",
+  "replace": "adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"><span></span><div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-circle\" id=\"oAdd\" data-act=\"nav.add\" aria-label=\"Record an entry\"></button></div></div>'"
+ },
+ {
+  "name": "V3: the card has no units field",
+  "file": "stmt/owner.js",
+  "find": "['Units','order.qty']",
+  "replace": "['Units','order.units']"
+ },
+ {
+  "name": "V3: the card has no way field",
+  "file": "stmt/owner.js",
+  "find": "actOn(way,'order.mode')",
+  "replace": "actOn(way,'order.way')"
+ },
+ {
+  "name": "V3: the opening preview omits the units and way",
+  "file": "stmt/owner.js",
+  "find": "payload.qty=Number(quantity.value); payload.mode=termsMode;",
+  "replace": ""
+ },
+ {
+  "name": "leaving the place leaves the form open",
+  "file": "stmt/owner.js",
+  "find": "    if(moved2) fOpen=null;",
+  "replace": "    if(false) fOpen=null;"
+ },
+ {
+  "name": "the forms' sheet is not titled by its home's word",
+  "file": "stmt/owner.js",
+  "find": "if(box&&fOpen){ var tt=document.getElementById('mfT'); if(tt) tt.textContent=formTitle(fOpen); }",
+  "replace": ""
+ },
+ {
+  "name": "a form open is not the only one shown",
+  "file": "stmt/owner.js",
+  "find": "n.hidden=n.hasAttribute('data-form')?n.getAttribute('data-form')!==fOpen:n.getAttribute('data-formof')!==fOpen||!fOpen;",
+  "replace": "n.hidden=false;"
+ },
+ {
+  "name": "the old address of Record lands on Needs you",
+  "file": "stmt/owner.js",
+  "find": "record:['vendors',''], shop:['shop','']",
+  "replace": "record:['needs',''], shop:['shop','']"
+ },
+ {
+  "name": "opening a form that stands reads the forms again",
+  "file": "stmt/owner.js",
+  "find": "if(!box||box.hasAttribute('data-read')) return; box.setAttribute('data-read','');",
+  "replace": "if(!box) return; box.setAttribute('data-read','');"
+ },
+ {
+  "name": "Close gives focus back to nothing",
+  "file": "stmt/owner.js",
+  "find": "try{ if(fFrom&&fFrom.isConnected&&fFrom.focus) fFrom.focus(); }catch(x){} fFrom=null;",
+  "replace": "fFrom=null;"
+ },
+ {
+  "name": "a form opened keeps focus on the row behind the sheet",
+  "file": "stmt/owner.js",
+  "find": "try{ var box=document.getElementById('mfSheet'); if(box&&box.focus) box.focus({preventScroll:true}); }catch(x){}",
+  "replace": ""
+ }
+]

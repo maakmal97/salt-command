@@ -1,0 +1,47 @@
+/* design/desk/today.css: THE DESK'S LAYER OVER AMBIENT, TODAY. To do is Ambient's to-dos under section headings, Noticed Ambient's fold of folds, the queue box Ambient's notices
+   and rows. What stays here is only how the Desk's own pieces sit in those parts: tokens only, no colour named. */
+
+/* a severity's to-dos are rows on one card, in the page's column, which already carries the gutter. A row
+   is one button; what it opens stands under it, the row's whole width */
+.desk .acts.amb-list--card { margin-inline: 0; gap: 0; }
+.desk .acts > .amb-row { flex-wrap: wrap; }
+.desk .acts .amb-row__main { flex: 1 1 0; }
+/* a title is said whole: the row is the only place it stands (the review's M2) */
+.desk .acts .amb-row__title { display: block; }
+.desk .acts .amb-row__sub { display: block; }
+.desk .acts .acttap[aria-expanded="true"] .amb-row__more { transform: none; }
+.desk .acts .actmore { flex: 1 0 100%; display: grid; gap: var(--amb-space-2); padding: var(--amb-space-1) 0 var(--amb-space-3); }
+.desk #tdLede { margin-inline: 0; }
+/* Stock's call is still one to-do card in a stack (the review's M1): in the page's column, as tall as its row */
+.desk .acts.amb-stack { padding-inline: 0; }
+.desk .acts.amb-stack { grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr)); }
+.desk .acts > .amb-task { align-content: start; }
+.desk .sevh.amb-section { padding-inline: 0; }
+.desk .pscope { margin: var(--amb-space-2) 0 var(--amb-space-3); }
+
+/* an observation's head is a row: its state, its title taking the room, its money, how sure, then the chevron */
+.desk .obs > .obshd { gap: var(--amb-space-2) var(--amb-space-3); flex-wrap: nowrap; }
+.desk .obs > .obshd > .obst { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.desk .obs > .obshd > .obsm { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+.desk .obs > .obshd > .obsm.nil { color: var(--amb-ink-3); }
+.desk .obs > .obshd > .amb-chip { flex: none; }
+.desk .obs + .obs { border-top: 1px solid var(--amb-line); }
+.desk .obsl { display: grid; gap: var(--amb-space-2); padding-bottom: var(--amb-space-3); }
+.desk .obsb { display: grid; gap: var(--amb-space-2); padding-bottom: var(--amb-space-3); }
+.desk .obsevh { margin: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
+.desk .obsev > .amb-prose { padding-inline: 0; }
+.desk .obsact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); }
+.desk .obsact > .dsc { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.desk .obshush > .obshd > .obst { color: var(--amb-ink-2); }
+.desk .noticed > .obsl > .amb-tiles { padding-inline: 0; }
+
+/* the queue box: its rows carry no thumb, so the hairline runs from the row's own edge */
+.desk .qrows { margin: 0; padding: 0; list-style: none; }
+.desk .qrows > .amb-row { --amb-hairline-inset: 0px; gap: var(--amb-space-3); }
+.desk .qrows .amb-row__trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--amb-space-2); }
+.desk .qrows .amb-row__amount { font-variant-numeric: tabular-nums; }
+.desk #queueBox > * + *, .desk .qrecovery > * + * { margin-top: var(--amb-space-3); }
+.desk #queueBox > .amb-section { padding-inline: 0; }
+.desk .wbretain { margin-top: var(--amb-space-3); }
+/* the rules an item breaks stand as chips over why it matters */
+.desk .rchips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: var(--amb-space-1); }

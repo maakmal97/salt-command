@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a row draws no way",
+  "file": "stmt/owner.js",
+  "find": "ambBtn(b,true); tr.appendChild(b); li.insertBefore(tr, body);",
+  "replace": "ambBtn(b,true);"
+ }
+]

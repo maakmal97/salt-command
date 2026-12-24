@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the row's title is not Ambient's",
+  "file": "stmt/owner.js",
+  "find": "title=el('span','amb-row__title'),\n      sub=",
+  "replace": "title=el('span','amb-row__titl'),\n      sub="
+ }
+]

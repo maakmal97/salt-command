@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the Sign-in group's group is renamed (the second red fix)",
+  "file": "stmt/owner.js",
+  "find": "var sign=aGroup('Sign-in','asign');",
+  "replace": "var sign=aGroup('Sign-in','asignx');"
+ }
+]

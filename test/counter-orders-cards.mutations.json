@@ -1,0 +1,230 @@
+[
+ {
+  "name": "Open counts every order",
+  "file": "stmt/page.js",
+  "find": "k==='open'?orders.filter(function(o){ return !oClosed(o); })",
+  "replace": "k==='open'?orders.slice()"
+ },
+ {
+  "name": "To pay counts every open order",
+  "file": "stmt/page.js",
+  "find": "k==='pay'?orders.filter(oOwes)",
+  "replace": "k==='pay'?orders.filter(function(o){ return !oClosed(o); })"
+ },
+ {
+  "name": "Done leaves out the ended orders",
+  "file": "stmt/page.js",
+  "find": "k==='done'?orders.filter(oClosed)",
+  "replace": "k==='done'?orders.filter(function(o){ return o.status==='done'; })"
+ },
+ {
+  "name": "the views row is no sliding tabs part (static markup)",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide otabs\" role=\"group\"",
+  "replace": "<div class=\"amb-segment amb-segment--tabs otabs\" role=\"group\""
+ },
+ {
+  "name": "every count is all of them",
+  "file": "stmt/page.js",
+  "find": "c=b.querySelector('.amb-segment__count'), v=String(n),",
+  "replace": "c=b.querySelector('.amb-segment__count'), v=String(orders.length),"
+ },
+ {
+  "name": "a tab shows every order",
+  "file": "stmt/page.js",
+  "find": "    var list=oOf(k);\n",
+  "replace": "    var list=orders.slice();\n"
+ },
+ {
+  "name": "the row has no name of its own",
+  "file": "stmt/page.js",
+  "find": "    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Bq(o.product,o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));\n",
+  "replace": ""
+ },
+ {
+  "name": "the row's name leaves out what it waits on",
+  "file": "stmt/page.js",
+  "find": "tw(why?'ord.cardAriaWhy':'ord.cardAria',",
+  "replace": "tw('ord.cardAria',"
+ },
+ {
+  "name": "the row is no button",
+  "file": "stmt/page.js",
+  "find": "    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,",
+  "replace": "    var b=hRow({tag:'li', attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,"
+ },
+ {
+  "name": "what it waits on is left out of the second line",
+  "file": "stmt/page.js",
+  "find": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,",
+  "replace": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:hSub(o,''),"
+ },
+ {
+  "name": "the figure is what is left to pay",
+  "file": "stmt/page.js",
+  "find": "      age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});\n    b.setAttribute('aria-label'",
+  "replace": "      age:oDay(o.at), amount:rm(oToPay(o))});\n    b.setAttribute('aria-label'"
+ },
+ {
+  "name": "a paid order says nothing",
+  "file": "stmt/page.js",
+  "find": "    if(pc>0.004&&pc>=owed-0.004) return tw('why.paidFull');\n",
+  "replace": ""
+ },
+ {
+  "name": "an ended order says nothing of money",
+  "file": "stmt/page.js",
+  "find": "    if(paid<=0.004&&(o.status==='declined'||o.status==='cancelled')) return tw('why.nothingPaid');\n",
+  "replace": ""
+ },
+ {
+  "name": "a tap on the row opens nothing",
+  "file": "stmt/page.js",
+  "find": "    b.addEventListener('click',function(){ oOpen(o.id); });\n    var out=b;",
+  "replace": "    var out=b;"
+ },
+ {
+  "name": "a product's word on the row",
+  "file": "stmt/page.js",
+  "find": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,",
+  "replace": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o))+' '+o.product+' ', sub:sub,"
+ },
+ {
+  "name": "no orders and no way on",
+  "file": "stmt/page.js",
+  "find": "||document.getElementById('oNew'); if(nb){",
+  "replace": "||document.getElementById('oNew'); if(false){"
+ },
+ {
+  "name": "the empty view loses its second sentence",
+  "file": "stmt/page.js",
+  "find": "tw('ord.empty.'+k+'.t')+'. '+tw('ord.empty.'+k+'.b')));",
+  "replace": "tw('ord.empty.'+k+'.t')));"
+ },
+ {
+  "name": "Done's way on is every order",
+  "file": "stmt/page.js",
+  "find": "var to=k==='done'?'open':'all';",
+  "replace": "var to='all';"
+ },
+ {
+  "name": "the place is not the system's panes",
+  "file": "stmt/page.js",
+  "find": "<div id=\"oPanes\" class=\"amb-split amb-split--panes\"></div>",
+  "replace": "<div id=\"oPanes\" class=\"amb-split\"></div>"
+ },
+ {
+  "name": "the list says nothing of what is to pay",
+  "file": "stmt/page.js",
+  "find": "    if(owing>0.004) box.appendChild(el('p','onote ocol__pay',tw('ord.col.toPay',{rm:rm(owing)})));\n",
+  "replace": ""
+ },
+ {
+  "name": "the earlier orders are not folded",
+  "file": "stmt/page.js",
+  "find": "      if(B.past.length) oFold(box,B.past,shown);\n      var ep=",
+  "replace": "      if(B.past.length) box.appendChild(oUl(B.past,shown));\n      var ep="
+ },
+ {
+  "name": "an order opens by itself on a desk",
+  "file": "stmt/page.js",
+  "find": "    return draft.oOpen||'';\n  }",
+  "replace": "    if(!draft.oOpen&&orders.length&&oWide()){ var B=oBuckets(); draft.oOpen=(B.needs[0]||B.open[0]||B.past[0]).id; }\n    return draft.oOpen||'';\n  }"
+ },
+ {
+  "name": "the status row names a roster code (it was the hero's line)",
+  "file": "stmt/page.js",
+  "find": "[].forEach.call(tabs.querySelectorAll('[data-whoname]'),function(x){ if(x.textContent!==user) x.textContent=user; });",
+  "replace": "[].forEach.call(tabs.querySelectorAll('[data-whoname]'),function(x){ x.textContent='CE5-SA'; });"
+ },
+ {
+  "name": "0.7.5 Orders is no place of the screen's",
+  "file": "stmt/page.js",
+  "find": "'<div id=\"pOrder\" class=\"amb-place\" hidden>",
+  "replace": "'<div id=\"pOrder\" hidden>"
+ },
+ {
+  "name": "0.7.5 the panes stand inside a box of their own",
+  "file": "stmt/page.js",
+  "find": "'<div id=\"pOrder\" class=\"amb-place\" hidden><div id=\"oPanes\" class=\"amb-split amb-split--panes\"></div></div>'",
+  "replace": "'<div id=\"pOrder\" class=\"amb-place\" hidden><div><div id=\"oPanes\" class=\"amb-split amb-split--panes\"></div></div></div>'"
+ },
+ {
+  "name": "the views wrap again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide otabs\" role=\"group\"",
+  "replace": "<div class=\"amb-segment amb-segment--wrap amb-segment--tabs amb-segment--slide otabs\" role=\"group\""
+ },
+ {
+  "name": "the views stand on every place",
+  "file": "stmt/page.js",
+  "find": "var h=tab!=='order'||(pOrder.classList.contains('o-open')&&!oWide());",
+  "replace": "var h=pOrder.classList.contains('o-open')&&!oWide();"
+ },
+ {
+  "name": "the views stand over an open order on a phone",
+  "file": "stmt/page.js",
+  "find": "var h=tab!=='order'||(pOrder.classList.contains('o-open')&&!oWide());",
+  "replace": "var h=tab!=='order';"
+ },
+ {
+  "name": "an app bar stands over the Counter's title again",
+  "file": "stmt/page.js",
+  "find": "data-mood=\"lagoon\" hidden>'\n    + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'",
+  "replace": "data-mood=\"lagoon\" hidden>'\n    + '<div class=\"amb-appbar\"><span></span></div><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'"
+ },
+ {
+  "name": "a dimmed view takes a tap",
+  "file": "stmt/page.js",
+  "find": "if(!b||b.getAttribute('aria-disabled')==='true') return;",
+  "replace": "if(!b) return;"
+ },
+ {
+  "name": "no view is dimmed",
+  "file": "stmt/page.js",
+  "find": "dim=k!=='all'&&!n;",
+  "replace": "dim=false;"
+ },
+ {
+  "name": "All is dimmed with none",
+  "file": "stmt/page.js",
+  "find": "dim=k!=='all'&&!n;",
+  "replace": "dim=!n;"
+ },
+ {
+  "name": "the counts stand still",
+  "file": "stmt/page.js",
+  "find": "if(c&&c.textContent!==v) c.textContent=v;",
+  "replace": ""
+ },
+ {
+  "name": "the pressed view stands still",
+  "file": "stmt/page.js",
+  "find": "if(b.getAttribute('aria-pressed')!==p) b.setAttribute('aria-pressed',p);",
+  "replace": ""
+ },
+ {
+  "name": "no view is pressed in the markup",
+  "file": "stmt/page.js",
+  "find": "data-otab=\"' + k + '\" aria-pressed=\"' + (i ? \"false\" : \"true\")",
+  "replace": "data-otab=\"' + k + '\" aria-pressed=\"' + \"false\""
+ },
+ {
+  "name": "the views have no name",
+  "file": "stmt/page.js",
+  "find": "+ wl(\"ord.tabs\") + ' hidden>'",
+  "replace": "+ ' hidden>'"
+ },
+ {
+  "name": "a tap on a view redraws nothing",
+  "file": "stmt/page.js",
+  "find": "draft.oTab=b.getAttribute('data-otab'); oDraw();",
+  "replace": "draft.oTab=b.getAttribute('data-otab');"
+ },
+ {
+  "name": "the empty list leaves the views unpainted",
+  "file": "stmt/page.js",
+  "find": "      oTabsPaint();\n      return box;\n    }\n    var B=oBuckets();",
+  "replace": "      return box;\n    }\n    var B=oBuckets();"
+ }
+]

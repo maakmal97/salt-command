@@ -1,0 +1,44 @@
+[
+  {
+    "name": "a locked account's way is Open, not Send",
+    "file": "stmt/owner.js",
+    "find": "word:'Locked', age:a.locked.until?'to '+hm(a.locked.until):'', act:'send'}",
+    "replace": "word:'Locked', age:a.locked.until?'to '+hm(a.locked.until):'', act:'open'}"
+  },
+  {
+    "name": "an owing account loses its Owed kind",
+    "file": "stmt/owner.js",
+    "find": "return {sev:late?'now':'soon', word:'Owed',",
+    "replace": "return {sev:late?'now':'soon', word:'Debt',"
+  },
+  {
+    "name": "a filter with no account is still offered",
+    "file": "stmt/owner.js",
+    "find": "if(k!=='all'&&!n) x.setAttribute('aria-disabled','true'); else x.removeAttribute('aria-disabled'); });",
+    "replace": "x.removeAttribute('aria-disabled'); });"
+  },
+  {
+    "name": "the resales count is not drawn",
+    "file": "stmt/owner.js",
+    "find": "r.onward?r.onward+(+r.onward===1?' onward sale':' onward sales'):''",
+    "replace": "''"
+  },
+  {
+    "name": "the card lists every party's loans",
+    "file": "stmt/owner.js",
+    "find": "return item.party===a.code; });",
+    "replace": "return true; });"
+  },
+  {
+    "name": "Repayment does not choose the loan",
+    "file": "stmt/owner.js",
+    "find": "if(pick){ pick.value=repayWant;",
+    "replace": "if(pick){"
+  },
+  {
+    "name": "B an account filter's choice is not an option of the menu (the place head)",
+    "file": "stmt/page.js",
+    "find": "class=\"amb-filter__opt' + (cls ? \" \" + cls : \"\") + '\" '",
+    "replace": "class=\"x' + (cls ? \" \" + cls : \"\") + '\" '"
+  }
+]

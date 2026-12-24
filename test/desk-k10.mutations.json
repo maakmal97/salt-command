@@ -1,0 +1,8 @@
+[
+ {"name": "a label in the markup is styled inline", "find": "<label class=\"dinflex dac dgap2\">From ${dateIn('mapFrom'", "replace": "<label class=\"dinflex dac dgap2\" style=\"gap:6px\">From ${dateIn('mapFrom'"},
+ {"name": "the script writes a style property", "find": "    t.classList.add('amb-table--stack');\n", "replace": "    t.classList.add('amb-table--stack');t.style.width='100%';\n"},
+ {"name": "wrapTables returns", "find": "function stackTables(){\n", "replace": "function wrapTables(){}\nfunction stackTables(){\n"},
+ {"name": "a table is left unstacked", "find": "    t.classList.add('amb-table--stack');\n", "replace": "\n"},
+ {"name": "the cells carry no label", "find": "if(!c.hasAttribute('data-label')&&heads[at])c.setAttribute('data-label',heads[at]);", "replace": ""},
+ {"name": "a drawn table carries a style attribute", "find": "    t.classList.add('amb-table--stack');\n", "replace": "    t.classList.add('amb-table--stack');t.setAttribute('style','margin:0');\n"}
+]

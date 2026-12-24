@@ -1,0 +1,38 @@
+[
+ {
+  "name": "the limit is not said",
+  "file": "stmt/page.js",
+  "find": "if(lim) lim.hidden=!(bsOn()&&openN()>=OMAX);",
+  "replace": "if(lim) lim.hidden=true;"
+ },
+ {
+  "name": "a sheet counts each order",
+  "file": "stmt/page.js",
+  "find": "  function openN(){ var k={}; oLive().forEach(function(o){ k[o.sheet||o.id]=1; }); return Object.keys(k).length; }",
+  "replace": "  function openN(){ return oLive().length; }"
+ },
+ {
+  "name": "the limit greys nothing",
+  "file": "stmt/page.js",
+  "find": "if(!(bsOf(k)>0)&&openN()>=OMAX){ sheetOpen(k,q,S.add); return; }",
+  "replace": "if(false){ sheetOpen(k,q,S.add); return; }"
+ },
+ {
+  "name": "the stepper carries the product",
+  "file": "stmt/page.js",
+  "find": "S.add.setAttribute('data-st','add');",
+  "replace": "S.add.setAttribute('data-st','add'); S.add.setAttribute('data-p',k);"
+ },
+ {
+  "name": "a size's row opens the sheet",
+  "file": "stmt/page.js",
+  "find": "if(tapTo) row.addEventListener('click',function(){ stepTo(p.product,+r.q,true); });",
+  "replace": "if(tapTo) row.addEventListener('click',function(){ sheetOpen(p.product,r.q,row); });"
+ },
+ {
+  "name": "the stepper under the gate",
+  "file": "stmt/page.js",
+  "find": "      if(tapTo) stepBox(p,pane);",
+  "replace": "      if(true) stepBox(p,pane);"
+ }
+]

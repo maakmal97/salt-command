@@ -1,0 +1,52 @@
+[
+ {
+  "name": "the Whiteboard's pricing family is called Pricing drift again",
+  "find": "lbl:'Margin movement', q:'margin moving under prices that are not'",
+  "replace": "lbl:'Pricing drift', q:'margin moving under prices that are not'"
+ },
+ {
+  "name": "the Network card heading is Price drift (K10, the style is a class)",
+  "find": "<h2 class=\"dmt4\">Their %</h2>",
+  "replace": "<h2 class=\"dmt4\">Price drift</h2>"
+ },
+ {
+  "name": "Salt Admin's % card is headed Price drift",
+  "file": "stmt/owner.js",
+  "find": "word=five?'Their price':'Their %';",
+  "replace": "word=five?'Their price':'Price drift';"
+ },
+ {
+  "name": "Salt Admin's Add ID group is headed Starting price drift",
+  "file": "stmt/owner.js",
+  "find": "['Starting %','record.add-id.drift'",
+  "replace": "['Starting price drift','record.add-id.drift'"
+ },
+ {
+  "name": "the Worker's refusal for a supplier talks of drift again",
+  "file": "src/maker-inputs.js",
+  "find": "\"A supplier has no % on the Median Price.\"",
+  "replace": "\"A supplier cannot hold customer drift.\""
+ },
+ {
+  "name": "the drafter skips a starting tier again",
+  "file": "src/drafter.js",
+  "find": "\"a starting % names no product\"",
+  "replace": "\"a starting tier names no product\""
+ },
+ {
+  "name": "the fold's count line says drift again",
+  "file": "engine/apply.mjs",
+  "find": "(book said ${r.was}, difference ${r.drift})",
+  "replace": "(book said ${r.was}, drift ${r.drift})"
+ },
+ {
+  "name": "the printed board card says drift again",
+  "find": "on salt the Median Price lifted by their %, set on Salt Admin",
+  "replace": "on salt the Median Price moved by their drift, set on Salt Admin"
+ },
+ {
+  "name": "Clients' Their % line says drift",
+  "find": "placed?'price or a % you set':'% you set'",
+  "replace": "placed?'price or a drift you set':'drift you set'"
+ }
+]

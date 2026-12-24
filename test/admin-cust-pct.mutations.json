@@ -1,0 +1,104 @@
+[
+  {
+    "name": "1 Their % on the account",
+    "file": "stmt/owner.js",
+    "find": "if(books.length&&(cat.driftCustomers||[]).indexOf(code)>=0) box.appendChild(pctSection(a, cat, books, partner));",
+    "replace": ""
+  },
+  {
+    "name": "1 the suggestion's why",
+    "file": "stmt/owner.js",
+    "find": "if(sug!=null&&card.why) L.foot(",
+    "replace": "if(false) L.foot("
+  },
+  {
+    "name": "1 Send off while unchanged",
+    "file": "stmt/owner.js",
+    "find": "sendB.textContent='Send '+pctWord(whole); sendB.disabled=whole===held;",
+    "replace": "sendB.textContent='Send '+pctWord(whole); sendB.disabled=false;"
+  },
+  {
+    "name": "a step is 5",
+    "file": "stmt/owner.js",
+    "find": "r.min=String(o.min); r.max=String(o.max); r.step=String(o.step||5);",
+    "replace": "r.min=String(o.min); r.max=String(o.max); r.step=String(o.step||10);"
+  },
+  {
+    "name": "the slider starts at the book's low end",
+    "file": "stmt/owner.js",
+    "find": "r.min=String(o.min); r.max=String(o.max); r.step=String(o.step||5);",
+    "replace": "r.min=String(o.min+5); r.max=String(o.max); r.step=String(o.step||5);"
+  },
+  {
+    "name": "2 the low end is the book's, not -30",
+    "file": "stmt/owner.js",
+    "find": "lim={min:typeof pbook.driftMin==='number'?pbook.driftMin:-30,",
+    "replace": "lim={min:-30,"
+  },
+  {
+    "name": "2 the preview at the new %",
+    "file": "stmt/owner.js",
+    "find": "var key=code+'/'+st.book+'/'+whole;",
+    "replace": "var key=code+'/'+st.book+'/'+held;"
+  },
+  {
+    "name": "3 the % as a fraction",
+    "file": "stmt/owner.js",
+    "find": "tier:Number((whole/100).toFixed(2)),unit:punit}, check=JSON.stringify(body);",
+    "replace": "tier:whole,unit:punit}, check=JSON.stringify(body);"
+  },
+  {
+    "name": "3 Use the suggestion fills it",
+    "file": "stmt/owner.js",
+    "find": "use.addEventListener('click', function(){ if(sug!=null){ st.pct[st.book]=sug; pctPaint(); } });",
+    "replace": ""
+  },
+  {
+    "name": "3 Set back to 0 sends a null",
+    "file": "stmt/owner.js",
+    "find": "var body={code:code,product:st.book,tier:null,unit:punit}, check=JSON.stringify(body);",
+    "replace": "var body={code:code,product:st.book,tier:0,unit:punit}, check=JSON.stringify(body);"
+  },
+  {
+    "name": "4 no Set back to 0 with nothing set",
+    "file": "stmt/owner.js",
+    "find": "    if(card.held){\n      var clr=aActBtn(",
+    "replace": "    if(true){\n      var clr=aActBtn("
+  },
+  {
+    "name": "5 This customer by code",
+    "file": "stmt/owner.js",
+    "find": "readingOf('customer-of', code, function(r){ paintCust(cust, r); });",
+    "replace": ""
+  },
+  {
+    "name": "5 the loyalty meter",
+    "file": "stmt/owner.js",
+    "find": "units, they see '+share+'%', share));",
+    "replace": "units, they see '+share+'%', 0));"
+  },
+  {
+    "name": "5 the reward by code",
+    "file": "stmt/owner.js",
+    "find": "readingOf('reward-of', code, function(r){ paintRwd(rwd, r); });",
+    "replace": ""
+  },
+  {
+    "name": "6 Make partner asks once",
+    "file": "stmt/owner.js",
+    "find": "if(!armed){ b.textContent='Tap again to confirm'; armed=setTimeout(function(){ armed=null; b.textContent='Make partner'; }",
+    "replace": "if(false){ b.textContent='Tap again to confirm'; armed=setTimeout(function(){ armed=null; b.textContent='Make partner'; }"
+  },
+  {
+    "name": "1 the account carries what prices it",
+    "file": "stmt/owner.js",
+    "find": "if(!none&&!a.test&&a.code){ var more=el('div','amore'); c.appendChild(more); acctMore(more, a); }",
+    "replace": ""
+  },
+  {
+    "name": "1 the figure said beside the slider",
+    "file": "stmt/owner.js",
+    "find": "box.say=function(whole,words){ var t=words!=null?words:say(whole); out.textContent=t;",
+    "replace": "box.say=function(whole,words){ var t=words!=null?words:say(whole); out.textContent='';"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "E1 a customer's row strips the space again with a lone backslash",
+    "file": "stmt/page.js",
+    "find": "w=w.slice(sw.length).replace(/^[,.\\\\s]+/,'');",
+    "replace": "w=w.slice(sw.length).replace(/^[,.\\s]+/,'');"
+  },
+  {
+    "name": "E3 the send sheet's style takes a lone backslash",
+    "file": "tools/stmt-send.mjs",
+    "find": ".bar input:focus{border-color:var(--salt-brass)}",
+    "replace": ".bar input:focus{border-color:var(--salt-brass)} .x\\:y{}"
+  },
+  {
+    "name": "E4 the resend line becomes a comment again",
+    "file": "stmt/owner.js",
+    "find": "/[/]inputs[/](targets|plan)$/.test(resent)?",
+    "replace": "/\\/inputs\\/(targets|plan)$/.test(resent)?"
+  },
+  {
+    "name": "E5 the customer's service worker takes a lone backslash",
+    "file": "stmt/sw.js",
+    "find": "function nw(k){ return W.en[k] || ''; }",
+    "replace": "function nw(k){ return W.en[k] || ''.replace(/\\s/,''); }"
+  },
+  {
+    "name": "E6 Salt Admin's service worker takes a lone backslash",
+    "file": "stmt/admin-sw.js",
+    "find": "self.addEventListener('install', function(){ self.skipWaiting(); });",
+    "replace": "self.addEventListener('install', function(){ self.skipWaiting(); /\\d/; });"
+  },
+  {
+    "name": "E7 the Counter's test shell takes a lone backslash",
+    "file": "stmt/testsurface.js",
+    "find": "  var W=__WORDS__, STATE=__STATE__, FRESH=__FRESH__, ARM=__ARM__, KEEP=__KEEP__;",
+    "replace": "  var W=__WORDS__, STATE=__STATE__, FRESH=__FRESH__, ARM=__ARM__, KEEP=__KEEP__, RX=/\\w/;"
+  },
+  {
+    "name": "E8 the test shim takes a lone backslash",
+    "file": "stmt/page.js",
+    "find": "    var real=window.fetch.bind(window), P='salt-test:', hooks=[], ch=null;",
+    "replace": "    var real=window.fetch.bind(window), P='salt-test:', hooks=[], ch=null, RX=/\\w/;"
+  }
+]

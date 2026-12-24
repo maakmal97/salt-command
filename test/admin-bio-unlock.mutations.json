@@ -1,0 +1,338 @@
+[
+ {
+  "name": "The row shows in a browser with no passkeys",
+  "file": "stmt/owner.js",
+  "find": "if(row) row.hidden=!(BIO_OK&&(bioCan||on));",
+  "replace": "if(row) row.hidden=false;"
+ },
+ {
+  "name": "Show names never asks the face",
+  "file": "stmt/owner.js",
+  "find": "    if(vaultSheetEl.hidden&&bioOpen(opener)) return;\n",
+  "replace": ""
+ },
+ {
+  "name": "The moved line is never said",
+  "file": "stmt/owner.js",
+  "find": "    if(bioMoved){ bioMoved=false; vaultSay.textContent=BIO_LINES.moved; }",
+  "replace": ""
+ },
+ {
+  "name": "The moved line is said every time",
+  "file": "stmt/owner.js",
+  "find": "if(bioMoved){ bioMoved=false; vaultSay",
+  "replace": "if(bioMoved){ vaultSay"
+ },
+ {
+  "name": "An old seal is not retired at load",
+  "file": "stmt/owner.js",
+  "find": "if(old){ bioRetire(old); bioMoved=true; }",
+  "replace": "if(old){ bioMoved=true; }"
+ },
+ {
+  "name": "An old passkey is not dropped",
+  "file": "stmt/owner.js",
+  "find": "function bioRetire(old){ bioClear(); bioDrop(old.c);",
+  "replace": "function bioRetire(old){ bioClear();"
+ },
+ {
+  "name": "An old share is not dropped from the Worker",
+  "file": "stmt/owner.js",
+  "find": " if(old.v===2) bioRemove({id:old.c}); }",
+  "replace": " }"
+ },
+ {
+  "name": "The Worker is asked to drop a share v 1 never had",
+  "file": "stmt/owner.js",
+  "find": "if(old.v===2) bioRemove({id:old.c});",
+  "replace": "bioRemove({id:old.c});"
+ },
+ {
+  "name": "Forgetting a seal drops the Counter passkey",
+  "file": "stmt/owner.js",
+  "find": "function bioForget(rec){ bioClear(); bioPre=null; bioRemove({phone:rec.p}); }",
+  "replace": "function bioForget(rec){ bioClear(); bioPre=null; bioRemove({phone:rec.p}); bioDrop(rec.c); }"
+ },
+ {
+  "name": "Forgetting a seal leaves this phone's share on the Worker",
+  "file": "stmt/owner.js",
+  "find": "function bioForget(rec){ bioClear(); bioPre=null; bioRemove({phone:rec.p}); }",
+  "replace": "function bioForget(rec){ bioClear(); bioPre=null; }"
+ },
+ {
+  "name": "The save's challenge names no Counter passkeys",
+  "file": "stmt/owner.js",
+  "find": "refs('/all/bio/challenge',{counter:true})",
+  "replace": "refs('/all/bio/challenge',{})"
+ },
+ {
+  "name": "Turning it on fetches nothing ahead",
+  "file": "stmt/owner.js",
+  "find": "    if(!(bioLink&&Date.now()-bioLink.at<BIO_PRE_MS)) bioLinkFetch().catch(function(){});\n",
+  "replace": ""
+ },
+ {
+  "name": "Save fetches nothing at the tap",
+  "file": "stmt/owner.js",
+  "find": "if(!L){ try{ L=await bioWithin(bioLinkFetch(),15000); bioLink=null; }catch(e){ refusal(vaultSay,e,'Not saved. '); return; } }",
+  "replace": ""
+ },
+ {
+  "name": "An account with no Counter passkey is asked anyway",
+  "file": "stmt/owner.js",
+  "find": "if(!L.ids.length){ vaultSay.textContent=bioNoPk(L.code); return; }",
+  "replace": ""
+ },
+ {
+  "name": "The account with no passkey is not named by its code",
+  "file": "stmt/owner.js",
+  "find": "function bioNoPk(code){ return (code||'Your admin account')+' has no passkey",
+  "replace": "function bioNoPk(code){ return 'Your admin account has no passkey"
+ },
+ {
+  "name": "Save offers one Counter passkey alone",
+  "file": "stmt/owner.js",
+  "find": "allowCredentials:ids.map(",
+  "replace": "allowCredentials:ids.slice(0,1).map("
+ },
+ {
+  "name": "The face or the finger is not required",
+  "file": "stmt/owner.js",
+  "find": "userVerification:'required', timeout:60000, allowCredentials",
+  "replace": "userVerification:'preferred', timeout:60000, allowCredentials"
+ },
+ {
+  "name": "Save turned down drops its unspent challenge",
+  "file": "stmt/owner.js",
+  "find": "bioLink=L;   /* never sent",
+  "replace": "bioLink=null;   /* never sent"
+ },
+ {
+  "name": "Save turned down says nothing",
+  "file": "stmt/owner.js",
+  "find": "else vaultSay.textContent=BIO_LINES.down;",
+  "replace": "else vaultSay.textContent='';"
+ },
+ {
+  "name": "The Sheet closed while the passkey is asked still links",
+  "file": "stmt/owner.js",
+  "find": "      if(bioHeld!==held){ say(BIO_LINES.shut); return; }\n      var r=got.response",
+  "replace": "      var r=got.response"
+ },
+ {
+  "name": "The link carries the password",
+  "file": "stmt/owner.js",
+  "find": "var linking=refs('/all/bio/link',{challenge:L.ch,",
+  "replace": "var linking=refs('/all/bio/link',{pw:held, challenge:L.ch,"
+ },
+ {
+  "name": "The link signs another challenge",
+  "file": "stmt/owner.js",
+  "find": "refs('/all/bio/link',{challenge:L.ch,",
+  "replace": "refs('/all/bio/link',{challenge:'Q'.repeat(43),"
+ },
+ {
+  "name": "An answer that names no phone is taken",
+  "file": "stmt/owner.js",
+  "find": "    if(phone&&(typeof j.phone!=='string'||!/^[A-Za-z0-9_-]{20,64}$/.test(j.phone))) throw refused('The answer named no phone.', j, 200);\n",
+  "replace": ""
+ },
+ {
+  "name": "An answer that carries no share is taken",
+  "file": "stmt/owner.js",
+  "find": "    if(!j||typeof j.share!=='string'||!j.share) throw refused('The answer carried no share.', j, 200);\n",
+  "replace": ""
+ },
+ {
+  "name": "The link is waited for without end",
+  "file": "stmt/owner.js",
+  "find": "j=await bioWithin(linking,15000);",
+  "replace": "j=await linking;"
+ },
+ {
+  "name": "This phone's half is not random",
+  "file": "stmt/owner.js",
+  "find": "half=crypto.getRandomValues(new Uint8Array(32));",
+  "replace": "half=new Uint8Array(32);"
+ },
+ {
+  "name": "The Sheet closed while the Worker links still seals",
+  "file": "stmt/owner.js",
+  "find": "      if(bioHeld!==held){ bioRemove({phone:filed}); filed=null; say(BIO_LINES.shut); return; }\n      localStorage.setItem",
+  "replace": "      localStorage.setItem"
+ },
+ {
+  "name": "A seal not kept leaves the share on the Worker",
+  "file": "stmt/owner.js",
+  "find": "catch(error){ if(filed) bioRemove({phone:filed}); vaultSay",
+  "replace": "catch(error){ vaultSay"
+ },
+ {
+  "name": "The seal keeps no phone token",
+  "file": "stmt/owner.js",
+  "find": "p:filed, h:b64e(half)",
+  "replace": "h:b64e(half)"
+ },
+ {
+  "name": "The seal is not bound to the passkey",
+  "file": "stmt/owner.js",
+  "find": "additionalData:bioAad(id)}, key, bioPad(held)",
+  "replace": "additionalData:new Uint8Array(0)}, key, bioPad(held)"
+ },
+ {
+  "name": "The password is sealed unpadded",
+  "file": "stmt/owner.js",
+  "find": "key, bioPad(held));",
+  "replace": "key, new TextEncoder().encode(held));"
+ },
+ {
+  "name": "A challenge fetched ahead is never used",
+  "file": "stmt/owner.js",
+  "find": "if(pre&&Date.now()-pre.at<BIO_PRE_MS) return",
+  "replace": "if(false) return"
+ },
+ {
+  "name": "A challenge fetched ahead is used however old",
+  "file": "stmt/owner.js",
+  "find": "if(pre&&Date.now()-pre.at<BIO_PRE_MS) return",
+  "replace": "if(pre) return"
+ },
+ {
+  "name": "A challenge is fetched while names are open",
+  "file": "stmt/owner.js",
+  "find": "if(!rec||makerVault||document.hidden",
+  "replace": "if(!rec||document.hidden"
+ },
+ {
+  "name": "Coming back fetches nothing ahead",
+  "file": "stmt/owner.js",
+  "find": "document.addEventListener('visibilitychange',function(){ if(!document.hidden) bioPrefetch(); });",
+  "replace": ""
+ },
+ {
+  "name": "An open that did not open fetches nothing ahead",
+  "file": "stmt/owner.js",
+  "find": "bioBusy=false; if(vaultBio) vaultBio.disabled=false; bioPrefetch(); });",
+  "replace": "bioBusy=false; if(vaultBio) vaultBio.disabled=false; });"
+ },
+ {
+  "name": "Lock fetches nothing ahead",
+  "file": "stmt/owner.js",
+  "find": "if(makerVault){ makerVaultLock(); bioPrefetch(); }",
+  "replace": "if(makerVault){ makerVaultLock(); }"
+ },
+ {
+  "name": "The open sends no phone token",
+  "file": "stmt/owner.js",
+  "find": "id:rec.c, phone:rec.p, clientData",
+  "replace": "id:rec.c, clientData"
+ },
+ {
+  "name": "A face answered as the page hid opens names behind it",
+  "file": "stmt/owner.js",
+  "find": "      if(document.hidden) return;   /* a face answered as the pag",
+  "replace": "      /* a face answered as the pag"
+ },
+ {
+  "name": "A phone linked moments ago is forgotten at once",
+  "file": "stmt/owner.js",
+  "find": "if(!(Date.now()-Date.parse(rec.at)>BIO_YOUNG_MS)){ bioFall('Not ready yet. Enter the password, or try face or fingerprint again in a minute.'); return; }",
+  "replace": ""
+ },
+ {
+  "name": "A phone the Worker no longer knows is kept",
+  "file": "stmt/owner.js",
+  "find": "          bioStale(rec); return;\n        }\n        if(e&&e.status===403&&code==='bioOwner')",
+  "replace": "          bioFall(''); return;\n        }\n        if(e&&e.status===403&&code==='bioOwner')"
+ },
+ {
+  "name": "A passkey no longer the owner's is kept",
+  "file": "stmt/owner.js",
+  "find": "if(e&&e.status===403&&code==='bioOwner'){ bioStale(rec); return; }",
+  "replace": ""
+ },
+ {
+  "name": "A seal that does not open is kept",
+  "file": "stmt/owner.js",
+  "find": "catch(e){ bioStale(rec); return; }\n      if(!vaultSheetEl.hidden)",
+  "replace": "catch(e){ bioFall(''); return; }\n      if(!vaultSheetEl.hidden)"
+ },
+ {
+  "name": "A password the vault refuses is kept",
+  "file": "stmt/owner.js",
+  "find": "if(error&&error.wrong){ bioStale(rec); return; }",
+  "replace": ""
+ },
+ {
+  "name": "A stale seal is not forgotten",
+  "file": "stmt/owner.js",
+  "find": "if(now&&now.c===rec.c&&now.p===rec.p) bioForget(rec);",
+  "replace": ""
+ },
+ {
+  "name": "The face turned down brings no Sheet",
+  "file": "stmt/owner.js",
+  "find": "if(e&&(e.name==='NotAllowedError'||e.name==='AbortError')){ if(!makerVault) bioFall(''); return; }",
+  "replace": "if(e&&(e.name==='NotAllowedError'||e.name==='AbortError')){ return; }"
+ },
+ {
+  "name": "Use face or fingerprint asks no passkey",
+  "file": "stmt/owner.js",
+  "find": "else if(!makerVault&&!bioOpen(vaultBack)) bioFall('');",
+  "replace": "else bioFall('');"
+ },
+ {
+  "name": "Off forgets nothing",
+  "file": "stmt/owner.js",
+  "find": "if(rec){ bioForget(rec); bioPaint();",
+  "replace": "if(rec){ bioPaint();"
+ },
+ {
+  "name": "A lock while the passkey is asked ends the save",
+  "file": "stmt/owner.js",
+  "find": "    if(lock&&bioBusy&&bioMode==='save'){ bioHidMid=true; return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "The Sheet offers no Use beside the password",
+  "file": "stmt/owner.js",
+  "find": "vaultBio.hidden=!(saving||(!bioMode&&has));",
+  "replace": "vaultBio.hidden=!saving;"
+ },
+ {
+  "name": "Turning it on says nothing of the Counter passkey",
+  "file": "stmt/owner.js",
+  "find": "if(vaultBasis) vaultBasis.textContent=bioMode==='setup'?BIO_LINES.setup:vaultBasisWords;",
+  "replace": "if(vaultBasis) vaultBasis.textContent=vaultBasisWords;"
+ },
+ {
+  "name": "A save the page hid during that fails keeps the password",
+  "file": "stmt/owner.js",
+  "find": "      if(bioMode==='save'&&(vaultSheetEl.hidden||bioHidMid)){ bioLetGo(); say(BIO_LINES.hid); }\n",
+  "replace": ""
+ },
+ {
+  "name": "A late link's share is left on the Worker",
+  "file": "stmt/owner.js",
+  "find": "        linking.then(function(a){ if(a&&typeof a.phone==='string'&&/^[A-Za-z0-9_-]{20,64}$/.test(a.phone)) bioRemove({phone:a.phone}); },function(){});\n",
+  "replace": ""
+ },
+ {
+  "name": "An open the Worker could not read forgets the seal",
+  "file": "stmt/owner.js",
+  "find": "if(e&&e.status===403&&code==='bioOwner'){ bioStale(rec); return; }",
+  "replace": "if(e&&(e.status===403&&code==='bioOwner'||e.status===503)){ bioStale(rec); return; }"
+ },
+ {
+  "name": "The account with no passkey is told to tap Save again",
+  "file": "stmt/owner.js",
+  "find": "then turn Face or fingerprint on again here.'; }",
+  "replace": "then tap Save face or fingerprint again.'; }"
+ },
+ {
+  "name": "A save the Sheet was opened again during keeps the password",
+  "file": "stmt/owner.js",
+  "find": "{ bioHidMid=true; return; }",
+  "replace": "{ return; }"
+ }
+]

@@ -1,0 +1,416 @@
+[
+  {
+    "name": "A2 a body naming an id is taken",
+    "file": "stmt/photo.js",
+    "find": "  if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return { error: \"a photo is sent sealed, never by its id\", status: 400 };\n",
+    "replace": ""
+  },
+  {
+    "name": "A2 words beside his photo are taken",
+    "file": "stmt/photo.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"photo\" && k !== \"rid\")) return",
+    "replace": "if (Object.keys(body).some((k) => k !== \"photo\" && k !== \"rid\" && k !== \"message\")) return"
+  },
+  {
+    "name": "A2 a photo over the bound is answered as unreadable",
+    "file": "stmt/photo.js",
+    "find": "PHOTO_MAX < s.ct.length) return { error: \"the photo is too large\", status: 413 };",
+    "replace": "PHOTO_MAX < s.ct.length) return { error: \"the photo is too large\", status: 400 };"
+  },
+  {
+    "name": "A2 one wrap alone is taken",
+    "file": "stmt/photo.js",
+    "find": "s.to.length < 2 || s.to.length > PKEY_MAX + 1",
+    "replace": "s.to.length < 1 || s.to.length > PKEY_MAX + 1"
+  },
+  {
+    "name": "A2 a sixth wrap is taken",
+    "file": "stmt/photo.js",
+    "find": "s.to.length < 2 || s.to.length > PKEY_MAX + 1",
+    "replace": "s.to.length < 2 || s.to.length > PKEY_MAX + 2"
+  },
+  {
+    "name": "A2 two wraps of one phone are taken",
+    "file": "stmt/photo.js",
+    "find": "KID_RE.test(e.kid))) || kids.has(e.kid)) return false;",
+    "replace": "KID_RE.test(e.kid)))) return false;"
+  },
+  {
+    "name": "A2 no wrap of his is taken",
+    "file": "stmt/photo.js",
+    "find": "  return kids.has(\"his\");\n}",
+    "replace": "  return true;\n}"
+  },
+  {
+    "name": "A2 a wrap of another size is taken",
+    "file": "stmt/photo.js",
+    "find": "!b64n(e.wk, 64)) return false;",
+    "replace": "!b64n(e.wk, e.wk.length)) return false;"
+  },
+  {
+    "name": "A2 their own photo reads back as his",
+    "file": "stmt/photo.js",
+    "find": "return p && p.v === 2 ? p : null;",
+    "replace": "return p;"
+  },
+  {
+    "name": "A3 the kid is worked out over another point",
+    "file": "stmt/photo.js",
+    "find": "raw[0] = 4; raw.set(b64urlBytes(x), 1);",
+    "replace": "raw[0] = 0; raw.set(b64urlBytes(x), 1);"
+  },
+  {
+    "name": "A3 a private part is taken",
+    "file": "stmt/photo.js",
+    "find": "if (!only(key, [\"kty\", \"crv\", \"x\", \"y\"])",
+    "replace": "if (!only(key, [\"kty\", \"crv\", \"x\", \"y\", \"d\"])"
+  },
+  {
+    "name": "A3 a point off the curve is taken",
+    "file": "stmt/photo.js",
+    "find": "  catch (e) { return Object.assign(refusal(\"photoKeyBad\"), { status: 400 }); }\n  return null;",
+    "replace": "  catch (e) { }\n  return null;"
+  },
+  {
+    "name": "A3 a key filed within the day is written again",
+    "file": "stmt/photo.js",
+    "find": "if (had && now - Date.parse(had.at) < 86400000) return { kid };",
+    "replace": "if (had && now - Date.parse(had.at) < 0) return { kid };"
+  },
+  {
+    "name": "A3 the oldest is kept past four",
+    "file": "stmt/photo.js",
+    "find": "at: new Date(now).toISOString() }]).slice(-PKEY_MAX);",
+    "replace": "at: new Date(now).toISOString() }]).slice(0, PKEY_MAX);"
+  },
+  {
+    "name": "A3 a key is kept 30 days",
+    "file": "stmt/photo.js",
+    "find": "export const PKEY_TTL = 400 * 86400;",
+    "replace": "export const PKEY_TTL = 30 * 86400;"
+  },
+  {
+    "name": "A3 five keys are kept",
+    "file": "stmt/photo.js",
+    "find": "export const PKEY_MAX = 4;",
+    "replace": "export const PKEY_MAX = 5;"
+  },
+  {
+    "name": "A1 words beside his photo on an order are taken",
+    "file": "stmt/orders.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\")) return PIC_ALONE;",
+    "replace": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\" && k !== \"message\")) return PIC_ALONE;"
+  },
+  {
+    "name": "A1 a quote beside his photo on their chat is taken",
+    "file": "stmt/orders.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\" && k !== \"rid\")) return PIC_ALONE;",
+    "replace": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\" && k !== \"rid\" && k !== \"re\")) return PIC_ALONE;"
+  },
+  {
+    "name": "A1 his line on their chat drops the id",
+    "file": "stmt/orders.js",
+    "find": "by: \"desk\", text: picText(pic), u: String(u || (thread && thread.u) || \"\") }, picOn(pic)) };",
+    "replace": "by: \"desk\", text: picText(pic), u: String(u || (thread && thread.u) || \"\") }) };"
+  },
+  {
+    "name": "A1 his line on an order drops the id",
+    "file": "stmt/orders.js",
+    "find": "return { ev: Object.assign({ kind: \"say\", at, by: \"desk\", text: picText(pic) }, picOn(pic)) };",
+    "replace": "return { ev: Object.assign({ kind: \"say\", at, by: \"desk\", text: picText(pic) }) };"
+  },
+  {
+    "name": "A4b his photo line deleted on their chat names no photo",
+    "file": "stmt/orders.js",
+    "find": "push: r.wake ? await wakeCustomer(env, u, r.wake) : null }, r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "push: r.wake ? await wakeCustomer(env, u, r.wake) : null });"
+  },
+  {
+    "name": "A4c his photo line deleted on an order names no photo",
+    "file": "stmt/orders.js",
+    "find": "const unpic = Object.assign(r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "const unpic = {};"
+  },
+  {
+    "name": "A4d a practice account is sent his photo on their chat",
+    "file": "stmt/maker.js",
+    "find": "        if (isTest(op.u)) return json({ ok: false, error: \"A practice account is sent no photo.\" }, 400);\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 his photo on their chat is never filed",
+    "file": "stmt/maker.js",
+    "find": "const filed = result && result.ok ? await keepPhotosOut(env, op.u, ph, result.thread) : false;",
+    "replace": "const filed = false;"
+  },
+  {
+    "name": "A4c his photo on an order is never filed",
+    "file": "stmt/maker.js",
+    "find": "if (photo && moved && moved.ok && (await keepPhotosOut(env, order.u, photo, moved.order)) === null)",
+    "replace": "if (photo && moved && moved.ok && false)"
+  },
+  {
+    "name": "A4c another photo under the same request id is the same move",
+    "file": "stmt/maker.js",
+    "find": "return kept.pic === body.pic && kept.doc === body.doc && kept.aud === body.aud\n    && Object.keys(kept).length === 1 + (kept.doc !== undefined ? 1 : 0) + (kept.aud !== undefined ? 1 : 0)\n    && Object.keys(body).length === 1 + (body.doc !== undefined ? 1 : 0) + (body.aud !== undefined ? 1 : 0);",
+    "replace": "return true;"
+  },
+  {
+    "name": "A4 the Desk refuses his photo on their chat",
+    "file": "src/maker.js",
+    "find": "    if (body.pic !== undefined) return picAlone(body);",
+    "replace": "    if (body.pic !== undefined && false) return picAlone(body);"
+  },
+  {
+    "name": "A4c the Desk refuses his photo on an order",
+    "file": "src/maker.js",
+    "find": "if (action === \"move\" && body.pic !== undefined) return",
+    "replace": "if (action === \"move\" && body.pic !== undefined && false) return"
+  },
+  {
+    "name": "A4 the Desk drops the request id of his photo",
+    "file": "src/orders.js",
+    "find": "body: JSON.stringify(Object.assign(one ? { pic: body.pic } : { pics: ids.slice() }, doc !== undefined ? { doc } : {}, aud !== undefined ? { aud } : {}, body.rid !== undefined ? { rid: body.rid } : {}))",
+    "replace": "body: JSON.stringify(Object.assign(one ? { pic: body.pic } : { pics: ids.slice() }, doc !== undefined ? { doc } : {}, aud !== undefined ? { aud } : {}))"
+  },
+  {
+    "name": "A4d a practice account's key is filed",
+    "file": "stmt/worker.js",
+    "find": "r = isTest(u) ? (await keyBad(k)) || { kid: await kidOf(k.x, k.y) } : await fileKey(env, u, k);",
+    "replace": "r = await fileKey(env, u, k);"
+  },
+  {
+    "name": "A4b his photo line deleted on their chat keeps its picture",
+    "file": "stmt/worker.js",
+    "find": "/* chat step 4: his photo line deleted inside its minutes takes his picture with it (filed apart from theirs, so never one of theirs) */\n    if (!isTest(u) && (r.unpic || r.unpics)) await dropPhotosOut(env, u, r);   /* chat step 5: or each of his album's */",
+    "replace": "/* chat step 4: his photo line deleted inside its minutes takes his picture with it (filed apart from theirs, so never one of theirs) */"
+  },
+  {
+    "name": "A4c his photo line deleted on an order keeps its picture",
+    "file": "stmt/worker.js",
+    "find": "  if (!r.error && (r.unpic || r.unpics)) await dropPhotosOut(env, u, r);   /* chat step 4: his photo line deleted, his picture with it (step 5: or his album's) */\n",
+    "replace": ""
+  },
+  {
+    "name": "B5 their phone's private half can be taken out",
+    "file": "stmt/page.js",
+    "find": "generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']), j=",
+    "replace": "generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']), j="
+  },
+  {
+    "name": "B5 the key is filed on every open",
+    "file": "stmt/page.js",
+    "find": "var PK_DB='salt-photo-keys', PK_DAYS=7,",
+    "replace": "var PK_DB='salt-photo-keys', PK_DAYS=0,"
+  },
+  {
+    "name": "B5 a refused filing counts as filed",
+    "file": "stmt/page.js",
+    "find": "if(mine===ticket&&a.body&&a.body.ok&&a.body.kid===r.kid){ r.filed=Date.now();",
+    "replace": "if(mine===ticket&&a.body){ r.filed=Date.now();"
+  },
+  {
+    "name": "B6 another phone's wrap is opened",
+    "file": "stmt/page.js",
+    "find": "return !!e&&e.kid===r.kid; })[0]:null;",
+    "replace": "return !!e&&e.kid!=='his'; })[0]:null;"
+  },
+  {
+    "name": "B6 their phone opens his photo as their own",
+    "file": "stmt/page.js",
+    "find": "info:new TextEncoder().encode('salt-photo-out v1')},hk,{name:'AES-GCM',length:256},false,['decrypt']);",
+    "replace": "info:new TextEncoder().encode('salt-photo v1')},hk,{name:'AES-GCM',length:256},false,['decrypt']);"
+  },
+  {
+    "name": "B7 a photo gone is told as one that could not be opened",
+    "file": "stmt/page.js",
+    "find": "put({s:a.status===404?'gone':'bad'}); return;",
+    "replace": "put({s:'bad'}); return;"
+  },
+  {
+    "name": "B7 a moment-old line is said gone at once",
+    "file": "stmt/page.js",
+    "find": "if(a.status===404&&Date.now()-Date.parse(at)<PIC_FRESH&&tries<PIC_WAIT.length){",
+    "replace": "if(false&&a.status===404&&Date.now()-Date.parse(at)<PIC_FRESH&&tries<PIC_WAIT.length){"
+  },
+  {
+    "name": "B7 a photo gone offers no Open again",
+    "file": "stmt/page.js",
+    "find": "if(p.s==='bad'||(p.s==='gone'&&Date.now()-Date.parse(ln.m.at)<30*86400000)) return",
+    "replace": "if(p.s==='bad') return"
+  },
+  {
+    "name": "B6 their messages are not drawn again once the photo opens",
+    "file": "stmt/page.js",
+    "find": "function hisPicDraw(conv){ if(conv==='thread') thLines(true);",
+    "replace": "function hisPicDraw(conv){ if(conv==='thread') thLines();"
+  },
+  {
+    "name": "B6 the photo's words say it is from them",
+    "file": "stmt/page.js",
+    "find": "im.alt=tw('msg.picUs',{t:Dd(clock,at)}); if(p.w&&p.h){ im.width=p.w; im.height=p.h; } t.appendChild(im); return; }",
+    "replace": "im.alt=tw('msg.picFromUs'); if(p.w&&p.h){ im.width=p.w; im.height=p.h; } t.appendChild(im); return; }"
+  },
+  {
+    "name": "B7 a photo sealed to another phone wears no lock",
+    "file": "stmt/page.js",
+    "find": "ambIcon(p.s==='opening'||p.s==='other'?'lock':'image')",
+    "replace": "ambIcon('image')"
+  },
+  {
+    "name": "B6 the sheet's title is not Photo from us",
+    "file": "stmt/page.js",
+    "find": "h=el('h2','amb-sheet__title',tw('msg.picFromUs'))",
+    "replace": "h=el('h2','amb-sheet__title',tw('msg.picView'))"
+  },
+  {
+    "name": "B6 the sheet's close circle is named View",
+    "file": "stmt/page.js",
+    "find": "x.setAttribute('aria-label',tw('msg.picShut'));",
+    "replace": "x.setAttribute('aria-label',tw('msg.picView'));"
+  },
+  {
+    "name": "B6 his photo line offers no View",
+    "file": "stmt/page.js",
+    "find": "(ln.m.pics?picAlbumActs(ln):ln.m.pic&&ln.m.by==='desk'?[picHisAct(ln)]:[])",
+    "replace": "(ln.m.pics?picAlbumActs(ln):[])"
+  },
+  {
+    "name": "B7 a phone first used later is told it is gone",
+    "file": "stmt/words.js",
+    "find": "\"msg.picOther\": \"Photo sent to another phone\"",
+    "replace": "\"msg.picOther\": \"Photo no longer kept\""
+  },
+  {
+    "name": "C9 Add a photo stands with no key filed",
+    "file": "stmt/owner.js",
+    "find": "add.hidden=isTest||!chatPhotoCan(user)||",
+    "replace": "add.hidden=isTest||"
+  },
+  {
+    "name": "C9 a practice account's keys are read",
+    "file": "stmt/owner.js",
+    "find": "if(!isTest) chatKeysRead(user).then(",
+    "replace": "if(true) chatKeysRead(user).then("
+  },
+  {
+    "name": "C9 Add a photo stands after the box",
+    "file": "stmt/owner.js",
+    "find": "form.insertBefore(addAt,text);",
+    "replace": "form.appendChild(addAt);"
+  },
+  {
+    "name": "C10 Reply keeps a photo ready",
+    "file": "stmt/owner.js",
+    "find": "      chatPhotoDrop(draft);   /* chat step 4: Reply lets a photo ready go, since a photo goes alone */\n",
+    "replace": ""
+  },
+  {
+    "name": "C10 the circle does not take a photo away",
+    "file": "stmt/owner.js",
+    "find": "else if(draft.pic&&!draft.pending) chatPhotoDrop(draft); else draft.re=null;",
+    "replace": "else draft.re=null;"
+  },
+  {
+    "name": "C10 a photo let go keeps its small copy",
+    "file": "stmt/owner.js",
+    "find": "else if(p&&p.url) URL.revokeObjectURL(p.url); if(p&&p.album)",
+    "replace": "if(p&&p.album)"
+  },
+  {
+    "name": "C11 his photo is wrapped as a slip",
+    "file": "stmt/owner.js",
+    "find": "info:new TextEncoder().encode('salt-photo-out v1')},hk,{name:'AES-GCM',length:256},false,['encrypt']);",
+    "replace": "info:new TextEncoder().encode('salt-photo v1')},hk,{name:'AES-GCM',length:256},false,['encrypt']);"
+  },
+  {
+    "name": "C11 his photo carries no wrap of his",
+    "file": "stmt/owner.js",
+    "find": "return {kid:k.kid,x:k.x,y:k.y}; }).concat([{kid:'his',x:his.x,y:his.y}]);",
+    "replace": "return {kid:k.kid,x:k.x,y:k.y}; });"
+  },
+  {
+    "name": "C11 the words in the box are not sent after the photo",
+    "file": "stmt/owner.js",
+    "find": "if(makerThreadUser===user&&text.value.trim()){ if(id) await sendOrder(); else await makerChatSubmit(false); }",
+    "replace": ""
+  },
+  {
+    "name": "C11 a photo sent again goes under a new request id",
+    "file": "stmt/owner.js",
+    "find": ":{rid:p.rid, photo:p.sealed};",
+    "replace": ":{rid:mintRid(), photo:p.sealed};"
+  },
+  {
+    "name": "C11 a refused photo is let go",
+    "file": "stmt/owner.js",
+    "find": "if(done&&draft.pic===p) chatPhotoDrop(draft);",
+    "replace": "chatPhotoDrop(draft);"
+  },
+  {
+    "name": "C11 on an order the photo goes on their messages",
+    "file": "stmt/owner.js",
+    "find": "var p=draft.pic, id=chatOrder, done=false, said='';",
+    "replace": "var p=draft.pic, id=null, done=false, said='';"
+  },
+  {
+    "name": "C12 his photo line is named as theirs",
+    "file": "stmt/owner.js",
+    "find": "return (line.by==='desk'?'Your photo':'Photo from '+theirs)+', '+clock(line.at);",
+    "replace": "return ('Photo from '+theirs)+', '+clock(line.at);"
+  },
+  {
+    "name": "C12 his photo is opened as theirs",
+    "file": "stmt/owner.js",
+    "find": "var bytes=line.by==='desk'?await chatPhotoOpen(key,sealed):await makerSealedOpen(key,sealed,'salt-photo v1');",
+    "replace": "var bytes=await makerSealedOpen(key,sealed,'salt-photo v1');"
+  },
+  {
+    "name": "C12 his wrap is opened as a slip",
+    "file": "stmt/owner.js",
+    "find": "{epk:w.epk, iv:w.iv, ct:w.wk},'salt-photo-out v1');",
+    "replace": "{epk:w.epk, iv:w.iv, ct:w.wk},'salt-photo v1');"
+  },
+  {
+    "name": "A4e his photo is filed where theirs are",
+    "file": "stmt/photo.js",
+    "find": "  try { await env.STMT.put(opicKey(u, photo.id), photo.value, { expirationTtl: PHOTO_TTL }); return true; } catch (e) { return null; }",
+    "replace": "  try { await env.STMT.put(picKey(u, photo.id), photo.value, { expirationTtl: PHOTO_TTL }); return true; } catch (e) { return null; }"
+  },
+  {
+    "name": "A4e their page reads his photo where theirs are filed",
+    "file": "stmt/photo.js",
+    "find": "  try { p = await env.STMT.get(opicKey(u, id), \"json\"); } catch (e) { p = null; }",
+    "replace": "  try { p = await env.STMT.get(picKey(u, id), \"json\"); } catch (e) { p = null; }"
+  },
+  {
+    "name": "A4e a store refusal is told as a line not naming it",
+    "file": "stmt/photo.js",
+    "find": "expirationTtl: PHOTO_TTL }); return true; } catch (e) { return null; }",
+    "replace": "expirationTtl: PHOTO_TTL }); return true; } catch (e) { return false; }"
+  },
+  {
+    "name": "A4e his photo the store refused answers as sent",
+    "file": "stmt/maker.js",
+    "find": "        if (filed === null) return json({ ok: false, error: PHOTO_UNKEPT }, 503);\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 Salt Admin reads his photo where theirs are filed",
+    "file": "stmt/maker.js",
+    "find": "      const photo = env.STMT ? await readPhotoOut(env, op.u, op.id) : null;",
+    "replace": "      const photo = env.STMT ? await readPhoto(env, op.u, op.id) : null;"
+  },
+  {
+    "name": "C12 his photo is read where theirs are filed",
+    "file": "stmt/owner.js",
+    "find": "refs((line.by==='desk'?'/all/maker/opics/':'/all/maker/pics/')+u+'/'+id)",
+    "replace": "refs('/all/maker/pics/'+u+'/'+id)"
+  },
+  {
+    "name": "C11 their phones' keys are not read again as a photo is chosen",
+    "file": "stmt/owner.js",
+    "find": "      try{ await chatKeysRead(user); }finally{ draft.picBusy=false; }\n",
+    "replace": ""
+  }
+]

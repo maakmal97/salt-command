@@ -1,0 +1,7 @@
+[
+ {"name":"the Look row comes back to This device","file":"stmt/page.js","find":"'<div class=\"amb-settings adevice\"><ul class=\"amb-settings__list\">' + vaultRow()","replace":"'<div class=\"amb-settings adevice\"><ul class=\"amb-settings__list\"><li><div id=\"lookRow\"><button data-look=\"tide\" data-act=\"look.tide\">Tide</button></div></li>' + vaultRow()"},
+ {"name":"his page sets a theme","file":"stmt/owner.js","find":"  /* light and dark follow the device; nothing here asks for a look */","replace":"  document.documentElement.setAttribute('data-theme','dark');"},
+ {"name":"his page reads the look","file":"stmt/owner.js","find":"  /* light and dark follow the device; nothing here asks for a look */","replace":"  try{ localStorage.getItem('salt-look'); }catch(e){}"},
+ {"name":"the ended page is not at rest","file":"stmt/page.js","find":"'<div id=\"aEnded\" class=\"amb-shell\" data-mood=\"slate\" hidden>","replace":"'<div id=\"aEnded\" class=\"amb-shell\" data-mood=\"flare\" hidden>"},
+ {"name":"the ended page's pill loses its act","file":"stmt/page.js","find":"<a class=\"amb-pill\" href=\"/all\" data-act=\"ended.sign-in\">","replace":"<a class=\"amb-pill\" href=\"/all\">"}
+]

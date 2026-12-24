@@ -1,0 +1,386 @@
+[
+ {
+  "name": "a Desk row is a glass card again, not Ambient's approval",
+  "file": "stmt/owner.js",
+  "find": "el('article','amb-task apcard'+(pick==='r'",
+  "replace": "el('article','salt-glass-card apcard'+(pick==='r'"
+ },
+ {
+  "name": "the party leaves the card's head",
+  "file": "stmt/owner.js",
+  "find": "      head.appendChild(party);\n",
+  "replace": ""
+ },
+ {
+  "name": "the cost is worked out from the total, not read off the draft",
+  "file": "stmt/owner.js",
+  "find": "rm(typeof reading.cost==='object'?reading.cost.total:reading.cost)",
+  "replace": "rm(Number(reading.total||0)*0.5)"
+ },
+ {
+  "name": "the margin is not shown",
+  "file": "stmt/owner.js",
+  "find": "if(reading.margin) figs.push(",
+  "replace": "if(false) figs.push("
+ },
+ {
+  "name": "the drafter's reasoning leaves the card",
+  "file": "stmt/owner.js",
+  "find": "      if(d.reasoning) panel.appendChild(el('p','amb-task__text apreason',noBook(d.reasoning)));\n",
+  "replace": ""
+ },
+ {
+  "name": "the proposed row is open on the card",
+  "file": "stmt/owner.js",
+  "find": "var panel=el('div','rdet rdet--row apdet'); panel.hidden=true;",
+  "replace": "var panel=el('div','rdet rdet--row apdet'); panel.hidden=false;"
+ },
+ {
+  "name": "a trip's card lists none of the other rows",
+  "file": "stmt/owner.js",
+  "find": "        g.drafts.forEach(function(d){\n          if(tierSets(d).length)",
+  "replace": "        [g.lead].forEach(function(d){\n          if(tierSets(d).length)"
+ },
+ {
+  "name": "the page restates the task's padding",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
+  "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } .adm .apcard { padding: 16px; }"
+ },
+ {
+  "name": "the queue is open on arrival",
+  "file": "stmt/page.js",
+  "find": "<details id=\"makerQueue\" class=\"nfold\">",
+  "replace": "<details id=\"makerQueue\" class=\"nfold\" open>"
+ },
+ {
+  "name": "the queue is not a fold",
+  "file": "stmt/page.js",
+  "find": "<details id=\"makerQueue\" class=\"nfold\">",
+  "replace": "<details id=\"makerQueue\" class=\"maker-card\">"
+ },
+ {
+  "name": "the queue's count is not kept",
+  "file": "stmt/owner.js",
+  "find": "      if(counted) counted.textContent=String(held.length);\n",
+  "replace": ""
+ },
+ {
+  "name": "the queue's summary has no act of its own",
+  "file": "stmt/page.js",
+  "find": "<summary class=\"amb-section\" data-act=\"record.queue-toggle\">",
+  "replace": "<summary class=\"amb-section\">"
+ },
+ {
+  "name": "a redraw of the entries shuts the fold",
+  "file": "stmt/owner.js",
+  "find": "      queueRoot.textContent='';\n      var held=",
+  "replace": "      queueRoot.textContent=''; if(queueRoot.parentNode&&queueRoot.parentNode) queueRoot.parentNode.open=false;\n      var held="
+ },
+ {
+  "name": "an empty queue opens its fold",
+  "file": "stmt/owner.js",
+  "find": "if(!held.length&&!bad.length) queueRoot.appendChild(el('p','rnone','Nothing is waiting for the Desk.'));",
+  "replace": "if(!held.length&&!bad.length){ queueRoot.appendChild(el('p','rnone','Nothing is waiting for the Desk.')); queueRoot.parentNode.open=true; }"
+ },
+ {
+  "name": "the Sheet tells its no before the action's yes",
+  "file": "stmt/owner.js",
+  "find": "shut:function(){ Promise.resolve().then(function(){ resolve(false); }); },",
+  "replace": "shut:function(){ resolve(false); },"
+ },
+ {
+  "name": "the Sheet is never told it has come down",
+  "file": "stmt/page.js",
+  "find": "if(q.shut) q.shut();",
+  "replace": "/* shut not told */"
+ },
+ {
+  "name": "the action never answers yes",
+  "file": "stmt/owner.js",
+  "find": "yes:function(){ resolve(true); },",
+  "replace": "yes:function(){ },"
+ },
+ {
+  "name": "the Sheet forgets which control asked",
+  "file": "stmt/owner.js",
+  "find": "ynOpen({title:q.title, opener:opener, again:ynFind(key),",
+  "replace": "ynOpen({title:q.title, opener:null, again:ynFind(key),"
+ },
+ {
+  "name": "a control carries no key to be found by",
+  "file": "stmt/owner.js",
+  "find": "function ynTag(btn,key){ if(btn&&btn.setAttribute) btn.setAttribute('data-yn',key); return btn; }",
+  "replace": "function ynTag(btn,key){ return btn; }"
+ },
+ {
+  "name": "Withdraw server-held entry sends at once",
+  "file": "stmt/owner.js",
+  "find": "if(!entry.canWithdraw){ withdraw(); return; }",
+  "replace": "withdraw(); return;"
+ },
+ {
+  "name": "Finish server withdrawal asks",
+  "file": "stmt/owner.js",
+  "find": "if(!entry.canWithdraw){ withdraw(); return; }",
+  "replace": "if(false){ withdraw(); return; }"
+ },
+ {
+  "name": "the withdrawal loses its fingerprint",
+  "file": "stmt/owner.js",
+  "find": "+'/withdraw',{fingerprint:entry.fingerprint})",
+  "replace": "+'/withdraw',{})"
+ },
+ {
+  "name": "the withdrawal goes on a no",
+  "file": "stmt/owner.js",
+  "find": "go:'Withdraw entry', keep:'Keep it'})\n              .then(function(yes){ if(yes) withdraw(); });",
+  "replace": "go:'Withdraw entry', keep:'Keep it'})\n              .then(function(yes){ withdraw(); });"
+ },
+ {
+  "name": "the group order closes on a no",
+  "file": "stmt/owner.js",
+  "find": ".then(function(yes){ if(yes) closePool(); });",
+  "replace": ".then(function(yes){ closePool(); });"
+ },
+ {
+  "name": "Close again asks",
+  "file": "stmt/owner.js",
+  "find": "if(p.state!=='open'){ closePool(); return; }",
+  "replace": "if(false){ closePool(); return; }"
+ },
+ {
+  "name": "the notice is set on a no",
+  "file": "stmt/owner.js",
+  "find": "if(!yes||busy||needsRead) return;",
+  "replace": "if(busy||needsRead) return;"
+ },
+ {
+  "name": "the notice goes without its confirmed flag",
+  "file": "stmt/owner.js",
+  "find": "{lines:lines,confirmed:true}",
+  "replace": "{lines:lines}"
+ },
+ {
+  "name": "a twin is recorded without his yes",
+  "file": "stmt/owner.js",
+  "find": "if(!twin||!(await ownerAsk(send.button,'twin:'+what,{title:'Record this '+what+' again?', say:['You already recorded a '+what+' like this. Record it again as a separate one?'], go:'Record it again', keep:'Do not record', plain:true})))throw error;",
+  "replace": "if(!twin)throw error;"
+ },
+ {
+  "name": "the chat retry is cancelled on a no",
+  "file": "stmt/owner.js",
+  "find": "go:'Delete it', keep:'Keep it'}).then(function(yes){\n        if(!yes) return;\n",
+  "replace": "go:'Delete it', keep:'Keep it'}).then(function(yes){\n"
+ },
+ {
+  "name": "a lapse leaves the Sheet up",
+  "file": "stmt/owner.js",
+  "find": "    ynShut(true);   /* and so does a yes or no left open, as lapsed() and lock() take it, never left standing over the lapse screen */\n",
+  "replace": ""
+ },
+ {
+  "name": "a native confirm comes back, in code nothing here runs",
+  "file": "stmt/owner.js",
+  "find": "function ynTag(btn,key){ if(btn&&btn.setAttribute)",
+  "replace": "function ynTag(btn,key){ if(false) window.confirm('x'); if(btn&&btn.setAttribute)"
+ },
+ {
+  "name": "a trip is drawn again for each of its rows",
+  "file": "stmt/owner.js",
+  "find": "var t=tripOf(d), mt=moveTrip(d), k=t&&tripRows(d).length?'trip:'+t:",
+  "replace": "var t=tripOf(d), mt=moveTrip(d), k=false?'trip:'+t:"
+ },
+ {
+  "name": "the head is a control again",
+  "file": "stmt/owner.js",
+  "find": "head=el('div','amb-task__head apphead');",
+  "replace": "head=el('button','amb-task__head apphead');"
+ },
+ {
+  "name": "a committed or approved copy is listed as waiting for the Desk",
+  "file": "stmt/owner.js",
+  "find": "var held=(makerData.queue||[]).filter(function(e){ return e&&e.state!=='committed'&&e.state!=='approved'; })",
+  "replace": "var held=(makerData.queue||[])"
+ },
+ {
+  "name": "a refusal keeps no verb",
+  "file": "stmt/owner.js",
+  "find": "return 'Not taken: '+NOT_TAKEN[i][1];",
+  "replace": "return 'Not taken: '+w;"
+ },
+ {
+  "name": "the queue keeps its old title",
+  "file": "stmt/page.js",
+  "find": ">sent, waiting for the drafter</span>",
+  "replace": ">Sent, not yet drafted</span>"
+ },
+ {
+  "name": "Approve is quiet when chosen, not the filled pill",
+  "file": "stmt/owner.js",
+  "find": "el('button','amb-pill amb-pill--sm'+(pick==='a'?'':' amb-pill--quiet'),approveLabel(g))",
+  "replace": "el('button','amb-pill amb-pill--sm amb-pill--quiet',approveLabel(g))"
+ },
+ {
+  "name": "a chosen Reject lights no card",
+  "file": "stmt/owner.js",
+  "find": "(pick==='r'?' ap--r':pick==='a'?' ap--a':gone?' ap--r':'')",
+  "replace": "(pick==='r'||gone?' ap--a':pick==='a'?' ap--a':'')"
+ },
+ {
+  "name": "Approve is not pressed when chosen",
+  "file": "stmt/owner.js",
+  "find": "approve.setAttribute('aria-pressed',String(pick==='a'));",
+  "replace": "approve.setAttribute('aria-pressed','false');"
+ },
+ {
+  "name": "the choices stand outside the task's actions",
+  "file": "stmt/owner.js",
+  "find": "var acts=el('div','amb-task__acts apticks');",
+  "replace": "var acts=el('div','apticks');"
+ },
+ {
+  "name": "Details leaves the head",
+  "file": "stmt/owner.js",
+  "find": "head.appendChild(more);",
+  "replace": "card.appendChild(more);"
+ },
+ {
+  "name": "a tap on the card's body opens its detail",
+  "file": "stmt/owner.js",
+  "find": "head.appendChild(more);",
+  "replace": "card.addEventListener('click',function(){ panel.hidden=false; }); head.appendChild(more);"
+ },
+ {
+  "name": "Confirm sends on a no",
+  "file": "stmt/owner.js",
+  "find": "if(!yes||makerBusy) return;",
+  "replace": "if(makerBusy) return;"
+ },
+ {
+  "name": "Confirm sends rejects in approve",
+  "file": "stmt/owner.js",
+  "find": "{approve:ids(A), reject:ids(R)}",
+  "replace": "{approve:ids(A).concat(ids(R)), reject:[]}"
+ },
+ {
+  "name": "the Sheet lists no card to reject",
+  "file": "stmt/owner.js",
+  "find": "if(R.length){ extra.push(",
+  "replace": "if(false){ extra.push("
+ },
+ {
+  "name": "the Sheet's title does not count the cards",
+  "file": "stmt/owner.js",
+  "find": "'Decide '+n+(n===1?' card?':' cards?')",
+  "replace": "'Decide cards?'"
+ },
+ {
+  "name": "the Sheet's action does not count the cards",
+  "file": "stmt/owner.js",
+  "find": "go:'Confirm '+n, keep:'Not yet'",
+  "replace": "go:'Confirm', keep:'Not yet'"
+ },
+ {
+  "name": "a native confirm is asked before Confirm",
+  "file": "stmt/owner.js",
+  "find": "var n=A.length+R.length, extra=[];",
+  "replace": "var n=A.length+R.length, extra=[]; if(!window.confirm('Decide?')) return;"
+ },
+ {
+  "name": "the bar counts rejects as approves",
+  "file": "stmt/owner.js",
+  "find": "R.length?R.length+' to reject':''",
+  "replace": "R.length?R.length+' approve':''"
+ },
+ {
+  "name": "Clear lets nothing go",
+  "file": "stmt/owner.js",
+  "find": "clear.addEventListener('click',function(){ apPick={}; drawMaker(); });",
+  "replace": "clear.addEventListener('click',function(){ drawMaker(); });"
+ },
+ {
+  "name": "Approve all chooses nothing",
+  "file": "stmt/owner.js",
+  "find": "if(!apGone(g)) apPick[g.lead.id]='a';",
+  "replace": "if(false) apPick[g.lead.id]='a';"
+ },
+ {
+  "name": "a refused card does not say how to fix it",
+  "file": "stmt/owner.js",
+  "find": "fx.appendChild(document.createTextNode(gone.fix));",
+  "replace": "fx.appendChild(document.createTextNode(''));"
+ },
+ {
+  "name": "a refused card is not marked refused",
+  "file": "stmt/owner.js",
+  "find": "fix:r.fix||''}; hit[k]=1;",
+  "replace": "fix:r.fix||''};"
+ },
+ {
+  "name": "the status leaves out what was refused",
+  "file": "stmt/owner.js",
+  "find": "' decided'+(apDone.refused?', '+apDone.refused+' refused':'')",
+  "replace": "' decided'"
+ },
+ {
+  "name": "a rejection is said to fold",
+  "file": "stmt/owner.js",
+  "find": "(apDone.a?'. They fold together, one version.':'.')",
+  "replace": "'. They fold together, one version.'"
+ },
+ {
+  "name": "the choices stay after Confirm",
+  "file": "stmt/owner.js",
+  "find": "apPick={};\n      },function(error){",
+  "replace": "},function(error){"
+ },
+ {
+  "name": "the glance has no To approve tile",
+  "file": "stmt/owner.js",
+  "find": "['#orders/approve','approve','To approve',String(draftGroups(pendingRows()).length),'copper'],",
+  "replace": ""
+ },
+ {
+  "name": "the glance counts rows, not cards",
+  "file": "stmt/owner.js",
+  "find": "String(draftGroups(pendingRows()).length),'copper'",
+  "replace": "String(pendingRows().length),'copper'"
+ },
+ {
+  "name": "Needs you lists a row to approve again",
+  "file": "stmt/owner.js",
+  "find": "    /* a row to approve is on Orders > Approve alone; the glance counts them (To approve) */",
+  "replace": "    draftGroups(rows).forEach(function(g){ L.push(item('soon','rows','Row','d:'+g.lead.id,isoAt(g.lead.id),{who:'x',what:'',why:'',open:goPlace('orders','approve')})); });"
+ },
+ {
+  "name": "Confirm sends the card's lead draft alone",
+  "file": "stmt/owner.js",
+  "find": "return g.drafts.map(function(d){ return d.id; }); })); };",
+  "replace": "return g.drafts.slice(0,1).map(function(d){ return d.id; }); })); };"
+ },
+ {
+  "name": "a book on Orders is its mark again",
+  "file": "stmt/owner.js",
+  "find": "if(d.product) bl.appendChild(nBook(d.product));",
+  "replace": "if(d.product){ var mk=document.createElementNS('http://www.w3.org/2000/svg','svg'); mk.setAttribute('class','psym'); bl.appendChild(mk); }"
+ },
+ {
+  "name": "the Confirm bar stands in the tab bar, not before it",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-dock\"><div id=\"apBar\" class=\"apbar\" hidden></div><nav class=\"amb-tabbar\" aria-label=\"Salt Admin\">",
+  "replace": "<div class=\"amb-dock\"><nav class=\"amb-tabbar\" aria-label=\"Salt Admin\"><div id=\"apBar\" class=\"apbar\" hidden></div>"
+ },
+ {
+  "name": "the unsent reply's Delete is not in red",
+  "file": "stmt/owner.js",
+  "find": "menuRowOf('trash','Delete',true),'chat.cancel-retry'",
+  "replace": "menuRowOf('trash','Delete',false),'chat.cancel-retry'"
+ },
+ {
+  "name": "Delete leaves the unsent reply's line",
+  "file": "stmt/owner.js",
+  "find": "localStorage.removeItem(draft.savedKey);draft.pending=null;draft.saved=null;",
+  "replace": "localStorage.removeItem(draft.savedKey);"
+ }
+]

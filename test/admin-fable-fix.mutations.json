@@ -1,0 +1,188 @@
+[
+ {
+  "name": "the Confirm bar carries the save-bar class at rest again",
+  "file": "stmt/page.js",
+  "find": "<div id=\"apBar\" class=\"apbar\" hidden></div>",
+  "replace": "<div id=\"apBar\" class=\"amb-savebar apbar\" hidden></div>"
+ },
+ {
+  "name": "the Confirm bar never takes the save-bar class when it shows",
+  "file": "stmt/owner.js",
+  "find": "bar.classList.toggle('amb-savebar',!bar.hidden);",
+  "replace": ""
+ },
+ {
+  "name": "the Confirm bar keeps the save-bar class when it is hidden",
+  "file": "stmt/owner.js",
+  "find": "bar.classList.toggle('amb-savebar',!bar.hidden);",
+  "replace": "bar.classList.add('amb-savebar');"
+ },
+ {
+  "name": "the empty status line holds its room again",
+  "file": "stmt/statement-css.js",
+  "find": "#rmsg:empty { margin: 0; min-height: 0; }",
+  "replace": "#rmsg:empty { margin: 16px 0 0; min-height: 1.4em; }"
+ },
+ {
+  "name": "the forms' sheet is not a dialog on the body",
+  "file": "stmt/owner.js",
+  "find": "    document.body.appendChild(box);\n    return box;",
+  "replace": "    roster.appendChild(box);\n    return box;"
+ },
+ {
+  "name": "the forms' sheet's body is no #makerInputs",
+  "file": "stmt/owner.js",
+  "find": "ttl.id='mfT'; body.id='makerInputs';",
+  "replace": "ttl.id='mfT'; body.id='makerForms';"
+ },
+ {
+  "name": "the glance stands before the split again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"nglancebox\" id=\"nGlanceBox\" hidden>",
+  "replace": "<div class=\"nglancebox\" id=\"nGlanceBx\" hidden>"
+ },
+ {
+  "name": "Receivables stands in one column of the glance",
+  "file": "stmt/statement-css.js",
+  "find": ".nglancebox > .amb-list { margin-inline: 0; }",
+  "replace": ".nglancebox > .amb-list { }"
+ },
+ {
+  "name": "the glance is three tiles across",
+  "file": "stmt/page.js",
+  "find": "<ul id=\"nGlance\" class=\"amb-list amb-list--card nglance\"",
+  "replace": "<ul id=\"nGlance\" class=\"amb-list nglance\""
+ },
+ {
+  "name": "the find head is no head of the accounts' pane",
+  "file": "stmt/page.js",
+  "find": "id=\"rlist\" class=\"amb-stack alist\"><div class=\"afhead\">",
+  "replace": "id=\"rlist\" class=\"amb-stack alist\"><div class=\"afhd\">"
+ },
+ {
+  "name": "a draw of the accounts removes the pane's head",
+  "file": "stmt/owner.js",
+  "find": "if(!c.classList.contains('afhead')) rlist.removeChild(c);",
+  "replace": "rlist.removeChild(c);"
+ },
+ {
+  "name": "an account row's Message is a filled pill",
+  "file": "stmt/owner.js",
+  "find": "aPill('Message','acct.message',a.username,true,true)",
+  "replace": "aPill('Message','acct.message',a.username,true)"
+ },
+ {
+  "name": "an account row's Send is a filled pill (Vendors part 5a, the line moved with the lift)",
+  "file": "stmt/owner.js",
+  "find": "c.pill().className='amb-pill amb-pill--sm amb-pill--quiet'; }",
+  "replace": "c.pill().className='amb-pill amb-pill--sm'; }"
+ },
+ {
+  "name": "an order row's move is a filled pill",
+  "file": "stmt/owner.js",
+  "find": "aPill(f.move,'order.move',e.id,true,true)",
+  "replace": "aPill(f.move,'order.move',e.id,true)"
+ },
+ {
+  "name": "the head's Approve is a filled pill (the place head)",
+  "file": "stmt/page.js",
+  "find": "class=\"amb-pill amb-pill--quiet\"' + (o.live ? ' id=\"aApprove\"'",
+  "replace": "class=\"amb-pill\"' + (o.live ? ' id=\"aApprove\"'"
+ },
+ {
+  "name": "Needs you's empty pane is a bare line again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-settings rnone panenone\"><h3 class=\"amb-settings__head\">No card open</h3><ul class=\"amb-settings__list\"><li><div class=\"amb-setting\"><span class=\"amb-setting__name\">Choose a card to see it in full.</span></div></li></ul></div>",
+  "replace": "<p class=\"rnone panenone\">Choose a card to see it in full.</p>"
+ },
+ {
+  "name": "Customers' empty pane is a bare line again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-settings\" id=\"anone\"><h3 class=\"amb-settings__head\">No account open</h3><ul class=\"amb-settings__list\"><li><div class=\"amb-setting\"><span class=\"amb-setting__name\">Choose an account.</span></div></li></ul></div>",
+  "replace": "<p class=\"amb-empty\" id=\"anone\">Choose an account.</p>"
+ },
+ {
+  "name": "the hours chip (Ambient's status state) is no 44px hit area (the place head)",
+  "file": "stmt/statement-css.js",
+  "find": "gap: 6px; min-width: var(--amb-tap); min-height: var(--amb-tap); margin: 0; padding: 0 var(--amb-space-1);",
+  "replace": "gap: 6px; min-width: 0; min-height: 0; margin: 0; padding: 0 var(--amb-space-1);"
+ },
+ {
+  "name": "what stands before the split keeps its own inset",
+  "file": "stmt/statement-css.js",
+  "find": ":not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }",
+  "replace": ":not(.amb-split) { }"
+ },
+ {
+  "name": "the second pane's group and foot keep the 36rem measure",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-split--panes > .amb-stack:last-child .amb-settings, .amb-split--panes > .amb-stack:last-child .amb-foot > .amb-pill { max-width: none; }",
+  "replace": ".amb-split--panes > .amb-stack:last-child .amb-settings, .amb-split--panes > .amb-stack:last-child .amb-foot > .amb-pill { }"
+ },
+ {
+  "name": "a part of his decision is tight under the Steps",
+  "file": "stmt/statement-css.js",
+  "find": ".odecide__part { min-width: 0; margin-top: var(--amb-space-3); }",
+  "replace": ".odecide__part { min-width: 0; }"
+ },
+ {
+  "name": "a queue row's code may wrap at its dash again",
+  "file": "stmt/statement-css.js",
+  "find": ".ordcard .ocode { font-family: var(--amb-font-mono); white-space: nowrap; }",
+  "replace": ".ordcard .ocode { font-family: var(--amb-font-mono); overflow-wrap: anywhere; }"
+ },
+ {
+  "name": "a queue row's sub line wraps again",
+  "file": "stmt/statement-css.js",
+  "find": ".ordcard .amb-row__sub { display: block; white-space: nowrap; text-overflow: ellipsis; }",
+  "replace": ".ordcard .amb-row__sub { display: block; }"
+ },
+ {
+  "name": "a queue row's trail may not wrap again, so a wide move pill cuts the code",
+  "file": "stmt/statement-css.js",
+  "find": ".ordcard > .amb-row__trail { flex: 0 0 auto; flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }",
+  "replace": ""
+ },
+ {
+  "name": "Resend stretches to the acts row again",
+  "file": "stmt/statement-css.js",
+  "find": ".unsent-card .amb-task__acts > .amb-pill { flex: none; max-width: none; }",
+  "replace": ""
+ },
+ {
+  "name": "Resend is drawn as a block pill",
+  "file": "stmt/owner.js",
+  "find": "aPill(label,act,undefined,true);\n            if(!index) button",
+  "replace": "aPill(label,act,undefined,false);\n            if(!index) button"
+ },
+ {
+  "name": "a queue row's trail wraps as a row again, leaving its sub line short",
+  "file": "stmt/statement-css.js",
+  "find": ".ordcard > .amb-row__trail { flex: 0 0 auto; flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }",
+  "replace": ".ordcard > .amb-row__trail { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; row-gap: var(--amb-space-1); }"
+ },
+ {
+  "name": "Orders' empty pane is a loose centred line again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-settings\" id=\"ordnone\"><h3 class=\"amb-settings__head\">No order open</h3><ul class=\"amb-settings__list\"><li><div class=\"amb-setting\"><span class=\"amb-setting__name\">Choose an order.</span></div></li></ul></div>",
+  "replace": "<p class=\"amb-empty\" id=\"ordnone\">Choose an order.</p>"
+ },
+ {
+  "name": "Orders' empty pane head says something else",
+  "file": "stmt/page.js",
+  "find": "No order open</h3>",
+  "replace": "Nothing open</h3>"
+ },
+ {
+  "name": "the headline keeps its own margin in a working shell",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-shell--work :is(.amb-screen, .amb-place) > .amb-lede { margin-inline: 0; }",
+  "replace": ".amb-shell--work :is(.amb-screen, .amb-place) > .amb-lede { }"
+ },
+ {
+  "name": "a glance row's hairline starts where a thumb would end",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-list--card .amb-row:not(:has(> .amb-thumb))::after { left: 0; }",
+  "replace": ".amb-list--card .amb-row:not(:has(> .amb-thumb))::after { }"
+ }
+]

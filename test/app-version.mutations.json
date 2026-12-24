@@ -1,0 +1,50 @@
+[
+ {
+  "name": "one door says no version",
+  "file": "stmt/page.js",
+  "find": "return '<div id=\"codeBox\" class=\"amb-shell\" data-mood=\"lagoon\" hidden><main class=\"amb-screen\"' + AT_VERSION + '>'",
+  "replace": "return '<div id=\"codeBox\" class=\"amb-shell\" data-mood=\"lagoon\" hidden><main class=\"amb-screen\">'"
+ },
+ {
+  "name": "the staff page says no version",
+  "file": "stmt/staff.js",
+  "find": "<main class=\"amb-screen\"' + AT_VERSION + '>'",
+  "replace": "<main class=\"amb-screen\">'"
+ },
+ {
+  "name": "the maintenance page says no version",
+  "file": "stmt/maintenance.js",
+  "find": "<main class=\"amb-screen\"' + AT_VERSION + '>",
+  "replace": "<main class=\"amb-screen\">"
+ },
+ {
+  "name": "the Desk says no version",
+  "file": "master/salt_command.html",
+  "find": "id=\"deskcol\" data-amb-version=\"",
+  "replace": "id=\"deskcol\" data-no-version=\""
+ },
+ {
+  "name": "the build number back on the status line",
+  "file": "master/salt_command.html",
+  "find": "<span class=\"dhupd\">updated '+stamp+'</span>';",
+  "replace": "<span class=\"dhupd\">updated '+stamp+'</span> '+evolution[0].v;"
+ },
+ {
+  "name": "the check never refuses",
+  "file": "tools/version.mjs",
+  "find": "if (on !== v) { console.log(\"  FAIL",
+  "replace": "if (false) { console.log(\"  FAIL"
+ },
+ {
+  "name": "the sync writes nothing",
+  "file": "tools/version.mjs",
+  "find": "if (on !== v) writeFileSync(MASTER, draw(src, v));",
+  "replace": ""
+ },
+ {
+  "name": "the maintenance page's cut drops the rule",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-screen[data-amb-version]::after{content: attr(data-amb-version)",
+  "replace": ".amb-screen[data-amb-version]::after{content: none"
+ }
+]

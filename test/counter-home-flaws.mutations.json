@@ -1,0 +1,122 @@
+[
+ {
+  "name": "W1 a marked record reads updating",
+  "file": "stmt/worker.js",
+  "find": "    if (!live && acct && typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return { live: null, liveStatus: \"none\" };\n",
+  "replace": ""
+ },
+ {
+  "name": "W2 any record with no live document reads none",
+  "file": "stmt/worker.js",
+  "find": "    if (!live && acct && typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return",
+  "replace": "    if (!live && acct) return"
+ },
+ {
+  "name": "W3 a mark beats a live document",
+  "file": "stmt/worker.js",
+  "find": "    if (!live && acct && typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return",
+  "replace": "    if (acct && typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return"
+ },
+ {
+  "name": "W4 a mark from any build reads none",
+  "file": "stmt/worker.js",
+  "find": "typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return",
+  "replace": "typeof acct.liveNone === \"string\") return"
+ },
+ {
+  "name": "W4 a mark that names no build reads none",
+  "file": "stmt/worker.js",
+  "find": "typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return",
+  "replace": "(acct.liveNone === true || acct.liveNone === revision.id)) return"
+ },
+ {
+  "name": "W4 a mark reads none before the Desk is asked",
+  "file": "stmt/worker.js",
+  "find": "  if (isTest(u)) return { live, liveStatus: \"fixture\" };\n",
+  "replace": "  if (isTest(u)) return { live, liveStatus: \"fixture\" };\n  if (!live && acct && acct.liveNone) return { live: null, liveStatus: \"none\" };\n"
+ },
+ {
+  "name": "P1 the publish marks nothing",
+  "file": "tools/make_statements.mjs",
+  "find": "      else if (buildId) rec.liveNone = buildId;\n",
+  "replace": ""
+ },
+ {
+  "name": "P1 the mark names no build",
+  "file": "tools/make_statements.mjs",
+  "find": "      else if (buildId) rec.liveNone = buildId;",
+  "replace": "      else if (buildId) rec.liveNone = true;"
+ },
+ {
+  "name": "P2 a record with a live statement is marked too",
+  "file": "tools/make_statements.mjs",
+  "find": "      else if (buildId) rec.liveNone = buildId;\n",
+  "replace": "      if (buildId) rec.liveNone = buildId;\n"
+ },
+ {
+  "name": "P2 a run with no build id marks its records",
+  "file": "tools/make_statements.mjs",
+  "find": "      else if (buildId) rec.liveNone = buildId;",
+  "replace": "      else rec.liveNone = buildId || \"none\";"
+ },
+ {
+  "name": "P2 the wrong key marks its records",
+  "file": "tools/make_statements.mjs",
+  "find": "      if (!ck) { wrongKey.push(rec.u); records.push(rec); continue; }",
+  "replace": "      if (!ck) { wrongKey.push(rec.u); rec.liveNone = buildId; records.push(rec); continue; }"
+ },
+ {
+  "name": "P2 a run with no key marks its records",
+  "file": "tools/make_statements.mjs",
+  "find": "    if (key && code) {\n      /* THE KEY IS PROVED",
+  "replace": "    if (!key) rec.liveNone = \"e\".repeat(16);\n    if (key && code) {\n      /* THE KEY IS PROVED"
+ },
+ {
+  "name": "P2 a record no code holds is marked",
+  "file": "tools/make_statements.mjs",
+  "find": "    if (code && POSITION_ENGINE.isBucket(code)) continue;\n",
+  "replace": "    if (code && POSITION_ENGINE.isBucket(code)) continue;\n    if (!code && buildId) rec.liveNone = buildId;\n"
+ },
+ {
+  "name": "C1 none holds a place, as an account with an issue and no live document",
+  "file": "stmt/page.js",
+  "find": "    else if(body.liveStatus==='none'){ /* nothing held */ }\n",
+  "replace": ""
+ },
+ {
+  "name": "C2 updating keeps the warning",
+  "file": "stmt/page.js",
+  "find": "var box=el('div',key==='acct.updating'?'amb-notice':'amb-notice amb-notice--warn');",
+  "replace": "var box=el('div','amb-notice amb-notice--warn');"
+ },
+ {
+  "name": "C3 every statement not read is a plain notice",
+  "file": "stmt/page.js",
+  "find": "var box=el('div',key==='acct.updating'?'amb-notice':'amb-notice amb-notice--warn');",
+  "replace": "var box=el('div','amb-notice');"
+ },
+ {
+  "name": "C2 the Statement row says Not read while updating",
+  "file": "stmt/page.js",
+  "find": "tw(bad?(bad==='acct.updating'?'gl.updating':'gl.unread'):'gl.upToDate')",
+  "replace": "tw(bad?'gl.unread':'gl.upToDate')"
+ },
+ {
+  "name": "C3 the Statement row says Updating for any statement not read",
+  "file": "stmt/page.js",
+  "find": "tw(bad?(bad==='acct.updating'?'gl.updating':'gl.unread'):'gl.upToDate')",
+  "replace": "tw(bad?'gl.updating':'gl.upToDate')"
+ },
+ {
+  "name": "C2 the old words, and Try again in them",
+  "file": "stmt/words.js",
+  "find": "\"acct.updating\": \"Your statement is being brought up to date. It will show here in a minute.\",",
+  "replace": "\"acct.updating\": \"Your live statement is updating. Try again in a minute.\","
+ },
+ {
+  "name": "C2 the row's word is Not read",
+  "file": "stmt/words.js",
+  "find": "\"gl.updating\": \"Updating\",",
+  "replace": "\"gl.updating\": \"Not read\","
+ }
+]

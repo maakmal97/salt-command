@@ -1,0 +1,8 @@
+[
+ {
+  "name": "Item 4 step E1: the Desk's own name input route files again",
+  "file": "src/worker.js",
+  "find": "    if (/^\\/vault\\/inputs\\/(add-id|amend-id|place)$/.test(p))\n      return json({ ok: false, error: \"A name is filed on Salt Admin.\", code: \"desk-read-only\" }, 410);",
+  "replace": "    const vaultInputAgain = /^\\/vault\\/inputs\\/(add-id|amend-id|place)$/.exec(p);\n    if (vaultInputAgain) { if (!writeOk(request, env)) return needsKey(); let body; try { body = JSON.parse(await request.text()); } catch { return json({ ok: false, error: \"Send JSON.\" }, 400); } return vaultWriteResponse(env, () => handleVaultInput(env, vaultInputAgain[1], body)); }"
+ }
+]

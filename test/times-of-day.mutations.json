@@ -1,0 +1,5 @@
+[
+ {"name":"a clock script returns to the master","find":"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">","replace":"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><script src=\"design/salt-time.js\"></script>"},
+ {"name":"a time-of-day rule returns to the desk's layer","file":"design/desk/base.css","find":"*{box-sizing:border-box;}","replace":":root[data-time=\"dusk\"]{}\n*{box-sizing:border-box;}"},
+ {"name":"the clock file is looked for under another name","file":"test/times-of-day.mjs","find":"export const CLOCK_FILE = \"salt-time.js\";","replace":"export const CLOCK_FILE = \"desk/base.css\";"}
+]

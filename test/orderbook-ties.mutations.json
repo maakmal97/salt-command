@@ -1,0 +1,170 @@
+[
+ {
+  "name": "T1 the constructor makes a table outside the list",
+  "file": "stmt/orderbook.js",
+  "find": "    for (const name of ORDER_TABLES) sql.exec(ORDER_TABLE_SQL[name]);\n",
+  "replace": "    for (const name of ORDER_TABLES) sql.exec(ORDER_TABLE_SQL[name]);\n    sql.exec(\"CREATE TABLE IF NOT EXISTS extra (k TEXT PRIMARY KEY)\");\n"
+ },
+ {
+  "name": "T1 a statement is not the one the book made before",
+  "file": "stmt/orderbook.js",
+  "find": "  ord: \"CREATE TABLE IF NOT EXISTS ord (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))\",",
+  "replace": "  ord: \"CREATE TABLE IF NOT EXISTS ord (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT, doc TEXT NOT NULL, PRIMARY KEY (u, oid))\","
+ },
+ {
+  "name": "T2 the given ties are ignored for the Counter's",
+  "file": "stmt/orderbook.js",
+  "find": "    this.ties = arguments.length < 3 ? counterTies(env) : tiesOf(ties);",
+  "replace": "    this.ties = counterTies(env);"
+ },
+ {
+  "name": "T2 the ring goes to the Counter's push keys",
+  "file": "stmt/orderbook.js",
+  "find": "try { return Promise.resolve(this.ties.ring(payload, { deadlineMs: RING_MS }))",
+  "replace": "try { return Promise.resolve(wakeOwner(this.env || {}, payload, { deadlineMs: RING_MS }))"
+ },
+ {
+  "name": "T2 the nudge reads the Counter's bridge",
+  "file": "stmt/orderbook.js",
+  "find": "    try { send = this.ties.nudge(); } catch (e) { send = null; }",
+  "replace": "    try { send = counterTies(this.env).nudge(); } catch (e) { send = null; }"
+ },
+ {
+  "name": "T2 a move is told to this object's own sockets",
+  "file": "stmt/orderbook.js",
+  "find": "      if (!this.ties.sockets) { this.deliver(note); return; }",
+  "replace": "      { this.deliver(note); return; }"
+ },
+ {
+  "name": "T2 a tell through the sockets is not held",
+  "file": "stmt/orderbook.js",
+  "find": "        if (typeof this.state.waitUntil === \"function\") this.state.waitUntil(job);\n      }\n    } catch (e) { console.log(\"orderbook: a tell failed: \"",
+  "replace": "      }\n    } catch (e) { console.log(\"orderbook: a tell failed: \""
+ },
+ {
+  "name": "T2 a sign-out is answered before the sockets answer",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"unlive\" && this.ties.sockets) return Response.json(await this.ties.sockets.unlive(args));\n",
+  "replace": ""
+ },
+ {
+  "name": "T2 run answers a sign-out for sockets elsewhere",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"unlive\") return this.ties.sockets ? { ok: false, error: \"the sockets are another instance's: a sign-out is asked through fetch\", status: 500 } : this.unlive(a);",
+  "replace": "    if (op === \"unlive\") return this.unlive(a);"
+ },
+ {
+  "name": "T3 a tell's rejection is let loose",
+  "file": "stmt/orderbook.js",
+  "find": "const job = Promise.resolve(r).catch((e) => console.log(\"orderbook: a tell failed: \" + String((e && e.message) || e)));",
+  "replace": "const job = Promise.resolve(r);"
+ },
+ {
+  "name": "T3 a ring that throws ends the ring",
+  "file": "stmt/orderbook.js",
+  "find": "    try { return Promise.resolve(this.ties.ring(payload, { deadlineMs: RING_MS })).catch(() => null); } catch (e) { return Promise.resolve(null); }",
+  "replace": "    return this.ties.ring(payload, { deadlineMs: RING_MS }).catch(() => null);"
+ },
+ {
+  "name": "T3 a ring that rejects loses the other kinds",
+  "file": "stmt/orderbook.js",
+  "find": "    try { return Promise.resolve(this.ties.ring(payload, { deadlineMs: RING_MS })).catch(() => null); } catch (e) { return Promise.resolve(null); }",
+  "replace": "    try { return Promise.resolve(this.ties.ring(payload, { deadlineMs: RING_MS })); } catch (e) { return Promise.resolve(null); }"
+ },
+ {
+  "name": "T3 a tell that throws at once is thrown",
+  "file": "stmt/orderbook.js",
+  "find": "    } catch (e) { console.log(\"orderbook: a tell failed: \" + String((e && e.message) || e)); }\n  }\n  /* the note:",
+  "replace": "    } catch (e) { throw e; }\n  }\n  /* the note:"
+ },
+ {
+  "name": "T3 a nudge that throws is thrown",
+  "file": "stmt/orderbook.js",
+  "find": "    try { send = this.ties.nudge(); } catch (e) { send = null; }",
+  "replace": "    send = this.ties.nudge();"
+ },
+ {
+  "name": "T3 a nudge with no Desk keeps the id",
+  "file": "stmt/orderbook.js",
+  "find": "    if (!send) return null;\n    if (!this.nudgeIds) this.nudgeIds = new Set();\n    if (typeof id === \"string\" && NUDGE_ID_RE.test(id)) this.nudgeIds.add(id);\n",
+  "replace": "    if (!this.nudgeIds) this.nudgeIds = new Set();\n    if (typeof id === \"string\" && NUDGE_ID_RE.test(id)) this.nudgeIds.add(id);\n    if (!send) return null;\n"
+ },
+ {
+  "name": "T4 a book with its sockets elsewhere takes a socket",
+  "file": "stmt/orderbook.js",
+  "find": "    if (this.ties.sockets || typeof this.state.acceptWebSocket !== \"function\"",
+  "replace": "    if (typeof this.state.acceptWebSocket !== \"function\""
+ },
+ {
+  "name": "T4 a book with its sockets elsewhere sets a ping",
+  "file": "stmt/orderbook.js",
+  "find": "    if (!this.ties.sockets && typeof state.setWebSocketAutoResponse === \"function\"",
+  "replace": "    if (typeof state.setWebSocketAutoResponse === \"function\""
+ },
+ {
+  "name": "T5 the dump reads every table whatever the list",
+  "file": "stmt/orderbook.js",
+  "find": "      const only = this.ties.tables, tables =",
+  "replace": "      const only = null, tables ="
+ },
+ {
+  "name": "T5 the dump carries another's index",
+  "file": "stmt/orderbook.js",
+  "find": "        .filter((s) => !only || only.includes(s.tbl)).map((s) =>",
+  "replace": "        .map((s) =>"
+ },
+ {
+  "name": "T5 the dump drops the book's own index",
+  "file": "stmt/orderbook.js",
+  "find": "        .filter((s) => !only || only.includes(s.tbl)).map((s) =>",
+  "replace": "        .filter((s) => !only || (only.includes(s.tbl) && s.type !== \"index\")).map((s) =>"
+ },
+ {
+  "name": "T6 a tie left out falls back unseen",
+  "file": "stmt/orderbook.js",
+  "find": "  for (const k of TIES) if (!Object.hasOwn(ties, k)) throw new Error(\"the order book is given no \" + k + \" tie\");\n",
+  "replace": "  ties = Object.assign(counterTies({}), ties);\n"
+ },
+ {
+  "name": "T6 a nudge that is no function is taken",
+  "file": "stmt/orderbook.js",
+  "find": "typeof ties.ring !== \"function\" || typeof ties.nudge !== \"function\"",
+  "replace": "typeof ties.ring !== \"function\""
+ },
+ {
+  "name": "T6 sockets that cannot deliver are taken",
+  "file": "stmt/orderbook.js",
+  "find": "(!ties.sockets || typeof ties.sockets.deliver !== \"function\" || typeof ties.sockets.unlive !== \"function\")",
+  "replace": "(!ties.sockets)"
+ },
+ {
+  "name": "T6 a ledger table may be named",
+  "file": "stmt/orderbook.js",
+  "find": "!ties.tables.every((t) => ORDER_TABLES.includes(t))",
+  "replace": "false"
+ },
+ {
+  "name": "T6 an empty list is taken",
+  "file": "stmt/orderbook.js",
+  "find": "!Array.isArray(ties.tables) || !ties.tables.length ||",
+  "replace": "!Array.isArray(ties.tables) ||"
+ },
+ {
+  "name": "T6 no object is refused in other words",
+  "file": "stmt/orderbook.js",
+  "find": "  if (!ties || typeof ties !== \"object\") throw new Error(\"the order book's ties are an object\");\n",
+  "replace": ""
+ },
+ {
+  "name": "T6 an undefined third argument takes the Counter's",
+  "file": "stmt/orderbook.js",
+  "find": "    this.ties = arguments.length < 3 ? counterTies(env) : tiesOf(ties);",
+  "replace": "    this.ties = ties === undefined ? counterTies(env) : tiesOf(ties);"
+ },
+ {
+  "name": "T7 the class reads the bridge from env",
+  "file": "stmt/orderbook.js",
+  "find": "    if (!send) return null;\n    if (!this.nudgeIds)",
+  "replace": "    if (!send || (!this.env.DESK_MAKER && false)) return null;\n    if (!this.nudgeIds)"
+ }
+]

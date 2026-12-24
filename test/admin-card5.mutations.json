@@ -1,0 +1,110 @@
+[
+ {
+  "name": "the bank carries a field it never sent",
+  "file": "stmt/owner.js",
+  "find": "await makerTap(cur(),'received',{amount:np2},",
+  "replace": "await makerTap(cur(),'received',{amount:np2,road:'bank'},"
+ },
+ {
+  "name": "the bank sends the figure as typed text",
+  "file": "stmt/owner.js",
+  "find": "await makerTap(cur(),'received',{amount:np2},",
+  "replace": "await makerTap(cur(),'received',{amount:String(np2)},"
+ },
+ {
+  "name": "cash goes to the Desk with no hold",
+  "file": "stmt/owner.js",
+  "find": "if(road==='cash') makerCashHold(cur(),np2);",
+  "replace": "if(road==='cash') makerTap(cur(),'cash',{amount:np2},'Sent.');"
+ },
+ {
+  "name": "a ready order has a road chosen for him",
+  "file": "stmt/owner.js",
+  "find": "[{value:'bank',label:'Bank'}].concat(ready?[{value:'cash',label:'Cash'}]:[]),ready);",
+  "replace": "[{value:'bank',label:'Bank'}].concat(ready?[{value:'cash',label:'Cash'}]:[]),false);"
+ },
+ {
+  "name": "an agreed order has Bank unchosen",
+  "file": "stmt/owner.js",
+  "find": "[{value:'bank',label:'Bank'}].concat(ready?[{value:'cash',label:'Cash'}]:[]),ready);",
+  "replace": "[{value:'bank',label:'Bank'}].concat(ready?[{value:'cash',label:'Cash'}]:[]),true);"
+ },
+ {
+  "name": "an agreed order is offered cash",
+  "file": "stmt/owner.js",
+  "find": "[{value:'bank',label:'Bank'}].concat(ready?[{value:'cash',label:'Cash'}]:[]),ready);",
+  "replace": "[{value:'bank',label:'Bank'},{value:'cash',label:'Cash'}],ready);"
+ },
+ {
+  "name": "Change the order sends a road of its own",
+  "file": "stmt/owner.js",
+  "find": "makerTap(order,'restate',body,",
+  "replace": "makerTap(order,'amend-row',body,"
+ },
+ {
+  "name": "the close is offered at the size ordered",
+  "file": "stmt/owner.js",
+  "find": "if(rest) rest.hidden=!(hq&&Number(hq.value)>out+0.0004&&Number(hq.value)<Number(order.qty)-0.0004);",
+  "replace": "if(rest) rest.hidden=false;"
+ },
+ {
+  "name": "That is all is chosen at first",
+  "file": "stmt/owner.js",
+  "find": "[{value:'more',label:'More to come'},{value:'all',label:'That is all'}]",
+  "replace": "[{value:'all',label:'That is all'},{value:'more',label:'More to come'}]"
+ },
+ {
+  "name": "That is all sends a part handover",
+  "file": "stmt/owner.js",
+  "find": "ends?{qty:nh,close:true}:{qty:nh}",
+  "replace": "{qty:nh}"
+ },
+ {
+  "name": "a part handover says it closes",
+  "file": "stmt/owner.js",
+  "find": "ends?{qty:nh,close:true}:{qty:nh},ends?'Finish",
+  "replace": "ends?{qty:nh,close:true}:{qty:nh,close:false},ends?'Finish"
+ },
+ {
+  "name": "the tiles are not the Option recipe",
+  "file": "stmt/owner.js",
+  "find": "var lab=el('label','amb-option'), radio=el('input','amb-vh amb-option__input'), mark=el('span','amb-option__mark'), title=el('span','amb-option__title');",
+  "replace": "var lab=el('label','maker-option'), radio=el('input','amb-vh amb-option__input'), mark=el('span','amb-option__mark'), title=el('span','amb-option__title');"
+ },
+ {
+  "name": "the Sheet does not say the payment",
+  "file": "stmt/owner.js",
+  "find": "if(pay&&Number(pay.value)>0) bits.push('They are told the payment arrived.');",
+  "replace": "if(false) bits.push('They are told the payment arrived.');"
+ },
+ {
+  "name": "Change sends a road of its own",
+  "file": "stmt/owner.js",
+  "find": "var done=await makerTap(order,'restate',body,",
+  "replace": "var done=await makerTap(order,'amend-row',body,"
+ },
+ {
+  "name": "the Sheet does not say the handover",
+  "file": "stmt/owner.js",
+  "find": "bits.push('They are told it was handed over.');",
+  "replace": "bits.push('They are told.');"
+ },
+ {
+  "name": "the old bank field is left beside the amount",
+  "file": "stmt/owner.js",
+  "find": "sofar.push(sField('Received now',pay));",
+  "replace": "sofar.push(sField('Received now',pay)); sofar.push(actOn(el('input','amb-input'),'order.received-amount',order.id));"
+ },
+ {
+  "name": "Change goes to the foot",
+  "file": "stmt/owner.js",
+  "find": "change=aActBtn(stageRows,['Change','order.amend'],function(){ amendOpen(order,change); });",
+  "replace": "change=makerButton(lead,['Change','order.amend'],function(){ amendOpen(order,change); },false);"
+ },
+ {
+  "name": "a test order is offered no close",
+  "file": "stmt/owner.js",
+  "find": "    if(ready&&left){\n      var rbox=el('div'); rest=",
+  "replace": "    if(ready&&left&&!order.test){\n      var rbox=el('div'); rest="
+ }
+]

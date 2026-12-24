@@ -1,0 +1,110 @@
+[
+ {
+  "name": "the recipe not carried",
+  "file": "stmt/statement-css.js",
+  "find": ".salt-segment {\\n  --n: 2;",
+  "replace": ".salt-segmentx {\\n  --n: 2;"
+ },
+ {
+  "name": "a Look row comes back",
+  "file": "stmt/page.js",
+  "find": "'<div class=\"amb-settings devlist\"><ul class=\"amb-settings__list\" id=\"devRows\">'",
+  "replace": "'<div class=\"amb-settings devlist\"><div id=\"lookRow\"><span class=\"lookset\"></span></div><ul class=\"amb-settings__list\" id=\"devRows\">'"
+ },
+ {
+  "name": "the part entered is not pressed",
+  "file": "stmt/owner.js",
+  "find": "if(b.classList.contains('amb-segment__opt')){ b.setAttribute('aria-pressed', on?'true':'false'); b.removeAttribute('aria-selected'); }",
+  "replace": "if(b.classList.contains('amb-segment__opt')){ b.setAttribute('aria-pressed', 'false'); b.removeAttribute('aria-selected'); }"
+ },
+ {
+  "name": "the strip's options leave Ambient's class",
+  "file": "stmt/page.js",
+  "find": "'<button type=\"button\" class=\"amb-segment__opt\" data-part=\"' + k + '\" data-act=\"part.' + p",
+  "replace": "'<button type=\"button\" class=\"salt-segment__opt\" data-part=\"' + k + '\" data-act=\"part.' + p"
+ },
+ {
+  "name": "Record's strip is a salt-ds slider",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "<div class=\"salt-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
+ },
+ {
+  "name": "Customers has no strip",
+  "file": "stmt/page.js",
+  "find": "p === \"shop\" || p === \"customers\" || p === \"needs\" || p === \"vendors\"\n  ?",
+  "replace": "p === \"shop\" || p === \"needs\" || p === \"vendors\"\n  ?"
+ },
+ {
+  "name": "Shop's parts wrap (they slide on one row)",
+  "file": "stmt/page.js",
+  "find": "amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
+ },
+ {
+  "name": "Orders' parts are a salt-ds slider",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"Orders\" data-place=\"orders\">",
+  "replace": "<div class=\"salt-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"Orders\" data-place=\"orders\">"
+ },
+ {
+  "name": "a hidden option is the one pressed",
+  "file": "stmt/owner.js",
+  "find": "var on=b.parentNode.getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;\n      b.setAttribute('aria-selected'",
+  "replace": "var on=b.parentNode.getAttribute('data-place')===placeNow&&(b.getAttribute('data-part')===partNow||b.hidden);\n      b.setAttribute('aria-selected'"
+ },
+ {
+  "name": "the kinds' menu is a wrapping Segment (a menu)",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-filter__menu\" id=\"' + id + '\"",
+  "replace": "<div class=\"amb-filter__menu amb-segment amb-segment--wrap\" id=\"' + id + '\""
+ },
+ {
+  "name": "the months become a slider",
+  "file": "stmt/page.js",
+  "find": "<div id=\"mfil\" class=\"mfil\" hidden></div><p class=\"mfnote amb-basis\"",
+  "replace": "<div id=\"mfil\" class=\"amb-segment mfil\" hidden></div><p class=\"mfnote amb-basis\""
+ },
+ {
+  "name": "Orders' parts lose their counts",
+  "file": "stmt/page.js",
+  "find": "[0][1] + '<span class=\"amb-segment__count\" hidden></span></button>').join(\"\")",
+  "replace": "[0][1] + '</button>').join(\"\")"
+ },
+ {
+  "name": "This device is no settings list",
+  "file": "stmt/page.js",
+  "find": "'<div class=\"amb-settings devlist\"><ul class=\"amb-settings__list\" id=\"devRows\">'",
+  "replace": "'<div class=\"devlist\"><ul id=\"devRows\">'"
+ },
+ {
+  "name": "no short value where notifications cannot come",
+  "file": "stmt/page.js",
+  "find": "own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }",
+  "replace": "own.push(devRow(tw('push.h'),why)); }"
+ },
+ {
+  "name": "the line under the list says nothing",
+  "file": "stmt/page.js",
+  "find": "    if(note) note.textContent=why||said||'';\n",
+  "replace": ""
+ },
+ {
+  "name": "the Orders tabs are not the system's tabs (slide, in the head)",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide otabs\" role=\"group\"",
+  "replace": "<div class=\"salt-segment otabs\" role=\"group\""
+ },
+ {
+  "name": "the paint presses no view (the views are repainted in place, Ambient's own script presses a tapped one)",
+  "file": "stmt/page.js",
+  "find": "p=k===cur?'true':'false',",
+  "replace": "p='false',"
+ },
+ {
+  "name": "the counts lose their class",
+  "file": "stmt/page.js",
+  "find": " <span class=\"amb-segment__count\"></span></button>').join(\"\")",
+  "replace": " <span class=\"x\"></span></button>').join(\"\")"
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "name": "applyBatch mutates the book it is given",
+  "file": "engine/apply.mjs",
+  "find": "const book = structuredClone(book0), st = structuredClone(staged);",
+  "replace": "const book = book0, st = structuredClone(staged);"
+ },
+ {
+  "name": "a new row's rid is minted twice over",
+  "file": "engine/apply.mjs",
+  "find": "it.append === \"sales\" ? \"s\" : \"p\")(1);",
+  "replace": "it.append === \"sales\" ? \"s\" : \"p\")(2);"
+ },
+ {
+  "name": "applyBatch has no all-or-nothing gate",
+  "file": "engine/apply.mjs",
+  "find": "if (problems.length) return { ok: false, problems };\n  return Object.assign",
+  "replace": "return Object.assign"
+ },
+ {
+  "name": "applyBatch does not clone the staged batch",
+  "file": "engine/apply.mjs",
+  "find": "st = structuredClone(staged);",
+  "replace": "st = staged;"
+ },
+ {
+  "name": "the replay twin refusal is removed",
+  "file": "engine/apply.mjs",
+  "find": "if (dup && !second) {",
+  "replace": "if (false && dup && !second) {"
+ },
+ {
+  "name": "planBatch ignores ctx.today",
+  "file": "engine/apply.mjs",
+  "find": "const TODAY = ctx.today,",
+  "replace": "const TODAY = \"2000-01-01\","
+ },
+ {
+  "name": "the working fold is given today's extract",
+  "file": "test/fold-replay.mjs",
+  "find": "process.argv = [...argv0, \"--ledger\", none];",
+  "replace": "process.argv = [...argv0, \"--ledger\", join(REPO, \"ledger\", \"ledger.json\")];"
+ },
+ {
+  "name": "the process's arguments are left changed",
+  "file": "test/fold-replay.mjs",
+  "find": "} finally { process.argv = argv0; }",
+  "replace": "} finally { }"
+ },
+ {
+  "name": "the working fold books a copy, not the caller's book",
+  "file": "tools/fold.mjs",
+  "find": "const r = ENGINE_APPLY.applyInto(book, p, staged, notes,",
+  "replace": "const r = ENGINE_APPLY.applyInto(structuredClone(book), p, staged, notes,"
+ },
+ {
+  "name": "the window ends at an older batch",
+  "file": "test/fold-replay.mjs",
+  "find": "export function batches(n = 20, end = WINDOW_END) {",
+  "replace": "export function batches(n = 20, end = \"58698526\") {"
+ },
+ {
+  "name": "the window holds 19 batches",
+  "file": "test/fold-replay.mjs",
+  "find": "try { bs = batches(20); } catch (e) { bs = []; }",
+  "replace": "try { bs = batches(19); } catch (e) { bs = []; }"
+ }
+]

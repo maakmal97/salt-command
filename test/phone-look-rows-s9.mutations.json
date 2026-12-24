@@ -1,0 +1,20 @@
+[
+ {
+  "name": "a to-do's row is no Ambient row",
+  "file": "stmt/owner.js",
+  "find": "var li=el('li','amb-row nrow')",
+  "replace": "var li=el('li','nrow')"
+ },
+ {
+  "name": "the group's rows stand on no card",
+  "file": "stmt/owner.js",
+  "find": "rows=el('ul','amb-list amb-list--card nrows'); box.appendChild(rows);",
+  "replace": "rows=el('ul','amb-list nrows'); box.appendChild(rows);"
+ },
+ {
+  "name": "a row's note is never in the page",
+  "file": "stmt/owner.js",
+  "find": "if(!body){ body=el('div','nbody'); li.appendChild(body); } return body;",
+  "replace": "if(!body){ body=el('div','nbody'); } return body;"
+ }
+]

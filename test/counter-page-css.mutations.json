@@ -1,0 +1,284 @@
+[
+ {
+  "name": "the Product tag is left out of the recipes the page carries",
+  "file": "tools/stmt-style.mjs",
+  "find": "\"/* ---- Table (synced to the desk\", \"/* ---- Product tag:\",",
+  "replace": "\"/* ---- Table (synced to the desk\","
+ },
+ {
+  "name": "a carried rule of the Table differs from the system's",
+  "file": "stmt/statement-css.js",
+  "find": ".salt-table th, .salt-table td { padding: 8px 10px;",
+  "replace": ".salt-table th, .salt-table td { padding: 8px 12px;"
+ },
+ {
+  "name": "a note of the system's rides in with the recipes",
+  "file": "stmt/statement-css.js",
+  "find": ".salt-table-wrap { overflow-x: auto; }",
+  "replace": "/* x */ .salt-table-wrap { overflow-x: auto; }"
+ },
+ {
+  "name": "a customer's page draws a Product tag",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = ``; var x='salt-producttag';"
+ },
+ {
+  "name": "a ghost under .adm restates a radius",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }",
+  "replace": ".adm .achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .adm .salt-ghost { border-radius: 4px; }"
+ },
+ {
+  "name": "the month strip's own button rule comes back",
+  "file": "stmt/statement-css.js",
+  "find": ".mos { max-width: 620px; margin: 0 0 22px; }",
+  "replace": ".mos { max-width: 620px; margin: 0 0 22px; } .mos .salt-tabs__pill { min-height: 44px; }"
+ },
+ {
+  "name": "the danger action rests in the ink, not Ambient's alarm (was the danger ghost)",
+  "file": "stmt/statement-css.js",
+  "find": "\\n.amb-action--danger { color: var(--amb-neg); }",
+  "replace": "\\n.amb-action--danger { color: var(--amb-ink); }"
+ },
+ {
+  "name": "the layer sets the alarm as a literal (was the alarm under 4.5:1 on Tide)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .rnone { color: #7a1020; }"
+ },
+ {
+  "name": "the layer sets a Tide grey as a literal (was a Tide text colour under 4.5:1)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .rnone { color: #3a5559; }"
+ },
+ {
+  "name": "the layer sets a Night grey as a literal (was a Night text colour under 4.5:1)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .rnone { color: #3a4048; }"
+ },
+ {
+  "name": "a control is sized under 44px",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }",
+  "replace": ".adm .achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .adm .maker-cover input { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }"
+ },
+ {
+  "name": "a tab strip's pill is not 44px tall",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-pill--sm { min-height: var(--amb-tap);",
+  "replace": ".amb-pill--sm { min-height: 36px;"
+ },
+ {
+  "name": "a native box of the door is under 44px",
+  "file": "stmt/statement-css.js",
+  "find": "body.ended > *:not(#aEnded) { display: none; }",
+  "replace": "body.ended > *:not(#aEnded) { display: none; } #doorBox input { width: 18px; height: 18px; }"
+ },
+ {
+  "name": "a field label has no Field label class",
+  "file": "stmt/owner.js",
+  "find": "l=el('label','amb-field'); l.appendChild(el('span','amb-field__label',L[0]));",
+  "replace": "l=el('label','amb-field'); l.appendChild(el('span',null,L[0]));"
+ },
+ {
+  "name": "a legend has no label modifier",
+  "file": "stmt/owner.js",
+  "find": "legend=el('legend','amb-field__label',L[0])",
+  "replace": "legend=el('legend','amb-field__label lbl',L[0])"
+ },
+ {
+  "name": "the book's chip loses its dot",
+  "file": "stmt/owner.js",
+  "find": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, bookWord(k))); }",
+  "replace": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.chip(bookWord(k))); }"
+ },
+ {
+  "name": "the book's chip carries a style attribute",
+  "file": "stmt/owner.js",
+  "find": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, bookWord(k))); }",
+  "replace": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); var c=amb.node(amb.kindChip(k, bookWord(k))); c.setAttribute('style','color:red'); return c; }"
+ },
+ {
+  "name": "a book's row reads differently once tagged",
+  "file": "stmt/owner.js",
+  "find": "bl.appendChild(document.createTextNode(', '+rm(d.total))); }",
+  "replace": "bl.appendChild(document.createTextNode(', '+rm(d.total)+'.')); }"
+ },
+ {
+  "name": "a group order's row names its book in plain text",
+  "file": "stmt/owner.js",
+  "find": "head.insertBefore(bookChip(p.product),head.firstChild);",
+  "replace": "head.insertBefore(document.createTextNode(p.product),head.firstChild);"
+ },
+ {
+  "name": "cost and margin are a line of the card's own again",
+  "file": "stmt/owner.js",
+  "find": "fr.appendChild(amb.node(amb.stat(f[0],f[1])));",
+  "replace": "fr.appendChild(el('span',null,f[0]+' '+f[1]));"
+ },
+ {
+  "name": "the page sets a colour on the open list (was the open list the well again)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm select option { background: var(--amb-well); }"
+ },
+ {
+  "name": "a rule for the open order comes back",
+  "file": "stmt/statement-css.js",
+  "find": ".pcover { display: block; margin-top: 2px; }",
+  "replace": ".pcover { display: block; margin-top: 2px; } .oscreen { position: sticky; }"
+ },
+ {
+  "name": "the Pin recipe is left out of the recipes the page carries",
+  "file": "tools/stmt-style.mjs",
+  "find": "\"/* ---- Glass card, link:\", \"/* ---- Pin:\",",
+  "replace": "\"/* ---- Glass card, link:\","
+ },
+ {
+  "name": "a carried rule of the Pin differs from the system's",
+  "file": "stmt/statement-css.js",
+  "find": ".salt-pin:hover { border-color: var(--salt-brass); }",
+  "replace": ".salt-pin:hover { border-color: var(--salt-copper); }"
+ },
+ {
+  "name": "the notice's reduced-motion rule is not carried",
+  "file": "stmt/statement-css.js",
+  "find": ".salt-notice__dots, .salt-notice__pause { display: none; }",
+  "replace": ""
+ },
+ {
+  "name": "the page restates the Band",
+  "file": "stmt/statement-css.js",
+  "find": ".psym { display: inline-block; vertical-align: -0.22em; }",
+  "replace": ".psym { display: inline-block; vertical-align: -0.22em; } .salt-band { padding: 4px; }"
+ },
+ {
+  "name": "a day of the week chart is not a button",
+  "file": "stmt/owner.js",
+  "find": "li=el('li'), b=actOn(el('button','amb-week__day')",
+  "replace": "li=el('li'), b=actOn(el('div','amb-week__day')"
+ },
+ {
+  "name": "a book on Orders is its mark again",
+  "file": "stmt/owner.js",
+  "find": "function bookChip(product){ var k=String(product||''); return amb.node(amb.kindChip(k,bookWord(k))); }",
+  "replace": "function bookChip(product){ return psym(product,20); }"
+ },
+ {
+  "name": "an Aurora is drawn again",
+  "file": "stmt/page.js",
+  "find": "export const BODY_OPEN = '<body class=\"amb\">' + AMB_ICONS;",
+  "replace": "export const BODY_OPEN = '<body class=\"amb\">' + AMB_ICONS + '<div class=\"salt-aurora\"></div>';"
+ },
+ {
+  "name": "the page lays a light on the ground",
+  "file": "stmt/statement-css.js",
+  "find": "body.ended > *:not(#aEnded) { display: none; }",
+  "replace": "body.ended > *:not(#aEnded) { display: none; } body { background-image: radial-gradient(circle, red, transparent); }"
+ },
+ {
+  "name": "the page pads the body",
+  "file": "stmt/statement-css.js",
+  "find": ".panel { max-width: 620px; margin: 0 auto; }",
+  "replace": "body { padding: 16px; } .panel { max-width: 620px; margin: 0 auto; }"
+ },
+ {
+  "name": "the page styles the hero",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }",
+  "replace": ".adm .achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } #roster .amb-hero__title { font-size: 2rem; }"
+ },
+ {
+  "name": "a place loses its hero",
+  "file": "stmt/page.js",
+  "find": "aHero(\"Vendors\")",
+  "replace": "'<h1 class=\"sr\">Vendors</h1>'"
+ },
+ {
+  "name": "the hero names the app",
+  "file": "stmt/page.js",
+  "find": "'<header class=\"amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh\">' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"', \"place.home\")",
+  "replace": "'<header class=\"amb-hero amb-hero--compact amb-hero--title amb-mesh\"><span class=\"amb-chip amb-chip--glass\">Salt Counter</span>' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"', \"place.home\")"
+ },
+ {
+  "name": "whose account it is stands twice (in the status row)",
+  "file": "stmt/page.js",
+  "find": "<span class=\"mono\" data-whoname></span></span>'",
+  "replace": "<span class=\"mono\" data-whoname></span><span class=\"mono\" data-whoname></span></span>'"
+ },
+ {
+  "name": "the rail comes back with its foot",
+  "file": "stmt/page.js",
+  "find": "    + \"</main>\" + placesDock() + \"</div>\"",
+  "replace": "    + \"</main>\" + placesDock() + '<nav class=\"salt-rail\"><div class=\"salt-rail__foot\"></div></nav>' + \"</div>\""
+ },
+ {
+  "name": "the report card is not the glass card (Ambient)",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+  "replace": "var table=el('table','atable')"
+ },
+ {
+  "name": "the report card's figures are not the Metric row (Ambient)",
+  "file": "stmt/owner.js",
+  "find": "td.setAttribute('data-label',ASSOC_HEADS[i]);",
+  "replace": ""
+ },
+ {
+  "name": "the page's layer styles a heading again",
+  "file": "stmt/statement-css.js",
+  "find": ".panel { max-width: 620px; margin: 0 auto; }",
+  "replace": ".panel { max-width: 620px; margin: 0 auto; } h1 { font-size: 1.75rem; }"
+ },
+ {
+  "name": "a text colour is a literal",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .rnone { color: #888888; }"
+ },
+ {
+  "name": "a text colour is a salt token",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .rnone { color: var(--salt-mist); }"
+ },
+ {
+  "name": "the layer sets type under 12px",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .rnone { font-size: 11px; }"
+ },
+ {
+  "name": "the danger ghost is stated again",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm .salt-ghost--danger { color: red; }"
+ },
+ {
+  "name": "the older kind tab is drawn again",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = ``; var y='.nktab';"
+ },
+ {
+  "name": "a rule is served after the site's layer",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `.x{margin:0}`;"
+ },
+ {
+  "name": "the tap token is not 44px",
+  "file": "stmt/statement-css.js",
+  "find": "--amb-tap: 44px;",
+  "replace": "--amb-tap: 36px;"
+ },
+ {
+  "name": "a type floor read off a small token",
+  "file": "stmt/statement-css.js",
+  "find": ".mq { font-family: var(--amb-font-mono); font-size: var(--amb-text-caption);",
+  "replace": ".mq { font-family: var(--amb-font-mono); font-size: 10px;"
+ }
+]

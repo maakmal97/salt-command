@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the book's orders read writes a mark into its meta",
+  "file": "stmt/orderbook.js",
+  "find": "if (op === \"orders\") return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() };",
+  "replace": "if (op === \"orders\") { this.setMeta(\"last-touched\", new Date().toISOString()); return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() }; }"
+ }
+]

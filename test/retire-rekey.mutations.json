@@ -1,0 +1,8 @@
+[
+ {
+  "name": "R2: ledgerKeyOf returns the raw key",
+  "file": "engine/stages.mjs",
+  "find": "export const ledgerKeyOf = (order) => POSITION_ENGINE.ovRekey(order && order.ledgerKey, order && order.product) || null;",
+  "replace": "export const ledgerKeyOf = (order) => (order && order.ledgerKey) || null;"
+ }
+]

@@ -1,0 +1,17 @@
+[
+ {
+  "v": "v1710",
+  "d": "23 Dec 2026",
+  "t": "SALT'S PRICE IS SET PER PERSON AND HELD",
+  "n": [
+   "<b>Seven prices, one a customer.</b> Each is a fixed sum over a 60 lot: 90, 100, 110, 120, 130, 140 and 150 for 1 unit, and the size card at that price for every other size. The partner's price stays his own. They replace the five of v1701, which no customer was ever on.",
+   "<b>A price holds.</b> No day's Median and no cheaper lot moves it. One thing does: nothing is sold under what the goods cost, so over 60 a unit the lowest prices rise at the largest sizes.",
+   "<b>Read off their last order.</b> Shop, Market lists every customer on the price their most recent order reads as, to the nearest 10, already chosen, and says how many would pay less, more and the same. Any can be changed. One Send, one Approve; nobody's price moves before that.",
+   "<b>How low he can go.</b> A customer's page shows, for him alone, the same sum over what the unsold lots cost now, at each size, never under the Floor.",
+   "<b>The next step up.</b> The page says where they once paid more, or where the unsold lots cost over 60, and names the next price up to try.",
+   "<b>Their own price is never refused.</b> An order changed to their own price at a large size goes through on a day when the band stands over it.",
+   "<b>A win-back is one price down,</b> said in RM; there is none under the lowest.",
+   "<b>Checked.</b> The full suite; one review, all eleven points fixed; every new check proved by breaking the line it guards."
+  ]
+ }
+]

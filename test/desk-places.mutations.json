@@ -1,0 +1,58 @@
+[
+ {
+  "name": "the every-book band loses Ambient's section",
+  "find": "function consoHd(t,sub){return `<h2 class=\"prodhd amb-section\">",
+  "replace": "function consoHd(t,sub){return `<h2 class=\"prodhd\">"
+ },
+ {
+  "name": "a book's band is drawn without its kind chip",
+  "find": "<h2 class=\"prodhd amb-section\">${bookChip(shown)}",
+  "replace": "<h2 class=\"prodhd amb-section\">${esc(shown)}"
+ },
+ {
+  "name": "the every-book band's layer names a colour",
+  "file": "design/desk/money.css",
+  "find": ".desk .prodsw { margin: var(--amb-space-3) 0; }",
+  "replace": ".desk .prodsw { margin: var(--amb-space-3) 0; color: #123456; }"
+ },
+ {
+  "name": "a table is drawn without amb-table",
+  "find": "    <table class=\"amb-table\"><thead><tr><th class=\"l\">Rule</th>",
+  "replace": "    <table class=\"rules\"><thead><tr><th class=\"l\">Rule</th>"
+ },
+ {
+  "name": "a label cell carries salt-table__label again",
+  "find": "<tr><td class=\"l\">Freight in${F.lots?",
+  "replace": "<tr><td class=\"l salt-table__label\">Freight in${F.lots?"
+ },
+ {
+  "name": "a finding is salt-ds's insight again (K10, the style is a class)",
+  "find": "    <div class=\"insight amb-prose dmt3\"><b>${!(s.rate>0)",
+  "replace": "    <div class=\"insight salt-insight dmt3\"><b>${!(s.rate>0)"
+ },
+ {
+  "name": "amber's light is not the warn tone",
+  "find": "amber:['Low on stock','warn']",
+  "replace": "amber:['Low on stock','']"
+ },
+ {
+  "name": "the light keeps its old colour words",
+  "find": "amber:['Low on stock','warn']",
+  "replace": "amber:['Amber','warn']"
+ },
+ {
+  "name": "a stepper's field never sets the plan",
+  "find": "data-amb-unit=\"%\" aria-valuetext=\"${pc(P[k]).replace('&minus;','\\u2212')}\" onchange=\"planSet({${k}:+this.value||0})\">",
+  "replace": "data-amb-unit=\"%\" aria-valuetext=\"${pc(P[k]).replace('&minus;','\\u2212')}\">"
+ },
+ {
+  "name": "Reset is hidden where the row began",
+  "find": "onclick=\"planReset()\" aria-disabled=\"${(moved||P.run>0)?'false':'true'}\">Reset</button>",
+  "replace": "onclick=\"planReset()\" aria-disabled=\"false\"${(moved||P.run>0)?'':' hidden'}>Reset</button>"
+ },
+ {
+  "name": "the unsent notice says two sentences",
+  "find": "counted in no figure'}: check Salt Admin, record it again if missing, then discard it.",
+  "replace": "counted in no figure'}. Check Salt Admin, record it again if missing, then discard it."
+ }
+]

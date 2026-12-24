@@ -1,0 +1,17 @@
+[
+ {"name": "B1: bookApply leaves the counter", "find": "  bookDirty();   /* S2's counter: the book was replaced whole */\n", "replace": ""},
+ {"name": "B1: applyOverlay leaves the counter", "find": "  bookDirty();   /* S2's counter, once, before the first list is emptied,", "replace": "  0;   /* S2's counter, once, before the first list is emptied,"},
+ {"name": "B1: expLoad leaves the counter", "find": "  if(was!==JSON.stringify(EXPECTED))bookDirty();   /* S2's counter: a restock date moved */\n", "replace": ""},
+ {"name": "B2: expLoad raises it for a date read the same", "find": "  if(was!==JSON.stringify(EXPECTED))bookDirty();   /* S2's counter: a restock date moved */", "replace": "  bookDirty();"},
+ {"name": "B1: loadAdded leaves the counter", "find": "{roster.push(p.code);bookDirty();}", "replace": "{roster.push(p.code);}"},
+ {"name": "B2: loadAdded raises it for a party already in the roster", "find": "{if(p&&p.code&&roster.indexOf(p.code)<0){roster.push(p.code);bookDirty();}}", "replace": "{bookDirty();if(p&&p.code&&roster.indexOf(p.code)<0){roster.push(p.code);}}"},
+ {"name": "B3: an outside walk that differs leaves the counter", "find": "if(was!==undefined&&was!==t)bookDirty();}", "replace": "}"},
+ {"name": "B3: an outside walk is never compared", "find": "if(RENDER_MEMO!==null&&RENDER_MEMO===TASK_MEMO)walkSeen(PROD,I);", "replace": "if(false)walkSeen(PROD,I);"},
+ {"name": "B3: the same walk raises it", "find": "if(was!==undefined&&was!==t)bookDirty();}", "replace": "if(was!==undefined)bookDirty();}"},
+ {"name": "B4: the handed wavgBuy is compared", "find": "JSON.stringify(Object.assign({},I,{wavgBuyPrev:0}))", "replace": "JSON.stringify(I)"},
+ {"name": "B7: a walk is kept under its book and the wavgBuy it was handed", "find": "was=K[p];K[p]=t;", "replace": "was=K[p+'|'+wavgBuy];K[p+'|'+wavgBuy]=t;"},
+ {"name": "B2: a refused Book raises the counter", "find": "function bookApply(j){\n", "replace": "function bookApply(j){bookDirty();\n"},
+ {"name": "B5: a walk inside a render is compared and kept", "find": "if(RENDER_MEMO!==null&&RENDER_MEMO===TASK_MEMO)walkSeen(PROD,I);", "replace": "walkSeen(PROD,I);"},
+ {"name": "B6: a first walk raises it", "find": "if(was!==undefined&&was!==t)bookDirty();}", "replace": "if(was!==t)bookDirty();}"},
+ {"name": "B6: a walk that cannot be written leaves the counter", "find": "catch(e){bookDirty();return;}\n  const K=walkSeen._k", "replace": "catch(e){return;}\n  const K=walkSeen._k"}
+]

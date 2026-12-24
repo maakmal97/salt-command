@@ -1,0 +1,422 @@
+[
+ {
+  "name": "the trip's head adds what is paid, not what is owed",
+  "file": "src/maker-inputs.js",
+  "find": "const owed = r2(lines.reduce((a, l) => a + l.owed, 0)), paid =",
+  "replace": "const owed = r2(lines.reduce((a, l) => a + l.paid, 0)), paid ="
+ },
+ {
+  "name": "two rows of one book are offered as one order",
+  "file": "src/maker-inputs.js",
+  "find": "    && new Set(rows.map((s) => s.product || \"salt\")).size === rows.length\n",
+  "replace": "\n"
+ },
+ {
+  "name": "two deliveries are offered as one order",
+  "file": "src/maker-inputs.js",
+  "find": "&& rows.filter((s) => +s.delivery > 0.005).length <= 1 && !rows.some",
+  "replace": "&& rows.filter((s) => +s.delivery > 0.005).length <= 2 && !rows.some"
+ },
+ {
+  "name": "the Desk's drafts read carries no orders of several books",
+  "file": "src/worker.js",
+  "find": "      Object.assign(body, cards, { rows:",
+  "replace": "      Object.assign(body, {}, { rows:"
+ },
+ {
+  "name": "the Counter's review drops the Desk's orders of several books",
+  "file": "stmt/maker.js",
+  "find": "const trips = (Array.isArray(drafts.trips) ? drafts.trips : []).filter(",
+  "replace": "const trips = [].filter("
+ },
+ {
+  "name": "the split names no line ready, so it reads only goods out",
+  "file": "src/maker-inputs.js",
+  "find": "const salt = (s) => (s.product || \"salt\") === \"salt\", keys = rows.map(E.ovKey);",
+  "replace": "const salt = (s) => (s.product || \"salt\") === \"salt\", keys = [];"
+ },
+ {
+  "name": "the Counter cannot reach the split",
+  "file": "stmt/maker.js",
+  "find": "    || path === \"/_internal/maker/trip-split\" && method === \"POST\"\n",
+  "replace": ""
+ },
+ {
+  "name": "a split other than the Desk's is taken",
+  "file": "src/maker-inputs.js",
+  "find": "if (!seen || JSON.stringify(seen) !== JSON.stringify(split.shares.map((s) => [s.rid, s.rm])))",
+  "replace": "if (!seen)"
+ },
+ {
+  "name": "moves waiting under Approve are not counted",
+  "file": "src/maker-inputs.js",
+  "find": "  for (const e of moves) s = moveRow(s, { entry: e });\n",
+  "replace": "  for (const e of []) s = moveRow(s, { entry: e });\n"
+ },
+ {
+  "name": "a share its row cannot take is let through",
+  "file": "src/worker.js",
+  "find": "if (room) return json({ ok: false, error: entry.payload.rid + \": \" + room",
+  "replace": "if (false) return json({ ok: false, error: entry.payload.rid + \": \" + room"
+ },
+ {
+  "name": "the join sets another trip on each row than the one it names",
+  "file": "src/maker-inputs.js",
+  "find": "kind: \"Correction\", date: body.date, fields: { trip } }), book);",
+  "replace": "kind: \"Correction\", date: body.date, fields: { trip: \"t\" + (start + i) } }), book);"
+ },
+ {
+  "name": "rows waiting to join are offered again",
+  "file": "src/maker-inputs.js",
+  "find": "&& rows.filter((s) => +s.delivery > 0.005).length <= 1 && !rows.some((s) => joining.has(s.rid)))",
+  "replace": "&& rows.filter((s) => +s.delivery > 0.005).length <= 1)"
+ },
+ {
+  "name": "a second join of rows waiting to join is taken",
+  "file": "src/worker.js",
+  "find": "        if (busy) return json(",
+  "replace": "        if (false) return json("
+ },
+ {
+  "name": "rows that cannot be one trip are joined",
+  "file": "src/maker-inputs.js",
+  "find": "  if (fault) return { error: \"These rows cannot be one order: \"",
+  "replace": "  if (false) return { error: \"These rows cannot be one order: \""
+ },
+ {
+  "name": "Correct a row offers the trip",
+  "file": "src/maker-inputs.js",
+  "find": "!DESK_ONLY_FIELDS.includes(field) && !JOIN_ONLY_FIELDS.includes(field) && !RECORD_ONLY_FIELDS",
+  "replace": "!DESK_ONLY_FIELDS.includes(field) && !RECORD_ONLY_FIELDS"
+ },
+ {
+  "name": "Correct a row takes a trip typed",
+  "file": "src/maker-inputs.js",
+  "find": "|| DESK_ONLY_FIELDS.includes(field) || JOIN_ONLY_FIELDS.includes(field)))",
+  "replace": "|| DESK_ONLY_FIELDS.includes(field)))"
+ },
+ {
+  "name": "the engine takes any trip id, and on a lot",
+  "file": "engine/position.mjs",
+  "find": "  if(f.trip!=null&&(!isSale||!TRIP_RE.test(String(f.trip))))",
+  "replace": "  if(false)"
+ },
+ {
+  "name": "the drafter lets a row join another buyer's trip",
+  "file": "src/drafter.js",
+  "find": "      if (isSale && tripOn != null && (",
+  "replace": "      if (false && ("
+ },
+ {
+  "name": "the drafter reads a correction's own trip only",
+  "file": "src/drafter.js",
+  "find": "const tripOn = fields.trip !== undefined ? fields.trip : target.trip;",
+  "replace": "const tripOn = fields.trip;"
+ },
+ {
+  "name": "the fold does not hold a trip set across one batch together",
+  "file": "engine/apply.mjs",
+  "find": "        if (dir === \"SELL\" && tripOn != null && (",
+  "replace": "        if (false && ("
+ },
+ {
+  "name": "the fold reads a correction's own trip only",
+  "file": "engine/apply.mjs",
+  "find": "const tripOn = fields.trip !== undefined ? fields.trip : simOf(hits[0]).trip;",
+  "replace": "const tripOn = fields.trip;"
+ },
+ {
+  "name": "a join beside a trip mints a new one",
+  "file": "src/maker-inputs.js",
+  "find": "const trip = on[0] || \"t\" + Date.parse(body.at);",
+  "replace": "const trip = \"t\" + Date.parse(body.at);"
+ },
+ {
+  "name": "a join corrects rows already on the trip",
+  "file": "src/maker-inputs.js",
+  "find": "const joining = rows.filter((s) => !s.trip);",
+  "replace": "const joining = rows;"
+ },
+ {
+  "name": "a row beside a trip is not offered with it",
+  "file": "src/maker-inputs.js",
+  "find": "[...byDay.values()].map(withTrip).filter(",
+  "replace": "[...byDay.values()].filter("
+ },
+ {
+  "name": "the head counts lines, not lines handed of all",
+  "file": "stmt/owner.js",
+  "find": "['Handed',t.handedLines+' of '+t.lines.length+' lines']",
+  "replace": "['Handed',t.handedLines+' lines']"
+ },
+ {
+  "name": "a line names its book in words",
+  "file": "stmt/owner.js",
+  "find": "p.appendChild(bookChip(l.product));\n      p.appendChild(document.createTextNode(' '+units(l.qty)",
+  "replace": "p.appendChild(document.createTextNode(l.product));\n      p.appendChild(document.createTextNode(' '+units(l.qty)"
+ },
+ {
+  "name": "every line of Handover all is sent under one moment",
+  "file": "stmt/owner.js",
+  "find": "pin=tripHand[k]||(tripHand[k]={at:new Date(base+i).toISOString(), yes:null, tried:false, read:0});",
+  "replace": "pin=tripHand[k]||(tripHand[k]={at:new Date(base).toISOString(), yes:null, tried:false, read:0});"
+ },
+ {
+  "name": "Handover all sends every line in full, whatever was typed",
+  "file": "stmt/owner.js",
+  "find": "kind:'Fulfilment',date:day,cash:0,movedUnits:n}, k:k",
+  "replace": "kind:'Fulfilment',date:day,cash:0,movedUnits:l.left}, k:k"
+ },
+ {
+  "name": "a refused line stops the lines after it",
+  "file": "stmt/owner.js",
+  "find": "held.push(a.rid+': '+error.message); if(!first) first=error; }",
+  "replace": "throw error; }"
+ },
+ {
+  "name": "Record sends what each line owes, not the split",
+  "file": "stmt/owner.js",
+  "find": "shares:r.split.shares.map(function(s){ return {rid:s.rid,rm:s.rm}; })",
+  "replace": "shares:r.split.shares.map(function(s){ return {rid:s.rid,rm:s.owed}; })"
+ },
+ {
+  "name": "a new figure keeps the split and Record",
+  "file": "stmt/owner.js",
+  "find": "amount.addEventListener('input',function(){ delete tripRead[t.trip]; drop(); said.textContent=''; });",
+  "replace": "amount.addEventListener('input',function(){ delete tripRead[t.trip]; said.textContent=''; });"
+ },
+ {
+  "name": "the device cannot keep an order's payment to send again",
+  "file": "stmt/maker-geo.js",
+  "find": "(offset|trip-pay|trip-join)",
+  "replace": "(offset|trip-join)"
+ },
+ {
+  "name": "the join sends one row",
+  "file": "stmt/owner.js",
+  "find": "rids:t.rids.slice()}",
+  "replace": "rids:t.rids.slice(0,1)}"
+ },
+ {
+  "name": "a read that failed says nothing",
+  "file": "stmt/owner.js",
+  "find": "if(ordTripsError){ var te=",
+  "replace": "if(false){ var te="
+ },
+ {
+  "name": "the Desk sends no trip with a move's figures",
+  "file": "src/approve-figures.js",
+  "find": "...(now.trip ? { trip: now.trip } : {}), ",
+  "replace": ""
+ },
+ {
+  "name": "moves on an order's rows are a card a row",
+  "file": "stmt/owner.js",
+  "find": "    if(kind==='Fulfilment') return String(d.figures&&d.figures.trip||'');",
+  "replace": "    if(kind==='Fulfilment') return '';"
+ },
+ {
+  "name": "a join reads as fixing a row",
+  "file": "stmt/owner.js",
+  "find": "      if(only(['trip'])&&f.trip) return 'join';\n",
+  "replace": ""
+ },
+ {
+  "name": "an order's moves are approved by their lead alone",
+  "file": "stmt/owner.js",
+  "find": "g.tripMoves=g.key.indexOf('moves:')===0&&tripMoveRows(g).length>1;",
+  "replace": "g.tripMoves=false;"
+ },
+ {
+  "name": "an order of several books has no +N",
+  "file": "stmt/owner.js",
+  "find": "if(f.tags.length>1) into.appendChild(el('span','amb-chip omore','+'+(f.tags.length-1)));",
+  "replace": ""
+ },
+ {
+  "name": "the line over the list counts every stage's cards",
+  "file": "stmt/owner.js",
+  "find": ".filter(function(e){ return e.parts==='orders.'+partNow; });",
+  "replace": ".filter(function(e){ return e.parts.indexOf('orders.')===0; });"
+ },
+ {
+  "name": "the line over the list stays put when the stage changes",
+  "file": "stmt/owner.js",
+  "find": "    if(placeNow==='orders'&&moved2&&makerData) paintOrdStatus();\n",
+  "replace": ""
+ },
+ {
+  "name": "a trip's stage is never read off its lines",
+  "file": "src/maker-inputs.js",
+  "find": "waiting: lines.reduce((a, l) => a + l.waiting, 0), lines, stage };",
+  "replace": "waiting: lines.reduce((a, l) => a + l.waiting, 0), lines, stage: \"confirmed\" };"
+ },
+ {
+  "name": "a trip reads its goods out off no line",
+  "file": "src/maker-inputs.js",
+  "find": "flowStage({ qty: lines.length, handed: handedLines, owed,",
+  "replace": "flowStage({ qty: lines.length, handed: 0, owed,"
+ },
+ {
+  "name": "a trip reads what it owes as never whole",
+  "file": "src/maker-inputs.js",
+  "find": "handed: handedLines, owed, paid, ended:",
+  "replace": "handed: handedLines, owed: 1, paid, ended:"
+ },
+ {
+  "name": "the list files every trip under Agreed",
+  "file": "stmt/owner.js",
+  "find": "bookEntry('trip:'+t.trip,'trip',t);",
+  "replace": "entries.push({id:'trip:'+t.trip, trip:t, parts:'orders.confirmed', waits:false});"
+ },
+ {
+  "name": "the list files every same-day group under Agreed",
+  "file": "stmt/owner.js",
+  "find": "bookEntry('day:'+t.rids.join('+'),'day',t);",
+  "replace": "entries.push({id:'day:'+t.rids.join('+'), day:t, parts:'orders.confirmed', waits:false});"
+ },
+ {
+  "name": "the line over the list counts no trip",
+  "file": "stmt/owner.js",
+  "find": "status.textContent=list.length?ordLead(partNow,list):'';",
+  "replace": "status.textContent=list.length?ordLead(partNow,list.filter(function(e){ return !e.trip; })):'';"
+ },
+ {
+  "name": "a trips read that failed is said under Open alone",
+  "file": "stmt/owner.js",
+  "find": "te.setAttribute('data-in','orders.open orders.done orders.ended');",
+  "replace": "te.setAttribute('data-in','orders.open');"
+ },
+ {
+  "name": "the Desk carries no factor",
+  "file": "src/worker.js",
+  "find": "    body.roadFactor = PRICING_RULES.RULES.delivery.roadFactor;",
+  "replace": ""
+ },
+ {
+  "name": "Confirm sends only the lead of a card",
+  "file": "stmt/owner.js",
+  "find": "gs.map(function(g){ return g.drafts.map(function(d){ return d.id; }); })); };",
+  "replace": "gs.map(function(g){ return [g.lead.id]; })); };"
+ },
+ {
+  "name": "a chosen Approve is not marked pressed",
+  "file": "stmt/owner.js",
+  "find": "approve.setAttribute('aria-pressed',String(pick==='a'));",
+  "replace": "approve.setAttribute('aria-pressed','false');"
+ },
+ {
+  "name": "a trip paid past what it owes refused as before",
+  "file": "src/maker-inputs.js",
+  "find": "if (alloc.left > 0.004 && !alloc.rows.length) return",
+  "replace": "if (alloc.left > 0.004) return"
+ },
+ {
+  "name": "the excess left off the last line",
+  "file": "src/maker-inputs.js",
+  "find": "rm: i === last ? r2(a.rm + over) : a.rm,",
+  "replace": "rm: a.rm,"
+ },
+ {
+  "name": "the trip's room reads no moves",
+  "file": "src/worker.js",
+  "find": "const room = await makerAmendmentRoom(env.SALT_LEDGER, entry, book, held);",
+  "replace": "const room = await makerAmendmentRoom(env.SALT_LEDGER, entry, book);"
+ },
+ {
+  "name": "the split says no refund",
+  "file": "stmt/owner.js",
+  "find": "s.rm>s.owed+0.004?', all it owes and '+rm(s.rm-s.owed)+' over, a refund to them':",
+  "replace": ""
+ },
+ {
+  "name": "salt paid with the others",
+  "file": "src/maker-inputs.js",
+  "find": "const others = E.claimAlloc(rows.filter((s) => !salt(s)),",
+  "replace": "const others = E.claimAlloc(rows,"
+ },
+ {
+  "name": "the Desk's read carries no rate",
+  "file": "src/worker.js",
+  "find": "    { const d = PRICING_RULES.RULES.delivery; body.deliveryFee = { rmPerKm: d.rmPerKm, trips: d.trips, roundTo: d.roundTo, minRm: d.minRm, maxRm: d.maxRm }; }\n",
+  "replace": ""
+ },
+ {
+  "name": "Salt Admin's review read drops the rate",
+  "file": "stmt/maker.js",
+  "find": "rows, roadFactor, deliveryFee, readAt:",
+  "replace": "rows, roadFactor, readAt:"
+ },
+ {
+  "name": "the queue's keys are read one after another",
+  "file": "src/drafter.js",
+  "find": "const KV_AT_ONCE = 6;",
+  "replace": "const KV_AT_ONCE = 1;"
+ },
+ {
+  "name": "the queue's keys are all asked for at once",
+  "file": "src/drafter.js",
+  "find": "const KV_AT_ONCE = 6;",
+  "replace": "const KV_AT_ONCE = 1000;"
+ },
+ {
+  "name": "the queue is asked for after the drafts",
+  "file": "src/worker.js",
+  "find": "const queued = review && env.SALT_LEDGER ? handleQueueGet(env, true) : null;\n    if (queued) queued.catch(() => {});\n    const res = await handleDraftsGet(env, url);",
+  "replace": "const res = await handleDraftsGet(env, url);\n    const queued = handleQueueGet(env, true);"
+ },
+ {
+  "name": "a read of the approved rows asks for the queue",
+  "file": "src/worker.js",
+  "find": "const queued = review && env.SALT_LEDGER ?",
+  "replace": "const queued = env.SALT_LEDGER ?"
+ },
+ {
+  "name": "a queued move he rejected is counted",
+  "file": "src/worker.js",
+  "find": "return out.concat(moves.filter((e) => !drafted.has(e.at)));",
+  "replace": "return out.concat(moves);"
+ },
+ {
+  "name": "a queued move no draft holds is left out",
+  "file": "src/worker.js",
+  "find": "return out.concat(moves.filter((e) => !drafted.has(e.at)));",
+  "replace": "return out;"
+ },
+ {
+  "name": "each queued move is asked about on its own",
+  "file": "src/worker.js",
+  "find": "const drafted = await draftedOf(env.SALT_LEDGER, moves.map((e) => e.at));",
+  "replace": "const drafted = new Set(); for (const e of moves) for (const id of await draftedOf(env.SALT_LEDGER, [e.at])) drafted.add(id);"
+ },
+ {
+  "name": "the review reads a queue it cannot read as no queue",
+  "file": "src/worker.js",
+  "find": "env.SALT_LEDGER ? handleQueueGet(env, true) : null;",
+  "replace": "env.SALT_LEDGER ? handleQueueGet(env) : null;"
+ },
+ {
+  "name": "the drafts wait for the queue",
+  "file": "src/worker.js",
+  "find": "if (queued) queued.catch(() => {});",
+  "replace": "if (queued) await queued.catch(() => {});"
+ },
+ {
+  "name": "the review leaves a refused queue unheard",
+  "file": "src/worker.js",
+  "find": "    if (queued) queued.catch(() => {});\n",
+  "replace": ""
+ },
+ {
+  "name": "the held moves leave a refused queue unheard",
+  "file": "src/worker.js",
+  "find": "  queued.catch(() => {});   /* awaited below",
+  "replace": "  /* awaited below"
+ },
+ {
+  "name": "the queue's texts come back in another order",
+  "file": "src/drafter.js",
+  "find": "out.push(...await Promise.all(names.slice(i, i + KV_AT_ONCE).map((n) => kv.get(n))));",
+  "replace": "out.push(...(await Promise.all(names.slice(i, i + KV_AT_ONCE).map((n) => kv.get(n)))).reverse());"
+ }
+]

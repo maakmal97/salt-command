@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the build id does not read src/ob/",
+  "file": "tools/build.mjs",
+  "find": "      workerSrc += \"ob/\" + f + \"\\0\" + readFileSync(resolve(ob, f), \"utf8\") + \"\\0\";",
+  "replace": "      workerSrc += \"\";"
+ },
+ {
+  "name": "the build id reads src/ob/ under bare names",
+  "file": "tools/build.mjs",
+  "find": "      workerSrc += \"ob/\" + f + \"\\0\" + readFileSync(resolve(ob, f), \"utf8\") + \"\\0\";",
+  "replace": "      workerSrc += f + \"\\0\" + readFileSync(resolve(ob, f), \"utf8\") + \"\\0\";"
+ },
+ {
+  "name": "Item 4 step E1: the tick posts the held queue again",
+  "file": "tools/build.mjs",
+  "find": "\"    if(!window.SALT_CLOUD||document.visibilityState!=='visible')return;\",",
+  "replace": "\"    if(!window.SALT_CLOUD||document.visibilityState!=='visible')return;\",\n    \"    try{fetch('queue',{method:'POST',body:localStorage.getItem('saltQueue')||'[]'});}catch(e){}\","
+ }
+]

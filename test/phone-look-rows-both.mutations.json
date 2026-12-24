@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the state's word has no tone",
+  "file": "stmt/owner.js",
+  "find": "el('span','nstate'+(st[0]?' amb-'+st[0]:''),st[1])",
+  "replace": "el('span','nstate',st[1])"
+ },
+ {
+  "name": "a purchase's figure does not say what it is",
+  "file": "stmt/owner.js",
+  "find": "sub.appendChild(el('span','nfigl',o.fig[0])); sub.appendChild(document.createTextNode(' ')); ",
+  "replace": ""
+ },
+ {
+  "name": "a row draws no way",
+  "file": "stmt/owner.js",
+  "find": "ambBtn(b,true); tr.appendChild(b); li.insertBefore(tr, body);",
+  "replace": "ambBtn(b,true);"
+ }
+]

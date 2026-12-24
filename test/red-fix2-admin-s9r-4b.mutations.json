@@ -1,0 +1,14 @@
+[
+ {
+  "name": "the Opened line is renamed (the second red fix)",
+  "file": "stmt/owner.js",
+  "find": "standRow('Opened',",
+  "replace": "standRow('Opnd',"
+ },
+ {
+  "name": "a way in loses its title class (the second red fix)",
+  "file": "stmt/owner.js",
+  "find": "tx.appendChild(el('span','amb-row__title',title)); if(sub) tx.appendChild(el('span','amb-row__sub',sub)); li.appendChild(tx);\n    if(when!=null)",
+  "replace": "tx.appendChild(el('span','amb-row__ttl',title)); if(sub) tx.appendChild(el('span','amb-row__sub',sub)); li.appendChild(tx);\n    if(when!=null)"
+ }
+]

@@ -1,0 +1,159 @@
+[
+ {
+  "name": "the invitation is drawn on a phone",
+  "file": "stmt/statement-css.js",
+  "find": ".panenone { display: none; margin: 0;",
+  "replace": ".panenone { margin: 0;"
+ },
+ {
+  "name": "the tablet dialog is a rule for every Sheet, the customer's too (a rule for a Sheet at 768px)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } @media (min-width: 768px) { .adm.asheet { top: 50%; } }"
+ },
+ {
+  "name": "the drawer comes back at 860px (a rule for a Sheet at 860px)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } @media (min-width: 860px) { .adm.asheet { width: min(500px, 100%); } }"
+ },
+ {
+  "name": "the tablet dialog paints a ground of its own (a rule for a Sheet that paints)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .adm.asheet { background: var(--amb-well); }"
+ },
+ {
+  "name": "the Yes or No sheet carries no .adm or .asheet",
+  "file": "stmt/owner.js",
+  "find": "  sheetOwn=function(box){ box.classList.add('adm','asheet'); };",
+  "replace": ""
+ },
+ {
+  "name": "a settings row is marked short again (the mark is gone, a form's fields are Ambient's)",
+  "file": "stmt/owner.js",
+  "find": "function sRead(name,value,cls){ var d=el('div','amb-setting'+(cls?' '+cls:''));",
+  "replace": "function sRead(name,value,cls){ var d=el('div','amb-setting maker-field--short'+(cls?' '+cls:''));"
+ },
+ {
+  "name": "a mark of the old short field is drawn again (with no mark in the page, a mark is the fault)",
+  "file": "stmt/owner.js",
+  "find": "function sRead(name,value,cls){ var d=el('div','amb-setting'+(cls?' '+cls:''));",
+  "replace": "function sRead(name,value,cls){ var d=el('div','amb-setting'+(cls?' '+cls:'')); d.className+=' maker-field--short';"
+ },
+ {
+  "name": "the page sizes Shop again on a laptop",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } @media (min-width: 1080px) { .adm #oShop { max-width: 760px; } }"
+ },
+ {
+  "name": "a thread opens hidden",
+  "file": "stmt/owner.js",
+  "find": "root.hidden=false; root.textContent='';\n    var grid=root.closest('.chatgrid')",
+  "replace": "root.hidden=true; root.textContent='';\n    var grid=root.closest('.chatgrid')"
+ },
+ {
+  "name": "Messages opens the first thread by itself",
+  "file": "stmt/owner.js",
+  "find": "      if(makerThreadUser) drawMakerThreadLines();\n    }catch(error){ nGot('threads', error);",
+  "replace": "      if(!makerThreadUser&&makerThreads[0]) openMakerThread(makerThreads[0].u);\n      if(makerThreadUser) drawMakerThreadLines();\n    }catch(error){ nGot('threads', error);"
+ },
+ {
+  "name": "a rule at 768px comes back outside .adm (was the marker of where his rules begin)",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } @media (min-width: 768px) { .glink { margin: 0; } }"
+ },
+ {
+  "name": "Needs you's empty pane says Tap a card",
+  "file": "stmt/page.js",
+  "find": "<span class=\"amb-setting__name\">Choose a card to see it in full.</span>",
+  "replace": "<span class=\"amb-setting__name\">Tap a card</span>"
+ },
+ {
+  "name": "the week's name column takes 312px",
+  "file": "stmt/statement-css.js",
+  "find": "grid-template-columns: var(--amb-week-name) minmax(0, 1fr)",
+  "replace": "grid-template-columns: 312px minmax(0, 1fr)"
+ },
+ {
+  "name": "the unlock sheet loses .asheet",
+  "file": "stmt/page.js",
+  "find": "body, \"asheet vaultsheet\")",
+  "replace": "body, \"vaultsheet\")"
+ },
+ {
+  "name": "a look Sheet comes back on his page",
+  "file": "stmt/page.js",
+  "find": "        + vaultSheet()\n",
+  "replace": "        + '<div id=\"lookSheet\" class=\"salt-sheet adm asheet\" hidden></div>' + vaultSheet()\n"
+ },
+ {
+  "name": "the invitation is drawn beside a card that is open",
+  "file": "stmt/statement-css.js",
+  "find": "#nopen:not([hidden]) ~ .panenone { display: none; }",
+  "replace": "#nopen:not([hidden]) ~ .panenone { display: block; }"
+ },
+ {
+  "name": "the rows to approve lie two up",
+  "file": "stmt/statement-css.js",
+  "find": ".apstack { display: grid; gap: var(--amb-space-3); }",
+  "replace": ".apstack { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--amb-space-3); }"
+ },
+ {
+  "name": "the rows to approve are not Ambient's stack",
+  "file": "stmt/page.js",
+  "find": "<section id=\"oApprove\" class=\"amb-stack\"",
+  "replace": "<section id=\"oApprove\""
+ },
+ {
+  "name": "Customers second pane does not say Choose an account",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-settings\" id=\"anone\">",
+  "replace": "<div class=\"amb-settings\" id=\"anonx\">"
+ },
+ {
+  "name": "the sign-in code is not in the system's frame",
+  "file": "stmt/owner.js",
+  "find": "fld.appendChild(qrRects(j.qr||[])); fig.appendChild(fld);",
+  "replace": "fig.appendChild(qrRects(j.qr||[]));"
+ },
+ {
+  "name": "the thread is not the second pane",
+  "file": "stmt/page.js",
+  "find": "<div id=\"chatside\" class=\"amb-stack\">",
+  "replace": "<div id=\"chatsid\" class=\"amb-stack\">"
+ },
+ {
+  "name": "the messages are not Ambient's panes",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-split amb-split--panes chatsplit\">",
+  "replace": "<div class=\"chatsplit\">"
+ },
+ {
+  "name": "the messages place is not the grid",
+  "file": "stmt/page.js",
+  "find": "<div class=\"chatgrid amb-place\" data-in=\"customers.messages\">",
+  "replace": "<div class=\"amb-place\" data-in=\"customers.messages\">",
+  "note": "The move to Ambient (the older reds): the messages place is Ambient's amb-place beside the chatgrid class"
+ },
+ {
+  "name": "the open thread is not empty until a tap",
+  "file": "stmt/page.js",
+  "find": "<div id=\"makerChatOpen\" hidden></div>",
+  "replace": "<div id=\"makerChatOpen\"></div>"
+ },
+ {
+  "name": "a Sheet's card is wider than Ambient's 480px",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 480px;",
+  "replace": ".amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 560px;"
+ },
+ {
+  "name": "the page sets the Sheet's own width",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } .amb-sheet { max-width: 560px; }"
+ }
+]

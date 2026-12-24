@@ -1,0 +1,26 @@
+[
+ {
+  "name": "the stat is no Ambient stat (the red fix)",
+  "file": "stmt/page.js",
+  "find": "function hLede(label,value){ var d=el('div','amb-lede');",
+  "replace": "function hLede(label,value){ var d=el('div','amb-led');"
+ },
+ {
+  "name": "a row's figure is left out (the red fix)",
+  "file": "stmt/page.js",
+  "find": "if(p.amount) tr.appendChild(el('span','amb-row__amount',p.amount));",
+  "replace": "if(p.amount) 0;"
+ },
+ {
+  "name": "Home's Pay is a quiet pill (the red fix)",
+  "file": "stmt/page.js",
+  "find": "var pb=el('button','amb-pill amb-pill--block',tw('pay.payRm',{rm:rm(tot)}));",
+  "replace": "var pb=el('button','amb-pill amb-pill--quiet amb-pill--block',tw('pay.payRm',{rm:rm(tot)}));"
+ },
+ {
+  "name": "a row's reason is left out (the red fix)",
+  "file": "stmt/page.js",
+  "find": "s.appendChild(st); if(w) s.appendChild(document.createTextNode(', '+lcFirst(w))); return s;",
+  "replace": "s.appendChild(st); return s;"
+ }
+]

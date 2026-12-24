@@ -1,0 +1,86 @@
+[
+ {
+  "name": "O2 the set stops at the book's own imports",
+  "file": "tools/ordersync.mjs",
+  "find": "      queue.push(spec.slice(2));",
+  "replace": "      if (name === ROOT_FILE) queue.push(spec.slice(2));"
+ },
+ {
+  "name": "O2 a dynamic import is not followed",
+  "file": "tools/ordersync.mjs",
+  "find": "(?:\\bfrom\\s*|\\bimport\\s*\\(\\s*|\\bimport\\s+)",
+  "replace": "(?:\\bfrom\\s*|\\bimport\\s+)"
+ },
+ {
+  "name": "O2 the copy is written without its banner",
+  "file": "tools/ordersync.mjs",
+  "find": "new Map(closure(root).map((name) => [name, banner(name) + readFileSync(",
+  "replace": "new Map(closure(root).map((name) => [name, readFileSync("
+ },
+ {
+  "name": "O3 a copy is compared by length",
+  "file": "tools/ordersync.mjs",
+  "find": "    else if (got !== text) out.push(",
+  "replace": "    else if (got.length !== text.length) out.push("
+ },
+ {
+  "name": "O3 --check passes a drift",
+  "file": "tools/ordersync.mjs",
+  "find": "    for (const x of d) console.error(\"::error::\" + x + \". Run: node tools/ordersync.mjs --sync, then npm run build\");\n    process.exit(1);",
+  "replace": "    for (const x of d) console.error(\"::error::\" + x + \". Run: node tools/ordersync.mjs --sync, then npm run build\");\n    process.exit(0);"
+ },
+ {
+  "name": "O4 a stale copy is not named",
+  "file": "tools/ordersync.mjs",
+  "find": "  for (const name of have) if (!want.has(name)) out.push(",
+  "replace": "  for (const name of have) if (false) out.push("
+ },
+ {
+  "name": "O4 the sync leaves a stale copy",
+  "file": "tools/ordersync.mjs",
+  "find": "if (!want.has(name)) unlinkSync(join(dir, name));",
+  "replace": "if (false) unlinkSync(join(dir, name));"
+ },
+ {
+  "name": "O5 an import leaving the folder is followed",
+  "file": "tools/ordersync.mjs",
+  "find": "      if (!/^\\.\\/[\\w.-]+\\.js$/.test(spec)) throw new Error(",
+  "replace": "      if (false) throw new Error("
+ },
+ {
+  "name": "O6 the Desk's Worker imports the copies",
+  "file": "src/worker.js",
+  "find": "import { drainOutbox } from \"./outbox.js\";\n",
+  "replace": "import { drainOutbox } from \"./outbox.js\";\nimport { OrderBook as OB2 } from \"./ob/orderbook.js\";\n"
+ },
+ {
+  "name": "O6 the Book imports a second copy",
+  "file": "src/book.js",
+  "find": "import { orderTableHashes } from \"./backup.js\";\n",
+  "replace": "import { orderTableHashes } from \"./backup.js\";\nimport { wakeOwner as W2 } from \"./ob/push.js\";\n"
+ },
+ {
+  "name": "O6 the Book imports no copy",
+  "file": "src/book.js",
+  "find": "import { OrderBook, ORDER_TABLES, DUMP_KIND } from \"./ob/orderbook.js\";\n",
+  "replace": ""
+ },
+ {
+  "name": "O7 the stylesheet's sync leaves src/ob/ behind",
+  "file": "tools/stmt-style.mjs",
+  "find": "    console.log(\"wrote src/ob/ from stmt/: \" + orderSync().length + \" files\");\n",
+  "replace": "    console.log(\"wrote src/ob/ from stmt/: 0 files\");\n"
+ },
+ {
+  "name": "O5 a name with a backslash passes as a sibling",
+  "file": "tools/ordersync.mjs",
+  "find": "if (!/^\\.\\/[\\w.-]+\\.js$/.test(spec))",
+  "replace": "if (!/^\\.\\/[^/]+$/.test(spec))"
+ },
+ {
+  "name": "O5 a sibling that cannot be read is thrown raw",
+  "file": "tools/ordersync.mjs",
+  "find": "catch (e) { throw new Error(\"stmt/\" + name + \" is imported by the order book and cannot be read: \" + e.code); }",
+  "replace": "catch (e) { throw e; }"
+ }
+]

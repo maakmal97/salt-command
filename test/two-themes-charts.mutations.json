@@ -1,0 +1,12 @@
+[
+  {
+    "name": "a chart colour is a literal again",
+    "find": "COL={collect:tcol('ember')",
+    "replace": "COL={collect:'#d4694c'"
+  },
+  {
+    "name": "the map ignores the theme's state outline",
+    "find": "stroke=\"${tcol('mstate')}\" stroke-width=\"1.6\"",
+    "replace": "stroke=\"#6f8398\" stroke-width=\"1.6\""
+  }
+]

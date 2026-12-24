@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a row carries no book",
+  "file": "master/salt_command.html",
+  "find": "x.books.map(p=>prodTag({product:p})).join(' ')",
+  "replace": "''"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "name": "the second line stands over the title",
+  "file": "stmt/owner.js",
+  "find": "tx.appendChild(title); tx.appendChild(sub); r.appendChild(tx); li.appendChild(r);",
+  "replace": "tx.appendChild(sub); tx.appendChild(title); r.appendChild(tx); li.appendChild(r);"
+ },
+ {
+  "name": "the figure is not on the second line",
+  "file": "stmt/owner.js",
+  "find": "sub.appendChild(el('b','nfig',amt)); }",
+  "replace": "tx.appendChild(el('b','nfig',amt)); }"
+ },
+ {
+  "name": "a row draws no way",
+  "file": "stmt/owner.js",
+  "find": "ambBtn(b,true); tr.appendChild(b); li.insertBefore(tr, body);",
+  "replace": "ambBtn(b,true);"
+ },
+ {
+  "name": "a row that asks stays a row",
+  "file": "stmt/owner.js",
+  "find": "if(!r._card) return r;",
+  "replace": "if(true) return r;"
+ },
+ {
+  "name": "a row that asks stands over every row of its group",
+  "file": "stmt/owner.js",
+  "find": "if(c.tagName!=='LI'){ rows=null; box.appendChild(c); return; }",
+  "replace": "if(c.tagName!=='LI'){ box.insertBefore(c, box.firstChild); return; }"
+ },
+ {
+  "name": "a row's tap has no description",
+  "file": "stmt/owner.js",
+  "find": "r.setAttribute('aria-describedby', sub.id);",
+  "replace": ""
+ }
+]

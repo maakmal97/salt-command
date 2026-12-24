@@ -1,0 +1,452 @@
+[
+  {
+    "name": "A1 the book drops the announcement's id from its line",
+    "file": "stmt/orders.js",
+    "find": "by === \"desk\" && body.ann === true ? { ann: ridOf(body) } : {}) };",
+    "replace": "by === \"desk\" && body.ann === true ? {} : {}) };"
+  },
+  {
+    "name": "A1 the fold drops the mark",
+    "file": "stmt/orders.js",
+    "find": "typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);",
+    "replace": "{})]).slice(-THREAD_KEEP);"
+  },
+  {
+    "name": "A1 their page is handed the announcement's id",
+    "file": "stmt/orders.js",
+    "find": "if (m && typeof m.ann === \"string\") v.ann = true;",
+    "replace": "if (m && typeof m.ann === \"string\") v.ann = m.ann;"
+  },
+  {
+    "name": "A2 a customer may send an announcement",
+    "file": "stmt/orders.js",
+    "find": "if (by !== \"desk\" || body.ann !== true || body.re !== undefined",
+    "replace": "if (body.ann !== true || body.re !== undefined"
+  },
+  {
+    "name": "A2 an announcement may quote a line",
+    "file": "stmt/orders.js",
+    "find": "body.ann !== true || body.re !== undefined || body.noReply",
+    "replace": "body.ann !== true || body.noReply"
+  },
+  {
+    "name": "A2 an announcement needs no request id",
+    "file": "stmt/orders.js",
+    "find": "body.noReply !== undefined || !ridOf(body))\n      return Object.assign(refusal(\"annBad\"), { status: 400 });",
+    "replace": "body.noReply !== undefined)\n      return Object.assign(refusal(\"annBad\"), { status: 400 });"
+  },
+  {
+    "name": "A2 a pin may carry an announcement",
+    "file": "stmt/orders.js",
+    "find": "[\"message\", \"noReply\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\", \"annOff\"]",
+    "replace": "[\"message\", \"noReply\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"]"
+  },
+  {
+    "name": "A2 a seen may carry an announcement",
+    "file": "stmt/orders.js",
+    "find": "\"emoji\", \"pic\", \"pics\", \"ann\", \"annOff\"]",
+    "replace": "\"emoji\", \"pic\", \"pics\"]"
+  },
+  {
+    "name": "A3 the book's day is UTC's",
+    "file": "stmt/orders.js",
+    "find": "if (a.filter((m) => klDay(m) === day).length >= ANN_DAY) return \"annToday\";",
+    "replace": "if (a.filter((m) => m.slice(0, 10) === at.slice(0, 10)).length >= ANN_DAY) return \"annToday\";"
+  },
+  {
+    "name": "A3 the book ignores the switch",
+    "file": "stmt/orders.js",
+    "find": "  if (t && t.annOff) return \"annOff\";\n",
+    "replace": "\n"
+  },
+  {
+    "name": "A3 three a week",
+    "file": "stmt/orders.js",
+    "find": "now - Date.parse(m) < ANN_WEEK_MS).length >= ANN_WEEK) return \"annWeek\";",
+    "replace": "now - Date.parse(m) < ANN_WEEK_MS).length > ANN_WEEK) return \"annWeek\";"
+  },
+  {
+    "name": "A3 the week is eight days",
+    "file": "stmt/orders.js",
+    "find": "export const ANN_WEEK_MS = 7 * 864e5;",
+    "replace": "export const ANN_WEEK_MS = 8 * 864e5;"
+  },
+  {
+    "name": "A3 the room holds back his plain line too",
+    "file": "stmt/orders.js",
+    "find": "  if (body && body.ann !== undefined) {\n    if (by !== \"desk\"",
+    "replace": "  if (body) {\n    if (by !== \"desk\" && body.ann !== undefined"
+  },
+  {
+    "name": "A4 the desk may turn their switch",
+    "file": "stmt/orders.js",
+    "find": "if (by === \"desk\" || typeof body.annOff !== \"boolean\"",
+    "replace": "if (typeof body.annOff !== \"boolean\""
+  },
+  {
+    "name": "A4 the switch takes more beside it",
+    "file": "stmt/orders.js",
+    "find": "Object.keys(body).some((k) => ![\"annOff\", \"rid\"].includes(k)))",
+    "replace": "false)"
+  },
+  {
+    "name": "A4 the same switch again records",
+    "file": "stmt/orders.js",
+    "find": "return !!(thread && thread.annOff) === body.annOff ? { none: true } : { ev: { kind: \"tann\"",
+    "replace": "return false ? { none: true } : { ev: { kind: \"tann\""
+  },
+  {
+    "name": "A4 their page is handed the moment",
+    "file": "stmt/orders.js",
+    "find": "t && t.annOff ? { annOff: true } : {});",
+    "replace": "t && t.annOff ? { annOff: t.annOff } : {});"
+  },
+  {
+    "name": "A4 the switch moves the thread's moment",
+    "file": "stmt/orders.js",
+    "find": "if (ev.kind === \"tann\") { if (ev.off) t.annOff = ev.at; else delete t.annOff; return t; }",
+    "replace": "if (ev.kind === \"tann\") { if (ev.off) t.annOff = ev.at; else delete t.annOff; t.at = ev.at; return t; }"
+  },
+  {
+    "name": "A4 the switch marks",
+    "file": "stmt/orders.js",
+    "find": "ev.kind === \"tpin\" || ev.kind === \"tann\" || LINE_KINDS.includes(ev.kind)) return [];",
+    "replace": "ev.kind === \"tpin\" || LINE_KINDS.includes(ev.kind)) return [];"
+  },
+  {
+    "name": "A4 the switch nudges the Desk",
+    "file": "stmt/orderbook.js",
+    "find": "  if (op === \"tsay\" && a && a.body && a.body.annOff !== undefined) return false;\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 Salt Admin's relay refuses the mark",
+    "file": "src/maker.js",
+    "find": "\"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key))",
+    "replace": "\"pin\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key))"
+  },
+  {
+    "name": "A6 Salt Admin's relay takes any mark",
+    "file": "src/maker.js",
+    "find": "if (body.ann !== undefined && (body.ann !== true || typeof body.message !== \"string\" ||",
+    "replace": "if (false && (body.ann !== true || typeof body.message !== \"string\" ||"
+  },
+  {
+    "name": "A6 the Desk's relay drops the mark",
+    "file": "src/orders.js",
+    "find": "!noReply && typeof (body && body.re) === \"string\" ? { re: body.re } : {}, ann ? { ann: true } : {}))",
+    "replace": "!noReply && typeof (body && body.re) === \"string\" ? { re: body.re } : {}))"
+  },
+  {
+    "name": "A6 the Desk's relay brings back any code",
+    "file": "src/orders.js",
+    "find": "ann && ANN_CODES.includes(b.code) ? { code: b.code } : {});",
+    "replace": "b.code ? { code: b.code } : {});"
+  },
+  {
+    "name": "A6 the Desk's relay sends an announcement with a quote",
+    "file": "src/orders.js",
+    "find": "(!ann || edit !== null || body.re !== undefined || body.noReply",
+    "replace": "(!ann || edit !== null || body.noReply"
+  },
+  {
+    "name": "A7 the Counter's maker door drops the room's code",
+    "file": "stmt/maker.js",
+    "find": "/^\\/_internal\\/maker\\/threads\\/[a-z0-9]{4}-[a-z0-9]{4}$/.test(path) && result",
+    "replace": "false && result"
+  },
+  {
+    "name": "A7 the maker door does not reach the audience",
+    "file": "stmt/maker.js",
+    "find": "    || path === \"/_internal/maker/audience\" && method === \"GET\"\n",
+    "replace": ""
+  },
+  {
+    "name": "A7 the Desk has no audience route",
+    "file": "src/worker.js",
+    "find": "    && p !== \"/_internal/maker/audience\"\n",
+    "replace": ""
+  },
+  {
+    "name": "A7 the practice surface reads no audience",
+    "file": "stmt/maker.js",
+    "find": "cash: [\"GET\"], audience: [\"GET\"], threads",
+    "replace": "cash: [\"GET\"], threads"
+  },
+  {
+    "name": "A7 the practice surface takes any mark",
+    "file": "stmt/maker.js",
+    "find": "const an = b && b.ann !== undefined ? b.ann === true && typeof b.message === \"string\" && b.re === undefined && b.edit === undefined : true;",
+    "replace": "const an = true;"
+  },
+  {
+    "name": "A7 a practice account's switch is not carried",
+    "file": "stmt/testfix.js",
+    "find": "    : actor === \"customer\" && body && body.annOff !== undefined ? { annOff: body.annOff }\n",
+    "replace": ""
+  },
+  {
+    "name": "A7 a practice announcement loses its mark",
+    "file": "stmt/testfix.js",
+    "find": "reOf(body), body && body.ann !== undefined ? { ann: body.ann } : {}),",
+    "replace": "reOf(body)),"
+  },
+  {
+    "name": "A8 a sale called off counts",
+    "file": "src/maker-inputs.js",
+    "find": "if (!object(r) || r.cancelled || typeof r.customer",
+    "replace": "if (!object(r) || typeof r.customer"
+  },
+  {
+    "name": "A8 a sale to come counts",
+    "file": "src/maker-inputs.js",
+    "find": "|| !date(r.date) || r.date > today) continue;",
+    "replace": "|| !date(r.date)) continue;"
+  },
+  {
+    "name": "A8 a bucket is its own customer",
+    "file": "src/maker-inputs.js",
+    "find": "const who = POSITION_ENGINE.ownerCode(r.customer), c",
+    "replace": "const who = r.customer, c"
+  },
+  {
+    "name": "A8 the books in the order bought",
+    "file": "src/maker-inputs.js",
+    "find": "  for (const c of Object.values(codes)) c.books.sort((x, y) => at(x) - at(y) || (x < y ? -1 : x > y ? 1 : 0));\n",
+    "replace": ""
+  },
+  {
+    "name": "A8 the last day is the first",
+    "file": "src/maker-inputs.js",
+    "find": "    if (r.date > c.last) c.last = r.date;\n",
+    "replace": ""
+  },
+  {
+    "name": "B9 the chip is gone",
+    "file": "stmt/page.js",
+    "find": "if(ln&&ln.m&&ln.m.ann===true) m.appendChild(el('span','amb-chip',tw('msg.ann')));",
+    "replace": ""
+  },
+  {
+    "name": "B9 the switch ignores the book",
+    "file": "stmt/page.js",
+    "find": "if(!admin){ var annOn=!(thread&&thread.annOff);",
+    "replace": "if(!admin){ var annOn=true;"
+  },
+  {
+    "name": "B9 the switch sends the opposite",
+    "file": "stmt/page.js",
+    "find": "off=!(ev&&ev.target&&ev.target.checked);",
+    "replace": "off=!!(ev&&ev.target&&ev.target.checked);"
+  },
+  {
+    "name": "B9 a refusal says nothing",
+    "file": "stmt/page.js",
+    "find": "else annNote=r.body&&r.body.lost?tw('x.checkConn'):wErr(r.body,'e.busy');",
+    "replace": "else annNote='';"
+  },
+  {
+    "name": "B9 their page forgets the switch",
+    "file": "stmt/page.js",
+    "find": "t.annOff===true?{annOff:true}:{}):{at:null,msgs:[]};",
+    "replace": "{}):{at:null,msgs:[]};"
+  },
+  {
+    "name": "B9 every turn under one id",
+    "file": "stmt/page.js",
+    "find": "{annOff:off,rid:mintRid()}",
+    "replace": "{annOff:off,rid:'annoff-fixed-request-01'}"
+  },
+  {
+    "name": "C10 Tell customers is not on Messages",
+    "file": "stmt/page.js",
+    "find": "+ (test ? \"\" : newRow(\"Tell customers\", \"chat.tell\"))",
+    "replace": "+ \"\""
+  },
+  {
+    "name": "C10 the row opens nothing",
+    "file": "stmt/owner.js",
+    "find": "if(tellRow) tellRow.addEventListener('click', function(){ tellOpen(tellRow); });",
+    "replace": ""
+  },
+  {
+    "name": "C10 a vendor is told",
+    "file": "stmt/owner.js",
+    "find": "&&/^C[A-Z0-9]*[0-9]-[A-Z0-9-]+$/.test(a.code||'')",
+    "replace": "&&/^[A-Z][A-Z0-9]*[0-9]-[A-Z0-9-]+$/.test(a.code||'')"
+  },
+  {
+    "name": "C10 a bucket is told",
+    "file": "stmt/owner.js",
+    "find": "&&!/-R$/.test(a.code||''); }); }",
+    "replace": "; }); }"
+  },
+  {
+    "name": "C10 a code with no account is told",
+    "file": "stmt/owner.js",
+    "find": "return a&&a.username&&a.account!==false&&!a.test",
+    "replace": "return a&&a.username&&!a.test"
+  },
+  {
+    "name": "C10 the sheet ignores the switch",
+    "file": "stmt/owner.js",
+    "find": "    if(th.annOff) return 'annOff';\n",
+    "replace": ""
+  },
+  {
+    "name": "C10 the sheet counts one a week",
+    "file": "stmt/owner.js",
+    "find": "return t-Date.parse(at)<7*864e5; }).length>=2) return 'annWeek';",
+    "replace": "return t-Date.parse(at)<7*864e5; }).length>=1) return 'annWeek';"
+  },
+  {
+    "name": "C10 lately is a week",
+    "file": "stmt/owner.js",
+    "find": "var TELL_DAYS=30,",
+    "replace": "var TELL_DAYS=7,"
+  },
+  {
+    "name": "C10 every book is offered",
+    "file": "stmt/owner.js",
+    "find": "var books=((aud&&aud.books)||[]).filter(function(p){ return pool.some(function(a){ var c=codes[a.code]; return c&&c.books.indexOf(p)>=0; }); });",
+    "replace": "var books=((aud&&aud.books)||[]).slice();"
+  },
+  {
+    "name": "C10 Send goes without words",
+    "file": "stmt/owner.js",
+    "find": "send.setAttribute('aria-disabled',busy||!text||!p.to.length?'true':'false');",
+    "replace": "send.setAttribute('aria-disabled',busy||!p.to.length?'true':'false');"
+  },
+  {
+    "name": "C10 one tap sends",
+    "file": "stmt/owner.js",
+    "find": "if(!armed){ armed=1;",
+    "replace": "if(false){ armed=1;"
+  },
+  {
+    "name": "C10 new words keep the second tap",
+    "file": "stmt/owner.js",
+    "find": "msg.addEventListener('input',function(){ disarm(); tellShow(); });",
+    "replace": "msg.addEventListener('input',function(){ tellShow(); });"
+  },
+  {
+    "name": "C10 every Send takes a new id",
+    "file": "stmt/owner.js",
+    "find": "if(!tellRun||tellRun.text!==text) tellRun=",
+    "replace": "if(true) tellRun="
+  },
+  {
+    "name": "C10 Send again goes to all",
+    "file": "stmt/owner.js",
+    "find": "list=p.to.filter(function(u){ return !run.done[u]; })",
+    "replace": "list=p.to.filter(function(u){ return true; })"
+  },
+  {
+    "name": "C10 a skip by the book's code is a failure",
+    "file": "stmt/owner.js",
+    "find": "if(TELL_WHY[c]){ run.skips[u]=c; run.done[u]=1; }",
+    "replace": "if(false){ }"
+  },
+  {
+    "name": "C10 the words go as typed",
+    "file": "stmt/owner.js",
+    "find": "{message:run.text, ann:true, rid:run.id}",
+    "replace": "{message:msg.value, ann:true, rid:run.id}"
+  },
+  {
+    "name": "C10 the mark is not sent",
+    "file": "stmt/owner.js",
+    "find": "{message:run.text, ann:true, rid:run.id}",
+    "replace": "{message:run.text, rid:run.id}"
+  },
+  {
+    "name": "C10 the chat drops the mark",
+    "file": "stmt/owner.js",
+    "find": "ann:c.kind==='acct'&&m.by==='desk'&&typeof m.ann==='string'}",
+    "replace": "ann:false}"
+  },
+  {
+    "name": "A7 the Counter's desk route drops the code",
+    "file": "stmt/worker.js",
+    "find": "typeof r.code === \"string\" ? { code: r.code } : {}), r.status || 400)",
+    "replace": "{}), r.status || 400)"
+  },
+  {
+    "name": "A3 a deleted announcement makes room",
+    "file": "stmt/orders.js",
+    "find": ".concat((t && Array.isArray(t.annCut) ? t.annCut : []).map(String))",
+    "replace": ""
+  },
+  {
+    "name": "A3 a delete keeps no moment",
+    "file": "stmt/orders.js",
+    "find": "if (ev.kind === \"tcut\" && m.by === \"desk\" && typeof m.ann === \"string\") {",
+    "replace": "if (false) {"
+  },
+  {
+    "name": "A3 deleted moments are never trimmed",
+    "file": "stmt/orders.js",
+    "find": ".filter((c) => !(now - Date.parse(c) >= ANN_KEEP_MS)).slice(-CUT_KEEP);",
+    "replace": ".slice(-CUT_KEEP);"
+  },
+  {
+    "name": "A5 one id for every customer is one event",
+    "file": "stmt/orderbook.js",
+    "find": "eid = a.rid ? (op === \"tdesk\" ? \"d:\" : \"c:\") + u + \":\" + THREAD_ID + \":\" + a.rid : null;",
+    "replace": "eid = a.rid ? (op === \"tdesk\" ? \"d:\" : \"c:\") + \":\" + THREAD_ID + \":\" + a.rid : null;"
+  },
+  {
+    "name": "A6 the Desk's relay takes an announcement beside a seen",
+    "file": "src/orders.js",
+    "find": "if (body.ann !== undefined) return { ok: false, status: 400, error: \"a seen and a pin go alone\" };",
+    "replace": ""
+  },
+  {
+    "name": "C10 a clean run keeps its id",
+    "file": "stmt/owner.js",
+    "find": "if(!failed.length&&tellRun===run) tellRun=null;",
+    "replace": ""
+  },
+  {
+    "name": "C10 the line counts this run alone",
+    "file": "stmt/owner.js",
+    "find": "var sentN=Object.keys(run.sentTo).length, skips=",
+    "replace": "var sentN=Object.keys(run.sentTo).length-sent0, skips="
+  },
+  {
+    "name": "C10 the book's skips are forgotten",
+    "file": "stmt/owner.js",
+    "find": ".concat(Object.keys(run.skips).map(function(u){ return {u:u, why:run.skips[u]}; }));",
+    "replace": ";"
+  },
+  {
+    "name": "C10 refused words offer Send again",
+    "file": "stmt/owner.js",
+    "find": "(words===failed.length?': the Counter refused the words. Change them to send again.':': tap Send to try them again.')",
+    "replace": "': tap Send to try them again.'"
+  },
+  {
+    "name": "C10 a 400 is not counted",
+    "file": "stmt/owner.js",
+    "find": "if(error&&error.status===400) words++;",
+    "replace": ""
+  },
+  {
+    "name": "C10 a failure gives no Details",
+    "file": "stmt/owner.js",
+    "find": "if(firstErr) withDetails(said,firstErr);",
+    "replace": ""
+  },
+  {
+    "name": "C10 the sheet misses one today",
+    "file": "stmt/owner.js",
+    "find": "if(a.some(function(at){ return tellDay(at)===day; })) return 'annToday';",
+    "replace": ""
+  },
+  {
+    "name": "C10 the sheet misses a deleted one",
+    "file": "stmt/owner.js",
+    "find": ".concat(Array.isArray(th.annCut)?th.annCut:[])",
+    "replace": ""
+  }
+]

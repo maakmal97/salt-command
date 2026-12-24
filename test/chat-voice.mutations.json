@@ -1,0 +1,668 @@
+[
+ {
+  "name": "A1 a voice note's length cap past two minutes",
+  "file": "stmt/photo.js",
+  "find": "export const VOICE_SEC_MAX = 120;",
+  "replace": "export const VOICE_SEC_MAX = 125;"
+ },
+ {
+  "name": "A1 the least length is half a second",
+  "file": "stmt/photo.js",
+  "find": "export const VOICE_BYTES_MIN = WAV_HEAD + VOICE_RATE;",
+  "replace": "export const VOICE_BYTES_MIN = WAV_HEAD + VOICE_RATE / 2;"
+ },
+ {
+  "name": "A1 aud from the body is not refused",
+  "file": "stmt/photo.js",
+  "find": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return Object.assign(refusal(\"photoBad\"), { status: 400 });",
+  "replace": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body) return Object.assign(refusal(\"photoBad\"), { status: 400 });"
+ },
+ {
+  "name": "A1 aud from his body is not refused",
+  "file": "stmt/photo.js",
+  "find": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return { error: \"a photo is sent sealed, never by its id\", status: 400 };",
+  "replace": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body) return { error: \"a photo is sent sealed, never by its id\", status: 400 };"
+ },
+ {
+  "name": "A1 the length rounds down",
+  "file": "stmt/photo.js",
+  "find": "Math.max(1, Math.round((n - WAV_HEAD) / VOICE_RATE)));",
+  "replace": "Math.max(1, Math.floor((n - WAV_HEAD) / VOICE_RATE)));"
+ },
+ {
+  "name": "A1 the length is not capped",
+  "file": "stmt/photo.js",
+  "find": "export const audOf = (n) => Math.min(VOICE_SEC_MAX, Math.max(1, Math.round((n - WAV_HEAD) / VOICE_RATE)));",
+  "replace": "export const audOf = (n) => Math.max(1, Math.round((n - WAV_HEAD) / VOICE_RATE));"
+ },
+ {
+  "name": "A1 voiceOk takes an odd byte",
+  "file": "stmt/photo.js",
+  "find": "&& docOf(ct) >= VOICE_BYTES_MIN && docOf(ct) <= VOICE_BYTES_MAX && (docOf(ct) - WAV_HEAD) % 2 === 0;",
+  "replace": "&& docOf(ct) >= VOICE_BYTES_MIN && docOf(ct) <= VOICE_BYTES_MAX;"
+ },
+ {
+  "name": "A1 voiceOk takes under a second",
+  "file": "stmt/photo.js",
+  "find": "&& docOf(ct) >= VOICE_BYTES_MIN && docOf(ct) <= VOICE_BYTES_MAX &&",
+  "replace": "&& docOf(ct) <= VOICE_BYTES_MAX &&"
+ },
+ {
+  "name": "A1 voiceOk takes a ct that is not base64",
+  "file": "stmt/photo.js",
+  "find": "ct.length <= VOICE_MAX && ct.length % 4 === 0 && B64.test(ct)",
+  "replace": "ct.length <= VOICE_MAX && ct.length % 4 === 0"
+ },
+ {
+  "name": "A1 a voice note beside a photo is taken",
+  "file": "stmt/photo.js",
+  "find": "if (\"photo\" in b || \"photos\" in b || \"file\" in b) return Object.assign(refusal(\"voiceBad\"), { status: 400 });",
+  "replace": "if (\"photos\" in b || \"file\" in b) return Object.assign(refusal(\"voiceBad\"), { status: 400 });"
+ },
+ {
+  "name": "A1 a voice note beside a PDF is taken",
+  "file": "stmt/photo.js",
+  "find": "if (\"photo\" in b || \"photos\" in b || \"file\" in b) return Object.assign(refusal(\"voiceBad\"), { status: 400 });",
+  "replace": "if (\"photo\" in b || \"photos\" in b) return Object.assign(refusal(\"voiceBad\"), { status: 400 });"
+ },
+ {
+  "name": "A1 a voice note too big is refused as unreadable",
+  "file": "stmt/photo.js",
+  "find": "if (typeof s === \"object\" && typeof s.ct === \"string\" && s.ct.length > VOICE_MAX) return Object.assign(refusal(\"voiceBig\"), { status: 413 });",
+  "replace": ""
+ },
+ {
+  "name": "A1 a voice note of another shape is taken",
+  "file": "stmt/photo.js",
+  "find": "if (!voiceShape(s)) return Object.assign(refusal(\"voiceBad\"), { status: 400 });",
+  "replace": ""
+ },
+ {
+  "name": "A1 words beside a voice note are taken",
+  "file": "stmt/photo.js",
+  "find": "if (wordsBeside(b)) return Object.assign(refusal(\"voiceAlone\"), { status: 400 });",
+  "replace": ""
+ },
+ {
+  "name": "A1 the voice line carries no length",
+  "file": "stmt/photo.js",
+  "find": "  b.aud = audOf(docOf(s.ct));\n",
+  "replace": ""
+ },
+ {
+  "name": "A1 his voice note beside words is taken",
+  "file": "stmt/photo.js",
+  "find": "if (Object.keys(body).some((k) => k !== \"voice\" && k !== \"rid\")) return { error: \"a voice note goes on its own; send the words next\", status: 400 };",
+  "replace": ""
+ },
+ {
+  "name": "A1 his voice note past the cap is refused as unreadable",
+  "file": "stmt/photo.js",
+  "find": "if (s && typeof s === \"object\" && typeof s.ct === \"string\" && VOICE_MAX < s.ct.length) return { error: \"the voice note is over \" + VOICE_SEC_MAX / 60 + \" minutes\", status: 413 };",
+  "replace": ""
+ },
+ {
+  "name": "A1 his voice note is measured as a photo",
+  "file": "stmt/photo.js",
+  "find": "if (!outShape(s, VOICE_MAX) || !voiceOk(s.ct)) return",
+  "replace": "if (!outShape(s, VOICE_MAX)) return"
+ },
+ {
+  "name": "A1 his voice line carries no length",
+  "file": "stmt/photo.js",
+  "find": "Object.assign({ pic: picId, aud: audOf(docOf(s.ct)) },",
+  "replace": "Object.assign({ pic: picId },"
+ },
+ {
+  "name": "A2 a voice line's words say Photo",
+  "file": "stmt/orders.js",
+  "find": "p.doc ? FILE_WORDS : p.aud ? VOICE_WORDS : PIC_WORDS;",
+  "replace": "p.doc ? FILE_WORDS : PIC_WORDS;"
+ },
+ {
+  "name": "A2 a length over AUD_MAX is taken",
+  "file": "stmt/orders.js",
+  "find": "const audOk = (n) => Number.isInteger(n) && n >= 1 && n <= AUD_MAX;",
+  "replace": "const audOk = (n) => Number.isInteger(n) && n >= 1;"
+ },
+ {
+  "name": "A2 a length of nought is taken",
+  "file": "stmt/orders.js",
+  "find": "const audOk = (n) => Number.isInteger(n) && n >= 1 && n <= AUD_MAX;",
+  "replace": "const audOk = (n) => Number.isInteger(n) && n >= 0 && n <= AUD_MAX;"
+ },
+ {
+  "name": "A2 a length that is no whole number is taken",
+  "file": "stmt/orders.js",
+  "find": "const audOk = (n) => Number.isInteger(n) && n >= 1 && n <= AUD_MAX;",
+  "replace": "const audOk = (n) => n >= 1 && n <= AUD_MAX;"
+ },
+ {
+  "name": "A2 a length beside an album is taken",
+  "file": "stmt/orders.js",
+  "find": "if (body.aud !== undefined && (body.pics !== undefined || body.doc !== undefined || !audOk(body.aud)))",
+  "replace": "if (body.aud !== undefined && (body.doc !== undefined || !audOk(body.aud)))"
+ },
+ {
+  "name": "A2 a length beside a PDF size is taken",
+  "file": "stmt/orders.js",
+  "find": "if (body.aud !== undefined && (body.pics !== undefined || body.doc !== undefined || !audOk(body.aud)))",
+  "replace": "if (body.aud !== undefined && (body.pics !== undefined || !audOk(body.aud)))"
+ },
+ {
+  "name": "A2 words beside a voice note are refused as beside a photo",
+  "file": "stmt/orders.js",
+  "find": "refusal(body.aud !== undefined ? \"voiceAlone\" : body.doc !== undefined",
+  "replace": "refusal(body.aud !== undefined ? \"photoAlone\" : body.doc !== undefined"
+ },
+ {
+  "name": "A2 the read line drops its length",
+  "file": "stmt/orders.js",
+  "find": "  else if (v.pic && audOk(m.aud)) v.aud = m.aud;",
+  "replace": ""
+ },
+ {
+  "name": "A2 the body's voice note loses its length",
+  "file": "stmt/orders.js",
+  "find": "body.aud !== undefined ? { id: body.pic, aud: body.aud } : { id: body.pic };",
+  "replace": "{ id: body.pic };"
+ },
+ {
+  "name": "A2 a voice line's fields drop its length",
+  "file": "stmt/orders.js",
+  "find": "p.aud ? { pic: p.id, aud: p.aud } : { pic: p.id };",
+  "replace": "{ pic: p.id };"
+ },
+ {
+  "name": "B6 the WAV is said at 8 kHz",
+  "file": "stmt/page.js",
+  "find": "v.setUint32(24,VOICE_HZ,true); v.setUint32(28,VOICE_HZ*2,true);",
+  "replace": "v.setUint32(24,8000,true); v.setUint32(28,VOICE_HZ*2,true);"
+ },
+ {
+  "name": "B6 the WAV is said as two channels",
+  "file": "stmt/page.js",
+  "find": "v.setUint16(20,1,true); v.setUint16(22,1,true);",
+  "replace": "v.setUint16(20,1,true); v.setUint16(22,2,true);"
+ },
+ {
+  "name": "B7 the samples are the first channel's alone",
+  "file": "stmt/page.js",
+  "find": "for(var c2=0;c2<ch;c2++){ var d=data[c2]; for(var j=a;j<b;j++) s+=d[j]; }\n      s=s/(ch*(b-a));",
+  "replace": "for(var c2=0;c2<1;c2++){ var d=data[c2]; for(var j=a;j<b;j++) s+=d[j]; }\n      s=s/(b-a);"
+ },
+ {
+  "name": "B7 each sample is the first it stands for",
+  "file": "stmt/page.js",
+  "find": "var a=Math.floor(i*k), b=Math.min(n,Math.max(a+1,Math.floor((i+1)*k))), s=0;",
+  "replace": "var a=Math.floor(i*k), b=a+1, s=0;"
+ },
+ {
+  "name": "C10 the recording is not cut at two minutes",
+  "file": "stmt/page.js",
+  "find": "out=Math.min(Math.floor(n/k),VOICE_SEC*VOICE_HZ)",
+  "replace": "out=Math.floor(n/k)"
+ },
+ {
+  "name": "B6 a note under a second is taken",
+  "file": "stmt/page.js",
+  "find": "if(wav.length<44+VOICE_HZ*2) return {said:tw('msg.voiceShort')};",
+  "replace": ""
+ },
+ {
+  "name": "B6 the swap leaves Send beside the circle",
+  "file": "stmt/page.js",
+  "find": "rec.hidden=!on; field.hidden=on; mic.hidden=on||!can; send.hidden=on||can; mic.disabled=!!vrec;",
+  "replace": "rec.hidden=!on; field.hidden=on; mic.hidden=on||!can; send.hidden=on; mic.disabled=!!vrec;"
+ },
+ {
+  "name": "B6 the circle shows beside words",
+  "file": "stmt/page.js",
+  "find": "&&!(pr&&(pr.id||pr.busy))&&!String(field.value||'').trim();",
+  "replace": "&&!(pr&&(pr.id||pr.busy));"
+ },
+ {
+  "name": "B6 the circle shows beside a note ready",
+  "file": "stmt/page.js",
+  "find": "&&!edit&&!(pr&&(pr.id||pr.busy))&&",
+  "replace": "&&!edit&&"
+ },
+ {
+  "name": "B6 the swap misses a box still being drawn",
+  "file": "stmt/page.js",
+  "find": "    voiceSwapIn(mic,conv);\n  }",
+  "replace": "    voiceSwap(conv);\n  }"
+ },
+ {
+  "name": "B6 the field stays while it records",
+  "file": "stmt/page.js",
+  "find": "rec.hidden=!on; field.hidden=on;",
+  "replace": "rec.hidden=!on; field.hidden=false;"
+ },
+ {
+  "name": "B6 the timer is left empty when the box is drawn",
+  "file": "stmt/page.js",
+  "find": "if(tm&&tm.textContent!==w) tm.textContent=w;",
+  "replace": ""
+ },
+ {
+  "name": "B6 the bin keeps the recording",
+  "file": "stmt/page.js",
+  "find": "bin.addEventListener('click',function(){ voiceStop(false);",
+  "replace": "bin.addEventListener('click',function(){ voiceStop(true);"
+ },
+ {
+  "name": "B6 a refused microphone says nothing",
+  "file": "stmt/page.js",
+  "find": "if(!mr){ if(st) voiceTracks(st); vrec=null; voiceSwap(conv); lineSaid(conv,tw('msg.voiceNoMic')); return; }",
+  "replace": "if(!mr){ if(st) voiceTracks(st); vrec=null; voiceSwap(conv); return; }"
+ },
+ {
+  "name": "B6 the tracks are left on after the bin",
+  "file": "stmt/page.js",
+  "find": "    else if(s.st) voiceTracks(s.st);\n    if(s.keep&&s.stopped) voiceMade(s);",
+  "replace": "\n    if(s.keep&&s.stopped) voiceMade(s);"
+ },
+ {
+  "name": "B6 a paused note plays again from the start",
+  "file": "stmt/page.js",
+  "find": "if(vplay.a.paused) vplay.a.play().then(null,function(){ voiceFace(key); }); else vplay.a.pause(); voiceFace(key); return; }",
+  "replace": "voiceHush(); }"
+ },
+ {
+  "name": "B6 the circle never says Pause",
+  "file": "stmt/page.js",
+  "find": "var on=voiceOn(key), g=on?'pause':'play';",
+  "replace": "var on=false, g=on?'pause':'play';"
+ },
+ {
+  "name": "B7 the bar does not fill",
+  "file": "stmt/page.js",
+  "find": "if(n.tagName==='PROGRESS'){ var t=Math.min(+n.max||0,voiceAt(key)); if(+n.value!==t) n.value=t; return; }",
+  "replace": "if(n.tagName==='PROGRESS') return;"
+ },
+ {
+  "name": "B7 an ended note keeps saying Pause",
+  "file": "stmt/page.js",
+  "find": "a.addEventListener('ended',function(){ if(vplay===p&&!p.wait) voiceGone(); });",
+  "replace": ""
+ },
+ {
+  "name": "B7 a note sent sealed shows a play circle",
+  "file": "stmt/page.js",
+  "find": "var shut={sealed:'msg.voiceSentSealed', us:'msg.voiceUs', other:'msg.voiceOther', gone:'msg.voiceGone'}[p.url?'':p.s||''];",
+  "replace": "var shut={us:'msg.voiceUs', other:'msg.voiceOther', gone:'msg.voiceGone'}[p.url?'':p.s||''];"
+ },
+ {
+  "name": "B7 the track's length is a minute",
+  "file": "stmt/page.js",
+  "find": "tr.max=Math.max(1,+p.sec||0);",
+  "replace": "tr.max=60;"
+ },
+ {
+  "name": "B8 his note plays without a moment of silence",
+  "file": "stmt/page.js",
+  "find": "var a=new Audio(url||voiceQuiet()), p={key:key, a:a, wait:!url};",
+  "replace": "var a=new Audio(url||''), p={key:key, a:a, wait:!url};"
+ },
+ {
+  "name": "B8 his note is played though it is no WAV",
+  "file": "stmt/page.js",
+  "find": "if(!voiceRiff(b)) return voicePut({s:'bad'},'msg.voiceBadSay');",
+  "replace": ""
+ },
+ {
+  "name": "B8 one gone is said only as bad",
+  "file": "stmt/page.js",
+  "find": "return voicePut({s:a.status===404?'gone':'bad'},a.status===404?'msg.voiceGoneSay':'msg.voiceBadSay');",
+  "replace": "return voicePut({s:'bad'},'msg.voiceBadSay');"
+ },
+ {
+  "name": "B8 a fresh line not yet in the store says gone",
+  "file": "stmt/page.js",
+  "find": "if(a.status===404&&Date.now()-Date.parse(at)<PIC_FRESH) return voicePut({s:''},'msg.voiceWait');",
+  "replace": ""
+ },
+ {
+  "name": "B8 two notes play at once",
+  "file": "stmt/page.js",
+  "find": "    voiceHush();\n    var a=new Audio(",
+  "replace": "\n    var a=new Audio("
+ },
+ {
+  "name": "B8 his note opened with no key of this phone",
+  "file": "stmt/page.js",
+  "find": "if(!r) return voicePut({s:'other'},'msg.voiceOtherSay');\n      var a=",
+  "replace": "\n      var a="
+ },
+ {
+  "name": "C9 a sealed note shows a play circle",
+  "file": "stmt/owner.js",
+  "find": "    var p=chatVoices[chatFileKey(line)];\n    if(p&&p.url) return 'open';\n    if(!makerVault) return 'sealed';",
+  "replace": "    var p=chatVoices[chatFileKey(line)];\n    if(p&&p.url) return 'open';"
+ },
+ {
+  "name": "C9 a sealed note offers no Unlock",
+  "file": "stmt/owner.js",
+  "find": "function chatVoiceActs(line){ return chatVoiceState(line)==='sealed'?",
+  "replace": "function chatVoiceActs(line){ return false?"
+ },
+ {
+  "name": "C9 a note no longer kept says it could not be opened",
+  "file": "stmt/owner.js",
+  "find": "say(chatVoices[k].gone?'This voice note is no longer kept.':'The voice note could not be opened. Tap play again.');",
+  "replace": "say('The voice note could not be opened. Tap play again.');"
+ },
+ {
+  "name": "C9 a note no longer kept shows the lock",
+  "file": "stmt/owner.js",
+  "find": "v.appendChild(ambIcon(s==='sealed'||s==='nokey'?'lock':'mic'));",
+  "replace": "v.appendChild(ambIcon('lock'));"
+ },
+ {
+  "name": "C9 his note is played though it is no WAV",
+  "file": "stmt/owner.js",
+  "find": "if(!voiceRiff(b)) throw new Error('This voice note cannot be read.');",
+  "replace": ""
+ },
+ {
+  "name": "C9 a practice note is opened",
+  "file": "stmt/owner.js",
+  "find": "    if(line.test) return 'practice';\n    var p=chatVoices[",
+  "replace": "    var p=chatVoices["
+ },
+ {
+  "name": "C10 the circle shows beside words",
+  "file": "stmt/owner.js",
+  "find": "&&!draft.pic&&!String(text.value||'').trim();",
+  "replace": "&&!draft.pic;"
+ },
+ {
+  "name": "C10 the circle shows beside a note ready",
+  "file": "stmt/owner.js",
+  "find": "&&!held&&!draft.pic&&",
+  "replace": "&&!held&&"
+ },
+ {
+  "name": "C10 Send stays beside the circle",
+  "file": "stmt/owner.js",
+  "find": "mic.hidden=on||!can; send.hidden=on||can; if(on) addAt.hidden=true;",
+  "replace": "mic.hidden=on||!can; send.hidden=on; if(on) addAt.hidden=true;"
+ },
+ {
+  "name": "C10 Attach stays while it records",
+  "file": "stmt/owner.js",
+  "find": "send.hidden=on||can; if(on) addAt.hidden=true;",
+  "replace": "send.hidden=on||can;"
+ },
+ {
+  "name": "C10 a refused microphone says nothing",
+  "file": "stmt/owner.js",
+  "find": "chatRec=null; d.note='The microphone could not be used. Allow it for this page and try again.';",
+  "replace": "chatRec=null; d.note='';"
+ },
+ {
+  "name": "C10 the note is sealed to no phone of theirs",
+  "file": "stmt/owner.js",
+  "find": "var keys=(chatKeys[s.u]||[]).slice(), his=chatSlipPub;",
+  "replace": "var keys=[], his=chatSlipPub;"
+ },
+ {
+  "name": "C10 a note ready keeps the reply",
+  "file": "stmt/owner.js",
+  "find": "          d.re=null; said=s.said;",
+  "replace": "          said=s.said;"
+ },
+ {
+  "name": "C10 a note under a second is taken",
+  "file": "stmt/owner.js",
+  "find": "if(wav.length<44+VOICE_HZ*2) said='That voice note was under a second. Record it again.';\n      else {",
+  "replace": "if(false) said='';\n      else {"
+ },
+ {
+  "name": "C10 the recording does not stop at two minutes",
+  "file": "stmt/owner.js",
+  "find": "if(Date.now()-s.at>=VOICE_SEC*1000) chatRecEnd(true,'A voice note is up to 2 minutes, so it stopped there.');",
+  "replace": ""
+ },
+ {
+  "name": "C10 the bin keeps the recording",
+  "file": "stmt/owner.js",
+  "find": "if(s.keep){ d.picBusy=true; d.note='Sealing the voice note.'; s.said=said||''; }",
+  "replace": "if(s.mr){ s.keep=true; d.picBusy=true; d.note='Sealing the voice note.'; s.said=said||''; }"
+ },
+ {
+  "name": "C10 the ready words leave out its length",
+  "file": "stmt/owner.js",
+  "find": "refT.appendChild(el('b',null,'Voice note, '+voiceLen(vn.sec)));",
+  "replace": "refT.appendChild(el('b',null,'Voice note'));"
+ },
+ {
+  "name": "A3 the CSP allows no media",
+  "file": "stmt/worker.js",
+  "find": "\"; media-src data:; font-src 'self';",
+  "replace": "\"; font-src 'self';"
+ },
+ {
+  "name": "B8 a sound whose head says another rate plays",
+  "file": "stmt/page.js",
+  "find": "&&v.getUint32(24,true)===VOICE_HZ",
+  "replace": ""
+ },
+ {
+  "name": "B8 a sound is read by RIFF and WAVE alone",
+  "file": "stmt/page.js",
+  "find": "return w(0)==='RIFF'&&w(8)==='WAVE'&&w(12).slice(0,3)==='fmt'&&",
+  "replace": "return w(0)==='RIFF'&&w(8)==='WAVE'||"
+ },
+ {
+  "name": "B9 a recorder the phone stops is left standing",
+  "file": "stmt/page.js",
+  "find": "if(s.keep) voiceMade(s); else if(vrec===s) voiceStop(true); };",
+  "replace": "if(s.keep) voiceMade(s); };"
+ },
+ {
+  "name": "B9 the recorder's stop does not mark it stopped",
+  "file": "stmt/page.js",
+  "find": "mr.onstop=function(){ s.stopped=true; voiceTracks(st); if(s.keep) voiceMade(s);",
+  "replace": "mr.onstop=function(){ voiceTracks(st); if(s.keep) voiceMade(s);"
+ },
+ {
+  "name": "B9 a recorder already stopped is never made",
+  "file": "stmt/page.js",
+  "find": "    if(s.keep&&s.stopped) voiceMade(s);   /* a recorder already stopped",
+  "replace": "    /* a recorder already stopped"
+ },
+ {
+  "name": "B9 a recorder still stopping is made before its last piece",
+  "file": "stmt/page.js",
+  "find": "    if(s.keep&&s.stopped) voiceMade(s);   /* a recorder already stopped",
+  "replace": "    if(s.keep) voiceMade(s);   /* a recorder already stopped"
+ },
+ {
+  "name": "B9 recording leaves the focus where it was",
+  "file": "stmt/page.js",
+  "find": "lineSaid(conv,''); voiceSwap(conv); voiceFocus(conv,'[data-voice-stop]');",
+  "replace": "lineSaid(conv,''); voiceSwap(conv);"
+ },
+ {
+  "name": "B9 the note made takes no focus",
+  "file": "stmt/page.js",
+  "find": "    if(!got.said) voiceFocus(conv,'.amb-compose__ref-play');\n",
+  "replace": ""
+ },
+ {
+  "name": "B9 the bin gives the focus to the field",
+  "file": "stmt/page.js",
+  "find": "voiceStop(false); if(!voiceFocus(conv,'button[data-voice-mic]')) try{ field.focus(); }",
+  "replace": "voiceStop(false); try{ field.focus(); }"
+ },
+ {
+  "name": "B9 the thread's note taken away gives the focus to the field",
+  "file": "stmt/page.js",
+  "find": "picDrop('thread'); if(pr.voice&&voiceFocus('thread','button[data-voice-mic]')) return; }",
+  "replace": "picDrop('thread'); }"
+ },
+ {
+  "name": "B9 an order's note taken away gives the focus to the field",
+  "file": "stmt/page.js",
+  "find": "picDrop(o.id); if(pr.voice&&voiceFocus(o.id,'button[data-voice-mic]')) return; ",
+  "replace": "picDrop(o.id); "
+ },
+ {
+  "name": "B9 the focus is taken from elsewhere",
+  "file": "stmt/page.js",
+  "find": "if(!f||(a&&a!==document.body&&a!==w&&!f.contains(a))) return false;",
+  "replace": "if(!f) return false;"
+ },
+ {
+  "name": "B9 a place left keeps its order's recording going",
+  "file": "stmt/page.js",
+  "find": "    voiceAway();   /* chat step 5: an order's recording stops once its place is left, kept ready in its box */\n",
+  "replace": ""
+ },
+ {
+  "name": "B9 the list keeps its order's recording going",
+  "file": "stmt/page.js",
+  "find": "function oDraw(){ voiceAway(); if(",
+  "replace": "function oDraw(){ if("
+ },
+ {
+  "name": "B9 only another order stops a recording",
+  "file": "stmt/page.js",
+  "find": "(tab!=='order'||draft.oOpen!==vrec.conv)",
+  "replace": "(draft.oOpen!==vrec.conv)"
+ },
+ {
+  "name": "B9 only another place stops a recording",
+  "file": "stmt/page.js",
+  "find": "(tab!=='order'||draft.oOpen!==vrec.conv)",
+  "replace": "(tab!=='order')"
+ },
+ {
+  "name": "B9 Log out leaves a recording going",
+  "file": "stmt/page.js",
+  "find": "    voiceStop(false); voiceHush();   /* chat step 5: a recording stops with the account",
+  "replace": "    voiceHush();   /* chat step 5: a recording stops with the account"
+ },
+ {
+  "name": "B9 Log out keeps the recording",
+  "file": "stmt/page.js",
+  "find": "    voiceStop(false); voiceHush();   /* chat step 5: a recording stops with the account",
+  "replace": "    voiceStop(true); voiceHush();   /* chat step 5: a recording stops with the account"
+ },
+ {
+  "name": "B9 Log out leaves a note playing",
+  "file": "stmt/page.js",
+  "find": "    voiceStop(false); voiceHush();   /* chat step 5: a recording stops with the account",
+  "replace": "    voiceStop(false);   /* chat step 5: a recording stops with the account"
+ },
+ {
+  "name": "B9 the sheet shut throws its recording away",
+  "file": "stmt/page.js",
+  "find": "if(vrec&&vrec.conv==='thread') voiceStop(true);",
+  "replace": "if(vrec&&vrec.conv==='thread') voiceStop(false);"
+ },
+ {
+  "name": "B9 the sheet shut leaves its note playing",
+  "file": "stmt/page.js",
+  "find": "    if(vplay&&thSheetEl.querySelector('[data-voice=\"'+vplay.key+'\"]')) voiceHush();   /* and a note playing from it stops */\n",
+  "replace": ""
+ },
+ {
+  "name": "C11 a recorder the phone stops is left standing",
+  "file": "stmt/owner.js",
+  "find": "if(s.keep) chatRecMade(s); else if(chatRec===s) chatRecEnd(true); };",
+  "replace": "if(s.keep) chatRecMade(s); };"
+ },
+ {
+  "name": "C11 the recorder's stop does not mark it stopped",
+  "file": "stmt/owner.js",
+  "find": "mr.onstop=function(){ s.stopped=true; voiceTracks(st); if(s.keep) chatRecMade(s);",
+  "replace": "mr.onstop=function(){ voiceTracks(st); if(s.keep) chatRecMade(s);"
+ },
+ {
+  "name": "C11 a recorder already stopped is never made",
+  "file": "stmt/owner.js",
+  "find": "    if(s.keep&&s.stopped) chatRecMade(s);   /* a recorder already stopped",
+  "replace": "    /* a recorder already stopped"
+ },
+ {
+  "name": "C11 a recorder still stopping is made before its last piece",
+  "file": "stmt/owner.js",
+  "find": "    if(s.keep&&s.stopped) chatRecMade(s);   /* a recorder already stopped",
+  "replace": "    if(s.keep) chatRecMade(s);   /* a recorder already stopped"
+ },
+ {
+  "name": "C11 recording leaves the focus where it was",
+  "file": "stmt/owner.js",
+  "find": "    chatVoiceFocus(u,'[data-act=\"chat.voice-stop\"]');\n",
+  "replace": ""
+ },
+ {
+  "name": "C11 the note made takes no focus",
+  "file": "stmt/owner.js",
+  "find": "    if(made) chatVoiceFocus(s.u,'.amb-compose__ref-play');\n",
+  "replace": ""
+ },
+ {
+  "name": "C11 the bin gives the focus to the box",
+  "file": "stmt/owner.js",
+  "find": "chatRecEnd(false); if(!chatVoiceFocus(user,'button.amb-compose__voice')) try{ text.focus(); }",
+  "replace": "chatRecEnd(false); try{ text.focus(); }"
+ },
+ {
+  "name": "C11 the note taken away gives the focus to the box",
+  "file": "stmt/owner.js",
+  "find": "paintBox(); if(v&&chatVoiceFocus(user,'button.amb-compose__voice')) return; try{ text.focus(); }",
+  "replace": "paintBox(); try{ text.focus(); }"
+ },
+ {
+  "name": "C11 Messages left keeps the recording going",
+  "file": "stmt/owner.js",
+  "find": "replyWant=null; chatRecEnd(true); }",
+  "replace": "replyWant=null; }"
+ },
+ {
+  "name": "C11 Messages left throws the recording away",
+  "file": "stmt/owner.js",
+  "find": "replyWant=null; chatRecEnd(true); }",
+  "replace": "replyWant=null; chatRecEnd(false); }"
+ },
+ {
+  "name": "C11 the vault's lock keeps the recording going",
+  "file": "stmt/owner.js",
+  "find": "    chatRecEnd(true);   /* chat step 5: a recording stops with the lock",
+  "replace": " /* chat step 5: a recording stops with the lock"
+ },
+ {
+  "name": "B10 a lapse leaves a recording going",
+  "file": "stmt/page.js",
+  "find": "    voiceStop(true);   /* chat step 5: a recording stops with the lapse, kept ready in its box for the same account (another's sign-in drops it, enter) */\n",
+  "replace": ""
+ },
+ {
+  "name": "B10 a note half made gives way to a sign-in",
+  "file": "stmt/page.js",
+  "find": "    var conv=s.conv, pr=draft.picReady||{}, got=await voiceMake(new Blob(s.chunks,{type:(s.mr&&s.mr.mimeType)||'audio/webm'}));\n    if(draft.picReady!==pr||pr[conv]!==s.slot) return;",
+  "replace": "    var conv=s.conv, mine=ticket, pr=draft.picReady||{}, got=await voiceMake(new Blob(s.chunks,{type:(s.mr&&s.mr.mimeType)||'audio/webm'}));\n    if(mine!==ticket||draft.picReady!==pr||pr[conv]!==s.slot) return;"
+ },
+ {
+  "name": "B10 the focus is taken from a line of the order's chat",
+  "file": "stmt/page.js",
+  "find": "    w=f&&f.closest('#thSheet');\n    if(!f||(a&&a!==document.body&&a!==w&&!f.contains(a))) return false;",
+  "replace": "    w=f&&(f.closest('#thSheet')||f.closest('.oscreen')||f);\n    if(!f||(a&&a!==document.body&&!w.contains(a))) return false;"
+ },
+ {
+  "name": "B9 the sheet itself keeps the focus",
+  "file": "stmt/page.js",
+  "find": "a!==document.body&&a!==w&&!f.contains(a)",
+  "replace": "a!==document.body&&!f.contains(a)"
+ },
+ {
+  "name": "C11 the focus is taken from a line of the chat",
+  "file": "stmt/owner.js",
+  "find": "if(!f||(a&&a!==document.body&&!f.contains(a))) return false;   /* only from the box itself or nowhere: an open menu keeps it */",
+  "replace": "if(!f||(a&&a!==document.body&&!f.closest('#makerChatOpen').contains(a))) return false;"
+ }
+]

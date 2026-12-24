@@ -1,0 +1,6 @@
+[
+ {"name": "K11: the first series is salt-ds's brass again", "file": "master/salt_command.html", "find": "brass:'amb-series-1',", "replace": "brass:'salt-brass',"},
+ {"name": "K11: a book's line takes its product token again", "file": "master/salt_command.html", "find": "const hue=p=>{const k=(prodKind(p).match(/amb-kind-\\d/)||[])[0];return (k&&tokenRead('--'+k))||tcol('steel');};", "replace": "const hue=p=>{const m=/var\\((--[^)]+)\\)/.exec(PRODUCTS[p].accent||'');return (m&&tokenRead(m[1]))||tcol('steel');};"},
+ {"name": "K11: the map's deepest step is salt-ds's ember again", "file": "master/salt_command.html", "find": "const MAPC=['m0','m1','steel','brass','ember'];", "replace": "const MAPC=['m0','m1','steel','brass','salt-ember'];"},
+ {"name": "K11: the charts draw in Geist Mono again", "file": "master/salt_command.html", "find": "    D.font.family=tokenRead('--amb-font')||'system-ui,sans-serif';", "replace": "    D.font.family=\"'Geist Mono','Cascadia Mono',Consolas,monospace\";"}
+]

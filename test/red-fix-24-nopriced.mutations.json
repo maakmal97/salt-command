@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a row's state word is left out (the red fix)",
+  "file": "stmt/page.js",
+  "find": "s.appendChild(st); if(w) s.appendChild",
+  "replace": "if(w) s.appendChild"
+ }
+]

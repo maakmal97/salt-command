@@ -1,0 +1,14 @@
+[
+ {
+  "name": "a row carries no data-need",
+  "file": "stmt/owner.js",
+  "find": "li.setAttribute('data-need', o.key); li.setAttribute('data-kind', o.kind);",
+  "replace": "li.setAttribute('data-nee', o.key); li.setAttribute('data-kind', o.kind);"
+ },
+ {
+  "name": "a row carries no data-kind",
+  "file": "stmt/owner.js",
+  "find": "li.setAttribute('data-need', o.key); li.setAttribute('data-kind', o.kind);",
+  "replace": "li.setAttribute('data-need', o.key);"
+ }
+]

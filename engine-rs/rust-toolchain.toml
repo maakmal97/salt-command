@@ -1,0 +1,5 @@
+# The compiler is fixed so CI's binary is the same bytes each build (D6). Raised only in its own commit, the lock rebuilt.
+[toolchain]
+channel = "1.97.0"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

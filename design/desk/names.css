@@ -1,0 +1,16 @@
+/* design/desk/names.css: THE DESK'S LAYER OVER AMBIENT, NAMES AND IDS AND THE DESK'S QUESTIONS. The names drawer is Ambient's sheet, its passphrase Ambient's field, each code's initials a
+   thumb; the browser's confirm and prompt boxes are Ambient's sheets (deskAsk). Tokens only, no colour named. */
+
+/* a code's initials and its name, side by side in the name cell */
+.desk .names .idcell { display: flex; align-items: center; gap: var(--amb-space-3); }
+.desk .names .idav { flex: none; font-size: var(--amb-text-caption); font-weight: 600; }
+.desk .names .idname { line-height: 1.45; overflow-wrap: anywhere; }
+.desk .names .idnote { font-size: var(--amb-text-footnote); }
+/* the passphrase and its action on one line, the field taking the room */
+.desk .idacts { display: flex; align-items: center; gap: var(--amb-space-2); flex-wrap: wrap; }
+.desk .idacts > .amb-input { flex: 1 1 10rem; min-width: 0; }
+/* a question's words keep their own line breaks */
+.desk .deskask .amb-sheet__body > p { white-space: pre-line; }
+.desk .deskask .idacts { justify-content: flex-end; margin-top: var(--amb-space-3); }
+/* the drawer stands inside the bar, whose words keep to one line: a sheet's words wrap as a page's do */
+.desk .names, .desk .deskask { white-space: normal; }

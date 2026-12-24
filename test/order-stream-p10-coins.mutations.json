@@ -1,0 +1,16 @@
+[
+ {"name":"C1 the head keeps the plain mark","file":"stmt/page.js","find":"h.setAttribute('aria-label',pshape(product)); h.appendChild(markThumb(product,'md'));","replace":"h.setAttribute('aria-label',pshape(product)); h.appendChild(psym(product,28));"},
+ {"name":"C2 the hue by no index","file":"stmt/page.js","find":"(b>=0&&b<6?' amb-kind-'+(b+1):'')); t.setAttribute('aria-hidden','true');","replace":"''); t.setAttribute('aria-hidden','true');"},
+ {"name":"C3 the hue by the product word","file":"stmt/page.js","find":"(b>=0&&b<6?' amb-kind-'+(b+1):'')); t.setAttribute('aria-hidden','true');","replace":"' amb-kind-'+k); t.setAttribute('aria-hidden','true');"},
+ {"name":"C4 the coin is read aloud","file":"stmt/page.js","find":"t.setAttribute('aria-hidden','true'); t.setAttribute('data-shape',shapeWord(product));","replace":"t.setAttribute('data-shape',shapeWord(product));"},
+ {"name":"C6 the ring left out","file":"stmt/page.js","find":"'amb-thumb amb-thumb--ring amb-thumb--mark'+(size","replace":"'amb-thumb amb-thumb--mark'+(size"},
+ {"name":"C7 the light still a border","file":"stmt/page.js","find":"    var s=supLit(p); if(!s) return;\n    h.setAttribute","replace":"    var s=supLit(p); if(!s) return;\n    h.className+=' sup sup-'+s.light;\n    h.setAttribute"},
+ {"name":"C8 the light without its tone","file":"stmt/page.js","find":"var c=el('span','amb-chip'+(l==='green'?' amb-chip--pos':l==='amber'?' amb-chip--warn':''));","replace":"var c=el('span','amb-chip');"},
+ {"name":"C9 Availability keeps the plain mark","file":"stmt/page.js","find":"thumb:markThumb(p.product), title:hLight(s.light)","replace":"thumb:el('span','pmark'), title:hLight(s.light)"},
+ {"name":"C10 a card keeps the plain mark","file":"stmt/page.js","find":"w.appendChild(px&&px<28?psym(product,px):markThumb(product,'md'));","replace":"w.appendChild(psym(product,px||28));"},
+ {"name":"C11 the order again row's thumb is a plain ring","file":"stmt/page.js","find":"thumb:markThumb(a.product), title:bookUnits(a.product,a.q,P.unit),","replace":"thumb:el('span','amb-thumb'), title:bookUnits(a.product,a.q,P.unit),"},
+ {"name":"C14 no hues on a mark thumb drawn as markup","file":"stmt/page.js","find":"amb-thumb--mark' + (size ? \" amb-thumb--\" + size : \"\") + (b >= 0 && b < 6 ? \" amb-kind-\" + (b + 1) : \"\")","replace":"amb-thumb--mark' + (size ? \" amb-thumb--\" + size : \"\") + \"\""},
+ {"name":"C15 the system's recipes left off the Counter's stylesheet (the second red fix)","file":"stmt/page.js","find":"SITE_STYLE + PAGE_CSS + \"</style></head>\" + BODY_OPEN\n    + (owner","replace":"PAGE_CSS + \"</style></head>\" + BODY_OPEN\n    + (owner"},
+ {"name":"C16 the light is not Home's chip","file":"stmt/page.js","find":"var c=hLight(s.light); c.setAttribute('aria-hidden','true'); h.appendChild(c);","replace":"var c=el('span','amb-chip',tw('sup.'+s.light)); c.setAttribute('aria-hidden','true'); h.appendChild(c);"},
+ {"name":"C17 a red light is a warning chip","file":"stmt/page.js","find":"l==='amber'?' amb-chip--warn':''));","replace":"l==='amber'||l==='red'?' amb-chip--warn':''));"}
+]

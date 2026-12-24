@@ -1,0 +1,62 @@
+[
+ {
+  "name": "something stands before the kinds in the queue's pane",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-split amb-split--panes nsplit\"><div class=\"amb-stack\">'\n        /* the kinds narrow",
+  "replace": "<div class=\"amb-split amb-split--panes nsplit\"><div class=\"amb-stack\"><div class=\"nglancebox\" id=\"nGlanceBoxX\"></div>'\n        /* the kinds narrow"
+ },
+ {
+  "name": "the rows' card keeps Ambient's margin",
+  "file": "stmt/statement-css.js",
+  "find": ".nlist .nrows { margin-inline: 0; }",
+  "replace": ".nlist .nrows { }"
+ },
+ {
+  "name": "a row does not wrap",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows > .amb-row { flex-wrap: wrap; }",
+  "replace": ".nrows > .amb-row { }"
+ },
+ {
+  "name": "a row's note shares the words' line",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .nbody { flex: 1 0 100%; }",
+  "replace": ".nrows .nbody { }"
+ },
+ {
+  "name": "an empty note keeps its room",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .nbody:not(:has(> :not(:empty))) { display: none; }",
+  "replace": ".nrows .nbody:not(:has(> :not(:empty))) { }"
+ },
+ {
+  "name": "a row's code is the text face",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .need-who--code { font-family: var(--amb-font-mono); }",
+  "replace": ".nrows .need-who--code { }"
+ },
+ {
+  "name": "a row's main part keeps its words' width, so the pill drops under them",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .amb-row__main { flex: 1 1 0; }",
+  "replace": ".nrows .amb-row__main { }"
+ },
+ {
+  "name": "a row's figure may break after its RM",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .nfig { font-weight: 600; color: var(--amb-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }",
+  "replace": ".nrows .nfig { font-weight: 600; color: var(--amb-ink); font-variant-numeric: tabular-nums; }"
+ },
+ {
+  "name": "a late age on a row has no tone",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .nage--late { color: var(--amb-neg); }",
+  "replace": ".nrows .nage--late { }"
+ },
+ {
+  "name": "a row's second line is cut at two lines",
+  "file": "stmt/statement-css.js",
+  "find": ".nrows .amb-row__sub { display: block; }",
+  "replace": ".nrows .amb-row__sub { }"
+ }
+]

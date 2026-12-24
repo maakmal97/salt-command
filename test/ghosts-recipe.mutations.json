@@ -1,0 +1,38 @@
+[
+ {
+  "name": "G1 the desk's layer paints a nav link's ink (K12, salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.navlink{color:var(--amb-ink-2);}"
+ },
+ {
+  "name": "G2 the desk's layer restates a ghost's tap (K12, salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.ubtn{min-height:44px;}"
+ },
+ {
+  "name": "G3 a place's file paints a ghost's ink over the pill (K12, salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/kit.css",
+  "find": ".perf-sheet{z-index:1001;}",
+  "replace": ".perf-sheet{z-index:1001;}\n.desk .ubtn{color:var(--amb-accent);}"
+ },
+ {
+  "name": "G4 a place's file gives a nav link a radius of its own (K12, salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/kit.css",
+  "find": ".perf-sheet{z-index:1001;}",
+  "replace": ".perf-sheet{z-index:1001;}\n.desk .navlink{border-radius:8px;}"
+ },
+ {
+  "name": "G5 a place's file holds a ghost to a 40px tap (K12, salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/kit.css",
+  "find": ".perf-sheet{z-index:1001;}",
+  "replace": ".perf-sheet{z-index:1001;}\n.desk .obsbtn{min-height:40px;}"
+ },
+ {
+  "name": "G6 .lqb has a rule again (K12, salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.lqb{margin:0;}"
+ }
+]

@@ -1,0 +1,326 @@
+[
+ {
+  "name": "Orders' parts are a segment again",
+  "file": "stmt/page.js",
+  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"Orders\"",
+  "replace": "amb-segment amb-segment--slide aparts\" role=\"group\" aria-label=\"Orders\""
+ },
+ {
+  "name": "the other places' parts are segments again",
+  "file": "stmt/page.js",
+  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
+ },
+ {
+  "name": "the filters' menus are drawn as tabs",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-filter__menu\" id=\"' + id + '\"",
+  "replace": "<div class=\"amb-filter__menu amb-segment amb-segment--tabs\" id=\"' + id + '\""
+ },
+ {
+  "name": "the filters' menus are a wrapping row of pills again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-filter__menu\" id=\"' + id + '\"",
+  "replace": "<div class=\"amb-filter__menu amb-segment amb-segment--wrap\" id=\"' + id + '\""
+ },
+ {
+  "name": "the Counter's Orders tabs are filters again",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide otabs\" role=\"group\"",
+  "replace": "<div class=\"amb-segment amb-segment--wrap otabs\" role=\"group\""
+ },
+ {
+  "name": "tabs are drawn in any shell",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-shell--work .amb-segment--tabs { flex-wrap: nowrap;",
+  "replace": ".amb-segment--tabs { flex-wrap: nowrap;"
+ },
+ {
+  "name": "the tab row has no hairline",
+  "file": "stmt/statement-css.js",
+  "find": "max-width: none; padding: 0; border: 0; border-bottom: 1px solid var(--amb-line); border-radius: 0; background: none; }",
+  "replace": "max-width: none; padding: 0; border: 0; border-radius: 0; background: none; }"
+ },
+ {
+  "name": "a tab may be under 44px wide",
+  "file": "stmt/statement-css.js",
+  "find": "min-width: var(--amb-tap); padding: 0 2px;",
+  "replace": "padding: 0 2px;"
+ },
+ {
+  "name": "the pressed tab's underline is a hairline's grey",
+  "file": "stmt/statement-css.js",
+  "find": "height: 2px; background: var(--amb-accent); }",
+  "replace": "height: 2px; background: var(--amb-line); }"
+ },
+ {
+  "name": "only Needs you's status row ends in the two moves",
+  "file": "stmt/page.js",
+  "find": "(o.acts ? '<div class=\"amb-status__end\">'",
+  "replace": "(o.acts && o.live ? '<div class=\"amb-status__end\">'"
+ },
+ {
+  "name": "the two moves show on a wide screen alone again",
+  "file": "stmt/page.js",
+  "find": "'<div class=\"amb-status__end\">'",
+  "replace": "'<div class=\"amb-status__end\" data-wide>'"
+ },
+ {
+  "name": "Approve is drawn hidden",
+  "file": "stmt/page.js",
+  "find": "' data-approve data-act=\"bar.approve\">Approve<span",
+  "replace": "' data-approve data-act=\"bar.approve\" hidden>Approve<span"
+ },
+ {
+  "name": "the tick shows before the check is read",
+  "file": "stmt/page.js",
+  "find": "data-ledger-ok hidden>",
+  "replace": "data-ledger-ok>"
+ },
+ {
+  "name": "the test surface carries the two moves",
+  "file": "stmt/page.js",
+  "find": "aHead(adminParts(\"needs\", test), { live: true, acts: !test })",
+  "replace": "aHead(adminParts(\"needs\", test), { live: true, acts: true })"
+ },
+ {
+  "name": "Payments is a stage of Orders' strip",
+  "file": "stmt/page.js",
+  "find": "const ADMIN_ORDER_STAGES = [\"todo\", \"open\", \"done\", \"ended\"];",
+  "replace": "const ADMIN_ORDER_STAGES = [\"todo\", \"open\", \"done\", \"ended\", \"payments\"];"
+ },
+ {
+  "name": "Group orders is no part of Settings",
+  "file": "stmt/page.js",
+  "find": "[\"notice\", \"Notice\"], [\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"],",
+  "replace": "[\"notice\", \"Notice\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"],"
+ },
+ {
+  "name": "the group section shows under Orders' old address",
+  "file": "stmt/page.js",
+  "find": "data-in=\"shop.group\" aria-labelledby=\"makerPoolsTitle\"",
+  "replace": "data-in=\"orders.group\" aria-labelledby=\"makerPoolsTitle\""
+ },
+ {
+  "name": "only Orders' indicator is painted",
+  "file": "stmt/owner.js",
+  "find": "    [].forEach.call(document.querySelectorAll('[data-ledger]'), function(b){\n      var ok=",
+  "replace": "    [].forEach.call(document.querySelectorAll('#oOrders [data-ledger]'), function(b){\n      var ok="
+ },
+ {
+  "name": "the tick stands beside differences",
+  "file": "stmt/owner.js",
+  "find": "if(ok&&ok.hidden!==!(known&&t.clean)) ok.hidden=!(known&&t.clean);",
+  "replace": "if(ok) ok.hidden=!known;"
+ },
+ {
+  "name": "the count is never shown",
+  "file": "stmt/owner.js",
+  "find": "n=known&&!t.clean?(t.faults||[]).length:0;",
+  "replace": "n=0;"
+ },
+ {
+  "name": "a check that could not be read counts as read",
+  "file": "stmt/owner.js",
+  "find": "var t=ledgerTie, known=!!(t&&t.ok),",
+  "replace": "var t=ledgerTie, known=!!t,"
+ },
+ {
+  "name": "the indicator's name does not say the books agree",
+  "file": "stmt/owner.js",
+  "find": "t.clean?'every order matches the book':n===1",
+  "replace": "t.clean?'checked':n===1"
+ },
+ {
+  "name": "the tie-out is read at every change of place",
+  "file": "stmt/owner.js",
+  "find": "    if(!ledgerAt||Date.now()-ledgerAt>600000) ledgerRead();\n",
+  "replace": "    ledgerRead();\n"
+ },
+ {
+  "name": "the tie-out is never read with the page",
+  "file": "stmt/owner.js",
+  "find": "    if(!ledgerAt||Date.now()-ledgerAt>600000) ledgerRead();\n",
+  "replace": ""
+ },
+ {
+  "name": "a tap on Ledger check opens the orders",
+  "file": "stmt/owner.js",
+  "find": "lb.addEventListener('click', function(){ showPlace('orders','ledger',{push:true}); });",
+  "replace": "lb.addEventListener('click', function(){ showPlace('orders','',{push:true}); });"
+ },
+ {
+  "name": "Check now leaves the bars as they were",
+  "file": "stmt/owner.js",
+  "find": "var j=await refs('/all/maker/ledger',{}); drawLedger(j); drawTieout(j.tieout); ledgerTie=j.tieout||null; ledgerAt=Date.now(); ledgerPaint();",
+  "replace": "var j=await refs('/all/maker/ledger',{}); drawLedger(j); drawTieout(j.tieout);"
+ },
+ {
+  "name": "opening the Ledger check leaves the bars as they were",
+  "file": "stmt/owner.js",
+  "find": "    drawTieout(j.tieout);\n    ledgerTie=j.tieout||null; ledgerAt=Date.now(); ledgerPaint();\n  }",
+  "replace": "    drawTieout(j.tieout);\n  }"
+ },
+ {
+  "name": "Approve is hidden while nothing waits",
+  "file": "stmt/owner.js",
+  "find": "if(c){ if(c.textContent!==v) c.textContent=v; c.toggleAttribute('data-zero',!rows); }",
+  "replace": "if(c){ if(c.textContent!==v) c.textContent=v; c.toggleAttribute('data-zero',!rows); } apBtn.hidden=!rows;"
+ },
+ {
+  "name": "a zero count is not greyed",
+  "file": "stmt/owner.js",
+  "find": "c.toggleAttribute('data-zero',!rows)",
+  "replace": "c.toggleAttribute('data-zero',false)"
+ },
+ {
+  "name": "only Orders' Approve is wired",
+  "file": "stmt/owner.js",
+  "find": "  [].forEach.call(document.querySelectorAll('[data-approve]'), function(ap){ ap.addEventListener(",
+  "replace": "  [].forEach.call(document.querySelectorAll('#aApprove'), function(ap){ ap.addEventListener("
+ },
+ {
+  "name": "Settings' Group orders reads no pools",
+  "file": "stmt/owner.js",
+  "find": "    'shop.group':function(){ loadMakerPools(); },\n",
+  "replace": ""
+ },
+ {
+  "name": "the pools are read only under Orders",
+  "file": "stmt/owner.js",
+  "find": "var root=document.getElementById('makerPools'); if(!root||placeNow!=='shop'||partNow!=='group') return;",
+  "replace": "var root=document.getElementById('makerPools'); if(!root||placeNow!=='orders') return;"
+ },
+ {
+  "name": "the old address of Group orders lands on Orders",
+  "file": "stmt/owner.js",
+  "find": ", 'orders/group':['shop','group']};",
+  "replace": "};"
+ },
+ {
+  "name": "Payments they sent has no address",
+  "file": "stmt/owner.js",
+  "find": "if(PARTS.orders){ PARTS.orders.push('payments'); if(!TESTING)",
+  "replace": "if(PARTS.orders){ if(!TESTING)"
+ },
+ {
+  "name": "the indicator has no tap width",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-status__end > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap);",
+  "replace": ".amb-status__end > .amb-pill { min-height: var(--amb-tap);"
+ },
+ {
+  "name": "the indicator is a plain button, not pressed or unpressed",
+  "file": "stmt/page.js",
+  "find": "data-ledger data-act=\"bar.ledger\" aria-pressed=\"false\" aria-label",
+  "replace": "data-ledger data-act=\"bar.ledger\" aria-label"
+ },
+ {
+  "name": "the tabs' stack margin rule is back",
+  "file": "stmt/statement-css.js",
+  "find": ".nlist > .ngroup[hidden] { display: none; }",
+  "replace": ".nlist > .ngroup[hidden] { display: none; } .adm .amb-stack:has(> .aparts) { margin-top: 0; }"
+ },
+ {
+  "name": "the indicator is never pressed",
+  "file": "stmt/owner.js",
+  "find": "var on=placeNow==='orders'&&partNow==='ledger'?'true':'false';",
+  "replace": "var on='false';"
+ },
+ {
+  "name": "the indicator is pressed all over Orders",
+  "file": "stmt/owner.js",
+  "find": "var on=placeNow==='orders'&&partNow==='ledger'?'true':'false';",
+  "replace": "var on=placeNow==='orders'?'true':'false';"
+ },
+ {
+  "name": "T9 in a working shell the bar stands on the panes' edges whether panes show or not",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-shell--work .amb-hero--compact { --amb-bar-l: calc(var(--amb-pane-room) - m",
+  "replace": ".amb-shell--work .amb-hero--compact { x---amb-bar-l: calc(var(--amb-pane-room) - m"
+ },
+ {
+  "name": "T9 and so does every block of a screen, the head and the headline among them",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead, .amb-lede):not(.amb-split) { padding-inli",
+  "replace": ".amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead, .amb-lede):not(.amb-split) { x-padding-inli"
+ },
+ {
+  "name": "T9 the bar's title and its line share a baseline",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-shell--work .amb-hero--compact > :is(.amb-hero__title, .amb-hero__sub) { align-self: ",
+  "replace": ".amb-shell--work .amb-hero--compact > :is(.amb-hero__title, .amb-hero__sub) { x-align-self: "
+ },
+ {
+  "name": "T9 a negative count edges its indicator in the status row's end (the selector 0.7.24 broke)",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-status__end > .amb-pill[aria-pressed]:has(> .amb-chip--neg:not([hidden])) { border-color",
+  "replace": ".amb-status__end > .amb-pill[aria-pressed]:has(> .amb-chip--neg:not([hidden])) { x-border-color"
+ },
+ {
+  "name": "T9 no block of a screen adds a margin of its own, so every part starts on one line",
+  "file": "stmt/statement-css.js",
+  "find": ".adm:has(.aplace) :is(.amb-screen, .amb-place) > * + :is(.amb-stack, .amb-split) { margin-top",
+  "replace": ".adm:has(.aplace) :is(.amb-screen, .amb-place) > * + :is(.amb-stack, .amb-split) { x-margin-top"
+ },
+ {
+  "name": "T9 a part with no panes keeps the panes' top room",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .abody .amb-place > .amb-stack:not(:has(~ .amb-split--panes:not([hidden]))) { padding-top:",
+  "replace": ".adm .abody .amb-place > .amb-stack:not(:has(~ .amb-split--panes:not([hidden]))) { x-padding-top:"
+ },
+ {
+  "name": "T9 a heading and a list in a pane start on the pane's edge",
+  "file": "stmt/statement-css.js",
+  "find": ".adm:has(.aplace) .amb-split--panes .amb-section { padding-inline",
+  "replace": ".adm:has(.aplace) .amb-split--panes .amb-section { x-padding-inline"
+ },
+ {
+  "name": "T9 a form on a part with no panes keeps one measure",
+  "file": "stmt/statement-css.js",
+  "find": ":is(.amb-field, .amb-form, .amb-settings, .amb-pill:not(.amb-pill--sm)) { max-width: 3",
+  "replace": ":is(.amb-field, .amb-form, .amb-settings, .amb-pill:not(.amb-pill--sm)) { x-max-width: 3"
+ },
+ {
+  "name": "T9 a title's hero keeps room on its right for a + that is gone",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-hero--title { padding-top: calc(var(--amb-safe-top) + var(--amb-space-4)); padding-bottom: var(--amb-space-4); }",
+  "replace": ".amb-hero--title { padding-top: calc(var(--amb-safe-top) + var(--amb-space-4)); padding-bottom: var(--amb-space-4); padding-right: calc(var(--amb-tap) + var(--amb-space-3)); }"
+ },
+ {
+  "name": "T9 the Counter's Account keeps its own inset",
+  "file": "stmt/statement-css.js",
+  "find": "#acct.amb-stack { padding-inline: 0; }",
+  "replace": "#acct.amb-stack { }"
+ },
+ {
+  "name": "a place's parts wrap again (Orders)",
+  "file": "stmt/page.js",
+  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"Orders\"",
+  "replace": "amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"Orders\""
+ },
+ {
+  "name": "a place's parts wrap again (the other places, Settings among them)",
+  "file": "stmt/page.js",
+  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
+ },
+ {
+  "name": "the tabs' foot has a margin of its own again",
+  "file": "stmt/statement-css.js",
+  "find": ".nlist > .ngroup[hidden] { display: none; }",
+  "replace": ".nlist > .ngroup[hidden] { display: none; } .adm .aparts { margin-bottom: var(--amb-space-4); }"
+ },
+ {
+  "name": "the unsent banner's margin override is back",
+  "file": "stmt/statement-css.js",
+  "find": ".nlist > .ngroup[hidden] { display: none; }",
+  "replace": ".nlist > .ngroup[hidden] { display: none; } .adm #unsentBar:not([hidden]) { margin-top: 0; }"
+ },
+ {
+  "name": "the head has no gap between its rows",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-head { display: grid; grid-auto-rows: minmax(var(--amb-head-row), 1fr); gap: var(--amb-space-2);",
+  "replace": ".amb-head { display: grid; grid-auto-rows: minmax(var(--amb-head-row), 1fr); gap: 0;"
+ }
+]

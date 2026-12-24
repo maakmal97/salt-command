@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a Home line is no prose (the second red fix)",
+  "file": "stmt/page.js",
+  "find": "function hSay(t,id,cls,live){ var d=el('div','amb-prose')",
+  "replace": "function hSay(t,id,cls,live){ var d=el('div','amb-pr')"
+ }
+]

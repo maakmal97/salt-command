@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a list of rows is no Ambient list (the red fix)",
+  "file": "stmt/page.js",
+  "find": "function hList(rows){ var ul=el('ul','amb-list amb-list--ruled');",
+  "replace": "function hList(rows){ var ul=el('ul','amb-lst amb-list--ruled');"
+ }
+]

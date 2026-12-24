@@ -1,0 +1,272 @@
+[
+ {
+  "name": "the walk drops the margin lift: 12.5 unit comes down to the 960 the multiple alone gives, and a margin falls across the grid",
+  "file": "engine/pricing.mjs",
+  "find": "if(mg>-Infinity)p=Math.max(p,up(+(fb+mg).toFixed(2)));",
+  "replace": "/* no margin lift */"
+ },
+ {
+   "name": "the multiple at 12.5 unit is 1.6, not his 1.596",
+   "file": "test/salt-rule-legacy.mjs",
+   "find": "[6.25, 2.004], [12.5, 1.596]]",
+   "replace": "[6.25, 2.004], [12.5, 1.6]]"
+ },
+ {
+   "name": "the multiple slides in the size, not in the log of the size, between his points",
+   "file": "engine/pricing.mjs",
+   "find": "if(q>=last[0])return last[1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}",
+   "replace": "if(q>=last[0])return last[1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}"
+ },
+ {
+  "name": "the multiple is clamped at the first point only: beyond 12.5 it keeps sliding down",
+  "file": "engine/pricing.mjs",
+  "find": "  if(q>=last[0])return last[1];\n",
+  "replace": "  if(q>=last[0])return last[1]-0.01*(q-last[0]);\n"
+ },
+ {
+   "name": "a customer's % is ignored in the walk: every price is the Median Price",
+   "file": "engine/pricing.mjs",
+   "find": "x=step(rP,mP,band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k),lw);",
+   "replace": "x=step(rP,mP,s.p,lw);"
+ },
+ {
+  "name": "the price rounds to the nearest five, not down",
+  "file": "engine/pricing.mjs",
+  "find": "down=v=>Math.floor(v/to+1e-9)*to;\n  const cx=+R.ceilingX>0",
+  "replace": "down=v=>Math.round(v/to)*to;\n  const cx=+R.ceilingX>0"
+ },
+ {
+  "name": "the running rate is the target each time: nothing keeps it from rising",
+  "file": "engine/pricing.mjs",
+  "find": "const rate=Math.min(r,top/q);",
+  "replace": "const rate=top/q;"
+ },
+ {
+   "name": "the Ceiling no longer holds a price",
+   "file": "engine/pricing.mjs",
+   "find": "p=Math.min(Math.max(p,least!=null?least:lo),hi);\n      /* where the Ceiling",
+   "replace": "p=Math.max(p,least!=null?least:lo);\n      /* where the Ceiling"
+ },
+ {
+  "name": "a lifted price carries an extra five on top of the % the customer holds",
+  "file": "engine/pricing.mjs",
+  "find": "set:s.p,p:p,d:k},",
+  "replace": "set:s.p,p:p>s.p?p+5:p,d:k},"
+ },
+ {
+  "name": "driftAt walks the size alone, not the grid beneath it, so it can disagree with the grid by a step",
+  "file": "engine/pricing.mjs",
+  "find": "const sizes=walkSizes(R,[q]).filter(r=>r<q-0.009).concat([q]);\n  const w=driftWalk(sizes,C,P,d);",
+  "replace": "const sizes=[q];\n  const w=driftWalk(sizes,C,P,d);"
+ },
+ {
+  "name": "quoteGrid walks each size on its own, not the one path, so it can disagree with quoteAt",
+  "file": "engine/pricing.mjs",
+  "find": "else if(R.drift)ps=read(driftWalk(walkSizes(R,qs),C,P,d),false);",
+  "replace": "else if(R.drift)ps=qs.map(q=>{const w=driftWalk([q],C,P,d);return +cardPrice(null,floorTotal(q,C,P),w[0].p).toFixed(2);});"
+ },
+ {
+  "name": "a % may be as low as -2, on any book",
+  "file": "engine/pricing.mjs",
+  "find": "v>=g.min-1e-9&&v<=g.max+1e-9;}",
+  "replace": "v>=-2-1e-9&&v<=g.max+1e-9;}"
+ },
+ {
+  "name": "a % may be up to 3",
+  "file": "engine/pricing.mjs",
+  "find": "v>=g.min-1e-9&&v<=g.max+1e-9;}",
+  "replace": "v>=g.min-1e-9&&v<=3;}"
+ },
+ {
+  "name": "the automatic drift prices again: a customer with none held is quoted what the record reads",
+  "file": "engine/snapshot.mjs",
+  "find": "d:hand!=null?hand:0,sig:sig",
+  "replace": "d:hand!=null?hand:a.d,sig:sig"
+ },
+ {
+  "name": "the snapshot carries the map as drift again, which an old reader would read as a drift from -1 to +1",
+  "file": "engine/snapshot.mjs",
+  "find": "lift?{lift,suggest}:{},",
+  "replace": "lift?{drift:lift,suggest}:{},"
+ },
+ {
+  "name": "the Counter's card off the board reads the old drift map",
+  "file": "engine/pricing.mjs",
+  "find": "const mk=snap.lift?snap.lift[code]:null,held=",
+  "replace": "const mk=snap.drift?snap.drift[code]:null,held="
+ },
+ {
+  "name": "the customer's sealed grid reads the old drift map",
+  "file": "tools/pricelist.mjs",
+  "find": "const dr = snap.lift && Object.prototype.hasOwnProperty.call(snap.lift, code) ? snap.lift[code] : null;",
+  "replace": "const dr = snap.drift && Object.prototype.hasOwnProperty.call(snap.drift, code) ? snap.drift[code] : null;"
+ },
+ {
+  "name": "paid over the Set Price may be negative, so a customer who paid under it lowers their risk",
+  "file": "engine/pricing.mjs",
+  "find": "const paidOver=Math.max(0,med-1);",
+  "replace": "const paidOver=med-1;"
+ },
+ {
+  "name": "the suggestion reads the highest of the last five rates, not the median",
+  "file": "engine/pricing.mjs",
+  "find": "rs[(rs.length-1)/2]",
+  "replace": "rs[rs.length-1]"
+ },
+ {
+  "name": "the suggestion reads the last three sales, not five",
+  "file": "engine/rules.mjs",
+  "find": "overdueDays:14, recent:5, step:0.05",
+  "replace": "overdueDays:14, recent:3, step:0.05"
+ },
+ {
+  "name": "the suggestion is made on one settled row, not three",
+  "file": "engine/rules.mjs",
+  "find": "step:0.05, minSettled:3, good:0.3}",
+  "replace": "step:0.05, minSettled:1, good:0.3}"
+ },
+ {
+  "name": "a late payer's risk is 15%",
+  "file": "engine/rules.mjs",
+  "find": "longLate:0.2, late:0.1,",
+  "replace": "longLate:0.2, late:0.15,"
+ },
+ {
+  "name": "an open overdue counts as long from 7 days, not past 14",
+  "file": "engine/rules.mjs",
+  "find": "late:0.1, overdueDays:14,",
+  "replace": "late:0.1, overdueDays:7,"
+ },
+ {
+  "name": "the suggestion rounds to the nearest 10%",
+  "file": "engine/rules.mjs",
+  "find": "recent:5, step:0.05,",
+  "replace": "recent:5, step:0.1,"
+ },
+ {
+  "name": "the suggestion's paid-over reads the sale's rate against the Set Price total, not its rate",
+  "file": "engine/snapshot.mjs",
+  "find": "(POSITION_ENGINE.txGoods(x)/x.qty)/(set/x.qty)",
+  "replace": "(POSITION_ENGINE.txGoods(x)/x.qty)/set"
+ },
+ {
+  "name": "the dated gate never fires: a salt figure stamped before the switch is held, in the wrong unit",
+  "file": "engine/apply.mjs",
+  "find": ": Date.parse((it.entry && it.entry.at) || it.id) < liftAt ? \"before \"",
+  "replace": ": false ? \"before \""
+ },
+ {
+  "name": "the dated gate drops a clear as well as a figure: a clear stamped before it is lost",
+  "file": "engine/apply.mjs",
+  "find": "!(driftBooks().includes(p) && v !== null && v !== undefined) ? null",
+  "replace": "!(driftBooks().includes(p)) ? null"
+ },
+ {
+  "name": "the switch moment is set far in the future, so a figure stamped after it is dropped as well",
+  "file": "engine/rules.mjs",
+  "find": "liftSince:\"2026-10-18T17:30:00Z\",",
+  "replace": "liftSince:\"2099-10-18T17:30:00Z\","
+ },
+ {
+  "name": "the Add ID road is outside the dated gate: its old figure is held",
+  "file": "engine/apply.mjs",
+  "find": "rtOld = Object.keys(rt).filter((p) => oldLift(it, p, rt[p])),",
+  "replace": "rtOld = [],"
+ },
+ {
+  "name": "a tierset stamped before the switch loses all its content, not only the salt figure",
+  "file": "engine/apply.mjs",
+  "find": "keptTs = pairs.filter((x) => !oldLift(it, x[1], x[2]));",
+  "replace": "keptTs = [];"
+ },
+ {
+  "name": "the Add ID drops the old figure without saying so",
+  "file": "engine/apply.mjs",
+  "find": "if (rtOld.length) entry.does.push(oldLiftNote(r.code, rtOld, oldWhy(it, rtOld[0], rt[rtOld[0]]), true));",
+  "replace": "/* no note */"
+ },
+ {
+  "name": "a tierset of an old figure alone is refused again, as before",
+  "file": "engine/apply.mjs",
+  "find": "entry.tiers = keptTs.length ? keptTiers : {};",
+  "replace": "if (!keptTs.length) { out.refused.push({ id: it.id, why: \"old\" }); continue; } entry.tiers = keptTiers;"
+ },
+ {
+  "name": "the unit gate never fires: a salt figure queued with no unit from a page cached before the deploy, stamped after the switch, folds as a % lift",
+  "file": "engine/apply.mjs",
+  "find": ": !PRICING_ENGINE.unitOk(ruleOf(p), it.row && it.row.unit) ? (ruleOf(p).band",
+  "replace": ": false ? (ruleOf(p).band"
+ },
+ {
+  "name": "the reason leaves out how far over the Set Price they paid",
+  "file": "engine/pricing.mjs",
+  "find": "if((+x.paidOver||0)>=0.0249)w.push('paid '+Math.round(x.paidOver*100)+'% over');",
+  "replace": ""
+ },
+ {
+  "name": "a write-off is called a late",
+  "file": "engine/pricing.mjs",
+  "find": "if((+x.risk||0)>=0.3)w.push('written off');else if",
+  "replace": "if(false)w.push('written off');else if"
+ },
+ {
+  "name": "the snapshot's suggestion carries no reason",
+  "file": "engine/snapshot.mjs",
+  "find": "suggest[id]={pct:g.pct,why:PRICING_ENGINE.suggestWhy(g).join(', ')};",
+  "replace": "suggest[id]={pct:g.pct,why:''};"
+ },
+ {
+  "name": "the lowest % is nought again: a discount is refused by driftOk and clamped to the Set Price",
+  "file": "engine/pricing.mjs",
+  "find": "const LIFT_MIN=-0.3, LIFT_MAX=0.3;",
+  "replace": "const LIFT_MIN=0, LIFT_MAX=0.3;"
+ },
+ {
+  "name": "the walk applies a % only when it is above nought: a negative % quotes the Set Price",
+  "file": "engine/pricing.mjs",
+  "find": "if(Math.abs(k)>1e-9)",
+  "replace": "if(k>0)"
+ },
+ {
+  "name": "the good record's discount is taken even with a late or a write-off on the record",
+  "file": "engine/pricing.mjs",
+  "find": "good=rec.B>0?0:+(n('good',0.3)*rec.G).toFixed(4)",
+  "replace": "good=+(n('good',0.3)*rec.G).toFixed(4)"
+ },
+ {
+  "name": "the presets lose -50%",
+  "file": "engine/rules.mjs",
+  "find": "presets:{\"-50%\":-0.5, ",
+  "replace": "presets:{"
+ },
+ {
+  "name": "a good record earns no discount (good weight nought)",
+  "file": "engine/rules.mjs",
+  "find": "minSettled:3, good:0.3},",
+  "replace": "minSettled:3, good:0},"
+ },
+ {
+  "name": "the snapshot hands the suggestion no places, so a band book's paid-over is the old ratio",
+  "file": "engine/snapshot.mjs",
+  "find": "PRICING_ENGINE.liftRange(R),places?{places:places}:{}));",
+  "replace": "PRICING_ENGINE.liftRange(R),{}));"
+ },
+ {
+  "name": "the snapshot suggests inside the old range on a band book",
+  "file": "engine/snapshot.mjs",
+  "find": "Object.assign({},PRICING_ENGINE.liftRange(R),places?{places:places}:{})",
+  "replace": "Object.assign({},places?{places:places}:{})"
+ },
+ {
+  "name": "the drop note of an Add ID says the new customer keeps a figure",
+  "file": "engine/apply.mjs",
+  "find": "rt[rtOld[0]]), true));",
+  "replace": "rt[rtOld[0]])));"
+ },
+ {
+  "name": "3: a partner's grid is the Floor again, not his schedule",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));",
+  "replace": "if(d==='partner')ps=qs.map(q=>floorTotal(q,C,P));"
+ }
+]

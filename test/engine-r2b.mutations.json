@@ -1,0 +1,68 @@
+[
+ {
+  "name": "L1: textOrder puts a shorter text first",
+  "file": "engine/position.mjs",
+  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
+  "replace": "function textOrder(a,b){return a.length-b.length||(a<b?-1:a>b?1:0);}"
+ },
+ {
+  "name": "L1: textOrder reads two texts as equal",
+  "file": "engine/position.mjs",
+  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
+  "replace": "function textOrder(a,b){return a<b?-1:0;}"
+ },
+ {
+  "name": "L2: klDate shifts seven hours",
+  "file": "engine/stages.mjs",
+  "find": "new Date(t + 8 * 36e5).toISOString().slice(0, 10)",
+  "replace": "new Date(t + 7 * 36e5).toISOString().slice(0, 10)"
+ },
+ {
+  "name": "L2: an instant that is no date throws",
+  "file": "engine/stages.mjs",
+  "find": "return isNaN(t) ? \"Invalid Date\" : new Date(",
+  "replace": "return new Date("
+ },
+ {
+  "name": "L3: textOrder reads the language tables again",
+  "file": "engine/position.mjs",
+  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
+  "replace": "function textOrder(a,b){return a.localeCompare(b);}"
+ },
+ {
+  "name": "L4: txHandSteps walks its steps newest first",
+  "file": "engine/position.mjs",
+  "find": "  steps.sort((a,b)=>textOrder(a.d,b.d));\n  const held=[]",
+  "replace": "  steps.sort((a,b)=>textOrder(b.d,a.d));\n  const held=[]"
+ },
+ {
+  "name": "L4: payDelays reads a trail newest first",
+  "file": "engine/position.mjs",
+  "find": ".sort((a,b)=>textOrder(a.d,b.d));\n      let days=0",
+  "replace": ".sort((a,b)=>textOrder(b.d,a.d));\n      let days=0"
+ },
+ {
+  "name": "L4: lateOffer reads its delays by the day paid alone, newest first",
+  "file": "engine/position.mjs",
+  "find": ".sort((a,b)=>textOrder(String(a.on),String(b.on))||",
+  "replace": ".sort((a,b)=>textOrder(String(b.on),String(a.on))||"
+ },
+ {
+  "name": "L4: claimAlloc settles the newest row first",
+  "file": "engine/position.mjs",
+  "find": "const byDate=(a,b)=>textOrder(String(a.date||'9999'),String(b.date||'9999'));",
+  "replace": "const byDate=(a,b)=>textOrder(String(b.date||'9999'),String(a.date||'9999'));"
+ },
+ {
+  "name": "L5: tripLines orders a trip by id backwards",
+  "file": "engine/stages.mjs",
+  "find": ".sort((a, b) => POSITION_ENGINE.textOrder(String(a.id), String(b.id))) : [o]);",
+  "replace": ".sort((a, b) => POSITION_ENGINE.textOrder(String(b.id), String(a.id))) : [o]);"
+ },
+ {
+  "name": "L3: textOrder reads Intl's collator",
+  "file": "engine/position.mjs",
+  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
+  "replace": "function textOrder(a,b){return new Intl.Collator('en').compare(a,b);}"
+ }
+]

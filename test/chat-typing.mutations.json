@@ -1,0 +1,338 @@
+[
+  {
+    "name": "A1 a customer's note goes to every socket",
+    "file": "stmt/orderbook.js",
+    "find": "for (const ws of this.socks(\"owner\")) { try { ws.send(out); }",
+    "replace": "for (const ws of this.socks()) { try { ws.send(out); }"
+  },
+  {
+    "name": "A1 a note relays nothing",
+    "file": "stmt/orderbook.js",
+    "find": "      this.typing(att, note, now);\n",
+    "replace": ""
+  },
+  {
+    "name": "A1 a customer's note names no account",
+    "file": "stmt/orderbook.js",
+    "find": "const out = JSON.stringify({ k: \"typing\", u: att.u, c: note.c });",
+    "replace": "const out = JSON.stringify({ k: \"typing\", c: note.c });"
+  },
+  {
+    "name": "A2 the owner's note reaches every account",
+    "file": "stmt/orderbook.js",
+    "find": "        if (!a || a.u !== note.u) continue;\n",
+    "replace": "        if (!a) continue;\n"
+  },
+  {
+    "name": "A2 a socket past its session is sent the note",
+    "file": "stmt/orderbook.js",
+    "find": "        if (a.exp <= now) { this.shut(ws, 1008, \"session ended\"); continue; }\n",
+    "replace": ""
+  },
+  {
+    "name": "A2 the owner's note names the account to them",
+    "file": "stmt/orderbook.js",
+    "find": "const out = JSON.stringify({ k: \"typing\", c: note.c });",
+    "replace": "const out = JSON.stringify({ k: \"typing\", u: note.u, c: note.c });"
+  },
+  {
+    "name": "A3 no limit on how often",
+    "file": "stmt/orderbook.js",
+    "find": "      if (now - (att.typed || 0) < TYPING_MS) return;\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 a note too soon is a strike",
+    "file": "stmt/orderbook.js",
+    "find": "    if (note) {\n      if (now - (att.typed || 0) < TYPING_MS) return;\n",
+    "replace": "    if (note && !(now - (att.typed || 0) < TYPING_MS)) {\n"
+  },
+  {
+    "name": "A3 the last note's time is not written to the socket",
+    "file": "stmt/orderbook.js",
+    "find": "      att.typed = now;\n      try { ws.serializeAttachment(att); } catch (e) { /* closing */ }\n",
+    "replace": "      att.typed = now;\n"
+  },
+  {
+    "name": "A3 the last note's time is not kept",
+    "file": "stmt/orderbook.js",
+    "find": "      att.typed = now;\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 the limit a millisecond short",
+    "file": "stmt/orderbook.js",
+    "find": "      if (now - (att.typed || 0) < TYPING_MS) return;",
+    "replace": "      if (now - (att.typed || 0) < TYPING_MS - 1) return;"
+  },
+  {
+    "name": "A4 a key more is taken",
+    "file": "stmt/orderbook.js",
+    "find": "  if (Object.keys(m).length !== (owner ? 3 : 2)) return null;\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 a longer note is taken",
+    "file": "stmt/orderbook.js",
+    "find": "message.length > TYPING_MAX) return null;",
+    "replace": "message.length > TYPING_MAX * 2) return null;"
+  },
+  {
+    "name": "A4 a note at the bound is refused",
+    "file": "stmt/orderbook.js",
+    "find": "message.length > TYPING_MAX) return null;",
+    "replace": "message.length >= TYPING_MAX) return null;"
+  },
+  {
+    "name": "A4 a conversation of another shape is taken",
+    "file": "stmt/orderbook.js",
+    "find": "const TYPING_C = /^(?:thread|[0-9]{14}-[a-z0-9]{1,8})$/",
+    "replace": "const TYPING_C = /^(?:thread|[a-z0-9]{14,15}-[a-z0-9]{1,8})$/"
+  },
+  {
+    "name": "A4 the owner's account is not read",
+    "file": "stmt/orderbook.js",
+    "find": "  if (owner && (typeof m.u !== \"string\" || !TYPING_U.test(m.u))) return null;\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 another kind is taken",
+    "file": "stmt/orderbook.js",
+    "find": " m.k !== \"typing\" ||",
+    "replace": ""
+  },
+  {
+    "name": "A4 a socket of another role is read as a customer's",
+    "file": "stmt/orderbook.js",
+    "find": "  if (!owner && (att.r !== \"c\" || typeof att.u",
+    "replace": "  if (!owner && (typeof att.u"
+  },
+  {
+    "name": "A4 a socket of an empty account is read",
+    "file": "stmt/orderbook.js",
+    "find": "typeof att.u !== \"string\" || !att.u)) return null;",
+    "replace": "typeof att.u !== \"string\")) return null;"
+  },
+  {
+    "name": "A4 a customer's socket is not read",
+    "file": "stmt/orderbook.js",
+    "find": "  if (!owner && (att.r !== \"c\" || typeof att.u !== \"string\" || !att.u)) return null;\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 a number for a conversation is taken",
+    "file": "stmt/orderbook.js",
+    "find": " || typeof m.c !== \"string\" || !TYPING_C.test(m.c)",
+    "replace": " || !TYPING_C.test(m.c)"
+  },
+  {
+    "name": "A5 a socket past its session relays",
+    "file": "stmt/orderbook.js",
+    "find": "      if (att.r === \"c\" && att.exp <= now) { this.shut(ws, 1008, \"session ended\"); return; }\n",
+    "replace": ""
+  },
+  {
+    "name": "B6 a note before hello",
+    "file": "stmt/page.js",
+    "find": "var s=ws; if(!s||!hello||s.readyState!==1) return false;",
+    "replace": "var s=ws; if(!s||s.readyState!==1) return false;"
+  },
+  {
+    "name": "B6 no limit on how often",
+    "file": "stmt/page.js",
+    "find": "if(!live||view||!c||Date.now()-typedAt<TYPING_SEND_MS) return;",
+    "replace": "if(!live||view||!c) return;"
+  },
+  {
+    "name": "B6 an empty box sends",
+    "file": "stmt/page.js",
+    "find": "draft.thDraft=thIn.value; if(thIn.value.trim()) typingTell('thread');",
+    "replace": "draft.thDraft=thIn.value; typingTell('thread');"
+  },
+  {
+    "name": "B6 an order's box names their messages",
+    "file": "stmt/page.js",
+    "find": "if(si.value.trim()) typingTell(o.id);",
+    "replace": "if(si.value.trim()) typingTell('thread');"
+  },
+  {
+    "name": "B6 the time is kept when nothing went",
+    "file": "stmt/page.js",
+    "find": "if(live.send(JSON.stringify({k:'typing',c:c}))) typedAt=Date.now();",
+    "replace": "live.send(JSON.stringify({k:'typing',c:c})); typedAt=Date.now();"
+  },
+  {
+    "name": "B6 the box sends nothing",
+    "file": "stmt/page.js",
+    "find": "draft.thDraft=thIn.value; if(thIn.value.trim()) typingTell('thread');",
+    "replace": "draft.thDraft=thIn.value;"
+  },
+  {
+    "name": "B6 spaces count as words",
+    "file": "stmt/page.js",
+    "find": "if(thIn.value.trim()) typingTell",
+    "replace": "if(thIn.value) typingTell"
+  },
+  {
+    "name": "B7 his note draws nothing",
+    "file": "stmt/page.js",
+    "find": "if(m.k==='typing'){ typingHeard(m.c); return; }",
+    "replace": "if(m.k==='typing'){ return; }"
+  },
+  {
+    "name": "B7 every typing line reads their messages",
+    "file": "stmt/page.js",
+    "find": "var w=typingOn(p.getAttribute('data-typing'))?tw('th.typing'):'';",
+    "replace": "var w=typingOn('thread')?tw('th.typing'):'';"
+  },
+  {
+    "name": "B7 a line that moves leaves Typing",
+    "file": "stmt/page.js",
+    "find": "if(m.k==='thread') typingGone('thread'); else ",
+    "replace": ""
+  },
+  {
+    "name": "B7 an order's line that moves leaves Typing",
+    "file": "stmt/page.js",
+    "find": " else if(m.k==='order'&&typeof m.id==='string') typingGone(m.id);",
+    "replace": ""
+  },
+  {
+    "name": "B7 Typing a minute",
+    "file": "stmt/page.js",
+    "find": "TYPING_SHOW_MS=6000",
+    "replace": "TYPING_SHOW_MS=60000"
+  },
+  {
+    "name": "B7 Typing five seconds",
+    "file": "stmt/page.js",
+    "find": "TYPING_SHOW_MS=6000",
+    "replace": "TYPING_SHOW_MS=5000"
+  },
+  {
+    "name": "B7 their messages have no typing line",
+    "file": "stmt/page.js",
+    "find": "    + '<p class=\"amb-thread__typing\" id=\"thTyping\" role=\"status\" data-typing=\"thread\"></p>'\n",
+    "replace": ""
+  },
+  {
+    "name": "B7 an order has no typing line",
+    "file": "stmt/page.js",
+    "find": "    if(conv) w.appendChild(typingLine(conv));\n",
+    "replace": ""
+  },
+  {
+    "name": "B8 a line has no id",
+    "file": "stmt/page.js",
+    "find": "    if(opens) b.id=lineDom(ln.conv,lidOf(ln.m));\n",
+    "replace": ""
+  },
+  {
+    "name": "B8 a quote takes nobody",
+    "file": "stmt/page.js",
+    "find": "      if(opens&&ln.to) q.setAttribute('data-amb-to',ln.to); }",
+    "replace": "      }"
+  },
+  {
+    "name": "B8 no Go to quote",
+    "file": "stmt/page.js",
+    "find": "    if(ln.to){ var g=menuRowOf(",
+    "replace": "    if(false){ var g=menuRowOf("
+  },
+  {
+    "name": "B8 a deleted line's quote takes the reader",
+    "file": "stmt/page.js",
+    "find": "if(!id) return ''; for(var j=0;j<msgs.length;j++) if(lidOf(msgs[j])===id) return lineDom(conv,id); return ''; }",
+    "replace": "if(!id) return ''; return lineDom(conv,id); }"
+  },
+  {
+    "name": "C9 no limit on how often",
+    "file": "stmt/owner.js",
+    "find": "if(!liveOwner||!user||Date.now()-chatTypedAt<CHAT_TYPING_SEND_MS) return;",
+    "replace": "if(!liveOwner||!user) return;"
+  },
+  {
+    "name": "C9 an order's box names their messages",
+    "file": "stmt/owner.js",
+    "find": "c:chatOrder||'thread'}",
+    "replace": "c:'thread'}"
+  },
+  {
+    "name": "C9 an empty box sends",
+    "file": "stmt/owner.js",
+    "find": "draft.text=text.value;if(text.value.trim()) chatTypingTell(user);",
+    "replace": "draft.text=text.value;chatTypingTell(user);"
+  },
+  {
+    "name": "C9 the time is kept when nothing went",
+    "file": "stmt/owner.js",
+    "find": "if(liveOwner.send(JSON.stringify({k:'typing',u:user,c:chatOrder||'thread'}))) chatTypedAt=Date.now();",
+    "replace": "liveOwner.send(JSON.stringify({k:'typing',u:user,c:chatOrder||'thread'})); chatTypedAt=Date.now();"
+  },
+  {
+    "name": "C9 spaces count as words",
+    "file": "stmt/owner.js",
+    "find": "if(text.value.trim()) chatTypingTell",
+    "replace": "if(text.value) chatTypingTell"
+  },
+  {
+    "name": "C10 their note draws nothing",
+    "file": "stmt/owner.js",
+    "find": "if(m.k==='typing'){ chatTypingHeard(m.u); return; }",
+    "replace": "if(m.k==='typing'){ return; }"
+  },
+  {
+    "name": "C10 another account's note says Typing",
+    "file": "stmt/owner.js",
+    "find": "var w=chatTypingOn(makerThreadUser)?'Typing':'';",
+    "replace": "var w=Object.keys(chatTypingTo).some(chatTypingOn)?'Typing':'';"
+  },
+  {
+    "name": "C10 a line that moves leaves Typing",
+    "file": "stmt/owner.js",
+    "find": "    if((m.k==='thread'||m.k==='order')&&typeof m.u==='string') chatTypingGone(m.u);\n",
+    "replace": ""
+  },
+  {
+    "name": "C10 an order's line that moves leaves Typing",
+    "file": "stmt/owner.js",
+    "find": "if((m.k==='thread'||m.k==='order')&&typeof m.u==='string') chatTypingGone(m.u);",
+    "replace": "if(m.k==='thread'&&typeof m.u==='string') chatTypingGone(m.u);"
+  },
+  {
+    "name": "C10 Typing a minute",
+    "file": "stmt/owner.js",
+    "find": "CHAT_TYPING_SHOW_MS=6000",
+    "replace": "CHAT_TYPING_SHOW_MS=60000"
+  },
+  {
+    "name": "C10 their chat has no typing line",
+    "file": "stmt/owner.js",
+    "find": "    var typing=el('p','amb-thread__typing');typing.id='makerChatTyping';typing.setAttribute('role','status');root.appendChild(typing);chatTypingDraw();\n",
+    "replace": ""
+  },
+  {
+    "name": "C11 a line has no id",
+    "file": "stmt/owner.js",
+    "find": "var qto=chatQuoteTo(msgs,i,conv); b.id=chatLineDom(conv,lid);",
+    "replace": "var qto=chatQuoteTo(msgs,i,conv);"
+  },
+  {
+    "name": "C11 a quote reaches into another conversation",
+    "file": "stmt/owner.js",
+    "find": "if(chatConvOf(msgs[j])===conv&&lidOf(msgs[j])===id) return chatLineDom(conv,id);",
+    "replace": "if(lidOf(msgs[j])===id) return chatLineDom(conv,id);"
+  },
+  {
+    "name": "C11 no Go to quote",
+    "file": "stmt/owner.js",
+    "find": "      if(qto){ var gq=actOn(",
+    "replace": "      if(false){ var gq=actOn("
+  },
+  {
+    "name": "C11 a quote takes him nowhere",
+    "file": "stmt/owner.js",
+    "find": " if(qto) q.setAttribute('data-amb-to',qto); t.appendChild(q); }",
+    "replace": " t.appendChild(q); }"
+  }
+]

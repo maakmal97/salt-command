@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the end group is renamed (the second red fix)",
+  "file": "stmt/owner.js",
+  "find": "var endList=aGroup(null,'aend');",
+  "replace": "var endList=aGroup(null,'aendx');"
+ }
+]

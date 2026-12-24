@@ -1,0 +1,74 @@
+[
+ {
+  "name": "K1 Supply tight is not shown in the kicker",
+  "file": "stmt/owner.js",
+  "find": "[].forEach.call(r.querySelectorAll('[data-heat],[data-kickheat]'),",
+  "replace": "[].forEach.call(r.querySelectorAll('[data-heat]'),"
+ },
+ {
+  "name": "K2 the kicker's state is never shown",
+  "file": "stmt/owner.js",
+  "find": "      if(kb.hidden===!!txt) kb.hidden=!txt;\n",
+  "replace": ""
+ },
+ {
+  "name": "K2 the kicker's state has no name",
+  "file": "stmt/owner.js",
+  "find": "kb.textContent=txt+when; kb.setAttribute('aria-label',txt+when+'. Change the hours'); }",
+  "replace": "kb.textContent=txt+when; }"
+ },
+ {
+  "name": "K2 the dot stays hidden",
+  "file": "stmt/owner.js",
+  "find": "if(dot&&dot.hasAttribute('data-kickdot')&&dot.hidden===!!txt) dot.hidden=!txt;",
+  "replace": ""
+ },
+ {
+  "name": "K3 the status row is drawn on a phone",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .amb-place:not(#oOrders) > .amb-head > .amb-status, ",
+  "replace": ""
+ },
+ {
+  "name": "K4 no Ledger row in the glance",
+  "file": "stmt/owner.js",
+  "find": "if(!TESTING&&document.querySelector('[data-ledger]')){\n      var lt=ledgerTie",
+  "replace": "if(false){\n      var lt=ledgerTie"
+ },
+ {
+  "name": "K4 the Ledger row opens Orders",
+  "file": "stmt/owner.js",
+  "find": "tiles.push(['#orders/ledger','ledger',",
+  "replace": "tiles.push(['#orders','ledger',"
+ },
+ {
+  "name": "K5 a tap on the kicker's state does nothing",
+  "file": "stmt/owner.js",
+  "find": "document.querySelectorAll('[data-barhours],[data-kickhours]'), function(hb){ hb.addEventListener(",
+  "replace": "document.querySelectorAll('[data-barhours]'), function(hb){ hb.addEventListener("
+ },
+ {
+  "name": "H1 a hero with no kicker",
+  "file": "stmt/page.js",
+  "find": "<p class=\"amb-hero__kicker akick\"><span data-kicklive></span>, <span data-clock></span>'\n    + '<span data-kickheat hidden><span aria-hidden=\"true\"> · </span>Supply tight</span><span data-kickdot aria-hidden=\"true\" hidden> · </span><button type=\"button\" class=\"amb-hero__act\" data-kickhours data-act=\"kick.hours\" hidden></button></p>'\n    + '",
+  "replace": "'\n    + '"
+ },
+ {
+  "name": "H1 the kicker's state is words, no control",
+  "file": "stmt/page.js",
+  "find": "<button type=\"button\" class=\"amb-hero__act\" data-kickhours data-act=\"kick.hours\" hidden></button></p>",
+  "replace": "<span class=\"amb-hero__act\" data-kickhours data-act=\"kick.hours\" hidden></span></p>"
+ },
+ {
+  "name": "K3 Orders loses Ledger and Approve on a phone",
+  "file": "stmt/statement-css.js",
+  "find": ".adm #oOrders > .amb-head > .amb-status > :not(.amb-status__end) { display: none; }",
+  "replace": ".adm #oOrders > .amb-head > .amb-status { display: none; }"
+ },
+ {
+  "name": "K1 the kicker's live word is never written",
+  "file": "stmt/owner.js",
+  "find": "var w=on?'Live':'Offline'; if(kl.textContent!==w) kl.textContent=w;",
+  "replace": "var w=on?'Live':'Offline';"
+ }
+]

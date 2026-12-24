@@ -1,0 +1,1133 @@
+# THE CHAIN, IN ONE JOB (everything within a minute of a tap on Approve, with a literal end-to-end check).
+#
+# WHY ONE JOB. Separate stage (D1 to master/_to_fold.json), fold and deploy jobs each start
+# their own machine, check out and install, and a deploy run started by a push waits for the
+# push event to be picked up: about 45 seconds of job boundaries and 15 seconds of
+# push-to-run on an 8-minute chain. One job does the checkout and install once, and the
+# deploy follows the fold in the same workspace without waiting for anything. Chain measures
+# 1.2 min median, 2.0 at most.
+#
+# The credential does the mechanical things (read D1, deploy, mark committed); the
+# JUDGEMENT stays with the agent, which writes the notes and the version entry. The stage
+# refuses to trample an unfolded batch. The deploy proves the phone is serving the build
+# before any row is marked committed. There is a four-a-day net and a daily ship check.
+#
+# THE FOLD IS ONE CALL: tools/foldcall.mjs builds the dossier, asks Claude once
+# for the notes, checks them and folds with fold.mjs. The job then pushes as the runner, which
+# starts no second run. "Already serving?" below stays as a guard: a push of the statements
+# alone deploys nothing, and a build the phone already has is never deployed twice.
+#
+# THE SUITE IS ITS OWN JOB, OUTSIDE THE LOCK. The lock is on job `chain`, not the
+# workflow, and the post-live suite runs in job `suite` once chain has deployed. Inside the
+# locked run it would hold the lock for its two to five minutes and folding runs would queue
+# behind it. The suite job takes no lock, checks out the sha chain proved the phone serving,
+# and writes or clears its notice only while the phone still serves it.
+# It stands down when CI already passed the whole suite on that tree (chain's last
+# step, `Has CI already run the suite on this tree?`): a merge level with master is not tested again.
+# It starts beside chain where chain makes no commit (a push, or a dispatch asking
+# for no stage, probe or export): job tip reads master's tip, job suite-early tests it while chain
+# deploys, and job suite runs after chain only on a sha suite-early did not test. One verdict waits
+# for both; the deploy waits for neither.
+#
+# SETUP, AND IT IS THE ONE THING ONLY HE CAN DO. The repo holds these six secrets and no other; a secret no step reads is deleted, never kept "in case":
+#   gh secret set CLOUDFLARE_API_TOKEN     Workers Scripts:Edit, Workers KV:Edit, D1:Edit
+#   gh secret set ANTHROPIC_API_KEY        the fold's one call; missing, the fold lands on the tool's notes
+#   gh secret set CF_ACCESS_CLIENT_ID      with _SECRET, the Access service token that reads the live
+#   gh secret set CF_ACCESS_CLIENT_SECRET    desk behind the login (here and in ship-check.yml)
+#   gh secret set SALT_PUSH_KEY            opens POST /push/send and nothing else; optional
+#   gh secret set SALT_BOOK_KEY            the shadow Book load; the same value as the Worker secret; optional, a load without it is said, not run
+#   gh secret set STMT_KEY                 the statements' content key, from statements/_secrets.json
+#   STMT_MASTER                            his master passphrase, saved by him in the repo's settings: the spare
+#                                            accounts' top-up after the day's export; optional, a run without it says so and mints none
+# The repo variable CLOUDFLARE_ACCOUNT_ID is a variable, not a secret. Outside the repo:
+#   npx wrangler secret put GH_APP_KEY           (the Worker's dispatch on every approval: the GitHub App
+#                                                 salt-desk-dispatch-mk's private key, PKCS#8)
+#   SALT_GITHUB_TOKEN, a fine-grained token, is the fallback while GH_APP_KEY is unset.
+name: Cloud commit
+# a dispatch names its reason (the desk Worker sends approval, re-dispatch n of 3, or
+# publish: <what changed>); the clock and a push say so. Read here only, never in a step's shell.
+run-name: "${{ inputs.reason && format('Cloud commit: {0}', inputs.reason) || (github.event_name == 'schedule' && 'Cloud commit: the clock') || github.event.head_commit.message || 'Cloud commit' }}"
+
+on:
+  schedule:
+    # FOUR A DAY, ON THE KUALA LUMPUR DAY. 04, 10, 16 and 22
+    # UTC are 12:23, 18:23, 00:23 and 06:23 MYT. This is the last net, not the clock that keeps the statements
+    # fresh: the desk Worker asks for a publish (a stage_only dispatch) when something sealed changes outside git, and once
+    # between 00:05 and 03:00 MYT for what the day alone moves (the drift, the restock date's lapse, the week line); a
+    # version moves public/rev.json, and that push publishes. WHY NOT MORE: GitHub can fire as few as 36 of about 216
+    # scheduled ticks, so the schedule is no dependable clock, and it cost about 93 of some 1,680 billed minutes;
+    # pushes and dispatches, the suite above all, are the rest. THE TRADE-OFF: an approval that every dispatch and all
+    # three of the desk Worker's re-dispatches (15, 30 and 60 minutes) missed waits up to six hours for this net, and the
+    # day's publish waits for 00:23 or 06:23 MYT when the desk's own window was missed.
+    # MINUTE 23, NOT 5. GitHub names the start of every hour as its high load, when a
+    # scheduled run is delayed or dropped: at :05 this ran 3 to 7 times a day of 24.
+    # 23 is not a round minute, where schedules crowd, and is clear of the desk's quarter-hour
+    # drafter net. The desk Worker's minute cron re-dispatches a stale approval first (15, 30 and
+    # 60 minutes after it); this is the last net.
+    - cron: '23 4,10,16,22 * * *'
+  push:
+    branches: [master]
+    paths:
+      - 'public/rev.json'
+      # A statements commit never moves the build id; it deploys on its own paths.
+      - 'statements/**'
+      - 'stmt/**'
+      - 'wrangler.stmt.jsonc'
+      - 'tools/stmt-publish.mjs'
+      - 'tools/make_statements.mjs'
+  workflow_dispatch:
+    inputs:
+      # THE WORKER DISPATCHES THIS ON EVERY APPROVAL with stage_only set. A run that
+      # folds also deploys in the same job; stage_only means "do not deploy when nothing
+      # was folded", which is what a double tap or an empty batch should do.
+      stage_only:
+        description: 'Stage the approved rows; deploy only if something was folded'
+        type: boolean
+        default: false
+      test_push:
+        description: 'Send a test push, even with no fold in this build'
+        type: boolean
+        default: false
+      probe_key:
+        description: 'Prove the fold key with one cheap call, then stop'
+        type: boolean
+        default: false
+      # S5f-6: with the Book as the source, export it to git now (the day's record). The Desk Worker sends this from 00:05 Kuala Lumpur until the day's export lands
+      # (src/worker.js exportAsk), and a scheduled run exports when the rule says it is due. Ignored while git is the source.
+      export:
+        description: 'Export the Book to git (only when the Book is the source)'
+        type: boolean
+        default: false
+      # words for the run-name and nothing else; no step reads it. Declared before the Worker
+      # sends it, since GitHub refuses (422) a dispatch carrying an input the workflow does not declare.
+      open_book:
+        description: 'Open this book on the live Book: one id git already opens (tools/book-open.mjs); it exports the day first'
+        type: string
+        default: ''
+      # a list he has confirmed, committed as ledger/fixes/<name>.json, applied to the live Book after the day's export.
+      fix_book:
+        description: 'Correct rows on the live Book: the name of a list in ledger/fixes (tools/book-fix.mjs); it exports the day first'
+        type: string
+        default: ''
+      # top the pool up to fifty whatever the count; it exports the day first, as open_book does, so no Add ID waits uncommitted.
+      mint_pool:
+        description: 'Top the spare Counter accounts up to fifty now (needs the STMT_MASTER secret); it exports the day first'
+        type: boolean
+        default: false
+      reason:
+        description: 'Why this run (shown as its name only)'
+        type: string
+        default: ''
+
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    # BOUNDED. GitHub's default is six hours of the one concurrency slot. The
+    # longest run seen took 17.6 min, and tools/foldcall.mjs bounds the fold's two calls at about
+    # 12.2 min, so a run past 30 is already broken. tools/lint-workflows.mjs refuses a job without one.
+    timeout-minutes: 30
+    # THE LOCK IS THIS JOB'S, NOT THE WORKFLOW'S: one chain at a time, and a newer
+    # pending chain replaces an older pending one, which is harmless because a chain reads D1 when
+    # it starts. The suite job below takes no lock, so an approval never waits for a suite.
+    concurrency:
+      group: cloud-commit
+      cancel-in-progress: false
+    # actions, pull-requests and issues, read only, for `Has CI already run the suite on this tree?` alone.
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+      pull-requests: read
+      issues: read
+    # What the suite job needs: whether this run deployed, the tree it proved the phone serving, and
+    # the CI run that already passed the whole suite on that tree, if one did (empty: the suite runs).
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+      sha: ${{ steps.tip.outputs.sha }}
+      rev: ${{ steps.tip.outputs.rev }}
+      proved: ${{ steps.proved.outputs.proved }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09      # v5, which runs on Node 24; v4 targeted the retired Node 20 (09 Sep 2026)
+        with: { ref: master }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+
+      - name: The credential exists
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set. Run: gh secret set CLOUDFLARE_API_TOKEN"
+            exit 1
+          fi
+
+      # WHICH STORE IS THE SOURCE OF THE LEDGER (S5f-3). D1 `book_source` (migrations/0023, shipped d1) says whether git's ledger/book.json ('d1') or the Book ('book') is the
+      # source. With the Book as the source an approval is booked by the tap and is not a version, so this job stages nothing, folds nothing, re-seeds no mirror, loads no shadow Book and
+      # compares nothing (each of those steps below stands down on mode == book), and only publishes. Read here once, fail closed: a flag D1 will not say fails the run, since guessing d1
+      # would fold what the Book already holds. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read the step list.
+      - name: Which store is the source of the ledger
+        id: source
+        if: github.event_name != 'workflow_dispatch' || !inputs.probe_key
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/source-flag.mjs --github
+
+      # THE FOLD'S KEY, PROVED WHERE IT IS USED: a dispatch with probe_key asks the
+      # API for the fold's model with the repo's secret and stops. Nothing is staged or deployed.
+      - name: Probe the fold's key
+        if: github.event_name == 'workflow_dispatch' && inputs.probe_key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node tools/foldcall.mjs --probe
+
+      # ---- STAGE: the approved, uncommitted rows out of D1 -------------------------------
+      # DO NOT TRAMPLE AN UNFOLDED BATCH. If master/_to_fold.json is still in HEAD, the last
+      # fold has not happened (it failed, or it is the batch this tick is about to fold). A
+      # batch the fold refused as a replay clears its own handoff: the rows ARE on the
+      # book, so the drafts are marked committed, each refusal recorded where the phone shows
+      # refusals, and staging carries on.
+      # A FOLD WHOSE DEPLOY DID NOT FINISH IS DEPLOYED, NEVER REFUSED. With
+      # master/_folded.json in HEAD the last fold was pushed and its run stopped before the clear:
+      # a runner that died, a timeout, a failed deploy or proof. Its rows are all on the book, so
+      # reading the batch as a replay would mark them committed with no proof
+      # the phone has them and tell him the fold had refused them. A run that stages nothing
+      # does not deploy, so _folded.json would stand, and the next run that staged a batch would
+      # stand the Fold down on it and clear that batch unfolded with the old handoff. So
+      # _folded.json is asked first: nothing new is staged, and the plan takes the deploy road
+      # (the gate, the deploy, the proof, then the marks and the clear). The next tick stages as usual.
+      - name: Stand down if the last batch is still unfolded
+        id: guard
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.probe_key)) && steps.source.outputs.mode != 'book'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          echo "staged=0" >> "$GITHUB_OUTPUT"
+          echo "folded=0" >> "$GITHUB_OUTPUT"
+          echo "held=0" >> "$GITHUB_OUTPUT"
+          if git cat-file -e HEAD:master/_folded.json 2>/dev/null; then
+            echo "::notice::master/_folded.json is in HEAD: the last fold was pushed and its deploy did not finish. Deploying it, marking its rows and clearing the handoff; nothing new is staged on this run."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "folded=1" >> "$GITHUB_OUTPUT"
+          elif git cat-file -e HEAD:master/_to_fold.json 2>/dev/null; then
+            n=$(git show HEAD:master/_to_fold.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).count")
+            if ids=$(node tools/fold.mjs --replays); then
+              echo "::notice::The staged batch of $n row(s) is a replay of rows already on the book ($ids): clearing it."
+              node tools/drafts.mjs --committed $ids
+              for id in $ids; do node tools/drafts.mjs --refused-note "$id" "The fold refused this as a replay: a row with the same party, date, size and total is already on the book, so it was folded once and marked committed."; done
+              git config user.name "salt-command stage"
+              git config user.email "noreply@github.com"
+              git rm -q master/_to_fold.json
+              git commit -q -m "The fold refused the staged batch as a replay: $ids"
+              git push origin HEAD:master
+              echo "skip=0" >> "$GITHUB_OUTPUT"
+            elif held=$(node tools/fold.mjs --held); then
+              # fold.mjs refuses a row, so the batch waits for a
+              # person. The run that staged it went red and noted the phone; this run neither folds it
+              # again nor deploys, and stays green. A fix to the book or the batch ends the hold.
+              echo "::warning::The staged batch of $n row(s) is held for a person; not folded again until it changes: $(tr '\n' ' ' <<< "$held")"
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+              echo "held=1" >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::A batch of $n row(s) is staged and not yet folded. Standing down rather than overwriting it; the fold runs on it below."
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+              echo "staged=1" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Read the approved rows out of D1
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.probe_key)) && steps.guard.outputs.skip == '0'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node tools/drafts.mjs --approved > master/_to_fold.json
+          node -e "
+            const j=require('./master/_to_fold.json');
+            if(!j.ok) { console.error('::error::drafts.mjs did not report ok'); process.exit(1); }
+            console.log('approved and uncommitted: '+j.count);
+          "
+
+      # COMMIT IT, AND PROVE IT WAS COMMITTED. `git status --porcelain` sees an untracked file
+      # where `git diff --quiet` did not (the first version of this step was silently broken),
+      # and the file must be in HEAD afterwards: a healthy log over a dead leg is the fault this
+      # repo keeps writing tests for. Staged in HEAD is also the marker the next tick reads if
+      # the fold below fails.
+      - name: Commit it, and prove it
+        id: commit
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.probe_key)) && steps.guard.outputs.skip == '0'
+        run: |
+          set -euo pipefail
+          echo "staged=0" >> "$GITHUB_OUTPUT"
+          count=$(node -p "require('./master/_to_fold.json').count")
+          if [ "$count" = "0" ]; then
+            echo "Nothing approved is waiting, so nothing is staged."
+            rm -f master/_to_fold.json
+            exit 0
+          fi
+          git config user.name  "salt-command CI"
+          git config user.email "noreply@github.com"
+          git add -f master/_to_fold.json
+          if [ -n "$(git status --porcelain -- master/_to_fold.json)" ]; then
+            git commit -m "Stage $count approved row(s) for the fold"
+            git push
+          else
+            echo "The staged file is unchanged from the last run."
+          fi
+          if ! git cat-file -e HEAD:master/_to_fold.json 2>/dev/null; then
+            echo "::error::$count row(s) were staged but master/_to_fold.json is not in HEAD. The fold would find nothing and stop, and the rows would sit unfolded."
+            exit 1
+          fi
+          echo "Staged $count row(s) and confirmed the file is in HEAD."
+          echo "staged=1" >> "$GITHUB_OUTPUT"
+
+      # ---- THE PLAN FOR THE REST OF THE JOB ---------------------------------------------
+      # fold:    something is staged, by this tick or a previous one.
+      # deploy:  a push; a dispatch that did not ask to stage only; any run that folded; or a
+      #          fold already in HEAD whose deploy did not finish (the guard's folded).
+      # publish: EVERY RUN BUT THE PROBE. It can run on any trigger, because it needs
+      #          nothing this job produces: it reads ledger/book.json and the master out of the
+      #          checkout, never public/, and the checkout, setup-node and npm ci above are
+      #          themselves unconditional. Gated on deploy alone, a quiet day's sealed price
+      #          lists would never be refreshed, since a scheduled tick never sets deploy.
+      #          A rule that says WHAT IS EXCLUDED cannot go stale when a
+      #          trigger is added. The one exclusion is the key probe, whose whole purpose is one
+      #          cheap call and then stop. And inside the step, a run in which none of the publish's
+      #          inputs (the level's nine parts) has moved since its last good run: the step
+      #          runs, reads the level first and stands down, sealing and writing nothing.
+      #          Still what is excluded, never a list of triggers.
+      - name: What this run does
+        id: plan
+        # the day-export rule reads this run's own list of runs and jobs (permissions: actions: read)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPEN_BOOK: ${{ inputs.open_book }}
+          FIX_BOOK: ${{ inputs.fix_book }}
+        run: |
+          fold=0
+          # With the Book as the source nothing folds; the day's export is a deploy, since it rebuilds the page over the exported book. A dispatch asking for it always
+          # exports. A SCHEDULED RUN EXPORTS WHEN THE RULE SAYS IT IS DUE: no export has landed today in Kuala Lumpur and no run named for
+          # today's export is running, whatever hour GitHub starts it (it starts them two to six hours late, so a window of 00:00 to 05:59 would be missed).
+          # The rule is src/day-export.js, the one the Desk Worker reads when it asks from 00:05. Only the exit code is read, inside the `if`: not due (1) and cannot tell
+          # (2) both leave export at 0, and neither turns this step red.
+          export=0
+          if [ -n "${OPEN_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::open_book opens a book on the live Book, and the Book is not the source of the ledger: nothing is opened."; exit 1; fi
+          if [ -n "${FIX_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::fix_book corrects rows on the live Book, and the Book is not the source of the ledger: nothing is corrected."; exit 1; fi
+          if [ -n "${FIX_BOOK:-}" ] && [ -n "${OPEN_BOOK:-}" ]; then echo "::error::one import a run: dispatch open_book and fix_book apart."; exit 1; fi
+          if [ "${{ inputs.mint_pool }}" = "true" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::mint_pool runs in the day's export on the live Book, and the Book is not the source of the ledger: no spare account is minted."; exit 1; fi
+          if [ "${{ steps.source.outputs.mode }}" = "book" ]; then
+            if [ "${{ inputs.export }}" = "true" ] || [ -n "${OPEN_BOOK:-}" ] || [ -n "${FIX_BOOK:-}" ] || [ "${{ inputs.mint_pool }}" = "true" ]; then export=1
+            elif [ "${{ github.event_name }}" = "schedule" ] && node tools/day-export.mjs --due; then export=1; fi
+          fi
+          if [ "${{ steps.guard.outputs.staged }}" = "1" ] || [ "${{ steps.commit.outputs.staged }}" = "1" ]; then fold=1; fi
+          deploy=0
+          if [ "${{ github.event_name }}" = "push" ]; then deploy=1; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.stage_only }}" != "true" ] && [ "${{ inputs.probe_key }}" != "true" ]; then deploy=1; fi
+          if [ "$fold" = "1" ]; then deploy=1; fi
+          if [ "$export" = "1" ]; then deploy=1; fi
+          if [ "${{ steps.guard.outputs.folded }}" = "1" ]; then deploy=1; fi
+          # a held batch changes nothing on the desk: no deploy, so no re-seed, publish or suite either
+          if [ "${{ steps.guard.outputs.held }}" = "1" ]; then deploy=0; fi
+          publish=1
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.probe_key }}" = "true" ]; then publish=0; fi
+          echo "fold=$fold" >> "$GITHUB_OUTPUT"
+          echo "export=$export" >> "$GITHUB_OUTPUT"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "fold=$fold deploy=$deploy publish=$publish"
+
+      # ---- FOLD: the judgement, by one call, in this job ---------------------------
+      # tools/foldcall.mjs plans with fold.mjs, gathers the dossier a person would have looked up
+      # (the party's history, the desk's own floor and ask for the size, the drafter's flags, the
+      # inventory position), asks Claude once for the notes as JSON, checks them against the house
+      # rules and the next version, and folds with fold.mjs --apply. The judgement is still a
+      # model's, on the same facts; every refusal rule stays in the tool. The step then builds,
+      # tests, commits and pushes as the runner, so no second run starts. A refusal by fold.mjs, a
+      # rule the tool will not fold, still leaves the batch staged for a person. A refusal by the
+      # MODEL no longer does: no key, a call that will not go through and a reply
+      # twice against the house rules all land on tools/foldnotes.mjs, which writes the same notes
+      # off the same dossier with no judgement in them and says so where it is read. It is still
+      # recorded where the phone shows refusals. The Claude Code action is retired from the job;
+      # the manual backup stands.
+      - name: Fold
+        if: steps.plan.outputs.fold == '1'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        id: fold
+        run: |
+          set -euo pipefail
+          # NO KEY IS NOT A STOP. Exiting 1 here would leave approved rows staged, with the deploy, the
+          # marks, the mirror, the statements and the suite all behind them. foldcall writes the
+          # notes with tools/foldnotes.mjs instead and the fold lands; what is lost is the
+          # judgement, and the version entry and every row note say so.
+          if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+            echo "::warning::ANTHROPIC_API_KEY is not set, so this fold takes the tool's own notes and records no judgement on any row. Set it with: gh secret set ANTHROPIC_API_KEY."
+          fi
+          if git cat-file -e HEAD:master/_folded.json 2>/dev/null; then
+            echo "::notice::master/_folded.json is in HEAD: the last batch is folded and its deploy did not clear it. Nothing is folded until that is resolved."
+            exit 0
+          fi
+          git config user.name  "salt-command fold"
+          git config user.email "noreply@github.com"
+          node tools/foldcall.mjs
+          node tools/ledger.mjs
+          npm run build
+          node tools/gate.mjs
+          v=$(node -p "require('./master/changelog.json')[0].v + ': ' + require('./master/changelog.json')[0].t.toLowerCase()")
+          git add -A
+          # THE TREE THIS GATE PASSED, as a content hash, so the Gate step below does not run it twice. Taken after staging and before the rebase: a rebase that brings anything in
+          # changes HEAD's tree, and the Gate step then gates it.
+          echo "GATED_TREE=$(git write-tree)" >> "$GITHUB_ENV"
+          git commit -q -m "$v"
+          # master can move while this runs; rebase onto its tip, then push as the runner, which
+          # starts no second run.
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "folded and pushed: $v"
+
+      # THE DAY'S EXPORT (S5f-6): with the Book as the source git holds an export of it, once a day. The roster road's files first (usernames, places), then the Book is compacted, written as
+      # ledger/book.json, the notes written behind its rows and the derived documents recomputed and sent back (tools/book-export.mjs --day), then the page is rebuilt and gated and the whole is committed and pushed as the
+      # runner, as the fold did, with no version: a version is code only after the flip. A failure stops the run before the publish. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand with `export`
+      # and read the step list.
+      # OPEN A BOOK ON THE LIVE BOOK: a dispatch naming `open_book` takes that book's registry from git before the export drops it,
+      # and the step after the export puts it back and imports. tools/book-open.mjs says why. A CHANGE HERE NEVER TESTS ITSELF: dispatch it and read the step list.
+      - name: Take the book to open from git
+        if: steps.plan.outputs.export == '1' && inputs.open_book != ''
+        env:
+          OPEN_BOOK: ${{ inputs.open_book }}
+        run: node tools/book-open.mjs --take "$OPEN_BOOK" "$RUNNER_TEMP/open-book.json"
+
+      - name: Export the Book to git (the day's record)
+        if: steps.plan.outputs.export == '1'
+        env:
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          OPEN_BOOK: ${{ inputs.open_book }}
+          FIX_BOOK: ${{ inputs.fix_book }}
+        run: |
+          set -euo pipefail
+          git config user.name  "salt-command export"
+          git config user.email "noreply@github.com"
+          node tools/roster-export.mjs --apply
+          node tools/book-export.mjs --day
+          npm run build
+          node tools/gate.mjs
+          # a run opening a book commits the export with the opened book, once, after the import (Fable's M1): pushed here, a failure after it would leave
+          # git without the registry the next dispatch takes
+          if [ -n "${OPEN_BOOK:-}" ]; then echo "The export is committed with the opened book, after the import."; exit 0; fi
+          if [ -n "${FIX_BOOK:-}" ]; then echo "The export is committed with the corrected rows, after the import."; exit 0; fi
+          git add -A
+          if git diff --cached --quiet; then echo "The export changed nothing."; exit 0; fi
+          git commit -q -m "Book export $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d): git's book as the Book holds it"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "exported and pushed"
+
+      - name: Open the book on the live Book
+        if: steps.plan.outputs.export == '1' && inputs.open_book != ''
+        env:
+          OPEN_BOOK: ${{ inputs.open_book }}
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          git config user.name  "salt-command export"
+          git config user.email "noreply@github.com"
+          node tools/book-open.mjs --check-base
+          cp ledger/book.json "$RUNNER_TEMP/exported-book.json"
+          node tools/book-open.mjs --put "$RUNNER_TEMP/open-book.json"
+          if cmp -s ledger/book.json "$RUNNER_TEMP/exported-book.json"; then
+            echo "The Book already opens $OPEN_BOOK: nothing imported."
+          else
+            node tools/ledger.mjs
+            npm run build
+            node tools/gate.mjs
+            node tools/book-load.mjs --import
+          fi
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          git commit -q -m "Book export $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d): $OPEN_BOOK opened on the Book"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "opened $OPEN_BOOK on the Book and pushed"
+
+      # the list a dispatch names in `fix_book`, applied to the day's export and imported, by the step above's road.
+      # tools/book-fix.mjs says what a list may do. A CHANGE HERE NEVER TESTS ITSELF: dispatch it and read the step list.
+      - name: Correct rows on the live Book
+        if: steps.plan.outputs.export == '1' && inputs.fix_book != ''
+        env:
+          FIX_BOOK: ${{ inputs.fix_book }}
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          git config user.name  "salt-command export"
+          git config user.email "noreply@github.com"
+          node tools/book-open.mjs --check-base
+          cp ledger/book.json "$RUNNER_TEMP/exported-book.json"
+          node tools/book-fix.mjs --apply "$FIX_BOOK"
+          if cmp -s ledger/book.json "$RUNNER_TEMP/exported-book.json"; then
+            echo "The Book already holds every line of $FIX_BOOK: nothing imported."
+          else
+            node tools/ledger.mjs
+            npm run build
+            node tools/gate.mjs
+            node tools/book-open.mjs --check-still "$RUNNER_TEMP/exported-book.json"
+            node tools/book-load.mjs --import
+          fi
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          git commit -q -m "Book export $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d): $FIX_BOOK corrected on the Book"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "corrected $FIX_BOOK on the Book and pushed"
+
+      # THE SPARE ACCOUNTS TOP UP IN THE CLOUD.
+      # After the day's export, so no Add ID waits uncommitted (tools/stmt-account.mjs poolHold reads D1 and refuses otherwise), and before
+      # the deploy and the publish, which carry the new spares in this same run. The pool is topped back up to fifty once fewer than ten are
+      # free (--if-low), sealed with STMT_KEY and STMT_MASTER, no plain password written, and committed as the runner; a dispatch with
+      # `mint_pool` tops up whatever the count. Without the master in the repo's secrets it says so and mints none. A failure puts the
+      # checkout back where it was and never stops the run (continue-on-error, a dispatch too, so its export still deploys and publishes):
+      # the run stays green and the step's own annotation is the only word of it, so read the step list; Salt Admin says when they run low. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch `mint_pool` and read the step list.
+      - name: Top up the spare accounts
+        if: steps.plan.outputs.export == '1'
+        continue-on-error: true
+        env:
+          STMT_KEY: ${{ secrets.STMT_KEY }}
+          STMT_MASTER: ${{ secrets.STMT_MASTER }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MINT_POOL: ${{ inputs.mint_pool }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STMT_KEY:-}" ] || [ -z "${STMT_MASTER:-}" ]; then
+            if [ "${MINT_POOL:-}" = "true" ]; then echo "::error::mint_pool needs STMT_KEY and STMT_MASTER as repository secrets (docs/STATEMENTS.md): no spare account was minted."; exit 1; fi
+            echo "STMT_MASTER is not a repository secret, so the spare accounts are not topped up here (docs/STATEMENTS.md)."
+            exit 0
+          fi
+          before=$(git rev-parse HEAD)
+          trap 'git rebase --abort 2>/dev/null || true; git reset -q --hard "$before"; git clean -fdq statements/; echo "::warning::The spare accounts were not topped up; the checkout is back at $before and the run goes on."' ERR
+          git config user.name  "salt-command accounts"
+          git config user.email "noreply@github.com"
+          if [ "${MINT_POOL:-}" = "true" ]; then node tools/stmt-account.mjs --pool; else node tools/stmt-account.mjs --pool --if-low; fi
+          git add statements/
+          if git diff --cached --quiet; then echo "No spare account was minted."; exit 0; fi
+          git commit -q -m "Spare Counter accounts topped up $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d)"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "topped up and pushed"
+
+      # THE DESK INFORMS WHEN A FOLD IS REFUSED (the notifications plan P5). The Fold step failing is a refusal or a
+      # fault that leaves the batch staged; this says so on the phone, in words only (the banner names no row), and never fails the
+      # run itself. Same optional secret and curl shape as Wake the phone.
+      - name: Say a fold was refused
+        if: failure() && steps.fold.outcome == 'failure'
+        continue-on-error: true
+        env:
+          PUSH_KEY: ${{ secrets.SALT_PUSH_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PUSH_KEY:-}" ]; then echo "No SALT_PUSH_KEY secret; nothing is woken. This step is optional."; exit 0; fi
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${acc[@]}" -H "X-Push-Key: $PUSH_KEY" -H "content-type: application/json" -d '{"tag":"fold-refused"}' https://salt-command.qyts8mh72kyg.workers.dev/push/send)
+          echo "push/send fold-refused -> $code"
+
+      # ---- DEPLOY: the phone gets the build, and only then are the rows marked ----------
+      # ALREADY SERVING? A re-run, or a push Workers Builds has already shipped, finds the phone
+      # already on the build and no fold waiting, and deploys the desk no second time. It decides
+      # nothing about the Counter: that deploys with every run that deploys.
+      #
+      # IT GATES THE DEPLOY AND NOTHING ELSE. It used to stand down
+      # eight steps, on the assumption that whatever had already put the build on the phone had
+      # done the rest of the job too. Cloudflare Workers Builds was reconnected to the repository
+      # on his instruction that day and breaks that assumption outright: it deploys the tip of
+      # master in about a minute and stops, while this job has a checkout and an npm ci to get
+      # through before it reaches this step. A build that wins that race made live=1 here, and the
+      # run then skipped the gate, the proof, the marks, the handoff, THE MIRROR RE-SEED and the
+      # suite, and still went green. The comment forty lines down calls a stale mirror the silent
+      # fault this job exists to end, and this was a road straight to one.
+      # So the guard now holds back only the two steps that are about deploying: Gate and Deploy.
+      # The six below it run on deploy == '1' alone. Each is already safe without a deploy: the
+      # proof step confirms the phone is serving the build whoever put it there, and the wake,
+      # the marks and the handoff clear all no-op without master/_folded.json. The fold path never
+      # took this road anyway, because a fold leaves _folded.json in HEAD and the second clause
+      # below forces live=0; the exposure was the hand push, which is the one a person makes.
+      # The cost is a suite run and a re-seed on a push that deployed nothing.
+      - name: Already serving?
+        id: already
+        if: steps.plan.outputs.deploy == '1'
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          live=0
+          want=$(node -p "require('./public/rev.json').id")
+          got=$(curl -fsS --max-time 20 "${acc[@]}" https://salt-command.qyts8mh72kyg.workers.dev/rev | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).id" || echo none)
+          if [ "$got" = "$want" ] && ! git cat-file -e HEAD:master/_folded.json 2>/dev/null; then live=1; fi
+          echo "live=$live" >> "$GITHUB_OUTPUT"
+          echo "live=$live (phone on $got, repo at $want)"
+
+      # THE GATE, NOT THE SUITE, STANDS BEFORE THE DEPLOY. What must hold before a build
+      # reaches the phone is mechanical and ci.yml already names it: tools/gate.mjs runs those
+      # checks in about ten seconds. The full suite runs in job `suite` below, after the phone is
+      # live, and fails the run loudly if it fails; it never pulls a correct ledger back off the
+      # phone, because its post-fold failures have been its own fixtures moving with the book.
+      # A TREE IS GATED ONCE. Every folding run logged GATE OK twice, about 5 s apart,
+      # on identical bytes: the Fold step's gate, then this one. The Fold step names the tree its
+      # gate passed in GATED_TREE; this step stands down only while HEAD's tree is that tree and
+      # nothing on disk differs from it. A rebase that brought a push in, or no fold at all, gates.
+      - name: Gate
+        if: steps.plan.outputs.deploy == '1' && steps.already.outputs.live != '1'
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD^{tree}')
+          if [ -n "${GATED_TREE:-}" ] && [ "$tree" = "$GATED_TREE" ] && [ -z "$(git status --porcelain)" ]; then
+            echo "The Fold step's gate passed this very tree ($tree), and nothing has changed since; it is not gated twice."
+            exit 0
+          fi
+          node tools/gate.mjs
+
+      - name: Deploy
+        if: steps.plan.outputs.deploy == '1' && steps.already.outputs.live != '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      # IT POLLS EVERY 2 S FOR UP TO 60. Six tries 10 s apart spent 51 s in five
+      # retries on one run, mostly asleep after the Worker had switched. A read that fails is a miss
+      # to try again, never the end of the proof.
+      - name: The phone is serving it
+        if: steps.plan.outputs.deploy == '1'
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          want=$(node -p "require('./public/rev.json').id")
+          end=$((SECONDS + 60))
+          i=0
+          while :; do
+            i=$((i + 1))
+            got=$(curl -fsS --max-time 10 "${acc[@]}" https://salt-command.qyts8mh72kyg.workers.dev/rev | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).id" || echo none)
+            [ "$got" = "$want" ] && { echo "live at $got, read $i"; echo "LIVE_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"; exit 0; }
+            echo "read $i: live=$got want=$want"
+            [ "$SECONDS" -ge "$end" ] && break
+            sleep 2
+          done
+          echo "::error::the Worker is not serving $want a minute after the deploy reported success"
+          exit 1
+
+      # THE BANNER GOES STRAIGHT AFTER THE PROOF. It reads only master/_folded.json,
+      # which the fold wrote and no mark touches, so it waits for none: the marks took 5 to 26 s in
+      # front of it. It is no step of rule 8's order, which stands: gate, deploy, prove, mark.
+      # OPTIONAL BY DESIGN: SALT_PUSH_KEY opens POST /push/send and nothing else. The secret is
+      # tested in the shell, never in `if:`, because the secrets context there rejects the file.
+      - name: Wake the phone
+        if: steps.plan.outputs.deploy == '1'
+        continue-on-error: true
+        env:
+          PUSH_KEY: ${{ secrets.SALT_PUSH_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PUSH_KEY:-}" ]; then echo "No SALT_PUSH_KEY secret; nothing is woken. This step is optional."; exit 0; fi
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          TEST="${{ inputs.test_push }}"
+          if [ "$TEST" = "true" ]; then
+            n="test"
+          else
+            if [ ! -f master/_folded.json ]; then echo "No fold in this build; not waking anyone."; exit 0; fi
+            n=$(node -p "(require('./master/_folded.json').ids||[]).length")
+            [ "$n" = "0" ] && { echo "Nothing folded."; exit 0; }
+          fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${acc[@]}" -H "X-Push-Key: $PUSH_KEY" -H "content-type: application/json" -d '{"tag":"folded"}' https://salt-command.qyts8mh72kyg.workers.dev/push/send)
+          echo "push/send -> $code for $n folded row(s)"
+
+      # the commit the proof just saw live, taken before
+      # `Clear the handoff files`, whose pull can bring in a laptop push landed meanwhile.
+      - name: The tree the phone is serving
+        id: tip
+        if: steps.plan.outputs.deploy == '1'
+        run: |
+          set -euo pipefail
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "rev=$(node -p "require('./public/rev.json').id")" >> "$GITHUB_OUTPUT"
+
+      # ONLY NOW. A draft marked committed is never offered to the fold again, so it is marked
+      # only once the row it became is demonstrably on the phone. The proof time rides with
+      # the mark, and the clock is printed per row into the run summary.
+      - name: Mark the folded rows committed
+        if: steps.plan.outputs.deploy == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ ! -f master/_folded.json ]; then
+            echo "No _folded.json, so nothing to mark. This is normal for a build with no fold in it."
+            exit 0
+          fi
+          ids=$(node -p "(require('./master/_folded.json').ids||[]).join(' ')")
+          if [ -z "$ids" ]; then echo "_folded.json names no ids."; exit 0; fi
+          node tools/drafts.mjs --committed $ids --live "${LIVE_AT:-}"
+
+      # A DEPLOY THAT FOLDED NOTHING MUST NOT UNSTAGE A WAITING BATCH:
+      # _folded.json is the proof a fold happened in this build; without it only _folded is
+      # cleared, which is nothing, and the staged batch is left where the fold expects it.
+      - name: Clear the handoff files
+        if: steps.plan.outputs.deploy == '1'
+        run: |
+          set -euo pipefail
+          changed=0
+          files="master/_folded.json"
+          if [ -f master/_folded.json ]; then files="master/_to_fold.json master/_folded.json"; else
+            echo "No _folded.json: this build folded nothing, so any staged batch is left alone."
+          fi
+          for f in $files; do
+            if [ -f "$f" ]; then git rm -q "$f"; changed=1; fi
+          done
+          [ "$changed" = "0" ] && exit 0
+          git config user.name  "salt-command CI"
+          git config user.email "noreply@github.com"
+          git commit -m "Clear the fold handoff: the rows are on the phone and marked committed"
+          # master can move while this runs; rebase onto its tip first. --autostash because the
+          # gate rebuilds public/ in place and can leave it dirty, which refuses a rebase outright.
+          git pull -q --rebase --autostash origin master
+          git push
+
+      # THE EXTRACT the Book's load and the mirror's re-seed both read (ledger/ledger.json), made once.
+      - name: Extract the ledger from the master just shipped
+        if: steps.plan.outputs.deploy == '1' && steps.source.outputs.mode != 'book'
+        run: node tools/ledger.mjs
+
+      # THE SHADOW BOOK (S2a): refill the Book Durable Object from the folded book. It is idempotent, so a replayed
+      # fold lands once, and READ BY NOTHING, so a failure is said (the step goes red, ::error::) and never blocks or rolls back
+      # the fold: continue-on-error. Needs the repo secret SALT_BOOK_KEY (the Worker's secret of the same name); unset, it says so.
+      # BEFORE THE MIRROR: a tap sends the mirror's version and the Book refuses one ahead of its own, so a mirror
+      # re-seeded first left a window in which every approval fell back,
+      # which the flip's gate counts. The load reads D1's committed marks, set above, and never the mirror.
+      # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read the step list.
+      - name: Load the shadow Book from the book just shipped
+        if: steps.plan.outputs.deploy == '1' && steps.source.outputs.mode != 'book'
+        continue-on-error: true
+        env:
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: node tools/book-load.mjs
+
+      # KEEP THE MIRROR LEVEL WITH THE BOOK. The drafter measures every entry
+      # against the snapshot in D1; a stale mirror is the silent fault this job exists to end.
+      # Last of the ledger's steps, so a failure here leaves the deploy and the marks standing.
+      - name: Re-seed the mirror from the master just shipped
+        if: steps.plan.outputs.deploy == '1' && steps.source.outputs.mode != 'book'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node tools/d1.mjs --seed
+
+      # DO THE READERS AGREE?: the Desk Worker reads the D1 mirror's book and the Book's side by side and answers by names
+      # whether they agree (never a row or a value). A difference is a red step and never blocks or rolls back the fold: the flag in D1
+      # (migrations/0018) decides which of the two the readers use, and the Book that trails the mirror is not read at all.
+      # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read the step list.
+      - name: Check the readers agree
+        if: steps.plan.outputs.deploy == '1' && steps.source.outputs.mode != 'book'
+        continue-on-error: true
+        env:
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: node tools/book-readcheck.mjs
+
+      # THE SECOND PUBLISH, COMPARED (S5e): the Counter's statements are built from git today and will be built from the Book after S5. This builds every
+      # account's live statement (plaintext, nothing sealed or written, no figure in the log) from git's ledger/book.json and again from the Book's base as the Desk
+      # Worker answers it (GET /book/ledger, the same keys as the readcheck), and names the accounts whose document differs. Red on a difference, never blocking the fold.
+      # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read the step list.
+      - name: Check the Book builds the same statements
+        if: steps.plan.outputs.deploy == '1' && steps.source.outputs.mode != 'book'
+        continue-on-error: true
+        env:
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: node tools/book-source.mjs --compare
+
+      # THE ENGINE PRICES AS THE PAGE DID (S5b): the desk's PRICING is struck in jsdom over the master at every fold. engine/book-inputs.mjs builds the same figures from
+      # the book alone with the engine's own pricing(), which is what lets a Worker recompute them after a tap once approvals are not versions. This proves it each fold: every
+      # book's cost, floors, ladder and every customer's card from ledger/book.json equal the page's in ledger/ledger.json. Names and counts in the log, never a figure. Red on a
+      # difference, never blocking the fold. No secrets, no network. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read the step list.
+      - name: Check the engine prices as the page did
+        if: steps.plan.outputs.deploy == '1'
+        continue-on-error: true
+        run: node tools/pricing-parity.mjs
+
+      # ---- THE STATEMENTS SITE, after everything the ledger needs ------------------------
+      # A second Worker on its own address with its own KV store (docs/STATEMENTS.md). Both
+      # steps stand down while the store has not been created yet.
+      # EVERY RUN THAT DEPLOYS THE DESK DEPLOYS THE COUNTER ("make sure
+      # every push on the Desk, push the Counter too"). It waited on a diff of the statements paths
+      # until then, and a push Workers Builds had already shipped read live=1 and so compared the
+      # paths: a desk-only push left the Counter's code where it was, and the site's own clock
+      # (wrangler.stmt.jsonc) needed a hand deploy. An upload of unchanged code costs seconds.
+      # THE PUBLISH READS THE BOOK (S5f-6): with the Book as the source and no day's export in this run, the checkout is brought level with the Book's view (uncommitted) so the statements are built from it, sealed with the
+      # Book revision it was taken at (SALT_BOOK_REV, written to the environment). A CHANGE HERE NEVER TESTS ITSELF: dispatch a run by hand and read the step list.
+      - name: Export the Book to the checkout for the publish
+        if: steps.source.outputs.mode == 'book' && steps.plan.outputs.export != '1'
+        env:
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node tools/roster-export.mjs --apply
+          node tools/book-export.mjs
+
+      - name: Deploy the statements site
+        if: steps.plan.outputs.deploy == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if grep -q PLACEHOLDER_STMT_KV_ID wrangler.stmt.jsonc; then
+            echo "::warning::wrangler.stmt.jsonc still carries the placeholder KV id; the statements site is not deployed. Create the store and commit its id (docs/STATEMENTS.md)."
+            exit 0
+          fi
+          npx wrangler deploy -c wrangler.stmt.jsonc
+
+      # THE STATEMENTS GO INTO THE SITE'S OWN KV, sealed under content keys derived from
+      # STMT_KEY, so an approved row reaches the customer's page in the same run that reaches
+      # the phone. Without the key the records go up exactly as issued.
+      #
+      # IT PUBLISHES ON EVERY DEPLOY, NOT ONLY WHEN A STATEMENTS PATH MOVED. The step
+      # above deploys the site's CODE, on every deploy.
+      # This one writes the site's CONTENT, and the content is the ledger and the master: the sealed
+      # price list is computed here from the desk's PRICING snapshot, so every version that moves a
+      # price makes the published list stale, though it may touch no statements path, and customers'
+      # pages would stay on old lists while the desk quotes something else, silently. The cost of
+      # publishing anyway is one bulk call and about ten seconds of jsdom.
+      # ON EVERY DEPLOY, AND ON EVERY SCHEDULED RUN. A scheduled run passes --no-retire, because the
+      # publish retires an account whose record the newest issue does not carry, and that judgement
+      # belongs to a deploy he made, not to a clock. A partial or botched issue read would otherwise
+      # retire accounts twelve times a day instead of once. Writing is scheduled; retiring is not.
+      # THIS STEP READS AND RECORDS THE LEVEL. Before any work
+      # tools/stmt-publish.mjs reads the level of its last good run from the site's own store (key publish-level) beside
+      # the level now: the build, the Book's revision (SALT_BOOK_REV and the book that `Export the Book to the checkout for
+      # the publish` wrote), the day, the restock dates, the issue, the test accounts, the statements, every file it loads by
+      # following its imports (the late ones included), and how it runs. None moved: it says so, prints its phases and
+      # stops, nothing sealed or written. Otherwise it clears the level before its first write and records it after its
+      # last, only for a run that read back in full, so a run that stopped between leaves none and the next publishes. The
+      # log names which parts moved, never a value. Deleting that key makes the next run publish in full. A CHANGE HERE
+      # NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand, twice, and read this step's log. The first
+      # run on a store with no level says "no level is held from a good run", then "recorded this run's level".
+      - name: Publish the statements, live
+        if: steps.plan.outputs.publish == '1'
+        # the publish takes under a minute, and a hang after it has published would hold the
+        # job's whole 30 minutes, so a hang dies at 10.
+        timeout-minutes: 10
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          STMT_KEY: ${{ secrets.STMT_KEY }}
+          # a book's stock light turning yellow or red posts {"tag":"stock"} to the Desk once (tools/stmt-publish.mjs
+          # stockWake), the same optional key and Access headers as Wake the phone; a failed post never fails the publish
+          PUSH_KEY: ${{ secrets.SALT_PUSH_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STMT_KEY:-}" ]; then
+            echo "::warning::STMT_KEY is not set, so no live statement is written. Add it as a repository secret (docs/STATEMENTS.md)."
+          fi
+          if [ "${{ steps.plan.outputs.deploy }}" = "1" ]; then
+            node tools/stmt-publish.mjs
+          else
+            node tools/stmt-publish.mjs --no-retire
+          fi
+
+      # ONE SUITE RUN PER MERGE ("Yes, skip duplicate run"). A pull request merges only level
+      # with master, so the squash commit's tree is the head's, and ci.yml has already run verify and all three test
+      # parts on it; job suite ran them a third time. tools/suite-proved.mjs asks the API for a ci.yml run that passed
+      # verify and tests (1), (2) and (3), not one whose tests stood down, on a commit whose tree is the tree of the
+      # sha proved live and which holds every parent of it. Found, `proved` names the run and job suite stands down;
+      # the run's summary names that run and its commit. Anything else runs the suite as before: every phone fold (a
+      # new commit no CI run saw), a merge after master moved under the pull request, and any API error or doubt,
+      # since the tool writes the output only when proved and this step may fail without failing chain.
+      - name: Has CI already run the suite on this tree?
+        id: proved
+        if: steps.plan.outputs.deploy == '1'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node tools/suite-proved.mjs --sha "${{ steps.tip.outputs.sha }}"
+
+      # NOTHING RETIRES DESK KEYS BY PREFIX HERE, and nothing may be added that does.
+      # "stmt" is a prefix of stmt-users and of stmt-site, the two keys the publish writes, so a
+      # step deleting by that prefix would delete both seconds after they are written, on every
+      # deploy. The publish reads both keys back, which catches a write that fails but NOT a
+      # later step that undoes it, so such a step stays absent.
+
+  # ---- THE SUITE BESIDE CHAIN, NOT AFTER IT ------
+  # On a version push chain takes about 6.8 min and the suite 7.2 more after it, so a verdict
+  # would come at about 14. Where chain makes no commit, the tree it proves is master's tip as the
+  # run starts, so the suite can start then: job tip reads that tree beside chain, and job
+  # suite-early tests it while chain deploys. Chain commits nothing on a push, nor on a dispatch
+  # asking for no stage, probe or export (the Book is the source, so only a day's
+  # export commits); a scheduled run and any other dispatch may stage, fold or export, and tip stands
+  # down for them. Job suite still tests the sha chain proved whenever suite-early did not test that
+  # very sha (master moved, tip failed or stood down), so each tree is tested once. The deploy waits
+  # for no suite: the run's verdict and the phone's notice wait for both.
+  # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read every job.
+  tip:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.stage_only && !inputs.probe_key && !inputs.export && !inputs.fix_book && !inputs.open_book && !inputs.mint_pool)
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, one read, and suite-proved's two minutes at most.
+    timeout-minutes: 5
+    # read only: the tree, and the CI runs suite-proved asks about, as chain's last step reads them
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      sha: ${{ steps.read.outputs.sha }}
+      rev: ${{ steps.read.outputs.rev }}
+      early: ${{ steps.early.outputs.early }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { ref: master }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24' }
+
+      - name: The tree at master's tip
+        id: read
+        run: |
+          set -euo pipefail
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "rev=$(node -p "require('./public/rev.json').id")" >> "$GITHUB_OUTPUT"
+
+      # As chain's last step asks of the tree it proved: CI's whole suite on this tree stands suite-early
+      # down, and anything else, an API error included, starts it. --job names suite-early in its log and
+      # summary, which here is the job that stands down or runs, never job suite.
+      - name: Has CI already run the suite on master's tip?
+        id: proved
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node tools/suite-proved.mjs --sha "${{ steps.read.outputs.sha }}" --job suite-early
+
+      # early=1 is what starts suite-early, written last, so a tip that failed before here starts nothing
+      # and job suite tests chain's sha as before. The log names a CI run only when one proved the tree.
+      - name: Does the suite start beside chain?
+        id: early
+        run: |
+          set -euo pipefail
+          early=1
+          if [ -n "${{ steps.proved.outputs.proved }}" ]; then early=0; fi
+          echo "early=$early" >> "$GITHUB_OUTPUT"
+          if [ "$early" = 1 ]; then
+            echo "early=1: suite-early starts beside chain on master at ${{ steps.read.outputs.sha }}, which no CI run has proved"
+          else
+            echo "early=0: suite-early stands down, as CI run ${{ steps.proved.outputs.proved }} proved master at ${{ steps.read.outputs.sha }}"
+          fi
+
+  # Three parts on the tree tip read, a runner each, cut as job suite's. No lock, and it writes nothing.
+  suite-early:
+    needs: tip
+    if: needs.tip.outputs.early == '1'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    # BOUNDED as job suite: a checkout, npm ci and a third of the suite; 20 is a hang guard.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { ref: "${{ needs.tip.outputs.sha }}" }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+
+      - name: The full suite, beside chain
+        run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
+
+  # ---- THE FULL SUITE, AFTER THE PHONE IS LIVE, IN ITS OWN JOB -----------
+  # Off the critical path: the clock has stopped by now, and this job takes NO LOCK, so the next
+  # approval's chain starts while it runs; nothing cancels or queues it, and two in flight are two
+  # runners. It tests the sha chain proved the phone serving, never master, and writes nothing. A
+  # failure turns the run red, which emails, and job suite-notice writes it where the phone shows
+  # refusals under a synthetic id above the watermark, seen on the Approve view until a suite passes.
+  suite:
+    needs: [chain, tip]
+    # A status function named drops the implied success(), so a tip that failed or stood down still lets
+    # this run, and chain's own success is named; !cancelled() and not always(), so a run cancelled by hand
+    # starts no runners. It stands down when CI has already passed the whole suite on this tree (chain's
+    # `proved`), or when suite-early tested the very sha chain proved: a skip, never red.
+    if: "!cancelled() && needs.chain.result == 'success' && needs.chain.outputs.deploy == '1' && needs.chain.outputs.proved == '' && (needs.tip.result != 'success' || needs.tip.outputs.early != '1' || needs.tip.outputs.sha != needs.chain.outputs.sha)"
+    runs-on: ubuntu-latest
+    # ONE PART A RUNNER. A private repo's runners
+    # have two cores, so three shards run as two fighting over them: the suite takes 6 to 11 min
+    # instead of about 5. Three runners, a third of the suite each,
+    # cut the same way by tools/suite-split.mjs --part; a part failing never cancels the others.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    # BOUNDED: a checkout, npm ci and a third of the suite; the whole suite on one runner took up to
+    # 11.3 min, so 20 is a hang guard.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { ref: "${{ needs.chain.outputs.sha }}" }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+
+      - name: This is the tree the phone was proved to serve
+        run: |
+          set -euo pipefail
+          have=$(node -p "require('./public/rev.json').id")
+          if [ "$have" != "${{ needs.chain.outputs.rev }}" ]; then
+            echo "::error::this tree builds $have, but chain proved the phone serving ${{ needs.chain.outputs.rev }}"
+            exit 1
+          fi
+          echo "testing ${{ needs.chain.outputs.sha }}, served as $have"
+
+      # A third of the suite, packed by test/suite-costs.json, as ci.yml's Tests.
+      - name: The full suite, after the phone is live
+        id: suite
+        run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
+
+  # ---- THE NOTICE, ONCE FOR THE THREE PARTS -----------------------------------
+  # Each part runs on its own runner, so a part that passed could clear a notice another part
+  # raised. The phone hears one verdict, after all three: failure if any part failed.
+  # It is the verdict of the job that tested the sha chain proved, suite-early or suite, heard
+  # once both are done.
+  suite-notice:
+    needs: [chain, tip, suite-early, suite]
+    if: always() && needs.chain.result == 'success' && needs.chain.outputs.deploy == '1'
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, npm ci, one read of /rev and one D1 write.
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { ref: "${{ needs.chain.outputs.sha }}" }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+
+      # A SUITE SPEAKS TO THE PHONE ONLY ABOUT THE BUILD THE PHONE SERVES. Two suites can be in
+      # flight and both notices are keyed on the version, and the clear deletes every suite notice:
+      # an older pass finishing late would clear a newer failure, and an older failure would post
+      # about a build the phone no longer has.
+      - name: Is the phone still on this build?
+        id: live
+        if: always()
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          got=$(curl -fsS --max-time 20 "${acc[@]}" https://salt-command.qyts8mh72kyg.workers.dev/rev | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).id" || echo none)
+          same=0
+          if [ "$got" = "${{ needs.chain.outputs.rev }}" ]; then same=1; fi
+          echo "same=$same" >> "$GITHUB_OUTPUT"
+          echo "same=$same (phone on $got, this suite tested ${{ needs.chain.outputs.rev }})"
+
+      # suite-early when it tested the very sha chain proved, the rule job
+      # suite stands down by; job suite otherwise. A suite-early on another sha tested a build the phone never had.
+      - name: Which suite tested the build chain proved?
+        id: verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          job=suite
+          result="${{ needs.suite.result }}"
+          if [ "${{ needs.tip.result }}" = "success" ] && [ "${{ needs.tip.outputs.early }}" = "1" ] && [ "${{ needs.tip.outputs.sha }}" = "${{ needs.chain.outputs.sha }}" ]; then
+            job=suite-early
+            result="${{ needs.suite-early.result }}"
+          fi
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "job $job tested ${{ needs.chain.outputs.sha }}: $result"
+
+      - name: Say so on the phone if the suite failed
+        if: always() && steps.verdict.outputs.result == 'failure' && steps.live.outputs.same == '1'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          v=$(node -p "require('./master/changelog.json')[0].v")
+          node tools/drafts.mjs --refused-note "suite:$v" "The desk's own tests failed after $v went live; the phone is serving $v and working. The next desk session reads run ${{ github.run_id }} and fixes them."
+
+      # THE DESK INFORMS WHEN THE SUITE IS RED (the notifications plan P5): the same verdict and the same guard as the
+      # note above, once for the three parts. A word on the phone, no row, no figure; never fails the run.
+      - name: Wake the phone, the suite is red
+        if: always() && steps.verdict.outputs.result == 'failure' && steps.live.outputs.same == '1'
+        continue-on-error: true
+        env:
+          PUSH_KEY: ${{ secrets.SALT_PUSH_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PUSH_KEY:-}" ]; then echo "No SALT_PUSH_KEY secret; nothing is woken. This step is optional."; exit 0; fi
+          acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${acc[@]}" -H "X-Push-Key: $PUSH_KEY" -H "content-type: application/json" -d '{"tag":"suite-red"}' https://salt-command.qyts8mh72kyg.workers.dev/push/send)
+          echo "push/send suite-red -> $code"
+
+      # A test notice goes the moment a later run's suite passes, which is the thing it was about, or CI's passed on this
+      # very tree and job suite stood down for it; a skip without that proof is not a pass. Waiting for the next FOLD to
+      # clear it would leave it on the phone through every green run after it. The proof clears
+      # only when no suite of this run went red: CI can prove the tree after tip asked and before chain did,
+      # so suite-early may have tested chain's sha and failed while proved is set, and the note it wrote must stand.
+      - name: Clear a test notice once the suite passes
+        if: steps.live.outputs.same == '1' && (steps.verdict.outputs.result == 'success' || (needs.chain.outputs.proved != '' && steps.verdict.outputs.result != 'failure'))
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/drafts.mjs --clear-suite-notices

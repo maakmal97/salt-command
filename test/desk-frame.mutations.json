@@ -1,0 +1,107 @@
+[
+  {
+    "name": "D1.1 the shell is not the working shell",
+    "find": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work desk\"",
+    "replace": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--page desk\""
+  },
+  {
+    "name": "D1.2 the screen is not docked",
+    "find": "<main class=\"amb-screen amb-screen--docked\" id=\"deskcol\"",
+    "replace": "<main class=\"amb-screen\" id=\"deskcol\""
+  },
+  {
+    "name": "D1.3 the title is not a title hero",
+    "find": "<header class=\"amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh\" id=\"deskbar\">",
+    "replace": "<header class=\"amb-hero amb-hero--compact amb-hero--lead amb-mesh\" id=\"deskbar\">"
+  },
+  {
+    "name": "D1.4 a page stands outside the screen",
+    "find": "    <div class=\"sec\" id=\"sec-book\"></div>\n  </main>",
+    "replace": "  </main>\n    <div class=\"sec\" id=\"sec-book\"></div>"
+  },
+  {
+    "name": "D1.5 a place has no glyph",
+    "find": "<button type=\"button\" class=\"amb-tab\" data-s=\"book\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-doc\"/></svg>",
+    "replace": "<button type=\"button\" class=\"amb-tab\" data-s=\"book\">"
+  },
+  {
+    "name": "D2.1 Back to top is drawn again",
+    "find": "    <div id=\"provBar\"></div>\n",
+    "replace": "    <div id=\"provBar\"></div><button id=\"totop\"></button>\n"
+  },
+  {
+    "name": "D2.2 a theme is set on the root",
+    "find": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.\n   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */",
+    "replace": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.\n   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */\ndocument.documentElement.setAttribute('data-theme','night');"
+  },
+  {
+    "name": "D3.1 a place opens where the last was left",
+    "find": "  try{const c=document.getElementById('deskcol');if(c)c.scrollTop=0;}catch(e){}",
+    "replace": ""
+  },
+  {
+    "name": "D3.2 the title stays where it was",
+    "find": "{const ti=document.getElementById('deskTitle');if(ti&&ti.textContent!==V.name)ti.textContent=V.name;}",
+    "replace": ""
+  },
+  {
+    "name": "D3.2 the dock's tab is not marked current",
+    "find": "if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');",
+    "replace": ""
+  },
+  {
+    "name": "D3.3 the pages are not Ambient's tabs",
+    "find": "<div class=\"amb-segment amb-segment--tabs dparts\"",
+    "replace": "<div class=\"amb-segment dparts\""
+  },
+  {
+    "name": "D3.4 a page's tab opens nothing",
+    "find": "el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>switchTab(b.dataset.s);});",
+    "replace": ""
+  },
+  {
+    "name": "D4.1 the read-only desk says Live",
+    "find": "(live?'Live':'Read only')",
+    "replace": "('Live')"
+  },
+  {
+    "name": "D4.2 the build number is said again",
+    "find": "<span class=\"dhupd\">updated '+stamp+'</span>';",
+    "replace": "<span class=\"dhupd\">updated '+stamp+'</span> '+evolution[0].v;"
+  },
+  {
+    "name": "D4.3 the indicators are not pills",
+    "find": "'<button type=\"button\" class=\"amb-pill amb-pill--quiet dlchip\" data-dl=\"'",
+    "replace": "'<button type=\"button\" class=\"dlchip\" data-dl=\"'"
+  },
+  {
+    "name": "D4.4 the bell opens nothing",
+    "find": " data-amb-open=\"deskAlerts\" data-dl=\"alerts\"",
+    "replace": " data-dl=\"alerts\""
+  },
+  {
+    "name": "D5.1 the mood is never Slate",
+    "find": "const m=!live?'slate':tight?'dusk':'lagoon';",
+    "replace": "const m=tight?'dusk':'lagoon';"
+  },
+  {
+    "name": "D5.3 tight is not Dusk (it was Flare)",
+    "find": "const m=!live?'slate':tight?'dusk':'lagoon';",
+    "replace": "const m=!live?'slate':'lagoon';"
+  },
+  {
+    "name": "D5.3 tight is Flare again, the red mood",
+    "find": "const m=!live?'slate':tight?'dusk':'lagoon';",
+    "replace": "const m=!live?'slate':tight?'flare':'lagoon';"
+  },
+  {
+    "name": "D5.3 Supply tight is never said",
+    "find": "r.querySelectorAll('[data-heat]').forEach(c=>{if(c.hidden===tight)c.hidden=!tight;});",
+    "replace": ""
+  },
+  {
+    "name": "D6.1 an old address lands on Today",
+    "find": "const view=VIEW_OF[s]||'today', V=VIEWS.find(v=>v.id===view);",
+    "replace": "const view=VIEWS.some(v=>v.id===s)?s:'today', V=VIEWS.find(v=>v.id===view);"
+  }
+]

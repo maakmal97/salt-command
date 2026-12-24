@@ -1,0 +1,32 @@
+[
+ {
+  "name": "A1 a to-do is no longer Ambient's (K12, salt-ds's action card left the Desk)",
+  "file": "master/salt_command.html",
+  "find": "return `<li class=\"act amb-row\" data-sev=\"${x.sev}\"",
+  "replace": "return `<li class=\"act\" data-sev=\"${x.sev}\""
+ },
+ {
+  "name": "A2 a to-do's severity tone is dropped (K12)",
+  "file": "master/salt_command.html",
+  "find": "<span class=\"actst${S[1]?' amb-'+S[1]:''}\">",
+  "replace": "<span class=\"actst\">"
+ },
+ {
+  "name": "A3 the desk's layer draws the card again (K12)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.act{padding:13px 16px;}"
+ },
+ {
+  "name": "A4 the desk's layer draws the card's bar again (K12)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.actbar{height:4px;}"
+ },
+ {
+  "name": "A5 a rule chip is no Ambient chip (K12)",
+  "file": "master/salt_command.html",
+  "find": "<span class=\"rchip amb-chip\">${esc(r)}</span>",
+  "replace": "<span class=\"rchip\">${esc(r)}</span>"
+ }
+]

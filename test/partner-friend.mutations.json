@@ -1,0 +1,178 @@
+[
+ {
+  "name": "a friend's order counts only strictly over the Median",
+  "file": "engine/position.mjs",
+  "find": "if(friendRow(gate,row))return medStamped(row)&&+row.total>=+row.medRM-0.005;",
+  "replace": "if(friendRow(gate,row))return medStamped(row)&&+row.total>+row.medRM+0.005;"
+ },
+ {
+  "name": "a friend row ignores the friend day",
+  "file": "engine/position.mjs",
+  "find": "ownerCode(row.customer)===gate.id&&typeof row.date==='string'&&row.date>=gate.friend;",
+  "replace": "ownerCode(row.customer)===gate.id&&typeof row.date==='string';"
+ },
+ {
+  "name": "a friend row is any associate's -R",
+  "file": "engine/position.mjs",
+  "find": "isBucket(row.customer)&&ownerCode(row.customer)===gate.id&&",
+  "replace": "isBucket(row.customer)&&"
+ },
+ {
+  "name": "the walk lists no friend's order left out",
+  "file": "engine/position.mjs",
+  "find": "if(medStamped(s)&&friendRow(gate,s))gatedFriend.push(s.rid);",
+  "replace": ""
+ },
+ {
+  "name": "friendAt reads only a book with a Median",
+  "file": "engine/pricing.mjs",
+  "find": "if(!I||!I.cost||!I.policy||!I.policy.tierRule||!(qty>0))return null;\n  let v=null;",
+  "replace": "if(!I||!I.cost||!I.policy||!I.policy.tierRule||!I.policy.tierRule.drift||!(qty>0))return null;\n  let v=null;"
+ },
+ {
+  "name": "his -R is held to the friend price before the friend day",
+  "file": "engine/held.mjs",
+  "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
+  "replace": "if (!fd || !partnerResale(book, product, code)) return fl;"
+ },
+ {
+  "name": "his -R keeps the Floor from the friend day",
+  "file": "engine/held.mjs",
+  "find": "    return isNum(mid) && mid > 0 ? Object.assign({}, fl, { floor: +Math.max(mid, isNum(fl.priced) ? fl.priced : fl.floor).toFixed(2), held: \"friend\", trueFloor: fl.floor }) : fl;",
+  "replace": "    return fl;"
+ },
+ {
+  "name": "priceFor quotes his card on a friend's order",
+  "file": "src/drafter.js",
+  "find": "  if (h && h.held === \"friend\") return { card: h.floor, cardNote: \"their friend price at \" + qty + \" unit\", friend: true };",
+  "replace": ""
+ },
+ {
+  "name": "flag 3 names the Floor under the friend price",
+  "file": "src/drafter.js",
+  "find": "    else if (fl.held === \"friend\") flags.push(",
+  "replace": "    else if (false) flags.push("
+ },
+ {
+  "name": "the words name no friend price",
+  "file": "engine/oneoff.mjs",
+  "find": "mark === \"friend\" ? \"their friend price\" : null",
+  "replace": "null"
+ },
+ {
+  "name": "his reading reads the code, not the account the order books to",
+  "file": "engine/stages.mjs",
+  "find": "customer: typeof opts.party === \"string\" && opts.party ? opts.party : code,",
+  "replace": "customer: code,"
+ },
+ {
+  "name": "the verdict hands his reading no account",
+  "file": "engine/stages.mjs",
+  "find": "med: opts.med, day: opts.day, party: opts.party });",
+  "replace": "med: opts.med, day: opts.day });"
+ },
+ {
+  "name": "his reading says no order is a friend's",
+  "file": "engine/stages.mjs",
+  "find": "under ? { under: true } : {}, friend ? { friend: true } : {});",
+  "replace": "under ? { under: true } : {});"
+ },
+ {
+  "name": "a resize refills at his card on a friend's order",
+  "file": "src/orders.js",
+  "find": "const card = priceFor(book, o.product || \"salt\", qty, partyOnBook(o, o.code), dayOf(o, at)).card;",
+  "replace": "const card = cardAt(book.pricing, o.code, o.product || \"salt\", qty).card;"
+ },
+ {
+  "name": "the Counter's amendment quotes his card on a friend's order",
+  "file": "src/orders.js",
+  "find": "const quoted = priceFor(book, body.product, body.qty, party).card;",
+  "replace": "const quoted = cardAt(book.pricing, owner, body.product, body.qty).card;"
+ },
+ {
+  "name": "Accept's card is his own on a friend's order",
+  "file": "src/orders.js",
+  "find": "    priceFor(book, product, qty, partyOnBook(agreed, code), rowDay));",
+  "replace": "    cardAt(book.pricing, code, product, qty));"
+ },
+ {
+  "name": "the sale reading ignores the R2 stream",
+  "file": "src/maker-inputs.js",
+  "find": "const acct = who ? (body.stream === \"R2\" ? who + POSITION_ENGINE.BUCKET_SFX : body.party) : null,",
+  "replace": "const acct = who ? body.party : null,"
+ },
+ {
+  "name": "ledger-amend reads a -R row on today, not its date",
+  "file": "src/maker-inputs.js",
+  "find": "const onDay = typeof af.date === \"string\" && af.date ? af.date : (row.date || null);",
+  "replace": "const onDay = undefined;"
+ },
+ {
+  "name": "the master names no friend day",
+  "find": "partner:{since:'2026-12-04',friend:'2026-12-05'}}}",
+  "replace": "partner:{since:'2026-12-04'}}}"
+ },
+ {
+  "name": "the scheme's words drop the friend rule",
+  "find": "  if(d&&f)return 'from '+day(d)+', a partner’s own and R3 orders count only over the day’s Median, and from '+day(f)+' an order for a friend at or over it';",
+  "replace": ""
+ },
+ {
+  "name": "boundaryScan measures a friend's order on the Floor",
+  "find": "const pf=fr?friendQuote(+s.qty):null,friend=pf>0;",
+  "replace": "const pf=null,friend=false;"
+ },
+ {
+  "name": "the card shows no friend's order left out",
+  "find": "${r.walk.gatedFriend?`<tr><td class=\"l\">Left out, a friend’s order under the day’s Median</td><td>${r.walk.gatedFriend}</td><td></td></tr>`:''}",
+  "replace": ""
+ },
+ {
+  "name": "Accept's verdict reads his own account on a friend's order",
+  "file": "src/orders.js",
+  "find": ", med: med0, day: rowDay, party: partyOnBook(agreed, code) }) : { cross: false };",
+  "replace": ", med: med0, day: rowDay }) : { cross: false };"
+ },
+ {
+  "name": "Accept's reading reads his own account on a friend's order",
+  "file": "src/orders.js",
+  "find": "day: d.row && d.row.date, med: med0, party: partyOnBook(agreed, code) }) : null,",
+  "replace": "day: d.row && d.row.date, med: med0 }) : null,"
+ },
+ {
+  "name": "the fold's STALE line names a friend's order as his own",
+  "file": "engine/apply.mjs",
+  "find": "(rid, ord) => (walk.gatedFriend || []).includes(rid)",
+  "replace": "(rid, ord) => false"
+ },
+ {
+  "name": "an undated -R row is held to the friend price",
+  "file": "engine/held.mjs",
+  "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
+  "replace": "if (!fd || on < fd || !partnerResale(book, product, code)) return fl;"
+ },
+ {
+  "name": "an R2 reading's history mixes his own buying",
+  "file": "src/maker-inputs.js",
+  "find": "const who = body.stream === \"R2\" ? POSITION_ENGINE.ownerCode(body.party) + POSITION_ENGINE.BUCKET_SFX : POSITION_ENGINE.ownerCode(body.party), rates",
+  "replace": "const who = POSITION_ENGINE.ownerCode(body.party), rates"
+ },
+ {
+  "name": "restateTap holds an agreed friend's order to the Floor",
+  "file": "engine/stages.mjs",
+  "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
+  "replace": "onRow ? (onRow.date || null) : \"2000-01-01\");"
+ },
+ {
+  "name": "a Correction's flag reads its row as undated",
+  "file": "src/drafter.js",
+  "find": "for (const f of flagsFor(entry, synth, book, priced, after.date || target.date || null)) flags.push(f);",
+  "replace": "for (const f of flagsFor(entry, synth, book, priced)) flags.push(f);"
+ },
+ {
+  "name": "a friend's order stopped at its own price by one lot at a high cost",
+  "file": "src/orders.js",
+  "find": "partnerResale(book, body.product, party) ? quotedFloor(floor)",
+  "replace": "partnerResale(book, body.product, party) ? floor.floor"
+ }
+]

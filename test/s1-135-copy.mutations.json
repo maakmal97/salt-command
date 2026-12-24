@@ -1,0 +1,3 @@
+[
+ {"name":"the page carries no toast, so a refused copy is not shown (the toast after the shell)","file":"stmt/page.js","find":"    + '<div class=\"amb-toast\" data-amb-toast popover=\"manual\" aria-hidden=\"true\"><span class=\"amb-toast__dot\"></span><span class=\"amb-toast__text\"></span></div>'\n","replace":""}
+]

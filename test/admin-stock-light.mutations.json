@@ -1,0 +1,74 @@
+[
+ {
+  "name": "Stock by book stands over the cards",
+  "file": "stmt/page.js",
+  "find": "<ul id=\"nGlance\" class=\"amb-list amb-list--card nglance\" aria-label=\"At a glance\" hidden></ul></div>'\n        + '<section id=\"nStock\" class=\"amb-stack nstock\" aria-label=\"Stock by book\" hidden></section></div>'",
+  "replace": "<ul id=\"nGlance\" class=\"amb-list amb-list--card nglance\" aria-label=\"At a glance\" hidden></ul>'\n        + '<section id=\"nStock\" class=\"amb-stack nstock\" aria-label=\"Stock by book\" hidden></section></div></div>'"
+ },
+ {
+  "name": "the least cover first, whatever the light",
+  "file": "stmt/owner.js",
+  "find": "var rank=function(b){ return [b.light in STOCK_RANK?STOCK_RANK[b.light]:3, b.coverDays==null?Infinity:+b.coverDays]; };\n    return ids.sort(",
+  "replace": "var rank=function(b){ return [0, b.coverDays==null?Infinity:+b.coverDays]; };\n    return ids.sort("
+ },
+ {
+  "name": "the light in one tone",
+  "file": "stmt/owner.js",
+  "find": "STOCK_TONE={green:'pos',yellow:'',amber:'warn',red:'neg'}",
+  "replace": "STOCK_TONE={green:'pos',yellow:'pos',amber:'pos',red:'pos'}"
+ },
+ {
+  "name": "a book with no light says Available",
+  "file": "stmt/owner.js",
+  "find": "light=b.light in STOCK_RANK?b.light:'';",
+  "replace": "light=b.light in STOCK_RANK?b.light:'green';"
+ },
+ {
+  "name": "the book is its lower-case id",
+  "file": "stmt/owner.js",
+  "find": "tt.appendChild(nBook(r.p));",
+  "replace": "tt.appendChild(document.createTextNode(r.p));"
+ },
+ {
+  "name": "four weeks of cover says over 4 wk",
+  "file": "stmt/owner.js",
+  "find": "'lasts 4 wk+'",
+  "replace": "'lasts over 4 wk'"
+ },
+ {
+  "name": "a day with nothing coming says nothing",
+  "file": "stmt/owner.js",
+  "find": ":by?'Lot due '+glanceDay(by):light",
+  "replace": ":light"
+ },
+ {
+  "name": "the list has no bar",
+  "file": "stmt/owner.js",
+  "find": "m.max=STOCK_SCALE; m.value=r.days; m.setAttribute('aria-hidden','true'); li.appendChild(m);",
+  "replace": ""
+ },
+ {
+  "name": "a row of the old table returns to the style",
+  "file": "stmt/statement-css.js",
+  "find": ".ledgrp > .amb-section { padding-top: 0; }",
+  "replace": ".ledgrp > .amb-section { padding-top: 0; } .nstock .amb-meter { min-width: 4rem; }"
+ },
+ {
+  "name": "a tick does not read the stock",
+  "file": "stmt/owner.js",
+  "find": "    if(tick&&glanceStock&&!glanceStockOut) jobs.push(",
+  "replace": "    if(false) jobs.push("
+ },
+ {
+  "name": "a failed tick clears the rows",
+  "file": "stmt/owner.js",
+  "find": "jobs.push(refs('/all/maker/stock').then(function(j){ glanceStock=stockKept(j); drawGlanceAll(); redrawLead(); },function(){}));",
+  "replace": "jobs.push(refs('/all/maker/stock').then(function(j){ glanceStock=stockKept(j); drawGlanceAll(); redrawLead(); },function(){ glanceStock=null; drawGlanceAll(); }));"
+ },
+ {
+  "name": "no books keeps the old rows",
+  "file": "stmt/owner.js",
+  "find": "if(!ids.length){ if(!s.hidden){ s.hidden=true; s.textContent=''; s.removeAttribute('data-sig'); } return; }",
+  "replace": "if(!ids.length){ return; }"
+ }
+]

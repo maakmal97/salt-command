@@ -1,0 +1,314 @@
+[
+ {
+  "name": "A challenge is minted for nothing in particular",
+  "file": "stmt/adminbio.js",
+  "find": "return { status: 200, body: { ok: true, challenge: await mintChallenge(env, { for: ABIO_FOR }) } };\n  }",
+  "replace": "return { status: 200, body: { ok: true, challenge: await mintChallenge(env, {}) } };\n  }"
+ },
+ {
+  "name": "A challenge asked with anything is minted",
+  "file": "stmt/adminbio.js",
+  "find": "if (!only(b, [\"counter\"]) || (b.counter !== undefined && b.counter !== true)) return no(400, \"bioShape\", \"A challenge takes nothing but counter.\");",
+  "replace": ""
+ },
+ {
+  "name": "A challenge asked with counter false is taken",
+  "file": "stmt/adminbio.js",
+  "find": " || (b.counter !== undefined && b.counter !== true)",
+  "replace": ""
+ },
+ {
+  "name": "No owner still mints a challenge",
+  "file": "stmt/adminbio.js",
+  "find": "if (!owner) return no(409, \"bioNoOwner\", \"No admin account is the owner's yet.\");\n      const ids = await idsOf(own, owner.u);",
+  "replace": "if (!owner) return { status: 200, body: { ok: true, challenge: await mintChallenge(env, { for: ABIO_FOR }), ids: [], code: \"\" } };\n      const ids = await idsOf(own, owner.u);"
+ },
+ {
+  "name": "A roster that cannot be read throws",
+  "file": "stmt/adminbio.js",
+  "find": "try { const o = own ? await own.owner() : null; return { owner: o && typeof o.u === \"string\" ? o : null }; } catch (e) { return { failed: true }; }",
+  "replace": "const o = own ? await own.owner() : null; return { owner: o && typeof o.u === \"string\" ? o : null };"
+ },
+ {
+  "name": "Ids that are no credential's are named",
+  "file": "stmt/adminbio.js",
+  "find": ".filter((x) => typeof x === \"string\" && PK_ID_RE.test(x))",
+  "replace": ""
+ },
+ {
+  "name": "An owner with no passkey is minted a challenge",
+  "file": "stmt/adminbio.js",
+  "find": "if (!ids.length) return { status: 200, body: { ok: true, ids: [], code: owner.code } };",
+  "replace": ""
+ },
+ {
+  "name": "The owner's code is not named",
+  "file": "stmt/adminbio.js",
+  "find": "return { status: 200, body: { ok: true, challenge: await mintChallenge(env, { for: ABIO_FOR }), ids, code: owner.code } };",
+  "replace": "return { status: 200, body: { ok: true, challenge: await mintChallenge(env, { for: ABIO_FOR }), ids } };"
+ },
+ {
+  "name": "A link carrying anything else is taken",
+  "file": "stmt/adminbio.js",
+  "find": "if (!only(b, ASSERT) || !shaped(b)) return no(400, \"bioShape\", \"That answer could not be read.\");",
+  "replace": "if (!shaped(b)) return no(400, \"bioShape\", \"That answer could not be read.\");"
+ },
+ {
+  "name": "A link's id is not read for its shape",
+  "file": "stmt/adminbio.js",
+  "find": "const shaped = (b) => typeof b.id === \"string\" && PK_ID_RE.test(b.id) && ",
+  "replace": "const shaped = (b) => typeof b.id === \"string\" && "
+ },
+ {
+  "name": "A link's challenge is spent only after the checks",
+  "file": "stmt/adminbio.js",
+  "find": "    const spent = await spendChallenge(env, b.challenge);\n    if (!spent || spent.for !== ABIO_FOR) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const got = await counterAssert(env, b, origin, rpId, own);\n    if (got.refused) return got.refused;\n    const phone",
+  "replace": "    const got = await counterAssert(env, b, origin, rpId, own);\n    if (got.refused) return got.refused;\n    const spent = await spendChallenge(env, b.challenge);\n    if (!spent || spent.for !== ABIO_FOR) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const phone"
+ },
+ {
+  "name": "A link takes a customer's challenge",
+  "file": "stmt/adminbio.js",
+  "find": "if (!spent || spent.for !== ABIO_FOR) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const got",
+  "replace": "if (!spent) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const got"
+ },
+ {
+  "name": "The Counter's record is not needed",
+  "file": "stmt/adminbio.js",
+  "find": "if (!rec || rec.cid !== b.id || typeof rec.u !== \"string\") return { refused: no(404, \"bioGone\", \"That passkey is not saved on the Counter any more.\") };",
+  "replace": "if (!rec) return { refused: no(403, \"bioSig\", \"x\") };"
+ },
+ {
+  "name": "A Counter record for another credential is taken",
+  "file": "stmt/adminbio.js",
+  "find": " || rec.cid !== b.id || typeof rec.u",
+  "replace": " || typeof rec.u"
+ },
+ {
+  "name": "A Counter record with no account is taken",
+  "file": "stmt/adminbio.js",
+  "find": " || typeof rec.u !== \"string\") return",
+  "replace": ") return"
+ },
+ {
+  "name": "Any account's passkey is taken",
+  "file": "stmt/adminbio.js",
+  "find": "if (!owner || owner.u !== rec.u) return { refused: no(403, \"bioOwner\", \"That passkey is not the owner's admin account's.\") };",
+  "replace": "if (!owner) return { refused: no(403, \"bioOwner\", \"That passkey is not the owner's admin account's.\") };"
+ },
+ {
+  "name": "A passkey is taken when no account is the owner's",
+  "file": "stmt/adminbio.js",
+  "find": "if (!owner || owner.u !== rec.u) return { refused: no(403, \"bioOwner\", \"That passkey is not the owner's admin account's.\") };\n  const listed = await idsOf(own, owner.u);",
+  "replace": "if (owner && owner.u !== rec.u) return { refused: no(403, \"bioOwner\", \"That passkey is not the owner's admin account's.\") };\n  const listed = await idsOf(own, owner ? owner.u : rec.u);"
+ },
+ {
+  "name": "The client data is not read",
+  "file": "stmt/adminbio.js",
+  "find": "if (!clientOk(cd, \"webauthn.get\", b.challenge, origin) || !(await authOk",
+  "replace": "if (!(await authOk"
+ },
+ {
+  "name": "The authenticator data is not read",
+  "file": "stmt/adminbio.js",
+  "find": " || !(await authOk(ad, rpId)) || ",
+  "replace": " || "
+ },
+ {
+  "name": "The signature is not checked",
+  "file": "stmt/adminbio.js",
+  "find": " || !(await sigOk(rec.spki, rec.alg, ad, cd, sig)))",
+  "replace": ")"
+ },
+ {
+  "name": "A link files the share under the passkey, not the phone",
+  "file": "stmt/adminbio.js",
+  "find": "await env.STMT.put(await phoneKey(phone), JSON.stringify({ c: await idOf(b.id), k:",
+  "replace": "await env.STMT.put(await phoneKey(b.id), JSON.stringify({ c: await idOf(b.id), k:"
+ },
+ {
+  "name": "A link files the credential id in the clear",
+  "file": "stmt/adminbio.js",
+  "find": "JSON.stringify({ c: await idOf(b.id), k:",
+  "replace": "JSON.stringify({ c: b.id, k:"
+ },
+ {
+  "name": "A link files for a day only",
+  "file": "stmt/adminbio.js",
+  "find": "k: await keyOf(got.rec), share, at, used: at }), { expirationTtl: PK_TTL });",
+  "replace": "k: await keyOf(got.rec), share, at, used: at }), { expirationTtl: 86400 });"
+ },
+ {
+  "name": "The share is not random",
+  "file": "stmt/adminbio.js",
+  "find": "share = b64u(crypto.getRandomValues(new Uint8Array(32))), at",
+  "replace": "share = b64u(new Uint8Array(32)), at"
+ },
+ {
+  "name": "An open carrying anything else is taken",
+  "file": "stmt/adminbio.js",
+  "find": "if (!only(b, ASSERT.concat(\"phone\")) || !shaped(b)",
+  "replace": "if (!shaped(b)"
+ },
+ {
+  "name": "An open's token is not read for its shape",
+  "file": "stmt/adminbio.js",
+  "find": " || typeof b.phone !== \"string\" || !PKT_RE.test(b.phone))\n      return",
+  "replace": ")\n      return"
+ },
+ {
+  "name": "An open takes a customer's challenge",
+  "file": "stmt/adminbio.js",
+  "find": "if (!spent || spent.for !== ABIO_FOR) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const k =",
+  "replace": "if (!spent) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const k ="
+ },
+ {
+  "name": "An open's challenge is not spent",
+  "file": "stmt/adminbio.js",
+  "find": "    const spent = await spendChallenge(env, b.challenge);\n    if (!spent || spent.for !== ABIO_FOR) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const k =",
+  "replace": "    const spent = await env.STMT.get(\"pkc:\" + (await idOf(b.challenge)), \"json\");\n    if (!spent || spent.for !== ABIO_FOR) return no(403, \"bioChallenge\", \"That challenge is spent or unknown. Try again.\");\n    const k ="
+ },
+ {
+  "name": "A phone it does not know is refused as a bad answer",
+  "file": "stmt/adminbio.js",
+  "find": "if (!rec) return no(404, \"bioGone\", \"This phone no longer opens names here.\");",
+  "replace": "if (!rec) return no(403, \"bioSig\", \"This phone no longer opens names here.\");"
+ },
+ {
+  "name": "A phone opens with any of the owner's passkeys",
+  "file": "stmt/adminbio.js",
+  "find": "if (rec.c !== await idOf(b.id)) return no(403, \"bioSig\", \"The passkey's answer did not check.\");",
+  "replace": ""
+ },
+ {
+  "name": "An open's assertion is not checked",
+  "file": "stmt/adminbio.js",
+  "find": "    const got = await counterAssert(env, b, origin, rpId, own);\n    if (got.refused) return got.refused;\n    /* the key the phone",
+  "replace": "    const got = { rec: (await env.STMT.get(await pkKey(b.id), \"json\")) || {} };\n    /* the key the phone"
+ },
+ {
+  "name": "An open renews every time",
+  "file": "stmt/adminbio.js",
+  "find": "if (!(Date.parse(rec.used) > Date.now() - DAY)) {",
+  "replace": "if (true) {"
+ },
+ {
+  "name": "An open never renews",
+  "file": "stmt/adminbio.js",
+  "find": "      rec.used = new Date().toISOString();\n      await env.STMT.put(k, JSON.stringify(rec), { expirationTtl: PK_TTL });\n",
+  "replace": ""
+ },
+ {
+  "name": "A renewal runs a day only",
+  "file": "stmt/adminbio.js",
+  "find": "await env.STMT.put(k, JSON.stringify(rec), { expirationTtl: PK_TTL });",
+  "replace": "await env.STMT.put(k, JSON.stringify(rec), { expirationTtl: 86400 });"
+ },
+ {
+  "name": "An open hands back the whole record",
+  "file": "stmt/adminbio.js",
+  "find": "return { status: 200, body: { ok: true, share: rec.share } };",
+  "replace": "return { status: 200, body: { ok: true, share: rec.share, c: rec.c } };"
+ },
+ {
+  "name": "Remove by phone drops nothing",
+  "file": "stmt/adminbio.js",
+  "find": "{ await env.STMT.delete(await phoneKey(b.phone)); return { status: 200, body: { ok: true } }; }",
+  "replace": "{ return { status: 200, body: { ok: true } }; }"
+ },
+ {
+  "name": "Remove by id drops nothing",
+  "file": "stmt/adminbio.js",
+  "find": "{ await env.STMT.delete(await oldKey(b.id)); return { status: 200, body: { ok: true } }; }",
+  "replace": "{ return { status: 200, body: { ok: true } }; }"
+ },
+ {
+  "name": "Remove takes a token of any shape",
+  "file": "stmt/adminbio.js",
+  "find": "if (only(b, [\"phone\"]) && typeof b.phone === \"string\" && PKT_RE.test(b.phone))",
+  "replace": "if (only(b, [\"phone\"]) && typeof b.phone === \"string\")"
+ },
+ {
+  "name": "Remove takes both at once",
+  "file": "stmt/adminbio.js",
+  "find": "if (only(b, [\"phone\"]) && typeof",
+  "replace": "if (typeof"
+ },
+ {
+  "name": "Remove with nothing is answered",
+  "file": "stmt/adminbio.js",
+  "find": "return no(400, \"bioShape\", \"Name the phone.\");",
+  "replace": "return { status: 200, body: { ok: true } };"
+ },
+ {
+  "name": "The old save road is answered",
+  "file": "stmt/adminbio.js",
+  "find": "return no(404, \"bioRoad\", \"No such road.\");",
+  "replace": "return { status: 200, body: { ok: true, share: \"x\" } };"
+ },
+ {
+  "name": "The owner is read off any code, a customer's too",
+  "file": "stmt/admins.js",
+  "find": "typeof r.code === \"string\" && ADMIN_CODE_RE.test(r.code));",
+  "replace": "true);"
+ },
+ {
+  "name": "The owner is any admin tier",
+  "file": "stmt/admins.js",
+  "find": "=== ADMIN_TIERS.owner) return { u: r.username",
+  "replace": "!== undefined) return { u: r.username"
+ },
+ {
+  "name": "A roster that is no list is read as one",
+  "file": "stmt/admins.js",
+  "find": "const rows = (Array.isArray(roster) ? roster : []).filter((r) => r && typeof r.username",
+  "replace": "const rows = roster.filter((r) => r && typeof r.username"
+ },
+ {
+  "name": "An open does not hold the phone to the key it was linked with",
+  "file": "stmt/adminbio.js",
+  "find": "    if (rec.k !== await keyOf(got.rec)) return no(404, \"bioGone\", \"That passkey's key is not the one this phone was set up with.\");\n",
+  "replace": ""
+ },
+ {
+  "name": "A link pins no key",
+  "file": "stmt/adminbio.js",
+  "find": "k: await keyOf(got.rec), share",
+  "replace": "share"
+ },
+ {
+  "name": "The key pinned is the algorithm alone",
+  "file": "stmt/adminbio.js",
+  "find": "const keyOf = (rec) => idOf(String(rec.alg) + \":\" + String(rec.spki));",
+  "replace": "const keyOf = (rec) => idOf(String(rec.alg));"
+ },
+ {
+  "name": "A passkey the account no longer lists is taken",
+  "file": "stmt/adminbio.js",
+  "find": "  if (!listed.includes(b.id)) return { refused: no(404, \"bioGone\", \"That passkey is not saved on the Counter any more.\") };\n",
+  "replace": ""
+ },
+ {
+  "name": "An owner that cannot be read is read as none at a link or an open",
+  "file": "stmt/adminbio.js",
+  "find": "  if (read.failed) return { refused: TRY() };\n  if (!owner || owner.u !== rec.u)",
+  "replace": "  if (!owner || owner.u !== rec.u)"
+ },
+ {
+  "name": "Passkeys that cannot be read are read as gone",
+  "file": "stmt/adminbio.js",
+  "find": "  if (!listed) return { refused: TRY() };",
+  "replace": "  if (!listed) return { refused: no(404, \"bioGone\", \"gone\") };"
+ },
+ {
+  "name": "An owner that cannot be read is read as none at a challenge",
+  "file": "stmt/adminbio.js",
+  "find": "      if (read.failed) return TRY();\n      if (!owner) return no(409",
+  "replace": "      if (!owner) return no(409"
+ },
+ {
+  "name": "Passkeys that cannot be read are read as none at a challenge",
+  "file": "stmt/adminbio.js",
+  "find": "      if (!ids) return TRY();",
+  "replace": "      if (!ids) return { status: 200, body: { ok: true, ids: [], code: owner.code } };"
+ }
+]

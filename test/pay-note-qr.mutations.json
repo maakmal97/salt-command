@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the account's note is drawn only beside an account number, so Wise on a code shows none",
+  "file": "stmt/page.js",
+  "find": "if(ac&&ac.note) plate('payNote'",
+  "replace": "if(num&&ac.note) plate('payNote'"
+ }
+]

@@ -1,0 +1,194 @@
+[
+ {
+  "name": "R1: the order book refuses a Withdraw over their Yes as if no offer were open",
+  "file": "stmt/orders.js",
+  "find": "    if (order.price && order.price.state === \"taken\") return { error: \"they said yes before your withdraw reached them: its row is drafted at your offer\", status: 409 };\n",
+  "replace": ""
+ },
+ {
+  "name": "R2: a Withdraw the order book refused voids his yes anyway",
+  "file": "src/orders.js",
+  "find": "  const r = await moveOrder(env, o.u, id, Object.assign({ withdraw: true }, rid ? { rid } : {}), by);\n  if (!r.ok) return r;",
+  "replace": "  const r = await moveOrder(env, o.u, id, Object.assign({ withdraw: true }, rid ? { rid } : {}), by);\n  if (!r.ok) { if (env.SALT_LEDGER) await voidOffers(env.SALT_LEDGER, id, new Date().toISOString(), o.price.offer && o.price.offer.id); return r; }"
+ },
+ {
+  "name": "R3: a Withdraw after their Yes is not read as taken",
+  "file": "src/orders.js",
+  "find": "  if (o.price && o.price.state === \"taken\") return { ok: false, status: 409, fresh: true, error: SAID_YES };   /* fresh, as at the move: Salt Admin lets its id go */\n",
+  "replace": ""
+ },
+ {
+  "name": "R4: the Withdraw's void lets every offer's yes go",
+  "file": "src/orders.js",
+  "find": "await voidOffers(env.SALT_LEDGER, id, now.toISOString(), p.offer.id);",
+  "replace": "await env.SALT_LEDGER.prepare(\"UPDATE preapproval SET status='void', decided_at=?1 WHERE order_id=?2 AND stage='ack' AND status='waiting' AND entry IS NULL AND json_extract(shown,'$.offer') IS NOT NULL\").bind(now.toISOString(), id).run();"
+ },
+ {
+  "name": "R4, R6, R7: the void names no offer",
+  "file": "src/orders.js",
+  "find": "AND json_extract(shown,'$.offer.id')=?3\").bind(at, id, String(offerId || \"\")).run();",
+  "replace": "AND json_extract(shown,'$.offer') IS NOT NULL AND ?3 IS NOT NULL\").bind(at, id, String(offerId || \"\")).run();"
+ },
+ {
+  "name": "R5: a repeated Withdraw id reads the read, not the order book's answer",
+  "file": "src/orders.js",
+  "find": "  const p = (r.order && r.order.price) || {}, now = new Date();",
+  "replace": "  const p = o.price || {}, now = new Date();"
+ },
+ {
+  "name": "R5: a repeated Withdraw id over a newer offer they took is answered as withdrawn",
+  "file": "src/orders.js",
+  "find": "  if (r.again && p.state === \"taken\") return { ok: false, status: 409, fresh: true, error: SAID_YES };\n",
+  "replace": ""
+ },
+ {
+  "name": "R6: the minute's pass lets every offer's yes go",
+  "file": "src/orders.js",
+  "find": "await voidOffers(db, id, (now || new Date()).toISOString(), offer);",
+  "replace": "await db.prepare(\"UPDATE preapproval SET status='void', decided_at=?1 WHERE order_id=?2 AND stage='ack' AND status='waiting' AND entry IS NULL AND json_extract(shown,'$.offer') IS NOT NULL\").bind((now || new Date()).toISOString(), id).run();"
+ },
+ {
+  "name": "R7: his Accept lets every offer's yes go",
+  "file": "src/orders.js",
+  "find": "await voidOffers(db, id, at.toISOString(), (o.price.offer || {}).id);",
+  "replace": "await db.prepare(\"UPDATE preapproval SET status='void', decided_at=?1 WHERE order_id=?2 AND stage='ack' AND status='waiting' AND entry IS NULL AND json_extract(shown,'$.offer') IS NOT NULL\").bind(at.toISOString(), id).run();"
+ },
+ {
+  "name": "R8: a lapsed offer for their yes is called open",
+  "file": "src/orders.js",
+  "find": "  if (r.again && p.state === \"offered\" && !acceptClosed(r.order, now)) return",
+  "replace": "  if (r.again && p.state === \"offered\") return"
+ },
+ {
+  "name": "R9: Salt Admin has no sentence for their Yes first",
+  "file": "stmt/owner.js",
+  "find": "    'they said yes before your withdraw reached them: its row is drafted at your offer':'They said yes before your Withdraw, so its row is drafted at your offer.',\n",
+  "replace": ""
+ },
+ {
+  "name": "R3: the read-time refusal over their Yes keeps its id again",
+  "file": "src/orders.js",
+  "find": "return { ok: false, status: 409, fresh: true, error: SAID_YES };   /* fresh, as at the move",
+  "replace": "return { ok: false, status: 409, error: SAID_YES };   /* fresh, as at the move"
+ },
+ {
+  "name": "R10: a Withdraw leaves its own offer's yes waiting",
+  "file": "src/orders.js",
+  "find": "if (env.SALT_LEDGER && p.state === \"withdrawn\" && p.offer) await voidOffers(",
+  "replace": "if (env.SALT_LEDGER && p.state === \"withdrawn\" && p.offer && false) await voidOffers("
+ },
+ {
+  "name": "R11: a Yes naming a replaced offer takes the open one",
+  "file": "stmt/orders.js",
+  "find": "    if (body && body.offer != null && String(body.offer) !== String(p.offer.id)) return Object.assign(refusal(\"offerChanged\"), { status: 409 });\n",
+  "replace": ""
+ },
+ {
+  "name": "R11: the customer's view of an offer carries no id to name",
+  "file": "stmt/orders.js",
+  "find": "Object.assign(v, { id: p.offer.id, total: p.offer.total,",
+  "replace": "Object.assign(v, { total: p.offer.total,"
+ },
+ {
+  "name": "R12: any answer naming an offer is refused, the open one too",
+  "file": "stmt/orders.js",
+  "find": "if (body && body.offer != null && String(body.offer) !== String(p.offer.id)) return Object.assign(refusal(\"offerChanged\"), { status: 409 });",
+  "replace": "if (body && body.offer != null) return Object.assign(refusal(\"offerChanged\"), { status: 409 });"
+ },
+ {
+  "name": "R13: only a Yes is checked against the offer, so a stale No thanks answers the new one",
+  "file": "stmt/orders.js",
+  "find": "if (body && body.offer != null && String(body.offer) !== String(p.offer.id)) return Object.assign(refusal(\"offerChanged\"), { status: 409 });",
+  "replace": "if (action === \"take\" && body && body.offer != null && String(body.offer) !== String(p.offer.id)) return Object.assign(refusal(\"offerChanged\"), { status: 409 });"
+ },
+ {
+  "name": "R14: an answer naming no offer is refused",
+  "file": "stmt/orders.js",
+  "find": "if (body && body.offer != null && String(body.offer) !== String(p.offer.id)) return Object.assign(refusal(\"offerChanged\"), { status: 409 });",
+  "replace": "if (!(body && String(body.offer) === String(p.offer.id))) return Object.assign(refusal(\"offerChanged\"), { status: 409 });"
+ },
+ {
+  "name": "R15: their page's Yes names no offer",
+  "file": "stmt/page.js",
+  "find": ", offer:(oWinOpen(o)?o.winOffer.id:(o.price&&o.price.id))||undefined}",
+  "replace": "}"
+ },
+ {
+  "name": "R15: their page says something other than that the offer changed",
+  "file": "stmt/words.js",
+  "find": "\"e.offerChanged\": \"this offer has changed; look at the new one\"",
+  "replace": "\"e.offerChanged\": \"there is no offer open on this order\""
+ },
+ {
+  "name": "R16: a refused tap's words stand under an offer withdrawn since",
+  "file": "stmt/page.js",
+  "find": "np.withdrawn':'np.taken')));\n    if(tp.k==='price'&&tp.t&&p.state==='offered'&&!lapsed) w.appendChild(statusLine(tp.t));",
+  "replace": "np.withdrawn':'np.taken')));\n    if(tp.k==='price'&&tp.t) w.appendChild(statusLine(tp.t));"
+ },
+ {
+  "name": "R16: a refused tap's words stand under an offer for their yes withdrawn since",
+  "file": "stmt/page.js",
+  "find": "'np.cTaken')));\n      if(tp.k==='price'&&tp.t&&p.state==='offered'&&!lapsed) w.appendChild(statusLine(tp.t));",
+  "replace": "'np.cTaken')));\n      if(tp.k==='price'&&tp.t) w.appendChild(statusLine(tp.t));"
+ },
+ {
+  "name": "R17: the reservation is made over an open offer",
+  "file": "stmt/orders.js",
+  "find": "    if (offerOpen(order, at) || (order.price && order.price.state === \"taken\")) return { error: \"an offer is open on this order, waiting on their answer\", status: 409 };\n",
+  "replace": ""
+ },
+ {
+  "name": "R18: an offer lands while an Accept's reservation is fresh",
+  "file": "stmt/orders.js",
+  "find": "  if (body && body.offer !== undefined && reviewing(order, at)) return { error: \"your Accept on this order is on its way: if it does not go through, offer again in two minutes\", status: 409 };\n",
+  "replace": ""
+ },
+ {
+  "name": "R18: a reservation keeps no moment, so it holds nothing",
+  "file": "stmt/orders.js",
+  "find": "{ order.reviewed = true; order.reviewedAt = at; }",
+  "replace": "order.reviewed = true;"
+ },
+ {
+  "name": "R19: the lease never ends",
+  "file": "stmt/orders.js",
+  "find": "Date.parse(at) - Date.parse(o.reviewedAt) < REVIEW_LEASE_MS",
+  "replace": "true"
+ },
+ {
+  "name": "R19: a stale reservation is not renewed",
+  "file": "stmt/orders.js",
+  "find": "return reviewing(order, at) ? { none: true }",
+  "replace": "return order.reviewed ? { none: true }"
+ },
+ {
+  "name": "R20: his Accept files its yes beside another live yes",
+  "file": "src/orders.js",
+  "find": "(p.alone ? \" WHERE NOT EXISTS (SELECT 1 FROM preapproval WHERE order_id=?2 AND stage=?4 AND status IN ('waiting','differs','applied'))\"",
+  "replace": "(p.alone ? \"\""
+ },
+ {
+  "name": "R20: his Accept does not ask to be the one yes",
+  "file": "src/orders.js",
+  "find": "at: at.toISOString(), by, alone: true,",
+  "replace": "at: at.toISOString(), by,"
+ },
+ {
+  "name": "R20: his Accept goes on when its yes was not filed",
+  "file": "src/orders.js",
+  "find": "  if (!preId) return { ok: false, status: 409, error: \"its row is being drafted: look again in a moment\" };   /* his other device's Accept filed first */\n",
+  "replace": ""
+ },
+ {
+  "name": "R20: a yes not filed is answered as filed",
+  "file": "src/orders.js",
+  "find": "  return filed ? id : null;",
+  "replace": "  return id;"
+ },
+ {
+  "name": "R21: a result with no count reads as not filed",
+  "file": "src/orders.js",
+  "find": ": !!(await db.prepare(\"SELECT 1 FROM preapproval WHERE id=?1\").bind(id).first());",
+  "replace": ": false;"
+ }
+]

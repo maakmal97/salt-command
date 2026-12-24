@@ -1,0 +1,12 @@
+[
+ {"name":"no Help card","file":"stmt/page.js","find":"    + (owner ? \"\" : thisDevice() + helpCard())","replace":"    + (owner ? \"\" : thisDevice())"},
+ {"name":"Help before This device","file":"stmt/page.js","find":"    + (owner ? \"\" : thisDevice() + helpCard())","replace":"    + (owner ? \"\" : helpCard() + thisDevice())"},
+ {"name":"Help on his page too","file":"stmt/page.js","find":"    + (owner ? \"\" : thisDevice() + helpCard())","replace":"    + (owner ? helpCard() : thisDevice() + helpCard())"},
+ {"name":"a question dropped","file":"stmt/page.js","find":"  const rows = [\"pay\", \"deliv\", \"coll\", \"change\"].map(row).join(\"\");","replace":"  const rows = [\"pay\", \"deliv\", \"coll\"].map(row).join(\"\");"},
+ {"name":"an answer reworded","file":"stmt/words.js","find":"It counts once we confirm it arrived.\"","replace":"It counts once it arrives.\""},
+ {"name":"an em dash in an answer","file":"stmt/words.js","find":"\"We tell you when it is ready and where to collect it. Pay","replace":"\"We tell you when it is ready and where to collect it — pay"},
+ {"name":"a row open from the start","file":"stmt/page.js","find":"<li><details class=\"amb-disclose ahelp__q\" name=\"' + g + '\">","replace":"<li><details class=\"amb-disclose ahelp__q\" open name=\"' + g + '\">"},
+ {"name":"the summary is not the system's row","file":"stmt/page.js","find":"<summary class=\"amb-setting ahelp__sum\"","replace":"<summary class=\"ahelp__sum\""},
+ {"name":"no chevron","file":"stmt/page.js","find":"    + '<svg class=\"amb-icon amb-icon--sm amb-disclose__mark\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></summary>'","replace":"    + \"</summary>\""},
+ {"name":"the four are not a group of their own","file":"stmt/page.js","find":"const g = owner ? \"shop-help\" : \"account-help\";","replace":"const g = \"shop-help\";"}
+]

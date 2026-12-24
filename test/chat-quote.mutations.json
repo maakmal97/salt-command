@@ -1,0 +1,338 @@
+[
+  {
+    "name": "A1 the fold drops a line's quote",
+    "file": "stmt/orders.js",
+    "find": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {})]);",
+    "replace": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {})]);"
+  },
+  {
+    "name": "A1 a customer's line carries no quote",
+    "file": "stmt/orders.js",
+    "find": "return { ev: Object.assign({ kind: \"say\", at, by: \"customer\", text }, picOn(pic), q ? { re: q } : {}) };",
+    "replace": "return { ev: Object.assign({ kind: \"say\", at, by: \"customer\", text }, picOn(pic)) };"
+  },
+  {
+    "name": "A1 his order reply carries no quote",
+    "file": "stmt/orders.js",
+    "find": "return { ev: Object.assign({ kind: \"say\", at, by: \"desk\", text }, q ? { re: q } : {}) };",
+    "replace": "return { ev: { kind: \"say\", at, by: \"desk\", text } };"
+  },
+  {
+    "name": "A1 the quote is not clipped to 80",
+    "file": "stmt/orders.js",
+    "find": "export const QUOTE_MAX = 80;",
+    "replace": "export const QUOTE_MAX = 200;"
+  },
+  {
+    "name": "A2 the thread's fold drops a line's quote",
+    "file": "stmt/orders.js",
+    "find": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {}, typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);",
+    "replace": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);"
+  },
+  {
+    "name": "A2 a thread line carries no quote",
+    "file": "stmt/orders.js",
+    "find": "text, u: String(u || (thread && thread.u) || \"\") }, picOn(pic), q ? { re: q } : {},",
+    "replace": "text, u: String(u || (thread && thread.u) || \"\") }, picOn(pic), {},"
+  },
+  {
+    "name": "A3 a line not found is quoted anyway",
+    "file": "stmt/orders.js",
+    "find": "  if (i < 0) return false;\n",
+    "replace": "  if (i < 0) return { id: re, by: \"customer\", text: \"\" };\n"
+  },
+  {
+    "name": "A3 a line is found by its moment alone",
+    "file": "stmt/orders.js",
+    "find": "return (msgs || []).findIndex((m) => m && m.at === at && m.by === by);",
+    "replace": "return (msgs || []).findIndex((m) => m && m.at === at);"
+  },
+  {
+    "name": "A4 a bad shape is not told apart",
+    "file": "stmt/orders.js",
+    "find": "  if (typeof re !== \"string\" || !LID_RE.test(re)) return null;\n",
+    "replace": "  if (typeof re !== \"string\" || !LID_RE.test(re)) return false;\n"
+  },
+  {
+    "name": "A4 a customer's line takes a bad re",
+    "file": "stmt/orders.js",
+    "find": "    if (q === null) return Object.assign(refusal(\"reBad\"), { status: 400 });\n    return { ev: Object.assign({ kind: \"say\", at, by: \"customer\"",
+    "replace": "    return { ev: Object.assign({ kind: \"say\", at, by: \"customer\""
+  },
+  {
+    "name": "A4 his order reply takes a bad re",
+    "file": "stmt/orders.js",
+    "find": "    if (q === null) return Object.assign(refusal(\"reBad\"), { status: 400 });\n    return { ev: Object.assign({ kind: \"say\", at, by: \"desk\"",
+    "replace": "    return { ev: Object.assign({ kind: \"say\", at, by: \"desk\""
+  },
+  {
+    "name": "A4 a thread line takes a bad re",
+    "file": "stmt/orders.js",
+    "find": "  if (q === null) return Object.assign(refusal(\"reBad\"), { status: 400 });\n  return { ev: Object.assign({ kind: \"tsay\"",
+    "replace": "  return { ev: Object.assign({ kind: \"tsay\""
+  },
+  {
+    "name": "A5 a line's quote travels whole",
+    "file": "stmt/orders.js",
+    "find": "if (m && m.re && typeof m.re === \"object\") v.re = m.re.gone === true ? { id: m.re.id, by: m.re.by, gone: true } : { id: m.re.id, by: m.re.by, text: m.re.text };",
+    "replace": "if (m && m.re && typeof m.re === \"object\") v.re = m.re;"
+  },
+  {
+    "name": "A5 an order's lines travel whole",
+    "file": "stmt/orders.js",
+    "find": "  if (Array.isArray(v.msgs)) v.msgs = v.msgs.map(lineView);",
+    "replace": "  if (Array.isArray(v.msgs)) v.msgs = v.msgs.slice();"
+  },
+  {
+    "name": "A5 the thread's lines travel whole",
+    "file": "stmt/orders.js",
+    "find": "msgs: ((t && t.msgs) || []).map(lineView) },",
+    "replace": "msgs: ((t && t.msgs) || []).slice() },"
+  },
+  {
+    "name": "A6a the thread relay refuses re",
+    "file": "src/maker.js",
+    "find": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key))",
+    "replace": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key))"
+  },
+  {
+    "name": "A6a the thread relay takes re beside No reply needed",
+    "file": "src/maker.js",
+    "find": "if (body.re !== undefined && (typeof body.message !== \"string\" || typeof body.re !== \"string\" || !LID_RE.test(body.re)))",
+    "replace": "if (body.re !== undefined && (typeof body.re !== \"string\" || !LID_RE.test(body.re)))"
+  },
+  {
+    "name": "A6a the relay drops re",
+    "file": "src/orders.js",
+    "find": "!noReply && typeof (body && body.re) === \"string\" ? { re: body.re } : {}, ann ? { ann: true } : {}))",
+    "replace": "{}, ann ? { ann: true } : {}))"
+  },
+  {
+    "name": "A6a the relay forwards re beside No reply needed",
+    "file": "src/orders.js",
+    "find": "!noReply && typeof (body && body.re) === \"string\" ? { re: body.re } : {}, ann ? { ann: true } : {}))",
+    "replace": "typeof (body && body.re) === \"string\" ? { re: body.re } : {}, ann ? { ann: true } : {}))"
+  },
+  {
+    "name": "A6b the site's move refuses re",
+    "file": "stmt/maker.js",
+    "find": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A6b the site's move takes re beside No reply needed",
+    "file": "stmt/maker.js",
+    "find": "  if (body.re !== undefined && (body.message === undefined || typeof body.re !== \"string\" || !LID_RE.test(body.re)))\n    return \"A quote names one line of the order, beside a reply.\";\n  if (body.note",
+    "replace": "  if (body.re !== undefined && (typeof body.re !== \"string\" || !LID_RE.test(body.re)))\n    return \"A quote names one line of the order, beside a reply.\";\n  if (body.note"
+  },
+  {
+    "name": "A6b the Desk's move takes re beside No reply needed",
+    "file": "src/maker.js",
+    "find": "    if (body.re !== undefined && (body.message === undefined || typeof body.re !== \"string\" || !LID_RE.test(body.re)))\n      return \"A quote names one line of the order, beside a reply.\";",
+    "replace": "    if (body.re !== undefined && (typeof body.re !== \"string\" || !LID_RE.test(body.re)))\n      return \"A quote names one line of the order, beside a reply.\";"
+  },
+  {
+    "name": "A7 the book takes another quote under one id",
+    "file": "stmt/orderbook.js",
+    "find": "        if (request && JSON.parse(seen.body).request !== request)\n          return { ok: false, error: \"That reply id already names different content.\", status: 409 };\n        return { ok: true, order: thread, again: true };",
+    "replace": "        return { ok: true, order: thread, again: true };"
+  },
+  {
+    "name": "B8 no day over the lines",
+    "file": "stmt/owner.js",
+    "find": "var k=dayKey(line.at); if(k&&k!==last){ root.appendChild(chatDayLi(line.at)); last=k; }",
+    "replace": "var k=dayKey(line.at); if(false){ root.appendChild(chatDayLi(line.at)); last=k; }"
+  },
+  {
+    "name": "B8 Today is read as Yesterday",
+    "file": "stmt/owner.js",
+    "find": "return k===dayKey(new Date(now).toISOString())?'Today':",
+    "replace": "return k===dayKey(new Date(now-864e5).toISOString())?'Today':"
+  },
+  {
+    "name": "B8 the meta keeps the day",
+    "file": "stmt/owner.js",
+    "find": "tm=el('time',null,clock(line.at));",
+    "replace": "tm=el('time',null,stampDay(line.at)+', '+clock(line.at));"
+  },
+  {
+    "name": "B9 no quote in a line",
+    "file": "stmt/owner.js",
+    "find": "if(!vo&&line.re&&(line.re.text||line.re.gone)){ var q=el('span','amb-msg__quote');",
+    "replace": "if(false){ var q=el('span','amb-msg__quote');"
+  },
+  {
+    "name": "B9 the chat's lines lose their quote",
+    "file": "stmt/owner.js",
+    "find": "re:m.re&&typeof m.re==='object'?m.re:null, kind:c.kind",
+    "replace": "re:null, kind:c.kind"
+  },
+  {
+    "name": "B10 Reply leaves the box where it was",
+    "file": "stmt/owner.js",
+    "find": "      if((to||null)!==(chatOrder||null)) openMakerThread(user,to);\n      else { paintBox(); drawMakerThreadLines(false,true); }",
+    "replace": "      paintBox(); drawMakerThreadLines(false,true);"
+  },
+  {
+    "name": "B10 Send on an order carries no quote",
+    "file": "stmt/owner.js",
+    "find": "var body={message:said}; if(draft.re&&draft.re.kind==='order'&&draft.re.key===id) body.re=draft.re.id;",
+    "replace": "var body={message:said};"
+  },
+  {
+    "name": "B10 the line stays over the box once sent",
+    "file": "stmt/owner.js",
+    "find": "if(body.re&&draft.re&&draft.re.id===body.re) draft.re=null;",
+    "replace": ""
+  },
+  {
+    "name": "B10 the line is never shown over the box",
+    "file": "stmt/owner.js",
+    "find": "ref.hidden=!r; refX.disabled",
+    "replace": "ref.hidden=true; refX.disabled"
+  },
+  {
+    "name": "B11 the sealed reply leaves its quote out",
+    "file": "stmt/owner.js",
+    "find": "        if(!noReply&&draft.re&&draft.re.kind==='acct') draft.pending.re=draft.re.id;\n",
+    "replace": ""
+  },
+  {
+    "name": "B12 the open line is not opened again",
+    "file": "stmt/owner.js",
+    "find": "open=!!chatLineOpen&&chatLineOpen.conv===conv&&chatLineOpen.lid===lid",
+    "replace": "open=false"
+  },
+  {
+    "name": "B12 the open line is not kept",
+    "file": "stmt/owner.js",
+    "find": "if(ev.detail&&ev.detail.open) chatLineOpen={conv:conv,lid:lid}; else if(chatLineOpen",
+    "replace": "if(false) chatLineOpen={conv:conv,lid:lid}; else if(chatLineOpen"
+  },
+  {
+    "name": "B12 Copy copies nothing",
+    "file": "stmt/owner.js",
+    "find": "navigator.clipboard.writeText(String(line.text||'')).then(",
+    "replace": "navigator.clipboard.writeText('').then("
+  },
+  {
+    "name": "B13 Reply moves a kept reply's box",
+    "file": "stmt/owner.js",
+    "find": "      if(draft.storageError||draft.saved||draft.pending){ draft.note='Send or delete the unsent reply first.'; paintBox(); return; }\n",
+    "replace": ""
+  },
+  {
+    "name": "C14 no day over an order's lines",
+    "file": "stmt/page.js",
+    "find": "if(k&&k!==last){ into.push(dayLi(it.at)); last=k; }",
+    "replace": "if(false){ into.push(dayLi(it.at)); last=k; }"
+  },
+  {
+    "name": "C14 no quote in a Counter line",
+    "file": "stmt/page.js",
+    "find": "if(re&&(re.text||re.gone)){ var q=el('span','amb-msg__quote');",
+    "replace": "if(false){ var q=el('span','amb-msg__quote');"
+  },
+  {
+    "name": "C14 the Counter's meta keeps the day",
+    "file": "stmt/page.js",
+    "find": "function metaOf(m){ var at=Dd(clock,m.at);",
+    "replace": "function metaOf(m){ var at=Dd(stamp,m.at);"
+  },
+  {
+    "name": "C15 Reply sets no line over the box",
+    "file": "stmt/page.js",
+    "find": "(draft.oRe=draft.oRe||{})[conv]=re; oPart(conv,'thread');",
+    "replace": "oPart(conv,'thread');"
+  },
+  {
+    "name": "C15 the order's POST carries no quote",
+    "file": "stmt/page.js",
+    "find": "'/orders/'+encodeURIComponent(id)+'/say',x.pic?picBody(x):x.re?{text:x.t,rid:x.rid,re:x.re.id}:{text:x.t,rid:x.rid}",
+    "replace": "'/orders/'+encodeURIComponent(id)+'/say',x.pic?picBody(x):{text:x.t,rid:x.rid}"
+  },
+  {
+    "name": "C15 a refusal drops the line it answered",
+    "file": "stmt/page.js",
+    "find": "      ore[id]=x.re;\n",
+    "replace": ""
+  },
+  {
+    "name": "C16 his read-only view opens a line",
+    "file": "stmt/page.js",
+    "find": "opens=!!(ln&&ln.m&&ln.conv&&!view)",
+    "replace": "opens=!!(ln&&ln.m&&ln.conv)"
+  },
+  {
+    "name": "A8 the site's move holds re among a retry's keys",
+    "file": "stmt/maker.js",
+    "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A9 the Desk's maker writes the line id's shape its own way",
+    "file": "src/maker.js",
+    "find": "const LID_RE = /^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,12}Z$/;",
+    "replace": "const LID_RE = /^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,13}Z$/;"
+  },
+  {
+    "name": "B14 the chat is drawn again on every read",
+    "file": "stmt/owner.js",
+    "find": "    if(first!==true&&!force&&sig===chatPaintSig&&root.children.length) return;\n",
+    "replace": ""
+  },
+  {
+    "name": "C15b a refusal of the line puts the line back on an order",
+    "file": "stmt/page.js",
+    "find": "    if(x.re&&code!=='reBad'&&!ore[id]&&!(draft.oEdit||{})[id]){",
+    "replace": "    if(x.re&&!ore[id]&&!(draft.oEdit||{})[id]){"
+  },
+  {
+    "name": "C17 the Messages sheet's send carries no line",
+    "file": "stmt/page.js",
+    "find": "why:'', re:draft.thRe||null};",
+    "replace": "why:'', re:null};"
+  },
+  {
+    "name": "C17 the Messages sheet's POST drops the line",
+    "file": "stmt/page.js",
+    "find": "var r=await api('/thread',x.pic?picBody(x):x.re?{text:x.t,rid:x.rid,re:x.re.id}:{text:x.t,rid:x.rid});",
+    "replace": "var r=await api('/thread',x.pic?picBody(x):{text:x.t,rid:x.rid});"
+  },
+  {
+    "name": "C17 the Messages sheet's refusal drops the line",
+    "file": "stmt/page.js",
+    "find": "if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe&&!draft.thEdit){ draft.thRe=x.re; thRefDraw(); } if(picBack(",
+    "replace": "if(picBack("
+  },
+  {
+    "name": "C17 the Messages sheet's refusal of the line puts it back",
+    "file": "stmt/page.js",
+    "find": "if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe&&!draft.thEdit){",
+    "replace": "if(x.re&&!draft.thRe&&!draft.thEdit){"
+  },
+  {
+    "name": "C17 the Messages sheet's cancel does nothing",
+    "file": "stmt/page.js",
+    "find": "    if(thRefX) thRefX.addEventListener('click', function(){ var pr=picReadyOf('thread'); if(draft.thEdit) editCancel('thread'); else if(pr&&(pr.url||pr.file)){ picDrop('thread'); if(pr.voice&&voiceFocus('thread','button[data-voice-mic]')) return; } else { draft.thRe=null; thRefDraw(); } try{ thIn.focus(); }catch(e){} });\n",
+    "replace": ""
+  },
+  {
+    "name": "C18 a sheet asked to shut always shuts",
+    "file": "stmt/page.js",
+    "find": "var stay=ev.defaultPrevented; ev.preventDefault(); if(!stay) dismiss(); });",
+    "replace": "var stay=ev.defaultPrevented; ev.preventDefault(); dismiss(); });"
+  },
+  {
+    "name": "C18 the Messages sheet shuts on any Escape",
+    "file": "stmt/page.js",
+    "find": "if(ev.key==='Escape'&&!ev.defaultPrevented) thClose(); });",
+    "replace": "if(ev.key==='Escape') thClose(); });"
+  },
+  {
+    "name": "B11 Send again on his line Not sent sends nothing kept",
+    "file": "stmt/owner.js",
+    "find": "makerChatSubmit(draft.pending&&draft.pending.noReply===true); });",
+    "replace": "draft.pending=null; makerChatSubmit(false); });"
+  }
+]

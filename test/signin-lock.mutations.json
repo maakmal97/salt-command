@@ -1,0 +1,398 @@
+[
+ {
+  "name": "A a locked phone opens by itself",
+  "file": "stmt/page.js",
+  "find": "if(lk){ pkLocked(lk.u);",
+  "replace": "if(false){ pkLocked(lk.u);"
+ },
+ {
+  "name": "A the key a locked phone remembered is kept",
+  "file": "stmt/page.js",
+  "find": "if(lk){ pkLocked(lk.u);",
+  "replace": "if(lk){ void(lk.u);"
+ },
+ {
+  "name": "A the remembered key goes from the phone, never the site",
+  "file": "stmt/page.js",
+  "find": "    if(r.t){ try{ await fetch('/logout',{method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({token:r.t})});",
+  "replace": "    if(false){ try{ await fetch('/logout',{method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({token:r.t})});"
+ },
+ {
+  "name": "A a passkey record with no key counts as a lock",
+  "file": "stmt/page.js",
+  "find": "return r&&r.u&&r.c&&r.t&&r.k?r:null;",
+  "replace": "return r&&r.u&&r.c&&r.t?r:null;"
+ },
+ {
+  "name": "A the door says nothing of the lock",
+  "file": "stmt/page.js",
+  "find": "    say(tw(ADMIN?'door.lockAdmin':'door.locked'));\n",
+  "replace": ""
+ },
+ {
+  "name": "A the passkey's control is not named",
+  "file": "stmt/page.js",
+  "find": "    setW(pkGo,'door.lockGo');\n",
+  "replace": ""
+ },
+ {
+  "name": "A the username is not filled",
+  "file": "stmt/page.js",
+  "find": "    if(!un.value) un.value=lk.u;\n",
+  "replace": ""
+ },
+ {
+  "name": "B no lock on a return",
+  "file": "stmt/page.js",
+  "find": "    if(awayDue()){ relock(); return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "B the away time is never taken",
+  "file": "stmt/page.js",
+  "find": "if(document.visibilityState!=='visible'){ awayAt=Date.now(); return; }",
+  "replace": "if(document.visibilityState!=='visible'){ return; }"
+ },
+ {
+  "name": "B locks after half the time",
+  "file": "stmt/page.js",
+  "find": "var LOCK_AWAY=300000,",
+  "replace": "var LOCK_AWAY=150000,"
+ },
+ {
+  "name": "B locks only after twice the time",
+  "file": "stmt/page.js",
+  "find": "var LOCK_AWAY=300000,",
+  "replace": "var LOCK_AWAY=600000,"
+ },
+ {
+  "name": "B the lock keeps the session",
+  "file": "stmt/page.js",
+  "find": "    session=''; curCk=null; awayLocked=true;\n",
+  "replace": "    curCk=null; awayLocked=true;\n"
+ },
+ {
+  "name": "B the lock leaves the account on screen",
+  "file": "stmt/page.js",
+  "find": "    tabs.hidden=true; barw.hidden=true; lapse.hidden=true; closeSignedOut(true);\n",
+  "replace": "    lapse.hidden=true; closeSignedOut(true);\n"
+ },
+ {
+  "name": "B the lock's door says nothing",
+  "file": "stmt/page.js",
+  "find": "    lockDoor(pkLockAny());\n    pkPrime();\n  }",
+  "replace": "    pkPrime();\n  }"
+ },
+ {
+  "name": "B the face after a lock lands on Home",
+  "file": "stmt/page.js",
+  "find": "    enter(body.u, body, b, x, ck, awayLocked||!!(outSheet&&!outSheet.hidden));   /* back where they were, afte",
+  "replace": "    enter(body.u, body, b, x, ck, !!(outSheet&&!outSheet.hidden));   /* back where they were, afte"
+ },
+ {
+  "name": "B a page back from the cache is not locked",
+  "file": "stmt/page.js",
+  "find": "if(!ev||!ev.persisted) return; if(awayDue()){ relock(); return; } reread(); });",
+  "replace": "if(!ev||!ev.persisted) return; reread(); });"
+ },
+ {
+  "name": "C a phone with no passkey is locked too",
+  "file": "stmt/page.js",
+  "find": "return !OWNER&&!!session&&pkLockFor(user)&&awayAt>0&&",
+  "replace": "return !OWNER&&!!session&&awayAt>0&&"
+ },
+ {
+  "name": "D the tick remembers a locked phone",
+  "file": "stmt/page.js",
+  "find": "    if(!session||pkLockFor(u)&&!(await pkGone(u))) return;\n    try{\n      var key=crypto.getRandomValues",
+  "replace": "    if(!session) return;\n    try{\n      var key=crypto.getRandomValues"
+ },
+ {
+  "name": "D the offer asks again on a locked phone",
+  "file": "stmt/page.js",
+  "find": "    if(pkLockFor(user)&&!(await pkGone(user))){ then(); return; }\n    var u0=user, n=await pkPrep();\n    if(!n||u0!==user||!session||pkLockFor(user)||faceBox){ then(); return; }",
+  "replace": "    var u0=user, n=await pkPrep();\n    if(!n||u0!==user||!session||faceBox){ then(); return; }"
+ },
+ {
+  "name": "E no offer after the password",
+  "file": "stmt/page.js",
+  "find": "else if(!ADMIN) await faceOffer();",
+  "replace": "else if(false) await faceOffer();"
+ },
+ {
+  "name": "E no offer after a link",
+  "file": "stmt/page.js",
+  "find": "      if(keep) await remember(body.u, ck);\n      await faceOffer();",
+  "replace": "      if(keep) await remember(body.u, ck);\n"
+ },
+ {
+  "name": "E no offer after a code",
+  "file": "stmt/page.js",
+  "find": "    if(keep) await remember(body.u, ck);\n    await faceOffer();",
+  "replace": "    if(keep) await remember(body.u, ck);\n"
+ },
+ {
+  "name": "E Not now shuts nothing",
+  "file": "stmt/page.js",
+  "find": "x.addEventListener('click',shut); no.addEventListener('click',shut);",
+  "replace": "x.addEventListener('click',shut);"
+ },
+ {
+  "name": "E a saved passkey leaves the remembered key",
+  "file": "stmt/page.js",
+  "find": "        pkSet({u:user, c:cred.id, t:z.body.t, k:b64e(half)}); saved=true;\n        await pkLocked(user);\n",
+  "replace": "        pkSet({u:user, c:cred.id, t:z.body.t, k:b64e(half)}); saved=true;\n"
+ },
+ {
+  "name": "E a passkey used again leaves the remembered key",
+  "file": "stmt/page.js",
+  "find": "        pkSet({u:user, c:cred.id, t:y.body.t, k:b64e(half)}); saved=true;\n        await pkLocked(user);\n",
+  "replace": "        pkSet({u:user, c:cred.id, t:y.body.t, k:b64e(half)}); saved=true;\n"
+ },
+ {
+  "name": "E the password once leaves the remembered key",
+  "file": "stmt/page.js",
+  "find": "k:b64e(half)}); pkJust=u; await pkLocked(u); devSaid=",
+  "replace": "k:b64e(half)}); pkJust=u; devSaid="
+ },
+ {
+  "name": "E a failed save counts as saved",
+  "file": "stmt/page.js",
+  "find": "    drawDev();\n    return saved;\n",
+  "replace": "    drawDev();\n    return true;\n"
+ },
+ {
+  "name": "E a failure keeps asking for the passkey it cannot find",
+  "file": "stmt/page.js",
+  "find": "      use=false;\n",
+  "replace": ""
+ },
+ {
+  "name": "E a failure keeps the button's words",
+  "file": "stmt/page.js",
+  "find": "yes.disabled=false; yes.textContent=tw('dev.pkNew');",
+  "replace": "yes.disabled=false;"
+ },
+ {
+  "name": "E a failure says nothing",
+  "file": "stmt/page.js",
+  "find": "      said.textContent=tw('lock.fail'); said.className='msg bad';\n",
+  "replace": ""
+ },
+ {
+  "name": "F Salt Admin skips the offer",
+  "file": "stmt/page.js",
+  "find": "    faceOffer(adminEnter);\n",
+  "replace": "    adminEnter();\n"
+ },
+ {
+  "name": "F the offer never goes on",
+  "file": "stmt/page.js",
+  "find": "var shut=function(){ if(faceBox!==box) return; faceClose(); then(); };",
+  "replace": "var shut=function(){ if(faceBox!==box) return; faceClose(); };"
+ },
+ {
+  "name": "F the password once does not wait for the wrap",
+  "file": "stmt/page.js",
+  "find": "    if(pkWait){ adminLater=true; return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "F the password once never goes on",
+  "file": "stmt/page.js",
+  "find": "if(adminLater){ adminLater=false; adminGo(); }",
+  "replace": "if(false){ adminLater=false; adminGo(); }"
+ },
+ {
+  "name": "F Salt Admin's locked door says the Counter's words",
+  "file": "stmt/page.js",
+  "find": "say(tw(ADMIN?'door.lockAdmin':'door.locked'));",
+  "replace": "say(tw('door.locked'));"
+ },
+ {
+  "name": "F Salt Admin's door never reads the lock",
+  "file": "stmt/page.js",
+  "find": "      if(ADMIN) lockDoor(pkLockAny());   /* his door on a locked phone */\n",
+  "replace": ""
+ },
+ {
+  "name": "G the door off still sends him back",
+  "file": "stmt/owner.js",
+  "find": "  if(OWNER&&OWNER.door){\n",
+  "replace": "  if(OWNER){\n"
+ },
+ {
+  "name": "G a fresh open stays",
+  "file": "stmt/owner.js",
+  "find": "    if(doorFresh()) doorBack();\n",
+  "replace": "    if(false) doorBack();\n"
+ },
+ {
+  "name": "G the way back is refused",
+  "file": "stmt/owner.js",
+  "find": "if(/[?&]from=admin(&|$)/.test(location.search)){",
+  "replace": "if(false){"
+ },
+ {
+  "name": "G the way back stays in the address",
+  "file": "stmt/owner.js",
+  "find": "try{ history.replaceState(history.state,'','/all'+location.hash); }catch(e){} return false; }",
+  "replace": "return false; }"
+ },
+ {
+  "name": "G a reload counts as an open",
+  "file": "stmt/owner.js",
+  "find": "    return !nav||nav.type==='navigate';\n",
+  "replace": "    return true;\n"
+ },
+ {
+  "name": "G hiding renews nothing",
+  "file": "stmt/owner.js",
+  "find": "if(document.hidden){ doorHid=Date.now(); doorKeep(true); return; }",
+  "replace": "if(document.hidden){ doorHid=Date.now(); return; }"
+ },
+ {
+  "name": "G the renewal on hiding may be dropped",
+  "file": "stmt/owner.js",
+  "find": "keepalive:!!hiding",
+  "replace": "keepalive:false"
+ },
+ {
+  "name": "G a return within five minutes renews nothing",
+  "file": "stmt/owner.js",
+  "find": "        doorHid=0; doorKeep(false);\n",
+  "replace": "        doorHid=0;\n"
+ },
+ {
+  "name": "G a return after five minutes stays",
+  "file": "stmt/owner.js",
+  "find": "        if(doorHid&&Date.now()-doorHid>=DOOR_AWAY){ doorBack(); return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "G sends him back after one minute",
+  "file": "stmt/owner.js",
+  "find": "var DOOR_AWAY=300000,",
+  "replace": "var DOOR_AWAY=100000,"
+ },
+ {
+  "name": "G sends him back only after ten minutes",
+  "file": "stmt/owner.js",
+  "find": "var DOOR_AWAY=300000,",
+  "replace": "var DOOR_AWAY=600000,"
+ },
+ {
+  "name": "G the way back keeps the key",
+  "file": "stmt/owner.js",
+  "find": "fetch('/all/leave',{method:'POST'})",
+  "replace": "fetch('/all/stay',{method:'POST'})"
+ },
+ {
+  "name": "G the way back never leaves",
+  "file": "stmt/owner.js",
+  "find": "went=true; location.replace('/admin'); };",
+  "replace": "went=true; };"
+ },
+ {
+  "name": "G the page is not ended",
+  "file": "stmt/owner.js",
+  "find": "    document.body.classList.add('ended');\n    /* the review's L4:",
+  "replace": "    /* the review's L4:"
+ },
+ {
+  "name": "G the timer renews while hidden",
+  "file": "stmt/owner.js",
+  "find": "doorTimer=setInterval(function(){ if(!document.hidden) doorKeep(false); }, 120000);",
+  "replace": "doorTimer=setInterval(function(){ doorKeep(false); }, 120000);"
+ },
+ {
+  "name": "G no timer",
+  "file": "stmt/owner.js",
+  "find": "doorTimer=setInterval(function(){ if(!document.hidden) doorKeep(false); }, 120000);",
+  "replace": "doorTimer=null;"
+ },
+ {
+  "name": "G the timer outlives the way back",
+  "file": "stmt/owner.js",
+  "find": "    if(doorTimer){ clearInterval(doorTimer); doorTimer=null; }\n",
+  "replace": ""
+ },
+ {
+  "name": "G a page back from the cache stays",
+  "file": "stmt/owner.js",
+  "find": "window.addEventListener('pageshow', function(ev){ if(ev&&ev.persisted&&doorHid&&Date.now()-doorHid>=DOOR_AWAY) doorBack(); });",
+  "replace": "void 0;"
+ },
+ {
+  "name": "M1 a lock whose passkey is gone is never let go",
+  "file": "stmt/page.js",
+  "find": "    var now=pkLockAny(); if(now&&now.c===r.c) pkClear();\n    return true;",
+  "replace": "    return false;"
+ },
+ {
+  "name": "M1 a lock is let go whatever the account has",
+  "file": "stmt/page.js",
+  "find": "if(!n||n.u!==u||!n.has||n.has.indexOf(r.c)>=0) return false;",
+  "replace": "if(!n||n.u!==u||!n.has) return false;"
+ },
+ {
+  "name": "M1 a passkey just used is read again",
+  "file": "stmt/page.js",
+  "find": "if(!r||r.u!==u||pkJust===u) return false;",
+  "replace": "if(!r||r.u!==u) return false;"
+ },
+ {
+  "name": "M1 an open by passkey is not marked",
+  "file": "stmt/page.js",
+  "find": "    pkJust=body.u;\n",
+  "replace": ""
+ },
+ {
+  "name": "M1 the tick never lets a gone lock go",
+  "file": "stmt/page.js",
+  "find": "    if(!session||pkLockFor(u)&&!(await pkGone(u))) return;\n    try{\n      var key=crypto.getRandomValues",
+  "replace": "    if(!session||pkLockFor(u)) return;\n    try{\n      var key=crypto.getRandomValues"
+ },
+ {
+  "name": "M1 the offer never lets a gone lock go",
+  "file": "stmt/page.js",
+  "find": "    if(pkLockFor(user)&&!(await pkGone(user))){ then(); return; }\n",
+  "replace": "    if(pkLockFor(user)){ then(); return; }\n"
+ },
+ {
+  "name": "M2 a refused keep is ignored",
+  "file": "stmt/owner.js",
+  "find": "      if(!hiding&&r&&(r.status===401||r.type==='opaqueredirect')) doorBack();",
+  "replace": "      void r;"
+ },
+ {
+  "name": "M2 a keep follows Access's redirect",
+  "file": "stmt/owner.js",
+  "find": "keepalive:!!hiding, redirect:'manual'}",
+  "replace": "keepalive:!!hiding}"
+ },
+ {
+  "name": "M2 Access's redirect is not read as the end",
+  "file": "stmt/owner.js",
+  "find": "(r.status===401||r.type==='opaqueredirect')",
+  "replace": "(r.status===401)"
+ },
+ {
+  "name": "M2 a keep sent as the page hides is acted on",
+  "file": "stmt/owner.js",
+  "find": "      if(!hiding&&r&&(r.status===401",
+  "replace": "      if(r&&(r.status===401"
+ },
+ {
+  "name": "L4 the door waits for Leave",
+  "file": "stmt/owner.js",
+  "find": "    setTimeout(go, 3000);\n",
+  "replace": ""
+ },
+ {
+  "name": "L-b relock keeps the passkey just used",
+  "file": "stmt/page.js",
+  "find": "    pkJust=null;   /* the passkey used before the lock is read again at the next sign-in (pkGone) */\n",
+  "replace": ""
+ }
+]

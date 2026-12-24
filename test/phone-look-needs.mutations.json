@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the headline's figure is no lede figure",
+  "file": "stmt/owner.js",
+  "find": "el('p','amb-lede__figure',lf)",
+  "replace": "el('p','amb-lede__fig',lf)"
+ },
+ {
+  "name": "a glance row is no Ambient row",
+  "file": "stmt/owner.js",
+  "find": "a=el('a','amb-row nkpi')",
+  "replace": "a=el('a','nkpi')"
+ },
+ {
+  "name": "Receivables loses its second line",
+  "file": "stmt/owner.js",
+  "find": "tx.appendChild(el('span','amb-row__sub',t[6]+' paid of '+t[7]+' agreed'));",
+  "replace": ""
+ }
+]

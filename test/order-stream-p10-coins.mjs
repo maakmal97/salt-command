@@ -1,0 +1,92 @@
+/* test/order-stream-p10-coins.mjs: THE MARKS AS COINS. Each check red
+ * under its own mutation (test/order-stream-p10-coins.mutations.json). The Counter page is the real stmt/page.js in jsdom (test/counter-b-kit.mjs
+ * open()); every code and name invented:
+ *   - a book's head on Order is the mark thumb, md: the ring, the book's own shape, no letter in it; its hue by the book's index (amb-kind-N), never a
+ *     product word in any attribute; hidden from a reader, the head naming the shape
+ *   - the restock light is the one chip (hLight) beside the thumb, a dot and its word, its tone by the light (Available pos, Low on stock warn, Pre-order and Selling fast plain), never a border on the mark
+ *   - Home's start tiles take the large coin, a card's mark (order cards, Availability, Salt Admin's book tiles through mtile) the small one (a mark under 28px keeps the plain shape)
+ *   - the account carries the hue of every book by its index; no coin carries a letter */
+export async function run({ ok, pageWork }) {
+  const K = await import("./counter-b-kit.mjs");
+  const P = await import("../stmt/page.js");
+  const { JSDOM } = await import("jsdom");
+  const WORDS = ["oil", "candy", "rice", "gas"];
+  const attrsOf = (e) => [...e.querySelectorAll("*")].concat([e]).flatMap((x) => [...x.attributes].map((a) => a.value.toLowerCase()));
+  const pages = [];
+  try {
+    const list = K.LIST(); list.products[0].supply = { light: "yellow", by: K.kl(5) }; list.products[1].supply = { light: "green" };
+    /* a book of three letters too, so the twins are compared on a coin whose letters are sized by their class */
+    list.products.push({ product: "gas", unit: "unit", basis: "board", sizes: [{ q: 1, price: 20 }] });
+    /* the capsule too, so the twins are compared on the one coin whose letter stands off the middle across. Both rices are variants,
+       drawn as elements (test/rice-variants.mjs), so the capsule's coin is read as a book with no variant: rice's name is lent away while the page is drawn */
+    list.products.push({ product: "rice", unit: "unit", basis: "board", sizes: [{ q: 1, price: 30 }] });
+    const lend = (f) => { const v = P.PVAR.rice; delete P.PVAR.rice; try { return f(); } finally { P.PVAR.rice = v; } };
+    const lendAsync = async (f) => { const v = P.PVAR.rice; delete P.PVAR.rice; try { return await f(); } finally { P.PVAR.rice = v; } };
+    const p = await lendAsync(() => K.open({ ok, pageWork, list, orders: [K.ord("o1", "placed", K.ago(2), { qty: 2.5, total: 250 }), K.done("o2", K.ago(3), { product: "gas", qty: 1, total: 20 })] })); pages.push(p);
+    const head = (shape) => [...p.d.querySelectorAll("#pPrices .pane > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
+    const hs = head("Cube"), ho = head("Droplet");
+    const cs = hs && hs.querySelector(".amb-thumb"), co = ho && ho.querySelector(".amb-thumb");
+    ok(!!cs && cs.classList.contains("amb-thumb--mark") && cs.classList.contains("amb-thumb--ring") && cs.classList.contains("amb-thumb--md") && cs.classList.contains("amb-kind-1") && !!co && co.classList.contains("amb-kind-2"),
+      "10b a book's head on Order is a medium mark thumb, its hue by the book's index: " + (cs ? cs.outerHTML.slice(0, 120) : "none"));
+    /* no letter or figure stands in any coin, and no word under it */
+    const inOf = (c) => (c.querySelector("svg.amb-thumb__shape text") || { textContent: "" }).textContent;
+    ok(!!cs && !!cs.querySelector("svg.amb-thumb__shape path") && inOf(cs) === "" && inOf(co) === "" && !p.d.querySelector(".amb-thumb__word") && !!co.querySelector("svg.amb-thumb__shape path")
+      && cs.querySelector("svg.amb-thumb__shape path").getAttribute("d") !== co.querySelector("svg.amb-thumb__shape path").getAttribute("d"),
+      "10b the thumb holds the book's own shape at 44px, nothing written in it, and no word stands under any shape");
+    /* THE TWINS DRAW ONE COIN. Every coin on the page (the script's markThumb) holds the very svg the markup's markThumbHtml gives for its book and size. */
+    const KEYS = Object.keys(P.PSYM).filter((x) => x !== "_"), sizeOf = (c) => (["sm", "md", "lg"].find((z) => c.classList.contains("amb-thumb--" + z)) || "");
+    const bookOf = (c) => KEYS[+(([...c.classList].find((x) => /^amb-kind-\d$/.test(x)) || "").slice(9)) - 1];
+    const svgOf = (html) => new JSDOM("<body>" + html + "</body>").window.document.querySelector("svg").innerHTML;
+    const drawn = [...p.d.querySelectorAll(".amb-thumb--mark")].filter((c) => bookOf(c)), apart = lend(() => drawn.filter((c) => c.querySelector("svg").innerHTML !== svgOf(P.markThumbHtml(bookOf(c), sizeOf(c)))));
+    ok(drawn.length >= 4 && new Set(drawn.map(sizeOf)).size >= 2 && drawn.some((c) => bookOf(c) === "gas") && drawn.some((c) => bookOf(c) === "rice") && drawn.every((c) => !c.querySelector("text")) && !apart.length,
+      "10b every coin the page draws is the markup's own for its book and size, none lettered: " + JSON.stringify([drawn.map((c) => bookOf(c) + ":" + sizeOf(c)).join(" "), apart.slice(0, 2).map((c) => c.outerHTML.slice(0, 200))]));
+    ok(cs.getAttribute("aria-hidden") === "true" && /^Cube/.test(hs.getAttribute("aria-label")) && !hs.querySelector("svg.psym"),
+      "10b the thumb is hidden from a reader and the head names the shape; the old mark is gone from the head");
+    ok(attrsOf(p.d.getElementById("pPrices")).every((v) => !WORDS.some((w) => new RegExp("(^|[^a-z])" + w + "([^a-z]|$)").test(v))) && [...p.d.querySelectorAll("#pPrices .amb-thumb")].every((c) => [...c.classList].every((k) => /^amb-(thumb|thumb--(ring|mark|sm|md|lg)|kind-[1-6])$/.test(k))),
+      "10b no product word in any attribute of Order, a thumb's classes its part, its size and its kind alone: " + JSON.stringify(attrsOf(p.d.getElementById("pPrices")).filter((v) => WORDS.some((w) => new RegExp("(^|[^a-z])" + w + "([^a-z]|$)").test(v))).slice(0, 5)));
+    /* the light is Home's chip, the one function; its tone is by the light and Selling fast is plain */
+    const light = hs.querySelector(".amb-chip");
+    ok(!/\bsup\b/.test(hs.className) && !!light && light.className === "amb-chip" && !!light.querySelector(".amb-chip__dot") && /Selling fast/.test(K.txt(light)) && /selling fast/i.test(hs.getAttribute("aria-label")),
+      "10b the light is a plain chip, its dot and its word, beside the thumb, no border on the mark, the head saying it: " + (light ? light.outerHTML : "none"));
+    const lo = ho.querySelector(".amb-chip");
+    ok(!!lo && lo.className === "amb-chip amb-chip--pos" && /Available/.test(K.txt(lo)), "10b a green light is the positive chip: " + (lo && lo.className));
+    {
+      const tl = K.LIST(); tl.products[0].supply = { light: "amber", by: K.kl(5) }; tl.products[1].supply = { light: "red", by: null };
+      const q = await K.open({ ok, pageWork, list: tl }); pages.push(q);
+      const hq = (shape) => [...q.d.querySelectorAll("#pPrices .pane > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
+      const ca = hq("Cube").querySelector(".amb-chip"), cr = hq("Droplet").querySelector(".amb-chip");
+      ok(ca.className === "amb-chip amb-chip--warn" && /Low on stock/.test(K.txt(ca)) && cr.className === "amb-chip" && /Pre-order/.test(K.txt(cr)),
+        "10b Low on stock is the warning chip and Pre-order (red, 17 Dec 2026) the plain one: " + JSON.stringify([ca.className, cr.className]));
+    }
+    /* Home */
+    p.d.querySelector('#tabs button[data-t="home"]').click(); await p.settle();
+    /* Home's marks are the mark thumb ringed in the book's hue, and its light a chip with its dot and word */
+    const sup = p.d.querySelector("#pHome [data-sup]");
+    ok(!!sup && !!sup.querySelector(".amb-thumb--mark.amb-thumb--ring[class*='amb-kind-']") && !!sup.querySelector(".amb-chip[data-light] .amb-chip__dot") && !sup.querySelector(".pmark.sup"),
+      "10b Home's Availability rows carry the book's mark thumb and the light's chip, a dot and its word");
+    const card = p.d.querySelector("#pOrder [data-row]");   /* an order is the system's Row, its thumb the Row's own size */
+    ok(!!card && !!card.querySelector(".amb-thumb--mark.amb-thumb--ring[class*='amb-kind-']") && !card.querySelector("svg.psym"), "10b an order row's mark is the ringed mark thumb in its book's hue");
+    /* C10, a card's mark (mtile, the open order's band) is the 44px coin, never the plain mark: open the listed order and read its band (nothing drew a card here before) */
+    p.d.querySelector('#tabs button[data-t="order"]').click(); await p.settle();
+    await K.until(() => p.d.querySelector('#pOrder [data-row]')); const row = p.d.querySelector('#pOrder [data-row]'), oid = row.getAttribute('data-row'); row.click();
+    const bandAt = '#pOrder .oscreen[data-order="' + oid + '"] [data-part="head"] .mtile';
+    await K.until(() => p.d.querySelector(bandAt));
+    const band = p.d.querySelector(bandAt), bc = band && band.querySelector(".amb-thumb");
+    ok(!!bc && bc.classList.contains("amb-thumb--md") && bookOf(bc) === "salt" && oid === "o1" && inOf(bc) === "" && !band.querySelector("svg.psym"),
+      "10b C10 a card's mark, the open order's band, is the 44px coin, never the plain mark: " + (band ? band.innerHTML.slice(0, 200) : "none"));
+    const fresh = await K.open({ ok, pageWork }); pages.push(fresh);
+    const tile = fresh.d.querySelector("#pHome [data-hagain]");
+    ok(!!tile && !!tile.querySelector(".amb-thumb--mark.amb-thumb--ring") && !tile.querySelector("svg.psym"), "10b Home's order-again rows carry the book's mark thumb");
+    /* the guest board went with the links; the account still carries every book's hue by its index */
+    const land = P.landingPage("abcd-efgh", "n10", null);
+    ok([1, 2, 3, 4, 5, 6].every((n) => land.includes(".amb-kind-" + n)),
+      "10b the account carries every book's hue by its index");
+    const kindOf = (k) => Object.keys(P.PSYM).filter((x) => x !== "_").indexOf(k) + 1;
+    ok(["rice", "gas"].every((k) => P.markThumbHtml(k, "md").includes(" amb-kind-" + kindOf(k) + '"')),
+      "10b a mark thumb drawn as markup (the statement's lines; the guest board's heads until 17 Dec 2026) takes its book's hue by the book's index");
+    /* the recipes the Counter's pages carry for a mark and a light are the system's, the mark thumb and the chip with its tones; the guest board's own markup is its builder's */
+    const lst = (land.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ""])[1];
+    ok(lst.includes(".amb-thumb--ring") && lst.includes(".amb-thumb--mark") && lst.includes(".amb-chip--warn") && lst.includes(".amb-chip--neg") && lst.includes(".amb-chip--pos") && lst.includes(".amb-chip__dot"),
+      "10a the mark thumb and the light's chip, with its tones, reach the Counter's stylesheet");
+  } finally { pages.forEach((x) => x.close()); }
+}

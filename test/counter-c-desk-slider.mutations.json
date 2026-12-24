@@ -1,0 +1,50 @@
+[
+  {
+    "name": "the strip is not Ambient's segment",
+    "file": "master/salt_command.html",
+    "find": "<div class=\"amb-segment amb-segment--tabs dparts\" role=\"group\"",
+    "replace": "<div class=\"dparts\" role=\"group\""
+  },
+  {
+    "name": "the strip is salt-ds's slider again",
+    "file": "master/salt_command.html",
+    "find": "<div class=\"amb-segment amb-segment--tabs dparts\" role=\"group\"",
+    "replace": "<div class=\"amb-segment amb-segment--tabs dparts salt-segment\" role=\"group\""
+  },
+  {
+    "name": "the group is not named for its place",
+    "file": "master/salt_command.html",
+    "find": "dparts\" role=\"group\" aria-label=\"${esc(V.name)}\"",
+    "replace": "dparts\" role=\"group\""
+  },
+  {
+    "name": "an option without the recipe",
+    "file": "master/salt_command.html",
+    "find": "<button type=\"button\" class=\"amb-segment__opt dpart\"",
+    "replace": "<button type=\"button\" class=\"dpart\""
+  },
+  {
+    "name": "no part is pressed",
+    "file": "master/salt_command.html",
+    "find": "class=\"amb-segment__opt dpart\" aria-pressed=\"${p===part}\"",
+    "replace": "class=\"amb-segment__opt dpart\" aria-pressed=\"false\""
+  },
+  {
+    "name": "a tap on a part goes nowhere",
+    "file": "master/salt_command.html",
+    "find": "el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>switchTab(b.dataset.s);});",
+    "replace": "el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>{};});"
+  },
+  {
+    "name": "a Look switch is drawn again",
+    "file": "master/salt_command.html",
+    "find": "<body class=\"amb\">",
+    "replace": "<body class=\"amb\"><div class=\"look-switch\"></div>"
+  },
+  {
+    "name": "a layer lowers the part",
+    "file": "master/salt_command.html",
+    "find": ".desk #revealCtrl { display: inline-flex; }",
+    "replace": ".desk #revealCtrl { display: inline-flex; }\n.desk .dpart { min-height: 32px; }"
+  }
+]

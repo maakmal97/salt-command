@@ -1,0 +1,62 @@
+[
+  {
+    "name": "a failed read leaves the charge ticked",
+    "file": "stmt/owner.js",
+    "find": "            var back=makerPlacedRevert();\n",
+    "replace": "            var back='';\n"
+  },
+  {
+    "name": "the last good read is not remembered",
+    "file": "stmt/owner.js",
+    "find": "            chip.kept={value:chip.value,other:chip.other}; win.kept=win.value;\n",
+    "replace": "            win.kept=win.value;\n"
+  },
+  {
+    "name": "the figure typed under Other is not put back",
+    "file": "stmt/owner.js",
+    "find": "            chip.value=k.value; chip.other=k.other; delete chip.dist;\n",
+    "replace": "            chip.value=k.value; delete chip.dist;\n"
+  },
+  {
+    "name": "a time that failed stays ticked",
+    "file": "stmt/owner.js",
+    "find": "          if(winDraw&&win.value!==(win.kept||'')){",
+    "replace": "          if(false){"
+  },
+  {
+    "name": "the line does not say which did not save",
+    "file": "stmt/owner.js",
+    "find": "            said.push('That charge did not save. '+",
+    "replace": "            said.push('That charge was not read. '+"
+  },
+  {
+    "name": "Save answers under the shop-for-now controls",
+    "file": "stmt/owner.js",
+    "find": "hoursSaid('week','Weekly hours saved.'); })",
+    "replace": "hoursSaid('now','Weekly hours saved.'); })"
+  },
+  {
+    "name": "the hours answer is not brought into reach",
+    "file": "stmt/owner.js",
+    "find": "    if(mine.scrollIntoView) mine.scrollIntoView({block:'nearest'});\n",
+    "replace": ""
+  },
+  {
+    "name": "the select is left on the charge that failed",
+    "file": "stmt/owner.js",
+    "find": "            if(feeSel) feeSel.value=chip.value;\n",
+    "replace": "\n"
+  },
+  {
+    "name": "an answer for a card that has gone is not brought into reach",
+    "file": "stmt/owner.js",
+    "find": " if(list.scrollIntoView) list.scrollIntoView({block:'nearest'}); }",
+    "replace": " }"
+  },
+  {
+    "name": "the figures have no part of their own",
+    "file": "stmt/owner.js",
+    "find": "        var figs=part('The figures','ofigsec');\n",
+    "replace": "        var figs=null;\n"
+  }
+]

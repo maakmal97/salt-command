@@ -1,0 +1,5 @@
+[
+ {"name":"a shore town whose point rounds into the sea is in no district","file":"master/salt_command.html","find":"const SHORE=0.012;","replace":"const SHORE=0;"},
+ {"name":"the open sea is in the nearest district","file":"master/salt_command.html","find":"const SHORE=0.012;","replace":"const SHORE=9;"},
+ {"name":"a town listed in a district it does not stand in is let through","file":"geo/placelist.json","find":"\"n\": \"Bario\",\n   \"p\": [\n    3.75,\n    115.46\n   ],\n   \"d\": \"miri\"\n  ","replace":"\"n\": \"Bario\",\n   \"p\": [\n    3.75,\n    115.46\n   ],\n   \"d\": \"sibu\"\n  "}
+]

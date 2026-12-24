@@ -1,0 +1,584 @@
+[
+  {
+    "name": "A1 a photo line's words are not Photo",
+    "file": "stmt/orders.js",
+    "find": "export const PIC_WORDS = \"Photo\";",
+    "replace": "export const PIC_WORDS = \"A photo\";"
+  },
+  {
+    "name": "A1 an id of another shape is taken",
+    "file": "stmt/orders.js",
+    "find": ": typeof body.pic !== \"string\" || !SLIP_ID_RE.test(body.pic)) return",
+    "replace": ": typeof body.pic !== \"string\") return"
+  },
+  {
+    "name": "A1 words beside a photo are taken",
+    "file": "stmt/orders.js",
+    "find": "if (cleanMsg(body.text, MSG_MAX) || (body.re != null && body.re !== \"\")) return",
+    "replace": "if ((body.re != null && body.re !== \"\")) return"
+  },
+  {
+    "name": "A1 a quote beside a photo is taken",
+    "file": "stmt/orders.js",
+    "find": "cleanMsg(body.text, MSG_MAX) || (body.re != null && body.re !== \"\")",
+    "replace": "cleanMsg(body.text, MSG_MAX)"
+  },
+  {
+    "name": "A1 the say's event drops the id",
+    "file": "stmt/orders.js",
+    "find": "{ kind: \"say\", at, by: \"customer\", text }, picOn(pic),",
+    "replace": "{ kind: \"say\", at, by: \"customer\", text },"
+  },
+  {
+    "name": "A1 the thread's event drops the id",
+    "file": "stmt/orders.js",
+    "find": "(thread && thread.u) || \"\") }, picOn(pic), q",
+    "replace": "(thread && thread.u) || \"\") }, q"
+  },
+  {
+    "name": "A1 his photo on their chat takes words beside it",
+    "file": "stmt/orders.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\" && k !== \"rid\")) return PIC_ALONE;",
+    "replace": ""
+  },
+  {
+    "name": "A1 his photo on an order takes words beside it",
+    "file": "stmt/orders.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\")) return PIC_ALONE;",
+    "replace": ""
+  },
+  {
+    "name": "A1 a seen may carry a photo",
+    "file": "stmt/orders.js",
+    "find": "\"react\", \"emoji\", \"pic\", \"pics\", \"ann\", \"annOff\"].some",
+    "replace": "\"react\", \"emoji\", \"pics\", \"ann\", \"annOff\"].some"
+  },
+  {
+    "name": "A2 the view drops a photo's id",
+    "file": "stmt/orders.js",
+    "find": "if (m && typeof m.pic === \"string\" && SLIP_ID_RE.test(m.pic)) v.pic = m.pic;",
+    "replace": ""
+  },
+  {
+    "name": "A2 the view hands an id of any shape",
+    "file": "stmt/orders.js",
+    "find": "typeof m.pic === \"string\" && SLIP_ID_RE.test(m.pic)) v.pic",
+    "replace": "typeof m.pic === \"string\") v.pic"
+  },
+  {
+    "name": "A2 a photo line is edited",
+    "file": "stmt/orders.js",
+    "find": "if (own.m.pic !== undefined || own.m.pics !== undefined) return Object.assign(refusal(\"picEdit\"), { status: 409 });",
+    "replace": ""
+  },
+  {
+    "name": "A2 a photo line's delete names no id",
+    "file": "stmt/orders.js",
+    "find": "typeof own.m.pic === \"string\" ? { pic: own.m.pic } : {}",
+    "replace": "{}"
+  },
+  {
+    "name": "A4 the order's line drops its id",
+    "file": "stmt/orders.js",
+    "find": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {},",
+    "replace": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text },"
+  },
+  {
+    "name": "A4 the thread's line drops its id",
+    "file": "stmt/orders.js",
+    "find": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {},",
+    "replace": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text },"
+  },
+  {
+    "name": "A4 the order's move hands back no photo to delete",
+    "file": "stmt/orders.js",
+    "find": "return Object.assign({ order: r.order }, r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "return { order: r.order };"
+  },
+  {
+    "name": "A4 the thread hands back no photo to delete",
+    "file": "stmt/orders.js",
+    "find": "return r.error ? r : Object.assign({ thread: r.order }, r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "return r.error ? r : { thread: r.order };"
+  },
+  {
+    "name": "A4 the book names back a photo another line still names",
+    "file": "stmt/orderbook.js",
+    "find": "if (typeof ev.pic === \"string\" && !named(ev.pic)) out.unpic",
+    "replace": "if (typeof ev.pic === \"string\") out.unpic"
+  },
+  {
+    "name": "A4 the book names back no photo",
+    "file": "stmt/orderbook.js",
+    "find": "!named(ev.pic)) out.unpic = ev.pic;",
+    "replace": "!named(ev.pic)) out.unpic = undefined;"
+  },
+  {
+    "name": "A4 a cut on their messages names back no photo",
+    "file": "stmt/orderbook.js",
+    "find": "if (ev.kind === \"saycut\" || ev.kind === \"tcut\") {",
+    "replace": "if (ev.kind === \"saycut\") {"
+  },
+  {
+    "name": "A3 the id is not the ciphertext's",
+    "file": "stmt/photo.js",
+    "find": "const id = await slipId(s.ct);",
+    "replace": "const id = await slipId(s.iv + s.ct);"
+  },
+  {
+    "name": "A3 a body naming an id itself is taken",
+    "file": "stmt/photo.js",
+    "find": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return Object.assign(refusal(\"photoBad\"), { status: 400 });",
+    "replace": ""
+  },
+  {
+    "name": "A3 words beside a photo are taken by the swap",
+    "file": "stmt/photo.js",
+    "find": "const wordsBeside = (b) => (typeof b.text === \"string\" && b.text.trim()) || (typeof b.message",
+    "replace": "const wordsBeside = (b) => false || (typeof b.message"
+  },
+  {
+    "name": "A3 a quote beside a photo is taken by the swap",
+    "file": "stmt/photo.js",
+    "find": " || (b.re != null && b.re !== \"\");",
+    "replace": ";"
+  },
+  {
+    "name": "A3 another shape is taken",
+    "file": "stmt/photo.js",
+    "find": "if (!slipShape(s)) return",
+    "replace": "if (false) return"
+  },
+  {
+    "name": "A3 one over the bound is refused as another shape",
+    "file": "stmt/photo.js",
+    "find": "s.ct.length > PHOTO_MAX) return",
+    "replace": "s.ct.length > PHOTO_MAX * 2) return"
+  },
+  {
+    "name": "A3 filed for 25 days",
+    "file": "stmt/photo.js",
+    "find": "export const PHOTO_TTL = 30 * 86400;",
+    "replace": "export const PHOTO_TTL = 25 * 86400;"
+  },
+  {
+    "name": "A3 filed before the line names it",
+    "file": "stmt/photo.js",
+    "find": "if (!photo || named !== photo.id) return false;",
+    "replace": "if (!photo) return false;"
+  },
+  {
+    "name": "A3 filed under another key",
+    "file": "stmt/photo.js",
+    "find": "export const picKey = (u, id) => \"pic:\" + u + \":\" + id;",
+    "replace": "export const picKey = (u, id) => \"photo:\" + u + \":\" + id;"
+  },
+  {
+    "name": "A3 a drop deletes nothing",
+    "file": "stmt/photo.js",
+    "find": "try { await env.STMT.delete(picKey(u, id)); return true; }",
+    "replace": "try { return true; }"
+  },
+  {
+    "name": "A3 the read hands back words, not the seal",
+    "file": "stmt/photo.js",
+    "find": "return await env.STMT.get(picKey(u, id), \"json\");",
+    "replace": "return await env.STMT.get(picKey(u, id));"
+  },
+  {
+    "name": "A3 a body one over the bound is let through",
+    "file": "stmt/photo.js",
+    "find": "+(request.headers.get(\"content-length\") || 0) > PHOTO_BODY_MAX",
+    "replace": "+(request.headers.get(\"content-length\") || 0) > PHOTO_BODY_MAX + 1"
+  },
+  {
+    "name": "A3 the filed value drops the ephemeral key",
+    "file": "stmt/photo.js",
+    "find": "photo: { id, value: JSON.stringify({ v: 1, epk: s.epk, iv: s.iv, ct: s.ct })",
+    "replace": "photo: { id, value: JSON.stringify({ v: 1, iv: s.iv, ct: s.ct })"
+  },
+  {
+    "name": "A4 the thread's line is not swapped for its photo",
+    "file": "stmt/worker.js",
+    "find": "const ph = await takePhoto(await readJson(request));",
+    "replace": "const ph = { body: await readJson(request) };"
+  },
+  {
+    "name": "A4 the thread's photo is never filed",
+    "file": "stmt/worker.js",
+    "find": "if (!isTest(u) && (ph.photo || ph.photos)) await keepPhotos(env, u, ph, r.thread);",
+    "replace": ""
+  },
+  {
+    "name": "A4c a practice account's photo is filed",
+    "file": "stmt/worker.js",
+    "find": "if (!isTest(u) && (ph.photo || ph.photos)) await keepPhotos(env, u, ph, r.thread",
+    "replace": "if ((ph.photo || ph.photos)) await keepPhotos(env, u, ph, r.thread"
+  },
+  {
+    "name": "A4 the thread's delete leaves the photo",
+    "file": "stmt/worker.js",
+    "find": "if (!isTest(u) && (r.unpic || r.unpics)) await dropPhotos(env, u, r);\n    return json({ ok: true, thread:",
+    "replace": "return json({ ok: true, thread:"
+  },
+  {
+    "name": "A4 the thread reads a body over the bound",
+    "file": "stmt/worker.js",
+    "find": "const big = photoTooBig(request);",
+    "replace": "const big = null;"
+  },
+  {
+    "name": "A4b the say is not swapped for its photo",
+    "file": "stmt/worker.js",
+    "find": "const ph = mm[2] === \"say\" ? await takePhoto(f.body) : { body: f.body };",
+    "replace": "const ph = { body: f.body };"
+  },
+  {
+    "name": "A4b the say reads a body over the bound",
+    "file": "stmt/worker.js",
+    "find": "mm[2] === \"say\" ? photoTooBig(request) : null;",
+    "replace": "null;"
+  },
+  {
+    "name": "A4b the order's photo is never filed",
+    "file": "stmt/worker.js",
+    "find": "if (!isTest(u) && (ph.photo || ph.photos)) await keepPhotos(env, u, ph, r.order);",
+    "replace": ""
+  },
+  {
+    "name": "A4b the unsay leaves the photo",
+    "file": "stmt/worker.js",
+    "find": "if (!isTest(u) && (r.unpic || r.unpics)) await dropPhotos(env, u, r);\n  return json({ ok: true, order:",
+    "replace": "return json({ ok: true, order:"
+  },
+  {
+    "name": "A4 Salt Admin has no road to a photo",
+    "file": "stmt/maker.js",
+    "find": "if (pic) return { kind: \"pic\", u: pic[1], id: pic[2] };",
+    "replace": ""
+  },
+  {
+    "name": "A4 Salt Admin reads a photo not kept as kept",
+    "file": "stmt/maker.js",
+    "find": "return photo ? json({ ok: true, photo }) : json({ ok: false, error: \"that photo is not kept\" }, 404);",
+    "replace": "return json({ ok: true, photo });"
+  },
+  {
+    "name": "B5 no add circle in an order",
+    "file": "stmt/page.js",
+    "find": "if(SLIPKEY&&!ed) picAdd(o.id,f);",
+    "replace": ""
+  },
+  {
+    "name": "B5 the add circle stands while an edit is open",
+    "file": "stmt/page.js",
+    "find": "if(SLIPKEY&&!ed) picAdd(o.id,f);",
+    "replace": "if(SLIPKEY) picAdd(o.id,f);"
+  },
+  {
+    "name": "B5 the add circle stands after the field",
+    "file": "stmt/page.js",
+    "find": "f.insertBefore(at,f.field);",
+    "replace": "f.appendChild(at);"
+  },
+  {
+    "name": "B9 the add circle on their messages stands while an edit is open",
+    "file": "stmt/page.js",
+    "find": "b.hidden=!SLIPKEY||!!draft.thEdit;",
+    "replace": "b.hidden=!SLIPKEY;"
+  },
+  {
+    "name": "B5 the add circle on their messages stands with no key",
+    "file": "stmt/page.js",
+    "find": "b.hidden=!SLIPKEY||!!draft.thEdit;",
+    "replace": "b.hidden=!!draft.thEdit;"
+  },
+  {
+    "name": "B7 the photo is sealed as a slip",
+    "file": "stmt/page.js",
+    "find": "new Uint8Array(await slipRead(b,'readAsArrayBuffer')),'salt-photo v1')",
+    "replace": "new Uint8Array(await slipRead(b,'readAsArrayBuffer')),'salt-slip v1')"
+  },
+  {
+    "name": "B7 the id the page keeps is not the site's",
+    "file": "stmt/page.js",
+    "find": "s=''; for(var i=0;i<16;i++) s+=(h[i]<16?'0':'')",
+    "replace": "s=''; for(var i=0;i<15;i++) s+=(h[i]<16?'0':'')"
+  },
+  {
+    "name": "B7 a photo sent on an order keeps no copy",
+    "file": "stmt/page.js",
+    "find": "      if(x.pic) picKeep(x.pic);\n      if(r.body.order&&r.body.order.id===id)",
+    "replace": "      if(r.body.order&&r.body.order.id===id)"
+  },
+  {
+    "name": "B9 a photo sent on their messages keeps no copy",
+    "file": "stmt/page.js",
+    "find": "      if(x.pic) picKeep(x.pic);\n      thPut(r.body.thread);",
+    "replace": "      thPut(r.body.thread);"
+  },
+  {
+    "name": "B7 the words typed with a photo do not follow it",
+    "file": "stmt/page.js",
+    "find": "if(x.pic&&x.then){ var wd=oWords(x.then), o2=oFind(id)",
+    "replace": "if(false){ var wd=oWords(x.then), o2=oFind(id)"
+  },
+  {
+    "name": "B9 the words typed with a photo on their messages do not follow it",
+    "file": "stmt/page.js",
+    "find": "if(x.pic&&x.then){ var wd=oWords(x.then), y=",
+    "replace": "if(false){ var wd=oWords(x.then), y="
+  },
+  {
+    "name": "B7 Copy on a photo line",
+    "file": "stmt/page.js",
+    "find": ".concat(isPic?[]:[['copy','msg.doCopy',lineCopy,'copy']])",
+    "replace": ".concat([['copy','msg.doCopy',lineCopy,'copy']])"
+  },
+  {
+    "name": "B7 Edit on a photo line",
+    "file": "stmt/page.js",
+    "find": "concat(fresh&&!isPic?[['edit','msg.doEdit',lineEdit,'edit']]:[])",
+    "replace": "concat(fresh?[['edit','msg.doEdit',lineEdit,'edit']]:[])"
+  },
+  {
+    "name": "B6 a reply chosen keeps the photo",
+    "file": "stmt/page.js",
+    "find": "    draft.lineOpen=null; picLetGo(conv);\n    if(conv==='thread'){ draft.thRe=re;",
+    "replace": "    draft.lineOpen=null;\n    if(conv==='thread'){ draft.thRe=re;"
+  },
+  {
+    "name": "B6 Remove the photo keeps it",
+    "file": "stmt/page.js",
+    "find": "if(draft.picReady) delete draft.picReady[conv]; lineSaid(conv,''); picRedraw(conv); }",
+    "replace": "lineSaid(conv,''); picRedraw(conv); }"
+  },
+  {
+    "name": "B8 a refusal puts back the word Photo",
+    "file": "stmt/page.js",
+    "find": "var back=x.pic?String(x.then||''):x.t; x.then='';\n    var says=",
+    "replace": "var back=x.t; x.then='';\n    var says="
+  },
+  {
+    "name": "B8 a photo refused for its size is ready again",
+    "file": "stmt/page.js",
+    "find": "code==='photoBad'||code==='photoBig'||",
+    "replace": "code==='photoBad'||"
+  },
+  {
+    "name": "B8 a photo refused for anything else is not ready again",
+    "file": "stmt/page.js",
+    "find": "if(picBack(id,x,code)) oPart(id,'say');",
+    "replace": ""
+  },
+  {
+    "name": "B7 a photo line draws only its words",
+    "file": "stmt/page.js",
+    "find": "if(ln&&ln.pic!==undefined) picWords(t,ln.pic,ln.m?ln.m.at:ln.at); else",
+    "replace": "if(false) picWords(t,ln.pic,ln.m?ln.m.at:ln.at); else"
+  },
+  {
+    "name": "B7 the small copy says nothing of whose and when",
+    "file": "stmt/page.js",
+    "find": "im.alt=tw('msg.picYou',{t:Dd(clock,at)});",
+    "replace": "im.alt=tw('msg.picB');"
+  },
+  {
+    "name": "B7 a landed photo line finds no copy",
+    "file": "stmt/page.js",
+    "find": "if(m&&typeof m.pic==='string') ln.pic=m.by==='desk'?picHis(m,ln.conv):picKept(m.pic);",
+    "replace": ""
+  },
+  {
+    "name": "B7 a photo on its way on an order never lands",
+    "file": "stmt/page.js",
+    "find": "if(q[i].pic?picIn(o,q[i].pic.id):oSame(o,q[i].w)>q[i].n)",
+    "replace": "if(q[i].pic?false:oSame(o,q[i].w)>q[i].n)"
+  },
+  {
+    "name": "B9 a photo on its way on their messages never lands",
+    "file": "stmt/page.js",
+    "find": "if(thOut[i].pic?picIn(thread,thOut[i].pic.id):thSame(thOut[i].w)>thOut[i].n)",
+    "replace": "if(thOut[i].pic?false:thSame(thOut[i].w)>thOut[i].n)"
+  },
+  {
+    "name": "B7 the say sends the photo as words",
+    "file": "stmt/page.js",
+    "find": "'/say',x.pic?picBody(x)",
+    "replace": "'/say',x.pic?{text:x.t,rid:x.rid}"
+  },
+  {
+    "name": "B9 their messages send the photo as words",
+    "file": "stmt/page.js",
+    "find": "'/thread',x.pic?picBody(x)",
+    "replace": "'/thread',x.pic?{text:x.t,rid:x.rid}"
+  },
+  {
+    "name": "B6 the ready photo is not drawn in an order's reply line",
+    "file": "stmt/page.js",
+    "find": "r.appendChild(picReadyPics(p)); picReadyWords(t,p);",
+    "replace": "picReadyWords(t,p);"
+  },
+  {
+    "name": "B9 the ready photo stands last in their messages' reply line",
+    "file": "stmt/page.js",
+    "find": "if(ph){ p.insertBefore(picReadyPics(ph),p.firstChild); picReadyWords(t,ph); }",
+    "replace": "if(ph){ p.appendChild(picReadyPics(ph)); picReadyWords(t,ph); }"
+  },
+  {
+    "name": "C10 sealed says only Photo",
+    "file": "stmt/owner.js",
+    "find": "sealed:'Photo. Unlock to see it.'",
+    "replace": "sealed:'Photo.'"
+  },
+  {
+    "name": "C10 a sealed photo stands beside the picture glyph",
+    "file": "stmt/owner.js",
+    "find": "ambIcon(s==='sealed'||s==='busy'||s==='nokey'?'lock':'image')",
+    "replace": "ambIcon('image')"
+  },
+  {
+    "name": "C10 Copy on a photo line",
+    "file": "stmt/owner.js",
+    "find": ":line.pic||line.pics?[['reply','Reply','chat.line-reply']].concat(pas):",
+    "replace": ":line.pic||line.pics?[['reply','Reply','chat.line-reply'],['copy','Copy','chat.line-copy']].concat(pas):"
+  },
+  {
+    "name": "C10 no Unlock while sealed",
+    "file": "stmt/owner.js",
+    "find": "if(s==='sealed') return ['unlock'",
+    "replace": "if(false) return ['unlock'"
+  },
+  {
+    "name": "C11 opened as a slip",
+    "file": "stmt/owner.js",
+    "find": "makerSealedOpen(key,sealed,'salt-photo v1')",
+    "replace": "makerSealedOpen(key,sealed,'salt-slip v1')"
+  },
+  {
+    "name": "C11 no picture once open",
+    "file": "stmt/owner.js",
+    "find": "if(s==='open'){ var im=el('img','amb-msg__pic');",
+    "replace": "if(false){ var im=el('img','amb-msg__pic');"
+  },
+  {
+    "name": "C11 the picture's words say nothing of whose and when",
+    "file": "stmt/owner.js",
+    "find": "function chatPicAlt(line,theirs){ return (line.by==='desk'?'Your photo':'Photo from '+theirs)+', '+clock(line.at); }",
+    "replace": "function chatPicAlt(line,theirs){ return 'Photo'; }"
+  },
+  {
+    "name": "C11 View opens no sheet",
+    "file": "stmt/owner.js",
+    "find": "function(b){ chatPicSheet(line,theirs,b); }",
+    "replace": "function(b){ }"
+  },
+  {
+    "name": "C11 a photo not kept says it could not be opened",
+    "file": "stmt/owner.js",
+    "find": "chatPics[id]=chatLost(error,line);",
+    "replace": "chatPics[id]={bad:true};"
+  },
+  {
+    "name": "C11 a photo is read again on each paint",
+    "file": "stmt/owner.js",
+    "find": "if(!makerVault||!makerVault.slip||chatPics[id]||!u) return;",
+    "replace": "if(!makerVault||!makerVault.slip||!u) return;"
+  },
+  {
+    "name": "C11 the unlock does not draw the chat again",
+    "file": "stmt/owner.js",
+    "find": "try{ chatPicRepaint(); }catch(x){}",
+    "replace": ""
+  },
+  {
+    "name": "C chatLines drops a photo's id",
+    "file": "stmt/owner.js",
+    "find": "pic:typeof m.pic==='string'&&/^[0-9a-f]{32}$/.test(m.pic)?m.pic:'',",
+    "replace": "pic:'',"
+  },
+  {
+    "name": "C12 the lock keeps the pictures",
+    "file": "stmt/owner.js",
+    "find": "makerSlipClose(); chatPicsGo(); vaultShut(true);",
+    "replace": "makerSlipClose(); vaultShut(true);"
+  },
+  {
+    "name": "C12 the lock revokes no picture",
+    "file": "stmt/owner.js",
+    "find": "Object.keys(chatPics).forEach(function(k){ var p=chatPics[k]; if(p&&p.url) URL.revokeObjectURL(p.url); });",
+    "replace": ""
+  },
+  {
+    "name": "C12 the sheet stays after the lock",
+    "file": "stmt/owner.js",
+    "find": "chatPics={}; chatPicShut();",
+    "replace": "chatPics={};"
+  },
+  {
+    "name": "B8 a photo found landed keeps no copy",
+    "file": "stmt/page.js",
+    "find": "picKeep(x.pic); if(x.state==='sending') return;",
+    "replace": "if(x.state==='sending') return;"
+  },
+  {
+    "name": "B8 the words of a photo found landed are lost",
+    "file": "stmt/page.js",
+    "find": "var w=String(x.then||''); x.then=''; if(!w) return;",
+    "replace": "x.then=''; return;"
+  },
+  {
+    "name": "B7 a read takes back the words of a photo still on its way",
+    "file": "stmt/page.js",
+    "find": "picKeep(x.pic); if(x.state==='sending') return;",
+    "replace": "picKeep(x.pic);"
+  },
+  {
+    "name": "B9 the words of a photo found landed on their messages are lost",
+    "file": "stmt/page.js",
+    "find": "if(conv==='thread'){ var ti=document.getElementById('thIn'); if(ti){",
+    "replace": "if(conv==='thread'){ var ti=null; if(ti){"
+  },
+  {
+    "name": "C11 a photo minutes old not yet readable says it is no longer kept",
+    "file": "stmt/owner.js",
+    "find": "!(Date.now()-Date.parse(line.at)<CHAT_PIC_FRESH)?{gone:true}",
+    "replace": "true?{gone:true}"
+  },
+  {
+    "name": "C11 a photo not kept, however old, can be opened again",
+    "file": "stmt/owner.js",
+    "find": "var chatPics={}, chatPicGen=0, chatPicSh=null, CHAT_PIC_FRESH=5*60*1000;",
+    "replace": "var chatPics={}, chatPicGen=0, chatPicSh=null, CHAT_PIC_FRESH=60*60*1000;"
+  },
+  {
+    "name": "B8 a photo found landed while its send was out loses its words",
+    "file": "stmt/page.js",
+    "find": "if(x.pic&&oOut(id).indexOf(x)<0){ x.state='failed'; picLanded(id,x); return; }",
+    "replace": ""
+  },
+  {
+    "name": "B9 a photo found landed on their messages while its send was out loses its words",
+    "file": "stmt/page.js",
+    "find": "if(x.pic&&thOut.indexOf(x)<0){ x.state='failed'; picLanded('thread',x); return; }",
+    "replace": ""
+  },
+  {
+    "name": "B6 a file that is no picture drops the photo ready",
+    "file": "stmt/page.js",
+    "find": "if(said){ if(prev) pr[conv]=prev; else delete pr[conv];",
+    "replace": "if(said){ delete pr[conv];"
+  },
+  {
+    "name": "B6 a file that is no picture drops the reply",
+    "file": "stmt/page.js",
+    "find": "var slot={busy:true}; pr[conv]=slot; lineSaid(conv,tw(many?'msg.picWorks':'msg.picWork'));",
+    "replace": "if(conv==='thread') draft.thRe=null; else if(draft.oRe) delete draft.oRe[conv]; var slot={busy:true}; pr[conv]=slot; lineSaid(conv,tw(many?'msg.picWorks':'msg.picWork'));"
+  },
+  {
+    "name": "B6 a picture chosen keeps the reply under it",
+    "file": "stmt/page.js",
+    "find": "else { if(conv==='thread') draft.thRe=null; else if(draft.oRe) delete draft.oRe[conv]; pr[conv]=many?picAlbum(got):got[0];",
+    "replace": "else { pr[conv]=many?picAlbum(got):got[0];"
+  }
+]

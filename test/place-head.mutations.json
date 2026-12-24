@@ -1,0 +1,416 @@
+[
+ {
+  "name": "tight is Flare again, the red mood",
+  "file": "stmt/owner.js",
+  "find": "m=placeNow==='shop'?'slate':tight?'dusk':'lagoon';",
+  "replace": "m=placeNow==='shop'?'slate':tight?'flare':'lagoon';"
+ },
+ {
+  "name": "tight takes no mood of its own",
+  "file": "stmt/owner.js",
+  "find": "m=placeNow==='shop'?'slate':tight?'dusk':'lagoon';",
+  "replace": "m=placeNow==='shop'?'slate':'lagoon';"
+ },
+ {
+  "name": "the hero carries a line again",
+  "file": "stmt/page.js",
+  "find": "    + '<h1 class=\"amb-hero__title\">' + esc(title) + \"</h1></header>\";",
+  "replace": "    + '<h1 class=\"amb-hero__title\">' + esc(title) + \"</h1><p class=\\\"amb-hero__sub\\\"></p></header>\";"
+ },
+ {
+  "name": "the headline stands between the title and the head",
+  "file": "stmt/page.js",
+  "find": "aHero(\"Needs you\") + aHead(",
+  "replace": "aHero(\"Needs you\") + aLead(\"nX\") + aHead("
+ },
+ {
+  "name": "a head drops its parts",
+  "file": "stmt/page.js",
+  "find": "return '<div class=\"amb-head\">' + (parts || \"\")",
+  "replace": "return '<div class=\"amb-head\">' + \"\""
+ },
+ {
+  "name": "Orders' parts stop sliding",
+  "file": "stmt/page.js",
+  "find": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"Orders\"",
+  "replace": "'<div class=\"amb-segment amb-segment--tabs aparts\" role=\"group\" aria-label=\"Orders\""
+ },
+ {
+  "name": "the other places' parts wrap",
+  "file": "stmt/page.js",
+  "find": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
+ },
+ {
+  "name": "Needs you loses Pending",
+  "file": "stmt/page.js",
+  "find": "needs: [[\"todo\", \"To do\"], [\"pending\", \"Pending\"], [\"fyi\", \"FYI\"]],",
+  "replace": "needs: [[\"todo\", \"To do\"], [\"fyi\", \"FYI\"]],"
+ },
+ {
+  "name": "Orders' status has no Ledger or Approve",
+  "file": "stmt/page.js",
+  "find": "aHero(\"Orders\") + aHead(adminParts(\"orders\", test), { acts: !test })",
+  "replace": "aHero(\"Orders\") + aHead(adminParts(\"orders\", test), { acts: false })"
+ },
+ {
+  "name": "Supply tight is a plain chip",
+  "file": "stmt/page.js",
+  "find": "'<span class=\"amb-status__flag\" data-heat title=\"Supply tight\" hidden>",
+  "replace": "'<span class=\"amb-chip\" data-heat title=\"Supply tight\" hidden>"
+ },
+ {
+  "name": "Approve is drawn hidden",
+  "file": "stmt/page.js",
+  "find": "' data-approve data-act=\"bar.approve\">Approve",
+  "replace": "' data-approve data-act=\"bar.approve\" hidden>Approve"
+ },
+ {
+  "name": "the shop's state is for wide screens alone",
+  "file": "stmt/page.js",
+  "find": "' data-barhours data-act=\"bar.hours\" hidden></button>'",
+  "replace": "' data-barhours data-wide data-act=\"bar.hours\" hidden></button>'"
+ },
+ {
+  "name": "every place carries the bar's ids",
+  "file": "stmt/page.js",
+  "find": "'<span class=\"amb-status__live abarlive\" data-barlive' + (o.live ? ' id=\"aBarLive\"' : \"\")",
+  "replace": "'<span class=\"amb-status__live abarlive\" data-barlive' + ' id=\"aBarLive\"'"
+ },
+ {
+  "name": "the app bar comes back",
+  "file": "stmt/page.js",
+  "find": "? '<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\">'",
+  "replace": "? '<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"></div>'"
+ },
+ {
+  "name": "a filter's menu stands open",
+  "file": "stmt/page.js",
+  "find": "'\" role=\"group\" aria-label=\"' + label + '\" hidden>'",
+  "replace": "'\" role=\"group\" aria-label=\"' + label + '\">'"
+ },
+ {
+  "name": "the kinds' menu is away from the list",
+  "file": "stmt/page.js",
+  "find": "+ '</div><div id=\"nlist\" class=\"nlist\"></div>'",
+  "replace": "+ '</div><p></p><div id=\"nlist\" class=\"nlist\"></div>'"
+ },
+ {
+  "name": "the accounts' menu leaves the find field",
+  "file": "stmt/page.js",
+  "find": "data-act=\"acct.find\"></div>' + aFilter(\"afil\", \"Show\", ADMIN_FILTERS, \"data-f\", \"acct.filter\", \"\", true) + '</div>'",
+  "replace": "data-act=\"acct.find\"></div></div>' + aFilter(\"afil\", \"Show\", ADMIN_FILTERS, \"data-f\", \"acct.filter\", \"\", true)"
+ },
+ {
+  "name": "the accounts' menu opens off the screen",
+  "file": "stmt/page.js",
+  "find": "aFilter(\"afil\", \"Show\", ADMIN_FILTERS, \"data-f\", \"acct.filter\", \"\", true)",
+  "replace": "aFilter(\"afil\", \"Show\", ADMIN_FILTERS, \"data-f\", \"acct.filter\", \"\", false)"
+ },
+ {
+  "name": "a kind outlives its part",
+  "file": "stmt/owner.js",
+  "find": "if(needPartLast!==(partNow||'todo')&&nKind!=='all'&&typeof kindMark==='function'){ nKind='all'; kindMark(); }",
+  "replace": ""
+ },
+ {
+  "name": "a kind's act loses its dot",
+  "file": "stmt/page.js",
+  "find": "(act === \"need.kind\" ? \".\" : \"-\")",
+  "replace": "\"-\""
+ },
+ {
+  "name": "the kinds are a row of pills again",
+  "file": "stmt/page.js",
+  "find": "+ '<div class=\"amb-stack\" id=\"nFailBox\" hidden>",
+  "replace": "+ '<div class=\"amb-segment amb-segment--wrap nchips\"></div><div class=\"amb-stack\" id=\"nFailBox\" hidden>"
+ },
+ {
+  "name": "the head's rows are not one height",
+  "file": "stmt/statement-css.js",
+  "find": "grid-auto-rows: minmax(var(--amb-head-row), 1fr)",
+  "replace": "grid-auto-rows: auto"
+ },
+ {
+  "name": "the title keeps room for the app bar",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-hero--title { padding-top: calc(var(--amb-safe-top) + var(--amb-space-4));",
+  "replace": ".amb-hero--title { padding-top: calc(var(--amb-safe-top) + var(--amb-tap) + var(--amb-space-6));"
+ },
+ {
+  "name": "a second box scrolls sideways",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-head > * { min-width: 0; }",
+  "replace": ".amb-head > * { min-width: 0; overflow-x: auto; }"
+ },
+ {
+  "name": "the parts are capped on a tablet",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-head > .amb-segment { max-width: none; }",
+  "replace": ".amb-head > .amb-segment { max-width: 30rem; }"
+ },
+ {
+  "name": "a part shows every group",
+  "file": "stmt/owner.js",
+  "find": "box.hidden=s[0]!==sev;",
+  "replace": "box.hidden=false;"
+ },
+ {
+  "name": "a hidden group still shows",
+  "file": "stmt/statement-css.js",
+  "find": ".nlist > .ngroup[hidden] { display: none; }",
+  "replace": ".nlist > .ngroup[hidden] { opacity: 1; }"
+ },
+ {
+  "name": "a part's count says something else",
+  "file": "stmt/owner.js",
+  "find": "if(c){ if(c.textContent!==v) c.textContent=v; if(c.hidden!==!v) c.hidden=!v; }",
+  "replace": "if(c){ c.textContent='x'; c.hidden=false; }"
+ },
+ {
+  "name": "taking a part draws nothing",
+  "file": "stmt/owner.js",
+  "find": "if(moved2&&!fresh&&typeof drawNeeds==='function') drawNeeds(); }",
+  "replace": "}"
+ },
+ {
+  "name": "the kinds narrow nothing",
+  "file": "stmt/owner.js",
+  "find": "shown=all.filter(function(i){ return nKind==='all'||i.kind===nKind; });",
+  "replace": "shown=all;"
+ },
+ {
+  "name": "Approve's count says something else",
+  "file": "stmt/owner.js",
+  "find": "var c=apBtn.querySelector('[data-approve-n]'), v=String(rows||0);",
+  "replace": "var c=apBtn.querySelector('[data-approve-n]'), v='';"
+ },
+ {
+  "name": "Ledger's word always goes on a phone",
+  "file": "stmt/owner.js",
+  "find": "wd.classList.toggle('amb-status__word', !!(known&&(t.clean||n)))",
+  "replace": "wd.classList.toggle('amb-status__word', true)"
+ },
+ {
+  "name": "Ledger's word never goes",
+  "file": "stmt/owner.js",
+  "find": "wd.classList.toggle('amb-status__word', !!(known&&(t.clean||n)))",
+  "replace": "wd.classList.toggle('amb-status__word', false)"
+ },
+ {
+  "name": "Live is a chip whose word a phone loses",
+  "file": "stmt/owner.js",
+  "find": "lv.innerHTML='<span class=\"amb-chip__dot\"></span>'+(on?'Live':'Offline');",
+  "replace": "lv.innerHTML='<span class=\"amb-chip__dot\"></span><span class=\"amb-status__word\">'+(on?'Live':'Offline')+'</span>';"
+ },
+ {
+  "name": "the state has no label to give way",
+  "file": "stmt/owner.js",
+  "find": "var hl=document.createElement('span'); hl.className='amb-status__label';",
+  "replace": "var hl=document.createElement('span'); hl.className='';"
+ },
+ {
+  "name": "the time gives way",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-status__time { flex: none;",
+  "replace": ".amb-status__time { flex: 0 1 auto;"
+ },
+ {
+  "name": "Supply tight is hidden on Settings",
+  "file": "stmt/owner.js",
+  "find": "if(c.hidden===tight) c.hidden=!tight;",
+  "replace": "if(c.hidden===(m==='dusk')) c.hidden=m!=='dusk';"
+ },
+ {
+  "name": "Approve with nothing waiting is not greyed",
+  "file": "stmt/owner.js",
+  "find": "c.toggleAttribute('data-zero',!rows);",
+  "replace": "c.toggleAttribute('data-zero',false);"
+ },
+ {
+  "name": "the Counter keeps an app bar",
+  "file": "stmt/page.js",
+  "find": "+ '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden>'",
+  "replace": "+ '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden><div class=\"amb-appbar\"></div>'"
+ },
+ {
+  "name": "the Counter's hero keeps a line",
+  "file": "stmt/page.js",
+  "find": "wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"', \"place.home\") + \"</header>\"",
+  "replace": "wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"', \"place.home\") + '<p class=\"amb-hero__sub\"></p></header>'"
+ },
+ {
+  "name": "the bell is the app bar's group again",
+  "file": "stmt/page.js",
+  "find": "'<div id=\"bellBox\" class=\"amb-status__end\" hidden>'",
+  "replace": "'<div id=\"bellBox\" class=\"amb-appbar__group\" hidden>'"
+ },
+ {
+  "name": "who is signed in is not the status's text",
+  "file": "stmt/page.js",
+  "find": "'<span class=\"amb-status__text\" data-wholine>'",
+  "replace": "'<span class=\"amb-status__time\" data-wholine>'"
+ },
+ {
+  "name": "open or closed is the Today card's again",
+  "file": "stmt/page.js",
+  "find": "'<span><span id=\"todayNote\" class=\"hnote hblock\" hidden>",
+  "replace": "'<span><span id=\"todayOpen\" hidden></span><span id=\"todayNote\" class=\"hnote hblock\" hidden>"
+ },
+ {
+  "name": "Orders' views wrap",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide otabs\" role=\"group\"'",
+  "replace": "<div class=\"amb-segment amb-segment--wrap amb-segment--tabs otabs\" role=\"group\"'"
+ },
+ {
+  "name": "his view as them rings a bell",
+  "file": "stmt/page.js",
+  "find": "+ (owner ? \"\" : bellBox()) + \"</div></div>\"",
+  "replace": "+ bellBox() + \"</div></div>\""
+ },
+ {
+  "name": "the status stays a row of its own on a laptop",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-shell--work .amb-head > .amb-status { position: absolute;",
+  "replace": ".amb-shell--work .amb-head > .amb-status { position: static;"
+ },
+ {
+  "name": "the username loses its glyph",
+  "file": "stmt/page.js",
+  "find": "data-wholine>' + AMB.glyph(\"person\", \"sm\") + wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")",
+  "replace": "data-wholine>' + wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")"
+ },
+ {
+  "name": "the stay line comes back under the title",
+  "file": "stmt/page.js",
+  "find": "+ (owner ? \"\" : bellBox()) + \"</div></div>\"",
+  "replace": "+ (owner ? \"\" : bellBox()) + \"</div></div><p class=\\\"amb-lead\\\" id=\\\"cstay\\\" hidden></p>\""
+ },
+ {
+  "name": "Ambient 0.7.38, L6: the lifted status no longer keeps the bar circles' room",
+  "file": "stmt/statement-css.js",
+  "find": "right: calc(var(--amb-space-4) + var(--amb-bar-room, 0px)); bottom",
+  "replace": "right: var(--amb-space-4); bottom"
+ },
+ {
+  "name": "Ambient 0.7.38, G1: the wide table's frame no longer scrolls sideways (one sideways box, not the two his A3 gives)",
+  "file": "stmt/statement-css.js",
+  "find": "var(--amb-wide-keep));\\n  overflow-x: auto;",
+  "replace": "var(--amb-wide-keep));\\n  overflow-x: hidden;"
+ },
+ {
+  "name": "Part 6: Orders' headline hidden again on a part with no list",
+  "file": "stmt/owner.js",
+  "find": "status.hidden=!list.length&&!own;",
+  "replace": "status.hidden=!list.length;"
+ },
+ {
+  "name": "Part 6: the part's own words never written",
+  "file": "stmt/owner.js",
+  "find": "      if(own) status.textContent=own;\n",
+  "replace": ""
+ },
+ {
+  "name": "Part 6: Approve never the current view",
+  "file": "stmt/owner.js",
+  "find": "else b.setAttribute('aria-current','true'); });",
+  "replace": "else b.removeAttribute('aria-current'); });"
+ },
+ {
+  "name": "Part 6: Approve current on every part",
+  "file": "stmt/owner.js",
+  "find": "var apCur=placeNow==='orders'&&partNow==='approve';",
+  "replace": "var apCur=placeNow==='orders';"
+ },
+ {
+  "name": "Part 6: the answer written to a hidden line",
+  "file": "stmt/owner.js",
+  "find": "{ list.hidden=false; list.setAttribute('data-said',",
+  "replace": "{ list.setAttribute('data-said',"
+ },
+ {
+  "name": "Part 6: the repaint overwrites the answer",
+  "file": "stmt/owner.js",
+  "find": "    if(said===null){\n      var own=",
+  "replace": "    if(true){\n      var own="
+ },
+ {
+  "name": "Part 6: another part keeps the answer",
+  "file": "stmt/owner.js",
+  "find": "if(said!==null&&said!==placeNow+'.'+partNow){ status.removeAttribute('data-said'); said=null; }",
+  "replace": ""
+ },
+ {
+  "name": "Part 7: a headline's parts dropped (Customers' count over every part)",
+  "file": "stmt/page.js",
+  "find": "(parts ? ' data-in=\"' + parts + '\"' : \"\")",
+  "replace": "\"\""
+ },
+ {
+  "name": "Part 7: the practice page given Accounts' headline on Messages",
+  "file": "stmt/page.js",
+  "find": "aLead(\"mFoot\", \"customers.accounts\")",
+  "replace": "aLead(\"mFoot\", test ? \"customers.messages\" : \"customers.accounts\")"
+ },
+ {
+  "name": "Part 9: the find rows' Show pill stands at the field's top again",
+  "file": "stmt/statement-css.js",
+  "find": ".afind > .amb-filter { align-self: center; }",
+  "replace": ".afind > .amb-filter { align-self: start; }"
+ },
+ {
+  "name": "Part 9: Customers' placeholder cut again",
+  "file": "stmt/page.js",
+  "find": "placeholder=\"A code\" aria-label=\"Find an account by code or username\"",
+  "replace": "placeholder=\"A code or a username\" aria-label=\"Find an account by code or username\""
+ },
+ {
+  "name": "Part 9: Orders' placeholder cut again",
+  "file": "stmt/page.js",
+  "find": "placeholder=\"A code\" aria-label=\"Find an order\"",
+  "replace": "placeholder=\"A code, either side\" aria-label=\"Find an order\""
+ },
+ {
+  "name": "Review round 1: Approve's headline counted again",
+  "file": "stmt/owner.js",
+  "find": "approve:'Rows to approve',",
+  "replace": "approve:'2 rows to approve',"
+ },
+ {
+  "name": "Review round 1: a purchases failure takes the part's name",
+  "file": "stmt/owner.js",
+  "find": "(list.length||own?status.textContent+(own?'. ':' '):'')+lotsFail",
+  "replace": "(list.length?status.textContent+' ':'')+lotsFail"
+ },
+ {
+  "name": "Review round 1: an order opened keeps the answer",
+  "file": "stmt/owner.js",
+  "find": "    if(ordSaidDrop()) paintOrdStatus();\n",
+  "replace": ""
+ },
+ {
+  "name": "Review round 1: a purchases failure leaves the kept answer",
+  "file": "stmt/owner.js",
+  "find": "if(lotsFail) ordSaidDrop(); ",
+  "replace": ""
+ },
+ {
+  "name": "Review round 1: a fresh read keeps the mark",
+  "file": "stmt/owner.js",
+  "find": "if(status){ status.textContent='Reading.'; status.removeAttribute('data-said'); }",
+  "replace": "if(status){ status.textContent='Reading.'; }"
+ },
+ {
+  "name": "M1b find field: the row no longer wraps its filter",
+  "file": "stmt/statement-css.js",
+  "find": ".afind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); }",
+  "replace": ".afind { display: flex; align-items: center; gap: var(--amb-space-2); }"
+ },
+ {
+  "name": "M1b find field: the field's basis is 12rem again",
+  "file": "stmt/statement-css.js",
+  "find": ".afind > .amb-search { flex: 1 1 8rem; min-width: 0; }",
+  "replace": ".afind > .amb-search { flex: 1 1 12rem; min-width: 0; }"
+ }
+]

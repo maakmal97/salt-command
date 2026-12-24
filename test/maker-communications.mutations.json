@@ -1,0 +1,26 @@
+[
+  {
+    "name": "the unsent line draws none of its words",
+    "file": "stmt/owner.js",
+    "find": "var words=draft.storageError?'An unsent reply that cannot be opened':sealed?'Your reply, sealed on this phone':quietOne?'No reply needed':String(draft.pending.message||'');",
+    "replace": "var words='';"
+  },
+  {
+    "name": "the unsent line offers its menu while it is sending",
+    "file": "stmt/owner.js",
+    "find": "        if(sending) return b;\n",
+    "replace": ""
+  },
+  {
+    "name": "the unsent line says Sent, not Not sent",
+    "file": "stmt/owner.js",
+    "find": "meta.appendChild(el('span','amb-msg__state',sending?'Sending':'Not sent'));",
+    "replace": "meta.appendChild(el('span','amb-msg__state',sending?'Sending':'Sent'));"
+  },
+  {
+    "name": "the sealed unsent line offers Send again, not Open",
+    "file": "stmt/owner.js",
+    "find": "var go=actOn(menuRowOf(sealed?'lock':'send',sealed?'Open':'Send again')",
+    "replace": "var go=actOn(menuRowOf('send','Send again')"
+  }
+]

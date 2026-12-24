@@ -1,0 +1,4 @@
+[
+ {"name":"Update deploys with no gate","file":"tools/update.mjs","find":"else if (sh(\"node\", [\"tools/gate.mjs\"]).code !== 0) { fail(\"the gate failed: nothing deploys\"); process.exit(1); }\n","replace":"\n"},
+ {"name":"a failed gate does not stop Update","file":"tools/update.mjs","find":"{ fail(\"the gate failed: nothing deploys\"); process.exit(1); }","replace":"{ fail(\"the gate failed: nothing deploys\"); }"}
+]

@@ -1,0 +1,512 @@
+[
+ {
+  "name": "P1 a gift counted",
+  "file": "engine/position.mjs",
+  "find": "&&!s.rebate&&!s.goodwill&&!s.rewardOf",
+  "replace": "&&!s.rebate&&!s.rewardOf"
+ },
+ {
+  "name": "P1 a rebate counted",
+  "file": "engine/position.mjs",
+  "find": "&&!s.rebate&&!s.goodwill&&!s.rewardOf",
+  "replace": "&&!s.goodwill&&!s.rewardOf"
+ },
+ {
+  "name": "P1 a reward counted",
+  "file": "engine/position.mjs",
+  "find": "&&!s.rebate&&!s.goodwill&&!s.rewardOf",
+  "replace": "&&!s.rebate&&!s.goodwill"
+ },
+ {
+  "name": "P1 a one-off counted",
+  "file": "engine/position.mjs",
+  "find": "      &&!s.oneOff&&!(+s.coverUnits>0)&&",
+  "replace": "      &&!(+s.coverUnits>0)&&"
+ },
+ {
+  "name": "P1 a covered unit counted",
+  "file": "engine/position.mjs",
+  "find": "      &&!s.oneOff&&!(+s.coverUnits>0)&&",
+  "replace": "      &&!s.oneOff&&"
+ },
+ {
+  "name": "P1 a cancelled row counted",
+  "file": "engine/position.mjs",
+  "find": "&&!(+s.coverUnits>0)&&txStat(s).order!=='Cancelled')",
+  "replace": "&&!(+s.coverUnits>0))"
+ },
+ {
+  "name": "P1 the resale account read too",
+  "file": "engine/position.mjs",
+  "find": "&&s.customer===code&&s.date&&s.total>0",
+  "replace": "&&ownerCode(s.customer)===code&&s.date&&s.total>0"
+ },
+ {
+  "name": "P1 an order under 50 a unit read",
+  "file": "engine/position.mjs",
+  "find": "read=rows.filter(r=>r.level>=least);",
+  "replace": "read=rows;"
+ },
+ {
+  "name": "P1 the highest read off one still owed",
+  "file": "engine/position.mjs",
+  "find": "read.filter(r=>r.full).reduce",
+  "replace": "read.reduce"
+ },
+ {
+  "name": "P1 the first of equals, not the newest",
+  "file": "engine/position.mjs",
+  "find": "!m||r.level>=m.level?r:m",
+  "replace": "!m||r.level>m.level?r:m"
+ },
+ {
+  "name": "P1 the oldest order read",
+  "file": "engine/position.mjs",
+  "find": "last:out(read[read.length-1])",
+  "replace": "last:out(read[0])"
+ },
+ {
+  "name": "P2 the highest names the tier",
+  "file": "src/maker-inputs.js",
+  "find": "tierNear(at.rule, r.last.level).k",
+  "replace": "tierNear(at.rule, (r.top || r.last).level).k"
+ },
+ {
+  "name": "P2 one whose orders read as no price given a start",
+  "file": "src/maker-inputs.js",
+  "find": ": r.orders ? null : c.startsWith",
+  "replace": ": c.startsWith"
+ },
+ {
+  "name": "P3 lowest first",
+  "file": "src/maker-inputs.js",
+  "find": ".sort((a, b) => b.one - a.one);",
+  "replace": ".sort((a, b) => a.one - b.one);"
+ },
+ {
+  "name": "P3 a partner listed",
+  "file": "src/maker-inputs.js",
+  "find": " && !(book.state.partners || []).includes(id);",
+  "replace": ";"
+ },
+ {
+  "name": "P3 a resale account listed",
+  "file": "src/maker-inputs.js",
+  "find": "!POSITION_ENGINE.isBucket(id) && ",
+  "replace": ""
+ },
+ {
+  "name": "P3 a code twice on the roster twice on the list",
+  "file": "src/maker-inputs.js",
+  "find": "all.indexOf(c) === i && placeable",
+  "replace": "placeable"
+ },
+ {
+  "name": "P3 a supplier by purchase not seen",
+  "file": "src/maker-inputs.js",
+  "find": "c.startsWith(\"S\") || sold.has(c)",
+  "replace": "c.startsWith(\"S\")"
+ },
+ {
+  "name": "P3 a supplier by code not seen",
+  "file": "src/maker-inputs.js",
+  "find": "c.startsWith(\"S\") || sold.has(c)",
+  "replace": "sold.has(c)"
+ },
+ {
+  "name": "P3 the price now at the Median for all",
+  "file": "src/maker-inputs.js",
+  "find": "pay = now(mark);",
+  "replace": "pay = now(0);"
+ },
+ {
+  "name": "P3 the one they are on not said",
+  "file": "src/maker-inputs.js",
+  "find": "...(on ? { on: on.k } : {}), ...(waiting",
+  "replace": "...(waiting"
+ },
+ {
+  "name": "P3 the prices at each size left out",
+  "file": "src/maker-inputs.js",
+  "find": "p: sizes.map((q) => quote(q, d)) });",
+  "replace": "p: [] });"
+ },
+ {
+  "name": "P3 a lot of another book makes a supplier",
+  "file": "src/maker-inputs.js",
+  "find": "(p.product || \"salt\") === \"salt\" && !p.cancelled).map((p) => POSITION_ENGINE.ownerCode(p.supplier))",
+  "replace": "!p.cancelled).map((p) => POSITION_ENGINE.ownerCode(p.supplier))"
+ },
+ {
+  "name": "P3 a cancelled lot makes a supplier",
+  "file": "src/maker-inputs.js",
+  "find": "=== \"salt\" && !p.cancelled).map((p) => POSITION_ENGINE.ownerCode(p.supplier))",
+  "replace": "=== \"salt\").map((p) => POSITION_ENGINE.ownerCode(p.supplier))"
+ },
+ {
+  "name": "P3 who waits not said",
+  "file": "src/maker-inputs.js",
+  "find": "...(waiting.has(c) ? { waiting: true } : {}) };\n  });\n  return { unit: PRICING_ENGINE.unitOf(at.rule), base",
+  "replace": "};\n  });\n  return { unit: PRICING_ENGINE.unitOf(at.rule), base"
+ },
+ {
+  "name": "P3 how low left at the price held",
+  "file": "src/maker-inputs.js",
+  "find": "goP: sizes.map((q) => low(q, t.k))",
+  "replace": "goP: sizes.map((q) => quote(q, t.k))"
+ },
+ {
+  "name": "P3 the lot not the unsold ones",
+  "file": "src/maker-inputs.js",
+  "find": "lot = +PRICING_ENGINE.tierLot(K).toFixed(2);",
+  "replace": "lot = T.lot;"
+ },
+ {
+  "name": "P4 a placing list sent to Align",
+  "file": "src/maker-inputs.js",
+  "find": " ? makerPlace : makerAlign)(body, book, pending);",
+  "replace": " ? makerAlign : makerAlign)(body, book, pending);"
+ },
+ {
+  "name": "P4 a move said by its key",
+  "file": "src/drafter.js",
+  "find": "moves from ${named(was, p)} to ${named(t, p)}.",
+  "replace": "moves from ${say(was)} to ${say(t)}."
+ },
+ {
+  "name": "P4 the reasoning says the key",
+  "file": "src/drafter.js",
+  "find": "name(p) + \" \" + named(row.tiers[c][p], p)",
+  "replace": "name(p) + \" \" + say(row.tiers[c][p])"
+ },
+ {
+  "name": "P5 the unit not read",
+  "file": "src/maker-inputs.js",
+  "find": "  if (!PRICING_ENGINE.unitOk(at.rule, body.unit)) return { error: OLD_UNIT };\n  const waiting = tierWaiting(pending, \"salt\", body.at, book.booked), tiers = {};\n  for (const c of codes) {\n    if (!placeable",
+  "replace": "  const waiting = tierWaiting(pending, \"salt\", body.at, book.booked), tiers = {};\n  for (const c of codes) {\n    if (!placeable"
+ },
+ {
+  "name": "P5 no ceiling on the list",
+  "file": "src/maker-inputs.js",
+  "find": "codes.length > PLACE_MOST",
+  "replace": "codes.length > 9999"
+ },
+ {
+  "name": "P5 a second book let through",
+  "file": "src/maker-inputs.js",
+  "find": "object(sent) && Object.keys(sent).length === 1 ? PRICING_ENGINE.tierAt",
+  "replace": "object(sent) ? PRICING_ENGINE.tierAt"
+ },
+ {
+  "name": "P5 one already waiting let through",
+  "file": "src/maker-inputs.js",
+  "find": "    if (waiting.has(c)) return { error: c + \"'s price is already",
+  "replace": "    if (false) return { error: c + \"'s price is already"
+ },
+ {
+  "name": "P5 anything on the roster placed",
+  "file": "src/maker-inputs.js",
+  "find": "if (!placeable(book, c)) return { error: \"Choose customers",
+  "replace": "if (!code(c, book.state.roster || [])) return { error: \"Choose customers"
+ },
+ {
+  "name": "P6 every list taken as a placing",
+  "file": "src/maker-inputs.js",
+  "find": ".some((v) => typeof v === \"string\"))",
+  "replace": ".some((v) => v !== undefined))"
+ },
+ {
+  "name": "P7 the phone refuses to keep 150",
+  "file": "engine/position.mjs",
+  "find": "'rm140','rm150'];",
+  "replace": "'rm140'];"
+ },
+ {
+  "name": "S1 every row opens on Leave as is",
+  "file": "stmt/owner.js",
+  "find": "plcPick[r.code]:r.on||r.to||''; };",
+  "replace": "plcPick[r.code]:r.on||''; };"
+ },
+ {
+  "name": "S1 how low not shown",
+  "file": "stmt/owner.js",
+  "find": "var line=sRead(t.name+', +'+t.over,rmShort(t.go));",
+  "replace": "var line=sRead(t.name+', +'+t.over,rmShort(t.one));"
+ },
+ {
+  "name": "S1 one with no price read left out",
+  "file": "stmt/owner.js",
+  "find": "    part('No price read',open.filter(function(r){ return !r.on&&!r.to; }),'none');\n",
+  "replace": ""
+ },
+ {
+  "name": "S2 the count never moves",
+  "file": "stmt/owner.js",
+  "find": "plcWas[r.code]=stood(r); plcSaid=''; paint(); });",
+  "replace": "plcWas[r.code]=stood(r); plcSaid=''; });"
+ },
+ {
+  "name": "S2 one already on their choice sent again",
+  "file": "stmt/owner.js",
+  "find": "return k&&k!==r.on; }); };",
+  "replace": "return k; }); };"
+ },
+ {
+  "name": "S3 a refusal's words lost",
+  "file": "stmt/owner.js",
+  "find": "o.say(String(error&&(error.message===REFUSAL_GENERAL&&error.raw?noBook(noAddId(String(error.raw))):error.message)||''));",
+  "replace": ""
+ },
+ {
+  "name": "S3 a kept list drawn afresh",
+  "file": "stmt/owner.js",
+  "find": "held.body.tiers&&typeof held.body.tiers==='object'){ body=held.body; again=true; }\n      else{\n        var tiers=o.tiers();",
+  "replace": "held.body.tiers&&false){ body=held.body; again=true; }\n      else{\n        var tiers=o.tiers();"
+ },
+ {
+  "name": "S4 Align drawn with nothing in it",
+  "file": "stmt/owner.js",
+  "find": "if(!al||!Array.isArray(al.rows)||!al.rows.length) return;",
+  "replace": "if(!al||!Array.isArray(al.rows)) return;"
+ },
+ {
+  "name": "S5 Approve says the key as a %",
+  "file": "stmt/owner.js",
+  "find": "typeof v==='string'?plcName(v):pctWord",
+  "replace": "pctWord"
+ },
+ {
+  "name": "S6 the slider kept on salt",
+  "file": "stmt/owner.js",
+  "find": "if(five&&st.book==='salt'){ placePart(s, code, cat, st); return s; }",
+  "replace": ""
+ },
+ {
+  "name": "S6 the prices do not follow the choice",
+  "file": "stmt/owner.js",
+  "find": "      name(); paint();\n    });\n    name(); s.appendChild(acts);\n  }\n  function pctSection",
+  "replace": "      name();\n    });\n    name(); s.appendChild(acts);\n  }\n  function pctSection"
+ },
+ {
+  "name": "S6 what they pay now read from the choice",
+  "file": "stmt/owner.js",
+  "find": "tr.appendChild(el('td','is-num',rmShort(me.p[i])));",
+  "replace": "tr.appendChild(el('td','is-num',rmShort((t||me).p[i])));"
+ },
+ {
+  "name": "S6 the button keeps its first name",
+  "file": "stmt/owner.js",
+  "find": "      name(); paint();\n    });\n    name(); s.appendChild(acts);\n  }\n  function pctSection",
+  "replace": "      paint();\n    });\n    name(); s.appendChild(acts);\n  }\n  function pctSection"
+ },
+ {
+  "name": "S6 Send posts the one they read as",
+  "file": "stmt/owner.js",
+  "find": "one.salt=st.place; tiers[code]=one;",
+  "replace": "one.salt=me.to; tiers[code]=one;"
+ },
+ {
+  "name": "S6 can go to does not follow the choice",
+  "file": "stmt/owner.js",
+  "find": "at=t||stand(), set=",
+  "replace": "at=of(me.on||me.to), set="
+ },
+ {
+  "name": "S6 can go to is the price",
+  "file": "stmt/owner.js",
+  "find": "el('td','is-num apct__low',rmShort(at.goP[i]))",
+  "replace": "el('td','is-num apct__low',rmShort(at.p[i]))"
+ },
+ {
+  "name": "S6 the last order not said",
+  "file": "stmt/owner.js",
+  "find": "    if(me.last) g.add(aLine('Last priced order'",
+  "replace": "    if(false) g.add(aLine('Last priced order'"
+ },
+ {
+  "name": "S7 a waiting one still sends",
+  "file": "stmt/owner.js",
+  "find": "if(me.waiting){ g.foot('A change of theirs waits",
+  "replace": "if(false){ g.foot('A change of theirs waits"
+ },
+ {
+  "name": "S7 a supplier's page without it",
+  "file": "stmt/owner.js",
+  "find": "    else if(!partner&&placeOn(cat,code)) box.appendChild(pctSection(a, cat, ['salt'], false));",
+  "replace": "    else if(false) box.appendChild(pctSection(a, cat, ['salt'], false));"
+ },
+ {
+  "name": "S7 the dropdown on oil too",
+  "file": "stmt/owner.js",
+  "find": "if(five&&st.book==='salt'){",
+  "replace": "if(five){"
+ },
+ {
+  "name": "S7 opened on what they read as, not what they are on",
+  "file": "stmt/owner.js",
+  "find": "st.place=me.on||me.to||''; }",
+  "replace": "st.place=me.to||''; }"
+ },
+ {
+  "name": "S7 a send of the price they are on",
+  "file": "stmt/owner.js",
+  "find": "sendB.disabled=!st.place||st.place===me.on; };",
+  "replace": "sendB.disabled=!st.place; };"
+ },
+ {
+  "name": "S7 a send with no price chosen",
+  "file": "stmt/owner.js",
+  "find": "if(!st.place){ var none=el('option',null,'Choose a price'); none.value=''; sel.appendChild(none); }",
+  "replace": ""
+ },
+ {
+  "name": "S8 a Send never answered does not hold the choice",
+  "file": "stmt/owner.js",
+  "find": "return k&&k!==me.on&&of(k)?k:null; };",
+  "replace": "return null; };"
+ },
+ {
+  "name": "S8 the held choice is not said",
+  "file": "stmt/owner.js",
+  "find": "answer.textContent='The last Send, '+plcName(k)+', is not answered yet. Send it again or discard it first.';",
+  "replace": ""
+ },
+ {
+  "name": "S8 the account is not read again after a Send",
+  "file": "stmt/owner.js",
+  "find": "sent=st.place; partyRead=null; }",
+  "replace": "sent=st.place; }"
+ },
+ {
+  "name": "S8 a price entry headed Their %",
+  "file": "stmt/owner.js",
+  "find": "return typeof (p.tiers[c]||{}).salt==='string'; })) return 'Their price';",
+  "replace": "return false; })) return 'Their price';"
+ },
+ {
+  "name": "S8 every % entry headed Their price",
+  "file": "stmt/owner.js",
+  "find": "return typeof (p.tiers[c]||{}).salt==='string'; })) return 'Their price';",
+  "replace": "return true; })) return 'Their price';"
+ },
+ {
+  "name": "S8 an old choice outlives a price that moved",
+  "file": "stmt/owner.js",
+  "find": "if(st.was!==was||(st.place&&!of(st.place)))",
+  "replace": "if(st.place==null||(st.place&&!of(st.place)))"
+ },
+ {
+  "name": "S8 an unsent choice lost when the account is opened again",
+  "file": "stmt/owner.js",
+  "find": "if(st.was!==was||(st.place&&!of(st.place)))",
+  "replace": "if(true)"
+ },
+ {
+  "name": "S9 an entry discarded elsewhere is still sent by the open page",
+  "file": "stmt/owner.js",
+  "find": "if(pending&&pending.path.indexOf('/all/maker/inputs/')===0&&!makerSaved(pending.path)){",
+  "replace": "if(false){"
+ },
+ {
+  "name": "S9 a second tap after a Send says nothing",
+  "file": "stmt/owner.js",
+  "find": "if(st.place===sent){ answer.textContent=said; return; }",
+  "replace": "if(st.place===sent) return;"
+ },
+ {
+  "name": "S9 a second tap after a Send sends again",
+  "file": "stmt/owner.js",
+  "find": "if(st.place===sent){ answer.textContent=said; return; }",
+  "replace": ""
+ },
+ {
+  "name": "S9 a kept Send stamped afresh when the account is opened again",
+  "file": "stmt/owner.js",
+  "find": "var body=keptOn()?kept():null, n=",
+  "replace": "var body=null, n="
+ },
+ {
+  "name": "S9 the list it came in is not said",
+  "file": "stmt/owner.js",
+  "find": "answer.textContent=n>1?'Sent the list",
+  "replace": "answer.textContent=false?'Sent the list"
+ },
+ {
+  "name": "S9 one in force already stays kept",
+  "file": "stmt/owner.js",
+  "find": "if(me.on&&kept()&&kept().tiers[code].salt===me.on&&Object.keys(kept().tiers).length===1) makerClear(path);",
+  "replace": ""
+ },
+ {
+  "name": "S9 a list with others on it let go because one is in force",
+  "file": "stmt/owner.js",
+  "find": "===me.on&&Object.keys(kept().tiers).length===1) makerClear(path);",
+  "replace": "===me.on) makerClear(path);"
+ },
+ {
+  "name": "S10 a pick outlives the price it was made against",
+  "file": "stmt/owner.js",
+  "find": "return r.code===c&&stood(r)===plcWas[c]; })",
+  "replace": "return r.code===c; })"
+ },
+ {
+  "name": "S10 every pick dropped when the list is read again",
+  "file": "stmt/owner.js",
+  "find": "return r.code===c&&stood(r)===plcWas[c]; })",
+  "replace": "return false; })"
+ },
+ {
+  "name": "S10 a kept prices list said as a %",
+  "file": "stmt/owner.js",
+  "find": "typeof g.tiers[c].salt==='string'; })?'Their price changes'",
+  "replace": "false; })?'Their price changes'"
+ },
+ {
+  "name": "S10 a tick cleared by another list",
+  "file": "stmt/owner.js",
+  "find": "if(now[c]&&now[c].salt===g.tiers[c].salt) o.gone(c);",
+  "replace": "o.gone(c);"
+ },
+ {
+  "name": "S11 a lot over 60 not said on the list",
+  "file": "stmt/owner.js",
+  "find": "if(+pl.lot>+pl.base+0.004){ var over",
+  "replace": "if(false){ var over"
+ },
+ {
+  "name": "S11 a lot over 60 not said on the account",
+  "file": "stmt/owner.js",
+  "find": "if(+pl.lot>+pl.base+0.004) return 'Your unsold lots now",
+  "replace": "if(false) return 'Your unsold lots now"
+ },
+ {
+  "name": "S11 a sum that is no step offered",
+  "file": "stmt/owner.js",
+  "find": "+r.top.level>=up.one-5?",
+  "replace": "+r.top.level>at.one?"
+ },
+ {
+  "name": "S11 two steps up offered",
+  "file": "stmt/owner.js",
+  "find": ".sort(function(a,b){ return a.over-b.over; })[0]; if(!up)",
+  "replace": ".sort(function(a,b){ return b.over-a.over; })[0]; if(!up)"
+ },
+ {
+  "name": "S1 the count's more and less swapped",
+  "file": "stmt/owner.js",
+  "find": "return up?t.one>+r.now+0.004:t.one<+r.now-0.004;",
+  "replace": "return up?t.one<+r.now-0.004:t.one>+r.now+0.004;"
+ },
+ {
+  "name": "S2 the count read against the price picked at first",
+  "file": "stmt/owner.js",
+  "find": "var k=pick(r), t=pl.list.filter",
+  "replace": "var k=r.to||pick(r), t=pl.list.filter"
+ },
+ {
+  "name": "S1 who each is for not said",
+  "file": "stmt/owner.js",
+  "find": "line.firstChild.appendChild(el('span','amb-setting__sub',t.who));",
+  "replace": ""
+ }
+]

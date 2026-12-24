@@ -1,0 +1,157 @@
+[
+ {
+  "name": "a: the data home's default is the retired folder again",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"Projects\", \"Personal\", \"Commerce\", \"Per-Crm01_Salt Business\", \"10_Data\");"
+ },
+ {
+  "name": "b: a laptop with no directory is let through, as before",
+  "file": "tools/book.mjs",
+  "find": "offLaptop(env) ? \"skip\" : \"refuse\")",
+  "replace": "offLaptop(env) ? \"skip\" : \"skip\")"
+ },
+ {
+  "name": "b: the gate prints the refusal and opens the master all the same",
+  "file": "tools/ledger.mjs",
+  "find": "if (NAME_SCAN === \"refuse\") { console.log(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": "if (NAME_SCAN === \"refuse\") console.log(nameScanRefusal(DATA_DIR).join(\"\\n\"));"
+ },
+ {
+  "name": "c: CI is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": "[\"CI\", \"GITHUB_ACTIONS\", \"WORKERS_CI\", \"CLAUDE_CODE_REMOTE\"].some(",
+  "replace": "[\"GITHUB_ACTIONS\", \"WORKERS_CI\", \"CLAUDE_CODE_REMOTE\"].some("
+ },
+ {
+  "name": "d: GitHub Actions is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": "\"CI\", \"GITHUB_ACTIONS\", \"WORKERS_CI\"",
+  "replace": "\"CI\", \"WORKERS_CI\""
+ },
+ {
+  "name": "d: Workers Builds is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": "\"WORKERS_CI\", \"CLAUDE_CODE_REMOTE\"]",
+  "replace": "\"CLAUDE_CODE_REMOTE\"]"
+ },
+ {
+  "name": "d: a cloud session is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": ", \"CLAUDE_CODE_REMOTE\"].some(",
+  "replace": "].some("
+ },
+ {
+  "name": "d: the directory is not scanned where it is, off the laptop",
+  "file": "tools/book.mjs",
+  "find": "(exists ? \"scan\" : offLaptop(env)",
+  "replace": "(exists && !offLaptop(env) ? \"scan\" : offLaptop(env)"
+ },
+ {
+  "name": "d: the refusal does not name the folder it looked in",
+  "file": "tools/book.mjs",
+  "find": "`REFUSED: salt_bio.json is not in the data home, ${dir}, so the name check cannot run",
+  "replace": "`REFUSED: salt_bio.json is not in the data home, so the name check cannot run"
+ },
+ {
+  "name": "e: a failed drain is only a warning",
+  "file": "tools/preflight.mjs",
+  "find": "return { level: \"fail\", stop: true, text: \"the drain failed (exit \"",
+  "replace": "return { level: \"fail\", stop: false, text: \"the drain failed (exit \""
+ },
+ {
+  "name": "e: the drain's stop does not name the data home",
+  "file": "tools/preflight.mjs",
+  "find": "so the phone's entries are not on disk in the data home, \" + dir + \".\\n\"",
+  "replace": "so the phone's entries are not on disk.\\n\""
+ },
+ {
+  "name": "e: a skipped drain reads as a failed one",
+  "file": "tools/preflight.mjs",
+  "find": "if (noDrain || dry) return { level: \"skip\"",
+  "replace": "if (dry) return { level: \"skip\""
+ },
+ {
+  "name": "e: update.mjs prints the drain's stop and builds on",
+  "file": "tools/update.mjs",
+  "find": "if (v.stop) { fail(v.text); process.exit(1); }",
+  "replace": "if (v.stop) { fail(v.text); }"
+ },
+ {
+  "name": "e: an unreadable queue file is only a warning on a real run",
+  "file": "tools/preflight.mjs",
+  "find": "return dry ? { level: \"warn\", stop: false, text }",
+  "replace": "return true ? { level: \"warn\", stop: false, text }"
+ },
+ {
+  "name": "e: update.mjs prints the queue's stop and reads on",
+  "file": "tools/update.mjs",
+  "find": "if (qv.stop) { fail(qv.text); process.exit(1); }",
+  "replace": "if (qv.stop) { fail(qv.text); }"
+ },
+ {
+  "name": "g: the backup key's checks make the data home",
+  "file": "tools/backup-key.mjs",
+  "find": "if (!existsSync(dir)) return noDataHome(dir);",
+  "replace": "process.getBuiltinModule(\"node:fs\").mkdirSync(dir, { recursive: true });"
+ },
+ {
+  "name": "g: the backup key tool makes the data home",
+  "file": "tools/backup-key.mjs",
+  "find": "if (!existsSync(dir)) { console.error(noDataHome(dir).join(\"\\n\")); process.exit(1); }",
+  "replace": "process.getBuiltinModule(\"node:fs\").mkdirSync(dir, { recursive: true });"
+ },
+ {
+  "name": "g: the slip key's seed makes the data home",
+  "file": "tools/seed-vault.mjs",
+  "find": "&& !existsSync(DATA)) { console.error(noDataHome(DATA).join(\"\\n\")); process.exit(2); }",
+  "replace": "&& !existsSync(DATA)) mkdirSync(DATA, { recursive: true });"
+ },
+ {
+  "name": "g: the flip's way back makes the data home",
+  "file": "tools/flip.mjs",
+  "find": "writeFile: (f, text) => { if (!existsSync(dirname(f))) throw new Error(noDataHome(dirname(f)).join(\" \")); writeFileSync(f, text); },",
+  "replace": "writeFile: (f, text) => { process.getBuiltinModule(\"node:fs\").mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); },"
+ },
+ {
+  "name": "P7a: the project folder is named again",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "export const PROJECT_DIR = join(homedir(), \"Claude\", \"Projects\", \"Personal\", \"Commerce\", \"Per-Crm01_Salt Business\");\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
+ },
+ {
+  "name": "review: the refusal goes back to stderr, which the gate drops",
+  "file": "tools/ledger.mjs",
+  "find": "if (NAME_SCAN === \"refuse\") { console.log(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": "if (NAME_SCAN === \"refuse\") { console.error(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }"
+ },
+ {
+  "name": "review: CI=false marks a machine as off the laptop again",
+  "file": "tools/book.mjs",
+  "find": "typeof v === \"string\" && v !== \"\" && v !== \"0\" && v.toLowerCase() !== \"false\"",
+  "replace": "!!v"
+ },
+ {
+  "name": "review: a directory with no names is let through on the laptop",
+  "file": "tools/ledger.mjs",
+  "find": "if (NAME_SCAN === \"scan\" && !offLaptop() && namesIn(readFileSync(BIO, \"utf8\")) === 0) { console.log(noNamesRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": ""
+ },
+ {
+  "name": "review: a directory that will not parse counts as holding names",
+  "file": "tools/book.mjs",
+  "find": "return Object.keys((j && j.bio) || {}).length; } catch (e) { return 0; } };",
+  "replace": "return Object.keys((j && j.bio) || {}).length; } catch (e) { return 1; } };"
+ },
+ {
+  "name": "review 2: a comment in tools/book.mjs spells a user folder",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "/* it was C:/\u0055sers/someone/Claude/System/Code/Vault/salt */\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
+ },
+ {"name":"e: update.mjs reads the laptop's retired queue file again","file":"tools/update.mjs","find":"const qFiles = [[\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];","replace":"const qFiles = [[\"laptop\", resolve(DATA, \"salt_queue.json\")], [\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];"},
+ {"name":"b: the refusal tells the laptop to set CI=true again","file":"tools/book.mjs","find":"  \"  Never set CI on the laptop to get past this: CI marks a machine that is not the laptop, where the check stands down, since the directory never leaves the laptop.\"];","replace":"  \"  On a machine that is not the laptop, set CI=true: the check stands down there, since the directory never leaves the laptop.\"];"},
+ {"name":"d: the refusal says nothing of CI","file":"tools/book.mjs","find":"  \"  Never set CI on the laptop to get past this: CI marks a machine that is not the laptop, where the check stands down, since the directory never leaves the laptop.\"];","replace":"  \"  (the check runs only where the directory is)\"];"},
+ {"name":"e: update.mjs reads the laptop's retired file again, after the cloud file","file":"tools/update.mjs","find":"const qFiles = [[\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];","replace":"const qFiles = [[\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")], [\"laptop\", resolve(DATA, \"salt_queue.json\")]];"},
+ {"name":"g: --from-queue says nothing to draft with no data home","file":"tools/drafts.mjs","find":"    if (!existsSync(DATA)) { fail(noDataHome(DATA).join(\" \")); return; }\n","replace":""}
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the layer names a panel again (K12, salt-ds's table recipe left the Desk for Ambient's)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": ":root{--panel:var(--amb-surface);}\n*{box-sizing:border-box;}"
+ }
+]

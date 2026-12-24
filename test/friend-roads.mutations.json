@@ -1,0 +1,116 @@
+[
+ {
+  "name": "F1 Accept holds his order for a friend on today, not his day of the sale",
+  "file": "src/orders.js",
+  "find": "  const held = heldFor(book, product, qty, partyOnBook(agreed, code), rowDay);",
+  "replace": "  const held = heldFor(book, product, qty, partyOnBook(agreed, code));"
+ },
+ {
+  "name": "F1 Accept's card quotes today's price, not his day's",
+  "file": "src/orders.js",
+  "find": "    priceFor(book, product, qty, partyOnBook(agreed, code), rowDay));",
+  "replace": "    priceFor(book, product, qty, partyOnBook(agreed, code)));"
+ },
+ {
+  "name": "F1 Accept's reading reads today, not the row's day",
+  "file": "src/orders.js",
+  "find": "unitCost: priced0.cost, day: d.row && d.row.date, med: med0,",
+  "replace": "unitCost: priced0.cost, day: today0, med: med0,"
+ },
+ {
+  "name": "F1 Accept's verdict reads today, not his day of the sale",
+  "file": "src/orders.js",
+  "find": "{ card: card0, today: today0, med: med0, day: rowDay, party: partyOnBook(agreed, code) }",
+  "replace": "{ card: card0, today: today0, med: med0, day: today0, party: partyOnBook(agreed, code) }"
+ },
+ {
+  "name": "F2 the take books his order for a friend to his own account",
+  "file": "src/orders.js",
+  "find": "    const terms = takenTerms(o, off, off.delivery || 0);",
+  "replace": "    const terms = Object.assign(takenTerms(o, off, off.delivery || 0), { forFriend: false });"
+ },
+ {
+  "name": "F2 the take drops the reason his offer was made with",
+  "file": "src/orders.js",
+  "find": "listed: shown.listed !== undefined ? shown.listed : +terms.total }, off.total, mirror, shownWhy(shown));",
+  "replace": "listed: shown.listed !== undefined ? shown.listed : +terms.total }, off.total, mirror, null);"
+ },
+ {
+  "name": "F2 a take on his order for a friend is held to the -100% post, not their friend price (the old lowering)",
+  "file": "src/orders.js",
+  "find": "  const flHeld = held && held.held !== \"friend\" && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;",
+  "replace": "  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;"
+ },
+ {
+  "name": "F2 a take on his order for a friend is held to the Floor and the post, not their friend price",
+  "file": "src/orders.js",
+  "find": "  const flHeld = held && held.held !== \"friend\" && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;",
+  "replace": "  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, held.held === \"friend\" ? { floor: Math.max(bnd.low, held.trueFloor) } : { floor: bnd.low, held: null }) : held;"
+ },
+ {
+  "name": "F3 a Modification's flag reads its row as undated",
+  "file": "src/drafter.js",
+  "find": "const flags = isSale ? flagsFor(entry, synth, book, priced, t.d || null) : [];",
+  "replace": "const flags = isSale ? flagsFor(entry, synth, book, priced) : [];"
+ },
+ {
+  "name": "F3 a Modification's flag reads today, not its row's day",
+  "file": "src/drafter.js",
+  "find": "const flags = isSale ? flagsFor(entry, synth, book, priced, t.d || null) : [];",
+  "replace": "const flags = isSale ? flagsFor(entry, synth, book, priced, klToday()) : [];"
+ },
+ {
+  "name": "F4 restateTap reads an order for a friend with no row on today, not its Accept's day",
+  "file": "engine/stages.mjs",
+  "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
+  "replace": "onRow ? (onRow.date || null) : dayOf(o, at));"
+ },
+ {
+  "name": "F2 a refused take is marked again each time the minute's pass follows it",
+  "file": "src/orders.js",
+  "find": "      if (!saidWaiting(o, why)) await markOrder(env, o.u, id, { sync: { state: \"waiting\", why, at: new Date().toISOString() } });",
+  "replace": "      await markOrder(env, o.u, id, { sync: { state: \"waiting\", why, at: new Date().toISOString() } });"
+ },
+ {
+  "name": "F2 the line standing is compared whole, not as the order book keeps it",
+  "file": "src/orders.js",
+  "find": "o.sync.why === String(why).slice(0, 200)",
+  "replace": "o.sync.why === String(why)"
+ },
+ {
+  "name": "F5 the again road ignores the reason he types where none was kept",
+  "file": "src/orders.js",
+  "find": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));",
+  "replace": "const reasonOfAgain = (again, rej, body) => (again ? { why: keptWhy(rej) } : reasonOf(body));"
+ },
+ {
+  "name": "F5 a typed reason overrides the one the rejected draft kept",
+  "file": "src/orders.js",
+  "find": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));",
+  "replace": "const reasonOfAgain = (again, rej, body) => (body && body.oneOff != null ? reasonOf(body) : again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));"
+ },
+ {
+  "name": "F5 a malformed reason on the again road passes as none",
+  "file": "src/orders.js",
+  "find": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));",
+  "replace": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body).error ? { why: null } : reasonOf(body));"
+ },
+ {
+  "name": "F5 Accept again reads no typed reason, the preview does",
+  "file": "src/orders.js",
+  "find": "  if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };\n  const ro = reasonOfAgain(again, rej, body);",
+  "replace": "  if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };\n  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);"
+ },
+ {
+  "name": "F5 the preview of a row offered again reads no typed reason, Accept does",
+  "file": "src/orders.js",
+  "find": "  if (pr.error) return { ok: false, status: 400, error: pr.error };\n  const ro = reasonOfAgain(again, rej, body);",
+  "replace": "  if (pr.error) return { ok: false, status: 400, error: pr.error };\n  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);"
+ },
+ {
+  "name": "F5 a reason typed on his own row offered again is not read, so the row is not marked",
+  "file": "src/orders.js",
+  "find": "  const typed = price != null ? price : ((ctx && ctx.again && why) || friendUnder ? goods : null);",
+  "replace": "  const typed = price != null ? price : ((ctx && ctx.again && why && partnerResale(book, product, partyOnBook(agreed, code))) || friendUnder ? goods : null);"
+ }
+]

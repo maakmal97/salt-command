@@ -1,0 +1,8 @@
+[
+  {
+    "name": "withdrawal without its device lock lets a second withdrawal on the same device run mid-flight",
+    "file": "src/worker.js",
+    "find": "const token = await acquireDeviceQueueLock(env.SALT_LEDGER, device);",
+    "replace": "const token = \"unlocked\";"
+  }
+]

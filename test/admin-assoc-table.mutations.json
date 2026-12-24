@@ -1,0 +1,398 @@
+[
+ {
+  "name": "a seventh head",
+  "file": "stmt/owner.js",
+  "find": "ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units']",
+  "replace": "ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units','Extra']"
+ },
+ {
+  "name": "the table stands in no room",
+  "file": "stmt/owner.js",
+  "find": "var room=el('div','amb-room'); room.appendChild(table);",
+  "replace": "var room=el('div'); room.appendChild(table);"
+ },
+ {
+  "name": "the lines are not brief",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+  "replace": "var table=el('table','amb-table amb-table--stack amb-table--even atable')"
+ },
+ {
+  "name": "the register is not even",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+  "replace": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')"
+ },
+ {
+  "name": "a table a book",
+  "file": "stmt/owner.js",
+  "find": "wrap.appendChild(assocTable(cards.products));",
+  "replace": "cards.products.forEach(function(p){ wrap.appendChild(assocTable([p])); });"
+ },
+ {
+  "name": "the figures are not right",
+  "file": "stmt/owner.js",
+  "find": "var th=el('th',i>=1&&i<=4?'is-num':null,h);",
+  "replace": "var th=el('th',null,h);"
+ },
+ {
+  "name": "a book has no group row",
+  "file": "stmt/owner.js",
+  "find": "g.appendChild(gh); body.appendChild(g);\n      if(!p.rows.length)",
+  "replace": "g.appendChild(gh);\n      if(!p.rows.length)"
+ },
+ {
+  "name": "how many is not said",
+  "file": "stmt/owner.js",
+  "find": "var said=p.rows.length?p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'';",
+  "replace": "var said='';"
+ },
+ {
+  "name": "no reward is not said",
+  "file": "stmt/owner.js",
+  "find": "(tiered?'':' · no reward on this book')",
+  "replace": "('')"
+ },
+ {
+  "name": "a book nobody is on is counted",
+  "file": "stmt/owner.js",
+  "find": "var said=p.rows.length?p.rows.length",
+  "replace": "var said=true?p.rows.length"
+ },
+ {
+  "name": "the books come in reverse",
+  "file": "stmt/owner.js",
+  "find": "products.forEach(function(p){",
+  "replace": "products.slice().reverse().forEach(function(p){"
+ },
+ {
+  "name": "an empty book says nothing",
+  "file": "stmt/owner.js",
+  "find": "if(!p.rows.length){ var nr=el('tr','amb-table__none')",
+  "replace": "if(false){ var nr=el('tr','amb-table__none')"
+ },
+ {
+  "name": "an empty book says another thing",
+  "file": "stmt/owner.js",
+  "find": "'Nobody on this book yet.'",
+  "replace": "'No one'"
+ },
+ {
+  "name": "the line of an empty book is one cell wide",
+  "file": "stmt/owner.js",
+  "find": "nd.colSpan=ASSOC_HEADS.length;",
+  "replace": ""
+ },
+ {
+  "name": "the code is not the row's title",
+  "file": "stmt/owner.js",
+  "find": "th.setAttribute('scope','row'); th.appendChild(assocCode(r.id,'assoc.open-row'));",
+  "replace": "th.appendChild(assocCode(r.id,'assoc.open-row'));"
+ },
+ {
+  "name": "nothing stands under the code",
+  "file": "stmt/owner.js",
+  "find": "if(marks.length) th.appendChild(el('span','amb-table__sub',marks.join(' · ')));",
+  "replace": ""
+ },
+ {
+  "name": "a founder is not said",
+  "file": "stmt/owner.js",
+  "find": "if(r.founder) marks.push('Founder');",
+  "replace": ""
+ },
+ {
+  "name": "away is not said",
+  "file": "stmt/owner.js",
+  "find": "if(r.departed) marks.push('Away');",
+  "replace": ""
+ },
+ {
+  "name": "the rank returns",
+  "file": "stmt/owner.js",
+  "find": "if(r.stars) marks.push(new Array(r.stars+1).join('★'));",
+  "replace": "if(r.stars) marks.push(new Array(r.stars+1).join('★')); if(r.rank) marks.push('#'+r.rank);"
+ },
+ {
+  "name": "the resales are not counted",
+  "file": "stmt/owner.js",
+  "find": "r.onward?r.onward+(+r.onward===1?' onward sale':' onward sales'):''",
+  "replace": "''"
+ },
+ {
+  "name": "the people are not counted",
+  "file": "stmt/owner.js",
+  "find": "r.referred?r.referred+(+r.referred===1?' person':' people'):''",
+  "replace": "''"
+ },
+ {
+  "name": "the share is not the lead",
+  "file": "stmt/owner.js",
+  "find": "cell(4,'is-num amb-table__lead',",
+  "replace": "cell(4,'is-num',"
+ },
+ {
+  "name": "the held reward is not said",
+  "file": "stmt/owner.js",
+  "find": "left+' left · '+pc+'%'+(w.held?' · held':'')",
+  "replace": "left+' left · '+pc+'%'"
+ },
+ {
+  "name": "an associate who is away is not dimmed",
+  "file": "stmt/owner.js",
+  "find": "var tr=el('tr',r.departed?'off':null)",
+  "replace": "var tr=el('tr',null)"
+ },
+ {
+  "name": "a book with no reward is not folded",
+  "file": "stmt/owner.js",
+  "find": "if(p.rows.length&&!tiered){",
+  "replace": "if(false){"
+ },
+ {
+  "name": "a book with a reward is folded",
+  "file": "stmt/owner.js",
+  "find": "if(p.rows.length&&!tiered){",
+  "replace": "if(p.rows.length){"
+ },
+ {
+  "name": "a book nobody is on is folded",
+  "file": "stmt/owner.js",
+  "find": "if(p.rows.length&&!tiered){",
+  "replace": "if(!tiered){"
+ },
+ {
+  "name": "the toggle names nothing",
+  "file": "stmt/owner.js",
+  "find": "tg.setAttribute('aria-controls',bid);",
+  "replace": ""
+ },
+ {
+  "name": "the folded book has no id",
+  "file": "stmt/owner.js",
+  "find": "body.id=bid; tg.type='button';",
+  "replace": "tg.type='button';"
+ },
+ {
+  "name": "a book starts open",
+  "file": "stmt/owner.js",
+  "find": "ASSOC_OPEN[p.product]?'true':'false'",
+  "replace": "'true'"
+ },
+ {
+  "name": "the old listener restored: the page turns the toggle as well as ambient.js",
+  "file": "stmt/owner.js",
+  "find": "tg.addEventListener('click', function(){ var open=!ASSOC_OPEN[p.product]; if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; setTimeout(function(){ tg.setAttribute('aria-expanded',open?'true':'false'); },0); });",
+  "replace": "tg.addEventListener('click', function(){ var open=tg.getAttribute('aria-expanded')!=='true'; tg.setAttribute('aria-expanded',open?'true':'false'); if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; });"
+ },
+ {
+  "name": "the page never turns the toggle itself",
+  "file": "stmt/owner.js",
+  "find": "setTimeout(function(){ tg.setAttribute('aria-expanded',open?'true':'false'); },0);",
+  "replace": ""
+ },
+ {
+  "name": "an opened book is forgotten",
+  "file": "stmt/owner.js",
+  "find": "if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product];",
+  "replace": ""
+ },
+ {
+  "name": "opening one opens the others",
+  "file": "stmt/owner.js",
+  "find": "if(open) ASSOC_OPEN[p.product]=1;",
+  "replace": "if(open){ ASSOC_OPEN.rice=1; ASSOC_OPEN[p.product]=1; }"
+ },
+ {
+  "name": "a book shut again stays open",
+  "file": "stmt/owner.js",
+  "find": "else delete ASSOC_OPEN[p.product];",
+  "replace": ""
+ },
+ {
+  "name": "an away row is dimmed by opacity again",
+  "file": "stmt/statement-css.js",
+  "find": ".atable tr.off > th, .atable tr.off > td { color: var(--amb-ink-2); }",
+  "replace": ".atable tr.off { opacity: .6; }"
+ },
+ {
+  "name": "the snapshot drops partner from its rows",
+  "file": "tools/book.mjs",
+  "find": "            partner: !!r.partner,",
+  "replace": "            "
+ },
+ {
+  "name": "partner is off the whitelist",
+  "file": "tools/book.mjs",
+  "find": "[\"id\", \"founder\", \"partner\", \"rank\"",
+  "replace": "[\"id\", \"founder\", \"rank\""
+ },
+ {
+  "name": "the Partner mark is dropped",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": ""
+ },
+ {
+  "name": "the Partner mark stands after the stars",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');\n        if(r.stars) marks.push(new Array(r.stars+1).join('★'));",
+  "replace": "if(r.stars) marks.push(new Array(r.stars+1).join('★'));\n        if(r.partner) marks.push('Partner');"
+ },
+ {
+  "name": "every row is marked Partner",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": "marks.push('Partner');"
+ },
+ {
+  "name": "the rows are not ordered by title",
+  "file": "stmt/owner.js",
+  "find": ".sort(function(x, y){ return kind(x[0])-kind(y[0])||x[1]-y[1]; })",
+  "replace": ".sort(function(x, y){ return x[1]-y[1]; })"
+ },
+ {
+  "name": "a partner is ordered below an associate",
+  "file": "stmt/owner.js",
+  "find": "return r.founder?0:r.partner?1:2;",
+  "replace": "return r.founder?0:r.partner?3:2;"
+ },
+ {
+  "name": "the Co-Founder is ordered with the partners",
+  "file": "stmt/owner.js",
+  "find": "return r.founder?0:r.partner?1:2;",
+  "replace": "return r.founder?1:r.partner?1:2;"
+ },
+ {
+  "name": "the account's head carries no Partner",
+  "file": "stmt/owner.js",
+  "find": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));",
+  "replace": "0;"
+ },
+ {
+  "name": "the account's Partner stands first",
+  "file": "stmt/owner.js",
+  "find": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));",
+  "replace": "hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);"
+ },
+ {
+  "name": "every account wears Partner",
+  "file": "stmt/owner.js",
+  "find": "hl=partner&&card?",
+  "replace": "hl=card?"
+ },
+ {
+  "name": "the partner's % line says the Floor",
+  "file": "stmt/owner.js",
+  "find": "pl.add(aLine('Pays their partner price'));",
+  "replace": "pl.add(aLine('Pays the Floor'));"
+ },
+ {
+  "name": "the partner's status foot says the Floor",
+  "file": "stmt/owner.js",
+  "find": "var answer=list.foot('A partner pays their partner price on every book, never under cost.');",
+  "replace": "var answer=list.foot('Pays the Floor on every book.');"
+ },
+ {
+  "name": "the partner's foot says the Floor",
+  "file": "stmt/owner.js",
+  "find": "if(partner||waiting){ list.foot('Pays their partner price on every book, never under cost.'); return s; }",
+  "replace": "if(partner||waiting){ list.foot('Pays the Floor on every book.'); return s; }"
+ },
+ {
+  "name": "Make partner's answer says the Floor",
+  "file": "stmt/owner.js",
+  "find": "answer.textContent='Sent. They pay their partner price once you approve it.';",
+  "replace": "answer.textContent='Sent. They pay the Floor once you approve it.';"
+ },
+ {
+  "name": "the refusal regex takes only the Floor",
+  "file": "stmt/owner.js",
+  "find": "is under (the floor|their partner price|their friend price) of ",
+  "replace": "is under (the floor) of "
+ },
+ {
+  "name": "a partner refusal reads as the Floor",
+  "file": "stmt/owner.js",
+  "find": "(floor[2]==='the floor'?'the Floor':floor[2]==='their friend price'?'their friend price':'their partner price')",
+  "replace": "'the Floor'"
+ },
+ {
+  "name": "the Approve ask misses their partner price",
+  "file": "stmt/owner.js",
+  "find": "/under the floor|under their partner price|under their friend price|loses money/i",
+  "replace": "/under the floor|loses money/i"
+ },
+ {
+  "name": "the Median chip is dropped",
+  "file": "stmt/owner.js",
+  "find": "o.under?chip('mist','Under the Median, not counted'):o.reaches?",
+  "replace": "o.reaches?"
+ },
+ {
+  "name": "the Median chip reads after the paid state",
+  "file": "stmt/owner.js",
+  "find": "box.appendChild(o.under?chip('mist','Under the Median, not counted'):o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):chip('mist',rm(o.short)+' short'));",
+  "replace": "box.appendChild(o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):o.under?chip('mist','Under the Median, not counted'):chip('mist',rm(o.short)+' short'));"
+ },
+ {
+  "name": "every paid order reads under the Median",
+  "file": "stmt/owner.js",
+  "find": "o.under?chip('mist','Under the Median, not counted')",
+  "replace": "(o.under||o.paid)?chip('mist','Under the Median, not counted')"
+ },
+ {
+  "name": "the head's mark has no guard against a second draw",
+  "file": "stmt/owner.js",
+  "find": "if(hl&&!hl.querySelector('.ahead__partner'))",
+  "replace": "if(hl)"
+ },
+ {
+  "name": "a catalog with no card marks the first head in the page",
+  "file": "stmt/owner.js",
+  "find": "var card=box.closest&&box.closest('.oacct'),",
+  "replace": "var card=box.closest&&(box.closest('.oacct')||document),"
+ },
+ {
+  "name": "the Median note stays the unit's",
+  "file": "stmt/owner.js",
+  "find": "o.under?(o.friend?'A partner’s order for a friend counts at or over the day’s Median.':'A partner’s order counts only over the day’s Median.'):'Margin past '",
+  "replace": "'Margin past '"
+ },
+ {
+  "name": "a partner's rank is drawn",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": "if(r.partner) marks.push('Partner #'+r.rank);"
+ },
+ {
+  "name": "the owner's script travels on every page",
+  "file": "stmt/page.js",
+  "find": "(owner ? String(GEO_ENGINE.haversineKm)",
+  "replace": "(true ? String(GEO_ENGINE.haversineKm)"
+ },
+ {
+  "name": "the Desk words a partner's refusal otherwise",
+  "file": "engine/stages.mjs",
+  "find": "(heldWords(fl.held) || \"the floor\") + \" of \" + rm(fl.floor)",
+  "replace": "(heldWords(fl.held) ? \"the partner floor\" : \"the floor\") + \" of \" + rm(fl.floor)"
+ },
+ {
+  "name": "the drafter words a partner's flag otherwise",
+  "file": "src/drafter.js",
+  "find": "under their partner price of ${round(fl.floor)}",
+  "replace": "below their partner price of ${round(fl.floor)}"
+ },
+ {
+  "name": "Part 13: the group row names its book in plain words again",
+  "file": "stmt/owner.js",
+  "find": "w.appendChild(nBook(p.product));",
+  "replace": "n.appendChild(document.createTextNode(p.product.charAt(0).toUpperCase()+p.product.slice(1)));"
+ },
+ {
+  "name": "Part 13, review round 1: the chip and its words unwrapped",
+  "file": "stmt/owner.js",
+  "find": "var w=el('span','abookhead'); w.appendChild(nBook(p.product)); if(said) w.appendChild(document.createTextNode(' · '+said)); n.appendChild(w); return n;",
+  "replace": "var w=n; w.appendChild(nBook(p.product)); if(said) w.appendChild(document.createTextNode(' · '+said)); return n;"
+ }
+]

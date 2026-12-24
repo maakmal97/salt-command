@@ -1,0 +1,182 @@
+[
+ {
+  "name": "Open reads only the bare word Open",
+  "file": "src/maker-inputs.js",
+  "find": "r.stage.startsWith(\"Open\")",
+  "replace": "r.stage === \"Open\""
+ },
+ {
+  "name": "Pending takes every order not completed",
+  "file": "src/maker-inputs.js",
+  "find": "r.stage === \"Pending\"",
+  "replace": "r.stage !== \"Completed\""
+ },
+ {
+  "name": "the latest are ten, not twenty",
+  "file": "src/maker-inputs.js",
+  "find": "recent = 20",
+  "replace": "recent = 10"
+ },
+ {
+  "name": "the latest run oldest first",
+  "file": "src/maker-inputs.js",
+  "find": "a.date < b.date ? 1 : -1",
+  "replace": "a.date < b.date ? -1 : 1"
+ },
+ {
+  "name": "a number's order ids compare as text",
+  "file": "src/maker-inputs.js",
+  "find": "{ numeric: true });\n  rows.sort",
+  "replace": "{ numeric: false });\n  rows.sort"
+ },
+ {
+  "name": "a written-off order still owes",
+  "file": "src/maker-inputs.js",
+  "find": "s.cancelled || s.defaulted ? 0 :",
+  "replace": "s.cancelled ? 0 :"
+ },
+ {
+  "name": "owed forgets the delivery charge",
+  "file": "src/maker-inputs.js",
+  "find": "P.txOwed(s) - P.txPaid(s)",
+  "replace": "(+s.total || 0) - P.txPaid(s)"
+ },
+ {
+  "name": "handed over reads the units ordered",
+  "file": "src/maker-inputs.js",
+  "find": "moved: +(+P.txEffDeliv(s) || 0).toFixed(3)",
+  "replace": "moved: two(s.qty)"
+ },
+ {
+  "name": "a row with no date comes first",
+  "file": "src/maker-inputs.js",
+  "find": "!a.date ? 1 : !b.date ? -1",
+  "replace": "!a.date ? -1 : !b.date ? 1"
+ },
+ {
+  "name": "a row with no id is an order",
+  "file": "src/maker-inputs.js",
+  "find": "s && s.rid && s.customer",
+  "replace": "s && s.customer"
+ },
+ {
+  "name": "the Desk's route is not served",
+  "file": "src/worker.js",
+  "find": " && p !== \"/_internal/maker/ledger\"",
+  "replace": ""
+ },
+ {
+  "name": "the bridge does not let the ledger through",
+  "file": "stmt/maker.js",
+  "find": "    || path === \"/_internal/maker/ledger\" && [\"GET\", \"POST\"].includes(method)\n",
+  "replace": ""
+ },
+ {
+  "name": "the Counter answers the ledger with the offers",
+  "file": "stmt/maker.js",
+  "find": "return { kind: \"ledger\" };",
+  "replace": "return { kind: \"offsets\" };"
+ },
+ {
+  "name": "the Counter lets a PUT read the ledger",
+  "file": "stmt/maker.js",
+  "find": "    if (op.kind === \"ledger\") {\n      if (method !== \"GET\" && method !== \"POST\") return json({ ok: false, error: \"method not allowed\" }, 405);\n",
+  "replace": "    if (op.kind === \"ledger\") {\n"
+ },
+ {
+  "name": "Pending stands before Open",
+  "file": "stmt/owner.js",
+  "find": "var LEDGER_TABLES=[['open','Open orders','No open orders.'],['pending','Pending orders','No pending orders.'],['recent','Latest 20 orders','No orders on the book.']];",
+  "replace": "var LEDGER_TABLES=[['pending','Pending orders','No pending orders.'],['open','Open orders','No open orders.'],['recent','Latest 20 orders','No orders on the book.']];"
+ },
+ {
+  "name": "the ledger shows with every part of Orders",
+  "file": "stmt/page.js",
+  "find": "data-in=\"orders.ledger\"",
+  "replace": "data-in=\"orders\""
+ },
+ {
+  "name": "a part's group row loses its scope",
+  "file": "stmt/owner.js",
+  "find": "gh.setAttribute('scope','rowgroup'); gh.colSpan=LEDGER_COLS.length;",
+  "replace": "gh.colSpan=LEDGER_COLS.length;"
+ },
+ {
+  "name": "a figure in the ledger is a literal colour",
+  "file": "stmt/statement-css.js",
+  "find": ".ledgrp > .amb-section { padding-top: 0; }",
+  "replace": ".ledgrp > .amb-section { padding-top: 0; color: #888888; }"
+ },
+ {
+  "name": "the ledger is never read on entering the part",
+  "file": "stmt/owner.js",
+  "find": "    'orders.ledger':function(){ loadLedger(); },\n",
+  "replace": ""
+ },
+ {
+  "name": "Units and Total swap places",
+  "file": "stmt/owner.js",
+  "find": "['Units','n'],['Total','n']",
+  "replace": "['Total','n'],['Units','n']"
+ },
+ {
+  "name": "handed over drops what was ordered",
+  "file": "stmt/owner.js",
+  "find": "String(+r.moved)+' of '+String(+r.qty)",
+  "replace": "String(+r.moved)"
+ },
+ {
+  "name": "an undated row says nothing",
+  "file": "stmt/owner.js",
+  "find": "cell(1,r.date?fmtWhen(r.date):'Undated')",
+  "replace": "cell(1,r.date?fmtWhen(r.date):'')"
+ },
+ {
+  "name": "a book is drawn as its word",
+  "file": "stmt/owner.js",
+  "find": "book.appendChild(bookChip(r.product));",
+  "replace": "book.textContent=r.product;"
+ },
+ {
+  "name": "goods out is always said",
+  "file": "stmt/owner.js",
+  "find": "if(r.advance>0.009) owed.appendChild",
+  "replace": "if(true) owed.appendChild"
+ },
+ {
+  "name": "an empty part says nothing",
+  "file": "stmt/owner.js",
+  "find": "if(!rows.length){ var nr=el('tr','amb-table__none rnone'), nd=el('td',null,t[2]); nd.colSpan=LEDGER_COLS.length; nr.appendChild(nd); body.appendChild(nr); }",
+  "replace": "if(!rows.length){ }"
+ },
+ {
+  "name": "a failed read is not said",
+  "file": "stmt/owner.js",
+  "find": "try{ j=await refs('/all/maker/ledger'); }catch(error){ refusal(status,error); return; }",
+  "replace": "try{ j=await refs('/all/maker/ledger'); }catch(error){ return; }"
+ },
+ {
+  "name": "a book on Orders is its mark again",
+  "file": "stmt/owner.js",
+  "find": "book.appendChild(bookChip(r.product));",
+  "replace": "book.appendChild(psym(r.product,20));"
+ },
+ {
+  "name": "a cell loses its column's label",
+  "file": "stmt/owner.js",
+  "find": "td.setAttribute('data-label',LEDGER_COLS[i][0]); return td;",
+  "replace": "return td;"
+ },
+ {
+  "name": "the table does not stack",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief ledtable')",
+  "replace": "var table=el('table','amb-table amb-table--brief ledtable')"
+ },
+ {
+  "name": "a table scrolls sideways",
+  "file": "stmt/statement-css.js",
+  "find": ".ledtable td > .amb-chip { justify-self: start; }",
+  "replace": ".ledtable td > .amb-chip { justify-self: start; } .ledgrp .ledtable { overflow-x: auto; }"
+ }
+]

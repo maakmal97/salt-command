@@ -1,0 +1,15 @@
+[
+ { "name": "the drawer is not a sheet", "find": "<dialog id=\"idPanel\" class=\"amb-sheet names\" aria-labelledby=\"idTitle\">", "replace": "<dialog id=\"idPanel\" class=\"names\" aria-labelledby=\"idTitle\">" },
+ { "name": "the drawer is styled inline", "find": "<p class=\"amb-muted\">Read only on this device: a name is filed or changed on Salt Admin.</p>", "replace": "<p class=\"amb-muted\" style=\"margin:0\">Read only on this device: a name is filed or changed on Salt Admin.</p>" },
+ { "name": "the drawer never opens", "find": "    if(idOpen&&!dlg.open){try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}}}", "replace": "    }" },
+ { "name": "Close leaves the key pressed", "find": "  const cbtn=document.getElementById('idClose');if(cbtn)cbtn.onclick=()=>{idOpen=false;renderReveal();};", "replace": "  const cbtn=document.getElementById('idClose');if(cbtn)cbtn.onclick=()=>{renderReveal();};" },
+ { "name": "the passphrase field has no label", "find": "<label class=\"amb-field__label\" for=\"vrpass\">Passphrase</label>", "replace": "" },
+ { "name": "a locked row shows its name", "find": "      : '<div class=\"idcell\">'+av+'<span class=\"amb-muted\">&bull;&bull;&bull;&bull;&bull;&bull;</span></div>';", "replace": "      : '<div class=\"idcell\">'+av+'<span class=\"amb-muted\">'+esc(id)+'</span></div>';" },
+ { "name": "a confirm box comes back (item 4 step E1, the held-name Discard)", "find": "async function wbVaultDiscard(){\n  if(!await deskAsk(", "replace": "async function wbVaultDiscard(){\n  if(!confirm(" },
+ { "name": "Yes answers false", "find": "res(field?(yes?v:null):!!yes);", "replace": "res(field?(yes?v:null):false);" },
+ { "name": "the sheet stays after its answer", "find": "try{if(d.open)d.close();}catch(e){}d.remove();", "replace": "try{if(d.open)d.close();}catch(e){}" },
+ { "name": "the question loses its words", "find": "+`<div class=\"amb-sheet__body\"><p>${esc(String(q))}</p>`", "replace": "+`<div class=\"amb-sheet__body\"><p>${esc(String(q).split('\\n')[0])}</p>`" },
+ { "name": "a secret is typed in plain text", "find": "type=\"${opt.secret?'password':'text'}\"", "replace": "type=\"text\"" },
+ { "name": "a secret is kept in its field", "find": "const i=d.querySelector('#deskAskIn'),v=i?i.value:'';if(i)i.value='';", "replace": "const i=d.querySelector('#deskAskIn'),v=i?i.value:'';" },
+ { "name": "Cancel on a field answers the empty word", "find": "res(field?(yes?v:null):!!yes);", "replace": "res(field?(yes?v:''):!!yes);" }
+]

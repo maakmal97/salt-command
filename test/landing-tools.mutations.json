@@ -1,0 +1,170 @@
+[
+ {
+  "name": "patch writes nothing",
+  "file": "tools/patch.mjs",
+  "find": "if (!ref) for (const [f, s] of files) writeFileSync(join(repo, f), s);",
+  "replace": "if (!ref) for (const [f, s] of []) writeFileSync(join(repo, f), s);"
+ },
+ {
+  "name": "a doubled needle accepted",
+  "file": "tools/patch.mjs",
+  "find": "if (at < 0 || again >= 0) throw",
+  "replace": "if (at < 0) throw"
+ },
+ {
+  "name": "--ref reads the working files",
+  "file": "tools/patch.mjs",
+  "find": "applyPairs(pairs, ref ? (f) => git(repo, [\"show\", ref + \":\" + f]) :",
+  "replace": "applyPairs(pairs, false ? (f) => git(repo, [\"show\", ref + \":\" + f]) :"
+ },
+ {
+  "name": "--make never widens",
+  "file": "tools/patch.mjs",
+  "find": "for (const u of [3, 10, 30, 100, 300, 1000]) {",
+  "replace": "for (const u of [3]) {"
+ },
+ {
+  "name": "the number not read from origin",
+  "file": "tools/bump.mjs",
+  "find": "const ov = versionOf(origin), lv = versionOf(src);",
+  "replace": "const ov = versionOf(src), lv = versionOf(src);"
+ },
+ {
+  "name": "a second bump under a recorded number",
+  "file": "tools/bump.mjs",
+  "find": "if (have.has(v)) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "an em dash let through",
+  "file": "tools/bump.mjs",
+  "find": "if (/\\u2014/.test([t, ...n, ...more.map(String)].join(\"\"))) throw",
+  "replace": "if (/\\u2015/.test([t, ...n, ...more.map(String)].join(\"\"))) throw"
+ },
+ {
+  "name": "land goes on when origin moved",
+  "file": "tools/land.mjs",
+  "find": "try { git(\"merge-base\", \"--is-ancestor\", osha, \"HEAD\"); }",
+  "replace": "try { git(\"merge-base\", \"--is-ancestor\", osha, osha); }"
+ },
+ {
+  "name": "land goes on over an unstaged file",
+  "file": "tools/land.mjs",
+  "find": "if (unstaged.length) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "the subject without its version",
+  "file": "tools/land.mjs",
+  "find": "git(\"commit\", \"-q\", \"-m\", v + \": \" + notes.s.trim(),",
+  "replace": "git(\"commit\", \"-q\", \"-m\", notes.s.trim(),"
+ },
+ {
+  "name": "a push call present",
+  "file": "tools/land.mjs",
+  "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
+  "replace": "git(\"push\", \"origin\", sha + \":master\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
+ },
+ {
+  "name": "an overlapping second copy is not seen",
+  "file": "tools/patch.mjs",
+  "find": "again = at < 0 ? -1 : s.indexOf(find, at + 1)",
+  "replace": "again = at < 0 ? -1 : s.indexOf(find, at + find.length)"
+ },
+ {
+  "name": "one file named two ways is two files",
+  "file": "tools/patch.mjs",
+  "find": "const file = repoPath(named);",
+  "replace": "const file = named;"
+ },
+ {
+  "name": "a file outside the repository is taken",
+  "file": "tools/patch.mjs",
+  "find": "if (p === \".\" || p.startsWith(\"/\") || /^[A-Za-z]:/.test(p) || p === \"..\" || p.startsWith(\"../\")) throw",
+  "replace": "if (p === \".\") throw"
+ },
+ {
+  "name": "the day without its nought",
+  "file": "tools/bump.mjs",
+  "find": "const d = two(kl.getUTCDate()) + \" \"",
+  "replace": "const d = kl.getUTCDate() + \" \""
+ },
+ {
+  "name": "--no-build taken on a desk checkout",
+  "file": "tools/land.mjs",
+  "find": "if (!build && existsSync(join(repo, \"tools\", \"build.mjs\"))) throw",
+  "replace": "if (false && existsSync(join(repo, \"tools\", \"build.mjs\"))) throw"
+ },
+ {
+  "name": "the STOP advice takes every file whole",
+  "file": "tools/land.mjs",
+  "find": "take whole only the step's files origin did not touch (git diff --stat <base> origin/master); carry the rest, the master and test/verify.mjs among them, as --pairs; then run this again\"",
+  "replace": "take the step's files whole, then run this again\""
+ },
+ {
+  "name": "an untracked file let through",
+  "file": "tools/land.mjs",
+  "find": "if (untracked.length) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "the notes asked only at the bump",
+  "file": "tools/land.mjs",
+  "find": "  checkNotes(notes, [notes.s, notes.body || \"\"]);\n",
+  "replace": ""
+ },
+ {
+  "name": "the commit's body not asked",
+  "file": "tools/land.mjs",
+  "find": "checkNotes(notes, [notes.s, notes.body || \"\"])",
+  "replace": "checkNotes(notes, [notes.s])"
+ },
+ {
+  "name": "a push to another branch",
+  "file": "tools/land.mjs",
+  "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
+  "replace": "git(\"push\", \"origin\", sha + \":refs/heads/landed\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
+ },
+ {
+  "name": "a build owns public/fonts/ again (K12)",
+  "file": "tools/land.mjs",
+  "find": "const BUILD_DIRS = [];",
+  "replace": "const BUILD_DIRS = [\"public/fonts/\"];"
+ },
+ {
+  "name": "the shown version not read from origin",
+  "file": "tools/bump.mjs",
+  "find": "raise(versionIn(theirs(HOME)), kind)",
+  "replace": "raise(versionIn(readFileSync(join(repo, HOME), \"utf8\")), kind)"
+ },
+ {
+  "name": "the carried copy not raised",
+  "file": "tools/bump.mjs",
+  "find": "for (const [f, s] of was) writeFileSync(f, say(s, app));",
+  "replace": "for (const [f, s] of was.slice(0, 1)) writeFileSync(f, say(s, app));"
+ },
+ {
+  "name": "the Desk's screen not raised",
+  "file": "tools/bump.mjs",
+  "find": "writeFileSync(master, draw(bumpText(src, { v, app, d, t, n }, stamp), app));",
+  "replace": "writeFileSync(master, bumpText(src, { v, app, d, t, n }, stamp));"
+ },
+ {
+  "name": "the figures after the raised one kept",
+  "file": "tools/version.mjs",
+  "find": "(j < i ? +m[k] : j === i ? +m[k] + 1 : 0)",
+  "replace": "(j === i ? +m[k] + 1 : +m[k])"
+ },
+ {
+  "name": "notes with no kind taken",
+  "file": "tools/bump.mjs",
+  "find": "if (!KINDS.includes(kind)) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "land leaves the raised version out of the commit",
+  "file": "tools/land.mjs",
+  "find": ", \"stmt/version.js\", \"src/ob/version.js\"]",
+  "replace": "]"
+ }
+]

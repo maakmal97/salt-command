@@ -1,0 +1,21 @@
+[
+ {"name":"the Desk files the locality as typed","file":"master/salt_command.html","find":"[pt[0],pt[1],POSITION_ENGINE.placeCanon(l,placeNames()).slice(0,60)]","replace":"[pt[0],pt[1],l]"},
+ {"name":"the official spellings are not offered","file":"master/salt_command.html","find":"  return PLACE_LIST.map(x=>x.n).concat(","replace":"  return [].concat("},
+ {"name":"a listed place typed with its district is not the list's","file":"master/salt_command.html","find":"if(own.length)return own;","replace":""},
+ {"name":"a listed place the gazetteer lacks is not found alone","file":"master/salt_command.html","find":"const all=(known||[]).concat(listed.filter(x=>!(known||[]).some(y=>y.state===x.state)));","replace":"const all=known;"},
+ {"name":"a district named for its town is its middle","file":"master/salt_command.html","find":"put(d.name,t?{label:[t.p[1],t.p[0]]}:d);","replace":"put(d.name,d);"},
+ {"name":"Salt Admin's copy does not read the list","file":"stmt/maker-geo.js","find":"if(own.length)return own;","replace":""},
+ {"name":"Salt Admin's copy takes a district's middle for its town","file":"stmt/maker-geo.js","find":"put(d.name,t?{label:[t.p[1],t.p[0]]}:d);","replace":"put(d.name,d);"},
+ {"name":"a state's own name finds a hamlet","file":"stmt/maker-geo.js","find":"    if(c==='malaysia'||states.some(","replace":"    if(c==='malaysia'||[].some("},
+ {"name":"the country's name finds a hamlet","file":"stmt/maker-geo.js","find":"    if(c==='malaysia'||","replace":"    if("},
+ {"name":"only a state's whole name is passed over, not the words in it","file":"stmt/maker-geo.js","find":"(' '+k+' ').includes(' '+c+' ')","replace":"k===c"},
+ {"name":"a name of several places elsewhere falls to the district typed after it","file":"stmt/maker-geo.js","find":"return places.some(x=>GAZ_HOME.indexOf(x.state)>=0)?null:undefined;","replace":"return undefined;"},
+ {"name":"Negri Sembilan is not Negeri Sembilan","file":"stmt/maker-geo.js","find":",'negri sembilan':'negeri sembilan'}","replace":"}"},
+ {"name":"Malacca is no town","file":"stmt/maker-geo.js","find":"/^(bandar )?(malacca|melaka)( city)?( malaysia)?$/.test(cands[0]||'')","replace":"false"},
+ {"name":"a town typed with its state is asked about","file":"stmt/maker-geo.js","find":"w.district?w.district===x.district:w.state===x.state)","replace":"w.district===x.district)"},
+ {"name":"two names at one point read as the first by letter","file":"master/salt_command.html","find":"(k===far&&label.length<best.length)","replace":"false"},
+ {"name":"an area typed between the name and its district is asked about too","file":"stmt/maker-geo.js","find":"if(a&&away&&DISTRICTS.some(d=>d.name===a.name&&within.some(w=>w.district===d.id)))","replace":"if(a&&away)"},
+ {"name":"a district typed with its state is read as the state","file":"stmt/maker-geo.js","find":"return out.some(w=>w.district)?out.filter(w=>w.district):out;","replace":"return out;"},
+ {"name":"a listed town typed alone is a hamlet of its name","file":"stmt/maker-geo.js","find":"return !within.length&&listed.length===1&&gazPoint(all,within)?listed:all;","replace":"return all;"},
+ {"name":"a listed town typed alone is it though several share its name","file":"stmt/maker-geo.js","find":"listed.length===1&&gazPoint(all,within)?","replace":"listed.length===1?"}
+]

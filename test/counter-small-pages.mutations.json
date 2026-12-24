@@ -1,0 +1,16 @@
+[
+ {"name":"the link page's Continue is a quiet pill","file":"stmt/page.js","find":"class=\"amb-pill amb-pill--block\" id=\"linkGo\"","replace":"class=\"amb-pill amb-pill--quiet amb-pill--block\" id=\"linkGo\""},
+ {"name":"the link page's rows lose their glyph","file":"stmt/page.js","find":"AMB.glyph(g) + wt(\"span\", \"\", k)","replace":"wt(\"span\", \"\", k)"},
+ {"name":"the link page's inside head is an old eyebrow","file":"stmt/page.js","find":"wt(\"h2\", 'class=\"amb-settings__head\"', \"link.inside\")","replace":"wt(\"h2\", 'class=\"amb-settings__head salt-eyebrow\"', \"link.inside\")"},
+ {"name":"an app's own browser is told in a plain notice","file":"stmt/page.js","find":"'<div class=\"amb-notice amb-notice--warn\" id=\"linkInapp\" hidden>'","replace":"'<div class=\"amb-notice\" id=\"linkInapp\" hidden>'"},
+ {"name":"the link page is not a shell","file":"stmt/page.js","find":"'<div id=\"link\" class=\"amb-shell\" data-mood=\"lagoon\" hidden>","replace":"'<div id=\"link\" class=\"gate\" data-mood=\"lagoon\" hidden>"},
+ {"name":"the code field is not the one-time code field","file":"stmt/page.js","find":"class=\"amb-input amb-input--code\" id=\"codeIn\"","replace":"class=\"amb-input\" id=\"codeIn\""},
+ {"name":"the code field is cut at eight","file":"stmt/page.js","find":"'<input class=\"amb-input amb-input--code\" id=\"codeIn\" type=\"text\"","replace":"'<input class=\"amb-input amb-input--code\" id=\"codeIn\" maxlength=\"8\" type=\"text\""},
+ {"name":"the code screen's Paste is a quiet pill","file":"stmt/page.js","find":"class=\"amb-pill amb-pill--block\" id=\"codePaste\"","replace":"class=\"amb-pill amb-pill--quiet amb-pill--block\" id=\"codePaste\""},
+ {"name":"the code screen is not a shell","file":"stmt/page.js","find":"'<div id=\"codeBox\" class=\"amb-shell\" data-mood=\"lagoon\" hidden>","replace":"'<div id=\"codeBox\" class=\"gate\" data-mood=\"lagoon\" hidden>"},
+ {"name":"the code screen's help is an old insight","file":"stmt/page.js","find":"wt(\"p\", 'class=\"amb-basis\" id=\"codeHelp\"', \"code.help\")","replace":"wt(\"p\", 'class=\"salt-insight\" id=\"codeHelp\"', \"code.help\")"},
+ {"name":"the opening is not a shell","file":"stmt/page.js","find":"'<div id=\"opening\" class=\"amb-shell\" data-mood=\"lagoon\" hidden>","replace":"'<div id=\"opening\" class=\"gate\" data-mood=\"lagoon\" hidden>"},
+ {"name":"the opening's line is not a status","file":"stmt/page.js","find":"wt(\"h1\", 'class=\"amb-hero__title\" role=\"status\"', \"open.lead\")","replace":"wt(\"h1\", 'class=\"amb-hero__title\"', \"open.lead\")"},
+ {"name":"the Sheet keeps the code screen's hero","file":"stmt/statement-css.js","find":".amb-sheet #codeBox .amb-hero { display: none; }","replace":".amb-sheet #codeBox .amb-hero { }"},
+ {"name":"the Sheet keeps the code screen's height","file":"stmt/statement-css.js","find":".amb-sheet #codeBox { height: auto; overflow: visible; background: none; }","replace":".amb-sheet #codeBox { overflow: visible; background: none; }"}
+]

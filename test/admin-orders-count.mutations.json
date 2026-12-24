@@ -1,0 +1,68 @@
+[
+  {
+    "name": "the count reads site orders alone",
+    "file": "stmt/owner.js",
+    "find": "+[].concat(m.rows||[],m.trips||[],m.sameDay||[]).filter(live).length;",
+    "replace": ";"
+  },
+  {
+    "name": "a done or ended book entry is counted",
+    "file": "stmt/owner.js",
+    "find": "return !!g&&g.stage!=='done'&&g.stage!=='ended';",
+    "replace": "return !!g;"
+  },
+  {
+    "name": "the trips are not counted",
+    "file": "stmt/owner.js",
+    "find": "[].concat(m.rows||[],m.trips||[],m.sameDay||[])",
+    "replace": "[].concat(m.rows||[],m.sameDay||[])"
+  },
+  {
+    "name": "a practice order is counted",
+    "file": "stmt/owner.js",
+    "find": "var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "var f=ordFiled(o); return ordOpen(o)&&(f==='todo'||f==='open'); }).length"
+  },
+  {
+    "name": "Every part of Orders draws its figure again",
+    "file": "stmt/owner.js",
+    "find": "said=!!ordCountN&&(k==='todo'||k==='open');",
+    "replace": "said=!!ordCountN;"
+  },
+  {
+    "name": "Done and Ended show an empty figure, not hidden",
+    "file": "stmt/owner.js",
+    "find": "c.hidden=!said; }",
+    "replace": "c.hidden=false; }"
+  },
+  {
+    "name": "The count reads the status again, not the list's part",
+    "file": "stmt/owner.js",
+    "find": "var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "return !o.test&&ordOpen(o); }).length"
+  },
+  {
+    "name": "An order written off on the book is filed by its stage",
+    "file": "stmt/owner.js",
+    "find": "    if(order.writtenOff) return 'orders.ended';",
+    "replace": ""
+  },
+  {
+    "name": "An open order waiting on him in To do is not counted",
+    "file": "stmt/owner.js",
+    "find": "return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "return !o.test&&ordOpen(o)&&(f==='open'); }).length"
+  },
+  {
+    "name": "A closed order waiting on him in To do is counted",
+    "file": "stmt/owner.js",
+    "find": "return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "return !o.test&&(f==='todo'||f==='open'); }).length"
+  },
+  {
+    "name": "the bars count site orders alone again",
+    "file": "stmt/owner.js",
+    "find": "    setCount('orders', ordOpenCount());\n",
+    "replace": "    setCount('orders', (makerData&&makerData.orders||[]).filter(function(o){ return !o.test&&ordOpen(o); }).length);\n"
+  }
+]

@@ -1,0 +1,10 @@
+[
+ {"name":"V8's fatal line is not said","file":"tools/suite-split.mjs","find":" || /FATAL ERROR|heap out of memory/i.test(l))) return null;","replace":")) return null;"},
+ {"name":"the fatal line said with no section","file":"tools/suite-split.mjs","find":"return `  [${name}] ${last ? last.slice(0, 50) + \": \" : \"\"}${l.trim()}`;","replace":"return `  [${name}] ${l.trim()}`;"},
+ {"name":"a dead shard names its section cut to 50 characters","file":"tools/suite-split.mjs","find":"in its section: ${last || \"none started\"}","replace":"in its section: ${(last || \"none started\").slice(0, 50)}"},
+ {"name":"a dead shard says no exit","file":"tools/suite-split.mjs","find":"did not finish (exit ${code ?? signal}), in its section","replace":"did not finish, in its section"},
+ {"name":"every line of a shard is said","file":"tools/suite-split.mjs","find":"if (!(/^\\s*(FAIL|SKIP)/.test(l) ||","replace":"if (!(true ||"},
+ {"name":"a dead shard killed by a signal says null","file":"tools/suite-split.mjs","find":"did not finish (exit ${code ?? signal})","replace":"did not finish (exit ${code})"},
+ {"name":"a run says none of its shard lines","file":"tools/suite-split.mjs","find":"    if (s) say(s);\n","replace":"\n"},
+ {"name":"a run says nothing of a dead shard","file":"tools/suite-split.mjs","find":"    if (!res) say(deadShard(name, last, code, signal));\n","replace":"\n"}
+]

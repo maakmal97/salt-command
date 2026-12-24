@@ -1,0 +1,4 @@
+[
+ {"name":"the peninsula's view draws the east too","file":"master/salt_command.html","find":"peninsula?!mapEast(d):d.core","replace":"peninsula?true:d.core"},
+ {"name":"the east's view draws the peninsula","file":"master/salt_command.html","find":"const mapEast=d=>d.label[0]>106;","replace":"const mapEast=d=>d.label[0]<106;"}
+]

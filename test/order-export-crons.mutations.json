@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a fifth cron is scheduled beside the orders'",
+  "file": "wrangler.jsonc",
+  "find": "\"30 18 * * *\", \"20 * * * *\"]",
+  "replace": "\"30 18 * * *\", \"20 * * * *\", \"5 * * * *\"]"
+ }
+]

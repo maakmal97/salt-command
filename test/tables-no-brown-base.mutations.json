@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the page loses its sticky head (K12, salt-ds's table recipe left the Desk for Ambient's)",
+  "file": "master/salt_command.html",
+  "find": "thead th{position:sticky;top:0;z-index:2;}",
+  "replace": "thead th{top:0;z-index:2;}"
+ }
+]

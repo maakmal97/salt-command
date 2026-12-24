@@ -1,0 +1,116 @@
+[
+ {
+  "name": "a dropdown's label is not Ambient's",
+  "file": "stmt/owner.js",
+  "find": "wrap.appendChild(el('span','amb-field__label',words));",
+  "replace": "wrap.appendChild(el('span','mlabel',words));"
+ },
+ {
+  "name": "a dropdown is not in Ambient's select",
+  "file": "stmt/owner.js",
+  "find": "if(control) wrap.appendChild(control.tagName==='SELECT'?sSelect(control):control);",
+  "replace": "if(control) wrap.appendChild(control);"
+ },
+ {
+  "name": "a dropdown is the bare select",
+  "file": "stmt/owner.js",
+  "find": "if(control) wrap.appendChild(control.tagName==='SELECT'?sSelect(control):control);",
+  "replace": "if(control) wrap.appendChild(control);"
+ },
+ {
+  "name": "Stock count's fields keep their labels",
+  "file": "stmt/owner.js",
+  "find": "parent.matches&&parent.matches('section.maker-input,#makerInputs')",
+  "replace": "parent.matches&&parent.matches('section.maker-inputx,#makerInputs')"
+ },
+ {
+  "name": "a name runs to four words",
+  "file": "stmt/owner.js",
+  "find": "makerField(box,['On the shelf','record.count.units']",
+  "replace": "makerField(box,['Units on the shelf','record.count.units']"
+ },
+ {
+  "name": "a short choice stays tiles",
+  "file": "stmt/owner.js",
+  "find": "    if(makerSegFits(items,none)) return makerSegRow(root,label,items);\n",
+  "replace": ""
+ },
+ {
+  "name": "a Segment option loses its tile's key",
+  "file": "stmt/owner.js",
+  "find": "var b=actOn(el('button','amb-segment__opt',item.mark?null:item.label),L[1],(L[2]?L[2]+'-':'')+(String(item.value)===''?'none':item.value));",
+  "replace": "var b=actOn(el('button','amb-segment__opt',item.mark?null:item.label),L[1],String(item.value));"
+ },
+ {
+  "name": "a Segment is not a group",
+  "file": "stmt/owner.js",
+  "find": "s.setAttribute('role','group'); s.setAttribute('aria-labelledby',name.id);",
+  "replace": "s.setAttribute('aria-labelledby',name.id);"
+ },
+ {
+  "name": "a tap on the Segment tells no one",
+  "file": "stmt/owner.js",
+  "find": "pick(String(item.value)); s.dispatchEvent(new Event('change',{bubbles:true})); });",
+  "replace": "pick(String(item.value)); });"
+ },
+ {
+  "name": "the Segment shows no choice",
+  "file": "stmt/owner.js",
+  "find": "b.setAttribute('aria-pressed',String(on)); if(on) cur=v; }); };",
+  "replace": "if(on) cur=v; }); };"
+ },
+ {
+  "name": "the books are plain words, not chips (Vendors part 8, review round 2, it called bookMark, retired in Place G, so the page threw and no check was red)",
+  "file": "stmt/owner.js",
+  "find": "if(item.mark) title.appendChild(bookChip(item.mark)); else title.textContent=item.label;",
+  "replace": "if(item.mark) title.textContent=item.label; else title.textContent=item.label;"
+ },
+ {
+  "name": "a figure is not in the Ambient input",
+  "file": "stmt/owner.js",
+  "find": "ai=actOn(el('input','amb-input'),L[1],L[2]);",
+  "replace": "ai=actOn(el('input'),L[1],L[2]);"
+ },
+ {
+  "name": "a wheel stops at 100",
+  "file": "stmt/owner.js",
+  "find": "for(q=26;q<=200;q++) a.push(q); return a; }",
+  "replace": "for(q=26;q<=100;q++) a.push(q); return a; }"
+ },
+ {
+  "name": "the pill keeps the browser's width",
+  "file": "stmt/owner.js",
+  "find": "parent.appendChild(host); b.classList.add('amb-pill--block'); }",
+  "replace": "parent.appendChild(host); }"
+ },
+ {
+  "name": "the pill is no foot",
+  "file": "stmt/owner.js",
+  "find": "host=el('div','amb-foot mfoot');",
+  "replace": "host=el('div','mfoot');"
+ },
+ {
+  "name": "Add a book stays a ghost",
+  "file": "stmt/owner.js",
+  "find": "var b=actOn(el('button','amb-action'+(danger?' amb-action--danger':''),label),act,key); b.type='button'; return b;",
+  "replace": "var b=actOn(el('button','salt-ghost'+(danger?' amb-action--danger':''),label),act,key); b.type='button'; return b;"
+ },
+ {
+  "name": "Remove this book is not a danger row",
+  "file": "stmt/owner.js",
+  "find": "var rm1=sAction('Remove this book','record.trade.remove-book',null,true);",
+  "replace": "var rm1=sAction('Remove this book','record.trade.remove-book',null,false);"
+ },
+ {
+  "name": "Add a book is a pill, not an action row",
+  "file": "stmt/owner.js",
+  "find": "add=sAction('Add a book','record.trade.add-book')",
+  "replace": "add=actOn(el('button','amb-pill','Add a book'),'record.trade.add-book')"
+ },
+ {
+  "name": "the empty segment option is keyed by nothing",
+  "file": "stmt/owner.js",
+  "find": "(L[2]?L[2]+'-':'')+(String(item.value)===''?'none':item.value));\n        if(item.mark) b.appendChild(bookChip(item.mark));",
+  "replace": "(L[2]?L[2]+'-':'')+item.value);\n        if(item.mark) b.appendChild(bookChip(item.mark));"
+ }
+]

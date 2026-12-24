@@ -1,0 +1,38 @@
+[
+ {
+  "name": "the Counter's Bill says placed at 0",
+  "file": "stmt/page.js",
+  "find": ":typeof o.asked==='number'&&o.asked>0.004&&Math.abs(o.asked-(+o.total||0))>0.004?tw('om.placedAt'",
+  "replace": ":typeof o.asked==='number'&&Math.abs(o.asked-(+o.total||0))>0.004?tw('om.placedAt'"
+ },
+ {
+  "name": "the Counter's Bill never says what they placed it at",
+  "file": "stmt/page.js",
+  "find": ":typeof o.asked==='number'&&o.asked>0.004&&Math.abs(o.asked-(+o.total||0))>0.004?tw('om.placedAt'",
+  "replace": ":false?tw('om.placedAt'"
+ },
+ {
+  "name": "his Accept for their yes says placed at 0",
+  "file": "stmt/page.js",
+  "find": "same?tw('np.cSame'):(+o.total||0)>0.004?tw('np.cWas',{rm:rm(o.total)}):''",
+  "replace": "same?tw('np.cSame'):tw('np.cWas',{rm:rm(o.total)})"
+ },
+ {
+  "name": "his Accept for their yes never says what they placed it at",
+  "file": "stmt/page.js",
+  "find": "same?tw('np.cSame'):(+o.total||0)>0.004?tw('np.cWas',{rm:rm(o.total)}):''",
+  "replace": "same?tw('np.cSame'):''"
+ },
+ {
+  "name": "Salt Admin's Bill says placed at 0",
+  "file": "stmt/owner.js",
+  "find": "if(agreed&&typeof order.asked==='number'&&order.asked>0.004&&Math.abs(order.asked-(+order.total||0))>0.004) R.push(",
+  "replace": "if(agreed&&typeof order.asked==='number'&&Math.abs(order.asked-(+order.total||0))>0.004) R.push("
+ },
+ {
+  "name": "Salt Admin's Bill never says what they placed it at",
+  "file": "stmt/owner.js",
+  "find": "if(agreed&&typeof order.asked==='number'&&order.asked>0.004&&Math.abs(order.asked-(+order.total||0))>0.004) R.push(",
+  "replace": "if(false) R.push("
+ }
+]

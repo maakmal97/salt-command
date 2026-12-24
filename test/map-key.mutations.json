@@ -1,0 +1,3 @@
+[
+ {"name": "K10: the map's key swatch is not marked as one", "file": "master/salt_command.html", "find": "<svg class=\"mapsw\" width=\"14\"", "replace": "<svg class=\"mapkeysw\" width=\"14\""}
+]

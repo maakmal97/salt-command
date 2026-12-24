@@ -1,0 +1,67 @@
+[
+ {
+  "section": "S10 10.1: one Durable Object for the site's orders is bound, SQLite-backed, and the one store",
+  "check": "the object makes its eight tables on construction, and no behind",
+  "why": "D1: the order tables share the book object's database with the ledger's, so the database lists the Book's six tables (rows, state, snap, booked, outbox, loads) beside the eight order tables; the check lists every table the database holds"
+ },
+ {
+  "section": "S0b: the laptop mints the key that opens a backup and turns one back into rows, and the restore drill brings every table back",
+  "check": "a dump whose rows or tables are not those the hashes were sealed over is refused, naming the table",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; its second half drops later_x from a dump that never held it, so that dump still opens"
+ },
+ {
+  "section": "S0b: the laptop mints the key that opens a backup and turns one back into rows, and the restore drill brings every table back",
+  "check": "a table added later whose name and columns carry capitals is filed by the Desk and opens on the laptop",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds"
+ },
+ {
+  "section": "S0b: the laptop mints the key that opens a backup and turns one back into rows, and the restore drill brings every table back",
+  "check": "a CREATE TABLE or CREATE INDEX in the file carrying a second statement writes nothing on this laptop",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; the statement it plants rides on later_x and its index, which are not in the dump, so nothing is planted to be refused"
+ },
+ {
+  "section": "M1: the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it",
+  "check": "the dump holds every table sqlite_master lists, a table made after the object was built included",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; and the database lists the Book's tables too (D1)"
+ },
+ {
+  "section": "M1: the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it",
+  "check": "each table's rows are every row the database holds, value for value",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; it walks every table the database lists, the Book's and later_x among them"
+ },
+ {
+  "section": "M1: the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it",
+  "check": "each table carries its own CREATE TABLE, as sqlite_master holds it",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; it walks every table the database lists, the Book's and later_x among them"
+ },
+ {
+  "section": "M1: the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it",
+  "check": "an index made later is carried, to be put back after the rows",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; the index is on later_x"
+ },
+ {
+  "section": "M1: the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it",
+  "check": "a table holding a value the dump cannot carry exactly (bytes) fails the whole dump",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; the bytes are in later_bytes, which the Book's dump never reads"
+ },
+ {
+  "section": "M1: the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it",
+  "check": "a whole number past 2^53, which a JSON number may already have lost, fails the whole dump",
+  "why": "D4: the Book's dump, hash and restore take the eight order tables by name and nothing else, so a table or an index the check makes later beside them (later_x, laterCase, later_bytes, later_big) is not the order book's and is left out, where the Counter's object dumps every table it holds; the number is in later_big, which the Book's dump never reads"
+ },
+ {
+  "section": "S0b: the nightly backup of D1's decisions is sealed to a public key, read back, kept for 30 nights and heard of when it stops",
+  "check": "opened with the private half, the object is the order book's dump as the object gives it, every table it holds",
+  "why": "D1: the order tables share the book object's database with the ledger's, so the database lists the Book's six tables (rows, state, snap, booked, outbox, loads) beside the eight order tables; the check lists every table the database holds"
+ },
+ {
+  "section": "S0b: the nightly backup of D1's decisions is sealed to a public key, read back, kept for 30 nights and heard of when it stops",
+  "check": "the record counts each table's rows as the database holds them",
+  "why": "D1: the order tables share the book object's database with the ledger's, so the database lists the Book's six tables (rows, state, snap, booked, outbox, loads) beside the eight order tables; the check lists every table the database holds"
+ },
+ {
+  "section": "S0b: the nightly backup of D1's decisions is sealed to a public key, read back, kept for 30 nights and heard of when it stops",
+  "check": "the clear header names the tables, totals their rows and says when",
+  "why": "D1: the order tables share the book object's database with the ledger's, so the database lists the Book's six tables (rows, state, snap, booked, outbox, loads) beside the eight order tables; the check lists every table the database holds"
+ }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "the head says where you are again",
+    "find": "<div class=\"amb-status__end\" id=\"deskEnd\" role=\"group\" aria-label=\"Live\">",
+    "replace": "<span id=\"deskWhere\"></span><div class=\"amb-status__end\" id=\"deskEnd\" role=\"group\" aria-label=\"Live\">"
+  },
+  {
+    "name": "a move to a view draws where you are",
+    "find": "function deskLiveDraw(){\n",
+    "replace": "function deskLiveDraw(){\n  if(curTab!=='today'&&!document.getElementById('dwView'))document.getElementById('deskHead').insertAdjacentHTML('beforeend','<span id=\"dwView\"></span>');\n"
+  },
+  {
+    "name": "Now carries no figure",
+    "find": "let h=pill('now','clock','Now',rc.today||0,",
+    "replace": "let h=pill('now','clock','Now',0,"
+  },
+  {
+    "name": "a nought is not greyed",
+    "find": "(v?'':' data-zero')",
+    "replace": "''"
+  },
+  {
+    "name": "Approve shows off the cloud",
+    "find": "  if(cloud){\n    h+=pill('wait'",
+    "replace": "  if(true){\n    h+=pill('wait'"
+  },
+  {
+    "name": "Approve goes elsewhere",
+    "find": "href=\"admin\" target=\"_blank\"",
+    "replace": "href=\"#approve\" target=\"_blank\""
+  },
+  {
+    "name": "Approve counts nothing",
+    "find": "rows=cloud?AP_DRAFTS.length:0",
+    "replace": "rows=0"
+  },
+  {
+    "name": "the bell is not lit",
+    "find": "dlbell'+(al==='on'?' is-on':'')+'\"",
+    "replace": "dlbell\""
+  },
+  {
+    "name": "the bell opens nothing",
+    "find": " data-amb-open=\"deskAlerts\" data-dl=\"alerts\"",
+    "replace": " data-dl=\"alerts\""
+  },
+  {
+    "name": "the bell goes to To do too",
+    "find": "const k=b.dataset.dl;if(k==='alerts')return;b.onclick",
+    "replace": "const k=b.dataset.dl;b.onclick"
+  },
+  {
+    "name": "a pill goes nowhere",
+    "find": "b.onclick=()=>switchTab('today');});}",
+    "replace": "b.onclick=()=>{};});}"
+  },
+  {
+    "name": "The indicators in a box of their own again",
+    "find": "    key.insertAdjacentHTML('beforebegin',h);",
+    "replace": "    key.insertAdjacentHTML('beforebegin','<span class=\"dlive\" id=\"deskLive\">'+h+'</span>');"
+  },
+  {
+    "name": "The key's box no longer last",
+    "find": "    key.insertAdjacentHTML('beforebegin',h);",
+    "replace": "    key.insertAdjacentHTML('afterend',h);"
+  },
+  {
+    "name": "A pill with no glyph",
+    "find": "aria-label=\"'+label+', '+v+'\">'+g(glyph)+'<span class=\"amb-status__word\">'",
+    "replace": "aria-label=\"'+label+', '+v+'\">'+'<span class=\"amb-status__word\">'"
+  },
+  {
+    "name": "Waiting under Now's glyph",
+    "find": "h+=pill('wait','inbox','Waiting',wait,",
+    "replace": "h+=pill('wait','clock','Waiting',wait,"
+  },
+  {
+    "name": "Approve with no glyph",
+    "find": "aria-label=\"Approve, '+rows+', on Salt Admin\">'+g('check')+'",
+    "replace": "aria-label=\"Approve, '+rows+', on Salt Admin\">'+'"
+  },
+  {
+    "name": "/admin goes to Salt Admin's front",
+    "file": "src/worker.js",
+    "find": "u.hash = hash; ",
+    "replace": ""
+  },
+  {
+    "name": "/admin takes http",
+    "file": "src/worker.js",
+    "find": "if (u.protocol === \"https:\") {",
+    "replace": "if (u.protocol) {"
+  }
+]

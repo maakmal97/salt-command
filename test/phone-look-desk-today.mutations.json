@@ -1,0 +1,98 @@
+[
+ {
+  "name": "an item is no Ambient row",
+  "file": "master/salt_command.html",
+  "find": "<li class=\"act amb-row\" data-sev",
+  "replace": "<li class=\"act\" data-sev"
+ },
+ {
+  "name": "the rows stand on no card",
+  "file": "master/salt_command.html",
+  "find": "<ul class=\"acts amb-list amb-list--card\">",
+  "replace": "<ul class=\"acts amb-list\">"
+ },
+ {
+  "name": "the state's word has no tone",
+  "file": "master/salt_command.html",
+  "find": "<span class=\"actst${S[1]?' amb-'+S[1]:''}\">",
+  "replace": "<span class=\"actst\">"
+ },
+ {
+  "name": "a row's money is never drawn",
+  "file": "master/salt_command.html",
+  "find": "${m?fmt0(x.rm):NIL}</span><svg class=\"amb-icon amb-row__more\"",
+  "replace": "${NIL}</span><svg class=\"amb-icon amb-row__more\""
+ },
+ {
+  "name": "why is no part of Ambient's",
+  "file": "master/salt_command.html",
+  "find": "<div class=\"amb-task__text actw\">${x.why}</div>${go?`",
+  "replace": "<div class=\"actw\">${x.why}</div>${go?`"
+ },
+ {
+  "name": "the lede's figure is another sum",
+  "file": "master/salt_command.html",
+  "find": "<p class=\"amb-lede__figure\">${fmt0(dueRM)}</p>",
+  "replace": "<p class=\"amb-lede__figure\">${fmt0(dueRM+1)}</p>"
+ },
+ {
+  "name": "the lede's line says another word",
+  "file": "master/salt_command.html",
+  "find": "' are')+' due'",
+  "replace": "' are')+' late'"
+ },
+ {
+  "name": "a row is drawn open",
+  "file": "master/salt_command.html",
+  "find": "aria-expanded=\"${open}\"",
+  "replace": "aria-expanded=\"true\""
+ },
+ {
+  "name": "a tap leaves the other row open",
+  "file": "master/salt_command.html",
+  "find": "if(o!==b){o.setAttribute('aria-expanded','false');",
+  "replace": "if(false){o.setAttribute('aria-expanded','false');"
+ },
+ {
+  "name": "the open row is forgotten",
+  "file": "master/salt_command.html",
+  "find": "tdOpen=on?li.dataset.key:'';",
+  "replace": "tdOpen='';"
+ },
+ {
+  "name": "the meter is half the money",
+  "file": "master/salt_command.html",
+  "find": "value=\"${+x.rm.toFixed(2)}\" aria-label=\"${fmt0(x.rm)} of the ${fmt0(peak)} largest item\"",
+  "replace": "value=\"${+(x.rm/2).toFixed(2)}\" aria-label=\"${fmt0(x.rm)} of the ${fmt0(peak)} largest item\""
+ },
+ {
+  "name": "a row carries no book",
+  "file": "master/salt_command.html",
+  "find": "x.books.map(p=>prodTag({product:p})).join(' ')",
+  "replace": "''"
+ },
+ {
+  "name": "the ways are no part of Ambient's",
+  "file": "master/salt_command.html",
+  "find": "<div class=\"amb-task__acts actb\">${go}</div>`:''}</div></li>",
+  "replace": "<div class=\"actb\">${go}</div>`:''}</div></li>"
+ },
+ {
+  "name": "the heading stands in view over the lede",
+  "file": "master/salt_command.html",
+  "find": "<h1 class=\"sr-only\">To do</h1>",
+  "replace": "<h1>To do</h1>"
+ },
+ {
+  "name": "two alike items share a key",
+  "file": "master/salt_command.html",
+  "find": "x.title,x.rm,x.why,x.books.join()].join('|'))",
+  "replace": "x.title].join('|'))"
+ },
+ {
+  "name": "the place's title does not lead",
+  "file": "master/salt_command.html",
+  "find": "<header class=\"amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh\" id=\"deskbar\">",
+  "replace": "<header class=\"amb-hero amb-hero--compact amb-hero--title amb-mesh\" id=\"deskbar\">"
+ }
+]

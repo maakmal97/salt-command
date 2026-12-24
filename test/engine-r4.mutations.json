@@ -1,0 +1,6 @@
+[
+ {"name": "R4 the crate takes a code under a pinned one at the wrong separator", "file": "engine-rs/src/pinned.rs", "find": "code.as_bytes()[p.len()] == b'-'", "replace": "code.as_bytes()[p.len()] == b'_'"},
+ {"name": "R4 the recipe is lost", "file": "tools/engine-fuzz.mjs", "find": "  \"pinned.isPinned\": (book) =>", "replace": "  \"pinned.isPinnedX\": (book) =>"},
+ {"name": "R4 the fuzz never changes a book", "file": "tools/engine-fuzz.mjs", "find": "const b = round === 0 ? book : mutateBook(book, census, r, changes);", "replace": "const b = book;"},
+ {"name": "R4 test:both runs the suite at js", "file": "tools/suite-both.mjs", "find": "SALT_ENGINE: \"both\", SALT_ENGINE_STRICT: \"1\"", "replace": "SALT_ENGINE: \"js\", SALT_ENGINE_STRICT: \"1\""}
+]

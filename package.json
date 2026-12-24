@@ -1,0 +1,31 @@
+{
+  "name": "salt-command",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Salt Command, on the phone: the desk, its master and the Counter, deployed as Cloudflare Workers behind Cloudflare Access.",
+  "type": "module",
+  "imports": {
+    "#salt-engine-binary": {
+      "workerd": "./engine/wasm-binary.worker.mjs",
+      "default": "./engine/wasm-binary.node.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy && wrangler deploy -c wrangler.stmt.jsonc",
+    "drain": "node tools/drain.mjs",
+    "icons": "node tools/app-icons.mjs",
+    "test": "node tools/suite-split.mjs",
+    "test:serial": "node --max-old-space-size=4096 test/verify.mjs",
+    "test:both": "node tools/suite-both.mjs",
+    "payload": "node tools/payload.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "wrangler": "^4.172.1",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,68 @@
+[
+ {
+  "name": "the bar of chips comes back",
+  "file": "stmt/page.js",
+  "find": "        + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'\n        /* PHASE 4c",
+  "replace": "        + '<header class=\"abar\"><div id=\"aBarChips\"></div></header><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'\n        /* PHASE 4c"
+ },
+ {
+  "name": "the counts never reach the tabs",
+  "file": "stmt/owner.js",
+  "find": "[].slice.call(document.querySelectorAll('[data-count=\"'+m+'\"]')).forEach(function(c){ tabCount(c,n); });",
+  "replace": "void 0;"
+ },
+ {
+  "name": "a tab's name does not say what waits",
+  "file": "stmt/page.js",
+  "find": "l=n?tw('place.count',{w:w,n:n}):w;",
+  "replace": "l=w;"
+ },
+ {
+  "name": "Shop gets a count",
+  "file": "stmt/owner.js",
+  "find": "    setCount('orders', ordOpenCount());",
+  "replace": "    setCount('orders', ordOpenCount()); setCount('shop', 1);"
+ },
+ {
+  "name": "Approve counts rows, not groups",
+  "file": "stmt/owner.js",
+  "find": "barLive(draftGroups(pendingRows()).length)",
+  "replace": "barLive(pendingRows().length)"
+ },
+ {
+  "name": "Approve is not named with its rows",
+  "file": "stmt/owner.js",
+  "find": "apSay=rows?'Approve, '+rows+' to approve':'Approve';",
+  "replace": "apSay='Approve';"
+ },
+ {
+  "name": "Approve is hidden on every place but Needs you's",
+  "file": "stmt/page.js",
+  "find": "<button type=\"button\" class=\"amb-pill amb-pill--quiet\"' + (o.live ? ' id=\"aApprove\"' : \"\") + ' data-approve data-act=\"bar.approve\">Approve",
+  "replace": "<button type=\"button\" class=\"amb-pill amb-pill--quiet\"' + (o.live ? ' id=\"aApprove\"' : \" hidden\") + ' data-approve data-act=\"bar.approve\">Approve"
+ },
+ {
+  "name": "Approve is hidden again while nothing waits",
+  "file": "stmt/owner.js",
+  "find": "      if(apBtn.getAttribute('aria-label')!==apSay) apBtn.setAttribute('aria-label',apSay);\n",
+  "replace": "      if(apBtn.getAttribute('aria-label')!==apSay) apBtn.setAttribute('aria-label',apSay);\n      if(!apBtn.id&&apBtn.hidden!==!rows) apBtn.hidden=!rows;\n"
+ },
+ {
+  "name": "Approve never says its count",
+  "file": "stmt/owner.js",
+  "find": "if(c){ if(c.textContent!==v) c.textContent=v; c.toggleAttribute('data-zero',!rows); }",
+  "replace": "if(c){ c.toggleAttribute('data-zero',!rows); }"
+ },
+ {
+  "name": "Approve's 0 is not greyed",
+  "file": "stmt/owner.js",
+  "find": "c.toggleAttribute('data-zero',!rows); }",
+  "replace": "c.toggleAttribute('data-zero',false); }"
+ },
+ {
+  "name": "Approve opens Orders' first part",
+  "file": "stmt/owner.js",
+  "find": "function(ap){ ap.addEventListener('click', function(){ showPlace('orders','approve',{fresh:true,push:true}); }); });",
+  "replace": "function(ap){ ap.addEventListener('click', function(){ showPlace('orders','',{fresh:true,push:true}); }); });"
+ }
+]

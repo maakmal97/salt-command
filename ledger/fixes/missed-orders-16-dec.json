@@ -1,0 +1,28 @@
+{
+  "why": "Three sales, one purchase and the last repayments of a loan happened on 16 Dec 2026 and were keyed on 17 and 21 Dec; one sale was keyed at RM 275 where it was RM 280 (his words of 19 and 22 Dec 2026)",
+  "rows": [
+    { "collection": "sales", "rid": "s586",
+      "was": { "total": 275, "cash": 275, "date": "2026-12-17", "deliveredOn": "2026-12-17", "paidOn": "2026-12-17" },
+      "fields": { "total": 280, "cash": 280, "date": "2026-12-16", "deliveredOn": "2026-12-16", "paidOn": "2026-12-16" },
+      "steps": [{ "at": 0, "was": "2026-12-17", "date": "2026-12-16" }, { "at": 1, "was": "2026-12-17", "date": "2026-12-16" }, { "at": 2, "was": "2026-12-17", "date": "2026-12-16" }] },
+    { "collection": "sales", "rid": "s587",
+      "was": { "date": "2026-12-17", "deliveredOn": "2026-12-17", "paidOn": "2026-12-17" },
+      "fields": { "date": "2026-12-16", "deliveredOn": "2026-12-16", "paidOn": "2026-12-16" },
+      "steps": [{ "at": 0, "was": "2026-12-17", "date": "2026-12-16" }, { "at": 1, "was": "2026-12-17", "date": "2026-12-16" }, { "at": 2, "was": "2026-12-17", "date": "2026-12-16" }] },
+    { "collection": "sales", "rid": "s590",
+      "was": { "date": "2026-12-17", "deliveredOn": "2026-12-17", "paidOn": "2026-12-17" },
+      "fields": { "date": "2026-12-16", "deliveredOn": "2026-12-16", "paidOn": "2026-12-16" },
+      "steps": [{ "at": 0, "was": "2026-12-17", "date": "2026-12-16" }, { "at": 1, "was": "2026-12-17", "date": "2026-12-16" }, { "at": 2, "was": "2026-12-17", "date": "2026-12-16" }] },
+    { "collection": "purchases", "rid": "p094",
+      "was": { "date": "2026-12-17", "receivedOn": "2026-12-17", "paidOn": "2026-12-17" },
+      "fields": { "date": "2026-12-16", "receivedOn": "2026-12-16", "paidOn": "2026-12-16" },
+      "steps": [{ "at": 0, "was": "2026-12-17", "date": "2026-12-16" }] }
+  ],
+  "loans": [
+    { "rid": "l015",
+      "repaid": [
+        { "at": 1, "kg": 1, "was": "2026-12-17", "date": "2026-12-16" },
+        { "at": 2, "kg": 0.25, "was": "2026-12-12", "date": "2026-12-16" }
+      ] }
+  ]
+}

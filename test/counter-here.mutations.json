@@ -1,0 +1,566 @@
+[
+  {
+    "name": "A1 his here note relays nothing",
+    "file": "stmt/orderbook.js",
+    "find": "      this.hereTell(now);\n",
+    "replace": ""
+  },
+  {
+    "name": "A1 his here note reaches his own sockets too",
+    "file": "stmt/orderbook.js",
+    "find": "const out = JSON.stringify({ k: \"here\", on: this.hereNow(now, gone) });\n      for (const ws of this.socks(\"c\")) {",
+    "replace": "const out = JSON.stringify({ k: \"here\", on: this.hereNow(now, gone) });\n      for (const ws of this.socks()) {"
+  },
+  {
+    "name": "A1 the moment is not kept on his socket",
+    "file": "stmt/orderbook.js",
+    "find": "      try { ws.serializeAttachment(att); } catch (e) { /* closing */ }\n      this.hereTell(now);",
+    "replace": "      this.hereTell(now);"
+  },
+  {
+    "name": "A1 a here note is a strike",
+    "file": "stmt/orderbook.js",
+    "find": "const here = hereOf(att, message);",
+    "replace": "const here = null;"
+  },
+  {
+    "name": "A2 no gap between two ons",
+    "file": "stmt/orderbook.js",
+    "find": "      if (here.on && now - (att.here || 0) < HERE_GAP_MS) return;\n",
+    "replace": ""
+  },
+  {
+    "name": "A2 the gap holds at its own length",
+    "file": "stmt/orderbook.js",
+    "find": "if (here.on && now - (att.here || 0) < HERE_GAP_MS) return;",
+    "replace": "if (here.on && now - (att.here || 0) <= HERE_GAP_MS) return;"
+  },
+  {
+    "name": "A3 here needs every socket of his",
+    "file": "stmt/orderbook.js",
+    "find": "if (a && a.r === \"owner\" && a.here > 0) left = Math.max(left,",
+    "replace": "if (!(a && a.r === \"owner\" && a.here > 0)) return 0; left = Math.max(left,"
+  },
+  {
+    "name": "A3 an off is held by the gap",
+    "file": "stmt/orderbook.js",
+    "find": "if (here.on && now - (att.here || 0) < HERE_GAP_MS) return;",
+    "replace": "if (now - (att.here || 0) < HERE_GAP_MS) return;"
+  },
+  {
+    "name": "A3 an off keeps the moment",
+    "file": "stmt/orderbook.js",
+    "find": "att.here = here.on ? now : 0;",
+    "replace": "att.here = now;"
+  },
+  {
+    "name": "A3 a socket past its session is sent to",
+    "file": "stmt/orderbook.js",
+    "find": "        if (a.exp <= now) { this.shut(ws, 1008, \"session ended\"); continue; }   /* past its session: closed, never told */\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 a new socket is told nothing",
+    "file": "stmt/orderbook.js",
+    "find": "    if (as === \"c\") { const left = this.hereLeft(born); if (left > 0) server.send(JSON.stringify({ k: \"here\", on: true, ms: left })); }\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 his word lasts to HERE_MS itself",
+    "file": "stmt/orderbook.js",
+    "find": "left = Math.max(left, HERE_MS - (now - a.here));",
+    "replace": "left = Math.max(left, HERE_MS + 1 - (now - a.here));"
+  },
+  {
+    "name": "A5 a customer's here note relays",
+    "file": "stmt/orderbook.js",
+    "find": "if (!att || att.r !== \"owner\" || typeof message !== \"string\" || message.length > HERE_MAX) return null;",
+    "replace": "if (!att || typeof message !== \"string\" || message.length > HERE_MAX) return null;"
+  },
+  {
+    "name": "A5 a here note has no bound",
+    "file": "stmt/orderbook.js",
+    "find": "if (!att || att.r !== \"owner\" || typeof message !== \"string\" || message.length > HERE_MAX) return null;",
+    "replace": "if (!att || att.r !== \"owner\" || typeof message !== \"string\" || message.length > 4000) return null;"
+  },
+  {
+    "name": "A5 a key more passes",
+    "file": "stmt/orderbook.js",
+    "find": "typeof m.on !== \"boolean\" || Object.keys(m).length !== 2) return null;",
+    "replace": "typeof m.on !== \"boolean\") return null;"
+  },
+  {
+    "name": "A5 on takes any value",
+    "file": "stmt/orderbook.js",
+    "find": "typeof m.on !== \"boolean\" || Object.keys(m).length !== 2) return null;",
+    "replace": "m.on === undefined || Object.keys(m).length !== 2) return null;"
+  },
+  {
+    "name": "A5 another kind passes",
+    "file": "stmt/orderbook.js",
+    "find": "Array.isArray(m) || m.k !== \"here\" || typeof m.on",
+    "replace": "Array.isArray(m) || typeof m.on"
+  },
+  {
+    "name": "A6 a close tells nothing",
+    "file": "stmt/orderbook.js",
+    "find": "\"closed\"); this.hereGone(ws, a); }",
+    "replace": "\"closed\"); }"
+  },
+  {
+    "name": "A6 a failure tells nothing",
+    "file": "stmt/orderbook.js",
+    "find": "this.shut(ws, 1011, \"error\"); this.hereGone(ws, a); }",
+    "replace": "this.shut(ws, 1011, \"error\"); }"
+  },
+  {
+    "name": "A6 the closing socket is counted",
+    "file": "stmt/orderbook.js",
+    "find": "      if (ws === gone) continue;\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 a stale close tells",
+    "file": "stmt/orderbook.js",
+    "find": "if (a && a.r === \"owner\" && a.here > 0 && now - a.here < HERE_MS) this.hereTell(now, ws);",
+    "replace": "if (a && a.r === \"owner\") this.hereTell(now, ws);"
+  },
+  {
+    "name": "B7 the later of their lines starts the wait",
+    "file": "stmt/presence.js",
+    "find": "if (from === null) from = s.at;",
+    "replace": "from = s.at;"
+  },
+  {
+    "name": "B7 his No reply needed answers nothing",
+    "file": "stmt/presence.js",
+    "find": " if (s.quiet) from = null; }",
+    "replace": " }"
+  },
+  {
+    "name": "B7 his reaction answers nothing",
+    "file": "stmt/presence.js",
+    "find": " || !!(m.rx && m.rx.desk) });",
+    "replace": " });"
+  },
+  {
+    "name": "B7 any reaction answers",
+    "file": "stmt/presence.js",
+    "find": "!!(m.rx && m.rx.desk)",
+    "replace": "!!m.rx"
+  },
+  {
+    "name": "B7 an announcement answers",
+    "file": "stmt/presence.js",
+    "find": "k: typeof m.ann === \"string\" ? \"ann\" : \"his\"",
+    "replace": "k: \"his\""
+  },
+  {
+    "name": "B7 a move of his ends nothing",
+    "file": "stmt/presence.js",
+    "find": "    else if (s.k === \"move\") from = null;\n",
+    "replace": ""
+  },
+  {
+    "name": "B7 a move of theirs ends it",
+    "file": "stmt/presence.js",
+    "find": "const at = h && h.by === \"desk\" ? ms(h.at) : null;",
+    "replace": "const at = h ? ms(h.at) : null;"
+  },
+  {
+    "name": "B7 the move first at one moment",
+    "file": "stmt/presence.js",
+    "find": "ann: 2, move: 3 };",
+    "replace": "ann: 2, move: -1 };"
+  },
+  {
+    "name": "B8 test accounts counted",
+    "file": "stmt/presence.js",
+    "find": " || c.pool || isTest(c.u)) continue;",
+    "replace": " || c.pool) continue;"
+  },
+  {
+    "name": "B8 group orders counted",
+    "file": "stmt/presence.js",
+    "find": "c.kind === \"pool\" || c.pool || isTest(c.u)",
+    "replace": "isTest(c.u)"
+  },
+  {
+    "name": "B8 out of hours counted",
+    "file": "stmt/presence.js",
+    "find": "      if (!inHours(from) || !inHours(to)) continue;\n",
+    "replace": ""
+  },
+  {
+    "name": "B8 minutes on the clock",
+    "file": "stmt/presence.js",
+    "find": "mins: openMinutes({ schedule: sched }, from, to)",
+    "replace": "mins: (to - from) / 60000"
+  },
+  {
+    "name": "B8 nine are enough",
+    "file": "stmt/presence.js",
+    "find": "export const REPLY_MIN = 10;",
+    "replace": "export const REPLY_MIN = 9;"
+  },
+  {
+    "name": "B8 the oldest 30",
+    "file": "stmt/presence.js",
+    "find": "taken.sort((a, b) => b.to - a.to)",
+    "replace": "taken.sort((a, b) => a.to - b.to)"
+  },
+  {
+    "name": "B8 not cut at 30",
+    "file": "stmt/presence.js",
+    "find": ".slice(0, REPLY_LAST);",
+    "replace": ".slice(0);"
+  },
+  {
+    "name": "B8 not stepped",
+    "file": "stmt/presence.js",
+    "find": "return { mins: stepUp(median(last.map((x) => x.mins))), n: last.length };",
+    "replace": "return { mins: Math.round(median(last.map((x) => x.mins))), n: last.length };"
+  },
+  {
+    "name": "B8 no floor",
+    "file": "stmt/presence.js",
+    "find": "Math.max(REPLY_STEP, Math.ceil",
+    "replace": "Math.max(0, Math.ceil"
+  },
+  {
+    "name": "B9 a stale figure carried",
+    "file": "stmt/presence.js",
+    "find": "if (at === null || now - at > REPLY_FRESH_MS || now < at - 60000) return null;",
+    "replace": "if (at === null || now < at - 60000) return null;"
+  },
+  {
+    "name": "B9 a figure from ahead carried",
+    "file": "stmt/presence.js",
+    "find": "if (at === null || now - at > REPLY_FRESH_MS || now < at - 60000) return null;",
+    "replace": "if (at === null || now - at > REPLY_FRESH_MS) return null;"
+  },
+  {
+    "name": "B9 minutes off the step carried",
+    "file": "stmt/presence.js",
+    "find": " || v.mins % REPLY_STEP ||",
+    "replace": " ||"
+  },
+  {
+    "name": "B9 more than 30 carried",
+    "file": "stmt/presence.js",
+    "find": " || v.n > REPLY_LAST) return null;",
+    "replace": ") return null;"
+  },
+  {
+    "name": "B9 the record carried whole",
+    "file": "stmt/presence.js",
+    "find": "return { mins: v.mins, n: v.n };",
+    "replace": "return v;"
+  },
+  {
+    "name": "B9 his switch off carries presence",
+    "file": "stmt/presence.js",
+    "find": "  if (off) return {};\n",
+    "replace": ""
+  },
+  {
+    "name": "B10 the hours carry no presence",
+    "file": "stmt/maker.js",
+    "find": "{ config: windowHours(value) }, await confirmOf(env), await presenceOf(env));",
+    "replace": "{ config: windowHours(value) }, await confirmOf(env));"
+  },
+  {
+    "name": "B10 a store that cannot be read throws",
+    "file": "stmt/maker.js",
+    "find": "await env.STMT.get(REPLY_KEY, \"json\")) : {}; }\n  catch (e) { return {}; }",
+    "replace": "await env.STMT.get(REPLY_KEY, \"json\")) : {}; }\n  catch (e) { throw e; }"
+  },
+  {
+    "name": "B11 the cron files no reply time",
+    "file": "stmt/worker.js",
+    "find": "        try { await fileReply(env, now); }\n        catch (e) { console.log(\"reply time FAILED: \" + String((e && e.stack) || e)); }\n",
+    "replace": ""
+  },
+  {
+    "name": "B11 a throw in the reply time skips the chase",
+    "file": "stmt/worker.js",
+    "find": "        try { await fileReply(env, now); }\n        catch (e) { console.log(\"reply time FAILED: \" + String((e && e.stack) || e)); }\n",
+    "replace": "        await fileReply(env, now);\n"
+  },
+  {
+    "name": "B11 threads left out",
+    "file": "stmt/maker.js",
+    "find": "replyWithin((await allOrders(env, true)).concat(await allThreads(env)), hours);",
+    "replace": "replyWithin(await allOrders(env, true), hours);"
+  },
+  {
+    "name": "B12 off writes nothing",
+    "file": "stmt/maker.js",
+    "find": "  else await env.STMT.put(PRESENCE_OFF_KEY, new Date().toISOString());\n",
+    "replace": ""
+  },
+  {
+    "name": "B12 on keeps the off",
+    "file": "stmt/maker.js",
+    "find": "  if (parsed.body.on) await env.STMT.delete(PRESENCE_OFF_KEY);\n  else",
+    "replace": "  if (parsed.body.on) {}\n  else"
+  },
+  {
+    "name": "B12 any body taken",
+    "file": "stmt/maker.js",
+    "find": "  if (typeof parsed.body.on !== \"boolean\" || Object.keys(parsed.body).length !== 1) return json({ ok: false, error: \"Send only on, true or false.\" }, 400);\n",
+    "replace": ""
+  },
+  {
+    "name": "B12 GET reads on whatever is stored",
+    "file": "stmt/maker.js",
+    "find": "presence: { on: !(await env.STMT.get(PRESENCE_OFF_KEY)), reply: await reply() }",
+    "replace": "presence: { on: true, reply: await reply() }"
+  },
+  {
+    "name": "B12 the practice surface has the route",
+    "file": "stmt/maker.js",
+    "find": "const TEST_KINDS = { review: [\"GET\"],",
+    "replace": "const TEST_KINDS = { presence: [\"GET\"], review: [\"GET\"],"
+  },
+  {
+    "name": "C13 the head speaks with his switch off",
+    "file": "stmt/page.js",
+    "find": "    if(!pr||typeof pr!=='object') return '';\n",
+    "replace": ""
+  },
+  {
+    "name": "C13 the head is not Ambient's",
+    "file": "stmt/page.js",
+    "find": "<header class=\"amb-thread__head\" id=\"thHead\" hidden>",
+    "replace": "<header class=\"amb-thread__head amb-x\" id=\"thHead\" hidden>"
+  },
+  {
+    "name": "C13 the head names the app",
+    "file": "stmt/words.js",
+    "find": "\"th.who\": \"Counter\",",
+    "replace": "\"th.who\": \"Salt Counter\","
+  },
+  {
+    "name": "C14 his here note is not heard",
+    "file": "stmt/page.js",
+    "find": "        if(m.k==='here'){ hereHeard(m.on===true,m.ms); return; }\n",
+    "replace": ""
+  },
+  {
+    "name": "C14 his off keeps Here now",
+    "file": "stmt/page.js",
+    "find": "hereTo=on?Date.now()+k:0;",
+    "replace": "hereTo=on?Date.now()+k:hereTo;"
+  },
+  {
+    "name": "C14 Here now kept for good",
+    "file": "stmt/page.js",
+    "find": " if(on) setTimeout(hereDraw,k+50); }",
+    "replace": " }"
+  },
+  {
+    "name": "C14 Here now kept twice as long",
+    "file": "stmt/page.js",
+    "find": "var HERE_KEEP_MS=150000, hereTo=0;",
+    "replace": "var HERE_KEEP_MS=300000, hereTo=0;"
+  },
+  {
+    "name": "C14 the reply time not said",
+    "file": "stmt/page.js",
+    "find": "return r&&r.n>=10&&r.n<=30&&r.mins>=5?tw('th.usual',{d:confirmDur(r.mins)}):'';",
+    "replace": "return '';"
+  },
+  {
+    "name": "C14 the hours do not draw the head",
+    "file": "stmt/page.js",
+    "find": "    hereDraw();   /* AA10-KUL idea 4: the head of their messages reads the hours and his switch */\n",
+    "replace": ""
+  },
+  {
+    "name": "C14 the head never shows",
+    "file": "stmt/page.js",
+    "find": " if(h.hidden!==!w) h.hidden=!w; }",
+    "replace": " }"
+  },
+  {
+    "name": "C15 Here now while closed",
+    "file": "stmt/page.js",
+    "find": "    if(!pr||typeof pr!=='object') return '';\n    if(!H.open)",
+    "replace": "    if(!pr||typeof pr!=='object') return '';\n    if(hereTo>Date.now()) return tw('th.here');\n    if(!H.open)"
+  },
+  {
+    "name": "C15 the day said always",
+    "file": "stmt/page.js",
+    "find": "return H.nextOpen?(sameDay(H.nextOpen)?",
+    "replace": "return H.nextOpen?(false?"
+  },
+  {
+    "name": "C15 the day said never",
+    "file": "stmt/page.js",
+    "find": "return H.nextOpen?(sameDay(H.nextOpen)?",
+    "replace": "return H.nextOpen?(true?"
+  },
+  {
+    "name": "C15 nothing when no opening is known",
+    "file": "stmt/page.js",
+    "find": "d:oDay(H.nextOpen)})):tw('th.closed');",
+    "replace": "d:oDay(H.nextOpen)})):'';"
+  },
+  {
+    "name": "D16 nothing told at hello",
+    "file": "stmt/owner.js",
+    "find": "liveOwnerHad=true; hereSaid=false; hereUp=true; hereArm(); hereNow(); },",
+    "replace": "liveOwnerHad=true; hereSaid=false; hereUp=true; hereArm(); },"
+  },
+  {
+    "name": "D16 no beat",
+    "file": "stmt/owner.js",
+    "find": "hereBeatT=hereUp&&!TESTING?setTimeout(hereBeat,HERE_SEND_MS):0; }",
+    "replace": "hereBeatT=0; }"
+  },
+  {
+    "name": "D16 the switch read on every beat",
+    "file": "stmt/owner.js",
+    "find": "    if(hereReadAt&&Date.now()-hereReadAt<(maxAge==null?HERE_READ_MS:maxAge)) return Promise.resolve(herePresence);\n",
+    "replace": ""
+  },
+  {
+    "name": "D16 the switch read once an hour",
+    "file": "stmt/owner.js",
+    "find": "HERE_READ_MS=60000,",
+    "replace": "HERE_READ_MS=3600000,"
+  },
+  {
+    "name": "D16 hidden says nothing",
+    "file": "stmt/owner.js",
+    "find": "if(document.hidden||hereIdle()){ if(hereSaid&&hereTell(false)) hereSaid=false; return; }",
+    "replace": "if(document.hidden||hereIdle()){ return; }"
+  },
+  {
+    "name": "D16 hidden still says here",
+    "file": "stmt/owner.js",
+    "find": "    if(document.hidden||hereIdle()){ if(hereSaid&&hereTell(false)) hereSaid=false; return; }\n",
+    "replace": ""
+  },
+  {
+    "name": "D16 hiding is not heard",
+    "file": "stmt/owner.js",
+    "find": "    document.addEventListener('visibilitychange',function(){ if(!document.hidden) hereTouched=Date.now(); hereNow(); });\n",
+    "replace": ""
+  },
+  {
+    "name": "D16 the switch read off says nothing",
+    "file": "stmt/owner.js",
+    "find": "    else if(hereSaid&&hereTell(false)) hereSaid=false;\n",
+    "replace": ""
+  },
+  {
+    "name": "D16 the switch read off still says here",
+    "file": "stmt/owner.js",
+    "find": "if(pr&&pr.on===true){ if(hereTell(true)) hereSaid=true; }",
+    "replace": "if(pr){ if(hereTell(true)) hereSaid=true; }"
+  },
+  {
+    "name": "D17 no group under Now",
+    "file": "stmt/owner.js",
+    "find": "    drawMaint(box);\n    drawBooksSeen(box);\n    drawPresence(box);\n",
+    "replace": "    drawMaint(box);\n"
+  },
+  {
+    "name": "D17 the Switch posts what stands",
+    "file": "stmt/owner.js",
+    "find": "refs('/all/maker/presence',{on:!on})",
+    "replace": "refs('/all/maker/presence',{on:on})"
+  },
+  {
+    "name": "D17 the book told only at the next beat",
+    "file": "stmt/owner.js",
+    "find": "hereReadAt=Date.now(); presenceDraw(); hereNow();",
+    "replace": "hereReadAt=Date.now(); presenceDraw();"
+  },
+  {
+    "name": "D17 the reply time read from 20",
+    "file": "stmt/owner.js",
+    "find": "||!(c.n>=10)||!(c.mins>=5)) return null;",
+    "replace": "||!(c.n>=20)||!(c.mins>=5)) return null;"
+  },
+  {
+    "name": "D17 Shop reads no switch",
+    "file": "stmt/owner.js",
+    "find": "    hereRead(60000);   /* Shop reads it again where it is a minute old */\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 the join note says not how long",
+    "file": "stmt/orderbook.js",
+    "find": "JSON.stringify({ k: \"here\", on: true, ms: left })",
+    "replace": "JSON.stringify({ k: \"here\", on: true })"
+  },
+  {
+    "name": "C14 the book's time is not heard",
+    "file": "stmt/page.js",
+    "find": "var k=typeof ms==='number'&&ms>0?Math.min(ms,HERE_KEEP_MS):HERE_KEEP_MS;",
+    "replace": "var k=HERE_KEEP_MS;"
+  },
+  {
+    "name": "C14 the book's time is not capped",
+    "file": "stmt/page.js",
+    "find": "?Math.min(ms,HERE_KEEP_MS):",
+    "replace": "?ms:"
+  },
+  {
+    "name": "C14 a socket made again keeps his old word",
+    "file": "stmt/page.js",
+    "find": "liveHad=true; hereTo=0; hereDraw(); },",
+    "replace": "liveHad=true; },"
+  },
+  {
+    "name": "D18 never idle",
+    "file": "stmt/owner.js",
+    "find": "return Date.now()-hereTouched>=HERE_IDLE_MS; }",
+    "replace": "return false; }"
+  },
+  {
+    "name": "D18 idle a moment early",
+    "file": "stmt/owner.js",
+    "find": "Date.now()-hereTouched>=HERE_IDLE_MS;",
+    "replace": "Date.now()-hereTouched>=HERE_IDLE_MS-1;"
+  },
+  {
+    "name": "D18 a touch is not heard",
+    "file": "stmt/owner.js",
+    "find": "    ['pointerdown','keydown','wheel','touchstart'].forEach(function(k){ document.addEventListener(k,hereTouch,{capture:true,passive:true}); });\n",
+    "replace": ""
+  },
+  {
+    "name": "D18 a touch after idle waits for the beat",
+    "file": "stmt/owner.js",
+    "find": "if(was&&hereUp) hereNow(); }",
+    "replace": "}"
+  },
+  {
+    "name": "D18 every touch tells",
+    "file": "stmt/owner.js",
+    "find": "var was=hereIdle();",
+    "replace": "var was=true;"
+  },
+  {
+    "name": "D18 showing the page is no touch",
+    "file": "stmt/owner.js",
+    "find": "if(!document.hidden) hereTouched=Date.now(); hereNow(); });",
+    "replace": "hereNow(); });"
+  },
+  {
+    "name": "D19 the beat stands after the socket goes",
+    "file": "stmt/owner.js",
+    "find": "hereSaid=false; hereUp=false; hereArm(); },",
+    "replace": "hereSaid=false; },"
+  },
+  {
+    "name": "D19 a page with its socket down still reads and tells",
+    "file": "stmt/owner.js",
+    "find": "if(TESTING||!liveOwner||!hereUp) return;",
+    "replace": "if(TESTING||!liveOwner) return;"
+  }
+]

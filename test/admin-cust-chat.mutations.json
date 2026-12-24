@@ -1,0 +1,98 @@
+[
+  {
+    "name": "1 waiting under To do",
+    "file": "stmt/owner.js",
+    "find": "return (x[0].pin?'pin':x[0].asked&&!x[0].test?'now':'watch')===g[0];",
+    "replace": "return 'watch'===g[0];"
+  },
+  {
+    "name": "1 the state, its age and the last line",
+    "file": "stmt/owner.js",
+    "find": "var said=(last.by==='desk'?'You: ':'')+cut(last.text||'');",
+    "replace": "var said='';"
+  },
+  {
+    "name": "1 a waiting line is copper",
+    "file": "stmt/owner.js",
+    "find": "sub.appendChild(el('span',asked?'amb-neg':null,(asked?'Waiting':'Answered')+(age?' '+age:'')));",
+    "replace": "sub.appendChild(el('span',null,(asked?'Waiting':'Answered')+(age?' '+age:'')));"
+  },
+  {
+    "name": "1 what they owe",
+    "file": "stmt/owner.js",
+    "find": "if(owe>0.004) sub.appendChild(document.createTextNode(', owes '+rmShort(owe)));",
+    "replace": ""
+  },
+  {
+    "name": "a thread is not Ambient's row",
+    "file": "stmt/owner.js",
+    "find": "var row=el('li','amb-row athrow')",
+    "replace": "var row=el('li','athrow')"
+  },
+  {
+    "name": "2 Reply on one answered too",
+    "file": "stmt/owner.js",
+    "find": "if(asked){ var tr=el('span','amb-row__trail'), b=aPill(",
+    "replace": "if(true){ var tr=el('span','amb-row__trail'), b=aPill("
+  },
+  {
+    "name": "Reply a large pill",
+    "file": "stmt/owner.js",
+    "find": "aPill('Reply','chat.reply-open',th.u,true,true)",
+    "replace": "aPill('Reply','chat.reply-open',th.u,false)"
+  },
+  {
+    "name": "2 a tap on the row opens nothing",
+    "file": "stmt/owner.js",
+    "find": "        open.addEventListener('click', go);\n",
+    "replace": ""
+  },
+  {
+    "name": "3 his lines right",
+    "file": "stmt/owner.js",
+    "find": "b=el('li','amb-msg'+(mine?' amb-msg--mine':''))",
+    "replace": "b=el('li','amb-msg')"
+  },
+  {
+    "name": "3 who and when",
+    "file": "stmt/owner.js",
+    "find": "meta.appendChild(el('span','maker-facts',mine?'You':theirs));",
+    "replace": "meta.appendChild(el('span','maker-facts',''));"
+  },
+  {
+    "name": "4 what they owe in the head",
+    "file": "stmt/owner.js",
+    "find": "if(owe>0.004) aw.appendChild(el('p','amb-thread__sub','They owe '+rmShort(owe)));",
+    "replace": ""
+  },
+  {
+    "name": "the count is not a notice",
+    "file": "stmt/page.js",
+    "find": "<div class=\"amb-notice chatnote\">",
+    "replace": "<div class=\"chatnote\">"
+  },
+  {
+    "name": "5 an open thread leaves the list its whole column",
+    "file": "stmt/owner.js",
+    "find": "if(grid) grid.classList.add('open'); if(none) none.hidden=true; drawThreadList();",
+    "replace": "if(none) none.hidden=true; drawThreadList();"
+  },
+  {
+    "name": "5 Close keeps the thread's column",
+    "file": "stmt/owner.js",
+    "find": "var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }",
+    "replace": "var g=root.closest('.chatgrid'); }"
+  },
+  {
+    "name": "6 a nought waits again",
+    "file": "stmt/owner.js",
+    "find": "!waiting.length?'Nothing waits for your reply.':",
+    "replace": ""
+  },
+  {
+    "name": "the compose box is not the pane foot",
+    "file": "stmt/owner.js",
+    "find": "foot=el('div','amb-foot chatfoot')",
+    "replace": "foot=el('div','chatfoot')"
+  }
+]
