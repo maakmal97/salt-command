@@ -1,5 +1,19 @@
 [
  {
+  "v": "v1711",
+  "app": "v2.1.0",
+  "d": "25 Dec 2026",
+  "t": "A PURCHASE SAYS WHERE IT CAME FROM",
+  "n": [
+   "<b>Each new purchase says where it was entered,</b> as each sale does: on Salt Admin, on the Desk or by hand. Salt Admin says it on the purchase's card, in a Road row under This vendor; the Desk on its ledger card, and typing the word in the ledger's search keeps those alone.",
+   "<b>It is a label.</b> Nothing is priced, booked or owed from it, and no customer and no vendor sees it.",
+   "<b>The purchases already on the book say none yet.</b> They are named once, together, from a list he looks over first; a list that leaves any one out, or stands beside another correction, is refused whole.",
+   "<b>Room under Salt Admin's tabs.</b> On a laptop the headline of Needs you no longer touches the tabs over it (Ambient 0.7.76).",
+   "<b>One version at the foot of every screen.</b> The build's own number stays here and is on no screen.",
+   "<b>Checked.</b> The full suite; one review, its two points fixed; every new check proved red by its own mutation."
+  ]
+ },
+ {
   "v": "v1710",
   "d": "23 Dec 2026",
   "t": "SALT'S PRICE IS SET PER PERSON AND HELD",
