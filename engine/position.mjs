@@ -2356,11 +2356,12 @@ function vaultMapMerge(base,intended,latest,reviewed=[]){
   }
   return {map:result,conflicts,changed};
 }
-/* THE ROAD A SALE CAME BY, stamped on the row as it is booked and on the history once:
+/* THE ROAD A SALE OR A PURCHASE CAME BY, stamped on the row as it is booked and on the history once:
    site (a site order, the one stream), admin (a Salt Admin entry), desk (the Desk's form or the laptop queue), hand (a hand fold, no draft),
-   fold (a unit the fold raised). It classifies and nothing reads it to price, book or owe. */
+   fold (a unit the fold raised). A purchase (`buy`) is admin, desk or hand alone: no customer's order raises one, so an order's id on its entry is not read.
+   It classifies and nothing reads it to price, book or owe. */
 const ROADS={site:'Site order',admin:'Salt Admin entry',desk:'Desk entry',hand:'Hand fold',fold:'Fold-raised unit'};
-function roadOf(entry){ return entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }
+function roadOf(entry,buy){ return !buy&&entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }
 function renameInBook(book,pairs){
   const map=new Map(pairs);let n=0;
   const walk=v=>{

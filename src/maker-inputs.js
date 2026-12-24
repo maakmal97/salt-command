@@ -411,7 +411,7 @@ function vendorLot(p, owner, waiting, today, marks) {
     qty: +p.qty || 0, total: +p.total || 0, freight: +p.freight || 0, cash: lr.cash, recv: +E.poRecvUnits(p).toFixed(4),
     oweRM: ended ? 0 : lr.oweRM || 0, oweUnits: ended ? 0 : lr.oweUnits || 0, expectedOn: dayStr(p.expectedOn), receivedOn: dayStr(p.receivedOn),
     rate: E.lotRate(p), lead: E.lotLead(p), short: E.lotShort(p, marks), onTime: E.lotOnTime(p, marks),
-    closedOn: (st.stage === "done" || ended) && closed.length ? closed[closed.length - 1] : null, stage: st.stage, word: st.word, waiting };
+    closedOn: (st.stage === "done" || ended) && closed.length ? closed[closed.length - 1] : null, stage: st.stage, word: st.word, waiting, ...(p.road ? { road: p.road } : {}) };   /* the road it came by */
 }
 function vendorWorld(book, today) {
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };

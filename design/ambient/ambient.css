@@ -107,8 +107,8 @@
 .amb-board__sub { margin: 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 .amb-stack { display: grid; gap: var(--amb-space-4); padding-inline: var(--amb-space-4); }
 .amb-stack > * { min-width: 0; }
-/* one block after another in a screen keeps the gap a stack keeps inside itself */
-:is(.amb-screen, .amb-place) > :where(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split, .amb-head, .amb-lead) + :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split, .amb-lead) { margin-top: var(--amb-space-4); }
+/* one block after another in a screen keeps the gap a stack keeps inside itself (a lede with them since 0.7.76: under a place's segment its label touched it) */
+:is(.amb-screen, .amb-place) > :where(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split, .amb-head, .amb-lead, .amb-lede) + :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split, .amb-lead, .amb-lede) { margin-top: var(--amb-space-4); }
 
 /* ---- The mesh: a mood's three stops over its base, fading into the base at the foot ---- */
 /* Painted as gradients, never as blurred discs: a blur filter on a layer this size is drawn

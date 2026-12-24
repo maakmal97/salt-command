@@ -49008,7 +49008,7 @@ await (async () => {
   await (await import("./admin-price-ask.mjs")).run({ ok, pageWork });
 })();
 
-section("Every sale row carries the road it came by, stamped by the fold and the tap, shown on Salt Admin and the Desk");
+section("Every sale and purchase row carries the road it came by, stamped by the fold and the tap, shown on Salt Admin and the Desk");
 await (async () => {
   await (await import("./ledger-road.mjs")).run({ ok, pageWork });
 })();

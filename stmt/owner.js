@@ -7036,6 +7036,7 @@ export const OWNER_JS = `
     if(lot) who.addEventListener('click',function(){ showPlace('vendors','vendors',{fresh:true,push:true}); partyOpen('vendor',order.code); });
     else who.addEventListener('click',function(){ showPlace('customers','accounts',{fresh:true,push:true}); openCard(order.u); });
     list.add(who);
+    if(lot&&roadWord(order)) list.add(aLine('Road',roadWord(order))).setAttribute('data-road',order.road);
     card.appendChild(list);
     /* the Order log is the Journal under its own fold, a count beside its name */
     if(withLog) historyBlock(card,{order:order.id},'order:'+order.id,order,order.id);
@@ -9432,7 +9433,7 @@ export const OWNER_JS = `
   /* a unit the fold raised says which it is, on the row and its card */
   var REWARD_WORD={associate:'Associate reward', loyal:'Loyalty unit'};
   var ROW_STAGE={confirmed:['brass','Agreed','tick'], paid:['verdigris','Out or paid','ticks'], done:['mist','Done','ticks'], ended:['mist','Ended','cross']};
-  /* THE ROAD AN ORDER CAME BY, the engine's ROADS word, on the row's card and the trip's details */
+  /* THE ROAD AN ORDER CAME BY, the engine's ROADS word, on the row's card, a purchase's card and the trip's details */
   var ROAD_WORD={site:'Site order', admin:'Salt Admin entry', desk:'Desk entry', hand:'Hand fold', fold:'Fold-raised unit'};
   function roadWord(r){ return (r&&ROAD_WORD[r.road])||''; }
   function rowCard(root,e){

@@ -1252,7 +1252,7 @@ function bookItem(book, it, c) {
       if (n.cost != null && !(it.append === "sales" && src.row.cost != null) && !isBooked(src)) row.cost = +n.cost;
       row.note = String(n.note).trim();
       delete row.rids; delete row.booked_seq; delete row.tap_fallback;   /* the tap's bookkeeping, not part of the row */
-      if (it.append === "sales") row.road = E.roadOf(src.entry);   /* the road it came by (the fold and the tap alike) */
+      row.road = E.roadOf(src.entry, it.append === "purchases");   /* the road it came by (the fold and the tap alike) */
       /* EVERY ROW GETS AN ID ON THE WAY IN. A row with no rid cannot be named by
          the editor, so a fold that appended one without would put a row on the book that could
          never be corrected. Minted by the same function tools/rid.mjs uses, so the two cannot

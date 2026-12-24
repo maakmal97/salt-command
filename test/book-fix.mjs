@@ -84,6 +84,20 @@ export async function run({ ok }) {
   };
   ok(T.fault(list) === "" && Object.values(faults).every((v) => typeof v === "string" && v.length > 0) && /money and dates alone/.test(faults.units) && /money and dates alone/.test(faults.party) && /says what each field was/.test(faults.noWas) && !!go(base, { ...list, rows: [{ ...list.rows[0], collection: "loans" }] }).error,
     "F8 a list may correct money and dates alone, each with what it was, a real day and a real figure, each row once: units, parties, prose and every other key are refused: " + J(faults));
+  /* the roads: every purchase booked before the engine stamped one is named once, whole */
+  const lots = copy(base); lots.purchases.forEach((x, i) => { if (i) delete x.road; else x.road = "desk"; });
+  const names = lots.purchases.map((x, i) => ({ rid: x.rid, road: i ? ["admin", "hand"][i % 2] : "desk" })), roads = { why: "their drafts say", roads: names };
+  const rd = go(lots, roads), twiceOver = rd.book && go(rd.book, roads), bare = (b) => J({ ...b, purchases: b.purchases.map((x) => { const y = { ...x }; delete y.road; return y; }) });
+  ok(names.length > 2 && !!rd.book && rd.book.purchases.every((x) => x.road === names.find((y) => y.rid === x.rid).road) && bare(rd.book) === bare(lots) && J(rd.held) === J([names[0].rid]) && rd.wrote.length === names.length - 1
+    && !!twiceOver.book && !twiceOver.wrote.length && J(twiceOver.book) === J(rd.book),
+    "F8b a list of roads names how each purchase came, moves nothing else, and holds the second time: " + J([rd.error, rd.held, rd.wrote && rd.wrote.length]));
+  const short = go(lots, { ...roads, roads: names.slice(0, -1) }).error, other2 = go(lots, { ...roads, roads: [{ ...names[0], road: "hand" }].concat(names.slice(1)) }).error, sale = go(lots, { ...roads, roads: names.concat([{ rid: "s99001", road: "hand" }]) }).error;
+  const odds = [{ rid: "p99001", road: "site" }, { rid: "p99001", road: "fold" }, { rid: "p99001" }, { rid: "p99001", road: "hand", total: 1 }].map((x) => T.fault({ why: "w", roads: [x] }));
+  let noList = ""; try { noList = T.fault({ why: "w", roads: { length: 1, rid: "p99001" } }); } catch (e) { noList = ""; }
+  ok(short === "the list leaves purchases with no road: " + names[names.length - 1].rid && other2 === names[0].rid + " says the road it came by already" && sale === "s99001 names 0 purchases"
+    && odds.every((x) => /admin, desk, hand alone/.test(x)) && T.fault({ why: "w", roads: [names[1], names[1]] }) !== "" && noList !== "" && T.fault(roads) === ""
+    && T.fault({ ...list, roads: names }) === "a list of roads stands alone" && T.fault({ ...list, roads: [] }) !== "" && T.fault({ why: "w", loans: list.loans, roads: names }) !== "",
+    "F8c a list that leaves a purchase with none, says another road for one, names a sale, gives a road no purchase comes by, or stands beside other corrections is refused whole: " + J([short, other2, sale, odds]));
   const unsafe = ["../book", "a/b", "A", "", "x y", "x;rm", "-x", "nothing-here"].map((n) => { try { T.read(n); return "read"; } catch (e) { return ""; } });
   const files = readdirSync(join(REPO, "ledger", "fixes")), lists = files.map((f) => [f, /^[a-z0-9-]+\.json$/.test(f) ? T.fault(T.read(f.slice(0, -5))) : "a name no dispatch can give"]);
   ok(unsafe.every((x) => x === "") && files.length > 0 && lists.every(([, why]) => why === ""),
