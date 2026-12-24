@@ -71,8 +71,8 @@
  },
  {
   "name": "Coverage loses the box for spots",
-  "find": "<div id=\"pinBox\"></div>",
-  "replace": ""
+  "find": "${drill}\n  <div id=\"pinBox\"></div>",
+  "replace": "${drill}\n  "
  },
  {
   "name": "a finished order is listed under Spots to file",

@@ -1,0 +1,147 @@
+[
+ {
+  "name": "S1.1 the last to run out leads",
+  "find": "first=by.find(p=>dry(p)<1e9),low=L.filter",
+  "replace": "first=by.slice().reverse().find(p=>dry(p)<1e9),low=L.filter"
+ },
+ {
+  "name": "S1.1 the reorder count is every book",
+  "find": "`${low.length} of ${L.length} books at or under the reorder point.`",
+  "replace": "`${L.length} of ${L.length} books at or under the reorder point.x`"
+ },
+ {
+  "name": "S1.2 the books stand in the book's order",
+  "find": "by=L.slice().sort((a,b)=>dry(a)-dry(b)),first=",
+  "replace": "by=L.slice(),first="
+ },
+ {
+  "name": "S1.3 what is held goes unsaid",
+  "find": "s:`${units(B[p].held)} on hand${",
+  "replace": "s:`on hand${"
+ },
+ {
+  "name": "S1.3 reorder is said of all",
+  "find": "w:B[p].below?'Reorder':''",
+  "replace": "w:'Reorder'"
+ },
+ {
+  "name": "S1.4 a book that holds nothing says its days",
+  "find": "const phDays=b=>!(b.held>0.009)?'Empty':",
+  "replace": "const phDays=b=>"
+ },
+ {
+  "name": "S1.4 a book that holds nothing is not first",
+  "find": "dry=p=>!(B[p].held>0.009)?-1:",
+  "replace": "dry=p=>"
+ },
+ {
+  "name": "S1.5 the restock dates are not read",
+  "find": "return b?{t:'Restock dates',h:`<div class=\"phform\">${b.innerHTML}</div>`",
+  "replace": "return b?{t:'Restock dates',h:`<div class=\"phform\"></div>`"
+ },
+ {
+  "name": "S2.1 what to do goes unsaid",
+  "find": "{t:PRODUCTS[p].name,h:(act?`",
+  "replace": "{t:PRODUCTS[p].name,h:(false?`"
+ },
+ {
+  "name": "S2.2 a figure of the restock is dropped",
+  "find": "ln('Reorder point'),ln('Price break')))+phLines('On the inventory'",
+  "replace": "ln('Reorder point')))+phLines('On the inventory'"
+ },
+ {
+  "name": "S2.3 what the page studies is not opened",
+  "find": "C.filter(x=>!/^(at-a-glance|what-is-on-the-inventory)$/.test(x.k)).map(x=>phCutRow('inventory',p,x))",
+  "replace": "C.slice(0,2).map(x=>phCutRow('inventory',p,x))"
+ },
+ {
+  "name": "S3.1 the sheet has another name",
+  "find": "return {t:'What if you buy',h:(lots",
+  "replace": "return {t:'What if',h:(lots"
+ },
+ {
+  "name": "S3.2 a lot tried says no day",
+  "find": "lands ${l.day===0?'today':'in '+nDays(l.day)}",
+  "replace": "lands ${'today'}"
+ },
+ {
+  "name": "S3.2 the laptop's table stays",
+  "find": "if(t)t.parentNode.remove();c.querySelectorAll('.insight')",
+  "replace": "c.querySelectorAll('.insight')"
+ },
+ {
+  "name": "S3.2 what is tried is not summed",
+  "find": "Not the book, ${fmt0(P.lots.reduce((a,l)=>a+l.qty*l.rate,0))}",
+  "replace": "Not the book, ${fmt0(P.lots[0].qty*P.lots[0].rate)}"
+ },
+ {
+  "name": "S3.3 Remove takes out the first whatever is tapped",
+  "find": "aria-label=\"Remove this what-if lot\" onclick=\"planLotDrop(${i})\">Remove</button></span></li>`",
+  "replace": "aria-label=\"Remove this what-if lot\" onclick=\"planLotDrop(1)\">Remove</button></span></li>`"
+ },
+ {
+  "name": "S4.1 a book all promised is said to hold nothing",
+  "find": "none&&soon&&bookBand()[soon].held>0.009?",
+  "replace": "false?"
+ },
+ {
+  "name": "S4.2 the books stand in the page's order",
+  "find": "sort((a,b)=>when(a[2])-when(b[2])).map(v=>{const p=id(v[0])",
+  "replace": "map(v=>{const p=id(v[0])"
+ },
+ {
+  "name": "S4.2 what is promised goes unsaid",
+  "find": "${v[3]&&v[3]!==NIL?', '+esc(v[3])+' promised':''}",
+  "replace": "${''}"
+ },
+ {
+  "name": "S4.3 the days cannot be chosen",
+  "find": "${span?`<div class=\"phspan\">${span.outerHTML}</div>`:''}",
+  "replace": "${''}"
+ },
+ {
+  "name": "S4.4 the cash opens the part",
+  "find": "phRow({go:phGo('cut:forward||what-lands-and-when'),t:c,",
+  "replace": "phRow({go:phGo('whatif'),t:c,"
+ },
+ {
+  "name": "S4.5 the cash has no picture",
+  "find": "${box('fwdStockChart','Inventory, day by day')}${box('fwdCashChart','Cash, day by day')}",
+  "replace": "${box('fwdStockChart','Inventory, day by day')}"
+ },
+ {
+  "name": "S5.1 the cost keeps its unit",
+  "find": "t('Effective cost').fig.replace(/\\/unit$/,'')",
+  "replace": "t('Effective cost').fig"
+ },
+ {
+  "name": "S5.2 what was lost goes unsaid",
+  "find": "l('Freight per unit'),l('Lost to defaults')",
+  "replace": "l('Freight per unit')"
+ },
+ {
+  "name": "S5.3 one picture of the two",
+  "find": "const phPics=(tab,p)=>{let was='';return [...phPage(tab,p).querySelectorAll('.chartbox')].map(",
+  "replace": "const phPics=(tab,p)=>{let was='';return [...phPage(tab,p).querySelectorAll('.chartbox')].slice(1).map("
+ },
+ {
+  "name": "S5.4 the book in view is not said",
+  "find": "const phBookPill=",
+  "replace": "const phBookPill=()=>`<button type=\"button\" class=\"amb-pill amb-pill--quiet\">Salt</button>`,phBookPill0="
+ },
+ {
+  "name": "S6.1 a column of every table is dropped",
+  "find": "v=c.slice(1).filter(x=>phTxt(x)&&phTxt(x)!==NIL),num=",
+  "replace": "v=c.slice(1,-1).filter(x=>phTxt(x)&&phTxt(x)!==NIL),num="
+ },
+ {
+  "name": "S6.2 the laptop draws the phone's On hand",
+  "find": "overview:tabOverview,inventory:()=>invHead()+",
+  "replace": "overview:tabOverview,inventory:()=>phStock()+"
+ },
+ {
+  "name": "S4.6 a book moved stands last",
+  "find": "new Date(t.split(' was ')[0])||9e15",
+  "replace": "new Date(t)||9e15"
+ }
+]

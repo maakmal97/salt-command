@@ -116,8 +116,8 @@
   },
   {
     "name": "K7.1 the total counts those who came back",
-    "find": "nb.weeks.reduce((t,w)=>t+w.count,0)",
-    "replace": "nb.weeks.reduce((t,w)=>t+w.back,0)"
+    "find": "const tot=nb?nb.weeks.reduce((t,w)=>t+w.count,0)",
+    "replace": "const tot=nb?nb.weeks.reduce((t,w)=>t+w.back,0)"
   },
   {
     "name": "K7.2 Thin whatever the engine says",

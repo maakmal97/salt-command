@@ -24,24 +24,36 @@ longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it 
 - The printed price board keeps its own dark look (his A8): the one style the master names colours in.
 - Contrast is Ambient's to measure (ambient-ds `scripts/build-tokens.mjs`); a layer file names tokens only.
 
-### 25 Dec 2026: the Desk on a phone (v2.2.0, the shell and Today)
+### 25 Dec 2026: the Desk on a phone (v2.2.0 the shell and Today, v3.0.0 every other place)
 
-The plan is `docs/desk-phone/plan.md`; what holds now, for whoever builds the next place:
+The plan is `docs/desk-phone/plan.md`, with what was built under each place; what holds now:
 
-- **Under 960px a part is drawn by `phoneBuilders[part]`** where it has one, and by the laptop's `builders[part]` where it has none yet
+- **Under 960px a part is drawn by `phoneBuilders[part]`** and from 960px by the laptop's `builders[part]`
   (`renderPart`). A phone's builder reads the figures the laptop's reads and prices nothing. The width is the shell's (`deskPhone()`), and a
   turned phone or a resized window draws the part again.
-- **The laptop's builders are not touched.** `test/desk-phone-today.mjs` T6.2 holds Today to the letter; before a part ships, every part is also
+- **The laptop's builders are not touched.** `test/desk-phone-today.mjs` T6.2 holds Today to the letter; each place's own test holds it the same way; before a version ships, every part is also
   compared picture by picture with the page before it, at 1180, 1440 and 1920.
 - **One sheet, `#phSheet`.** A row names what fills it in `data-ph` (`act:<key>`, `noticed`) and opens it with `data-amb-open`; `PH[name]` returns
-  its title and body. A row is named by what it is about, never by its place in a list: `phKey` for an item of Today. `phFill` fills it under a memo
-  of its own: without one, Noticed read the whole book again for every figure and took half a minute. The sheet stands outside the shell, so it takes the shell's mood as it opens, and `switchTab` shuts it.
+  its title and body. A row is named by what it is about, never by its place in a list: `phKey` for an item of Today. `phFill` fills it under a memo of its own: without one, Noticed read the whole book again for every figure and took half
+  a minute. The sheet stands outside the shell, so it takes the shell's mood as it opens, and `switchTab` shuts it.
 - **An open sheet follows the book.** `renderNow` calls `phAgain`, which says the open sheet again, or shuts it where what it said is gone; a sheet
   that shuts with its row redrawn gives the focus to the row as it now stands. A width crossed shuts it, and a lock empties it (`phForget`).
 - **The pieces** are `phLede`, `phList`, `phRow`, `phMark` and `phSet`, each Ambient's own part. `design/desk/phone.css` holds one container query
   and nothing outside it.
 - **The status row is not drawn under 960px.** Its words are the hero's kicker (`deskKick`; the time only while live, since beside `Read only` it reads as the time it stopped), its controls the bell and More (`deskBar`), which are
   made on a phone and taken away above it, never hidden.
+- **Nothing the laptop says is lost.** `lost()` in `test/desk-phone-kit.mjs` draws the laptop's part, opens every sheet of the phone's, and names
+  each figure of the first that the second does not say. A new figure on a laptop page is on the phone too, or that check is red.
+- **What the laptop studies is read, not written again.** `phCut(tab, book)` takes the laptop's own page, cuts it at its heads and gives each
+  section as lines (`phSay`: a tile and a table's row are a line each, `phTab`), so a section added there is a row here the same day. Its
+  tiles are `phTiles`, its pictures `phPics` (`PH.pics` draws them in a sheet, by the laptop's own passes). No phone builder holds a formula. `phPage(tab, book)` is that page, worked out once a
+  render however many ask.
+- **Every way opens something.** W1 in `test/desk-phone-network.mjs` opens each row and pill of the thirteen parts and of the sheets under them. A
+  tap that finds nothing to say opens nothing and leaves no Back; `phStandWay` draws the way to a party's sheet only where there is one.
+- **Amounts that go opposite ways are never one sum.** What is bought from a party and what they buy are two rows, and so are cash and goods lent.
+- **A row in a sheet opens in the same sheet**, and Back returns to where it was (`phTrail`, `phBack`). `phOpen(say)` opens the sheet on something
+  no row names: an E-code (`goEnt`) and a row's id (`goRid`) open that order's sheet on a phone, where the laptop scrolls to its row.
+- **The map is drawn to the sheet that holds it** (`phMapW`), its names at 12px, and its attribution goes with it: that is a condition of drawing it.
 - An item of `actions()` may carry `say`: its short title, what of it, and whether the book's name joins the title. An item with none shows its
   own title.
 

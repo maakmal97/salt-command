@@ -186,7 +186,8 @@
 .amb-lede__label { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
 .amb-lede__figure { margin: 2px 0 0; font-size: clamp(var(--amb-text-title1), 10cqi, var(--amb-text-display)); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .amb-lede__line { margin: var(--amb-space-1) 0 0; font-size: var(--amb-text-subhead); line-height: 1.4; color: var(--amb-ink-2); }
-.amb-lede__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-4); }
+/* its margins are its own, both ends: a paragraph's from the browser put 16px more under the actions than under a lede without them (0.7.78) */
+.amb-lede__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin: var(--amb-space-4) 0 0; }
 .amb-lede__acts > .amb-pill:first-child { flex: 1 1 auto; max-width: 22rem; }
 /* in a stack the lede takes the stack's own edge, as a list does */
 .amb-stack > .amb-lede { margin-inline: 0; }
@@ -2910,6 +2911,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   /* dropped under the words, a figure and its word stand on the words' own edge, one under the other (0.7.77) */
   .amb-row:not(.amb-row--meter) .amb-row__trail--stack { align-items: flex-start; text-align: start; }
   .amb-row:not(.amb-row--meter):not(:has(> .amb-thumb)) > .amb-row__trail { padding-left: 0; }
+  /* a trail that is the open mark alone has nothing to drop: it stays at the row's end, beside the words (0.7.78) */
+  .amb-row:not(.amb-row--meter) > .amb-row__trail:has(> .amb-row__more:only-child) { flex: none; padding-left: 0; }
   .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
   .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
   .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }

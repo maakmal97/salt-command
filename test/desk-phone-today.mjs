@@ -59,6 +59,9 @@ export async function run({ ok, root }) {
     /* T4 */
     const stands = [...sec().querySelectorAll(".amb-row")].find((r) => T(r.querySelector(".amb-row__title")) === "Where each book stands"), B = JSON.parse(w.eval("JSON.stringify(bookBand())")), live = Object.keys(B);
     ok(!!stands && T(stands.querySelector(".amb-row__text > .amb-row__sub")) === `${live.filter((p) => B[p].below).length} of ${live.length} at or under the reorder point`, "T4.1 where each book stands is a row to Stock: " + J(T(stands)));
+    w.eval(`window.__bb=bookBand;bookBand=()=>{const b=__bb();b[${J(live[0])}]=Object.assign({},b[${J(live[0])}],{below:false});return b;};render()`);
+    const said1 = T([...sec().querySelectorAll(".amb-row__text > .amb-row__sub")].find((x) => /at or under the reorder point/.test(T(x)))), low1 = live.slice(1).filter((p) => B[p].below).length;
+    ok(said1 === `${low1} of ${live.length} at or under the reorder point`, "T4.1 a book over its reorder point is not counted: " + J([said1, low1])); w.eval("bookBand=__bb;render()");
     const first = live.filter((p) => B[p].days != null || B[p].dry === 0).sort((p, q) => (B[p].dry === 0 ? -1 : B[p].days) - (B[q].dry === 0 ? -1 : B[q].days))[0];
     ok(T(stands.querySelector(".amb-row__trail .amb-row__sub")) === w.eval(`PRODUCTS[${J(first)}].name`), "T4.2 naming the book that runs out first: " + J([T(stands.querySelector(".amb-row__trail .amb-row__trail")), first]));
     const lap = d.createElement("div"); lap.innerHTML = laptop; const cards = (r) => [...r.querySelectorAll(".noticed .obs")].length;
@@ -67,7 +70,7 @@ export async function run({ ok, root }) {
     const seen = JSON.parse(w.eval("(()=>{const X=observations();return JSON.stringify(noticedDraw(X.live,X.hushed).map(o=>o.sev));})()")), nA = seen.filter((s) => s === "act").length, nW = seen.filter((s) => s === "watch").length, nRow = () => sec().querySelector("[data-ph='noticed']");
     ok(nA > 0 && T(nRow().querySelector(".amb-row__text > .amb-row__sub")) === `${nA} to act on, ${nW} to watch` && nRow().querySelector(".amb-row__amount").classList.contains("amb-neg"), "T4.4 and says what in it is to act on, in the tone of what costs something to ignore: " + J([nA, nW, T(nRow())]));
     w.eval("window.__nd=noticedDraw;noticedDraw=(a,b)=>__nd(a,b).filter(o=>o.sev==='note');render()");
-    ok(T(nRow().querySelector(".amb-row__text > .amb-row__sub")) === "what the desk saw in the book on this load" && !nRow().querySelector(".amb-neg"), "T4.5 and says no more than that where nothing in it is: " + J(T(nRow())));
+    ok(T(nRow().querySelector(".amb-row__text > .amb-row__sub")) === "What the desk saw in the book on this load" && !nRow().querySelector(".amb-neg"), "T4.5 and says no more than that where nothing in it is: " + J(T(nRow())));
     w.eval("noticedDraw=__nd;window.__aa=allActions;allActions=()=>[];render()");
     ok(J(heads()) === J(["Watch"]) && T(sec().querySelector(".amb-lede__line")) === "Nothing is outstanding.", "T4.6 with nothing to do, one line says so once: " + J([heads(), T(sec().querySelector(".amb-lede__line"))]));
     w.eval("allActions=__aa;render()");
