@@ -101,7 +101,7 @@
  },
  {
   "name": "C4.5 no way to their account",
-  "find": "esc(adminTo('acct/'+who))",
+  "find": "esc(adminTo('acct/'+own))",
   "replace": "esc(adminTo('acct'))"
  },
  {
@@ -136,8 +136,8 @@
  },
  {
   "name": "C5.5 a new opening keeps the old search",
-  "find": "else{phTrail=[];phFound='';}",
-  "replace": "else{phTrail=[];}"
+  "find": "  if(!deep)phFound='';if(!phFill(",
+  "replace": "  if(!phFill("
  },
  {
   "name": "C5.5 none goes unsaid",
@@ -158,5 +158,15 @@
   "name": "C6.3 the laptop draws the phone's Clients",
   "find": ",concentration:tabConcentration,",
   "replace": ",concentration:()=>phClients(),"
+ },
+ {
+  "name": "C5.6 whose account it stands on goes unsaid",
+  "find": "h:(own!==who?`",
+  "replace": "h:(false?`"
+ },
+ {
+  "name": "C5.6 the account opened is the friend's",
+  "find": "esc(adminTo('acct/'+own))",
+  "replace": "esc(adminTo('acct/'+who))"
  }
 ]

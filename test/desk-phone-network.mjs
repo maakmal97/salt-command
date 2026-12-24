@@ -8,7 +8,7 @@
  *   M4  the measure chosen here, the spots to file, and what is not on the map
  *   M5  no figure of the two pages is lost, and from 960px both are the laptop's
  * Every assertion is red under its own mutation (test/desk-phone-network.mutations.json). */
-import { phoneDesk, lost, J } from "./desk-phone-kit.mjs";
+import { phoneDesk, lost, dead, J } from "./desk-phone-kit.mjs";
 
 export async function run({ ok }) {
   const D = await phoneDesk(), { w, T, on, body, sheet, $, E, said, list, lines, open, lede, pills, heads, tap } = D;
@@ -60,5 +60,12 @@ export async function run({ ok }) {
     /* M5 */
     const g1 = lost(D, N, "network"), g2 = lost(D, C, "map", ".mapperiod,.mapnetnote,.maptrendx"); ok(g1.read > 60 && g1.miss.join() === "" && g2.miss.join() === "", "M5.1 every figure of the laptop's two pages is on the phone's, or in a sheet under them: " + J([g1, g2]));
     ok(D.same("network", N.html) && D.same("map", C.html), "M5.2 from 960px both are the laptop's own, to the letter");
+    w.eval("window.__pc=phCut;phCut=(t,p)=>__pc(t,p).filter(x=>x.k!=='not-on-the-map');switchTab('map');render()"); const still = [...on().querySelectorAll(".amb-section--quiet")].find((x) => T(x) === "Also").nextElementSibling;
+    ok(!still.querySelector("button,[data-ph]") && said(still.querySelector(".amb-row"))[0] === "Not on the map", "M5.3 with everything sited there is nothing to open, and its figure still stands: " + J(T(still))); w.eval("phCut=__pc;render()");
+    /* W: every way on every part */
+    const all = E("Object.keys(phoneBuilders)").map((k) => [k, dead(D, k)]);
+    ok(all.length === 13 && all.reduce((a, x) => a + x[1].seen, 0) > 200 && all.every((x) => !x[1].gone.length), "W1 every row and pill of the thirteen parts, and of the sheets they open, opens something: " + J(all.map((x) => [x[0], x[1].seen, x[1].gone])));
+    D.show("network"); open("tree"); const back = $("phSheetBack"), t0 = $("phSheetTitle").textContent, ghost = w.document.createElement("button"); ghost.dataset.ph = "owed:ZZ9-ZZ"; ghost.dataset.ambOpen = "phSheet"; body.append(ghost); let heard = 0; w.document.addEventListener("click", () => heard++, { once: true }); tap(ghost);
+    ok(E("PH.owed('ZZ9-ZZ')") === null && $("phSheetTitle").textContent === t0 && back.hidden && E("phTrail.length") === 0 && heard === 0, "W2 a way with nothing to say opens nothing and leaves no Back: " + J([$("phSheetTitle").textContent, back.hidden, heard]));
   } finally { w.close(); }
 }

@@ -26961,9 +26961,10 @@ const PH={};   /* what fills the sheet: a name to (what the row carries) => {t: 
 /* a row in the sheet opens its own in the same sheet, and Back says again what it was opened from, where it was scrolled */
 let phTrail=[];
 const phBackShown=()=>{document.getElementById('phSheetBack').hidden=!phTrail.length;};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;const sh=document.getElementById('phSheet'),deep=sh.contains(b);
-  if(deep)phTrail.push([phSaid,sh.scrollTop,document.getElementById('phSheetBody').scrollTop]);else{phTrail=[];phFound='';}
-  phFill(b.dataset.ph);phBackShown();if(deep){sh.scrollTop=0;document.getElementById('phSheetBack').focus({preventScroll:true});}},true);
+/* a tap that finds nothing to say opens nothing and leaves no Back: the page or the sheet stays as it was */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;const sh=document.getElementById('phSheet'),deep=sh.contains(b),was=[phSaid,sh.scrollTop,document.getElementById('phSheetBody').scrollTop];
+  if(!deep)phFound='';if(!phFill(b.dataset.ph)){e.preventDefault();e.stopPropagation();return;}
+  if(deep)phTrail.push(was);else phTrail=[];phBackShown();if(deep){sh.scrollTop=0;document.getElementById('phSheetBack').focus({preventScroll:true});}},true);
 function phBack(){const t=phTrail.pop(),from=phSaid;if(!t)return;phFill(t[0]);phBackShown();const sh=document.getElementById('phSheet'),b=document.getElementById('phSheetBody');sh.scrollTop=t[1];b.scrollTop=t[2];
   const r=[...b.querySelectorAll('[data-ph]')].find(x=>x.dataset.ph===from);if(r)r.focus({preventScroll:true});}
 /* filled under a memo of its own, as a render is: what a builder reads walks the whole book, and with none kept Noticed took half a minute */
@@ -27024,16 +27025,19 @@ function phOwedBook(p){
 }
 const phOwedAll=()=>renderMemo('phOwed',()=>eachBook(phOwedBook));
 const phSum=(l,k)=>+l.reduce((a,r)=>a+(+r[k]||0),0).toFixed(2);
-/* the parties of a list, each with its own rows, the first claim's order kept (chaseOrder: the oldest first, the larger on a tie) */
-function phParties(l){const by={},at=[];l.forEach(r=>{if(!by[r.who]){by[r.who]=[];at.push(r.who);}by[r.who].push(r);});return at.map(w=>({who:w,rows:by[w],books:[...new Set(by[w].map(r=>r.book))]}));}
+/* the parties of a list, each with its own rows, the first claim's order kept (chaseOrder: the oldest first, the larger on a tie). apart(r) keeps
+   a party's rows in two where they do not add: what he buys from them and what they buy from him, a loan of cash and one of goods */
+function phParties(l,apart){const by={},at=[];l.forEach(r=>{const k=r.who+'|'+(apart?apart(r):'');if(!by[k]){by[k]=[];at.push(k);}by[k].push(r);});return at.map(w=>({who:by[w][0].who,rows:by[w],books:[...new Set(by[w].map(r=>r.book))]}));}
 const phAge=r=>r.date?nDays(r.d):'undated';
+/* the way to where a party stands, only where the book has something to say of them */
+const phStandWay=who=>PH.owed(who)?`<button type="button" class="amb-pill amb-pill--quiet" data-ph="owed:${esc(who)}">Where they stand</button>`:'';
 function phOwed(){
   const B=phOwedAll(),all=[].concat(...Object.keys(B).map(p=>B[p].rows)),of=k=>all.filter(r=>r.k===k),old=(a,b)=>(a.date||'9')<(b.date||'9')?-1:a.date===b.date?0:1;
   const owe=of('in').sort(chaseOrder),g=phSum(owe,'g'),n=phSum(owe,'n'),P=phParties(owe),bks=x=>x.books.length===1?phBooks(x.books):x.books.length+' books';
   const party=x=>phRow({go:phGo('owed:'+esc(x.who)),mark:phWho(x.who),t:ID(x.who),s:`${bks(x)}, ${x.rows[0].date?'unpaid '+phAge(x.rows[0]):'undated'}`,fig:fmt0(phSum(x.rows,'g')),w:x.rows.some(r=>r.over)?'Over cap':x.rows[0].d>RULES.holdDays?'Late':'',wtone:'neg'});
   const goods=phParties(of('goods').sort(old)).map(x=>phRow({go:phGo('owed:'+esc(x.who)),mark:phWho(x.who),t:ID(x.who),s:`${bks(x)}, ${x.rows[0].date?'ordered '+x.rows[0].date:'undated'}`,fig:x.books.length===1?units(phSum(x.rows,'u')):fmt0(phSum(x.rows,'rm')),w:x.books.length===1?'worth '+fmt0(phSum(x.rows,'rm')):'in goods'}));   /* units of two books are never summed */
-  const cash=['refund','bill','loan'].map(k=>phParties(of(k).sort(old)).map(x=>phRow({go:phGo('owed:'+esc(x.who)),mark:phWho(x.who),t:ID(x.who),s:`${k==='refund'?'':bks(x)+', '}${x.rows[0].date?'since '+x.rows[0].date:'undated'}`,fig:k==='loan'&&!x.rows[0].cash?units(phSum(x.rows,'u')):fmt0(phSum(x.rows,'rm')),w:{refund:'Refund',bill:'Bill',loan:'Borrowed'}[k]})));
-  const agreed=phParties(of('agreed').sort(old)).map(x=>phRow({go:phGo('owed:'+esc(x.who)),mark:phWho(x.who),t:ID(x.who),s:`${x.rows[0].sup?'Buying, ':''}${bks(x)}, ${x.rows[0].date?'agreed '+x.rows[0].date:'undated'}`,fig:fmt0(phSum(x.rows,'rm')),w:x.books.length===1?units(phSum(x.rows,'u')):''}));
+  const cash=['refund','bill','loan'].map(k=>phParties(of(k).sort(old),r=>k!=='loan'?'':r.cash?'cash':r.book).map(x=>phRow({go:phGo('owed:'+esc(x.who)),mark:phWho(x.who),t:ID(x.who),s:`${k==='refund'?'':bks(x)+', '}${x.rows[0].date?'since '+x.rows[0].date:'undated'}`,fig:k==='loan'&&!x.rows[0].cash?units(phSum(x.rows,'u')):fmt0(phSum(x.rows,'rm')),w:{refund:'Refund',bill:'Bill',loan:'Borrowed'}[k]})));
+  const agreed=phParties(of('agreed').sort(old),r=>r.sup?'buying':'').map(x=>phRow({go:phGo('owed:'+esc(x.who)),mark:phWho(x.who),t:ID(x.who),s:`${x.rows[0].sup?'Buying, ':''}${bks(x)}, ${x.rows[0].date?'agreed '+x.rows[0].date:'undated'}`,fig:fmt0(phSum(x.rows,'rm')),w:x.books.length===1?units(phSum(x.rows,'u')):''}));
   const wo=sales.filter(s=>txWrittenOff(s)>0.009),due=of('due'),bills=phSum(of('bill'),'rm'),short=Object.keys(B).filter(p=>B[p].short);
   const out=[].concat(...cash,goods),also=[];
   if(owe.length)also.push(phRow({go:phGo('ladder'),t:'Ageing against the ladder',s:`${fmt0(g)} owed, worth ${fmt0(n)} after it`}));
@@ -27046,15 +27050,15 @@ function phOwed(){
   ${phList('Agreed, nothing moved',agreed,agreed.length?'':'Clear')}
   ${phList('Also',also)}`;
 }
-PH.owed=(who)=>{const all=[].concat(...Object.values(phOwedAll()).map(b=>b.rows)).filter(r=>r.who===who),stand=phStand(who);if(!all.length&&!stand)return null;
+PH.owed=(who)=>{const all=[].concat(...Object.values(phOwedAll()).map(b=>b.rows)).filter(r=>r.who===who),own=ownerOf(who)||who,stand=phStand(own);if(!all.length&&!stand)return null;   /* what is bought for a friend stands on the account of whoever bought it */
   const of=k=>all.filter(r=>r.k===k),bk=r=>esc(PRODUCTS[r.book].name),since=(r,w)=>r.date?w+' '+r.date:'undated',owe=of('in').sort(chaseOrder),rid=(owe.find(r=>r.rid)||{}).rid;
-  return {t:document.createRange().createContextualFragment(ID(who)).textContent,h:
-    phLines('Owes you',owe.map(r=>({t:bk(r),s:`${since(r,r.sup?'since':'ordered')}, ${r.date?phAge(r):'no age'}${r.over?', over cap':''}`,fig:fmt0(r.g),w:'worth '+fmt0(r.n)})))
+  return {t:document.createRange().createContextualFragment(ID(who)).textContent,h:(own!==who?`<div class="phwhy">Bought for a friend, on the account of ${ID(own)}.</div>`:'')
+    +phLines('Owes you',owe.map(r=>({t:bk(r),s:`${since(r,r.sup?'since':'ordered')}, ${r.date?phAge(r):'no age'}${r.over?', over cap':''}`,fig:fmt0(r.g),w:'worth '+fmt0(r.n)})))
     +phLines('You owe them',of('goods').map(r=>({t:bk(r),s:since(r,'ordered'),fig:units(r.u),w:'worth '+fmt0(r.rm)}))
       .concat(of('refund').map(r=>({t:'Refund',s:since(r,'since'),fig:fmt0(r.rm)})),of('bill').map(r=>({t:bk(r),s:since(r,'bought'),fig:fmt0(r.rm),w:'Bill'})),of('loan').map(r=>({t:bk(r),s:since(r,'since'),fig:r.cash?fmt0(r.rm):units(r.u),w:'Borrowed'}))))
-    +phLines('Agreed, nothing moved',of('agreed').map(r=>({t:bk(r),s:since(r,'agreed'),fig:fmt0(r.rm),w:units(r.u)})))
+    +phLines('Agreed, nothing moved',of('agreed').map(r=>({t:bk(r),s:(r.sup?'you buy, ':'they buy, ')+since(r,'agreed'),fig:fmt0(r.rm),w:units(r.u)})))
     +phLines('On its way to you',of('due').map(r=>({t:bk(r),s:since(r,'ordered'),fig:units(r.u),w:'worth '+fmt0(r.rm)})))
-    +stand+`<div class="phacts"><button type="button" class="amb-pill amb-pill--quiet" data-party="${esc(who)}" onclick="goParty(this.dataset.party)">Their rows</button>${rid?`<a class="amb-pill amb-pill--quiet" href="${esc(adminTo('row/'+rid))}" target="_blank" rel="noopener">Record it on Salt Admin</a>`:''}${stand?`<a class="amb-pill amb-pill--quiet" href="${esc(adminTo('acct/'+who))}" target="_blank" rel="noopener">Open the account on Salt Admin</a>`:''}</div>`};};
+    +stand+`<div class="phacts"><button type="button" class="amb-pill amb-pill--quiet" data-party="${esc(who)}" onclick="goParty(this.dataset.party)">Their rows</button>${rid?`<a class="amb-pill amb-pill--quiet" href="${esc(adminTo('row/'+rid))}" target="_blank" rel="noopener">Record it on Salt Admin</a>`:''}${stand?`<a class="amb-pill amb-pill--quiet" href="${esc(adminTo('acct/'+own))}" target="_blank" rel="noopener">Open the account on Salt Admin</a>`:''}</div>`};};
 /* what the laptop's chart draws a bar for: each claim, its age, and what the ladder leaves of it */
 PH.ladder=()=>{const l=[].concat(...Object.values(phOwedAll()).map(b=>b.rows)).filter(r=>r.k==='in').sort(chaseOrder);
   return {t:'Ageing against the ladder',h:phLines('The oldest first',l.map(r=>({t:ID(r.who),s:`${esc(PRODUCTS[r.book].name)}, ${phAge(r)}`,fig:fmt0(r.g),w:'worth '+fmt0(r.n)})))};};
@@ -27073,6 +27077,8 @@ const phTxt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
 const phFig=e=>{const m=/^(.*?\d)\s+([\d.]+%)$/.exec(phTxt(e)),f=m?m[1]:phTxt(e);return {fig:esc(f).replace(/^-(?=[\d.])/,'&minus;'),w:m?m[2]:''};};
 /* a book's own part of the laptop's page */
 function phOf(p,fn){const keep=PROD;try{PROD=p;recompute();return phRead(fn());}finally{PROD=keep;recompute();}}
+/* a laptop's page, worked out once a render and read afresh by each that asks: a book's own, or the whole. Never under a map view swapped in */
+const phPage=(tab,p)=>phRead(renderMemo('phPage|'+tab+'|'+(p||''),()=>{const e=document.createElement('div');e.append(p?phOf(p,PH_PAGE[tab]):phRead(PH_PAGE[tab]()));return e.innerHTML;}));
 const phMargins=C=>C.margin!=null?Object.fromEntries(C.rows.map(r=>[r.id,+r.margin||0])):eachBook(()=>+grossMargin||0);
 function phMoney(){
   const C=consoMoney(),cf=cashFlow(),R=riskRates(),P=planGet(),M=planMonth(P),b=M.plan,G=phMargins(C),gm=+Object.values(G).reduce((a,x)=>a+x,0).toFixed(2),live=liveBooks();
@@ -27196,7 +27202,7 @@ const PH_PAGE={inventory:()=>tabInventory(),sourcing:()=>tabSourcing(),pricing:(
 const phOwn=e=>{if(!e)return ['',''];const c=e.cloneNode(true),s=c.querySelector('.sub,.cd,.amb-disclose__line,.amb-section__note');const t=s?phTxt(s):'';if(s)s.remove();c.querySelectorAll('.ct,.amb-chip,.ptag,svg').forEach(x=>x.remove());return [phTxt(c),t];};
 const phSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function phCut(tab,p){return renderMemo('phCut|'+tab+'|'+(p||''),()=>{
-  const root=document.createElement('div');root.append(p?phOf(p,PH_PAGE[tab]):phRead(PH_PAGE[tab]()));stripMethod(root);
+  const root=document.createElement('div');root.append(phPage(tab,p));stripMethod(root);
   root.querySelectorAll('table.pxboard').forEach(t=>t.remove());   /* the board is the part's own rows, and what makes a price its row's sheet */
   [...root.querySelectorAll('table')].filter(t=>t.tHead&&/Lots and leak/.test(phTxt(t.tHead))).forEach(t=>{let b=t;while(b.parentElement&&!b.previousElementSibling&&!b.matches('.card'))b=b.parentElement;const h=b.previousElementSibling;if(h&&h.matches('.cardh'))h.remove();t.remove();});
   /* a card with a head of its own inside another card is a section of its own, after it */
@@ -27246,11 +27252,11 @@ const phSay1=t=>esc(phCap(t)).replace(/([^.!?])$/,'$1.');
 const phCutRow=(tab,p,x)=>phRow({go:phGo(`cut:${tab}|${p||''}|${x.k}`),t:esc(x.t),s:esc(x.s)});
 PH.cut=(a)=>{const b=a.split('|'),x=phCut(b[0],b[1]).find(y=>y.k===b[2]);return x?{t:x.k==='the-board'?'How the board is set':x.t,h:(x.s&&x.k!=='the-board'?`<div class="phwhy">${phSay1(x.s)}</div>`:'')+x.h,draw:()=>{if(document.getElementById('expRows'))expLoad();}}:null;};
 /* the laptop's tiles by their label, so a lede says the figure its page says */
-const phTiles=(tab,p)=>renderMemo('phTiles|'+tab+'|'+(p||''),()=>{const o={};(p?phOf(p,PH_PAGE[tab]):phRead(PH_PAGE[tab]())).querySelectorAll('.kpi').forEach(k=>{const l=phTxt(k.querySelector('.l'));if(!(l in o))o[l]={fig:phFig(k.querySelector('.v')).fig,s:esc(phTxt(k.querySelector('.n')))};});return o;});
+const phTiles=(tab,p)=>renderMemo('phTiles|'+tab+'|'+(p||''),()=>{const o={};phPage(tab,p).querySelectorAll('.kpi').forEach(k=>{const l=phTxt(k.querySelector('.l'));if(!(l in o))o[l]={fig:phFig(k.querySelector('.v')).fig,s:esc(phTxt(k.querySelector('.n')))};});return o;});
 const phPill=(go,t,quiet)=>`<button type="button" class="amb-pill${quiet?' amb-pill--quiet':''}"${go}>${t}</button>`;
 
 /* a part's pictures, each under the head it has on the laptop, drawn by the laptop's own passes */
-const phPics=(tab,p)=>{let was='';return [...(p?phOf(p,PH_PAGE[tab]):phRead(PH_PAGE[tab]())).querySelectorAll('.chartbox')].map(b=>{let h=b;while(h&&!/^H[23]$/.test(h.tagName)&&!h.matches('.cardh'))h=h.previousElementSibling||(h.parentElement&&h.parentElement.parentElement?h.parentElement:null);
+const phPics=(tab,p)=>{let was='';return [...phPage(tab,p).querySelectorAll('.chartbox')].map(b=>{let h=b;while(h&&!/^H[23]$/.test(h.tagName)&&!h.matches('.cardh'))h=h.previousElementSibling||(h.parentElement&&h.parentElement.parentElement?h.parentElement:null);
   const t=h?phOwn(h)[0]:'',o=(t&&t!==was?`<h2 class="amb-section amb-section--quiet">${esc(t)}</h2>`:'')+b.outerHTML;was=t;return o;}).join('');};
 const PH_DRAW={pricing:()=>[drawPriceCharts,drawEarnChart,drawBoardCharts],sourcing:()=>[drawSourcingCharts,drawOutlookChart],network:()=>[drawNetworkCharts]};
 PH.pics=a=>{const x=a.split('|'),h=phPics(x[0],x[1]);return h?{t:x[0]==='network'?'What each is made of':'In pictures, '+codeOfProd(x[1]),h:h,draw:b=>ensureChart(()=>{DRAW_BLK=b;try{PH_DRAW[x[0]]().forEach(f=>f());}finally{DRAW_BLK=null;}})}:null;};
@@ -27264,7 +27270,7 @@ function phStock(){
   ${phList('Every book, the shortest cover first',by.map(p=>phRow({go:phGo('stock:'+p),mark:phMark([p]),t:codeOfProd(p),s:`${units(B[p].held)} on hand${B[p].rate>0?`, ${units(+B[p].rate.toFixed(2))} a day`:''}`,fig:phDays(B[p]),w:B[p].below?'Reorder':'',wtone:'neg'})))}`;
 }
 /* a book's own sheet: what to do about it, what it holds and what comes next, then a row for each thing the laptop's page studies */
-PH.stock=(p)=>{if(!PRODUCTS[p])return null;const T=phTiles('inventory',p),C=phCut('inventory',p),act=phOf(p,PH_PAGE.inventory).querySelector('.act'),ln=(l,t)=>T[l]?[{t:t||l,s:T[l].s,fig:T[l].fig}]:[];
+PH.stock=(p)=>{if(!PRODUCTS[p])return null;const T=phTiles('inventory',p),C=phCut('inventory',p),act=phPage('inventory',p).querySelector('.act'),ln=(l,t)=>T[l]?[{t:t||l,s:T[l].s,fig:T[l].fig}]:[];
   return {t:PRODUCTS[p].name,h:(act?`<div class="phwhy"><b>${esc(phTxt(act.querySelector('.actt')))}.</b> ${esc(phTxt(act.querySelector('.actw')))}</div>`:'')
     +phLines('Restock',[].concat(ln('Cover now'),ln('Next lot'),ln('Reorder point'),ln('Price break')))+phLines('On the inventory',[].concat(ln('Inventory on hand','On hand'),ln('Free to sell'),ln('Inventory value','Value'),ln('Avg cost','Average cost'),Object.keys(T).filter(k=>/^Non-revenue/.test(k)).map(k=>ln(k)[0])))
     +phTaps('More on '+codeOfProd(p),C.filter(x=>!/^(at-a-glance|what-is-on-the-inventory)$/.test(x.k)).map(x=>phCutRow('inventory',p,x)))};};
@@ -27278,8 +27284,8 @@ PH.whatif=()=>{const F=phRead(whatIfCard()),c=F.querySelector('#whatIf');if(!c)r
 
 /* STOCK, NEXT 30 DAYS: which book empties first and when, and what the cash does. */
 function phForward(){
-  const T=phTiles('forward',''),C=phCut('forward',''),F=phRead(PH_PAGE.forward()),e=T['First to run empty']||{fig:NIL,s:''},c=Object.keys(T).find(k=>/^Cash movement/.test(k)),rows=[...F.querySelectorAll('table')].find(t=>/Empty on/.test(phTxt(t.tHead)));
-  const id=n=>liveBooks().find(p=>PRODUCTS[p].name===n),soon=id(e.fig),none=/^nothing on/.test(e.s),span=F.querySelector('.viewsw'),when=t=>/^today/i.test(t)?0:+new Date(t)||9e15,pic=k=>(F.querySelector('#'+k)||{closest:()=>null}).closest('.chartbox'),box=(k,t)=>pic(k)?`<h2 class="amb-section amb-section--quiet">${t}</h2>${pic(k).outerHTML}`:'';
+  const T=phTiles('forward',''),C=phCut('forward',''),F=phPage('forward'),e=T['First to run empty']||{fig:NIL,s:''},c=Object.keys(T).find(k=>/^Cash movement/.test(k)),rows=[...F.querySelectorAll('table')].find(t=>/Empty on/.test(phTxt(t.tHead)));
+  const id=n=>liveBooks().find(p=>PRODUCTS[p].name===n),soon=id(e.fig),none=/^nothing on/.test(e.s),span=F.querySelector('.viewsw'),when=t=>/^today/i.test(t)?0:+new Date(t.split(' was ')[0])||9e15,pic=k=>(F.querySelector('#'+k)||{closest:()=>null}).closest('.chartbox'),box=(k,t)=>pic(k)?`<h2 class="amb-section amb-section--quiet">${t}</h2>${pic(k).outerHTML}`:'';
   return `<h1 class="sr-only">Next 30 days</h1>${phLede('First to run empty',e.fig,none&&soon&&bookBand()[soon].held>0.009?`${units(bookBand()[soon].held)} on hand, all of it promised.`:phCap(e.s)+'.',phPill(phGo('whatif'),'What if you buy'))}
   ${span?`<div class="phspan">${span.outerHTML}</div>`:''}
   ${rows?phList('When each book runs empty',[...rows.tBodies[0].rows].map(r=>[...r.cells].map(phTxt)).sort((a,b)=>when(a[2])-when(b[2])).map(v=>{const p=id(v[0]);return phRow({go:phGo('stock:'+p),mark:p?phMark([p]):'',t:esc(v[0]),s:`${esc(v[1])} a day${v[3]&&v[3]!==NIL?', '+esc(v[3])+' promised':''}`,fig:phCap(esc(v[2]))});})):''}
@@ -27299,7 +27305,7 @@ const phCard=(head,rows)=>rows.length?phLines(head,rows).replace('amb-list amb-l
 
 /* PRICING, THE BOARD: what to quote for a size today, each size opening what it is made of. */
 function phBoard(){
-  const F=phOf(PROD,PH_PAGE.pricing),t=F.querySelector('table.pxboard'),T=phTiles('pricing',PROD),room=T['Room before a price fails'],C=phCut('pricing',PROD);
+  const F=phPage('pricing',PROD),t=F.querySelector('table.pxboard'),T=phTiles('pricing',PROD),room=T['Room before a price fails'],C=phCut('pricing',PROD);
   if(!t)return `<h1 class="sr-only">The board</h1>${phLede('Median Price',NIL,'No ask on this book yet.',phBookPill())}${phList('Behind the board',C.map(x=>phCutRow('pricing',PROD,x)))}`;
   const R=phBoardRows(t),one=R.find(r=>r.size===units(1))||R[0];
   return `<h1 class="sr-only">The board</h1>${phLede(`${codeOfProd(PROD)}, ${one.size} today`,one.med,`Floor ${one.floor}, ceiling ${one.ceil}.${room?` Room before a price fails: ${room.fig}.`:''}`,phPill(phGo('share'),'Share the board')+phBookPill())}
@@ -27309,13 +27315,13 @@ function phBoard(){
 /* a size of the board as the laptop's table has it: its figure alone, then the rate, the margin and the multiple said under it */
 const phBoardRows=t=>[...t.tBodies[0].rows].map(r=>{const top=c=>{const n=c.cloneNode(true),s=[...n.querySelectorAll('div,.sub,.amb-table__sub')].map(x=>{const v=phTxt(x);x.remove();return v;});return [phTxt(n),s];},c=[...r.cells].map(top),per=x=>esc((x[1][0]||'').replace(/^([\d.,]+).*$/,'$1'));
   return {k:phSlug(c[0][0]),size:esc(c[0][0]),cogs:esc(c[1][0]),floor:esc(c[2][0]),floorPer:per(c[2]),med:esc(c[3][0]),per:per(c[3]),more:c[3][1].slice(1).map(esc),ceil:esc(c[4][0]),ceilPer:per(c[4])};});
-PH.price=(k)=>{const F=phOf(PROD,PH_PAGE.pricing),t=F.querySelector('table.pxboard'),r=t&&phBoardRows(t).find(x=>x.k===k);if(!r)return null;
+PH.price=(k)=>{const F=phPage('pricing',PROD),t=F.querySelector('table.pxboard'),r=t&&phBoardRows(t).find(x=>x.k===k);if(!r)return null;
   const w=[...F.querySelectorAll('table')].find(x=>x.tHead&&/Lots and leak/.test(phTxt(x.tHead))),h=w?[...w.tHead.rows[0].cells].map(phTxt):[],row=w&&[...w.tBodies[0].rows].find(x=>phSlug(phTxt(x.cells[0]))===k);
   return {t:`${PRODUCTS[PROD].name}, ${phTxt(phRead(r.size))}`,h:phLines('To quote',[{t:'<strong>Median Price</strong>',s:r.more.join(', '),fig:r.med,w:r.per?r.per+' a unit':''},{t:'Ceiling',s:'the most anyone is quoted',fig:r.ceil,w:r.ceilPer?r.ceilPer+' a unit':''},{t:'Floor',s:'break-even, the least he may go to',fig:r.floor,w:r.floorPer?r.floorPer+' a unit':''}])
     +`<div class="phacts"><button type="button" class="amb-pill" data-amb-copy="${r.med}">Copy ${r.med}</button></div>`
     +(row?phLines('Cost to price',[...row.cells].slice(1).map((c,i)=>({t:esc(h[i+1]),fig:esc(phTxt(c))}))):phLines('Cost to price',[{t:'COGS',fig:r.cogs}]))};};
 PH.room=()=>{const r=phTiles('pricing',PROD)['Room before a price fails'];return r?{t:'Room before a price fails',h:phLines('',[{t:'Room',s:r.s,fig:r.fig}])}:null;};
-PH.share=()=>{const c=phOf(PROD,PH_PAGE.pricing).querySelector('#pbCard');if(!c)return null;const s=phOwn(c.querySelector('.cardh'));c.querySelector('.cardh').remove();const m=c.querySelector('.dsc:not([id])');if(m&&!m.querySelector('button,input,select'))m.remove();return {t:'Share the board',h:(s[1]?`<div class="phwhy">${phSay1(s[1])}</div>`:'')+`<div class="phform">${c.innerHTML}</div>`,draw:()=>pbWire()};};
+PH.share=()=>{const c=phPage('pricing',PROD).querySelector('#pbCard');if(!c)return null;const s=phOwn(c.querySelector('.cardh'));c.querySelector('.cardh').remove();const m=c.querySelector('.dsc:not([id])');if(m&&!m.querySelector('button,input,select'))m.remove();return {t:'Share the board',h:(s[1]?`<div class="phwhy">${phSay1(s[1])}</div>`:'')+`<div class="phform">${c.innerHTML}</div>`,draw:()=>pbWire()};};
 
 /* PRICING, RULES: what breaks a rule now, then what is only watched, every book. The register is the laptop's own (boundaryScan, a book at a
    time, a row every book raises said once); here a party is one row whatever number of rules it breaks, a rule about no party is one row
@@ -27325,16 +27331,16 @@ const phReg=()=>renderMemo('phReg',()=>{const B=eachBook(()=>boundaryScan()),ids
   const by={},at=[];out.forEach(x=>{if(x.books.length===ids.length)x.books=[];x.party=x.who&&x.who!=='stock'&&x.who!==NIL&&!nm.includes(x.who)?x.who:'';const k=x.sev+'|'+(x.party||x.rule);if(!by[k]){by[k]={k:keyHash(k),sev:x.sev,party:x.party,rows:[]};at.push(by[k]);}by[k].rows.push(x);});return at;});
 const phAnd=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 function phRules(){
-  const R=phReg(),of=s=>R.filter(x=>x.sev===s),bad=of('breach'),eye=of('watch'),n=l=>l.reduce((a,x)=>a+x.rows.length,0),uniq=l=>[...new Set(l)],C=phCut('overview','').filter(x=>x.k!=='at-a-glance'),lost=C.filter(x=>/^supplier-default/.test(x.k));
+  const R=phReg(),of=s=>R.filter(x=>x.sev===s),bad=of('breach'),eye=of('watch'),n=l=>l.reduce((a,x)=>a+x.rows.length,0),uniq=l=>[...new Set(l)],C=phCut('overview','').filter(x=>x.k!=='at-a-glance'),lost=C.filter(x=>/^supplier-default/.test(x.k)),by=bad.filter(x=>x.party);
   const row=x=>{const bk=uniq([].concat(...x.rows.map(r=>r.books))),rl=uniq(x.rows.map(r=>r.rule));return phRow({go:phGo('rule:'+x.k),mark:x.party?phWho(x.party):phMark(bk),t:x.party?ID(x.party):rl[0],
-    s:x.rows.length===1?[x.party?rl[0]:'',phBooks(bk)].filter(Boolean).concat(x.rows[0].what).join(', '):[x.party?phAnd(rl.map((r,i)=>i?r.toLowerCase():r)):'',phAnd(bk.map(p=>esc(PRODUCTS[p].name)))].filter(Boolean).join(', '),fig:x.rows.length>1?String(x.rows.length):'',w:x.rows.length>1?(x.party?'rules':'books'):''});};
-  return `<h1 class="sr-only">Rules</h1>${phLede(n(bad)===1?'Rule broken now':'Rules broken now',String(n(bad)),`${bad.length>1?'By '+phCount(bad.length,'party','parties')+'. ':''}${n(eye)?n(eye)+' more to watch. ':''}Nothing is blocked.`)}
+    s:x.rows.length===1?[x.party?rl[0]:'',phBooks(bk)].filter(Boolean).concat(x.rows[0].what).join(', '):[x.party?phAnd(rl.map((r,i)=>i?r.toLowerCase():r)):'',phAnd(bk.map(p=>esc(PRODUCTS[p].name)))].filter(Boolean).join(', '),fig:x.rows.length>1?String(x.rows.length):'',w:x.rows.length<2?'':x.party&&rl.length===x.rows.length?'rules':bk.length===x.rows.length||!x.party?'books':x.sev==='breach'?'breaches':'to watch'});};
+  return `<h1 class="sr-only">Rules</h1>${phLede(n(bad)===1?'Rule broken now':'Rules broken now',String(n(bad)),`${by.length>1&&by.length===bad.length?'By '+by.length+' parties. ':by.length>1?by.length+' parties among them. ':''}${n(eye)?n(eye)+' more to watch. ':''}Nothing is blocked.`)}
   ${phList('Broken',bad.map(row),bad.length?'':'Clear: every rule holds')}${eye.length?phList('To watch',eye.map(row)):''}
   ${phList('Also',C.map(x=>x.k==='boundaries'?phRow({go:phGo('caps'),t:'How the caps work',s:'credit, a book at a time'}):lost.includes(x)?'':phRow({go:' onclick="switchTab(\'receivables\')"',t:esc(x.t),s:esc(x.s)})).concat(lost.length?[phRow({go:phGo('lost'),t:'Supplier defaults',s:phAnd(uniq(lost.map(x=>x.t.replace(/^.*: /,''))).map(esc)),fig:String(lost.length),w:lost.length===1?'lot':'lots'})]:[]).filter(Boolean))}`;
 }
 PH.rule=(k)=>{const x=phReg().find(y=>y.k===k);if(!x)return null;
   return {t:x.party?phTxt(phRead(ID(x.party))):phTxt(phRead(x.rows[0].rule)),h:x.rows.map(r=>phLines('',[{t:x.party?r.rule:phBooks(r.books)||'Every book',s:[x.party?phBooks(r.books):'',r.what].filter(Boolean).join(', '),fig:x.sev==='breach'?'<span class="amb-neg">Broken</span>':'Watch'}])+(r.why?`<div class="phwhy">${r.why.charAt(0).toUpperCase()+r.why.slice(1)}.</div>`:'')).join('')
-    +(x.party?`<div class="phacts"><button type="button" class="amb-pill amb-pill--quiet" data-ph="owed:${esc(x.party)}">Where they stand</button></div>`:'')};};
+    +(x.party&&phStandWay(x.party)?`<div class="phacts">${phStandWay(x.party)}</div>`:'')};};
 PH.caps=()=>({t:'How the caps work',h:`<div class="phwhy">Nothing is blocked. A breach is held here until it is resolved. Units of different products do not add.</div>`+phLines('Units out and unpaid, at most',PROD_IDS.filter(capStated).map(p=>({t:esc(PRODUCTS[p].name),s:'an associate '+units(creditCapFor(p,'associate')),fig:units(creditCapFor(p,'retail')),w:'a buyer'})))});
 
 /* RECORD, THE LEDGER: what is written, then an order a row under its day, newest first. The match, the states and the seven days are the
@@ -27373,11 +27379,11 @@ PH.entry=(code)=>{const x=phLed().find(y=>y.code===code);if(!x)return null;const
   return {t:phTxt(phRead(`${code}, ${ID(x.who)}`)),h:phLines('The order',[{t:esc(PRODUCTS[x.p].name),s:[x.buy?'bought':'sold',x.date||'undated'].join(' '),fig:units(t.qty),w:t.qty>0?fmt(t.total/t.qty)+' a unit':''},{t:'Total',s:esc(x.st.replace(' \u00b7 ',', ')),fig:fmt0(t.total)}]
       .concat(r.cancelled?[]:[{t:x.buy?'Received':'Handed over',fig:units(done)},{t:'Paid',fig:fmt0(paid)}],x.m!=null&&t.total>0?[{t:'Margin',s:Math.round(x.m/t.total*100)+'% of the total',fig:(x.m<0?'&minus;':'')+fmt(Math.abs(x.m))}]:[],road?[{t:'Came by',fig:esc(road)}]:[]))
     +tags.map(s=>`<div class="phwhy">${esc(phCap(s))}.</div>`).join('')+phLines('What moved, and when',[...c.querySelectorAll('.lmove')].map(step))
-    +`<div class="phacts">${rid?`<a class="amb-pill amb-pill--quiet" href="${esc(adminTo('row/'+rid))}" target="_blank" rel="noopener">Change it on Salt Admin</a>`:''}<button type="button" class="amb-pill amb-pill--quiet" data-ph="owed:${esc(x.who)}">Where they stand</button><button type="button" class="amb-pill amb-pill--quiet" data-party="${esc(x.who)}" onclick="phShut();goParty(this.dataset.party)">Their rows</button></div>`};};
+    +`<div class="phacts">${rid?`<a class="amb-pill amb-pill--quiet" href="${esc(adminTo('row/'+rid))}" target="_blank" rel="noopener">Change it on Salt Admin</a>`:''}${phStandWay(x.who)}<button type="button" class="amb-pill amb-pill--quiet" data-party="${esc(x.who)}" onclick="phShut();goParty(this.dataset.party)">Their rows</button></div>`};};
 
 /* RECORD, ANALYSIS: what the book in view made, what it lost and what its rows contradict, then the month's pictures. */
 function phAnalysis(){
-  const T=phTiles('analysis',PROD),C=phCut('analysis',PROD),F=phOf(PROD,PH_PAGE.analysis),g=T['Gross margin']||{fig:NIL,s:''},pics=phPics('analysis',PROD);
+  const T=phTiles('analysis',PROD),C=phCut('analysis',PROD),g=T['Gross margin']||{fig:NIL,s:''},pics=phPics('analysis',PROD);
   return `<h1 class="sr-only">Analysis</h1>${phLede('Gross margin, '+codeOfProd(PROD),g.fig,g.s+'.',phBookPill())}
   ${phCard('What it cost and who it leans on',Object.keys(T).filter(k=>k!=='Gross margin'&&C.length&&!/^(Order to|Paid after|Same day)/.test(k)).map(k=>({t:k,s:T[k].s,fig:T[k].fig})))}
   ${phList('Read more',C.filter(x=>x.k!=='at-a-glance').map(x=>phCutRow('analysis',PROD,x)))}
@@ -27386,7 +27392,7 @@ function phAnalysis(){
 
 /* NETWORK, ASSOCIATES: who brings the business in, an associate a row, each opening what they bought, sold and brought. */
 function phNet(){
-  const F=phRead(PH_PAGE.network()),T=phTiles('network',''),C=phCut('network',''),m=T['Margin brought in']||{fig:NIL,s:''},card=(k,t)=>T[k]?[{t:t||k,s:T[k].s.replace(/ (&middot;|\u00b7) R\d$/,''),fig:T[k].fig}]:[];
+  const F=phPage('network'),T=phTiles('network',''),C=phCut('network',''),m=T['Margin brought in']||{fig:NIL,s:''},card=(k,t)=>T[k]?[{t:t||k,s:T[k].s.replace(/ (&middot;|\u00b7) R\d$/,''),fig:T[k].fig}]:[];
   const R=[...F.querySelectorAll('details.rcard')].map(phAssoc).sort((a,b)=>b.made-a.made),st=phTxt(F.querySelector('#nwStand'));
   return `<h1 class="sr-only">Associates</h1>${phLede('Margin brought in',m.fig,m.s.replace(/ (&middot;|\u00b7) R3$/,'')+'.')}
   ${phList('Who brings it in',R.map(r=>phRow({go:phGo('assoc:'+esc(r.id)),mark:phWho(r.id),t:ID(r.id),s:esc([r.role,r.next].filter(Boolean).join(', ')),fig:r.fig,w:'made you'})))}
@@ -27396,21 +27402,21 @@ function phNet(){
 /* an associate's card, read by its own summary line: who, what they made him, and what the next unit takes */
 function phAssoc(d){const s=d.querySelector('summary'),tx=phTxt(s),id=phTxt(s.querySelector('.mono'))||tx.split(' ')[0],m=/made you ([\d,.]+)/.exec(tx),at=tx.indexOf('made you'),bits=tx.slice(at).split(' \u00b7 ');
   return {id:id,d:d,made:m?+m[1].replace(/,/g,''):0,fig:m?m[1]:'0',role:tx.slice(id.length,at<0?undefined:at).replace(/[\u2605\u2606\u25c6].*$/,'').replace(' \u00b7 #',' ').trim(),next:bits.slice(1).filter(b=>!/^R3 /.test(b)).join(', ')};}
-PH.assoc=(id)=>{const d=[...phRead(PH_PAGE.network()).querySelectorAll('details.rcard')].map(phAssoc).find(r=>r.id===id);if(!d)return null;
-  return {t:phTxt(phRead(ID(id))),h:`<div class="phwhy">${esc([d.role,d.next].filter(Boolean).join('. '))}.</div>`+[...d.d.children].filter(x=>x.tagName!=='SUMMARY').map(phSay).join('')+`<div class="phacts"><button type="button" class="amb-pill amb-pill--quiet" data-ph="owed:${esc(id)}">Where they stand</button></div>`};};
-PH.tree=()=>{const F=phRead(PH_PAGE.network()),st=phTxt(F.querySelector('#nwStand')),L=[...F.querySelectorAll('.nnode:not(.nnode--you)')].map(n=>{const t=phTxt(n.querySelector('.nnode__t')).split(' \u00b7 '),w=t[0].toLowerCase();return {t:esc(phTxt(n.querySelector('.mono'))),s:t.slice(1).some(x=>/DEPARTED/.test(x))?'departed':'',fig:esc(phCap(w)),w:(t.find(x=>/^#/.test(x))||'').replace('#','rank ')};});
+PH.assoc=(id)=>{const d=[...phPage('network').querySelectorAll('details.rcard')].map(phAssoc).find(r=>r.id===id);if(!d)return null;
+  return {t:phTxt(phRead(ID(id))),h:`<div class="phwhy">${esc([d.role,d.next].filter(Boolean).join('. '))}.</div>`+[...d.d.children].filter(x=>x.tagName!=='SUMMARY').map(phSay).join('')+(phStandWay(id)?`<div class="phacts">${phStandWay(id)}</div>`:'')};};
+PH.tree=()=>{const F=phPage('network'),st=phTxt(F.querySelector('#nwStand')),L=[...F.querySelectorAll('.nnode:not(.nnode--you)')].map(n=>{const t=phTxt(n.querySelector('.nnode__t')).split(' \u00b7 '),w=t[0].toLowerCase();return {t:esc(phTxt(n.querySelector('.mono'))),s:t.slice(1).some(x=>/DEPARTED/.test(x))?'departed':'',fig:esc(phCap(w)),w:(t.find(x=>/^#/.test(x))||'').replace('#','rank ')};});
   return {t:'The network',h:(st?`<div class="phwhy">${esc(st)}</div>`:'')+phLines('Each deals with you directly',L)};};
 
 /* NETWORK, COVERAGE: where the trade is, a district a row; the map is a sheet, and a district on it opens its constituencies there. */
 function phCover(){
-  const F=phRead(PH_PAGE.map()),T=phTiles('map',''),d=T.Deepest||{fig:NIL,s:''},k=Object.keys(T)[0]||'',m=/^(\d+%) (.*)$/.exec(d.s)||['','',d.s],at=MAP_VIEW&&MAP_VIEW!=='*'&&MAP_VIEW!=='east',t=[...F.querySelectorAll('table')].find(x=>x.tHead&&/Share/.test(phTxt(x.tHead))),off=T['Not on the map'];
+  const F=phPage('map'),T=phTiles('map',''),d=T.Deepest||{fig:NIL,s:''},k=Object.keys(T)[0]||'',m=/^(\d+%) (.*)$/.exec(d.s)||['','',d.s],at=MAP_VIEW&&MAP_VIEW!=='*'&&MAP_VIEW!=='east',t=[...F.querySelectorAll('table')].find(x=>x.tHead&&/Share/.test(phTxt(x.tHead))),off=T['Not on the map'],here=at?PH.area(MAP_VIEW):null;
   const rows=t?[...t.tBodies[0].rows].filter(r=>r.cells.length===4):[],id=r=>(/map(?:Zoom|Pick)\('([^']+)'\)/.exec((r.querySelector('button')||r).getAttribute('onclick')||'')||[])[1]||'';
   return `<h1 class="sr-only">Coverage</h1>${phLede('Deepest, '+d.fig,m[1]||NIL,phCap(m[2])+`. ${T['Parties sited']?T['Parties sited'].fig+' parties sited, '+T['Parties sited'].s+'.':''}`,phPill(phGo('map'),'Open the map')+`<button type="button" class="amb-pill amb-pill--quiet"${phGo('measure')}>${MAP_METRICS[MAP_METRIC]}<svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button>`)}
   ${at?`<div class="phacts"><button type="button" class="amb-pill amb-pill--quiet" onclick="mapZoom(null)">Back to the districts</button></div>`:''}
-  ${at&&PH.area(MAP_VIEW)?phList('The district',[phRow({go:phGo('area:'+MAP_VIEW),t:esc(PH.area(MAP_VIEW).t),s:'its parties, and what each is worth'})]):''}
+  ${here?phList('The district',[phRow({go:phGo('area:'+MAP_VIEW),t:esc(here.t),s:'its parties, and what each is worth'})]):''}
   ${phList(at?'Areas':'Districts',rows.map(r=>{const v=[...r.cells].map(phTxt);return phRow({go:phGo('area:'+id(r)),t:esc(v[0]),s:v[1]+(v[1]==='1'?' party':' parties'),fig:esc(v[2]),w:v[3]===NIL?'':v[3]==='0%'?'under 1%':esc(v[3])});}))}
   <div id="pinBox"></div>
-  ${phList('Also',[phRow({go:phGo('cut:map||not-on-the-map'),t:'Not on the map',s:off?off.s:'',fig:off?off.fig:''})])}`;
+  ${phCut('map','').some(x=>x.k==='not-on-the-map')?phList('Also',[phRow({go:phGo('cut:map||not-on-the-map'),t:'Not on the map',s:off?off.s:'',fig:off?off.fig:''})]):off?phCard('Also',[{t:'Not on the map',s:off.s,fig:off.fig}]):''}`;
 }
 /* the map as it stands and what opens from it; the attribution is a licence condition of drawing it, so it goes with it */
 PH.map=()=>{let c;phMapW=Math.min(colWidth(),480)-14;try{c=phRead(PH_PAGE.map()).querySelector('.card');}finally{phMapW=0;}if(!c)return null;c.querySelectorAll('.mapperiod,.mapnetbtn,.mapnetnote,.mapmetric').forEach(x=>x.remove());return {t:`The map, ${phLow(MAP_METRICS[MAP_METRIC])}`,h:`<div class="phform phmap">${c.innerHTML}</div>`};};
@@ -27422,7 +27428,7 @@ PH.area=(id)=>{if(!id)return null;const v=MAP_VIEW,p=MAP_PICK,at=v&&v!=='*'&&v!=
   return {t:h[0],h:[...c.children].map(phSay).join('')+(t?phHead(['Areas in '+h[0],''])+phTab(t):'')};};
 
 /* any size at all, off the ladder: typed here, answered under it as the laptop's own cells say it */
-const phAnyOut=()=>{const F=phOf(PROD,PH_PAGE.pricing).querySelector('.qrow'),q=F?[...F.querySelectorAll('.qfield')].slice(1):[];return phLines('',q.map(x=>({t:esc(phTxt(x.querySelector('label'))),fig:esc(phTxt(x.querySelector('.qask')))})));};
+const phAnyOut=()=>{const F=phPage('pricing',PROD).querySelector('.qrow'),q=F?[...F.querySelectorAll('.qfield')].slice(1):[];return phLines('',q.map(x=>({t:esc(phTxt(x.querySelector('label'))),fig:esc(phTxt(x.querySelector('.qask')))})));};
 function phAny(v){pxOver.anyQ=v;const o=document.getElementById('phAnyOut');if(o)o.innerHTML=phAnyOut();}
 PH.any=()=>({t:'Any other size',h:`<div class="amb-field"><label class="amb-field__label" for="phAnyIn">Units</label><input class="amb-input" id="phAnyIn" type="number" step="0.25" min="0" inputmode="decimal" placeholder="7" value="${esc(pxOver.anyQ)}" oninput="phAny(this.value)"></div><div id="phAnyOut">${phAnyOut()}</div>`});
 

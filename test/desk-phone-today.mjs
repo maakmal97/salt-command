@@ -59,6 +59,9 @@ export async function run({ ok, root }) {
     /* T4 */
     const stands = [...sec().querySelectorAll(".amb-row")].find((r) => T(r.querySelector(".amb-row__title")) === "Where each book stands"), B = JSON.parse(w.eval("JSON.stringify(bookBand())")), live = Object.keys(B);
     ok(!!stands && T(stands.querySelector(".amb-row__text > .amb-row__sub")) === `${live.filter((p) => B[p].below).length} of ${live.length} at or under the reorder point`, "T4.1 where each book stands is a row to Stock: " + J(T(stands)));
+    w.eval(`window.__bb=bookBand;bookBand=()=>{const b=__bb();b[${J(live[0])}]=Object.assign({},b[${J(live[0])}],{below:false});return b;};render()`);
+    const said1 = T([...sec().querySelectorAll(".amb-row__text > .amb-row__sub")].find((x) => /at or under the reorder point/.test(T(x)))), low1 = live.slice(1).filter((p) => B[p].below).length;
+    ok(said1 === `${low1} of ${live.length} at or under the reorder point`, "T4.1 a book over its reorder point is not counted: " + J([said1, low1])); w.eval("bookBand=__bb;render()");
     const first = live.filter((p) => B[p].days != null || B[p].dry === 0).sort((p, q) => (B[p].dry === 0 ? -1 : B[p].days) - (B[q].dry === 0 ? -1 : B[q].days))[0];
     ok(T(stands.querySelector(".amb-row__trail .amb-row__sub")) === w.eval(`PRODUCTS[${J(first)}].name`), "T4.2 naming the book that runs out first: " + J([T(stands.querySelector(".amb-row__trail .amb-row__trail")), first]));
     const lap = d.createElement("div"); lap.innerHTML = laptop; const cards = (r) => [...r.querySelectorAll(".noticed .obs")].length;

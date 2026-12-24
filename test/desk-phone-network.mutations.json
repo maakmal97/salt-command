@@ -26,13 +26,13 @@
  },
  {
   "name": "N2.2 a block of their card is dropped",
-  "find": "[...d.d.children].filter(x=>x.tagName!=='SUMMARY').map(phSay).join('')+`<div class=\"phacts\">",
-  "replace": "[...d.d.children].filter(x=>x.tagName!=='SUMMARY').slice(0,-1).map(phSay).join('')+`<div class=\"phacts\">"
+  "find": "[...d.d.children].filter(x=>x.tagName!=='SUMMARY').map(phSay).join('')+(phStandWay(id)",
+  "replace": "[...d.d.children].filter(x=>x.tagName!=='SUMMARY').slice(0,-1).map(phSay).join('')+(phStandWay(id)"
  },
  {
   "name": "N2.3 no way to where they stand",
-  "find": "data-ph=\"owed:${esc(id)}\">Where they stand</button></div>`};};\nPH.tree",
-  "replace": "data-ph=\"tree\">Where they stand</button></div>`};};\nPH.tree"
+  "find": "map(phSay).join('')+(phStandWay(id)?",
+  "replace": "map(phSay).join('')+(false?"
  },
  {
   "name": "N3.1 one who left is not said to have",
@@ -121,7 +121,7 @@
  },
  {
   "name": "M3.7 the district opened has no row of its own",
-  "find": "${at&&PH.area(MAP_VIEW)?phList('The district',",
+  "find": "${here?phList('The district',",
   "replace": "${false?phList('The district',"
  },
  {
@@ -141,8 +141,8 @@
  },
  {
   "name": "M4.4 the spots have no place",
-  "find": "  <div id=\"pinBox\"></div>\n  ${phList('Also',[phRow({go:phGo('cut:map",
-  "replace": "  ${phList('Also',[phRow({go:phGo('cut:map"
+  "find": "  <div id=\"pinBox\"></div>\n  ${phCut('map','')",
+  "replace": "  ${phCut('map','')"
  },
  {
   "name": "M5.1 a column of every table is dropped",
@@ -153,5 +153,20 @@
   "name": "M5.2 the laptop draws the phone's Coverage",
   "find": "map:tabMap,overview:tabOverview,",
   "replace": "map:()=>tabMap()+phCover(),overview:tabOverview,"
+ },
+ {
+  "name": "M5.3 with everything sited a row still opens",
+  "find": "${phCut('map','').some(x=>x.k==='not-on-the-map')?phList(",
+  "replace": "${true?phList("
+ },
+ {
+  "name": "W1 a friend's code opens nothing",
+  "find": "own=ownerOf(who)||who,stand=phStand(own);",
+  "replace": "own=who,stand=phStand(own);"
+ },
+ {
+  "name": "W2 a way that says nothing still leaves a Back",
+  "find": "if(!phFill(b.dataset.ph)){e.preventDefault();e.stopPropagation();return;}\n  if(deep)",
+  "replace": "phFill(b.dataset.ph);\n  if(deep)"
  }
 ]

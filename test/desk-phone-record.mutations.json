@@ -188,5 +188,10 @@
   "name": "A3.2 the laptop draws the phone's Analysis",
   "find": "analysis:()=>anaHead()+perProduct(tabAnalysis)",
   "replace": "analysis:()=>anaHead()+perProduct(tabAnalysis)+phAnalysis()"
+ },
+ {
+  "name": "L3.8 the way to where they stand is always there",
+  "find": "const phStandWay=who=>PH.owed(who)?",
+  "replace": "const phStandWay=who=>true?"
  }
 ]

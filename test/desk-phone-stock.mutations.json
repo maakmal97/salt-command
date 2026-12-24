@@ -121,8 +121,8 @@
  },
  {
   "name": "S5.3 one picture of the two",
-  "find": "const phPics=(tab,p)=>{let was='';return [...(p?phOf(p,PH_PAGE[tab]):phRead(PH_PAGE[tab]())).querySelectorAll('.chartbox')].map(",
-  "replace": "const phPics=(tab,p)=>{let was='';return [...(p?phOf(p,PH_PAGE[tab]):phRead(PH_PAGE[tab]())).querySelectorAll('.chartbox')].slice(1).map("
+  "find": "const phPics=(tab,p)=>{let was='';return [...phPage(tab,p).querySelectorAll('.chartbox')].map(",
+  "replace": "const phPics=(tab,p)=>{let was='';return [...phPage(tab,p).querySelectorAll('.chartbox')].slice(1).map("
  },
  {
   "name": "S5.4 the book in view is not said",
@@ -138,5 +138,10 @@
   "name": "S6.2 the laptop draws the phone's On hand",
   "find": "overview:tabOverview,inventory:()=>invHead()+",
   "replace": "overview:tabOverview,inventory:()=>phStock()+"
+ },
+ {
+  "name": "S4.6 a book moved stands last",
+  "find": "new Date(t.split(' was ')[0])||9e15",
+  "replace": "new Date(t)||9e15"
  }
 ]

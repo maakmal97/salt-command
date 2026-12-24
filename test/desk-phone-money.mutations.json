@@ -46,8 +46,8 @@
  },
  {
   "name": "M3.2 what is agreed drops a party",
-  "find": "const agreed=phParties(of('agreed').sort(old))",
-  "replace": "const agreed=phParties(of('agreed').sort(old).slice(1))"
+  "find": "const agreed=phParties(of('agreed').sort(old),",
+  "replace": "const agreed=phParties(of('agreed').sort(old).slice(1),"
  },
  {
   "name": "M3.3 a refund goes unsaid",
@@ -71,8 +71,8 @@
  },
  {
   "name": "M4.2 Salt Admin opens on nobody",
-  "find": "adminTo('row/'+rid)",
-  "replace": "adminTo('row/')"
+  "find": "${esc(adminTo('row/'+rid))}\" target=\"_blank\" rel=\"noopener\">Record it",
+  "replace": "${esc(adminTo('row/'))}\" target=\"_blank\" rel=\"noopener\">Record it"
  },
  {
   "name": "M4.3 their rows are everybody's",
@@ -191,7 +191,22 @@
  },
  {
   "name": "F4.2 the laptop draws the phone's Money",
-  "find": "const phoneBuilders={today:()=>phToday(),receivables:()=>phOwed(),financials:()=>phMoney()};",
-  "replace": "const phoneBuilders={today:()=>phToday(),receivables:()=>phOwed(),financials:()=>phMoney()};builders.receivables=()=>phOwed();"
+  "find": "receivables:()=>consoOrderBlock()+perProduct(tabReceivables),",
+  "replace": "receivables:()=>phOwed(),"
+ },
+ {
+  "name": "M3.5 what is bought and what is sold are one sum",
+  "find": ",r=>r.sup?'buying':'').map(x=>",
+  "replace": ").map(x=>"
+ },
+ {
+  "name": "M3.6 cash and goods borrowed are one row",
+  "find": "r=>k!=='loan'?'':r.cash?'cash':r.book",
+  "replace": "r=>''"
+ },
+ {
+  "name": "M3.7 the sheet does not say which way",
+  "find": "s:(r.sup?'you buy, ':'they buy, ')+since(r,'agreed')",
+  "replace": "s:since(r,'agreed')"
  }
 ]

@@ -46,7 +46,11 @@ The plan is `docs/desk-phone/plan.md`, with what was built under each place; wha
   each figure of the first that the second does not say. A new figure on a laptop page is on the phone too, or that check is red.
 - **What the laptop studies is read, not written again.** `phCut(tab, book)` takes the laptop's own page, cuts it at its heads and gives each
   section as lines (`phSay`: a tile and a table's row are a line each, `phTab`), so a section added there is a row here the same day. Its
-  tiles are `phTiles`, its pictures `phPics` (`PH.pics` draws them in a sheet, by the laptop's own passes). No phone builder holds a formula.
+  tiles are `phTiles`, its pictures `phPics` (`PH.pics` draws them in a sheet, by the laptop's own passes). No phone builder holds a formula. `phPage(tab, book)` is that page, worked out once a
+  render however many ask.
+- **Every way opens something.** W1 in `test/desk-phone-network.mjs` opens each row and pill of the thirteen parts and of the sheets under them. A
+  tap that finds nothing to say opens nothing and leaves no Back; `phStandWay` draws the way to a party's sheet only where there is one.
+- **Amounts that go opposite ways are never one sum.** What is bought from a party and what they buy are two rows, and so are cash and goods lent.
 - **A row in a sheet opens in the same sheet**, and Back returns to where it was (`phTrail`, `phBack`). `phOpen(say)` opens the sheet on something
   no row names: an E-code (`goEnt`) and a row's id (`goRid`) open that order's sheet on a phone, where the laptop scrolls to its row.
 - **The map is drawn to the sheet that holds it** (`phMapW`), its names at 12px, and its attribution goes with it: that is a condition of drawing it.

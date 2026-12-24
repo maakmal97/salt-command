@@ -67,6 +67,8 @@ export async function run({ ok }) {
     /* C5 */
     const all = open("clients"), find = $("phFind"), shown = () => [...body.querySelectorAll(".amb-list > li")].filter((r) => !r.hidden).map((r) => said(r)[0]);
     ok(all.length === S.n && J(all.map((r) => r[1])) === J(conc.map((c) => f0(c.rev))) && T(on().querySelector(".amb-lede__acts > .amb-pill")) === `All ${S.n} clients`, "C5.1 all of them, by revenue: " + J([all.length, S.n]));
+    const fr = conc.map((c) => c.id).find((c) => /-R$/.test(c) && !E(`phOwedAll()&&[].concat(...Object.values(phOwedAll()).map(b=>b.rows)).some(r=>r.who===${J(c)})`)), fl = (w.eval(`phFill(${J("owed:" + fr)})`), T(body));
+    ok(!!fr && fl.startsWith(`Bought for a friend, on the account of ${fr.slice(0, -2)}.`) && /Revenue/.test(fl) && [...body.querySelectorAll("a")].some((a) => a.getAttribute("href") === w.eval(`adminTo('acct/'+${J(fr.slice(0, -2))})`)), "C5.6 what is bought for a friend opens the account it stands on: " + J([fr, fl.slice(0, 90)])); open("clients");
     const q = who.slice(0, 3).toLowerCase(); find.value = q; find.dispatchEvent(new w.Event("input", { bubbles: true }));
     ok(J(shown()) === J(conc.map((c) => c.id).filter((c) => c.toLowerCase().includes(q))) && $("phNone").hidden, "C5.2 found by code as it is typed: " + J(shown()));
     sheet.setAttribute("open", ""); const back = $("phSheetBack"), was = back.hidden, row = body.querySelector(`[data-ph='owed:${who}']`); tap(row);

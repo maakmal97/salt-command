@@ -28,6 +28,13 @@ export async function phoneDesk() {
   let shut = 0; sheet.close = () => { shut++; sheet.removeAttribute("open"); }; sheet.showModal = () => sheet.setAttribute("open", "");
   return { w, d, $, T, on, body, sheet, E, tap, said, list, lines, row, open, lede, pills, heads, show, laptop, same, drawn, shuts: () => shut, f0: (n) => w.eval(`fmt0(${n})`), u: (n) => w.eval(`units(${n})`) };
 }
+/* every way a part offers, on its page and in the sheets it opens, that opens nothing: tapped, it would do nothing. One memo is held for the
+ * walk, as a render holds one, so a figure of the book is worked out once. */
+export function dead(D, tab) {
+  const { w, on, body } = D, gone = [], seen = new Set(); D.show(tab); let q = [...on().querySelectorAll("[data-ph]")].map((x) => x.dataset.ph);
+  w.eval("RENDER_MEMO={}"); try { for (let deep = 0; q.length && deep < 3; deep++) { const next = []; for (const s of q) { if (seen.has(s)) continue; seen.add(s); if (!w.eval(`phFill(${J(s)})`)) { gone.push(s); continue; } body.querySelectorAll("[data-ph]").forEach((x) => next.push(x.dataset.ph)); } q = next; } } finally { w.eval("RENDER_MEMO=null"); }
+  return { gone, seen: seen.size };
+}
 /* every figure a laptop part says, that its phone part and the sheets under it do not: nothing is lost by the smaller screen. The sheets that
  * belong to another part (a client's, an order's, a choice of book) are not opened here. */
 export function lost(D, L, tab, skip) {

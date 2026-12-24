@@ -66,8 +66,8 @@
  },
  {
   "name": "P5.4 the board is salt's whatever is in view",
-  "find": "function phBoard(){\n  const F=phOf(PROD,PH_PAGE.pricing)",
-  "replace": "function phBoard(){\n  const F=phOf('salt',PH_PAGE.pricing)"
+  "find": "function phBoard(){\n  const F=phPage('pricing',PROD)",
+  "replace": "function phBoard(){\n  const F=phPage('pricing','salt')"
  },
  {
   "name": "R1.1 what is watched is counted as broken",
@@ -91,8 +91,8 @@
  },
  {
   "name": "R2.2 no way to where they stand",
-  "find": "+(x.party?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" data-ph=\"owed:",
-  "replace": "+(false?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" data-ph=\"owed:"
+  "find": "+(x.party&&phStandWay(x.party)?`",
+  "replace": "+(false?`"
  },
  {
   "name": "R2.3 one that is watched reads broken",
@@ -123,5 +123,15 @@
   "name": "R3.2 the laptop draws the phone's Rules",
   "find": "map:tabMap,overview:tabOverview,",
   "replace": "map:tabMap,overview:()=>tabOverview()+phRules(),"
+ },
+ {
+  "name": "R1.2 one rule on two books is two rules",
+  "find": "'':x.party&&rl.length===x.rows.length?'rules':",
+  "replace": "'':x.party?'rules':"
+ },
+ {
+  "name": "R1.4 a breach that is nobody's is a party",
+  "find": "by=bad.filter(x=>x.party);",
+  "replace": "by=bad;"
  }
 ]

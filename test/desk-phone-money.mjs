@@ -56,6 +56,12 @@ export async function run({ ok }) {
     const cash = list("You owe").map(said), sup = w.eval("__b.supplier");
     ok(cash.some((r) => r[0] === "CM4-TO-R" && r[1] === "41" && r[2] === "Refund") && cash.some((r) => r[0] === sup && r[1] === "77" && r[2] === "Bill") && /77 of bills unpaid/.test(said(list("Also").find((r) => said(r)[0] === "Suppliers"))[3]), "M3.3 a refund and a bill stand with the goods, and the bill with the suppliers: " + J(cash));
     w.eval("customerRefunds.pop();poOwed=__po;bookDirty();render()");
+    const both = P && Object.keys(P)[0], rows0 = list("Agreed, nothing moved").map(said).filter((r) => r[0] === both);
+    w.eval(`window.__ob=phOwedBook;phOwedBook=(p)=>{const r=__ob(p);if(p==='salt')r.rows.push({k:'agreed',who:${J(both)},date:'2026-10-15',book:'salt',g:0,rm:500,u:10,sup:1},{k:'loan',who:${J(both)},date:'2026-10-15',book:'salt',g:0,rm:90,u:0,cash:1},{k:'loan',who:${J(both)},date:'2026-10-15',book:'salt',g:0,rm:0,u:4});return r;};render()`);
+    const ag = list("Agreed, nothing moved").map(said).filter((r) => r[0] === both), bor = list("You owe").map(said).filter((r) => r[0] === both && r[2] === "Borrowed");
+    ok(rows0.length === 1 && ag.length === 2 && J(ag[0]) === J(rows0[0]) && ag[1][1] === "500" && ag[1][3].startsWith("Buying, "), "M3.5 what he buys from a party and what they buy are two rows, never one sum: " + J(ag));
+    ok(J(bor.map((r) => r[1]).sort()) === J([w.eval("units(4)"), "90"].sort()), "M3.6 a loan of cash and one of goods are two rows: " + J(bor));
+    const say = open("owed:" + both).filter((r) => /agreed/.test(r[3])).map((r) => r[3]); ok(say.some((s) => /^You buy, /.test(s)) && say.some((s) => /^They buy, /.test(s)), "M3.7 and their sheet says which way each goes: " + J(say)); w.eval("phOwedBook=__ob;render()");
     /* M4 */
     const who = said(two)[0], L = open("owed:" + who).filter((r) => /^worth /.test(r[2])), theirs = owe.filter((x) => x.who === who);
     ok($("phSheetTitle").textContent === who && L.length === theirs.length && sum(L, 1) === G[who] && theirs.every((x) => L.some((r) => r[0] === name(x.p) && r[1] === x.r[2] && r[2] === "worth " + x.r[4])), "M4.1 a party's sheet is every row of theirs, gross and what the ladder leaves: " + J([L, theirs.map((x) => x.r)]));
