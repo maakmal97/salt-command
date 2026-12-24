@@ -8,7 +8,7 @@
   {"name":"R2.2 an axis title states 10px","find":"text:'Revenue per order',color:TICK,font:{size:12}}","replace":"text:'Revenue per order',color:TICK,font:{size:10}}"},
   {"name":"R3.1 a log axis names every tick again","find":"  return [1,2,5].some(k=>Math.abs(m-k)<1e-6)?(+v.toPrecision(6))+' unit':'';","replace":"  return (+v.toPrecision(6))+' unit';"},
   {"name":"R3.2 one log axis draws every name","find":"\n          scales:{x:{type:'logarithmic',grid:{color:GRID},ticks:{color:TICK,callback:logUnit}","replace":"\n          scales:{x:{type:'logarithmic',grid:{color:GRID},ticks:{color:TICK}"},
-  {"name":"R4.1 a filter is the browser's own field","find":"<select class=\"amb-input\" id=\"ledState\" aria-label=\"State\">","replace":"<select id=\"ledState\" aria-label=\"State\">"},
+  {"name":"R4.1 a filter is the browser's own field","find":"<select class=\"amb-input\" id=\"ledState\" aria-label=\"State\">${selOpt(","replace":"<select id=\"ledState\" aria-label=\"State\">${selOpt("},
   {"name":"R4.2 a filter says nothing to a reader","find":"<select class=\"amb-input\" id=\"ledMonth\" aria-label=\"Month\">","replace":"<select class=\"amb-input\" id=\"ledMonth\">"},
   {"name":"R5 the net is no figure, and wraps inside its sum","find":"<td class=\"mono\"><b>${fmt0(cf.net)}</b></td>","replace":"<td><b>${fmt0(cf.net)}</b></td>"},
   {"name":"R6 a second line is the Desk's own again","find":"<div class=\"amb-table__sub dsm amb-muted\">of ${units(r.recv)}</div>","replace":"<div class=\"dsm amb-muted\">of ${units(r.recv)}</div>"},

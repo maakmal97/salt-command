@@ -16325,7 +16325,7 @@ await (async () => {
   const desk = lines.filter((_, i) => i < ev || i > evEnd).join("\n");
   const once = (s) => desk.split(s).length - 1;
 
-  ok(once("'Inventory reconciliation'") === 1 && once("'Inventory behind it'") === 1 && once("'Spent on inventory'") === 1,
+  ok(once("'Inventory reconciliation'") === 1 && once("'Inventory behind it'") === 1 && once("cell('Spent on inventory'") === 1 && !/Spent on (?!inventory)/.test(desk),
      "the three read Inventory: reconciliation on On hand, behind it and Spent on on Financials");
   const stale = ["'Stock reconciliation'", "'Stock behind it'", "'Spent on stock'"].filter((s) => desk.includes(s));
   ok(stale.length === 0, "and not one of them still says stock" + (stale.length ? ": " + stale.join(", ") : ""));
