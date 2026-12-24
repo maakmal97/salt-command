@@ -93,9 +93,11 @@ export async function run({ ok }) {
     "F8b a list of roads names how each purchase came, moves nothing else, and holds the second time: " + J([rd.error, rd.held, rd.wrote && rd.wrote.length]));
   const short = go(lots, { ...roads, roads: names.slice(0, -1) }).error, other2 = go(lots, { ...roads, roads: [{ ...names[0], road: "hand" }].concat(names.slice(1)) }).error, sale = go(lots, { ...roads, roads: names.concat([{ rid: "s99001", road: "hand" }]) }).error;
   const odds = [{ rid: "p99001", road: "site" }, { rid: "p99001", road: "fold" }, { rid: "p99001" }, { rid: "p99001", road: "hand", total: 1 }].map((x) => T.fault({ why: "w", roads: [x] }));
+  let noList = ""; try { noList = T.fault({ why: "w", roads: { length: 1, rid: "p99001" } }); } catch (e) { noList = ""; }
   ok(short === "the list leaves purchases with no road: " + names[names.length - 1].rid && other2 === names[0].rid + " says the road it came by already" && sale === "s99001 names 0 purchases"
-    && odds.every((x) => /admin, desk, hand alone/.test(x)) && T.fault({ why: "w", roads: [names[1], names[1]] }) !== "" && T.fault({ why: "w", roads: { length: 1, rid: "p99001" } }) !== "" && T.fault(roads) === "",
-    "F8c a list that leaves a purchase with none, says another road for one, names a sale, or gives a road no purchase comes by is refused whole: " + J([short, other2, sale, odds]));
+    && odds.every((x) => /admin, desk, hand alone/.test(x)) && T.fault({ why: "w", roads: [names[1], names[1]] }) !== "" && noList !== "" && T.fault(roads) === ""
+    && T.fault({ ...list, roads: names }) === "a list of roads stands alone" && T.fault({ ...list, roads: [] }) !== "" && T.fault({ why: "w", loans: list.loans, roads: names }) !== "",
+    "F8c a list that leaves a purchase with none, says another road for one, names a sale, gives a road no purchase comes by, or stands beside other corrections is refused whole: " + J([short, other2, sale, odds]));
   const unsafe = ["../book", "a/b", "A", "", "x y", "x;rm", "-x", "nothing-here"].map((n) => { try { T.read(n); return "read"; } catch (e) { return ""; } });
   const files = readdirSync(join(REPO, "ledger", "fixes")), lists = files.map((f) => [f, /^[a-z0-9-]+\.json$/.test(f) ? T.fault(T.read(f.slice(0, -5))) : "a name no dispatch can give"]);
   ok(unsafe.every((x) => x === "") && files.length > 0 && lists.every(([, why]) => why === ""),

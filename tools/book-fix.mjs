@@ -19,7 +19,7 @@
  *   loans  a loan by its rid: the day of a repayment already on it, named by its place, its units and the day it holds. The units never move. A
  *          settled loan's settled day follows its last repayment. The engine has no Correction for a loan, so the loan's note says what moved.
  *   roads  a purchase by its rid and the road it came by, for a row booked before the engine stamped one. A row that says another road already is
- *          refused, and so is a list that would leave any purchase saying none: the history is named once, whole.
+ *          refused, and so is a list that would leave any purchase saying none: the history is named once, whole, in a list of its own, since it names every purchase and strays() reads no row a list names.
  * The rows are then put in date order, as every booking and fold leaves them. A row that holds neither what the list expects nor what it asks is refused, and so is the whole list: nothing is written in part. Afterwards the
  * rows the list names must be the only thing that moved (a reward unit raised, a stock figure rolled, a second row touched: refused).
  * The log says the ids and the field names, never a figure or a party: it is public. */
@@ -60,6 +60,7 @@ export function fault(list) {
   if (typeof list.why !== "string" || !list.why.trim()) return "a list says why";
   const rows = list.rows || [], loans = list.loans || [], roads = list.roads || [];
   if (![rows, loans, roads].every(Array.isArray) || !(rows.length + loans.length + roads.length)) return "a list names at least one row or loan";
+  if (list.roads !== undefined && rows.length + loans.length) return "a list of roads stands alone";
   const rids = rows.concat(loans, roads).map((r) => r && r.rid);
   if (rids.some((r) => typeof r !== "string" || !r) || new Set(rids).size !== rids.length) return "every line names its own rid, once";
   for (const r of rows) {

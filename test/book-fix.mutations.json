@@ -40,5 +40,7 @@
  {"name": "a list of roads names a sale", "file": "tools/book-fix.mjs", "find": "    if (hits.length !== 1) throw new Error(x.rid + \" names \" + hits.length + \" purchases\");", "replace": "    if (hits.length !== 1) continue;"},
  {"name": "a road already so is written again", "file": "tools/book-fix.mjs", "find": "    (hits[0].road ? held : wrote).push(x.rid);", "replace": "    wrote.push(x.rid);"},
  {"name": "a list of roads writes none", "file": "tools/book-fix.mjs", "find": "    hits[0].road = x.road;\n", "replace": ""},
- {"name": "a list that is no list of roads passes", "file": "tools/book-fix.mjs", "find": "  if (![rows, loans, roads].every(Array.isArray) || ", "replace": "  if ("}
+ {"name": "a list that is no list of roads passes", "file": "tools/book-fix.mjs", "find": "  if (![rows, loans, roads].every(Array.isArray) || ", "replace": "  if ("},
+ {"name": "a list of roads stands beside other corrections", "file": "tools/book-fix.mjs", "find": "  if (list.roads !== undefined && rows.length + loans.length) return", "replace": "  if (false) return"},
+ {"name": "an empty list of roads stands beside a row", "file": "tools/book-fix.mjs", "find": "list.roads !== undefined && rows.length", "replace": "roads.length && rows.length"}
 ]
