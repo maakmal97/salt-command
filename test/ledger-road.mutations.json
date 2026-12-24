@@ -2,8 +2,8 @@
   {
     "name": "a site order is not told from a Salt Admin entry",
     "file": "engine/position.mjs",
-    "find": "function roadOf(entry){ return entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }",
-    "replace": "function roadOf(entry){ return entry&&entry.makerRequest?'admin':entry&&entry.orderId?'site':'desk'; }"
+    "find": "function roadOf(entry,buy){ return !buy&&entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }",
+    "replace": "function roadOf(entry,buy){ return entry&&entry.makerRequest?'admin':!buy&&entry&&entry.orderId?'site':'desk'; }"
   },
   {
     "name": "the hand fold has no word",
@@ -12,16 +12,64 @@
     "replace": "desk:'Desk entry',"
   },
   {
-    "name": "a new sale is not stamped",
+    "name": "a new row is not stamped",
     "file": "engine/apply.mjs",
-    "find": "      if (it.append === \"sales\") row.road = E.roadOf(src.entry);",
+    "find": "      row.road = E.roadOf(src.entry, it.append === \"purchases\");",
     "replace": ""
   },
   {
-    "name": "a purchase is stamped too",
+    "name": "a purchase is not stamped",
     "file": "engine/apply.mjs",
-    "find": "      if (it.append === \"sales\") row.road = E.roadOf(src.entry);",
+    "find": "      row.road = E.roadOf(src.entry, it.append === \"purchases\");",
+    "replace": "      if (it.append === \"sales\") row.road = E.roadOf(src.entry);"
+  },
+  {
+    "name": "a purchase is told as a sale is, so an order's id makes it a site order",
+    "file": "engine/apply.mjs",
+    "find": "      row.road = E.roadOf(src.entry, it.append === \"purchases\");",
     "replace": "      row.road = E.roadOf(src.entry);"
+  },
+  {
+    "name": "the engine reads an order's id on a purchase",
+    "file": "engine/position.mjs",
+    "find": "function roadOf(entry,buy){ return !buy&&entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }",
+    "replace": "function roadOf(entry,buy){ return entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }"
+  },
+  {
+    "name": "Salt Admin's read drops a purchase's road",
+    "file": "src/maker-inputs.js",
+    "find": ", ...(p.road ? { road: p.road } : {}) };",
+    "replace": " };"
+  },
+  {
+    "name": "a purchase that says no road is read as one that does",
+    "file": "src/maker-inputs.js",
+    "find": ", ...(p.road ? { road: p.road } : {}) };",
+    "replace": ", road: p.road };"
+  },
+  {
+    "name": "a purchase's card says no road",
+    "file": "stmt/owner.js",
+    "find": "    if(lot&&roadWord(order)) list.add(aLine('Road',roadWord(order))).setAttribute('data-road',order.road);\n",
+    "replace": ""
+  },
+  {
+    "name": "a purchase's card draws the row with no road to say",
+    "file": "stmt/owner.js",
+    "find": "    if(lot&&roadWord(order)) list.add(",
+    "replace": "    if(lot) list.add("
+  },
+  {
+    "name": "the Desk's ledger card draws a sale's road alone",
+    "file": "master/salt_command.html",
+    "find": "${ledAttr(t)}${(t._buy||t).road?",
+    "replace": "${ledAttr(t)}${t.road&&!t._buy?"
+  },
+  {
+    "name": "the ledger's search reads a sale's road alone",
+    "file": "master/salt_command.html",
+    "find": "POSITION_ENGINE.ROADS[(t._buy||t).road]||'')).toLowerCase();",
+    "replace": "POSITION_ENGINE.ROADS[t.road]||'')).toLowerCase();"
   },
   {
     "name": "Salt Admin's read drops the road",
@@ -44,7 +92,7 @@
   {
     "name": "the Desk's ledger card draws no road",
     "file": "master/salt_command.html",
-    "find": "${ledAttr(t)}${t.road&&!t._buy?",
+    "find": "${ledAttr(t)}${(t._buy||t).road?",
     "replace": "${ledAttr(t)}${false?"
   },
   {

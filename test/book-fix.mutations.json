@@ -32,5 +32,13 @@
  {"name":"a step's money may be named","file":"tools/book-fix.mjs","find":"keysOf(x) !== \"at,date,was\"","replace":"false"},
  {"name":"the check before the import reads the base","file":"tools/book-open.mjs","find":"{ view: still }","replace":"{ view: false }"},
  {"name":"a tap in the window passes","file":"tools/book-open.mjs","find":"if (d.length && still) throw","replace":"if (false) throw"},
- {"name":"the import has no second look","file":".github/workflows/cloud-commit.yml","find":"            node tools/book-open.mjs --check-still \"$RUNNER_TEMP/exported-book.json\"\n","replace":""}
+ {"name":"the import has no second look","file":".github/workflows/cloud-commit.yml","find":"            node tools/book-open.mjs --check-still \"$RUNNER_TEMP/exported-book.json\"\n","replace":""},
+ {"name": "a road no purchase comes by passes", "file": "tools/book-fix.mjs", "find": " || !CAME.includes(x.road)", "replace": ""},
+ {"name": "a road line may carry a figure", "file": "tools/book-fix.mjs", "find": "keysOf(x) !== \"rid,road\" || ", "replace": ""},
+ {"name": "a purchase left with no road passes", "file": "tools/book-fix.mjs", "find": "  if (none.length) throw new Error(\"the list leaves purchases", "replace": "  if (false) throw new Error(\"the list leaves purchases"},
+ {"name": "a road already said is written over", "file": "tools/book-fix.mjs", "find": "    if (hits[0].road && hits[0].road !== x.road) throw", "replace": "    if (false) throw"},
+ {"name": "a list of roads names a sale", "file": "tools/book-fix.mjs", "find": "    if (hits.length !== 1) throw new Error(x.rid + \" names \" + hits.length + \" purchases\");", "replace": "    if (hits.length !== 1) continue;"},
+ {"name": "a road already so is written again", "file": "tools/book-fix.mjs", "find": "    (hits[0].road ? held : wrote).push(x.rid);", "replace": "    wrote.push(x.rid);"},
+ {"name": "a list of roads writes none", "file": "tools/book-fix.mjs", "find": "    hits[0].road = x.road;\n", "replace": ""},
+ {"name": "a list that is no list of roads passes", "file": "tools/book-fix.mjs", "find": "  if (![rows, loans, roads].every(Array.isArray) || ", "replace": "  if ("}
 ]

@@ -266,7 +266,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="be98d689d3ef888d";
+var SALT_BUILD_ID="fe9d1ecf3017986d";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -10405,11 +10405,12 @@ function vaultMapMerge(base,intended,latest,reviewed=[]){
   }
   return {map:result,conflicts,changed};
 }
-/* THE ROAD A SALE CAME BY, stamped on the row as it is booked and on the history once:
+/* THE ROAD A SALE OR A PURCHASE CAME BY, stamped on the row as it is booked and on the history once:
    site (a site order, the one stream), admin (a Salt Admin entry), desk (the Desk's form or the laptop queue), hand (a hand fold, no draft),
-   fold (a unit the fold raised). It classifies and nothing reads it to price, book or owe. */
+   fold (a unit the fold raised). A purchase (`buy`) is admin, desk or hand alone: no customer's order raises one, so an order's id on its entry is not read.
+   It classifies and nothing reads it to price, book or owe. */
 const ROADS={site:'Site order',admin:'Salt Admin entry',desk:'Desk entry',hand:'Hand fold',fold:'Fold-raised unit'};
-function roadOf(entry){ return entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }
+function roadOf(entry,buy){ return !buy&&entry&&entry.orderId?'site':entry&&entry.makerRequest?'admin':'desk'; }
 function renameInBook(book,pairs){
   const map=new Map(pairs);let n=0;
   const walk=v=>{
@@ -20356,7 +20357,7 @@ function tabLedger(){
       +cells({e:`<span class="ecode">${code}</span><span class="tag amb-chip ltype ${t.type==='BUY'?'buy':'sell'}">${t.type}</span>`,
         date:`<span class="ldate">${isPend(t)?'':ledDate(t.date)}</span>`,
         product:prodTag(t),
-        party:`<span class="lparty">${ID(t.who)}</span>${ledAttr(t)}${t.road&&!t._buy?` <span class="tag amb-chip lroad" title="the road this order came by">${esc(POSITION_ENGINE.ROADS[t.road]||t.road)}</span>`:''}`})
+        party:`<span class="lparty">${ID(t.who)}</span>${ledAttr(t)}${(t._buy||t).road?` <span class="tag amb-chip lroad" title="the road this order came by">${esc(POSITION_ENGINE.ROADS[(t._buy||t).road]||(t._buy||t).road)}</span>`:''}`})
       +figNow.qty()+pCell(true)+figNow.tot()
       +`<span class="lstate">${pill(finalState,stateCls(finalState))}</span>`
       +`<span class="lc lc-act"></span></div>`;

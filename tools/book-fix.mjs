@@ -18,6 +18,8 @@
  *          Undo refuses a Correction that names a day (position.mjs UNDO_FIELDS), so the way back is a second list with the two sides swapped.
  *   loans  a loan by its rid: the day of a repayment already on it, named by its place, its units and the day it holds. The units never move. A
  *          settled loan's settled day follows its last repayment. The engine has no Correction for a loan, so the loan's note says what moved.
+ *   roads  a purchase by its rid and the road it came by, for a row booked before the engine stamped one. A row that says another road already is
+ *          refused, and so is a list that would leave any purchase saying none: the history is named once, whole.
  * The rows are then put in date order, as every booking and fold leaves them. A row that holds neither what the list expects nor what it asks is refused, and so is the whole list: nothing is written in part. Afterwards the
  * rows the list names must be the only thing that moved (a reward unit raised, a stock figure rolled, a second row touched: refused).
  * The log says the ids and the field names, never a figure or a party: it is public. */
@@ -37,6 +39,7 @@ const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const MAY = ["total", "cash", "date", "agreedOn", "paidOn", "deliveredOn", "receivedOn"];
 const MONEY = ["total", "cash"];
+const CAME = ["admin", "desk", "hand"];   /* a purchase's roads (engine/position.mjs roadOf) */
 
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -53,11 +56,11 @@ export function read(name, root = REPO) {
 
 /** what is wrong with a list as it is written, before any book is read; "" when nothing */
 export function fault(list) {
-  if (!list || typeof list !== "object" || keysOf(list).split(",").some((k) => !["loans", "rows", "why"].includes(k))) return "a list holds why, rows and loans, nothing else";
+  if (!list || typeof list !== "object" || keysOf(list).split(",").some((k) => !["loans", "roads", "rows", "why"].includes(k))) return "a list holds why, rows, loans and roads, nothing else";
   if (typeof list.why !== "string" || !list.why.trim()) return "a list says why";
-  const rows = list.rows || [], loans = list.loans || [];
-  if (!Array.isArray(rows) || !Array.isArray(loans) || !(rows.length + loans.length)) return "a list names at least one row or loan";
-  const rids = rows.concat(loans).map((r) => r && r.rid);
+  const rows = list.rows || [], loans = list.loans || [], roads = list.roads || [];
+  if (![rows, loans, roads].every(Array.isArray) || !(rows.length + loans.length + roads.length)) return "a list names at least one row or loan";
+  const rids = rows.concat(loans, roads).map((r) => r && r.rid);
   if (rids.some((r) => typeof r !== "string" || !r) || new Set(rids).size !== rids.length) return "every line names its own rid, once";
   for (const r of rows) {
     if (!["collection,fields,rid,was", "collection,fields,rid,steps,was"].includes(keysOf(r))) return r.rid + " holds collection, rid, was, fields and steps, nothing else";
@@ -80,6 +83,7 @@ export function fault(list) {
     for (const x of l.repaid) if (keysOf(x) !== "at,date,kg,was" || !Number.isInteger(x.at) || x.at < 0 || !(x.kg > 0) || !realDay(x.was) || !realDay(x.date) || x.was === x.date)
       return l.rid + "'s repayment names its place, its units, the day it holds and another real day";
   }
+  for (const x of roads) if (keysOf(x) !== "rid,road" || !CAME.includes(x.road)) return x.rid + " holds rid and road, " + CAME.join(", ") + " alone";
   return "";
 }
 
@@ -148,6 +152,15 @@ export function apply(book, list, { derived = {}, day, name = "list" } = {}) {
     wrote.push(f.rid);
   }
   for (const l of list.loans || []) (redate(out, l, day) ? wrote : held).push(l.rid);
+  for (const x of list.roads || []) {
+    const hits = (out.purchases || []).filter((r) => r && r.rid === x.rid);
+    if (hits.length !== 1) throw new Error(x.rid + " names " + hits.length + " purchases");
+    if (hits[0].road && hits[0].road !== x.road) throw new Error(x.rid + " says the road it came by already");
+    (hits[0].road ? held : wrote).push(x.rid);
+    hits[0].road = x.road;
+  }
+  const none = list.roads ? (out.purchases || []).filter((r) => r && !r.road).map((r) => r.rid) : [];
+  if (none.length) throw new Error("the list leaves purchases with no road: " + none.join(", "));
   if (wrote.length) sortBook(out);
   const stray = strays(book, out, wrote);
   if (stray.length) throw new Error("the list would move more than the rows it names: " + stray.join(", "));
