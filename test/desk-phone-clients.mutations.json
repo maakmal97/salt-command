@@ -1,0 +1,162 @@
+[
+ {
+  "name": "C1.1 the lede is what is lapsing",
+  "find": "nD?fmt0(S.dueRM):'0',line",
+  "replace": "nD?fmt0(S.lapseRM):'0',line"
+ },
+ {
+  "name": "C1.2 who owes goes unsaid",
+  "find": "const line=[nC?`",
+  "replace": "const line=[false?`"
+ },
+ {
+  "name": "C2.1 the debt is the profit",
+  "find": "fig:fmt0(x.debt),w:'Owes',wtone:'neg'",
+  "replace": "fig:fmt0(x.profit),w:'Owes',wtone:'neg'"
+ },
+ {
+  "name": "C2.1 owes wears no tone",
+  "find": "w:'Owes',wtone:'neg'",
+  "replace": "w:'Owes'"
+ },
+ {
+  "name": "C2.2 how far past goes unsaid",
+  "find": "S.dueNow.map(x=>phClient(x,{s:phPast(x),",
+  "replace": "S.dueNow.map(x=>phClient(x,{s:'',"
+ },
+ {
+  "name": "C2.3 the rest are not summed",
+  "find": "fig:fmt0(phSum(more,'profit'))",
+  "replace": "fig:fmt0(more[0].profit)"
+ },
+ {
+  "name": "C2.3 the sheet lists the rest alone",
+  "find": "phTaps('Over twice their usual gap',S.lapsing.map(phLapse))",
+  "replace": "phTaps('Over twice their usual gap',S.lapsing.slice(3).map(phLapse))"
+ },
+ {
+  "name": "C2.4 a day drops out of the sheet",
+  "find": "h:Object.keys(by).sort().map(k=>phTaps(k,",
+  "replace": "h:Object.keys(by).sort().slice(1).map(k=>phTaps(k,"
+ },
+ {
+  "name": "C3.1 the month so far goes unsaid",
+  "find": "phLines('Due dates met on time',phHeld().map(",
+  "replace": "phLines('Due dates met on time',phHeld().slice(0,1).map("
+ },
+ {
+  "name": "C3.2 the few are one too many",
+  "find": "n++;if(run>=c.tot*0.8)break;}\n  return {c:c",
+  "replace": "n++;if(run>=c.tot*0.9)break;}\n  return {c:c"
+ },
+ {
+  "name": "C3.3 bought once is everybody",
+  "find": "once:c.bc.filter(x=>(x.n||0)===1)",
+  "replace": "once:c.bc.filter(x=>(x.n||0)>0)"
+ },
+ {
+  "name": "C3.3 thin is another share",
+  "find": "thin:c.bc.filter(x=>x.rev>0&&x.margin/x.rev<0.20)};}",
+  "replace": "thin:c.bc.filter(x=>x.rev>0&&x.margin/x.rev<0.40)};}"
+ },
+ {
+  "name": "C3.4 those who hold are one short",
+  "find": "phLines('Holding',l.filter(r=>r.free>0.009).map(line))",
+  "replace": "phLines('Holding',l.filter(r=>r.free>0.009).slice(1).map(line))"
+ },
+ {
+  "name": "C3.5 a regular's month goes unsaid",
+  "find": "fig:fmt(h.margin30),w:'a month, '+h.state",
+  "replace": "fig:'',w:'a month, '+h.state"
+ },
+ {
+  "name": "C3.6 a week's buyers are those who came back",
+  "find": ",fig:String(w.count)})))+(nb.thin",
+  "replace": ",fig:String(w.back)})))+(nb.thin"
+ },
+ {
+  "name": "C3.7 their % opens the account",
+  "find": "href=\"${esc(adminTo('customers/accounts'))}\" target=\"_blank\" rel=\"noopener\">Set it on Salt Admin",
+  "replace": "href=\"${esc(adminTo('customers'))}\" target=\"_blank\" rel=\"noopener\">Set it on Salt Admin"
+ },
+ {
+  "name": "C4.1 an offer comes before the debt",
+  "find": "const act=!x?'':x.debt>0.009?",
+  "replace": "const act=!x?'':false?"
+ },
+ {
+  "name": "C4.2 their price is a unit's",
+  "find": "{t:'Their price',s:fmt(x.perUnit)+' a unit',fig:fmt0(x.total)}",
+  "replace": "{t:'Their price',s:fmt(x.perUnit)+' a unit',fig:fmt0(x.perUnit)}"
+ },
+ {
+  "name": "C4.3 one who is due is not offered anything",
+  "find": "d>0?`<b>${nDays(d)} past their habit.</b> ${o}`:d===0?",
+  "replace": "d>0?`<b>${nDays(d)} past their habit.</b>`:d===0?"
+ },
+ {
+  "name": "C4.4 the first orders for the last",
+  "find": "return p<q?1:p>q?-1:0;}).slice(0,3);\n    return {act:act",
+  "replace": "return p<q?-1:p>q?1:0;}).slice(0,3);\n    return {act:act"
+ },
+ {
+  "name": "C4.5 no way to their account",
+  "find": "esc(adminTo('acct/'+who))",
+  "replace": "esc(adminTo('acct'))"
+ },
+ {
+  "name": "C4.6 the book in view comes last",
+  "find": "sort((a,b)=>(b===PROD)-(a===PROD)).map(p=>phLines('On '",
+  "replace": "sort((a,b)=>(a===PROD)-(b===PROD)).map(p=>phLines('On '"
+ },
+ {
+  "name": "C5.1 the list is one short",
+  "find": "phTaps('By revenue',c.bc.map(",
+  "replace": "phTaps('By revenue',c.bc.slice(1).map("
+ },
+ {
+  "name": "C5.2 what is typed finds nothing out",
+  "find": "li.hidden=!on;if(on)n++;",
+  "replace": "if(on)n++;"
+ },
+ {
+  "name": "C5.3 no way back is shown",
+  "find": "document.getElementById('phSheetBack').hidden=!phTrail.length;",
+  "replace": "document.getElementById('phSheetBack').hidden=true;"
+ },
+ {
+  "name": "C5.4 Back forgets what was found",
+  "find": "draw:()=>{const f=document.getElementById('phFind');if(f&&phFound)",
+  "replace": "draw:()=>{const f=document.getElementById('phFind');if(false)"
+ },
+ {
+  "name": "C5.4 Back leaves the focus nowhere",
+  "find": "const r=[...b.querySelectorAll('[data-ph]')].find(x=>x.dataset.ph===from);if(r)r.focus({preventScroll:true});}",
+  "replace": "}"
+ },
+ {
+  "name": "C5.5 a new opening keeps the old search",
+  "find": "else{phTrail=[];phFound='';}",
+  "replace": "else{phTrail=[];}"
+ },
+ {
+  "name": "C5.5 none goes unsaid",
+  "find": "document.getElementById('phNone').hidden=n>0;",
+  "replace": "document.getElementById('phNone').hidden=true;"
+ },
+ {
+  "name": "C6.1 the book in view is not marked",
+  "find": "aria-pressed=\"${p===PROD}\" onclick=\"phShut()",
+  "replace": "aria-pressed=\"false\" onclick=\"phShut()"
+ },
+ {
+  "name": "C6.2 a book chosen leaves the sheet open",
+  "find": "onclick=\"phShut();setProdView('${p}')\"",
+  "replace": "onclick=\"setProdView('${p}')\""
+ },
+ {
+  "name": "C6.3 the laptop draws the phone's Clients",
+  "find": ",concentration:tabConcentration,",
+  "replace": ",concentration:()=>phClients(),"
+ }
+]

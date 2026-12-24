@@ -1,0 +1,197 @@
+[
+ {
+  "name": "M1.1 the lede is the net",
+  "find": "${phLede('Owed to you',fmt0(g),",
+  "replace": "${phLede('Owed to you',fmt0(n),"
+ },
+ {
+  "name": "M1.2 the ladder's figure is the gross",
+  "find": "The ladder values it at ${fmt0(n)}.",
+  "replace": "The ladder values it at ${fmt0(g)}."
+ },
+ {
+  "name": "M2.1 a party's row says its first book alone",
+  "find": "fig:fmt0(phSum(x.rows,'g')),w:x.rows.some(",
+  "replace": "fig:fmt0(x.rows[0].g),w:x.rows.some("
+ },
+ {
+  "name": "M2.2 the newest first",
+  "find": "owe=of('in').sort(chaseOrder),g=",
+  "replace": "owe=of('in').sort(chaseOrder).reverse(),g="
+ },
+ {
+  "name": "M2.3 over cap goes unsaid",
+  "find": "w:x.rows.some(r=>r.over)?'Over cap':",
+  "replace": "w:false?'Over cap':"
+ },
+ {
+  "name": "M2.3 the word wears no tone",
+  "find": ":'',wtone:'neg'});",
+  "replace": ":''});"
+ },
+ {
+  "name": "M2.4 late goes unsaid",
+  "find": "x.rows[0].d>RULES.holdDays?'Late':''",
+  "replace": "''"
+ },
+ {
+  "name": "M2.5 two books read as one",
+  "find": "bks=x=>x.books.length===1?",
+  "replace": "bks=x=>x.books.length?"
+ },
+ {
+  "name": "M3.1 goods are said by their worth",
+  "find": "fig:x.books.length===1?units(phSum(x.rows,'u')):fmt0(phSum(x.rows,'rm')),w:x.books.length===1?'worth '",
+  "replace": "fig:fmt0(phSum(x.rows,'rm')),w:x.books.length===1?'worth '"
+ },
+ {
+  "name": "M3.2 what is agreed drops a party",
+  "find": "const agreed=phParties(of('agreed').sort(old))",
+  "replace": "const agreed=phParties(of('agreed').sort(old).slice(1))"
+ },
+ {
+  "name": "M3.3 a refund goes unsaid",
+  "find": "const cash=['refund','bill','loan']",
+  "replace": "const cash=['bill','loan']"
+ },
+ {
+  "name": "M3.3 a bill goes unsaid",
+  "find": "const cash=['refund','bill','loan']",
+  "replace": "const cash=['refund','loan']"
+ },
+ {
+  "name": "M3.3 the bill is not the suppliers'",
+  "find": "s:[bills>0.009?fmt0(bills)+' of bills unpaid'",
+  "replace": "s:[false?fmt0(bills)+' of bills unpaid'"
+ },
+ {
+  "name": "M4.1 a sheet says one row",
+  "find": "phLines('Owes you',owe.map(",
+  "replace": "phLines('Owes you',owe.slice(0,1).map("
+ },
+ {
+  "name": "M4.2 Salt Admin opens on nobody",
+  "find": "adminTo('row/'+rid)",
+  "replace": "adminTo('row/')"
+ },
+ {
+  "name": "M4.3 their rows are everybody's",
+  "find": "data-party=\"${esc(who)}\" onclick=\"goParty(this.dataset.party)\">Their rows",
+  "replace": "data-party=\"\" onclick=\"goParty(this.dataset.party)\">Their rows"
+ },
+ {
+  "name": "M4.4 the ladder says the gross twice",
+  "find": "phLines('The oldest first',l.map(r=>({t:ID(r.who),s:`${esc(PRODUCTS[r.book].name)}, ${phAge(r)}`,fig:fmt0(r.g),w:'worth '+fmt0(r.n)",
+  "replace": "phLines('The oldest first',l.map(r=>({t:ID(r.who),s:`${esc(PRODUCTS[r.book].name)}, ${phAge(r)}`,fig:fmt0(r.g),w:'worth '+fmt0(r.g)"
+ },
+ {
+  "name": "M4.5 the written off are not said",
+  "find": "phLines('Out of every figure on this place',sales.filter(",
+  "replace": "phLines('Out of every figure on this place',[].filter("
+ },
+ {
+  "name": "M4.6 nothing is in transit",
+  "find": "const u=poLive(b)?poOpenUnits(b):0;if(u>0.0001)put('due'",
+  "replace": "const u=0;if(u>0.0001)put('due'"
+ },
+ {
+  "name": "M4.7 a row opens nothing",
+  "find": "phRow({go:phGo('ladder'),",
+  "replace": "phRow({go:'',"
+ },
+ {
+  "name": "F1.1 the lede is what came in",
+  "find": "${phLede('Trading net',minus(cf.net),",
+  "replace": "${phLede('Trading net',minus(cf.inRM),"
+ },
+ {
+  "name": "F1.2 collected is the revenue",
+  "find": "fig:fmt0(C.cash)}),",
+  "replace": "fig:fmt0(C.rev)}),"
+ },
+ {
+  "name": "F1.3 a split says the revenue of each",
+  "find": "C.rows.map(r=>[r.id,G?G[r.id]:r[k]])",
+  "replace": "C.rows.map(r=>[r.id,G?G[r.id]:r.rev])"
+ },
+ {
+  "name": "F1.4 a lost lot goes unsaid",
+  "find": "phLines('Paid for and never delivered',purchases.filter(p=>p.defaulted||p.writtenOff).map(",
+  "replace": "phLines('Paid for and never delivered',purchases.filter(p=>p.defaulted||p.writtenOff).slice(1).map("
+ },
+ {
+  "name": "F2.1 a hyphen for a minus",
+  "find": "fig:esc(f).replace(/^-(?=[\\d.])/,'&minus;')",
+  "replace": "fig:esc(f)"
+ },
+ {
+  "name": "F2.1 the cash lines lose their words",
+  "find": "s:esc(phTxt(r.cells[2])),fig:phFig(r.cells[1]).fig}))",
+  "replace": "s:'',fig:phFig(r.cells[1]).fig}))"
+ },
+ {
+  "name": "F2.2 the next 30 days are another month's",
+  "find": "P=planGet(),M=planMonth(P),b=M.plan,G=",
+  "replace": "P=planGet(),M=planMonth({dem:30,cost:0,run:0,lots:[]}),b=M.plan,G="
+ },
+ {
+  "name": "F2.3 the sheet says the wrong column",
+  "find": "const f=phFig(r.cells[2]);return {t:",
+  "replace": "const f=phFig(r.cells[0]);return {t:"
+ },
+ {
+  "name": "F2.4 a field typed redraws nothing",
+  "find": "  phAgain();\n  try{stackTables();}catch(e){}",
+  "replace": "  try{stackTables();}catch(e){}"
+ },
+ {
+  "name": "F2.5 a change goes unsaid",
+  "find": "const P=planGet(),moved=P.dem!==0||P.cost!==0,note=",
+  "replace": "const P=planGet(),moved=false,note="
+ },
+ {
+  "name": "F3.1 a book's row says its gross margin",
+  "find": "return {op:at('Operating profit').fig,",
+  "replace": "return {op:at('Gross margin').fig,"
+ },
+ {
+  "name": "F3.2 the months are not offered",
+  "find": "${['Year','Months','Quarters','Halves'].map(opt)",
+  "replace": "${['Year','Quarters','Halves'].map(opt)"
+ },
+ {
+  "name": "F3.3 a period picked is not read",
+  "find": "function phPick(v){phPer=v;phAgain();}",
+  "replace": "function phPick(v){phAgain();}"
+ },
+ {
+  "name": "F3.3 every period says the year",
+  "find": "const v=r.cells[on.i],n=",
+  "replace": "const v=r.cells[r.cells.length-1],n="
+ },
+ {
+  "name": "F3.4 what an order earns goes unsaid",
+  "find": "phLines('What an order earns',ord.map(",
+  "replace": "phLines('What an order earns',[].map("
+ },
+ {
+  "name": "F3.5 every book opens the first",
+  "find": "const F=phOf(p,tabFinancials),T=",
+  "replace": "const F=phOf(liveBooks()[0],tabFinancials),T="
+ },
+ {
+  "name": "F3.6 a row opens a sheet nobody fills",
+  "find": "phRow({go:phGo('cash'),",
+  "replace": "phRow({go:phGo('coin'),"
+ },
+ {
+  "name": "F4.1 the book read is left standing",
+  "find": "return phRead(fn());}finally{PROD=keep;recompute();}}",
+  "replace": "return phRead(fn());}finally{}}"
+ },
+ {
+  "name": "F4.2 the laptop draws the phone's Money",
+  "find": "const phoneBuilders={today:()=>phToday(),receivables:()=>phOwed(),financials:()=>phMoney()};",
+  "replace": "const phoneBuilders={today:()=>phToday(),receivables:()=>phOwed(),financials:()=>phMoney()};builders.receivables=()=>phOwed();"
+ }
+]

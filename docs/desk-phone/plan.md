@@ -1,7 +1,7 @@
 # Salt Desk on the phone: the redesign plan
 
-Picked by him on 24 Dec 2026, his three answers below. **Built: the shell and Today (v2.2.0, 25 Dec 2026)**; the rest is not. What holds for
-the next part is `docs/DESIGN.md`, "the Desk on a phone". For the engineer who builds it. The mock-ups'
+Picked by him on 24 Dec 2026, his three answers below. **Built: the shell and Today (v2.2.0) and every other
+place (v3.0.0), 25 Dec 2026.** What holds is `docs/DESIGN.md`, "the Desk on a phone"; where a place was built otherwise than planned, its last line says so. For the engineer who builds it. The mock-ups'
 bodies stand beside this file (`*.body.html`, written in Ambient's classes; `node ../ambient-ds/scripts/build-page.mjs
 docs/desk-phone/today.body.html <out> "Today"` draws one). Figures are the live desk's of v1710. Line numbers are
 `master/salt_command.html` at v1710. Its place in the build order: `docs/plan-combined.html`, step 3.
@@ -75,6 +75,7 @@ and its figures are reachable in the row named.
   the book. Ageing chart: a sheet from its row (the chart as drawn now, `drawRecvCharts`). The three tables:
   the three cards; a row opens the client sheet. Suppliers: the Also row, a sheet when anything is open.
 - Feeds: `consoOrderBlock()` 26450, `tabReceivables()` 20768.
+- As built: a party's row opens their one sheet (`owed:<code>`), the same one Clients, Rules and an order open.
 
 ### Money, Financials (5,783px now, 1,199px)
 
@@ -89,6 +90,7 @@ and its figures are reachable in the row named.
   only; his answer 3). Cash lines table: a sheet, a settings group. The year by month chart, cost of doing
   business charts: in their sheets.
 - Feeds: `consoBlock` 26384, `consoCashBlock` 26473, `monthAhead` 26620, `tabFinancials` 20321.
+- As built: the statement's period is chosen in its sheet, every month and year the laptop's has.
 
 ### Stock, On hand (3,916px now, 1,207px with every book)
 
@@ -105,6 +107,7 @@ and its figures are reachable in the row named.
   (it writes `/expected` as now). Buy card: the book's lede and Restock card. Buy size table, How it is
   measured, Shrinkage table, Reconciliation, Lots and sourcing, Movement: sheets from their rows.
 - Feeds: `invHead` 19186, `tabInventory` 19192, `restockPlan` 9145, `expLoad`.
+- As built: a book opens in the sheet, not as a screen of its own, and What if you buy and Restock dates are the lede's two pills.
 
 ### Stock, Next 30 days (2,854px now, about 1,300px; not mocked)
 
@@ -112,6 +115,7 @@ and its figures are reachable in the row named.
   form). Segment of 14, 30, 60 days under the lede. Rows: a book a row (a day, empty on, out). The chart (a
   line a book in its kind, the owner's A11) stays, one chart under the rows; Cash day by day and What lands:
   rows that open sheets. Feeds: `tabForward` 17977.
+- As built: the cash has its picture on the page too, under the inventory's.
 
 ### Stock, Sourcing (5,285px now, about 1,500px; not mocked)
 
@@ -120,6 +124,7 @@ and its figures are reachable in the row named.
   Who you buy from, a supplier a row (share, weighted cost, `clean` or `defaulted 1,850` in neg); What each
   tier is worth, a tier a row (rate, cash, profit). The mix table and the three charts: sheets.
 - Feeds: `srcHead` 18191, `tabSourcing` 18193.
+- As built: what was bought is a card of four figures, and each study is a row that opens its lines.
 
 ### Pricing, The board (13,258px now, 1,586px)
 
@@ -137,12 +142,14 @@ and its figures are reachable in the row named.
   tables are one line a size; the sheet shows that size's line of each). Long method paragraphs: laptop only
   (`stripMethod` already drops them).
 - Feeds: `pxHead` 24748, `tabPricing` 25186, `tabProductQuote` 24701.
+- As built: a size's sheet copies its Median Price alone, and Any other size is the last row, priced as it is typed.
 
 ### Pricing, Rules (2,882px now, 1,291px)
 
 - Figure: Breaches, 7. Line: 6 more to watch. Nothing is blocked. Rows: Breached (party and rule, the book as
   the thumb, trail the amount and the age in neg), To watch, Held (Deferred deliveries, Supplier defaults).
   The caps paragraph: the More row `How the caps work`, a sheet. Feeds: `tabOverview` 17608.
+- As built: a party is one row whatever number of rules it breaks, and a rule about no party one row whatever number of books it is on.
 
 ### Network, Clients (17,400px now, 2,067px)
 
@@ -160,6 +167,7 @@ and its figures are reachable in the row named.
   lines): the Rewards sheet, holders first. Their %: a row to Salt Admin. New buyers table, Regulars table:
   sheets from Bought once and Habit held. Where the book leans, the scatter: laptop only. The database: All
   80 clients. Feeds: `tabConcentration` 23723.
+- As built: the search finds a code as it is typed; there is no filter of Loyal, Regular and Dormant.
 
 ### Network, Associates (3,540px now) and Coverage (3,112px now); not mocked
 
@@ -168,6 +176,8 @@ and its figures are reachable in the row named.
 - Coverage. Figure: Kuala Lumpur, 84% of the revenue drawn. Act: `Open the map` (the map as drawn now, in a
   full sheet with one Filter for the measure). Rows: a district a meter row (`amb-row--meter`, parties and
   revenue). Play by month, the date range and the network lines: laptop only. Feeds: `tabMap` 18929.
+- As built: the tree is a line a person, with their standing and rank; a district's row carries its share as words, not a meter, and opens its
+  parties and its areas; the measure is the lede's second pill.
 
 ### Record, Ledger (9,523px now, 1,816px for seven days)
 
@@ -181,12 +191,14 @@ and its figures are reachable in the row named.
   month rows. Five summary tiles: the lede and its line; Owed and Bought are Money's. Day by day chart: a row
   that opens it. The sortable table: laptop only (rows are newest first; sorting is the laptop's).
 - Feeds: `tabLedger` 19757, `ledgerRow` 9320, `wireLedger` 19545, `ledFit` 20251.
+- As built: every month is a row, whole, and what is found is shown sixty rows at a time; the day by day picture stands on the page.
 
 ### Record, Analysis (3,392px now, about 1,100px; not mocked)
 
 - Book pill. Figure: Gross margin, 35,518. Rows: Non-revenue, Days with an empty inventory, Top three buyers;
   Potential corrections (5), a row each opening a sheet with `Delete warning`; five charts, a row each.
   Feeds: `anaHead` 18457, `tabAnalysis` 18489.
+- As built: the four pictures stand on the page, and the corrections are one row that opens them all.
 
 ## Gaps in Ambient (close in ambient-ds first, then pull)
 
@@ -271,11 +283,5 @@ Each step is Full (it touches `master/`): `npm test`, and each new check proved 
 
 ## Not done, not verified
 
-- Mocked: Today, Money (both parts), Stock On hand, Pricing (both parts), Network Clients, Record Ledger, the
-  price sheet, the client sheet, Today and Pricing in dark. Not mocked: Next 30 days, Sourcing, a book's own
-  Stock record, Associates, Coverage, Analysis, the More menu open, the Month ahead sheet.
-- Some second lines are my wording of the live figures (`2 books, unpaid 4 days`); CD3-BAN's `worth 7`,
-  `7.41 unit` of rewards held, `1,777` due in five weeks, `932` for seven lapsing and the ledger's row counts
-  by month and state are worked out or invented for the mock and must come from the engine.
-- Chromium only, 390 by 844 at scale 2. Not run: 320, 200% text, WebKit, a real phone, forced colours.
-- The money CD3-BAN and SS6-CK lines were not reconciled against `ledger/book.json`.
+- Chromium only, at 320, 390 and 844 wide, light and dark. Not run: WebKit, Firefox, a real phone, 200% text, forced colours.
+- The figures in the mock-ups' bodies are the mock's: some are invented, and none is the built page's.

@@ -49043,6 +49043,36 @@ await (async () => {
   await (await import("./desk-phone-today.mjs")).run({ ok, root: REPO });
 })();
 
+section("Money on a phone, a party a row and a statement one period at a time, every figure held to the laptop's tables");
+await (async () => {
+  await (await import("./desk-phone-money.mjs")).run({ ok });
+})();
+
+section("Clients on a phone, who to call next off the board's own split, one sheet a client wherever they are named");
+await (async () => {
+  await (await import("./desk-phone-clients.mjs")).run({ ok });
+})();
+
+section("Stock on a phone, every book by its cover, what to do and what to buy, every figure of the laptop's three pages kept");
+await (async () => {
+  await (await import("./desk-phone-stock.mjs")).run({ ok });
+})();
+
+section("Pricing on a phone, a size a row and a party a row, every figure of the laptop's board and rules kept");
+await (async () => {
+  await (await import("./desk-phone-price.mjs")).run({ ok });
+})();
+
+section("Record on a phone, an order a row under its day, its card a sheet, and the analysis one figure and what is read further");
+await (async () => {
+  await (await import("./desk-phone-record.mjs")).run({ ok });
+})();
+
+section("Associates and Coverage on a phone, an associate a row and a district a row, the map a sheet with its attribution");
+await (async () => {
+  await (await import("./desk-phone-network.mjs")).run({ ok });
+})();
+
 section("Today on Ambient, To do as Ambient's to-dos, Noticed a fold of folds, the queue box and the retained vault input");
 await (async () => {
   await (await import("./desk-today.mjs")).run({ ok });

@@ -1,0 +1,127 @@
+[
+ {
+  "name": "P1.1 the smallest size leads",
+  "find": "one=R.find(r=>r.size===units(1))||R[0]",
+  "replace": "one=R[0]"
+ },
+ {
+  "name": "P1.1 the room goes unsaid",
+  "find": "${room?` Room before a price fails: ${room.fig}.`:''}",
+  "replace": "${''}"
+ },
+ {
+  "name": "P1.2 a row says its floor for its price",
+  "find": "s:`floor ${r.floor}, ceiling ${r.ceil}`,fig:r.med,",
+  "replace": "s:`floor ${r.floor}, ceiling ${r.ceil}`,fig:r.floor,"
+ },
+ {
+  "name": "P1.3 no way to share",
+  "find": "phPill(phGo('share'),'Share the board')+phBookPill())}\n  ${phList('Median Price by size'",
+  "replace": "phBookPill())}\n  ${phList('Median Price by size'"
+ },
+ {
+  "name": "P2.1 the ceiling is the price",
+  "find": "{t:'Ceiling',s:'the most anyone is quoted',fig:r.ceil,",
+  "replace": "{t:'Ceiling',s:'the most anyone is quoted',fig:r.med,"
+ },
+ {
+  "name": "P2.2 the way starts one step late",
+  "find": "phLines('Cost to price',[...row.cells].slice(1).map((c,i)=>",
+  "replace": "phLines('Cost to price',[...row.cells].slice(2).map((c,i)=>"
+ },
+ {
+  "name": "P2.3 the floor is copied",
+  "find": "data-amb-copy=\"${r.med}\">Copy ${r.med}",
+  "replace": "data-amb-copy=\"${r.floor}\">Copy ${r.med}"
+ },
+ {
+  "name": "P2.4 the cost goes unsaid",
+  "find": "phLines('Cost to price',[{t:'COGS',fig:r.cogs}])",
+  "replace": "''"
+ },
+ {
+  "name": "P3.1 what is typed is not priced",
+  "find": "function phAny(v){pxOver.anyQ=v;const o=",
+  "replace": "function phAny(v){const o="
+ },
+ {
+  "name": "P4.1 the sheet is not wired",
+  "find": "</div>`,draw:()=>pbWire()};};",
+  "replace": "</div>`};};"
+ },
+ {
+  "name": "P5.1 what is under it goes unsaid",
+  "find": "{t:'Room before a price fails',h:phLines('',[{t:'Room',s:r.s,fig:r.fig}])}",
+  "replace": "{t:'Room before a price fails',h:phLines('',[{t:'Room',fig:r.fig}])}"
+ },
+ {
+  "name": "P5.2 a row opens under another name",
+  "find": "return x?{t:x.k==='the-board'?'How the board is set':x.t,",
+  "replace": "return x?{t:'Behind the board',"
+ },
+ {
+  "name": "P5.3 the pictures are the lots'",
+  "find": "pricing:()=>[drawPriceCharts,drawEarnChart,drawBoardCharts],sourcing:",
+  "replace": "pricing:()=>[drawPriceCharts],sourcing:"
+ },
+ {
+  "name": "P5.4 the board is salt's whatever is in view",
+  "find": "function phBoard(){\n  const F=phOf(PROD,PH_PAGE.pricing)",
+  "replace": "function phBoard(){\n  const F=phOf('salt',PH_PAGE.pricing)"
+ },
+ {
+  "name": "R1.1 what is watched is counted as broken",
+  "find": "bad=of('breach'),eye=of('watch'),n=l=>",
+  "replace": "bad=R,eye=of('watch'),n=l=>"
+ },
+ {
+  "name": "R1.2 a rule a row for a party",
+  "find": "const k=x.sev+'|'+(x.party||x.rule);",
+  "replace": "const k=x.sev+'|'+(x.party+x.rule);"
+ },
+ {
+  "name": "R1.3 a rule about no party is a row a book",
+  "find": "const k=x.sev+'|'+(x.party||x.rule);",
+  "replace": "const k=x.sev+'|'+(x.party||x.rule+x.books[0]);"
+ },
+ {
+  "name": "R2.1 why the rule is there goes unsaid",
+  "find": "+(r.why?`<div class=\"phwhy\">${r.why.charAt(0)",
+  "replace": "+(false?`<div class=\"phwhy\">${r.why.charAt(0)"
+ },
+ {
+  "name": "R2.2 no way to where they stand",
+  "find": "+(x.party?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" data-ph=\"owed:",
+  "replace": "+(false?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" data-ph=\"owed:"
+ },
+ {
+  "name": "R2.3 one that is watched reads broken",
+  "find": "fig:x.sev==='breach'?'<span class=\"amb-neg\">Broken</span>':'Watch'",
+  "replace": "fig:'<span class=\"amb-neg\">Broken</span>'"
+ },
+ {
+  "name": "R2.4 a buyer's cap is an associate's",
+  "find": "fig:units(creditCapFor(p,'retail')),w:'a buyer'",
+  "replace": "fig:units(creditCapFor(p,'associate')),w:'a buyer'"
+ },
+ {
+  "name": "R2.5 the day it was written off goes unsaid",
+  "find": "phOff(p)?'written off '+phOff(p):''",
+  "replace": "''"
+ },
+ {
+  "name": "R2.6 what is owed opens the rules",
+  "find": "onclick=\"switchTab(\\'receivables\\')\"',t:esc(x.t)",
+  "replace": "onclick=\"switchTab(\\'overview\\')\"',t:esc(x.t)"
+ },
+ {
+  "name": "R3.1 a table loses its last line",
+  "find": "[...t.querySelectorAll('tbody tr,tfoot tr')].map(r=>{const way=",
+  "replace": "[...t.querySelectorAll('tbody tr,tfoot tr')].slice(0,-1).map(r=>{const way="
+ },
+ {
+  "name": "R3.2 the laptop draws the phone's Rules",
+  "find": "map:tabMap,overview:tabOverview,",
+  "replace": "map:tabMap,overview:()=>tabOverview()+phRules(),"
+ }
+]

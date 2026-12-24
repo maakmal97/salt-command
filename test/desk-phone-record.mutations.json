@@ -1,0 +1,192 @@
+[
+ {
+  "name": "L1.1 what was bought is written",
+  "find": "phLede(on?'Written, of what is shown':'Written',fmt0(S.written||0)",
+  "replace": "phLede(on?'Written, of what is shown':'Written',fmt0(S.bought||0)"
+ },
+ {
+  "name": "L1.2 the seven days are six",
+  "find": "ledF.rids),cut=new Date(TODAY.getTime()-6*864e5)",
+  "replace": "ledF.rids),cut=new Date(TODAY.getTime()-5*864e5)"
+ },
+ {
+  "name": "L1.2 the oldest comes first",
+  "find": "ledMatches(x.t,x.si,null,x.code)).reverse(),on=",
+  "replace": "ledMatches(x.t,x.si,null,x.code)),on="
+ },
+ {
+  "name": "L1.3 a lot is not said to be bought",
+  "find": "s:[x.code,x.buy?'bought':'',x.st==='Completed'",
+  "replace": "s:[x.code,'',x.st==='Completed'"
+ },
+ {
+  "name": "L1.3 a margin is of nothing",
+  "find": "m=buy||st==='Pending'||st==='Cancelled'?null:+(t.total-t.qty*costOf(t)).toFixed(2)",
+  "replace": "m=buy||st==='Pending'||st==='Cancelled'?null:t.total"
+ },
+ {
+  "name": "L1.4 one cancelled is not struck",
+  "find": "fig:x.st==='Cancelled'?`<s>${fmt0(x.t.total)}</s>`:fmt0(x.t.total)",
+  "replace": "fig:fmt0(x.t.total)"
+ },
+ {
+  "name": "L1.4 one agreed has a margin",
+  "find": "m=buy||st==='Pending'||st==='Cancelled'?null:",
+  "replace": "m=buy||st==='Cancelled'?null:"
+ },
+ {
+  "name": "L1.5 a month is what is not shown above",
+  "find": "if(old.length)L.filter(x=>x.date).forEach(",
+  "replace": "if(old.length)old.forEach("
+ },
+ {
+  "name": "L1.6 the picture goes",
+  "find": "<div class=\"chartbox amb-pane dh180\"><canvas id=\"lgTimeChart\"></canvas></div>`;",
+  "replace": "`;"
+ },
+ {
+  "name": "L2.1 every row of a month is drawn",
+  "find": "show=on?now.slice(0,phLedN):now;",
+  "replace": "show=now;"
+ },
+ {
+  "name": "L2.1 what is shown is not said",
+  "find": "(only?` ${only}.`:'')",
+  "replace": "''"
+ },
+ {
+  "name": "L2.2 no more is shown",
+  "find": "function phLedMore(){phLedN+=PH_LEDN;render();}",
+  "replace": "function phLedMore(){render();}"
+ },
+ {
+  "name": "L2.3 there is no way to clear",
+  "find": "${on?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" id=\"ledClear\">",
+  "replace": "${false?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" id=\"ledClear\">"
+ },
+ {
+  "name": "L2.4 a state is looked for in seven days",
+  "find": "now=on?L:L.filter(",
+  "replace": "now=on&&!ledF.state?L:L.filter("
+ },
+ {
+  "name": "L2.5 the books are not a choice",
+  "find": "<select class=\"amb-input\" id=\"ledProduct\" aria-label=\"Book\">${opt('',ledF.product,'Every book')}",
+  "replace": "<select class=\"amb-input\" aria-label=\"Book\">${opt('',ledF.product,'Every book')}"
+ },
+ {
+  "name": "L2.6 the field finds nothing",
+  "find": "<input class=\"amb-input\" id=\"ledQ\" type=\"search\" aria-label=\"Search the ledger\"",
+  "replace": "<input class=\"amb-input\" type=\"search\" aria-label=\"Search the ledger\""
+ },
+ {
+  "name": "L2.7 a party's rows are not said to be theirs",
+  "find": "ledF.party?ID(ledF.party):'',ledF.month",
+  "replace": "'',ledF.month"
+ },
+ {
+  "name": "L2.8 none goes unsaid",
+  "find": "phList(on?'Nothing matches':",
+  "replace": "phList(on?'':"
+ },
+ {
+  "name": "L3.1 the day goes unsaid",
+  "find": "s:[x.buy?'bought':'sold',x.date||'undated'].join(' ')",
+  "replace": "s:x.buy?'bought':'sold'"
+ },
+ {
+  "name": "L3.2 a step is dropped",
+  "find": "[...c.querySelectorAll('.lmove')].map(step)",
+  "replace": "[...c.querySelectorAll('.lmove')].slice(1).map(step)"
+ },
+ {
+  "name": "L3.3 a correction keeps its arrow",
+  "find": ".replace('\\u2192',' to ')",
+  "replace": ".replace('\\u2192',' \\u2192 ')"
+ },
+ {
+  "name": "L3.4 what was paid is what was agreed",
+  "find": "done=x.buy?poRecvUnits(r):txEffDeliv(r),paid=x.buy?poCash(r):txPaid(r)",
+  "replace": "done=x.buy?poRecvUnits(r):txEffDeliv(r),paid=t.total"
+ },
+ {
+  "name": "L3.5 a lot is handed over",
+  "find": "{t:x.buy?'Received':'Handed over',fig:units(done)}",
+  "replace": "{t:'Handed over',fig:units(done)}"
+ },
+ {
+  "name": "L3.6 the find is left on the order",
+  "find": "}finally{ledF=keep;ledShown=shown;}",
+  "replace": "}finally{ledShown=shown;}"
+ },
+ {
+  "name": "L3.6 no way to Salt Admin",
+  "find": "esc(adminTo('row/'+rid))}\" target=\"_blank\" rel=\"noopener\">Change it",
+  "replace": "esc(adminTo('row'))}\" target=\"_blank\" rel=\"noopener\">Change it"
+ },
+ {
+  "name": "L3.7 their rows are under the sheet",
+  "find": "onclick=\"phShut();goParty(this.dataset.party)\">Their rows</button></div>`};};",
+  "replace": "onclick=\"goParty('')\">Their rows</button></div>`};};"
+ },
+ {
+  "name": "L4.1 an E-code opens nothing on a phone",
+  "find": "if(deskPhone())return phOpen('entry:'+code);return",
+  "replace": "return"
+ },
+ {
+  "name": "L4.2 one named in a sheet leaves no way back",
+  "find": "was=sh.open?phTrail.concat([[phSaid,sh.scrollTop,document.getElementById('phSheetBody').scrollTop]]):[]",
+  "replace": "was=[]"
+ },
+ {
+  "name": "L4.3 a row named by its id opens the ledger",
+  "find": "if(x)return phOpen('entry:'+x.code);}\n  switchTab('ledger');",
+  "replace": "}\n  switchTab('ledger');"
+ },
+ {
+  "name": "A1.1 what was sold leads",
+  "find": "phLede('Gross margin, '+codeOfProd(PROD),g.fig,",
+  "replace": "phLede('Gross margin, '+codeOfProd(PROD),g.s,"
+ },
+ {
+  "name": "A1.2 the lags are of the card",
+  "find": "&&!/^(Order to|Paid after|Same day)/.test(k)",
+  "replace": "&&!/^(Order to|Paid after)/.test(k)"
+ },
+ {
+  "name": "A1.3 one thing read is all",
+  "find": "C.filter(x=>x.k!=='at-a-glance').map(x=>phCutRow('analysis',PROD,x))",
+  "replace": "C.slice(1,2).map(x=>phCutRow('analysis',PROD,x))"
+ },
+ {
+  "name": "A1.4 the pictures have no block to be drawn in",
+  "find": "<div class=\"prodblock\" data-prod=\"${PROD}\">${pics}</div>`;",
+  "replace": "<div>${pics}</div>`;"
+ },
+ {
+  "name": "A1.5 a colour no line wears is explained",
+  "find": ".replace(/\\s*Red marks[^.]*\\./,'');return t?",
+  "replace": ";return t?"
+ },
+ {
+  "name": "A2.1 the sheet stays as it was",
+  "find": "function phAgain(){const sh=document.getElementById('phSheet');if(!sh||!sh.open||!phSaid)return;",
+  "replace": "function phAgain(){const sh=document.getElementById('phSheet');return;"
+ },
+ {
+  "name": "A2.2 nothing in a sheet can be tapped but links",
+  "find": "if(e.matches('a[href],button[onclick]'))return `<div class=\"phacts\">${phWay(e)}</div>`;",
+  "replace": "if(e.matches('a[href]'))return `<div class=\"phacts\">${phWay(e)}</div>`;"
+ },
+ {
+  "name": "A3.1 a tile's words are dropped",
+  "find": "s:esc(phTxt(k.querySelector('.n'))),fig:f.fig,w:f.w};}));",
+  "replace": "s:'',fig:f.fig,w:f.w};}));"
+ },
+ {
+  "name": "A3.2 the laptop draws the phone's Analysis",
+  "find": "analysis:()=>anaHead()+perProduct(tabAnalysis)",
+  "replace": "analysis:()=>anaHead()+perProduct(tabAnalysis)+phAnalysis()"
+ }
+]

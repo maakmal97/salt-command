@@ -67,7 +67,7 @@ export async function run({ ok, root }) {
     const seen = JSON.parse(w.eval("(()=>{const X=observations();return JSON.stringify(noticedDraw(X.live,X.hushed).map(o=>o.sev));})()")), nA = seen.filter((s) => s === "act").length, nW = seen.filter((s) => s === "watch").length, nRow = () => sec().querySelector("[data-ph='noticed']");
     ok(nA > 0 && T(nRow().querySelector(".amb-row__text > .amb-row__sub")) === `${nA} to act on, ${nW} to watch` && nRow().querySelector(".amb-row__amount").classList.contains("amb-neg"), "T4.4 and says what in it is to act on, in the tone of what costs something to ignore: " + J([nA, nW, T(nRow())]));
     w.eval("window.__nd=noticedDraw;noticedDraw=(a,b)=>__nd(a,b).filter(o=>o.sev==='note');render()");
-    ok(T(nRow().querySelector(".amb-row__text > .amb-row__sub")) === "what the desk saw in the book on this load" && !nRow().querySelector(".amb-neg"), "T4.5 and says no more than that where nothing in it is: " + J(T(nRow())));
+    ok(T(nRow().querySelector(".amb-row__text > .amb-row__sub")) === "What the desk saw in the book on this load" && !nRow().querySelector(".amb-neg"), "T4.5 and says no more than that where nothing in it is: " + J(T(nRow())));
     w.eval("noticedDraw=__nd;window.__aa=allActions;allActions=()=>[];render()");
     ok(J(heads()) === J(["Watch"]) && T(sec().querySelector(".amb-lede__line")) === "Nothing is outstanding.", "T4.6 with nothing to do, one line says so once: " + J([heads(), T(sec().querySelector(".amb-lede__line"))]));
     w.eval("allActions=__aa;render()");

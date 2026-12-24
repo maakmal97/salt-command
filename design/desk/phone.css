@@ -9,8 +9,31 @@
   .desk #deskKick { max-width: calc(100% - 2 * var(--amb-tap) - 2 * var(--amb-space-2)); }
   /* a part stands on the place's gutter, so what it leads with and its lists take none of their own */
   .desk .vpart > :is(.amb-lede, .amb-list--card) { margin-inline: 0; }
-  .desk .vpart > .amb-section--quiet { padding-inline: 0; }
+  .desk :is(.vpart, .vpart > .prodblock) > .amb-section--quiet { padding-inline: 0; }
+  /* and under a place's own tabs the figure it leads with stands a block's room off them */
+  .desk .dparts + .vpart > .amb-lede { margin-top: var(--amb-space-4); }
+  /* a sheet's lines stand on the sheet's own edge, a tap high at the least since none of them opens, their second line said whole */
+  .desk #phSheetBody .amb-list { --amb-row-h: var(--amb-tap); margin-inline: 0; }
+  .desk #phSheetBody .amb-list :is(.amb-row__title, .amb-row__sub) { display: block; }
+  .desk #phSheetBody > .amb-section--quiet { padding: var(--amb-space-2) 0 0; }
   /* a sheet a row opened: its words and its ways there, one under another */
   .desk .phwhy { font-size: var(--amb-text-subhead); line-height: 1.5; color: var(--amb-ink-2); }
   .desk .phacts { display: grid; gap: var(--amb-space-2); }
+  /* what the laptop's card types into, in a sheet: its blocks one under another, its fields the sheet's width, its taps a row that wraps */
+  .desk .phform { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-3); }
+  .desk .phform > * { margin: 0; }
+  .desk .phform .qfield { flex: 1 1 100%; }
+  .desk .phform .amb-input { width: 100%; }
+  .desk .phform [type="checkbox"] { accent-color: var(--amb-accent); }
+  /* what stands between the figure a part leads with and its rows */
+  .desk .vpart > :is(.phfind, .phspan, .phacts) { margin-top: var(--amb-space-4); }
+  /* the ledger's find field over its two choices, side by side */
+  .desk .phfind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--amb-space-2); }
+  .desk .phfind > .amb-search { grid-column: 1 / -1; }
+  .desk .phfind > select { width: 100%; }
+  /* a picture in the sheet has the height its key and its days take at a phone's width */
+  .desk #phSheetBody .chartbox { height: 20rem; }
+  /* a choice of days shares its row */
+  .desk :is(.phspan, .phmap) .viewsw { display: flex; }
+  .desk :is(.phspan, .phmap) .viewsw > button { flex: 1 1 0; white-space: normal; }
 }
