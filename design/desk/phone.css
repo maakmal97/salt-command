@@ -1,0 +1,16 @@
+/* design/desk/phone.css: THE DESK'S LAYER OVER AMBIENT, THE PHONE (docs/desk-phone/plan.md). Every rule stands in one container query under
+   960px, so nothing here reaches the laptop. Tokens only, no colour named. */
+@container amb (max-width: 959.98px) {
+  /* the status row's words are the hero's kicker and its controls the app bar's (deskKick, deskBar), so the row is not drawn. Its boxes give
+     way and take no room; the key's box stays in the page because Names and IDs' sheet stands in it */
+  .desk :is(#deskHead, #deskStatus, #deskEnd, #revealCtrl) { display: contents; }
+  .desk :is(#deskStatus > :not(#deskEnd), #deskEnd > :not(#revealCtrl), #idBtn) { display: none; }
+  /* the kicker keeps off the app bar's two circles (each a tap, the gap between them and one before them), wrapping where larger text needs it */
+  .desk #deskKick { max-width: calc(100% - 2 * var(--amb-tap) - 2 * var(--amb-space-2)); }
+  /* a part stands on the place's gutter, so what it leads with and its lists take none of their own */
+  .desk .vpart > :is(.amb-lede, .amb-list--card) { margin-inline: 0; }
+  .desk .vpart > .amb-section--quiet { padding-inline: 0; }
+  /* a sheet a row opened: its words and its ways there, one under another */
+  .desk .phwhy { font-size: var(--amb-text-subhead); line-height: 1.5; color: var(--amb-ink-2); }
+  .desk .phacts { display: grid; gap: var(--amb-space-2); }
+}

@@ -22,6 +22,6 @@
  {"name":"the card's foot names no Salt Admin","file":"master/salt_command.html","find":"    +`<p class=\"dsc pinadmin\">A spot is filed as their place on Salt Admin, on its order's card (To do or Open) under Delivery address.</p>`\n","replace":""},
  {"name":"the foot's link goes to Needs you","file":"master/salt_command.html","find":"adminLink('orders/open','Open orders on Salt Admin')","replace":"adminLink('needs','Open orders on Salt Admin')"},
  {"name":"a friend's card says it is not filed","file":"master/salt_command.html","find":"pinFileable(o)?', not filed as their place':''","replace":"', not filed as their place'"},
- {"name":"the lock keeps the spots","file":"master/salt_command.html","find":"  try{ORD_PIN={};}catch(e){}}   /* a shared spot goes with the places */","replace":"  try{}catch(e){}}   /* a shared spot goes with the places */"},
+ {"name":"the lock keeps the spots","file":"master/salt_command.html","find":"  try{ORD_PIN={};}catch(e){}   /* a shared spot goes with the places */","replace":"  try{}catch(e){}   /* a shared spot goes with the places */"},
  {"name":"a placed order's foot links to Open","file":"master/salt_command.html","find":"${L.some(o=>o.status==='placed')?adminLink(","replace":"${false?adminLink("}
 ]

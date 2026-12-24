@@ -2,7 +2,7 @@
  {
   "name": "the heading stands in view over the lede",
   "file": "master/salt_command.html",
-  "find": "<h1 class=\"sr-only\">To do</h1>",
-  "replace": "<h1>To do</h1>"
+  "find": "<h1 class=\"sr-only\">To do</h1>\n  <div class=\"amb-lede\" id=\"tdLede\">",
+  "replace": "<h1>To do</h1>\n  <div class=\"amb-lede\" id=\"tdLede\">"
  }
 ]

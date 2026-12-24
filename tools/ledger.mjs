@@ -103,7 +103,7 @@ const NOT_LEDGER = new Set([
   "AREAS", "AREAS_META", "DISTRICTS", "MAPC" /* the areas the map shades, and its steps; geography, not trade */,
   "GAZ", "GAZ_META" /* the hashed place list; geography, not trade */, "WB_GEO" /* the place being typed on the Enter form */,
   "MAP_METRICS" /* the names of what the map can shade by */, "PLACE_WORDS" /* short forms spelled out in a locality */, "PLACE_LIST" /* the locations to choose from */, "MAP_MON" /* month names for the map's period */,
-  "LEAK_TEST", "PROD_META", "builders",
+  "LEAK_TEST", "PROD_META", "builders", "phoneBuilders", "PH", "PH_KIND", "PHONE_MQ", "DESK_BAR" /* the phone's builders, what fills its sheet, an item's kind in a word, the width it is read by, and its bar */,
 
   /* transient UI state, not persisted anywhere */
   "ledF", "ledSort", "tdRemind", "concSort", "mnOver", "pxOver",   /* Today's reminder texts */

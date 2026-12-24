@@ -1,0 +1,131 @@
+[
+ {
+  "name": "N1.1 the kicker is not over the title",
+  "find": "<p class=\"amb-hero__kicker\" id=\"deskKick\"></p><h1 class=\"amb-hero__title\" id=\"deskTitle\">Today</h1>",
+  "replace": "<h1 class=\"amb-hero__title\" id=\"deskTitle\">Today</h1><p class=\"amb-hero__kicker\" id=\"deskKick\"></p>"
+ },
+ {
+  "name": "N1.4 the clock does not write the kicker",
+  "find": "+':'+p.minute;deskKick();}catch",
+  "replace": "+':'+p.minute;}catch"
+ },
+ {
+  "name": "N1.2 the kicker leaves out Supply tight",
+  "find": "+(f&&!f.hidden?'. Supply tight.':'')",
+  "replace": "+''"
+ },
+ {
+  "name": "N1.3 the mood does not write the kicker",
+  "find": "c.hidden=!tight;});\n  deskKick();",
+  "replace": "c.hidden=!tight;});"
+ },
+ {
+  "name": "N2.1 the bar is made at every width",
+  "find": "  if(!deskPhone()){if(bar)bar.remove();return;}\n",
+  "replace": ""
+ },
+ {
+  "name": "N2.3 the bar is hidden, not taken away",
+  "find": "if(bar)bar.remove();return;",
+  "replace": "if(bar)bar.hidden=true;return;"
+ },
+ {
+  "name": "N2.2 the bar stands after the screen",
+  "find": "main.insertAdjacentHTML('beforebegin','<div class=\"amb-appbar\"",
+  "replace": "main.insertAdjacentHTML('afterend','<div class=\"amb-appbar\""
+ },
+ {
+  "name": "N3.1 the bell has no name",
+  "find": "  if(bell.getAttribute('aria-label')!==say)bell.setAttribute('aria-label',say);\n",
+  "replace": ""
+ },
+ {
+  "name": "N3.1 the bell opens nothing",
+  "find": "id=\"deskBell\" data-amb-open=\"deskAlerts\" hidden",
+  "replace": "id=\"deskBell\" hidden"
+ },
+ {
+  "name": "N3.2 the menu starts open",
+  "find": "id=\"deskMenu\" hidden></div>",
+  "replace": "id=\"deskMenu\"></div>"
+ },
+ {
+  "name": "N3.3 Waiting says the rows to approve",
+  "find": "'Waiting on you, '+wait",
+  "replace": "'Waiting on you, '+rows"
+ },
+ {
+  "name": "N3.4 Approve is no link",
+  "find": "data-more=\"approve\" href=\"admin\"",
+  "replace": "data-more=\"approve\""
+ },
+ {
+  "name": "N3.5 the menu is written once",
+  "find": "if(DESK_MENU_H!==h||!menu.firstChild)",
+  "replace": "if(!menu.firstChild)"
+ },
+ {
+  "name": "N3.6 the bell shows with no queue",
+  "find": "  if(bell.hidden===cloud)bell.hidden=!cloud;\n",
+  "replace": "  bell.hidden=false;\n"
+ },
+ {
+  "name": "N3.6 Waiting and Approve show with no queue",
+  "find": "const h=(cloud?row('wait'",
+  "replace": "const h=(true?row('wait'"
+ },
+ {
+  "name": "N4.1 Waiting goes nowhere",
+  "find": "if(k==='wait')switchTab('today');",
+  "replace": "if(k==='wait')void 0;"
+ },
+ {
+  "name": "N4.2 Updated opens an item, not Noticed",
+  "find": "data-more=\"updated\" data-amb-open=\"phSheet\" data-ph=\"noticed\"",
+  "replace": "data-more=\"updated\" data-amb-open=\"phSheet\" data-ph=\"act:0\""
+ },
+ {
+  "name": "N4.3 Names and IDs opens nothing",
+  "find": "if(k==='names'){idOpen=true;renderReveal();return;}",
+  "replace": "if(k==='names')return;"
+ },
+ {
+  "name": "N4.4 the focus is left nowhere",
+  "find": "cbtn.onclick=()=>{idOpen=false;renderReveal();idBack();};",
+  "replace": "cbtn.onclick=()=>{idOpen=false;renderReveal();};"
+ },
+ {
+  "name": "N4.4 the focus goes to the laptop's key",
+  "find": "deskPhone()?'deskMore':'idBtn'",
+  "replace": "'idBtn'"
+ },
+ {
+  "name": "N4.5 the focus goes to the phone's circle",
+  "find": "deskPhone()?'deskMore':'idBtn'",
+  "replace": "'deskMore'"
+ },
+ {
+  "name": "N5.1 a rule stands outside the query",
+  "file": "design/desk/phone.css",
+  "find": "@container amb (max-width: 959.98px) {",
+  "replace": ".desk .phone-out { display: block; }\n@container amb (max-width: 959.98px) {"
+ },
+ {
+  "name": "N5.1 the query reaches the laptop",
+  "file": "design/desk/phone.css",
+  "find": "(max-width: 959.98px)",
+  "replace": "(max-width: 1959.98px)"
+ },
+ {
+  "name": "N5.2 the status row is drawn",
+  "file": "design/desk/phone.css",
+  "find": "#idBtn) { display: none; }",
+  "replace": "#idBtn) { display: flex; }"
+ },
+ {
+  "name": "N5.2 the sheet's box is not drawn",
+  "file": "design/desk/phone.css",
+  "find": "{ display: contents; }",
+  "replace": "{ display: none; }"
+ }
+]

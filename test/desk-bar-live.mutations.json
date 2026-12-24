@@ -26,8 +26,8 @@
   },
   {
     "name": "Approve goes elsewhere",
-    "find": "href=\"admin\" target=\"_blank\"",
-    "replace": "href=\"#approve\" target=\"_blank\""
+    "find": "<a class=\"amb-pill amb-pill--quiet dlact\" href=\"admin\" target=\"_blank\"",
+    "replace": "<a class=\"amb-pill amb-pill--quiet dlact\" href=\"#approve\" target=\"_blank\""
   },
   {
     "name": "Approve counts nothing",

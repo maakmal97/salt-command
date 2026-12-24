@@ -31,8 +31,8 @@
   },
   {
     "name": "T2.3 Copy reminder renamed",
-    "find": ">Copy reminder</button>`",
-    "replace": ">Copy</button>`"
+    "find": ">Copy reminder</button>`:'')\n      +(x.party?",
+    "replace": ">Copy</button>`:'')\n      +(x.party?"
   },
   {
     "name": "T3.1 the meter's max the item",
@@ -56,8 +56,8 @@
   },
   {
     "name": "T5 Their rows opens the page",
-    "find": "data-party=\"${esc(x.party)}\" onclick=\"goParty(this.dataset.party)\">Their rows",
-    "replace": "data-party=\"${esc(x.party)}\" onclick=\"switchTab('receivables')\">Their rows"
+    "find": "<button type=\"button\" class=\"navlink amb-pill amb-pill--sm amb-pill--quiet\" data-party=\"${esc(x.party)}\" onclick=\"goParty(this.dataset.party)\">Their rows",
+    "replace": "<button type=\"button\" class=\"navlink amb-pill amb-pill--sm amb-pill--quiet\" data-party=\"${esc(x.party)}\" onclick=\"switchTab('receivables')\">Their rows"
   },
   {
     "name": "T6.1 Noticed not a fold",

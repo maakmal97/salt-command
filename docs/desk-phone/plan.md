@@ -1,6 +1,7 @@
 # Salt Desk on the phone: the redesign plan
 
-Picked by him on 24 Dec 2026, his three answers below; nothing here is built. For the engineer who builds it. The mock-ups'
+Picked by him on 24 Dec 2026, his three answers below. **Built: the shell and Today (v2.2.0, 25 Dec 2026)**; the rest is not. What holds for
+the next part is `docs/DESIGN.md`, "the Desk on a phone". For the engineer who builds it. The mock-ups'
 bodies stand beside this file (`*.body.html`, written in Ambient's classes; `node ../ambient-ds/scripts/build-page.mjs
 docs/desk-phone/today.body.html <out> "Today"` draws one). Figures are the live desk's of v1710. Line numbers are
 `master/salt_command.html` at v1710. Its place in the build order: `docs/plan-combined.html`, step 3.
@@ -24,7 +25,7 @@ docs/desk-phone/today.body.html <out> "Today"` draws one). Figures are the live 
 | Now | Becomes | Ambient part |
 |---|---|---|
 | Hero title | Same title, lead hero, with the kicker over it | `amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh` (as today) plus `<p class="amb-hero__kicker">` |
-| Live dot, clock, heat flag | The kicker's words: `Live 16:34. Supply tight.` (40 letters at most; `Offline since 16:20.` when not live) | `amb-hero__kicker`; 0.7.69 already hides it from 960px in a working shell |
+| Live dot, clock, heat flag | The kicker's words: `Live 16:34. Supply tight.` (40 letters at most; `Read only` and no time when not live, as built) | `amb-hero__kicker`; 0.7.69 already hides it from 960px in a working shell |
 | `updated 23 Dec 2026, 06:50 KL` | First line of the More menu, not a control | `amb-menu` foot line (a disabled row is refused: write it as the menu's first row that opens the Noticed sheet, named `Updated 23 Dec, 06:50`) |
 | `v1710` | `v2.0.0`, foot of every place, right, 12px, ink-3 | `data-amb-version` on the screen (built, Ambient 0.7.75) |
 | Now 6 | The Today tab's count (already there) | `amb-tab__count` |
@@ -58,6 +59,8 @@ and its figures are reachable in the row named.
   each figure). Noticed (13): a row that opens a sheet of the same lines. Plans (`tabPlans`, 21688): rows of
   This week as today. `Every book` chip: gone, the place always sums.
 - Feeds: `tabToday()` 17779, `tabPlans()` 21688, `drawTodayCharts`, `hushLoad`.
+- As built, one change: a row opens the item in a sheet, its amount, book, whole why and each way there (Copy reminder, their rows, Stock, Salt
+  Admin), where this plan sent the row straight to Stock or the client sheet and left the why behind.
 - Reused: today's rows are already `amb-list--card` rows; add the thumb and move the chip's book into it.
 
 ### Money, Receivables (2,688px now, 1,206px)

@@ -49033,6 +49033,16 @@ await (async () => {
   await (await import("./desk-frame.mjs")).run({ ok });
 })();
 
+section("Salt Desk's shell on a phone, the status as the kicker and an app bar of two circles, nothing of it from 960px");
+await (async () => {
+  await (await import("./desk-phone.mjs")).run({ ok, root: REPO });
+})();
+
+section("Today on a phone, one lede and a row for every item, each opening the one sheet, the laptop's Today untouched");
+await (async () => {
+  await (await import("./desk-phone-today.mjs")).run({ ok, root: REPO });
+})();
+
 section("Today on Ambient, To do as Ambient's to-dos, Noticed a fold of folds, the queue box and the retained vault input");
 await (async () => {
   await (await import("./desk-today.mjs")).run({ ok });
