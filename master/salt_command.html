@@ -5427,7 +5427,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v2.1.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v2.2.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -15941,7 +15941,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1711","app":"v2.1.0","d":"25 Dec 2026","t":"A PURCHASE SAYS WHERE IT CAME FROM","n":["<b>Each new purchase says where it was entered,</b> as each sale does: on Salt Admin, on the Desk or by hand. Salt Admin says it on the purchase's card, in a Road row under This vendor; the Desk on its ledger card, and typing the word in the ledger's search keeps those alone.","<b>It is a label.</b> Nothing is priced, booked or owed from it, and no customer and no vendor sees it.","<b>The purchases already on the book say none yet.</b> They are named once, together, from a list he looks over first; a list that leaves any one out, or stands beside another correction, is refused whole.","<b>Room under Salt Admin's tabs.</b> On a laptop the headline of Needs you no longer touches the tabs over it (Ambient 0.7.76).","<b>One version at the foot of every screen.</b> The build's own number stays here and is on no screen.","<b>Checked.</b> The full suite; one review, its two points fixed; every new check proved red by its own mutation."]}];
+const evolution=[{"v":"v1712","app":"v2.2.0","d":"25 Dec 2026","t":"THE DESK ON A PHONE: ITS FRAME AND TODAY","n":["<b>Under 960px the Desk stands in a phone's own frame.</b> The place's title large, with the state over it in one line; Alerts and More as two circles; More holds Approve, Names and IDs, the desk's state and Refresh.","<b>Today leads with one figure,</b> what is due now, then a row for each thing to do. A row opens a sheet with why, what it is worth and the ways there: the reminder to copy, the party's rows, Salt Admin.","<b>What the desk noticed is one row,</b> which says how many to act on and opens the list.","<b>The other parts are as they were for now,</b> under the new frame; each takes its phone form in a version of its own. From 960px nothing has changed.","<b>Ambient 0.7.77 is pulled.</b>","<b>Checked.</b> The full suite; one review, its points fixed; every new check proved red by its own mutation; pictures at 320, 390 and 844, light and dark, and the laptop's compared at 1180, 1440 and 1920 before the review's fixes."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16109,7 +16109,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='25 Dec 2026, 02:10 KL';
+const LAST_UPDATED='25 Dec 2026, 03:18 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
