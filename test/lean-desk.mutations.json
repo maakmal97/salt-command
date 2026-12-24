@@ -56,13 +56,13 @@
  },
  {
   "name": "the Approve box returns",
-  "find": "<div id=\"queueBox\"></div>",
-  "replace": "<div id=\"queueBox\"></div><div id=\"apBox\"></div>"
+  "find": "<div id=\"queueBox\"></div>\n  ${block(now,'Now','now')}",
+  "replace": "<div id=\"queueBox\"></div><div id=\"apBox\"></div>\n  ${block(now,'Now','now')}"
  },
  {
   "name": "the Site orders box returns",
-  "find": "<div id=\"queueBox\"></div>",
-  "replace": "<div id=\"queueBox\"></div><div id=\"ordBox\"></div>"
+  "find": "<div id=\"queueBox\"></div>\n  ${block(now,'Now','now')}",
+  "replace": "<div id=\"queueBox\"></div><div id=\"ordBox\"></div>\n  ${block(now,'Now','now')}"
  },
  {
   "name": "the waiting chip returns",
@@ -96,8 +96,8 @@
  },
  {
   "name": "To do loses the box for held entries",
-  "find": "<div id=\"queueBox\"></div>",
-  "replace": ""
+  "find": "<div id=\"queueBox\"></div>\n  ${block(now,'Now','now')}",
+  "replace": "\n  ${block(now,'Now','now')}"
  },
  {
   "name": "the Noticed fold has another class",

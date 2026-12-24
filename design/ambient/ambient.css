@@ -1961,6 +1961,7 @@ button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var
   font-weight: 500;
   letter-spacing: inherit;
   text-transform: inherit;
+  text-decoration: none;   /* a row may be a link, and is drawn as the rows beside it (0.7.77) */
   color: var(--amb-ink);
   text-align: start;
   cursor: pointer;
@@ -2906,6 +2907,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-row:not(.amb-row--meter) { flex-wrap: wrap; }
   .amb-row > .amb-row__text, .amb-row > .amb-row__main { flex: 1 1 0; }
   .amb-row:not(.amb-row--meter) > .amb-row__trail { flex: 1 1 100%; padding-left: var(--amb-hairline-inset); }
+  /* dropped under the words, a figure and its word stand on the words' own edge, one under the other (0.7.77) */
+  .amb-row:not(.amb-row--meter) .amb-row__trail--stack { align-items: flex-start; text-align: start; }
+  .amb-row:not(.amb-row--meter):not(:has(> .amb-thumb)) > .amb-row__trail { padding-left: 0; }
   .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
   .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
   .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }

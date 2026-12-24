@@ -2,8 +2,8 @@
  {
   "name": "Restock date: not set carries no link to Salt Admin",
   "file": "master/salt_command.html",
-  "find": "      out[out.length-1].admin=['needs','Set it on Salt Admin'];}",
-  "replace": "      }"
+  "find": "Object.assign(out[out.length-1],{admin:['needs','Set it on Salt Admin'],say:",
+  "replace": "Object.assign(out[out.length-1],{say:"
  },
  {
   "name": "a row draws a Set again",

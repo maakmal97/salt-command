@@ -11,7 +11,7 @@ longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it 
 | `DESIGN tokens` | `design/ambient/app.css` (its tokens block) | Ambient's tokens, every mood, light and dark. |
 | `DESIGN desk base` | `design/desk/base.css` | What the Desk's older CSS, salt-ds and `design/desk.css` still drew, carried onto Ambient's tokens (K12). Before Ambient's parts, so a part still wins. |
 | `DESIGN ambient` | `design/ambient/ambient.css` | Ambient's parts. |
-| `DESIGN desk <name>` | `design/desk/<name>.css` | A file a place (today, money, stock, price, people, book, kit, names), after the parts. |
+| `DESIGN desk <name>` | `design/desk/<name>.css` | A file a place (today, money, stock, price, people, book, kit, names), and `phone` for what a phone alone draws, after the parts. |
 | `DESIGN ambient js`, `DESIGN icons` | `design/ambient/ambient.js`, `icons.svg` | Ambient's script and glyphs. |
 
 - `node tools/designsync.mjs --sync` writes them, `--check` (gate and CI) proves each is its file, refuses a colour
@@ -23,6 +23,27 @@ longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it 
 - Charts and the map read Ambient's tokens through `tcol` (K11), which resolves the on-light and on-dark switch itself.
 - The printed price board keeps its own dark look (his A8): the one style the master names colours in.
 - Contrast is Ambient's to measure (ambient-ds `scripts/build-tokens.mjs`); a layer file names tokens only.
+
+### 25 Dec 2026: the Desk on a phone (v2.2.0, the shell and Today)
+
+The plan is `docs/desk-phone/plan.md`; what holds now, for whoever builds the next place:
+
+- **Under 960px a part is drawn by `phoneBuilders[part]`** where it has one, and by the laptop's `builders[part]` where it has none yet
+  (`renderPart`). A phone's builder reads the figures the laptop's reads and prices nothing. The width is the shell's (`deskPhone()`), and a
+  turned phone or a resized window draws the part again.
+- **The laptop's builders are not touched.** `test/desk-phone-today.mjs` T6.2 holds Today to the letter; before a part ships, every part is also
+  compared picture by picture with the page before it, at 1180, 1440 and 1920.
+- **One sheet, `#phSheet`.** A row names what fills it in `data-ph` (`act:<key>`, `noticed`) and opens it with `data-amb-open`; `PH[name]` returns
+  its title and body. A row is named by what it is about, never by its place in a list: `phKey` for an item of Today. `phFill` fills it under a memo
+  of its own: without one, Noticed read the whole book again for every figure and took half a minute. The sheet stands outside the shell, so it takes the shell's mood as it opens, and `switchTab` shuts it.
+- **An open sheet follows the book.** `renderNow` calls `phAgain`, which says the open sheet again, or shuts it where what it said is gone; a sheet
+  that shuts with its row redrawn gives the focus to the row as it now stands. A width crossed shuts it, and a lock empties it (`phForget`).
+- **The pieces** are `phLede`, `phList`, `phRow`, `phMark` and `phSet`, each Ambient's own part. `design/desk/phone.css` holds one container query
+  and nothing outside it.
+- **The status row is not drawn under 960px.** Its words are the hero's kicker (`deskKick`; the time only while live, since beside `Read only` it reads as the time it stopped), its controls the bell and More (`deskBar`), which are
+  made on a phone and taken away above it, never hidden.
+- An item of `actions()` may carry `say`: its short title, what of it, and whether the book's name joins the title. An item with none shows its
+  own title.
 
 ### 19 Dec 2026: the Desk redrawn on its parts (v1634)
 

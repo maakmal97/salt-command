@@ -1,0 +1,237 @@
+[
+ {
+  "name": "T1.1 the lede sums every item, due or not",
+  "find": "phLede('At stake now',fmt0(sum(now))",
+  "replace": "phLede('At stake now',fmt0(sum(a))"
+ },
+ {
+  "name": "T1.2 the line counts the week's",
+  "find": "const lede=a.length?`${a.length} thing${a.length===1?'':'s'} to do, ${now.length?now.length+(now.length===1?' is':' are')+' due':'none due'}.`:'Nothing is outstanding.';",
+  "replace": "const lede=a.length?`${a.length} thing${a.length===1?'':'s'} to do, ${now.length?soon.length+(now.length===1?' is':' are')+' due':'none due'}.`:'Nothing is outstanding.';"
+ },
+ {
+  "name": "T1.3 the act goes nowhere near Salt Admin",
+  "find": "'<a class=\"amb-pill\" href=\"admin\" target=\"_blank\" rel=\"noopener\">Open Salt Admin</a>'",
+  "replace": "'<a class=\"amb-pill\" href=\"desk\" target=\"_blank\" rel=\"noopener\">Open Salt Admin</a>'"
+ },
+ {
+  "name": "T2.1 a state loses its last row",
+  "find": "phList('This week',soon.map(act),",
+  "replace": "phList('This week',soon.slice(0,-1).map(act),"
+ },
+ {
+  "name": "T2.1 an amount is dropped",
+  "find": "s:say[2]?say[1]:[x.books.length?phBooks(x.books):'',say[1]].filter(Boolean).join(', '),fig:fig(x.rm),w:",
+  "replace": "s:say[2]?say[1]:[x.books.length?phBooks(x.books):'',say[1]].filter(Boolean).join(', '),fig:'',w:"
+ },
+ {
+  "name": "T2.2 the buyers are counted as items, not buyers",
+  "find": "n=l=>l.reduce((t,x)=>t+(+(x.title.match(/^\\d+/)||[0])[0]),0);",
+  "replace": "n=l=>l.length;"
+ },
+ {
+  "name": "T2.2 the buyers' sum is the week's",
+  "find": "fig:fig(sum(quiet)),w:'Revive'",
+  "replace": "fig:fig(sum(soon)),w:'Revive'"
+ },
+ {
+  "name": "T2.3 a chase does not say how long",
+  "find": "oldest==null?'undated':`unpaid ${nDays(oldest)}`]",
+  "replace": "oldest==null?'undated':'']"
+ },
+ {
+  "name": "T2.4 a buy loses its book",
+  "find": "t:say[0]+(say[2]&&book?' '+book:'')",
+  "replace": "t:say[0]"
+ },
+ {
+  "name": "T2.5 a row draws no open mark",
+  "find": "<svg class=\"amb-icon amb-row__more\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></span></button></li>`;\nconst phList",
+  "replace": "</span></button></li>`;\nconst phList"
+ },
+ {
+  "name": "T2.5 a book wears no hue",
+  "find": "`<span class=\"amb-thumb amb-thumb--ring${prodKind(ps[0])}\" aria-hidden=\"true\">",
+  "replace": "`<span class=\"amb-thumb amb-thumb--ring\" aria-hidden=\"true\">"
+ },
+ {
+  "name": "T3.1 the sheet leaves the why out",
+  "find": "`<div class=\"phwhy\">${x.why}</div>",
+  "replace": "`<div class=\"phwhy\"></div>"
+ },
+ {
+  "name": "T3.1 the sheet leaves the amount out",
+  "find": "...(m?[['At stake',fmt0(x.rm)]]:[]),",
+  "replace": ""
+ },
+ {
+  "name": "T3.1 the sheet opens the next item",
+  "find": "PH.act=(k)=>{const x=allActions().find(y=>phKey(y)===k);",
+  "replace": "PH.act=(k)=>{const x=allActions().find(y=>phKey(y)!==k);"
+ },
+ {
+  "name": "T3.2 the reminder is not carried",
+  "find": "phRemind=x.copy?[x.copy]:[];",
+  "replace": "phRemind=[];"
+ },
+ {
+  "name": "T3.2 the row on Salt Admin is not named",
+  "find": "`<a class=\"amb-pill amb-pill--quiet\" href=\"${esc(adminTo(x.admin[0]))}\"",
+  "replace": "`<a class=\"amb-pill amb-pill--quiet\" href=\"admin\""
+ },
+ {
+  "name": "T3.3 their rows are nobody's",
+  "find": "amb-pill amb-pill--quiet\" data-party=\"${esc(x.party)}\" onclick=\"goParty(this.dataset.party)\">Their rows",
+  "replace": "amb-pill amb-pill--quiet\" data-party=\"${esc(x.party)}\" onclick=\"goParty('')\">Their rows"
+ },
+ {
+  "name": "T3.4 a buy's sheet loses the book",
+  "find": "+(say[2]&&x.books.length===1?' '+PRODUCTS[x.books[0]].name:'')",
+  "replace": ""
+ },
+ {
+  "name": "T4.1 every book reads as low",
+  "find": "low=live.filter(p=>B[p].below).length,first=",
+  "replace": "low=live.length,first="
+ },
+ {
+  "name": "T4.2 the last to run out is named",
+  "find": "(B[p].dry===0?-1:B[p].days)-(B[q].dry===0?-1:B[q].days))[0];\n  if(live.length)",
+  "replace": "(B[q].dry===0?-1:B[q].days)-(B[p].dry===0?-1:B[p].days))[0];\n  if(live.length)"
+ },
+ {
+  "name": "T4.3 Noticed opens empty",
+  "find": "<div class=\"noticed\"><div class=\"obsl\">${b?b.innerHTML:''}</div></div>",
+  "replace": "<div class=\"noticed\"><div class=\"obsl\"></div></div>"
+ },
+ {
+  "name": "T4.3 Noticed counts the hushed alone",
+  "find": "fig:String(L.length),tone:",
+  "replace": "fig:String(X.hushed.length),tone:"
+ },
+ {
+  "name": "T5.1 a fill keeps no memo",
+  "find": "if(!held)RENDER_MEMO={};let r;",
+  "replace": ";let r;"
+ },
+ {
+  "name": "T5.1 a fill leaves its memo behind",
+  "find": "finally{RENDER_MEMO=held;}if(!r)",
+  "replace": "finally{}if(!r)"
+ },
+ {
+  "name": "T5.2 the sheet keeps its own mood",
+  "find": "document.getElementById('phSheet').setAttribute('data-mood',document.getElementById('deskShell').getAttribute('data-mood'));",
+  "replace": ""
+ },
+ {
+  "name": "T5.3 a way out leaves the sheet open",
+  "find": "  phShut();   /* a way out of a phone's sheet leaves it */",
+  "replace": "  /* a way out of a phone's sheet leaves it */"
+ },
+ {
+  "name": "T6.1 the phone draws the laptop's",
+  "find": "(deskPhone()&&phoneBuilders[tab]||builders[tab])()",
+  "replace": "builders[tab]()"
+ },
+ {
+  "name": "T6.2 the laptop draws the phone's",
+  "find": "(deskPhone()&&phoneBuilders[tab]||builders[tab])()",
+  "replace": "(phoneBuilders[tab]||builders[tab])()"
+ },
+ {
+  "name": "T6.3 a turned phone keeps the old part",
+  "find": "function phoneHeard(){phShut();deskBar();render();}",
+  "replace": "function phoneHeard(){phShut();deskBar();}"
+ },
+ {
+  "name": "T3.2 the reminder is the laptop's list",
+  "find": "onclick=\"copyRemind(0,this,phRemind)\"",
+  "replace": "onclick=\"copyRemind(0,this)\""
+ },
+ {
+  "name": "T6.3 a turned phone keeps its sheet",
+  "find": "function phoneHeard(){phShut();deskBar();render();}",
+  "replace": "function phoneHeard(){deskBar();render();}"
+ },
+ {
+  "name": "T6.4 an older browser never hears the width",
+  "find": "else if(PHONE_MQ.addListener)PHONE_MQ.addListener(phoneHeard);}",
+  "replace": "}"
+ },
+ {
+  "name": "T6.4 a window with no matchMedia throws",
+  "find": "if(PHONE_MQ){if(PHONE_MQ.addEventListener)",
+  "replace": "{if(PHONE_MQ.addEventListener)"
+ },
+ {
+  "name": "T2.1 two items share a key",
+  "find": "const phKey=x=>keyHash([x.kind,x.party||'',x.books.join(),",
+  "replace": "const phKey=x=>keyHash([x.kind,x.party||'','',"
+ },
+ {
+  "name": "T2.5 a row opens nothing",
+  "find": "phRow({go:phGo('noticed'),t:'Noticed'",
+  "replace": "phRow({go:'',t:'Noticed'"
+ },
+ {
+  "name": "T4.4 an Act on Noticed is quiet",
+  "find": "[nA?nA+' to act on':'',",
+  "replace": "['',"
+ },
+ {
+  "name": "T4.4 an Act on Noticed wears no tone",
+  "find": "fig:String(L.length),tone:nA?'neg':''",
+  "replace": "fig:String(L.length),tone:''"
+ },
+ {
+  "name": "T4.5 a quiet Noticed counts noughts",
+  "find": "s:nA||nW?[",
+  "replace": "s:true?["
+ },
+ {
+  "name": "T4.6 the clear heads stand with nothing to do",
+  "find": "${a.length?phList('Due now'",
+  "replace": "${true?phList('Due now'"
+ },
+ {
+  "name": "T5.4 a redraw leaves the sheet as it was",
+  "find": "  phAgain();\n  try{stackTables();}catch(e){}",
+  "replace": "  try{stackTables();}catch(e){}"
+ },
+ {
+  "name": "T5.4 an item is keyed by its figures",
+  "find": "const phKey=x=>keyHash([x.kind,x.party||'',",
+  "replace": "const phKey=x=>keyHash([x.kind,x.rm,x.party||'',"
+ },
+ {
+  "name": "T5.5 a gone item stays in the sheet",
+  "find": "if(!phFill(phSaid)){sh.close();return;}",
+  "replace": "phFill(phSaid);"
+ },
+ {
+  "name": "T5.6 the focus is left nowhere",
+  "find": "if(r)r.focus({preventScroll:true});});",
+  "replace": "});"
+ },
+ {
+  "name": "T5.7 a lock leaves the sheet's words",
+  "find": "document.getElementById('phSheetBody').textContent='';phRemind=[];",
+  "replace": "phRemind=[];"
+ },
+ {
+  "name": "T5.7 a lock leaves the reminder",
+  "find": "textContent='';phRemind=[];phSaid='';}",
+  "replace": "textContent='';phSaid='';}"
+ },
+ {
+  "name": "T5.7 a lock forgets nothing",
+  "find": "  try{phForget();}catch(e){}}",
+  "replace": "}"
+ },
+ {
+  "name": "T5.4 a redraw loses the focus",
+  "find": "const e=taps()[on];if(e)e.focus({preventScroll:true});}",
+  "replace": "}"
+ }
+]
