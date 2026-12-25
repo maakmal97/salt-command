@@ -239,10 +239,10 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
   #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }
   #oAccts:not(.open) #aside, #oVend:not(.open) #vside, .chatgrid:not(.open) #chatside, #anone, #vnone, #chatnone { display: none; }
 }
-@media (max-height: 639.98px) { @container amb (min-width: 720px) and (max-width: 959px) {
+@media (max-height: 639.98px) and (min-width: 720px) and (max-width: 959.98px) {
   #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }
   #oAccts:not(.open) #aside, #oVend:not(.open) #vside, .chatgrid:not(.open) #chatside, #anone, #vnone, #chatnone { display: none; }
-} }
+}
 /* what an account reads at a glance: the loyalty and reward meters, the spark of its rates */
 .acust__tiles, .avend__tiles { margin: 0; }
 .ameterrow { margin: 0; }
@@ -412,9 +412,9 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 @container amb (max-width: 719.98px) {
   #oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, #makerClaims.open > .amb-stack:first-child, #makerClaims:not(.open) > .amb-stack:last-child { display: none; }
 }
-@media (max-height: 639.98px) { @container amb (min-width: 720px) and (max-width: 959px) {
+@media (max-height: 639.98px) and (min-width: 720px) and (max-width: 959.98px) {
   #oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, #makerClaims.open > .amb-stack:first-child, #makerClaims:not(.open) > .amb-stack:last-child { display: none; }
-} }
+}
 /* the order: the band, the steps, his decision as parts of the record's stack, then the bill, the readings, the thread, where next, what ends it, and the foot */
 /* a part of his decision stands a section gap under the Steps above it, so its head is not tight under the last step */
 .odecide { display: contents; }
@@ -492,16 +492,16 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
   .adm #oSplit .ogoods__who, .adm .ahead > .ahead__code { display: none; }
   .adm .chatgrid.open .chathead { padding-top: calc(var(--amb-safe-top) + var(--amb-space-3)); }
 }
-@media (max-height: 639.98px) { @container amb (min-width: 720px) and (max-width: 959px) {
+@media (max-height: 639.98px) and (min-width: 720px) and (max-width: 959.98px) {
   .adm .aplace:has(.open:not([hidden])) > :is(.amb-hero, .amb-head, .amb-lede), .adm .chatgrid.open > .amb-lede { display: none; }
   .adm #oSplit .ogoods__who, .adm .ahead > .ahead__code { display: none; }
-} }
+}
 /* AN UPRIGHT TABLET STANDS THE TWO SIDE BY SIDE: the queue beside the glance, and a list beside the record that is open */
-@media (min-height: 640px) { @container amb (min-width: 720px) and (max-width: 959px) {
+@media (min-height: 640px) and (min-width: 720px) and (max-width: 959.98px) {
   .adm .amb-split--panes:not(.amb-split--alone) { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: start; }
   .adm .nsplit.amb-split--panes { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); }
   .adm .aplace .aback, .adm .chatgrid .chathead > .amb-circle:first-child { display: none; }
-} }
+}
 /* Shop hours with no day open: now, and the dates, beside the week from 960px */
 #makerSeen { display: grid; gap: var(--amb-space-5); }
 @container amb (min-width: 960px) { .hsplit.amb-split--alone > .amb-stack:first-child { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); column-gap: var(--amb-space-8); }

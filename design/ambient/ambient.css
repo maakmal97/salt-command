@@ -2633,6 +2633,18 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-mini__text { flex: 1 1 auto; min-width: 0; display: grid; }
 .amb-mini__title { overflow: hidden; font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .amb-mini__sub { overflow: hidden; font-size: var(--amb-text-caption); line-height: 1.3; color: var(--amb-ink-2); text-overflow: ellipsis; white-space: nowrap; }
+/* 0.7.79: THE MINI BAR MAY CARRY THE ONE THING TO DO: what it is and when on its words, the way on a pill at its end, so a screen needs no foot
+   over it. And on a phone held sideways, where two bars over each other took half the height, the mini stands beside the tabs */
+.amb-mini > .amb-pill { flex: none; margin-inline-end: 3px; }
+.amb-mini:not(:has(> .amb-thumb, > img, > canvas)) { padding-inline-start: var(--amb-space-5); }
+@media (max-height: 479.98px) and (min-width: 720px) and (max-width: 959.98px) {
+  .amb-shell > .amb-dock:has(> .amb-mini:not([hidden])) { flex-direction: row; align-items: center; width: min(calc(100% - 2 * var(--amb-dock-inset)), 860px); }
+  .amb-dock > .amb-mini:not([hidden]) { flex: 0 1 22rem; order: 1; }
+  .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar { flex: 1 1 0; }
+  .amb-shell:has(> .amb-dock > .amb-mini:not([hidden])) {
+    --amb-foot-mini: 0px;
+  }
+}
 .amb-tabbar { display: flex; align-items: center; justify-content: space-around; min-height: var(--amb-tabbar-h); padding: 0 6px; border-radius: var(--amb-radius-pill); background: var(--amb-solid-capsule); }
 .amb-tab {
   -webkit-appearance: none;
