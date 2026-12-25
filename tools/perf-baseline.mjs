@@ -12,13 +12,15 @@
  * frame (Event Timing) and, where no control is on screen, from the call to the next frame.
  * The Desk's freshness is measured too: /rev starts answering a new id and the clock runs until the new page draws.
  * Every place is tapped twice, in two rounds over the rail: a tap's own fields are
- * the first visit, and `repeat` holds the second, so a place that rebuilds unchanged shows. Then one more
+ * the first visit, and `repeat` holds the second, so a place that rebuilds unchanged shows. The Desk's rail alone is then
+ * tapped round three times, each place at its lead page: `kept` holds the last two rounds, a tap back to a place nothing has
+ * changed (S1: such a tap draws nothing; a round over the pages inside a place, above, asks each place for another page). Then one more
  * cold open per profile runs under Chromium's sampling profiler (CDP Profiler, 0.5 ms), with each tap of both rounds
  * profiled too: `cpu` keeps the top 40 functions by inclusive time, [name file:line, inclusive ms, self ms], counted
  * once per stack, so recursion does not count twice. The profiled open is apart, so the timings carry no profiler cost.
  *
  *   node tools/perf-baseline.mjs --merge <out.json> <results.json>...   files several runs and their medians as one
- *        baseline (docs/perf/), the opens and each place's first and repeat tap medianed; the profiles stay per run.
+ *        baseline (docs/perf/), the opens, each place's first and repeat tap and the taps back to it as it was medianed; the profiles stay per run.
  *
  * LAB FIGURES, NOT FIELD ONES. Throttling scales this PC's CPU; a real phone's is its own. Nothing here signs in to
  * a live site or touches KV: the live round trips are read by curl in the report's own step. Roster codes only.
@@ -64,7 +66,8 @@ if (args[0] === "--merge") {
         taps: places.map((pl) => {
           const ts = rows.map((r) => r.taps.find((t) => t.place === pl)).filter(Boolean), rp = ts.map((t) => t.repeat).filter(Boolean);
           return Object.assign({ place: pl }, medObj(ts.map(bare)), rp.length ? { repeat: medObj(rp) } : {});
-        }) };
+        }),
+        ...(rows[0].kept ? { kept: rows[0].kept.map((k) => [k.place, rows.flatMap((r) => ((r.kept || []).find((x) => x.place === k.place) || { back: [] }).back)]).filter(([, b]) => b.length).map(([place, b]) => ({ place, back: [medObj(b)] })) } : {}) };
       const m = M.profiles[pk], c = m.cold, f = worstOf(m.taps), r = worstOf(m.taps, "repeat");
       console.log(`${name.padEnd(8)}${pk.padEnd(7)} median of ${rows.length}: cold ready ${c.ready} tbt ${c.tbt} longest ${c.longest} | warm ready ${m.warm.ready} | worst first tap ${f.inp} (${f.place}) | worst repeat ${r.repeat ? r.repeat.inp : "-"} (${r.place})`);
     }
@@ -140,12 +143,14 @@ async function deskSurface() {
   });
   return { name: "desk", ...s, state, url: s.origin + "/", bytes: readFileSync(join(PUB, "desk.html")),
     look: "tide",
-    ready: () => !!document.querySelector(".rail .tab[data-s]") && typeof window.switchTab === "function",
+    shut: 'dialog.deskask[open] [data-ask="no"]',   /* with no write key here the Desk asks for one, over its rail */
+    ready: () => !!document.querySelector("#tabs [data-s]") && typeof window.switchTab === "function",
     places: () => {
       const views = (typeof VIEWS !== "undefined" ? VIEWS : []);
-      const out = []; views.forEach((v) => { out.push({ k: v.id, sel: '.rail .tab[data-s="' + v.id + '"]', call: v.lead }); v.parts.forEach((p) => out.push({ k: p, call: p })); });
+      const out = []; views.forEach((v) => { out.push({ k: v.id, sel: '#tabs [data-s="' + v.id + '"]', call: v.lead }); v.parts.forEach((p) => out.push({ k: p, call: p })); });
       return out;
     },
+    rail: () => (typeof VIEWS !== "undefined" ? VIEWS : []).map((v) => ({ k: v.id, sel: '#tabs [data-s="' + v.id + '"]', call: v.lead })),
     go: (call) => { switchTab(call); },
   };
 }
@@ -279,13 +284,23 @@ async function taps(page, S, cdp) {
   return out;
 }
 
+/* the rail alone, three rounds: the first leaves every place at its lead page, the next two are taps back to a place as it was */
+async function keptTaps(page, S) {
+  if (!S.rail) return null;
+  const list = await page.evaluate(S.rail), out = list.map((pl) => ({ place: pl.k, back: [] }));
+  for (const round of [0, 1, 2]) for (const [i, pl] of list.entries()) { const r = await tapOnce(page, S, pl); if (round && r) out[i].back.push({ inp: r.inp, work: r.work }); }
+  return out;
+}
+
 async function tapOnce(page, S, pl, cdp) {
     let r = null;
     const visible = pl.sel ? await page.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(x).visibility !== "hidden"; }); return !!e; }, pl.sel) : false;
     if (cdp && (visible || (pl.call && S.go))) await profStart(cdp);
     if (visible) {
       const mark = await page.evaluate(() => performance.now());
-      await page.locator(pl.sel).filter({ visible: true }).first().click({ timeout: 10000 }).catch(() => {});
+      /* a tap that does not land is no tap: it was once read as 16 ms, one frame, while a sheet stood over the rail */
+      const landed = await page.locator(pl.sel).filter({ visible: true }).first().click({ timeout: 10000 }).then(() => true, () => false);
+      if (!landed) { if (cdp) await profStop(cdp); console.error("  a tap on " + pl.k + " did not land: no figure for it"); return null; }
       await page.waitForTimeout(600);
       r = await page.evaluate((m) => {
         const ev = window.__perf.events.filter((e) => e.t >= m - 1 && /^(pointerdown|pointerup|click|mousedown|mouseup)$/.test(e.n));
@@ -334,6 +349,7 @@ async function openOnce(browser, S, [pk, prof], warm, profiled) {
   await page.waitForTimeout(1500);
   const cpu = profiled ? await profStop(cdp) : null;
   const m = await metrics(page, readyAt);
+  if (S.shut) { const b = page.locator(S.shut).first(); if (await b.isVisible()) await b.click().catch(() => {}); await page.addLocatorHandler(b, (x) => x.click()); }   /* now, or whenever a later read brings it up */
   return { ctx, page, cdp, cpu, m: Object.assign(m, { signinMs, sw, errors: errors.length }) };
 }
 
@@ -360,14 +376,14 @@ try {
     const R = results.surfaces[name] = { payload: { rawKB: Math.round(S.bytes.length / 1024), gzipKB: Math.round(gzipSync(S.bytes).length / 1024), brotliKB: Math.round(brotliCompressSync(S.bytes).length / 1024) }, profiles: {} };
     if (S.code) R.account = { code: S.code, statementKB: Math.round(S.docBytes / 1024) };
     for (const P of PROFILES) {
-      const cold = [], warm = []; let tapList = null;
+      const cold = [], warm = []; let tapList = null, kept = null;
       for (let i = 0; i < RUNS; i++) {
         const c = await openOnce(browser, S, P, false); cold.push(c.m);
-        if (i === 0) tapList = await taps(c.page, S);
+        if (i === 0) { tapList = await taps(c.page, S); kept = await keptTaps(c.page, S); }
         await c.ctx.close();
         const w = await openOnce(browser, S, P, true); warm.push(w.m); await w.ctx.close();
       }
-      const row = R.profiles[P[0]] = { cold: medObj(cold), warm: medObj(warm), taps: tapList };
+      const row = R.profiles[P[0]] = { cold: medObj(cold), warm: medObj(warm), taps: tapList, ...(kept ? { kept } : {}) };
       if (name === "desk") row.freshness = await deskFreshness(browser, S, P);
       /* the profiled pass, apart from the timed ones: one cold open and both rounds of taps under the profiler */
       const pp = await openOnce(browser, S, P, false, true);
@@ -375,7 +391,7 @@ try {
       await pp.ctx.close();
       row.cpu = { open: pp.cpu, taps: ptaps.map((t) => ({ place: t.place, first: t.cpu || null, repeat: (t.repeat && t.repeat.cpu) || null })) };
       const c = row.cold, w = row.warm, worst = worstOf(tapList), again = worstOf(tapList, "repeat");
-      console.log(`${name.padEnd(8)}${P[0].padEnd(7)} cold fcp ${c.fcp} lcp ${c.lcp} ready ${c.ready} tbt ${c.tbt} ${c.signinMs != null ? "signin " + c.signinMs + " " : ""}| warm ready ${w.ready} sw ${w.sw} | taps ${tapList.length}, median ${med(tapList.map((t) => t.inp))} ms, worst ${worst.inp} ms (${worst.place || "-"}), worst repeat ${again.repeat ? again.repeat.inp : "-"} ms (${again.place || "-"})${row.freshness ? " | rev seen " + row.freshness.reloadAfterMs + " drawn " + row.freshness.drawnAfterMs : ""} | open profile busy ${pp.cpu.busy} ms | width ${c.scrollW}/${c.viewW} | errors ${c.errors}`);
+      console.log(`${name.padEnd(8)}${P[0].padEnd(7)} cold fcp ${c.fcp} lcp ${c.lcp} ready ${c.ready} tbt ${c.tbt} ${c.signinMs != null ? "signin " + c.signinMs + " " : ""}| warm ready ${w.ready} sw ${w.sw} | taps ${tapList.length}, median ${med(tapList.map((t) => t.inp))} ms, worst ${worst.inp} ms (${worst.place || "-"}), worst repeat ${again.repeat ? again.repeat.inp : "-"} ms (${again.place || "-"})${kept && kept.some((k) => k.back.length) ? ", back to a place as it was, worst " + Math.max(...kept.flatMap((k) => k.back.map((b) => b.inp))) + " ms" : ""}${row.freshness ? " | rev seen " + row.freshness.reloadAfterMs + " drawn " + row.freshness.drawnAfterMs : ""} | open profile busy ${pp.cpu.busy} ms | width ${c.scrollW}/${c.viewW} | errors ${c.errors}`);
     }
     S.srv.close();
   }

@@ -19,7 +19,7 @@ const FIXTURE_NOW = Date.parse("2026-10-16T04:00:00Z");   /* the day the pinned 
 
 export async function run({ ok }) {
   const { inputsFromBook, pricingFromBook, pricingDiffer, klToday, DEFAULT_PROD } = await import("../engine/book-inputs.mjs");
-  const { checkPricing, line, stampMoment } = await import("../tools/pricing-parity.mjs");
+  const { checkPricing, line, stampMoment, struckMoment } = await import("../tools/pricing-parity.mjs");
   const SNAPSHOT_ENGINE = (await import("../engine/snapshot.mjs")).default, RULES = (await import("../engine/rules.mjs")).default;
   const book = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
   const fixture = JSON.parse(readFileSync(join(REPO, "test", "fixtures", "pricing-before-s1c.json"), "utf8"));
@@ -129,6 +129,25 @@ export async function run({ ok }) {
     writeFileSync(ledFile, led(fixture, "v1303", "17 Oct 2026, 12:00 KL"));
     const wrongDay = checkPricing(bookFile, ledFile, { now: new Date(FIXTURE_NOW + 86400000) });   /* now - one day is the page's day: only the stamp's rule keeps this a difference */
     ok(!wrongDay.ok && wrongDay.at === "the stamp" && !wrongDay.note, "a stamp a day off the page's is a difference, and is not forgiven by the day-before allowance, which is for a ledger with no stamp");
+    /* the day's export strikes the figures again and moves no version: the stamp is days older than the figures, and the strike is the moment they are true at */
+    const struckAt = (at, stamp) => JSON.stringify({ v: "v1303", stamped: stamp, source: "y", ledger: { PRICING: fixture, OPEN: { at } } });
+    writeFileSync(ledFile, struckAt(new Date(FIXTURE_NOW).toISOString(), "13 Sep 2026, 12:00 KL"));
+    const restruck = checkPricing(bookFile, ledFile, { now: new Date(FIXTURE_NOW + 40 * 86400000) });
+    ok(restruck.ok && restruck.at === "the strike" && !restruck.note, "figures struck again after the version's stamp are read at the moment they were struck, not at the stamp: " + JSON.stringify(restruck));
+    writeFileSync(ledFile, struckAt(new Date(FIXTURE_NOW + 40 * 86400000).toISOString(), "16 Oct 2026, 12:00 KL"));
+    const misstruck = checkPricing(bookFile, ledFile, { now });
+    ok(!misstruck.ok && misstruck.at === "the strike" && !misstruck.note, "and a strike whose day gives other figures is a difference, whatever the stamp says: " + JSON.stringify([misstruck.at, misstruck.differ.length]));
+    /* midnight passes as the figures are struck: the page's day is the one it opened on, the strike's the next */
+    const midnight = Date.parse("2026-10-16T16:00:00Z"), nextDay = JSON.parse(JSON.stringify(pricingFromBook(book, midnight - 60000)));
+    const moved = r8(pricingFromBook(book, midnight + 60000).byProduct) !== r8(nextDay.byProduct);
+    const across = (t) => JSON.stringify({ v: "v1303", stamped: "x", source: "y", ledger: { PRICING: nextDay, OPEN: { at: new Date(t).toISOString() } } });
+    writeFileSync(ledFile, across(midnight + 120000));
+    const rolled = checkPricing(bookFile, ledFile, { now });
+    writeFileSync(ledFile, across(midnight + 11 * 60000));
+    const late = checkPricing(bookFile, ledFile, { now });
+    ok(moved && rolled.ok && /ten minutes before/.test(rolled.note || "") && !late.ok && !late.note, "figures struck as midnight in Kuala Lumpur passed read as equal with a note, ten minutes and no further back: " + JSON.stringify([moved, rolled.ok, rolled.note, late.ok, late.note]));
+    ok(struckMoment({ ledger: { OPEN: { at: "2026-10-16T04:00:00.000Z" } } }) === FIXTURE_NOW && [{}, null, { ledger: {} }, { ledger: { OPEN: { at: "a moment" } } }, { ledger: { OPEN: { at: 5 } } }].every((x) => struckMoment(x) === null),
+      "the strike reads as the moment it is, and anything else as none, so the stamp is read");
     writeFileSync(ledFile, led(fixture));
     const sz = JSON.parse(JSON.stringify(fixture)); sz.sizes = [1, 2];
     writeFileSync(ledFile, led(sz));

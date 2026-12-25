@@ -8378,7 +8378,7 @@ await (async () => {
     [].forEach.call(s.querySelectorAll('svg *'),function(e){['fill','stroke'].forEach(function(a){var v=e.getAttribute(a);if(v&&v!=='none')o.push(v);});});
     [].forEach.call(s.querySelectorAll('svg'),function(e){(e.getAttribute('style')||'').replace(/#[0-9a-f]{6}|rgba?\\([^)]*\\)/gi,function(m){o.push(m);});});
     return JSON.stringify(o);})()`)).map(norm);
-  const drawMap = () => { w.eval("setProd('salt');recompute();MAP_VIEW='*';MAP_PICK=null;switchTab('map');"); return mapInk(); };
+  const drawMap = () => { w.eval("setProd('salt');recompute();MAP_VIEW='*';MAP_PICK=null;switchTab('map');render();"); return mapInk(); };   /* S1: a token set by hand on the shell is no input a tap can see */
   const mapNight = drawMap(), fillsN = setOf(mapNight), mforN = fillsN.filter((c) => !liveRgb.has(rgbOf(c)));
   ok(mapNight.length > 40 && mforN.length === 0 && fillsN.length >= 5, `the map draws in Ambient's tokens: the steps, the states, the names, the ground (foreign: ${mforN.join(" ") || "none"}; ${fillsN.join(" ")})`);
   for (const [k, v] of Object.entries(STUB)) shell("--" + k, v);
@@ -12805,7 +12805,7 @@ await (async () => {
     /* THE NOW LIST THE PAGE SHOWS is counted off Today as drawn, the rows under its Now
        heading, and never off actions() on the book in view: the badge counts every book, so a Now item oil
        raises on its own would read here as a fault. */
-    wB.eval("switchTab('today');navCounts();");
+    wB.eval("switchTab('today');render();navCounts();");   /* S1: a scan swapped by hand is no input a tap can see, so the page is asked for again */
     /* the heading is Ambient's section heading itself (h2.sevh), its count its note */
     const nowN = rdB("(function(){var h=[].find.call(document.querySelectorAll('.sec.on .sevh'),function(x){return x.tagName==='H2'&&x.firstChild&&x.firstChild.textContent.trim()==='Now';});"
       + "if(!h)return -1;var n=h.nextElementSibling;return n&&n.classList.contains('acts')?n.querySelectorAll('.act').length:0;})()");
@@ -43180,6 +43180,7 @@ await (async () => {
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var cs=PRICING_ENGINE.costStack,n=0;PRICING_ENGINE.costStack=function(){n++;return cs.apply(this,arguments);};
       try{switchTab('today');}finally{PRICING_ENGINE.costStack=cs;}
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
@@ -43207,6 +43208,7 @@ await (async () => {
   const { w } = await openMaster();
   try {
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var rn=restockForNow,fn=forecastNow,n={restock:0,forecast:0};
       restockForNow=function(){n.restock++;return rn.apply(this,arguments);};
       forecastNow=function(o){if(!o||!Object.keys(o).length)n.forecast++;return fn.apply(this,arguments);};
@@ -43238,6 +43240,7 @@ await (async () => {
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var sn=pxSignalsNow,n={drift:0,pairs:{},signals:0};
       var undo=__memoWatch(null,function(k){if(k.indexOf('drift|')===0){var x=k.split('|');n.drift++;n.pairs[x[1]+'|'+x[2]]=1;}});
       pxSignalsNow=function(){n.signals++;return sn.apply(this,arguments);};
@@ -43275,6 +43278,7 @@ await (async () => {
   const { w } = await openMaster();
   try {
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var ft=PRICING_ENGINE.fiveTierAt,cq=window.cardQuote,per={},n;
       PRICING_ENGINE.fiveTierAt=function(){n.tierAt++;return ft.apply(this,arguments);};
       window.cardQuote=function(){n.quotes++;return cq.apply(this,arguments);};
@@ -51809,6 +51813,12 @@ section("The Desk's later work waits for a painted frame, and the rail's count i
 await (async () => {
   /* its mutations: ./desk-wave1-f3.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-wave1.mjs")).runF3({ ok });
+})();
+
+section("The Desk: a tap alone rebuilds nothing, and every input that moves draws the place again (S1)");
+await (async () => {
+  /* its mutations: ./desk-tap.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./desk-tap.mjs")).run({ ok });
 })();
 
 section("The Desk's chip loads the new build itself when the desk goes idle (R2)");

@@ -21,8 +21,8 @@
   },
   {
     "name": "a tap draws its charts at once",
-    "find": "[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));render(true);",
-    "replace": "[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));render();"
+    "find": "[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));if(stands)placeBack(view);else render(true);",
+    "replace": "[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));if(stands)placeBack(view);else render();"
   },
   {
     "name": "render treats every render as a tap",
@@ -41,8 +41,8 @@
   },
   {
     "name": "the rail's count runs before the table step (K10)",
-    "find": "()=>stackTables(),()=>navCounts()]",
-    "replace": "()=>navCounts(),()=>stackTables()]"
+    "find": "()=>stackTables(),()=>navCounts()]);}",
+    "replace": "()=>navCounts(),()=>stackTables()]);}"
   },
   {
     "name": "the later work does not wait for a frame",
@@ -111,12 +111,12 @@
   },
   {
     "name": "the late draw pass has no memo",
-    "find": "if(vp.isConnected){RENDER_MEMO={};try{drawPass(part,vp);}finally{RENDER_MEMO=null;}}",
-    "replace": "if(vp.isConnected){drawPass(part,vp);}"
+    "find": "if(vp.isConnected){RENDER_MEMO={};try{drawPass(part,vp);}finally{RENDER_MEMO=null;}placeDrawn(V.id,rec);}",
+    "replace": "if(vp.isConnected){drawPass(part,vp);placeDrawn(V.id,rec);}"
   },
   {
     "name": "the late draw pass leaves its memo open",
-    "find": "if(vp.isConnected){RENDER_MEMO={};try{drawPass(part,vp);}finally{RENDER_MEMO=null;}}",
-    "replace": "if(vp.isConnected){RENDER_MEMO={};drawPass(part,vp);}"
+    "find": "if(vp.isConnected){RENDER_MEMO={};try{drawPass(part,vp);}finally{RENDER_MEMO=null;}placeDrawn(V.id,rec);}",
+    "replace": "if(vp.isConnected){RENDER_MEMO={};drawPass(part,vp);placeDrawn(V.id,rec);}"
   }
 ]

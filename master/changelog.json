@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1714",
+  "app": "v3.0.1",
+  "d": "25 Dec 2026",
+  "t": "A TAP BACK TO A PLACE ANSWERS AT ONCE",
+  "n": [
+   "<b>Going back to a place draws nothing.</b> Each of the six places keeps the page it was last drawn as, and a tap that finds nothing changed shows it again: 0.05 to 0.15 s on the phone profile, from 0.24 to 0.89 s; 0.03 to 0.06 s on the laptop's.",
+   "<b>Anything that moves draws it afresh.</b> The Book, the queue, a restock date, a filter, the light or dark, the width and the rest each make every place old; a test reads the page's own code and refuses a new input nobody accounted for.",
+   "<b>A place keeps the part last shown in it.</b> Going to another part of the same place draws that part, as before.",
+   "<b>Timings can turn the blur off.</b> /desk#perf, Turn blur off, for that visit alone, so the owner can tell whether the glass is what makes a phone scroll heavily.",
+   "<b>The pricing check stops crying wolf.</b> It priced the engine at the version's stamp, days older than the figures it compared with after a day's export; it reads the moment the figures were struck."
+  ]
+ },
+ {
   "v": "v1713",
   "app": "v3.0.0",
   "d": "25 Dec 2026",

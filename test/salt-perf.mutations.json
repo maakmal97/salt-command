@@ -143,5 +143,11 @@
   "name": "P7: a pin read prints its username and id",
   "find": ".replace(/^pins\\/.*/,'pins')",
   "replace": ""
- }
+ },
+ {"name": "P8: Blur off turns nothing off", "find": "document.documentElement.toggleAttribute('data-noblur');", "replace": ""},
+ {"name": "P8: Blur off never says it is on", "find": "b.textContent=blurSays();return;}", "replace": "return;}"},
+ {"name": "P8: the sheet opened again forgets it is on", "find": "data-perf=\"blur\">'+blurSays()+'<", "replace": "data-perf=\"blur\">Turn blur off<"},
+ {"name": "P8: shutting the sheet puts the blur back", "find": "      if(b.getAttribute('data-perf')==='close')return shut();\n", "replace": "      if(b.getAttribute('data-perf')==='close'){document.documentElement.removeAttribute('data-noblur');return shut();}\n"},
+ {"name": "P8: Blur off is stored", "find": "document.documentElement.toggleAttribute('data-noblur');", "replace": "document.documentElement.toggleAttribute('data-noblur');try{localStorage.setItem('x','1');}catch(e){}"},
+ {"name": "P8: the styles leave the blur", "find": "[data-noblur] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}", "replace": "[data-noblur] *::after{}"}
 ]

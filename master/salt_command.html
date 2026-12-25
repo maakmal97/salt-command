@@ -5232,6 +5232,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 /* the Timings sheet (/desk#perf) is Ambient's sheet, standing open over a scrim of the Desk's own; it is no dialog, so it is lifted by hand */
 .perf-scrim{position:fixed;inset:0;z-index:1000;background:var(--amb-scrim);}
 .perf-sheet{z-index:1001;}
+/* Timings' Turn blur off, for the visit it is pressed in: every blur behind glass, gone (S9 of the speed plan) */
+[data-noblur] *,[data-noblur] *::before,[data-noblur] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 .perf-text{width:100%;font-family:var(--amb-font-mono);font-size:var(--amb-text-field);}
 /* a day's field on a phone: its label over it, so the field has the row and its three controls stand beside it */
 /* A FINDING STANDS AT ITS CARD'S EDGE. Ambient's prose pads its sides for a page
@@ -5453,7 +5455,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.0.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.0.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -15971,7 +15973,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1713","app":"v3.0.0","d":"25 Dec 2026","t":"THE WHOLE DESK ON A PHONE","n":["<b>Every place has its phone form now.</b> Under 960px each part leads with one figure, then tall rows, and a row opens a sheet; no table is drawn on a phone. From 960px nothing has changed.","<b>Money.</b> Owed to you leads, a party a row; the year, the month ahead and the profit and loss, one period at a time, each open from a row.","<b>Clients.</b> Who to chase, who is due and who is lapsing; one sheet a client, the same one wherever they are named, and every client found by code.","<b>Stock.</b> The shortest cover leads and each book opens what to do, its restock and what it holds; what if you buy and the restock dates are sheets; Next 30 days and Sourcing the same way.","<b>Pricing.</b> A size a row, and a size's sheet copies its Median Price; any other size is priced as it is typed. Rules are a row a party.","<b>Record.</b> The last seven days by day, then a row a month; an order opens its own sheet, and so does an E-code anywhere on the phone. Analysis keeps its four pictures.","<b>Associates and Coverage.</b> An associate a row, a district a row, and the map in a sheet with its sources.","<b>Nothing is lost.</b> A test reads every figure of each laptop page and fails if the phone does not say it.","<b>Ambient 0.7.78 is pulled:</b> one gap under a figure's buttons, and a lone arrow stays at its row's end on the narrowest phones."]}];
+const evolution=[{"v":"v1714","app":"v3.0.1","d":"25 Dec 2026","t":"A TAP BACK TO A PLACE ANSWERS AT ONCE","n":["<b>Going back to a place draws nothing.</b> Each of the six places keeps the page it was last drawn as, and a tap that finds nothing changed shows it again: 0.05 to 0.15 s on the phone profile, from 0.24 to 0.89 s; 0.03 to 0.06 s on the laptop's.","<b>Anything that moves draws it afresh.</b> The Book, the queue, a restock date, a filter, the light or dark, the width and the rest each make every place old; a test reads the page's own code and refuses a new input nobody accounted for.","<b>A place keeps the part last shown in it.</b> Going to another part of the same place draws that part, as before.","<b>Timings can turn the blur off.</b> /desk#perf, Turn blur off, for that visit alone, so the owner can tell whether the glass is what makes a phone scroll heavily.","<b>The pricing check stops crying wolf.</b> It priced the engine at the version's stamp, days older than the figures it compared with after a day's export; it reads the moment the figures were struck."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16139,7 +16141,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='25 Dec 2026, 04:24 KL';
+const LAST_UPDATED='25 Dec 2026, 20:35 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -19851,6 +19853,7 @@ function wireLedger(){
   const rerun=id=>{
     const host=document.querySelector('#sec-book .vpart[data-tab="ledger"]');
     if(!host)return;
+    placeOld(host);   /* S1: drawn in place with no render(), so what the place was kept at is not what it shows: a filter set, cleared here and set again came back as cleared */
     renderPart('ledger',host);
     const el=document.getElementById(id);if(!el)return;
     try{el.focus();}catch(e){}
@@ -20503,6 +20506,7 @@ function drawSourcingCharts(){
    chart, and otherwise collapses the box to the sentence. */
 function chartEmpty(el,msg){
   if(!el)return;
+  if(/could not be drawn/.test(msg))placeOld(el);   /* S1: a chart that threw is tried again on the next tap */
   const box=el.closest?el.closest('.chartbox'):el.parentNode;
   const card=el.closest?el.closest('.card'):null;
   /* a card that is only a heading, a chartbox and its caption has nothing left to say once
@@ -23319,7 +23323,7 @@ function ensureChart(cb){
     q.forEach(f=>{try{f(ok);}catch(e){
       try{console.error('ensureChart: a queued chart callback threw',e);}catch(_){}
       const s=document.querySelector('.sec.on');
-      if(s){const n=document.createElement('div');n.className='dsc amb-neg';
+      if(s){placeOld(s);const n=document.createElement('div');n.className='dsc amb-neg';
         n.textContent='A chart could not be drawn once the library loaded: '+((e&&e.message)||e);s.appendChild(n);}
     }});};
   const s=document.createElement('script');
@@ -23483,7 +23487,7 @@ function freshChart(el,cfg){
   const chart=new Chart(el,cfg);
   if(key&&sig!==null){
     CHART_KEEP.set(key,{sig,chart,canvas:el});
-    while(CHART_KEEP.size>CHART_KEEP_MAX)chartLetGo(CHART_KEEP.keys().next().value);
+    while(CHART_KEEP.size>CHART_KEEP_MAX){const old=CHART_KEEP.keys().next().value;placeOld(CHART_KEEP.get(old).canvas);chartLetGo(old);}   /* S1: a place whose chart goes is drawn again */
   }
   return chart;
 }
@@ -23501,6 +23505,7 @@ function drawFailed(b,f,e){
   const who=(f&&f.name)||'A chart';
   try{console.error('drawPerProduct: '+who+' threw on '+PROD,e);}catch(_){}
   if(!b)return;
+  placeOld(b);   /* S1: tried again on the next tap, and its note with it */
   const n=document.createElement('div');
   n.className='dsc amb-neg';
   n.textContent=who+' could not be drawn for '+PROD+': '+((e&&e.message)||e);
@@ -24636,6 +24641,7 @@ async function expLoad(quiet){
   let j=null;
   try{ let r=await go(); if(r.status===401&&!quiet&&await saltAskWriteKey())r=await go(); if(r.ok){try{j=await r.json();}catch(e){}} }catch(e){}
   if(!j||!j.ok||!j.expected||typeof j.expected!=='object'){const m=document.getElementById('expMsg');if(m&&!quiet)m.textContent='The restock dates could not be read.';return;}
+  {const m=document.getElementById('expMsg');if(m)m.textContent='';}   /* S1: the place stands between two reads, so a good one takes the last one's fault away */
   const next=expLive(j.expected);
   const was=JSON.stringify(EXPECTED),first=!EXPECTED_READ;EXPECTED=next;EXPECTED_READ=true;
   warmSoon();
@@ -27511,13 +27517,15 @@ const PART_Q={today:'what needs doing, ranked by the money at stake',
   ledger:'every row on the book, and a statement of account for any party',
   analysis:'the month read four ways'};
 /* the chart and wiring passes each tab needs after its HTML is in the document */
-const PART_DRAW={inventory:()=>{drawPerProduct([trackCharts]);expLoad();},
+/* what a part asks for each time it is shown, drawn afresh or standing as it was (placeBack) */
+const PART_LOAD={inventory:()=>{expLoad();},today:()=>{hushLoad();},pricing:()=>{const R=TIER_RULE[PROD];if(R&&R.band&&R.test)ckCalLoad();},map:()=>pinDraw()};
+const PART_DRAW={inventory:()=>{drawPerProduct([trackCharts]);PART_LOAD.inventory();},
   pricing:()=>{drawPerProduct([wirePricing,drawPriceCharts,drawEarnChart,drawBoardCharts]);pbWire();},
-  today:()=>{drawTodayCharts();hushLoad();}, concentration:()=>drawConcCharts(),
+  today:()=>{drawTodayCharts();PART_LOAD.today();}, concentration:()=>drawConcCharts(),
   receivables:()=>drawPerProduct([drawRecvCharts]), financials:()=>drawPerProduct([drawFinCharts]),
   network:()=>drawNetworkCharts(), ledger:()=>{drawLedgerCharts();wireLedger();ledFit();},
   sourcing:()=>drawPerProduct([drawSourcingCharts,drawOutlookChart]), forward:()=>drawFwdCharts(),
-  analysis:()=>drawPerProduct([drawAnalysis]), map:()=>pinDraw()};
+  analysis:()=>drawPerProduct([drawAnalysis]), map:()=>PART_LOAD.map()};
 /* THE METHOD PROSE GOES: no Method and caveats on any part. The lead sentence stays, because it
    says what the part is for, and so does the first sentence of every insight, because that
    is the finding rather than the method. A block carrying a control or a figure is not prose
@@ -27613,6 +27621,7 @@ function drawPass(tab,el){
   try{if(PART_DRAW[tab])PART_DRAW[tab]();}
   catch(e){
     try{console.error('renderPart: the draw pass for '+tab+' threw',e);}catch(_){}
+    placeOld(el);
     const n=document.createElement('div');
     n.className='dsc amb-neg';
     n.textContent='The charts on this part could not be drawn: '+((e&&e.message)||e)+'. Every figure they draw is in the tables above.';
@@ -27724,7 +27733,7 @@ function deskBar(cloud,wait,rows,al){
 /* a width crossed: the phone's sheet goes with the phone, and the part is drawn again in the width's own builder */
 function phoneHeard(){phShut();deskBar();render();}
 if(PHONE_MQ){if(PHONE_MQ.addEventListener)PHONE_MQ.addEventListener('change',phoneHeard);else if(PHONE_MQ.addListener)PHONE_MQ.addListener(phoneHeard);}
-function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_MEMO=null;}}   /* fold 4.1: the memo lives for one render. F3: render(true), a tap's, leaves the charts, the rail counts and the table fades for after the paint */
+function render(late){if(late!==true)RENDER_SEQ++;RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_MEMO=null;}}   /* fold 4.1: the memo lives for one render. F3: render(true), a tap's, leaves the charts, the rail counts and the table fades for after the paint */
 /* A TAP PAINTS THE PART'S TEXT FIRST. A tap rebuilt the part's text and then, in the same task, drew its charts
    (Chart.js, 0.8 to 1.3 s on Pricing and Network on the phone profile), counted the rail (0.5 to 0.6 s on the Record tap) and read every
    table's width for the fade (0.7 to 0.8 s at open), so the paint the tap waits for came after all of it. switchTab asks for render(true):
@@ -27742,12 +27751,12 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
    ring holds fifty renders, not four. saltPerf() returns it as plain text. It draws nothing, stores nothing and sends nothing, and a
    fault in it never stops a render. */
 (function(){
-  const RING=50,P={at:new Date().toISOString(),n:{render:0,recompute:0,long:0},why:{},ring:[]};
+  const RING=50,P={at:new Date().toISOString(),n:{render:0,recompute:0,long:0,kept:0},why:{},ring:[]};
   const put=(e)=>{P.ring.push(e);while(P.ring.length>RING)P.ring.shift();};
   const whyOf=()=>{const L=Error.stackTraceLimit;try{Error.stackTraceLimit=5;
     const f=String(new Error().stack||'').split('\n').filter(l=>/:\d+:\d+\)?\s*$/.test(l))[2]||'';
     return f.trim().replace(/^at /,'').replace(/[^\s(@]*\/([^\/\s)]*:\d+:\d+)/,'$1')||'?';}catch(e){return '?';}finally{Error.stackTraceLimit=L;}};
-  const R=render,C=recompute,now=()=>{try{return performance.now();}catch(e){return 0;}},open=[];
+  const R=render,C=recompute,B=placeBack,now=()=>{try{return performance.now();}catch(e){return 0;}},open=[];
   render=function(late){
     const t=now(),why=whyOf(),tally={n:0,ms:0};open.push(tally);
     try{return R.apply(this,arguments);}
@@ -27758,6 +27767,10 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
     try{return C.apply(this,arguments);}
     finally{try{P.n.recompute++;const ms=+(now()-t).toFixed(1),inR=open[open.length-1];
       if(inR){inR.n++;inR.ms+=ms;}else put({k:'recompute',t:Math.round(t),ms});}catch(e){}}};
+  placeBack=function(view){   /* a tap that drew nothing is counted apart, so the ring shows every tap */
+    const t=now();
+    try{return B.apply(this,arguments);}
+    finally{try{P.n.kept++;put({k:'kept',t:Math.round(t),ms:+(now()-t).toFixed(1),why:view+' stood as it was'});}catch(e){}}};
   try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)
     new PerformanceObserver(l=>l.getEntries().forEach(e=>{P.n.long++;put({k:'long',t:Math.round(e.startTime),ms:Math.round(e.duration)});})).observe({type:'longtask',buffered:true});}catch(e){}
   window.SALT_PERF=P;
@@ -27770,8 +27783,12 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
       .slice(-30).map(e=>new URL(e.name).pathname.replace(/^\//,'').replace(/^pins\/.*/,'pins')+' '+Math.round(e.startTime)+'+'+Math.round(e.duration));
     return 'the network, ms after the open, start+length: first byte '+(nav&&nav.responseStart>0?Math.round(nav.responseStart):'not reported')+'; '+(rs.join('; ')||'no reads');
   }catch(e){return 'the network: not reported';}};
+  /* S9 OF THE SPEED PLAN: IS IT THE BLUR. Timings turns every blur behind glass off for this visit alone (data-noblur on <html>, design/desk/kit.css), so
+     the owner scrolls a place with it and without and says which is smoother. Nothing is stored, and no frame is counted: a phone scrolls apart from the page's
+     own frames, so their rate would not show what the blur costs. */
+  const blurSays=()=>document.documentElement.hasAttribute('data-noblur')?'Turn blur on':'Turn blur off';   /* what a press does, so the button says which way it stands */
   window.saltPerf=function(){
-    return ['SALT_PERF, build '+(window.SALT_BUILD_ID||'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
+    return ['SALT_PERF, build '+(window.SALT_BUILD_ID||'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks, '+P.n.kept+' taps on a place that stood',
       'renders by reason: '+(Object.keys(P.why).sort((a,b)=>P.why[b]-P.why[a]).map(w=>P.why[w]+' '+w).join('; ')||'none'),
       netLine(),
       'the last '+P.ring.length+', at ms after the open, kind, ms:']
@@ -27788,7 +27805,8 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
     ps.innerHTML='<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="perfTitle">Timings</h2>'
       +'<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-perf="close">Close</button></div>'
       +'<div class="amb-sheet__body"><textarea class="amb-input perf-text" rows="14" readonly aria-labelledby="perfTitle"></textarea></div>'
-      +'<div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-perf="copy">Copy</button></div>';
+      +'<div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-perf="copy">Copy</button>'
+      +'<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-perf="blur">'+blurSays()+'</button></div>';
     const ta=ps.querySelector('textarea');ta.value=window.saltPerf();
     const key=(e)=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();shut();return;}
       if(e.key!=='Tab')return;
@@ -27800,6 +27818,7 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
     pb.addEventListener('click',shut);
     ps.addEventListener('click',(e)=>{const b=e.target.closest('[data-perf]');if(!b)return;
       if(b.getAttribute('data-perf')==='close')return shut();
+      if(b.getAttribute('data-perf')==='blur'){document.documentElement.toggleAttribute('data-noblur');b.textContent=blurSays();return;}
       ta.value=window.saltPerf();ta.select();
       const done=()=>{b.textContent='Copied';},old=()=>{try{if(document.execCommand('copy'))done();}catch(x){}};
       try{navigator.clipboard.writeText(ta.value).then(done,old);}catch(x){old();}});
@@ -27838,6 +27857,49 @@ function warmSoon(){
   clearTimeout(WARM_T);
   WARM_T=setTimeout(()=>{WARM_T=0;try{railCounts();}catch(e){}},400);
 }
+/* S1 OF THE SPEED PLAN: A TAP ALONE REBUILDS NOTHING. A tap on a place built it again from nothing (0.33 to 1.04 s on the phone profile) though
+   nothing had changed since it was last drawn, and it was still in the page, hidden. Each place now keeps what it was drawn at (drawnKey), and a tap that
+   finds every input as it was shows it again: no walk, no builder, no sweep. A place holds the one part last shown in it, so going to another of its
+   parts draws that part.
+   RENDER_SEQ is raised by every render() that is not a tap, so what changes a page and then calls render(), every filter, planner, lock,
+   served Book and queue entry, makes every place old by that call alone. What can change a page with NO render() is in the key itself:
+     - badgeKey: the book's lists, the queue, the drafts and orders, the restock dates, the hushes, the names, the rules, TODAY
+     - BOOK_STATE: a row pushed and walked by hand; PROD: the book in view
+     - the light or dark, the phone's width or the laptop's, and the window's width where it is resized (WIDTH_AT: the map is drawn to it)
+     - the Ledger's sort, fold and filters, which goRid, goRows and goParty set and then tap; the map's player, which stops by itself
+       (a part drawn again in place, as the Ledger's own filters do, makes its place old: placeOld)
+     - the market's quotes and the calendar, which land with no render()
+     - what the page reads from this device's storage as it draws (PLACE_STORES)
+     - the part's own builders, as sessionMemo holds its readers: no two parts share one, so they name the part too
+   test/desk-tap.mjs reads the builders' own code for every global they reach and refuses one that is neither here nor followed by a render() that always runs;
+   its header says what it cannot see.
+   window.SALT_NO_KEEP is the suite's way of drawing every tap afresh, to hold the two against each other. */
+let RENDER_SEQ=0,WIDTH_AT=0;
+const PLACE_KEPT={},PLACE_STORES=['salt-analysis-correction-dismissed-v1','saltVaultPending','salt-plan-v1'];   /* a place to {key, vp: its part's box, at: 0 being built, 1 in the page, 2 its draw pass done} */
+try{let w=window.innerWidth;window.addEventListener('resize',()=>{if(window.innerWidth!==w){w=window.innerWidth;WIDTH_AT++;}});}catch(e){}
+function drawnKey(part){
+  const k=window.SALT_NO_KEEP?null:inputKey();if(k===null)return null;
+  const held=PLACE_STORES.map(x=>{try{return localStorage.getItem(x);}catch(e){return null;}});
+  return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);
+}
+function placeStands(view){
+  const was=PLACE_KEPT[view],el=document.getElementById('sec-'+view);
+  if(!was||!was.at||!el||was.vp.parentNode!==el)return false;   /* pxRedraw writes over the box itself */
+  const now=drawnKey(partOf(view));
+  return !!now&&now.every((x,i)=>x===was.key[i]);
+}
+/* the place this stands in is drawn again on its next tap: a chart of it was let go or could not be drawn, or its part was drawn again in place */
+function placeOld(el){const at=el&&el.closest&&el.closest('.sec');if(at)delete PLACE_KEPT[at.id.slice(4)];}
+/* the draw pass is done; with the chart library still on its way, once it has come while the place shows */
+function placeDrawn(view,rec){if(!rec)return;if(chartWait)ensureChart(()=>{if(curTab===view)rec.at=2;});else rec.at=2;}
+/* A tap on a place that stands. The part's own loads run as they do after any draw; a draw pass that was cancelled when the place was left is
+   run now; and the rail is counted, since the count of the place left behind may have been cancelled by this tap. All of it after the paint. */
+function placeBack(view){
+  const rec=PLACE_KEPT[view],part=partOf(view),gen=++LATE_GEN;
+  const steps=[rec.at<2?()=>placeDraw(view,part,rec):()=>{if(PART_LOAD[part])PART_LOAD[part]();},()=>stackTables(),()=>navCounts()];
+  if(lateOn())lateRun(gen,steps);else steps.forEach(f=>{try{f();}catch(e){try{console.error('placeBack: a step threw',e);}catch(_){}}});
+}
+function placeDraw(view,part,rec){if(!rec.vp.isConnected)return;RENDER_MEMO={};try{drawPass(part,rec.vp);}finally{RENDER_MEMO=null;}placeDrawn(view,rec);}
 /* Night and Tide are gone, so a cache that held what a look drew is keyed by the scheme in force: the body's held one
    (dark, until K12) or the device's */
 function deskScheme(){const t=document.body&&document.body.getAttribute('data-theme');if(t)return t;try{return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){return 'light';}}
@@ -27852,13 +27914,15 @@ function renderNow(late){recompute();
     +`<div class="vpart" data-tab="${part}"></div>`;
   el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>switchTab(b.dataset.s);});
   const vp=el.querySelector('.vpart');
+  const key=drawnKey(part),rec=PLACE_KEPT[V.id]=key&&{key,vp,at:0};   /* S1: what this place is drawn at; a builder that throws leaves it at 0, never kept */
   renderPart(part,vp,late);
+  if(rec){rec.at=1;if(!late)placeDrawn(V.id,rec);}
   renderQueue();renderProvBar();if(!late)navCounts();
   phAgain();
   try{stackTables();}catch(e){}
   /* the ledger's columns, once measured, are set now, on the markup the draw pass will see (tables wrapped; a cheap read of what was kept), so they do not move after the paint */
   if(late&&part==='ledger'){try{ledFit(true);}catch(e){}}
-  if(late)lateRun(gen,[()=>{if(vp.isConnected){RENDER_MEMO={};try{drawPass(part,vp);}finally{RENDER_MEMO=null;}}},   /* the draw pass shares a memo of its own, as it did inside the render */
+  if(late)lateRun(gen,[()=>{if(vp.isConnected){RENDER_MEMO={};try{drawPass(part,vp);}finally{RENDER_MEMO=null;}placeDrawn(V.id,rec);}},   /* the draw pass shares a memo of its own, as it did inside the render */
     ()=>stackTables(),()=>navCounts()]);}   /* the charts, then a table the draw pass added, then the rail's count */
 /* ============ KEY MESSAGE vs DATABASE ============
    The desk had grown to 52% prose. Not one word of it was wasted when it was written,
@@ -27886,8 +27950,9 @@ function switchTab(s){
   phShut();   /* a way out of a phone's sheet leaves it */
   const view=VIEW_OF[s]||'today', V=VIEWS.find(v=>v.id===view);
   VIEW_PART[view]=(view!==s)?s:V.lead;
+  const stands=placeStands(view);   /* S1: read before anything on the page moves */
   curTab=view;document.body.setAttribute('data-sec',view);[...document.querySelectorAll('#tabs [data-s]')].forEach(t=>{const on=t.dataset.s===view;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
-  {const ti=document.getElementById('deskTitle');if(ti&&ti.textContent!==V.name)ti.textContent=V.name;}[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));render(true);
+  {const ti=document.getElementById('deskTitle');if(ti&&ti.textContent!==V.name)ti.textContent=V.name;}[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));if(stands)placeBack(view);else render(true);
   const addr=(VIEW_PART[view]===V.lead)?view:VIEW_PART[view];
   curAddr=addr;
   s=view;

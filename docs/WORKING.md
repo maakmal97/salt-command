@@ -369,6 +369,12 @@ Each of these stayed green, or read clean, through a real fault.
   the moment `switchTab` returns; `openMaster(master, { late: true })` opens one as the browser has it, and `lateFlush()`
   runs what a tap left. The Desk learns it is the cloud after the first render, which moves the key of every kept read:
   `warmSoon` reads the rail's count 400 ms after the last such read, so the first tap finds it kept.
+- **A tap on a place that stands draws nothing** (S1 of the speed plan, 25 Dec 2026): `switchTab` asks `placeStands`, and where every input is as it was
+  when the place was drawn (`drawnKey`) it shows the place again and leaves only the part's own loads and the rail's count for after the paint
+  (`placeBack`). A place holds the one part last shown in it. **Anything new a builder reads must either be followed by a `render()` that always runs, which
+  raises `RENDER_SEQ`, or stand in `drawnKey`**; `test/desk-tap.mjs` T8 reads the builders' code and refuses a global that is neither, by name; its
+  header lists what it cannot see (a write through another name, top-level code, the DOM, the clock), which go into the key by hand with a case in T3. A test that
+  taps a place twice and expects it drawn twice calls `render()`, or sets `window.SALT_NO_KEEP`, which draws every tap afresh.
 - **`evolution` sits in the middle of the master**, not at the end: `slice(0,
   indexOf("const evolution=["))` searches only the first third. Use `slice(0, evAt) +
   slice(stampAt)`.
