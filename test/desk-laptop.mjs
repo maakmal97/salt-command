@@ -47,7 +47,7 @@ export async function run({ ok, REPO }) {
       "L4 Today stands in two columns, what is due now in the first, the rest in the second, each list under its head: " + J(cols));
 
     const red = []; for (const p of PARTS) red.push(...[...show(p).querySelectorAll(".kpi.r")].map((k) => [T(k.querySelector(".amb-tile__delta")), k.classList.contains("calm")]));
-    ok(red.some((x) => x[1]) && red.some((x) => !x[1]) && red.every((x) => x[1] === /^(no|none|nothing|every lot)\b/i.test(x[0])), "L5 a tile whose word says none is plain, and one with something lost keeps its tone: " + J(red.slice(0, 12)));
+    ok(red.some((x) => x[1]) && red.some((x) => !x[1]) && red.every((x) => x[1] === /^(no|none|nothing|every lot|all lots)\b/i.test(x[0])), "L5 a tile whose word says none is plain, and one with something lost keeps its tone: " + J(red.slice(0, 12)));
 
     wide(false); w.eval("window.__n=0;deskTidy=()=>{window.__n++;}"); const tidied = PARTS.filter((p) => show(p).querySelector("[data-wide], [data-more], .tdcols, .calm")); tidied.push(...Array(w.eval("window.__n")).fill("called"));
     ok(!tidied.length, "L6 a phone's page is never tidied: " + J(tidied));

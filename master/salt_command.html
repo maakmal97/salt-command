@@ -27653,7 +27653,7 @@ function wideFold(tab,head,body){const k=tab+'|'+PROD+'|'+head.firstChild.textCo
   d.addEventListener('toggle',()=>{if(d.open)wideOpen.add(k);else wideOpen.delete(k);});return d;}
 function deskTidy(tab,el){
   /* a tile in the loss tone with nothing lost in it ("none owed back") is plain */
-  el.querySelectorAll('.kpi.r').forEach(k=>{const n=k.querySelector('.amb-tile__delta');if(n&&/^(no|none|nothing|every lot)\b/i.test(n.textContent.trim()))k.classList.add('calm');});
+  el.querySelectorAll('.kpi.r').forEach(k=>{const n=k.querySelector('.amb-tile__delta');if(n&&/^(no|none|nothing|every lot|all lots)\b/i.test(n.textContent.trim()))k.classList.add('calm');});
   el.querySelectorAll('.prodsw > [aria-pressed="false"] > .pv').forEach(v=>{const w=v.textContent;if(/ on hand$/.test(w)){v.parentNode.setAttribute('aria-label',v.previousElementSibling.textContent.trim()+', '+w);v.textContent=w.replace(/( unit)? on hand$/,'');}});
   /* the pressed book is named by the row above, so its heading is a reader's alone unless it says more */
   el.querySelectorAll('.prodsw + .prodblock > .prodhd').forEach(h=>{if(!h.querySelector('.amb-section__note'))h.classList.add('sr-only');});
