@@ -5,8 +5,6 @@
   .desk .prodsw { flex-wrap: nowrap; gap: 0; }
   .desk .prodsw > .amb-segment__opt { flex: 0 1 auto; white-space: nowrap; padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
   .desk .prodsw > .amb-segment__opt > .amb-chip { padding-inline: 0; background: none; border-color: transparent; color: inherit; font-size: inherit; }
-  /* the pressed book is named by the row above, so its heading is a reader's alone unless it says more */
-  .desk .prodsw + .prodblock > .prodhd:not(:has(> .amb-section__note)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* a tile's word is plain ink; the loss tone alone is kept, and only where there is something in it (deskTidy) */
   .desk .amb-tile > .amb-tile__delta { font-weight: 400; }
   .desk .amb-tile:not(.r) > .amb-tile__delta, .desk .kpi.calm > .amb-tile__delta { color: var(--amb-ink-2); }
@@ -19,7 +17,11 @@
 }
 /* under 1340px the pressed book alone shows its figure; the others keep theirs for a reader */
 @container amb (min-width: 960px) and (max-width: 1339.98px) {
-  .desk .prodsw > .amb-segment__opt[aria-pressed="false"] > .pv { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .desk .prodsw > [aria-pressed="false"] > .pv { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container amb (min-width: 960px) and (max-width: 1079.98px) {
+  .desk .prodsw > .amb-segment__opt { padding-inline: var(--amb-space-2); }
+  .desk .prodsw > .amb-segment__opt, .desk .prodsw > .amb-segment__opt > .amb-chip { gap: var(--amb-space-1); }
 }
 /* what is due now stands beside the week and the watch */
 @container amb (min-width: 1080px) {

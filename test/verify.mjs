@@ -14264,7 +14264,7 @@ await (async () => {
     const ids25 = rd25("PROD_IDS");
     const look = (p) => rd25("(function(){switchTab('" + p + "');var s=document.querySelector('.sec.on'),w=s.querySelector('.prodsw');"
       + "return {blocks:[].map.call(s.querySelectorAll('.prodblock'),function(b){return b.dataset.prod;}),"
-      + "sw:w?[].map.call(w.querySelectorAll('button'),function(b){return {p:b.dataset.show,live:b.classList.contains('live'),pressed:b.getAttribute('aria-pressed'),fig:(b.querySelector('.pv')||{}).textContent||''};}):[],"
+      + "sw:w?[].map.call(w.querySelectorAll('button'),function(b){return {p:b.dataset.show,live:b.classList.contains('live'),pressed:b.getAttribute('aria-pressed'),fig:(b.querySelector('.pv')||{}).textContent||'',aria:b.getAttribute('aria-label')||''};}):[],"
       + "before:w?!!(w.compareDocumentPosition(s.querySelector('.prodblock'))&Node.DOCUMENT_POSITION_FOLLOWING):false,conso:s.querySelectorAll('.conso').length,prod:PROD};})()");
     w25.eval("setProdView('salt');");
     const pages = ["receivables", "financials", "inventory", "sourcing", "pricing", "analysis"];
@@ -14280,7 +14280,9 @@ await (async () => {
     const revs = rd25("PROD_IDS.map(function(p){return fmt0(prodSummary(p).rev);})");
     ok(JSON.stringify(seen.receivables.sw.map((b) => b.fig)) === JSON.stringify(revs), "each button carries its product's revenue, the summary that stays in view: " + JSON.stringify(seen.receivables.sw.map((b) => b.fig)));
     const units25 = rd25("PROD_IDS.map(function(p){var k=PROD;PROD=p;recompute();var u=units(currentStock)+' on hand';PROD=k;recompute();return u;})");
-    ok(JSON.stringify(seen.inventory.sw.map((b) => b.fig)) === JSON.stringify(units25), "On hand's buttons carry what each product has on hand instead: " + JSON.stringify(seen.inventory.sw.map((b) => b.fig)));
+    /* 26 Dec 2026 (docs/POLISH.md, D1): the pressed one says it whole; the others show the figure on one row and say the rest to a reader */
+    const short25 = units25.map((u, i) => (seen.inventory.sw[i] && seen.inventory.sw[i].live ? u : u.replace(/( unit)? on hand$/, "")));
+    ok(JSON.stringify(seen.inventory.sw.map((b) => b.fig)) === JSON.stringify(short25) && seen.inventory.sw.every((b, i) => b.live || b.aria.endsWith(", " + units25[i])), "On hand's buttons carry what each product has on hand instead: " + JSON.stringify(seen.inventory.sw.map((b) => b.fig)));
     ok(seen.receivables.conso > 0 && seen.financials.conso > 0, "the both-books summary still leads Receivables and Financials");
     const other = ids25.find((p) => p !== "salt");
     w25.eval("switchTab('inventory');document.querySelector('.sec.on .prodsw button[data-show=\"" + other + "\"]').click();");

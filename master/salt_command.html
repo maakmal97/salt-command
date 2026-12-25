@@ -5398,8 +5398,6 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .desk .prodsw { flex-wrap: nowrap; gap: 0; }
   .desk .prodsw > .amb-segment__opt { flex: 0 1 auto; white-space: nowrap; padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
   .desk .prodsw > .amb-segment__opt > .amb-chip { padding-inline: 0; background: none; border-color: transparent; color: inherit; font-size: inherit; }
-  /* the pressed book is named by the row above, so its heading is a reader's alone unless it says more */
-  .desk .prodsw + .prodblock > .prodhd:not(:has(> .amb-section__note)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* a tile's word is plain ink; the loss tone alone is kept, and only where there is something in it (deskTidy) */
   .desk .amb-tile > .amb-tile__delta { font-weight: 400; }
   .desk .amb-tile:not(.r) > .amb-tile__delta, .desk .kpi.calm > .amb-tile__delta { color: var(--amb-ink-2); }
@@ -5412,7 +5410,11 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 }
 /* under 1340px the pressed book alone shows its figure; the others keep theirs for a reader */
 @container amb (min-width: 960px) and (max-width: 1339.98px) {
-  .desk .prodsw > .amb-segment__opt[aria-pressed="false"] > .pv { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .desk .prodsw > [aria-pressed="false"] > .pv { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container amb (min-width: 960px) and (max-width: 1079.98px) {
+  .desk .prodsw > .amb-segment__opt { padding-inline: var(--amb-space-2); }
+  .desk .prodsw > .amb-segment__opt, .desk .prodsw > .amb-segment__opt > .amb-chip { gap: var(--amb-space-1); }
 }
 /* what is due now stands beside the week and the watch */
 @container amb (min-width: 1080px) {
@@ -27644,7 +27646,7 @@ function stripMethod(el){
 const wideOpen=new Set(),WIDE_FOLDS='#mkCard,#mkReading,#mkScore,#pbCard',WIDE_ROWS=8;
 function wideFold(tab,head,body){const k=tab+'|'+PROD+'|'+head.firstChild.textContent.trim(),q=head.querySelector('.sub'),d=document.createElement('details');
   d.className='obsec amb-disclose amb-disclose--fold';d.open=wideOpen.has(k);d.dataset.wide=k;
-  d.innerHTML='<summary class="amb-disclose__head"><h3 class="amb-disclose__title"></h3><span class="amb-disclose__line q"></span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>';
+  d.innerHTML='<summary class="amb-disclose__head"><h3 class="amb-disclose__title"></h3> <span class="amb-disclose__line q"></span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>';
   if(q){d.querySelector('.q').innerHTML=q.innerHTML;q.remove();}
   d.querySelector('h3').textContent=head.textContent.trim();
   head.replaceWith(d);body.forEach(n=>d.appendChild(n));
@@ -27653,6 +27655,8 @@ function deskTidy(tab,el){
   /* a tile in the loss tone with nothing lost in it ("none owed back") is plain */
   el.querySelectorAll('.kpi.r').forEach(k=>{const n=k.querySelector('.amb-tile__delta');if(n&&/^(no|none|nothing|every lot)\b/i.test(n.textContent.trim()))k.classList.add('calm');});
   el.querySelectorAll('.prodsw > [aria-pressed="false"] > .pv').forEach(v=>{const w=v.textContent;if(/ on hand$/.test(w)){v.parentNode.setAttribute('aria-label',v.previousElementSibling.textContent.trim()+', '+w);v.textContent=w.replace(/( unit)? on hand$/,'');}});
+  /* the pressed book is named by the row above, so its heading is a reader's alone unless it says more */
+  el.querySelectorAll('.prodsw + .prodblock > .prodhd').forEach(h=>{if(!h.querySelector('.amb-section__note'))h.classList.add('sr-only');});
   if(tab==='today'){const h=[...el.querySelectorAll(':scope > .sevh')];
     if(h.length>1){const g=document.createElement('div'),end=h.map(x=>[x].concat(x.nextElementSibling&&x.nextElementSibling.matches('.acts')?[x.nextElementSibling]:[]));
       g.className='tdcols';h[0].before(g);[end.slice(0,1),end.slice(1)].forEach(c=>{const s=document.createElement('div');c.flat().forEach(n=>s.appendChild(n));g.appendChild(s);});}}
