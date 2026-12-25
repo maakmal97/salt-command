@@ -31,8 +31,8 @@ export async function run({ ok, pageWork }) {
     ok(opened && d.getElementById("makerChatOpen").getAttribute("data-key") === "abcd-efgh", "the row opens the account, and Message opens their thread");
     /* 3 */
     const css = SITE_CSS.replace(/\s+/g, " ");
-    ok(/@container amb \(min-width: 960px\) \{ \.aback \{ display: none; \} \}/.test(css) && /@container amb \(max-width: 959px\) \{ #oAccts\.open \.afind, #oAccts\.open #rlist,[^}]*display: none; \}/.test(css)
-      && /#oAccts:not\(\.open\) #aside[^}]*display: none/.test(css) && !/column-count/.test(css.split("Customers (Salt Admin)")[1] || ""),
-      "from 960px an open account stands beside the list with no way back; narrower it takes the list's place, which the way back returns; the layer keeps no columns of its own");
+    ok(/@container amb \(min-width: 960px\) \{ \.aback \{ display: none; \} \}/.test(css) && /@container amb \(max-width: 719\.98px\) \{ #oAccts\.open \.afind, #oAccts\.open #rlist,[^}]*display: none; \}/.test(css)
+      && /@media \(max-height: 639\.98px\) and \(min-width: 720px\) and \(max-width: 959\.98px\) \{ #oAccts\.open \.afind, #oAccts\.open #rlist,[^}]*display: none; \}/.test(css) && (css.match(/#oAccts:not\(\.open\) #aside[^}]*display: none/g) || []).length === 2 && !/column-count/.test(css.split("Customers (Salt Admin)")[1] || ""),
+      "an open account stands beside the list from 720px, with no way back from 960px; on a phone, upright or sideways, it takes the list's place, which the way back returns; the layer keeps no columns of its own");
   } finally { p.w.close(); }
 }

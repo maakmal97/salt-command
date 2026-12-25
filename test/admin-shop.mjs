@@ -114,7 +114,7 @@ export async function run({ ok, pageWork }) {
     const rowsP = plist ? [...plist.querySelectorAll(".amb-settings__list > li > .amb-setting")] : [];
     const x = byAct(pts, "points.remove", "A2");
     ok(!!plist && !pts.querySelector("table") && JSON.stringify(rowsP.map((r) => t(r.querySelector("[data-point]")) + " " + t(r.querySelector(".apoints-place")))) === JSON.stringify(["A2 3.11111, 101.22222", "B7 3.07381, 101.51846"])
-      && t(p.d.getElementById("makerPointsStatus")) === "Ready to collect asks which one." && p.d.getElementById("makerPointsTitle").classList.contains("amb-section"),
+      && t(p.d.getElementById("makerPointsStatus")) === "Ready to collect asks which one." && p.d.getElementById("makerPointsTitle").matches("h2.amb-vh"),   /* the page's own head names it, so its heading is a reader's */
       "the points are a list under a heading, a code and its place a row, a grey line under it: " + rowsP.map(t).join(" | "));
     ok(!!x && x.getAttribute("aria-label") === "Remove point A2" && t(x) === "" && !!x.querySelector("svg") && x.classList.contains("amb-circle"), "each row's remove is a cross, named by its point");
     /* P3.2 */
@@ -134,8 +134,8 @@ export async function run({ ok, pageWork }) {
       "New point is Code and Place fields and Add point, and Save the points the one filled pill");
     /* P3.4: Help, read only, a list under a heading */
     const help = p.d.getElementById("mHelp");
-    ok(!!help && p.d.getElementById("mHelpH").classList.contains("amb-section") && /* the list is Ambient's own settings group, its rows disclosure rows */ help.querySelectorAll(":scope > .amb-settings > .amb-settings__list > li > details.amb-disclose").length === 4 && !!help.querySelector(":scope > .amb-settings > .amb-settings__foot"),
-      "Help is a list of its four answers under a heading, one grey line under it");
+    ok(!!help && p.d.getElementById("mHelpH").matches("h2.amb-vh") && /* the list is Ambient's own settings group, its rows disclosure rows */ help.querySelectorAll(":scope > .amb-settings > .amb-settings__list > li > details.amb-disclose").length === 4 && !!help.querySelector(":scope > .amb-settings > .amb-settings__foot"),
+      "Help is a list of its four answers named by its page's head, one grey line under it");
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 
   /* P4: the notice, two lines up */
@@ -260,12 +260,13 @@ export async function run({ ok, pageWork }) {
     await tb.tap("nav.shop"); await tb.tap("part.shop.hours");
     const strip = tb.d.querySelector('.aparts[data-place="shop"]'), tabs = strip ? [...strip.querySelectorAll("button")] : [];
     /* Settings' seven parts slide on one row in the place's head (div.amb-head) and never wrap; they wrapped inside a stack until then */
-    ok(!!strip && strip.classList.contains("amb-segment") && strip.classList.contains("amb-segment--slide") && !strip.classList.contains("amb-segment--wrap") && strip.parentElement.classList.contains("amb-head") && tabs.length === 8 && tabs.every((b) => b.classList.contains("amb-segment__opt") && !/salt-/.test(b.className))
-      && JSON.stringify(tabs.map((b) => t(b) + ":" + b.getAttribute("aria-pressed"))) === JSON.stringify(["Hours:true", "Market:false", "Calendar:false", "Notice:false", "Group orders:false", "Pricing:false", "Practice:false", "This device:false"]),   /* Pricing came from Record */
-      "Shop's eight parts (Market since 11 Nov 2026, Calendar since 13 Nov 2026, Group orders since 18 Nov 2026, Pricing since 06 Dec 2026) are Ambient's sliding Segment in the head, never wrapping, Hours pressed: " + tabs.map((b) => t(b) + ":" + b.getAttribute("aria-pressed")).join());
+    const names = () => tabs.map((b) => b.firstChild.textContent + ":" + b.hasAttribute("aria-current")), rest = ["Collection points:false", "What customers see:false", "Notice:false", "Their help:false", "Market:false", "Calendar:false", "Group orders:false", "Pricing:false", "This device:false", "Practice:false"];
+    ok(!!strip && strip.id === "shopList" && strip.hidden && tabs.length === 11 && tabs.every((b) => b.matches("ul.amb-settings__list > li > button.amb-setting") && !/salt-/.test(b.className))
+      && JSON.stringify(names()) === JSON.stringify(["Shop hours:true"].concat(rest)),
+      "Settings' eleven parts are the rows of its list (26 Dec 2026), which gives way to the part open, Shop hours the one marked: " + tabs.map((b) => t(b) + ":" + b.getAttribute("aria-pressed")).join());
     await tb.tap("part.shop.notice"); await tb.tap("nav.needs"); await tb.tap("nav.shop");
-    ok(JSON.stringify([...strip.querySelectorAll("button")].map((b) => b.getAttribute("aria-pressed"))) === JSON.stringify(["true", "false", "false", "false", "false", "false", "false", "false"]), "coming back to Shop opens Hours and presses it, the page pressing what Ambient's script does not");
-    ok(["makerPointsTitle", "mHelpH"].every((id) => tb.d.getElementById(id).classList.contains("amb-section")), "Collection points and Help head their sections as every section does");
+    ok(!strip.hidden && names().every((x) => /:false$/.test(x)), "coming back to Settings opens its list, no row marked");
+    ok(["makerPointsTitle", "mHelpH"].every((id) => tb.d.getElementById(id).matches("h2.amb-vh")), "Collection points and Help are named by their page's own head, their headings kept for a reader");
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { tb.w.close(); }
   /* neither page draws a Look row */
   const cust = landingPage("0000-0000", "n", null, null);

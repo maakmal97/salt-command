@@ -98,8 +98,8 @@
  {
   "name": "page: the orders section hides Open",
   "file": "stmt/page.js",
-  "find": "<div id=\"oSplit\" class=\"amb-split amb-split--panes\" data-in=\"orders.todo orders.open orders.done orders.ended\"",
-  "replace": "<div id=\"oSplit\" class=\"amb-split amb-split--panes\" data-in=\"orders.todo orders.done orders.ended\""
+  "find": "amb-split--alone\" data-in=\"orders.todo orders.open orders.done orders.ended\"",
+  "replace": "amb-split--alone\" data-in=\"orders.todo orders.done orders.ended\""
  },
  {
   "name": "closeAt: offered with nothing out",

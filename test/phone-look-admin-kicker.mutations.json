@@ -26,7 +26,7 @@
  {
   "name": "K3 the status row is drawn on a phone",
   "file": "stmt/statement-css.js",
-  "find": ".adm .amb-place:not(#oOrders) > .amb-head > .amb-status, ",
+  "find": ".adm .amb-place > .amb-head > .amb-status { display: none; }",
   "replace": ""
  },
  {
@@ -61,9 +61,9 @@
  },
  {
   "name": "K3 Orders loses Ledger and Approve on a phone",
-  "file": "stmt/statement-css.js",
-  "find": ".adm #oOrders > .amb-head > .amb-status > :not(.amb-status__end) { display: none; }",
-  "replace": ".adm #oOrders > .amb-head > .amb-status { display: none; }"
+  "file": "stmt/owner.js",
+  "find": "  function ordActsPut(){",
+  "replace": "  function ordActsPut(){ return;"
  },
  {
   "name": "K1 the kicker's live word is never written",

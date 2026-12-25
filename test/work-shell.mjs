@@ -95,6 +95,6 @@ export async function run({ ok }) {
     await again();
     D.querySelector("#oCustomers > .amb-head [data-barhours]").click(); await wait();
     const cur = D.querySelector('button[data-m][aria-current="page"]'), hours = D.querySelector('.aparts[data-place="shop"] [data-part="hours"]');
-    ok(!!cur && cur.getAttribute("data-m") === "shop" && hours.getAttribute("aria-pressed") === "true", "and a tap on Customers' state goes to Shop hours: " + (cur && cur.getAttribute("data-m")));
+    ok(!!cur && cur.getAttribute("data-m") === "shop" && hours.getAttribute("aria-current") === "true", "and a tap on Customers' state goes to Shop hours: " + (cur && cur.getAttribute("data-m")));
   } finally { dom.window.close(); process.off("unhandledRejection", swallow); }
 }

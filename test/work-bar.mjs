@@ -26,9 +26,9 @@ export async function run({ ok, pageWork }) {
   const dom0 = new JSDOM(owner), d0 = dom0.window.document;
   /* T1 */
   /* Settings' parts slide on one row like the others, none wraps; the filters left the navigation and are pull-down menus, never a row of pills or tabs */
-  const strips = ["orders", "customers", "shop"].map((p) => d0.querySelector('#roster .aparts[data-place="' + p + '"]'));
+  const strips = ["orders", "customers", "vendors"].map((p) => d0.querySelector('#roster .aparts[data-place="' + p + '"]'));
   ok(strips.every((s) => s && s.classList.contains("amb-segment") && s.classList.contains("amb-segment--tabs") && s.classList.contains("amb-segment--slide") && !s.classList.contains("amb-segment--wrap")),
-    "the parts of Orders, Customers and Settings (Record is retired, 06 Dec 2026, Vendors part 8) each ask to be tabs and slide on one row, none wrapping, Settings' too: " + JSON.stringify(strips.map((s) => s && s.className)));
+    "the parts of Orders, Customers and Vendors each ask to be tabs and slide on one row, none wrapping (Settings is a list since 26 Dec 2026): " + JSON.stringify(strips.map((s) => s && s.className)));
   const filters = [d0.getElementById("nKinds"), d0.getElementById("afil")];
   ok(filters.every((f) => f && f.classList.contains("amb-filter__menu") && !f.classList.contains("amb-segment") && !f.classList.contains("amb-segment--tabs") && !f.classList.contains("amb-segment--wrap") && !f.closest(".aparts")),
     "Needs you's kinds and Customers' filters are pull-down menus, neither tabs nor a row of pills, so the two never look alike: " + JSON.stringify(filters.map((f) => f && f.className)));
@@ -66,9 +66,9 @@ export async function run({ ok, pageWork }) {
     "Orders has no More list: its parts are the four stages, and no row stands for Payments, Group or Ledger");
   const sp = [...d0.querySelectorAll('.aparts[data-place="shop"] [data-part]')].map((b) => b.getAttribute("data-part"));
   const pools = d0.getElementById("makerPools");
-  ok(sp.join() === "hours,market,calendar,notice,group,pricing,practice,device" && !!pools && pools.closest("[data-in]").getAttribute("data-in") === "shop.group" && !!pools.closest("#oShop") && !pools.closest("#oOrders")
-    && d0.querySelector('.aparts[data-place="shop"] [data-part="group"]').textContent === "Group orders",
-    "Group orders is a part of Settings, between Notice and Pricing (Pricing came from Record on 06 Dec 2026), and its section stands there: " + sp.join());
+  ok(sp.join() === "hours,points,seen,notice,help,market,calendar,group,pricing,device,practice" && !!pools && pools.closest("[data-in]").getAttribute("data-in") === "shop.group" && !!pools.closest("#oShop") && !pools.closest("#oOrders")
+    && d0.querySelector('.aparts[data-place="shop"] [data-part="group"]').firstChild.textContent === "Group orders",
+    "Group orders is a part of Settings, a row of its list between Calendar and Pricing, and its section stands there: " + sp.join());
   ok(!!d0.querySelector('#oOrders section[data-in="orders.payments"] #makerClaims') && !!d0.querySelector('#oOrders #oLedger[data-in="orders.ledger"]'),
     "Payments they sent and the Ledger check keep their parts under Orders, each at its address");
   dom0.window.close();
@@ -95,8 +95,8 @@ export async function run({ ok, pageWork }) {
   ok(css.includes(".adm:has(.aplace) .amb-split--panes .amb-section { padding-inline: 0; } .adm:has(.aplace) .amb-split--panes .amb-list { margin-inline: 0; }"), "a heading and a list in a pane start on the pane's edge");
   ok(css.includes(":is(.amb-field, .amb-form, .amb-settings, .amb-pill:not(.amb-pill--sm)) { max-width: 36rem; justify-self: start; }"), "a form on a part with no panes keeps one measure");
   /* there is no + and no room is kept over a title: the owner's page draws no app bar, and the title's hero keeps no room on its right for a circle either */
-  ok(!d0.querySelector("#roster > .amb-appbar") && !d0.querySelector("#roster .amb-circle") && /\.amb-hero--title \{ padding-top: [^;}]*; padding-bottom: [^;}]*; \}/.test(css),
-    "his page has no + to keep room for: no app bar, no circle, and the title's hero pads its top and foot alone, so every place's title stands where the others' do");
+  ok(!d0.querySelector("#roster > .amb-appbar") && !d0.querySelector("#roster .amb-circle:not([data-act='shop.back'])") && /\.amb-hero--title \{ padding-top: [^;}]*; padding-bottom: [^;}]*; \}/.test(css),
+    "his page has no + to keep room for: no app bar, no circle but Settings' way back, and the title's hero pads its top and foot alone, so every place's title stands where the others' do");
   ok(css.includes("#acct.amb-stack { padding-inline: 0; }"), "the Counter's Account stands on its bar's edges, as Home's columns do");
   /* T5 to T7, the page running */
   const swallow = () => {};
@@ -146,7 +146,7 @@ export async function run({ ok, pageWork }) {
       "Group orders opens under Settings and reads its pools: " + JSON.stringify([cur(), sec.hidden, D.querySelectorAll("#makerPools .maker-card").length, p.w.location.hash]));
     await p.click(byAct(D, "nav.needs"));
     p.w.location.hash = "#orders/group"; p.w.dispatchEvent(new p.w.Event("hashchange")); await p.work.quiet();
-    ok(cur() === "shop" && !sec.hidden && D.querySelector('.aparts[data-place="shop"] [data-part="group"]').getAttribute("aria-pressed") === "true", "its old address under Orders lands there: " + cur());
+    ok(cur() === "shop" && !sec.hidden && D.querySelector('.aparts[data-place="shop"] [data-part="group"]').getAttribute("aria-current") === "true", "its old address under Orders lands there: " + cur());
     p.w.location.hash = "#orders/payments"; p.w.dispatchEvent(new p.w.Event("hashchange")); await p.work.quiet();
     ok(cur() === "orders" && !D.querySelector('section[data-in="orders.payments"]').hidden && D.getElementById("oSplit").hidden, "and Payments they sent still opens at its address, as Needs you's cards and his alerts open it: " + cur());
   } finally { p.w.close(); }

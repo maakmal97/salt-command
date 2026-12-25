@@ -50,7 +50,7 @@ export async function run({ ok, pageWork }) {
     /* 2 */
     const order = (sev) => [...d.querySelectorAll('#rlist section[data-sev="' + sev + '"] [data-u]')].map((c) => t(c.querySelector(".acode")));
     ok(J(order("now")) === J(["CX1-ZED", "CX5-ZED", "CX2-ZED", "CX3-ZED", "CX4-ZED"]) && J(order("soon")) === J(["CX6-ZED", "CX7-ZED"]) && J(order("watch")) === J(["Practice account, open"])
-      && J([...d.querySelectorAll("#rlist section > h2.amb-section")].map(t)) === J(["To do", "Pending", "FYI"]) && [...d.querySelectorAll("#rlist section")].every((s) => s.querySelectorAll(":scope > ul.amb-list").length === 1),
+      && J([...d.querySelectorAll("#rlist section > h2.amb-section")].map((h) => t(h.firstChild) + " " + t(h.querySelector(".amb-section__note")))) === J(["To do 5", "Pending 2", "FYI 1"]) && [...d.querySelectorAll("#rlist section")].every((s) => s.querySelectorAll(":scope > ul.amb-list").length === 1),
       "To do holds owed past term, the refund, no account, locked and not sent, the largest sum first; Pending owed within term and not opened; FYI the practice account, each group one list under its head: " + J([order("now"), order("soon"), order("watch")]));
     /* 3 */
     const sums = (code) => [...card(code).querySelectorAll(".amb-row__sub span")].filter((x) => /^\d/.test(t(x)));
@@ -91,9 +91,9 @@ export async function run({ ok, pageWork }) {
       ok(f("all").getAttribute("aria-disabled") !== "true" && f("locked").getAttribute("aria-disabled") === "true" && f("none").getAttribute("aria-disabled") === "true" && f("owes").getAttribute("aria-disabled") !== "true" && !f("locked").hidden, "a filter with no account in its state is dimmed and cannot be chosen"); }
     finally { q.w.close(); }
     /* 7 */
-    const lead = d.getElementById("alead");
-    ok(!lead.hidden && lead.classList.contains("amb-notice") && t(lead) === "400 is owed to you, 100 of it late; 25 owed back; 2 accounts await a sign-in."
-      && J([...lead.querySelectorAll("b")].map(t)) === J(["400", "25", "2 accounts"]) && t(lead).split(/[.] /).length === 1 && t(lead).split(" ").length <= 20,
+    const lead = d.getElementById("mFoot");
+    ok(!!lead && lead.classList.contains("amb-lede__say") && !!lead.closest(".amb-lede") && [...lead.children].map((x) => x.textContent).join("") === "400 is owed to you, 100 of it late; 25 owed back; 2 accounts await a sign-in."
+      && t(lead.querySelector(".amb-lede__figure")) === "400" && t(lead).split(/[.] /).length === 1 && t(lead).split(" ").length <= 20,
       "an Insight leads in one sentence: owed and late, what he owes back, the sign-ins waiting: " + t(lead));
     /* 8 (partner-six item 2): the Desk's partners, off the catalog the owed read makes; the word closes the row's second line after the sum */
     const sub = (code) => t(card(code).querySelector(".amb-row__sub")), partnered = () => rows().filter((c) => /Partner/.test(t(c.querySelector(".amb-row__sub")))).map((c) => t(c.querySelector(".acode")));

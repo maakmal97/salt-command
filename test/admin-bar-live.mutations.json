@@ -38,8 +38,8 @@
  {
   "name": "Approve is hidden on every place but Needs you's",
   "file": "stmt/page.js",
-  "find": "<button type=\"button\" class=\"amb-pill amb-pill--quiet\"' + (o.live ? ' id=\"aApprove\"' : \"\") + ' data-approve data-act=\"bar.approve\">Approve",
-  "replace": "<button type=\"button\" class=\"amb-pill amb-pill--quiet\"' + (o.live ? ' id=\"aApprove\"' : \" hidden\") + ' data-approve data-act=\"bar.approve\">Approve"
+  "find": "(id ? ' id=\"aApprove\"' : \"\") +",
+  "replace": "(id ? ' id=\"aApprove\"' : \" hidden\") +"
  },
  {
   "name": "Approve is hidden again while nothing waits",

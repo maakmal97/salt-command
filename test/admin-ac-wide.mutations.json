@@ -2,19 +2,19 @@
  {
   "name": "the first order opens itself at any width",
   "file": "stmt/owner.js",
-  "find": "    if(!e) ordOpened=null;\n    if(split) split.classList.toggle('open', !!e);",
+  "find": "    if(!e) ordOpened=null;\n",
   "replace": "    if(!e&&placeNow==='orders'){ var first=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(x){ return ordInPart(x); })[0]; if(first){ e=first; ordOpened=first.id; } }\n    if(!e) ordOpened=null;\n    if(split) split.classList.toggle('open', !!e);"
  },
  {
   "name": "the queue keeps its place beside an open order",
   "file": "stmt/statement-css.js",
-  "find": "#oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, #makerClaims.open > .amb-stack:first-child",
-  "replace": "#makerClaims.open > .amb-stack:first-child"
+  "find": "@container amb (max-width: 719.98px) {\\n  #oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, ",
+  "replace": "@container amb (max-width: 719.98px) {\\n  "
  },
  {
   "name": "the split is not panes",
   "file": "stmt/page.js",
-  "find": "<div id=\"oSplit\" class=\"amb-split amb-split--panes\"",
+  "find": "<div id=\"oSplit\" class=\"amb-split amb-split--panes amb-split--alone\"",
   "replace": "<div id=\"oSplit\" class=\"amb-split\""
  },
  {

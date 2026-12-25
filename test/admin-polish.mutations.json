@@ -1,0 +1,56 @@
+[
+ {
+  "name": "A1 the lede draws no figure",
+  "file": "stmt/owner.js",
+  "find": "    if(m) box.appendChild(el('p','amb-lede__figure',m[1]));",
+  "replace": "    if(false) box.appendChild(el('p','amb-lede__figure',m[1]));"
+ },
+ {
+  "name": "A1 a part's name is read as a figure",
+  "file": "stmt/owner.js",
+  "find": "ledeSay(status,sayT,!!own||!list.length);",
+  "replace": "ledeSay(status,sayT,false);"
+ },
+ {
+  "name": "A2 a sale says its side",
+  "file": "stmt/owner.js",
+  "find": "if(e.lot) sub.appendChild(el('span','ordsub__side',",
+  "replace": "if(true) sub.appendChild(el('span','ordsub__side',"
+ },
+ {
+  "name": "A2 a party has no thumb",
+  "file": "stmt/owner.js",
+  "find": "open.appendChild(whoThumb(who)); ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);",
+  "replace": "ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);"
+ },
+ {
+  "name": "A3 the account's head names nobody",
+  "file": "stmt/owner.js",
+  "find": "return ordBack(B.to,B.word,B.act,v?v.title:'',",
+  "replace": "return ordBack(B.to,B.word,B.act,'',"
+ },
+ {
+  "name": "A3 a placed order's steps come first",
+  "file": "stmt/owner.js",
+  "find": "card.insertBefore(dec,(!lot&&order.status==='placed'&&card.querySelector(':scope > .ordsteps'))||card.querySelector(':scope > .obill'));",
+  "replace": "card.insertBefore(dec,card.querySelector(':scope > .obill'));"
+ },
+ {
+  "name": "A4 the list says nothing of the hours",
+  "file": "stmt/owner.js",
+  "find": "      set('hours',(st.open?",
+  "replace": "      set('hoursx',(st.open?"
+ },
+ {
+  "name": "A5 Approve is quiet at rest",
+  "file": "stmt/owner.js",
+  "find": "'amb-pill amb-pill--sm'+(pick==='r'?' amb-pill--quiet':'')",
+  "replace": "'amb-pill amb-pill--sm'+(pick!=='a'?' amb-pill--quiet':'')"
+ },
+ {
+  "name": "A6 the list never stands alone again",
+  "file": "stmt/owner.js",
+  "find": "if(sp) sp.classList.toggle('amb-split--alone', !a);",
+  "replace": "if(sp) sp.classList.remove('amb-split--alone');"
+ }
+]
