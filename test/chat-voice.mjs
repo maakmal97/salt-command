@@ -764,7 +764,7 @@ export async function run({ ok, pageWork }) {
         const lastRec = () => snd.recorders[snd.recorders.length - 1], row = () => d.querySelector('#pOrder [data-row="' + O.id + '"]'), pick = () => q(ref(), ".amb-compose__ref-play");
         const signIn = async (name) => { d.getElementById("un").value = name; d.getElementById("pw").value = pass;
           d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
-          if (!(await until(() => d.getElementById("outSheet").hidden && d.getElementById("gate").hidden && t(d.querySelector(".amb-status__text")).includes(name)))) throw new Error("the sign-in as " + name + " did not finish");
+          if (!(await until(() => d.getElementById("outSheet").hidden && d.getElementById("gate").hidden && t(d.querySelector('#aGlance [data-glance="who"]')).includes(name)))) throw new Error("the sign-in as " + name + " did not finish");
           await settle(); };
         const lapseNow = async () => { s.dead = true; d.dispatchEvent(new w.Event("visibilitychange")); await until(() => !d.getElementById("outSheet").hidden); await settle(); };
         const toOrder = async () => { d.querySelector('button[data-t="order"]').click(); await settle(); if (!scr()) { await until(() => row()); row().click(); } await until(() => scr() && mic()); await settle(); };

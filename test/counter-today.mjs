@@ -124,11 +124,10 @@ export async function run({ ok }) {
       "while it is closed the chip says Closed and its own span when it opens, the date and time past today, and the card says it can still be ordered: " + t(chC) + " | " + t(dC.getElementById("cWhen")));
     /* the card's sentence stands under a head of its own, Open or Closed in the notice's bold title, as his notice
        under it stands under Notice; "when we open" says what "then" never pointed to */
-    const headOf = (d) => { const n = d.getElementById("todayNote"), h = d.getElementById("todayHead"), l = d.getElementById("todayLine");
-      return !!n && !!h && !!l && h.parentNode === n && l.parentNode === n && n.firstElementChild === h && h.nextElementSibling === l && h.matches("span.amb-notice__title")
-        && n.parentNode === d.getElementById("bull").parentNode && n.nextElementSibling === d.getElementById("bull") ? t(h) : null; };
+    const headOf = (d) => { const n = d.getElementById("todayNote"), l = d.getElementById("todayLine");
+      return !!n && !!l && n.children.length === 1 && n.firstElementChild === l && n.nextElementSibling === d.getElementById("bull") && !d.querySelector("#todayNote .amb-notice__title") && !/^(Open|Closed)/.test(t(n)) ? t(d.getElementById("cKick")).split(/[ ,]/)[0] : null; };
     ok(headOf(dO) === "Open" && headOf(dC) === "Closed",
-      "the card's line stands under its own bold head, Open or Closed, the notice's title, first in the card: " + JSON.stringify([headOf(dO), headOf(dC)]));
+      "the card's line stands alone, first in the card, and Open or Closed is said over the title: " + JSON.stringify([headOf(dO), headOf(dC)]));
     const dS = await signed({ ok: true, open: false, nextChange: soon, nextOpen: soon });
     ok(t(dS.getElementById("cOpen")) === "Closed" && t(dS.getElementById("cWhen")) === whenOf("opens", soon) && SHAPE.test(t(dS.getElementById("cWhen"))),
       "closed and opening later today it says opens 08:00 in the same span: " + t(dS.getElementById("cWhen")));
@@ -144,19 +143,16 @@ export async function run({ ok }) {
     ok(dE.getElementById("today").hidden && !dEo.getElementById("today").hidden && dEo.getElementById("bull").hidden,
       "with the hours unread and no notice the card is not drawn, and the hours read draw it for its line alone: " + JSON.stringify([dE.getElementById("today").hidden, dEo.getElementById("today").hidden]));
     /* a phone keeps the time and does without "Signed in as" (Ambient's rule below 480px hides what is a status word); the username stays. jsdom lays nothing out, so the rule is read as served */
-    const who = dO.querySelector("#cHead .amb-status__text[data-wholine]");
-    ok(css.replace(/\s+/g, " ").includes("@container amb (max-width: 479.98px) { .amb-status .amb-status__word {") && !!who && who.children[1].classList.contains("amb-status__word") && /^Signed in as\s*$/.test(who.children[1].textContent)
-      && who.lastElementChild.hasAttribute("data-whoname") && !who.lastElementChild.classList.contains("amb-status__word") && who.lastElementChild.textContent === u && !wO.classList.contains("amb-status__word")
-      && who.children[0].matches("svg.amb-icon--sm") && !!who.children[0].querySelector("use[href='#amb-person']") && who.children.length === 3 && !who.querySelector("svg").closest(".amb-status__word"),
-      "a phone drops the word Signed in as, which is a status word Ambient hides under 480px, and keeps the person glyph, the username and the time, which are not: " + t(who));
+    ok(/@container amb [(]max-width: 959[.]98px[)] [{]\s*#cHead > [.]amb-status [{] display: none; [}]/.test(css) && !dO.getElementById("cHead").textContent.includes(u) && t(dO.getElementById("cKick")) === t(dO.getElementById("cOpen")) + " " + t(wO),
+      "under 960px the row is not drawn and its words, the time kept, are the one line over the title, which names no account: " + t(dO.getElementById("cKick")));
     /* View as them reads the hours too is Salt Admin's flow; here a customer's Log out forgets them: the chip and its time stand down with the account */
     dO.getElementById("lock").click(); dO.getElementById("lock").click();
     ok(await until(() => dO.getElementById("cOpen").hidden), "Log out lets the status row forget the last account's hours: " + t(dO.getElementById("cOpen")));
     ok(dO.getElementById("cWhen").hidden && t(dO.getElementById("cWhen")) === "" && t(dO.getElementById("cOpen")) === "", "the chip, and its time, are hidden and empty again after Log out");
     /* the hero is the title alone and the status row sits beside it under no app bar; a customer is shown no bare clock there */
-    ok(dO.querySelectorAll("#tabs > .amb-appbar").length === 0 && !!dO.querySelector("#tabs > .amb-screen > .amb-hero.amb-hero--title > #placeT") && dO.querySelectorAll("#tabs > .amb-screen > .amb-hero > *").length === 1
+    ok(dO.querySelectorAll("#tabs > .amb-appbar").length === 0 && !!dO.querySelector("#tabs > .amb-screen > .amb-hero.amb-hero--title > #placeT") && dO.querySelectorAll("#tabs > .amb-screen > .amb-hero > *").length === 2
       && !!dO.querySelector("#tabs > .amb-screen > #cHead.amb-head > .amb-status") && !dO.querySelector("#cHead [data-clock]") && !dO.querySelector("#today #cOpen"),
-      "the hero holds the title alone, no app bar stands over it, and the chip is the status row's, not the card's");
+      "the hero holds its one line and the title, no app bar stands over it, and the chip is the status row's, not the card's");
   } catch (e) { ok(false, "counter-today stopped on an error: " + (e && e.stack)); }
   finally { wins.forEach((w) => w.close()); }
 }

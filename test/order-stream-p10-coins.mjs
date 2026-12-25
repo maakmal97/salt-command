@@ -23,7 +23,7 @@ export async function run({ ok, pageWork }) {
     const lend = (f) => { const v = P.PVAR.rice; delete P.PVAR.rice; try { return f(); } finally { P.PVAR.rice = v; } };
     const lendAsync = async (f) => { const v = P.PVAR.rice; delete P.PVAR.rice; try { return await f(); } finally { P.PVAR.rice = v; } };
     const p = await lendAsync(() => K.open({ ok, pageWork, list, orders: [K.ord("o1", "placed", K.ago(2), { qty: 2.5, total: 250 }), K.done("o2", K.ago(3), { product: "gas", qty: 1, total: 20 })] })); pages.push(p);
-    const head = (shape) => [...p.d.querySelectorAll("#pPrices .pane > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
+    const head = (shape) => [...p.d.querySelectorAll("#pPrices .pane > .ptop > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
     const hs = head("Cube"), ho = head("Droplet");
     const cs = hs && hs.querySelector(".amb-thumb"), co = ho && ho.querySelector(".amb-thumb");
     ok(!!cs && cs.classList.contains("amb-thumb--mark") && cs.classList.contains("amb-thumb--ring") && cs.classList.contains("amb-thumb--md") && cs.classList.contains("amb-kind-1") && !!co && co.classList.contains("amb-kind-2"),
@@ -53,7 +53,7 @@ export async function run({ ok, pageWork }) {
     {
       const tl = K.LIST(); tl.products[0].supply = { light: "amber", by: K.kl(5) }; tl.products[1].supply = { light: "red", by: null };
       const q = await K.open({ ok, pageWork, list: tl }); pages.push(q);
-      const hq = (shape) => [...q.d.querySelectorAll("#pPrices .pane > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
+      const hq = (shape) => [...q.d.querySelectorAll("#pPrices .pane > .ptop > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
       const ca = hq("Cube").querySelector(".amb-chip"), cr = hq("Droplet").querySelector(".amb-chip");
       ok(ca.className === "amb-chip amb-chip--warn" && /Low on stock/.test(K.txt(ca)) && cr.className === "amb-chip" && /Pre-order/.test(K.txt(cr)),
         "10b Low on stock is the warning chip and Pre-order (red, 17 Dec 2026) the plain one: " + JSON.stringify([ca.className, cr.className]));

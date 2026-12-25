@@ -66,7 +66,7 @@ export async function run({ ok, pageWork }) {
     const A = await open({ toPay: 46 }), g = A.d.getElementById("aGlance"), owed = g && g.querySelector('[data-glance="owed"]');
     const home = t(A.d.querySelector("#payHead .amb-lede__figure")); /* the figure is Ambient's lede (amb-lede, its label and figure), where a stat tile stood */
     const o = { first: A.d.getElementById("acct").firstElementChild === g, firstItem: g && g.querySelector("li").firstElementChild === owed, label: t(owed && owed.querySelector(".amb-setting__name")),
-      value: fig(owed), home, due: !!owed && !!owed.querySelector(".amb-setting__value.amb-neg"), note: t(owed && owed.querySelector(".amb-muted")),
+      value: fig(owed), home, due: !!owed && !!owed.querySelector(".amb-setting__value.amb-neg"), note: t(owed && owed.querySelector(".amb-setting__sub")),
       href: owed ? owed.getAttribute("href") : "", recipe: !!g && g.classList.contains("amb-settings") };
     ok(o.first && o.firstItem && o.recipe && o.label === "To pay now" && o.value === "46.00" && o.value === home && o.due && /^Pay by /.test(o.note) && o.href === "#o=o-owe",
       "the glance heads Account, To pay now first at the very figure Home's tile shows, in ember, with when it is due and a link to its order: " + JSON.stringify(o));
@@ -76,7 +76,7 @@ export async function run({ ok, pageWork }) {
 
     /* ---- 3: the thread and the statement */
     const th = g.querySelector('[data-glance="thread"]'), st = g.querySelector('[data-glance="stmt"]');
-    const s3 = { th: fig(th), thHref: th ? th.getAttribute("href") : "", st: fig(st), stNote: t(st && st.querySelector(".amb-muted")) };
+    const s3 = { th: fig(th), thHref: th ? th.getAttribute("href") : "", st: fig(st), stNote: t(st && st.querySelector(".amb-setting__sub")) };
     ok(s3.th === "A new reply" && s3.thHref === "#thread" && s3.st === "Up to date" && /^As at \d\d \w{3} \d{4}/.test(s3.stNote),
       "the thread item says a reply is waiting, and the statement item says up to date as at its moment: " + JSON.stringify(s3));
     th.click();
@@ -86,10 +86,10 @@ export async function run({ ok, pageWork }) {
     const S = await open({ toPay: 46 });
     S.claims.push(sent(46)); S.polls.forEach((fn) => fn()); await S.work.quiet();
     const so = S.d.querySelector('#aGlance [data-glance="owed"]');
-    ok(!!so && so.tagName === "DIV" && fig(so) === "0.00" && t(so.querySelector(".amb-muted")) === "Nothing to pay now.",
+    ok(!!so && so.tagName === "DIV" && fig(so) === "0.00" && t(so.querySelector(".amb-setting__sub")) === "Nothing to pay now.",
       "once a claim covering it comes in on the poll, with no order moved, the strip reads 0.00 in words and links nowhere: " + (so ? so.outerHTML.slice(0, 160) : "(none)"));
     const Z = await open({ toPay: 0 }), zo = Z.d.querySelector('#aGlance [data-glance="owed"]');
-    ok(!!zo && zo.tagName === "DIV" && fig(zo) === "0.00" && t(zo.querySelector(".amb-muted")) === "Nothing to pay now." && !zo.querySelector(".amb-neg"),
+    ok(!!zo && zo.tagName === "DIV" && fig(zo) === "0.00" && t(zo.querySelector(".amb-setting__sub")) === "Nothing to pay now." && !zo.querySelector(".amb-neg"),
       "with nothing to pay it reads 0.00 and says so in words, not in ember and with no link: " + (zo ? zo.outerHTML.slice(0, 160) : "(none)"));
 
     /* ---- 5: no roster code */

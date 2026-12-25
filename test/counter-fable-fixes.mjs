@@ -60,12 +60,13 @@ export async function run({ ok }) {
   try {
     /* ---- 6 and 7: Home's Pay is the last thing of the last stack in one column, the first stack's foot from 960px; Home stands in a place; the mini bar's coin is the shape alone */
     const narrow = await open({ orders: [READY], width: 390 });
-    await until(() => !narrow.d.getElementById("homeFoot").hidden);
+    await until(() => narrow.d.getElementById("hLive").hasAttribute("data-paybar"));
     const stacks = (pg) => [...pg.d.querySelectorAll("#pHome > .amb-stack")], foot = (pg) => pg.d.getElementById("homeFoot");
     const nS = stacks(narrow), ids = (e) => [...e.children].map((c) => c.id).join(" ");
     const ALL = "today payHead hNeeds hRate hThread hSupply hStart hPool hComing hAgain hReward hYear homeFoot";
-    ok(!foot(narrow).hidden && nS.length === 2 && foot(narrow).parentNode === nS[1] && nS[1].lastElementChild === foot(narrow) && nS[0].children.length === 0 && ids(nS[1]) === ALL,
-      "in one column Home is one stack, the last, with the Pay its last thing, so the Pay stays pinned over the dock from the top of Home to its end and never stands mid-page: " + ids(nS[1]));
+    const bar = narrow.d.getElementById("hLive");
+    ok(foot(narrow).hidden && !bar.hidden && bar.contains(narrow.d.getElementById("payNow")) && nS.length === 2 && foot(narrow).parentNode === nS[1] && nS[1].lastElementChild === foot(narrow) && nS[0].children.length === 0 && ids(nS[1]) === ALL,
+      "in one column Home is one stack, the last, its foot shut, and the Pay is the dock's own bar, over the tabs from the top of Home to its end (26 Dec 2026): " + ids(nS[1]));
     const wide = await open({ orders: [READY], width: 1280 });
     await until(() => !foot(wide).hidden);
     const wS = stacks(wide);
@@ -79,18 +80,18 @@ export async function run({ ok }) {
     const place = narrow.d.getElementById("pHome").parentNode;
     ok(place.classList.contains("amb-place") && place.children.length === 1 && place.parentNode.classList.contains("amb-screen"),
       "Home's split stands in a place of its own, straight in the screen, so Ambient's ground under the dock follows the foot");
-    const live = narrow.d.querySelector("#hLive, [data-live].amb-mini") || narrow.d.querySelector(".amb-mini[data-live]");
-    const mini = narrow.d.querySelector(".amb-mini[data-live]"), th = mini && mini.querySelector(".amb-thumb");
+    const live = wide.d.querySelector("#hLive[data-live]");
+    const mini = wide.d.querySelector(".amb-mini[data-live]"), th = mini && mini.querySelector(".amb-thumb");
     ok(!!live && !!th && th.classList.contains("amb-thumb--md") && !th.classList.contains("amb-thumb--sm"),
       "the mini bar's coin is the 44px thumb, never the 36px (22 Nov 2026: its letter stands inside the shape, so none is cut at the coin's edge)");
 
     /* ---- 9: one measure in one column, and a list takes the stack's edge */
-    const at = SITE_CSS.indexOf("@container amb (max-width: 959px) {" + String.fromCharCode(10) + "  #pHome > .amb-stack"), narrowCss = at < 0 ? "" : SITE_CSS.slice(at, SITE_CSS.indexOf(String.fromCharCode(10) + "}", at));
-    ok(/#pHome > \.amb-stack \{ width: 100%; max-width: calc\(36rem \+ 2 \* var\(--amb-space-4\)\); justify-self: center; \}/.test(narrowCss),
-      "in one column Home's stack stands one measure, 36rem and the stack's inset, centred: the tile, the rows, the card and the Pay share their two edges");
+    const at = SITE_CSS.indexOf("@container amb (max-width: 959px) {" + String.fromCharCode(10) + "  /* the first stack stands empty"), narrowCss = at < 0 ? "" : SITE_CSS.slice(at, SITE_CSS.indexOf(String.fromCharCode(10) + "}", at));
+    ok(!/#pHome > \.amb-stack \{[^}]*max-width/.test(SITE_CSS) && /@media \(min-height: 640px\) and \(min-width: 720px\) and \(max-width: 959[.]98px\) \{ #pHome \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(SITE_CSS),
+      "Home stands on its title's own edge in one column, and an upright tablet has its two columns (26 Dec 2026)");
     ok(/#pHome > \.amb-stack:not\(:has\(\*\)\) \{ display: none; \}/.test(narrowCss) && /#pHome > \.amb-stack \+ \.amb-stack \{ margin-top: 0; \}/.test(narrowCss),
       "and the first stack, empty in one column, draws nothing and leaves no gap above the last");
-    ok(/#pHome \.amb-stack \.amb-list \{ margin-inline: 0; \}/.test(SITE_CSS), "and a list inside one of Home's boxes takes the stack's edge, not a second inset");
+    ok(/#pHome \.amb-stack \.amb-list \{ margin-inline: 0; max-width: none; \}/.test(SITE_CSS), "and a list inside one of Home's boxes takes the stack's edge, not a second inset");
 
     /* ---- 12: Account says Messages with us once, and nothing yet only of an account with nothing owed and nothing ordered */
     tab(narrow, "stmt"); await new Promise((r) => setTimeout(r, 200));

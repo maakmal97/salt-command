@@ -15755,13 +15755,13 @@ await (async () => {
     d.getElementById("un").value = u; d.getElementById("pw").value = pass;
     d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
     for (let i = 0; i < 100 && !d.querySelector("#pPrices .szrow"); i++) await new Promise((r) => setTimeout(r, 30));
-    return { w, d, lead: [...d.querySelectorAll("#pPrices > p")].map((p) => p.textContent) };
+    return { w, d, lead: [...d.querySelectorAll("#pPrices > .prfold .prfold__t, #pPrices > .prfold p")].map((p) => p.textContent) };   /* one line, the rest in its fold (26 Dec 2026) */
   };
   /* 03:59 UTC is 11:59 in Kuala Lumpur on Thursday; 16:05 UTC the same day is already Friday there */
   const A = await drive(list("2026-09-24T03:59:00Z"));
   try {
     const { w, d, lead } = A;
-    ok(lead.includes("Prices as at 24 Sep 2026, 11:59; choose the units, then add them.") && !lead.some((t) => /week of/.test(t)),
+    ok(lead.includes("As at 24 Sep 2026, 11:59. Delivery is extra.") && lead.some((x) => x.startsWith("Choose the units, then add them.")) && !lead.some((t) => /week of/.test(t)),
       "the list says when it was written, in Kuala Lumpur, and that the units are chosen, then added (plan version 9): " + JSON.stringify(lead.slice(1, 2)));
     const rows = [...d.querySelectorAll("#pPrices .szrow")];
     ok(rows.length === 4 && rows.every((r) => r.tagName === "BUTTON" && r.classList.contains("amb-row"))
@@ -15781,10 +15781,10 @@ await (async () => {
     void w;
   } finally { A.w.close(); }
   const B = await drive(list("2026-09-24T16:05:00Z"));
-  try { ok(B.lead.includes("Prices as at 25 Sep 2026, 00:05; choose the units, then add them."), "the day is Kuala Lumpur's, past its midnight: " + JSON.stringify(B.lead[1])); }
+  try { ok(B.lead.includes("As at 25 Sep 2026, 00:05. Delivery is extra."), "the day is Kuala Lumpur's, past its midnight: " + JSON.stringify(B.lead[1])); }
   finally { B.w.close(); }
   const E = await drive(list(null));
-  try { ok(E.lead.includes("For the week of 21 to 27 Sep 2026; choose the units, then add them."), "a list sealed with no moment keeps its week: " + JSON.stringify(E.lead[1])); }
+  try { ok(E.lead.includes("For the week of 21 to 27 Sep 2026. Delivery is extra."), "a list sealed with no moment keeps its week: " + JSON.stringify(E.lead[1])); }
   finally { E.w.close(); }
 })();
 section("Prices states no rate of theirs and never says one customer's prices differ from another's");
@@ -15824,7 +15824,7 @@ await (async () => {
   const said = /97[.]5|Your rate|your last|own rate|own history|everybody|weekly/i;
   const mine = await openR(listR({ basis: "yours", rate: 97.5, orders: 3 }));
   /* 1. NO RATE OF THEIRS AND NO WORD THAT A PRICE IS THEIRS ALONE: the sizes and their prices, the stamp, the goods line */
-  ok(mine.rows === 3 && /110/.test(mine.words) && /Prices as at/.test(mine.words) && !said.test(mine.words),
+  ok(mine.rows === 3 && /110/.test(mine.words) && /As at/.test(mine.words) && !said.test(mine.words),
     "Prices draws the sizes and states no rate of theirs, no history and nothing about anybody else's price: " + JSON.stringify(mine.words.slice(0, 400)));
   /* 2. AND THE HISTORY LEAVES NO TRACE: a list off three orders, off one and off none draw the same Prices, to the character */
   const one = await openR(listR({ basis: "yours", rate: 97.5, orders: 1 }));
@@ -15867,7 +15867,7 @@ await (async () => {
     d.getElementById("un").value = u; d.getElementById("pw").value = pass;
     d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
     for (let i = 0; i < 100 && !d.getElementById("oNew"); i++) await new Promise((r) => setTimeout(r, 30));
-    const lead = [...d.querySelectorAll("#pPrices > p")].map((p) => p.textContent);
+    const lead = [...d.querySelectorAll("#pPrices > .prfold p")].map((p) => p.textContent);
     ok(lead.some((t) => t.includes(ONE)) && !lead.some((t) => /acknowledged/.test(t)), "Prices says it, in the customer's word for the step: " + JSON.stringify(lead.find((t) => /Delivery/.test(t))));
     await startAt(d);
     [...d.querySelectorAll("#osheet button")].find((b) => b.textContent === "Deliver to me").click();
@@ -23351,7 +23351,7 @@ await (async () => {
     x(["hist."], ["paid", "sent", "chose"], ["", "By"]), ["hist.delivered", "hist.collected"],
     x(["oh."], ["deliverTo", "deliver", "collect"], ["", "F"]), x(["pw.", "hc.still"], ["WithYou", "Part", "CashArrives", "CashCollect", "NowArrives", "NowCollect", "Prepay"]), ["pw.DueNow"],
     x(["due."], ["", "first"], ["Late", "Today", "Tomorrow", "InN"]), x(["part.", "part.rest"], ["Got", "Ordered", "Bare"], ["", "F"]),
-    x(["ha."], ["deliv", "coll"], ["", "F"]), x(["pr."], ["asAt", "week"], ["", "Tap"]), x(["shape."], Object.values(P.PSHAPE)));
+    x(["ha."], ["deliv", "coll"], ["", "F"]), x(["pr."], ["asAt", "week"], [""]), x(["shape."], Object.values(P.PSHAPE)));
   const miss = named.concat(built).filter((k) => typeof EN[k] !== "string" && !/^(lnk\.opened|hc\.still|part\.rest)$/.test(k));
   ok(named.length > 300 && !miss.length, "every key the script names, whole or from its parts, has its English: " + JSON.stringify(miss));
   /* drawn on a fixture account: Home, Prices, Orders, an order's own screen and the pay sheet */
@@ -38340,9 +38340,9 @@ await (async () => {
   try {
     const { W, D } = a, head = () => D.getElementById("placeT").textContent;
     ok(shown(D) === "pHome" && current(D) === "tab:home" && /^Good (morning|afternoon|evening)$/.test(head())
-      /* the username stands once, in the head's status row (data-whoname), no longer under the title */
-      && [...D.querySelectorAll("#tabs [data-whoname]")].map((x) => x.textContent).join(",") === u && !D.querySelector("#tabs [data-who]"),
-      "signed in, Home opens first, marked on the tab bar, greeted, with the username once, in the head's status row (the rail's foot that repeated it went on 18 Oct 2026): "
+      /* the username stands on Account alone, the last row of its glance (26 Dec 2026; the status row of every place repeated it) */
+      && [...D.querySelectorAll('#aGlance [data-glance="who"] .mono')].map((x) => x.textContent).join(",") === u && !D.getElementById("cHead").textContent.includes(u) && !D.querySelector("#tabs [data-who]"),
+      "signed in, Home opens first, marked on the tab bar, greeted, with the username once, on Account: "
       + JSON.stringify([shown(D), current(D), head()]));
     /* S7 merge: Home's To pay now is stage 6's (#payHead), its Pay #payNow */
     /* the words, not the drawing: a mark's letter (Step 1a.2) is aria-hidden */
@@ -38413,8 +38413,8 @@ await (async () => {
      block lays out the places alone */
   ok(!/\.cshell|\.cmain/.test(wide)
     && /^@media \(min-width: 1080px\) \{\s*\.acct \{ max-width: 1060px; display: grid; grid-template-columns: minmax\(0, 620px\) minmax\(300px, 1fr\);/.test(wide)
-    && /\.pgrid \{ display: grid;[^}]*\}\s*@media \(min-width: 960px\) \{ \.pgrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/.test(css),   /* Prices' books stand two across from 960px (the site layer), the system's own width for two columns */
-    "from 1080px Account takes two columns, Prices from 960px (Home's two are Ambient's split), and the page's block lays out no shell of its own: " + JSON.stringify(wide.slice(0, 160)));
+    && /\.pgrid \{ display: grid;[^}]*\}\s*@media \(min-width: 720px\) \{ \.pgrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/.test(css),   /* Shop's books stand two across from 720px, an upright tablet's width */
+    "from 1080px Account takes two columns, Shop from 720px (Home's two are Ambient's split), and the page's block lays out no shell of its own: " + JSON.stringify(wide.slice(0, 160)));
   ok(/@container amb \(min-width: 960px\) \{\s*\.amb-shell--rail > \.amb-dock \{/.test(css) && !/\.salt-appbar|\.salt-rail/.test(css),
     "and the page carries Ambient's own switch, the dock standing up as the rail from 960px of the shell, and no salt-ds bar or rail");
   ok(!/100vw - 64px/.test(css), "the orders place no longer breaks out of a 620px column to stand wide: the column is wide itself");
@@ -38716,8 +38716,8 @@ await (async () => {
   const shown = (D) => ["pHome", "pPrices", "pOrder", "pStmt", "pCard"].filter((id) => !D.getElementById(id).hidden).join(",");
   const tap = (D) => { const g = D.getElementById("payNow"); const said = g ? g.textContent : ""; if (g) g.click(); return said; };
   const payOf = (D) => { const s = D.querySelector("#pOrder .oscreen"); return s ? { id: s.getAttribute("data-order"), pays: [...s.querySelectorAll(".amb-pill")].map((b) => b.textContent).filter((t) => /^Pay /.test(t)) } : null; };
-  /* the sheet's figure is Ambient's Tile, a pay button an amb-pill */
-  const sheet = (D) => { const s = D.getElementById("paySheet"); return s && !s.hidden ? ((D.querySelector("#payBody .amb-tile__label") || {}).textContent + " " + (D.querySelector("#payBody .amb-tile__figure") || {}).textContent) : ""; };
+  /* the sheet's figure is its title and what it is for the line under it, a pay button an amb-pill */
+  const sheet = (D) => { const s = D.getElementById("paySheet"); return s && !s.hidden ? ((D.querySelector("#payBody .payfor") || {}).textContent + " " + D.getElementById("payT").textContent.replace(/^Pay /, "")) : ""; };
 
   const a = await open([agreed]);
   try {
@@ -39110,8 +39110,8 @@ await (async () => {
     /* the tile is Ambient's row as a tap, in its ruled list, and the site layer holds no rule of its own for it */
     const tile = D.querySelector("#hAgain button"), grid = tile && tile.parentNode.parentNode;
     const css = (landingPageCss || "");
-    ok(!!tile && tile.classList.contains("amb-row") && grid.classList.contains("amb-list") && grid.classList.contains("amb-list--ruled"),
-      "a tile is the system's row as a tap, in its ruled list: " + JSON.stringify(tile ? [grid.className, tile.className] : D.getElementById("hAgain").outerHTML.slice(0, 200)));
+    ok(!!tile && tile.classList.contains("amb-row") && grid.classList.contains("amb-list") && grid.classList.contains("amb-list--card"),
+      "a tile is the system's row as a tap, in its list on a card: " + JSON.stringify(tile ? [grid.className, tile.className] : D.getElementById("hAgain").outerHTML.slice(0, 200)));
     /* the list is the recipe's own, so nothing here restates its cursor or its face */
     ok(!!tile && cs(tile).cursor === "pointer" && cs(grid).display !== "grid" && !/#hAgain\s+[.>\[a-z]|\.htile|\[data-hagain\]/.test(css),
       "and the served stylesheet draws it by the recipe, a tap, with no rule of the page's own for the tile: " + JSON.stringify(tile && [cs(tile).cursor, cs(grid).display]));
@@ -39211,7 +39211,7 @@ await (async () => {
   const shape = () => {
     const P = D.getElementById("pOrder"), place = D.getElementById("oPanes"), col = place && place.querySelector(".olistcol"), scr = place && place.querySelector(".oscreen");
     const head = col && col.firstElementChild, nw = D.getElementById("oNew"), yours = col && [...col.children].find((x) => x.tagName === "H2" && x.textContent === "Your orders");
-    return { first: P.firstElementChild === place, headFirst: !!head && head.id === "oTop" && head.contains(nw) && !!yours && head.compareDocumentPosition(yours) === W.Node.DOCUMENT_POSITION_FOLLOWING,
+    return { first: P.firstElementChild === place, headFirst: !!head && head.matches(".amb-lede.oledeb") && head.contains(nw) && !!yours && head.compareDocumentPosition(yours) === W.Node.DOCUMENT_POSITION_FOLLOWING,
       beside: !!scr && scr.parentNode === place && col.parentNode === place, open: scr ? scr.getAttribute("data-order") : "",
       pay: scr ? [...scr.querySelectorAll("button")].filter((b) => /^Pay /.test(b.textContent)).map((b) => b.className) : [] };
   };
@@ -39223,7 +39223,7 @@ await (async () => {
     D.querySelector('#pOrder [data-row="' + A + '"]').click();
     const s1 = shape();
     ok(s1.first && s1.headFirst && s1.beside && s1.open === A,
-      "the list-and-order grid is the first thing in Orders, the lead and New order heading the list's column above Your orders, the open order beside it: " + JSON.stringify(s1));
+      "the list-and-order grid is the first thing in Orders, what is owed and New order heading the list's column above Your orders, the open order beside it: " + JSON.stringify(s1));
     ok(s1.pay.length === 1 && /amb-pill--block/.test(s1.pay[0]) && !/amb-pill--quiet/.test(s1.pay[0]) && D.getElementById("oNew").classList.contains("amb-pill--quiet"),
       "and on a desk the order's Pay, the foot of its pane, is the one filled control and New order stands quiet: " + JSON.stringify(s1.pay));
     D.querySelector('#pOrder [data-row="' + B + '"]').click();
@@ -39278,12 +39278,12 @@ await (async () => {
     && [1280, 390].every((w) => !/@media/.test(at(w)) && !at(w).includes("background:#fff;color:#111")),
     "the page's own sheet is read, with its 1080px blocks; resolved at a width no @media is left, and the block for print is dropped");
   const wide = [1080, 1280].map(shape), narrow = [1079, 390, 320].map(shape);
-  /* the device comes first in the reading order, Messages, This device, then the statement, and the grid still puts Messages and the statement in the first column and This device in the second */
+  /* the device comes last in the reading order (26 Dec 2026), the glance, the statement, Help, This device, and the grid still puts Messages and the statement in the first column and This device in the second */
   /* the glance's Messages row is Account's one way to the thread, so the thread row of its own (#aThread) is gone from the grid */
-  ok(wide.every((s) => s.display === "grid" && s.tracks === 2 && s.kids === "div#aGlance section#thisDevice section#aHelp div.acct__main" && s.placed === "1 / -1/0 2/0 2/0 1/0"),
+  ok(wide.every((s) => s.display === "grid" && s.tracks === 2 && s.kids === "div#aGlance div.acct__main section#aHelp section#thisDevice" && /^\S+ \/ \S+\/0 1\/0 \S+\/0 2\/0$/.test(s.placed)),
     "from 1080px Account is a grid of two columns, the glance across both, Messages and the statement placed in the first and This device placed by the grid into the second, beside them: " + JSON.stringify(wide));
-  ok(narrow.every((s) => s.display === "grid" && s.tracks === 1 && s.kids === "div#aGlance section#thisDevice section#aHelp div.acct__main"),
-    "below 1080px it is one column in reading order, the glance, Messages, then This device, then the statement: " + JSON.stringify(narrow));
+  ok(narrow.every((s) => s.display === "grid" && s.tracks === 1 && s.kids === "div#aGlance div.acct__main section#aHelp section#thisDevice"),
+    "below 1080px it is one column in reading order, the glance, the statement, Help, then This device: " + JSON.stringify(narrow));
 })();
 
 section("S7 polish: Home's Coming up is one list, a part he entered the same row as an order's");
@@ -39930,8 +39930,8 @@ await (async () => {
   try {
     d.getElementById("un").value = u; d.getElementById("pw").value = pass;
     d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
-    for (let i = 0; i < 60 && !d.querySelector("#pPrices > p + p.lead"); i++) await new Promise((r) => setTimeout(r, 50));
-    const lead = [...d.querySelectorAll("#pPrices > p")].map((p) => p.textContent).find((t) => /delivery/i.test(t)) || "";
+    for (let i = 0; i < 60 && !d.querySelector("#pPrices > .prfold p"); i++) await new Promise((r) => setTimeout(r, 50));
+    const lead = [...d.querySelectorAll("#pPrices > .prfold p")].map((p) => p.textContent).find((t) => /delivery/i.test(t)) || "";
     /* S4 4.9 and Step 1b: the one delivery sentence, in the customer's word for that
        step, acknowledge; still never "marked ready" */
     ok(/We tell you the charge when we confirm your order, before you pay/.test(lead) && !/marked ready/.test(lead),
@@ -40019,6 +40019,11 @@ await (async () => {
 section("Counter Batch A: the Today card heads Home: the clock, open or closed off /hours, the notice turning every six seconds with Pause, every line standing under reduced motion, no live region (it was S7 7.5's still card)");
 await (async () => {
   await (await import("./counter-today.mjs")).run({ ok });
+})();
+
+section("The Counter's places open on their purpose: one bar over the tabs, Open said once, a price-led Shop, Orders on what is owed, a Pay sheet with one figure, the device last on Account");
+await (async () => {
+  await (await import("./counter-polish.mjs")).run({ ok, pageWork });
 })();
 
 section("Counter Batch A: Home's live order (a pill on a phone, a banner from 1080px), the nearest reward for an associate and This year off the live statement, To pay now still leading");
@@ -40300,7 +40305,7 @@ await (async () => {
       flag: t(r.querySelector(".amb-row__sub > span > span:first-child")), det: [t(r.querySelector(".invd"))], tot: [] })) : [];
     const bill = [...sb.querySelectorAll(".obill .amb-setting")].map((s) => nameOf(s.querySelector(".amb-setting__name")) + "|" + t(s.querySelector(".amb-setting__value")));
     lines.push({ tot: bill.slice(0, -1) }, { row: bill[bill.length - 1] });
-    const sheet = { title: t(d.getElementById("payT")), tile: t(sb.querySelector(".amb-tile__label")) + " " + t(sb.querySelector(".amb-tile__figure")), lines,
+    const sheet = { title: t(d.getElementById("payT")), tile: t(sb.querySelector(".payfor")) + " " + t(d.getElementById("payT")).replace("Pay ", ""), lines,
       ways: [...d.querySelectorAll('#payBody input[name="payHow"]')].map((r) => r.value).join() };
     const L = lines;
     ok(sheet.title === "Pay 160.00" && sheet.tile === "To pay now 160.00" && L.length === 4
@@ -40379,13 +40384,13 @@ await (async () => {
     d.getElementById("payNow").click();
     await until(() => d.querySelector('#payIntoSel > option[value="maybank"]'));
     /* the sheet's figure is Ambient's Tile, its ways and accounts Ambient's options (title, then a sub), its amount and reference plate rows */
-    const first = { open: !sh().hidden, title: t(d.getElementById("payT")), tile: t(d.querySelector("#payBody .amb-tile__label")) + " " + t(d.querySelector("#payBody .amb-tile__figure")),
+    const first = { open: !sh().hidden, title: t(d.getElementById("payT")), tile: t(d.querySelector("#payBody .payfor")) + " " + t(d.getElementById("payT")).replace("Pay ", ""),
       seg: [...d.querySelectorAll("#payBody .payseg button")].map((b) => t(b) + ":" + b.getAttribute("aria-pressed")),
       ways: [...d.querySelectorAll('#payBody input.amb-option__input[name="payHow"]')].map((r) => r.value + (r.checked ? "*" : "")),
       labels: [...d.querySelectorAll("#payBody .payhow .amb-option__title")].map(t), select: !!d.querySelector('#payIntoSel') && d.getElementById("payIntoSel").value === "",
       go: go().tagName + (go().disabled ? " disabled" : ""), cap: cap(), ref: t(d.querySelector("#payBody #payRef .amb-plate__value")),
       copy: !!d.querySelector('#payBody .payref button[aria-label="Copy the reference"]'), pills: sh().querySelectorAll(".amb-pill:not(.amb-pill--quiet)").length };
-    ok(first.open && first.title === "Pay 70.00" && first.tile === "To pay now 70.00" && first.seg.join() === "All, 70.00:true,Part of it:false"
+    ok(first.open && first.title === "Pay 70.00" && first.tile === "To pay now 70.00" && first.seg.join() === "All of it:true,Part of it:false"
       && first.ways.join() === "transfer*,qr,jompay" && first.labels.join() === "Transfer to an account,Scan a code,JomPAY" && first.select
       && first.go === "BUTTON disabled" && first.cap === "Choose which of our accounts to pay into." && first.ref === u && first.copy && first.pills === 1,
       "To pay now's Pay opens the sheet on the figure and what it is for, All chosen, the three ways with Transfer chosen as the mockup draws it and no account chosen for them, the username as the reference with Copy, and I have paid waiting: "
@@ -40423,7 +40428,7 @@ await (async () => {
     d.querySelector('#pOrder [data-row="' + ord.id + '"]').click();
     const payO = [...d.querySelectorAll("#pOrder [data-part=act] button")].find((b) => /^Pay /.test(t(b)));
     if (payO) payO.click();
-    ok(closed && !!payO && !sh().hidden && t(d.getElementById("payT")) === "Pay 200.00" && t(d.querySelector("#payBody .amb-tile__label")) === "Still to pay"
+    ok(closed && !!payO && !sh().hidden && t(d.getElementById("payT")) === "Pay 200.00" && /^Still to pay[.] /.test(t(d.querySelector("#payBody .payfor")))
       && (d.querySelector("#payBody input[name=payHow]:checked") || {}).value === "transfer" && !(d.getElementById("payIntoSel") || {}).value && !d.querySelector("#pOrder [data-part=act] .pay"),
       "Escape closes it, and an order's Pay opens the same sheet for what is still to pay on that order, Transfer chosen and no account, and nothing drawn in the order itself");
   } finally { w.close(); }

@@ -2,8 +2,8 @@
  {
   "name": "the Counter's hero does not lead",
   "file": "stmt/page.js",
-  "find": "amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh\">' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"'",
-  "replace": "amb-hero amb-hero--compact amb-hero--title amb-mesh\">' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"'"
+  "find": "amb-hero--title amb-hero--lead amb-mesh\"><p class=\"amb-hero__kicker\" id=\"cKick\"",
+  "replace": "amb-hero--title amb-mesh\"><p class=\"amb-hero__kicker\" id=\"cKick\""
  },
  {
   "name": "To pay now is a stat tile again",

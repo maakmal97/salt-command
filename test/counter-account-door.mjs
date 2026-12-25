@@ -108,8 +108,8 @@ export async function run({ ok }) {
     /* Account's one way to the thread is the glance's Messages row; the thread row of its own is gone */
     const thread = d.querySelector('#acct #aGlance [data-glance="thread"]'), dev = d.querySelector("#acct #thisDevice"), stmt = d.querySelector("#acct .acct__main"), head = d.querySelector("#acct .acct__main #out h2.amb-section");
     ok(!!thread && t(thread.querySelector(".amb-setting__name")) === W.EN["th.row"] && !!dev && !dev.hidden && !!head && t(head) === "Statement of account"
-      && before(thread, dev) && before(dev, head) && before(dev, stmt) && dev.parentNode === d.getElementById("acct") && stmt.parentNode === d.getElementById("acct"),
-      "Account reads Messages, then This device, then the statement under its own heading: " + JSON.stringify({ thread: !!thread, dev: !!dev, head: t(head) }));
+      && before(thread, head) && before(head, dev) && before(stmt, dev) && dev.parentNode === d.getElementById("acct") && stmt.parentNode === d.getElementById("acct"),
+      "Account reads Messages, then the statement under its own heading, then This device: " + JSON.stringify({ thread: !!thread, dev: !!dev, head: t(head) }));
     const parts = ["mfil", "mfnote", "out"].map((id) => d.getElementById(id));
     ok(parts.every((x) => x && stmt.contains(x)) && !dev.contains(d.getElementById("out")) && !d.getElementById("aGlance").closest(".acct__main")
       && !d.getElementById("stmtFoot") && !d.getElementById("stmtBack"),

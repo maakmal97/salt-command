@@ -261,11 +261,11 @@ export async function run({ ok, okOff, pageWork, KV }) {
     const A = await openPage({ numbers: BASE });
     A.open();
     const body = A.d.getElementById("payBody"), kids = [...body.children], at = (sel) => kids.findIndex((n) => n.matches(sel));
-    const idx = [".amb-tiles", "#payWhat", ".payseg", ".payhow", "#payInto", ".payref"].map(at);
+    const idx = [".payfor", "#payWhat", ".payseg", ".payhow", "#payInto", ".payref"].map(at);
     const sel = A.d.getElementById("payIntoSel"), opts = sel ? [...sel.options] : [], tiles = opts.filter((o) => o.value), what = A.d.getElementById("payWhat");
     const offered = (rail, nums) => PAY_ACCOUNTS.filter((a) => a[rail] && !a.maintenance && nums[a.key] && (rail === "qr" ? nums[a.key].rows : rail === "transfer" ? nums[a.key].number : nums[a.key].biller)).map((a) => a.key);
     ok(idx.every((i) => i >= 0) && idx.every((i, k) => k === 0 || i > idx[k - 1]),
-      "the sheet runs in his order: what is still to pay and What this pays, All or Part, the way, then his account, then the details: " + JSON.stringify(idx));
+      "the sheet runs in his order: what it is for and What this pays, All or Part, the way, then his account, then the details: " + JSON.stringify(idx));
     ok(!!sel && sel.tagName === "SELECT" && !!sel.closest("#payInto.amb-field .amb-select") && tx(A.d.querySelector("#payInto .amb-field__label")) === "Pay into"
       && tiles.map((o) => o.value).join() === offered("transfer", BASE).join() && tiles.length === 3 && opts[0].value === "" && tx(opts[0]) === "Choose an account" && sel.value === ""
       && kind(A.go()) === "BUTTON disabled" && tx(A.go()) === "I have paid",

@@ -120,16 +120,10 @@
   "replace": "<span class=\"amb-status__word\" id=\"cWhen\" hidden>"
  },
  {
-  "name": "the username is a word a phone drops",
-  "file": "stmt/page.js",
-  "find": "<span class=\"mono\" data-whoname></span>",
-  "replace": "<span class=\"amb-status__word mono\" data-whoname></span>"
- },
- {
-  "name": "Signed in as stays on a phone",
-  "file": "stmt/page.js",
-  "find": "wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")",
-  "replace": "wt(\"span\", \"\", \"who.lead\")"
+  "name": "the status row stands on a phone too, under the title",
+  "file": "stmt/statement-css.js",
+  "find": "#cHead > .amb-status { display: none; }",
+  "replace": ""
  },
  {
   "name": "past today it says the time alone",
@@ -150,34 +144,16 @@
   "replace": "hoursError=false; oTabsPaint();"
  },
  {
-  "name": "the person glyph is gone",
+  "name": "the card says Open again over its line",
   "file": "stmt/page.js",
-  "find": "data-wholine>' + AMB.glyph(\"person\", \"sm\") + wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")",
-  "replace": "data-wholine>' + wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")"
+  "find": "<span id=\"todayNote\" class=\"hnote hblock\" hidden><span id=\"todayLine\"",
+  "replace": "<span id=\"todayNote\" class=\"hnote hblock\" hidden><span class=\"amb-notice__title\">Open</span><span id=\"todayLine\""
  },
  {
-  "name": "the card's line has no head",
+  "name": "the kicker says Open while closed",
   "file": "stmt/page.js",
-  "find": "    head.textContent=tw(h.open?'today.open':'today.closed');\n",
-  "replace": ""
- },
- {
-  "name": "the head says Open while closed",
-  "file": "stmt/page.js",
-  "find": "head.textContent=tw(h.open?'today.open':'today.closed');",
-  "replace": "head.textContent=tw('today.open');"
- },
- {
-  "name": "the head is not the notice's title",
-  "file": "stmt/page.js",
-  "find": "<span id=\"todayHead\" class=\"amb-notice__title\"></span>",
-  "replace": "<span id=\"todayHead\"></span>"
- },
- {
-  "name": "the head stands after the line",
-  "file": "stmt/page.js",
-  "find": "<span id=\"todayHead\" class=\"amb-notice__title\"></span><span id=\"todayLine\" class=\"hblock\"></span>",
-  "replace": "<span id=\"todayLine\" class=\"hblock\"></span><span id=\"todayHead\" class=\"amb-notice__title\"></span>"
+  "find": "if(kick) kick.textContent=tw(h.open?'today.open':'today.closed')",
+  "replace": "if(kick) kick.textContent=tw('today.open')"
  },
  {
   "name": "then points to nothing again",

@@ -200,14 +200,14 @@
  {
   "name": "the hero names the app",
   "file": "stmt/page.js",
-  "find": "'<header class=\"amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh\">' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"', \"place.home\")",
-  "replace": "'<header class=\"amb-hero amb-hero--compact amb-hero--title amb-mesh\"><span class=\"amb-chip amb-chip--glass\">Salt Counter</span>' + wt(\"h1\", 'class=\"amb-hero__title\" id=\"placeT\"', \"place.home\")"
+  "find": "<p class=\"amb-hero__kicker\" id=\"cKick\" hidden></p>' + wt(\"h1\",",
+  "replace": "<p class=\"amb-hero__kicker\" id=\"cKick\" hidden></p><span class=\"amb-chip amb-chip--glass\">Salt Counter</span>' + wt(\"h1\","
  },
  {
-  "name": "whose account it is stands twice (in the status row)",
+  "name": "a place's head says whose account it is again",
   "file": "stmt/page.js",
-  "find": "<span class=\"mono\" data-whoname></span></span>'",
-  "replace": "<span class=\"mono\" data-whoname></span><span class=\"mono\" data-whoname></span></span>'"
+  "find": "    + (owner ? \"\" : bellBox()) + \"</div></div>\"",
+  "replace": "    + '<span class=\"mono\" data-whoname></span>'\n    + (owner ? \"\" : bellBox()) + \"</div></div>\""
  },
  {
   "name": "the rail comes back with its foot",
