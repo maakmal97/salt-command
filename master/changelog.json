@@ -1,5 +1,19 @@
 [
  {
+  "v": "v1715",
+  "app": "v3.1.0",
+  "d": "26 Dec 2026",
+  "t": "SALT ADMIN LEADS WITH ONE FIGURE, AND A RECORD HAS ITS OWN SCREEN",
+  "n": [
+   "<b>Every place on Salt Admin leads the same way.</b> One figure, large, the rest of its sentence under it, and its action beside it: what waits on a tap, what waits across the orders, what customers owe, what is to pay the vendors.",
+   "<b>Rows stand on cards and nothing in them is cut.</b> A product is marked one way, by its shape, and an order says what was asked for and how long ago.",
+   "<b>An opened order, account, chat or vendor has its own screen on a phone.</b> Its head says who it is for, with one way back.",
+   "<b>Settings is a list.</b> Eleven parts in three groups, each row saying what it is set to now; Shop hours is split from what customers see, the collection points and their help.",
+   "<b>The usual answer on a row to approve is the filled one.</b> A product is named once on its card.",
+   "<b>On a laptop a list has the whole width until something is opened,</b> and an upright tablet stands two panes side by side; a phone held sideways shows a full row on its first screen."
+  ]
+ },
+ {
   "v": "v1714",
   "app": "v3.0.1",
   "d": "25 Dec 2026",
