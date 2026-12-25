@@ -1,21 +1,21 @@
 {
-  "v": "v1713",
-  "derivedFrom": "cabb7560542495b3",
+  "v": "v1714",
+  "derivedFrom": "a0c1e5786201d280",
   "tables": {
     "sales": {
-      "rows": 663,
+      "rows": 664,
       "fields": {
         "agreedOn": {
           "present": 6,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "amend": {
-          "present": 506,
-          "of": 663,
+          "present": 508,
+          "of": 664,
           "optional": true,
           "types": [
             "array"
@@ -23,7 +23,7 @@
         },
         "auto": {
           "present": 14,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
@@ -31,7 +31,7 @@
         },
         "cancelled": {
           "present": 69,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
@@ -39,23 +39,23 @@
         },
         "cancelledOn": {
           "present": 65,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "cash": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "number"
           ]
         },
         "cost": {
-          "present": 601,
-          "of": 663,
+          "present": 603,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -63,7 +63,7 @@
         },
         "coverRM": {
           "present": 3,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -71,7 +71,7 @@
         },
         "coverUnits": {
           "present": 3,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -79,23 +79,23 @@
         },
         "credit": {
           "present": 2,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
           ]
         },
         "customer": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "string"
           ]
         },
         "date": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "string"
@@ -103,31 +103,31 @@
         },
         "defaulted": {
           "present": 7,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
           ]
         },
         "deliveredOn": {
-          "present": 559,
-          "of": 663,
+          "present": 561,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "deliveredQty": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "number"
           ]
         },
         "delivery": {
-          "present": 250,
-          "of": 663,
+          "present": 251,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -135,7 +135,7 @@
         },
         "downstream": {
           "present": 1,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
@@ -143,7 +143,7 @@
         },
         "given": {
           "present": 13,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -151,31 +151,31 @@
         },
         "goodwill": {
           "present": 37,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
           ]
         },
         "handover": {
-          "present": 452,
-          "of": 663,
+          "present": 454,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "listQty": {
-          "present": 218,
-          "of": 663,
+          "present": 219,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
           ]
         },
         "listRM": {
-          "present": 218,
-          "of": 663,
+          "present": 219,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -183,39 +183,39 @@
         },
         "loyal": {
           "present": 1,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
           ]
         },
         "medQty": {
-          "present": 97,
-          "of": 663,
+          "present": 98,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
           ]
         },
         "medRM": {
-          "present": 97,
-          "of": 663,
+          "present": 98,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
           ]
         },
         "mod": {
-          "present": 412,
-          "of": 663,
+          "present": 414,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "note": {
-          "present": 611,
-          "of": 663,
+          "present": 612,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
@@ -223,7 +223,7 @@
         },
         "oneOff": {
           "present": 21,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "object"
@@ -231,15 +231,15 @@
         },
         "orderCode": {
           "present": 1,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "paidOn": {
-          "present": 501,
-          "of": 663,
+          "present": 503,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
@@ -247,7 +247,7 @@
         },
         "paidSplit": {
           "present": 1,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "array"
@@ -255,15 +255,15 @@
         },
         "product": {
           "present": 200,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "qty": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "number"
@@ -271,7 +271,7 @@
         },
         "rebate": {
           "present": 37,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
@@ -279,7 +279,7 @@
         },
         "rebateKg": {
           "present": 31,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -287,7 +287,7 @@
         },
         "ref": {
           "present": 14,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
@@ -295,7 +295,7 @@
         },
         "refKg": {
           "present": 14,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -303,7 +303,7 @@
         },
         "rev": {
           "present": 100,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
@@ -311,23 +311,23 @@
         },
         "rewardOf": {
           "present": 14,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
           ]
         },
         "rid": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "string"
           ]
         },
         "road": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "string"
@@ -335,7 +335,7 @@
         },
         "rwdLoyal": {
           "present": 1,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "boolean"
@@ -343,7 +343,7 @@
         },
         "rwdRate": {
           "present": 12,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -351,7 +351,7 @@
         },
         "rwdStep": {
           "present": 12,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -359,7 +359,7 @@
         },
         "settle": {
           "present": 2,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
@@ -367,7 +367,7 @@
         },
         "settledKg": {
           "present": 8,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
@@ -375,15 +375,15 @@
         },
         "settledRM": {
           "present": 55,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "number"
           ]
         },
         "total": {
-          "present": 663,
-          "of": 663,
+          "present": 664,
+          "of": 664,
           "optional": false,
           "types": [
             "number"
@@ -391,7 +391,7 @@
         },
         "trip": {
           "present": 107,
-          "of": 663,
+          "of": 664,
           "optional": true,
           "types": [
             "string"
