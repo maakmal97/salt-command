@@ -413,5 +413,7 @@ re-aims and the canary red on 30.1.1, then `npm ci` with the same all-clear); th
 - Repack the suite's costs (`node tools/suite-split.mjs --write-costs`): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
   Kept out of the upgrade so CI after differed from CI before by jsdom alone; done 04 Dec 2026 in the jsdom-fast lane, from a quiet full run after the retirement.
 - `window.matchMedia` is still a stub in `tools/payload.mjs:77`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
+  It did: 31.1.0, 31.2.0 and 31.3.0 (read 25 Dec 2026) each have their own, answering for 1024x768, and the canary's last check is red on
+  each. So jsdom stays at 31.0.1 until the windows the tests open (243 `new JSDOM(` in 116 files) are each given their own answer.
 - The cloud-commit chain's after-figure: in 6.1 since 04 Dec 2026. No change shown: the publish steps fall in two groups on either version.
 - The method of this upgrade is the Claude skill `dep-upgrade` since 04 Dec 2026, with `measure.mjs` generalised as its `ci-times.mjs`; this file stays the worked example.

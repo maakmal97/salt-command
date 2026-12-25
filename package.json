@@ -22,10 +22,10 @@
     "payload": "node tools/payload.mjs"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
-    "wrangler": "^4.172.1",
+    "wrangler": "^4.177.0",
     "yaml": "^2.9.1"
   }
 }
