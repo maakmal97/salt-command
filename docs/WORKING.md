@@ -42,8 +42,8 @@ measurement of the desk.
   WIP branch; `git checkout -B <branch> origin/master`; take untouched code files whole (`git
   checkout <sha> -- <files>`, after `git diff --stat <base> origin/master -- src stmt tools` shows
   origin did not touch them); re-run the needle scripts on the master; lift the suite sections by
-  title; then sync, bump under the next free number, `changelog.mjs`, build, gate, red proofs,
-  suite, `git push origin HEAD:master`. Never a textual rebase of the master: its generated blocks,
+  title; run the sections the move touched, with the red proofs it affects; then sync, bump under the next free number,
+  `changelog.mjs`, build, gate, and push the branch to its pull request. Never a textual rebase of the master: its generated blocks,
   `evolution`, `LAST_UPDATED`, `changelog.json`, `ledger/*.json` and `public/` conflict every time
   (take the fold's side and regenerate; `src/ob/` too, by `node tools/ordersync.mjs --sync`). Refused at the push: `git reset --hard origin/master` on
   your own branch, `git diff <base> <commit> -- <files> | git apply --3way`, re-bump, gate, push.
@@ -96,16 +96,30 @@ measurement of the desk.
 
 ## 2. The suite
 
-- **Split, the default** (24 Sep 2026, his instruction). **It takes a slice of the laptop, never the whole of it** (30 Nov 2026, his word, reversing the whole machine of 16 Nov): unasked, four shards (the slice is four workers and about 7 GB a job, and a shard counts as 1.75 GB under its 2 GB heap, `HEAP_MB`; under the 4 GB heap it filled 3.4 GB and the slice was two), fewer when free memory is short (what is free less 4 GB, at 1.75 GB a shard), one setting whether he is away or active (his choice of 30 Nov 2026), at below-normal priority, so several runs go side by side, each in its own checkout, and none waits for another; `--jobs N` asks for another count, to the cores less one, only on his word for that run. CI asks its count (`--jobs 2`) and is unchanged. `npm test` (`tools/suite-split.mjs`) runs the same sections in shards beside `test/verify.mjs`: the build and the `test/tmp` wipe first and alone, sections sharing a fixed `test/tmp` folder in one shard, the rest packed by last run's timings. A runner has none, so it packs by `test/suite-costs.json`, the laptop's timings by section title, committed: refresh it with `node tools/suite-split.mjs --write-costs` after a full run here; a section it lacks is costed by its length. CI runs three runners, each `--part i/3` (05 Oct 2026, his instruction): the build phase, then one shard of the same three-way packing by the committed costs alone. A private repo's runners have two cores, and three shards on one of them took 6 to 11 min; the tool runs no more than the cores less one. In `cloud-commit.yml` job `suite` is the three parts and job `suite-notice` speaks to the phone once after them. Since 10 Oct 2026 (his yes) job `suite` stands down when chain's last step, `tools/suite-proved.mjs`, finds a ci.yml run that passed `verify` and all three `tests` parts on a commit with the tree chain proved, holding every parent of it: a pull request merged level with master is tested twice, on the laptop and in CI, not three times. A fold, a merge master moved under, or any API doubt runs it as before; a stand-down clears a test notice as a pass does, and the run's summary names the CI run. About 1 min 45 s from 6 to 8 processes on this laptop; 12 is slower, the three heaviest sections (about 30 s each alone) stretching past 70 s under load. A section needing top-level state outside its own block would break it: keep every section self-contained.
+- **The lean run** (25 Dec 2026, his standing word). It says when tests run, when to push and when to write to him. An older line elsewhere that asks for
+  a full run here first (the Copilot instructions, a tool's comment, a plan) gives way to it.
+  1. **While working, run only the sections that cover the change** (`node tools/section.mjs "<title prefix>"`). Search `test/` for every function, class
+     and phrase touched, and include older sections that rely on the same behaviour.
+  2. **Prove each new check red once, when the code has settled.** After a later edit, prove again only the checks that edit affects.
+  3. **No full run in a session.** GitHub's run on the pull request is the one full run.
+  4. **Never push part-finished work.** Finish the code, tests, docs and any review fixes; then add the version, build and run the gate; then push once and
+     open the pull request. A Notes push has no version, build or gate.
+  5. **If GitHub's run fails, read every failure before fixing anything.** Fix them all, run those sections here, then push once more.
+  6. **If a phone approval takes the number first**, take the next one, rebuild, run the gate and push again.
+  7. **Merge when the checks are green on the final commit**, watch the live deploy, and tell him when it is live; for a Notes push, when it is merged.
+  8. **Message him only when it is live, something is blocked, or a decision is his.** Actions refusing to run is a block: there is no full run without it.
+
+  Never skip or weaken a test to save time.
+- **Split, the default for a full run** (24 Sep 2026, his instruction). **It takes a slice of the laptop, never the whole of it** (30 Nov 2026, his word, reversing the whole machine of 16 Nov): unasked, four shards (the slice is four workers and about 7 GB a job, and a shard counts as 1.75 GB under its 2 GB heap, `HEAP_MB`; under the 4 GB heap it filled 3.4 GB and the slice was two), fewer when free memory is short (what is free less 4 GB, at 1.75 GB a shard), one setting whether he is away or active (his choice of 30 Nov 2026), at below-normal priority, so several runs go side by side, each in its own checkout, and none waits for another; `--jobs N` asks for another count, to the cores less one, only on his word for that run. CI asks its count (`--jobs 2`) and is unchanged. `npm test` (`tools/suite-split.mjs`) runs the same sections in shards beside `test/verify.mjs`: the build and the `test/tmp` wipe first and alone, sections sharing a fixed `test/tmp` folder in one shard, the rest packed by last run's timings. A runner has none, so it packs by `test/suite-costs.json`, the laptop's timings by section title, committed: refresh it with `node tools/suite-split.mjs --write-costs` after a full run here; a section it lacks is costed by its length. CI runs three runners, each `--part i/3` (05 Oct 2026, his instruction): the build phase, then one shard of the same three-way packing by the committed costs alone. A private repo's runners have two cores, and three shards on one of them took 6 to 11 min; the tool runs no more than the cores less one. In `cloud-commit.yml` job `suite` is the three parts and job `suite-notice` speaks to the phone once after them. Since 10 Oct 2026 (his yes) job `suite` stands down when chain's last step, `tools/suite-proved.mjs`, finds a ci.yml run that passed `verify` and all three `tests` parts on a commit with the tree chain proved, holding every parent of it: a pull request merged level with master is tested once, in CI. A fold, a merge master moved under, or any API doubt runs it as before; a stand-down clears a test notice as a pass does, and the run's summary names the CI run. About 1 min 45 s from 6 to 8 processes on this laptop; 12 is slower, the three heaviest sections (about 30 s each alone) stretching past 70 s under load. A section needing top-level state outside its own block would break it: keep every section self-contained.
 - **The suite starts beside chain, and Notes run no suite** (01 Dec 2026, the build-speed lane). Where chain makes no commit (a push, or a dispatch with none of `stage_only`, `probe_key`, `export`), job `tip` in `cloud-commit.yml` reads master's tip (sha and rev) with no lock and asks `tools/suite-proved.mjs --job suite-early` of it; `early=1` starts job `suite-early`, the three parts on that sha, while chain deploys, and `early=0` means CI already proved that tree. Job `suite` runs after chain only on a sha `suite-early` did not test (master moved, or tip failed or stood down); `suite-notice` speaks once for the job that tested the sha chain proved, and a notice is cleared only when no suite of the run went red. The deploy never waits for the suite. On a version push chain took 6.8 min and the suite 7.2 after it (the Cloud commit of v1580); beside it the verdict is the later of the two. A change to `cloud-commit.yml` is not on its own push paths: dispatch a run and read every job. In `ci.yml`, a push or pull request touching only the four Notes paths (`CLAUDE.md`, `MEMORY.md`, `README.md`, `docs/*.md`) stands job `tests` down and runs job `notes` (`npm test -- --tier notes`, `TIERS.notes` in `tools/suite-split.mjs`, the sections CLAUDE.md names plus the one that holds them to it); 300 paths or more, a first push, a list the API will not give or any other path reads as the whole suite. A run that stood `tests` down passes no part of it, so `suite-proved` never counts it as the whole suite, and a tier is asked by `--tier` alone, never by the environment nor beside `--part`. To prove the new jobs, dispatch after a push CI has not proved: a Notes-only push leaves the tree unproved, so tip reads `early=1`.
 - **Before re-aiming a pin, `node tools/pins.mjs "<old text>"`** (01 Dec 2026): it names every check in `test/*.mjs` and every needle in a `test/` mutation manifest that holds the text, with the section that runs each, reading both sides as letters and digits so `[.]`, `\.`, a quote style or a wrapped line hides nothing. Give it the smallest piece the change moves; exit 1 when any line is held. A pin found is a thing to read, not always to change. Section `test/pins.mjs`.
-- **The landing tools are in `tools/`** (01 Dec 2026, lifted from the landing-kit skill, A.2 to A.7): `tools/patch.mjs` applies exact-text pairs, each needle once or nothing written (`--make <base>` prints the pairs, `--ref` proves them on a ref); `tools/bump.mjs` writes the one version, its number read off origin's master, and raises the version every screen shows by the notes' `kind` (major, minor or fix; `tools/version.mjs`); `tools/land.mjs` runs the whole landing (fetch, level check, pairs, the four syncs, bump, extract, build, gate, one commit) and ends by printing the push guarded by origin's tip, never pushing. The suite runs once on the unbumped tree before it: the number, build and gate are taken last. Section `The landing tools`.
+- **The landing tools are in `tools/`** (01 Dec 2026, lifted from the landing-kit skill, A.2 to A.7): `tools/patch.mjs` applies exact-text pairs, each needle once or nothing written (`--make <base>` prints the pairs, `--ref` proves them on a ref); `tools/bump.mjs` writes the one version, its number read off origin's master, and raises the version every screen shows by the notes' `kind` (major, minor or fix; `tools/version.mjs`); `tools/land.mjs` runs the whole landing (fetch, level check, pairs, the four syncs, bump, extract, build, gate, one commit) and ends by printing the push guarded by origin's tip, never pushing. The work is finished and its sections green before it: the number, build and gate are taken last. Section `The landing tools`.
 - **v824 reads the frozen book and a frozen clock through `test/frozen.mjs`, so a phone fold cannot turn it red** (checked 01 Dec 2026: a checkout mutation dropping one row of `ledger/book.json` under `tools/section.mjs "v824" --mutations` left every check green).
 - **The suite shrinks as well as grows** (14 Oct 2026: 548 lines on 15 Aug, 55,049 and 794 sections on 14 Oct). A change
   that removes a feature removes its sections in the same commit, keeping at most one guard check that it stays gone (the
   Malay and times-of-day guards are the model). A new check that repeats an existing section's setup with other inputs goes
   into that section as a table of cases, not a new section. Removing a section names in its commit what it protected and
-  which section still covers it, and the section count and `npm test` time before and after. Budget: CI's slowest `tests`
+  which section still covers it, and the section count before and after, with the slowest `tests` part's time off GitHub's run. Budget: CI's slowest `tests`
   part under 5 min (about 4 on 13 Oct 2026); past it, prune by `test/suite-costs.json` before adding a fourth part.
 - **Shape.** `npm run test:serial` is `node --max-old-space-size=4096 test/verify.mjs`, 21 to 27 minutes on the laptop (measured 12 Nov 2026), the one-process road; `npm test`, the split, is the default full run (about 9 minutes on its four shards, 8.9 and 9.3 measured 30 Nov 2026; 6.7 on eight when asked). Each
   section body is `await (async () => { ... })();`, because a top-level block stays pinned for the
@@ -123,7 +137,7 @@ measurement of the desk.
   test` runs it, through `readSuite` and `runShard` in `tools/suite-split.mjs`, prints its non-ok
   lines and exits with its status; `--master <file>` runs it on that master. Nothing is sliced by
   hand. In a section, restore an unset variable with `delete`, never `= undefined`, which stores the
-  string. Run the full suite once before every push regardless.
+  string. The full run is GitHub's (The lean run, above).
 - **Mutations.** One mutation per run, but runs may overlap. Master mutations go to their own
   copies, run with `SALT_MASTER=<copy>`; a section that reads the master straight off disk will not
   see the copy, so read `process.env.SALT_MASTER ||` the checkout's path. Those copies run side by
@@ -391,7 +405,7 @@ Each of these stayed green, or read clean, through a real fault.
 - **A version asks about the queue first.** Before any bump: `node tools/drain.mjs --status`,
   `node tools/drafts.mjs --list` and `--approved`, `git fetch` for a staged `_to_fold.json`. Ask
   him one line per pending item; never approve for him; fold anything approved into that version.
-  **Take the number last**: suite on the unbumped tree, then fetch, bump off origin's tip,
+  **Take the number last**: the work finished and its sections green, then fetch, bump off origin's tip,
   changelog, build, gate and push within a minute, because a phone approval folds as the next
   version. Re-landing after origin moved: `docs/WORKING.md`.
 - **One quiet version at the bottom right of every screen** (`stmt/version.js`, `tools/version.mjs`): the bump's notes say `kind`,
@@ -419,16 +433,16 @@ Each of these stayed green, or read clean, through a real fault.
 - **Re-merge only on overlap**: before merging, compare `git diff --name-only` of base..origin/master with
   base..head; no shared file and no version bump merges as built (`--match-head-commit`), a shared file or a bump re-merges once,
   when the moderator calls it. Phone folds touch only `ledger/*`, `master/*`, `public/desk.html` and `public/rev.json`.
-- **No second suite for a clean merge**: when origin has moved since the suite last ran green on my tree, and
+- **No section run again for a clean merge**: when origin has moved since the change's sections last ran green on my tree, and
   the new commits touch no file my change touches (a Book export or a phone fold: `ledger/*`, `master/*`, `public/*`, `statements/*`) and
-  bring no version bump, merge them, run `node tools/gate.mjs` on the merged tree and push; the suite is not run again, since CI tests the
-  pushed sha. A shared file, a version bump or any doubt runs the check its kind needs.
+  bring no version bump, merge them, run `node tools/gate.mjs` on the merged tree and push; the sections are not run again, since CI runs the
+  whole suite on the pushed sha. A shared file, a version bump or any doubt runs the check its kind needs.
 - **Recycling a landed worktree** (his standing yes): `git status --porcelain` empty and either an empty
   `git diff --stat <branch> origin/master` or `git cherry origin/master <branch>` with no `+` line; unlink the `node_modules`
   junction with `[System.IO.Directory]::Delete(path, $false)`, recycle, `git worktree prune`, `git branch -D`, delete the remote
   branch. Anything with a diff goes to him.
 - **CI stays not required** (he declined it; do not re-propose): the fold pushes straight to master. GitHub
-  auto-merge cannot work here, so hand him `gh pr merge` as a command; `maakmal97/salt-ds` allows squash only (`--squash`).
+  auto-merge cannot work here, so the session merges the pull request itself once its checks are green on the final commit; `maakmal97/salt-ds` allows squash only (`--squash`).
 - **After handing him a command, read his Terminal panel** with `read_terminal` and `wait_for_output_ms` in the same turn, and
   act on what it shows; polling origin or runs instead does not count.
 - **A waiting session card is resent as is**: dismiss and re-propose it, same brief, as the last call of
@@ -461,7 +475,7 @@ Each of these stayed green, or read clean, through a real fault.
   source text, or checking inputs computed by the code under test, does not count; a vacuous check
   and a true one are identical in a green run. Before writing an assertion or measuring the desk,
   read `docs/WORKING.md`.
-- **Run independent steps in parallel**: the suite in the background; master mutations at once on
+- **Run independent steps in parallel**: sections in the background; master mutations at once on
   `SALT_MASTER` copies; tool-file mutations one at a time.
 - Trap: a code line that a mutation needle names breaks "every mutation needle still finds"; grep `test/*.mutations.json`
   for a changed code line, not only the words.

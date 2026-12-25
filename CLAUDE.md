@@ -91,8 +91,8 @@ Step by step, with what the Desk shows, names, and the two Access locks: `docs/D
   included, and work in a worktree (`docs/WORKING.md` 6). Uncommitted files may be his or a peer's: ask, never sweep them; stage explicit paths, never
   `git add -A`.
 - **A version asks about the queue first**: `node tools/drain.mjs --status`, `node tools/drafts.mjs --list` and `--approved`, and a staged `_to_fold.json`.
-  Ask him one line per pending item; never approve for him. **Take the number last**: suite on the unbumped tree, then fetch, bump off origin's tip,
-  changelog, build, gate and push within a minute, because a phone approval folds as the next version.
+  Ask him one line per pending item; never approve for him. **Take the number last**: the work finished and its sections green, then fetch, bump off origin's
+  tip, changelog, build, gate and push within a minute, because a phone approval folds as the next version.
 - **One quiet version at the bottom right of every screen** (`stmt/version.js`, `tools/version.mjs`). The bump's notes say `kind`: `major` for a new look or
   a new way of working, `minor` for something new he can use, `fix` for a repair, and `tools/bump.mjs` raises it. A phone fold never moves it. The build's
   own number stays in the changelog and `rev.json`, and no screen shows it.
@@ -143,7 +143,8 @@ The ones a session breaks most easily. Every one: `docs/DESK.md`, "Files that ca
 npm install               # once
 npm run build             # master -> public/desk.html, after any master edit
 npm run dev               # build, then wrangler dev: IT BINDS THE LIVE KV
-npm test                  # THE DEFAULT full run, in shards (tools/suite-split.mjs)
+node tools/section.mjs "<title>"   # one section: WHAT A SESSION RUNS
+npm test                  # the full run, in shards (tools/suite-split.mjs): GITHUB'S, never a session's
 npm run test:serial       # one process, only to rule out a cross-process fault
 node tools/gate.mjs       # the gate every deploy passes
 node tools/standing.mjs   # the closing table (--offline skips Cloudflare and the fetch)
@@ -157,6 +158,10 @@ node tools/standing.mjs   # the closing table (--offline skips Cloudflare and th
 - Write the maintenance guard's time as `YYYY-MM-DDTHH:MM:SSZ`, no milliseconds.
 - **Before landing, archiving, handing him a command, updating the board or writing to him, read `docs/WORKING.md` 7**; how a piece of work is sized is its
   section 8.
+- **Lean on testing** (his standing word, 25 Dec 2026; in full, `docs/WORKING.md` 2, "The lean run"). A session runs only the sections that cover its change;
+  GitHub's run is the one full run. Finish the code, tests, docs and review fixes, then push once and open the pull request. A red run: read every failure,
+  fix them all, run those sections here, push once more. Merge when the checks are green on the final commit and watch the live deploy. **Message him only
+  when it is live, something is blocked, or a decision is his.** Never skip or weaken a test to save time.
 - **Which check a push needs.** Read `git diff --name-only --no-renames origin/master...HEAD` and `git status --porcelain`; the highest kind any path asks
   wins, and an unlisted path or any doubt is Full. CI runs the same kinds: the Notes sections alone on a Notes push, nothing on a push of README.md alone,
   the suite on every other. The standing yes to push is in root `CLAUDE.md` section 7.
@@ -167,4 +172,5 @@ node tools/standing.mjs   # the closing table (--offline skips Cloudflare and th
     class, id and phrase the change moves, prove each new check red (`tools/section.mjs --mutations`), pass the touched sections and the gate. Measure a
     design fix on every surface at 390 (touch), 1180, 1440 and 1920. A Notes path in the same push adds the Notes sections.
   - **Full** (everything else: `engine/`, `src/`, `stmt/`, `master/`, `ledger/`, `statements/`, `tools/`, `test/`, `.claude/`, `.github/`,
-    `wrangler*.jsonc`, `public/_headers` and `package*.json` among them): `npm test`, green, before the push.
+    `wrangler*.jsonc`, `public/_headers` and `package*.json` among them): every section that covers the change, older ones that rely on the same behaviour
+    included, green here, and the gate. The full run is GitHub's.
