@@ -266,7 +266,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="ee305480e921e1fc";
+var SALT_BUILD_ID="0a3046b2b50e16e3";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5688,7 +5688,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.1.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.1.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16213,7 +16213,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1715","app":"v3.1.0","d":"26 Dec 2026","t":"SALT ADMIN LEADS WITH ONE FIGURE, AND A RECORD HAS ITS OWN SCREEN","n":["<b>Every place on Salt Admin leads the same way.</b> One figure, large, the rest of its sentence under it, and its action beside it: what waits on a tap, what waits across the orders, what customers owe, what is to pay the vendors.","<b>Rows stand on cards and nothing in them is cut.</b> A product is marked one way, by its shape, and an order says what was asked for and how long ago.","<b>An opened order, account, chat or vendor has its own screen on a phone.</b> Its head says who it is for, with one way back.","<b>Settings is a list.</b> Eleven parts in three groups, each row saying what it is set to now; Shop hours is split from what customers see, the collection points and their help.","<b>The usual answer on a row to approve is the filled one.</b> A product is named once on its card.","<b>On a laptop a list has the whole width until something is opened,</b> and an upright tablet stands two panes side by side; a phone held sideways shows a full row on its first screen."]}];
+const evolution=[{"v":"v1716","app":"v3.1.1","d":"26 Dec 2026","t":"A PHONE HELD SIDEWAYS SHOWS A WHOLE ROW","n":["<b>Accounts, Messages and Vendors show a whole row over the bar on a phone held sideways.</b> The first head of each list gives its room to the row there and is kept for a screen reader.","<b>An open account's and vendor's heads are in sentence case,</b> as the rest of Salt Admin's are."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16381,7 +16381,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='26 Dec 2026, 05:53 KL';
+const LAST_UPDATED='26 Dec 2026, 06:31 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
