@@ -43180,6 +43180,7 @@ await (async () => {
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var cs=PRICING_ENGINE.costStack,n=0;PRICING_ENGINE.costStack=function(){n++;return cs.apply(this,arguments);};
       try{switchTab('today');}finally{PRICING_ENGINE.costStack=cs;}
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
@@ -43239,6 +43240,7 @@ await (async () => {
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var sn=pxSignalsNow,n={drift:0,pairs:{},signals:0};
       var undo=__memoWatch(null,function(k){if(k.indexOf('drift|')===0){var x=k.split('|');n.drift++;n.pairs[x[1]+'|'+x[2]]=1;}});
       pxSignalsNow=function(){n.signals++;return sn.apply(this,arguments);};
