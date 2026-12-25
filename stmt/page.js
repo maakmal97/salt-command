@@ -310,7 +310,7 @@ function helpCard(owner) {
     + wt("p", 'class="amb-disclose__text ahelp__a"', "help." + k + "A") + "</details></li>";
   const rows = ["pay", "deliv", "coll", "change"].map(row).join("");
   return '<section id="' + (owner ? "mHelp" : "aHelp") + '" class="ahelp" aria-labelledby="' + (owner ? "mHelpH" : "helpH") + '"' + (owner ? ' data-in="shop.help"' : "") + ">"
-    + (owner ? '<h2 id="mHelpH" class="amb-section">Help</h2>' : wt("h2", 'class="amb-section" id="helpH"', "help.h"))
+    + (owner ? '<h2 id="mHelpH" class="amb-vh">Help</h2>' : wt("h2", 'class="amb-section" id="helpH"', "help.h"))
     + '<div class="amb-settings"><ul class="amb-settings__list">' + rows + "</ul>"
     + (owner ? '<p class="amb-settings__foot">What a customer reads under Account, Help.</p>' : "") + "</div></section>";
 }
@@ -912,7 +912,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + '<div id="oShop" class="aplace amb-place" data-in="shop" hidden>'
         + aHero("Settings") + aHead(adminParts("shop", test), { acts: !test })
         + '<p class="amb-vh">The counter itself: its hours, the notice, the practice accounts and how this device looks.</p>'
-        + '<div class="abody amb-place">' + aSettings()
+        + '<div class="abody amb-place">' + (test ? "" : aSettings())   /* a test page has no Settings to open */
         /* FOR NOW FIRST, where the bar's hours chip lands, then the week; every part of Hours a group of settings.
          Hours is Ambient's panes, Now, the week of spans, the points and Help in the first stack, the open day in the second, its one foot Done */
         + '<div class="amb-split amb-split--panes amb-split--alone hsplit" data-in="shop.hours"><div class="amb-stack">'

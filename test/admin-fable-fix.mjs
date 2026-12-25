@@ -62,9 +62,9 @@ export async function run({ ok, pageWork }) {
     enter(d, "customers", "accounts"); await p.work.quiet();
     const rl = d.getElementById("rlist"), find = d.getElementById("rq"), afind = d.querySelector("#oAccts .afind");
     /* the filters are a pull-down beside the find field, in the pane's head; nothing stands before the split */
-    ok(!!rl.querySelector(":scope > .afhead > #alead") && !!rl.querySelector(":scope > .afhead > .afind > .amb-search > #rq") && !!rl.querySelector(":scope > .afhead > #scount")
-      && !!afind && afind.closest("#rlist") === rl && !!afind.querySelector("#afil") && !afind.querySelector("#alead, #scount") && !d.querySelector("#oAccts > .amb-stack"),
-    "Customers' summary notice, the find field with the filters' pull-down beside it, and the sent count head the first pane; nothing stands before the split");
+    ok(!d.getElementById("alead") && !!d.querySelector("#oCustomers > .amb-lede #mFoot") && !!rl.querySelector(":scope > .afhead > .afind > .amb-search > #rq") && !!rl.querySelector(":scope > .afhead > #scount")
+      && !!afind && afind.closest("#rlist") === rl && !!afind.querySelector("#afil") && !afind.querySelector("#scount") && !d.querySelector("#oAccts > .amb-stack"),
+    "Customers' summary is the place's lede, and the find field with the filters' pull-down beside it heads the first pane; nothing stands before the split");
     find.value = "cx1"; find.dispatchEvent(new d.defaultView.Event("input", { bubbles: true })); await p.work.quiet();
     ok(d.getElementById("rq") === find && !!rl.querySelector(":scope > .afhead") && rl.querySelectorAll("#rlist [data-u]").length >= 1,
       "a draw of the list keeps the pane's head and the find field, and draws the groups afresh");
@@ -101,11 +101,11 @@ export async function run({ ok, pageWork }) {
     ok(/\.odecide__part \{ min-width: 0; margin-top: var\(--amb-space-3\); \}/.test(css), "a part of his decision stands a section gap under the Steps");
 
     /* A7 (Fable's second round, A): a queue row's code never breaks at its dash, and its sub line is one line ending in an ellipsis */
-    ok(/\.ordcard \.ocode \{ font-family: var\(--amb-font-mono\); white-space: nowrap; \}/.test(css) && /\.ordcard \.amb-row__sub \{ display: block; white-space: nowrap; text-overflow: ellipsis; \}/.test(css) && /\.ordcard > \.amb-row__trail \{ flex: 0 0 auto; flex-direction: column; align-items: flex-end;/.test(css),
-      "a queue row's customer code stays whole (its trail wraps rather than cutting it) and its sub line ends in an ellipsis on one line");
+    ok(/\.ordcard \.ocode \{ font-family: var\(--amb-font-mono\); white-space: nowrap; \}/.test(css) && !/\.ordcard \.amb-row__sub \{[^}]*(nowrap|ellipsis)/.test(css) && !/\.ordsub__what/.test(css) && /\.ordcard > \.amb-row__trail \{ flex: 0 0 auto; \}/.test(css),
+      "a queue row's customer code stays whole (its trail wraps rather than cutting it) and its sub line is never cut to one line (26 Dec 2026, his A2: what was asked for was lost to an ellipsis)");
     /* A9 (E): a queue row's trail is one column at its own width, so the sub line takes the room up to it (a wrapped row trail kept its wide basis and left about 50px empty at 1440) */
-    ok(/\.ordcard > \.amb-row__trail \{ flex: 0 0 auto; flex-direction: column; align-items: flex-end; row-gap: var\(--amb-space-1\); \}/.test(css) && !/\.ordcard > \.amb-row__trail \{[^}]*flex-wrap/.test(css),
-      "a queue row's trail is a column at its own width, never a wrapping row, so the sub line runs to it");
+    ok(/\.amb-split:not\(\.amb-split--alone\) \.ordcard > \.amb-row__trail \{ flex-direction: column; align-items: flex-end; row-gap: var\(--amb-space-1\); \}/.test(css) && /@container amb \(max-width: 719\.98px\) \{ \.ordcard > \.amb-row__trail \{ flex-direction: column;/.test(css) && !/\.ordcard > \.amb-row__trail \{[^}]*flex-wrap/.test(css),
+      "a queue row's trail is a column at its own width beside an open order and on a phone, never a wrapping row, so the sub line runs to it");
     /* A10 (F): Orders' empty record pane is Shop's form, a head over a one-row card, and keeps its id and its show and hide */
     enter(d, "orders", "todo"); await p.work.quiet();
     const none = d.getElementById("ordnone"), ownSrc = readFileSync(new URL("../stmt/owner.js", import.meta.url), "utf8");

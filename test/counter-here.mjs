@@ -29,7 +29,7 @@
  *  D. Salt Admin
  *  16  once the socket says hello and the switch reads on, the page tells the book he is here, again every minute, reading the switch at most every
  *      five minutes; hidden it says he is not and then nothing; shown again it says he is; the switch read off, it says he is not and stops
- *  17  Shop's Now holds Their messages: one Switch and the reply time; the Switch posts {on} and the page tells the book at once */
+ *  17  What customers see holds Their messages: one Switch and the reply time; the Switch posts {on} and the page tells the book at once */
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { HERE_MS, HERE_GAP_MS, HERE_MAX, hereOf } from "../stmt/orderbook.js";
@@ -445,26 +445,26 @@ async function ownerPage(ok, pageWork) {
     /* 17 */
     sw.on = true; sw.reply = { mins: 10, n: 12, at: new Date(p.w.Date.now() - 600000).toISOString() };
     shift += 60001;
-    await p.click(byAct(d, "nav.shop")); await p.click(byAct(d, "part.shop.hours")); await quiet();
-    const card = d.getElementById("makerNowCard"), groups = card ? [...card.querySelectorAll(".amb-settings")] : [];
+    await p.click(byAct(d, "nav.shop")); await p.click(byAct(d, "part.shop.seen")); await quiet();
+    const card = d.getElementById("makerSeen"), groups = card ? [...card.querySelectorAll(".amb-settings")] : [];
     const g = groups.find((x) => t(x.querySelector("h3.amb-settings__head")) === "Their messages");
     const toggle = () => byAct(d, "presence.switch");
     const rows = g ? [...g.querySelectorAll(".amb-setting")].map((r) => t(r.querySelector(".amb-setting__name")) + "=" + t(r.querySelector(".amb-setting__value"))) : [];
     const drawn = [!!g && groups.indexOf(g) === groups.length - 1, !!toggle() && g.contains(toggle()) && toggle().getAttribute("role") === "switch" && toggle().checked === true && !toggle().disabled, rows.join("|"),
       /Here now while Salt Admin is open/.test(t(g && g.querySelector(".amb-settings__foot")))];
-    if (!g || !toggle()) { ok(false, "D17 Shop's Now holds Their messages, last: one Switch and the reply time: no such group or Switch: " + J([drawn, groups.map((x) => t(x.querySelector("h3")))])); return; }
+    if (!g || !toggle()) { ok(false, "D17 What customers see holds Their messages, last: one Switch and the reply time: no such group or Switch: " + J([drawn, groups.map((x) => t(x.querySelector("h3")))])); return; }
     await beat();
     const saidOn = notes().slice(9);
     const posts0 = p.posts.length;
     await p.click(toggle()); await quiet();
     const off = [p.posts.slice(posts0).map((x) => [x.route, x.body]), notes().slice(10), toggle().checked, /Nothing at the head/.test(t(g.isConnected ? g.querySelector(".amb-settings__foot") : d.querySelector("#makerPresence .amb-settings__foot"))),
-      t(d.getElementById("makerHoursMessage"))];
+      t(d.getElementById("makerSeenMessage"))];
     await p.click(toggle()); await quiet();
     const backOn = [p.posts.slice(posts0 + 1).map((x) => [x.route, x.body]), notes().slice(11), toggle().checked];
     ok(J(drawn) === J([true, true, "Show when you are here=|Reply time=10 min", true]) && J(saidOn) === J([ON])
       && J(off) === J([[["/all/maker/presence", { on: false }]], [OFF], false, true, "Customers see nothing at the head of their messages within a minute."])
       && J(backOn) === J([[["/all/maker/presence", { on: true }]], [ON], true]),
-      "D17 Shop's Now holds Their messages, last: one Switch and the reply time; the Switch posts {on} and the page tells the book at once: " + J([drawn, saidOn, off, backOn]));
+      "D17 What customers see holds Their messages, last: one Switch and the reply time; the Switch posts {on} and the page tells the book at once: " + J([drawn, saidOn, off, backOn]));
     /* 19 */
     const sent0 = s.sent.length, reads0 = sw.reads;
     s.drop(); await quiet();

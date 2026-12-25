@@ -70,6 +70,7 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .nlist .nrows { margin-inline: 0; }
 .nrows .need-who--code { font-family: var(--amb-font-mono); }
 .nrows .nage--late { color: var(--amb-neg); }
+.nrows .amb-row__sub { display: block; }
 .nrows .amb-row__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--amb-space-2); }
 .nrows > .amb-row { flex-wrap: wrap; }
 .nrows .amb-row__main { flex: 1 1 0; }

@@ -278,8 +278,8 @@
  {
   "name": "the line over the list counts no trip",
   "file": "stmt/owner.js",
-  "find": "status.textContent=list.length?ordLead(partNow,list):'';",
-  "replace": "status.textContent=list.length?ordLead(partNow,list.filter(function(e){ return !e.trip; })):'';"
+  "find": "(list.length?ordLead(partNow,list):'')",
+  "replace": "(list.length?ordLead(partNow,list.filter(function(e){ return !e.trip; })):'')"
  },
  {
   "name": "a trips read that failed is said under Open alone",

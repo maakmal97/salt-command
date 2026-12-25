@@ -40,15 +40,16 @@ export async function run({ ok, pageWork }) {
   ok(heroes.every((h) => h.nextElementSibling && h.nextElementSibling.classList.contains("amb-head")), "and its head stands next to it, nothing between the title and the parts");
   /* H2 */
   const heads = places.map((p) => p.querySelector(":scope > .amb-head"));
-  ok(heads.every((h) => h.children.length === 2 && h.children[0].matches(".amb-segment.aparts") && h.children[1].matches(".amb-status")),
+  /* Settings is a list, so its head's first row is the way back to it and the open part's name (26 Dec 2026) */
+  ok(heads.every((h, i) => h.children.length === 2 && h.children[0].matches(i === 4 ? "header#shopHead.arec[hidden]" : ".amb-segment.aparts") && h.children[1].matches(".amb-status")),
     "every head is row 1 the parts, then row 2 the status: " + JSON.stringify(heads.map((h) => [...h.children].map((c) => c.className.split(" ")[0]))));
   const segs = heads.map((h) => h.children[0]);
-  ok(segs.every((s) => s.classList.contains("amb-segment--slide") && !s.classList.contains("amb-segment--wrap")),
+  ok(segs.slice(0, 4).every((s) => s.classList.contains("amb-segment--slide") && !s.classList.contains("amb-segment--wrap")),
     "each place's parts slide on one row and none wraps: " + JSON.stringify(segs.map((s) => s.className)));
   ok([...segs[0].querySelectorAll("[data-part]")].map((b) => b.getAttribute("data-part") + ":" + b.textContent).join() === "todo:To do,pending:Pending,fyi:FYI"
     && [...segs[0].querySelectorAll("[data-part]")].every((b) => b.getAttribute("data-act") === "part.needs." + b.getAttribute("data-part")),
     "Needs you's parts are its groups, To do, Pending and FYI, each with its act");
-  ok([...d.querySelectorAll("#roster [data-part]")].every((b) => b.closest(".amb-head")), "no part is reached from anywhere but a head");
+  ok([...d.querySelectorAll("#roster [data-part]")].every((b) => b.closest(".amb-head") || b.closest("#shopList")) && d.querySelectorAll("#shopList [data-part]").length === 11, "no part is reached from anywhere but a head, or Settings' list");
   /* H3 */
   const sig = (st) => [...st.querySelectorAll("*")].map((e) => e.tagName + "." + [...e.classList].sort().join(".") + (e.getAttribute("data-act") ? "@" + e.getAttribute("data-act") : "")).join(" ");
   const sts = heads.map((h) => h.children[1]);
@@ -188,10 +189,18 @@ export async function run({ ok, pageWork }) {
       "K2 the kicker's one control says the shop's state as the status row does, named with what a tap does: " + JSON.stringify(kacts.map((b) => b && [b.hidden, b.textContent, b.getAttribute("aria-label")])));
     /* K3 under 960px the status row is not drawn (the kicker says it), and the head keeps a gap under it */
     /* the review's H1: Orders keeps the row's end, Ledger and Approve, which have no other control of their own on a phone */
-    ok(css.includes("@container amb (width < 960px) { .adm .amb-place:not(#oOrders) > .amb-head > .amb-status, .adm #oOrders > .amb-head > .amb-status:not(:has(> .amb-status__end)), .adm #oOrders > .amb-head > .amb-status > :not(.amb-status__end) { display: none; } .adm .amb-place > .amb-head { margin-bottom: var(--amb-space-4); } }")
+    ok(css.includes("@container amb (width < 960px) { .adm .amb-place > .amb-head > .amb-status { display: none; } .adm .amb-place > .amb-head { margin-bottom: var(--amb-space-4); } }")
       && q.d.querySelectorAll("#oOrders > .amb-head > .amb-status > .amb-status__end > button[data-ledger], #oOrders > .amb-head > .amb-status > .amb-status__end > button[data-approve]").length === 2
       && css.includes(".amb-shell--work .amb-hero--compact > .amb-hero__kicker { display: none; }") && css.includes(".amb-hero__act {"),
-      "K3 under 960px the status row is not drawn but for its end on Orders, Ledger and Approve, and from 960px Ambient draws no kicker in the bar's row");
+      "K3 under 960px the status row is not drawn, Orders' Ledger and Approve standing beside its figure instead (H1b), and from 960px Ambient draws no kicker in the bar's row");
+    /* H1b (26 Dec 2026): on a phone the two are moved, not drawn twice, so Approve and Ledger check are never out of reach there */
+    const ph = await richOwnerPage({ pageWork, before: (w) => { w.matchMedia = (m) => ({ matches: /max-width:\s*959[.]98px/.test(m), media: m, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }); } });
+    try {
+      await ph.work.quiet();
+      const say = ph.d.querySelector("#oOrders > .alede > .amb-lede__acts");
+      ok(!!say && !!say.querySelector("[data-ledger]") && !!say.querySelector("[data-approve]") && ph.d.querySelectorAll("#oOrders [data-approve]").length === 1 && ph.d.querySelectorAll("#oOrders [data-ledger]").length === 1,
+        "H1b under 960px Orders' Ledger and Approve stand beside its figure, each drawn once");
+    } finally { ph.w.close(); }
     /* K4 Ledger check is the glance's fourth row: what the last tie-out said, a link to the part Check now stands in */
     const lrow = q.d.querySelector('#nGlance > li > a[data-glance="ledger"]');
     ok(!!lrow && lrow.getAttribute("href") === "#orders/ledger" && lrow.getAttribute("data-act") === "need.glance.ledger" && lrow.querySelector(".amb-row__title").textContent === "Ledger check"
@@ -309,12 +318,12 @@ export async function run({ ok, pageWork }) {
     await h11.click(byAct(D, "nav.customers"));
     const parts = [["accounts", seen(foot()), foot().textContent]];
     for (const k of ["messages", "associates"])   { await h11.click(byAct(D, "part.customers." + k)); parts.push([k, seen(foot())]); }
-    ok(parts[0][1] && / accounts$/.test(parts[0][2]) && parts.slice(1).every((x) => !x[1]), "Customers' count of accounts stands over Accounts alone: " + JSON.stringify(parts));
+    ok(parts[0][1] && / is owed to you/.test(parts[0][2]) && parts.slice(1).every((x) => !x[1]), "Customers' lede stands over Accounts alone: " + JSON.stringify(parts));
   } finally { h11.w.close(); }
   const pr = await richOwnerPage({ pageWork, landing: (a, b, o) => landingPage(a, b, o, null, true) });
   try {
     await pr.work.quiet();
-    const D = pr.d, reading = () => [...D.querySelectorAll("#roster .amb-lead")].filter((e) => !e.closest("[hidden]") && e.textContent.trim() === "Reading.").map((e) => e.id);
+    const D = pr.d, reading = () => [...D.querySelectorAll("#roster .amb-lead, #roster .amb-lede__line")].filter((e) => !e.closest("[hidden]") && e.textContent.trim() === "Reading.").map((e) => e.closest("[id]").id);
     const navs = [...new Set([...D.querySelectorAll('#roster [data-act^="nav."]')].map((b) => b.getAttribute("data-act")))];
     const left = [];
     for (const a of navs) { const b = byAct(D, a); if (!b || b.disabled) continue; await pr.click(b); await pr.work.quiet(); const r = reading(); if (r.length) left.push([a, r]); }

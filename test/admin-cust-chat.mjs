@@ -59,10 +59,10 @@ export async function run({ ok, pageWork }) {
     /* 4 */
     const head = d.querySelector("#makerChatOpen .chathead");
     const foot = d.querySelector("#makerChatOpen > .amb-foot"), form = foot && foot.querySelector("form.amb-compose");
-    ok(!!head && head.classList.contains("amb-thread__head") && t(head.querySelector("h2.amb-thread__title")) === "CX1-ZED" && t(head.querySelector(".amb-thread__sub")) === "They owe 100" && !!d.getElementById("makerChatStatus").closest(".amb-notice")
-      && t(d.getElementById("makerChatStatus")) === "1 waits for your reply."
+    ok(!!head && head.classList.contains("amb-thread__head") && t(head.querySelector("h2.amb-thread__title")) === "CX1-ZED" && t(head.querySelector(".amb-thread__sub")) === "They owe 100" && !!d.getElementById("makerChatStatus").closest(".amb-lede")
+      && /^1 ?waits for your reply\.$/.test(t(d.getElementById("makerChatStatus")))
       && !!form && foot.lastElementChild === form && foot.querySelector("#chatJump").hidden && !!head.querySelector('button[data-act="chat.to"]') && head.querySelector('#chatToMenu > [aria-pressed="true"]').getAttribute("data-key") === "acct" && form.querySelector("textarea.amb-input").getAttribute("aria-label") === "Answer them" && form.querySelector(":scope > button.amb-circle:not(.amb-compose__add, .amb-thread__jump)").getAttribute("data-act") === "chat.send" && d.getElementById("makerChatOpen").lastElementChild === foot,
-      "the thread's head names the code and what they owe, the count waiting is the notice, and the compose box is the pane's foot, its last child: " + J([head && t(head), t(d.getElementById("makerChatStatus"))]));
+      "the thread's head names the code and what they owe, the count waiting is the place's lede, and the compose box is the pane's foot, its last child: " + J([head && t(head), t(d.getElementById("makerChatStatus"))]));
   } finally { p.w.close(); }
   /* 6: with every thread answered the Insight says so in words */
   const q = await richOwnerPage({ pageWork, threads: () => ({ ok: true, threads: [

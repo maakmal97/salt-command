@@ -385,20 +385,20 @@ export async function run({ ok, pageWork }) {
       "O1 the filters All, Sales and Purchases are counted for the part in view and narrow the list to that side: " + J({ todoBar, purch, sales, pressed, openBar }));
       await toOrders(p, "todo");
       const todo = rows(d, "todo"), open = (await toOrders(p, "open"), rows(d, "open"));
-      const sideOk = todo.concat(open).every((r) => { const s = /^lot:/.test(r.id) ? "Purchase" : "Sale"; return r.sub.endsWith(" · " + s) && r.sub.split(" · ").filter((x) => x === "Sale" || x === "Purchase").length === 1 && r.aria.startsWith(s + ", "); });
+      const sideOk = todo.concat(open).every((r) => { const lot = /^lot:/.test(r.id), n = r.sub.split(" · ").filter((x) => x === "Sale" || x === "Purchase"); return J(n) === J(lot ? ["Purchase"] : []) && (!lot || r.sub.endsWith(" · Purchase")) && r.aria.startsWith((lot ? "Purchase" : "Sale") + ", "); });
       const p70 = todo.find((r) => r.id === "lot:p070") || {}, p71 = todo.find((r) => r.id === "lot:p071") || {}, s1 = todo.find((r) => r.id === "ord-p1") || {};
-      ok(sideOk && p70.sub === "Late · 12.5 units due 24 Nov · Purchase" && /amb-neg/.test(p70.tone) && p71.sub === "To pay · Purchase" && s1.sub === "Placed · collect 2 units · Sale"
+      ok(sideOk && p70.sub === "Late · 12.5 units due 24 Nov · Purchase" && /amb-neg/.test(p70.tone) && p71.sub === "To pay · Purchase" && /^Collect 2 units( · |$)/.test(s1.sub)
         && p70.aria === "Purchase, SD5-NOR, Salt, 12.5 units, Late, 650",
-      "O2 each row's second line ends with Sale or Purchase, once, after its reason (Late in the loss colour), and its link says the side first: " + J({ p70, p71: p71.sub, s1: s1.sub, sideOk }));
+      "O2 a purchase's second line ends with Purchase, once, and a sale's names no side (26 Dec 2026), after its reason (Late in the loss colour), and its link says the side first: " + J({ p70, p71: p71.sub, s1: s1.sub, sideOk }));
       /* review round 1: the canvas OrdersPhone lists To do's purchases first, Late and To pay over the sales */
       const todoIds = todo.map((r) => r.id);
       ok(J(todoIds.slice(0, 3)) === J(["lot:p070", "lot:p071", "lot:p073"]) && todoIds.length === 10 && todoIds.slice(3).every((x) => !/^lot:/.test(x)),
         "O7 To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them: " + J(todoIds));
       /* the side never gives way: it is its own span, last, which the site layer keeps whole while the words before it take the ellipsis (a row is narrow at 390, and the side was cut off) */
       const subs = [...d.querySelectorAll("#makerOrderList li.ordcard .amb-row__sub")], cs = (n) => p.w.getComputedStyle(n);
-      const pinned = subs.length > 0 && subs.every((s) => { const w = s.firstElementChild, sd = s.lastElementChild; return s.children.length === 2 && w.className === "ordsub__what" && sd.className === "ordsub__side"
-        && /^ · (Sale|Purchase)$/.test(sd.textContent) && cs(s).display === "flex" && cs(sd).flexShrink === "0" && cs(sd).whiteSpace === "pre" && cs(w).overflowX === "hidden" && cs(w).textOverflow === "ellipsis" && cs(w).minWidth === "0px"; });
-      ok(pinned, "O2b the side is the second line's own last span, kept whole (flex none) while the words before it take the ellipsis: " + J(subs.slice(0, 2).map((s) => [s.className, [...s.children].map((c) => c.className + "|" + c.textContent + "|" + cs(c).flexShrink + "|" + cs(c).overflowX)])));
+      const pinned = subs.length > 0 && subs.every((s) => { const w = s.firstElementChild, sd = s.lastElementChild; const lot = /^lot:/.test(s.closest("li.ordcard").getAttribute("data-rowof")); return (lot ? s.children.length === 2 && sd.className === "ordsub__side" && sd.textContent === " · Purchase" : s.children.length === 1) && w.className === "ordsub__what"
+        && cs(s).whiteSpace !== "nowrap" && [w, sd].every((n) => cs(n).whiteSpace !== "nowrap" && cs(n).textOverflow !== "ellipsis" && cs(n).overflowX !== "hidden"); }) && subs.some((s) => s.querySelector(".ordsub__side")) && subs.some((s) => !s.querySelector(".ordsub__side"));
+      ok(pinned, "O2b the side is a purchase's own last span, and nothing on the line is cut to an ellipsis: " + J(subs.slice(0, 2).map((s) => [s.className, [...s.children].map((c) => c.className + "|" + c.textContent + "|" + cs(c).flexShrink + "|" + cs(c).overflowX)])));
       const hs = heads(d, "open"), under = (h) => [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"][aria-label="' + h + '"] li.ordcard')].map((r) => r.getAttribute("data-rowof") + "|" + t(r.querySelector(".amb-row__sub")));
       const anyWaiting = !!d.querySelector('#makerOrderList [data-rowof^="lot:"][data-rowof*="2026-12-04"]') || [...d.querySelectorAll("#makerOrderList li.ordcard")].some((r) => /^lot:(null|$)/.test(r.getAttribute("data-rowof")));
       ok(J(hs) === J(["Ordered", "On the way", "Ready", "Goods part received"]) && J(under("Ordered")) === J(["lot:p072|30 units · expected 09 Dec · Purchase"])
@@ -593,7 +593,7 @@ export async function run({ ok, pageWork }) {
         const c = await openRow(p, id, "todo"); for (const x of classesIn([c])) used.add(x);
         await press(p, byAct(c, act)); for (const x of classesIn([sheet(p)])) used.add(x); await press(p, byAct(d, "vend.sheet-close"));
       }
-      const HOOKS = ["olotlog", "olotlog__list", "lot-rate"];
+      const HOOKS = ["ordsub__side", "olotlog", "olotlog__list", "lot-rate"];
       /* the hooks of the builders a purchase reuses: the Vendors sheet and its Add a note group (vSheetOpen, partyNotes), and Record's stepper and option tiles (makerWheel, makerTiles) */
       const BUILT = ["vsheet", "asheet", "anoteact", "mrow", "maker-tiles"];
       const unknown = [...used].filter((c) => !known.has(c) && !shared.has(c) && !HOOKS.includes(c) && !BUILT.includes(c)), stale = HOOKS.filter((c) => !used.has(c));

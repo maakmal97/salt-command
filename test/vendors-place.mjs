@@ -107,8 +107,8 @@ export async function run({ ok, pageWork }) {
   await toVendors(p);
 
   /* ---- L: the list ---- */
-  ok(t(d.getElementById("vleadT")) === "152 to pay; 1,530 on order and 650 on the way." && !d.getElementById("vlead").hidden && d.querySelectorAll("#vleadT b").length === 3 && t(d.querySelector("#vleadT b")) === "152",
-    "L1 the list's sentence is the notice at its head, money first, to pay then on order then on the way, each figure in bold: " + t(d.getElementById("vleadT")));
+  ok(/^152 ?to pay; 1,530 on order and 650 on the way\.$/.test(t(d.getElementById("vlead"))) && d.getElementById("vlead").closest(".amb-lede") !== null && t(d.querySelector("#vlead .amb-lede__figure")) === "152" && t(d.querySelector("#vlead .amb-lede__line")) === "to pay; 1,530 on order and 650 on the way.",
+    "L1 the list's sentence is the place's lede, money first, to pay then on order then on the way, what is to pay its figure: " + t(d.getElementById("vlead")));
   const bar = () => [...d.querySelectorAll("#vfil button[data-f]")].map((b) => b.getAttribute("data-f") + ":" + t(b.querySelector(".amb-segment__word, .amb-filter__word")) + ":" + t(b.querySelector(".amb-segment__count")));
   ok(J(bar()) === J(["all:All:7", "topay:To pay:1", "onorder:On order:4", "late:Late:1", "quiet:Quiet:2"]) && d.querySelector('#vfil [data-f="all"]').getAttribute("aria-pressed") === "true" && d.querySelector('#vfil [data-f="topay"]').getAttribute("data-act") === "vend.filter-topay",
     "L2 the filters are All, To pay, On order, Late and Quiet, each counted (quiet is nothing bought in 30 days): " + J(bar()));
@@ -118,8 +118,8 @@ export async function run({ ok, pageWork }) {
   await choose("all");
   ok(J(narrowed) === J({ topay: ["SP2-LUM"], onorder: ["SP2-LUM", "SD5-NOR", "CX1-ZED", "SM3-RIV"], late: ["SD5-NOR"], quiet: ["SF4-DAL", "SZ9-NEW"] }) && J(pressed) === J(["quiet"]),
     "L3 each filter narrows the list to its vendors, the one chosen pressed: " + J(narrowed));
-  const groups = [...d.querySelectorAll("#vlist section.agroup")].map((s) => s.getAttribute("data-sev") + ":" + t(s.querySelector("h2")) + ":" + rowsOf(s.parentNode === d ? d : d, "#vlist section[data-sev='" + s.getAttribute("data-sev") + "']").join(","));
-  ok(J(groups) === J(["now:To do:SP2-LUM,SD5-NOR", "soon:Pending:CX1-ZED,SM3-RIV", "watch:FYI:SA1-KOV,SF4-DAL,SZ9-NEW"]),
+  const groups = [...d.querySelectorAll("#vlist section.agroup")].map((s) => s.getAttribute("data-sev") + ":" + t(s.querySelector("h2").firstChild) + t(s.querySelector("h2 > .amb-section__note")).replace(/^/, " ") + ":" + rowsOf(s.parentNode === d ? d : d, "#vlist section[data-sev='" + s.getAttribute("data-sev") + "']").join(","));
+  ok(J(groups) === J(["now:To do 2:SP2-LUM,SD5-NOR", "soon:Pending 2:CX1-ZED,SM3-RIV", "watch:FYI 3:SA1-KOV,SF4-DAL,SZ9-NEW"]),
     "L4 the vendors stand in the groups To do (a lot late, short or unpaid), Pending (orders open) and FYI, the larger sum first: " + J(groups));
   const SUBS = { "SP2-LUM": "To pay, 152; 480 on order · Oil, Gas", "SD5-NOR": "Late, 12.5 units due 24 Nov 2026; 150 on order · Salt", "CX1-ZED": "On order, 900, 1 lot · Rice Black 200, Candy",
     "SM3-RIV": "On the way, 650, 1 lot · Oil, Candy, Rice Black 200", "SA1-KOV": "Last lot, 18 Nov 2026, 32 lots · Salt", "SF4-DAL": "Quiet, since 08 Jul 2026, 2 lots · Salt", "SZ9-NEW": "No lot yet" };
@@ -127,8 +127,8 @@ export async function run({ ok, pageWork }) {
   ok(J(got) === J(SUBS) && d.querySelector('#vlist li[data-u="SP2-LUM"] .amb-row__sub span').classList.contains("amb-neg") && d.querySelector('#vlist li[data-u="SD5-NOR"] .amb-row__sub span').classList.contains("amb-neg") && !d.querySelector('#vlist li[data-u="CX1-ZED"] .amb-row__sub span').classList.contains("amb-neg"),
     "L5 a row's second line is where it stands, its sum and its books (\"To pay, 152; 480 on order · Oil, Gas\"), red only while it waits on him: " + J(got));
   const pills = [...d.querySelectorAll("#vlist li[data-u]")].map((r) => [r.getAttribute("data-u"), r.querySelectorAll(".amb-row__trail button").length, t(r.querySelector(".amb-row__trail button")), (r.querySelector(".amb-row__trail button") || { getAttribute: () => "" }).getAttribute("data-act"), (r.querySelector(".amb-row__trail button") || { getAttribute: () => "" }).getAttribute("data-key")]);
-  ok(pills.length === 7 && pills.every((x) => x[1] === 1 && x[2] === "Log a purchase" && x[3] === "vend.log" && x[4] === x[0]) && d.querySelector('#vlist li[data-u="SP2-LUM"] .arow__open').getAttribute("data-act") === "vend.open" && d.querySelector('#vlist li[data-u="SP2-LUM"] .arow__open').getAttribute("data-key") === "a:SP2-LUM",
-    "L6 a row's one pill is Log a purchase, keyed by the code, and its text opens the vendor: " + J(pills));
+  ok(pills.length === 7 && pills.every((x) => x[1] === 1 && x[2] === "Log" && d.querySelector('#vlist li[data-u="' + x[0] + '"] .amb-row__trail button').getAttribute("aria-label") === "Log a purchase from " + x[0] && x[3] === "vend.log" && x[4] === x[0]) && d.querySelector('#vlist li[data-u="SP2-LUM"] .arow__open').getAttribute("data-act") === "vend.open" && d.querySelector('#vlist li[data-u="SP2-LUM"] .arow__open').getAttribute("data-key") === "a:SP2-LUM",
+    "L6 a row's one pill is Log, named Log a purchase from its code, keyed by the code, and its text opens the vendor: " + J(pills));
   ok(t(d.getElementById("vcount")) === "7 vendors" && d.getElementById("vcount").classList.contains("amb-field__hint"),
     "L7 the foot of the head counts the vendors: " + t(d.getElementById("vcount")));
   {
@@ -138,7 +138,7 @@ export async function run({ ok, pageWork }) {
     ok(J(one) === J(["SP2-LUM"]) && J(spaced) === J(["SP2-LUM"]) && none === "Nothing matches that." && rowsOf(d, "#vlist").length === 7 && q.getAttribute("data-act") === "vend.find",
       "L8 find narrows the list by a code, spaces ignored, and says when nothing matches: " + J([one, spaced, none]));
   }
-  ok(![...d.querySelectorAll("#vlist li[data-u]")].some((r) => r.querySelector(".amb-chip, .amb-thumb, [class*='amb-kind']")) && /Oil, Gas/.test(sub(d, "SP2-LUM")),
+  ok(![...d.querySelectorAll("#vlist li[data-u]")].some((r) => r.querySelector(".amb-chip, [class*='amb-kind'], .amb-thumb svg")) && /Oil, Gas/.test(sub(d, "SP2-LUM")),
     "L9 book marks are kept off a vendor row, which names its books in words in its second line");
 
   /* ---- P: a vendor's page ---- */
@@ -146,9 +146,9 @@ export async function run({ ok, pageWork }) {
   const spy = () => w.__spy.splice(0), calls = (log, fn) => log.filter((c) => c.fn === fn);
   spy();
   await openVendor(p, "SP2-LUM");
-  const log1 = spy(), card = pageOf(p), pane = d.getElementById("vopen"), back = pane.firstElementChild || { getAttribute: () => null, textContent: "" };
+  const log1 = spy(), card = pageOf(p), pane = d.getElementById("vopen"), back = pane.querySelector(":scope > header.arec [data-back]") || { getAttribute: () => null, textContent: "" };
   ok(!!card && card.getAttribute("data-vendor") === "SP2-LUM" && d.getElementById("oVend").classList.contains("open") && !pane.hidden && d.getElementById("vnone").hidden === true
-    && back.getAttribute("data-act") === "vend.back" && back.getAttribute("data-back") === "vendors" && t(back) === "All vendors"
+    && back.getAttribute("data-act") === "vend.back" && back.getAttribute("data-back") === "vendors" && back.getAttribute("aria-label") === "All vendors" && t(pane.querySelector(":scope > header.arec h2")) === "SP2-LUM"
     && d.querySelector('#vlist li[data-u="SP2-LUM"]').getAttribute("aria-current") === "true" && d.querySelectorAll('#vlist [aria-current]').length === 1,
   "P1 a tap on a row opens the vendor's page in the second pane, with its way back, All vendors, and the row marked open: " + J([!!card, card && card.getAttribute("data-vendor"), d.getElementById("oVend").classList.contains("open"), pane.hidden, d.getElementById("vnone").hidden, back.getAttribute("data-act"), back.getAttribute("data-back"), t(back), d.querySelector('#vlist li[data-u="SP2-LUM"]').getAttribute("aria-current"), d.querySelectorAll('#vlist [aria-current]').length]));
   /* ---- M: the mirror by function (run first, on the page just opened, so a copy of a draw is found before anything reads what it drew) ---- */
@@ -502,17 +502,17 @@ export async function run({ ok, pageWork }) {
 
   /* ---- N: New vendor and New customer ---- */
   {
-    const vrow = d.querySelector('#vlist [data-act="vend.new"]'), crow = d.querySelector('#rlist [data-act="acct.new"]');
-    const shape = (b) => b.closest(".amb-settings").outerHTML.replace(/>[^<>]*New (vendor|customer)</, ">NEW<").replace(/vend\.new|acct\.new/, "ACT");
-    ok(!!vrow && !!crow && t(vrow) === "New vendor" && t(crow) === "New customer" && shape(vrow) === shape(crow) && !!vrow.querySelector(".amb-action__icon svg") && vrow.classList.contains("amb-action")
-      && d.querySelector("#vlist .afhead").children[1] === vrow.closest(".amb-settings") && d.querySelector("#rlist .afhead").children[1] === crow.closest(".amb-settings"),
-    "N1 New vendor heads Vendors' list and New customer Customers', the same action row with its plus, after the notice: " + t(vrow) + " / " + t(crow));
+    const vrow = d.querySelector('#oVendors [data-act="vend.new"]'), crow = d.querySelector('#oCustomers [data-act="acct.new"]');
+    const shape = (b) => b.outerHTML.replace(/New (vendor|customer)/, "NEW").replace(/vend\.new|acct\.new/, "ACT");
+    ok(!!vrow && !!crow && t(vrow) === "New" && t(crow) === "New" && vrow.getAttribute("aria-label") === "New vendor" && crow.getAttribute("aria-label") === "New customer" && shape(vrow) === shape(crow) && !!vrow.querySelector("svg") && vrow.classList.contains("amb-pill")
+      && vrow.closest(".amb-lede").querySelector("#vlead") !== null && crow.closest(".amb-lede").querySelector("#mFoot") !== null,
+    "N1 New vendor heads Vendors' list and New customer Customers', the same pill with its plus, beside the lede: " + t(vrow) + " / " + t(crow));
     await press(p, vrow);
     const form = () => d.querySelector('#makerInputs [data-form="new-customer"]'), role = (k) => d.querySelector('[data-act="record.add-id.role"][data-key="' + k + '"]');
     ok(formSheetOpen(d) && !!form() && !form().hidden && role("supplier").checked === true && role("customer").checked === false && t(role("supplier").closest("label")) === "Vendor" && !/Supplier/.test(t(form().querySelector("fieldset.maker-tiles, .mrow"))),
       "N2 New vendor opens the Add ID form, in the forms' sheet, with its Role set to Vendor, the stored kind still supplier, and the Role's word is Vendor, never Supplier: " + t(role("supplier").closest("label")));
     await press(p, byAct(d, "record.form-back")); await toVendors(p); enter(d, "customers", "accounts"); await p.work.quiet();
-    await press(p, d.querySelector('#rlist [data-act="acct.new"]'));
+    await press(p, d.querySelector('#oCustomers [data-act="acct.new"]'));
     ok(!form().hidden && role("customer").checked === true && role("supplier").checked === false && formSheetOpen(d),
       "N3 New customer opens the same form with its Role set to Customer");
     const roles = [...d.querySelectorAll('[data-act="record.add-id.role"]')].map((r) => r.getAttribute("data-key") + ":" + t(r.closest("label")));
@@ -558,7 +558,7 @@ export async function run({ ok, pageWork }) {
     const unknown = [...used].filter((c) => !known.has(c) && !shared.has(c) && !HOOKS.includes(c)), stale = HOOKS.filter((c) => !used.has(c));
     ok(unknown.length === 0 && stale.length === 0 && /\.avend__tiles/.test(SITE_CSS) && !/#(?:oVend|vlist|vside|vopen)\b[^{]*\{[^}]*#[0-9a-f]{3,6}\b/i.test(SITE_CSS),
       "D2 the recipes are worn: every class the Vendors place draws is Ambient's, the site layer's or a hook Customers' own parts share, apart from " + HOOKS.length + " named hooks that carry no rule, and none of them is left undrawn: " + J({ unknown, stale }));
-    const ids = ["oVendors", "oVend", "vlist", "vside", "vnone", "vopen", "vCompare", "vlead", "vleadT", "vq", "vfil", "vcount"], missingIds = ids.filter((i) => !d.getElementById(i));
+    const ids = ["oVendors", "oVend", "vlist", "vside", "vnone", "vopen", "vCompare", "vlead", "vq", "vfil", "vcount"], missingIds = ids.filter((i) => !d.getElementById(i));
     const siteVendor = [...new Set([...SITE_CSS.matchAll(/(#v[A-Za-z]+|#oVend\b|\.avend__\w+|\.ovendor)/g)].map((m) => m[1]))];
     const dead = siteVendor.filter((s) => { try { return !d.querySelector(s); } catch (e) { return true; } });
     ok(missingIds.length === 0 && siteVendor.length >= 7 && dead.length === 0 && /#oVend\.open #vlist/.test(SITE_CSS) && /#oVend:not\(\.open\) #vside/.test(SITE_CSS),
@@ -601,8 +601,8 @@ export async function run({ ok, pageWork }) {
       seen[width] = { wide, before, after, views, tall: Object.values(views).flatMap((v) => v.tall), wides: Object.values(views).flatMap((v) => v.wides), controls: views.page.controls, panes: disp("#oVend .amb-split") };
     } finally { q.w.close(); }
   }
-  ok([390, 1180, 1440, 1920].every((x) => { const s = seen[x]; return s.wide ? s.before.list && s.before.side && s.after.list && s.after.side && s.after.page && !s.after.back : s.before.list && !s.before.side && !s.after.list && s.after.side && s.after.back && s.after.page; }),
-    "D4 the vendor's page stands beside the list from 960px (1180, 1440 and 1920) with no way back, and in the list's place below it (390) with one: " + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, [s.before, s.after]]))));
+  ok([390, 1180, 1440, 1920].every((x) => { const s = seen[x]; return s.wide ? s.before.list && !s.before.side && !s.before.none && s.after.list && s.after.side && s.after.page && !s.after.back : s.before.list && !s.before.side && !s.after.list && s.after.side && s.after.back && s.after.page; }),
+    "D4 the list has the width to itself until a vendor is opened (26 Dec 2026), whose page then stands beside it from 960px (1180, 1440 and 1920) with no way back, and in the list's place below it (390) with one: " + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, [s.before, s.after]]))));
   ok([390, 1180, 1440, 1920].every((x) => { const v = seen[x].views; return v.page.controls > 10 && v.note.controls >= 5 && v.history.controls >= 3 && v.spend.controls >= 1 && v.compare.controls >= 3 && seen[x].tall.length === 0; }),
     "D5 every control of the Vendors place, its list and a vendor's page, its three sheets (Close, the book tabs, The figures, Note, Follow up on, Send, Open the vault) and Compare, is 44px high by the system's own rule at 390, 1180, 1440 and 1920: "
     + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, Object.entries(s.views).map(([n, v]) => n + " " + v.controls).join(", ") + "; short: " + J(s.tall)]))));

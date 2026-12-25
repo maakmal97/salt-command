@@ -2,8 +2,8 @@
  {
   "name": "something stands before the kinds in the queue's pane",
   "file": "stmt/page.js",
-  "find": "<div class=\"amb-split amb-split--panes nsplit\"><div class=\"amb-stack\">'\n        /* the kinds narrow",
-  "replace": "<div class=\"amb-split amb-split--panes nsplit\"><div class=\"amb-stack\"><div class=\"nglancebox\" id=\"nGlanceBoxX\"></div>'\n        /* the kinds narrow"
+  "find": "<div class=\"amb-stack\" id=\"nqueue\">'\n",
+  "replace": "<div class=\"amb-stack\" id=\"nqueue\"><div class=\"nglancebox\" id=\"nGlanceBoxX\"></div>'\n"
  },
  {
   "name": "the rows' card keeps Ambient's margin",

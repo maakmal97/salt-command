@@ -226,7 +226,6 @@ export const OWNER_JS = `
     if(!a.seen||!a.seen.opens) return 'Not opened';
     return 'Opened '+stampDay(a.seen.last)+(a.seen.opens>1?' \\u00b7 '+a.seen.opens+' times':'');
   }
-  var custReal=0;
   async function loadSheet(quiet){
     sheetBusy=true;
     try{
@@ -242,7 +241,7 @@ export const OWNER_JS = `
       if(aOpen) openCard(aOpen);
       /* the count is of accounts on the book: the test account is not one */
       var real=sheetRows.filter(function(a){ return !a.test; }).length;
-      custReal=real;   /* the line under Customers' title (it was the rail's foot) */
+         /* the line under Customers' title (it was the rail's foot) */
     }catch(e){ nGot('sheet', e); if(quiet!==true) sayFail(e); }
     finally{ sheetBusy=false; }
   }
@@ -8132,7 +8131,7 @@ export const OWNER_JS = `
     root.textContent=''; dirty.makerReview=false;
     var e=ordOpened&&placeNow==='orders'&&ordEntries[ordOpened];
     if(e&&!ordInPart(e)) e=null;
-    /* the second pane says Choose an order until one is opened; nothing opens by itself */
+    /* nothing opens by itself: until an order is opened the list has the width (amb-split--alone) */
     if(!e) ordOpened=null;
     if(split){ split.classList.toggle('open', !!e); split.classList.toggle('amb-split--alone', !e); }
     var none=document.getElementById('ordnone'); if(none) none.hidden=!!e;

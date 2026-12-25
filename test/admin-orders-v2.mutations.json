@@ -80,8 +80,8 @@
  {
   "name": "the list is a table again",
   "file": "stmt/owner.js",
-  "find": "var sec=el('section','agroup'), ul=el('ul','amb-list amb-list--ruled');\n    sec.setAttribute('data-in','orders.'+part);",
-  "replace": "var sec=el('section','agroup'), ul=el('table','amb-list amb-list--ruled');\n    sec.setAttribute('data-in','orders.'+part);"
+  "find": "ul=el('ul','amb-list amb-list--card');\n    sec.setAttribute('data-in','orders.'+part);",
+  "replace": "ul=el('table','amb-list amb-list--card');\n    sec.setAttribute('data-in','orders.'+part);"
  },
  {
   "name": "a row is no Ambient row",
@@ -92,8 +92,8 @@
  {
   "name": "a group has no head",
   "file": "stmt/owner.js",
-  "find": "sec.appendChild(el('h2','amb-section',g.head)); sec.appendChild(ul); return sec;",
-  "replace": "sec.appendChild(ul); return sec;"
+  "find": "sec.appendChild(el('h2','amb-section amb-section--quiet',g.head)); sec.appendChild(ul); return sec;",
+  "replace": ";sec.appendChild(ul); return sec;"
  },
  {
   "name": "the Waiting cell says nothing owed",

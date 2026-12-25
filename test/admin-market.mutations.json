@@ -1,7 +1,7 @@
 [
  {"name":"ADMIN_TO loses market/off and market/on","file":"src/worker.js","find":"|market\\/(off|on)|shop\\/calendar|anchor","replace":"|shop\\/calendar|anchor"},
  {"name":"ADMIN_TO takes any anchor","file":"src/worker.js","find":"anchor\\/\\d{1,3}(\\.\\d{1,2})?\\/\\d{1,5}","replace":"anchor\\/[^|]+"},
- {"name":"Shop loses its Market tab","file":"stmt/page.js","find":"[\"hours\", \"Hours\"], [\"market\", \"Market\"], ","replace":"[\"hours\", \"Hours\"], "},
+ {"name":"Shop loses its Market tab","file":"stmt/page.js","find":"[\"market\", \"Market\"], ","replace":""},
  {"name":"the Market section shows under Hours","file":"stmt/page.js","find":"data-in=\"shop.market\"","replace":"data-in=\"shop.hours\""},
  {"name":"market/on is not an address","file":"stmt/owner.js","find":"market:/^(off|on)$/","replace":"market:/^(off)$/"},
  {"name":"a market address is not acted on","file":"stmt/owner.js","find":"else if(w[0]==='market') marketFor(w[1]);","replace":""},

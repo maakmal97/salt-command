@@ -370,8 +370,8 @@ export async function run({ ok, pageWork }) {
     ok(!!split && split.matches(".amb-split.amb-split--panes") && [...split.children].map((c) => c.className.split(" ")[0]).join() === "amb-stack,amb-stack" && !!d.querySelector("#oOrders #oSplit")
       && split.children[0].querySelector("#makerOrderList") && split.children[1].querySelector("#makerReview"),
       "the queue comes first in the markup and the record second, two panes of one split in the place Orders' four stages show");
-    ok(/@container amb \(max-width: 959px\)\s*\{[^}]*#oSplit\.open \.ordqueue[^}]*#oSplit:not\(\.open\) \.ordrecord[^}]*display: none/.test(html.replace(/\s+/g, " ").replace(/ \}/g, "}")) || /#oSplit\.open \.ordqueue, #oSplit:not\(\.open\) \.ordrecord/.test(html),
-      "below 960px an open order takes the queue's place, and with none open the record's place is not shown");
+    ok((html.match(/#oSplit\.open \.ordqueue, #oSplit:not\(\.open\) \.ordrecord/g) || []).length === 2,
+      "on a phone, upright or sideways, an open order takes the queue's place, and with none open the record's place is not shown");
   }
 
   /* 5. A CUSTOMER'S QUESTION ON AN ORDER is a To do card on Needs you, counted as an account thread's is */

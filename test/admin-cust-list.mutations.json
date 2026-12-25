@@ -80,14 +80,14 @@
  {
   "name": "7 the lead is two sentences again",
   "file": "stmt/owner.js",
-  "find": "bits.forEach(function(n, i){ if(i) box.appendChild(document.createTextNode('; ')); box.appendChild(n); });",
-  "replace": "bits.forEach(function(n, i){ if(i) box.appendChild(document.createTextNode('. ')); box.appendChild(n); });"
+  "find": "bits.length?bits.join('; ')+'.':'Nothing is owed",
+  "replace": "bits.length?bits.join('. ')+'.':'Nothing is owed"
  },
  {
   "name": "7 the lead shows",
   "file": "stmt/owner.js",
-  "find": "    wrap.hidden=!sheet;",
-  "replace": "    wrap.hidden=true;"
+  "find": "ledeSay(box, bits.length?bits.join('; ')+'.':'Nothing is owed either way, and every account has its sign-in.');",
+  "replace": ""
  },
  {
   "name": "the parts are not Ambient segment (the place head, the customers' parts still draw, as a plain group)",

@@ -350,7 +350,6 @@ export async function run({ ok, pageWork }) {
       await p.work.quiet();
       enter(d, "customers", "messages"); await p.work.quiet(); await p.work.quiet();
       const tell = d.querySelector('[data-in="customers.messages"] [data-act="chat.tell"]');
-      const place = tell && [...d.querySelector('[data-in="customers.messages"] .amb-stack').children];
       await click(tell); await p.work.quiet(); await p.work.quiet();
       const sh = () => d.getElementById("vSheet"), count = () => t(sh() && sh().querySelector(".tellcount")), send = () => sh() && sh().querySelector('[data-act="chat.tell-send"]');
       const said = () => t(sh() && sh().querySelector(".tellsaid")), msg = () => d.getElementById("tellMsg");
@@ -384,14 +383,14 @@ export async function run({ ok, pageWork }) {
       const run3 = sends().slice(run1.length + run2.length).map((x) => [x.route.split("/").pop(), x.body.rid]);
       typeIn("A new notice."); await click(send()); await click(send()); await p.work.quiet(); await p.work.quiet();
       const id3 = sends().slice(run1.length + run2.length + run3.length).map((x) => x.body.rid);
-      ok(!!tell && place.indexOf(tell.closest(".amb-settings")) === place.findIndex((x) => x.classList.contains("amb-notice")) + 1
+      ok(!!tell && tell.closest(".amb-lede__acts") !== null && tell.closest(".amb-lede").querySelector("#makerChatStatus") !== null   /* beside the place's own sentence (26 Dec 2026) */
         && J(first) === J(["Tell customers", "3 customers. Skipped: 1 turned announcements off.", "true", "Send to 3",
           [["all", "Everyone", "true"], ["lately", "Bought lately", "false"], ["quiet", "Quiet", "false"], ["book", "Bought a book", "false"], ["pick", "Pick", "false"]],
           ["CX1-ZED", "CX3-ZED", "CX4-ZED", "CX5-ZED"]])
         && lately === "2 customers." && quiet === "1 customer." && noBook === "Choose a book. 0 customers." && J(bookKeys) === J(["salt", "oil"]) && oil === "2 customers."
         && pick0 === "0 customers." && pick2 === "1 customer. Skipped: 1 turned announcements off."
         && J(ready) === J(["false", "Send to 3", "24 of 200"]) && J(armed) === J(["Tap again to send to 3", 0]) && disarmed === "Send to 3",
-        "C10 Tell customers stands under the Messages notice; its sheet counts Everyone, Bought lately, Quiet, a book and Pick off the audience and their chats, says who the book "
+        "C10 Tell customers stands beside the Messages lede; its sheet counts Everyone, Bought lately, Quiet, a book and Pick off the audience and their chats, says who the book "
         + "will skip, and Send waits for words and a second tap: " + J([first, lately, quiet, noBook, bookKeys, oil, pick0, pick2, ready, armed, disarmed]));
       ok(J(run1) === J([[U1, J(["ann", "message", "rid"]), "We open on Sunday.", true], [U4, J(["ann", "message", "rid"]), "We open on Sunday.", true], [U5, J(["ann", "message", "rid"]), "We open on Sunday.", true]])
         && new Set(id1).size === 1 && /^ann-[a-z0-9]+-[0-9a-f]{16}$/.test(id1[0]) && id1[0].length <= 64

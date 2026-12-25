@@ -92,14 +92,14 @@
   {
     "name": "O2 the side word comes first",
     "file": "stmt/owner.js",
-    "find": "sub.appendChild(el('span','ordsub__what',f.sub)); sub.appendChild(el('span','ordsub__side',' · '+f.side));",
-    "replace": "sub.appendChild(el('span','ordsub__side',f.side+' · ')); sub.appendChild(el('span','ordsub__what',f.sub));"
+    "find": "sub.appendChild(el('span','ordsub__what',f.sub)); if(e.lot) sub.appendChild(el('span','ordsub__side',' · '+f.side));",
+    "replace": "if(e.lot) sub.appendChild(el('span','ordsub__side',f.side+' · ')); sub.appendChild(el('span','ordsub__what',f.sub));"
   },
   {
-    "name": "O2b the side gives way to the ellipsis",
+    "name": "O2b the words before the side are cut to an ellipsis",
     "file": "stmt/statement-css.js",
-    "find": ".ordsides > .ordsub__side { flex: none; white-space: pre; }",
-    "replace": ".ordsides > .ordsub__side { white-space: pre; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .ordsub__what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
   },
   {
     "name": "O3 Open's heads are not a step at a time",

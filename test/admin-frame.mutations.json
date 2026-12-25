@@ -182,8 +182,8 @@
  {
   "name": "F2.3 Shop's hours split is a place itself",
   "file": "stmt/page.js",
-  "find": "class=\"amb-split amb-split--panes hsplit\"",
-  "replace": "class=\"amb-split amb-split--panes amb-place hsplit\""
+  "find": "amb-split--alone hsplit\"",
+  "replace": "amb-split--alone amb-place hsplit\""
  },
  {
   "name": "F5 No reply needed is not a circle of the head",

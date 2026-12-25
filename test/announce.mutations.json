@@ -260,8 +260,8 @@
   {
     "name": "C10 Tell customers is not on Messages",
     "file": "stmt/page.js",
-    "find": "+ (test ? \"\" : newRow(\"Tell customers\", \"chat.tell\"))",
-    "replace": "+ \"\""
+    "find": "test ? \"\" : sayAdd(\"Tell\", \"Tell customers\", \"chat.tell\")",
+    "replace": "\"\""
   },
   {
     "name": "C10 the row opens nothing",

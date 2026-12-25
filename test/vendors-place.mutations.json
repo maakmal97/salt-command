@@ -32,20 +32,20 @@
   {
     "name": "L1 the notice's words say receive",
     "file": "stmt/owner.js",
-    "find": "if(pay>0.004) bits.push([rmShort(pay),' to pay']);",
-    "replace": "if(pay>0.004) bits.push([rmShort(pay),' to receive']);"
+    "find": "bits.push(rmShort(pay)+' to pay');",
+    "replace": "bits.push(rmShort(pay)+' to receive');"
   },
   {
     "name": "L1 the notice joins every figure with a semicolon",
     "file": "stmt/owner.js",
-    "find": "box.appendChild(document.createTextNode(i===bits.length-1?' and ':'; '));",
-    "replace": "box.appendChild(document.createTextNode('; '));"
+    "find": "(bits.length>1?' and ':'')",
+    "replace": "(bits.length>1?'; ':'')"
   },
   {
-    "name": "L1 the notice's figures are not bold",
+    "name": "L1 the lede has no figure",
     "file": "stmt/owner.js",
-    "find": "box.appendChild(el('b',null,x[0])); box.appendChild(document.createTextNode(x[1]));",
-    "replace": "box.appendChild(document.createTextNode(x[0])); box.appendChild(document.createTextNode(x[1]));"
+    "find": "if(m) box.appendChild(el('p','amb-lede__figure',m[1]));",
+    "replace": "if(m) box.appendChild(el('p','',m[1]));"
   },
   {
     "name": "L2 quiet leaves out a vendor with no lot",
@@ -116,8 +116,8 @@
   {
     "name": "L6 the row's pill says Buy",
     "file": "stmt/owner.js",
-    "find": "var b=aPill(WORD.logPurchase,'vend.log',a.code,true,true);",
-    "replace": "var b=aPill('Buy','vend.log',a.code,true,true);"
+    "find": "aPill('Log','vend.log',a.code,true,true)",
+    "replace": "aPill('Buy','vend.log',a.code,true,true)"
   },
   {
     "name": "L6 the row's text opens another act",
@@ -620,8 +620,8 @@
   {
     "name": "N1 New vendor says Add a vendor",
     "file": "stmt/page.js",
-    "find": "newRow(\"New vendor\", \"vend.new\")",
-    "replace": "newRow(\"Add a vendor\", \"vend.new\")"
+    "find": "sayAdd(\"New\", \"New vendor\", \"vend.new\")",
+    "replace": "sayAdd(\"New\", \"Add a vendor\", \"vend.new\")"
   },
   {
     "name": "N1 the new row draws no plus",
@@ -740,20 +740,20 @@
   {
     "name": "D3 the narrow rule that hides the list is gone",
     "file": "stmt/statement-css.js",
-    "find": "#oVend.open .afind, #oVend.open #vlist, ",
-    "replace": ""
+    "find": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist,",
+    "replace": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist,"
   },
   {
     "name": "D4 the page is not hidden before it is opened",
     "file": "stmt/statement-css.js",
-    "find": "#oVend:not(.open) #vside, ",
-    "replace": ""
+    "find": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }\\n  #oAccts:not(.open) #aside, #oVend:not(.open) #vside, ",
+    "replace": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }\\n  #oAccts:not(.open) #aside, "
   },
   {
     "name": "D5 the way back is 20px high",
     "file": "stmt/statement-css.js",
-    "find": ".aback { justify-self: start; }",
-    "replace": ".aback { justify-self: start; min-height: 20px; height: 20px; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .aback .amb-circle { min-height: 20px; height: 20px; }"
   },
   {
     "name": "D6 the tiles are given 3000px",
@@ -854,31 +854,31 @@
   {
     "name": "D5 a sheet's Close is 20px high",
     "file": "stmt/statement-css.js",
-    "find": ".aback { justify-self: start; }",
-    "replace": ".aback { justify-self: start; } .vsheet .amb-circle { min-height: 20px; height: 20px; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .vsheet .amb-circle { min-height: 20px; height: 20px; }"
   },
   {
     "name": "D5 Send in the note's sheet is 20px high",
     "file": "stmt/statement-css.js",
-    "find": ".aback { justify-self: start; }",
-    "replace": ".aback { justify-self: start; } .vsheet .amb-pill--block { min-height: 20px; height: 20px; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .vsheet .amb-pill--block { min-height: 20px; height: 20px; }"
   },
   {
     "name": "D5 Compare's book tab is 20px high",
     "file": "stmt/statement-css.js",
-    "find": ".aback { justify-self: start; }",
-    "replace": ".aback { justify-self: start; } .amb-segment--wrap .amb-segment__opt { min-height: 20px; height: 20px; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .amb-segment--wrap .amb-segment__opt { min-height: 20px; height: 20px; }"
   },
   {
     "name": "D6 a sheet's body is given 3000px",
     "file": "stmt/statement-css.js",
-    "find": ".aback { justify-self: start; }",
-    "replace": ".aback { justify-self: start; } .vsheet .amb-sheet__body { width: 3000px; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .vsheet .amb-sheet__body { width: 3000px; }"
   },
   {
     "name": "D6 Compare's tabs are given 3000px",
     "file": "stmt/statement-css.js",
-    "find": ".aback { justify-self: start; }",
-    "replace": ".aback { justify-self: start; } .amb-segment--wrap { width: 3000px; }"
+    "find": ".aback { justify-self: stretch; }",
+    "replace": ".aback { justify-self: stretch; } .amb-segment--wrap { width: 3000px; }"
   }
 ]
