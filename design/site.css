@@ -497,6 +497,10 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
   .adm .aplace:has(.open:not([hidden])) > :is(.amb-hero, .amb-head, .amb-lede), .adm .chatgrid.open > .amb-lede { display: none; }
   .adm #oSplit .ogoods__who, .adm .ahead > .ahead__code { display: none; }
 }
+/* a phone held sideways has room for one whole row over the bar, so a list's first head is a reader's alone there; the heads after it stand */
+@media (max-height: 479.98px) and (max-width: 959.98px) {
+  .adm :is(#rlist, #vlist) > .afhead + .agroup > .amb-section, .adm #makerChatList > :first-child > .amb-section { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+}
 /* AN UPRIGHT TABLET STANDS THE TWO SIDE BY SIDE: the queue beside the glance, and a list beside the record that is open */
 @media (min-height: 640px) and (min-width: 720px) and (max-width: 959.98px) {
   .adm .amb-split--panes:not(.amb-split--alone) { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: start; }
@@ -513,7 +517,7 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 .alede > .amb-lede__acts:not(:has(> *)) { display: none; }
 /* Settings: the list is two columns of groups where there is room, its heads in sentence case as every other head of the app */
 .asetlist__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
-.adm #oShop .amb-settings__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
+.adm :is(#oShop, #oAccts, #oVend) .amb-settings__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .adm .asetlist > .amb-settings { margin-top: 0; }
 .adm #oShop > .amb-head:not(:has(.arec:not([hidden]))) { margin-bottom: 0; }
 @container amb (min-width: 720px) { .asetlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--amb-pane-gap); } .asetlist > .amb-settings { max-width: none; } }
