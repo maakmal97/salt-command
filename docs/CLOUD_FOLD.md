@@ -120,7 +120,7 @@ tool in `tools/`, the test suite, and `master/_to_fold.json` if there was anythi
    the newest id folded, sorts the book, syncs the master, writes the version entry and the stamp,
    prepends the changelog, and writes **`master/_folded.json`** naming the ids. All of it or none.
 
-5. **`node tools/ledger.mjs`, then `npm run build && npm test`.** All three must pass.
+5. **`node tools/ledger.mjs`, then `npm run build`, the sections the fold touches and `node tools/gate.mjs`.** All must pass; the full run is GitHub's.
    `ledger.mjs` re-reads the folded master in jsdom and rewrites `ledger/ledger.json`, the
    extract the D1 seed is built from; the test suite compares it against `ledger/book.json` on
    every key, so a fold that skips it leaves a stale extract and fails CI. The build writes
