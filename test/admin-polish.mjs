@@ -53,5 +53,10 @@ export async function run({ ok, pageWork }) {
     ok(/^(Open|Closed|Paused)/.test(say.hours) && /^(None|[0-9]+)$/.test(say.points) && /up$/.test(say.notice) && say.pricing && say.help, "Settings' rows say what each part is set to: " + J(say));
     const css = SITE_CSS.replace(/\s+/g, " ");
     ok(/@container amb \(max-width: 719[.]98px\) \{ [.]adm [.]aplace:has\([.]open:not\(\[hidden\]\)\) > :is\([.]amb-hero, [.]amb-head, [.]amb-lede\)[^}]*display: none/.test(css), "on a phone the place's title, parts and lede give way to an open record");
+    /* A7: one whole row stands over the bar on a phone held sideways, so the first head of each list is a reader's alone; the rule names heads the page draws */
+    const side = (/@media \(max-height: 479[.]98px\) and \(max-width: 959[.]98px\) \{ (.*?) \{ position: absolute; width: 1px;[^}]*clip: rect/.exec(css) || ["", ""])[1].replace(/\.adm /g, "");
+    await go("customers", "messages"); await go("vendors", "vendors"); await p.work.quiet();
+    const firsts = side ? [...d.querySelectorAll(side)] : [];
+    ok(["rlist", "makerChatList"].every((id) => firsts.filter((h) => h.closest("#" + id)).length === 1) && /#vlist/.test(side) && firsts.every((h) => t(h) !== ""), "held sideways the first head of Accounts, Messages and Vendors gives its room to the row, once a list, and is still read: " + J([side, firsts.map(t)]));
   } catch (e) { ok(false, "admin-polish stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 }

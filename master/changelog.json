@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1716",
+  "app": "v3.1.1",
+  "d": "26 Dec 2026",
+  "t": "A PHONE HELD SIDEWAYS SHOWS A WHOLE ROW",
+  "n": [
+   "<b>Accounts, Messages and Vendors show a whole row over the bar on a phone held sideways.</b> The first head of each list gives its room to the row there and is kept for a screen reader.",
+   "<b>An open account's and vendor's heads are in sentence case,</b> as the rest of Salt Admin's are."
+  ]
+ },
+ {
   "v": "v1715",
   "app": "v3.1.0",
   "d": "26 Dec 2026",
