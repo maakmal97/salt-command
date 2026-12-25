@@ -52,5 +52,11 @@
   "file": "stmt/owner.js",
   "find": "if(sp) sp.classList.toggle('amb-split--alone', !a);",
   "replace": "if(sp) sp.classList.remove('amb-split--alone');"
+ },
+ {
+  "name": "A7 the first head takes the row's room sideways again",
+  "file": "stmt/statement-css.js",
+  "find": "#makerChatList > :first-child > .amb-section { position: absolute;",
+  "replace": "#makerChatList > .zzz > .amb-section { position: absolute;"
  }
 ]
