@@ -5498,7 +5498,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.0.1">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.1.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16023,7 +16023,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1714","app":"v3.0.1","d":"25 Dec 2026","t":"A TAP BACK TO A PLACE ANSWERS AT ONCE","n":["<b>Going back to a place draws nothing.</b> Each of the six places keeps the page it was last drawn as, and a tap that finds nothing changed shows it again: 0.05 to 0.15 s on the phone profile, from 0.24 to 0.89 s; 0.03 to 0.06 s on the laptop's.","<b>Anything that moves draws it afresh.</b> The Book, the queue, a restock date, a filter, the light or dark, the width and the rest each make every place old; a test reads the page's own code and refuses a new input nobody accounted for.","<b>A place keeps the part last shown in it.</b> Going to another part of the same place draws that part, as before.","<b>Timings can turn the blur off.</b> /desk#perf, Turn blur off, for that visit alone, so the owner can tell whether the glass is what makes a phone scroll heavily.","<b>The pricing check stops crying wolf.</b> It priced the engine at the version's stamp, days older than the figures it compared with after a day's export; it reads the moment the figures were struck."]}];
+const evolution=[{"v":"v1715","app":"v3.1.0","d":"26 Dec 2026","t":"SALT COUNTER, TIDIED ON EVERY SCREEN","n":["<b>Home's foot is one bar.</b> What is to pay and its Pay stand in the bar over the tabs, where a pay foot and an order bar stood one over the other; on a phone held sideways it stands beside the tabs.","<b>Open is said once.</b> It is one small line over the title of every place, and the username is on Account alone.","<b>Shop leads with the price.</b> A card is its price, its size and Add; the delivery and cancelling words fold to one line that opens in full.","<b>Orders leads with what is to pay,</b> New order beside it, and on a laptop the list has the whole width until an order is opened.","<b>The pay sheet says the amount in its title and its copy row alone,</b> and every block stands on one edge.","<b>Account opens on the balance, the messages and the statement,</b> then help, then this device.","<b>Ambient 0.7.79 is carried.</b> A phone held sideways has a one-line head on the Desk and Salt Admin too."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16191,7 +16191,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='25 Dec 2026, 20:35 KL';
+const LAST_UPDATED='26 Dec 2026, 04:15 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

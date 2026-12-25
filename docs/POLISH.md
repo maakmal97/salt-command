@@ -22,13 +22,13 @@ State: **live** (version, pull request), **built** (on a branch, not landed), **
 
 | Item | What | State |
 |---|---|---|
-| C1 | One bar at Home's foot, where Pay and the order bar were two | To do |
-| C2 | Open said once; the username not repeated on every place | To do |
-| C3 | Shop: compact cards led by price, the delivery note one line | To do |
-| C4 | Orders leads with what is owed | To do |
-| C5 | Pay sheet: the amount said once, every block on one edge; New order's labels and chips spaced | To do |
-| C6 | Account: balance, messages and help before this device | To do |
-| C7 | Tablet and laptop: Orders' right side, even Shop cards, Home on its title's edge | To do |
+| C1 | One bar at Home's foot, where Pay and the order bar were two | Built, pull request open |
+| C2 | Open said once; the username not repeated on every place | Built, pull request open |
+| C3 | Shop: compact cards led by price, the delivery note one line | Built, pull request open |
+| C4 | Orders leads with what is owed | Built, pull request open |
+| C5 | Pay sheet: the amount said once, every block on one edge; New order's labels and chips spaced | Built, pull request open |
+| C6 | Account: balance, messages and help before this device | Built, pull request open |
+| C7 | Tablet and laptop: Orders' right side, even Shop cards, Home on its title's edge | Built, pull request open |
 
 C6 reverses the order of 11 Oct 2026 (Account leads with this device).
 
@@ -36,11 +36,11 @@ C6 reverses the order of 11 Oct 2026 (Account leads with this device).
 
 | Item | What | State |
 |---|---|---|
-| Q1 | Sign in is a quiet link at the foot | To do |
-| Q2 | Transfer: the details moved up, a copy mark on each value | To do |
-| Q3 | The two Touch 'n Go accounts told apart | To do |
-| Q4 | Manage is one list of switches, Save close to them | To do |
-| Q5 | Laptop: the empty right side improved, no account featured | To do |
+| Q1 | Sign in is a quiet link at the foot | Built, qr-command #27 (v2.1.0) |
+| Q2 | Transfer: the details moved up, a copy mark on each value | Built, qr-command #27 (v2.1.0) |
+| Q3 | The two Touch 'n Go accounts told apart | Built, qr-command #27 (v2.1.0) |
+| Q4 | Manage is one list of switches, Save close to them | Built, qr-command #27 (v2.1.0) |
+| Q5 | Laptop: the empty right side improved, no account featured | Built, qr-command #27 (v2.1.0) |
 
 ## Salt Desk from 960px
 
