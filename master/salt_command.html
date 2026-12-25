@@ -5455,7 +5455,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.0.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.0.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -15973,7 +15973,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1713","app":"v3.0.0","d":"25 Dec 2026","t":"THE WHOLE DESK ON A PHONE","n":["<b>Every place has its phone form now.</b> Under 960px each part leads with one figure, then tall rows, and a row opens a sheet; no table is drawn on a phone. From 960px nothing has changed.","<b>Money.</b> Owed to you leads, a party a row; the year, the month ahead and the profit and loss, one period at a time, each open from a row.","<b>Clients.</b> Who to chase, who is due and who is lapsing; one sheet a client, the same one wherever they are named, and every client found by code.","<b>Stock.</b> The shortest cover leads and each book opens what to do, its restock and what it holds; what if you buy and the restock dates are sheets; Next 30 days and Sourcing the same way.","<b>Pricing.</b> A size a row, and a size's sheet copies its Median Price; any other size is priced as it is typed. Rules are a row a party.","<b>Record.</b> The last seven days by day, then a row a month; an order opens its own sheet, and so does an E-code anywhere on the phone. Analysis keeps its four pictures.","<b>Associates and Coverage.</b> An associate a row, a district a row, and the map in a sheet with its sources.","<b>Nothing is lost.</b> A test reads every figure of each laptop page and fails if the phone does not say it.","<b>Ambient 0.7.78 is pulled:</b> one gap under a figure's buttons, and a lone arrow stays at its row's end on the narrowest phones."]}];
+const evolution=[{"v":"v1714","app":"v3.0.1","d":"25 Dec 2026","t":"A TAP BACK TO A PLACE ANSWERS AT ONCE","n":["<b>Going back to a place draws nothing.</b> Each of the six places keeps the page it was last drawn as, and a tap that finds nothing changed shows it again: 0.05 to 0.15 s on the phone profile, from 0.24 to 0.89 s; 0.03 to 0.06 s on the laptop's.","<b>Anything that moves draws it afresh.</b> The Book, the queue, a restock date, a filter, the light or dark, the width and the rest each make every place old; a test reads the page's own code and refuses a new input nobody accounted for.","<b>A place keeps the part last shown in it.</b> Going to another part of the same place draws that part, as before.","<b>Timings can turn the blur off.</b> /desk#perf, Turn blur off, for that visit alone, so the owner can tell whether the glass is what makes a phone scroll heavily.","<b>The pricing check stops crying wolf.</b> It priced the engine at the version's stamp, days older than the figures it compared with after a day's export; it reads the moment the figures were struck."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16141,7 +16141,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='25 Dec 2026, 04:24 KL';
+const LAST_UPDATED='25 Dec 2026, 20:35 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
