@@ -14,8 +14,8 @@
  {
   "name": "the part entered is not pressed",
   "file": "stmt/owner.js",
-  "find": "if(b.classList.contains('amb-segment__opt')){ b.setAttribute('aria-pressed', on?'true':'false'); b.removeAttribute('aria-selected'); }",
-  "replace": "if(b.classList.contains('amb-segment__opt')){ b.setAttribute('aria-pressed', 'false'); b.removeAttribute('aria-selected'); }"
+  "find": "if(b.classList.contains('amb-segment__opt')) b.setAttribute('aria-pressed', on?'true':'false');",
+  "replace": "if(b.classList.contains('amb-segment__opt')) b.setAttribute('aria-pressed', 'false');"
  },
  {
   "name": "the strip's options leave Ambient's class",
@@ -32,8 +32,8 @@
  {
   "name": "Customers has no strip",
   "file": "stmt/page.js",
-  "find": "p === \"shop\" || p === \"customers\" || p === \"needs\" || p === \"vendors\"\n  ?",
-  "replace": "p === \"shop\" || p === \"needs\" || p === \"vendors\"\n  ?"
+  "find": "p === \"customers\" || p === \"needs\" || p === \"vendors\"",
+  "replace": "p === \"needs\" || p === \"vendors\""
  },
  {
   "name": "Shop's parts wrap (they slide on one row)",
@@ -50,8 +50,8 @@
  {
   "name": "a hidden option is the one pressed",
   "file": "stmt/owner.js",
-  "find": "var on=b.parentNode.getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;\n      b.setAttribute('aria-selected'",
-  "replace": "var on=b.parentNode.getAttribute('data-place')===placeNow&&(b.getAttribute('data-part')===partNow||b.hidden);\n      b.setAttribute('aria-selected'"
+  "find": "getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;",
+  "replace": "getAttribute('data-place')===placeNow&&(b.getAttribute('data-part')===partNow||b.hidden);"
  },
  {
   "name": "the kinds' menu is a wrapping Segment (a menu)",

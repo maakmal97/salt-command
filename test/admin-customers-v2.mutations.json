@@ -8,8 +8,8 @@
   {
     "name": "C1 Customers is not a Segment",
     "file": "stmt/page.js",
-    "find": "p === \"shop\" || p === \"customers\" || p === \"needs\" || p === \"vendors\"",
-    "replace": "p === \"shop\" || p === \"needs\" || p === \"vendors\""
+    "find": "p === \"customers\" || p === \"needs\" || p === \"vendors\"",
+    "replace": "p === \"needs\" || p === \"vendors\""
   },
   {
     "name": "C1 the old address #cards lands nowhere",
@@ -20,8 +20,8 @@
   {
     "name": "C2 a group head is not a settings head",
     "file": "stmt/owner.js",
-    "find": "sec.setAttribute('data-sev',g.sev); sec.setAttribute('aria-label',g.head);\n      sec.appendChild(el('h2','amb-section',g.head));",
-    "replace": "sec.setAttribute('data-sev',g.sev); sec.setAttribute('aria-label',g.head);\n      sec.appendChild(el('h2','nsev',g.head));",
+    "find": "gh=el('h2','amb-section amb-section--quiet',g.head);",
+    "replace": "gh=el('h2','nsev',g.head);",
     "note": "The move to Ambient (the older reds): needle re-aimed to the code that now does this job"
   },
   {
@@ -45,8 +45,8 @@
   {
     "name": "C2 a group stands in a glass card",
     "file": "stmt/owner.js",
-    "find": "var sec=el('section','agroup'), list=el('ul','amb-list amb-list--ruled');",
-    "replace": "var sec=el('section','agroup'), list=el('ul','amb-list amb-list--ruled salt-glass-card');"
+    "find": "var sec=el('section','agroup'), list=el('ul','amb-list amb-list--card');",
+    "replace": "var sec=el('section','agroup'), list=el('ul','amb-list amb-list--card salt-glass-card');"
   },
   {
     "name": "C2 an empty tail is shown",
@@ -81,7 +81,7 @@
   {
     "name": "the way back names no destination (Vendors part 5a review round 1, the line moved with the lift of partyBack)",
     "file": "stmt/owner.js",
-    "find": "b.setAttribute('data-back',B.to);",
+    "find": "b.setAttribute('data-back',way);",
     "replace": ""
   },
   {
@@ -117,20 +117,20 @@
   {
     "name": "C6 the back is a text link (Vendors part 5a review round 1, the line moved with the lift of partyBack)",
     "file": "stmt/owner.js",
-    "find": "b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback',B.act);",
-    "replace": "b=aBtn('','aback',B.act);"
+    "find": "b=aBtn('','amb-circle',act), w=",
+    "replace": "b=aBtn('','',act), w="
   },
   {
     "name": "C6 the back has no name (Vendors part 5a review round 1, the line moved with the lift of partyBack)",
     "file": "stmt/owner.js",
-    "find": "b.setAttribute('aria-label',B.word); return b;",
-    "replace": "return b;"
+    "find": "b.setAttribute('aria-label',label); h.appendChild(b);",
+    "replace": "h.appendChild(b);"
   },
   {
     "name": "C6 the back has no glyph",
     "file": "stmt/owner.js",
-    "find": "b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' '+B.word));",
-    "replace": "b.appendChild(document.createTextNode(' '+B.word));",
+    "find": "b.appendChild(ambIcon('back')); b.setAttribute('aria-label',label);",
+    "replace": "b.setAttribute('aria-label',label);",
     "note": "The move to Ambient (the older reds): needle re-aimed to the code that now does this job; 05 Dec 2026, Vendors part 5a review round 1: the line moved with the lift of partyBack"
   },
   {
@@ -148,8 +148,8 @@
   {
     "name": "C6 the account's back is named for nothing (Vendors part 5a review round 1, the line moved with the lift of partyBack)",
     "file": "stmt/owner.js",
-    "find": "b.appendChild(document.createTextNode(' '+B.word)); b.setAttribute('aria-label',B.word); return b;",
-    "replace": "b.appendChild(document.createTextNode(' Back')); b.setAttribute('aria-label','Back'); return b;"
+    "find": "b.setAttribute('aria-label',label); h.appendChild(b);",
+    "replace": "b.setAttribute('aria-label','Back'); h.appendChild(b);"
   },
   {
     "name": "C7 the Accounts tab does not return",
@@ -161,14 +161,14 @@
   {
     "name": "C8 the lead is two sentences",
     "file": "stmt/owner.js",
-    "find": "bits.forEach(function(n, i){ if(i) box.appendChild(document.createTextNode('; ')); box.appendChild(n); });",
-    "replace": "bits.forEach(function(n, i){ if(i) box.appendChild(document.createTextNode('. ')); box.appendChild(n); });"
+    "find": "bits.length?bits.join('; ')+'.':'Nothing is owed",
+    "replace": "bits.length?bits.join('. ')+'.':'Nothing is owed"
   },
   {
-    "name": "the lead is not a notice",
+    "name": "the lead is not a lede",
     "file": "stmt/page.js",
-    "find": "<div class=\"amb-notice alead\" id=\"alead\" hidden>",
-    "replace": "<div class=\"alead\" id=\"alead\" hidden>"
+    "find": "aSay(\"mFoot\", \"customers.accounts\",",
+    "replace": "aLead(\"mFoot\", \"customers.accounts\","
   },
   {
     "name": "Associates is not the stacking table",

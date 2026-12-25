@@ -81,15 +81,16 @@ export async function run({ ok, pageWork }) {
        and no salt-ds slider, tab bar or pill left */
     const pressedOf = (g) => [...g.querySelectorAll("button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("data-part") || b.getAttribute("data-chip"));
     const ambSeg = (g) => !!g && g.classList.contains("amb-segment") && !/salt-/.test(g.className) && [...g.querySelectorAll("button")].every((b) => b.classList.contains("amb-segment__opt") && !/salt-/.test(b.className));
-    const picked = () => pressedOf(rec).join();
-    ok(ambSeg(rec) && rec.querySelectorAll("button").length >= 3,
-      "Salt Admin's Settings strip, which holds Record's Pricing, is Ambient's Segment, never the slider or pills: " + (rec && rec.className));
+    /* Settings is a list, a row a part (26 Dec 2026): the row whose page is open is the current one */
+    const picked = () => [...rec.querySelectorAll("button[aria-current]")].map((b) => b.getAttribute("data-part")).join();
+    ok(!!rec && !/salt-|amb-segment/.test(rec.className) && rec.querySelectorAll("ul.amb-settings__list > li > button.amb-setting[data-part]").length === rec.querySelectorAll("button").length && rec.querySelectorAll("button").length === 11,
+      "Salt Admin's Settings, which holds Record's Pricing, is Ambient's settings list, a row a part, never a strip, a slider or pills: " + (rec && rec.className));
     const go = async (h) => { dom.window.location.hash = h; dom.window.dispatchEvent(new dom.window.HashChangeEvent("hashchange")); await work.quiet(); };
     await go("#record/pricing");
     const g1 = picked();
     await go("#record/customers");
     const cStrip = d.querySelector('.aparts[data-place="customers"]'), g2 = cStrip ? pressedOf(cStrip).join() : "no strip";
-    ok(g1 === "pricing" && g2 === "accounts", "and the part entered is the option pressed: #record/pricing presses Pricing on Settings and #record/customers Accounts on Customers: " + J([g1, g2]));
+    ok(g1 === "pricing" && g2 === "accounts", "and the part entered is the one marked: #record/pricing marks Pricing on Settings and #record/customers Accounts on Customers: " + J([g1, g2]));
     /* Customers' parts are the slider, the tight one; its thumb follows a part, and a hidden option takes no column */
     const cu = d.querySelector('.aparts[data-place="customers"]');
     ok(ambSeg(cu) && cu.querySelectorAll("button").length >= 2,
@@ -104,10 +105,10 @@ export async function run({ ok, pageWork }) {
     /* Needs you's kinds left the pills for the Nav bar's text tabs (test/admin-ac-glance.mjs), so they are neither pills nor the slider */
     /* Shop's parts and Orders' two rows left the pills for the Nav bar's text tabs too */
     /* Settings' parts slide on one row and never wrap, and Needs you's kinds left the navigation for a pull-down menu of counted choices (#nKinds), so neither is a wrapping Segment */
-    const kinds = d.getElementById("nKinds"), navs = ['.aparts[data-place="shop"]'].map((s) => [s, d.querySelector(s)]);
+    const kinds = d.getElementById("nKinds"), navs = ['.aparts[data-place="customers"]'].map((s) => [s, d.querySelector(s)]);
     const navOk = navs.map(([s, g]) => [s, ambSeg(g) && g.classList.contains("amb-segment--slide") && !g.classList.contains("amb-segment--wrap")]);
     ok(!!kinds && kinds.classList.contains("amb-filter__menu") && !/salt-|amb-segment/.test(kinds.className) && [...kinds.querySelectorAll(".amb-segment__count")].length > 0 && navOk.every((x) => x[1]),
-      "the kinds (counted) are a pull-down menu and Settings' parts Ambient's sliding Segment, never wrapping and never the slider: " + J(navOk));
+      "the kinds (counted) are a pull-down menu and Customers' parts Ambient's sliding Segment, never wrapping and never the slider: " + J(navOk));
     const ordSeg = d.querySelector('.aparts[data-place="orders"]');
     ok(ambSeg(ordSeg) && [...ordSeg.querySelectorAll("button")].length >= 4 && [...ordSeg.querySelectorAll(".amb-segment__count")].length >= 4,
       "and Orders' parts are Ambient's Segment, each counted");

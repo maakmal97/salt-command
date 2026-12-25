@@ -21,7 +21,10 @@
  * Drawn by the maker harness (test/maker-act.mjs), whose hooks change what each read answers. */
 import { richOwnerPage, byAct, cardOf, formSheetOpen } from "./maker-act.mjs";
 import { SITE_RECIPES, AMB_CSS } from "../stmt/statement-css.js";
+import { PSYM } from "../stmt/page.js";
 import worker from "../src/worker.js";
+/* a book by its hue: the shapes' own order, a word each */
+const BOOKS = Object.keys(PSYM).filter((k) => k !== "_").map((k) => k[0].toUpperCase() + k.slice(1));
 import { handleMaker } from "../stmt/maker.js";
 import { world } from "./maker-queue-withdrawal.mjs";
 import { makerRequestFingerprint } from "../src/maker-request.js";
@@ -108,7 +111,8 @@ export async function run({ ok, pageWork }) {
     p.words = (c) => ({ kind: c.querySelector(".nkind").firstChild.textContent, who: c.querySelector(".need-who").textContent, said: p.said(c), age: (c.querySelector(".nage") || { textContent: "" }).textContent,
       /* the figure is Ambient's stat in the card, the book a kind chip in its title */
       /* the figure is said last on the row's second line */
-      fig: (c.querySelector(".amb-row__sub > .nfig") || { textContent: "" }).textContent, tag: (c.querySelector(".need-tap .amb-chip") || { textContent: "" }).textContent });
+      fig: (c.querySelector(".amb-row__sub > .nfig") || { textContent: "" }).textContent, /* the book is its shape, the row's thumb (26 Dec 2026), named here by the hue that is its own */
+      tag: ((m) => (m ? BOOKS[+m[1] - 1] : ""))(/amb-kind-(\d)/.exec((c.querySelector(".need-tap > .amb-thumb") || { className: "" }).className)) });
     p.buttons = (c) => [...c.querySelectorAll("button:not(.need-tap)")].map((b) => b.textContent);
     p.todo = () => p.cards().filter((c) => c.getAttribute("data-sev") === "now" && !c.hasAttribute("data-practice")).length;
     p.counts = (bar) => Object.fromEntries([...d.querySelectorAll(bar + " [data-count]")].map((e) => [e.getAttribute("data-count"), e.textContent]));
@@ -117,7 +121,7 @@ export async function run({ ok, pageWork }) {
       const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => ((d.querySelector('.aparts [aria-pressed="true"]') || { parentNode: { getAttribute: () => "" } }).parentNode.getAttribute("data-place")) }).getAttribute("data-m");   /* Record has no button in the rail, so with none marked the place is the one whose part is pressed */
       /* Approve and Payments have no tab in the Segment; the part showing is the one whose section is in view */
       const seen = (k) => { const s = d.querySelector('[data-in="orders.' + k + '"]'); for (let e = s; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!s; };
-      const part = (d.querySelector('.aparts[data-place="' + place + '"] [aria-selected="true"], .aparts[data-place="' + place + '"] [aria-pressed="true"]') || { getAttribute: () => (place === "orders" ? ["approve", "payments", "group", "ledger"].find(seen) || "" : "") }).getAttribute("data-part");
+      const part = (d.querySelector('.aparts[data-place="' + place + '"] [aria-selected="true"], .aparts[data-place="' + place + '"] [aria-pressed="true"], .aparts[data-place="' + place + '"] button[aria-current]') || { getAttribute: () => (place === "orders" ? ["approve", "payments", "group", "ledger"].find(seen) || "" : "") }).getAttribute("data-part");
       return place + (part ? "/" + part : "");
     };
     /* the 5-second read, as the page set it: the one live interval of that length */

@@ -2,8 +2,8 @@
  {
   "name": "no Help on his page",
   "file": "stmt/page.js",
-  "find": "        + helpCard(true)\n",
-  "replace": ""
+  "find": "data-in=\"shop.help\">' + helpCard(true) + \"</div>\"",
+  "replace": "data-in=\"shop.help\">' + \"</div>\""
  },
  {
   "name": "the answers left out",
@@ -26,13 +26,13 @@
  {
   "name": "an Edit button",
   "file": "stmt/page.js",
-  "find": "'<h2 id=\"mHelpH\" class=\"amb-section\">Help</h2>'",
-  "replace": "'<h2 id=\"mHelpH\" class=\"amb-section\">Help</h2><button type=\"button\">Edit</button>'"
+  "find": "<h2 id=\"mHelpH\" class=\"amb-vh\">Help</h2>",
+  "replace": "<h2 id=\"mHelpH\" class=\"amb-vh\">Help</h2><button type=\"button\">Edit</button>"
  },
  {
   "name": "on every Shop part",
   "file": "stmt/page.js",
-  "find": "(owner ? ' data-in=\"shop.hours\"' : \"\")",
+  "find": "(owner ? ' data-in=\"shop.help\"' : \"\")",
   "replace": "(owner ? ' data-in=\"shop\"' : \"\")"
  },
  {

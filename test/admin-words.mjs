@@ -395,11 +395,12 @@ export async function run({ ok, pageWork }) {
     /* on Needs you a book is its typed Product tag, the name in its hue with its dot, and no drawn mark */
     byAct(d, "nav.needs").click(); await work.quiet();
     /* on Needs you a book is Ambient's kind chip, the name in ink with its hue on the dot, and no drawn mark */
-    const tags = [...d.querySelectorAll("#nlist section .amb-chip[class*='amb-kind-']")].map((x) => [x.className, x.textContent, !!x.querySelector(".amb-chip__dot")]);
-    const PSYMK = Object.keys(PSYM).filter((k) => k !== "_");   /* a chip's word is the book its hue index names */
-    ok(tags.length >= 3 && tags.every(([c, w, dot]) => dot && /^amb-chip amb-kind-[1-6]$/.test(c) && /^[A-Z][a-z]+$/.test(w) && PSYMK[+/amb-kind-(\d)/.exec(c)[1] - 1] === w.toLowerCase())
-      && !d.querySelector("#nlist section svg.psym"),
-      "Needs you names a book by its kind chip, Salt with its hue on the dot, and draws no mark: " + JSON.stringify(tags.slice(0, 3)));
+    /* since 26 Dec 2026 (his yes to the pictures, changing his word of 22 Oct for this list) a row there wears the product's shape, as Orders' rows do, and no word */
+    const tags = [...d.querySelectorAll("#nlist section .amb-row__main > .amb-thumb--ring[class*='amb-kind-']")].map((x) => [x.className, x.getAttribute("data-shape"), x.querySelector("svg.amb-thumb__shape path").getAttribute("d")]);
+    const PSYMK = Object.keys(PSYM).filter((k) => k !== "_");   /* the shape is the book's its hue index names */
+    ok(tags.length >= 3 && tags.every(([c, w, path]) => !!w && path === PSYM[PSYMK[+/amb-kind-(\d)/.exec(c)[1] - 1]])
+      && !d.querySelector("#nlist section .amb-row .amb-chip[class*='amb-kind-']") && !d.querySelector("#nlist section svg.psym"),
+      "Needs you marks a book by its shape in its hue, as Orders does, and never by a chip: " + JSON.stringify(tags.slice(0, 3)));
   } finally { b.w.close(); }
 
   /* 7. THE WHOLE PAGE, DRAWN: NO BOOK NAME IN ANY WORD, ARIA NAME OR TITLE, AND NO SHAPE WORD DRAWN. The names are read off the book (ledger/book.json PRODUCTS),
@@ -416,13 +417,13 @@ export async function run({ ok, pageWork }) {
   const plainTag = (c) => !!c && c.matches(".amb-chip:not([class*='amb-kind-'])") && !!c.firstElementChild && c.firstElementChild.classList.contains("amb-chip__dot") && KINDLESS.has(c.textContent.trim());
   const tagOf = (e) => e.closest(TAG_SEL) || (plainTag(e.closest(".amb-chip")) ? e.closest(".amb-chip") : null);
   /* the Vendors place names a book in words in the spots its canvas draws them, where the book is what the line is about: a vendor row's
-     second line ("Oil, Gas"), a rate tile's label, the live quote's head, the cost and the share rows' names, Price history's chart title and Compare's lead and caption, and the words of a note as he wrote it; every other word of the place stays read */
-  const VENDOR_BOOK_WORDS = "#vlist .amb-row__sub, .avend__tile .amb-tile__label, .aquote .amb-settings__head, .acost .amb-setting__name, .ashare .amb-setting__name, #vSheet .amb-chart__title, #vCompare .amb-lead, #vCompare caption, #vopen .amb-journal__text";
+     second line ("Oil, Gas"), a rate tile's label, the live quote's head, the cost and the share rows' names, Price history's chart title and Compare's lead and caption, and the words of a note as he wrote it; and Settings, What customers see, whose switches are one a book and are named by it (they stood unread by this walk while they were drawn under Shop hours); every other word of the place stays read */
+  const VENDOR_BOOK_WORDS = "#vlist .amb-row__sub, .avend__tile .amb-tile__label, .aquote .amb-settings__head, .acost .amb-setting__name, .ashare .amb-setting__name, #vSheet .amb-chart__title, #vCompare .amb-lead, #vCompare caption, #vopen .amb-journal__text, #makerBooksSeen .amb-setting__name";
   const drawnWords = (root) => {
     const out = [], walk = root.ownerDocument.createTreeWalker(root, 4);
     /* a book's typed Product tag is the one place its name is drawn on Salt Admin, so its words are read apart; so are the associates' group row and a Stock by book row's title, where the book is the row itself, beside its coin or plain in a heading */
     while (walk.nextNode()) { const n = walk.currentNode, par = n.parentElement; if (par && !/^(SCRIPT|STYLE)$/.test(par.nodeName) && !par.closest("svg") && !par.closest("#clist tbody[data-book] > tr.amb-table__group, #nStock li[data-book] .amb-row__title, " + VENDOR_BOOK_WORDS) && !(tagOf(par) && !tagOf(par).querySelector("svg:not(.amb-icon)")) && n.nodeValue.trim()) out.push([n.nodeValue.trim(), !!par.closest(".sr, .amb-vh")]); }   /* Ambient's visually hidden class stands for .sr */
-    root.querySelectorAll("[aria-label],[title],[placeholder],[alt]").forEach((e) => ["aria-label", "title", "placeholder", "alt"].forEach((a) => { if (e.getAttribute(a)) out.push([e.getAttribute(a), a === "aria-label"]); }));
+    root.querySelectorAll("[aria-label],[title],[placeholder],[alt]").forEach((e) => !e.closest("#makerBooksSeen") && ["aria-label", "title", "placeholder", "alt"].forEach((a) => { if (e.getAttribute(a)) out.push([e.getAttribute(a), a === "aria-label"]); }));
     return out;
   };
   /* the Desk's own sentences name a book (src/drafter.js composes them, and the Desk keeps its words): a flag, a reason and a refusal here do, as they arrive */

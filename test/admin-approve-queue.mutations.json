@@ -216,10 +216,10 @@
   "replace": ">Sent, not yet drafted</span>"
  },
  {
-  "name": "Approve is quiet when chosen, not the filled pill",
+  "name": "Approve is quiet at rest, not the filled pill",
   "file": "stmt/owner.js",
-  "find": "el('button','amb-pill amb-pill--sm'+(pick==='a'?'':' amb-pill--quiet'),approveLabel(g))",
-  "replace": "el('button','amb-pill amb-pill--sm amb-pill--quiet',approveLabel(g))"
+  "find": "'amb-pill amb-pill--sm'+(pick==='r'?' amb-pill--quiet':'')",
+  "replace": "'amb-pill amb-pill--sm amb-pill--quiet'"
  },
  {
   "name": "a chosen Reject lights no card",

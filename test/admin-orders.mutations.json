@@ -2,7 +2,7 @@
  {
   "name": "a row has no book thumb",
   "file": "stmt/owner.js",
-  "find": "if(f.tags[0]) open.appendChild(markThumb(f.tags[0],'md'));",
+  "find": "if(f.tags[0]) open.appendChild(markThumb(f.tags[0]));",
   "replace": ""
  },
  {
@@ -14,7 +14,7 @@
  {
   "name": "a waiting row is not copper",
   "file": "stmt/owner.js",
-  "find": "f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';",
+  "find": "f.subTone=f.why?'why':owes&&f.late?'late':'';",
   "replace": "f.subTone=owes&&f.late?'late':'';"
  },
  {
@@ -86,7 +86,7 @@
  {
   "name": "the list is not set beside the card",
   "file": "stmt/owner.js",
-  "find": "    if(split) split.classList.toggle('open', !!e);",
+  "find": "split.classList.toggle('open', !!e); ",
   "replace": ""
  },
  {
@@ -104,7 +104,7 @@
  {
   "name": "the way back is gone",
   "file": "stmt/owner.js",
-  "find": "    root.appendChild(ordBack('orders','All orders','order.back'));",
+  "find": "root.appendChild(ordBack('orders','All orders','order.back',hf.who||hf.code,hf.side+(hf.units?', '+hf.units:'')));",
   "replace": ""
  },
  {
@@ -140,19 +140,19 @@
  {
   "name": "the panes swap at 960px",
   "file": "stmt/statement-css.js",
-  "find": "#oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord",
-  "replace": "#oSplit.open .ordrecord, #oSplit:not(.open) .ordqueue"
+  "find": "@container amb (max-width: 719.98px) {\\n  #oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, ",
+  "replace": "@container amb (max-width: 719.98px) {\\n  #oSplit.open .ordrecord, #oSplit:not(.open) .ordqueue, "
  },
  {
   "name": "below 960px the card does not take the queue's place",
   "file": "stmt/statement-css.js",
-  "find": "#oSplit.open .ordqueue, ",
-  "replace": ""
+  "find": "@container amb (max-width: 719.98px) {\\n  #oSplit.open .ordqueue, ",
+  "replace": "@container amb (max-width: 719.98px) {\\n  "
  },
  {
   "name": "the split is not panes",
   "file": "stmt/page.js",
-  "find": "<div id=\"oSplit\" class=\"amb-split amb-split--panes\"",
+  "find": "<div id=\"oSplit\" class=\"amb-split amb-split--panes amb-split--alone\"",
   "replace": "<div id=\"oSplit\" class=\"amb-split\""
  },
  {
@@ -308,7 +308,7 @@
  {
   "name": "the split never says it holds an order",
   "file": "stmt/owner.js",
-  "find": "    if(split) split.classList.toggle('open', !!e);",
+  "find": "split.classList.toggle('open', !!e); ",
   "replace": ""
  },
  {
@@ -392,14 +392,14 @@
  {
   "name": "from 960px an order opens by itself",
   "file": "stmt/owner.js",
-  "find": "    if(!e) ordOpened=null;\n    if(split) split.classList.toggle('open', !!e);",
+  "find": "    if(!e) ordOpened=null;\n",
   "replace": "    if(!e&&placeNow==='orders'){ var first=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(x){ return ordInPart(x); })[0]; if(first){ e=first; ordOpened=first.id; } }\n    if(!e) ordOpened=null;\n    if(split) split.classList.toggle('open', !!e);"
  },
  {
   "name": "the floating placeholder returns",
   "file": "stmt/owner.js",
-  "find": "    if(!e) return;\n    root.appendChild(ordBack(",
-  "replace": "    if(!e){ root.appendChild(el('p','rnone','Choose an order to see it here.')); return; }\n    root.appendChild(ordBack("
+  "find": "    if(!e) return;\n    var hf=ordFacts(e);",
+  "replace": "    if(!e){ root.appendChild(el('p','rnone','Choose an order to see it here.')); return; }\n    var hf=ordFacts(e);"
  },
  {
   "name": "the repeated Orders heading returns",
@@ -416,7 +416,7 @@
  {
   "name": "why is not drawn in copper",
   "file": "stmt/owner.js",
-  "find": "f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';",
+  "find": "f.subTone=f.why?'why':owes&&f.late?'late':'';",
   "replace": "f.subTone='';"
  },
  {
@@ -500,8 +500,8 @@
  {
   "name": "the back pill is a plain button",
   "file": "stmt/owner.js",
-  "find": "var b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback',act);",
-  "replace": "var b=aBtn('','aback',act);"
+  "find": "b=aBtn('','amb-circle',act), w=",
+  "replace": "b=aBtn('','',act), w="
  },
  {
   "name": "the rail's + comes back",

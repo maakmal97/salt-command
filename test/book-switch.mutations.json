@@ -23,7 +23,7 @@
  {"name": "9 his Order for them is cut", "file": "stmt/page.js", "find": "    if(!o||act) return;", "replace": "    if(!o) return;"},
  {"name": "9 his View as them is not", "file": "stmt/page.js", "find": "    if(!o||act) return;", "replace": "    if(!o||view) return;"},
  {"name": "10 the Switch posts the one book", "file": "stmt/owner.js", "find": "b===p?on:seenOff.indexOf(b)>=0; });", "replace": "b===p?on:false; });"},
- {"name": "10 the read is not drawn", "file": "stmt/owner.js", "find": ".then(function(){ booksOut=false; booksSeenDraw(); });\n", "replace": ".then(function(){ booksOut=false; });\n"},
+ {"name": "10 the read is not drawn", "file": "stmt/owner.js", "find": "booksOut=false; booksSeenDraw(); shopPaint(); });", "replace": "booksOut=false; shopPaint(); });"},
  {"name": "10 a refusal leaves the Switches held", "file": "stmt/owner.js", "find": ".catch(function(error){ booksOut=false; booksSeenDraw(); hoursSaid", "replace": ".catch(function(error){ booksOut=false; hoursSaid"},
  {"name": "10 the focus is lost", "file": "stmt/owner.js", "find": "if(a&&a.focus) a.focus({preventScroll:true}); });\n      });\n    });\n    g.appendChild(sFoot(seenFail", "replace": "});\n      });\n    });\n    g.appendChild(sFoot(seenFail"},
  {"name": "6 a practice place is not held", "file": "stmt/testfix.js", "find": "off: by === \"desk\" ? null : await booksOff(env), request", "replace": "request"},

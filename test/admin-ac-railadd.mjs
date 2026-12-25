@@ -16,7 +16,7 @@ export async function run({ ok, pageWork }) {
     const css = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
     const html = landingPage("", "railadd", { master: "", accounts: [] });
     /* 1 */
-    ok(!d.querySelector("#roster > .amb-appbar") && !d.querySelector("#roster .amb-appbar, #roster .amb-circle") && !d.getElementById("oAdd") && !byAct(d, "nav.add")
+    ok(!d.querySelector("#roster > .amb-appbar") && !d.querySelector("#roster .amb-appbar, #roster .amb-circle:not([data-act='shop.back'])") && !d.getElementById("oAdd") && !byAct(d, "nav.add")
       && !d.getElementById("oAddRail") && !byAct(d, "rail.add") && !/#oAdd\b/.test(css) && !/nav\.add/.test(html),
       "there is no + on his page: no app bar, no circle, no #oAdd, no nav.add act (page or script), no rail button, and no rule of the page's placing one");
     /* 2. Vendors holds a slot in the dock and the rail and Record does not, so it is Vendors that is one tap from every place; Record is entered by its address (#record) */

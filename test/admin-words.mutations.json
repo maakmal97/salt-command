@@ -146,8 +146,8 @@
 {
 "name": "the order list names the book beside its tag",
 "file": "stmt/owner.js",
-"find": "if(f.tags[0]) open.appendChild(markThumb(f.tags[0],'md'));",
-"replace": "if(f.tags[0]){ open.appendChild(markThumb(f.tags[0],'md')); open.appendChild(el('span',null,bookWord(f.tags[0]))); }"
+"find": "if(f.tags[0]) open.appendChild(markThumb(f.tags[0]));",
+"replace": "if(f.tags[0]){ open.appendChild(markThumb(f.tags[0])); open.appendChild(el('span',null,bookWord(f.tags[0]))); }"
 },
 {
 "name": "the order sheet names the book beside its tile",

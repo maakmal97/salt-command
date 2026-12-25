@@ -86,8 +86,8 @@
  {
   "name": "the head's Approve is a filled pill (the place head)",
   "file": "stmt/page.js",
-  "find": "class=\"amb-pill amb-pill--quiet\"' + (o.live ? ' id=\"aApprove\"'",
-  "replace": "class=\"amb-pill\"' + (o.live ? ' id=\"aApprove\"'"
+  "find": "'<button type=\"button\" class=\"amb-pill amb-pill--quiet\"' + (id ? ' id=\"aApprove\"'",
+  "replace": "'<button type=\"button\" class=\"amb-pill\"' + (id ? ' id=\"aApprove\"'"
  },
  {
   "name": "Needs you's empty pane is a bare line again",
@@ -132,15 +132,15 @@
   "replace": ".ordcard .ocode { font-family: var(--amb-font-mono); overflow-wrap: anywhere; }"
  },
  {
-  "name": "a queue row's sub line wraps again",
+  "name": "a queue row's sub line is cut to one line again",
   "file": "stmt/statement-css.js",
-  "find": ".ordcard .amb-row__sub { display: block; white-space: nowrap; text-overflow: ellipsis; }",
-  "replace": ".ordcard .amb-row__sub { display: block; }"
+  "find": ".aback { justify-self: stretch; }",
+  "replace": ".aback { justify-self: stretch; } .ordcard .amb-row__sub { display: block; white-space: nowrap; text-overflow: ellipsis; }"
  },
  {
   "name": "a queue row's trail may not wrap again, so a wide move pill cuts the code",
   "file": "stmt/statement-css.js",
-  "find": ".ordcard > .amb-row__trail { flex: 0 0 auto; flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }",
+  "find": ".amb-split:not(.amb-split--alone) .ordcard > .amb-row__trail { flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }",
   "replace": ""
  },
  {
@@ -158,8 +158,8 @@
  {
   "name": "a queue row's trail wraps as a row again, leaving its sub line short",
   "file": "stmt/statement-css.js",
-  "find": ".ordcard > .amb-row__trail { flex: 0 0 auto; flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }",
-  "replace": ".ordcard > .amb-row__trail { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; row-gap: var(--amb-space-1); }"
+  "find": ".amb-split:not(.amb-split--alone) .ordcard > .amb-row__trail { flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }",
+  "replace": ".amb-split:not(.amb-split--alone) .ordcard > .amb-row__trail { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; row-gap: var(--amb-space-1); }"
  },
  {
   "name": "Orders' empty pane is a loose centred line again",

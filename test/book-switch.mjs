@@ -218,7 +218,7 @@ async function admin(ok, pageWork) {
   } });
   try {
     const d = p.d, quiet = () => p.work.quiet(), of = (k) => d.querySelector('[data-act="books.switch"][data-key="' + k + '"]');
-    await quiet(); d.querySelector('[data-act="nav.shop"]').click(); d.querySelector('[data-act="part.shop.hours"]').click();
+    await quiet(); d.querySelector('[data-act="nav.shop"]').click(); d.querySelector('[data-act="part.shop.seen"]').click();
     for (let i = 0; i < 40; i++) await new Promise((done) => setTimeout(done, 5));
     const early = [...d.querySelectorAll('[data-act="books.switch"]')];
     ok(early.length === QUOTE_BOOKS.length && early.every((i) => i.disabled) && /^Reading the switches/.test(t(d.querySelector("#makerBooksSeen .amb-settings__foot"))), "10 before the read answers every Switch is held and the foot says it is reading: " + J([early.length, sw.reads]));
@@ -231,16 +231,16 @@ async function admin(ok, pageWork) {
       "10 Shop's Now holds one Switch a book, each by its name, Smiley off and the rest on, as the one read says: " + J([drawn, sw.reads]));
     const n0 = p.posts.length, mine = () => p.posts.slice(n0).filter((x) => x.route === "/all/maker/books").map((x) => x.body);
     await p.click(of("oil")); await quiet();
-    const one = [of("oil").checked, t(d.getElementById("makerHoursMessage")), d.activeElement === of("oil")];
+    const one = [of("oil").checked, t(d.getElementById("makerSeenMessage")), d.activeElement === of("oil")];
     await p.click(of("happy")); await quiet();
-    const two = [of("happy").checked, of("oil").checked, t(d.getElementById("makerHoursMessage"))];
+    const two = [of("happy").checked, of("oil").checked, t(d.getElementById("makerSeenMessage"))];
     ok(J(mine()) === J([{ off: ["oil", "happy"] }, { off: ["oil"] }]) && J(one) === J([false, "Oil is off: customers stop seeing it within a minute.", true])
       && J(two) === J([true, false, "Smiley is on: customers see it within a minute."]),
       "10 a tap posts the whole list, draws the answer, says it and keeps the focus: " + J([mine(), one, two]));
     sw.refuse = true;
     await p.click(of("gas")); await quiet();
-    ok(of("gas").checked === true && !of("gas").disabled && J(sw.off) === '["oil"]' && t(d.getElementById("makerHoursMessage")).length > 0 && !/is off/.test(t(d.getElementById("makerHoursMessage"))),
-      "10 a refusal puts the Switch back as it was and is said: " + J([of("gas").checked, t(d.getElementById("makerHoursMessage"))]));
+    ok(of("gas").checked === true && !of("gas").disabled && J(sw.off) === '["oil"]' && t(d.getElementById("makerSeenMessage")).length > 0 && !/is off/.test(t(d.getElementById("makerSeenMessage"))),
+      "10 a refusal puts the Switch back as it was and is said: " + J([of("gas").checked, t(d.getElementById("makerSeenMessage"))]));
     /* over a minute later the list is read again; a tap made while that read is out would be drawn over by its older answer, and the next would post it */
     const now = p.w.Date.now; p.w.Date.now = () => now.call(p.w.Date) + 61000; hold();
     d.querySelector('[data-act="nav.needs"]').click(); d.querySelector('[data-act="nav.shop"]').click();
