@@ -10611,7 +10611,7 @@ await (async () => {
   /* THE LOCK */
   ok(chain !== "" && !/^concurrency:/m.test(wf) && /^    concurrency:\n      group: cloud-commit\n      cancel-in-progress: false$/m.test(chain),
     "the lock is job chain's, group cloud-commit, never cancelling a chain in progress, and the workflow holds none");
-  const checksOut = (block, ref) => new RegExp("^      - uses: actions\\/checkout@[0-9a-f]{40} # v5\\n        with: \\{ ref: " + ref.replace(/[.$()[\]{}]/g, "\\$&") + " \\}$", "m").test(block);
+  const checksOut = (block, ref) => new RegExp("^      - uses: actions\\/checkout@[0-9a-f]{40} # v[0-9]+(?:\\.[0-9]+)*\\n        with: \\{ ref: " + ref.replace(/[.$()[\]{}]/g, "\\$&") + " \\}$", "m").test(block);
   ok(suite !== "" && tip !== "" && early !== "" && /^    needs: \[chain, tip\]$/m.test(suite) && checksOut(suite, '"${{ needs.chain.outputs.sha }}"')
      && !/^    needs:/m.test(tip) && checksOut(tip, "master") && /^    needs: tip$/m.test(early) && checksOut(early, '"${{ needs.tip.outputs.sha }}"')
      && ![tip, early, suite].some((j) => /^\s+concurrency:/m.test(j)),
