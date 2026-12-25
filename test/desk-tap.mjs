@@ -100,9 +100,16 @@ export async function run({ ok }) {
     const same = val(`(function(){__tap('stock');window.dispatchEvent(new Event('resize'));return __tap('stock').length;})()`);
     ok(same === 0, "T3: a resize that leaves the width as it was, a phone's address bar going, keeps the place: " + same);
     const part = val(`(function(){__tap('financials');__tap('stock');var lead=__tap('money'),again=__tap('money').length;return [lead,again];})()`);
+    const shared = val("(function(){var P=[];VIEWS.forEach(function(v){[v.lead].concat(v.parts).forEach(function(p){P.push(p);});});return [P.length,new Set(P.map(function(p){return builders[p];})).size];})()");
+    ok(shared[0] > 10 && shared[0] === shared[1], "T3: no two parts share a builder, which is what names the part in the key: " + J(shared));
     ok(part[0].length === 1 && part[0][0] === "receivables" && part[1] === 0, "T3: a place that holds another of its parts draws the part asked for: " + J(part));
     const led = val(`(function(){__tap('ledger');__tap('stock');goParty(sales[0].customer);var n=__b.length,f=document.getElementById('ledParty');return [n,!!f&&f.value===sales[0].customer];})()`);
     ok(led[0] >= 1 && led[1], "T3: a party's statement opened from another place draws the Ledger on that party, though the Ledger stood: " + J(led));
+    /* a filter set by a tap from elsewhere, cleared in the Ledger itself, and set again: the key is as it was and the page is not */
+    const back = val(`(function(){var who=sales[0].customer,q=function(){var e=document.getElementById('ledParty');return e&&e.value;},o=[];__tap('stock');goParty(who);o.push(q()===who);document.getElementById('ledClear').onclick();o.push(q());
+      __tap('stock');goParty(who);o.push(q()===who);document.querySelector('.lhead [data-lsort]').onclick();var n=__tap('ledger').length;o.push(n);return o;})()`);
+    ok(back[0] === true && back[1] === "" && back[2] === true && back[3] >= 1, "T3: a party's statement cleared in the Ledger and asked for again is that party's, and a Ledger sorted in place is drawn again: " + J(back));
+    ok((code.match(/(?<![\w.])renderPart\(/g) || []).length === 3 && /placeOld\(host\);\s*renderPart\('ledger',host\);/.test(code), "T3: a part is written by renderNow and by the Ledger's own filters alone, and those make the place old");
     /* T4 */
     const loads = val(`(function(){var o={},was=[expLoad,hushLoad,pinDraw,ckCalLoad,navCounts,drawPass],n={};
       drawPass=function(){n.draw=(n.draw||0)+1;return was[5].apply(this,arguments);};
@@ -118,13 +125,14 @@ export async function run({ ok }) {
       var n=__tap('stock').length;builders.inventory=f;__tap('stock');return [g,n];})()`);
     ok(threw[0] === 2 && threw[1] >= 1, "T7: a place whose builder threw is built again on the next tap, never kept half drawn: " + J(threw));
     /* T7: a chart that throws, and a draw pass that does, are tried again on the next tap, as they were when every tap drew */
-    const bad = val(`(function(){var C=window.Chart,o={},P=PART_DRAW.today,note=function(v){return /could not be drawn/.test(document.getElementById('sec-'+v).textContent);};
+    const bad = val(`(function(){var E=console.error;console.error=function(){};   /* the faults are made here, and said on the page */
+      try{var C=window.Chart,o={},P=PART_DRAW.today,note=function(v){return /could not be drawn/.test(document.getElementById('sec-'+v).textContent);};
       switchTab('people');CHART_KEEP.clear();render();window.Chart=function(){throw new Error('zt');};
       try{__tap('price');o.chart=[note('price')];}finally{window.Chart=C;}__tap('people');o.chart.push(__tap('price').length,note('price'));
       var D=drawAnalysis;switchTab('people');render();drawAnalysis=function(){throw new Error('zt');};
       try{__tap('analysis');o.draw=[note('book')];}finally{drawAnalysis=D;}__tap('people');o.draw.push(__tap('analysis').length,note('book'));
       switchTab('people');render();PART_DRAW.today=function(){throw new Error('zt');};
-      try{__tap('today');o.pass=[note('today')];}finally{PART_DRAW.today=P;}__tap('people');o.pass.push(__tap('today').length,note('today'));return o;})()`);
+      try{__tap('today');o.pass=[note('today')];}finally{PART_DRAW.today=P;}__tap('people');o.pass.push(__tap('today').length,note('today'));return o;}finally{console.error=E;}})()`);
     ok(bad.chart[0] === true && bad.chart[1] >= 1 && bad.chart[2] === false, "T7: a place one of whose charts threw is drawn again, and its note goes: " + J(bad.chart));
     ok(bad.draw[0] === true && bad.draw[1] >= 1 && bad.draw[2] === false, "T7: and so is a place one of whose drawings threw whole: " + J(bad.draw));
     ok(bad.pass[0] === true && bad.pass[1] >= 1 && bad.pass[2] === false, "T7: and so is a place whose draw pass threw: " + J(bad.pass));
@@ -169,9 +177,9 @@ async function late({ ok, openMaster, file }) {
     ok(cut.built === 0 && cut.gone === 0 && J(cut.once) === J(["pricing"]) && cut.counts === 1 && cut.after.length === 0,
       "T5: a draw pass cancelled by leaving the place is run once when it is come back to, on the page as it stands, and the rail is counted; no place owes one after that: " + J(cut));
     /* T7: a queued chart that throws as the library lands leaves its note on the place showing, which is drawn again */
-    const lands = val(`(function(){render();__run();__tap('people');__run();var C=window.Chart;window.Chart=undefined;chartTried=false;chartWait=null;ensureChart(function(){throw new Error('zt');});window.Chart=C;
+    const lands = val(`(function(){var E=console.error;console.error=function(){};try{render();__run();__tap('people');__run();var C=window.Chart;window.Chart=undefined;chartTried=false;chartWait=null;ensureChart(function(){throw new Error('zt');});window.Chart=C;
       [].slice.call(document.querySelectorAll('script[src="assets/chart.umd.js"]')).pop().onload();var note=/could not be drawn/.test(document.getElementById('sec-people').textContent);
-      __tap('stock');__run();var n=__tap('people').length;__run();return [note,n,/could not be drawn/.test(document.getElementById('sec-people').textContent)];})()`);
+      __tap('stock');__run();var n=__tap('people').length;__run();return [note,n,/could not be drawn/.test(document.getElementById('sec-people').textContent)];}finally{console.error=E;}})()`);
     ok(lands[0] && lands[1] >= 1 && !lands[2], "T7: and so is the place a late chart's fault was written on: " + J(lands));
     /* T7: the cap. Sixty younger charts let the place's own go */
     const cap = val(`(function(){render();__run();__tap('price');__run();var had=[...CHART_KEEP.keys()].filter(function(k){return k.indexOf('pricing|')===0;}).length;__tap('stock');__run();var stood=!!PLACE_KEPT.price;

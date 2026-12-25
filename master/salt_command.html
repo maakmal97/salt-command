@@ -19853,6 +19853,7 @@ function wireLedger(){
   const rerun=id=>{
     const host=document.querySelector('#sec-book .vpart[data-tab="ledger"]');
     if(!host)return;
+    placeOld(host);   /* S1: drawn in place with no render(), so what the place was kept at is not what it shows: a filter set, cleared here and set again came back as cleared */
     renderPart('ledger',host);
     const el=document.getElementById(id);if(!el)return;
     try{el.focus();}catch(e){}
@@ -27866,9 +27867,10 @@ function warmSoon(){
      - BOOK_STATE: a row pushed and walked by hand; PROD: the book in view
      - the light or dark, the phone's width or the laptop's, and the window's width where it is resized (WIDTH_AT: the map is drawn to it)
      - the Ledger's sort, fold and filters, which goRid, goRows and goParty set and then tap; the map's player, which stops by itself
+       (a part drawn again in place, as the Ledger's own filters do, makes its place old: placeOld)
      - the market's quotes and the calendar, which land with no render()
      - what the page reads from this device's storage as it draws (PLACE_STORES)
-     - the builders themselves, as sessionMemo holds its readers
+     - the part's own builders, as sessionMemo holds its readers: no two parts share one, so they name the part too
    test/desk-tap.mjs reads the builders' own code for every global they reach and refuses one that is neither here nor followed by a render() that always runs;
    its header says what it cannot see.
    window.SALT_NO_KEEP is the suite's way of drawing every tap afresh, to hold the two against each other. */
@@ -27878,7 +27880,7 @@ try{let w=window.innerWidth;window.addEventListener('resize',()=>{if(window.inne
 function drawnKey(part){
   const k=window.SALT_NO_KEEP?null:inputKey();if(k===null)return null;
   const held=PLACE_STORES.map(x=>{try{return localStorage.getItem(x);}catch(e){return null;}});
-  return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);
+  return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);
 }
 function placeStands(view){
   const was=PLACE_KEPT[view],el=document.getElementById('sec-'+view);
@@ -27886,7 +27888,7 @@ function placeStands(view){
   const now=drawnKey(partOf(view));
   return !!now&&now.every((x,i)=>x===was.key[i]);
 }
-/* the place this stands in is drawn again on its next tap: a chart of it was let go, or could not be drawn */
+/* the place this stands in is drawn again on its next tap: a chart of it was let go or could not be drawn, or its part was drawn again in place */
 function placeOld(el){const at=el&&el.closest&&el.closest('.sec');if(at)delete PLACE_KEPT[at.id.slice(4)];}
 /* the draw pass is done; with the chart library still on its way, once it has come while the place shows */
 function placeDrawn(view,rec){if(!rec)return;if(chartWait)ensureChart(()=>{if(curTab===view)rec.at=2;});else rec.at=2;}

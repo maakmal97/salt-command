@@ -21,83 +21,78 @@
   },
   {
     "name": "the key drops the book's own inputs",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the state of the book",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
-  },
-  {
-    "name": "the key drops the part",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the book in view",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
     "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the light or dark",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the phone's width",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the window's width",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the Ledger's order",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the Ledger's fold",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the Ledger's filter",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the map's player",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the quotes",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the calendar",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,builders[part],phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,builders[part],phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the laptop's builder",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,phoneBuilders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,phoneBuilders[part]].concat(held);"
   },
   {
     "name": "the key drops the phone's builder",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part]].concat(held);"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part]].concat(held);"
   },
   {
     "name": "the key drops this device's storage",
-    "find": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
-    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]];"
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]];"
   },
   {
     "name": "a correction put away is not in the key",
@@ -223,5 +218,10 @@
     "name": "a place whose chart threw stands",
     "find": "  if(/could not be drawn/.test(msg))placeOld(el);",
     "replace": "  "
+  },
+  {
+    "name": "the Ledger's own filters leave the place as kept",
+    "find": "    placeOld(host);   /* S1: drawn in place",
+    "replace": "    /* S1: drawn in place"
   }
 ]

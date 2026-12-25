@@ -43207,6 +43207,7 @@ await (async () => {
   const { w } = await openMaster();
   try {
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var rn=restockForNow,fn=forecastNow,n={restock:0,forecast:0};
       restockForNow=function(){n.restock++;return rn.apply(this,arguments);};
       forecastNow=function(o){if(!o||!Object.keys(o).length)n.forecast++;return fn.apply(this,arguments);};
@@ -43275,6 +43276,7 @@ await (async () => {
   const { w } = await openMaster();
   try {
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
+      window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var ft=PRICING_ENGINE.fiveTierAt,cq=window.cardQuote,per={},n;
       PRICING_ENGINE.fiveTierAt=function(){n.tierAt++;return ft.apply(this,arguments);};
       window.cardQuote=function(){n.quotes++;return cq.apply(this,arguments);};
