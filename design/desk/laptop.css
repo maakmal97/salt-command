@@ -1,0 +1,27 @@
+/* design/desk/laptop.css: THE DESK'S LAYER OVER AMBIENT, FROM 960PX (docs/POLISH.md, D1). Every rule stands in one container query from
+   960px, so nothing here reaches the phone. The page's own markup is tidied by deskTidy in the master. Tokens only, no colour named. */
+@container amb (min-width: 960px) {
+  /* the books are one row: a book's chip is its dot and its name, with no box of its own inside the option */
+  .desk .prodsw { flex-wrap: nowrap; gap: 0; }
+  .desk .prodsw > .amb-segment__opt { flex: 0 1 auto; white-space: nowrap; padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
+  .desk .prodsw > .amb-segment__opt > .amb-chip { padding-inline: 0; background: none; border-color: transparent; color: inherit; font-size: inherit; }
+  /* the pressed book is named by the row above, so its heading is a reader's alone unless it says more */
+  .desk .prodsw + .prodblock > .prodhd:not(:has(> .amb-section__note)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* a tile's word is plain ink; the loss tone alone is kept, and only where there is something in it (deskTidy) */
+  .desk .amb-tile > .amb-tile__delta { font-weight: 400; }
+  .desk .amb-tile:not(.r) > .amb-tile__delta, .desk .kpi.calm > .amb-tile__delta { color: var(--amb-ink-2); }
+  .desk .kpi:is(.g, .gold) > .amb-tile__figure { color: var(--amb-ink); }
+  /* a size on the board is two lines: its prices, then what stands under each on one line */
+  .desk .pxboard td > .amb-table__sub { display: inline; }
+  .desk .pxboard td > .amb-table__sub + .amb-table__sub::before { content: "\00A0\00B7\00A0"; }
+  .desk .pxboard td > .amb-table__sub:first-of-type { margin-inline-start: var(--amb-space-2); }
+  .desk .pxboard td { white-space: nowrap; }
+}
+/* under 1340px the pressed book alone shows its figure; the others keep theirs for a reader */
+@container amb (min-width: 960px) and (max-width: 1339.98px) {
+  .desk .prodsw > .amb-segment__opt[aria-pressed="false"] > .pv { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* what is due now stands beside the week and the watch */
+@container amb (min-width: 1080px) {
+  .desk .tdcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--amb-space-6); align-items: start; }
+}

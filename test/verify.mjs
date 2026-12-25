@@ -49067,6 +49067,11 @@ await (async () => {
   await (await import("./desk-phone-price.mjs")).run({ ok });
 })();
 
+section("The Desk from 960px is tidied: folds, eight rows and a pill, Today in two columns, and no figure leaves a page");
+await (async () => {
+  await (await import("./desk-laptop.mjs")).run({ ok, REPO });
+})();
+
 section("Record on a phone, an order a row under its day, its card a sheet, and the analysis one figure and what is read further");
 await (async () => {
   await (await import("./desk-phone-record.mjs")).run({ ok });
