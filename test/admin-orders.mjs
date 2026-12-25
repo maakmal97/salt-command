@@ -109,7 +109,7 @@ export async function run({ ok, pageWork }) {
     p.where = () => {
       const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => ((d.querySelector('.aparts [aria-pressed="true"]') || { parentNode: { getAttribute: () => "" } }).parentNode.getAttribute("data-place")) }).getAttribute("data-m");   /* Record has no button in the rail, so with none marked the place is the one whose part is pressed */
       /* Payments, Group, Ledger and Approve have no tab in the Segment, so their part is the address's */
-      const part = (d.querySelector('.aparts[data-place="' + place + '"] [aria-selected="true"], .aparts[data-place="' + place + '"] [aria-pressed="true"]') || { getAttribute: () => (p.w.location.hash.split("/")[1] || "") }).getAttribute("data-part");
+      const part = (d.querySelector('.aparts[data-place="' + place + '"] [aria-selected="true"], .aparts[data-place="' + place + '"] [aria-pressed="true"], .aparts[data-place="' + place + '"] button[aria-current]') || { getAttribute: () => (p.w.location.hash.split("/")[1] || "") }).getAttribute("data-part");
       return place + (part ? "/" + part : "");
     };
     return p;
@@ -154,15 +154,15 @@ export async function run({ ok, pageWork }) {
     const pillOf = (id) => { const c = cardOf(id), b = c && c.querySelector('[data-act="order.move"]'); return b ? b.textContent : ""; };
     const subOf = (id) => part(id, "amb-row__sub");
     const sizeRow = byAct(d, "order.open", "ord-p3"), sizeWords = (sizeRow.textContent.match(/units?/g) || []).length;
-    ok(sizeWords === 1 && /collect 1 unit/.test(subOf("ord-p3")),
+    ok(sizeWords === 1 && /^Collect 1 unit/.test(subOf("ord-p3")),
       "a row says the size once, in its units, under the book and the code: " + sizeRow.textContent);
     const row = byAct(d, "order.open", "ord-p3"), c3 = cardOf("ord-p3");
     ok(row && row.tagName === "A" && row.classList.contains("ordrow") && row.classList.contains("amb-row__main") && !!c3 && c3.classList.contains("amb-row") && c3.tagName === "LI"
       && !!row.querySelector(".amb-thumb") && !row.querySelector("svg.psym, .mtile")
-      && /^CX1-ZED/.test(part("ord-p3", "ocode")) && part("ord-p3", "amb-row__amount") === "100" && subOf("ord-p3") === "Placed · collect 1 unit · 26 h · Sale"   /* the second line ends with the side */
-      && row.querySelector(".amb-row__sub").classList.contains("ordwhy") && pillOf("ord-p3") === "Agree",
-    "a row is Ambient's: the book's thumb, who by code, what it is and how long in the stronger ink while it waits on him, the figure, Agree its move: " + (row && row.textContent) + " " + pillOf("ord-p3"));
-    ok(part("ord-p2", "amb-row__amount") === "110" && /^Placed · deliver 1 unit/.test(subOf("ord-p2")) && / 1 h · Sale$/.test(subOf("ord-p2")),   /* the age, then the side last */
+      && /^CX1-ZED/.test(part("ord-p3", "ocode")) && part("ord-p3", "amb-row__amount") === "100" && subOf("ord-p3") === "Collect 1 unit · 26 h"   /* what was asked for and how long, whole (26 Dec 2026): its pill says Agree, and only a purchase says its side */
+      && !row.querySelector(".amb-row__sub").classList.contains("ordwhy") && pillOf("ord-p3") === "Agree",
+    "a row is Ambient's: the book's thumb, who by code, what was asked for and how long, never cut, the figure, Agree its move: " + (row && row.textContent) + " " + pillOf("ord-p3"));
+    ok(part("ord-p2", "amb-row__amount") === "110" && /^Deliver 1 unit/.test(subOf("ord-p2")) && / 1 h$/.test(subOf("ord-p2")),   /* the age last */
       "and the figure is the goods and the delivery, the way says how it goes: " + byAct(d, "order.open", "ord-p2").textContent);
     ok(/^Practice/.test(subOf("ex-1")) && pillOf("ex-1") === "" && !p.rowsShown().some((id) => /Waiting on you/.test(byAct(d, "order.open", id).textContent)),
       "a practice order says practice and carries no move: " + JSON.stringify(["ord-p3", "ex-1"].map((id) => [subOf(id), pillOf(id)])));
@@ -302,8 +302,8 @@ export async function run({ ok, pageWork }) {
     /* no back link; a tap on Orders in the rail or the app bar closes the card */
     /* below 960px the card takes the list's place and a pill of its own, All orders, goes back; the site layer hides it where the panes stand side by side */
     const back = byAct(d, "order.back");
-    ok(!!back && back.getAttribute("data-back") === "orders" && back.classList.contains("aback") && back.classList.contains("amb-pill") && d.querySelector("#makerReview [data-back]") === back,
-      "a card has one way back, the pill All orders, which closes it");
+    ok(!!back && back.getAttribute("data-back") === "orders" && back.classList.contains("amb-circle") && back.getAttribute("aria-label") === "All orders" && !!back.closest("header.aback") && back.closest("header").querySelector("h2").textContent === "CX1-ZED" && d.querySelector("#makerReview [data-back]") === back,
+      "a card has one way back, the circle All orders in its own head beside who it is for, which closes it");
     back.click(); await p.work.quiet();
     ok(p.cardsIn().length === 0 && !d.getElementById("oSplit").classList.contains("open"), "and it closes the card");
     await p.tapRow("ord-p2");

@@ -28,11 +28,11 @@ const PARTS = {
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
-  shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* Pricing came from Record */
+  shop: [["hours", "Shop hours"], ["points", "Collection points"], ["seen", "What customers see"], ["notice", "Notice"], ["help", "Their help"], ["market", "Market"], ["calendar", "Calendar"], ["group", "Group orders"], ["pricing", "Pricing"], ["device", "This device"], ["practice", "Practice"]]   /* the rows of Settings' list, in its order (26 Dec 2026); Pricing came from Record */
 };
 /* the sections that stand for a place or a part, and so show or do not */
 const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList",
-  "oCards", "oLedger", "makerDrafts", "makerQueueReview", "makerSchedule", "makerBulletin", "mTest", "oLook", "makerMarket", "makerCalendar"];
+  "oCards", "shopList", "makerPoints", "makerSeen", "mHelp", "oLedger", "makerDrafts", "makerQueueReview", "makerSchedule", "makerBulletin", "mTest", "oLook", "makerMarket", "makerCalendar"];
 const SHOWS = {
   needs: "mHome", "needs/todo": "mHome", "needs/pending": "mHome", "needs/fyi": "mHome",   /* a part of Needs you draws its group in the one list, so the sections that show are the place's alone */
   "orders/todo": "oOrders makerOrderList makerReview", "orders/open": "oOrders makerOrderList makerReview",
@@ -41,7 +41,7 @@ const SHOWS = {
   "customers/accounts": "oCustomers oAccts", "customers/messages": "oCustomers makerChatList",
   "customers/associates": "oCustomers oCards",
   "vendors/vendors": "oVendors oVend", "vendors/compare": "oVendors vCompare",
-  "shop/hours": "oShop makerSchedule", "shop/market": "oShop makerMarket", "shop/calendar": "oShop makerCalendar", "shop/notice": "oShop makerBulletin", "shop/group": "oShop makerPools", "shop/pricing": "oShop", "shop/practice": "oShop mTest", "shop/device": "oShop oLook"
+  shop: "oShop shopList", "shop/points": "oShop makerPoints", "shop/seen": "oShop makerSeen", "shop/help": "oShop mHelp", "shop/hours": "oShop makerSchedule", "shop/market": "oShop makerMarket", "shop/calendar": "oShop makerCalendar", "shop/notice": "oShop makerBulletin", "shop/group": "oShop makerPools", "shop/pricing": "oShop", "shop/practice": "oShop mTest", "shop/device": "oShop oLook"
 };
 /* what each entry reads, by route: the place on tapping its item, the part on tapping its tab */
 /* Orders reads the purchases too, the vendors' list reading its lots are drawn from */
@@ -66,7 +66,7 @@ async function drawn(opts) {
   const tap = async (act) => { log.length = 0; const c = byAct(p.d, act); if (!c) return ["MISSING " + act]; c.click(); await p.work.quiet(); return gets(); };
   const where = () => {
     const place = [...p.d.querySelectorAll(".place[aria-current='page']")].map((b) => b.getAttribute("data-m"));
-    const part = [...p.d.querySelectorAll(".aparts button[aria-selected='true'], .aparts button[aria-pressed='true']")].map((b) => b.parentNode.getAttribute("data-place") + "/" + b.getAttribute("data-part"));
+    const part = [...p.d.querySelectorAll(".aparts button[aria-selected='true'], .aparts button[aria-pressed='true'], .aparts button[aria-current]")].map((b) => b.closest("[data-place]").getAttribute("data-place") + "/" + b.getAttribute("data-part"));
     /* Record has no button in the rail, so a place with none marked is the one whose part is pressed */
     if (!place.length && part.length) place.push(part[0].split("/")[0]);
     /* a part with no tab in the Segment (Approve, Payments, Group, Ledger) is the address's */
@@ -111,7 +111,12 @@ export async function run({ ok, pageWork }) {
     const recipe = () => ["amb-segment", "amb-segment__opt"];
     const ambStrip = () => true;
     /* a strip is a sliding segment of tabs in its place's head, never wrapping, and Needs you has one now */
-    ok(strips.every((s) => s.classList.contains(recipe(s)[0]) && s.classList.contains("amb-segment--slide") && !s.classList.contains("amb-segment--wrap") && s.parentNode.classList.contains("amb-head")
+    /* Settings is no strip: its parts are the rows of its list, each with its act (26 Dec 2026) */
+    const list = stripsOf("shop")[0];
+    ok(!!list && list.id === "shopList" && !list.classList.contains("amb-segment") && [...list.querySelectorAll("button")].every((b) => b.matches("ul.amb-settings__list > li > button.amb-setting") && !!b.querySelector(".amb-setting__value"))
+      && d.querySelectorAll("#oShop .amb-head .aparts").length === 0,
+    "Settings' parts are the rows of one settings list, each with a place for what it is set to, and no strip stands over them");
+    ok(strips.filter((s) => s !== list).every((s) => s.classList.contains(recipe(s)[0]) && s.classList.contains("amb-segment--slide") && !s.classList.contains("amb-segment--wrap") && s.parentNode.classList.contains("amb-head")
       && s.getAttribute("role") === (ambStrip(s) ? "group" : "tablist") && s.getAttribute("aria-label")
       && [...s.querySelectorAll("button")].every((b) => b.classList.contains(recipe(s)[1]) && (ambStrip(s) ? !b.hasAttribute("role") : b.getAttribute("role") === "tab")))
       && d.querySelectorAll("#mHome .aparts").length === 1,
@@ -138,9 +143,16 @@ export async function run({ ok, pageWork }) {
 
     /* 4. WHAT EACH PART SHOWS */
     const seen = {};
-    seen.needs = (await p.tap("nav.needs"), p.visible());
+    seen.needs = (await p.tap("nav.needs"), p.visible()); seen.shop = (await p.tap("nav.shop"), p.visible());
     for (const place of PLACES) {
       await p.tap("nav." + place);
+      if (place === "shop") {
+        /* each row opens its page under its own head, and the way back returns to the list */
+        const heads = [];
+        for (const [part, word] of PARTS.shop) { await p.tap("nav.shop"); await p.tap("part.shop." + part); seen["shop/" + part] = p.visible(); const h = d.getElementById("shopHeadT"); if (!shown(h) || h.textContent !== word) heads.push(part + ":" + h.textContent); await p.tap("shop.back"); if (p.visible() !== SHOWS.shop) heads.push(part + " back:" + p.visible()); }
+        ok(heads.length === 0 && d.querySelectorAll('[data-act="shop.back"]').length === 1, "each part of Settings stands under its own name with one way back, which returns to the list: " + JSON.stringify(heads));
+        continue;
+      }
       for (const [part] of PARTS[place]) { await p.tap("part." + place + "." + part); seen[place + "/" + part] = p.visible(); }
     }
     const wrong = Object.keys(SHOWS).filter((k) => seen[k] !== SHOWS[k]);
@@ -180,7 +192,7 @@ export async function run({ ok, pageWork }) {
     /* 6. ADDRESSES */
     const go = async (hash) => { const e = fires(w, "hashchange"); w.location.hash = hash; await e; await p.work.quiet(); return p.where(); };
     await p.tap("nav.shop");
-    const addresses = { "#maker": "orders orders/todo", "#more": "shop shop/hours", "#accounts": "customers customers/accounts",
+    const addresses = { "#maker": "orders orders/todo", "#more": "shop", "#accounts": "customers customers/accounts",
       "#links": "customers customers/accounts", "#cards": "customers customers/associates", "#needs": "needs needs/todo", "#needs/pending": "needs needs/pending", "#needs/fyi": "needs needs/fyi", "#orders/ready": "orders orders/open",
       "#record": "vendors vendors/vendors", "#record/entry": "vendors vendors/vendors", "#record/customers": "customers customers/accounts", "#record/pricing": "shop shop/pricing", "#record/approve": "orders orders/approve", "#customers/messages": "customers customers/messages", "#orders/nowhere": "orders orders/todo" };
     const got = {};
@@ -189,11 +201,11 @@ export async function run({ ok, pageWork }) {
     ok(badAddr.length === 0, "the old addresses still open where their sections went, the new ones open a place and a part, an unknown part opens the first: "
       + JSON.stringify(badAddr.map((h) => [h, got[h]])));
     await go("#shop"); const stay = await go("#nowhere");
-    ok(stay === "shop shop/hours", "and an address that names no place leaves him where he is: " + stay);
+    ok(stay === "shop", "and an address that names no place leaves him where he is: " + stay);
     /* each event moves him on its own: the address is set without one, then the one event is fired by hand */
     w.history.replaceState(null, "", "#record/pricing"); w.dispatchEvent(new w.PopStateEvent("popstate")); await p.work.quiet(); const viaPop = p.where();
     w.history.replaceState(null, "", "#shop"); w.dispatchEvent(new w.HashChangeEvent("hashchange")); await p.work.quiet(); const viaHash = p.where();
-    ok(viaPop === "shop shop/pricing" && viaHash === "shop shop/hours", "Back and Forward (popstate) and an address typed in (hashchange) each move him on their own: " + JSON.stringify([viaPop, viaHash]));
+    ok(viaPop === "shop shop/pricing" && viaHash === "shop", "Back and Forward (popstate) and an address typed in (hashchange) each move him on their own: " + JSON.stringify([viaPop, viaHash]));
     const at = async (hash) => { const q = await drawn({ pageWork, hash }); try { return [q.where(), q.w.location.hash, q.gets()]; } finally { q.w.close(); } };
     const [a1, a2, a3, a4] = [await at("#maker"), await at("#record/pricing"), await at("#cards"), await at("#record/approve")];
     ok(a1[0] === "orders orders/todo" && a1[1] === "#orders" && a2[0] === "shop shop/pricing" && a2[1] === "#shop/pricing"
@@ -222,7 +234,7 @@ export async function run({ ok, pageWork }) {
       for (const part of ["pending", "fyi", "todo"]) await step("part.needs." + part, reads());   /* a part of Needs you redraws what the place already read */
       /* Now draws Their messages, its switch read once a minute at most, so the first entry reads it and the later ones do not */
       await step("nav.shop", reads("hours", "points", "presence", "books"));
-      await step("part.shop.notice", reads("bulletin"));
+      await step("part.shop.notice", reads("bulletin")); await step("nav.shop", reads("hours", "points"));
       await step("part.shop.group", reads("pools"));
       await step("part.shop.practice", reads());
       await step("part.shop.device", reads());

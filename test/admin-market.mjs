@@ -37,7 +37,7 @@ export async function run({ ok, pageWork }) {
     await p.work.quiet(); return p;
   };
   const editPosts = (p) => p.posts.filter((x) => x.route === "/all/maker/inputs/edit").map((x) => x.body);
-  const inMarket = (p) => shown(p.d.getElementById("makerMarket")) && [...p.d.querySelectorAll('.aparts[data-place="shop"] button[aria-pressed="true"]')].map((b) => b.getAttribute("data-part")).join() === "market";
+  const inMarket = (p) => shown(p.d.getElementById("makerMarket")) && [...p.d.querySelectorAll('.aparts[data-place="shop"] button[aria-current]')].map((b) => b.getAttribute("data-part")).join() === "market";
   const sheet = (p) => p.d.getElementById("ynSheet");
   const yes = async (p) => { const go = p.d.getElementById("ynGo"); if (go) go.click(); await p.work.quiet(); };
 
@@ -50,8 +50,8 @@ export async function run({ ok, pageWork }) {
     const sec = p.d.getElementById("makerMarket"), other = p.d.getElementById("makerBulletin");
     const here = shown(sec), notHere = !shown(other);
     enter(p.d, "shop", "notice"); await p.work.quiet();
-    ok(!!tab && tabs.join() === "hours:Hours,market:Market,calendar:Calendar,notice:Notice,group:Group orders,pricing:Pricing,practice:Practice,device:This device" && here && notHere && !shown(sec),
-      "Shop has a Market tab beside Hours and Notice, and its section shows in that part alone: " + tabs.join());
+    ok(!!tab && tabs.join() === "hours:Shop hours,points:Collection points,seen:What customers see,notice:Notice,help:Their help,market:Market,calendar:Calendar,group:Group orders,pricing:Pricing,device:This device,practice:Practice" && here && notHere && !shown(sec),
+      "Settings has a Market row among its parts, and its section shows in that part alone: " + tabs.join());
   }
 
   /* 3: the address of the switch */

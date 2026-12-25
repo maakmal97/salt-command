@@ -569,7 +569,7 @@ function aHero(title) {
     + '<span data-kickheat hidden><span aria-hidden="true"> · </span>Supply tight</span><span data-kickdot aria-hidden="true" hidden> · </span><button type="button" class="amb-hero__act" data-kickhours data-act="kick.hours" hidden></button></p>'
     + '<h1 class="amb-hero__title">' + esc(title) + "</h1></header>";
 }
-/* Ledger check and Approve, one drawing each: the bar's end in every place, and Orders' lede under 960px, where the bar is not drawn */
+/* Ledger check and Approve, one drawing each, at the bar's end in every place; under 960px, where the bar is not drawn, Orders' own two stand in its lede (stmt/owner.js ordActsPut) */
 const aLedger = () => '<button type="button" class="amb-pill amb-pill--quiet aled" data-ledger data-act="bar.ledger" aria-pressed="false" aria-label="Ledger check">' + '<span class="aled__ok" data-ledger-ok hidden>' + AMB.glyph("check", "sm") + "</span>"
   + '<span class="aled__word">Ledger</span><span class="amb-chip amb-chip--neg" data-ledger-n hidden></span></button>';
 const aApprove = (id) => '<button type="button" class="amb-pill amb-pill--quiet"' + (id ? ' id="aApprove"' : "") + ' data-approve data-act="bar.approve">Approve<span class="amb-segment__count" data-approve-n data-zero>0</span></button>';
@@ -715,14 +715,14 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
    five of the eight were off a phone's edge. The rows are the part's buttons (data-part), so an address, an act and a tap are what they were. */
 const SHOP_GROUPS = [["The counter", ["hours", "points", "seen", "notice", "help"]], ["Selling", ["market", "calendar", "group", "pricing"]], ["This app", ["device", "practice"]]];
 /* what a part with nothing to read says it holds */
-const SHOP_SAY = { pricing: "Sizes, reminders", help: "Four answers" };
+const SHOP_SAY = { market: "Demand, stock", calendar: "Holidays, marks", group: "Bulk orders", pricing: "Sizes, reminders", help: "Four answers" };
 const SHOP_WORD = Object.fromEntries(ADMIN_PARTS.shop);
-const aSettings = () => '<div id="shopList" class="amb-stack ashoplist" data-in="shop.all" data-place="shop" role="group" aria-label="Settings">' + SHOP_GROUPS.map(([h, ks]) => '<div class="amb-settings"><h2 class="amb-settings__head ashoplist__head">' + h
+const aSettings = () => '<div id="shopList" class="amb-stack aparts asetlist" data-in="shop.all" data-place="shop" role="group" aria-label="Settings">' + SHOP_GROUPS.map(([h, ks]) => '<div class="amb-settings"><h2 class="amb-settings__head asetlist__head">' + h
   + '</h2><ul class="amb-settings__list">' + ks.map((k) => '<li><button type="button" class="amb-setting" data-part="' + k + '" data-act="part.shop.' + k + '"><span class="amb-setting__name">' + SHOP_WORD[k]
     + '</span><span class="amb-setting__value" data-shopval="' + k + '">' + (SHOP_SAY[k] || "") + "</span>" + AMB.glyph("next", "sm") + "</button></li>").join("") + "</ul></div>").join("") + "</div>";
 /* a part's own head: the way back to the list, and the part's name */
-const aShopHead = () => '<div class="aparts ashopback" data-place="shop" role="group" aria-label="Settings">' + ADMIN_PARTS.shop.map(([k]) => '<span data-part="' + k + '" hidden></span>').join("") + ADMIN_PARTS.shop.slice(1).map(([k, w]) => '<header class="amb-thread__head arec" data-in="shop.' + k + '" hidden>'
-  + '<button type="button" class="amb-circle" data-part="all" data-act="shop.back" aria-label="All settings">' + AMB.glyph("back") + '</button><div class="amb-thread__who"><h2 class="amb-thread__title">' + w + "</h2></div></header>").join("") + "</div>";
+const aShopHead = () => '<header id="shopHead" class="amb-thread__head arec" data-place="shop" data-in="' + ADMIN_PARTS.shop.slice(1).map(([k]) => "shop." + k).join(" ") + '" hidden>'
+  + '<button type="button" class="amb-circle" data-part="all" data-act="shop.back" aria-label="All settings">' + AMB.glyph("back") + '</button><div class="amb-thread__who"><h2 class="amb-thread__title" id="shopHeadT"></h2></div></header>';
 /* PHASE 1b: Needs you's kind chips. They filter the one list and read nothing; each is a control with an act of its own, need.kind.<kind> */
 /* and Purchases, the lots that wait on him, beside Orders */
 const ADMIN_KINDS = [["all", "All"], ["orders", "Orders"], ["purchases", "Purchases"], ["payments", "Payments"], ["messages", "Messages"], ["rows", "Rows"], ["accounts", "Accounts"]];
@@ -832,7 +832,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
            (#makerOrderList, a row an order); a row opens that order's card in #makerReview, beside the list from 860px and in its place
            below it (PHASE 1c). Order for them, opened from an account, stands at the head of the place. */
         + '<div id="oOrders" class="aplace amb-place" data-in="orders" hidden>'
-        + aHero("Orders") + aHead(adminParts("orders", test), { acts: !test }) + aSay("makerReviewStatus", null, test ? "" : (aLedger() + aApprove()).replaceAll("amb-pill--quiet", "amb-pill--quiet amb-pill--sm"))
+        + aHero("Orders") + aHead(adminParts("orders", test), { acts: !test }) + aSay("makerReviewStatus", null, test ? "" : " ")
         + '<div class="abody amb-place">'
         /* the orders are two panes, the queue (its groups, then More) and the record, which ends in its one main action as its foot;
            from 960px they stand side by side, below it the open order takes the list's place and has its way back */

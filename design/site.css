@@ -508,16 +508,15 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
   .hsplit.amb-split--alone > .amb-stack:first-child > #makerNowCard { display: grid; gap: var(--amb-space-4); align-content: start; } .hsplit.amb-split--alone #makerSchedule { display: grid; gap: var(--amb-space-4); } }
 /* the page runs wider on a wide screen: the list alone, or a list beside its record, uses the room */
 @media (min-width: 1700px) { .adm { --amb-page-max: 1680px; } }
-/* Orders' two ways stand in the bar from 960px, so its lede carries them only below it */
-@container amb (min-width: 960px) { #oOrders > .alede > .amb-lede__acts { display: none; } }
+/* Orders' two ways are moved into its lede below 960px and back to the bar from it, so the box is empty there */
+.alede > .amb-lede__acts:not(:has(> *)) { display: none; }
 /* Settings: the list is two columns of groups where there is room, its heads in sentence case as every other head of the app */
-.ashoplist__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
+.asetlist__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .adm #oShop .amb-settings__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
-.adm .ashoplist > .amb-settings { margin-top: 0; }
-.ashopback:not(:has(> .arec:not([hidden]))) { display: none; }
+.adm .asetlist > .amb-settings { margin-top: 0; }
 .adm #oShop > .amb-head:not(:has(.arec:not([hidden]))) { margin-bottom: 0; }
-@container amb (min-width: 720px) { .ashoplist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--amb-pane-gap); } .ashoplist > .amb-settings { max-width: none; } }
-@container amb (min-width: 960px) { .ashoplist { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container amb (min-width: 720px) { .asetlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--amb-pane-gap); } .asetlist > .amb-settings { max-width: none; } }
+@container amb (min-width: 960px) { .asetlist { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* ---- Counter: the small pages and the test surface (place E) ---- */
 /* the guest board and the join page are one shell with no script; the sign-in link page, the code screen and the join page keep the door's one column */
 .gcol { max-width: 28rem; width: 100%; margin-inline: auto; }

@@ -138,7 +138,7 @@ export async function run({ ok, pageWork }) {
       await p.work.quiet();
       enter(d, "customers", "accounts"); await p.work.quiet();
       await click(d.querySelector('#rlist [data-act="acct.open"]'));
-      const card = d.querySelector("#aopen > *:not([data-back])"), afoot = card && card.lastElementChild;
+      const card = d.querySelector("#aopen > *:not(.aback)"), afoot = card && card.lastElementChild;
       ok(!!afoot && afoot.classList.contains("amb-foot") && !!afoot.querySelector('[data-act="acct.signin-link"].amb-pill--block') && !!card.querySelector('.asign [role="status"]')
         && !afoot.querySelector('[data-act="acct.signout-all"]') && !!card.querySelector('.aend [data-act="acct.signout-all"]'),
         "F7 an account's Send a sign-in link and its answer are the card's foot, last; Sign out everywhere stays in the ends: " + (afoot ? afoot.className : "no card"));

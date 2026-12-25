@@ -52,9 +52,12 @@ export async function run({ ok, pageWork }) {
     ok(d.querySelector("#oAccts > .asplit").classList.contains("amb-split--panes") && !at("(min-width:860px)", ".adm .asplit") && !at("(min-width:860px)", ".adm #aopen"),
       "Customers' list and account are Ambient's two panes, the page keeping no rule of its own for them");
     const css = SITE_STYLE.replace(/\s+/g, " ");
-    ok(/@container amb \(min-width: 960px\) \{ \.aback \{ display: none; \} \}/.test(css) && /@container amb \(max-width: 959px\) \{ #oAccts\.open \.afind, #oAccts\.open #rlist,[^}]*display: none; \}/.test(css),
-      "from 960px the way back is not drawn; below it an account open takes the list's place");
-    ok(/@media \(max-width: 959px\) \{ #nrecord:not\(:has\(> #nopen:not\(\[hidden\]\)\)\) \{ display: none; \} \}/.test(SITE_CSS), "Needs you draws no column for a card that is not open, below 960px");
+    ok(/@container amb \(min-width: 960px\) \{ \.aback \{ display: none; \} \}/.test(css) && /@container amb \(max-width: 719[.]98px\) \{ #oAccts\.open \.afind, #oAccts\.open #rlist,[^}]*display: none; \}/.test(css)
+      /* 26 Dec 2026: an upright tablet stands the two side by side, so only a phone, upright or held sideways, gives the list's place to the account */
+      && /@media \(max-height: 639[.]98px\) and \(min-width: 720px\) and \(max-width: 959[.]98px\) \{ #oAccts\.open \.afind, #oAccts\.open #rlist,/.test(css)
+      && /@media \(min-height: 640px\) and \(min-width: 720px\) and \(max-width: 959[.]98px\) \{[^@]*[.]aplace [.]aback[^{]*\{ display: none; \}/.test(css),
+      "from 960px, and on an upright tablet, the way back is not drawn and the two stand side by side; on a phone an account open takes the list's place");
+    ok(/@media \(max-width: 959px\) \{ #nrecord:not\(:has\(> :is\(#nopen, [.]nglancebox, [.]nstock\):not\(\[hidden\]\)\)\) \{ display: none; \} \}/.test(SITE_CSS), "Needs you draws no empty column below 960px: the second holds an open card, the glance or the stock, or is not drawn");
     const rail = media.filter((m) => /1080px|1079[.]98px/.test(m.q) && !/860px/.test(m.q)).flatMap((m) => m.rules.map((r) => r.sel)).filter((s) => /nopen|aopen|nsplit|asplit|oAccts/.test(s));
     ok(!rail.some((s) => /aopen|asplit|oAccts/.test(s)), "Needs you's pane waits for nothing at 1080px, and the page keeps no Customers rule there: " + (rail.join(" | ") || "none"));
   }

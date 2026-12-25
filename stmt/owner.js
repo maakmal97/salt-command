@@ -62,7 +62,8 @@ export const OWNER_JS = `
      (#orders/ready) land on the part that holds that stage now */
   /* Orders' More list is gone. Payments they sent keeps its part and address (Needs you's cards, his alerts and the test surface open it), and so
      does Ledger check, which the bar's indicator opens from every place */
-  if(PARTS.shop) PARTS.shop=PARTS.shop.filter(function(p, i, a){ return a.indexOf(p)===i; });
+  /* Settings opens on its list, whose rows are its parts; the list is a part of its own, all, with the address #shop */
+  if(PARTS.shop) PARTS.shop.unshift('all');
   if(PARTS.orders){ PARTS.orders.push('payments'); if(!TESTING) PARTS.orders.push('approve','ledger'); }
   var PART_ALIAS={placed:'todo', confirmed:'open', ready:'open', paid:'open'};
   /* what a place reads when it is entered, and what a part reads when it is entered. The stages of Orders are one list that its
@@ -81,7 +82,7 @@ export const OWNER_JS = `
     /* Messages holds every conversation, an account's and each order's, so it reads the orders too */
     'customers.messages':function(){ loadMakerThreads(false); loadMaker(); },
     'customers.associates':function(){ if(!cards) loadCards(); else drawCards(); },
-    'shop.all':function(){ shopPaint(); loadMakerHours(); loadMakerPoints(); loadMakerBulletin(); loadMarket(); loadCalendar(); if(!sheet&&!sheetBusy) loadSheet(); },
+    'shop.all':function(){ shopPaint(); loadMakerHours(); loadMakerPoints(); },
     'shop.hours':function(){ loadMakerHours(); loadMakerPoints(); },
     'shop.points':function(){ loadMakerPoints(); },
     'shop.seen':function(){ loadMakerHours(); },
@@ -164,10 +165,11 @@ export const OWNER_JS = `
     [].forEach.call(document.querySelectorAll('.place[data-m]'), function(b){
       if(b.getAttribute('data-m')===placeNow&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
     [].forEach.call(document.querySelectorAll('.aparts button[data-part]'), function(b){
-      var on=b.parentNode.getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;
-      if(b.classList.contains('amb-segment__opt')) b.setAttribute('aria-pressed', on?'true':'false');   /* Record's and Shop's parts are a Segment, pressed not selected */
+      var on=b.closest('.aparts').getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;
+      if(b.classList.contains('amb-segment__opt')) b.setAttribute('aria-pressed', on?'true':'false'); else if(on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');   /* a row of Settings' list is the current one while its page is open */   /* Record's and Shop's parts are a Segment, pressed not selected */
       /* a strip that slides brings the part he is in into view by Ambient's own script (amb-segment--slide) */ });
     ordSegPaint();
+    var st=placeNow==='shop'&&document.querySelector('#shopList [data-part="'+partNow+'"] .amb-setting__name'), sh=document.getElementById('shopHeadT'); if(sh&&st) sh.textContent=st.textContent;
     sweep();
     moodSet();
     /* Needs you's parts, To do, Pending and FYI, are its groups; a part taken draws its list again */
@@ -10705,7 +10707,7 @@ export const OWNER_JS = `
       set('seen',maintUntil()?'Under maintenance':seenOff?(seenOff.length?(COUNTER_BOOKS.length-seenOff.length)+' of '+COUNTER_BOOKS.length+' books':'Every book'):''); }
     if(makerPoints){ n=((makerPoints.points&&makerPoints.points.list)||[]).length; set('points',n?String(n):'None'); }
     if(makerNotice) set('notice',makerNotice.length?makerNotice.length+(makerNotice.length===1?' line up':' lines up'):'None up');
-    if(mkt) set('market',!mkt.market?'Nothing to set':mkt.market.on?'On':'Off');
+    if(mkt) set('market',!mkt.market?'Nothing to set':mkt.market.on?'On':'Off');   /* these two are read as their parts are opened, never for the list */
     if(cal) set('calendar',cal.length?cal.length+(cal.length===1?' mark':' marks'):'No marks');
     var al=document.getElementById('alertState'); if(al) set('device','Alerts '+(al.textContent||'off').toLowerCase());
     if(sheetRows){ n=sheetRows.filter(function(a){ return a.test; }).length; set('practice',n?'On':'Off'); }
@@ -11432,6 +11434,15 @@ export const OWNER_JS = `
     var side=document.getElementById('nrecord'), queue=document.getElementById('nqueue'), host=glanceMq&&glanceMq.matches&&nopen.hidden?side:queue;
     ['nGlanceBox','nStock'].forEach(function(id){ var n=document.getElementById(id); if(n&&host&&n.parentNode!==host) host.appendChild(n); });
   }
+  /* Orders' Ledger and Approve stand in the bar from 960px and beside its figure below it: the same two controls, moved, never drawn twice */
+  var ordActsMq=window.matchMedia?window.matchMedia('(max-width:959.98px)'):null;
+  function ordActsPut(){
+    var o=document.getElementById('oOrders'), bar=o&&o.querySelector('.amb-status'), say=o&&o.querySelector('.alede > .amb-lede__acts'); if(!bar||!say) return;
+    var low=!!(ordActsMq&&ordActsMq.matches), end=bar.querySelector('.amb-status__end'), to=low?say:end; if(!end) return;
+    ['[data-ledger]','[data-approve]'].forEach(function(q){ var b=o.querySelector(q); if(!b||b.parentNode===to) return; b.classList.toggle('amb-pill--sm',low); to.appendChild(b); });
+  }
+  if(ordActsMq&&ordActsMq.addEventListener) ordActsMq.addEventListener('change',ordActsPut);
+  ordActsPut();
   if(glanceMq&&glanceMq.addEventListener) glanceMq.addEventListener('change',glancePut);
   function drawNeedOpen(force){ needOpenDraw(force); glancePut(); }
   function needOpenDraw(force){
@@ -13181,7 +13192,7 @@ export const OWNER_JS = `
   roster.addEventListener('click', function(ev){
     var bk=ev.target.closest('button[data-back]');
     if(bk){ var way=bk.getAttribute('data-back'); if(way==='accounts') openCard(null); else if(way==='vendors') partyOpen('vendor', null); else if(way==='orders') closeOrder(); else if(way==='claims'){ if(makerClaimOpen) makerClaimToggle(makerClaimOpen); } return; }
-    var b=ev.target.closest('button[data-m]'); if(b){ var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } showPlace(mm, b.getAttribute('data-p')||(mm===placeNow?partNow:''), {fresh:true,push:true}); return; }
+    var b=ev.target.closest('button[data-m]'); if(b){ var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } showPlace(mm, b.getAttribute('data-p')||(mm===placeNow&&mm!=='shop'?partNow:''), {fresh:true,push:true}); return; }
     var k=ev.target.closest('button[data-chip]');
     if(k){ if(k.getAttribute('aria-disabled')!=='true') nPick(k.getAttribute('data-chip')); return; }
     var t=ev.target.closest('button[data-part]'), tp=t&&(t.closest('[data-place]')||t.parentNode);

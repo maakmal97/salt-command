@@ -52149,5 +52149,11 @@ await (async () => {
   await (await import("./staff.mjs")).run({ ok, skip: skipOff, pageWork });
 })();
 
+section("Salt Admin's polish: every place leads with one figure, rows on cards, an open record its own screen, Settings a list, Approve filled");
+await (async () => {
+  /* its mutations: ./admin-polish.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./admin-polish.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

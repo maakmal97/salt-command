@@ -6,29 +6,29 @@ laptop Desk fit for purpose and polished on every screen. This file is the list 
 
 State: **live** (version, pull request), **built** (on a branch, not landed), **to do**, or **left out** (his word, with its date).
 
-## Salt Admin (branch `claude/polish-salt-apps`, the pictures made for his yes)
+## Salt Admin (branch `claude/polish-salt-apps`, his yes to the pictures, 26 Dec 2026)
 
 | Item | What | State |
 |---|---|---|
-| A1 | Every place leads the same way: one figure, its line, its action beside it | Built, waits on his yes to the pictures |
-| A2 | Rows on cards, no detail cut, one way of marking a product (its shape) | Built, waits on his yes |
-| A3 | An opened order, account, chat or vendor has its own screen on a phone | Built, waits on his yes |
-| A4 | Settings is a list, a row a part with what it is set to; the long Shop hours split | Built, waits on his yes |
-| A5 | Approve's usual action is filled; a product named once a card | Built, waits on his yes |
-| A6 | Laptop: the list fills the width until something is opened; nothing opens by itself | Built, waits on his yes |
-| A7 | Two columns on an upright tablet; a full row on the first screen of a phone held sideways | Built, waits on his yes |
+| A1 | Every place leads the same way: one figure, its line, its action beside it | Built, landing |
+| A2 | Rows on cards, no detail cut, one way of marking a product (its shape) | Built, landing |
+| A3 | An opened order, account, chat or vendor has its own screen on a phone | Built, landing |
+| A4 | Settings is a list, a row a part with what it is set to; the long Shop hours split | Built, landing |
+| A5 | Approve's usual action is filled; a product named once a card | Built, landing |
+| A6 | Laptop: the list fills the width until something is opened; nothing opens by itself | Built, landing |
+| A7 | Two columns on an upright tablet; a full row on the first screen of a phone held sideways | Built, landing |
 
 ## Salt Counter (branch `claude/polish-counter`)
 
 | Item | What | State |
 |---|---|---|
-| C1 | One bar at Home's foot, where Pay and the order bar were two | To do |
-| C2 | Open said once; the username not repeated on every place | To do |
-| C3 | Shop: compact cards led by price, the delivery note one line | To do |
-| C4 | Orders leads with what is owed | To do |
-| C5 | Pay sheet: the amount said once, every block on one edge; New order's labels and chips spaced | To do |
-| C6 | Account: balance, messages and help before this device | To do |
-| C7 | Tablet and laptop: Orders' right side, even Shop cards, Home on its title's edge | To do |
+| C1 | One bar at Home's foot, where Pay and the order bar were two | Built, waits on his yes to go live |
+| C2 | Open said once; the username not repeated on every place | Built, waits on his yes to go live |
+| C3 | Shop: compact cards led by price, the delivery note one line | Built, waits on his yes to go live |
+| C4 | Orders leads with what is owed | Built, waits on his yes to go live |
+| C5 | Pay sheet: the amount said once, every block on one edge; New order's labels and chips spaced | Built, waits on his yes to go live |
+| C6 | Account: balance, messages and help before this device | Built, waits on his yes to go live |
+| C7 | Tablet and laptop: Orders' right side, even Shop cards, Home on its title's edge | Built, waits on his yes to go live |
 
 C6 reverses the order of 11 Oct 2026 (Account leads with this device).
 
@@ -36,11 +36,11 @@ C6 reverses the order of 11 Oct 2026 (Account leads with this device).
 
 | Item | What | State |
 |---|---|---|
-| Q1 | Sign in is a quiet link at the foot | To do |
-| Q2 | Transfer: the details moved up, a copy mark on each value | To do |
-| Q3 | The two Touch 'n Go accounts told apart | To do |
-| Q4 | Manage is one list of switches, Save close to them | To do |
-| Q5 | Laptop: the empty right side improved, no account featured | To do |
+| Q1 | Sign in is a quiet link at the foot | **Live**, v2.1.0, qr-command #27 and #28 |
+| Q2 | Transfer: the details moved up, a copy mark on each value | **Live**, v2.1.0, qr-command #27 and #28 |
+| Q3 | The two Touch 'n Go accounts told apart | **Live**, v2.1.0, qr-command #27 and #28 |
+| Q4 | Manage is one list of switches, Save close to them | **Live**, v2.1.0, qr-command #27 and #28 |
+| Q5 | Laptop: the empty right side improved, no account featured | **Live**, v2.1.0, qr-command #27 and #28 |
 
 ## Salt Desk from 960px
 
