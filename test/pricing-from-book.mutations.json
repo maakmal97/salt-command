@@ -146,7 +146,7 @@
  {
   "name": "the parity check never tries the day before",
   "file": "tools/pricing-parity.mjs",
-  "find": "if (stamped === null && (x.differ.length || !x.sizesSame)) { const y",
+  "find": "if (stamped === null && !equal(x)) { const y",
   "replace": "if (false) { const y"
  },
  {
@@ -236,8 +236,13 @@
  {
   "name": "the day before is tried with a stamp too",
   "file": "tools/pricing-parity.mjs",
-  "find": "if (stamped === null && (x.differ.length || !x.sizesSame)) {",
-  "replace": "if (x.differ.length || !x.sizesSame) {"
+  "find": "if (stamped === null && !equal(x)) {",
+  "replace": "if (!equal(x)) {"
  },
- {"name":"suppliers left off the cards in the engine","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"}
+ {"name":"suppliers left off the cards in the engine","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"},
+ {"name": "the strike is not read", "file": "tools/pricing-parity.mjs", "find": "const struck = struckMoment(led);", "replace": "const struck = null;"},
+ {"name": "a strike with no figures behind it falls back to the stamp", "file": "tools/pricing-parity.mjs", "find": "  stamped = struck !== null ? struck : stampMoment(led && led.stamped);", "replace": "  stamped = stampMoment(led && led.stamped) ?? struck;"},
+ {"name": "any words read as a strike", "file": "tools/pricing-parity.mjs", "find": "&& /^\\d{4}-\\d\\d-\\d\\dT/.test(at) ? Date.parse(at) : NaN;", "replace": "? 1 : NaN;"},
+ {"name": "midnight passing as the figures are struck is a difference", "file": "tools/pricing-parity.mjs", "find": "if (struck !== null && !equal(x)) {", "replace": "if (false) {"},
+ {"name": "the strike may be read an hour back", "file": "tools/pricing-parity.mjs", "find": "const ROLL = 10 * 60000;", "replace": "const ROLL = 60 * 60000;"}
 ]

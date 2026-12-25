@@ -106,8 +106,8 @@
   },
   {
     "name": "no limit on the charts held",
-    "find": "while(CHART_KEEP.size>CHART_KEEP_MAX)chartLetGo(CHART_KEEP.keys().next().value);",
-    "replace": ""
+    "find": "while(CHART_KEEP.size>CHART_KEEP_MAX){",
+    "replace": "while(false){"
   },
   {
     "name": "a canvas with no id is kept",

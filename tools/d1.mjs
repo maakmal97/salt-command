@@ -164,8 +164,8 @@ function seed({ body = loadLedger(), current = readSnapshot, run = wrangler, for
    state keys src/drafter.js reads most, PRICING being the entire basis on which it prices and
    OPEN.byKey and OPEN.position being how it resolves an amendment, so a blanket exclusion would
    pass a genuinely mangled PRICING in silence. Every other byte of both keys is still compared.
-   Nothing reads either stamp: `takenAt` is written once and read nowhere, and no caller of OPEN
-   touches `.at`. */
+   Nothing reads either stamp out of the mirror: `takenAt` is written once and read nowhere, and `.at`
+   is read by tools/pricing-parity.mjs alone, from the file. */
 const EXTRACT_STAMPS = { PRICING: "takenAt", OPEN: "at" };
 function compareForm(key, value) {
   const stamp = EXTRACT_STAMPS[key];

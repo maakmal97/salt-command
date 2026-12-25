@@ -275,13 +275,14 @@ export async function runF12({ ok }) {
       var de=document.getElementById('deskShell'),hex=${JSON.stringify(STUB)};
       hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(16+i).toString(16));});
       try{
+        window.SALT_NO_KEEP=1;   /* S1: what a place drawn again keeps of its charts, so each tap here draws */
         L('light');CHART_KEEP.clear();window.__made.length=0;
         switchTab('today');var first=__td().length;switchTab('money');switchTab('today');var again=__td().length;
         L('dark');var night=__td().length;
         var kinds=__td('tdCoverChart');
         var cfgSame=kinds.length===2&&JSON.stringify(kinds[0].cfg)===JSON.stringify(kinds[1].cfg);
         return {first:first,again:again,night:night,cfgSame:cfgSame,theme:deskScheme()};
-      }finally{hex.forEach(function(k){de.style.removeProperty('--'+k);});L('dark');}})()`);
+      }finally{window.SALT_NO_KEEP=0;hex.forEach(function(k){de.style.removeProperty('--'+k);});L('dark');}})()`);
     ok(look.first === 1 && look.again === 1 && look.night === 2 && look.cfgSame && look.theme === "dark",
       "a change of light and dark rebuilds the charts of the part showing though both gave the same config: " + JSON.stringify(look));
 
@@ -303,7 +304,7 @@ export async function runF12({ ok }) {
     const led = rd(`(function(){
       var P=Element.prototype,o=P.getBoundingClientRect,n=0,wd=Object.getOwnPropertyDescriptor(window,'innerWidth');
       P.getBoundingClientRect=function(){n++;var r=o.apply(this,arguments);return {width:/lc-|cqty|cprc|ctot|lstate/.test(this.className||'')?88:0,height:0,top:0,left:0,right:0,bottom:0};};
-      LED_FIT=null;
+      LED_FIT=null;window.SALT_NO_KEEP=1;   /* S1: what a ledger drawn again measures, so each tap here draws */
       try{
         switchTab('book');var first=n,css=document.querySelector('.sec.on .ledwrap').style.getPropertyValue('--lc-date');
         n=0;switchTab('money');switchTab('book');var again=n,css2=document.querySelector('.sec.on .ledwrap').style.getPropertyValue('--lc-date');
@@ -313,7 +314,7 @@ export async function runF12({ ok }) {
         n=0;switchTab('money');switchTab('book');var changed=n;
         window.__rr.total=window.__rw;applyOverlay();
         return {first:first,css:css,again:again,css2:css2,resized:resized,changed:changed};
-      }finally{P.getBoundingClientRect=o;}})()`);
+      }finally{window.SALT_NO_KEEP=0;P.getBoundingClientRect=o;}})()`);
     ok(led.first > 0 && led.css === '90px' && led.again === 0 && led.css2 === '90px' && led.resized > 0 && led.changed > 0,
       "the ledger measures its columns once for a markup and a window width, takes them from that measure when drawn again, and measures anew for another markup or width: " + JSON.stringify(led));
 
@@ -340,7 +341,8 @@ export async function runF3({ ok }) {
     try {
       /* the rig: a Chart that counts what it is asked to draw, the frame and the task queue in the test's hands, and the three
          later steps counted (the draw pass, the table fades, the rail's count) */
-      v.eval(`window.__ch=0;window.__tabs=[];window.__fade=0;window.__nc=0;window.__walks=0;
+      v.eval(`window.SALT_NO_KEEP=1;   /* S1: every tap here draws its place afresh; what a tap on a place that stands leaves for after the paint is test/desk-tap.mjs's */
+        window.__ch=0;window.__tabs=[];window.__fade=0;window.__nc=0;window.__walks=0;
         window.Chart=function(c,cfg){window.__ch++;this.canvas=c;this.cfg=cfg;this.destroy=function(){};};window.Chart.register=function(){};
         window.Chart.defaults={font:{},animation:{},plugins:{tooltip:{},legend:{labels:{}}},elements:{line:{},point:{}}};
         window.__odp=drawPass;drawPass=function(t,e){window.__tabs.push(t);return window.__odp.apply(this,arguments);};

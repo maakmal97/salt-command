@@ -143,6 +143,8 @@
 /* the Timings sheet (/desk#perf) is Ambient's sheet, standing open over a scrim of the Desk's own; it is no dialog, so it is lifted by hand */
 .perf-scrim{position:fixed;inset:0;z-index:1000;background:var(--amb-scrim);}
 .perf-sheet{z-index:1001;}
+/* Timings' Turn blur off, for the visit it is pressed in: every blur behind glass, gone (S9 of the speed plan) */
+[data-noblur] *,[data-noblur] *::before,[data-noblur] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 .perf-text{width:100%;font-family:var(--amb-font-mono);font-size:var(--amb-text-field);}
 /* a day's field on a phone: its label over it, so the field has the row and its three controls stand beside it */
 /* A FINDING STANDS AT ITS CARD'S EDGE. Ambient's prose pads its sides for a page

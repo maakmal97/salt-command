@@ -13,6 +13,7 @@ import { openMaster } from "../tools/payload.mjs";
  *   P6 the master opened with #perf already in the address shows the sheet, as the phone opens it
  *   P7 saltPerf() carries one network line: the first byte and each same-origin read's start and length, paths
  *       only, no query, nothing from another origin or of another kind; empty or failing timing entries leave it saying so
+ *   P8 Timings' Turn blur off sets data-noblur on <html> for the visit, says which way it stands, and stores nothing; the styles take every blur off under it
  * Every assertion is red under its own mutation (test/salt-perf.mutations.json). */
 export async function run({ ok }) {
   /* an empty timing API, as a browser with none reports: every saltPerf() read then runs the line over nothing */
@@ -113,6 +114,22 @@ export async function run({ ok }) {
     w.performance.getEntriesByType = () => { throw new Error("no timing here"); };
     let t7 = null; try { t7 = w.saltPerf(); } catch (e) { }
     ok(typeof t7 === "string" && /^SALT_PERF, build /.test(t7) && /^the network: not reported$/m.test(t7), "P7: timing entries that throw never stop saltPerf()");
+    /* P8: the blur off, for the visit alone */
+    w.performance.getEntriesByType = () => [];
+    const btnIn = (k) => D.querySelector('[data-perf="' + k + '"]'), blur = () => btnIn("blur"), root = D.documentElement;
+    await openSheet();
+    const was8 = stores(), says = () => [blur().textContent, root.hasAttribute("data-noblur")], b0 = says();
+    blur().click(); const b1 = says();
+    ok(quiet(blur()) && J(b0) === J(["Turn blur off", false]) && J(b1) === J(["Turn blur on", true]) && !!D.getElementById("perfSheet") && stores() === was8,
+      "P8: Turn blur off, pressed in the sheet, which stays, turns the blur off on <html>, then offers it back, and stores nothing: " + J([b0, b1]));
+    btnIn("close").click();
+    const kept8 = root.hasAttribute("data-noblur");
+    await openSheet();
+    const b2 = says(); blur().click(); const b3 = says();
+    ok(kept8 && J(b2) === J(["Turn blur on", true]) && J(b3) === J(["Turn blur off", false]), "P8: it lasts once the sheet is shut, the sheet opened again says which way it stands, and a second press puts the blur back: " + J([kept8, b2, b3]));
+    btnIn("close").click();
+    const css = [...D.querySelectorAll("style")].map((x) => x.textContent).join("");
+    ok(/\[data-noblur\] \*,\[data-noblur\] \*::before,\[data-noblur\] \*::after\{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;\}/.test(css), "P8: the styles take every blur off under it");
   } finally { try { w.close(); } catch (e) { } }
   /* P6: the phone's road, a desk opened with #perf already in the address (P5 sets it on a desk already open) */
   const phone = (await openMaster(undefined, { before(w) { w.history.replaceState(null, "", "/#perf"); } })).w;
