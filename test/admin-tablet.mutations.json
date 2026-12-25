@@ -128,7 +128,7 @@
  {
   "name": "the messages are not Ambient's panes",
   "file": "stmt/page.js",
-  "find": "<div class=\"amb-split amb-split--panes chatsplit\">",
+  "find": "<div class=\"amb-split amb-split--panes amb-split--alone chatsplit\">",
   "replace": "<div class=\"chatsplit\">"
  },
  {

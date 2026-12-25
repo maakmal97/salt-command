@@ -37,11 +37,12 @@ export async function run({ ok, pageWork }) {
     ok(cards.length >= 15 && bad.length === 0 && t(card("p:ord-a1").querySelector(".nkind")) === "Payment · " + ageOf("2026-10-10T01:00:00.000Z"),
       "every card is the kind and age, the title, the figure and the way, and no why, what or clock: " + cards.length + " cards; " + J(bad));
     /* 2 */
-    const o1 = card("o:ord-p1"), tt = o1.querySelector(".need-tap"), tag = tt.querySelector(".amb-chip"), who = tt.querySelector(".need-who");
-    ok(!!tag && /(^| )amb-kind-[1-6]( |$)/.test(tag.className) && t(tag) === "Salt" && !!tag.querySelector(".amb-chip__dot") && tag.nextElementSibling === who
+    const o1 = card("o:ord-p1"), tt = o1.querySelector(".need-tap"), tag = tt.querySelector(":scope > .amb-thumb"), who = tt.querySelector(".need-who");
+    ok(!!tag && /(^| )amb-kind-[1-6]( |$)/.test(tag.className) && /* the shape in its hue, the row's thumb (26 Dec 2026), hidden from a reader, who has the title's whole sentence */
+      /amb-kind-1( |$)/.test(tag.className) && tag.getAttribute("aria-hidden") === "true" && !!tag.querySelector("svg.amb-thumb__shape") && !tt.querySelector(".amb-chip")
       && who.classList.contains("need-who--code") && t(who) === "CX1-ZED" && !d.querySelector("#nlist section svg.psym, #nlist section .pwith")
       && /^Order: Agree CX1-ZED's order, 2 units/.test(tt.getAttribute("aria-label") || ""),
-      "an order's title is its book's kind chip (Salt, its hue on the dot, its name in ink) and the code in the mono face, no drawn mark, and a reader hears the whole: " + t(tt) + " | " + tt.getAttribute("aria-label"));
+      "an order's row is its book's shape in its hue and the code in the mono face, no chip beside it, and a reader hears the whole: " + t(tt) + " | " + tt.getAttribute("aria-label"));
     /* 3 */
     const fig = (k) => t(card(k).querySelector(".amb-row__sub > .nfig"));   /* the figure ends the row's second line */
     ok(J(["p:ord-a1", "o:ord-p1", "c:abcd-efgh:c-1", "m:abcd-efgh", "$:CX1-ZED"].map(fig)) === J(["530", "200", "50", "", "120"]),

@@ -62,6 +62,8 @@ export const OWNER_JS = `
      (#orders/ready) land on the part that holds that stage now */
   /* Orders' More list is gone. Payments they sent keeps its part and address (Needs you's cards, his alerts and the test surface open it), and so
      does Ledger check, which the bar's indicator opens from every place */
+  /* Settings opens on its list, whose rows are its parts; the list is a part of its own, all, with the address #shop */
+  if(PARTS.shop) PARTS.shop.unshift('all');
   if(PARTS.orders){ PARTS.orders.push('payments'); if(!TESTING) PARTS.orders.push('approve','ledger'); }
   var PART_ALIAS={placed:'todo', confirmed:'open', ready:'open', paid:'open'};
   /* what a place reads when it is entered, and what a part reads when it is entered. The stages of Orders are one list that its
@@ -80,7 +82,10 @@ export const OWNER_JS = `
     /* Messages holds every conversation, an account's and each order's, so it reads the orders too */
     'customers.messages':function(){ loadMakerThreads(false); loadMaker(); },
     'customers.associates':function(){ if(!cards) loadCards(); else drawCards(); },
+    'shop.all':function(){ shopPaint(); loadMakerHours(); loadMakerPoints(); },
     'shop.hours':function(){ loadMakerHours(); loadMakerPoints(); },
+    'shop.points':function(){ loadMakerPoints(); },
+    'shop.seen':function(){ loadMakerHours(); },
     'shop.notice':function(){ loadMakerBulletin(); },
     'shop.group':function(){ loadMakerPools(); },
     'shop.market':function(){ loadMarket(); },
@@ -160,11 +165,11 @@ export const OWNER_JS = `
     [].forEach.call(document.querySelectorAll('.place[data-m]'), function(b){
       if(b.getAttribute('data-m')===placeNow&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
     [].forEach.call(document.querySelectorAll('.aparts button[data-part]'), function(b){
-      var on=b.parentNode.getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;
-      b.setAttribute('aria-selected', on?'true':'false');
-      if(b.classList.contains('amb-segment__opt')){ b.setAttribute('aria-pressed', on?'true':'false'); b.removeAttribute('aria-selected'); }   /* Record's and Shop's parts are a Segment, pressed not selected */
+      var on=b.closest('.aparts').getAttribute('data-place')===placeNow&&b.getAttribute('data-part')===partNow;
+      if(b.classList.contains('amb-segment__opt')) b.setAttribute('aria-pressed', on?'true':'false'); else if(on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');   /* a row of Settings' list is the current one while its page is open */   /* Record's and Shop's parts are a Segment, pressed not selected */
       /* a strip that slides brings the part he is in into view by Ambient's own script (amb-segment--slide) */ });
     ordSegPaint();
+    var st=placeNow==='shop'&&document.querySelector('#shopList [data-part="'+partNow+'"] .amb-setting__name'), sh=document.getElementById('shopHeadT'); if(sh&&st) sh.textContent=st.textContent;
     sweep();
     moodSet();
     /* Needs you's parts, To do, Pending and FYI, are its groups; a part taken draws its list again */
@@ -236,7 +241,7 @@ export const OWNER_JS = `
       if(aOpen) openCard(aOpen);
       /* the count is of accounts on the book: the test account is not one */
       var real=sheetRows.filter(function(a){ return !a.test; }).length;
-      document.getElementById('mFoot').textContent=real+' accounts';   /* the line under Customers' title (it was the rail's foot) */
+         /* the line under Customers' title (it was the rail's foot) */
     }catch(e){ nGot('sheet', e); if(quiet!==true) sayFail(e); }
     finally{ sheetBusy=false; }
   }
@@ -1283,6 +1288,8 @@ export const OWNER_JS = `
     else if(s.act==='send'){ c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill amb-pill--sm amb-pill--quiet'; }
     else { var op=aPill('Open','acct.open-card',a.username,true,true); op.addEventListener('click', function(){ openCard(a.username); }); c._add(op); }
   }
+  /* a party is a round thumb of its code's first two letters, as the Desk's phone rows draw one; a reader has the code beside it */
+  function whoThumb(code){ var t=el('span','amb-thumb amb-thumb--round amb-thumb--ring',String(code||'').slice(0,2).toUpperCase()); t.setAttribute('aria-hidden','true'); return t; }
   function partyRow(side, a){
     var S=SIDES[side], s=S.state(a), who=S.who(a), id=S.id(a), li=el('li','amb-row arow'), mv=null;
     var tail=el('li','oask'); tail.setAttribute('data-rowof',id); tail.setAttribute('role','status');
@@ -1291,7 +1298,7 @@ export const OWNER_JS = `
     S.way(a, s, c);
     var open=actOn(el('button','amb-row__main arow__open'),S.act,'a:'+id); open.type='button';
     var tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub');
-    ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);
+    open.appendChild(whoThumb(who)); ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);
     sub.appendChild(el('span',s.sev==='now'||s.late?'amb-neg':null,s.word));
     if(s.age) sub.appendChild(document.createTextNode(', '+s.age));
     if(+s.rm>0.004){ sub.appendChild(document.createTextNode(', ')); sub.appendChild(el('span',s.mine?'amb-neg':null,rmShort(s.rm))); }
@@ -1309,25 +1316,21 @@ export const OWNER_JS = `
   }
   /* the notice over the list, one sentence, money first: what is owed to him and how much of it is late, what he owes back, the sign-ins waiting */
   function drawALead(pool){
-    var wrap=document.getElementById('alead'), box=document.getElementById('aleadT'); if(!box) return;
-    var real=pool.filter(function(a){ return !a.test; }), owedRM=0, lateRM=0, back=0, wait=0;
+    var box=document.getElementById('mFoot'); if(!box) return;
+    var real=pool.filter(function(a){ return !a.test; }), owedRM=0, lateRM=0, back=0, wait=0, sent=0;
     real.forEach(function(a){
       var t=a.t||{}, s=acctState(a);
       if(a.flag==='owes'){ owedRM+=+t.owed||0; if(s.late) lateRM+=+t.owed||0; }
       if(a.flag==='refund') back+=+t.refund||0;
       if((a.account!==false&&!a.sent)||a.locked) wait++;
+      if(a.sent) sent++;
     });
-    box.textContent='';
+    if(!sheet) return;
     var bits=[];
-    function b(t){ return el('b',null,t); }
-    function join(nodes){ var span=document.createDocumentFragment(); nodes.forEach(function(n){ span.appendChild(typeof n==='string'?document.createTextNode(n):n); }); return span; }
-    if(owedRM>0.004) bits.push(join([b(rmShort(owedRM)),' is owed to you'+(lateRM>0.004?', '+rmShort(lateRM)+' of it late':'')]));
-    if(back>0.004) bits.push(join([b(rmShort(back)),' owed back']));
-    if(wait) bits.push(join([b(wait+(wait===1?' account':' accounts')),(wait===1?' awaits':' await')+' a sign-in']));
-    bits.forEach(function(n, i){ if(i) box.appendChild(document.createTextNode('; ')); box.appendChild(n); });
-    if(bits.length) box.appendChild(document.createTextNode('.'));
-    else box.textContent='Nothing is owed either way, and every account has its sign-in.';
-    wrap.hidden=!sheet;
+    if(owedRM>0.004) bits.push(rmShort(owedRM)+' is owed to you'+(lateRM>0.004?', '+rmShort(lateRM)+' of it late':''));
+    if(back>0.004) bits.push(rmShort(back)+' owed back');
+    if(wait) bits.push(wait+(wait===1?' account':' accounts')+(wait===1?' awaits':' await')+' a sign-in');
+    ledeSay(box, bits.length?bits.join('; ')+'.':'Nothing is owed either way, and every account has its sign-in.');
   }
   /* THE LIST IS ONE DRAWER WITH A SIDE. The side gives the parties (S.pool), the find box and what it matches (S.find, S.hay), the counted filters (S.filters, the bar S.bar, the one chosen S.get and S.set,
      marked by partyMark; chosen by partyFilter), the notice over the list (S.head), and each party's state (S.state), whose now, soon and watch are the groups To do, Pending and FYI, the largest sum first; each row is partyRow's. The one drawn is Customers' (drawRoster). */
@@ -1354,9 +1357,9 @@ export const OWNER_JS = `
       if(group.length) groups.push({sev:s[0], head:s[1], rows:group});
     });
     groups.forEach(function(g){
-      var sec=el('section','agroup'), list=el('ul','amb-list amb-list--ruled');
+      var sec=el('section','agroup'), list=el('ul','amb-list amb-list--card');
       sec.setAttribute('data-sev',g.sev); sec.setAttribute('aria-label',g.head);
-      sec.appendChild(el('h2','amb-section',g.head));
+      var gh=el('h2','amb-section amb-section--quiet',g.head); gh.appendChild(el('span','amb-section__note',String(g.rows.length))); sec.appendChild(gh);
       g.rows.forEach(function(a){ partyRow(side, a).forEach(function(n){ list.appendChild(n); }); });
       sec.appendChild(list); rlist.appendChild(sec);
     });
@@ -1381,8 +1384,7 @@ export const OWNER_JS = `
   function filterBy(f){ partyFilter('customer', f); }
   /* the way back from an open party, below 960px where it takes the list's place: one pill named for where it goes (the side's S.back: its act, the place data-back names, its words) */
   function partyBack(side){
-    var B=SIDES[side].back, b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback',B.act); b.setAttribute('data-back',B.to);
-    b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' '+B.word)); b.setAttribute('aria-label',B.word); return b;
+    var S=SIDES[side], B=S.back, a=S.look(S.opened()), v=a&&S.view(a); return ordBack(B.to,B.word,B.act,v?v.title:'',v?v.state.word:'',v&&v.code);
   }
   /* OPENING A PARTY IS ONE FUNCTION WITH A SIDE, so the page beside the list from 960px, and in its place below it, is the same for both. The side gives the party's own record (S.look), the
      place that holds both panes (S.place, whose class open shows the page), the pane for the page and the pane that says none is open (S.pane, S.empty), the list's box whose open row is marked (S.box), what is open (S.opened, S.setOpen),
@@ -1390,7 +1392,7 @@ export const OWNER_JS = `
   function partyOpen(side, u){
     var S=SIDES[side], a=u&&S.look(u), pane=S.pane(), none=S.empty();
     S.setOpen(a?u:null);
-    S.place().classList.toggle('open', !!a);
+    S.place().classList.toggle('open', !!a); var sp=S.place().querySelector('.amb-split'); if(sp) sp.classList.toggle('amb-split--alone', !a);
     pane.hidden=!a; pane.textContent='';
     if(none) none.hidden=!!a;
     [].slice.call(S.box().querySelectorAll('[data-u]')).forEach(function(r){
@@ -1469,28 +1471,21 @@ export const OWNER_JS = `
   }
   /* the one pill of a row, Log a purchase, keyed by the code; its answer stands under the row as every row's does */
   function vendorWay(a, s, c){
-    var b=aPill(WORD.logPurchase,'vend.log',a.code,true,true);
+    var b=aPill('Log','vend.log',a.code,true,true);   /* short on the row, whole to a reader: the sheet it opens says Log a purchase */
     b.setAttribute('aria-label','Log a purchase from '+a.code);
     b.addEventListener('click', function(){ purchaseFor(a.code, b); });
     c._add(b);
   }
   /* the notice at the head of the list, one sentence, money first: what is to pay, what is on order and what is on the way */
   function drawVLead(pool){
-    var wrap=document.getElementById('vlead'), box=document.getElementById('vleadT'); if(!box) return;
+    var box=document.getElementById('vlead'); if(!box||!vList) return;
     var pay=0, order=0, way=0;
     pool.forEach(function(v){ pay+=+v.toPay||0; order+=+v.onOrder||0; way+=+v.onWay||0; });
-    box.textContent='';
     var bits=[];
-    if(pay>0.004) bits.push([rmShort(pay),' to pay']);
-    if(order>0.004) bits.push([rmShort(order),' on order']);
-    if(way>0.004) bits.push([rmShort(way),' on the way']);
-    bits.forEach(function(x, i){
-      if(i) box.appendChild(document.createTextNode(i===bits.length-1?' and ':'; '));
-      box.appendChild(el('b',null,x[0])); box.appendChild(document.createTextNode(x[1]));
-    });
-    if(bits.length) box.appendChild(document.createTextNode('.'));
-    else box.textContent='Nothing is to pay and nothing is on order.';
-    wrap.hidden=!vList;
+    if(pay>0.004) bits.push(rmShort(pay)+' to pay');
+    if(order>0.004) bits.push(rmShort(order)+' on order');
+    if(way>0.004) bits.push(rmShort(way)+' on the way');
+    ledeSay(box, bits.length?bits.slice(0,-1).join('; ')+(bits.length>1?' and ':'')+bits[bits.length-1]+'.':'Nothing is to pay and nothing is on order.');
   }
   function vendorHead(pool){
     drawVLead(pool);
@@ -3737,7 +3732,7 @@ export const OWNER_JS = `
   function chatStatus(){
     var status=document.getElementById('makerChatStatus'); if(!status) return;
     var all=chatEntries(), waiting=all.filter(function(e){ return !e.test&&e.asked; });
-    status.textContent=!all.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.';
+    ledeSay(status,!all.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.');
   }
   /* the orders were read while Messages shows: the list, the count, and the chat open here are drawn again; a chat asked for by an order not yet read opens now */
   function chatOrdersRead(){
@@ -3762,8 +3757,8 @@ export const OWNER_JS = `
       var rows=entries.map(function(e, i){ return [e, i]; }).filter(function(x){ return (x[0].pin?'pin':x[0].asked&&!x[0].test?'now':'watch')===g[0]; })
         .sort(function(x, y){ return g[0]==='pin'?(x[0].pin<y[0].pin?1:x[0].pin>y[0].pin?-1:x[1]-y[1]):(owedOn(y[0].u)-owedOn(x[0].u))||(x[1]-y[1]); }).map(function(x){ return x[0]; });
       if(!rows.length) return;
-      var box=el('section','athreads'), ul=el('ul','amb-list amb-list--ruled');
-      box.setAttribute('data-sev', g[0]); box.setAttribute('aria-label', g[1]); box.appendChild(el('h2','amb-section',g[1]));
+      var box=el('section','athreads'), ul=el('ul','amb-list amb-list--card');
+      box.setAttribute('data-sev', g[0]); box.setAttribute('aria-label', g[1]); box.appendChild(el('h2','amb-section amb-section--quiet',g[1]));
       rows.forEach(function(th){
         var ms=th.msgs, asked=g[0]==='pin'?th.asked&&!th.test:g[0]==='now', last=(asked&&th.wait)||ms[ms.length-1]||{}, who=chatWho(th), owe=owedOn(th.u), age=last.at?ageOf(last.at):'', hit=chatHit(th);
         var row=el('li','amb-row athrow'), open=actOn(el('button','amb-row__main'),'chat.open',th.u), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub athrow__line');
@@ -3771,7 +3766,7 @@ export const OWNER_JS = `
         open.type='button';
         row.setAttribute('data-thread', th.u);
         row.setAttribute('data-sev', g[0]); if(th.test) row.setAttribute('data-practice','');
-        ti.appendChild(whoTag(el('span','acode',who),who));
+        open.appendChild(whoThumb(who)); ti.appendChild(whoTag(el('span','acode',who),who));
         tx.appendChild(ti);
         sub.appendChild(el('span',asked?'amb-neg':null,(asked?'Waiting':'Answered')+(age?' '+age:'')));
         if(owe>0.004) sub.appendChild(document.createTextNode(', owes '+rmShort(owe)));
@@ -3806,7 +3801,7 @@ export const OWNER_JS = `
   function chatShut(){
     chatRecEnd(true);   /* chat step 5: a recording stops with its chat, kept ready in its box */
     var root=document.getElementById('makerChatOpen'); makerThreadUser=null; chatOrder=null; chatPaneSync=null; chatLineOpen=null; chatLineDo=null; chatUnsent=null;
-    if(root){ root.hidden=true; root.textContent=''; var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }
+    if(root){ root.hidden=true; root.textContent=''; var g=root.closest('.chatgrid'); if(g){ g.classList.remove('open'); g.querySelector('.amb-split').classList.add('amb-split--alone'); } }
     var n=document.getElementById('chatnone'); if(n) n.hidden=false;
     stopMakerChat(); drawThreadList();
   }
@@ -4411,7 +4406,7 @@ export const OWNER_JS = `
     var root=document.getElementById('makerChatOpen'); if(!root) return null;
     root.hidden=false; root.textContent='';
     var grid=root.closest('.chatgrid'), none=document.getElementById('chatnone');
-    if(grid) grid.classList.add('open'); if(none) none.hidden=true; drawThreadList();
+    if(grid){ grid.classList.add('open'); grid.querySelector('.amb-split').classList.remove('amb-split--alone'); } if(none) none.hidden=true; drawThreadList();
     root.setAttribute('data-key',key);
     return root;
   }
@@ -5130,7 +5125,7 @@ export const OWNER_JS = `
       };
     }
     async function read(){
-      var result=await refs('/all/maker/bulletin'); makerNotice=result.lines||[];
+      var result=await refs('/all/maker/bulletin'); makerNotice=result.lines||[]; shopPaint();
       drawNoticeUp(result.lines);
       status.textContent='';
       root.dispatchEvent(new CustomEvent('maker-notice-read',{detail:result}));
@@ -7867,9 +7862,9 @@ export const OWNER_JS = `
     /* the second line of a phone row */
     var wu=f.way&&f.units?f.way+(/ |^Out$/.test(f.way)?' · ':' ')+f.units:f.way||f.units;
     f.sub=f.why?[f.why,f.age].filter(Boolean).join(' · ')
-      :f.placed?['Placed',(f.way?f.way.toLowerCase()+' ':'')+f.units,f.age].filter(Boolean).join(' · ')
+      :f.placed?[f.way?f.way+' '+f.units:f.units,f.age].filter(Boolean).join(' · ')   /* its pill says Agree, so the line spends its room on what was asked for */
       :[wu,owes?(f.late?f.late+' late':owes):f.age].filter(Boolean).join(' · ');
-    f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';
+    f.subTone=f.why?'why':owes&&f.late?'late':'';
     if(e.lot&&st==='lottodo'&&f.why==='Late') f.subTone='late';   /* a lot past its expected day says Late in the loss colour (review round 1: Waits under Approve keeps the copper) */
     f.aria=[f.code,f.tags.map(bookWord).join(', '),f.way,f.units,f.cell,rmShort(f.total)].filter(Boolean).join(', ');
     /* the link says each measure that is strictly part; a measure at nothing or at its whole says nothing, the row's own words carry it */
@@ -7913,10 +7908,10 @@ export const OWNER_JS = `
     var f=ordFacts(e), o=e.order, row=el('li','amb-row ordcard'), out=[row];
     row.setAttribute('data-rowof',e.id);
     var open=el('a','amb-row__main ordrow'); open.setAttribute('href','#orders'); open.setAttribute('data-order',e.id); actOn(open,'order.open',e.id); open.setAttribute('aria-label',f.aria);
-    if(f.tags[0]) open.appendChild(markThumb(f.tags[0],'md'));
+    if(f.tags[0]) open.appendChild(markThumb(f.tags[0]));
     var tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub ordsides'+(f.subTone==='late'?' amb-neg':f.subTone==='why'?' ordwhy':''));
     /* the side stands last and never gives way to the ellipsis, which the words before it take (design/site.css .ordsides) */
-    sub.appendChild(el('span','ordsub__what',f.sub)); sub.appendChild(el('span','ordsub__side',' · '+f.side));
+    sub.appendChild(el('span','ordsub__what',f.sub)); if(e.lot) sub.appendChild(el('span','ordsub__side',' · '+f.side));   /* a sale is what Orders lists; only a purchase says its side */
     ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti); tx.appendChild(ti); tx.appendChild(sub); if(f.pace) tx.appendChild(paceNode(f.pace)); open.appendChild(tx);
     row.appendChild(open);
     var tr=el('span','amb-row__trail'); tr.appendChild(el('span','amb-row__amount',rmShort(f.total)));
@@ -7956,11 +7951,12 @@ export const OWNER_JS = `
     return out.map(function(g,i){ return [rank(g),i,g]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; }).map(function(x){ return x[2]; });
   }
   function ordListGroup(part,g){
-    var sec=el('section','agroup'), ul=el('ul','amb-list amb-list--ruled');
+    var sec=el('section','agroup'), ul=el('ul','amb-list amb-list--card');
     sec.setAttribute('data-in','orders.'+part); sec.setAttribute('aria-label',g.head);
     if(g.sheet) sec.setAttribute('data-sheet',g.rows[0].order.sheet);
     g.rows.forEach(function(e){ ordRowNodes(e).forEach(function(n){ ul.appendChild(n); }); });
-    sec.appendChild(el('h2','amb-section',g.head)); sec.appendChild(ul); return sec;
+    /* To do is one group, whose head would say the title again (Orders): the reader has the section's name */
+    if(g.key!=='orders') sec.appendChild(el('h2','amb-section amb-section--quiet',g.head)); sec.appendChild(ul); return sec;
   }
   /* what each move asks, in the words the order card and Needs you use */
   function ordAskWords(o,main){
@@ -8060,11 +8056,11 @@ export const OWNER_JS = `
     if(said===null){
       var own=!list.length&&Object.prototype.hasOwnProperty.call(ORD_OWN,partNow)?ORD_OWN[partNow]:null;
       status.hidden=!list.length&&!own;
-      status.textContent=list.length?ordLead(partNow,list):'';
-      if(own) status.textContent=own;
+      var sayT=own||(list.length?ordLead(partNow,list):'');
       /* a read of the purchases that failed is said after the stage's money, or alone in a part it left empty;
        after the part's own name too, so both stand (Ledger check. Purchases could not be read.) */
-      if(lotsFail){ status.hidden=false; status.textContent=(list.length||own?status.textContent+(own?'. ':' '):'')+lotsFail; }
+      if(lotsFail){ status.hidden=false; sayT=(list.length||own?sayT+(own?'. ':' '):'')+lotsFail; }
+      ledeSay(status,sayT,!!own||!list.length);
     }
     if(ordSidePaint()){ var ol=document.getElementById('makerOrderList'); if(ol) drawOrderList(ol,Object.keys(ordEntries).map(function(k){ return ordEntries[k]; })); }
   }
@@ -8135,21 +8131,22 @@ export const OWNER_JS = `
     root.textContent=''; dirty.makerReview=false;
     var e=ordOpened&&placeNow==='orders'&&ordEntries[ordOpened];
     if(e&&!ordInPart(e)) e=null;
-    /* the second pane says Choose an order until one is opened; nothing opens by itself */
+    /* nothing opens by itself: until an order is opened the list has the width (amb-split--alone) */
     if(!e) ordOpened=null;
-    if(split) split.classList.toggle('open', !!e);
+    if(split){ split.classList.toggle('open', !!e); split.classList.toggle('amb-split--alone', !e); }
     var none=document.getElementById('ordnone'); if(none) none.hidden=!!e;
     markOrderRows();
     if(!e) return;
-    root.appendChild(ordBack('orders','All orders','order.back'));
+    var hf=ordFacts(e); root.appendChild(ordBack('orders','All orders','order.back',hf.who||hf.code,hf.side+(hf.units?', '+hf.units:'')));
     /* no back link; the rail or the app bar's Orders is the way back, a tap on it closing the order. Below 960px the order takes the list's place and has a way back too */
     if(e.order&&ordOpen(e.order)) orderCard(root,e.order,{parts:e.parts}); else if(e.lot) orderCard(root,lotOrder(e.lot),{parts:e.parts}); else if(e.row) rowCard(root,e); else if(e.trip) tripCard(root,e); else if(e.day) dayCard(root,e); else orderPlainCard(root,e);
     focusOrderAt();
   }
   /* the way back from an open record below 960px, where it takes the list's place: one pill named for where it goes (the panes stand side by side from 960px, and the pill is hidden there) */
-  function ordBack(way,label,act){
-    var b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback',act); b.setAttribute('data-back',way);
-    b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' '+label)); b.setAttribute('aria-label',label); return b;
+  function ordBack(way,label,act,who,sub,code){
+    var h=el('header','amb-thread__head arec aback'), b=aBtn('','amb-circle',act), w=el('div','amb-thread__who'); b.setAttribute('data-back',way);
+    b.appendChild(ambIcon('back')); b.setAttribute('aria-label',label); h.appendChild(b);
+    if(who) w.appendChild(whoTag(el('h2','amb-thread__title chathead__code',who),code||who)); if(sub) w.appendChild(el('p','amb-thread__sub',sub)); h.appendChild(w); return h;
   }
   /* where the list stands beside the order: the shell's two panes, from 960px */
   function ordPanes(){ return !!(window.matchMedia&&window.matchMedia('(min-width:960px)').matches); }
@@ -8636,7 +8633,8 @@ export const OWNER_JS = `
       var card=makerCard(root,order.id,'ocard'), acts=el('div','maker-foot__acts'), cashed=false; card.setAttribute('data-in',(opts&&opts.parts)||orderPartsOf(order));
       card.setAttribute('data-side',lot?'purchase':'sale');
       if(lot) lotHead(card,order); else orderHead(card,order);
-      var dec=el('div','odecide'); card.insertBefore(dec,card.querySelector(':scope > .obill'));
+      /* a placed order asks for a yes, so what he decides on stands before its steps, which only say Placed; from Agreed on the steps lead */
+      var dec=el('div','odecide'); card.insertBefore(dec,(!lot&&order.status==='placed'&&card.querySelector(':scope > .ordsteps'))||card.querySelector(':scope > .obill'));
       /* a part of his decision: its grey head, then what the stage draws into it */
       function part(name,cls){ var p=el('section','odecide__part amb-stack'+(cls?' '+cls:'')); if(name){ p.setAttribute('aria-label',name); p.appendChild(el('h2','amb-section',name)); } dec.appendChild(p); return p; }
       /* the delivery time they asked for, the part of its window inside the hours, while goods are still to go */
@@ -10281,7 +10279,7 @@ export const OWNER_JS = `
       /* the head: the customer's code, and the state of the card */
       party.appendChild(document.createTextNode(draftParty(draft)||(isMarketDraft(draft)?'Median Price':'no code')));
       if(g.tripMoves) party.appendChild(document.createTextNode(' \u00b7 '+tripMoveRows(g).length+' books, one order'));
-      else if(draft.product&&(draft.collection==='sales'||draft.collection==='purchases')){ party.appendChild(document.createTextNode(' ')); party.appendChild(nBook(draft.product)); }
+      else if(draft.product&&draft.amends&&(draft.collection==='sales'||draft.collection==='purchases')){   /* a new row names its book on its own line */ party.appendChild(document.createTextNode(' ')); party.appendChild(nBook(draft.product)); }
       head.appendChild(party);
       var kind=groupKind(g), verb=kind==='other'?entryWord(draft.entry||{}):AP_WORD[kind], fg=groupFigures(g), closed=kind==='close'?closeSay(g):'';
       if(gone) head.appendChild(el('span','amb-chip amb-chip--neg','Refused')); else if(pick) head.appendChild(el('span','amb-chip'+(pick==='a'?' amb-chip--pos':' amb-chip--neg'),pick==='a'?'To approve':'To reject'));
@@ -10339,7 +10337,7 @@ export const OWNER_JS = `
         acts.appendChild(to);
       } else {
         acts.setAttribute('role','group'); acts.setAttribute('aria-label','Decide this card');
-        var approve=actOn(el('button','amb-pill amb-pill--sm'+(pick==='a'?'':' amb-pill--quiet'),approveLabel(g)),'draft.approve'); approve.type='button'; approve.setAttribute('aria-pressed',String(pick==='a'));
+        var approve=actOn(el('button','amb-pill amb-pill--sm'+(pick==='r'?' amb-pill--quiet':''),approveLabel(g)),'draft.approve'); approve.type='button'; approve.setAttribute('aria-pressed',String(pick==='a')); if(pick==='a') approve.insertBefore(ambIcon('check','amb-icon--sm'),approve.firstChild);
         var reject=actOn(el('button','amb-pill amb-pill--sm'+(pick==='r'?'':' amb-pill--quiet'),g.trip?rejectWord(g.drafts.length):g.drafts.length>1?'Reject all':'Reject'),'draft.reject'); reject.type='button'; reject.setAttribute('aria-pressed',String(pick==='r'));
         approve.addEventListener('click',function(){ apChose(g,'a'); }); reject.addEventListener('click',function(){ apChose(g,'r'); });
         acts.appendChild(approve); if(!heardAcct||heardWhy) acts.appendChild(reject);
@@ -10586,6 +10584,7 @@ export const OWNER_JS = `
      open is the next day's (stmt/hours.js openParts), its tail a strip at the start of the next day's bar. A tap opens the day.
      The week is Ambient's week of spans, the dated days after Sunday in the same list, the open day a pane beside it from 960px. */
     if(!hrsDraft){ hrsDraft=hrsFromConfig(); hrsSaved=JSON.stringify(hrsWeekOut()); }
+    var hs=document.querySelector('.hsplit'); if(hs) hs.classList.toggle('amb-split--alone',hrsEditing===null);   /* the day's pane stands only while a day is open */
     var pane=document.getElementById('makerDayPane'), side=hrsWide()&&!!pane, after=[], put=function(key){ var box=hrsEdit(key); if(side) pane.appendChild(box); else after.push(box); };
     var flush=function(){ after.forEach(function(b){ root.appendChild(b); }); after=[]; };
     if(pane){ pane.textContent=''; }
@@ -10691,10 +10690,26 @@ export const OWNER_JS = `
       },true);
       box.appendChild(go);
     }
-    drawMaint(box);
-    drawBooksSeen(box);
-    drawPresence(box);
-    drawStaff(box);
+    shopPaint();
+    var seen=document.getElementById('makerSeen'); if(!seen) return;
+    seen.textContent='';
+    drawMaint(seen);
+    drawBooksSeen(seen);
+    drawPresence(seen);
+    drawStaff(seen);
+  }
+  /* SETTINGS' LIST SAYS WHAT EACH PART IS SET TO NOW, off what the page holds; a part not read yet says nothing, and a read that lands paints again */
+  function shopPaint(){
+    var set=function(k,v){ var n=document.querySelector('[data-shopval="'+k+'"]'); if(n&&n.textContent!==v) n.textContent=v; }, n;
+    if(makerHours){ var st=makerHours.status||{}, at=st.open?st.nextChange:st.nextOpen, w=at?barWhen(at):'', held=st.source==='manual';
+      set('hours',(st.open?'Open':held?'Paused':'Closed')+(w?(st.open||held?' to ':', opens ')+w:''));
+      set('seen',maintUntil()?'Under maintenance':seenOff?(seenOff.length?(COUNTER_BOOKS.length-seenOff.length)+' of '+COUNTER_BOOKS.length+' books':'Every book'):''); }
+    if(makerPoints){ n=((makerPoints.points&&makerPoints.points.list)||[]).length; set('points',n?String(n):'None'); }
+    if(makerNotice) set('notice',makerNotice.length?makerNotice.length+(makerNotice.length===1?' line up':' lines up'):'None up');
+    if(mkt) set('market',!mkt.market?'Nothing to set':mkt.market.on?'On':'Off');   /* these two are read as their parts are opened, never for the list */
+    if(cal) set('calendar',cal.length?cal.length+(cal.length===1?' mark':' marks'):'No marks');
+    var al=document.getElementById('alertState'); if(al) set('device','Alerts '+(al.textContent||'off').toLowerCase());
+    if(sheetRows){ n=sheetRows.filter(function(a){ return a.test; }).length; set('practice',n?'On':'Off'); }
   }
   /* AA10-KUL idea 6b (his pick "Hand over, cash, chats"): STAFF, under Their messages. What each staff account took in cash since midnight, to
      check the notes against, and the last acts of theirs, newest first, read off /all/maker/staff (stmt/staff.js staffLog); a reading alone, since each act
@@ -10784,7 +10799,7 @@ export const OWNER_JS = `
     booksSeenDraw();
     if(!read) return;
     refs('/all/maker/books').then(function(r){ seenOff=r.off; seenAt=Date.now(); seenFail=false; },function(){ seenFail=!seenOff; })
-      .then(function(){ booksOut=false; booksSeenDraw(); });
+      .then(function(){ booksOut=false; booksSeenDraw(); shopPaint(); });
   }
   function booksSeenDraw(){
     var wrap=document.getElementById('makerBooksSeen'); if(!wrap) return;
@@ -10865,7 +10880,7 @@ export const OWNER_JS = `
   /* an answer on Shop's hours stands under the control that asked: the weekly save under Save, the shop held for now under Set it and Back to the weekly
      hours (#makerHoursMessage, which sits right below them); the other line is cleared, so one answer is on screen, and it is scrolled into reach */
   function hoursSaid(where,text,error){
-    var mine=document.getElementById(where==='week'?'makerHoursSaved':'makerHoursMessage'), other=document.getElementById(where==='week'?'makerHoursMessage':'makerHoursSaved');
+    var mine=document.getElementById(where==='week'?'makerHoursSaved':partNow==='seen'?'makerSeenMessage':'makerHoursMessage'), other=document.getElementById(where==='week'?'makerHoursMessage':'makerHoursSaved');
     if(other) other.textContent='';
     if(!mine) return;
     if(error) refusal(mine,error); else mine.textContent=text;
@@ -10878,7 +10893,7 @@ export const OWNER_JS = `
   var makerPoints=null, makerPointsDraft=null;
   async function loadMakerPoints(){
     if(placeNow!=='shop') return;
-    try{ makerPoints=await refs('/all/maker/points'); makerPointsDraft=null; drawMakerPoints(); drawConfirm(); }
+    try{ makerPoints=await refs('/all/maker/points'); makerPointsDraft=null; drawMakerPoints(); drawConfirm(); shopPaint(); }
     catch(error){ var s=document.getElementById('makerPointsStatus'); if(s) refusal(s,error); }
   }
   /* a link with its point is read on this device; a short
@@ -11276,7 +11291,8 @@ export const OWNER_JS = `
      control of its own, on a card. The row's main part is the one tap that opens it, as the card's title was: its title the book's chip and the code, its second
      line the kind, its age, the state in words (Overdue, Due, Open, Watch) and the money it is about, a purchase's figure saying what it is (Goods due, To pay) (Ambient: beside a control the amount is said on the second
      line). What trails is the to-do's one way on, the small quiet pill its card carried; a Watch, which has none, ends in the mark that it opens. */
-  var needRowN=0;
+  var needRowN=0, NEED_ICON={orders:'doc', purchases:'tag', payments:'card', messages:'inbox', rows:'doc', accounts:'person'};
+  function needIcon(k){ var t=el('span','amb-thumb amb-thumb--ring'); t.setAttribute('aria-hidden','true'); t.appendChild(amb.node(amb.glyph(NEED_ICON[k]||'info'))); return t; }
   function needRow(o){
     var tap=!!o.open, age=o.age!=null?o.age:ageOf(o.at), tt=o.title||o.who||'', st=needTone(o);
     var li=el('li','amb-row nrow'), r=el(tap?'button':'span','amb-row__main need-title'+(tap?' need-tap':'')), tx=el('span','amb-row__text'), title=el('span','amb-row__title'),
@@ -11286,7 +11302,8 @@ export const OWNER_JS = `
     if(o.practice) li.setAttribute('data-practice','');
     if(tap){ r.type='button'; actOn(r,o.act||'need.open',o.key); r.addEventListener('click', function(){ if(typeof o.onTap==='function') o.onTap(); else needOpen(o); });
       r.setAttribute('aria-label', o.word+': '+[(o.head||'')+(o.who||'')+(o.rest||''), o.what].filter(Boolean).join(', ')); }
-    if(o.mark) title.appendChild(nBook(o.mark));
+    /* the product is its mark, as Orders draws it; a row about a party with no product is the party's round thumb */
+    r.appendChild(o.mark?markThumb(o.mark):CODE_RE.test(tt)?whoThumb(tt):needIcon(o.kind));
     title.appendChild(whoTag(el('span','need-who'+(CODE_RE.test(tt)?' need-who--code':''),tt),tt));
     if(age){ kd.appendChild(document.createTextNode(' \u00b7 ')); kd.appendChild(el('span','nage'+(o.late?' nage--late':''),age)); }
     sub.appendChild(kd);
@@ -11409,7 +11426,25 @@ export const OWNER_JS = `
   function openNeed(u){ showPlace('customers','accounts',{fresh:true,push:true}); openCard(u); }
   /* a field with the focus holds the card; a tap does not, or the card would never follow what the tap did */
   function nopenInUse(){ var a=document.activeElement; return !!(a&&nopen.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
-  function drawNeedOpen(force){
+  /* WITH NO CARD OPEN THE SECOND PANE HOLDS THE GLANCE AND THE STOCK, which stand under the queue on a phone: beside it they are read without a scroll, and
+     the pane never says only Choose a card. A card opened takes the pane, and the two go back under the queue */
+  var glanceMq=window.matchMedia?window.matchMedia('(min-width:720px) and (min-height:640px)'):null;
+  function glancePut(){
+    var side=document.getElementById('nrecord'), queue=document.getElementById('nqueue'), host=glanceMq&&glanceMq.matches&&nopen.hidden?side:queue;
+    ['nGlanceBox','nStock'].forEach(function(id){ var n=document.getElementById(id); if(n&&host&&n.parentNode!==host) host.appendChild(n); });
+  }
+  /* Orders' Ledger and Approve stand in the bar from 960px and beside its figure below it: the same two controls, moved, never drawn twice */
+  var ordActsMq=window.matchMedia?window.matchMedia('(max-width:959.98px)'):null;
+  function ordActsPut(){
+    var o=document.getElementById('oOrders'), bar=o&&o.querySelector('.amb-status'), say=o&&o.querySelector('.alede > .amb-lede__acts'); if(!bar||!say) return;
+    var low=!!(ordActsMq&&ordActsMq.matches), end=bar.querySelector('.amb-status__end'), to=low?say:end; if(!end) return;
+    ['[data-ledger]','[data-approve]'].forEach(function(q){ var b=o.querySelector(q); if(!b||b.parentNode===to) return; b.classList.toggle('amb-pill--sm',low); to.appendChild(b); });
+  }
+  if(ordActsMq&&ordActsMq.addEventListener) ordActsMq.addEventListener('change',ordActsPut);
+  ordActsPut();
+  if(glanceMq&&glanceMq.addEventListener) glanceMq.addEventListener('change',glancePut);
+  function drawNeedOpen(force){ needOpenDraw(force); glancePut(); }
+  function needOpenDraw(force){
     var it=nOpenKey&&needLast.filter(function(i){ return i.key===nOpenKey; })[0];
     [].slice.call(nlist.querySelectorAll('[data-need]')).forEach(function(c){
       if(it&&c.getAttribute('data-need')===nOpenKey) c.setAttribute('aria-current','true'); else c.removeAttribute('aria-current'); });
@@ -12003,6 +12038,16 @@ export const OWNER_JS = `
   /* THE LEAD IS ONE INSIGHT. What waits on the owner's tap in money, summed off the cards that wait on a money tap of the owner's (a payment
    they say they sent, to confirm; an order placed, to agree), then the books that need stock off STOCK's lights (amber promised past the shelf by what is agreed over it, or low;
    an agreed order makes a book amber at most, and yellow, selling fast, needs nothing yet). With nothing in money it counts what waits on the owner; with a read failed it never says nothing needs the owner. Written only when it differs. */
+  /* A PLACE'S LEDE SAID: the sentence as it was, its first figure (or its first word, where it opens with none) large and the rest the line under it. plain
+     says an answer or a name as words alone. Written only where it differs, so a redraw moves nothing. */
+  function ledeSay(box, text, plain){
+    if(!box) return;
+    var m=plain?null:/^([0-9][0-9,.]*|[A-Za-z]+)( .*)$/.exec(String(text||'')), sig=(plain?'p:':'')+text;
+    if(box.getAttribute('data-sig')===sig&&box.querySelector('.amb-lede__line')) return;
+    box.setAttribute('data-sig',sig); box.textContent='';
+    if(m) box.appendChild(el('p','amb-lede__figure',m[1]));
+    box.appendChild(el('p','amb-lede__line',m?m[2]:text));
+  }
   function rmShort(n){ var v=Math.round((+n||0)*100)/100; return v.toLocaleString('en-MY',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}); }
   var SAY_N=['no','one','two','three','four','five','six','seven','eight','nine'];
   function sayN(n){ return SAY_N[n]||String(n); }
@@ -12751,7 +12796,7 @@ export const OWNER_JS = `
      edit he approves next, under Approve; nothing here prices. Off and On ask once on the Sheet. A point outside the band is refused with what it means, and one Reason line lets it stand. ---- */
   var mkt=null, mktSaid='', mktReady=null, mktForm={q:'',price:''}, mktOut=null, mktWhy='';
   function loadMarket(){
-    return refs('/all/maker/inputs').then(function(j){ mkt=(j&&j.catalog)||{}; mktSaid=''; },function(e){ mktSaid=e.message; }).then(function(){ drawMarket(); marketAct(); });
+    return refs('/all/maker/inputs').then(function(j){ mkt=(j&&j.catalog)||{}; mktSaid=''; },function(e){ mktSaid=e.message; }).then(function(){ drawMarket(); marketAct(); shopPaint(); });
   }
   function marketFor(kind,q,price){
     mktReady={kind:kind};
@@ -13045,7 +13090,7 @@ export const OWNER_JS = `
      with no Approve: a mark prices nothing. A name is 2 to 30 characters, the days real and within a year of today, the last on or after the first. ---- */
   var cal=null, calSaid='', calForm={name:'',from:'',to:''};
   function loadCalendar(){
-    return refs('/all/maker/calendar').then(function(j){ cal=(j&&j.calendar&&j.calendar.list)||[]; calSaid=''; },function(e){ calSaid=e.message; }).then(drawCalendar);
+    return refs('/all/maker/calendar').then(function(j){ cal=(j&&j.calendar&&j.calendar.list)||[]; calSaid=''; },function(e){ calSaid=e.message; }).then(drawCalendar).then(shopPaint);
   }
   function calDay(d,n){ var t=new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); }
   function calFault(f){
@@ -13146,7 +13191,7 @@ export const OWNER_JS = `
   roster.addEventListener('click', function(ev){
     var bk=ev.target.closest('button[data-back]');
     if(bk){ var way=bk.getAttribute('data-back'); if(way==='accounts') openCard(null); else if(way==='vendors') partyOpen('vendor', null); else if(way==='orders') closeOrder(); else if(way==='claims'){ if(makerClaimOpen) makerClaimToggle(makerClaimOpen); } return; }
-    var b=ev.target.closest('button[data-m]'); if(b){ var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } showPlace(mm, b.getAttribute('data-p')||(mm===placeNow?partNow:''), {fresh:true,push:true}); return; }
+    var b=ev.target.closest('button[data-m]'); if(b){ var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } showPlace(mm, b.getAttribute('data-p')||(mm===placeNow&&mm!=='shop'?partNow:''), {fresh:true,push:true}); return; }
     var k=ev.target.closest('button[data-chip]');
     if(k){ if(k.getAttribute('aria-disabled')!=='true') nPick(k.getAttribute('data-chip')); return; }
     var t=ev.target.closest('button[data-part]'), tp=t&&(t.closest('[data-place]')||t.parentNode);

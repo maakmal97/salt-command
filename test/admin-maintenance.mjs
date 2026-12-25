@@ -195,12 +195,12 @@ export async function run({ ok, pageWork }) {
   };
   let p = await open(null);
   try {
-    await p.tap("nav.shop"); await p.tap("part.shop.hours");
-    const card = p.d.getElementById("makerNowCard"), groups = card ? [...card.querySelectorAll(".amb-settings")] : [];
+    await p.tap("nav.shop"); await p.tap("part.shop.seen");
+    const card = p.d.getElementById("makerSeen"), groups = card ? [...card.querySelectorAll(".amb-settings")] : [];
     const mg = groups.find((g) => t(g.querySelector("h3.amb-settings__head")) === "Maintenance"), sw = byAct(p.d, "maint.switch");
-    ok(!!mg && groups.indexOf(mg) === 1 && t(groups[0].querySelector("h3.amb-settings__head")) === "Now" && !!sw && mg.contains(sw) && sw.classList.contains("amb-switch")
+    ok(!!mg && groups.indexOf(mg) === 0 && !p.d.querySelector("#makerNowCard .amaint") && !!sw && mg.contains(sw) && sw.classList.contains("amb-switch")
       && sw.getAttribute("role") === "switch" && sw.checked === false && !byAct(p.d, "maint.until") && !byAct(p.d, "maint.set") && /Customers can use the Counter/.test(t(mg.querySelector(".amb-settings__foot"))),
-      "Under maintenance is one Switch, off, in its own group under Now, with nothing under it: " + groups.map((g) => t(g.querySelector("h3"))).join(" | "));
+      "Under maintenance is one Switch, off, first under What customers see, with nothing under it: " + groups.map((g) => t(g.querySelector("h3"))).join(" | "));
     await p.tap("maint.switch");
     const until = byAct(p.d, "maint.until"), go1 = byAct(p.d, "maint.set");
     ok(byAct(p.d, "maint.switch").checked === true && !!until && until.type === "datetime-local" && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(until.value)
@@ -211,14 +211,14 @@ export async function run({ ok, pageWork }) {
     await p.tap("maint.set");
     const sent = p.posts.filter((y) => y.route === "/all/maker/maintenance");
     ok(sent.length === 1 && JSON.stringify(sent[0].body) === JSON.stringify({ until: "2099-03-04T06:30:00.000Z" }) && byAct(p.d, "maint.switch").checked === true
-      && t(byAct(p.d, "maint.set")) === "Change" && /Under maintenance until/.test(t(p.d.getElementById("makerHoursMessage"))),
-      "Put it on sends when it is back, read in Kuala Lumpur, and the Switch stands on: " + JSON.stringify(sent.map((y) => y.body)) + " " + t(p.d.getElementById("makerHoursMessage")));
+      && t(byAct(p.d, "maint.set")) === "Change" && /Under maintenance until/.test(t(p.d.getElementById("makerSeenMessage"))),
+      "Put it on sends when it is back, read in Kuala Lumpur, and the Switch stands on: " + JSON.stringify(sent.map((y) => y.body)) + " " + t(p.d.getElementById("makerSeenMessage")));
   } finally { p.dom.window.close(); }
 
   p = await open({ until: LATER });
   try {
-    await p.tap("nav.shop"); await p.tap("part.shop.hours");
-    const foot = t([...p.d.querySelectorAll("#makerNowCard .amaint .amb-settings__foot")][0]);
+    await p.tap("nav.shop"); await p.tap("part.shop.seen");
+    const foot = t([...p.d.querySelectorAll("#makerSeen .amaint .amb-settings__foot")][0]);
     ok(byAct(p.d, "maint.switch").checked === true && t(byAct(p.d, "maint.set")) === "Change"
       && /^Customers cannot sign in and see Under maintenance at the door, back .+Anyone already in can change nothing\..+Salt Admin stays open\.$/.test(foot),
       "filed, the Switch is on, the grey line says what it does and when it is back, and Change stands: " + foot);
@@ -228,11 +228,11 @@ export async function run({ ok, pageWork }) {
     const need = p.d.querySelector('[data-need="w:maint"]');
     ok(!!chip && !chip.hidden && /^Maintenance until /.test(t(chip)) && !!need && /Under maintenance until/.test(t(need)),
       "filed, the bar's chip says Maintenance and Needs you carries its card: " + t(chip) + " | " + t(need));
-    await p.tap("nav.shop"); await p.tap("part.shop.hours");
+    await p.tap("nav.shop"); await p.tap("part.shop.seen");
     await p.tap("maint.switch");
     const offs = p.posts.filter((y) => y.route === "/all/maker/maintenance");
     ok(offs.length === 1 && JSON.stringify(offs[0].body) === JSON.stringify({ off: true }) && byAct(p.d, "maint.switch").checked === false && !byAct(p.d, "maint.until")
-      && /Maintenance off/.test(t(p.d.getElementById("makerHoursMessage"))),
+      && /Maintenance off/.test(t(p.d.getElementById("makerSeenMessage"))),
       "turning the Switch off sends {off: true} at once and folds it: " + JSON.stringify(offs.map((y) => y.body)));
   } finally { p.dom.window.close(); }
 

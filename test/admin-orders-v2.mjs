@@ -139,7 +139,7 @@ ok(!d.querySelector("#makerOrderList table") && d.querySelectorAll("#makerOrderL
     ok(!!r1 && out1.tagName === "A" && out1.classList.contains("amb-row__main") && r1.classList.contains("amb-row") && t(out1.querySelector(".ocode")) === "CX1-ZED"
       && /^Out · 1 unit · /.test(t(out1.querySelector(".amb-row__sub"))) && out1.querySelector(".amb-row__sub").classList.contains("amb-neg") && t(r1.querySelector(".amb-row__amount")) === "100"
       && /^Sale, CX1-ZED, Salt, Out, 1 unit, owes 100, 100$/.test(out1.getAttribute("aria-label"))   /* Orders holds both sides, so the link says the side first */
-      && / · Sale$/.test(t(out1.querySelector(".amb-row__sub"))),
+      && !/Sale/.test(t(out1.querySelector(".amb-row__sub"))),   /* his yes of 26 Dec 2026: a sale's line no longer says so, a purchase's does; the link still says the side */
     "an order is a row: the code the link that opens it, its way and units and what is still owed in the loss colour when late, the total: " + (r1 && t(r1)));
     const rid = d.querySelector('[data-act="order.open"][data-key="row:s182"]');
     ok(!!rid && /^Out/.test(t(rid.querySelector(".amb-row__sub"))) && [...d.querySelectorAll("#makerOrderList .ordcard")].every((c) => !/\bs[0-9]{3}\b/.test(t(c))),

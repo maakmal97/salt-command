@@ -309,8 +309,8 @@ function helpCard(owner) {
     + '<svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>'
     + wt("p", 'class="amb-disclose__text ahelp__a"', "help." + k + "A") + "</details></li>";
   const rows = ["pay", "deliv", "coll", "change"].map(row).join("");
-  return '<section id="' + (owner ? "mHelp" : "aHelp") + '" class="ahelp" aria-labelledby="' + (owner ? "mHelpH" : "helpH") + '"' + (owner ? ' data-in="shop.hours"' : "") + ">"
-    + (owner ? '<h2 id="mHelpH" class="amb-section">Help</h2>' : wt("h2", 'class="amb-section" id="helpH"', "help.h"))
+  return '<section id="' + (owner ? "mHelp" : "aHelp") + '" class="ahelp" aria-labelledby="' + (owner ? "mHelpH" : "helpH") + '"' + (owner ? ' data-in="shop.help"' : "") + ">"
+    + (owner ? '<h2 id="mHelpH" class="amb-vh">Help</h2>' : wt("h2", 'class="amb-section" id="helpH"', "help.h"))
     + '<div class="amb-settings"><ul class="amb-settings__list">' + rows + "</ul>"
     + (owner ? '<p class="amb-settings__foot">What a customer reads under Account, Help.</p>' : "") + "</div></section>";
 }
@@ -569,6 +569,10 @@ function aHero(title) {
     + '<span data-kickheat hidden><span aria-hidden="true"> · </span>Supply tight</span><span data-kickdot aria-hidden="true" hidden> · </span><button type="button" class="amb-hero__act" data-kickhours data-act="kick.hours" hidden></button></p>'
     + '<h1 class="amb-hero__title">' + esc(title) + "</h1></header>";
 }
+/* Ledger check and Approve, one drawing each, at the bar's end in every place; under 960px, where the bar is not drawn, Orders' own two stand in its lede (stmt/owner.js ordActsPut) */
+const aLedger = () => '<button type="button" class="amb-pill amb-pill--quiet aled" data-ledger data-act="bar.ledger" aria-pressed="false" aria-label="Ledger check">' + '<span class="aled__ok" data-ledger-ok hidden>' + AMB.glyph("check", "sm") + "</span>"
+  + '<span class="aled__word">Ledger</span><span class="amb-chip amb-chip--neg" data-ledger-n hidden></span></button>';
+const aApprove = (id) => '<button type="button" class="amb-pill amb-pill--quiet"' + (id ? ' id="aApprove"' : "") + ' data-approve data-act="bar.approve">Approve<span class="amb-segment__count" data-approve-n data-zero>0</span></button>';
 function aHead(parts, o) {
   o = o || {};
   return '<div class="amb-head">' + (parts || "")
@@ -577,9 +581,7 @@ function aHead(parts, o) {
     + '<button type="button" class="amb-status__state ashop"' + (o.live ? ' id="aBarHours"' : "") + ' data-barhours data-act="bar.hours" hidden></button>'
     + '<span class="amb-status__flag" data-heat title="Supply tight" hidden><span class="amb-chip__dot"></span><span class="amb-status__word">Supply tight</span></span>'
     + (o.acts ? '<div class="amb-status__end">'
-      + '<button type="button" class="amb-pill amb-pill--quiet aled" data-ledger data-act="bar.ledger" aria-pressed="false" aria-label="Ledger check">' + '<span class="aled__ok" data-ledger-ok hidden>' + AMB.glyph("check", "sm") + "</span>"
-      + '<span class="aled__word">Ledger</span><span class="amb-chip amb-chip--neg" data-ledger-n hidden></span></button>'
-      + '<button type="button" class="amb-pill amb-pill--quiet"' + (o.live ? ' id="aApprove"' : "") + ' data-approve data-act="bar.approve">Approve<span class="amb-segment__count" data-approve-n data-zero>0</span></button></div>' : "")
+      + aLedger() + aApprove(o.live) + "</div>" : "")
     + "</div></div>";
 }
 /* a headline that speaks for some parts of its place only names them, as a section does (data-in), so Customers'
@@ -587,6 +589,12 @@ function aHead(parts, o) {
 /* Needs you leads with ONE figure, what waits on his tap, large, and the rest of its sentence as the line under it.
    The words are the headline's own, in the same order, so the place reads as it did (stmt/owner.js drawLead) */
 const aLede = (id) => '<div class="amb-lede" id="' + id + '"><p class="amb-lede__figure">Reading</p><p class="amb-lede__line"> what needs you.</p></div>';
+/* A PLACE'S LEDE: one figure, large, the rest of its sentence under it, and its one or two actions at the end of the line. The words are a box of their own
+   (id), which the owner's script writes (ledeSay); parts names the parts it speaks for */
+const aSay = (id, parts, acts) => '<div class="amb-lede amb-lede--beside alede"' + (parts ? ' data-in="' + parts + '"' : "") + '><div class="amb-lede__say" id="' + id + '"><p class="amb-lede__line">Reading.</p></div>'
+  + (acts ? '<div class="amb-lede__acts">' + acts + "</div>" : "") + "</div>";
+/* a lede's action: a quiet small pill, the plus before its word */
+const sayAdd = (word, label, act) => '<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm" data-act="' + act + '" aria-label="' + label + '">' + AMB.glyph("plus", "sm") + word + "</button>";
 const aLead = (id, parts) => '<p class="amb-lead" id="' + id + '"' + (parts ? ' data-in="' + parts + '"' : "") + ">Reading.</p>";
 /* the device engine as the page's script carries it, built once */
 const deviceJs = (words) => "var DEVICE=(function(){var NOTIFY=" + (words ? JSON.stringify(DEVICE_ENGINE.NOTIFY) : "{}") + ",INSTALL=" + (words ? JSON.stringify(DEVICE_ENGINE.INSTALL) : "{}")
@@ -674,7 +682,7 @@ const ADMIN_PARTS = {
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
-  shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* Pricing, Printed sizes and Desk reminders, came from Record */
+  shop: [["all", "Settings"], ["hours", "Shop hours"], ["points", "Collection points"], ["seen", "What customers see"], ["help", "Their help"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* Pricing, Printed sizes and Desk reminders, came from Record */
 };
 /* THE PARTS ARE ONE SEGMENT OF FOUR, To do, Open, Done and Ended, To do carrying the count of what waits
    on the owner; Open lists Agreed, Ready and Out or paid each under its own head. Approve has no control of its own: the bar's Approve reaches it, and #orders/approve still opens it.
@@ -695,11 +703,25 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
   /* Shop's four parts are a text tab row on the nav recipe, as Needs you's kinds; the acts, ids and aria-selected as every strip's */
   /* Record's three parts and Shop's six are Ambient's Segment (three or four, one row; six, wrapping), a part pressed not selected, the count of what
      waits unsent beside Record's; the acts, ids and addresses as every strip's */
-  : p === "shop" || p === "customers" || p === "needs" || p === "vendors"
+  /* Settings has no strip: its parts are the rows of its list (aSettings), and the way back stands at the head of each */
+  : p === "shop" ? aShopHead()
+  : p === "customers" || p === "needs" || p === "vendors"
   ? '<div class="amb-segment amb-segment--tabs amb-segment--slide aparts" role="group" aria-label="' + ADMIN_WORD[p] + '" data-place="' + p + '">'
     + ADMIN_PARTS[p].filter(([k]) => !test || !TEST_PARTS[p] || TEST_PARTS[p].includes(k)).map(([k, w]) => '<button type="button" class="amb-segment__opt" data-part="' + k + '" data-act="part.' + p + "." + k
     + '" aria-pressed="' + (k === ADMIN_PARTS[p][0][0] ? "true" : "false") + '">' + w + (p === "needs" ? '<span class="amb-segment__count" hidden></span>' : "") + "</button>").join("") + "</div>"
   : "";
+/* SETTINGS IS A LIST: a row a part with what it is set to now (stmt/owner.js shopPaint), each opening its page, in three groups. The strip of eight slid, and
+   five of the eight were off a phone's edge. The rows are the part's buttons (data-part), so an address, an act and a tap are what they were. */
+const SHOP_GROUPS = [["The counter", ["hours", "points", "seen", "notice", "help"]], ["Selling", ["market", "calendar", "group", "pricing"]], ["This app", ["device", "practice"]]];
+/* what a part with nothing to read says it holds */
+const SHOP_SAY = { market: "Demand, stock", calendar: "Holidays, marks", group: "Bulk orders", pricing: "Sizes, reminders", help: "Four answers" };
+const SHOP_WORD = Object.fromEntries(ADMIN_PARTS.shop);
+const aSettings = () => '<div id="shopList" class="amb-stack aparts asetlist" data-in="shop.all" data-place="shop" role="group" aria-label="Settings">' + SHOP_GROUPS.map(([h, ks]) => '<div class="amb-settings"><h2 class="amb-settings__head asetlist__head">' + h
+  + '</h2><ul class="amb-settings__list">' + ks.map((k) => '<li><button type="button" class="amb-setting" data-part="' + k + '" data-act="part.shop.' + k + '"><span class="amb-setting__name">' + SHOP_WORD[k]
+    + '</span><span class="amb-setting__value" data-shopval="' + k + '">' + (SHOP_SAY[k] || "") + "</span>" + AMB.glyph("next", "sm") + "</button></li>").join("") + "</ul></div>").join("") + "</div>";
+/* a part's own head: the way back to the list, and the part's name */
+const aShopHead = () => '<header id="shopHead" class="amb-thread__head arec" data-place="shop" data-in="' + ADMIN_PARTS.shop.slice(1).map(([k]) => "shop." + k).join(" ") + '" hidden>'
+  + '<button type="button" class="amb-circle" data-part="all" data-act="shop.back" aria-label="All settings">' + AMB.glyph("back") + '</button><div class="amb-thread__who"><h2 class="amb-thread__title" id="shopHeadT"></h2></div></header>';
 /* PHASE 1b: Needs you's kind chips. They filter the one list and read nothing; each is a control with an act of its own, need.kind.<kind> */
 /* and Purchases, the lots that wait on him, beside Orders */
 const ADMIN_KINDS = [["all", "All"], ["orders", "Orders"], ["purchases", "Purchases"], ["payments", "Payments"], ["messages", "Messages"], ["rows", "Rows"], ["accounts", "Accounts"]];
@@ -795,7 +817,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + '<div class="amb-stack" id="nFailBox" hidden><div id="nFail" class="amb-notice amb-notice--warn nfail" role="alert" hidden></div></div>'
         /* the queue and the card are panes; Stock by book closes the queue's pane, since only hidden places may follow a split */
         /* the glance is the queue's first group, under its own section head, two tiles across and Receivables across both */
-        + '<div class="amb-split amb-split--panes nsplit"><div class="amb-stack">'
+        + '<div class="amb-split amb-split--panes nsplit"><div class="amb-stack" id="nqueue">'
         /* the kinds narrow the list, so their menu stands at its head, never in the head of the place */
         + '<div class="nkinds">' + aFilter("nKinds", "Show", ADMIN_KINDS, "data-chip", "need.kind", "nkopt") + '</div><div id="nlist" class="nlist"></div>'
         /* what needs the owner comes first, so the glance stands AFTER the queue */
@@ -809,11 +831,11 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
            (#makerOrderList, a row an order); a row opens that order's card in #makerReview, beside the list from 860px and in its place
            below it (PHASE 1c). Order for them, opened from an account, stands at the head of the place. */
         + '<div id="oOrders" class="aplace amb-place" data-in="orders" hidden>'
-        + aHero("Orders") + aHead(adminParts("orders", test), { acts: !test }) + aLead("makerReviewStatus")
+        + aHero("Orders") + aHead(adminParts("orders", test), { acts: !test }) + aSay("makerReviewStatus", null, test ? "" : " ")
         + '<div class="abody amb-place">'
         /* the orders are two panes, the queue (its groups, then More) and the record, which ends in its one main action as its foot;
            from 960px they stand side by side, below it the open order takes the list's place and has its way back */
-        + '<div id="oSplit" class="amb-split amb-split--panes" data-in="orders.todo orders.open orders.done orders.ended" role="region" aria-label="Orders">'
+        + '<div id="oSplit" class="amb-split amb-split--panes amb-split--alone" data-in="orders.todo orders.open orders.done orders.ended" role="region" aria-label="Orders">'
         /* the queue's head is the find field, a code on either side, and Show, the filters All, Sales and Purchases, each counted.
          Measured in Chromium at 390: with the longest choice pressed the field holds 65px of words, so its placeholder is "A code"
          (49px), as Vendors' is; "A code, either side" (131px) would be cut with every choice, and so would Customers' "A code or a username" (155px in 69px) */
@@ -841,31 +863,28 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* CUSTOMERS: the people. Accounts is S9 9.2's list, one list for what Send and Review were: found by a word, narrowed by a
            filter, and a row opens the account beside the list from 860px, in its place below it on a phone. */
         + '<div id="oCustomers" class="aplace amb-place" data-in="customers" hidden>'
-        + aHero("Customers") + aHead(adminParts("customers", test), { acts: !test }) + aLead("mFoot", "customers.accounts")   /* the count of accounts */
+        + aHero("Customers") + aHead(adminParts("customers", test), { acts: !test }) + aSay("mFoot", "customers.accounts", sayAdd("New", "New customer", "acct.new"))   /* the count of accounts */
         + '<div class="abody amb-place">'
         + '<div id="oAccts" class="amb-place" data-in="customers.accounts">'
         /* a notice leads, money first, then the find field and the filters, counted, as Ambient's Search and Filters; the accounts are
            rows in the first pane and the open account the second, which holds its one main action at its foot */
         /* only the filters stand before the split; the summary notice, the find field and the sent count head the first pane */
         /* the filters narrow the accounts, so their menu stands beside the find field at the head of the list */
-        + '<div class="amb-split amb-split--panes asplit"><div id="rlist" class="amb-stack alist"><div class="afhead">'
-        + '<div class="amb-notice alead" id="alead" hidden>' + AMB.glyph("info") + '<span id="aleadT"></span></div>'
-        + newRow("New customer", "acct.new")   /* the twin of New vendor, Record's Add ID form with its Role set to Customer */
+        + '<div class="amb-split amb-split--panes amb-split--alone asplit"><div id="rlist" class="amb-stack alist"><div class="afhead">'
         + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
         + '<input class="amb-input mono" id="rq" type="search" autocapitalize="none" autocorrect="off" '
         + 'spellcheck="false" placeholder="A code" aria-label="Find an account by code or username" data-act="acct.find"></div>' + aFilter("afil", "Show", ADMIN_FILTERS, "data-f", "acct.filter", "", true) + '</div>'
-        + '<p class="amb-field__hint" id="scount"></p></div></div><div id="aside" class="amb-stack">'
+        + '<p class="amb-field__hint" id="scount" hidden></p></div></div><div id="aside" class="amb-stack">'
         + '<div class="amb-settings" id="anone"><h3 class="amb-settings__head">No account open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose an account.</span></div></li></ul></div><div id="aopen" hidden></div></div></div>'
         + "</div>"
         /* Messages is a notice and two panes, the threads and the one open, which ends in its compose box as its foot */
-        + '<div class="chatgrid amb-place" data-in="customers.messages"><div class="amb-stack"><h2 id="makerChatTitle" class="amb-vh">Messages</h2>'
-        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div>'
-        /* one message into many chats, under the notice; not on the test surface, whose chats are the practice accounts' */
-        + (test ? "" : newRow("Tell customers", "chat.tell"))
+        + '<div class="chatgrid amb-place" data-in="customers.messages"><h2 id="makerChatTitle" class="amb-vh">Messages</h2>' + aSay("makerChatStatus", null, test ? "" : sayAdd("Tell", "Tell customers", "chat.tell"))
+        /* one message into many chats is the lede's action; not on the test surface, whose chats are the practice accounts' */
+        + '<div class="amb-stack">'
         /* the search over the chats, by a code, an order's reference or words said; Ambient's find field alone (a find row, .afind, is a code's find with its Show pill) */
         + '<div class="amb-search">' + AMB.glyph("search", "sm")
         + '<input class="amb-input" id="chatq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Search" aria-label="Search the chats by code, order or words" data-act="chat.find"></div></div>'
-        + '<div class="amb-split amb-split--panes chatsplit"><div id="makerChatList" class="amb-stack"></div><div id="chatside" class="amb-stack">'
+        + '<div class="amb-split amb-split--panes amb-split--alone chatsplit"><div id="makerChatList" class="amb-stack"></div><div id="chatside" class="amb-stack">'
         + '<p class="amb-empty" id="chatnone">Choose a thread.</p><div id="makerChatOpen" hidden></div></div></div></div>'
         + '<div id="oCards" class="amb-stack" data-in="customers.associates">'
         + '<h2 class="amb-section">Associates report card</h2>'
@@ -876,16 +895,14 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* VENDORS, the mirror of Customers. Its first part is the list and the vendor's page beside it from 960px and in the list's place below it (the same
            two panes, drawn by the same functions, stmt/owner.js partyList and partyOpen with the side vendor); its second, Compare, a book's vendors a column. The notice leads, then New vendor, the find field and the filters, counted. */
         + '<div id="oVendors" class="aplace amb-place" data-in="vendors" hidden>'
-        + aHero("Vendors") + aHead(adminParts("vendors", test), { acts: !test })
+        + aHero("Vendors") + aHead(adminParts("vendors", test), { acts: !test }) + aSay("vlead", "vendors.vendors", sayAdd("New", "New vendor", "vend.new"))
         + '<div class="abody amb-place">'
         + '<div id="oVend" class="amb-place" data-in="vendors.vendors">'
-        + '<div class="amb-split amb-split--panes asplit"><div id="vlist" class="amb-stack alist"><div class="afhead">'
-        + '<div class="amb-notice alead" id="vlead" hidden>' + AMB.glyph("info") + '<span id="vleadT"></span></div>'
-        + newRow("New vendor", "vend.new")
+        + '<div class="amb-split amb-split--panes amb-split--alone asplit"><div id="vlist" class="amb-stack alist"><div class="afhead">'
         + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
         + '<input class="amb-input mono" id="vq" type="search" autocapitalize="none" autocorrect="off" '
         + 'spellcheck="false" placeholder="A code" aria-label="Find a vendor" data-act="vend.find"></div>' + aFilter("vfil", "Show", VENDOR_FILTERS, "data-f", "vend.filter", "", true) + '</div>'
-        + '<p class="amb-field__hint" id="vcount"></p></div></div><div id="vside" class="amb-stack">'
+        + '<p class="amb-field__hint" id="vcount" hidden></p></div></div><div id="vside" class="amb-stack">'
         + '<div class="amb-settings" id="vnone"><h3 class="amb-settings__head">No vendor open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose a vendor.</span></div></li></ul></div><div id="vopen" hidden></div></div></div>'
         + "</div>"
         + '<div id="vCompare" class="amb-place" data-in="vendors.compare"></div>'
@@ -894,20 +911,22 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + '<div id="oShop" class="aplace amb-place" data-in="shop" hidden>'
         + aHero("Settings") + aHead(adminParts("shop", test), { acts: !test })
         + '<p class="amb-vh">The counter itself: its hours, the notice, the practice accounts and how this device looks.</p>'
-        + '<div class="abody amb-place">'
+        + '<div class="abody amb-place">' + (test ? "" : aSettings())   /* a test page has no Settings to open */
         /* FOR NOW FIRST, where the bar's hours chip lands, then the week; every part of Hours a group of settings.
          Hours is Ambient's panes, Now, the week of spans, the points and Help in the first stack, the open day in the second, its one foot Done */
-        + '<div class="amb-split amb-split--panes hsplit" data-in="shop.hours"><div class="amb-stack">'
+        + '<div class="amb-split amb-split--panes amb-split--alone hsplit" data-in="shop.hours"><div class="amb-stack">'
         + '<h2 id="makerHoursTitle" class="amb-vh">Shop hours</h2>'
         + '<section id="makerNowCard" class="anow" aria-label="Now"><div id="makerNow"><p class="amb-settings__foot" id="makerHoursStatus">Reading.</p></div>'
         + '<p id="makerHoursMessage" class="msg" role="status" aria-live="polite"></p></section>'
         + '<div id="makerSchedule"></div>'
-        + '<section class="apoints-sec" aria-labelledby="makerPointsTitle"><h2 id="makerPointsTitle" class="amb-section">Collection points</h2>'
-        + '<p class="amb-settings__foot" id="makerPointsStatus">Reading.</p>'
-        + '<div id="makerPoints"></div><p id="makerPointsMessage" class="msg" role="status" aria-live="polite"></p></section>'
-        /* the customer's Help, read only, under the hours and the points it speaks of */
-        + helpCard(true)
         + '</div><div class="amb-stack" id="makerDayPane" aria-label="The open day"></div></div>'
+        + '<div class="amb-stack" data-in="shop.points"><section class="apoints-sec" aria-labelledby="makerPointsTitle"><h2 id="makerPointsTitle" class="amb-vh">Collection points</h2>'
+        + '<p class="amb-settings__foot" id="makerPointsStatus">Reading.</p>'
+        + '<div id="makerPoints"></div><p id="makerPointsMessage" class="msg" role="status" aria-live="polite"></p></section></div>'
+        /* what customers can reach and are shown: maintenance, the books, his presence, and the staff's day */
+        + '<div class="amb-stack" data-in="shop.seen"><div id="makerSeen"></div><p id="makerSeenMessage" class="msg" role="status" aria-live="polite"></p></div>'
+        /* the customer's Help, read only */
+        + '<div class="amb-stack" data-in="shop.help">' + helpCard(true) + "</div>"
         + '<div class="amb-stack" data-in="shop.market"><h2 id="makerMarketTitle" class="amb-vh">Market</h2><div id="makerMarket"></div></div>'
         + '<div class="amb-stack" data-in="shop.calendar"><h2 id="makerCalTitle" class="amb-vh">Calendar</h2><div id="makerCalendar"></div></div>'
         + '<div class="amb-stack" data-in="shop.notice"><h2 id="makerBulletinTitle" class="amb-vh">Notice</h2>'

@@ -25,7 +25,7 @@
  {"name":"an admin account is held like a customer","file":"stmt/worker.js","find":"(MAINT_SW.get(request) && !adminTier(acct) ? MAINT_SW.get(request) : 0)","replace":"(MAINT_SW.get(request) ? MAINT_SW.get(request) : 0)"},
  {"name":"the account read carries no maint","file":"stmt/worker.js","find":"prices: acct.prices || null, ...maintField });","replace":"prices: acct.prices || null });"},
  {"name":"the poll carries no maint","file":"stmt/worker.js","find":"card: acct.card ? { at: acct.card.at || null } : null, off: live.off, ...maintField });","replace":"card: acct.card ? { at: acct.card.at || null } : null, off: live.off });"},
- {"name":"the switch is not drawn","file":"stmt/owner.js","find":"    drawMaint(box);\n","replace":""},
+ {"name":"the switch is not drawn","file":"stmt/owner.js","find":"    drawMaint(seen);\n","replace":""},
  {"name":"it does not ask when it is back","file":"stmt/owner.js","find":"ur.appendChild(el('span','amb-setting__name','Back at'));","replace":"ur.appendChild(el('span','amb-setting__name','Until'));"},
  {"name":"it reads the time in UTC, not Kuala Lumpur","file":"stmt/owner.js","find":"var when=Date.parse(until.value+'+08:00');\n        if(!Number.isFinite(when)){ hoursSaid('now','Choose when it is back.')","replace":"var when=Date.parse(until.value+'Z');\n        if(!Number.isFinite(when)){ hoursSaid('now','Choose when it is back.')"},
  {"name":"filed, the grey line does not say what it does","file":"stmt/owner.js","find":"'Customers cannot sign in and see Under maintenance at the door, back '+w+'. Anyone already in can change nothing. It lifts","replace":"'Back '+w+'. It lifts"},

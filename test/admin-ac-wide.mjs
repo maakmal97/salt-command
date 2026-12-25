@@ -41,7 +41,7 @@ export async function run({ ok, pageWork }) {
     ok(!split.classList.contains("open") && !d.querySelector("#makerReview .maker-card") && !d.getElementById("ordnone").hidden, "at 1440 no order opens itself: the queue stands and the second pane says Choose an order");
     await click(byAct(d, "order.open", "ord-r1"));
     ok(split.classList.contains("open") && d.getElementById("ordnone").hidden && split.matches(".amb-split.amb-split--panes") && split.children[1].contains(d.querySelector("#makerReview .maker-card"))
-      && /#oSplit\.open \.ordqueue, #oSplit:not\(\.open\) \.ordrecord/.test(css) && !/ordgrid|ordcols/.test(css),
+      && (css.match(/#oSplit\.open \.ordqueue, #oSplit:not\(\.open\) \.ordrecord/g) || []).length === 2 /* a phone upright, and one held sideways */ && !/ordgrid|ordcols/.test(css),
       "an order opened stands in the second pane, and below 960px it takes the queue's place");
     /* 3 */
     const card = d.querySelector("#makerReview .maker-card");

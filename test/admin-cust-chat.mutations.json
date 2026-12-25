@@ -66,22 +66,22 @@
     "replace": ""
   },
   {
-    "name": "the count is not a notice",
+    "name": "the count is not a lede",
     "file": "stmt/page.js",
-    "find": "<div class=\"amb-notice chatnote\">",
-    "replace": "<div class=\"chatnote\">"
+    "find": "aSay(\"makerChatStatus\", null, test",
+    "replace": "aLead(\"makerChatStatus\", null, test"
   },
   {
     "name": "5 an open thread leaves the list its whole column",
     "file": "stmt/owner.js",
-    "find": "if(grid) grid.classList.add('open'); if(none) none.hidden=true; drawThreadList();",
-    "replace": "if(none) none.hidden=true; drawThreadList();"
+    "find": "if(grid){ grid.classList.add('open'); ",
+    "replace": "if(grid){ "
   },
   {
     "name": "5 Close keeps the thread's column",
     "file": "stmt/owner.js",
-    "find": "var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }",
-    "replace": "var g=root.closest('.chatgrid'); }"
+    "find": "if(g){ g.classList.remove('open'); g.querySelector",
+    "replace": "if(g){ g.querySelector"
   },
   {
     "name": "6 a nought waits again",

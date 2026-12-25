@@ -38,7 +38,7 @@
   {
     "name": "the again is not copper",
     "file": "stmt/owner.js",
-    "find": "f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';",
+    "find": "f.subTone=f.why?'why':owes&&f.late?'late':'';",
     "replace": "f.subTone='';"
   },
   {

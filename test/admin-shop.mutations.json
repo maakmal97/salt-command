@@ -86,8 +86,8 @@
  {
   "name": "the split is no panes",
   "file": "stmt/page.js",
-  "find": "<div class=\"amb-split amb-split--panes hsplit\" data-in=\"shop.hours\">",
-  "replace": "<div class=\"amb-split hsplit\" data-in=\"shop.hours\">"
+  "find": "<div class=\"amb-split amb-split--panes amb-split--alone hsplit\"",
+  "replace": "<div class=\"amb-split hsplit\""
  },
  {
   "name": "the open day's pane is no stack",
@@ -114,10 +114,10 @@
   "replace": "amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
-  "name": "a part is not pressed",
+  "name": "a part of Settings' list is not marked",
   "file": "stmt/owner.js",
-  "find": "b.setAttribute('aria-pressed', on?'true':'false'); b.removeAttribute('aria-selected');",
-  "replace": "b.setAttribute('aria-pressed', 'false'); b.removeAttribute('aria-selected');"
+  "find": "else if(on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');",
+  "replace": ""
  },
  {
   "name": "This device is no settings list",
@@ -428,14 +428,14 @@
  {
   "name": "the points head in another style",
   "file": "stmt/page.js",
-  "find": "<h2 id=\"makerPointsTitle\" class=\"amb-section\">",
+  "find": "<h2 id=\"makerPointsTitle\" class=\"amb-vh\">",
   "replace": "<h2 id=\"makerPointsTitle\" class=\"salt-eyebrow\">"
  },
  {
   "name": "Help heads in another style",
   "file": "stmt/page.js",
-  "find": "'<h2 id=\"mHelpH\" class=\"amb-section\">Help</h2>'",
-  "replace": "'<h2 id=\"mHelpH\" class=\"salt-eyebrow\">Help</h2>'"
+  "find": "<h2 id=\"mHelpH\" class=\"amb-vh\">Help</h2>",
+  "replace": "<h2 id=\"mHelpH\" class=\"salt-eyebrow\">Help</h2>"
  },
  {
   "name": "Help is no list",

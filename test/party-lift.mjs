@@ -91,7 +91,7 @@ const openCard = async (p, k) => {
 export async function drawAll(pageWork) {
   const p = await open(pageWork), d = p.d, w = p.w, out = {};
   const type = async (v) => { const q = d.getElementById("rq"); q.value = v; q.dispatchEvent(new w.Event("input", { bubbles: true })); await p.work.quiet(); };
-  const list = () => ["alead", "scount", "rlist", "afil"].map((id) => id + ": " + tidy(d.getElementById(id))).join("\n");
+  const list = () => ["mFoot", "scount", "rlist", "afil"].map((id) => id + ": " + tidy(d.getElementById(id))).join("\n");
   out["list: all"] = list();
   for (const f of ["unsent", "unopened", "owes", "locked", "none", "all"]) { d.querySelector('#afil button[data-f="' + f + '"]').click(); await p.work.quiet(); out["list: " + f] = list(); }
   await type("cx3"); out["list: find cx3"] = list();
@@ -213,7 +213,7 @@ export async function run({ ok, pageWork }) {
     "F1d the tile of This customer is drawn by rateTile with the side customer, and what it returns is the tile on the page: " + J(log1.map((c) => c.fn + ":" + c.side)));
   /* the same tap, read as an open: partyOpen with the side customer, the pane its page and way back, and what partyPage returned standing in the pane */
   const opens = calls(log1, "partyOpen"), aopen = d.getElementById("aopen"), backs = aopen.querySelectorAll("button[data-back]");
-  ok(opens.length === 1 && opens[0].side === "customer" && opens[0].arg === "abcd-efgh" && !!pages.length && aopen.contains(pages[0].ret) && aopen.firstElementChild === backs[0] && backs.length === 1
+  ok(opens.length === 1 && opens[0].side === "customer" && opens[0].arg === "abcd-efgh" && !!pages.length && aopen.contains(pages[0].ret) && aopen.firstElementChild.matches("header.arec") && aopen.firstElementChild.contains(backs[0]) && backs.length === 1
     && backs[0].getAttribute("data-back") === "accounts" && backs[0].getAttribute("data-act") === "acct.back" && aopen.children.length === 2,
   "F1e a tap on a row opens its account through partyOpen with the side customer, the pane holding the way back and the page partyPage returned: " + J(log1.map((c) => c.fn + ":" + c.side + ":" + (typeof c.arg === "string" ? c.arg : ""))));
   spy();
@@ -257,7 +257,7 @@ export async function run({ ok, pageWork }) {
   V("partyList('probe')"); await p.work.quiet();
   const rowsIn = (s) => [...s.querySelectorAll("li[data-u]")].map((r) => r.getAttribute("data-u"));
   const first = box().querySelector('li[data-u="P3"]');
-  ok(J(secs().map((s) => s.getAttribute("data-sev") + ":" + t(s.querySelector("h2")))) === J(["now:To do", "soon:Pending", "watch:FYI"]) && J(rowsIn(secs()[0])) === J(["P3", "P2"]) && !!first
+  ok(J(secs().map((s) => s.getAttribute("data-sev") + ":" + t(s.querySelector("h2").firstChild) + " " + t(s.querySelector("h2 > .amb-section__note")))) === J(["now:To do 2", "soon:Pending 1", "watch:FYI 1"]) && J(rowsIn(secs()[0])) === J(["P3", "P2"]) && !!first
     && first.querySelector(".arow__open").getAttribute("data-act") === "probe.open" && first.querySelector(".arow__open").getAttribute("data-key") === "a:P3" && first.getAttribute("aria-current") === null
     && box().querySelector('li[data-u="P2"]').getAttribute("aria-current") === "true" && first.querySelector(".arow__open").getAttribute("aria-label") === "Late: PX3-AAA / probe, 70"
     && J([...box().querySelectorAll("#probebar button")].map((b) => t(b) + "/" + (b.getAttribute("aria-disabled") || ""))) === J(["4/", "2/", "0/true"]) && pr.drawn() === 1,
@@ -304,14 +304,14 @@ export async function run({ ok, pageWork }) {
   const before = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.none.hidden, live()]);
   pr.scroll.scrollTop = 50; pr.wide(true); spy();
   V("partyOpen('probe', 'P3')");
-  const logWide = spy(), scrolledWide = pr.scroll.scrollTop, backB = pr.pane.firstElementChild, pageB = pr.pane.children[1];
+  const logWide = spy(), scrolledWide = pr.scroll.scrollTop, headB = pr.pane.firstElementChild, backB = headB.querySelector("button"), pageB = pr.pane.children[1];
   pr.scroll.scrollTop = 50; pr.wide(false);
   V("partyOpen('probe', 'P1')");
   const logNarrow = spy(), scrolledNarrow = pr.scroll.scrollTop;
   V("partyOpen('probe', 'P3')");
   const openNow = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.none.hidden, live(), pr.opened(), pr.pane.children.length]);
-  ok(before === J([false, true, false, ["P2"]]) && openNow === J([true, false, true, ["P3"], "P3", 2]) && backB.tagName === "BUTTON" && backB.className === "amb-pill amb-pill--quiet amb-pill--sm aback" && backB.getAttribute("data-act") === "probe.back"
-    && backB.getAttribute("data-back") === "probes" && backB.getAttribute("aria-label") === "All probes" && t(backB) === "All probes" && !!backB.querySelector(".amb-icon--sm") && !backB.hasAttribute("data-key")
+  ok(before === J([false, true, false, ["P2"]]) && openNow === J([true, false, true, ["P3"], "P3", 2]) && backB.tagName === "BUTTON" && headB.matches("header.arec.aback") && headB.querySelectorAll("button").length === 1 && t(headB.querySelector("h2")) === "Probe PX3-AAA" && backB.className === "amb-circle" && backB.getAttribute("data-act") === "probe.back"
+    && backB.getAttribute("data-back") === "probes" && backB.getAttribute("aria-label") === "All probes" && t(backB) === "" && !!backB.querySelector(".amb-icon") && !backB.hasAttribute("data-key")
     && pageB.tagName === "SECTION" && pageB.className === "oprobe scard" && pageB.getAttribute("data-probe") === "P-PX3-AAA" && !pageB.hasAttribute("data-acct")
     && scrolledWide === 0 && !logWide.some((c) => c.fn === "pageTop") && scrolledNarrow === 50 && logNarrow.filter((c) => c.fn === "pageTop").length === 1,
   "F2e partyOpen opens a second side's party: its place open, its pane holding the way back in the side's act, destination and words and then the side's page, the prompt hidden, only that party's row marked, the side's own pane taken to its top from 960px and the page's top below it: " + before + " -> " + openNow);

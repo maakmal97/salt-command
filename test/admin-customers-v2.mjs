@@ -73,10 +73,10 @@ export async function run({ ok, pageWork }) {
     ok(thread && made > 0 && shows === 0 && !!d.querySelector('#aopen [data-acct="rfnd-acct"]'),
       "Message opens their thread, Send makes the link, no row offers Show (the guest list was a link), Open opens the account: " + J([thread, made, shows]));
     /* C6, the way back */
-    const back = d.querySelector("#aopen > [data-back]");
-    ok(!!back && back === d.getElementById("aopen").firstElementChild && back.tagName === "BUTTON" && back.classList.contains("amb-pill--quiet") && back.getAttribute("aria-label") === "All accounts"
-      && back.getAttribute("data-back") === "accounts" && back.getAttribute("data-act") === "acct.back" && t(back) === "All accounts" && !!back.querySelector('svg use[href="#amb-back"]'),
-    "the way back is a small quiet pill holding the system's back glyph, named All accounts, first in the open account: " + (back && back.outerHTML.slice(0, 160)));
+    const back = d.querySelector("#aopen > header.aback > [data-back]");
+    ok(!!back && back.parentElement === d.getElementById("aopen").firstElementChild && back.tagName === "BUTTON" && back.classList.contains("amb-circle") && t(back.parentElement.querySelector("h2.amb-thread__title")) === "CX5-ZED" && back.getAttribute("aria-label") === "All accounts"
+      && back.getAttribute("data-back") === "accounts" && back.getAttribute("data-act") === "acct.back" && t(back) === "" && !!back.querySelector('svg use[href="#amb-back"]'),
+    "the way back is the circle of the account's own head, the system's back glyph named All accounts, beside who is open, first in the open account: " + (back && back.outerHTML.slice(0, 160)));
     await p.click(back);
     ok(d.getElementById("aopen").hidden && !d.getElementById("oAccts").classList.contains("open"), "and it returns to the list");
     /* C7 */
@@ -95,8 +95,9 @@ export async function run({ ok, pageWork }) {
     ok(!d.querySelector("#makerReview [data-back]") && !byAct(d, "order.back"), "the open order draws no way back of its own, the rail's Orders closes it");
     /* C8 */
     enter(d, "customers", "accounts"); await p.work.quiet();
-    const lead = d.getElementById("alead");
-    ok(lead.classList.contains("amb-notice") && !/[.] /.test(t(lead)) && /[.]$/.test(t(lead)) && /^100 is owed to you/.test(t(lead)) && t(lead).split(" ").length <= 20,
+    const lead = d.getElementById("mFoot");
+    /* it is the place's lede: the sum large, the sentence its line, New customer beside it (26 Dec 2026) */
+    ok(lead.parentElement.classList.contains("amb-lede") && t(lead.querySelector(".amb-lede__figure")) === "100" && !!lead.parentElement.querySelector('[data-act="acct.new"]') && !/[.] /.test(t(lead)) && /[.]$/.test(t(lead)) && /^100 is owed to you/.test(t(lead)) && t(lead).split(" ").length <= 20,
       "the lead is one sentence, money first, of twenty words at most: " + t(lead));
     /* C9, Their % and Associates */
     await p.click(p.rowOf("CX1-ZED").querySelector('[data-act="acct.open"]'));
@@ -125,7 +126,7 @@ export async function run({ ok, pageWork }) {
     const d = p.d;
     enter(d, "customers", "accounts"); await p.work.quiet();
     /* C3: there is no table of accounts; the rows stand in the first pane at every width, the account in the second */
-    ok(!d.querySelector("#rlist table") && !d.querySelector("#rlist .salt-glass-card") && [...d.querySelectorAll("#rlist [data-u]")].every((r) => r.tagName === "LI" && r.classList.contains("amb-row")) && [...d.querySelectorAll("#rlist section > h2.amb-section")].map(t).join() === "To do,Pending,FYI",
+    ok(!d.querySelector("#rlist table") && !d.querySelector("#rlist .salt-glass-card") && [...d.querySelectorAll("#rlist [data-u]")].every((r) => r.tagName === "LI" && r.classList.contains("amb-row")) && [...d.querySelectorAll("#rlist section > h2.amb-section")].map((h) => h.firstChild.textContent).join() === "To do,Pending,FYI",
     "wide, the accounts are the same rows under the same heads, no table");
     const r1 = d.querySelector('li[data-u="abcd-efgh"]'), cs = [...r1.children];
     ok(cs.length === 2 && cs[0].classList.contains("amb-row__main") && cs[0].getAttribute("data-act") === "acct.open" && cs[1].classList.contains("amb-row__trail") && /100/.test(t(cs[0])) && !d.querySelector("#oCustomers th.l, #oCustomers td.l"),
@@ -144,8 +145,8 @@ export async function run({ ok, pageWork }) {
       "the list and the account are the system's two panes; with nothing open the second says Choose an account");
     /* C6, wide the open account has its way back too (the layer hides it from 960px) */
     await p.click(d.querySelector('#rlist li[data-u="rfnd-acct"] [data-act="acct.open"]'));
-    const back = d.querySelector("#aopen > [data-back]");
-    ok(!!back && back.classList.contains("aback") && d.getElementById("anone").hidden, "the open account has the same way back, and the prompt goes");
+    const back = d.querySelector("#aopen > header.aback > [data-back]");
+    ok(!!back && back.parentElement.classList.contains("aback") && d.getElementById("anone").hidden, "the open account has the same way back, and the prompt goes");
     await p.click(back);
     ok(d.getElementById("aopen").hidden && !d.getElementById("anone").hidden && d.querySelectorAll("#rlist li[data-u]").length > 3, "and the list is there again");
   } catch (e) { ok(false, "admin-customers-v2 stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }

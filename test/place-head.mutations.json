@@ -302,8 +302,8 @@
  {
   "name": "Part 6: the part's own words never written",
   "file": "stmt/owner.js",
-  "find": "      if(own) status.textContent=own;\n",
-  "replace": ""
+  "find": "var sayT=own||(list",
+  "replace": "var sayT=(list"
  },
  {
   "name": "Part 6: Approve never the current view",
@@ -338,14 +338,14 @@
  {
   "name": "Part 7: a headline's parts dropped (Customers' count over every part)",
   "file": "stmt/page.js",
-  "find": "(parts ? ' data-in=\"' + parts + '\"' : \"\")",
-  "replace": "\"\""
+  "find": "amb-lede--beside alede\"' + (parts ? ' data-in=\"' + parts + '\"' : \"\")",
+  "replace": "amb-lede--beside alede\"' + \"\""
  },
  {
   "name": "Part 7: the practice page given Accounts' headline on Messages",
   "file": "stmt/page.js",
-  "find": "aLead(\"mFoot\", \"customers.accounts\")",
-  "replace": "aLead(\"mFoot\", test ? \"customers.messages\" : \"customers.accounts\")"
+  "find": "aSay(\"mFoot\", \"customers.accounts\",",
+  "replace": "aSay(\"mFoot\", test ? \"customers.messages\" : \"customers.accounts\","
  },
  {
   "name": "Part 9: the find rows' Show pill stands at the field's top again",
@@ -374,8 +374,8 @@
  {
   "name": "Review round 1: a purchases failure takes the part's name",
   "file": "stmt/owner.js",
-  "find": "(list.length||own?status.textContent+(own?'. ':' '):'')+lotsFail",
-  "replace": "(list.length?status.textContent+' ':'')+lotsFail"
+  "find": "(list.length||own?sayT+(own?'. ':' '):'')+lotsFail",
+  "replace": "(list.length?sayT+' ':'')+lotsFail"
  },
  {
   "name": "Review round 1: an order opened keeps the answer",

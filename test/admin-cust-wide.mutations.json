@@ -32,8 +32,8 @@
   {
     "name": "the open account does not take the list's place",
     "file": "stmt/statement-css.js",
-    "find": "#oAccts.open .afind, #oAccts.open #rlist,",
-    "replace": "#oAccts.open .afind, #oAccts.open .zzz,"
+    "find": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist,",
+    "replace": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open .zzz,"
   },
   {
     "name": "the account in columns",
@@ -50,7 +50,7 @@
   {
     "name": "the account pane shows with nothing open",
     "file": "stmt/statement-css.js",
-    "find": "#oAccts:not(.open) #aside",
-    "replace": "#oAccts:not(.open) #asidx"
+    "find": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }\\n  #oAccts:not(.open) #aside",
+    "replace": "@container amb (max-width: 719.98px) {\\n  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }\\n  #oAccts:not(.open) #asidx"
   }
 ]

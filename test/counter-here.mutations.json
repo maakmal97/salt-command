@@ -462,10 +462,10 @@
     "replace": "if(pr){ if(hereTell(true)) hereSaid=true; }"
   },
   {
-    "name": "D17 no group under Now",
+    "name": "D17 no group under What customers see",
     "file": "stmt/owner.js",
-    "find": "    drawMaint(box);\n    drawBooksSeen(box);\n    drawPresence(box);\n",
-    "replace": "    drawMaint(box);\n"
+    "find": "    drawPresence(seen);\n",
+    "replace": ""
   },
   {
     "name": "D17 the Switch posts what stands",

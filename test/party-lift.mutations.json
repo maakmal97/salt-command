@@ -152,8 +152,8 @@
   {
     "name": "a group's head is left out",
     "file": "stmt/owner.js",
-    "find": "      sec.appendChild(el('h2','amb-section',g.head));\n      g.rows.forEach(function(a){ partyRow(side, a)",
-    "replace": "      sec.appendChild(el('h2','amb-section',''));\n      g.rows.forEach(function(a){ partyRow(side, a)"
+    "find": "gh=el('h2','amb-section amb-section--quiet',g.head);",
+    "replace": "gh=el('h2','amb-section amb-section--quiet','');"
   },
   {
     "name": "the old groups are kept under the new",
@@ -494,38 +494,38 @@
   {
     "name": "the way back's act is the customer's",
     "file": "stmt/owner.js",
-    "find": "aback',B.act);",
-    "replace": "aback','acct.back');"
+    "find": "ordBack(B.to,B.word,B.act,",
+    "replace": "ordBack(B.to,B.word,'acct.back',"
   },
   {
     "name": "the way back's destination is the customer's",
     "file": "stmt/owner.js",
-    "find": "b.setAttribute('data-back',B.to);",
-    "replace": "b.setAttribute('data-back','accounts');"
+    "find": "ordBack(B.to,B.word,B.act,",
+    "replace": "ordBack('accounts',B.word,B.act,"
   },
   {
-    "name": "the way back's words are the customer's",
+    "name": "the way back's head names nobody",
     "file": "stmt/owner.js",
-    "find": "document.createTextNode(' '+B.word)",
-    "replace": "document.createTextNode(' All accounts')"
+    "find": "v?v.title:'',v?v.state.word:'',v&&v.code);",
+    "replace": "'',v?v.state.word:'',v&&v.code);"
   },
   {
     "name": "the way back's name is the customer's",
     "file": "stmt/owner.js",
-    "find": "b.setAttribute('aria-label',B.word); return b;",
-    "replace": "b.setAttribute('aria-label','All accounts'); return b;"
+    "find": "ordBack(B.to,B.word,B.act,",
+    "replace": "ordBack(B.to,'All accounts',B.act,"
   },
   {
     "name": "the way back has no glyph",
     "file": "stmt/owner.js",
-    "find": "b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' '+B.word));",
-    "replace": "b.appendChild(document.createTextNode(' '+B.word));"
+    "find": "b.appendChild(ambIcon('back')); b.setAttribute('aria-label',label);",
+    "replace": "b.setAttribute('aria-label',label);"
   },
   {
     "name": "the way back is a text link",
     "file": "stmt/owner.js",
-    "find": "'amb-pill amb-pill--quiet amb-pill--sm aback',B.act",
-    "replace": "'aback',B.act"
+    "find": "b=aBtn('','amb-circle',act), w=",
+    "replace": "b=aBtn('','',act), w="
   },
   {
     "name": "the bar pressed is the customer's",

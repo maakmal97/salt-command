@@ -158,8 +158,9 @@ export async function run({ ok, pageWork }) {
     const oDec = terms.closest(".odecide");
     /* Agree is no longer drawn under the terms but pinned in the card's foot, its last child, so the terms stand under the head and the track and the lead is the foot's */
     ok(leadOf("ord-p1") === p.cardOf("ord-p1").lastElementChild && leadOf("ord-p1").matches(".amb-foot.ofoot") && !!terms.closest(".oagreesec") && !terms.closest(".oagreesec").contains(leadOf("ord-p1"))
-      && oDec.previousElementSibling.classList.contains("amb-steps") && p.cardOf("ord-p1").querySelector(".amb-steps").previousElementSibling.classList.contains("ohead") && oDec.nextElementSibling.classList.contains("obill"),
-      "and the terms stand under the card's head and its track, Agree under them, ahead of the Bill");
+      && /* 26 Dec 2026: a placed order asks for a yes, so what decides it stands before its steps */
+      oDec.previousElementSibling.classList.contains("ohead") && oDec.nextElementSibling.classList.contains("amb-steps") && oDec.nextElementSibling.nextElementSibling.classList.contains("obill"),
+      "and the terms stand straight under a placed order's head, its track and the Bill after them, Agree the card's foot");
     /* the track is the Counter's marked steps, a drawn mark on each of the four, Next on the step to come */
     const trackP1 = p.cardOf("ord-p1").querySelector("ol.amb-steps"), stepsP1 = trackP1 ? [...trackP1.children] : [];
     /* his five, Paid fourth */

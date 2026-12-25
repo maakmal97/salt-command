@@ -3758,21 +3758,25 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `part.orders.done` | The Segment under Orders (tab: Done) | Shows the orders handed over and closed, a month to a head. |
 | `part.orders.ended` | The Segment under Orders (tab: Ended) | Shows the declined, cancelled and written-off orders that wait on nothing, a month to a head. |
 | `bar.ledger` | Every place's hero, Ledger check, beside Approve (Orders' alone on a phone), with a tick while the Desk's last tie-out was clean and the count of differences while it was not | Goes to Orders > Ledger check (`#orders/ledger`), the mini ledger: Open orders, Pending orders, the latest 20 orders and Check now. It runs no check itself. |
-| `part.shop.hours` | The strip under Shop (tab: Hours) | Shows the operating hours and the collection points, reading both. |
-| `part.shop.market` | The strip under Shop (tab: Market) | Shows the market move, its switch, the Median points and the re-anchor form, reading the catalogue (11 Nov 2026, the price band version 2); under the points, on a book that aligns, the Align list (21 Dec 2026): each customer's Their % read off their newest order, a tick a customer (`market.align-pick`, key: the code), Tick all (`market.align-all`) and one Send (`market.align-send`) that posts one tier-set of the ticked codes for Approve; while the readings trail a booking the moves are drawn to read, with no tick and no Send. Mechanism: `docs/DESK.md`, Align. |
-| `part.shop.calendar` | The strip under Shop (tab: Calendar) | Shows his calendar of marks and the form that adds one, reading the Counter's list (13 Nov 2026, the price band version 3). |
+| `shop.back` | Settings, the head of each part's page | Returns to Settings' list. |
+| `part.shop.hours` | Settings' list, Shop hours | Shows the shop held for now, the week and its dated days, reading the hours and the points. |
+| `part.shop.points` | Settings' list, Collection points | Shows the collection points, reading them. |
+| `part.shop.seen` | Settings' list, What customers see | Shows maintenance, the books customers see, whether they see him here, and the staff's day, reading each. |
+| `part.shop.help` | Settings' list, Their help | Shows the customer's four answers, read only, reading nothing. |
+| `part.shop.market` | Settings' list, Market | Shows the market move, its switch, the Median points and the re-anchor form, reading the catalogue (11 Nov 2026, the price band version 2); under the points, on a book that aligns, the Align list (21 Dec 2026): each customer's Their % read off their newest order, a tick a customer (`market.align-pick`, key: the code), Tick all (`market.align-all`) and one Send (`market.align-send`) that posts one tier-set of the ticked codes for Approve; while the readings trail a booking the moves are drawn to read, with no tick and no Send. Mechanism: `docs/DESK.md`, Align. |
+| `part.shop.calendar` | Settings' list, Calendar | Shows his calendar of marks and the form that adds one, reading the Counter's list (13 Nov 2026, the price band version 3). |
 | `calendar.name` | Shop > Calendar, Add a mark | The mark's name, 2 to 30 characters. |
 | `calendar.from` | Shop > Calendar, Add a mark | The mark's first day. |
 | `calendar.to` | Shop > Calendar, Add a mark | The mark's last day, on or after the first and within a year of today. |
 | `calendar.add` | Shop > Calendar, Add a mark | Adds the mark at once (`POST /all/maker/calendar {add}`); nothing waits under Approve, since a mark prices nothing. |
 | `calendar.remove` | Shop > Calendar, a mark's row | Removes that mark at once (`POST /all/maker/calendar {remove: id}`). |
-| `part.shop.notice` | The strip under Shop (tab: Notice) | Shows the notice, reading it. |
+| `part.shop.notice` | Settings' list, Notice | Shows the notice, reading it. |
 | `part.shop.group` | The strip under Settings (tab: Group orders; under Orders' More until 18 Nov 2026, and `#orders/group` still lands here) | Shows the group orders, reading them. |
 | `part.shop.pricing` | The strip under Settings (tab: Pricing), 06 Dec 2026 (Vendors part 8; Record's Pricing part, and `#record/pricing` lands here) | Shows the two forms that were Record's Pricing part, one row each, reading nothing. |
 | `shop.sizes` | Settings > Pricing, Printed sizes | Opens the Printed sizes form in the forms' sheet. Sends nothing itself. |
 | `shop.reminders` | Settings > Pricing, Desk reminders | Opens the Desk reminders form in the forms' sheet. Sends nothing itself. |
-| `part.shop.practice` | The strip under Shop (tab: Practice) | Shows the two practice accounts. |
-| `part.shop.device` | The strip under Shop (tab: This device) | Shows this device's Look, Night or Tide for Salt Admin, reading nothing. |
+| `part.shop.practice` | Settings' list, Practice | Shows the two practice accounts. |
+| `part.shop.device` | Settings' list, This device | Shows this device's Look, Night or Tide for Salt Admin, reading nothing. |
 | `points.add` | Collection points, New point, Add point | Adds the point typed to the list, unsaved. |
 | `points.code` | Collection points | The point code: one capital letter and one or two digits, such as A2. |
 | `points.place` | Collection points, New point, Place | Its place: words searched on OpenStreetMap as he types, a Google Maps, Waze or Apple Maps link (a short one opened on the Worker), or two figures. |
@@ -4048,6 +4052,22 @@ paused and on cadence; Use it (`order.customer.use`) sends the suggestion as tie
 ### Live sockets (L2, Speed Wave 2, 21 Oct 2026)
 
 An open page holds one WebSocket to the order book (`GET /live` for a customer, `GET /all/live` for Salt Admin; the hibernation API, so the object sleeps between messages). Both answer 404 with no order book bound, 426 without `Upgrade: websocket` and 403 unless `Origin` is the site's own, all before the book is asked. **Proof is at the handshake**: the customer's page offers the subprotocols `["stmt", <session>]`, the Worker reads that session as every route does (`sessionOfToken`, shared with `sessionUser`) and gives the book only the username, so the book never reads KV for a socket; the 101 echoes `stmt`. Salt Admin's proof is Access plus the exact owner email, as every `/all` road. Caps: 400 sockets, 8 an account (the oldest closed), 4 for the owner. After a move commits the book tells **kinds and ids only** (`order`, `claim`, `thread`, `pool`; the owner also gets `u`) to that account's sockets and the owner's, never another account's; a retry (`again`) and a no-op (`none`) tell nothing, and a socket past its session's life is closed at the next tell. A message from a socket only asks: the ping is answered, any other is a strike, and the third closes it 1008; nothing it sends reaches `run`. Log out, `/devices/signout` and both forms of `/all/signout` call op `unlive`, closing every socket of the account (a live device reconnects with the session it holds). The pages (`liveSocket` in `stmt/page.js`, used by `stmt/owner.js`): on hello the orders, thread, Needs you and Chat polls fall to a minute and stay as the net; an event re-reads once (debounced 250 ms, never two at once); on loss the polls return to 10 s, 2 s and 5 s and the socket is remade after 1, 2, 4 ... 30 s, three attempts without hello stopping until the page is shown; a ping every 45 s needs its pong within 5 s. The test surface keeps its 2 s poll and opens none. CSP stays `connect-src 'self'`. Tests: `test/live-counter.mjs`.
+
+### Salt Admin's polish (26 Dec 2026, his yes to the pictures)
+
+The list is `docs/POLISH.md` A1 to A7; checks `test/admin-polish.mjs`.
+
+- **Every place leads with one figure** (`aSay`, `ledeSay`): the sentence it said, its first figure large, and its one or two actions at the end of the line. An answer
+  or a part's name is words alone. Orders' Ledger and Approve are the bar's own two, moved beside the figure below 960px (`ordActsPut`), never drawn twice.
+- **Rows stand on cards.** A product is its shape on Needs you as on Orders (this changes his answer of 22 Oct 2026, the typed tag, for that list); a party is a round
+  thumb of its code's first two letters. An order's second line says what was asked for and how long, whole; only a purchase says its side, and the link says both.
+- **An open record is a screen of its own on a phone**: its head is the way back and who it is, and the place's title, parts, lede and filters give way. A placed order
+  shows its figures before its steps, since they decide the yes.
+- **Settings is a list** (`aSettings`), three groups, a row a part with what it is set to (`shopPaint`), read off what the page holds: the list reads the hours and the
+  points and nothing more. `#shop` is the list and a tap on Settings returns to it. Shop hours was split: Collection points, What customers see and Their help are rows.
+- **Approve's pill is filled** until Reject is chosen, a new row names its book once, on its line; ticking and Confirm are unchanged.
+- **With nothing open the list has the width** (Ambient's `amb-split--alone`), and Needs you's second column holds the glance and the stock (`glancePut`). Nothing opens
+  by itself. An upright tablet stands two side by side; a phone held sideways gives the record the screen, as an upright one does.
 
 ## Before committing
 

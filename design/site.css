@@ -43,7 +43,8 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 /* the open card: the column beside the list from 960px, its one main action the foot */
 .panenone { display: none; margin: 0; color: var(--amb-ink-2); }
 @media (min-width: 960px) { .panenone { display: block; } #nopen:not([hidden]) ~ .panenone { display: none; } }
-@media (max-width: 959px) { #nrecord:not(:has(> #nopen:not([hidden]))) { display: none; } }
+@media (max-width: 959px) { #nrecord:not(:has(> :is(#nopen, .nglancebox, .nstock):not([hidden]))) { display: none; } }
+#nrecord:has(> .nglancebox:not([hidden])) > .panenone { display: none; }
 .npane__title { overflow-wrap: anywhere; }
 /* Approve: the head of the list, the cards, the save bar over them */
 .aphead { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); }
@@ -126,7 +127,7 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
    not drawn there. The hours are the kicker's control; Ledger and Approve are rows of At a glance on Needs you, and Orders, whose parts they are, keeps the row's end with the
    two of them (the review's H1: Approve has no other control of its own, and the glance is not drawn while the orders cannot be read) */
 @container amb (width < 960px) {
-  .adm .amb-place:not(#oOrders) > .amb-head > .amb-status, .adm #oOrders > .amb-head > .amb-status:not(:has(> .amb-status__end)), .adm #oOrders > .amb-head > .amb-status > :not(.amb-status__end) { display: none; }
+  .adm .amb-place > .amb-head > .amb-status { display: none; }
   .adm .amb-place > .amb-head { margin-bottom: var(--amb-space-4); }
 }
 /* and a place's headline stands the same gap over its first block (else Orders > To do and
@@ -269,8 +270,12 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .chatnote:has(> #makerChatStatus:empty) { display: none; }
 /* the way back and the open thread's name show only where the list is not beside them */
 @container amb (min-width: 960px) { .aback { display: none; } }
-@container amb (max-width: 959px) {
-  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack:first-child, .chatgrid.open #makerChatList { display: none; }
+@container amb (max-width: 719.98px) {
+  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }
+  #oAccts:not(.open) #aside, #oVend:not(.open) #vside, .chatgrid:not(.open) #chatside, #anone, #vnone, #chatnone { display: none; }
+}
+@media (max-height: 639.98px) and (min-width: 720px) and (max-width: 959.98px) {
+  #oAccts.open .afind, #oAccts.open #rlist, #oVend.open .afind, #oVend.open #vlist, .chatgrid.open > .amb-stack, .chatgrid.open #makerChatList { display: none; }
   #oAccts:not(.open) #aside, #oVend:not(.open) #vside, .chatgrid:not(.open) #chatside, #anone, #vnone, #chatnone { display: none; }
 }
 /* what an account reads at a glance: the loyalty and reward meters, the spark of its rates */
@@ -430,18 +435,19 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 /* a row: the code in the mono face, a trip's other books a plain chip beside it */
 /* a code never breaks at its dash or is cut when a wide move pill takes the room (the trail wraps its amount over the pill instead); the sub line stays one line and ends in an ellipsis */
 .ordcard .ocode { font-family: var(--amb-font-mono); white-space: nowrap; }
-.ordcard .amb-row__sub { display: block; white-space: nowrap; text-overflow: ellipsis; }
 /* Orders holds both sides, and a row's second line ends with its side, Sale or Purchase, which never gives way: the words before it take the ellipsis */
-.ordcard .amb-row__sub.ordsides { display: flex; }
-.ordsides > .ordsub__what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ordsides > .ordsub__side { flex: none; white-space: pre; }
 /* the trail is one column (the amount over the move) at its own width, so the sub line takes every pixel up to it: a wrapped row trail kept its wide basis and left about 50px empty */
-.ordcard > .amb-row__trail { flex: 0 0 auto; flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }
+.ordcard > .amb-row__trail { flex: 0 0 auto; }
+.amb-split:not(.amb-split--alone) .ordcard > .amb-row__trail { flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }
+@container amb (max-width: 719.98px) { .ordcard > .amb-row__trail { flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); } }
 .omore { margin-inline-start: var(--amb-space-2); vertical-align: middle; }
 /* from 960px the two panes stand side by side; below it the one open takes the list's place and a way back stands over it */
 #ordnone[hidden] { display: none; }
 @container amb (min-width: 960px) { #ordnone:not([hidden]) { display: block; } }
-@container amb (max-width: 959px) {
+@container amb (max-width: 719.98px) {
+  #oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, #makerClaims.open > .amb-stack:first-child, #makerClaims:not(.open) > .amb-stack:last-child { display: none; }
+}
+@media (max-height: 639.98px) and (min-width: 720px) and (max-width: 959.98px) {
   #oSplit.open .ordqueue, #oSplit:not(.open) .ordrecord, #makerClaims.open > .amb-stack:first-child, #makerClaims:not(.open) > .amb-stack:last-child { display: none; }
 }
 /* the order: the band, the steps, his decision as parts of the record's stack, then the bill, the readings, the thread, where next, what ends it, and the foot */
@@ -506,7 +512,46 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 .maker-point-pick { min-width: 0; }
 .ledgrp > .amb-section { padding-top: 0; }
 .ledtable td > .amb-chip { justify-self: start; }
-.aback { justify-self: start; }
+.aback { justify-self: stretch; }
+/* a list on a card takes its stack's own edge: the card is the inset */
+.adm .amb-stack .amb-list--card { margin-inline: 0; }
+.adm .amb-split .amb-section--quiet { display: flex; justify-content: space-between; padding-inline: 0; }
+/* AN OPEN RECORD IS A SCREEN OF ITS OWN BELOW 960PX: the place's title, parts, lede and filters give way to the record's head (the way back, its name), at the screen's top */
+.arec { max-width: none; }
+@container amb (max-width: 959px) {
+  .adm #oShop:not(:has(#shopList:not([hidden]))) > .amb-hero { display: none; }
+  .adm .aplace .arec { padding-top: calc(var(--amb-safe-top) + var(--amb-space-3)); }
+}
+@container amb (max-width: 719.98px) {
+  .adm .aplace:has(.open:not([hidden])) > :is(.amb-hero, .amb-head, .amb-lede), .adm .chatgrid.open > .amb-lede { display: none; }
+  .adm #oSplit .ogoods__who, .adm .ahead > .ahead__code { display: none; }
+  .adm .chatgrid.open .chathead { padding-top: calc(var(--amb-safe-top) + var(--amb-space-3)); }
+}
+@media (max-height: 639.98px) and (min-width: 720px) and (max-width: 959.98px) {
+  .adm .aplace:has(.open:not([hidden])) > :is(.amb-hero, .amb-head, .amb-lede), .adm .chatgrid.open > .amb-lede { display: none; }
+  .adm #oSplit .ogoods__who, .adm .ahead > .ahead__code { display: none; }
+}
+/* AN UPRIGHT TABLET STANDS THE TWO SIDE BY SIDE: the queue beside the glance, and a list beside the record that is open */
+@media (min-height: 640px) and (min-width: 720px) and (max-width: 959.98px) {
+  .adm .amb-split--panes:not(.amb-split--alone) { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: start; }
+  .adm .nsplit.amb-split--panes { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); }
+  .adm .aplace .aback, .adm .chatgrid .chathead > .amb-circle:first-child { display: none; }
+}
+/* Shop hours with no day open: now, and the dates, beside the week from 960px */
+#makerSeen { display: grid; gap: var(--amb-space-5); }
+@container amb (min-width: 960px) { .hsplit.amb-split--alone > .amb-stack:first-child { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); column-gap: var(--amb-space-8); }
+  .hsplit.amb-split--alone > .amb-stack:first-child > #makerNowCard { display: grid; gap: var(--amb-space-4); align-content: start; } .hsplit.amb-split--alone #makerSchedule { display: grid; gap: var(--amb-space-4); } }
+/* the page runs wider on a wide screen: the list alone, or a list beside its record, uses the room */
+@media (min-width: 1700px) { .adm { --amb-page-max: 1680px; } }
+/* Orders' two ways are moved into its lede below 960px and back to the bar from it, so the box is empty there */
+.alede > .amb-lede__acts:not(:has(> *)) { display: none; }
+/* Settings: the list is two columns of groups where there is room, its heads in sentence case as every other head of the app */
+.asetlist__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
+.adm #oShop .amb-settings__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
+.adm .asetlist > .amb-settings { margin-top: 0; }
+.adm #oShop > .amb-head:not(:has(.arec:not([hidden]))) { margin-bottom: 0; }
+@container amb (min-width: 720px) { .asetlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--amb-pane-gap); } .asetlist > .amb-settings { max-width: none; } }
+@container amb (min-width: 960px) { .asetlist { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* ---- Counter: the small pages and the test surface (place E) ---- */
 /* the guest board and the join page are one shell with no script; the sign-in link page, the code screen and the join page keep the door's one column */
 .gcol { max-width: 28rem; width: 100%; margin-inline: auto; }
