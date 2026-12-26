@@ -58,5 +58,23 @@
   "file": "stmt/statement-css.js",
   "find": "#makerChatList > :first-child > .amb-section { position: absolute;",
   "replace": "#makerChatList > .zzz > .amb-section { position: absolute;"
+ },
+ {
+  "name": "A7 a short phone keeps the room under the parts",
+  "file": "stmt/statement-css.js",
+  "find": "  .adm .aplace .alede { margin-block: 6px; }",
+  "replace": "  .adm .aplace .zlede { margin-block: 6px; }"
+ },
+ {
+  "name": "A7 a shorter one keeps the title's line",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .aplace > .amb-hero { position: absolute;",
+  "replace": ".adm .aplace > .amb-hero { position: static;"
+ },
+ {
+  "name": "the Counter's fold heads are in capitals again",
+  "file": "stmt/statement-css.js",
+  "find": ".olater, .paywhat { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }",
+  "replace": ""
  }
 ]

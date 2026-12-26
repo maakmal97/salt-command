@@ -39,5 +39,11 @@
     "file": "design/desk/laptop.css",
     "find": ".desk .prodsw { flex-wrap: nowrap; gap: 0; }",
     "replace": ".desk .prodsw { flex-wrap: wrap; gap: 0; }"
+  },
+  {
+    "name": "L7 the suppliers' columns run past a narrow laptop again",
+    "file": "design/desk/laptop.css",
+    "find": ".desk .stkwrap > .amb-table :is(th, td)",
+    "replace": ".desk .zwrap > .amb-table :is(th, td)"
   }
 ]

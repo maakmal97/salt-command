@@ -52,8 +52,8 @@ export async function run({ ok, REPO }) {
     wide(false); w.eval("window.__n=0;deskTidy=()=>{window.__n++;}"); const tidied = PARTS.filter((p) => show(p).querySelector("[data-wide], [data-more], .tdcols, .calm")); tidied.push(...Array(w.eval("window.__n")).fill("called"));
     ok(!tidied.length, "L6 a phone's page is never tidied: " + J(tidied));
 
-    const css = readFileSync(REPO + "/design/desk/laptop.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), tops = []; let deep = 0, at = 0;
+    wide(true); const css = readFileSync(REPO + "/design/desk/laptop.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), tops = []; let deep = 0, at = 0;
     for (let i = 0; i < css.length; i++) { if (css[i] === "{" && deep++ === 0) tops.push(flat(css.slice(at, i))); if (css[i] === "}" && --deep === 0) at = i + 1; }
-    ok(tops.length >= 3 && tops.every((t) => /^@container amb \(min-width: (9[6-9]\d|1\d{3})px\)/.test(t)) && /\.prodsw \{ flex-wrap: nowrap;/.test(css), "L7 every rule of the layer stands in a container query from 960px, and the books are one row: " + J(tops));
+    ok(tops.length >= 3 && tops.every((t) => /^@container amb \(min-width: (9[6-9]\d|1\d{3})px\)/.test(t)) && /\.prodsw \{ flex-wrap: nowrap;/.test(css) && /max-width: 1099\.98px\) \{\s*\.desk \.stkwrap > \.amb-table :is\(th, td\) \{ padding-inline-end:/.test(css) && show("sourcing").querySelectorAll(".stkwrap > .amb-table th").length >= 10, "L7 every rule of the layer stands in a container query from 960px, the books are one row, and the suppliers' ten columns are drawn in under 1100px: " + J(tops));
   } finally { w.close(); }
 }

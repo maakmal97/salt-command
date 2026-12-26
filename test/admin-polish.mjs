@@ -58,5 +58,9 @@ export async function run({ ok, pageWork }) {
     await go("customers", "messages"); await go("vendors", "vendors"); await p.work.quiet();
     const firsts = side ? [...d.querySelectorAll(side)] : [];
     ok(["rlist", "makerChatList"].every((id) => firsts.filter((h) => h.closest("#" + id)).length === 1) && /#vlist/.test(side) && firsts.every((h) => t(h) !== ""), "held sideways the first head of Accounts, Messages and Vendors gives its room to the row, once a list, and is still read: " + J([side, firsts.map(t)]));
+    const low = (/@media \(max-height: 379[.]98px\) and \(max-width: 959[.]98px\) \{(.*?)\} \}/.exec(css) || ["", ""])[1], hits = [...low.matchAll(/([^{}]+) \{/g)].map((m) => m[1].trim());
+    ok(hits.length === 6 && hits.every((h) => !!d.querySelector(h.replace(/^[.]adm /, ""))) && /@media \(max-height: 339[.]98px\) and \(max-width: 959[.]98px\) \{ [.]adm [.]aplace > [.]amb-hero \{ position: absolute;/.test(css)
+      && /and \(max-width: 719[.]98px\) \{ [.]adm [.]ordcard > [.]amb-row__trail \{ flex-direction: row;/.test(css), "a shorter phone held sideways draws the rooms in and, under 340px, gives up the title's line, each rule naming what the page draws: " + J(hits));
+    ok(/[.]olater, [.]paywhat \{[^}]*letter-spacing: 0; text-transform: none; \}/.test(css), "the Counter's two fold heads, the earlier orders and What this pays, are in sentence case");
   } catch (e) { ok(false, "admin-polish stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 }
