@@ -84,10 +84,10 @@
   "replace": "'Owed to you',rmShort(owe)"
  },
  {
-  "name": "the meter is always full",
+  "name": "Receivables says what is owed as what is paid",
   "file": "stmt/owner.js",
-  "find": "fill=due>0.004?Math.round(paid/due*100):0;",
-  "replace": "fill=100;"
+  "find": "fill,rmShort(paid),rmShort(due)]];",
+  "replace": "fill,rmShort(owe),rmShort(due)]];"
  },
  {
   "name": "Receivables draws no meter",
@@ -150,10 +150,10 @@
   "replace": "if(p[0]) lline.appendChild(document.createTextNode(p[0]));"
  },
  {
-  "name": "the lead is a plain line (the place head, aLead)",
+  "name": "the lead is a plain line (the place head, aLede)",
   "file": "stmt/page.js",
-  "find": "const aLead = (id, parts) => '<p class=\"amb-lead\" id=\"'",
-  "replace": "const aLead = (id, parts) => '<p class=\"lead nlead\" id=\"'"
+  "find": "const aLede = (id) => '<div class=\"amb-lede\" id=\"'",
+  "replace": "const aLede = (id) => '<div class=\"lead nlead\" id=\"'"
  },
  {
   "name": "the stock tiles stay on the glance",
