@@ -17,8 +17,6 @@
 export const HIDDEN_NAME = /^(?:set-)?cookie$|auth|jwt|key|secret|token/i;
 export const DESK_KEY = "X-Stmt-Desk-Key", SESSION = "X-Stmt-Session-Token", ACCOUNT = "X-Stmt-Auth-User";
 const WAS = { [DESK_KEY]: "X-Stmt-Desk", [SESSION]: "X-Stmt-Session", [ACCOUNT]: "X-Stmt-User" };
-/* THE FIRST OF TWO DEPLOYS: both Workers read both names, and still send the old ones, since the Desk lands some seconds before the Counter. The second sends the new */
-const SENT = WAS;
 
 /** what a request carries under one of the three names, new or old, or "" */
 export const carried = (request, name) => String(request.headers.get(name) || request.headers.get(WAS[name]) || "");
@@ -31,4 +29,4 @@ export function deskKeyOk(request, env) {
   return first || next;
 }
 /** the headers a call to the other Worker carries: the desk key, and the account it asks about where it names one */
-export const deskHeaders = (env, u) => Object.assign({ [SENT[DESK_KEY]]: env.STMT_DESK_SEND === "next" && env.STMT_DESK_KEY_NEXT ? env.STMT_DESK_KEY_NEXT : env.STMT_DESK_KEY }, u ? { [SENT[ACCOUNT]]: u } : {});
+export const deskHeaders = (env, u) => Object.assign({ [DESK_KEY]: env.STMT_DESK_SEND === "next" && env.STMT_DESK_KEY_NEXT ? env.STMT_DESK_KEY_NEXT : env.STMT_DESK_KEY }, u ? { [ACCOUNT]: u } : {});

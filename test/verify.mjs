@@ -115,7 +115,7 @@ const TEST_DESK_BUILD = "a".repeat(16);
 const testDeskRevision = (key, id = TEST_DESK_BUILD) => ({
   STMT_DESK_KEY: key,
   DESK: { async fetch(request) {
-    if (request.headers.get("X-Stmt-Desk") !== key) return new Response('{"ok":false}', { status: 401 });
+    if (request.headers.get("X-Stmt-Desk-Key") !== key) return new Response('{"ok":false}', { status: 401 });
     return new Response(JSON.stringify({ ok: true, id }), { status: 200 });
   } }
 });
@@ -8635,7 +8635,7 @@ await (async () => {
     STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "test-desk-key",
     DESK: { async fetch(request) {
       deskAuthOk = new URL(request.url).pathname === "/stmt/rev"
-        && request.headers.get("X-Stmt-Desk") === "test-desk-key";
+        && request.headers.get("X-Stmt-Desk-Key") === "test-desk-key";
       return deskRevisionAvailable
         ? new Response(JSON.stringify({ ok: true, id: deskBuild }), { status: 200 })
         : new Response('{"ok":false}', { status: 503 });
@@ -20619,7 +20619,7 @@ await (async () => {
     if (!win.TextDecoder) win.TextDecoder = TextDecoder;
     win.fetch = async (path, opts = {}) => {
       const h = Object.assign({}, opts.headers || {});
-      if (String(path) === "/bulletin") asked.push(h["X-Stmt-Session"] || "");
+      if (String(path) === "/bulletin") asked.push(h["X-Stmt-Session-Token"] || "");
       return sw.fetch(sreq(String(path), Object.assign({}, opts, { headers: h })), senv);
     };
   } });
@@ -21614,7 +21614,7 @@ await (async () => {
           if (p === "/open-link") return { ok: true, status: 200, json: async () => ({ ok: true, u: uD, wrap: await CD.wrapKey(tokD, ckD),
             env: envD, live: null, prices: null, session: "sessDlinkaaaaaaaaaaaaaaaaaaaa" }) };
           /* S3 3.5: a lapse is the session the page held; a fresh one is answered */
-          const sess = ((init && init.headers) || {})["X-Stmt-Session"] || "";
+          const sess = ((init && init.headers) || {})["X-Stmt-Session-Token"] || "";
           if (p === "/orders") return st.lapsed && sess === st.dead ? { ok: false, status: 401, json: async () => ({ ok: false, error: "Sign in again to see your orders.", session: false }) }
             : { ok: true, status: 200, json: async () => ({ ok: true, orders: [] }) };
           return { ok: true, status: 200, json: async () => ({ ok: true }) };
@@ -25816,7 +25816,7 @@ await (async () => {
           removeItem: (k) => store.delete(k), clear: () => store.clear(), key: () => null, get length() { return store.size; } } });
         win.scrollTo = () => {};
         win.fetch = async (path, init) => {
-          const p = String(path), m = (init && init.method) || "GET", h = (init && init.headers) || {}, s = h["X-Stmt-Session"] || "";
+          const p = String(path), m = (init && init.method) || "GET", h = (init && init.headers) || {}, s = h["X-Stmt-Session-Token"] || "";
           const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
           if (p === "/remember/open") {
             if (st.holdRem) await st.holdRem;
@@ -26185,7 +26185,7 @@ await (async () => {
         win.scrollTo = () => {};
         win.fetch = async (p, init) => {
           const body = init && init.body ? JSON.parse(init.body) : null;
-          st.posts.push({ path: String(p), body, session: ((init && init.headers) || {})["X-Stmt-Session"] || "" });
+          st.posts.push({ path: String(p), body, session: ((init && init.headers) || {})["X-Stmt-Session-Token"] || "" });
           const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
           if (p === "/open") return ans(200, { ok: true, byMaster: false, wrap: await C310.wrapKey(pass310, ck310), env: env310, live: null, prices: null, session: "sess310a" + "0".repeat(21) });
           if (p === "/handover") return handover(body, ans);
@@ -26601,7 +26601,7 @@ await (async () => {
         win.setInterval = (f, ms, ...r) => { const id = every(f, ms, ...r); if (ms === 40) st.polls.push(id); return id; };
         win.clearInterval = (id) => { st.stopped.add(id); return stop(id); };
         win.fetch = async (p, init) => {
-          const m = (init && init.method) || "GET", s = ((init && init.headers) || {})["X-Stmt-Session"] || "";
+          const m = (init && init.method) || "GET", s = ((init && init.headers) || {})["X-Stmt-Session-Token"] || "";
           const body = init && init.body ? JSON.parse(init.body) : null;
           const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
           if (p === "/open-link") return body.peek ? ans(200, { ok: true, u: uB })
@@ -26734,7 +26734,7 @@ await (async () => {
           register: async () => { throw new Error("not in this test"); },
           getRegistration: async () => ({ pushManager: { getSubscription: async () => (st.unsubscribed ? null : sub) } }) } });
         win.fetch = async (p, init) => {
-          const body = init && init.body ? JSON.parse(init.body) : null, s = ((init && init.headers) || {})["X-Stmt-Session"] || "";
+          const body = init && init.body ? JSON.parse(init.body) : null, s = ((init && init.headers) || {})["X-Stmt-Session-Token"] || "";
           const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
           if (p === "/open-link") return body.peek ? ans(200, { ok: true, u: uB })
             : ans(200, { ok: true, u: uB, wrap: await CV.wrapKey(tokL, ckB), env: envB, liveStatus: "current", live: await asLive(CV, ckB, envB), prices: null, session: "sessVB" + "0".repeat(23) });
@@ -27253,7 +27253,7 @@ await (async () => {
       try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
       win.scrollTo = () => {};
       win.fetch = async (p, init) => {
-        const s = ((init && init.headers) || {})["X-Stmt-Session"] || "";
+        const s = ((init && init.headers) || {})["X-Stmt-Session-Token"] || "";
         const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
         if (p === "/open") return ans(200, { ok: true, byMaster: false, wrap: await CO.wrapKey(passO, ckO), env: envO, live: null, prices: null, session: (st.last = "sessO" + (++st.n) + "0".repeat(22)) });
         if (st.dead.has(s)) return ans(401, { ok: false, error: "Sign in again to see your orders.", session: false });
@@ -27297,7 +27297,7 @@ await (async () => {
       try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
       win.scrollTo = () => {};
       win.fetch = async (p, init) => {
-        const s = ((init && init.headers) || {})["X-Stmt-Session"] || "";
+        const s = ((init && init.headers) || {})["X-Stmt-Session-Token"] || "";
         const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
         if (p === "/open") return ans(200, { ok: true, byMaster: false, wrap: await C.wrapKey(pass, ck), env, live: null, prices: null, session: (st.last = "sessR" + (++st.n) + "0".repeat(22)) });
         if (st.dead.has(s)) return ans(401, { ok: false, error: "Sign in again to see your orders.", session: false });
@@ -27348,7 +27348,7 @@ await (async () => {
       try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
       win.scrollTo = () => {};
       win.fetch = async (p, init) => {
-        const s = ((init && init.headers) || {})["X-Stmt-Session"] || "", body = init && init.body ? JSON.parse(init.body) : null;
+        const s = ((init && init.headers) || {})["X-Stmt-Session-Token"] || "", body = init && init.body ? JSON.parse(init.body) : null;
         const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
         if (p === "/open") return ans(200, { ok: true, byMaster: false, wrap: await CC.wrapKey(passC, ckC), env: envC, live: null, prices: list, session: (st.last = "sessC" + (++st.n) + "0".repeat(22)) });
         if (p === "/handover/open") { st.codes.push(body.code); return ans(200, { ok: true, u: uC, remembered: true, token: keyC, wrap: await CC.wrapKey(keyC, ckC), env: envC, live: null, prices: list, session: (st.last = "sessC" + (++st.n) + "0".repeat(22)) }); }
@@ -30350,7 +30350,7 @@ await (async () => {
         removeItem: (k) => store.delete(k), clear: () => store.clear(), key: () => null, get length() { return store.size; } } });
       win.scrollTo = () => {}; win.HTMLElement.prototype.scrollIntoView = () => {};
       win.fetch = async (path, init) => {
-        const p = String(path), m = (init && init.method) || "GET", h = (init && init.headers) || {}, s = h["X-Stmt-Session"] || "";
+        const p = String(path), m = (init && init.method) || "GET", h = (init && init.headers) || {}, s = h["X-Stmt-Session-Token"] || "";
         const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
         if (p === "/remember/open") {
           if (st.remFail) throw new TypeError("Failed to fetch");
@@ -38965,7 +38965,7 @@ await (async () => {
     const reg = { pushManager: { subscribe: async () => { st.subbed = true; return sub; }, getSubscription: async () => (st.subbed ? sub : null) } };
     Object.defineProperty(win.navigator, "serviceWorker", { configurable: true, value: { register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg } });
     win.fetch = async (path, o) => { const p = String(path);
-      if (p === "/push/unsubscribe") st.told.push({ session: o.headers["X-Stmt-Session"], body: JSON.parse(o.body) });
+      if (p === "/push/unsubscribe") st.told.push({ session: o.headers["X-Stmt-Session-Token"], body: JSON.parse(o.body) });
       const j = p === "/open" ? body : p === "/orders" ? { ok: true, orders: [] } : p === "/push/key" ? { ok: true, key: "AAAA", configured: true } : { ok: true };
       return { ok: true, status: 200, json: async () => j }; };
   } });
@@ -45037,7 +45037,7 @@ await (async () => {
   const n = seen.length;
   const odd = await call("/slips/" + U + "/nope", K), posted = await call("/slips/" + U + "/" + SID, { method: "POST", headers: { "X-Salt-Key": KEY } });
   ok(unkeyed.status === 401 && got.status === 200 && !!got.j && got.j.ok === true && JSON.stringify(got.j.slip) === JSON.stringify(SLIP)
-    && seen[0] && seen[0].u === "https://stmt/desk/slips/" + U + "/" + SID && seen[0].h["X-Stmt-Desk"] === "dk"
+    && seen[0] && seen[0].u === "https://stmt/desk/slips/" + U + "/" + SID && seen[0].h["X-Stmt-Desk-Key"] === "dk"
     && miss.status === 404 && odd.status === 404 && posted.status === 405 && seen.length === n,
     "F13: a slip is fetched with the key alone, relayed to the site's desk road, 404 when not kept, and nothing else goes: " + JSON.stringify([unkeyed.status, got.status, miss.status, odd.status, posted.status, seen.map((s) => s.u)]));
   const vm = await import("node:vm");

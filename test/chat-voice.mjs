@@ -478,7 +478,7 @@ export async function run({ ok, pageWork }) {
       win.fetch = async (path, init) => {
         const r = String(path), m = (init && init.method) || "GET", body = init && init.body ? JSON.parse(init.body) : null;
         if (r === "/open") s.dead = false;
-        if (s.dead && init && init.headers && init.headers["X-Stmt-Session"]) return answer(401, { ok: false, session: false });
+        if (s.dead && init && init.headers && init.headers["X-Stmt-Session-Token"]) return answer(401, { ok: false, session: false });
         if (r === "/open" || r === "/account") return answer(200, opened);
         if (r === "/slip/key") return answer(200, { ok: true, key: slipPub });
         if (r === "/orders" && m === "GET") return answer(200, { ok: true, orders: [copy(O)], claims: [] });

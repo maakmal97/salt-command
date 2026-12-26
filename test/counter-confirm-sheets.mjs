@@ -77,7 +77,7 @@ export async function run({ ok }) {
         if (p === "/my/refs" && m === "GET") return answer(200, { ok: true, max: 10, refs: st.refs });
         let c = /^[/]orders[/]([^/]+)[/]cancel$/.exec(p);
         if (c) {
-          st.log.push({ p, m, j, ct: ((init && init.headers) || {})["content-type"], session: ((init && init.headers) || {})["X-Stmt-Session"] });
+          st.log.push({ p, m, j, ct: ((init && init.headers) || {})["content-type"], session: ((init && init.headers) || {})["X-Stmt-Session-Token"] });
           if (st.cancel !== "ok") return answer(500, { ok: false });
           st.orders = st.orders.map((o) => (o.id === c[1] ? { ...o, status: "cancelled" } : o));
           return answer(200, { ok: true });

@@ -34,7 +34,7 @@ export async function run({ ok }) {
   const unkeyed = await call("/pins/" + U + "/" + PID), got = await call("/pins/" + U + "/" + PID, K), miss = await call("/pins/" + U + "/" + "cd".repeat(16), K);
   const posted = await call("/pins/" + U + "/" + PID, { method: "POST", headers: { "X-Salt-Key": KEY } });
   ok(unkeyed.status === 401 && got.status === 200 && got.j && JSON.stringify(got.j.pin) === JSON.stringify(PIN)
-    && seen[0] && seen[0].u === "https://stmt/desk/pins/" + U + "/" + PID && seen[0].h["X-Stmt-Desk"] === "dk" && miss.status === 404 && posted.status === 405,
+    && seen[0] && seen[0].u === "https://stmt/desk/pins/" + U + "/" + PID && seen[0].h["X-Stmt-Desk-Key"] === "dk" && miss.status === 404 && posted.status === 405,
     "the desk fetches a spot with its key alone, relayed to the site's desk road, 404 when not kept: " + JSON.stringify([unkeyed.status, got.status, miss.status, posted.status, seen.map((s) => s.u)]));
   const vm = await import("node:vm");
   const sw = readFileSync(join(REPO, "public", "sw.js"), "utf8");

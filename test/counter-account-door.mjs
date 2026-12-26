@@ -77,7 +77,7 @@ export async function run({ ok, pageWork }) {
           return answer(200, { ok: true });
         }
         if (p === "/my/refs" && m === "GET") return answer(200, { ok: true, max: 10, refs: [] });
-        if (p === "/logout") { st.log.push({ p, m, session: ((init && init.headers) || {})["X-Stmt-Session"] }); return answer(200, { ok: true }); }
+        if (p === "/logout") { st.log.push({ p, m, session: ((init && init.headers) || {})["X-Stmt-Session-Token"] }); return answer(200, { ok: true }); }
         return answer(404, { ok: false });
       };
     } });
