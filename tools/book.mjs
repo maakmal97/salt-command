@@ -151,6 +151,16 @@ export function reader(w) {
   };
 }
 
+/* ONE READ OF THE PAGE HOLDS THE PAGE'S OWN MEMO FOR ITS LENGTH, through the page's own taskMemo. Outside a render the page keeps
+ * nothing, so a reader of the dynamic Median works out the same 57 days of cover on every ask: the snapshots below asked for 66
+ * distinct days about 119,000 times, and an extract took 100 to 140 s. taskMemo opens the memo before the function runs and drops it
+ * in a finally, and a read is one synchronous evaluation in which nothing writes the book, so nothing kept can be older than the read
+ * itself, and HOLD keeps none for the next. (pricingSnapshot's readings of one book share a memo of their own, opened and dropped
+ * there.) HOLD is the text of that call, for a function written in the page's own text; heldRead wraps the text of an expression. A
+ * window with no taskMemo (a stub, an older master) reads it bare, the same figures. */
+export const HOLD = "(typeof taskMemo==='function'?taskMemo:function(f){return f();})";
+export const heldRead = (expr) => HOLD + "(function(){return (" + expr + ");})";
+
 /* WORDS THAT ARE IN THE DIRECTORY BUT ARE NOT NAMES.
  *
  * The leak check searches the built desk for every name in salt_bio.json, case-insensitively.
@@ -236,7 +246,7 @@ export function openSnapshot(w) {
   /* phonePayload already builds this list, keyed by the desk's own ovKey and carrying the
      desk's own outstanding figures. Reusing it means there is one definition of "open" on this
      desk rather than two that agree until they do not. */
-  const payload = call("(typeof phonePayload==='function')?phonePayload():null");
+  const payload = call(heldRead("(typeof phonePayload==='function')?phonePayload():null"));
   const open = (payload && Array.isArray(payload.open)) ? payload.open : [];
   const byKey = {};
   for (const o of open) if (o && o.key) byKey[o.key] = o;
@@ -266,7 +276,7 @@ export function termsSnapshot(w) {
    stock. Set, read, put back, as pricingSnapshot does, because both figures are the active book's. Null where the
    desk will not read. */
 export function supplySnapshot(w) {
-  const r = reader(w)("(function(){var o={},keep=PROD;try{PROD_IDS.forEach(function(p){PROD=p;recompute();var rs=restockFor(p),live=rs&&!rs.empty;var cm=POSITION_ENGINE.commitments(pSales(p),currentStock);o[p]={shelf:currentStock,commit:cm.commitUnits,agreed:cm.promUnits,coverDays:live&&rs.coverDays!=null?+rs.coverDays:null,usual:live&&rs.buy&&rs.buy.median!=null?+rs.buy.median:null};});}finally{PROD=keep;recompute();}return JSON.stringify(o);})()");
+  const r = reader(w)("(function(){var o={},keep=PROD;try{PROD_IDS.forEach(function(p){PROD=p;recompute();" + HOLD + "(function(){var rs=restockFor(p),live=rs&&!rs.empty;var cm=POSITION_ENGINE.commitments(pSales(p),currentStock);o[p]={shelf:currentStock,commit:cm.commitUnits,agreed:cm.promUnits,coverDays:live&&rs.coverDays!=null?+rs.coverDays:null,usual:live&&rs.buy&&rs.buy.median!=null?+rs.buy.median:null};});});}finally{PROD=keep;recompute();}return JSON.stringify(o);})()");
   return r.ok && typeof r.value === "string" ? JSON.parse(r.value) : null;
 }
 
@@ -281,11 +291,11 @@ export function supplySnapshot(w) {
    `heat` is the snapshot engine's marketHeat, tight, soft or neutral off the day's supply step, the colour Salt Admin's screens take;
    it prices nothing. */
 export function stockSnapshot(w) {
-  const r = reader(w)("(function(){var o={},keep=PROD,two=function(n){return +(+n||0).toFixed(2);},C=snapCtx();try{PROD_IDS.forEach(function(p){PROD=p;recompute();var rs=restockFor(p),"
+  const r = reader(w)("(function(){var o={},keep=PROD,two=function(n){return +(+n||0).toFixed(2);},C=snapCtx();try{PROD_IDS.forEach(function(p){PROD=p;recompute();" + HOLD + "(function(){var rs=restockFor(p),"
     + "t=pPurch(p).filter(function(x){return !x.cancelled&&!x.defaulted;}).reduce(function(a,x){return a+Math.max(0,(+x.qty||0)-poRecvUnits(x));},0);"
     + "var cm=POSITION_ENGINE.commitments(pSales(p),currentStock),cu=cm.commitUnits;"
     + "o[p]={shelf:two(currentStock),free:two(currentStock-defUnits),commit:two(cu),light:POSITION_ENGINE.restockLight(currentStock,cu,{agreed:cm.promUnits,coverDays:rs&&!rs.empty?rs.coverDays:null,usual:rs&&!rs.empty&&rs.buy?rs.buy.median:null}),"
-    + "coverDays:rs&&!rs.empty&&rs.coverDays!=null?+rs.coverDays:null,transit:two(t),heat:SNAPSHOT_ENGINE.marketHeat(C,p)};});}finally{PROD=keep;recompute();}"
+    + "coverDays:rs&&!rs.empty&&rs.coverDays!=null?+rs.coverDays:null,transit:two(t),heat:SNAPSHOT_ENGINE.marketHeat(C,p)};});});}finally{PROD=keep;recompute();}"
     + "return JSON.stringify({today:TODAY.toISOString().slice(0,10),books:o});})()");
   if (!r.ok || typeof r.value !== "string") throw new Error("the stock did not read: " + (r.why || "no value"));
   return JSON.parse(r.value);
@@ -297,7 +307,7 @@ export function stockSnapshot(w) {
    figure the Desk buys against); base units a day; free and lead as restockFor read them. A book with no demand is null. The day's export
    keeps one a week in ledger/forecast-log.json (tools/book-export.mjs forecastLog) for MEASURE_ENGINE.forecastScore. Set, read, put back. */
 export function forecastSnapshot(w) {
-  const r = reader(w)("(function(){var o={},keep=PROD;try{PROD_IDS.forEach(function(p){PROD=p;recompute();var rs=restockFor(p);"
+  const r = reader(w)("(function(){var o={},keep=PROD;try{PROD_IDS.forEach(function(p){PROD=p;recompute();" + HOLD + "(function(){var rs=restockFor(p);"
     + "if(!rs||rs.empty){o[p]=null;return;}var f=rs.forecast;"
     + "o[p]={base:rs.base,d7:f.d7.run,use7:f.d7.use,d14:f.d14.run,use14:f.d14.use,d28:f.d28.run,use28:f.d28.use,coverDays:rs.coverDays!=null?+rs.coverDays:null,free:rs.free,lead:rs.lead,"
     /* Wave 1, item 6: what the cash plan needs and the Worker must not judge: the last 60 days' price a unit (planMonth's), the book's median
@@ -306,7 +316,7 @@ export function forecastSnapshot(w) {
     + "price60:(function(){var since=new Date(TODAY.getTime()-60*86400000),u=0,rm=0;pricedSales.forEach(function(s){if(s.date&&new Date(s.date)>=since&&(+s.qty||0)>0&&txGoods(s)>0&&!s.gift&&!s.goodwill&&!s.rebate){u+=+s.qty;rm+=txGoods(s);}});return u>0?+(rm/u).toFixed(2):null;})(),"
     + "payDelay:(function(){var seen={},d=[];pSales(p).forEach(function(s){var c=s&&s.customer;if(!c||seen[c])return;seen[c]=1;POSITION_ENGINE.payDelays(pSales(p),c,TODAY.toISOString().slice(0,10),{}).forEach(function(x){if(!x.open&&isFinite(x.days))d.push(x.days);});});"
     + "if(!d.length)return null;d.sort(function(a,b){return a-b;});var h=d.length>>1;return d.length%2?d[h]:Math.round((d[h-1]+d[h])/2);})(),"
-    + "nextLot:rs.lot&&rs.need>0&&+rs.lot.total>0?{day:rs.reachDate,units:+rs.lot.qty,rm:+rs.lot.total}:null};});}"
+    + "nextLot:rs.lot&&rs.need>0&&+rs.lot.total>0?{day:rs.reachDate,units:+rs.lot.qty,rm:+rs.lot.total}:null};});});}"
     + "finally{PROD=keep;recompute();}return JSON.stringify({today:TODAY.toISOString().slice(0,10),creditDays:RULES.creditDays,books:o});})()");
   if (!r.ok || typeof r.value !== "string") throw new Error("the forecast did not read: " + (r.why || "no value"));
   return JSON.parse(r.value);
@@ -391,7 +401,7 @@ export function pricingSnapshot(w) {
     finally { try { w.eval("if(typeof RENDER_MEMO!=='undefined')RENDER_MEMO=null;"); } catch (e) { } if (before != null) { try { w.eval("PROD=" + JSON.stringify(before) + ";if(typeof recompute==='function')recompute();"); } catch (e) { } } }
     /* the day's market move, its reason and his switch, the engine's pricing() field, for the drafter, Salt Admin and the price list's reader;
        on a dynamic Median day its 1 unit and scale too, as the engine's field carries them */
-    const market = call("(function(){try{var m=SNAPSHOT_ENGINE.marketOf(snapCtx()," + JSON.stringify(p) + ");return m?Object.assign({day:m.day,k:m.k,on:m.on!==false&&!m.before,why:SNAPSHOT_ENGINE.marketWhy(m)},m.dynamic?{dynamic:SNAPSHOT_ENGINE.dynamicSaid(m.dynamic)}:{}):null;}catch(e){return null;}})()");
+    const market = call(heldRead("(function(){try{var m=SNAPSHOT_ENGINE.marketOf(snapCtx()," + JSON.stringify(p) + ");return m?Object.assign({day:m.day,k:m.k,on:m.on!==false&&!m.before,why:SNAPSHOT_ENGINE.marketWhy(m)},m.dynamic?{dynamic:SNAPSHOT_ENGINE.dynamicSaid(m.dynamic)}:{}):null;}catch(e){return null;}})()"));
     byProduct[p] = Object.assign({ stockCost, replCost: repl, floors, inputs, sizes: sizesHere, rungs, ladder, cards, partners: call("typeof partners!=='undefined'?partners.slice():[]") }, lift ? { lift, suggest } : {}, market ? { market } : {}, habits ? { habits } : {}, align ? { align } : {}, test ? { test } : {}, buyers ? { buyers } : {});
   }
 
@@ -402,7 +412,7 @@ export function pricingSnapshot(w) {
     ref: call("REF"),                       // the markup-on-cost ladder: floor, good, great, ceiling
     shrinkAttrib: call("SHRINK_ATTRIB"),
     /* A5: the Whiteboard's live observations as the desk reads them, id and words only, for Counter Maker to list and hush */
-    obs: obsList(call("(function(){try{return typeof observations==='function'?observations().live.map(function(o){return {id:o.id,sev:o.sev,title:String(o.title)};}):null;}catch(e){return null;}})()")),
+    obs: obsList(call(heldRead("(function(){try{return typeof observations==='function'?observations().live.map(function(o){return {id:o.id,sev:o.sev,title:String(o.title)};}):null;}catch(e){return null;}})()"))),
     /* how each customer buys each product, the desk's own reading, so the price list and the drafter read the same
        profile the desk shows rather than working one out of their own. Prices nothing yet. */
     profileOf: call("(function(){if(typeof buyerProfile!=='function')return null;var o={},keep=PROD;try{tierCustomers().forEach(function(id){PROD_IDS.forEach(function(p){var f=buyerProfile(id,p);if(f){o[id]=o[id]||{};o[id][p]=f;}});});}finally{PROD=keep;}return o;})()"),
