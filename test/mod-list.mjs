@@ -16,6 +16,10 @@
    8. Put back to 12.5 after 6, the stamp is whole again at 1,300; and a card read at the next size takes over, 270 at 2.
    9. Moved to somebody else with no card, the stamp goes: it was never their price. To the same person's -R account, it stands.
   10. No longer salt with no card, and by a Correction, it goes as in 4.
+   AND THE SECOND OF THAT DAY'S: a row moved to somebody else at the same size kept the lower of the two people's prices.
+  11. Moved from CX1-ZED (250 stamped) to CX3-ZED, whose card at 2 is 280, it takes 280, by the party or by the associate alone.
+  12. Moved back by hand (no undo reads a move), it takes the first owner's card again, 270, never the 280 it held meanwhile nor their lower.
+  13. With no snapshot to hand the move still drops a price that was never theirs.
    Every code is invented. Mutations: test/mod-list.mutations.json. */
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
@@ -74,6 +78,25 @@ export async function run({ ok }) {
   ok(g2("s9216").customer === "CX2-ZED" && bareRow("s9216"), "moved to somebody else with no card, the price goes, since it was never theirs: " + s2("s9216"));
   ok(g2("s9217").customer === "CX2-ZED-R" && holds("s9217", 12.5, 1300, 12.5), "moved to the same person's -R account it stands, the price being theirs: " + s2("s9217"));
   ok(g2("s9218").product === "oil" && bareRow("s9218"), "corrected off salt, the price goes: " + s2("s9218"));
+  /* 11 to 13 */
+  const P3 = JSON.parse(J(PRICING));
+  P3.byProduct.salt.cards["CX3-ZED"] = [[2, 280]];
+  const ctx3 = Object.create(ctx, { pricing: { value: P3 } }), ctxNone = Object.create(ctx, { pricing: { value: null } });
+  const fold = (book, xs, cx) => ENG.applyBatch(JSON.parse(J(book)), { ok: true, count: xs.length, approved: xs }, { version: "v9999", rows: {} }, cx);
+  const fb3 = frozenBook();
+  fb3.roster.push("CX1-ZED", "CX2-ZED", "CX3-ZED");
+  const small = { qty: 2, total: 260, listRM: 250, listQty: 2 };
+  fb3.sales.push(row("s9221", small), row("s9222", small));
+  const of = (x, rid) => (x.ok ? x.book.sales.find((s) => s.rid === rid) : null) || {};
+  const tell = (x, ...rids) => J(x.ok ? rids.map((q) => [of(x, q).customer, of(x, q).qty, of(x, q).listRM, of(x, q).listQty]) : x.problems || x.refused);
+  const go = [correct(T(1), "s9221", { party: "CX3-ZED" }), correct(T(2), "s9222", { stream: "R2", assoc: "CX3-ZED" })];
+  const r11 = fold(fb3, go, ctx3), a11 = of(r11, "s9221"), b11 = of(r11, "s9222");
+  ok(a11.customer === "CX3-ZED" && a11.listRM === 280 && a11.listQty === 2, "moved to somebody else at the same size it takes their card, 280, never the first one's lower 250: " + tell(r11, "s9221"));
+  ok(b11.customer === "CX3-ZED-R" && b11.listRM === 280 && b11.listQty === 2, "and so when only the associate is corrected: " + tell(r11, "s9222"));
+  const r12 = r11.ok ? fold(r11.book, [correct("2031-01-04T01:00:00.000Z", "s9221", { party: "CX1-ZED" })], ctx3) : r11, a12 = of(r12, "s9221");
+  ok(a12.customer === "CX1-ZED" && a12.listRM === 270 && a12.listQty === 2, "moved back by hand it takes the first owner's card, 270: " + tell(r12, "s9221"));
+  const r13 = fold(fb3, go.slice(0, 1), ctxNone), a13 = of(r13, "s9221");
+  ok(a13.customer === "CX3-ZED" && !("listRM" in a13) && !("listQty" in a13), "with no snapshot to hand a moved row still drops a price that was never theirs: " + tell(r13, "s9221"));
   ok(res.ok && got("s9205").qty === 2 && got("s9205").total === 280 && got("s9205").listRM === 270 && got("s9205").listQty === 2,
     "a Modification of the total alone, at the same size, takes the card when it is under what stood: 290 stamped falls to 270, listQty 2: " + J(say("s9205")));
 }

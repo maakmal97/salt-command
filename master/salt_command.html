@@ -5533,7 +5533,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.3">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.4">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16058,7 +16058,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1720","app":"v3.2.3","d":"26 Dec 2026","t":"A RESIZED ORDER KEEPS THEIR SAVED PRICE","n":["<b>An order changed to a size with no price on their list keeps the price saved on it.</b> It was deleted, so the order no longer counted toward a customer's free unit. It now stands with the size it was taken at, and is read at the order's own size. An order moved to somebody else, or to another product, still drops it.","<b>No order on the book had lost one, and no screen changes.</b>"]}];
+const evolution=[{"v":"v1721","app":"v3.2.4","d":"26 Dec 2026","t":"AN ORDER MOVED TO SOMEBODY ELSE TAKES THEIR PRICE","n":["<b>An order moved to another customer or associate now carries the new person's own price.</b> At the same size it kept the lower of the two people's prices, which could count it toward a free unit when it should not. Where the new person has no price, the order carries none.","<b>No order on the book had been moved this way, and no screen changes.</b>"]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16226,7 +16226,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='26 Dec 2026, 15:15 KL';
+const LAST_UPDATED='26 Dec 2026, 15:51 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

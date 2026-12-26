@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1721",
+  "app": "v3.2.4",
+  "d": "26 Dec 2026",
+  "t": "AN ORDER MOVED TO SOMEBODY ELSE TAKES THEIR PRICE",
+  "n": [
+   "<b>An order moved to another customer or associate now carries the new person's own price.</b> At the same size it kept the lower of the two people's prices, which could count it toward a free unit when it should not. Where the new person has no price, the order carries none.",
+   "<b>No order on the book had been moved this way, and no screen changes.</b>"
+  ]
+ },
+ {
   "v": "v1720",
   "app": "v3.2.3",
   "d": "26 Dec 2026",

@@ -7,5 +7,5 @@
  * (tools/version.mjs), a fold from the phone never does, and the master's screen carries the same words (--sync, held by the gate).
  * Ambient's stylesheet draws it from the attribute; no page writes it anywhere else.
  */
-export const APP_VERSION = "v3.2.3";
+export const APP_VERSION = "v3.2.4";
 export const AT_VERSION = ' data-amb-version="' + APP_VERSION + '"';
