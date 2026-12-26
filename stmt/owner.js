@@ -8448,7 +8448,8 @@ export const OWNER_JS = `
     /* R3 (plan version 6): a referee's order in their first week counts toward the associate who brought them in */
     if(r&&!r.reading&&!r.associate&&r.r3For&&r.r3For.counts){ box.hidden=false; acctHead(box,'Associate reward');
       box.appendChild(el('p','amb-field__hint orwdnote','Counts toward '+r.r3For.by+'’s reward once paid: their first week, to '+dayMon(r.r3For.last)+'.')); return; }
-    if(!r||r.reading||!r.associate||r.error||!(r.step>0)){ box.hidden=true; return; }
+    /* a unit raised before an associate stood down still goes with its order, so its line outlives the reading's refusal */
+    if(!r||r.reading||!r.associate||(!r.unit&&(r.error||!(r.step>0)))){ box.hidden=true; return; }
     box.hidden=false;
     acctHead(box,'Associate reward');
     if(r.unit){ box.appendChild(el('p','amb-field__hint orwdnote',r.unit.delivered?'1 reward unit on this delivery, '+rm(r.unit.net)+' net.'

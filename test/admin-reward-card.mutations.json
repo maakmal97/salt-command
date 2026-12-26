@@ -44,8 +44,8 @@
  {
   "name": "the card for anyone",
   "file": "stmt/owner.js",
-  "find": "'.')); return; }\n    if(!r||r.reading||!r.associate||r.error||!(r.step>0)){ box.hidden=true; return; }",
-  "replace": "'.')); return; }\n    if(!r||r.reading){ box.hidden=true; return; }"
+  "find": "    if(!r||r.reading||!r.associate||(!r.unit&&(r.error||!(r.step>0)))){ box.hidden=true; return; }",
+  "replace": "    if(!r||r.reading){ box.hidden=true; return; }"
  },
  {
   "name": "the meter leaves this order out",
@@ -70,5 +70,6 @@
   "file": "stmt/owner.js",
   "find": "orwdnote',r.unit.delivered?",
   "replace": "orwdnote',true?"
- }
+ },
+  {"name":"a stood-down associate's unit is hidden on the order","file":"stmt/owner.js","find":"(!r.unit&&(r.error||!(r.step>0)))","replace":"r.error||!(r.step>0)"}
 ]

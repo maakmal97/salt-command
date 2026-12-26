@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1723",
+  "app": "v3.2.6",
+  "d": "26 Dec 2026",
+  "t": "WRITE-OFFS AND REWARDS AGREE AT THE EDGES",
+  "n": [
+   "<b>A write-off dated on or before the day a reward was earned now says so under Approve</b>, naming the units it would undo, so you can date it the day you write it off.",
+   "<b>An associate who stood down still holding reward stands on the customer reward table</b>, at the figure it froze at, and an order of theirs whose unit was raised before that day keeps its line on Salt Admin.",
+   "A publish re-run on GitHub is aged from the re-run, so a second one is not sent beside it."
+  ]
+ },
+ {
   "v": "v1722",
   "app": "v3.2.5",
   "d": "26 Dec 2026",

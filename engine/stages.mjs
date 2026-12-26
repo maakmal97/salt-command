@@ -61,6 +61,12 @@ export function r3For(book, code, rid, day, order) {
   const probe = row || (typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? Object.assign({ customer: code, date: day }, order || {}) : null);   /* an order not yet rowed: its Pending day */
   return { by: link.by, since: link.since, last, counts: probe ? E.r3Of(book, probe) === link.by && E.overMedian(E.partnerGate(book, link.by), probe) : null };
 }
+/* the reward unit raised on an order of theirs, or null */
+function unitOn(book, owner, rid) {
+  const E = POSITION_ENGINE, two = (n) => +(+n).toFixed(2);
+  const unit = rid ? (book.sales || []).find((s) => s && s.rewardOf && s.rewardOf === rid && !s.cancelled && E.ownerCode(s.customer) === owner) : null;
+  return unit ? { rid: unit.rid, cost: two(unit.cost), given: two(+unit.given || 0), net: two(Math.max(0, +unit.cost - (+unit.given || 0))), delivered: +unit.deliveredQty > 0.009 } : null;
+}
 export function rewardReading(book, code, opts = {}) {
   const E = POSITION_ENGINE, owner = E.ownerCode(code);
   const acc = E.rewardAccount(book, owner);
@@ -69,15 +75,15 @@ export function rewardReading(book, code, opts = {}) {
   /* a stood-down associate earns nothing more (the engine's standDown), so no order of theirs is
      read toward a unit or promised one at Accept (rewardCrossOf), and Salt Admin draws no meter for them */
   const off = E.standDown(book.sales, owner);
-  if (off) return { associate: true, standDown: off, error: "This associate stood down on " + off + ", with their first written-off sale, and earns no more reward." };
+  /* a unit raised before that day still goes with its order (the fold hands it over), so the reading still names it */
+  if (off) return { associate: true, standDown: off, unit: unitOn(book, owner, opts.rid), error: "This associate stood down on " + off + ", with their first written-off sale, and earns no more reward." };
   const walk = E.rewardWalk(book, owner);
   if (!walk || walk.error || walk.step == null) return { associate: true, error: (walk && walk.error) || "This book states no step." };
   const two = (n) => +(+n).toFixed(2);
   const out = { associate: true, departed: !!acc.departed, times: walk.times, rate: walk.rate, step: walk.step, progress: walk.progress, next: walk.next,
     given: walk.given, net: two(Math.max(0, walk.rate - walk.given)), order: null, unit: null, r3: r3Weeks(book, owner, walk) };
   const row = opts.rid ? (book.sales || []).find((s) => s && s.rid === opts.rid) : null;
-  const unit = row && row.rid ? (book.sales || []).find((s) => s && s.rewardOf && s.rewardOf === row.rid && !s.cancelled && E.ownerCode(s.customer) === owner) : null;
-  if (unit) out.unit = { rid: unit.rid, cost: two(unit.cost), given: two(+unit.given || 0), net: two(Math.max(0, +unit.cost - (+unit.given || 0))), delivered: +unit.deliveredQty > 0.009 };
+  out.unit = row && row.rid ? unitOn(book, owner, row.rid) : null;
   const qty = row ? +row.qty : +opts.qty, goods = row ? E.txGoods(row) : +opts.goods;
   if (!(qty > 0) || !Number.isFinite(goods) || (row && (row.product || "salt") !== "salt")) return out;
   const paid = !!row && E.txDates(row).fullPaid;

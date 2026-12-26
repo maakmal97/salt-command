@@ -2653,7 +2653,8 @@ const RUN_WAITING = ["queued", "pending", "waiting", "requested"];
    nothing. Past STUCK_MIN it is asked for its jobs (whether GitHub shows a
    run whose chain waits on the lock as queued is unverified), and only a run with no chain job at all is passed over; a chain job waiting still covers. */
 const STUCK_MIN = 10;
-const runStuck = (run, now) => run.status === "queued" && Number.isFinite(Date.parse(run.created_at)) && now - Date.parse(run.created_at) > STUCK_MIN * 60000;
+/* the age is the latest attempt's (run_started_at, reset by a re-run), as the export's neverStarted reads it, so a re-run just queued still covers */
+const runStuck = (run, now) => { const from = Date.parse(run.run_started_at || run.created_at); return run.status === "queued" && Number.isFinite(from) && now - from > STUCK_MIN * 60000; };
 async function cloudCommitWaiting(env, now = Date.now()) {
   const said = (why) => { console.log("publish: the runs did not read: " + why); return null; };
   try {

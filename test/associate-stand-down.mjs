@@ -6,11 +6,14 @@
  *      it off, not by a later one
  *   A2 their reward earns nothing from that day, by the day a row is paid in full; what they earned before stands, and they are still read
  *      as an associate, so nothing is counted again on the customer rule; Accept promises them no unit and his reading says they stood down
+ *   A2c a unit raised on an order of theirs before that day is still named by the reading, since the fold still hands it over
  *   A3 a referee's first-week order dated from that day counts for nobody
- *   A4 the Desk: off the bench and its credit cap and off the network card, still off the customer reward table; a lifted ban stays on
+ *   A4 the Desk: off the bench and its credit cap and off the network card, still off the customer reward table unless they stood down holding reward, which
+ *      is said there at the figure it froze at; a lifted ban stays on
  *   A5 Salt Admin: off the associates card and its picker, and no customer is brought in by them
  *   A6 the drafter: a resale dated from that day naming them, or booked to their resale account, is refused, one dated before is drafted, and a
  *      Correction cannot newly credit them on a row dated from it, while a row that already did stays correctable
+ *   A6e a write-off dated on or before the day a reward was earned says which units it undoes; dated after, with none, or behind an earlier write-off, nothing
  *   A7 the fold files no first week for a customer they bring in, and the registration stands */
 import { pathToFileURL } from "node:url";
 import { join, resolve, dirname } from "node:path";
@@ -58,6 +61,11 @@ export async function run({ ok }) {
   ok(crossOff.cross === false && crossOn.cross === true && readOff.associate === true && readOff.standDown === "2026-11-18" && /stood down on 2026-11-18/.test(readOff.error || "") && !readOff.order,
     "A2b Accept promises a stood-down associate no unit, where it would one who is not, and his reading says they stood down rather than drawing a meter: "
       + J([crossOff, crossOn.cross, readOff]));
+  const unit = { rid: "s190", customer: "AX9-OFF", product: "salt", date: "2026-11-02", qty: 1, total: 0, cost: 50, given: 12, rebate: true, goodwill: true, rewardOf: "s101", deliveredQty: 0 };
+  const withUnit = book([paid("s101", "AX9-OFF", "2026-11-02"), unit, paid("s103", "AX9-OFF", "2026-11-10"), down]);
+  const u1 = ST.rewardReading(withUnit, "AX9-OFF", { rid: "s101" }), u2 = ST.rewardReading(withUnit, "AX9-OFF", { rid: "s103" });
+  ok(u1.standDown === "2026-11-18" && J(u1.unit) === J({ rid: "s190", cost: 50, given: 12, net: 38, delivered: false }) && u2.standDown === "2026-11-18" && u2.unit === null,
+    "A2c a stood-down associate's unit raised before the day is still named on its own order, and on no other: " + J([u1.unit, u2.unit]));
 
   /* A3 */
   const intro = { by: "AX9-OFF", customer: "CR9-REF", since: "2026-11-14", days: 7, note: "R3 by join link" };
@@ -78,9 +86,15 @@ export async function run({ ok }) {
     try {
       queue = []; applyOverlay(); PROD = "salt"; recompute();
       const ids = associateIds();
-      return { ids, all: associateIds(true), net: networkStats().map((r) => r.id), cust: customerRewards().map((r) => r.id),
+      REWARD_OPEN["AX9-OFF"] = { earned: 2, share: 0, upTo: "s99999", on: "2026-10-20" }; recompute();
+      const held = customerRewards().filter((r) => r.id === "AX9-OFF").map((r) => [r.earned, r.taken, r.free, r.stood]);
+      const phone = PH.rewards().h, tab = tabConcentration();
+      REWARD_OPEN["AX9-OFF"] = { earned: 0, share: 0, upTo: "s99999", on: "2026-10-20" }; recompute();
+      const none = customerRewards().some((r) => r.id === "AX9-OFF");
+      delete REWARD_OPEN["AX9-OFF"]; recompute();
+      return { held, none, phone: /AX9-OFF[\s\S]{0,400}stood down/.test(phone), tab: /AX9-OFF[\s\S]{0,400}>stood down</.test(tab), ids, all: associateIds(true), net: networkStats().map((r) => r.id), cust: customerRewards().map((r) => r.id),
         capOff: capForParty("AX9-OFF", "salt"), capOn: capForParty("AX9-ON", "salt"), retail: creditCapFor("salt", "retail"), assoc: creditCapFor("salt", "associate") };
-    } finally { BASE_SALES.length = n0; associates.length = a0; applyOverlay(); PROD = prod0; recompute(); }
+    } finally { BASE_SALES.length = n0; associates.length = a0; delete REWARD_OPEN["AX9-OFF"]; applyOverlay(); PROD = prod0; recompute(); }
   }
   const v = JSON.parse(w.eval("JSON.stringify((" + probe.toString() + ")())"));
   try { w.close(); } catch (e) { /* best effort */ }
@@ -90,6 +104,9 @@ export async function run({ ok }) {
       + J({ ids: v.ids, net: v.net, caps: [v.capOff, v.capOn, v.retail, v.assoc] }));
   ok(!v.cust.includes("AX9-OFF") && !v.cust.includes("AX9-ON"),
     "A4 and the customer reward table still reads them as an associate, so their buying is never counted again on the customer rule: " + J(v.cust));
+
+  ok(J(v.held) === J([[2, 0, 2, true]]) && v.none === false && v.phone && v.tab,
+    "A4b one who stood down holding reward is on the customer reward table at the figure it froze at, said as stood down on the Desk and its phone page, and with nothing held is on none: " + J([v.held, v.none, v.phone, v.tab]));
 
   /* A5 */
   const MI = await import("../src/maker-inputs.js"), { pricingFromBook } = await import("../engine/book-inputs.mjs");
@@ -146,6 +163,17 @@ export async function run({ ok }) {
   ok(/AX9-OFF stood down as an associate on 2026-08-15/.test(viaOther.skip || "") && said(r3to2) && said(r3toAcct),
     "A6d a standing associate named beside it does not hide a stood-down one's resale account, and an R3 row of theirs cannot be moved into their account: "
       + J([viaOther.skip, r3to2.errs, r3toAcct.errs]));
+
+  /* A6e */
+  const paidRow = (rid, customer, date) => ({ rid, customer, product: "salt", date, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: date });
+  const owing = (rid, customer) => ({ rid, customer, product: "salt", date: "2026-08-01", qty: 1, total: 100, cash: 0, deliveredQty: 1, deliveredOn: "2026-08-01" });
+  const rbook = (more) => Object.assign({}, dbook, { sales: [paidRow("s060", "AX9-ON", "2026-08-10"),
+    { rid: "s061", customer: "AX9-ON", product: "salt", date: "2026-08-10", qty: 1, total: 0, rebate: true, rewardOf: "s060", deliveredQty: 0 }, owing("s062", "AX9-ON"), owing("s063", "CC9-OKR")].concat(more || []) });
+  const write = (rid, date, b) => { const r = draftRow({ at: "2026-08-20T01:00:00.000Z", payload: { mode: "amend", rid, orderKey: rid, kind: "Correction", date, fields: { defaulted: true } } }, b || rbook());
+    return r.skip ? "SKIP " + r.skip : (r.flags || []).filter((f) => /undoes the reward/.test(f)).join(" "); };
+  const said6e = [write("s062", "2026-08-10"), write("s062", "2026-08-11"), write("s063", "2026-08-10"), write("s062", "2026-08-09", rbook([off("s064", "AX9-ON", "2026-08-02", "2026-08-05")]))];
+  ok(said6e[0] === "Dated 2026-08-10, this write-off undoes the reward unit AX9-ON earned from that day (s061): date it the day you write it off to keep it." && said6e[1] === "" && said6e[2] === "" && said6e[3] === "",
+    "A6e a write-off dated on the day a reward was earned names the unit it undoes, and one dated after it, of a party with none, or behind an earlier write-off says nothing: " + J(said6e));
 
   /* A7: the fold, on the frozen book */
   const ENG = await import("../engine/apply.mjs");
