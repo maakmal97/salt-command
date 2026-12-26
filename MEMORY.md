@@ -118,7 +118,7 @@ The Desk, keyed by `X-Salt-Key` unless it says otherwise:
 | `GET /threads`, `POST /threads/<username>`, `GET /slips/<username>/<id>` | The conversations; a slip, as ciphertext |
 | `GET\|POST /vault`, `GET\|POST /vault/addr`, `GET /vault/key`, `POST /geo/expand` | Names, places and the slip key, sealed (only `seed-vault.mjs --slip-key` writes the key); a map link read |
 | `GET\|POST /hush`, `GET /expected`, `GET /targets` | The tips he snoozed or dismissed; the restock day (set on Salt Admin alone); the targets |
-| `GET /stmt/rev` | The Counter alone, by `X-Stmt-Desk` with `STMT_DESK_KEY`; naming an account (`X-Stmt-User`) it answers with that account's sealed statement, when the road says so |
+| `GET /stmt/rev` | The Counter alone, by `STMT_DESK_KEY` (`stmt/wire.js`); naming an account it answers with that account's sealed statement, when the road says so |
 | `GET /book/statements?at=` | Every account's statement sealed as the Desk builds it, for the comparison after each publish, under `SALT_BOOK_KEY` |
 
 The statements Worker:

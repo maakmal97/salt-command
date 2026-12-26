@@ -51935,6 +51935,11 @@ await (async () => {
   await (await import("./bulk-read-reason.mjs")).run({ ok });
 })();
 
+section("No secret under a header Cloudflare's logs show: the names, the two slots of the desk key, the live socket's word, and the key replaced with nothing refused");
+await (async () => {
+  await (await import("./logs-hide-secrets.mjs")).run({ ok });
+})();
+
 section("A statement sealed as it is read: one set of rules, the keys, the road, a tap on it at once, never a wrong none, the old road for anything else, the poll, the comparison and the switch");
 await (async () => {
   await (await import("./stmt-on-read.mjs")).run({ ok });

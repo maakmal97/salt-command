@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1728",
+  "app": "v3.3.2",
+  "d": "27 Dec 2026",
+  "t": "PRIVATE KEYS KEPT OUT OF THE LOGS, FIRST HALF",
+  "n": [
+   "<b>The key Salt Counter and the Desk share, and customers' sign-in tokens, stood in clear in the Cloudflare logs.</b> Only someone signed in to the Cloudflare account could read them. This version teaches both apps the new names they will travel under, which Cloudflare hides.",
+   "The next version starts using them, and then the shared key is replaced. Nobody is signed out."
+  ]
+ },
+ {
   "v": "v1727",
   "app": "v3.3.1",
   "d": "27 Dec 2026",

@@ -24,7 +24,7 @@ import { EN, fill } from "./words.js";
 import { AT_VERSION } from "./version.js";
 import { AMB_TOKENS, AMB_MAINT_CSS, AMB_THEME } from "./statement-css.js";
 
-export const MACHINE = { paths: ["/all"], prefixes: ["/all/"], headers: ["x-stmt-desk", "x-counter-maker-key"] };
+export const MACHINE = { paths: ["/all"], prefixes: ["/all/"], headers: ["x-stmt-desk-key", "x-stmt-desk", "x-counter-maker-key"] };
 const esc = (s) => s.replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const CSS = (AMB_TOKENS + AMB_MAINT_CSS).replace(/\/\*[\s\S]*?\*\//g, "");
 /* one Ambient page at rest, its title, heading and sentence, and where it is given one a link that

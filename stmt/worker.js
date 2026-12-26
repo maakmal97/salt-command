@@ -75,7 +75,8 @@ export { OrderBook } from "./orderbook.js";
 import { readPoints, resolvePoint } from "./points.js";
 import { booksOff } from "./books.js";
 import { sendReminders } from "./remind.js";
-import { mintSession, dropSession, sessionUser, sessionOfToken, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, orderParity, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
+import { deskHeaders, deskKeyOk as deskOk, sessionToken } from "./wire.js";
+import { mintSession, dropSession, sessionUser, sessionOfToken, sessionOfSocket, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, orderParity, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
   threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell, turnedOrders, doorPing } from "./orders.js";
 
 const UKEY = (u) => "u:" + u;
@@ -294,7 +295,7 @@ async function handleAdminEnter(request, env) {
   if (!/^application\/json\b/i.test(String(request.headers.get("content-type") || ""))) return refused();
   const u = await sessionUser(request, env);
   if (!u) return json(Object.assign({ ok: false }, refusal("signinAdmin")), 401);
-  const session = await sessKey(request.headers.get("X-Stmt-Session"));
+  const session = await sessKey(sessionToken(request));
   const sessionRecord = await env.STMT.get(session, "json");
   /* the password, or a passkey (whose open the Worker checked for the face, the finger or the passcode); never a remembered phone, a link or a hand-over */
   if (!sessionRecord || sessionRecord.u !== u || (sessionRecord.how !== "password" && sessionRecord.how !== "passkey"))
@@ -631,7 +632,7 @@ async function handleCustomer(request, env, p, m, ctx) {
   if (p === "/devices" || p === "/devices/signout") {
     if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
     const b = (await readJson(request)) || {};
-    const here = [await sessKey(String(request.headers.get("X-Stmt-Session") || ""))];
+    const here = [await sessKey(sessionToken(request))];
     if (typeof b.token === "string" && REM_RE.test(b.token)) here.push(await remKey(b.token));
     /* Step 6: and the passkey this phone opens with, so signing the others out spares it */
     if (typeof b.passkey === "string" && PK_ID_RE.test(b.passkey)) here.push(await pkKey(b.passkey));
@@ -681,7 +682,7 @@ async function handleCustomer(request, env, p, m, ctx) {
     const id = await endpointId(ep), keys = pushKeys(b.keys);   /* S12 12.1: kept, so a wake can carry its kind */
     /* S9 fix: and the device it came from, the session and the remembered phone holding it, so signing that one device
        out stops its alerts too (endDevice); a phone signed out stops waking */
-    const sess = await sessKey(String(request.headers.get("X-Stmt-Session") || ""));
+    const sess = await sessKey(sessionToken(request));
     const ph = (await pointersOf(env, u)).find((x) => opened(x).includes(sess));
     await env.STMT.put("push:" + u + ":" + id, JSON.stringify(Object.assign({ endpoint: ep, at: new Date().toISOString(), sess },
       ph ? { dev: ph.key } : {}, keys ? { keys } : {})));
@@ -706,7 +707,7 @@ async function handleCustomer(request, env, p, m, ctx) {
     const key = await remKey(tok), now = new Date().toISOString();
     /* S3 3.2: the pointer first, so a phone is never remembered where it cannot be found again. S9 9.4: naming the device
        and the session it was kept on, so the phone is listed once */
-    const d = deviceOf(request.headers.get("user-agent")), stok = String(request.headers.get("X-Stmt-Session") || "");
+    const d = deviceOf(request.headers.get("user-agent")), stok = sessionToken(request);
     await pointAt(env, u, key, Object.assign({ how: "remember", at: now, last: now, label: d.label, kind: d.kind },
       stok ? { sess: await sessKey(stok) } : {}), REM_TTL);
     await env.STMT.put(key, JSON.stringify({ u, wrap, at: now }), { expirationTtl: REM_TTL });
@@ -763,11 +764,11 @@ async function handleCustomer(request, env, p, m, ctx) {
 async function logOut(request, env, m, su) {
   if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
   const b = await readJson(request);
-  await dropSession(env, String(request.headers.get("X-Stmt-Session") || ""));
+  await dropSession(env, sessionToken(request));
   const tok = b && typeof b.token === "string" && REM_RE.test(b.token) ? b.token : null;
   const { key, rec, raw } = tok ? await readRem(env, tok) : {};
   if (rec && (!su || rec.u === su)) { await env.STMT.delete(key); if (raw) await env.STMT.delete(raw); await unpoint(env, rec.u, key); }
-  const stok = String(request.headers.get("X-Stmt-Session") || "");
+  const stok = sessionToken(request);
   if (su && stok) await unpoint(env, su, await sessKey(stok));
   const u = su || (rec && rec.u) || "";
   /* Log out closes Salt Admin on every browser of the account at once (stmt/admins.js) */
@@ -784,7 +785,8 @@ async function logOut(request, env, m, su) {
    An open page holds one WebSocket to the order book, which tells it WHAT KIND of thing moved (stmt/orderbook.js); the page then reads what it
    always read, and its poll stays as the net. With no order book bound the two socket routes answer 404, and the poll stays. A WebSocket skips CORS, so the
    cross-site check is the Origin, which must be this site's own. THE CUSTOMER'S PROOF IS AT THE HANDSHAKE: the page offers the subprotocols
-   ["stmt", <session>], the Worker reads that session as every route does (sessionOfToken), and the object is given only the username. The
+   ["stmt", <the session's word>], a proof and not the token, since Cloudflare's logs keep that header in clear (sessionOfSocket, stmt/orders.js); a page
+   open since before offers the token itself and is read as it was. The object is given only the username. The
    owner's is past Access, as every /all road. Each answers with the object's own 101 (the subprotocol echoed). */
 const plain = (text, status) => new Response(text, { status, headers: Object.assign({ "content-type": "text/plain; charset=utf-8" }, HEADERS) });
 function liveGate(request, url) {
@@ -798,7 +800,7 @@ async function handleLive(request, env, url) {
   if (no) return no;
   if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
   const asked = String(request.headers.get("Sec-WebSocket-Protocol") || "").split(",").map((x) => x.trim());
-  const u = asked[0] === "stmt" && asked.length === 2 ? await sessionOfToken(env, asked[1]) : "";
+  const u = asked[0] === "stmt" && asked.length === 2 ? await (asked[1].startsWith("s.") ? sessionOfSocket : sessionOfToken)(env, asked[1]) : "";
   if (!u) return plain("Sign in again.", 401);
   return liveConnect(env, request, "c", u);
 }
@@ -902,7 +904,7 @@ async function handlePasskey(request, env, p, m, u) {
     /* one credential id names one key pair, so a save under an id this account already keeps
        never puts another key in its record (only the owner's own passkey opens Salt Admin's names, checked against this record) */
     if (was && (was.spki !== b.spki || was.alg !== b.alg)) return refuse(refusal("pkNot"));
-    const d = deviceOf(request.headers.get("user-agent")), stok = String(request.headers.get("X-Stmt-Session") || "");
+    const d = deviceOf(request.headers.get("user-agent")), stok = sessionToken(request);
     /* the pointer first, as a remembered phone's, so a passkey is never filed where the account cannot find it again */
     await pointAt(env, u, key, Object.assign({ how: "passkey", cid: id, at: now, last: now, label: d.label, kind: d.kind },
       stok ? { sess: await sessKey(stok) } : {}), PK_TTL);
@@ -1105,13 +1107,9 @@ async function handleHandover(request, env, p, m) {
 }
 
 /* Desk side, on the shared key STMT_DESK_KEY, which the ledger's Worker holds as a secret and sends
- * as X-Stmt-Desk over a service binding. It is a key, not a session: it names no customer and opens
+ * over a service binding (stmt/wire.js, deskOk here). It is a key, not a session: it names no customer and opens
  * no statement, and this Worker still cannot read a single sealed document with it. Unset, the
  * routes refuse everything, so an undeployed setup fails closed. */
-function deskOk(request, env) {
-  const want = String(env.STMT_DESK_KEY || "");
-  return !!want && ctEq(String(request.headers.get("X-Stmt-Desk") || ""), want);
-}
 const BUILD_ID_RE = /^[0-9a-f]{16}(?:\.\d+)?$/;   /* S5f-4: the Desk's build id, and with the Book as the source its revision after a dot */
 export const OWNER_WAKE_MS_MAX = 60000;   /* One Object M3: the longest deadline a ring over the binding may name (below, /desk/owner-wake) */
 /* every answer that opens or re-reads an account spreads this, so the books he has turned off travel with the live
@@ -1138,9 +1136,8 @@ function askRoom(u, now = Date.now()) {
 const klDayOf = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? new Date(t + 8 * 3600000).toISOString().slice(0, 10) : ""; };
 async function askDesk(env, u, head) {
   const ask = async (headers, ms) => {
-    const response = await env.DESK.fetch(new Request("https://salt-command/stmt/rev", Object.assign({
-      headers: Object.assign({ "X-Stmt-Desk": env.STMT_DESK_KEY }, headers)
-    }, ms ? { signal: AbortSignal.timeout(ms) } : {})));
+    const response = await env.DESK.fetch(new Request("https://salt-command/stmt/rev", Object.assign({ headers },
+      ms ? { signal: AbortSignal.timeout(ms) } : {})));
     if (!response.ok) throw new Error("revision endpoint returned " + response.status);
     const revision = await response.json();
     if (!revision || revision.ok !== true || typeof revision.id !== "string" || !BUILD_ID_RE.test(revision.id)) {
@@ -1150,10 +1147,10 @@ async function askDesk(env, u, head) {
   };
   /* the document, then the stamp and the day alone (what the publish's copy is held to on the cloud road), then the build id as any page's */
   if (u) for (const [stamp, ms] of head ? [[true, LIVE_ASK_MS]] : [[false, LIVE_ASK_MS], [true, HEAD_ASK_MS]]) {
-    try { return await ask(Object.assign({ "X-Stmt-User": u }, stamp ? { "X-Stmt-Head": "1" } : {}), ms); }
+    try { return await ask(Object.assign(deskHeaders(env, u), stamp ? { "X-Stmt-Head": "1" } : {}), ms); }
     catch (e) { console.error("The Desk did not answer for the account; asking for less."); }
   }
-  return ask({}, 0);
+  return ask(deskHeaders(env), 0);
 }
 async function liveVerdict(env, u, acct, request, head) {
   const live = acct && acct.live || null;
@@ -2303,7 +2300,7 @@ const worker = {
       if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
       /* a test account, asking on its session, sees the fixture's notice while he has none of his own set */
       const bull = await readBulletin(env);
-      if (!bull.lines.length && env.STMT && request.headers.get("X-Stmt-Session")) {
+      if (!bull.lines.length && env.STMT && sessionToken(request)) {
         const ex = await exampleBulletin(env, await sessionUser(request, env));
         if (ex && Array.isArray(ex.lines)) bull.lines = ex.lines.filter((l) => typeof l === "string");
       }

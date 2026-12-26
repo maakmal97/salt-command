@@ -61,7 +61,8 @@
  */
 import { PAY_ACCOUNTS } from "./pay.js";
 import { wakeCustomer } from "./push.js";
-import { sessKey } from "./signin.js";
+import { idOf, liveProof, sessKey } from "./signin.js";
+import { sessionToken } from "./wire.js";
 import { refusal, clip } from "./words.js";
 import { SLIP_ID_RE } from "./slip.js";
 import { accountRecord } from "./testfix.js";
@@ -361,7 +362,7 @@ export async function dropSession(env, token) {
 
 export async function mintSession(env, u, how) {
   const tok = b64url(crypto.getRandomValues(new Uint8Array(24)));
-  await env.STMT.put(await sessKey(tok), JSON.stringify({ u, how, at: new Date().toISOString() }), { expirationTtl: SESSION_TTL });
+  await env.STMT.put(await sessKey(tok), JSON.stringify({ u, how, at: new Date().toISOString(), live: await idOf(await liveProof(tok)) }), { expirationTtl: SESSION_TTL });
   return tok;
 }
 
@@ -374,7 +375,18 @@ export async function sessionOfToken(env, token) {
 }
 /** The username a request's session names, or "". */
 export async function sessionUser(request, env) {
-  return sessionOfToken(env, request.headers.get("X-Stmt-Session"));
+  return sessionOfToken(env, sessionToken(request));
+}
+/** The username the live socket's own word names, or "". A socket's one header for a proof is its subprotocol, which Cloudflare's logs keep in clear, so the page
+ *  sends no token there: the token's hash, which finds the session, and a second hash only its holder can make, whose own hash the session keeps. Read out of a
+ *  log the word opens a socket while its session lives, fifteen minutes, and a socket says what kind of thing moved and nothing else, for fifteen more at most, as
+ *  every socket always could; read out of the store it opens nothing. */
+export const SOCKET_WORD = /^s[.]([0-9a-f]{64})[.]([0-9a-f]{64})$/;
+export async function sessionOfSocket(env, word) {
+  const m = SOCKET_WORD.exec(String(word || ""));
+  if (!m) return "";
+  const s = await env.STMT.get("sess:" + m[1], "json");
+  return s && typeof s.u === "string" && typeof s.live === "string" && s.live === await idOf(m[2]) ? s.u : "";
 }
 
 /* SPEED WAVE 2 L2, THE LIVE SOCKET'S TWO ROADS INTO THE BOOK. The Worker has proved who is asking (a session at the

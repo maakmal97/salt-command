@@ -60,6 +60,7 @@ import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
 import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
 import { orderTableHashes } from "./backup.js";
+import { deskHeaders } from "../stmt/wire.js";
 export const BOOK_NAME = "book";
 export const PITR_NAME = "book-pitr-test";
 /* a THIRD object of this class holds the Desk's live sockets and nothing else (see the header's last paragraph) */
@@ -510,7 +511,7 @@ export class Book {
     let timer = null;
     const late = new Promise((res) => { timer = setTimeout(() => res({ ok: false, error: "the Counter did not answer in time", devices: 0, sent: 0, failed: 0 }), (ms || RING_CAP_MS) + RING_GRACE_MS); });
     const asked = env.STMT_SITE.fetch("https://stmt/desk/owner-wake", { method: "POST",
-      headers: { "X-Stmt-Desk": env.STMT_DESK_KEY, "content-type": "application/json" }, body: JSON.stringify(Object.assign({}, payload, ms ? { ms } : {})) })
+      headers: Object.assign(deskHeaders(env), { "content-type": "application/json" }), body: JSON.stringify(Object.assign({}, payload, ms ? { ms } : {})) })
       .then((r) => r.json());
     const done = () => clearTimeout(timer);
     asked.then(done, done);

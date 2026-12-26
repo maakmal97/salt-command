@@ -10,7 +10,7 @@
  *      (tools/vapid.mjs) is a different pair on purpose: a subscription is bound to the key it was
  *      made with, and the two sites must not be able to wake each other's phones.
  *
- * RUN IT ONCE. Running it again mints a NEW desk key (harmless: both sides move together) and a
+ * RUN IT ONCE (a desk key is replaced by tools/desk-key.mjs, with nothing refused meanwhile). Running it again mints a NEW desk key and a
  * NEW push pair (not harmless: every customer already subscribed goes silent until he taps
  * Notify me again). It refuses the second half if the site already holds a push key, unless
  * --force. Then commit wrangler.stmt.jsonc and push: the deploy carries the public key.

@@ -331,7 +331,7 @@
   Goods with its price and reads the figures again, sends nothing, and says the order then reads under their price (no loyalty unit, given on an associate's reward).
   Shop > Market says the price test under the day's move. **Shop > Calendar**: his marks `{id, name, from, to}`, Counter KV `calendar` (`stmt/calendar.js`, 60
   at most, a name of 2 to 30 characters, real days within a year of today, the last on or after the first), through `GET|POST /all/maker/calendar` (`{add}` or
-  `{remove}`), standing at once with no Approve since a mark prices nothing; the Desk reads it by the Counter's `/desk/calendar` (`X-Stmt-Desk`), `calendarRelay`
+  `{remove}`), standing at once with no Approve since a mark prices nothing; the Desk reads it by the Counter's `/desk/calendar` (the desk key), `calendarRelay`
   and the keyed `GET /calendar`; the Act road takes `shop/calendar`.
  **Their %** (`TIER_OF[code][book]`: -1 to +1 on salt's band since 10 Nov 2026, -0.3 to +0.3 on a stated board since his decision of 21 Oct 2026,
   `liftRange`, held until he changes it; `cardQuote` reads it through `driftOf`). It is the move on the Median Price, a negative one a discount, applied inside the walk, and nought is the Median Price. **Everyone
@@ -1127,6 +1127,7 @@ shown at all when a line was.
 | `src/statement.js` | The ONE set of rules a customer's live statement is made by: `tools/make_statements.mjs` and the Desk's Worker (`src/stmt-live.js`) both call it with (book, rules, drawing). It reads no file and no store, nor a clock where a moment is handed in |
 | `engine/stmt-seal.mjs` | The ONE seal and opener of a statement sealed to an account's public key; the Desk seals, the page opens |
 | `stmt/stmt-seal.js` | GENERATED from `engine/stmt-seal.mjs` by `tools/sealsite.mjs --sync`; never edit it |
+| `stmt/wire.js` | The headers a secret travels in, read and sent here alone: the desk key, a session and the account the Counter asks about. Cloudflare's logs hide a value by its header's name, so each name holds key, token or auth; `test/logs-hide-secrets.mjs` refuses one that does not |
 | `stmt/marks.js` | The product marks as markup, imported by the page and copied to `src/ob/marks.js` by `tools/ordersync.mjs`, so the Desk draws the same marks |
 | `stmt/send.js` | The one copy of the words a customer is sent; the sign-in message is English only |
 | `stmt/testsurface.js` | The shell; the views are `landingPage`, never a copy |

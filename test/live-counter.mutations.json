@@ -26,13 +26,13 @@
  {
   "name": "a session the store lacks is taken",
   "file": "stmt/worker.js",
-  "find": "const u = asked[0] === \"stmt\" && asked.length === 2 ? await sessionOfToken(env, asked[1]) : \"\";",
+  "find": "const u = asked[0] === \"stmt\" && asked.length === 2 ? await (asked[1].startsWith(\"s.\") ? sessionOfSocket : sessionOfToken)(env, asked[1]) : \"\";",
   "replace": "const u = asked[0] === \"stmt\" && asked.length === 2 ? asked[1] : \"\";"
  },
  {
   "name": "any first subprotocol is taken",
   "file": "stmt/worker.js",
-  "find": "const u = asked[0] === \"stmt\" && asked.length === 2 ? await sessionOfToken(env, asked[1]) : \"\";",
+  "find": "const u = asked[0] === \"stmt\" && asked.length === 2 ? await (asked[1].startsWith(\"s.\") ? sessionOfSocket : sessionOfToken)(env, asked[1]) : \"\";",
   "replace": "const u = asked.length === 2 ? await sessionOfToken(env, asked[1]) : \"\";"
  },
  {

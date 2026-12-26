@@ -18,6 +18,7 @@
  * The primitives, the table list and the dump's checks are engine/backup-open.mjs, one copy that this file seals with, the
  * laptop's tool opens with and Salt Admin carries to open a copy on the phone; this file imports that and nothing else. */
 import BACKUP_OPEN from "../engine/backup-open.mjs";
+import { deskHeaders } from "../stmt/wire.js";
 export const { BACKUP_TABLES, backupSeal, backupOpen, ORDEREXPORT_FRESH_MS, ORDEREXPORT_CORE, orderDumpFault, orderTableHashes } = BACKUP_OPEN;
 const { jwkPub } = BACKUP_OPEN;
 export const BACKUP_CRON = "30 18 * * *";            /* 02:30 in Kuala Lumpur, the quietest hour */
@@ -208,7 +209,7 @@ export async function runOrderExport(env, now = new Date(), clock = Date.now) {
   try {
     const pub = publicKeyOf(env), t0 = Date.now();
     let r;
-    try { r = await env.STMT_SITE.fetch("https://stmt/desk/orders/dump", { method: "POST", headers: { "X-Stmt-Desk": env.STMT_DESK_KEY } }); }
+    try { r = await env.STMT_SITE.fetch("https://stmt/desk/orders/dump", { method: "POST", headers: deskHeaders(env) }); }
     catch (e) { throw new Error("the Counter did not answer"); }
     if (r.status !== 200) { try { if (r.body) await r.body.cancel(); } catch (e) { /* nothing to read */ } throw new Error("the Counter answered http " + r.status); }
     const text = new TextDecoder().decode(await readCapped(r, ORDEREXPORT_CAP)), ms = Date.now() - t0;

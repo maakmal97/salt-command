@@ -17,7 +17,7 @@
  {"name": "R3 shadow builds nothing", "file": "src/worker.js", "find": "if (asked && !head && road.mode === \"shadow\"", "replace": "if (asked && head && road.mode === \"shadow\""},
  {"name": "R3 shadow serves", "file": "src/stmt-live.js", "find": "road.mode === \"cloud\" && (!road.only", "replace": "road.mode !== \"kv\" && (!road.only"},
  {"name": "R3 a poll is handed the document", "file": "src/worker.js", "find": "if (served && !head) {", "replace": "if (served) {"},
- {"name": "R3 the desk key is not asked for", "file": "src/worker.js", "find": "if (!secretMatches(String(request.headers.get(\"X-Stmt-Desk\") || \"\"), key))\n    return json({ ok: false, error: \"desk key required\" }, 401);", "replace": ""},
+ {"name": "R3 the desk key is not asked for", "file": "src/worker.js", "find": "  if (!deskKeyOk(request, env)) return json({ ok: false, error: \"desk key required\" }, 401);", "replace": ""},
  {"name": "R3 the stamp is another read's", "file": "src/worker.js", "find": "return json({ ok: true, id: rev.id + \".\" + a.rev, road: \"cloud\"", "replace": "return json({ ok: true, id: rev.id + \".\" + (a.rev + 1), road: \"cloud\""},
  {"name": "R4 the base is read, not the view", "file": "src/worker.js", "find": "a = await liveOf(env, (path) => fromBook(env.SALT_LEDGER, path), u, rev.id, now).catch(", "replace": "a = await liveOf(env, (path) => fromBook(env.SALT_LEDGER, path + \"&base=1\"), u, rev.id, now).catch("},
  {"name": "R5 a code off the roster reads none", "file": "src/stmt-live.js", "find": "  if (!Array.isArray(book.roster) || !book.roster.includes(code)) return { refuse: \"not on the roster\" };\n", "replace": ""},
