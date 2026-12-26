@@ -58,7 +58,7 @@ import { sortBook } from "../engine/sort.mjs";
 import { engineFrom } from "../engine/wasm.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
-import { OrderBook, ORDER_TABLES, DUMP_KIND } from "./ob/orderbook.js";
+import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
 import { orderTableHashes } from "./backup.js";
 export const BOOK_NAME = "book";
 export const PITR_NAME = "book-pitr-test";
@@ -581,6 +581,13 @@ export class Book {
       this.state.storage.transactionSync(() => {
         for (const t of dump.tables) {
           sql.exec('DELETE FROM "' + t.name + '"');
+          /* a table made here by an earlier build's words is made again by this one's, so a copy is held to the Counter's to the letter: the
+             statement is the copy's own, never the dump's */
+          const made = sql.exec("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", t.name).toArray()[0].sql;
+          if (made !== ORDER_TABLE_SQL[t.name].replace("CREATE TABLE IF NOT EXISTS ", "CREATE TABLE ")) {
+            sql.exec('DROP TABLE "' + t.name + '"');
+            sql.exec(ORDER_TABLE_SQL[t.name]);
+          }
           const put = 'INSERT INTO "' + t.name + '" (' + t.cols.map((c) => '"' + c + '"').join(", ") + ") VALUES (" + t.cols.map(() => "?").join(", ") + ")";
           for (const r of t.rows) sql.exec(put, ...r);
           counts[t.name] = t.rows.length;

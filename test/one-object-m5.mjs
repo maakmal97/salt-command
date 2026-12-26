@@ -298,6 +298,26 @@ export async function run({ ok, KV }) {
       "M5d a table made at the Counter by other words is said so, its rows equal: " + J({ differs: rec2.differs, error: rec2.error }));
   }
   {
+    /* THE LIVE FAULT of 23 to 26 Dec 2026: the Book's fixture_thread was made by an earlier build's words, a space short of the Counter's, so
+       every night differed there with every row equal. The restore makes that table again by this build's words and the night is equal; every
+       other table stands as it was made, ev's count with it; and the words are the live Counter's own */
+    const LIVE = "CREATE TABLE fixture_thread (u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)";
+    const site = siteOf(), d = deskOf(), road = roadTo(site);
+    d.obj(BOOK_NAME).orders();
+    const db = d.states[BOOK_NAME].db, wordsOf = (x, t) => x.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(t).sql;
+    const pages = () => J(db.prepare("SELECT name, rootpage FROM sqlite_master WHERE type = 'table' AND name NOT IN ('fixture_thread') ORDER BY name").all());
+    db.exec("DROP TABLE fixture_thread");
+    db.exec(LIVE.replace("fixture_thread (u", "fixture_thread(u"));
+    db.exec("INSERT INTO ev (seq, eid, u, oid, kind, at, body) VALUES (9000, 'zq-old', 'zq', 'zq', 'zq', 'zq', '{}')");
+    const old = wordsOf(db, "fixture_thread"), stood = pages();
+    const rec = await night(d, road);
+    ok(old !== LIVE && rec.equal === true && rec.tries === 1 && !rec.differs && wordsOf(db, "fixture_thread") === LIVE && wordsOf(site.db, "fixture_thread") === LIVE,
+      "M5d a Book table made by an earlier build's words is made again by the restore, and the night is equal: " + J({ equal: rec.equal, differs: rec.differs, book: wordsOf(db, "fixture_thread") }));
+    ok(pages() === stood && db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'ev'").get().seq === 9000,
+      "M5d and only that table: every other stands where it was made, and ev's count is not put back");
+    ok(snapshot(db, TABLES) === snapshot(site.db, TABLES), "M5d with the Counter's rows in every table of the copy");
+  }
+  {
     const site = siteOf(), d = deskOf(), road = roadTo(site, () => { throw new Error("zq down"); });
     const rec = await night(d, road);
     ok(rec.equal === false && rec.tries === 3 && /did not answer its dump/.test(rec.error || "") && J(rec.before) === J(["failed: the Counter did not answer its dump", "failed: the Counter did not answer its dump"]),

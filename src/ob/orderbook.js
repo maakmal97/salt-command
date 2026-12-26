@@ -219,7 +219,7 @@ export const ORDER_TABLE_SQL = {
   acl: "CREATE TABLE IF NOT EXISTS acl (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
   thr: "CREATE TABLE IF NOT EXISTS thr (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
   pool: "CREATE TABLE IF NOT EXISTS pool (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
-  fixture_thread: "CREATE TABLE IF NOT EXISTS fixture_thread(u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)",
+  fixture_thread: "CREATE TABLE IF NOT EXISTS fixture_thread (u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)",
   fixture_account: "CREATE TABLE IF NOT EXISTS fixture_account (u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)"
 };
 export const ORDER_TABLES = Object.freeze(Object.keys(ORDER_TABLE_SQL));

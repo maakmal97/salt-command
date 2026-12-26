@@ -55,5 +55,8 @@
  {"name": "M5d a read's name may be any text", "file": "src/shadow.js", "find": "r && typeof r.op === \"string\" && OP.test(r.op) && Number.isInteger(r.n)", "replace": "r && typeof r.op === \"string\" && Number.isInteger(r.n)"},
  {"name": "M5d a Book that throws is said in its own words", "file": "src/shadow.js", "find": "catch (e) { throw new Error(\"the Book did not answer its \" + what); }", "replace": "catch (e) { throw e; }"},
  {"name": "M5d the Book's dump not to be had ends the night", "file": "src/shadow.js", "find": "  } catch (e) { return \"\"; }", "replace": "  } finally { /* none */ }"},
- {"name": "M5d the Book's dump is read on an equal night", "file": "src/shadow.js", "find": "  let sp;\n", "replace": "  await howDiffers(book, text, names[0]);\n  let sp;\n"}
+ {"name": "M5d the Book's dump is read on an equal night", "file": "src/shadow.js", "find": "  let sp;\n", "replace": "  await howDiffers(book, text, names[0]);\n  let sp;\n"},
+ {"name":"M5d a table made by other words is left as it stands","file":"src/book.js","find":"if (made !== ORDER_TABLE_SQL[t.name].replace(\"CREATE TABLE IF NOT EXISTS \", \"CREATE TABLE \")) {","replace":"if (false) {"},
+ {"name":"M5d every table is made again on every restore","file":"src/book.js","find":"if (made !== ORDER_TABLE_SQL[t.name].replace(\"CREATE TABLE IF NOT EXISTS \", \"CREATE TABLE \")) {","replace":"if (true) {"},
+ {"name":"M5d the thread's table is not the live Counter's words","file":"stmt/orderbook.js","find":"EXISTS fixture_thread (u TEXT","replace":"EXISTS fixture_thread(u TEXT"}
 ]
