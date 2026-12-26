@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1727",
+  "app": "v3.4.0",
+  "d": "27 Dec 2026",
+  "t": "SALT ADMIN LEADS WITH WHAT EACH SALE MADE, AND ASKS FOR A SALT COUNT EVERY OTHER SALE",
+  "n": [
+   "<b>Under Orders, Done, each sale now leads with its gross margin</b>, with what it sold for beside it in small. The figure over the list is what the sales shown made.",
+   "An order says how its margin is made up: the goods less their cost, then its share of any salt found missing at the count. Goods still to go say what is expected.",
+   "<b>Needs you asks for a salt count once two salt sales have gone out since the last.</b> Its button opens the count on salt and today. It holds no sale up.",
+   "A salt sale no count has covered yet says so beside its margin. What a count finds missing is shared over the units sold since the count before, at cost."
+  ]
+ },
+ {
   "v": "v1726",
   "app": "v3.3.0",
   "d": "27 Dec 2026",

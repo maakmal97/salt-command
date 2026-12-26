@@ -1567,6 +1567,23 @@ carries the marks (`starsNode`); and the customer's page says Their ratings, the
 default list (`ratedSince`), and `GET /desk/orders?all=1` carries every one. **It prices nothing**:
 no entry, row or note reads it, and a rating queues no stage (`orderWork`). A word about the order goes on its thread.
 
+**WHAT EACH SALE MADE, AND SALT COUNTED EVERY OTHER SALE** (his words, 27 Dec 2026: "more useful to me is the gross margin from that sale",
+"a salt count must be done every other sale, to ensure accuracy of such"). `GET /all/maker/margins`, relayed to the Desk's keyed
+`/_internal/maker/margins` (`src/margins.js`), a read that writes nothing. A sale makes its goods less the cost stamped on its row, the
+delivery charge apart, and **on salt less its share of the units its count found missing**: the units short at a count, shared over the units
+sold since the count before, each at that sale's own cost. A surplus is no gain; units short with no sale between two counts are charged to no
+sale (`last.unshared`); a gift, a reward, a loyalty unit, a rebate, a cancelled and a written-off row are no sale; a row with no cost states none.
+The book holds a handover and a count by the day alone, so on a count's own day the moment decides: an approval's id is when its entry was sent
+(`readMoments`, sixty days of the draft table by its primary key), and where that cannot be read the day stands (`byDay`). **What Salt Admin draws**
+(`madeLoad`, asked when the orders move or five minutes on, never on the practice surface; a failed read leaves what stood): a row under Orders,
+Done leads with the margin and says "margin of" its goods, or "uncounted, of" while a salt sale waits for a count (`madeTrail`), and a loss is
+in the tone of a loss; the line over the list is what the sales shown made, of what they sold for, and how many wait; the order's card and a book
+row's say how the margin is made up (`madeGroup`), or, with the goods still to go, what is expected at the trade reading's cost. **The count** is
+asked for once two salt sales have gone out since the last (`COUNT_EVERY`), as a to-do on Needs you, Count the salt (`countNeed`, `need.count-due`),
+which opens the Stock count form on salt and today and stands until a salt count waits under Approve. It holds no sale up. The Week's Gross
+margin reads the stamped cost alone, so before the missing units; the Desk's Financials carry them inside the cost of goods, by the month.
+`test/sale-margins.mjs`.
+
 **ONE THREAD AN ACCOUNT** (Step 7, his Q5 of 28 Sep 2026): a question about no one order. `{id: "thread", u, kind: "thread",
 at, msgs[], quiet?}`, folded in the order book from `tsay` and `tmark` events under oid `thread`, one row an account in
 its own table `thr`. With no order book bound a line is refused (`e.threadOff`, 503) and the read is empty. Routes: `GET` and `POST /thread` on their session (a line
@@ -3598,6 +3615,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.check` | Needs you card for queue keys the Desk could not read | Opens Orders > Approve. Sends nothing. |
 | `need.unsent` | Needs you card for an entry kept on this phone and not confirmed | Opens the entry's own form in the forms' sheet, its card above the form, to send again, update or discard; a kept customer's %, partner, order payment or order join, which have no form, opens the sheet's Unsent with its card; a kept purchase opens Log a purchase. |
 | `need.count` | Needs you, Stock by book, under its list: Count the shelf, 06 Dec 2026 (Vendors part 8) | Opens the Stock count form in the forms' sheet. Sends nothing itself. |
+| `need.count-due` | Needs you, the to-do Count the salt, once two salt sales have gone out since the last count (27 Dec 2026) | Opens the Stock count form in the forms' sheet on salt and today. Sends nothing itself. |
 | `need.restock` | Needs you, Stock by book, under its list beside Count the shelf: Set a restock day, 20 Dec 2026 (item 4 step A) | Opens the Restock day sheet: a block a book with its light, what customers read, the day (`need.restock-day`), Set (`need.restock-set`, `POST /all/maker/expected` `{product, on}`) and, while a day is held, Clear (`need.restock-clear`, `on: null`), the book in each control's arg. Sends nothing itself. |
 | `need.nonrev` | Needs you, Stock by book, under its list beside Set a restock day: Units out, no sale, 21 Dec 2026 (his pick of 20 Dec 2026, "Yes, on Salt Admin") | Opens the Units out form in the forms' sheet. Sends nothing itself. |
 | `need.hours` | Needs you's open card for an override of the hours (a Watch card has no control on the list) | Opens Shop > Hours. |
