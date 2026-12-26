@@ -17,7 +17,7 @@
   {"name":"the summary never hands the inform over","file":"src/worker.js","find":"(!isince || inf.at > isince)) out.inform","replace":"false) out.inform"},
   {"name":"the summary ignores the inform mark","file":"src/worker.js","find":"(!isince || inf.at > isince)) out.inform","replace":"true) out.inform"},
   {"name":"a plain push is kept as an inform","file":"src/worker.js","find":"if (INFORM_TAGS.has(tag) && env.SALT_QUEUE) {","replace":"if (env.SALT_QUEUE) {"},
-  {"name":"fold-refused is not kept as an inform","file":"src/worker.js","find":"new Set([\"folded\", \"fold-refused\", \"suite-red\", \"stock\"])","replace":"new Set([\"folded\", \"suite-red\", \"stock\"])"},
+  {"name":"fold-refused is not kept as an inform","file":"src/worker.js","find":"new Set([\"folded\", \"fold-refused\", \"suite-red\", \"stock\", \"stmt\"])","replace":"new Set([\"folded\", \"suite-red\", \"stock\", \"stmt\"])"},
   {"name":"the inform is kept an hour, not a day","file":"src/worker.js","find":"at: new Date().toISOString() }), { expirationTtl: 86400 }","replace":"at: new Date().toISOString() }), { expirationTtl: 3600 }"},
   {"name":"the digest counts rows to approve with Admin on","file":"src/worker.js","find":"const d = adminHas ? null : await env.SALT_LEDGER","replace":"const d = await env.SALT_LEDGER"},
   {"name":"the digest drops a refund with Admin on","file":"src/worker.js","find":"if ((rf.results || []).some((r) => { try { return !JSON.parse(r.doc).paidOn; }","replace":"if ((adminHas ? [] : (rf.results || [])).some((r) => { try { return !JSON.parse(r.doc).paidOn; }"},

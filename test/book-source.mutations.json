@@ -20,8 +20,8 @@
  {
   "name": "the ledger route is not a CI route",
   "file": "src/worker.js",
-  "find": "\"GET /book/readcheck\", \"GET /book/ledger\", \"GET /book/roster\"]);",
-  "replace": "\"GET /book/readcheck\", \"GET /book/roster\"]);"
+  "find": "\"GET /book/readcheck\", \"GET /book/ledger\", \"GET /book/roster\", \"GET /book/statements\"]);",
+  "replace": "\"GET /book/readcheck\", \"GET /book/roster\", \"GET /book/statements\"]);"
  },
  {
   "name": "the ledger route takes any caller",

@@ -1,19 +1,19 @@
 [
   {
     "name": "the seal takes cancelled rows",
-    "file": "tools/make_statements.mjs",
+    "file": "src/statement.js",
     "find": "s.customer===code&&!s.cancelled&&+s.credit>0.004",
     "replace": "s.customer===code&&+s.credit>0.004"
   },
   {
     "name": "the seal names the rid",
-    "file": "tools/make_statements.mjs",
+    "file": "src/statement.js",
     "find": ".map(s=>({d:s.date||'',p:s.product||'salt',rm:+(+s.credit).toFixed(2)}));",
     "replace": ".map(s=>({rid:s.rid,d:s.date||'',p:s.product||'salt',rm:+(+s.credit).toFixed(2)}));"
   },
   {
     "name": "an empty seal is sealed",
-    "file": "tools/make_statements.mjs",
+    "file": "src/statement.js",
     "find": "  return credit>0.004||creditRows.length?{credit,creditRows}:null;",
     "replace": "  return {credit,creditRows};"
   },

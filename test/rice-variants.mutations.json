@@ -7,19 +7,19 @@
  },
  {
   "name": "2 PVAR loses Black 200",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jelly 100\" };",
   "replace": "export const PVAR = { ricejelly: \"Jelly 100\" };"
  },
  {
   "name": "3 the server mark ignores the family",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "const d = PSYM[famOf(String(product || \"\").toLowerCase())] || RING;",
   "replace": "const d = PSYM[String(product || \"\").toLowerCase()] || RING;"
  },
  {
   "name": "3 the server thumb ignores the family",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "  const k = famOf(String(product || \"\").toLowerCase()), b = Object.keys(PSYM)",
   "replace": "  const k = String(product || \"\").toLowerCase(), b = Object.keys(PSYM)"
  },
@@ -37,49 +37,49 @@
  },
  {
   "name": "4 a card tells a reader no variant",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "(v ? \" \" + esc(v) + \",\" : \"\")",
   "replace": "\"\""
  },
  {
   "name": "4 a card draws a variant as its mark",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "(v ? markThumbHtml(product, \"md\") : psymSvg(product, px || 28))",
   "replace": "psymSvg(product, px || 28)"
  },
  {
   "name": "3 the server draws no element",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "  if (v) {   /* a variant is its family's coin, its word a superscript and its number a subscript */",
   "replace": "  if (false) {"
  },
  {
   "name": "3 the server element is drawn at 44px",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "z = size === \"sm\" || size === \"md\" ? \"\" : size;",
   "replace": "z = size;"
  },
  {
   "name": "3 the server element keeps its words whole",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "export const pvarParts = (v) => { const m = /^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(",
   "replace": "export const pvarParts = (v) => { const m = /^(x)(y)$/.exec("
  },
  {
   "name": "4b a statement tells a reader no variant",
-  "file": "tools/make_statements.mjs",
+  "file": "src/statement.js",
   "find": "const saidOf=p=>shapeOf(p)+(pvarOf(p)?' '+esc(pvarOf(p))+',':'');",
   "replace": "const saidOf=p=>shapeOf(p);"
  },
  {
   "name": "4b a statement's line still to collect writes the variant",
-  "file": "tools/make_statements.mjs",
+  "file": "src/statement.js",
   "find": "<span class=\"amb-setting__name\">'+units(qOf(p))+",
   "replace": "<span class=\"amb-setting__name\">'+(pvarOf(p)?esc(pvarOf(p))+', ':'')+units(qOf(p))+"
  },
  {
   "name": "4b a statement's row writes the variant under its size",
-  "file": "tools/make_statements.mjs",
+  "file": "src/statement.js",
   "find": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'   /* a variant is its element, told to a reader */\n",
   "replace": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'\n          +sub(pvarOf(r.product)?esc(pvarOf(r.product)):'')\n"
  },
@@ -211,7 +211,7 @@
  },
  {
   "name": "3 a variant's name outgrows its element",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jelly 100\" };",
   "replace": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jellys 100\" };"
  },
@@ -229,7 +229,7 @@
  },
  {
   "name": "3 the server coin draws another shape",
-  "file": "stmt/page.js",
+  "file": "stmt/marks.js",
   "find": "'</span><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"' + (PSYM[k] || RING)",
   "replace": "'</span><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"' + RING"
  },

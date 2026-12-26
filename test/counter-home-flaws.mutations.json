@@ -2,7 +2,7 @@
  {
   "name": "W1 a marked record reads updating",
   "file": "stmt/worker.js",
-  "find": "    if (!live && acct && typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return { live: null, liveStatus: \"none\" };\n",
+  "find": "    if (!live && acct && typeof acct.liveNone === \"string\" && acct.liveNone === revision.id) return { live: null, liveStatus: \"none\", ...seen };\n",
   "replace": ""
  },
  {

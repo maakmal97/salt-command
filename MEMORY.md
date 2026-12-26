@@ -43,7 +43,7 @@ Never store a real name, password, token, key or local user path in this file.
   --file=migrations/<file>`), then read the schema and any flag back. Never re-run an older one: a rebuild copies through its narrower CHECK and drops the
   rows it refuses. A rebuild drops the table's indexes, so it makes them all again.
 - A new table joins `BACKUP_TABLES` only once it is live: the nightly dump fails on a table the live D1 lacks.
-- Applied: `0001` to `0026`, the newest file.
+- Applied: `0001` to `0027`, the newest file.
 
 | File | What it did |
 |---|---|
@@ -58,6 +58,7 @@ Never store a real name, password, token, key or local user path in this file.
 | `0018_book_read` to `0023_book_source` | The Book's six switches, below |
 | `0024_draft_edit` | The newest rebuild of `draft`: its CHECK names `edit`; four indexes, `draft_status`, `draft_amends`, `draft_committed`, `draft_status_committed` |
 | `0025_sale_recovery`, `0026_own_yes` | Two more switches, below |
+| `0027_stmt_road` | Which road a customer's statement takes, below |
 
 ## Known red in the suite
 - None.
@@ -78,6 +79,7 @@ Never store a real name, password, token, key or local user path in this file.
 | `book_page`, `book_outbox` | D1, one row | `on` | off with no deploy: `UPDATE <table> SET mode='off' WHERE one=1` |
 | `sale_recovery` | D1, one row | shipped off | his to turn on: Salt Admin's sale with no order |
 | `own_yes_mode` | D1, one row | shipped off | his to turn on: his own entries approved by their Send |
+| `stmt_road` | D1, one row | shipped `kv` | `tools/stmt-road.mjs`: `--shadow` serves nobody, `--go` waits for 7 moves of the Book compared with no difference, `--back` is at once, and a failed comparison goes back by itself |
 | `ORDER_HOME` | both wrangler files, the same word | `shadow` | `book` only on his typed go. Now the Counter's own store serves the orders and the Desk copies it nightly |
 
 ## S0b backup
@@ -116,7 +118,8 @@ The Desk, keyed by `X-Salt-Key` unless it says otherwise:
 | `GET /threads`, `POST /threads/<username>`, `GET /slips/<username>/<id>` | The conversations; a slip, as ciphertext |
 | `GET\|POST /vault`, `GET\|POST /vault/addr`, `GET /vault/key`, `POST /geo/expand` | Names, places and the slip key, sealed (only `seed-vault.mjs --slip-key` writes the key); a map link read |
 | `GET\|POST /hush`, `GET /expected`, `GET /targets` | The tips he snoozed or dismissed; the restock day (set on Salt Admin alone); the targets |
-| `GET /stmt/rev` | The Counter alone, by `X-Stmt-Desk` with `STMT_DESK_KEY` |
+| `GET /stmt/rev` | The Counter alone, by `X-Stmt-Desk` with `STMT_DESK_KEY`; naming an account (`X-Stmt-User`) it answers with that account's sealed statement, when the road says so |
+| `GET /book/statements?at=` | Every account's statement sealed as the Desk builds it, for the comparison after each publish, under `SALT_BOOK_KEY` |
 
 The statements Worker:
 

@@ -104,8 +104,8 @@
  {
   "name": "the route forgets the highest order",
   "file": "src/worker.js",
-  "find": "max: ev.entries.reduce((a, e) => Math.max(a, e.seq), 0), events",
-  "replace": "max: 0, events"
+  "find": "max: ev.entries.reduce((a, e) => Math.max(a, e.seq), 0), voids:",
+  "replace": "max: 0, voids:"
  },
  {
   "name": "the route needs no key",
@@ -116,14 +116,14 @@
  {
   "name": "the route is not a CI route",
   "file": "src/worker.js",
-  "find": "\"GET /book/ledger\", \"GET /book/roster\"]);",
-  "replace": "\"GET /book/ledger\"]);"
+  "find": "\"GET /book/ledger\", \"GET /book/roster\", \"GET /book/statements\"]);",
+  "replace": "\"GET /book/ledger\", \"GET /book/statements\"]);"
  },
  {
   "name": "the route is not behind the login's 401",
   "file": "src/worker.js",
-  "find": "|| p === \"/book/ledger\" || p === \"/book/roster\")",
-  "replace": "|| p === \"/book/ledger\")"
+  "find": "|| p === \"/book/ledger\" || p === \"/book/roster\" ||",
+  "replace": "|| p === \"/book/ledger\" ||"
  },
  {
   "name": "the route takes any after",
@@ -316,5 +316,11 @@
   "file": "tools/roster-export.mjs",
   "find": "const headers = bookHeaders(env);",
   "replace": "const headers = bookHeaders({ ...env, SALT_ACCESS_JWT: '' });"
+ },
+ {
+  "name": "the route does not count what was taken back",
+  "file": "src/worker.js",
+  "find": "voids: ev.entries.filter((e) => e.effects && e.voided_at).length",
+  "replace": "voids: ev.entries.filter((e) => e.voided_at).length"
  }
 ]

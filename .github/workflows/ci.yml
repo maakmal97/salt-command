@@ -117,6 +117,11 @@ jobs:
       - name: Salt Admin's backup opener is engine/backup-open.mjs
         run: node tools/backupsite.mjs --check
 
+      # AND THE PAGE OPENS A STATEMENT WITH THE FUNCTION THE DESK SEALED IT WITH. engine/stmt-seal.mjs's one function, carried
+      # into stmt/stmt-seal.js as text, is proved rather than trusted, as the backup's opener is.
+      - name: The statement's seal on the page is engine/stmt-seal.mjs
+        run: node tools/sealsite.mjs --check
+
       # AND THE ORDER CODE THE DESK WILL RUN IS THE COUNTER'S, BYTE FOR BYTE. src/ may not import
       # stmt/, so stmt/orderbook.js and every sibling it imports are carried into src/ob/ by tools/ordersync.mjs, after the syncs
       # above that write some of them; a copy that drifted, is missing or is no longer imported fails here.
