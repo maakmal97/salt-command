@@ -200,8 +200,12 @@ export async function run({ ok }) {
   ok(g1.status === 200 && b1.ok && b1.events.length === 2 && b1.events.every((e) => e.effects && typeof e.seq === "number") && b1.max === 3 && b1.events[0].effects.roster[0].code === "ZZ9-NEW",
     "it answers the entries that carried effects (the Add ID and the rename, not the sale) and the highest booking order: " + g1.text.slice(0, 200));
   const within = (o, keys) => o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
-  ok(within(b1, ["ok", "rev", "at", "max", "events"]) && b1.events.every((e) => within(e, ["seq", "draft_id", "effects", "folded"]) && within(e.effects, ["renames", "roster"])
+  ok(within(b1, ["ok", "rev", "at", "max", "voids", "events"]) && b1.voids === 0 && b1.events.every((e) => within(e, ["seq", "draft_id", "effects", "folded"]) && within(e.effects, ["renames", "roster"])
     && e.effects.roster.every((x) => within(x, ["code", "kind", "register"])) && e.effects.renames.every((x) => within(x, ["from", "to", "pairs"]))), "it carries codes, kinds and pairs only: no row, no item, no figure and no place (the shape is checked key by key)");
+  const RV = mk(); await RV.load(); await RV.tap([sale(IDN(4), 2, T(2))]); await RV.tap([rename(IDN(3), "ZZ1-AAA", "ZZ3-NEW")]);
+  for (const id of [IDN(4), IDN(3)]) await RV.b.fetch(new Request("https://book/void", { method: "POST", body: JSON.stringify({ ids: [id] }) }));
+  const bv = j(await get("/book/roster", good, env(RV.ns)));
+  ok(bv.ok && bv.events.length === 0 && bv.voids === 1, "a rename taken back is left out and counted, and a sale taken back is neither: " + JSON.stringify([bv.events.length, bv.voids]));
   const g2 = j(await get("/book/roster?after=2", good, env(RT.ns)));
   ok(g2.ok && g2.events.length === 1 && g2.events[0].seq === 3 && g2.max === 3, "?after= keeps the later entries only and still names the highest order");
   const g3 = j(await get("/book/roster?after=9", good, env(RT.ns)));

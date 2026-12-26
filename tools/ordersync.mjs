@@ -25,6 +25,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const ROOT_FILE = "orderbook.js";
+/* a second root, no file the order book imports: the marks the Desk's Worker draws a live statement with (docs/plan-statement-on-read.md) */
+export const MARKS_FILE = "marks.js";
 
 /* a relative import of a sibling, static (`from "./x.js"`, `import "./x.js"`) or dynamic (`import("./x.js")`); a path that
    leaves the folder is refused rather than followed, since stmt/ may import only a sibling */
@@ -36,9 +38,9 @@ export const banner = (name) =>
   + " * imports are carried here verbatim. Edit stmt/, run the sync, and commit both; the gate and CI run --check and fail on any\n"
   + " * drift. Everything below this banner is that file, byte for byte. */\n";
 
-/** The files the order book reaches, by name in stmt/, sorted: stmt/orderbook.js and every sibling it imports, to the end. */
+/** The files carried, by name in stmt/, sorted: stmt/orderbook.js, stmt/marks.js and every sibling either imports, to the end. */
 export function closure(root = REPO) {
-  const seen = new Set(), queue = [ROOT_FILE];
+  const seen = new Set(), queue = [ROOT_FILE].concat(existsSync(join(root, "stmt", MARKS_FILE)) ? [MARKS_FILE] : []);
   while (queue.length) {
     const name = queue.shift();
     if (seen.has(name)) continue;
@@ -94,7 +96,7 @@ function main() {
   }
   if (check) {
     const d = drift();
-    if (!d.length) { console.log("src/ob/ is stmt/orderbook.js and its " + (closure().length - 1) + " siblings, byte for byte"); return; }
+    if (!d.length) { console.log("src/ob/ is stmt/orderbook.js, stmt/marks.js and their siblings (" + closure().length + " files), byte for byte"); return; }
     for (const x of d) console.error("::error::" + x + ". Run: node tools/ordersync.mjs --sync, then npm run build");
     process.exit(1);
   }

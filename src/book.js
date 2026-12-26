@@ -202,6 +202,9 @@ export function namedCodes(item) {
   return [...out];
 }
 
+/* the codes an entry's effects registered or renamed, both ends */
+const fxCodes = (fx) => [...((fx && fx.roster) || []).filter((r) => r.register).map((r) => r.code), ...((fx && fx.renames) || []).flatMap((rn) => [rn.from, rn.to, ...(rn.pairs || []).flat()])].filter((c) => typeof c === "string");
+
 /* ONE ENTRY BOOKED INTO `book` IN PLACE, by the engine's own plan and applyEntry. `forced` is the rids a first booking minted, in the order it minted them; with none the rids
    are minted on the book as it stands and returned. A refusal leaves the book as it was (the plan is pure); a throw mid-apply is the caller's to contain (a tap books on a clone, the view starts again with a copy an entry). */
 export function bookEntry(book, item, ctx, forced) {
@@ -680,6 +683,13 @@ export class Book {
     const state = sql.exec("SELECT k, doc FROM state ORDER BY k").toArray().map((r) => JSON.stringify(r.k) + ":" + r.doc).join(",");
     return '{"ok":true,"v":' + JSON.stringify(snap.v) + ',"stamped":' + JSON.stringify(snap.stamped) + ',"at":' + JSON.stringify(snap.at) + ',"rev":' + (snap.rev || 0) + ',"derivedRev":' + (snap.derived_rev || 0) + ',"rows":{' + rows + '},"state":{' + state + "}}";
   }
+  /* THE CODES A MAP OF ACCOUNTS CANNOT SPEAK FOR (docs/plan-statement-on-read.md), the map made with every registration and rename up to entry `after`, when `voids` of
+     them had been taken back. A code can be renamed away and given to someone else before the next publish, so: every code one booked since names; and where the count of
+     those taken back is no longer the map's (one it holds has been undone, in whatever order), every code of every one taken back. Read in the same pass as the book it goes with. */
+  movedCodes(after, voids) {
+    const all = this.state.storage.sql.exec("SELECT seq, effects, voided_at FROM booked WHERE effects IS NOT NULL").toArray(), gone = all.filter((x) => x.voided_at);
+    return [...new Set(all.filter((x) => !x.voided_at && x.seq > after).concat(gone.length === voids ? [] : gone).flatMap((x) => fxCodes(JSON.parse(x.effects))))];
+  }
   /* S5d: the Book's revision and nothing else: one row, no view built (the page's /rev poll asks it) */
   revno() {
     const s = this.state.storage.sql.exec("SELECT rev, derived_rev FROM snap WHERE one = 1").toArray()[0];
@@ -1002,7 +1012,9 @@ export class Book {
     }
     if ((url.pathname === "/read" || url.pathname === "/at" || url.pathname === "/revno") && request.method === "GET") {
       if (this.isTest()) return Response.json({ ok: false, error: "not found" }, { status: 404 });
-      const out = url.pathname === "/read" ? this.readText(url.searchParams.get("base") === "1") : url.pathname === "/revno" ? this.revno() : this.snapshot();
+      let out = url.pathname === "/read" ? this.readText(url.searchParams.get("base") === "1") : url.pathname === "/revno" ? this.revno() : this.snapshot();
+      const map = /^(\d{1,9})(?:\.(\d{1,9}))?$/.exec(url.searchParams.get("moved") || "");   /* <entry>.<taken back>; no count is a map made when none had been */
+      if (typeof out === "string" && map) out = out.slice(0, -1) + ',"moved":' + JSON.stringify(this.movedCodes(Number(map[1]), Number(map[2] || 0))) + "}";
       if (!out) return Response.json({ ok: false, error: "the Book holds no snapshot yet" }, { status: 503 });
       return typeof out === "string" ? new Response(out, { headers: { "content-type": "application/json" } }) : Response.json(out);
     }

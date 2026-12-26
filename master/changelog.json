@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1727",
+  "app": "v3.3.1",
+  "d": "27 Dec 2026",
+  "t": "A STATEMENT MADE AS IT IS READ, ON TRIAL",
+  "n": [
+   "<b>A customer's statement can now be made the moment they open it,</b> straight from the book, instead of waiting for a publish. It is on trial: every customer still gets the usual statement.",
+   "After each publish the two are compared for every account. After 7 changes to the book in a row with no difference, customers are moved over. A difference starts the count again.",
+   "Once customers are moved over, a difference puts them all back on the usual statement by itself and sends you a notice.",
+   "Nobody's password or sign-in changes."
+  ]
+ },
+ {
   "v": "v1726",
   "app": "v3.3.0",
   "d": "27 Dec 2026",

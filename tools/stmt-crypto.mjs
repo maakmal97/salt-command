@@ -15,7 +15,7 @@
  * password therefore fails twice, once at the Worker and again at the decryption, and the
  * second failure is the one that cannot be bypassed by anything short of the password itself.
  */
-import { webcrypto as wc } from "node:crypto";
+import { webcrypto as wc, hkdfSync, createECDH } from "node:crypto";
 
 const b64e = (buf) => Buffer.from(buf).toString("base64");
 const b64d = (s) => new Uint8Array(Buffer.from(s, "base64"));
@@ -161,6 +161,22 @@ export async function decryptText(pass, blob) {
 export async function contentKey(secret, username) {
   const k = await wc.subtle.importKey("raw", new TextEncoder().encode(String(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await wc.subtle.sign("HMAC", k, new TextEncoder().encode("salt-statement-key:" + username)));
+}
+
+/* AN ACCOUNT'S SEAL PAIR (docs/plan-statement-on-read.md). The Desk seals a live statement to an account and must never be able to open
+ * one, so each account has a P-256 pair beside its content key: the public half goes to the Desk, the private half into the record,
+ * sealed under the content key like everything else in it. It is worked out from the content key under a label of its own, so it is the
+ * same on every run, a new account has one the day it has a content key, and there is nothing more to keep or to lose. 48 bytes of HKDF
+ * brought into the curve's range leave no bias worth naming. Node alone does this: a browser cannot work a public half out of a private one. */
+const P256_N = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
+export function sealPair(ck) {
+  const raw = Buffer.from(hkdfSync("sha256", ck, Buffer.alloc(0), "salt-statement-seal v1", 48));
+  const d = (BigInt("0x" + raw.toString("hex")) % (P256_N - 1n)) + 1n, db = Buffer.from(d.toString(16).padStart(64, "0"), "hex");
+  const e = createECDH("prime256v1");
+  e.setPrivateKey(db);
+  const p = e.getPublicKey(), u = (b) => Buffer.from(b).toString("base64url");
+  const pub = { kty: "EC", crv: "P-256", x: u(p.subarray(1, 33)), y: u(p.subarray(33, 65)) };
+  return { pub, priv: { x: pub.x, y: pub.y, d: u(db) } };
 }
 
 /** The content key wrapped under a password: PBKDF2 at the encryption count, then AES-GCM over the raw key. */

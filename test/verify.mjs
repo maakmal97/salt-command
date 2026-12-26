@@ -9671,7 +9671,7 @@ await (async () => {
      style attributes are doubly wrong here, because the unlock page serves a nonce CSP and a
      nonce blocks a style attribute as surely as it blocks a stray script. */
   {
-    const src = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8");
+    const src = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8") + readFileSync(join(REPO, "src", "statement.js"), "utf8");
     ok(!/style="/.test(src),
       "no inline style attribute survives in the markup: a nonce CSP would drop it");
     for (const dead of DEAD) {
@@ -22888,7 +22888,7 @@ await (async () => {
     "and the desk's own name is on none of them");
 
   /* ---- no letterhead on a customer's statement ---- */
-  const MS95 = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8");
+  const MS95 = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8") + readFileSync(join(REPO, "src", "statement.js"), "utf8");
   ok(!/brand: 'Salt Command'/.test(MS95) && /o\.brand \? '<p class="eyebrow">'/.test(MS95),
     "the live statement and every new issue carry no letterhead at all, rather than an empty one");
 
@@ -23793,7 +23793,9 @@ await (async () => {
       "and it writes the very put.json the deploy's run writes, the sheet's minute apart");
 
     /* ---- the hourly run with prices, which is the one that reads the links ---- */
-    const sP = site0(), cP = [], saidP = await run55(["--no-retire"], wr55(sP, new Map(), cP), K55);
+    const dP = new Map(), c0 = [];
+    await run55(["--no-retire"], wr55(site0(), dP, c0), K55);   /* the accounts' public seal keys filed: a read, a write and its read back, this once */
+    const sP = site0(), cP = [], saidP = await run55(["--no-retire"], wr55(sP, dP, cP), K55);
     const boards = [...sP.keys()].filter((k) => /^(g|t)?board:|^guestboard$|^tiers$/.test(k)).sort();
     const gb = (() => { try { return JSON.parse(sP.get("guestboard")); } catch (e) { return null; } })();
     ok(saidP.includes("returned") && boards.join() === "" && gb === null,
@@ -23801,8 +23803,8 @@ await (async () => {
       + boards.join() + " " + saidP.slice(-1));
     /* and the level's one bulk read before any work and its delete before the write; this stub's
        wrangler answers a missing key with no 404 in its words, so every run here reads as a failed read and records no level */
-    ok(cP.filter((c) => c === "kv bulk get").length === 2 && cP.filter((c) => c === "kv key delete").length === 1 && gets(cP) === 0 && lists(cP) === 0 && cP.length === 14 && cP.includes("kv key get expected") && cP.includes("kv key get stocklights") && cP.includes("kv key get u:0000-0000") && cP.includes("kv key get u:0000-0001") && cP.includes("kv key get u:0000-0002"),
-      "in fourteen spawns, the restock dates and the last stock lights among them: the level's one bulk read and its delete, one bulk read for account verification, no read of the links at all, no list, and each test account's record read for its fixture: " + cP.join());
+    ok(cP.filter((c) => c === "kv bulk get").length === 2 && cP.filter((c) => c === "kv key delete").length === 1 && gets(cP) === 0 && lists(cP) === 0 && cP.length === 15 && c0.length === 17 && dP.has("stmt-seal") && cP.filter((c) => c === "kv key get stmt-seal").length === 1 && cP.includes("kv key get expected") && cP.includes("kv key get stocklights") && cP.includes("kv key get u:0000-0000") && cP.includes("kv key get u:0000-0001") && cP.includes("kv key get u:0000-0002"),
+      "in fifteen spawns, the restock dates, the last stock lights and the public seal keys (two more the first time) among them: the level's one bulk read and its delete, one bulk read for account verification, no read of the links at all, no list, and each test account's record read for its fixture: " + cP.join());
 
     /* ---- the account read-back meets KV's eventual consistency ----
      The store answers the account records' bulk read with what it held BEFORE the put for the first `lag` reads (or
@@ -28174,7 +28176,7 @@ await (async () => {
     return (open < 0 || end < 0) ? src : src.slice(0, open) + src.slice(end + 3);
   };
   for (const f of ["master/salt_command.html", "src/drafter.js", "tools/drafts.mjs", "tools/foldcall.mjs",
-    "tools/make_statements.mjs", "tools/pricelist.mjs", "src/orders.js"]) {
+    "tools/make_statements.mjs", "src/statement.js", "tools/pricelist.mjs", "src/orders.js"]) {
     const src = codeOnly(f, readFileSync(join(REPO, f), "utf8"));
     ok(!/total\s*-\s*\(?\s*(\+|isNum\()?\w*\.?delivery/.test(src),
       "the goods are not derived by hand in " + f + " any more: the total is the goods and the file says so once");
@@ -28639,7 +28641,7 @@ await (async () => {
     "the statement row owes 15, reads Balance outstanding and carries no paid-on date: " + JSON.stringify(r1 && { owed: r1.owed, state: r1.state, paidOn: r1.paidOn }));
   ok(r2 && r2.owed === 0 && r2.state === "Settled" && r2.paidOn === "2026-09-18",
     "and the one paid 435 is settled on the day: " + JSON.stringify(r2 && { owed: r2.owed, state: r2.state, paidOn: r2.paidOn }));
-  const msrc = rf(join(REPO, "tools", "make_statements.mjs"), "utf8");
+  const msrc = rf(join(REPO, "src", "statement.js"), "utf8");
   ok(/plus delivery '\+money\(r\.delivery\)/.test(msrc) && !/incl\. delivery/.test(msrc),
     "the amount cell says the delivery is beside the goods, not inside them, since v727 (a source pin: the cell is a template string)");
 
@@ -51931,6 +51933,16 @@ await (async () => {
 section("Counter A step 0.1: the publish says why its bulk read fell back, by a fixed reason class, and times each phase");
 await (async () => {
   await (await import("./bulk-read-reason.mjs")).run({ ok });
+})();
+
+section("A statement sealed as it is read: one set of rules, the keys, the road, a tap on it at once, never a wrong none, the old road for anything else, the poll, the comparison and the switch");
+await (async () => {
+  await (await import("./stmt-on-read.mjs")).run({ ok });
+})();
+
+section("A statement sealed as it is read, on the page: it opens what the Desk sealed, follows a moved stamp in one read, and says so when it cannot");
+await (async () => {
+  await (await import("./stmt-on-read-page.mjs")).run({ ok, pageWork });
 })();
 
 section("The extract holds the page's own memo for each read: no day's cover worked out over and over, the same figures, nothing kept after, never stale");

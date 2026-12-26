@@ -51,6 +51,7 @@ export const CHECKS = [
   ["the site's device reading is engine/device.mjs", ["tools/devicesite.mjs", "--check"]],
   /* Salt Admin's Backup check opens a sealed copy on the phone with the one opener the Desk seals with */
   ["Salt Admin's backup opener is engine/backup-open.mjs", ["tools/backupsite.mjs", "--check"]],
+  ["the statement's seal on the page is engine/stmt-seal.mjs", ["tools/sealsite.mjs", "--check"]],
   /* src/ob/ is the order book and its siblings, carried from stmt/ after the syncs that write them */
   ["the order code in src/ob is stmt's", ["tools/ordersync.mjs", "--check"]],
   /* read with no Rust, so Workers Builds' own command runs it */

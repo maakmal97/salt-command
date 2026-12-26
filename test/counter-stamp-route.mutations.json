@@ -32,7 +32,7 @@
  {
   "name": "the verdict is not the live one",
   "file": "stmt/worker.js",
-  "find": "const live = await customerLive(env, u, acct);\n    return json({ ok: true, issued: acct.issued || null, liveStatus: live.liveStatus,",
+  "find": "const live = await customerLive(env, u, acct, request, true);\n    return json({ ok: true, issued: acct.issued || null, liveStatus: live.liveStatus,",
   "replace": "const live = { live: acct.live || null, liveStatus: \"current\" };\n    return json({ ok: true, issued: acct.issued || null, liveStatus: live.liveStatus,"
  },
  {

@@ -20,7 +20,7 @@
 import { runDrafter, dryRunDrafter, readBook, readMirror, bookOnce, kvTexts, draftedOf, withDraftLots, withRefunds, withContacts, draftRow, tripCheck, bindBook, wayBound, ownReading, ownDigest } from "./drafter.js";
 import { OWN_READ_RE, ownBy, ownYesOn, ownYesScope, ownEntries, fileOwnYes, ownedBy } from "./own-yes.js";
 import { makerBy, phoneBy, ADMIN_BY } from "./acting.js";
-import { bookDirect, compareReads, readMode, versionToken, snapshotWithSource, tokenFrom, flagMode, BOOK_TOKEN } from "./book-read.js";
+import { bookDirect, compareReads, fromBook, readMode, versionToken, snapshotWithSource, tokenFrom, flagMode, BOOK_TOKEN } from "./book-read.js";
 import { drainOutbox } from "./outbox.js";
 import { engineFrom } from "../engine/wasm.mjs";
 import { accountsWanted, ACCOUNT_RUNGS_MIN } from "./accounts-wanted.js";
@@ -52,6 +52,7 @@ export { Book } from "./book.js";
 /* the Counter's one door to the orders, a named entrypoint the Counter is bound to in M4 (src/door.js); nothing calls it yet */
 export { OrdersDoor } from "./door.js";
 import { BOOK_NAME, PITR_NAME, LIVE_NAME, MAX_LOAD_BYTES, unshape } from "./book.js";
+import { allLive, stmtDay, liveOf, servedLive, stmtRoad, faultWord } from "./stmt-live.js";
 import { maintenance } from "./maintenance.js";
 import { readVaultPair, commitVaultPair, consumeVaultOutbox, canonicalAt } from "./vault-pair.js";
 import { officialVaultPoint, vaultLocalityPoint } from "./vault-locality.js";
@@ -135,8 +136,8 @@ async function accessOk(request, env, p, m) {
   return CI_ROUTES.has(m + " " + p) && ciAccess(request, env);
 }
 /* the pushes that INFORM the Desk (POST /push/send tags), each kept as KV inform:last for the banner */
-const INFORM_TAGS = new Set(["folded", "fold-refused", "suite-red", "stock"]);
-const CI_ROUTES = new Set(["GET /rev", "POST /push/send", "POST /book/load", "POST /book/compact", "POST /book/derived", "POST /book/notes", "POST /book/pitr", "GET /book/window", "GET /book/readcheck", "GET /book/ledger", "GET /book/roster"]);
+const INFORM_TAGS = new Set(["folded", "fold-refused", "suite-red", "stock", "stmt"]);
+const CI_ROUTES = new Set(["GET /rev", "POST /push/send", "POST /book/load", "POST /book/compact", "POST /book/derived", "POST /book/notes", "POST /book/pitr", "GET /book/window", "GET /book/readcheck", "GET /book/ledger", "GET /book/roster", "GET /book/statements"]);
 
 /* THE WRITE GATE. Reads stay open, by the owner's standing decision; writes
  * do not have to. A caller must present X-Salt-Key matching the SALT_WRITE_KEY secret, and
@@ -170,10 +171,15 @@ function secretMatches(got, key) {
 }
 const needsKey = () => json({ ok: false, error: "write key required", writeKey: true }, 401);
 
+/* a Counter username (tools/stmt-crypto.mjs USERNAME_RE, the alphabet with nothing to misread) */
+const STMT_USER_RE = /^[23456789abcdefghjkmnpqrstvwxyz]{4}-[23456789abcdefghjkmnpqrstvwxyz]{4}$/;
 /* The Counter's keyed, internal read of the Desk build id, for its live statement gate.
  * Dispatched before the Access gate (a service binding carries no owner JWT); read-only,
- * and it accepts only the shared STMT_DESK_KEY. */
-async function handleStmtRev(request, env, url, m) {
+ * and it accepts only the shared STMT_DESK_KEY.
+ * ASKED FOR AN ACCOUNT (X-Stmt-User), it says which road that account's statement takes and, on the cloud road, answers the statement itself,
+ * built from the Book as it is read and sealed to that account's public key (src/stmt-live.js): `live`, `none`, or `refuse` and a word, and the
+ * Counter then does what it always did. With X-Stmt-Head it answers the stamp and the road alone, for an open page's poll. */
+async function handleStmtRev(request, env, url, m, ctx) {
   if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
   const key = String(env.STMT_DESK_KEY || "");
   if (!secretMatches(String(request.headers.get("X-Stmt-Desk") || ""), key))
@@ -188,9 +194,25 @@ async function handleStmtRev(request, env, url, m) {
        as updating until the next publish lands, as one sealed at an older build was. The Book not answering is a 503, never the plain id. */
     let id = rev.id;
     if (env.SALT_LEDGER && await sourceMode(env.SALT_LEDGER) === "book") {
+      const u = String(request.headers.get("X-Stmt-User") || ""), asked = STMT_USER_RE.test(u), now = new Date();
+      const road = asked ? await stmtRoad(env.SALT_LEDGER) : null, served = !!road && servedLive(road, u), head = request.headers.get("X-Stmt-Head") === "1";
+      if (served && !head) {
+        const t0 = Date.now(), a = await liveOf(env, (path) => fromBook(env.SALT_LEDGER, path), u, rev.id, now).catch((e) => { console.log("stmt live FAILED: " + faultWord(e)); return null; });
+        if (a) {
+          console.log("stmt live: " + (a.live ? "sealed" : a.none ? "none" : "refused, " + a.refuse) + ", " + (Date.now() - t0) + " ms");
+          return json({ ok: true, id: rev.id + "." + a.rev, road: "cloud", day: stmtDay(now), ...(a.live ? { live: a.live } : a.none ? { none: true } : { refuse: a.refuse }) });
+        }
+      }
+      if (asked && !head && road.mode === "shadow" && ctx && ctx.waitUntil) {
+        const t0 = Date.now();
+        ctx.waitUntil(liveOf(env, (path) => fromBook(env.SALT_LEDGER, path), u, rev.id, now)
+          .then((a) => console.log("stmt live, shadow: " + (a.live ? "sealed" : a.none ? "none" : "refused, " + a.refuse) + ", " + (Date.now() - t0) + " ms"))
+          .catch((e) => console.log("stmt live, shadow, FAILED: " + faultWord(e))));
+      }
       const token = await versionToken(env.SALT_LEDGER).catch(() => null);
       if (!token || !BOOK_TOKEN.test(token)) return json({ ok: false, error: "the Book did not say its revision" }, 503);
       id = rev.id + "." + token.slice(5);
+      if (served) return json({ ok: true, id, road: "cloud", day: stmtDay(now), ...(head ? {} : { refuse: "fault" }) });
     }
     return json({ ok: true, id });
   } catch (e) {
@@ -269,9 +291,27 @@ async function handleBookLedger(request, env, m, url) {
   } catch (e) { return json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, 500); }
 }
 
+/* EVERY ACCOUNT'S STATEMENT, SEALED, AT ONE MOMENT, for the publish's comparison (tools/stmt-compare.mjs, docs/plan-statement-on-read.md):
+   `at` is the moment the documents are built for, within ten minutes of this Worker's clock. The same two locks as the ledger. What it answers is
+   sealed to each account and opens with STMT_KEY alone, so neither the token nor the Book's key reads a figure here. Read only. */
+async function handleBookStatements(request, env, m, url) {
+  if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+  if (!bookKeyOk(request, env)) return needsKey();
+  if (!env.SALT_LEDGER || !env.SALT_QUEUE) return json({ ok: false, error: "the stores are not bound" }, 503);   /* the Book is fromBook's to reach, as every reader's */
+  const at = new Date(String(url.searchParams.get("at") || ""));
+  if (!Number.isFinite(at.getTime()) || Math.abs(at.getTime() - Date.now()) > 600000) return json({ ok: false, error: "at is a moment within ten minutes of now" }, 400);
+  try {
+    if (await sourceMode(env.SALT_LEDGER) !== "book") return json({ ok: false, error: "the Book is not the source of the ledger" }, 409);
+    const res = await env.ASSETS.fetch(new Request(new URL("/rev.json", url), { method: "GET" })), rev = res && res.ok ? await res.json() : null;
+    if (!rev || typeof rev.id !== "string" || !/^[0-9a-f]{16}$/.test(rev.id)) return json({ ok: false, error: "no build manifest" }, 503);
+    const t0 = Date.now(), road = await stmtRoad(env.SALT_LEDGER), a = await allLive(env, (path) => fromBook(env.SALT_LEDGER, path), rev.id, at);
+    return json({ ok: true, road: road.mode, only: road.only, ms: Date.now() - t0, ...a });
+  } catch (e) { return json({ ok: false, error: faultWord(e) }, 503); }   /* the chain prints it: never a store's own text */
+}
+
 /* S5 (the roster road): WHAT THE BOOK'S ROSTER AND RENAME ENTRIES DID TO THE FILES GIT HOLDS BESIDE THE BOOK, for tools/roster-export.mjs: every entry after `after` (a booking order) that carried
    effects, as the Book applied them (codes, kinds and the re-key pairs, never a row, a figure or a place), with the highest booking order the Book holds, so a quiet run can still move its watermark. The same two locks as the
-   ledger; read only. A voided entry is left out. */
+   ledger; read only. A voided entry is left out, and `voids` counts them. */
 /* THE BOOK'S REVISION for /rev, and THE BOOK FOR THE PAGE. Both only with the D1 flag book_page on (shipped off): off, /rev answers the build manifest alone and /book/page 404s, so a desk reads what was baked into
    it. The page is behind Access and the write key (the whole ledger, cost and margin included), the answer is never cached (sw.js keeps /book out of its cache too). */
 async function bookRevOf(env) {
@@ -306,7 +346,7 @@ async function handleBookRoster(request, env, m, url) {
     const ev = r.ok ? await r.json() : null;
     if (!ev || !ev.ok || !Array.isArray(ev.entries)) return json({ ok: false, error: "the Book did not answer" }, 503);
     const events = ev.entries.filter((e) => e.effects && e.seq > after && !e.voided_at).map((e) => ({ seq: e.seq, draft_id: e.draft_id, effects: { renames: (e.effects.renames || []).map((x) => ({ from: x.from, to: x.to, pairs: x.pairs })), roster: e.effects.roster || [] }, folded: !!e.folded_at }));   /* a place (geo) stays in the Book: the export never reads it */
-    return json({ ok: true, rev: ev.rev, at: ev.at, max: ev.entries.reduce((a, e) => Math.max(a, e.seq), 0), events });
+    return json({ ok: true, rev: ev.rev, at: ev.at, max: ev.entries.reduce((a, e) => Math.max(a, e.seq), 0), voids: ev.entries.filter((e) => e.effects && e.voided_at).length, events });
   } catch (e) { return json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, 500); }
 }
 
@@ -3263,12 +3303,12 @@ export default {
      * carries STMT_DESK_KEY and no owner JWT, so it is answered before the human gate. It is
      * a capability, not a sign-in: GET only, the key checked in constant time, the manifest
      * validated, and nothing else under /stmt/ is let past. */
-    if (p === "/stmt/rev") return handleStmtRev(request, env, url, m);
+    if (p === "/stmt/rev") return handleStmtRev(request, env, url, m, ctx);
     if (!await accessOk(request, env, p, m)) {
       if (p === "/queue" || /^\/queue\/[^/]+\/withdraw$/.test(p) || p === "/queue/ping" || p === "/vault"
         || p === "/vault/addr" || p === "/vault/pair" || p === "/vault/maintenance" || p === "/vault/key" || p === "/geo/expand" || p.startsWith("/slips/") || p.startsWith("/pins/")
         || p === "/rev" || p === "/ledger" || p.startsWith("/ledger/") || p === "/book/load" || p === "/book/compact" || p === "/book/derived" || p === "/book/notes" || p === "/book/pitr" || p === "/book/window" || p === "/live"
-        || p === "/drafts" || p.startsWith("/drafts/") || p === "/book/readcheck" || p === "/book/ledger" || p === "/book/roster")
+        || p === "/drafts" || p.startsWith("/drafts/") || p === "/book/readcheck" || p === "/book/ledger" || p === "/book/roster" || p === "/book/statements")
         return json({ ok: false, error: "not authenticated" }, 401);
       return locked();
     }
@@ -3315,6 +3355,7 @@ export default {
     if (p === "/book/load") return handleBookLoad(request, env, m, url);
     if (p === "/book/derived" || p === "/book/notes") return handleBookVerb(request, env, m, p);   /* S5f-6: the export step's two writes, the derived documents and the notes */
     if (p === "/book/compact") return handleBookCompact(request, env, m, url);   /* S5f-3: the flip's and the daily job's compaction, the drafts it closes marked committed */
+    if (p === "/book/statements") return handleBookStatements(request, env, m, url);
     if (p === "/book/ledger") return handleBookLedger(request, env, m, url);   /* S5e: the Book's base as a book file, for the second publish */
     if (p === "/book/page") return handleBookPage(env, m);   /* S5d: the Book's view for the page, keyed above, 404 while the flag is off */
     if (p === "/book/roster") return handleBookRoster(request, env, m, url);   /* S5: the roster road's effects, for the flip's export */

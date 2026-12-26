@@ -264,7 +264,7 @@ export async function planPublish(root, key, now, existingKeys, storedIssue, pri
   /* the reminder's list, from the same snapshot as the lists; no snapshot, no list, and the last one stands */
   if (pricing && r.records.length) puts.push({ key: "remind", value: JSON.stringify(Object.assign({ _day: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) }, remindMap(pricing, sheet, byUser, peopleOut()))) });   /* stamped with its day, so a stale list sends nothing */
   return { latest: r.latest, issued, newIssue, live: r.live, priced: r.priced || 0, unmatched: r.unmatched.filter((u) => !spares.has(u)),
-    spares: [...spares], stale: r.stale, wrongKey: r.wrongKey || [], puts, deletes, sheet, users: usersMap(root) };
+    spares: [...spares], stale: r.stale, wrongKey: r.wrongKey || [], puts, deletes, sheet, users: usersMap(root), sealKeys: r.sealKeys || {} };
 }
 
 /* shell:true, and NOT an npx.cmd branch. Node refuses to spawn a .cmd without a shell on Windows
@@ -322,6 +322,31 @@ export function deskPut(key, file, what, run = execFileSync) {
     process.exit(1);
   }
   console.log("wrote " + key + " (" + what + ") to the desk's store, and read it back");
+}
+/** What of the Book's roster entries the username map holds (statements/_roster_export.json, tools/roster-export.mjs markAfter): {fx, voids}; fx 0 and no
+    count where nothing says. */
+export function rosterMark(root) {
+  let m = null;
+  try { m = JSON.parse(readFileSync(join(root, "_roster_export.json"), "utf8")); } catch (e) { m = null; }
+  const n = m && (Number.isInteger(m.fx) ? m.fx : m.seq);
+  return { fx: Number.isInteger(n) && n >= 0 ? n : 0, ...(m && Number.isInteger(m.voids) ? { voids: m.voids } : {}) };
+}
+/** THE DESK'S MAP OF THE ACCOUNTS (`stmt-seal`, docs/plan-statement-on-read.md): each account's code and public key, and the mark above, one value, so a code
+    and a key are never of two publishes and the Desk can ask the Book what has moved since. Read first and written only when it differs: it moves with an
+    account made, a rename and a registration, never with a sale. A write that does not land is a warning and never a failed publish: an account the
+    store cannot speak for is served from this publish's own copy, as it always was. */
+export function keepSealKeys(keys, users, mark, file, run = execFileSync) {
+  const accounts = Object.fromEntries(Object.keys(keys).filter((u) => users[u]).sort().map((u) => [u, { code: users[u], pub: keys[u] }]));
+  if (!Object.keys(accounts).length) return null;   /* a run that proved no key files none, and takes none away */
+  const want = JSON.stringify({ v: 1, ...mark, accounts });
+  writeFileSync(file, want);
+  if (deskReadBack("stmt-seal", want, run, () => {}, [])) return "same";
+  try {
+    deskWrangler(["kv", "key", "put", "stmt-seal", "--path", file, "--remote", "--binding", "SALT_QUEUE"], { stdio: "inherit" }, run);
+    if (deskReadBack("stmt-seal", want, run)) { console.log("wrote stmt-seal (" + Object.keys(accounts).length + " accounts) to the desk's store, and read it back"); return "wrote"; }
+  } catch (e) { /* said below */ }
+  console.log("::warning::the desk's map of the accounts did not reach its store, so an account made or renamed since the last good write is served from this publish's copy");
+  return "failed";
 }
 /* A RECORD A LATER PUBLISH WROTE OVER OURS (run 37122717841: 29 of 51 read back as other
    than written, its chain two seconds behind another publish of the same records). It counts as
@@ -935,6 +960,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     + (accountCheck.reads > 1 ? ", in " + accountCheck.reads + " reads" : ""));
   /* the desk's map, so the ledger's Worker can name the account an order belongs to */
   deskPut("stmt-users", usersFile, Object.keys(plan.users).length + " usernames", run);
+  if (keepSealKeys(plan.sealKeys, plan.users, rosterMark(root), join(outDir, "seal-keys.json"), run) === "failed") unread.push("the desk's map of the accounts");   /* no level, so the next run writes it */
   /* ============ AND THE SITE'S OWN ADDRESS, FOR THE QR ON THE BOARD SHEET ============
      The desk draws a QR to the customer's page on the sheet he hands over, so it needs the address,
      and the address MUST NOT be baked into the desk: /desk is public by his decision and

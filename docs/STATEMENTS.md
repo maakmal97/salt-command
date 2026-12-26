@@ -1779,15 +1779,49 @@ market (the open position, the market line and the observations in `pricingSnaps
 here, every document the same. A new snapshot of that kind goes through one of the two: `test/extract-held.mjs` counts the days worked out
 and holds the figures equal to a read with no memo.
 
+**A statement sealed as it is read** (27 Dec 2026, `docs/plan-statement-on-read.md`). The publish above seals every account after an approval and
+the Counter withholds a copy the Book has moved past, so a customer waited a run. On the `cloud` road the Counter asks the Desk for the one
+account in front of it, and the Desk builds it from the Book as it stands (`src/stmt-live.js`, the rules in `src/statement.js`) and seals it
+to that account's public key. Nothing is stored.
+- **The road** is D1's `stmt_road`, moved by `tools/stmt-road.mjs`: `kv`, everything above and nothing else; `shadow`, the same to the customer, the
+  Desk also building the document on each real open, throwing it away and logging the time; `cloud`, served, to the usernames in `only_users` or to
+  everyone. `--go` takes his words and waits for the gate, 7 moves of the Book in a row compared with no difference (his answer, 27 Dec 2026);
+  `--back` takes neither and is one row.
+- **The question** is `/stmt/rev` as before, with `X-Stmt-User` naming the account, and `X-Stmt-Head: 1` on an open page's poll, which wants no document.
+  The answer adds `road`, `day` and one of `live`, `none`, `refuse`. A question naming nobody is answered as it always was.
+- **The page says it can open one**: `X-Stmt-Can: 3` on every road that opens or re-reads an account. A page that does not say so gets the publish's copy.
+- **What falls back to the publish's copy**: any other road, a refusal (`no account`, `not on the roster`, `moved`, `fault`), a Desk silent for 4 s, a
+  document under a key that is not the record's, and more than thirty documents a minute for one account in one isolate. The copy is still held to its
+  stamp and to the day, which a Desk too slow for the document is asked for alone (2 s); with that silent too, to the stamp, as on the old road.
+- **`seen`** is what an open page compares, the stamp and the day. It is left out of an answer that is not level, so that page asks again.
+- **The keys.** `sealPair` (`tools/stmt-crypto.mjs`) works an account's pair out of its content key, the same every run. The record carries `seal`, the
+  private half under the content key; the Desk's KV `stmt-seal` holds the public halves (below).
+- **The map** (`stmt-seal`, `keepSealKeys`) is one value: each account's code and public key, and what it was made with, `fx`, the last roster entry of the Book, and
+  `voids`, how many the Book had taken back (`statements/_roster_export.json`, `markAfter`). **A code can be renamed away and given to someone else before the next publish**, and a map read then would
+  hand the old holder the new one's statement (Fable's finding). So the Desk reads the map first and the Book after, asking it `?moved=<fx>.<voids>`:
+  every code a registration or a rename named since and, where the count of those taken back has moved, every code of every one taken back (`movedCodes`),
+  since a rename undone hands a code its old rows under the new holder. Such a code is refused, `moved`, until the publish files the map again. It is written only when it differs, which a
+  sale never makes it; a failed write is a warning, and the run records no level, so the next one writes it.
+- **The comparison** (`tools/stmt-compare.mjs`) runs in the chain right after the publish. It asks the Desk for every account at one moment, opens each with `STMT_KEY`
+  and holds it to the one the checkout builds for that moment and that revision. A difference fails the run, puts the road back to `kv` when it was
+  `cloud`, sends him a push under the tag `stmt` and starts the tally over. It compares whatever the road is; a Book that moved meanwhile is not compared, and
+  it says so. An account the Desk had not heard of is asked about again after 65 s, since its map can be a minute old, and one still not there is on
+  the old road: no difference, and no pass. While customers are on the new road, three runs in a row that could not compare, or a day with none, is red,
+  wakes him and puts every customer back, as a difference does; `--go` then waits for a run that can compare. **It never fails the chain**, since the suite waits on the chain:
+  its outcome leaves as `compared` and the job of that name turns the run red.
+- **Salt Admin has no part in it**: it opens no customer's sealed statement, its credit is already the Desk's (`liveAcct`), and its account list stays
+  the publish's.
+
 `node tools/stmt-publish.mjs --dry <dir>` writes the bulk files and touches nothing. Each wrangler
 call is a process, so it reads as little as it can (fold 5.5, 26 Sep 2026): the three lists that feed
 only the retirement not at all under `--no-retire`, and no guest link, since every link reads the one
 `guestboard` (18 Oct 2026). Every intended real account is verified by a separate bulk read, falling
 back to individual reads with a warning if the bulk read fails or has an invalid shape. With up to a
-hundred accounts, a scheduled run that publishes and records its level spawns sixteen processes (counted
+hundred accounts, a scheduled run that publishes and records its level spawns seventeen processes (counted
 off the code, 06 Dec 2026): the level's read, its clear and its write, the issue, the restock dates and the
-last lights, the three test accounts' records, the bulk put, the real-account verification, the desk's two
-keys put and read back, and the keys beside the account records read back. One that stands down spawns one.
+last lights, the three test accounts' records, the bulk put, the real-account verification, the accounts'
+public seal keys read (and written, the first time or after a new account), the desk's two keys put and read back, and the
+keys beside the account records read back. One that stands down spawns one.
 
 Both steps stand down while `wrangler.stmt.jsonc` still carries `PLACEHOLDER_STMT_KV_ID`, so
 the site does not exist until the store does. The one-time setup, in **Command Prompt** from
