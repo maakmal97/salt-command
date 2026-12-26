@@ -714,6 +714,19 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-search { position: relative; }
 .amb-search > .amb-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
 .amb-search > .amb-input { padding-left: 46px; border-radius: var(--amb-radius-pill); }
+/* ---- A secret that can be seen (0.7.82). A field of type password with an eye inside its right edge: a tap shows what was typed and a
+   second hides it, and ambient.js keeps the focus in the field, so a phone's keyboard stays up. The eye is struck through while the
+   secret shows, so its state is a shape and never a colour alone. ---- */
+.amb-peek { position: relative; display: block; width: 100%; min-width: 0; }
+.amb-peek > .amb-input { padding-right: calc(var(--amb-pill-h) + 2px); }
+/* Edge draws an eye of its own in a password field: here it would be a second one */
+.amb-peek > .amb-input::-ms-reveal { display: none; }
+.amb-peek__eye { -webkit-appearance: none; appearance: none; position: absolute; top: 1px; right: 1px; bottom: 1px; display: grid; place-items: center; width: var(--amb-pill-h); min-height: var(--amb-tap); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-md); background: none; color: var(--amb-ink-2); cursor: pointer; touch-action: manipulation; }
+.amb-peek__eye[aria-pressed="true"]::after { content: ""; position: absolute; width: 24px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+.amb-peek__eye:focus-visible { outline: 2px solid var(--amb-accent); outline-offset: -4px; }
+@media (hover: hover) { .amb-peek__eye:hover { color: var(--amb-ink); } }
+.amb-peek__eye:disabled { opacity: .45; cursor: not-allowed; }
+@media (forced-colors: active) { .amb-peek__eye { color: ButtonText; } .amb-peek__eye[aria-pressed="true"]::after { background: ButtonText; } }
 /* ---- A date with a step and Today (0.7.58, G25, Salt Desk's dateIn). A date is mostly today or yesterday, so a day either way
    and Today are taps inside the field's right edge; a native date field under them keeps its own picker and its own keys.
    Each control is the field's height and 44px or more wide, after a hairline; the field's own words stop short of them. ---- */
@@ -1939,6 +1952,35 @@ button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var
   .amb-msg__voice-track::-webkit-progress-value, .amb-msg--mine:not(.is-error) .amb-msg__voice-track::-webkit-progress-value { background: CanvasText; }
   .amb-msg__voice-track::-moz-progress-bar, .amb-msg--mine:not(.is-error) .amb-msg__voice-track::-moz-progress-bar { background: CanvasText; }
 }
+/* 0.7.81 (the owner's word of 26 Dec 2026: "Make sure links send in Messages, becomes a tappable link. Better yet, include preview"). A
+   line whose words hold a link keeps them a paragraph, since a link cannot stand in a button: each link is an <a> of its own, underlined,
+   the accent in their line and the accent's ink in mine, its tap 44px high by padding that moves nothing. Where the line has acts, one
+   button last in the words opens them (.amb-msg__open): it lies over the whole bubble, under the links and the card, and its glyph stands
+   in a gutter of its own at the bubble's end, so a line that is a link and nothing else still has a tap that opens its menu. A link's card
+   is the page behind it in brief, last of what is read: a picture where it has one, its title, a line of what it is and its site, on the
+   surface whatever the bubble, one tap that opens the link too. The page draws it when the app has read it; without it the link stands */
+.amb-msg__text:has(> .amb-msg__open) { position: relative; isolation: isolate; padding-inline-end: var(--amb-tap); }
+.amb-msg__url { position: relative; z-index: 1; padding-block: 12px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.amb-msg--mine:not(.is-error) .amb-msg__url { color: inherit; }
+/* the ring stands on the words, not on the tap, which reaches the bubble's edge */
+.amb-msg__url:focus-visible { outline-offset: -8px; }
+.amb-msg--mine:not(.is-error) :is(.amb-msg__url, .amb-msg__card):focus-visible { outline-color: var(--amb-on-accent); }
+:where(button.amb-msg__open) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
+button.amb-msg__open { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--amb-ink-2); }
+.amb-msg--mine:not(.is-error) .amb-msg__open { color: inherit; }
+.amb-msg__open > .amb-icon { position: absolute; top: 11px; inset-inline-end: 11px; width: 20px; height: 20px; }
+.amb-msg__text:has(> .amb-msg__open) > .amb-msg__quote[data-amb-to] { position: relative; z-index: 1; cursor: pointer; }
+.amb-msg:has(> .amb-msg__text > .amb-msg__card) { width: 100%; }
+.amb-msg__text:has(> .amb-msg__card) { width: 100%; max-width: calc(18rem + 30px); }
+.amb-msg__card { position: relative; z-index: 1; display: grid; gap: 2px; box-sizing: border-box; min-height: var(--amb-tap); margin-top: 10px; padding: 10px var(--amb-space-3); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-thumb); background: var(--amb-surface); color: var(--amb-ink); line-height: 1.35; text-decoration: none; overflow: hidden; }
+/* over the gutter: the button's glyph stands beside the words above, and a tap there is still 44px high */
+.amb-msg__text:has(> .amb-msg__open) > .amb-msg__card { margin-inline-end: calc(14px - var(--amb-tap)); }
+.amb-msg__card-pic { display: block; width: calc(100% + 2 * var(--amb-space-3)); aspect-ratio: 40 / 21; margin: -10px calc(-1 * var(--amb-space-3)) 8px; object-fit: cover; background: var(--amb-well); }
+.amb-msg__card-title, .amb-msg__card-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.amb-msg__card-title { font-size: var(--amb-text-subhead); font-weight: 600; }
+.amb-msg__card-text { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-msg__card-site { font-size: var(--amb-text-caption); font-weight: 500; color: var(--amb-ink-2); }
+@media (forced-colors: active) { .amb-msg__card { border-color: LinkText; } }
 /* 0.7.65 (Salt's chat, step 5: a sign that someone is typing and a quote that takes you to the line it answers; the owner's "Proceed"
    of 20 Dec 2026). The typing line stands straight after its thread, at their side: the word Typing in the second ink, and no dots
    that move (a state is a word, and motion would need a still form under reduced motion). It is a live region the page keeps, empty

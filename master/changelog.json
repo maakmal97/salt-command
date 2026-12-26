@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1726",
+  "app": "v3.3.0",
+  "d": "27 Dec 2026",
+  "t": "EVERY PASSWORD HAS AN EYE",
+  "n": [
+   "<b>PASSWORDS.</b> Every box a password is typed in has an eye at its end: Salt Counter's sign-in, Salt Admin's password for names and places, and the Desk's passphrase and write key. A tap shows what was typed, a second hides it, and the phone's keyboard stays up. On Salt Counter it takes the place of the Show button beside the box."
+  ]
+ },
+ {
   "v": "v1725",
   "app": "v3.2.8",
   "d": "27 Dec 2026",

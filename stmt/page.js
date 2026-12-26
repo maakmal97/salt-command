@@ -366,8 +366,9 @@ function vaultSheet() {
     /* face or fingerprint, shown where this phone has saved it (Use, quiet, beside the password) or while it is being saved (Save, Finish: the one solid pill) */
     + '<button type="button" class="amb-pill amb-pill--quiet amb-pill--block" id="vaultBio" data-act="vault.bio" hidden>Use face or fingerprint</button>'
     /* the vault's password is digits only, so a phone shows its number pad (inputmode; pattern says digits to a browser that reads it), still masked */
-    + '<label class="amb-field" for="vaultPass" id="vaultField"><span class="amb-field__label">Password for names and places</span>'
-    + '<input class="amb-input" id="vaultPass" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" data-act="vault.passphrase"></label>'
+    + '<div class="amb-field" id="vaultField"><label class="amb-field__label" for="vaultPass">Password for names and places</label>'
+    + '<span class="amb-peek"><input class="amb-input" id="vaultPass" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" data-act="vault.passphrase">'
+    + '<button type="button" class="amb-peek__eye" id="vaultEye" data-act="vault.show" aria-pressed="false" aria-label="Show the password">' + AMB.glyph("eye") + "</button></span></div>"
     + '<p class="msg" id="vaultSay" role="status" aria-live="polite"></p>'
     + '<button type="button" class="amb-pill amb-pill--block" id="vaultGo" data-act="vault.open">Unlock</button>'
     + '<button type="button" class="amb-pill amb-pill--quiet amb-pill--block" id="vaultKeep" data-act="vault.cancel">Not now</button></div>';
@@ -976,11 +977,13 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     + '<input class="amb-input" id="un" name="username" type="text" value="' + u + '" '
     + 'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="unHint">'
     + wt("span", 'class="amb-field__hint" id="unHint"', "door.unHint") + "</label>"
-    + '<div class="pwrow"><label class="amb-field" for="pw">' + wt("span", 'class="amb-field__label"', "door.pw")
-    + '<input class="amb-input" id="pw" name="password" type="password" '
-    + 'autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="pwHint"></label>'
-    + wt("button", 'class="amb-pill amb-pill--quiet" id="pwShow" type="button" aria-pressed="false" aria-controls="pw"', "door.show") + "</div>"
-    + wt("p", 'class="amb-field__hint" id="pwHint"', "door.pwHint")
+    /* 27 Dec 2026, his word: the eye stands inside the box, and a tap on it leaves the phone's keyboard up (Ambient 0.7.82; ambient.js turns it). The
+       label stands apart, tied by for, or the eye would be read as part of the field's name */
+    + '<div class="amb-field">' + wt("label", 'class="amb-field__label" for="pw"', "door.pw")
+    + '<span class="amb-peek"><input class="amb-input" id="pw" name="password" type="password" '
+    + 'autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="pwHint">'
+    + '<button type="button" class="amb-peek__eye" id="pwShow" aria-pressed="false"' + wl("door.show") + ">" + AMB.glyph("eye") + "</button></span>"
+    + wt("span", 'class="amb-field__hint" id="pwHint"', "door.pwHint") + "</div>"
     /* remembering, in the words the link uses (S3 3.7): a row of settings with its switch */
     + '<div class="amb-settings"><ul class="amb-settings__list"><li><label class="amb-setting" for="rem">'
     + wt("span", 'class="amb-setting__name"', "door.rem") + '<input type="checkbox" role="switch" class="amb-switch" id="rem" checked></label></li></ul></div>'
@@ -1503,14 +1506,13 @@ const CLIENT_JS = `
       var cd=ev.clipboardData||window.clipboardData, got=shaped(cd&&cd.getData('text'), f[1]);
       if(!got) return;
       ev.preventDefault();
-      f[0].value=got; f[0].removeAttribute('aria-invalid'); f[0].parentNode.classList.remove('is-error');
+      f[0].value=got; f[0].removeAttribute('aria-invalid'); f[0].closest('.amb-field').classList.remove('is-error');
       if(f[0]===un) try{ pw.focus(); }catch(e){}
     });
-    f[0].addEventListener('input', function(){ f[0].removeAttribute('aria-invalid'); f[0].parentNode.classList.remove('is-error'); });
+    f[0].addEventListener('input', function(){ f[0].removeAttribute('aria-invalid'); f[0].closest('.amb-field').classList.remove('is-error'); });
   });
-  var pwShow=document.getElementById('pwShow');
-  function showPw(on){ pw.type=on?'text':'password'; pwShow.setAttribute('aria-pressed',on?'true':'false'); setW(pwShow,on?'door.hide':'door.show'); }
-  pwShow.addEventListener('click', function(){ showPw(pw.type==='password'); try{ pw.focus(); }catch(e){} });
+  /* a password's eye is Ambient's: a tap turns it, and here it is shut again once the field has been used or left */
+  function eyeShut(f){ var eye=f.nextElementSibling; f.type='password'; if(eye) eye.setAttribute('aria-pressed','false'); }
   /* what this phone can say about a value before it is sent: that one of the right length holds a symbol the
      alphabet never uses, which is a typing slip and never a fact about an account. Anything else goes to the site
      and its one answer. The test accounts' zeros, the second's one and the third's two, are their own (the third's is 0000-0002). */
@@ -2245,7 +2247,7 @@ const CLIENT_JS = `
     if(OWNER){ roster.hidden=false; gate.hidden=true; if(whoacct) whoacct.textContent=''; }
     else gate.hidden=false;
     placeShow('home');
-    pw.value=''; showPw(false);
+    pw.value=''; eyeShut(pw);
     if(cd) cd.textContent='';
     say(tw(OWNER?'lock.owner':'lock.out'));
     try{ (OWNER?rq:pw).focus(); }catch(e){}
@@ -7800,7 +7802,7 @@ const CLIENT_JS = `
     var u=norm(un.value), pass=OWNER?pw.value.trim():canonPass(pw.value);
     /* Order for them's wish is taken by this open alone, so one refused leaves nothing for the next at the door */
     var acting=actWant; actWant=false;
-    var bad=function(f,t){ say(t,'bad'); f.setAttribute('aria-invalid','true'); if(f.parentNode&&f.parentNode.classList) f.parentNode.classList.add('is-error'); try{ f.focus(); }catch(e){} };
+    var bad=function(f,t){ say(t,'bad'); f.setAttribute('aria-invalid','true'); var box=f.closest('.amb-field'); if(box) box.classList.add('is-error'); try{ f.focus(); }catch(e){} };
     if(!OWNER&&unfit(un.value,8,'username')){ bad(un,unfit(un.value,8,'username')); return; }
     if(!u){ bad(un,tw('door.needUn')); return; }
     if(!pass){ bad(pw,tw('door.needPw')); return; }
@@ -7852,7 +7854,7 @@ const CLIENT_JS = `
     if(stale()) return;
     done();
     /* used, so it goes: a phone that lapses later opens the signed-out Sheet with the username, never the password */
-    pw.value=''; showPw(false);
+    pw.value=''; eyeShut(pw);
     actWant=acting;
     enter(u, body, b, x, ck, awayLocked||!!(outSheet&&!outSheet.hidden));
     if(!(await follow(stale))) return;

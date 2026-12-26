@@ -229,7 +229,7 @@ export const EN = {
   "door.un": "Username",
   "door.unHint": "Two groups of four, like abcd-efgh.",
   "door.pw": "Password",
-  "door.show": "Show",
+  "door.show": "Show the password",
   "door.pwHint": "Pasting the whole message works: we keep only the password.",
   "door.rem": "Keep me signed in on this {dev}",
   "door.go": "Sign in",
@@ -334,7 +334,6 @@ export const EN = {
   "off.retry": "Try again",
   "sc.again": "Order again",
   "sc.thread": "Messages",
-  "door.hide": "Hide",
   "door.unfitUn": "A username never uses 0, 1, i, l, o or u. Check the symbols you typed.",
   "door.unfitPw": "A password never uses 0, 1, i, l, o or u. Check the symbols you typed.",
   /* ---- WHAT THE WHOLE PAGE SAYS ---- */

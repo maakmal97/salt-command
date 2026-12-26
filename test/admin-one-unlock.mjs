@@ -298,11 +298,15 @@ export async function run({ ok, pageWork }) {
   const h = await open();
   h.w.__owner("vaultAsk(null)");
   byAct(h.d, "vault.passphrase").value = "half-typed";
+  const eye = h.d.getElementById("vaultEye"), vpw = h.d.getElementById("vaultPass"); eye.click();
+  const eyed = [vpw.type, eye.getAttribute("aria-pressed"), vpw.value, eye.getAttribute("aria-label")];
   const sheetOpen = !h.d.getElementById("vaultSheet").hidden;
   Object.defineProperty(h.d, "hidden", { configurable: true, get: () => true });
   h.d.dispatchEvent(new h.w.Event("visibilitychange"));
   ok(sheetOpen && h.d.getElementById("vaultSheet").hidden && h.d.getElementById("vaultPass").value === "" && h.d.getElementById("vaultSay").textContent === "",
     "a page hidden while the Sheet is open closes it and clears the half-typed password");
+  ok(JSON.stringify(eyed) === '["text","true","half-typed","Show the password"]' && eye.parentElement === vpw.parentElement && vpw.type === "password" && eye.getAttribute("aria-pressed") === "false",
+    "the eye in the box shows what was typed, and a Sheet that closes hides it again: " + JSON.stringify(eyed));
   /* the vault's password is digits, so the phone shows its number pad, and it stays masked */
   const vp = h.d.getElementById("vaultPass");
   ok(vp.type === "password" && vp.inputMode === "numeric" && vp.getAttribute("pattern") === "[0-9]*",

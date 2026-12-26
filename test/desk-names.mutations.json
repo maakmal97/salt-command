@@ -11,5 +11,7 @@
  { "name": "the question loses its words", "find": "+`<div class=\"amb-sheet__body\"><p>${esc(String(q))}</p>`", "replace": "+`<div class=\"amb-sheet__body\"><p>${esc(String(q).split('\\n')[0])}</p>`" },
  { "name": "a secret is typed in plain text", "find": "type=\"${opt.secret?'password':'text'}\"", "replace": "type=\"text\"" },
  { "name": "a secret is kept in its field", "find": "const i=d.querySelector('#deskAskIn'),v=i?i.value:'';if(i)i.value='';", "replace": "const i=d.querySelector('#deskAskIn'),v=i?i.value:'';" },
- { "name": "Cancel on a field answers the empty word", "find": "res(field?(yes?v:null):!!yes);", "replace": "res(field?(yes?v:''):!!yes);" }
+ { "name": "Cancel on a field answers the empty word", "find": "res(field?(yes?v:null):!!yes);", "replace": "res(field?(yes?v:''):!!yes);" },
+ {"name": "the passphrase has no eye", "find": "<button type=\"button\" class=\"amb-peek__eye\" aria-pressed=\"false\" aria-label=\"Show the passphrase\">", "replace": "<button type=\"button\" class=\"amb-circle\" aria-label=\"Show the passphrase\">"},
+ {"name": "the write key has no eye", "find": "${opt.secret?'<span class=\"amb-peek\">':''}", "replace": ""}
 ]

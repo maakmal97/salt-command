@@ -418,5 +418,7 @@
   "file": "stmt/owner.js",
   "find": "        if(was){ while(was.firstChild) node.insertBefore(was.firstChild,was); was.remove(); }\n",
   "replace": ""
- }
+ },
+ {"name": "A Sheet that closes leaves the eye open", "file": "stmt/owner.js", "find": "vaultSay.textContent=''; eyeShut(vaultPass);", "replace": "vaultSay.textContent='';"},
+ {"name": "The box has no eye", "file": "stmt/page.js", "find": "class=\"amb-peek__eye\" id=\"vaultEye\"", "replace": "class=\"amb-circle\" id=\"vaultEye\""}
 ]
