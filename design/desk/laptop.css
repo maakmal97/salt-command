@@ -23,6 +23,10 @@
   .desk .prodsw > .amb-segment__opt { padding-inline: var(--amb-space-2); }
   .desk .prodsw > .amb-segment__opt, .desk .prodsw > .amb-segment__opt > .amb-chip { gap: var(--amb-space-1); }
 }
+/* the suppliers' ten columns fit the narrowest laptop: the room between them is drawn in */
+@container amb (min-width: 960px) and (max-width: 1099.98px) {
+  .desk .stkwrap > .amb-table :is(th, td) { padding-inline-end: var(--amb-space-1); }
+}
 /* what is due now stands beside the week and the watch */
 @container amb (min-width: 1080px) {
   .desk .tdcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--amb-space-6); align-items: start; }

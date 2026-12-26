@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1718",
+  "app": "v3.2.1",
+  "d": "26 Dec 2026",
+  "t": "THREE LEFTOVERS TIDIED",
+  "n": [
+   "<b>Salt Admin shows a whole row on the smallest phone held sideways,</b> on Orders, Accounts, Messages and Vendors: the rooms between the lines are drawn in, and on the shortest the title's line goes.",
+   "<b>The Counter's earlier orders and What this pays are in sentence case,</b> as every other head is.",
+   "<b>The suppliers' table on Sourcing fits a narrow laptop,</b> with nothing to scroll sideways."
+  ]
+ },
+ {
   "v": "v1717",
   "app": "v3.2.0",
   "d": "26 Dec 2026",

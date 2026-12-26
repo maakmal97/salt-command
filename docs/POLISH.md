@@ -16,7 +16,7 @@ State: **live** (version, pull request), **built** (on a branch, not landed), **
 | A4 | Settings is a list, a row a part with what it is set to; the long Shop hours split | Live, v3.1.0 |
 | A5 | Approve's usual action is filled; a product named once a card | Live, v3.1.0 |
 | A6 | Laptop: the list fills the width until something is opened; nothing opens by itself | Live, v3.1.0 |
-| A7 | Two columns on an upright tablet; a full row on the first screen of a phone held sideways | Live, v3.1.0; Accounts, Messages and Vendors sideways v3.1.1 |
+| A7 | Two columns on an upright tablet; a full row on the first screen of a phone held sideways | Live, v3.1.0; Accounts, Messages and Vendors sideways v3.1.1, the smallest phones v3.2.1 |
 
 ## Salt Counter (his yes, 26 Dec 2026)
 

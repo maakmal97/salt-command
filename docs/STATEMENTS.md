@@ -4055,7 +4055,8 @@ An open page holds one WebSocket to the order book (`GET /live` for a customer, 
 
 ### Salt Admin's polish (26 Dec 2026, his yes to the pictures)
 
-Held sideways, the first head of Accounts, Messages and Vendors is a reader's alone, so one whole row stands over the bar.
+Held sideways, the first head of Accounts, Messages and Vendors is a reader's alone, so one whole row stands over the bar. Under 380px of height the rooms
+between the lines are drawn in, and under 340px the title's line goes, the bar naming the place, so the row stands clear on the smallest phone.
 The list is `docs/POLISH.md` A1 to A7; checks `test/admin-polish.mjs`.
 
 - **Every place leads with one figure** (`aSay`, `ledeSay`): the sentence it said, its first figure large, and its one or two actions at the end of the line. An answer

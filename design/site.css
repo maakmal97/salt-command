@@ -535,6 +535,20 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 @media (max-height: 479.98px) and (max-width: 959.98px) {
   .adm :is(#rlist, #vlist) > .afhead + .agroup > .amb-section, .adm #makerChatList > :first-child > .amb-section { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
 }
+/* and one shorter still draws the rooms between its lines in, and under 340px gives its title's line up (the bar names the place) */
+@media (max-height: 379.98px) and (max-width: 959.98px) {
+  .adm .aplace > .amb-head { margin-bottom: 6px; }
+  .adm .aplace .alede { margin-block: 6px; }
+  .adm .chatgrid > .alede { margin-block: 0 6px; }
+  .adm .chatgrid > .amb-stack { padding-top: 0; margin-top: 0; }
+  .adm .chatgrid > .chatsplit { margin-top: 6px; }
+  .adm :is(.ordqueue, #rlist, #vlist) { row-gap: 6px; }
+}
+@media (max-height: 339.98px) and (max-width: 959.98px) {
+  .adm .aplace > .amb-hero { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+  .adm .aplace > .amb-head { padding-top: 6px; }
+}
+@media (max-height: 479.98px) and (min-width: 480px) and (max-width: 719.98px) { .adm .ordcard > .amb-row__trail { flex-direction: row; align-items: center; } }
 /* AN UPRIGHT TABLET STANDS THE TWO SIDE BY SIDE: the queue beside the glance, and a list beside the record that is open */
 @media (min-height: 640px) and (min-width: 720px) and (max-width: 959.98px) {
   .adm .amb-split--panes:not(.amb-split--alone) { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: start; }
@@ -550,6 +564,8 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 /* Orders' two ways are moved into its lede below 960px and back to the bar from it, so the box is empty there */
 .alede > .amb-lede__acts:not(:has(> *)) { display: none; }
 /* Settings: the list is two columns of groups where there is room, its heads in sentence case as every other head of the app */
+/* a fold's head on the Counter, the earlier orders and what a payment pays, is in sentence case as every head is */
+.olater, .paywhat { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .asetlist__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .adm :is(#oShop, #oAccts, #oVend) .amb-settings__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .adm .asetlist > .amb-settings { margin-top: 0; }
