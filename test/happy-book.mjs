@@ -49,6 +49,10 @@ export async function run({ ok }) {
   /* the hairline mark strokes at 1.4, so an eye's stroke reaches 0.7 past its edge, and the face's inside edge is 8.7 from its centre (Fable's M1) */
   const reach = [eyeL, eyeR].map((b) => Math.hypot((b[0] + b[2]) / 2 - 12, (b[1] + b[3]) / 2 - 12) + (b[2] - b[0]) / 2 + 0.7);
   ok(reach.every((r) => r <= 8.7), "each eye's stroke stands clear of the face's rim in the hairline mark, so the eye never fuses with it: " + J(reach.map((r) => +r.toFixed(2))));
+  /* the face reads level: its eyes stand the same way out from its middle and at one height, and its grin hangs centred under them, clear of the rim by the same stroke */
+  const grin = rest[2].box, eq = (a, b) => Math.abs(a - b) < 0.02, mid = (b) => (b[0] + b[2]) / 2;
+  ok(eq(12 - mid(eyeL), mid(eyeR) - 12) && eq(eyeL[1], eyeR[1]) && eq(mid(grin), 12), "the eyes stand level and the same way out from the middle, the grin centred under them: " + J([eyeL, eyeR, grin]));
+  ok(grin[1] > eyeL[3] + 1.4 && Math.max(grin[3] - 12, Math.hypot(grin[0] - 12, grin[1] - 12)) + 0.7 <= 8.7, "and the grin's stroke stands clear of the eyes and of the face's rim: " + J(grin));
 
   /* a live statement line's book is its place in a list that only grows (Fable's M2): Happy after Jelly 100, every earlier place held */
   const BI = P.BOOK_INDEX, keys = Object.keys(P.PSYM).filter((k) => k !== "_").concat(Object.keys(P.PFAM));

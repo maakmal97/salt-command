@@ -204,16 +204,16 @@
   "replace": "last.by==='customer');"
  },
  {
-  "name": "Open does not open the order's card",
+  "name": "a question's Open does not reach its conversation",
   "file": "stmt/owner.js",
-  "find": "showPlace('orders',st,{fresh:true, push:true}); openOrder(id); }; }",
-  "replace": "showPlace('orders',st,{fresh:true, push:true}); }; }"
+  "find": "var chatTo=function(){ openOrderChat(o.id); };",
+  "replace": "var chatTo=function(){ showPlace('customers','messages',{fresh:true, push:true}); };"
  },
  {
-  "name": "Open goes to the wrong part of Orders",
+  "name": "a question's Open goes to Orders",
   "file": "stmt/owner.js",
-  "find": "showPlace('orders',st,{fresh:true, push:true}); openOrder(id); }; }",
-  "replace": "showPlace('orders','done',{fresh:true, push:true}); openOrder(id); }; }"
+  "find": "var chatTo=function(){ openOrderChat(o.id); };",
+  "replace": "var chatTo=to;"
  },
  {
   "name": "the 30-second read goes on while an account is viewed as them",

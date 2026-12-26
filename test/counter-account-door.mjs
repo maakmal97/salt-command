@@ -20,8 +20,9 @@
  *      pay Sheet, whether an order's Pay opens it or the return from the bank does */
 import { webcrypto } from "node:crypto";
 import { TIDE_OFF } from "./tide-off.mjs";
+import { richOwnerPage, byAct } from "./maker-act.mjs";
 
-export async function run({ ok }) {
+export async function run({ ok, pageWork }) {
   const { landingPage } = await import("../stmt/page.js");
   const C = await import("../tools/stmt-crypto.mjs");
   const W = await import("../stmt/words.js");
@@ -171,11 +172,18 @@ export async function run({ ok }) {
     const placeBefore = od.getElementById("oCustomers").hidden;
     /* his page draws no look Sheet now, so nothing on it is shut by one */
     const ownSheetUp = !od.getElementById("lookSheet") && [...od.body.children].every((c) => !c.hasAttribute("inert") && !c.hasAttribute("data-behind"));
+    /* his way back shuts the account he had open: what it drew is gone from the page at that one tap */
+    od.getElementById("pPrices").textContent = "an open account's prices";
     back.click();
-    ok(backWords === "Back to accounts" && t(back) === backWords && !back.hasAttribute("data-w") && placeBefore && !od.getElementById("oCustomers").hidden,
-      "his Back to accounts is a plain tap: one tap does its work and the control never reads as armed: " + JSON.stringify({ backWords, now: t(back), customersShown: !od.getElementById("oCustomers").hidden }));
-    ok(ownSheetUp,
-      "and his page, which draws Sheets of its own, is left as it was: no look Sheet stands on it and nothing on it is shut");
+    ok(backWords === "Back to accounts" && t(back) === backWords && !back.hasAttribute("data-w") && od.getElementById("pPrices").textContent === "" && placeBefore && !od.getElementById("oCustomers").hidden,
+      "his Back to accounts is a plain tap: one tap shuts the account he had open, shows his customers, and the control never reads as armed: " + JSON.stringify({ backWords, now: t(back), customersShown: !od.getElementById("oCustomers").hidden }));
+    ok(ownSheetUp, "no look Sheet stands on his page and nothing on it is shut as it opens");
+    /* his page draws Sheets of its own and shuts nothing behind them: read with one up, a claim's question */
+    const own = await richOwnerPage({ pageWork, slip: true, claimPreview: (j) => ({ ...j, rows: [{ date: "2026-10-08", rm: 30, owed: 40, rid: "s-fixture-1" }], left: 20 }) });
+    wins.push(own.w); await own.work.quiet();
+    for (const [act, key] of [["nav.orders"], ["part.orders.payments"], ["claim.open", "abcd-efgh:c-1"], ["claim.received-booked", "abcd-efgh:c-1"]]) { byAct(own.d, act, key).click(); await own.work.quiet(); }
+    const ownUp = !!own.d.getElementById("ynSheet") && !own.d.getElementById("ynSheet").hidden, ownShut = [...own.d.body.children].filter((c) => c.hasAttribute("inert") || c.hasAttribute("data-behind")).length;
+    ok(ownUp && ownShut === 0, "and with a Sheet of his own up nothing behind it is shut by the customer's rule: up " + ownUp + " shut " + ownShut);
 
     /* ---- 4 and 5: the door, as served */
     const door = new JSDOM(landingPage(u, "n7d2d", null), { url: "https://site.test/" });

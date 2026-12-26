@@ -21,7 +21,7 @@
   "name": "the page carries the older page layer",
   "file": "stmt/page.js",
   "find": "+ '<style nonce=\"' + nonce + '\">' + SITE_STYLE + \"</style></head>\" + BODY_OPEN\n    + '<div class=\"amb-shell\" data-mood=\"' + mood",
-  "replace": "+ '<style nonce=\"' + nonce + '\">' + SITE_STYLE + PAGE_CSS + \"</style></head>\" + BODY_OPEN\n    + '<div class=\"amb-shell\" data-mood=\"' + mood"
+  "replace": "+ '<style nonce=\"' + nonce + '\">' + SITE_STYLE + \".appmark{margin:0}</style></head>\" + BODY_OPEN\n    + '<div class=\"amb-shell\" data-mood=\"' + mood"
  },
  {
   "name": "the 404 is the page for every request",

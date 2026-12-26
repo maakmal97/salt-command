@@ -1,9 +1,9 @@
 [
  {
   "name": "Stock by book stands over the cards",
-  "file": "stmt/page.js",
-  "find": "<ul id=\"nGlance\" class=\"amb-list amb-list--card nglance\" aria-label=\"At a glance\" hidden></ul></div>'\n        + '<section id=\"nStock\" class=\"amb-stack nstock\" aria-label=\"Stock by book\" hidden></section></div>'",
-  "replace": "<ul id=\"nGlance\" class=\"amb-list amb-list--card nglance\" aria-label=\"At a glance\" hidden></ul>'\n        + '<section id=\"nStock\" class=\"amb-stack nstock\" aria-label=\"Stock by book\" hidden></section></div></div>'"
+  "file": "stmt/owner.js",
+  "find": "var s=document.getElementById('nStock'); if(!s) return;",
+  "replace": "var s=document.getElementById('nStock'); if(!s) return; if(s.parentNode.firstChild!==s) s.parentNode.insertBefore(s,s.parentNode.firstChild);"
  },
  {
   "name": "the least cover first, whatever the light",

@@ -108,10 +108,10 @@
   "replace": ""
  },
  {
-  "name": "Shop's parts wrap (they slide on one row)",
+  "name": "a Settings part is a tab again, not a row of its list",
   "file": "stmt/page.js",
-  "find": "amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
-  "replace": "amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
+  "find": "'<li><button type=\"button\" class=\"amb-setting\" data-part=\"' + k + '\" data-act=\"part.shop.'",
+  "replace": "'<li><button type=\"button\" class=\"amb-segment__opt\" data-part=\"' + k + '\" data-act=\"part.shop.'"
  },
  {
   "name": "a part of Settings' list is not marked",

@@ -8295,7 +8295,7 @@ await (async () => {
 
 section("Account leads with this device, and the door names the app: Messages, This device, then the statement under a gap; Sign out is a tap and a tap again");
 await (async () => {
-  await (await import("./counter-account-door.mjs")).run({ ok });
+  await (await import("./counter-account-door.mjs")).run({ ok, pageWork });
 })();
 
 section("v2 design: the charts and the map read the tokens");
@@ -47268,7 +47268,7 @@ await (async () => {
   await (await import("./vault-filed-locality.mjs")).run({ ok });
 })();
 
-section("S1: applyBatch folds 20 staged batches of git history: the book it is given untouched, no batch altered, a replay refused, a count dated by ctx");
+section("S1: applyBatch folds 20 staged batches built on the frozen book: the book it is given untouched, no batch altered, a replay refused, a count dated by ctx");
 await (async () => {
   await (await import("./fold-replay.mjs")).run({ ok });
 })();

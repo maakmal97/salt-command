@@ -54,15 +54,9 @@
   "replace": "const r = ENGINE_APPLY.applyInto(structuredClone(book), p, staged, notes,"
  },
  {
-  "name": "the window ends at an older batch",
+  "name": "nineteen batches are folded, not twenty",
   "file": "test/fold-replay.mjs",
-  "find": "export function batches(n = 20, end = WINDOW_END) {",
-  "replace": "export function batches(n = 20, end = \"58698526\") {"
- },
- {
-  "name": "the window holds 19 batches",
-  "file": "test/fold-replay.mjs",
-  "find": "try { bs = batches(20); } catch (e) { bs = []; }",
-  "replace": "try { bs = batches(19); } catch (e) { bs = []; }"
+  "find": "const bs = batches(20);",
+  "replace": "const bs = batches(19);"
  }
 ]

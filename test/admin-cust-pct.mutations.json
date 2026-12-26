@@ -3,7 +3,7 @@
     "name": "1 Their % on the account",
     "file": "stmt/owner.js",
     "find": "if(books.length&&(cat.driftCustomers||[]).indexOf(code)>=0) box.appendChild(pctSection(a, cat, books, partner));",
-    "replace": ""
+    "replace": "if(false){}"
   },
   {
     "name": "1 the suggestion's why",
