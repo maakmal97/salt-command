@@ -24,7 +24,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import { resolve, dirname, join, basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import POSITION_ENGINE from "../engine/position.mjs";
-import { statementEngine } from "../engine/statement.mjs";
+import { statementEngine } from "../src/statement.js";
 import STMT_SEAL from "../engine/stmt-seal.mjs";
 import { statementCss, REVIEW_CSS } from "./stmt-style.mjs";
 import { qrSvg } from "./qr.mjs";
@@ -58,7 +58,7 @@ export function siteBaseUrl() {
 const BASE_URL = siteBaseUrl();
 const book = JSON.parse(readFileSync(BOOK, "utf8"));
 
-/* THE STATEMENT'S RULES ARE engine/statement.mjs, over this run's book, the master's own term and stages, and the site's marks and words. */
+/* THE STATEMENT'S RULES ARE src/statement.js, over this run's book, the master's own term and stages, and the site's marks and words. */
 const S = statementEngine(book, { holdTerm, stageDays }, { psymSvg, markThumbHtml, PSHAPE, MON3, PFAM, pvarOf, BOOK_INDEX, EN, fill, statementCss });
 const { esc, longDate, docBody } = S;
 export const { stmtRows, stmtRecon, stmtRefunds, stmtDoc, klShort, creditSeal, creditSealOf, accountTotals, reviewFlag, klToday, partyTotals, partyTotalsFor, payDue,

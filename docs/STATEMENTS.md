@@ -1781,7 +1781,7 @@ and holds the figures equal to a read with no memo.
 
 **A statement sealed as it is read** (27 Dec 2026, `docs/plan-statement-on-read.md`). The publish above seals every account after an approval and
 the Counter withholds a copy the Book has moved past, so a customer waited a run. On the `cloud` road the Counter asks the Desk for the one
-account in front of it, and the Desk builds it from the Book as it stands (`src/stmt-live.js`, the rules in `engine/statement.mjs`) and seals it
+account in front of it, and the Desk builds it from the Book as it stands (`src/stmt-live.js`, the rules in `src/statement.js`) and seals it
 to that account's public key. Nothing is stored.
 - **The road** is D1's `stmt_road`, moved by `tools/stmt-road.mjs`: `kv`, everything above and nothing else; `shadow`, the same to the customer, the
   Desk also building the document on each real open, throwing it away and logging the time; `cloud`, served, to the usernames in `only_users` or to

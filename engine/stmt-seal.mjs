@@ -20,7 +20,7 @@ const isPub = (k) => !!k && k.kty === "EC" && k.crv === "P-256" && typeof k.x ==
 /* what the document is bound to: the stamp and the Kuala Lumpur day it was built for */
 const bound = (id, day) => utf8(JSON.stringify([INFO, id, day]));
 
-async function aes(priv, pubKey) {
+async function sealKey(priv, pubKey) {
   const bits = await wc.subtle.deriveBits({ name: "ECDH", public: pubKey }, priv, 256);
   const hk = await wc.subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
   return wc.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: utf8(INFO) },
@@ -32,22 +32,22 @@ async function kidOf(pub) {
   return Array.from(h.subarray(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 /* text sealed to one account's public key, under a stamp and a day */
-async function seal(pub, id, day, text) {
+async function sealText(pub, id, day, text) {
   if (!isPub(pub)) throw new Error("not-a-public-key");
   const eph = await wc.subtle.generateKey(ECDH, true, ["deriveBits"]);
-  const key = await aes(eph.privateKey, await wc.subtle.importKey("jwk", { kty: pub.kty, crv: pub.crv, x: pub.x, y: pub.y }, ECDH, false, []));
+  const key = await sealKey(eph.privateKey, await wc.subtle.importKey("jwk", { kty: pub.kty, crv: pub.crv, x: pub.x, y: pub.y }, ECDH, false, []));
   const iv = wc.getRandomValues(new Uint8Array(12));
   const ct = await wc.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bound(id, day) }, key, utf8(String(text)));
   return { v: V, kid: await kidOf(pub), buildId: id, day, epk: b64e(new Uint8Array(await wc.subtle.exportKey("raw", eph.publicKey))), iv: b64e(iv), ct: b64e(new Uint8Array(ct)) };
 }
 /* the text of a sealed document, opened with the account's private key ({x, y, d}) */
-async function open(jwk, doc) {
+async function openSealed(jwk, doc) {
   if (!doc || doc.v !== V) throw new Error("not-a-sealed-statement");
   const priv = await wc.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, d: jwk.d }, ECDH, false, ["deriveBits"]);
-  const key = await aes(priv, await wc.subtle.importKey("raw", b64d(doc.epk), ECDH, false, []));
+  const key = await sealKey(priv, await wc.subtle.importKey("raw", b64d(doc.epk), ECDH, false, []));
   return new TextDecoder().decode(await wc.subtle.decrypt({ name: "AES-GCM", iv: b64d(doc.iv), additionalData: bound(doc.buildId, doc.day) }, key, b64d(doc.ct)));
 }
 
-return { INFO, V, isPub, kidOf, seal, open };
+return { INFO, V, isPub, kidOf, seal: sealText, open: openSealed };
 })();
 export default STMT_SEAL;

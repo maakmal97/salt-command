@@ -67,19 +67,19 @@
  },
  {
   "name": "4b a statement tells a reader no variant",
-  "file": "engine/statement.mjs",
+  "file": "src/statement.js",
   "find": "const saidOf=p=>shapeOf(p)+(pvarOf(p)?' '+esc(pvarOf(p))+',':'');",
   "replace": "const saidOf=p=>shapeOf(p);"
  },
  {
   "name": "4b a statement's line still to collect writes the variant",
-  "file": "engine/statement.mjs",
+  "file": "src/statement.js",
   "find": "<span class=\"amb-setting__name\">'+units(qOf(p))+",
   "replace": "<span class=\"amb-setting__name\">'+(pvarOf(p)?esc(pvarOf(p))+', ':'')+units(qOf(p))+"
  },
  {
   "name": "4b a statement's row writes the variant under its size",
-  "file": "engine/statement.mjs",
+  "file": "src/statement.js",
   "find": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'   /* a variant is its element, told to a reader */\n",
   "replace": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'\n          +sub(pvarOf(r.product)?esc(pvarOf(r.product)):'')\n"
  },

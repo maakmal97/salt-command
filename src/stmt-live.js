@@ -3,7 +3,7 @@
  * The Counter asks for the account in front of it, on the keyed question it always asked (/stmt/rev, over the service binding), and the
  * Desk builds that one document from the Book as it stands and seals it to that account's public key. Nothing is stored, so nothing can
  * fall behind the Book. This Worker holds no private half and no content key: what it seals it cannot open.
- * The document is engine/statement.mjs's, the one the publish seals, drawn with the site's own marks and words (src/ob/, generated). The
+ * The document is src/statement.js's, the one the publish seals, drawn with the site's own marks and words (src/ob/, generated). The
  * Book's rows and its revision come from one read, so the stamp and the figures are one moment's.
  * WHAT IT WILL NOT DO. Anything it cannot be sure of answers no document and a word for why, and the Counter then serves the account by
  * the road it always had (the publish's copy, under its stamp): a username the store does not name with a key ("no account"), a code the Book's
@@ -14,7 +14,7 @@
  * is always caught out by the Book it is used with.
  * THE ROAD is one row in D1 (migrations/0027): kv, the old road alone; shadow, the document is built on each real open and thrown away,
  * its time logged; cloud, it is served, to the usernames in `only` where that names any and to everyone where it is empty. */
-import { statementEngine } from "../engine/statement.mjs";
+import { statementEngine } from "./statement.js";
 import STMT_SEAL from "../engine/stmt-seal.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import PRICING_RULES from "../engine/rules.mjs";

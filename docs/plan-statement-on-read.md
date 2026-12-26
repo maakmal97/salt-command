@@ -27,7 +27,7 @@ The old plan kept sealed copies in a new object, `Sealed`, and all the rest of i
 
 | Piece | Where | What |
 |---|---|---|
-| One set of rules | `engine/statement.mjs` | `stmtRows` to `liveStatement`, word for word out of `tools/make_statements.mjs`, a function of (book, rules, drawing). The tool and the Desk's Worker call the one file |
+| One set of rules | `src/statement.js` | `stmtRows` to `liveStatement`, word for word out of `tools/make_statements.mjs`, a function of (book, rules, drawing). The tool and the Desk's Worker call the one file |
 | The marks | `stmt/marks.js`, copied to `src/ob/` | The marks as markup, out of `stmt/page.js`, which hands them on |
 | The key pair | `sealPair` in `tools/stmt-crypto.mjs` | Worked out from the account's content key under a label of its own, the same every run. The private half goes in the record sealed under the content key (`seal`); the public half in the Desk's KV `stmt-seal`. Nobody is re-issued, and `STMT_KEY` never reaches Cloudflare (his answer of 19 Nov 2026) |
 | The seal | `engine/stmt-seal.mjs`, carried to the page as `stmt/stmt-seal.js` | An ephemeral P-256 pair, ECDH, HKDF-SHA-256, AES-GCM-256, label `salt-statement v1`, the stamp and the day bound in |

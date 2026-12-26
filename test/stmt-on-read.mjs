@@ -231,7 +231,7 @@ export async function run({ ok }) {
       const sql = JSON.parse(args[args.indexOf("--command") + 1]); return { code: 0, out: J([{ success: true, results: /^SELECT/i.test(sql) ? db.prepare(sql).all() : (db.exec(sql), []) }]) }; };
     let mine = await viewNow(); writeFileSync(bookFile, J(mine));
     const round = async (over = {}) => { const b = JSON.parse(readFileSync(bookFile, "utf8")), S = { ...M };
-      const { statementEngine } = await import("../engine/statement.mjs"), mk = await import("../stmt/marks.js"), w = await import("../stmt/words.js");
+      const { statementEngine } = await import("../src/statement.js"), mk = await import("../stmt/marks.js"), w = await import("../stmt/words.js");
       Object.assign(S, statementEngine(b, { holdTerm: M.holdTerm, stageDays: M.stageDays }, { ...mk, ...w, statementCss: () => "" }));
       const f = async (url, init) => { if (String(url).includes("/push/send")) { pushes++; return Response.json({ ok: true }); } const r = await desk.fetch(new Request(url, init), over.env || deskEnv, {}); if (!over.touch) return r; const j = await r.json(); over.touch(j); return Response.json(j, { status: r.status }); };
       return (await hushed(async () => compareRound({ env: { STMT_KEY: KEY, SALT_BOOK_KEY: deskEnv.SALT_BOOK_KEY, SALT_BOOK_REV: String(over.rev || await rev()), PUSH_KEY: "p" }, root, bookFile, fetchImpl: f, run: wr, statements: async () => S, tries: 1, wait: 0, sleep: async (ms) => { slept.push(ms); if (over.lagged) over.lagged(); }, ...(over.clock ? { clock: over.clock } : {}) })))[0]; };

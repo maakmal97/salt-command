@@ -26,7 +26,7 @@
  {"name":"the eyes as large as before, meeting the stroked rim","file":"stmt/marks.js","find":"M6.2 7.1 A1.1 1.1 0 0 0 8.4 7.1 A1.1 1.1 0 0 0 6.2 7.1 Z","replace":"M5.35 6.8 A1.45 1.45 0 0 0 8.25 6.8 A1.45 1.45 0 0 0 5.35 6.8 Z"},
  {"name":"happy placed before Jelly 100 in the statement index","file":"stmt/marks.js","find":"\"flour\", \"ricejelly\", \"happy\"]);","replace":"\"flour\", \"happy\", \"ricejelly\"]);"},
  {"name":"the page's index computed from the marks again","file":"stmt/page.js","find":"  var BOOKIX=__BOOKIX__;","replace":"  var BOOKIX=COINB.concat(Object.keys(PFAM));"},
- {"name":"the statements' index computed from the marks again","file":"engine/statement.mjs","find":"const bookIx = (p) => { const i = BOOK_INDEX.indexOf(","replace":"const bookIx = (p) => { const i = Object.keys(PSHAPE).filter((k) => k !== \"_\").concat(Object.keys(PFAM)).indexOf("},
+ {"name":"the statements' index computed from the marks again","file":"src/statement.js","find":"const bookIx = (p) => { const i = BOOK_INDEX.indexOf(","replace":"const bookIx = (p) => { const i = Object.keys(PSHAPE).filter((k) => k !== \"_\").concat(Object.keys(PFAM)).indexOf("},
  {"name":"Salt Admin's scan takes the everyday happy for the book","file":"stmt/owner.js","find":"happy(?!\\\\s+(?:to|with|about|for|that)\\\\b))","replace":"happy)"},
  {"name":"3 off the sizes again","file":"engine/rules.mjs","find":"only:[1,2,3,4,5,10,","replace":"only:[1,2,4,5,10,"},
  {"name":"8 on the sizes, dearer than 10","file":"engine/rules.mjs","find":"only:[1,2,3,4,5,10,","replace":"only:[1,2,3,4,5,8,10,"},

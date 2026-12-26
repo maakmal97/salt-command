@@ -1,15 +1,15 @@
-/* engine/statement.mjs: THE STATEMENT'S RULES, ONE COPY.
+/* src/statement.js: THE STATEMENT'S RULES, ONE COPY.
  *
  * What a customer may see of their account and how the document reads: the rows, the workings, the refunds, what is owed and what is to
  * pay now. Lifted word for word out of tools/make_statements.mjs (docs/plan-statement-on-read.md, step 1), so the publish and the
- * Desk's Worker build one document from one text. Nothing here reads a file, a clock of its own or a global: the book, the rules and the
+ * Desk's Worker build one document from one text. Nothing here reads a file, a store or a global, nor a clock where a moment is handed in: the book, the rules and the
  * drawing are handed in, and each call of statementEngine makes a set of its own over the book it is given.
  *   book   ledger/book.json's shape: sales, customerRefunds, PROD_ORDER
  *   rules  { holdTerm(), stageDays() }: the days after a handover that a payment is due, prices hide and the account locks
  *   draw   the site's marks and words: psymSvg, markThumbHtml, PSHAPE, MON3, PFAM, pvarOf, BOOK_INDEX, EN, fill, and statementCss for an
  *          issue's own page (the live document carries none)
  * The money arithmetic is engine/position.mjs's. No name is ever here: an issue prints the code, the live document the username. */
-import POSITION_ENGINE from "./position.mjs";
+import POSITION_ENGINE from "../engine/position.mjs";
 
 export function statementEngine(book, rules, draw) {
 const { psymSvg, markThumbHtml, PSHAPE, MON3, PFAM, pvarOf, BOOK_INDEX, EN, fill, statementCss } = draw;

@@ -9671,7 +9671,7 @@ await (async () => {
      style attributes are doubly wrong here, because the unlock page serves a nonce CSP and a
      nonce blocks a style attribute as surely as it blocks a stray script. */
   {
-    const src = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8") + readFileSync(join(REPO, "engine", "statement.mjs"), "utf8");
+    const src = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8") + readFileSync(join(REPO, "src", "statement.js"), "utf8");
     ok(!/style="/.test(src),
       "no inline style attribute survives in the markup: a nonce CSP would drop it");
     for (const dead of DEAD) {
@@ -22888,7 +22888,7 @@ await (async () => {
     "and the desk's own name is on none of them");
 
   /* ---- no letterhead on a customer's statement ---- */
-  const MS95 = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8") + readFileSync(join(REPO, "engine", "statement.mjs"), "utf8");
+  const MS95 = readFileSync(join(REPO, "tools", "make_statements.mjs"), "utf8") + readFileSync(join(REPO, "src", "statement.js"), "utf8");
   ok(!/brand: 'Salt Command'/.test(MS95) && /o\.brand \? '<p class="eyebrow">'/.test(MS95),
     "the live statement and every new issue carry no letterhead at all, rather than an empty one");
 
@@ -28176,7 +28176,7 @@ await (async () => {
     return (open < 0 || end < 0) ? src : src.slice(0, open) + src.slice(end + 3);
   };
   for (const f of ["master/salt_command.html", "src/drafter.js", "tools/drafts.mjs", "tools/foldcall.mjs",
-    "tools/make_statements.mjs", "engine/statement.mjs", "tools/pricelist.mjs", "src/orders.js"]) {
+    "tools/make_statements.mjs", "src/statement.js", "tools/pricelist.mjs", "src/orders.js"]) {
     const src = codeOnly(f, readFileSync(join(REPO, f), "utf8"));
     ok(!/total\s*-\s*\(?\s*(\+|isNum\()?\w*\.?delivery/.test(src),
       "the goods are not derived by hand in " + f + " any more: the total is the goods and the file says so once");
@@ -28641,7 +28641,7 @@ await (async () => {
     "the statement row owes 15, reads Balance outstanding and carries no paid-on date: " + JSON.stringify(r1 && { owed: r1.owed, state: r1.state, paidOn: r1.paidOn }));
   ok(r2 && r2.owed === 0 && r2.state === "Settled" && r2.paidOn === "2026-09-18",
     "and the one paid 435 is settled on the day: " + JSON.stringify(r2 && { owed: r2.owed, state: r2.state, paidOn: r2.paidOn }));
-  const msrc = rf(join(REPO, "engine", "statement.mjs"), "utf8");
+  const msrc = rf(join(REPO, "src", "statement.js"), "utf8");
   ok(/plus delivery '\+money\(r\.delivery\)/.test(msrc) && !/incl\. delivery/.test(msrc),
     "the amount cell says the delivery is beside the goods, not inside them, since v727 (a source pin: the cell is a template string)");
 
