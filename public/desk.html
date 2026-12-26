@@ -266,7 +266,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="d075d040c36d3cde";
+var SALT_BUILD_ID="74c63251ccd2f20a";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5723,7 +5723,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.2">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.3">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -8354,7 +8354,7 @@ function rewardWalk(book,id,today){
     }
     if(off&&day>=off)return;
     rows.push({rid:s.rid,day,margin:+margin.toFixed(2),rwdStep:+s.rwdStep>0?+s.rwdStep:null,...(r3?{r3}:{}),
-      given:s.listRM!=null&&!s.goodwill?Math.max(0,+(+s.listRM-(+s.total||0)).toFixed(2)):0});
+      given:s.listRM!=null&&!s.goodwill?Math.max(0,+((+s.listQty>0?+s.listRM*(+s.qty||0)/+s.listQty:+s.listRM)-(+s.total||0)).toFixed(2)):0});   /* at the row's size, as loyaltyWalk */
   });
   rows.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:rewardRid(a.rid)-rewardRid(b.rid));
   const first=rewardStep(purchases,on,scheme.times);
@@ -16248,7 +16248,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1719","app":"v3.2.2","d":"26 Dec 2026","t":"THE NIGHTLY ORDERS CHECK COMPARES LIKE WITH LIKE","n":["<b>The nightly check of the orders' copy no longer stops at a space.</b> One empty table was made with other spacing in the copy than at the Counter, so each night read as a difference with every row the same. The copy now makes that table again in the Counter's own words, and the check stays exact.","<b>No screen changes.</b>"]}];
+const evolution=[{"v":"v1720","app":"v3.2.3","d":"26 Dec 2026","t":"A RESIZED ORDER KEEPS THEIR SAVED PRICE","n":["<b>An order changed to a size with no price on their list keeps the price saved on it.</b> It was deleted, so the order no longer counted toward a customer's free unit. It now stands with the size it was taken at, and is read at the order's own size. An order moved to somebody else, or to another product, still drops it.","<b>No order on the book had lost one, and no screen changes.</b>"]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16416,7 +16416,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='26 Dec 2026, 14:40 KL';
+const LAST_UPDATED='26 Dec 2026, 15:15 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
