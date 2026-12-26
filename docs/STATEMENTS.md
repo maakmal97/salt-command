@@ -1559,8 +1559,11 @@ A phone with no push meets the same ask as Home's card (`homeRate`, the same two
 itself asks for good once the two days are past (`oRate`). **The rating** is the customer's `rate` move, `POST
 /orders/<id>/rate {stars}`: a whole number from one to five, once every unit is with them (`e.rateEarly`), once
 (`e.rated`; a second is refused, never a change of mind), folded as `rating: {stars, at}`. It marks `last-theirs`
-`|rate`, so his minute nudge says **A customer rated an order**, and his Site orders card shows it as five marks with
-the figure, or that they were asked and have not answered: a rating in the last fortnight keeps its order on his
+`|rate`, so his minute nudge says **A customer rated an order**, and its tap opens the order on Salt Admin. **What Salt Admin
+shows of it** (v1725; nothing drew it until then): the order's card says Their rating over its steps, the five marks, the figure
+and the day, or under them that they were asked and have not answered, never of an older sale (`ordRating`); its row under Done
+carries the marks (`starsNode`); and the customer's page says Their ratings, the average and on how many orders
+(`acctOrderCount`), never a practice order's. A rating in the last fortnight keeps its order on the Desk's
 default list (`ratedSince`), and `GET /desk/orders?all=1` carries every one. **It prices nothing**:
 no entry, row or note reads it, and a rating queues no stage (`orderWork`). A word about the order goes on its thread.
 
@@ -1767,6 +1770,14 @@ kept it within about 6 hours (estimate). And the warnings a publish says of what
 account and the `stmt-account.mjs --mint` to run, records with no username, a username with no code) are said on
 every run that publishes, so at least once a Kuala Lumpur day, no longer on every run: a run that stands down stops
 before them. A new input joins the level ("What asks for a publish", above).
+
+**A read of the master holds the page's own memo** (`HOLD` and `heldRead` in `tools/book.mjs`, 27 Dec 2026). An approval's run reads the
+master twice, in the export (`tools/ledger.mjs`) and in the publish (`readBook`). Each took 100 to 140 s of the run: a reader outside a
+render keeps nothing, so 66 days of cover were worked out about 119,000 times. The snapshots that read a price, a restock plan or the day's
+market (the open position, the market line and the observations in `pricingSnapshot`, stock, forecast and supply) now run inside the page's
+`taskMemo`, which drops the memo when that read ends; `pricingSnapshot`'s readings of one book already shared one. A read takes 3 to 5 s
+here, every document the same. A new snapshot of that kind goes through one of the two: `test/extract-held.mjs` counts the days worked out
+and holds the figures equal to a read with no memo.
 
 `node tools/stmt-publish.mjs --dry <dir>` writes the bulk files and touches nothing. Each wrangler
 call is a process, so it reads as little as it can (fold 5.5, 26 Sep 2026): the three lists that feed

@@ -1,11 +1,23 @@
 [
  {
-  "v": "v1725",
+  "v": "v1726",
   "app": "v3.3.0",
   "d": "27 Dec 2026",
   "t": "EVERY PASSWORD HAS AN EYE",
   "n": [
    "<b>PASSWORDS.</b> Every box a password is typed in has an eye at its end: Salt Counter's sign-in, Salt Admin's password for names and places, and the Desk's passphrase and write key. A tap shows what was typed, a second hides it, and the phone's keyboard stays up. On Salt Counter it takes the place of the Show button beside the box."
+  ]
+ },
+ {
+  "v": "v1725",
+  "app": "v3.2.8",
+  "d": "27 Dec 2026",
+  "t": "SALT ADMIN SHOWS WHAT A CUSTOMER RATED AN ORDER",
+  "n": [
+   "<b>A rating a customer gives now shows on Salt Admin.</b> It was kept with the order but never drawn. The order says Their rating at its top, with the stars and the day, so a tap on the banner lands on it.",
+   "Under Orders, Done, a rated order carries its stars on its row.",
+   "A customer's page says Their ratings: the average, and on how many orders.",
+   "An order they were asked about and have not answered says Not rated yet."
   ]
  },
  {
