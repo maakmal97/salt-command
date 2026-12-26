@@ -246,12 +246,6 @@
   "replace": "'<div id=\"bellBox\" class=\"amb-appbar__group\" hidden>'"
  },
  {
-  "name": "who is signed in is not the status's text",
-  "file": "stmt/page.js",
-  "find": "'<span class=\"amb-status__text\" data-wholine>'",
-  "replace": "'<span class=\"amb-status__time\" data-wholine>'"
- },
- {
   "name": "open or closed is the Today card's again",
   "file": "stmt/page.js",
   "find": "'<span><span id=\"todayNote\" class=\"hnote hblock\" hidden>",
@@ -276,10 +270,10 @@
   "replace": ".amb-shell--work .amb-head > .amb-status { position: static;"
  },
  {
-  "name": "the username loses its glyph",
+  "name": "the Counter's status row carries more than its state, its time and the bell",
   "file": "stmt/page.js",
-  "find": "data-wholine>' + AMB.glyph(\"person\", \"sm\") + wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")",
-  "replace": "data-wholine>' + wt(\"span\", 'class=\"amb-status__word\"', \"who.lead\")"
+  "find": "    + (owner ? \"\" : bellBox()) + \"</div></div>\"",
+  "replace": "    + '<span class=\"amb-status__text\">x</span>'\n    + (owner ? \"\" : bellBox()) + \"</div></div>\""
  },
  {
   "name": "the stay line comes back under the title",

@@ -1,0 +1,13 @@
+[
+  { "name": "P1: the foot's Pay stands on a phone too, over the bar", "file": "stmt/page.js", "find": "f.hidden=oneCol()||!bundle||staleNow()", "replace": "f.hidden=!bundle||staleNow()" },
+  { "name": "P1: a locked account's bar is greyed with the rest", "file": "stmt/page.js", "find": "box.className='amb-mini'; box.setAttribute('data-paybar','');", "replace": "box.className='amb-mini'; grey(box,locked); box.setAttribute('data-paybar','');" },
+  { "name": "P1: the width crossed never draws the Pay again", "file": "stmt/page.js", "find": "if(session&&!view) drawPayHead(); } footPlace(); });", "replace": "} footPlace(); });" },
+  { "name": "P2: the kicker drops when it closes", "file": "stmt/page.js", "find": "+(wn&&wn.textContent?(h.open?' ':', ')+wn.textContent:'');", "replace": "+'';" },
+  { "name": "P2: the glance no longer says whose account it is", "file": "stmt/page.js", "find": "    gadd(wh);", "replace": "" },
+  { "name": "P3: Shop's fold loses the delivery sentence", "file": "stmt/page.js", "find": "tw('pr.goods',{deliv:Wk('deliv')})", "replace": "tw('pr.extra')" },
+  { "name": "P3: the figure goes back under the stepper", "file": "stmt/page.js", "find": "pane.querySelector('.ptop').appendChild(pf);", "replace": "row.appendChild(pf);" },
+  { "name": "P4: New order is looked for in the head, where the first draw took it from", "file": "stmt/page.js", "find": "nb=oNewEl;\n", "replace": "nb=oTopEl&&oTopEl.querySelector('#oNew');\n" },
+  { "name": "P4: the panes never close on nothing", "file": "stmt/page.js", "find": "spl().classList.toggle('amb-split--alone',!o);", "replace": "" },
+  { "name": "P5: the sheet says the figure again under its title", "file": "stmt/page.js", "find": "var pw=el('p','amb-basis payfor',tw(c.label))", "replace": "var pw=el('p','amb-basis payfor',tw(c.label)+' '+rm(c.fig))" },
+  { "name": "P6: the device leads Account again", "file": "stmt/page.js", "find": "(owner ? \"\" : helpCard() + thisDevice())", "replace": "(owner ? \"\" : thisDevice() + helpCard())" }
+]

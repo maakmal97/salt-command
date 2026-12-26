@@ -15,7 +15,7 @@ export async function run({ ok, pageWork }) {
   const pane = (p, shape) => [...p.d.querySelectorAll("#pPrices .pane")].find((x) => ((x.querySelector(".pmark") || {}).getAttribute("aria-label") || "").startsWith(shape));
   const st = (p, shape) => { const pn = pane(p, shape); const q = (s) => pn && pn.querySelector('[data-st="' + s + '"]');
     return { pn, less: q("less"), more: q("more"), val: q("val"), add: q("add"), fig: pn && pn.querySelector(".stfig"), say: pn && pn.querySelector('.amb-vh[aria-live="polite"]'),
-      usual: pn && pn.querySelector(".strow .amb-chip"), why: pn && pn.querySelector(".amb-field__error"), line: pn && pn.querySelector(".bkline"), q: q("q") }; };
+      usual: pn && pn.querySelector(".pfig .amb-chip"), why: pn && pn.querySelector(".amb-field__error"), line: pn && pn.querySelector(".bkline"), q: q("q") }; };
   /* the stepper is the system's (data-amb-values over a number field): its units are the hint under it, a size is typed into the
      field and read on change, and a book walked and never typed is a read-only field */
   const units = (s) => K.txt(s.q);

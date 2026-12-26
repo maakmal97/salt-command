@@ -14,8 +14,8 @@
  {
   "name": "the pay foot stays under the line",
   "file": "stmt/page.js",
-  "find": "f.hidden=!bundle||staleNow()||!payFootOn(lines,tot);",
-  "replace": "f.hidden=!bundle||!payFootOn(lines,tot);"
+  "find": "f.hidden=oneCol()||!bundle||staleNow()||!payFootOn(lines,tot);",
+  "replace": "f.hidden=oneCol()||!bundle||!payFootOn(lines,tot);"
  },
  {
   "name": "the words do not say not updated",

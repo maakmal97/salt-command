@@ -708,7 +708,7 @@ reader's name, and that none is a product's.
 
 ### Account leads with this device, and the door names the app (Phase 7d part 2, 11 Oct 2026, his yes)
 
-**Account reads Messages, This device, then the statement** (`drawAccount`, `stmt/page.js`), each its own child of `#acct`, a flex column with a 28 px gap
+**Superseded in its order, 26 Dec 2026** (the polish, below): Account now ends with this device. **Account read Messages, This device, then the statement** (`drawAccount`, `stmt/page.js`), each its own child of `#acct`, a flex column with a 28 px gap
 so a part not drawn leaves none (from 1080px a grid: the card in the second column beside Messages and the statement). Every control kept its id,
 data attributes, request and behaviour; only the order and the grouping moved. The install guide's heading is now an `h3` inside the card, so Account
 carries one second-level heading of its own, the statement's, and no stray first-level one. Measured in a real browser at 375 and 768, Night and Tide:
@@ -785,6 +785,28 @@ The suite section "Account leads with this device, and the door names the app" (
 - **Account** opens on the glance: To pay now at Home's own figure with its due word and a link to its order, the thread, and the statement up
   to date as at its moment. Nothing in it names a roster code.
 - **From 1080px** the rail is titled Salt Counter and says "Signed in as" with the username; the customer's Desk bar is gone.
+
+### The polish of 26 Dec 2026: each place opens on its purpose (his "Yes. Begin with all as recommended")
+
+What holds now, over the older lines of this part where they differ. The items are C1 to C7 of the polish's checklist.
+
+- **One bar over the tabs on Home.** Under 960px, while something is to pay now, the dock's mini bar IS the Pay (`homeLive`, `data-paybar`, `#payNow`): To pay now, when
+  it is due, and Pay with its figure; nothing stands over it, and it stays live on a locked account. Their latest open order takes the bar only when nothing is to pay;
+  otherwise it is a row of Home (Needs you or Coming up), since an order's words beside a Pay would read as that order's Pay. From 960px the Pay is the first column's foot
+  and the live order the rail's foot, as before. A phone held sideways stands the bar beside the tabs (Ambient 0.7.79).
+- **Open is said once**, over the title under 960px (the hero's kicker, `#cKick`, the status row's own words) and in the bar from 960px. The Today card's sentence has no
+  head: "Order now and we confirm it today." or "You can still order; we confirm it when we open.", each naming its own moment, which is what the head of 20 Dec 2026 was for.
+- **The username stands on Account alone**, the last row of the glance ("Signed in as"), where every place repeated it. The bell, when it asks, stands at the title's end.
+- **Shop**: one line heads the list, the stamp and "Delivery is extra."; a tap opens how it is charged, when they are told and that cancelling then costs nothing
+  (`.prfold`, the delivery sentence whole). A book's card is led by its price (the figure, the size it is for, their usual), then the stepper and Add on one row, then Prices
+  by size. Two across from 720px, the cards of a row one height.
+- **Orders leads with what is owed**: the figure, "to pay on N orders", and New order at the end of the line; with nothing owed it says so. How ordering goes is said only to
+  who has no order yet. With no order open the list has the whole width; opening one gives the two panes.
+- **The Pay sheet says the figure in its title and on the row that copies it**, nowhere else; what it is for is a line under the title.
+- **Account runs** the glance, the statement, Help, then This device (it led with the device from 11 Oct 2026); from 960px the device is the second column. A value and what
+  qualifies it are two lines ("100.00", "Due now"; "Up to date", "As at ...").
+- **An upright tablet** has Home's two columns (`footPlace` turns at 720px, the Pay's place at 960px).
+- Salt Admin's half of the same polish is its own list (`docs/DESIGN.md`); nothing here changes a route, a body, a price or what is sent. Checks: `test/counter-polish.mjs`.
 
 ### Counter Batch B: the basket, Order again, the way on Prices, the start tiles (his answers of 18 Oct 2026)
 

@@ -38,7 +38,7 @@
  {
   "name": "Home's Pay is a quiet pill (the red fix)",
   "file": "stmt/page.js",
-  "find": "var pb=el('button','amb-pill amb-pill--block',tw('pay.payRm',{rm:rm(tot)}));",
-  "replace": "var pb=el('button','amb-pill amb-pill--quiet amb-pill--block',tw('pay.payRm',{rm:rm(tot)}));"
+  "find": "    f.appendChild(payNowBtn(tot,'amb-pill--block'));",
+  "replace": "    f.appendChild(payNowBtn(tot,'amb-pill--quiet amb-pill--block'));"
  }
 ]

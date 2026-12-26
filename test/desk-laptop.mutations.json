@@ -1,0 +1,43 @@
+[
+  {
+    "name": "L1 a long table's later rows are dropped",
+    "find": "rest.forEach(y=>{y.hidden=!on;});",
+    "replace": "rest.forEach(y=>{y.remove();});"
+  },
+  {
+    "name": "L2 a fold forgets it was opened",
+    "find": "d.open=wideOpen.has(k);d.dataset.wide=k;",
+    "replace": "d.dataset.wide=k;"
+  },
+  {
+    "name": "L2 Print a board stays open on the page",
+    "find": "#mkScore,#pbCard'",
+    "replace": "#mkScore'"
+  },
+  {
+    "name": "L3 the pill is not kept through a redraw",
+    "find": "if(wideOpen.has(k))wideOpen.delete(k);else wideOpen.add(k);put();",
+    "replace": "rest.forEach(y=>{y.hidden=!y.hidden;});"
+  },
+  {
+    "name": "L4 Today stays one column",
+    "find": "if(h.length>1){const g",
+    "replace": "if(h.length>9){const g"
+  },
+  {
+    "name": "L5 a tile that says none keeps the loss tone",
+    "find": "k.classList.add('calm');",
+    "replace": "k.classList.add('x');"
+  },
+  {
+    "name": "L6 the phone is tidied too",
+    "find": "if(!deskPhone())deskTidy(tab,el);",
+    "replace": "deskTidy(tab,el);"
+  },
+  {
+    "name": "L7 the books wrap again",
+    "file": "design/desk/laptop.css",
+    "find": ".desk .prodsw { flex-wrap: nowrap; gap: 0; }",
+    "replace": ".desk .prodsw { flex-wrap: wrap; gap: 0; }"
+  }
+]

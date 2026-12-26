@@ -24,9 +24,9 @@ export async function run({ ok, pageWork }) {
   try {
     const d = A.d, card = d.getElementById("aHelp"), rows = card ? [...card.querySelectorAll("details.ahelp__q")] : [];
     /* ---- 1 ---- */
-    ok(card && card.previousElementSibling && card.previousElementSibling.id === "thisDevice" && card.closest("#acct")
+    ok(card && card.nextElementSibling && card.nextElementSibling.id === "thisDevice" && card.closest("#acct")
       && txt(card.querySelector("h2")) === "Help" && rows.map((r) => txt(r.querySelector("summary"))).join("|") === ANSWERS.map((a) => a[0]).join("|"),
-      "Help follows This device on Account, its four questions in order: " + rows.map((r) => txt(r.querySelector("summary"))).join("|"));
+      "Help stands before This device on Account (26 Dec 2026), its four questions in order: " + rows.map((r) => txt(r.querySelector("summary"))).join("|"));
     /* ---- 2 ---- */
     const said = rows.map((r) => txt(r.querySelector(".ahelp__a")));
     ok(said.length === 4 && said.every((s, i) => s === ANSWERS[i][1]) && !/\u2014/.test(card.textContent), "the four answers word for word, no em dash: " + JSON.stringify(said));

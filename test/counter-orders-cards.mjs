@@ -111,15 +111,15 @@ export async function run({ ok }) {
       "a tap repaints the pressed one where it stands, the buttons never replaced, and none is dimmed while every view holds an order");
 
     /* ---- 6: the shell names whose account it is by the username, and Salt Counter is the one brand on the page. There is no rail
-       brand; the hero's line under the place says it, at every width ---- */
-    /* the hero is the title alone; whose account it is stands in the status row beside it, at every width */
-    const who = S.d.querySelector("#tabs > .amb-screen > #cHead > .amb-status > .amb-status__text[data-wholine] > [data-whoname]"), brand = who && who.closest("[data-wholine]");
-    ok(S.d.querySelectorAll("#tabs > .amb-screen > header.amb-hero > *").length === 1 && !S.d.querySelector("#tabs .amb-hero__sub") && !S.d.querySelector("#tabs > .amb-appbar"),
-      "the hero holds the title alone, no line stands under it and no app bar stands over it");
+       brand; Account's glance says it ---- */
+    /* whose account it is stands on Account alone (26 Dec 2026) */
+    const who = S.d.querySelector('#acct > #aGlance [data-glance="who"] .amb-setting__value');
+    ok(S.d.querySelectorAll("#tabs > .amb-screen > header.amb-hero > *").length === 2 && S.d.querySelector("#tabs > .amb-screen > header.amb-hero").firstElementChild.id === "cKick" && !S.d.querySelector("#tabs .amb-hero__sub") && !S.d.querySelector("#tabs > .amb-appbar"),
+      "the hero holds its one small line and the title, no line stands under it and no app bar stands over it");
     const seen = (() => { const out = [], w = S.d.createTreeWalker(S.d.body, 4); while (w.nextNode()) { const n = w.currentNode; if (!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) out.push(n.nodeValue); } return out.join(" "); })();
     const brands = (seen.match(/Salt [A-Z][a-z]+/g) || []).filter((x, i, l) => l.indexOf(x) === i);
-    ok(!!who && who.textContent === u && !brand.hidden && JSON.stringify(brands) === JSON.stringify(["Salt Counter"]),
-      "the status row says the username beside the title, and the only brand the page draws is Salt Counter: " + JSON.stringify({ who: who && who.textContent, brands }));
+    ok(!!who && who.textContent === u && !S.d.getElementById("cHead").textContent.includes(u) && JSON.stringify(brands) === JSON.stringify(["Salt Counter"]),
+      "Account's glance says the username and no head does, and the only brand the page draws is Salt Counter: " + JSON.stringify({ who: who && who.textContent, brands }));
     /* ---- 3: the card ---- */
     await pick(S, "all");
     S.d.querySelector("#pOrder .olater").click(); await until(() => ids(list(S)).length === 6);
@@ -195,10 +195,10 @@ export async function run({ ok }) {
     const pl = W.d.getElementById("pOrder");
     ok(pl.classList.contains("amb-place") && pl.parentElement.classList.contains("amb-screen") && pl.lastElementChild === po && [...pl.parentElement.querySelectorAll(":scope > .amb-place")].every((p) => p === pl ? !p.hidden : p.hidden),
       "Orders is one of the screen's places, straight in the screen with its split last, and it alone is shown");
-    ok(!!W.d.querySelector("#cHead > .otabs") && !W.d.querySelector("#pOrder .otabs") && !!W.d.querySelector("#pOrder .ocol__pay") && t(W.d.querySelector("#pOrder .ocol__pay")) === "95.00 to pay"
+    ok(!!W.d.querySelector("#cHead > .otabs") && !W.d.querySelector("#pOrder .otabs") && !!W.d.querySelector("#pOrder .ocol__pay") && t(W.d.querySelector("#pOrder .ocol__pay")) === "95.00" && t(W.d.querySelector("#pOrder .oledeb .amb-lede__line")) === "to pay on 2 orders"
       && JSON.stringify(ids(list(W))) === JSON.stringify(want([A, B, R])),
       "the filters stand there too and say what is to pay across the orders, the list holding the open orders under the folded earlier ones: " + JSON.stringify({ pay: t(W.d.querySelector("#pOrder .ocol__pay")), ids: ids(list(W)) }));
-    ok(!W.d.querySelector("#pOrder .oscreen") && !!W.d.querySelector("#oPanes > .orecord #oNew"), "and no order opens by itself: the second pane holds New order until one is tapped");
+    ok(!W.d.querySelector("#pOrder .oscreen") && W.d.querySelectorAll("#oPanes > *").length === 1 && po.classList.contains("amb-split--alone") && !!W.d.querySelector("#oPanes .oledeb #oNew"), "and no order opens by itself: the list has the width alone, New order in its lede, until one is tapped");
     /* from 960px an open order stands beside the list, so the views over both panes stay */
     const wr = W.d.querySelector("#cHead > .otabs");
     W.d.querySelector('#oPanes [data-row="' + R.id + '"]').click(); await until(() => W.d.querySelector("#pOrder .oscreen"));

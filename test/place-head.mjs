@@ -90,17 +90,15 @@ export async function run({ ok, pageWork }) {
     "the three find rows centre the Show pill on the field, wrap it under the field on an 8rem basis where the two do not fit, and each placeholder is A code: " + JSON.stringify(finds));
   dom.window.close();
   /* H8 (the Counter, his answer 3): the customer's places open with the title alone, then the head: Orders' views as row 1 on Orders alone (drawn by the
-     page's script, test/counter-orders-cards.mjs), and on every place the status row, open or closed, who is signed in, and the bell at its end */
+     page's script, test/counter-orders-cards.mjs), and on every place the status row, open or closed, and the bell at its end */
   const cdom = new JSDOM(landingPage("abcd-efgh", "pheadc", null)), cd = cdom.window.document, tabs = cd.getElementById("tabs");
   const chero = tabs && tabs.querySelector(".amb-screen > header.amb-hero"), chead = chero && chero.nextElementSibling, cst = chead && chead.querySelector(":scope > .amb-status");
-  ok(!!tabs && !tabs.querySelector(":scope > .amb-appbar") && chero.classList.contains("amb-hero--title") && chero.children.length === 1 && chero.children[0].id === "placeT",
-    "the Counter's places keep no app bar and open with the title alone");
+  ok(!!tabs && !tabs.querySelector(":scope > .amb-appbar") && chero.classList.contains("amb-hero--title") && chero.children.length === 2 && chero.children[0].matches("p.amb-hero__kicker#cKick[hidden]") && chero.children[1].id === "placeT",
+    "the Counter's places keep no app bar and open with one small line and the title");
   ok(!!chead && chead.id === "cHead" && chead.classList.contains("amb-head") && chead.lastElementChild === cst
-    /* the time is its own span a phone keeps, "Signed in as" a word a phone drops, the bell one control at a time */
-    && cst.children[0].matches("span.amb-status__state#cOpen[hidden]") && cst.children[1].matches("span.amb-status__time#cWhen[hidden]") && cst.children[2].matches("span.amb-status__text[data-wholine]")
-    && cst.children[2].firstElementChild.matches("svg.amb-icon") && cst.children[2].children[1].matches("span.amb-status__word") && /^Signed in as\s*$/.test(cst.children[2].children[1].textContent) && cst.children[2].children[2].matches("span.mono[data-whoname]")
-    && cst.children[3].matches("div#bellBox.amb-status__end[hidden]") && !!cst.querySelector("#bellCall.amb-pill.amb-pill--quiet svg") && !!cst.querySelector("#bell.amb-circle.amb-circle--plain[hidden]"),
-    "then its head: the status row, open or closed, when that changes, who is signed in, and the bell, one control at a time, at its end");
+    /* the time is its own span, the bell one control at a time; who is signed in left for Account's glance (26 Dec 2026) */
+    && cst.children[0].matches("span.amb-status__state#cOpen[hidden]") && cst.children[1].matches("span.amb-status__time#cWhen[hidden]") && cst.children[2].matches("div#bellBox.amb-status__end[hidden]") && !!cst.querySelector("#bellCall.amb-pill.amb-pill--quiet svg") && !!cst.querySelector("#bell.amb-circle.amb-circle--plain[hidden]"),
+    "then its head: the status row, open or closed, when that changes, and the bell, one control at a time, at its end");
   const views = chead.firstElementChild;
   ok(views.matches("div.amb-segment.amb-segment--tabs.amb-segment--slide.otabs[hidden]") && !views.classList.contains("amb-segment--wrap") && [...views.querySelectorAll("[data-otab]")].map((b) => b.getAttribute("data-otab")).join() === "all,open,pay,done"
     /* nothing is said under the title, so the head is followed by the place itself */

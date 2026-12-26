@@ -653,10 +653,9 @@ function noticeCard(b) {
   /* the card is one notice (whether the Counter is open moved to the head's status row; the card keeps what it means). Whether the Counter is open is its title and the line under it follows, then his
      notice, a line at a time, with Pause. The clock is the hero's own time line now, so the card does not say the time twice. */
   return '<div id="today" class="amb-notice"' + (lines.length ? "" : " hidden") + wl("today.aria") + ">" + AMB.glyph("info")
-    /* THE SENTENCE STANDS UNDER A HEAD OF ITS OWN AGAIN, Open or Closed in the notice's bold title, as the notice
-       under it does. Since the head moved Closed to the status row "You can still order; we confirm it then." stood alone above
-       "Notice", with nothing for "then" to point to */
-    + '<span><span id="todayNote" class="hnote hblock" hidden><span id="todayHead" class="amb-notice__title"></span><span id="todayLine" class="hblock"></span></span>'
+    /* OPEN OR CLOSED IS SAID ONCE, over the title. The sentence here says what it means for an order and stands without a head: each names its own
+       moment (today, when we open), so nothing in it points to a word that is elsewhere */
+    + '<span><span id="todayNote" class="hnote hblock" hidden><span id="todayLine" class="hblock"></span></span>'
     + '<span id="bull" class="hnote hblock"' + (lines.length ? "" : " hidden") + ">" + wt("span", 'class="amb-notice__title"', "bull.h")
     + '<span class="hlines">' + lines.map((l, i) => '<span class="hline"' + (i ? " hidden" : "") + ">" + esc(l) + "</span>").join("") + "</span>"
     /* whether the Counter is open is the head's status row now; the card keeps what that means for an order */
@@ -1012,14 +1011,13 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
        row, beside the title (0.7.33) */
     /* the title also leads (amb-hero--lead, Ambient), large and at
      the start on a phone, as Salt Admin's does; from 960px it stands in the bar's row */
-    + '<header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh">' + wt("h1", 'class="amb-hero__title" id="placeT"', "place.home") + "</header>"
+    + '<header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh"><p class="amb-hero__kicker" id="cKick" hidden></p>' + wt("h1", 'class="amb-hero__title" id="placeT"', "place.home") + "</header>"
     /* Orders' four views are drawn here once, hidden but on Orders (and on a phone while an order is open), their
      counts and the one pressed repainted in place (oTabsPaint); when it next opens or closes is its own span (#cWhen), kept on every phone, its day in
      the stamp's shape (stamp); the person glyph, then "Signed in as", a word a phone does without, then the username */
     + '<div class="amb-head" id="cHead"><div class="amb-segment amb-segment--tabs amb-segment--slide otabs" role="group"' + wl("ord.tabs") + ' hidden>'
     + [["all", "ord.tab.all"], ["open", "ord.tab.open"], ["pay", "ord.tab.pay"], ["done", "ord.tab.done"]].map(([k, w], i) => '<button type="button" class="amb-segment__opt" data-otab="' + k + '" aria-pressed="' + (i ? "false" : "true") + '">' + wt("span", "", w) + ' <span class="amb-segment__count"></span></button>').join("") + "</div>"
     + '<div class="amb-status" role="group"' + wl("head.status") + '><span class="amb-status__state" id="cOpen" hidden></span><span class="amb-status__time" id="cWhen" hidden></span>'
-    + '<span class="amb-status__text" data-wholine>' + AMB.glyph("person", "sm") + wt("span", 'class="amb-status__word"', "who.lead") + ' <span class="mono" data-whoname></span></span>'
     + (owner ? "" : bellBox()) + "</div></div>"
     + '<div id="barw" class="amb-stack" hidden>'
     /* S9 9.5: on his page an account is viewed, never signed into, so the line says whose it is and that it is read only, and its one
@@ -1049,11 +1047,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
        statement (its Month field beside the lines it filters and nothing after it); the order is the phone's, This device above the statement, and from 960px
        the device and its help stand in a second column. The statement is drawn into #out as the system's own parts (tools/make_statements.mjs). */
     + '<div id="pStmt" hidden><div id="acct" class="acct amb-stack"><div id="aGlance"></div>'
-    + (owner ? "" : thisDevice() + helpCard())
     + '<div class="acct__main amb-stack">'
     + '<div id="mfil" class="mfil" hidden></div><p class="mfnote amb-basis" id="mfnote" role="status"></p>'
     + '<div id="out" class="amb-stack"></div>'
-    + '</div>'
+    + '</div>' + (owner ? "" : helpCard() + thisDevice())
     + "</div></div>"
     + '<div id="pPrices" class="amb-stack" hidden></div>'
     /* Orders is one of the screen's places (amb-place, no box of its own), so its two panes stand as the
@@ -1239,11 +1236,12 @@ const CLIENT_JS = `
   function hhmm(iso){ try{ var k=klBits(iso); return k.hour+':'+k.minute; }catch(e){ return ''; } }
   function sameDay(iso){ try{ var a=klBits(iso), b=klBits(new Date().toISOString()); return a.day===b.day&&a.month===b.month&&a.year===b.year; }catch(e){ return false; } }
   function todayDraw(){
-    var chip=document.getElementById('cOpen'), note=document.getElementById('todayNote'), line=document.getElementById('todayLine'), head=document.getElementById('todayHead'); if(!chip||!note||!line||!head) return;
+    var chip=document.getElementById('cOpen'), note=document.getElementById('todayNote'), line=document.getElementById('todayLine'); if(!chip||!note||!line) return;
     var h=counterHours, known=!!h&&!hoursError&&typeof h.open==='boolean';
     chip.hidden=!known; note.hidden=!known; todayShow();
     var wn0=document.getElementById('cWhen'); if(!known&&wn0){ wn0.textContent=''; wn0.hidden=true; }
-    if(!known){ chip.textContent=''; line.textContent=''; head.textContent=''; return; }
+    var kick=document.getElementById('cKick'); if(kick) kick.hidden=!known;
+    if(!known){ chip.textContent=''; line.textContent=''; if(kick) kick.textContent=''; return; }
     /* open or closed is the status row's chip on every place, a dot and its word, the gain's colour while open, and when that changes
        stands beside it in #cWhen, which every phone keeps; the Today card keeps what it means for an order */
     var at=h.open?h.nextChange:h.nextOpen;
@@ -1252,7 +1250,8 @@ const CLIENT_JS = `
     chip.appendChild(el('span','amb-status__label',tw(h.open?'today.open':'today.closed')));
     /* when it changes stands in its own span, which every phone draws: until 22:00, or opens 25 Nov 2026, 09:00 (stamp) */
     var wn=document.getElementById('cWhen'); if(wn){ wn.textContent=at?tw(h.open?(sameDay(at)?'head.until':'head.untilOn'):(sameDay(at)?'head.opens':'head.opensOn'),{t:hhmm(at), d:stamp(at)}):''; wn.hidden=!wn.textContent; }
-    head.textContent=tw(h.open?'today.open':'today.closed');
+    /* under 960px the row is not drawn: the same words stand as one small line over the title, on every place */
+    if(kick) kick.textContent=tw(h.open?'today.open':'today.closed')+(wn&&wn.textContent?(h.open?' ':', ')+wn.textContent:'');
     line.textContent=tw(h.open?'today.openB':'today.closedB');
   }
   /* the test account asks on its session, and is answered the fixture's notice while none of his is set (stmt/testfix.js) */
@@ -2743,8 +2742,6 @@ const CLIENT_JS = `
     gate.hidden=true; if(roster) roster.hidden=true;
     barw.hidden=false; tabs.hidden=false; drawKeep(); drawBell();
     /* S7 7.1: whose account this is, in the header and at the foot of the rail; on his read-only view the bar says it */
-    [].forEach.call(tabs.querySelectorAll('[data-whoname]'),function(x){ if(x.textContent!==user) x.textContent=user; });   /* the status row's username */
-    [].forEach.call(tabs.querySelectorAll('[data-wholine]'),function(x){ x.hidden=view; });
     /* Rewards is an associate's alone, and nobody else is shown the place at all. The mark alone opens
      it, not a sealed card, so an associate the publish has not yet written one for still has their links
      (gated on the mark, not the card); a panel with no card says when it comes and still carries the links. */
@@ -2902,14 +2899,18 @@ const CLIENT_JS = `
        of" would stay on an open page for good; a list sealed with no time keeps its week. Every size is a tap. */
     var tapTo=!ro()&&!hold;
     bsPanes=[]; supPanes={}; stPanes={};
-    pPrices.appendChild(pLine(tw((prices.at&&pricesAt(prices.at)?'pr.asAt':'pr.week')+(tapTo?'Tap':''),
-      {d:Dd(pricesAt,prices.at), w:prices.week&&prices.week.label||''})));
-    pPrices.appendChild(pLine(tw('pr.goods',{deliv:Wk('deliv')})));
+    /* ONE LINE OVER THE LIST: the stamp and that delivery is extra; a tap opens the rest (how it is charged, when they are told, cancelling at no cost), so
+       the first book stands on the first screen */
+    var gf=el('details','amb-disclose amb-disclose--fold prfold'), gs=el('summary','amb-disclose__head'), gb=el('div','amb-disclose__body'), stamped=!!(prices.at&&pricesAt(prices.at));
+    gs.appendChild(el('span','prfold__t',tw(stamped?'pr.asAt':'pr.week',{d:Dd(pricesAt,prices.at), w:prices.week&&prices.week.label||''})+' '+tw('pr.extra')));
+    gs.appendChild(ambIcon('chevron','amb-icon--sm amb-disclose__mark'));
+    gb.appendChild(pLine((tapTo?tw('pr.tap')+' ':'')+tw('pr.goods',{deliv:Wk('deliv')})));
+    if(prices.since) gb.appendChild(pLine(tw('pr.since',{m:Dd(monthOf,prices.since)})));
+    gf.appendChild(gs); gf.appendChild(gb); pPrices.appendChild(gf);
     /* the prices stay as they are, and their credit is said once, here */
     var crl=pNote('','prCredit'); crl.hidden=true; pPrices.appendChild(crl); creditDraw();
     var pw=el('div','pway'); pw.id='pWay'; pPrices.appendChild(pw); wayDraw();
     if(tapTo){ var bl=pNote(limitLine(),'bkLim',true); bl.hidden=true; pPrices.appendChild(bl); }
-    if(prices.since) pPrices.appendChild(pLine(tw('pr.since',{m:Dd(monthOf,prices.since)})));
     /* S7 7.2: the books stand in a grid, two across from 960px (the system's own width for two columns) */
     var grid=el('div','pgrid'); pPrices.appendChild(grid);
     sold().forEach(function(p){
@@ -2918,7 +2919,8 @@ const CLIENT_JS = `
       var h3=pmarkHead('h2',p.product);
       /* THE LEVEL IS NOT ON PRICES: a customer sees no level at all, in words or in a mark. The name
        still travels inside the sealed list, and nothing here reads it. A pane is its mark and its sizes. */
-      pane.appendChild(h3); supplyMark(h3,pane,p); supPanes[p.product]=pane;
+      /* the price stands beside the mark (stepBox fills it), so a card is read from its top line */
+      var top=el('div','ptop'); top.appendChild(h3); pane.appendChild(top); supplyMark(h3,pane,p); supPanes[p.product]=pane;
       /* PLAN VERSION 9: the units are chosen here, on the book's stepper; its sizes stand one fold under it, each a tap that sets the stepper.
          Where nothing is ordered from here (his read-only view, the overdue gate) the sizes are the plain list, as before */
       if(tapTo) stepBox(p,pane);
@@ -3060,12 +3062,15 @@ const CLIENT_JS = `
     S.val.setAttribute('data-amb-values',W.join(' ')); S.val.autocomplete='off'; S.val.readOnly=!typed;
     S.val.setAttribute('inputmode',g0&&g0.step%1===0&&g0.min%1===0?'numeric':'decimal');
     g.appendChild(S.less); g.appendChild(S.val); g.appendChild(S.more); f.appendChild(g);
-    S.q=el('span','amb-field__hint'); S.q.setAttribute('data-st','q'); f.appendChild(S.q); pane.appendChild(f);
-    S.why=el('p','amb-field__error'); S.why.setAttribute('role','alert'); S.why.hidden=true; pane.appendChild(S.why);
+    S.q=el('span','amb-field__hint'); S.q.setAttribute('data-st','q');
+    S.why=el('p','amb-field__error'); S.why.setAttribute('role','alert'); S.why.hidden=true;
     S.say=el('p','amb-vh'); S.say.setAttribute('aria-live','polite'); pane.appendChild(S.say);
     var row=el('div','strow'); S.fig=el('span','stfig'); S.usual=el('span','amb-chip',tw('sh.usual'));
     S.add=el('button','amb-pill amb-pill--sm stadd'); S.add.type='button'; S.add.setAttribute('data-st','add');
-    row.appendChild(S.fig); row.appendChild(S.usual); row.appendChild(S.add); pane.appendChild(row);
+    /* the figure and the size it is for head the card, the stepper and Add its one row */
+    var pf=el('div','pfig'), pq=el('div','pfig__q'); pq.appendChild(S.q); pq.appendChild(S.usual); pf.appendChild(S.fig); pf.appendChild(pq);
+    pane.querySelector('.ptop').appendChild(pf);
+    row.appendChild(f); row.appendChild(S.add); pane.appendChild(row); pane.appendChild(S.why);
     S.val.addEventListener('change',function(){ stepFrom(k); });
     S.add.addEventListener('click',function(){ stepAdd(k); });
     var bkl=el('div','bkline'); bkl.hidden=true; pane.appendChild(bkl); bsPanes.push({P:P, node:bkl});
@@ -4425,7 +4430,7 @@ const CLIENT_JS = `
     spl().textContent='';
     /* S7-R3 of the review: all of this is the head of the list's column (oPlace puts it there), so on a desk the open
        order beside it starts at the top of the place, its money, Pay and messages in view */
-    var top=el('div','otop amb-stack'); top.id='oTop'; oTopEl=top;
+    var top=el('div','otop amb-stack'); top.id='oTop'; oTopEl=top; oNewEl=null;
     /* S7 7.1: the header names the place, Orders; over the line the page below it still says what it is */
     if(hold) top.appendChild(el('h2','amb-section',tw('ord.due')));
     if(view) top.appendChild(el('p','onote',tw(act?'ord.act':'ord.view')));
@@ -4463,15 +4468,17 @@ const CLIENT_JS = `
       top.appendChild(el('p','onote',noOrderLine()));
     } else {
       /* S4 4.3: the form is a sheet now, laid over the page from here */
-      top.appendChild(el('p','onote',tw('ord.lead')));
+      /* how ordering goes is said to who has not ordered yet; after that Orders opens on what is owed */
+      if(!orders.length) top.appendChild(el('p','onote',tw('ord.lead')));
       var full=openN()>=OMAX;
       if(full){ var lim=el('div','amb-notice amb-notice--warn'); lim.id='oLimit'; lim.appendChild(ambIcon('info')); lim.appendChild(el('span',null,limitLine())); top.appendChild(lim); }
       else {
         if(hoursError||counterHours&&!counterHours.open){
           top.appendChild(el('p','onote',tw(hoursError?'hours.unavailable':'hours.closed')));
         }
-        var nb=el('button','amb-pill amb-pill--sm',tw('sh.new')); nb.type='button'; nb.id='oNew';
+        var nb=el('button','amb-pill amb-pill--sm',tw('sh.new')); nb.type='button'; nb.id='oNew'; oNewEl=nb;   /* held here: each draw of the place moves it from the head into the lede */
         nb.addEventListener('click',function(){ goOrder(); });
+        nb.insertBefore(ambIcon('plus','amb-icon--sm'),nb.firstChild);
         top.appendChild(nb);
       }
       if(osh&&draft.step==='limit') sheetDraw();
@@ -4675,14 +4682,14 @@ const CLIENT_JS = `
   function oEmpty(k){
     var box=el('div','oempty'); box.appendChild(el('p','amb-empty',tw('ord.empty.'+k+'.t')+'. '+tw('ord.empty.'+k+'.b')));
     var go=null;
-    if(k==='none'){ var nb=(oTopEl&&oTopEl.querySelector('#oNew'))||document.getElementById('oNew'); if(nb){ go=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw('ord.empty.none.go')); go.addEventListener('click',function(){ sheetOpen(null,null,go); }); } }
+    if(k==='none'){ var nb=oNewEl; if(nb){ go=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw('ord.empty.none.go')); go.addEventListener('click',function(){ sheetOpen(null,null,go); }); } }
     else{ var to=k==='done'?'open':'all'; go=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw('ord.empty.'+k+'.go')); go.addEventListener('click',function(){ draft.oTab=to; oDraw(); }); }
     if(go){ go.type='button'; go.setAttribute('data-oempty',k); box.appendChild(go); }
     return box;
   }
   /* the orders as one list of rows: a row that carries its own control is already an li */
   function oUl(items,shown){
-    var ul=el('ul','amb-list amb-list--ruled');
+    var ul=el('ul','amb-list amb-list--card');
     items.forEach(function(o){ var n=oRow(o,shown), li=n.tagName==='LI'?n:el('li'); if(li!==n) li.appendChild(n); ul.appendChild(li); });
     return ul;
   }
@@ -4783,11 +4790,9 @@ const CLIENT_JS = `
     }
     var B=oBuckets();
     oTabsPaint();
-    var owing=orders.filter(oOwes).reduce(function(s,o){ return s+oToPay(o); },0);
-    if(owing>0.004) box.appendChild(el('p','onote ocol__pay',tw('ord.col.toPay',{rm:rm(owing)})));
     var k=draft.oTab||'all';
     if(k==='all'){
-      function sec(t,list){ box.appendChild(el('h2','amb-section olab',t)); box.appendChild(oUl(list,shown)); }
+      function sec(t,list){ box.appendChild(el('h2','amb-section amb-section--quiet olab',t)); box.appendChild(oUl(list,shown)); }
       if(B.needs.length) sec(tw('x.needs'),B.needs);
       if(B.open.length) sec(tw('ord.open'),B.open);
       if(B.past.length) oFold(box,B.past,shown);
@@ -5108,7 +5113,7 @@ const CLIENT_JS = `
   /* ONE NEXT ACTION. Pay is the foot of the open order (the system's Foot): the one pill the record has while something is owed, stuck at the foot of
      its pane, and nothing when nothing is. It opens the pay sheet for this order (S6 6.4). Its answer is said under the Bill, where the money is.
      On a desk the head of the list (the lead, New order or the limit, the Pay page) is drawn by drawOrder and carried by oPlace. */
-  var oTopEl=null;
+  var oTopEl=null, oNewEl=null;
   function oAct(o){
     var a=el('div','amb-foot');
     if(!view&&oOwes(o)){
@@ -5743,16 +5748,25 @@ const CLIENT_JS = `
     draft.oStale='';
     if(o&&!(id in draft.oSince)) draft.oSince[id]=seenMark(o);
     if(o) seeIt(o);
-    var col=el('div','amb-stack olistcol'), none=wide&&!o;
-    if(oTopEl&&!none) col.appendChild(oTopEl);
-    col.appendChild(el('h2','amb-section',tw('ord.yours'))); col.appendChild(oList(id));
+    /* ORDERS LEADS WITH WHAT IS OWED: one figure and what it is on, New order at the end of the line; nothing owed is said in words. With no order open the
+       list has the whole width, so a wide screen never keeps a half for a sentence */
+    var col=el('div','amb-stack olistcol'), nb=oNewEl;
+    if(orders.length&&!hold){
+      var ow=orders.filter(oOwes), sum=ow.reduce(function(s,x){ return s+oToPay(x); },0), ld=el('div','amb-lede amb-lede--beside oledeb'), sy=el('div','amb-lede__say');
+      if(sum>0.004){ var lf=el('p','amb-lede__figure ocol__pay',rm(sum)); sy.appendChild(lf); }
+      sy.appendChild(el('p','amb-lede__line',ordersFailed?'':sum>0.004?tw(ow.length===1?'ord.payOn1':'ord.payOnN',{n:ow.length}):tw('ord.payNone')));
+      ld.appendChild(sy); if(nb){ var la=el('div','amb-lede__acts'); la.appendChild(nb); ld.appendChild(la); }
+      col.appendChild(ld);
+    }
+    if(oTopEl&&oTopEl.childNodes.length) col.appendChild(oTopEl);
+    col.appendChild(el('h2','amb-section amb-vh',tw('ord.yours'))); col.appendChild(oList(id));
+    spl().classList.toggle('amb-split--alone',!o);
     if(open&&!wide) col.hidden=true;
     oTabsShow();   /* on a phone the views stand down while an order is open, as its list does */
     /* the record's foot is the one main action beside an open order: New order then stands quiet */
-    var nbq=oTopEl&&oTopEl.querySelector('#oNew'); if(nbq) nbq.classList.toggle('amb-pill--quiet',wide&&!!o);
+    if(nb) nb.classList.toggle('amb-pill--quiet',wide&&!!o);
     spl().appendChild(col);
     if(o) spl().appendChild(oScreen(o));
-    else if(none){ var rec=el('div','amb-stack orecord'); if(oTopEl) rec.appendChild(oTopEl); spl().appendChild(rec); }
   }
   /* the split is read where it stands: a shell that is drawn again leaves an older reference behind */
   function spl(){ return document.getElementById('oPanes'); }
@@ -6098,17 +6112,23 @@ const CLIENT_JS = `
      account (no Pay there), puts To pay now's tile and its one filled Pay in a sticky foot above the App bar, so the pill is never
      under it and never below the fold. S6 6.4: the pill opens the pay sheet on what is to pay now, the one road for Home's Pay.
      With nothing to pay now no foot is drawn: the tile stays in the head, as it was. */
+  /* the width the shell turns at, read as footPlace reads it */
+  function oneCol(){ return window.innerWidth<960; }
   function payFootOn(lines,tot){ return !view&&tot>0.004&&lines.length>0; }
   function payFootNode(){
     var f=el('div','amb-foot'); f.id='homeFoot';
     var lines=nowOf(), tot=invTotal(lines);
-    f.hidden=!bundle||staleNow()||!payFootOn(lines,tot);
+    /* under 960px the Pay is the dock's one bar (homeLive), so the foot stands from 960px alone */
+    f.hidden=oneCol()||!bundle||staleNow()||!payFootOn(lines,tot);
     if(f.hidden) return f;
-    var pb=el('button','amb-pill amb-pill--block',tw('pay.payRm',{rm:rm(tot)})); pb.type='button'; pb.id='payNow';
+    f.appendChild(payNowBtn(tot,'amb-pill--block'));
+    return f;
+  }
+  function payNowBtn(tot,cls){
+    var pb=el('button','amb-pill '+cls,tw('pay.payRm',{rm:rm(tot)})); pb.type='button'; pb.id='payNow';
     pb.setAttribute('data-back','pay:now');
     pb.addEventListener('click',function(){ openPay(acctCtx(),pb,'pay:now'); });
-    f.appendChild(pb);
-    return f;
+    return pb;
   }
   /* in one column Home is ONE stack, the last, with the Pay its last thing: Ambient pins a foot only inside the stack that holds it, so a Pay in the
      first of two stacks was pinned for the first stack alone and stood mid-page; in the last stack it stays over the dock from the top of Home to its end, and the first stack stands
@@ -6117,18 +6137,19 @@ const CLIENT_JS = `
   function footPlace(){
     var f=document.getElementById('homeFoot'), h=document.getElementById('pHome'); if(!f||!h) return;
     var st=h.querySelectorAll(':scope > .amb-stack'); if(st.length<2) return;
-    var one=window.innerWidth<960, a=st[0], b=st[1], to=one?b:a;
+    var one=window.innerWidth<720||(oneCol()&&window.innerHeight<640), a=st[0], b=st[1], to=one?b:a;   /* an upright tablet has Home's two columns too */
     (one?HOME1.slice().reverse():HOME1).forEach(function(id){
       var n=document.getElementById(id); if(!n||n.parentNode===to) return;
       if(one) to.insertBefore(n,to.firstChild); else to.appendChild(n);
     });
     if(to.lastElementChild!==f) to.appendChild(f);
   }
-  window.addEventListener('resize',footPlace);
+  var wasOne=oneCol();
+  window.addEventListener('resize',function(){ if(wasOne!==oneCol()){ wasOne=oneCol(); if(session&&!view) drawPayHead(); } footPlace(); });   /* the Pay goes between the dock's bar and the column's foot */
   function drawPayHead(){
-    [['payHead',payHeadNode],['homeFoot',payFootNode]].forEach(function(p){
-      var was=document.getElementById(p[0]), n=p[1](); if(was&&was.outerHTML!==n.outerHTML) was.replaceWith(n); });
-    footPlace(); nothingDraw();
+    [['payHead',payHeadNode],['homeFoot',payFootNode],['hLive',homeLive]].forEach(function(p){
+      var was=document.getElementById(p[0]), n=p[1](); n.id=p[0]; if(was&&was.outerHTML!==n.outerHTML) was.replaceWith(n); });
+    liveShow(); footPlace(); nothingDraw();
     cBar();
     glanceDraw();
   }
@@ -6719,7 +6740,8 @@ const CLIENT_JS = `
        All or Part its Segment, an amount its Field, the details its Plate (a row each, a tap on it copying it), the code its frame. */
     /* HIS ORDER (reversing Phase 7b's banks first): WHAT IS STILL TO PAY AND WHAT FOR, then how much of it they pay, then the way,
        then which of his accounts that way runs, as a drop-down, then that account's details. Each answer narrows the next question. */
-    body.appendChild(ambTile(tw(c.label),rm(c.fig),c.note()));
+    /* the sheet's title is the figure; what it is for stands under it in words, never the figure again */
+    var pw=el('p','amb-basis payfor',tw(c.label)), pn=c.note(); if(pn){ pw.appendChild(document.createTextNode('. ')); pw.appendChild(typeof pn==='string'?document.createTextNode(pn):pn); } body.appendChild(pw);
     /* What this pays: the invoice's lines, shut, and as they left it across a redraw (the system's More; the lines are its rows) */
     if(c.lines){
       var wd=el('button','amb-more paywhat',tw('pay.what')); wd.type='button'; wd.id='payWhat'; wd.setAttribute('aria-expanded',PS.what?'true':'false');
@@ -6728,7 +6750,7 @@ const CLIENT_JS = `
       var ib=invNode(c.lines,true); ib.id='payInv'; ib.hidden=!PS.what; body.appendChild(ib);
     }
     var seg=el('div','amb-segment payseg'); seg.setAttribute('role','group');
-    [[false,tw('pay.all',{rm:rm(c.fig)})],[true,tw('pay.part')]].forEach(function(x){
+    [[false,tw('pay.all')],[true,tw('pay.part')]].forEach(function(x){
       var b=el('button','amb-segment__opt',x[1]); b.type='button'; b.setAttribute('aria-pressed',PS.part===x[0]?'true':'false');
       b.addEventListener('click',function(){ PS.part=x[0]; drawPay(); var f=document.getElementById('payAmt'); if(f) try{ f.focus(); }catch(e){} });
       seg.appendChild(b);
@@ -6927,9 +6949,8 @@ const CLIENT_JS = `
   function drawHome(){
     /* V5: a locked account still sees Home, greyed out; only To pay now is live */
     var parts={hNeeds:homeNeeds(), hRate:homeRate(), hThread:homeThread(), hSupply:homeSupply(), hStart:homeStart(), hPool:homePool(), hComing:homeComing(), hAgain:homeAgain(),
-      hReward:homeReward(), hYear:homeYear(), hLive:homeLive()};
+      hReward:homeReward(), hYear:homeYear()};
     Object.keys(parts).forEach(function(id){ var was=document.getElementById(id), n=parts[id]; n.id=id; grey(n,locked); if(was.outerHTML!==n.outerHTML) was.replaceWith(n); });
-    liveShow();
     thDraw();
     wayDraw();
     bsPatch();
@@ -7032,9 +7053,11 @@ const CLIENT_JS = `
     return b;
   }
   function hList(rows){ var ul=el('ul','amb-list amb-list--ruled'); rows.forEach(function(r){ var li=el('li'); li.appendChild(r); ul.appendChild(li); }); return ul; }
+  /* a part of a place: its rows stand on one card, as Orders' does */
+  function hCard(rows){ var ul=hList(rows); ul.className='amb-list amb-list--card'; return ul; }
   /* a list whose rows are already li (a row with controls of its own) */
   function hUl(lis){ var ul=el('ul','amb-list amb-list--ruled'); lis.forEach(function(r){ ul.appendChild(r); }); return ul; }
-  function hHead(t,n){ var h=el('h2','amb-section',t); if(n) h.appendChild(el('span','amb-section__note',' '+String(n))); return h; }
+  function hHead(t,n){ var h=el('h2','amb-section amb-section--quiet',t); if(n) h.appendChild(el('span','amb-section__note',' '+String(n))); return h; }
   function lcFirst(t){ t=String(t||''); return /^[A-Z](?![A-Z0-9])/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t; }
   /* the second line of an order's row: its state as a word, then why it is here */
   function hSub(o,what){
@@ -7056,7 +7079,7 @@ const CLIENT_JS = `
     if(ordersFailed) box.appendChild(unreadNode('ord.unread',retryOrders));
     if(!list.length) return box;
     box.appendChild(hHead(tw('x.needs'),list.length));
-    box.appendChild(hList(list.map(function(o){
+    box.appendChild(hCard(list.map(function(o){
       var m=(o.msgs||[]).filter(function(x){ return x.by==='desk'; }).pop(), t=m?String(m.text||''):'';
       return homeRowGo(o,replyWaiting(o)?tw('hn.reply',{t:t.length>120?t.slice(0,117)+'...':t})
         :withYouOwing(o)?tw('hn.owing',{rm:rm(oToPay(o))}):tw('hn.ready',{d:Dd(oDay,firstAt(o,'ready'))}));
@@ -7069,7 +7092,7 @@ const CLIENT_JS = `
     if(!list.length) return box;
     box.appendChild(hHead(tw('rt.ask'),list.length>1?list.length:0));
     list.forEach(function(o){
-      box.appendChild(hList([homeRowGo(o,tw('rt.row',{d:ymdDay(o.movedOn)}))]));
+      box.appendChild(hCard([homeRowGo(o,tw('rt.row',{d:ymdDay(o.movedOn)}))]));
       box.appendChild(rateStrip(o));
       var tp=oTap(o); if(tp.k==='rate'&&tp.t) box.appendChild(statusLine(tp.t));
     });
@@ -7081,7 +7104,7 @@ const CLIENT_JS = `
   function homePool(){
     var box=el('div'); if(!session||view||!pools.length) return box;
     box.appendChild(hHead(tw('hp.h'),pools.length>1?pools.length:0));
-    box.appendChild(hList(pools.map(function(p){
+    box.appendChild(hCard(pools.map(function(p){
       var inn=!!p.joined, shut=p.state!=='open', sold1=oSoldHas(p.product,p.q), u=unitFor(p.product), said=[];
       said.push(shut?tw('hp.closed'):inn?tw('hp.joined',{q:unitsOf(p.q,u)}):tw('hp.in',{n:p.unitsIn,t:unitsOf(p.target,u)}));
       if(inn&&!shut) said.push(tw('hp.in',{n:p.unitsIn,t:unitsOf(p.target,u)}));
@@ -7107,7 +7130,7 @@ const CLIENT_JS = `
       return homeRowGo(o,t+(c>0?'. '+tw('hc.sent',{rm:rm(c)}):''));
     });
     more.forEach(function(p){ rows.push(partRow(p)); });
-    box.appendChild(hList(rows));
+    box.appendChild(hCard(rows));
     return box;
   }
   /* S7 polish: ONE LIST, ONE ROW. A part no order of theirs accounts for (a row he entered on the desk) is a row of the same Coming up, as every
@@ -7172,7 +7195,7 @@ const CLIENT_JS = `
   function homeSupply(){
     var box=el('div'), list=sold().filter(supLit); if(!bundle||!list.length) return box;
     box.appendChild(hHead(tw('av.h')));
-    box.appendChild(hList(list.map(function(p){
+    box.appendChild(hCard(list.map(function(p){
       var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';   /* a variant's light is told whose by its element */
       var b=hRow({attrs:{'data-sup':p.product}, thumb:markThumb(p.product), title:hLight(s.light), sub:sub});
       b.addEventListener('click',function(){ placeShow('prices',true); var pn=supPanes[p.product]; if(pn&&pn.scrollIntoView) pn.scrollIntoView({block:'start'}); });
@@ -7187,7 +7210,7 @@ const CLIENT_JS = `
     box.appendChild(hHead(tw(!start?'ha.again':fresh()?'ha.first':'ha.start')));
     /* S7 7.4: a row opens the check, so nothing here is a radio; nothing of the book in an attribute: the tap reads the row from its own
        closure (S7R-2 of the stage 7 review). The size under the mark is said in its unit and the price a figure */
-    box.appendChild(hList(list.slice(0,4).map(function(a){
+    box.appendChild(hCard(list.slice(0,4).map(function(a){
       var P=soldFor(!!(assoc&&a.forFriend)).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};
       var b=hRow({attrs:{'data-hagain':'1'}, thumb:markThumb(a.product), title:bookUnits(a.product,a.q,P.unit),
         sub:a.start?rm(z.price):tw('ha.'+(a.mode==='deliver'?'deliv':'coll')+(a.forFriend?'F':''),{rm:rm(z.price), p:a.place})});
@@ -7205,11 +7228,21 @@ const CLIENT_JS = `
    of the owner's points the point and its pin. The dock's mini bar, which Ambient keeps over the tabs on a phone and at the foot of the
    rail from 960px, so it needs no place or height of its own. A tap opens the order; the pin is its own link beside it. Home's only. */
   function lastMoved(o){ var h=o.history||[]; return h.length&&h[h.length-1].at?h[h.length-1].at:o.at; }
-  function liveShow(){ var n=document.getElementById('hLive'); if(n) n.hidden=!(tab==='home'&&n.hasAttribute('data-live')); }
+  function liveShow(){ var n=document.getElementById('hLive'); if(n) n.hidden=!(tab==='home'&&(n.hasAttribute('data-live')||n.hasAttribute('data-paybar'))); }
   /* the mini bar's moment says its day: Today, 00:01 on the Kuala Lumpur day, else the date in the page's own date words */
   function miniWhen(iso){ var w=stepWhen(iso); return /^[0-9]{1,2}:[0-9]{2}$/.test(w)?tw('today.aria')+', '+w:w; }
   function homeLive(){
-    var box=el('div'); box.hidden=true; if(!session||view||!orders.length) return box;
+    var box=el('div'); box.hidden=true; if(!session||view) return box;
+    /* ONE BAR OVER THE TABS. While something is to pay now it is the Pay, with when it is due, live on a locked account too; their latest order is then a row
+       of Home itself (Needs you or Coming up). A bar of each over the other covered 29% of a phone, and an order's words beside a Pay would read as its Pay */
+    var due=nowOf(), tot=invTotal(due);
+    if(oneCol()&&bundle&&!staleNow()&&payFootOn(due,tot)){
+      box.className='amb-mini'; box.setAttribute('data-paybar',''); box.hidden=tab!=='home';
+      var px=el('span','amb-mini__text'), late=due.filter(function(x){ return x.p&&lateNow(x.p); })[0]; px.appendChild(el('span','amb-mini__title',tw('pay.now')));
+      px.appendChild(el('span','amb-mini__sub',invWhen(late||due[0],false))); box.appendChild(px); box.appendChild(payNowBtn(tot,'amb-pill--sm'));
+      return box;
+    }
+    if(!orders.length) return box; grey(box,locked);
     var o=orders.filter(function(x){ return !oClosed(x); }).sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); })[0];
     if(!o) return box;
     box.className='amb-mini'; box.setAttribute('data-live',o.id); box.hidden=tab!=='home';
@@ -7267,7 +7300,7 @@ const CLIENT_JS = `
       sub:rw.left>0?tw(rw.held?'rew.held':'rew.ask',{left:Uq(rw.left,p.unit), p:pc}):'', amount:pc+'%', act:tw('hr.see')});
     b.appendChild(hMeter(pc));
     b.addEventListener('click',function(){ placeShow('card',true); });
-    box.appendChild(hList([b]));
+    box.appendChild(hCard([b]));
     if(lh) box.appendChild(lh);
     return box;
   }
@@ -7323,7 +7356,7 @@ const CLIENT_JS = `
     tb.appendChild(tbd); det.appendChild(tb); fig.appendChild(det);
     box.appendChild(fig);
     /* the units of each mark, a row each: two books' units are never summed */
-    box.appendChild(hList(ps.map(function(p){
+    box.appendChild(hCard(ps.map(function(p){
       var b=hRow({tag:'li', attrs:{'data-year':p}, thumb:markThumb(p,'md'), title:bookUnits(p,+by[p].toFixed(2),'unit')});
       return b;
     })));
@@ -7470,7 +7503,7 @@ const CLIENT_JS = `
     b.addEventListener('click',function(){ thOpen(b); });
     return b;
   }
-  function homeThread(){ var box=el('div'); if(!session||view) return box; box.appendChild(hHead(tw('th.h'))); box.appendChild(hList([thRow()])); return box; }
+  function homeThread(){ var box=el('div'); if(!session||view) return box; box.appendChild(hHead(tw('th.h'))); box.appendChild(hCard([thRow()])); return box; }
   /* Home's card and Account's row alone, as drawHome draws them, for a change to the thread and nothing else */
   function thHome(){ var was=document.getElementById('hThread'); if(was){ var n=homeThread(); n.id='hThread'; grey(n,locked); if(was.outerHTML!==n.outerHTML) was.replaceWith(n); } thDraw(); cBar(); }
   /* COUNTER BATCH A: THE GLANCE at the head of Account. To pay now, the same figure Home's tile shows, with when
@@ -7481,7 +7514,7 @@ const CLIENT_JS = `
     if(href){ a.href=href; a.addEventListener('click',function(ev){ ev.preventDefault(); go(a); }); }
     a.appendChild(el('span','amb-setting__name',label));
     var v=el('span','amb-setting__value'+(cls?' amb-neg':''),value);
-    if(note){ v.appendChild(document.createTextNode(' ')); v.appendChild(el('span','amb-muted',note)); }
+    if(note){ v.appendChild(document.createTextNode(' ')); v.appendChild(el('span','amb-setting__sub',note)); }   /* its own line under the value */
     a.appendChild(v); if(href) a.appendChild(ambIcon('next','amb-icon--sm'));
     return a;
   }
@@ -7489,6 +7522,8 @@ const CLIENT_JS = `
     var box=el('div'); if(!session||view||!bundle) return box;
     box.className='amb-settings aglance'; var gl=el('ul','amb-settings__list'); box.appendChild(gl);
     function gadd(n){ var li=el('li'); li.appendChild(n); gl.appendChild(li); }
+    /* whose account it is, said here once and on no other place */
+    var wh=glanceItem('','',tw('who.lead'),user,''); wh.setAttribute('data-glance','who'); wh.lastChild.classList.add('mono');
     if(!staleNow()&&!liveBad()){
       var L=nowOf(), tot=invTotal(L), due=tot>0.004, first=L.filter(function(x){ return x.o; })[0];
       var it=glanceItem(due&&first?'#o='+encodeURIComponent(first.o.id):'',due?'due':'',tw('pay.now'),rm(tot),
@@ -7503,6 +7538,7 @@ const CLIENT_JS = `
         function(){ var o=document.getElementById('out'); if(o) try{ o.scrollIntoView({block:'start'}); }catch(e){} });
       st.setAttribute('data-glance','stmt'); gadd(st);
     }
+    gadd(wh);
     return box;
   }
   function glanceDraw(){ var a=document.getElementById('aGlance'); if(!a) return; var n=acctGlance(); n.id='aGlance'; if(a.outerHTML!==n.outerHTML) a.replaceWith(n); }

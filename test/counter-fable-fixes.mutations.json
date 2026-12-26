@@ -2,13 +2,13 @@
  {
   "name": "footPlace: Home is two stacks in one column too",
   "file": "stmt/page.js",
-  "find": "var one=window.innerWidth<960, a=st[0]",
+  "find": "var one=window.innerWidth<720||(oneCol()&&window.innerHeight<640), a=st[0]",
   "replace": "var one=false, a=st[0]"
  },
  {
   "name": "footPlace: Home is one stack from 960px too",
   "file": "stmt/page.js",
-  "find": "var one=window.innerWidth<960, a=st[0]",
+  "find": "var one=window.innerWidth<720||(oneCol()&&window.innerHeight<640), a=st[0]",
   "replace": "var one=true, a=st[0]"
  },
  {
@@ -38,8 +38,8 @@
  {
   "name": "footPlace: a resize moves nothing",
   "file": "stmt/page.js",
-  "find": "  window.addEventListener('resize',footPlace);\n",
-  "replace": ""
+  "find": "if(session&&!view) drawPayHead(); } footPlace(); });",
+  "replace": "} });"
  },
  {
   "name": "footPlace: a draw never places the foot",
@@ -66,16 +66,10 @@
   "replace": "var th=markThumb(o.product,'sm'); box.appendChild(th);"
  },
  {
-  "name": "Home's stacks stand no measure",
-  "file": "stmt/statement-css.js",
-  "find": "max-width: calc(36rem + 2 * var(--amb-space-4)); justify-self: center;",
-  "replace": "max-width: none; justify-self: center;"
- },
- {
   "name": "a list in Home's box keeps a second inset",
   "file": "stmt/statement-css.js",
-  "find": "#pHome .amb-stack .amb-list { margin-inline: 0; }",
-  "replace": "#pHome .amb-stack .amb-list { margin-inline: 16px; }"
+  "find": "#pHome .amb-stack .amb-list { margin-inline: 0; max-width: none; }",
+  "replace": "#pHome .amb-stack .amb-list { margin-inline: 16px; max-width: none; }"
  },
  {
   "name": "Account always says nothing yet",

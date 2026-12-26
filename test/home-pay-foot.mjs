@@ -99,8 +99,8 @@ export async function run({ ok, pageWork }) {
        The place's title leads (amb-hero--lead beside compact and title); To pay now is Ambient's lede, a label and one figure, straight in #payHead and in no
        card; its lines are rows on one card, never a ruled list; and the lede keeps the stack's one edge though #payHead takes no place */
     const hero5 = D5.querySelector("#tabs > .amb-screen > .amb-hero"), ttl5 = D5.getElementById("placeT");
-    ok(!!hero5 && ["amb-hero--compact", "amb-hero--title", "amb-hero--lead", "amb-mesh"].every((c) => hero5.classList.contains(c)) && hero5.children.length === 1 && hero5.firstElementChild === ttl5 && ttl5.tagName === "H1",
-      "L1 the place's hero leads: compact, title and lead together, holding the title alone: " + (hero5 && hero5.className));
+    ok(!!hero5 && ["amb-hero--compact", "amb-hero--title", "amb-hero--lead", "amb-mesh"].every((c) => hero5.classList.contains(c)) && hero5.children.length === 2 && hero5.firstElementChild.matches("p.amb-hero__kicker#cKick") && hero5.lastElementChild === ttl5 && ttl5.tagName === "H1",
+      "L1 the place's hero leads: compact, title and lead together, holding the title under its one small line: " + (hero5 && hero5.className));
     const kids5 = stat ? [...stat.children].map((c) => c.tagName + "." + c.className) : [];
     ok(!!stat && stat.tagName === "DIV" && stat.className === "amb-lede" && stat.parentNode === head && kids5.join() === "P.amb-lede__label,P.amb-lede__figure" && !stat.closest(".amb-card, .amb-tile, .amb-list")
       && !head.querySelector(".amb-stat") && head.querySelectorAll(".amb-lede").length === 1 && D5.querySelectorAll("#pHome .amb-lede").length === 1,
