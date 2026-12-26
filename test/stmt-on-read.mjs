@@ -115,21 +115,21 @@ export async function run({ ok }) {
 
     /* R3 */
     const shipped = db.prepare("SELECT mode, only_users FROM stmt_road WHERE one=1").get(), id1 = BUILD + "." + await rev(), day = stmtDay(new Date());
-    const kv = await askDesk({ "X-Stmt-User": "bbbb-3333" }), plain = await askDesk({});
+    const kv = await askDesk({ "X-Stmt-Auth-User": "bbbb-3333" }), plain = await askDesk({});
     ok(shipped.mode === "kv" && shipped.only_users === "" && J(kv) === J({ status: 200, ok: true, id: id1 }) && J(plain) === J(kv), "R3 it ships as kv, and there an account asked for is answered with the build id alone: " + J([shipped, kv]));
     road("cloud");
-    const [c1, said1] = await hushed(() => askDesk({ "X-Stmt-User": "bbbb-3333" })), d1 = c1.live ? await read("bbbb-3333", c1.live) : {};
+    const [c1, said1] = await hushed(() => askDesk({ "X-Stmt-Auth-User": "bbbb-3333" })), d1 = c1.live ? await read("bbbb-3333", c1.live) : {};
     ok(c1.road === "cloud" && c1.id === id1 && c1.day === day && c1.live.buildId === id1 && c1.live.day === day && d1.buildId === id1 && d1.owed === 60 && /<table class="amb-table/.test(d1.body) && !J(c1).includes(B) && !/"owed"|"body"/.test(J(c1))
       && said1.some((x) => /^stmt live: sealed, \d+ ms$/.test(x)), "R3 on the cloud road the account's own statement, sealed, at the Book's revision, with no code and no figure in the clear: " + J([c1.id, c1.day, d1.owed, said1]));
-    const none = (await hushed(() => askDesk({ "X-Stmt-User": "cccc-4444" })))[0], head = await askDesk({ "X-Stmt-User": "bbbb-3333", "X-Stmt-Head": "1" }), nokey = await desk.fetch(new Request("https://salt.test/stmt/rev", { headers: { "X-Stmt-User": "bbbb-3333" } }), deskEnv, {});
+    const none = (await hushed(() => askDesk({ "X-Stmt-Auth-User": "cccc-4444" })))[0], head = await askDesk({ "X-Stmt-Auth-User": "bbbb-3333", "X-Stmt-Head": "1" }), nokey = await desk.fetch(new Request("https://salt.test/stmt/rev", { headers: { "X-Stmt-Auth-User": "bbbb-3333" } }), deskEnv, {});
     ok(none.none === true && !none.live && J(head) === J({ status: 200, ok: true, id: id1, road: "cloud", day }) && nokey.status === 401, "R3 an account with nothing yet is none, a poll is answered the stamp and the road alone, and without the key nothing: " + J([none, head, nokey.status]));
     road("cloud", "aaaa-2222, bbbb-3333");
-    const [inn, out] = (await hushed(async () => [await askDesk({ "X-Stmt-User": "bbbb-3333" }), await askDesk({ "X-Stmt-User": "cccc-4444" })]))[0];
+    const [inn, out] = (await hushed(async () => [await askDesk({ "X-Stmt-Auth-User": "bbbb-3333" }), await askDesk({ "X-Stmt-Auth-User": "cccc-4444" })]))[0];
     ok(!!inn.live && J(out) === J({ status: 200, ok: true, id: id1 }), "R3 kept to named accounts, those are served and any other is answered as before: " + J([!!inn.live, out]));
     road("shadow"); later.length = 0;
-    const [sh, saidS] = await hushed(async () => { const r = await askDesk({ "X-Stmt-User": "bbbb-3333" }); await Promise.all(later); return r; });
+    const [sh, saidS] = await hushed(async () => { const r = await askDesk({ "X-Stmt-Auth-User": "bbbb-3333" }); await Promise.all(later); return r; });
     ok(J(sh) === J(plain) && later.length === 1 && saidS.some((x) => /^stmt live, shadow: sealed, \d+ ms$/.test(x)) && !saidS.join().includes("bbbb-3333"), "R3 in shadow it is built, its time is logged and nothing is handed over: " + J([sh, saidS]));
-    const bare = await askDesk({ "X-Stmt-User": "bbbb-3333" }, { ...deskEnv, SALT_LEDGER: { ...D1, prepare: (q) => { if (/stmt_road/.test(q)) throw new Error("no such table: stmt_road"); return D1.prepare(q); } } }).catch((e) => String(e));
+    const bare = await askDesk({ "X-Stmt-Auth-User": "bbbb-3333" }, { ...deskEnv, SALT_LEDGER: { ...D1, prepare: (q) => { if (/stmt_road/.test(q)) throw new Error("no such table: stmt_road"); return D1.prepare(q); } } }).catch((e) => String(e));
     ok(bare.id === id1 && !bare.road, "R3 a store with no such table is the old road: " + J(bare));
     bindBook(D1, ns);
 
@@ -155,13 +155,13 @@ export async function run({ ok }) {
     const r5 = [await refused(USERS, keys, "bbbb-3333", lost), await refused(USERS, keys, "eeee-6666"), await refused({ "bbbb-3333": A + "-R" }, keys, "bbbb-3333"), await refused(USERS, {}, "bbbb-3333"), await refused(USERS, keys, "constructor"), await refused(USERS, keys, "dddd-5555"), await refused(USERS, keys, "bbbb-3333", book0(), [B]), await refused(USERS, keys, "bbbb-3333", book0(), null)];
     ok(J(r5) === J([{ refuse: "not on the roster" }, { refuse: "no account" }, { refuse: "no account" }, { refuse: "no account" }, { refuse: "no account" }, { refuse: "not on the roster" }, { refuse: "moved" }, { refuse: "moved" }]), "R5 a code off the roster, a username nobody holds, a bucket, no key, an admin code and a code named since the map, or a Book that does not say, are refused, never none: " + J(r5));
     const faulty = [{ get: async () => { throw new Error("KV"); } }, new Store(), { get: async () => JSON.parse("{bbbb-3333 and ZZ2-BBB") }], down = [], saidDown = [];
-    for (const q of faulty) { const [r, said] = await hushed(() => askDesk({ "X-Stmt-User": "bbbb-3333" }, { ...deskEnv, SALT_QUEUE: q })); down.push(r); saidDown.push(said.join()); }
+    for (const q of faulty) { const [r, said] = await hushed(() => askDesk({ "X-Stmt-Auth-User": "bbbb-3333" }, { ...deskEnv, SALT_QUEUE: q })); down.push(r); saidDown.push(said.join()); }
     ok(down.every((r) => r.ok && r.refuse === "fault" && r.id === BUILD + "." + r.id.split(".")[1] && !r.live && !r.none) && /did not parse/.test(saidDown[2]) && !saidDown.join().includes("bbbb-3333"), "R5 a store that does not answer, holds nothing or holds nonsense is a refusal with the stamp, never none, and its text is not logged: " + J([down, saidDown]));
     /* a code renamed away, then given to someone else, before the publish that would move the account: Fable's case, on the Book itself */
     const os2 = new Book(objectState(), {}); let tick2 = 0; os2.clock = () => "2026-10-28T11:00:" + String(10 + (tick2++ % 50)).padStart(2, "0") + ".000Z";
     await os2.fetch(new Request("https://book/load", { method: "POST", body: J({ rev: "r", book: book0(), pricing, derived, v: V, stamped: "28 Oct 2026, 10:00 KL" }) }));
     const D2 = { prepare: (q) => D1.prepare(q), batch: (l) => D1.batch(l) }; bindBook(D2, { idFromName: (n) => n, get: () => ({ fetch: (r) => os2.fetch(r) }) });
-    const tap2 = (items) => os2.fetch(new Request("https://book/tap", { method: "POST", body: J({ day, v: V, roster: true, items }) })).then((r) => r.json()), ask2 = async (u) => { const r = (await hushed(() => askDesk({ "X-Stmt-User": u }, { ...deskEnv, SALT_LEDGER: D2, BOOK: { idFromName: (n) => n, get: () => ({ fetch: (q) => os2.fetch(q) }) } })))[0]; return r.live ? "owes " + (await read(u, r.live)).owed : r.none ? "none" : r.refuse; };
+    const tap2 = (items) => os2.fetch(new Request("https://book/tap", { method: "POST", body: J({ day, v: V, roster: true, items }) })).then((r) => r.json()), ask2 = async (u) => { const r = (await hushed(() => askDesk({ "X-Stmt-Auth-User": u }, { ...deskEnv, SALT_LEDGER: D2, BOOK: { idFromName: (n) => n, get: () => ({ fetch: (q) => os2.fetch(q) }) } })))[0]; return r.live ? "owes " + (await read(u, r.live)).owed : r.none ? "none" : r.refuse; };
     const idOf = (n) => "2031-01-03T0" + n + ":00:00.000Z", steps = [await ask2("bbbb-3333")];
     const did = [(await tap2([{ id: idOf(1), status: "approved", collection: "rename", row: { from: B, to: "ZZ5-CCC" }, entry: { at: idOf(1), payload: { mode: "rename", from: B, to: "ZZ5-CCC" } } }])).ok]; steps.push(await ask2("bbbb-3333"));
     did.push((await tap2([{ id: idOf(2), status: "approved", collection: "roster", row: { code: B, kind: "customer" } }])).ok); steps.push(await ask2("bbbb-3333"));
@@ -189,11 +189,11 @@ export async function run({ ok }) {
     const answer = (body, status = 200) => { deskAnswer = async () => Response.json({ ok: true, id: nowId, road: "cloud", day, ...body }, { status }); };
     await kvCopy(new Date().toISOString());
     const six = {}, one = async (name, u = "bbbb-3333", can = "3", path = "/account") => { six[name] = (await hushed(() => get(u, path, can)))[0]; };
-    asked = []; await one("cannot", "bbbb-3333", ""); const quiet = asked.length === 1 && !asked[0]["x-stmt-user"];
+    asked = []; await one("cannot", "bbbb-3333", ""); const quiet = asked.length === 1 && !asked[0]["x-stmt-auth-user"];
     answer({ live: await sealFor("aaaa-2222") }); await one("otherKey");
     answer({ live: await sealFor("bbbb-3333", { buildId: BUILD + ".1" }) }); await one("otherStamp");
     answer({ refuse: "no key" }); await one("refused");
-    let n6 = 0; deskAnswer = async (r) => { n6++; if (r.headers.get("X-Stmt-User")) throw new Error("silent"); return Response.json({ ok: true, id: nowId }); }; await one("silent");
+    let n6 = 0; deskAnswer = async (r) => { n6++; if (r.headers.get("X-Stmt-Auth-User")) throw new Error("silent"); return Response.json({ ok: true, id: nowId }); }; await one("silent");
     answer({ refuse: "fault" }); await kvCopy(new Date(Date.now() - 864e5).toISOString()); await one("yesterday");
     answer({ refuse: "not on the roster" }); await one("admin", "dddd-5555");
     const served = (r) => r.live && r.live.v !== 3 && r.live.ct ? "the copy" : r.live && r.live.v === 3 ? "the Desk's" : null;
@@ -202,13 +202,13 @@ export async function run({ ok }) {
     ok(six.yesterday.liveStatus === "updating" && six.yesterday.live === null && !six.yesterday.seen && six.admin.liveStatus === "none" && !!six.admin.seen, "R6 once the day has turned yesterday's copy is not level, and an admin code reads none: " + J([six.yesterday.liveStatus, six.admin.liveStatus]));
     /* the limit is AbortSignal's: the milliseconds asked for are kept and the wait is cut short, so the abort itself is what is seen */
     const alive = setTimeout(() => {}, 5000), realTimeout = AbortSignal.timeout, waits = []; AbortSignal.timeout = (ms) => { waits.push(ms); return realTimeout.call(AbortSignal, 20); };
-    let slow; try { deskAnswer = (r) => (r.headers.get("X-Stmt-User") ? new Promise((_, no) => r.signal.addEventListener("abort", () => no(new Error("aborted")))) : Promise.resolve(Response.json({ ok: true, id: nowId }))); await kvCopy(new Date().toISOString()); slow = (await hushed(() => get("bbbb-3333")))[0]; } finally { AbortSignal.timeout = realTimeout; clearTimeout(alive); }
+    let slow; try { deskAnswer = (r) => (r.headers.get("X-Stmt-Auth-User") ? new Promise((_, no) => r.signal.addEventListener("abort", () => no(new Error("aborted")))) : Promise.resolve(Response.json({ ok: true, id: nowId }))); await kvCopy(new Date().toISOString()); slow = (await hushed(() => get("bbbb-3333")))[0]; } finally { AbortSignal.timeout = realTimeout; clearTimeout(alive); }
     ok(slow.liveStatus === "current" && served(slow) === "the copy" && J(waits) === "[4000,2000]", "R6 a Desk silent for four seconds is asked for the stamp alone, for two more, and then the copy answers: " + J([slow.liveStatus, waits]));
-    deskAnswer = async (r) => { if (r.headers.get("X-Stmt-User") && !r.headers.get("X-Stmt-Head")) throw new Error("slow"); return Response.json({ ok: true, id: nowId, ...(r.headers.get("X-Stmt-Head") ? { road: "cloud", day } : {}) }); };
+    deskAnswer = async (r) => { if (r.headers.get("X-Stmt-Auth-User") && !r.headers.get("X-Stmt-Head")) throw new Error("slow"); return Response.json({ ok: true, id: nowId, ...(r.headers.get("X-Stmt-Head") ? { road: "cloud", day } : {}) }); };
     const slowNow = (await hushed(() => get("bbbb-3333")))[0]; await kvCopy(new Date(Date.now() - 864e5).toISOString()); const slowOld = (await hushed(() => get("bbbb-3333")))[0]; await kvCopy(new Date().toISOString());
     ok(served(slowNow) === "the copy" && !!slowNow.seen && slowOld.liveStatus === "updating" && !slowOld.live, "R6 a Desk too slow for the document still says the day, and yesterday's copy is not level: " + J([slowNow.liveStatus, slowOld.liveStatus]));
     deskAnswer = null; const roads = [];
-    await hushed(async () => { for (let i = 0; i < 34; i++) { asked = []; await get("aaaa-2222"); roads.push(asked[0]["x-stmt-user"] ? (asked[0]["x-stmt-head"] ? "stamp" : "document") : "nobody"); } });
+    await hushed(async () => { for (let i = 0; i < 34; i++) { asked = []; await get("aaaa-2222"); roads.push(asked[0]["x-stmt-auth-user"] ? (asked[0]["x-stmt-head"] ? "stamp" : "document") : "nobody"); } });
     const late = s.store.values.get("u:bbbb-3333"); await kvCopy(new Date(Date.now() - 864e5).toISOString()); let braked; await hushed(async () => { for (let i = 0; i < 34; i++) braked = await get("bbbb-3333"); }); s.store.values.set("u:bbbb-3333", late);
     ok(roads.filter((x) => x === "document").length === 30 && roads.slice(-4).every((x) => x === "stamp") && braked.liveStatus === "updating" && !braked.live, "R6 thirty documents a minute an account, then the stamp alone, and a copy of yesterday is not level there either: " + J([roads.filter((x) => x === "document").length, braked.liveStatus]));
     road("kv"); const same6 = async (can) => { const r = (await hushed(() => get("cccc-4444", "/account", can)))[0]; delete r.text; return J(r); }, sameSt = async (can) => { const r = (await hushed(() => get("bbbb-3333", "/account/stamp", can)))[0]; delete r.text; return J(r); };

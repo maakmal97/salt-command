@@ -35,7 +35,7 @@ export async function run({ ok, pageWork }) {
   const watch = (win) => {
     const orig = win.fetch;
     win.fetch = async (p, i) => {
-      if (String(p) === "/quote") { seen.push({ session: (i.headers || {})["X-Stmt-Session"], body: JSON.parse(i.body) }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+      if (String(p) === "/quote") { seen.push({ session: (i.headers || {})["X-Stmt-Session-Token"], body: JSON.parse(i.body) }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
       return orig(p, i);
     };
     return pageWork(win);

@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1730",
+  "app": "v3.4.2",
+  "d": "27 Dec 2026",
+  "t": "PRIVATE KEYS KEPT OUT OF THE LOGS, SECOND HALF",
+  "n": [
+   "<b>The key Salt Counter and the Desk share, and customers' sign-in tokens, now travel under names Cloudflare hides in its logs.</b>",
+   "The live connection that keeps an open page up to date carries a fingerprint of the sign-in token in place of the token, so a copy of it signs nobody in.",
+   "A page open since before keeps working. Nobody is signed out."
+  ]
+ },
+ {
   "v": "v1729",
   "app": "v3.4.1",
   "d": "27 Dec 2026",

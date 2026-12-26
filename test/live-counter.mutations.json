@@ -254,8 +254,20 @@
  {
   "name": "the page offers no session",
   "file": "stmt/page.js",
-  "find": "protos:function(){ return ['stmt',session]; }",
-  "replace": "protos:function(){ return ['stmt']; }"
+  "find": "if(liveWord.word&&liveWord.of===of) return ['stmt',liveWord.word];",
+  "replace": "if(liveWord.word&&liveWord.of===of) return ['stmt'];"
+ },
+ {
+  "name": "the page offers its token",
+  "file": "stmt/page.js",
+  "find": "if(liveWord.word&&liveWord.of===of) return ['stmt',liveWord.word];",
+  "replace": "if(liveWord.word&&liveWord.of===of) return ['stmt',of];"
+ },
+ {
+  "name": "the page keeps the word of a session before",
+  "file": "stmt/page.js",
+  "find": "if(liveWord.word&&liveWord.of===of) return",
+  "replace": "if(liveWord.word) return"
  },
  {
   "name": "the page opens the wrong address",

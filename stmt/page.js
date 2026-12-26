@@ -1165,7 +1165,7 @@ const CLIENT_JS = `
   var TESTS=__TEST_USERS__;
   async function bullRead(){
     try{
-      var r=await fetch('/bulletin',{cache:'no-store',headers:TESTS.indexOf(user)>=0&&session?{'X-Stmt-Session':session}:{}}); var j=await r.json();
+      var r=await fetch('/bulletin',{cache:'no-store',headers:TESTS.indexOf(user)>=0&&session?{'X-Stmt-Session-Token':session}:{}}); var j=await r.json();
       if(!j||!j.ok) return;
       if(JSON.stringify(j.lines||[])!==JSON.stringify(BULL.lines||[])) bullDraw({lines:j.lines||[]});
     }catch(e){}
@@ -1526,7 +1526,7 @@ const CLIENT_JS = `
       var key=crypto.getRandomValues(new Uint8Array(32));
       var wrap=await wrapUnder(key, ck);
       var r=await fetch('/remember', {method:'POST',
-        headers:{'content-type':'application/json','X-Stmt-Session':session}, body:JSON.stringify({wrap:wrap})});
+        headers:{'content-type':'application/json','X-Stmt-Session-Token':session}, body:JSON.stringify({wrap:wrap})});
       var j=await r.json();
       /* the review's L5: locked while the site answered (Turn on, tapped meanwhile), so the new key goes as it came */
       if(r.ok&&j.ok&&j.token&&pkLockFor(u)){ fetch('/logout',{method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({token:j.token})}).catch(function(){}); return; }
@@ -1925,7 +1925,7 @@ const CLIENT_JS = `
     var n=++devN, rec=remGet(), tok=rec&&rec.u===user?rec.t||null:null, r={status:0, body:{ok:false, error:tw('x.notSent')}};
     /* a read in the background, so a lapse it meets is left to the next thing they tap, which reopens the session (api) */
     try{
-      var pm=pkMine(), x=await fetch('/devices',{method:'POST', cache:'no-store', headers:{'content-type':'application/json','X-Stmt-Session':session},
+      var pm=pkMine(), x=await fetch('/devices',{method:'POST', cache:'no-store', headers:{'content-type':'application/json','X-Stmt-Session-Token':session},
         body:JSON.stringify({token:tok, passkey:pm?pm.c:null})});
       var j=null; try{ j=await x.json(); }catch(e){ j=null; }
       r={status:x.status, body:j||{ok:false}};
@@ -2181,7 +2181,7 @@ const CLIENT_JS = `
        has lapsed, so the remembered wrap does not outlive the Log out */
     if(!OWNER){ try{ var sub=await phoneSub(); if(sub){ ep=sub.endpoint; if(!other) await sub.unsubscribe(); } }catch(e){} }
     if(s||tok||ep||ho.length){
-      try{ await fetch('/logout', {method:'POST', headers:{'content-type':'application/json','X-Stmt-Session':s},
+      try{ await fetch('/logout', {method:'POST', headers:{'content-type':'application/json','X-Stmt-Session-Token':s},
         body:JSON.stringify({token:tok, endpoint:ep, handover:ho})}); }catch(e){ /* the page has forgotten it either way */ }
     }
   }
@@ -2621,7 +2621,7 @@ const CLIENT_JS = `
     if(adminBusy||!session) return;
     var mine=ticket, j=null;
     adminBusy=true; adminNote=''; drawDevice();
-    try{ var r=await fetch('/admin/enter',{method:'POST',headers:{'content-type':'application/json','X-Stmt-Session':session},body:'{}'}); j=await r.json(); }catch(e){ j=null; }
+    try{ var r=await fetch('/admin/enter',{method:'POST',headers:{'content-type':'application/json','X-Stmt-Session-Token':session},body:'{}'}); j=await r.json(); }catch(e){ j=null; }
     if(mine!==ticket) return;
     adminBusy=false;
     if(j&&j.ok&&(j.go==='/all'||j.go==='/staff')){ location.assign(j.go+'?from=admin'); return; }   /* or staff to their own page */
@@ -3095,7 +3095,7 @@ const CLIENT_JS = `
   function noOrderLine(){ return tw(prices&&(prices.soon&&prices.soon.length||prices.products&&prices.products.length)?'ord.opensSet':'ord.opensList'); }
   async function api(path, body, method){
     var send=function(){ return fetch(path,{method:method||(body?'POST':'GET'), cache:'no-store',
-        headers:Object.assign({'X-Stmt-Session':session,'X-Stmt-Can':'3'}, body?{'content-type':'application/json'}:{}),
+        headers:Object.assign({'X-Stmt-Session-Token':session,'X-Stmt-Can':'3'}, body?{'content-type':'application/json'}:{}),
         body:body?JSON.stringify(body):undefined}); };
     var r;
     try{ r=await send(); }catch(e){ return {status:0, body:{ok:false, said:'x.notSent', lost:true}}; }
@@ -4049,7 +4049,7 @@ const CLIENT_JS = `
       if(!ls.length||ls.length>10) return;
       if(!draft.qSheet) draft.qSheet=mintRid();
       var sg=draft.qSheet+JSON.stringify(ls); if(draft.qSig===sg) return; draft.qSig=sg;
-      fetch('/quote',{method:'POST',cache:'no-store',headers:{'X-Stmt-Session':session,'content-type':'application/json'},body:JSON.stringify({sheet:draft.qSheet,lines:ls})}).catch(function(){});
+      fetch('/quote',{method:'POST',cache:'no-store',headers:{'X-Stmt-Session-Token':session,'content-type':'application/json'},body:JSON.stringify({sheet:draft.qSheet,lines:ls})}).catch(function(){});
     }catch(e){}
   }
   function sheetSum(c){ var t=0; c.lines.forEach(function(l){ t+=l.total; }); return +t.toFixed(2); }
@@ -7982,7 +7982,8 @@ const CLIENT_JS = `
 
   /* ---- SPEED WAVE 2 L2: THE LIVE SOCKET. An open page holds one WebSocket to the order book, which tells it WHAT KIND of thing
      moved (an order, a claim, a pool, the thread) and its id, never a figure or a word; the page reads what it always read. The customer's
-     proof is the handshake itself: the subprotocols are "stmt" and the session, so no token sits in an address or a message. While the socket
+     proof is the handshake itself: the subprotocols are "stmt" and the session's word, two hashes and never the token, for a log keeps that
+     header as it came (stmt/orders.js sessionOfSocket); so no token sits in an address, a message or a log. While the socket
      is up the polls fall to a minute and stay as the net; on its loss they return to ten seconds and two, and the socket reconnects after 1, 2,
      4 ... 30 seconds. Three attempts in a row that never reach hello stop until the page is shown again. A ping every 45 seconds must be
      answered within 5 or the socket is let go and made again. The owner's page opens its own through the same function. ---- */
@@ -8011,8 +8012,9 @@ const CLIENT_JS = `
     }
     function connect(){
       if(shut||ws||typeof WebSocket!=='function') return;
-      var s;
-      try{ s=cfg.protos?new WebSocket(addr(),cfg.protos()):new WebSocket(addr()); }catch(e){ fails++; return; }
+      var s, p=null;
+      if(cfg.protos){ p=cfg.protos(connect); if(!p) return; }   /* not worked out yet: it calls back once it is */
+      try{ s=p?new WebSocket(addr(),p):new WebSocket(addr()); }catch(e){ fails++; return; }
       ws=s; hello=false;
       s.onmessage=function(ev){
         if(ws!==s) return;
@@ -8059,10 +8061,21 @@ const CLIENT_JS = `
     liveBusy=false;
     if(liveAgain){ liveAgain=false; liveRead(); }
   }
+  /* the session's word for its socket: worked out once a session, and the socket opens when it is */
+  var liveWord={ of:'', word:'', busy:false }, liveAsk=null;
+  async function sha(t){ var h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))), s='', i; for(i=0;i<h.length;i++) s+=(h[i]<16?'0':'')+h[i].toString(16); return s; }
+  function liveProtos(again){
+    var of=session; liveAsk=again;   /* the newest asker is the one called back */
+    if(liveWord.word&&liveWord.of===of) return ['stmt',liveWord.word];
+    if(!of||liveWord.busy) return null;
+    liveWord.busy=true;
+    Promise.all([sha(of),sha('live:'+of)]).then(function(h){ liveWord={ of:of, word:'s.'+h[0]+'.'+h[1], busy:false }; liveAsk(); },function(){ liveWord.busy=false; });
+    return null;
+  }
   function liveStart(){
     if(!LIVE_ON||OWNER||!session) return;
     if(live){ live.wake(); return; }
-    live=liveSocket({ path:'/live', protos:function(){ return ['stmt',session]; },
+    live=liveSocket({ path:'/live', protos:liveProtos,
       up:function(){ POLL_MS=LIVE_NET_MS; TH_MS=LIVE_NET_MS; pollSet(); thSet(); if(liveHad) liveRead(); liveHad=true; hereTo=0; hereDraw(); },
       down:function(){ POLL_MS=POLL_BASE; TH_MS=TH_BASE; pollSet(); thSet(); },
       event:function(m){

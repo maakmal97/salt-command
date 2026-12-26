@@ -77,7 +77,7 @@ export async function run({ ok, pageWork }) {
         }
         win.fetch = async (path, init) => {
           const p = String(path), body = init && init.body ? JSON.parse(init.body) : null;
-          st.posts.push({ p, body, session: ((init && init.headers) || {})["X-Stmt-Session"] || "", keepalive: !!(init && init.keepalive) });
+          st.posts.push({ p, body, session: ((init && init.headers) || {})["X-Stmt-Session-Token"] || "", keepalive: !!(init && init.keepalive) });
           const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
           if (p === "/open") return ans(200, opened("sess-pw", { byMaster: false, wrap: wrapPw }));
           if (p === "/open-link") return body && body.peek ? ans(200, { ok: true, u: U }) : ans(200, opened("sess-link", { wrap: wrapLink }));

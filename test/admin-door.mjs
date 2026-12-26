@@ -422,7 +422,7 @@ export async function run({ ok, pageWork }) {
       win.fetch = async (path, init) => {
         const p = String(path), m = (init && init.method) || "GET";
         if (p === "/remember/open") rememberAsked.push(p);
-        if (p === "/admin/enter") asked.push((init.headers || {})["X-Stmt-Session"] || "");
+        if (p === "/admin/enter") asked.push((init.headers || {})["X-Stmt-Session-Token"] || "");
         const j = (p === "/open" || p === "/account") ? body : (p === "/orders" && m === "GET") ? { ok: true, orders: [], claims: [] } : p === "/admin/enter" ? enter : null;
         return { ok: !!(j && j.ok), status: j ? (j.ok ? 200 : 403) : 404, json: async () => j || { ok: false } };
       };

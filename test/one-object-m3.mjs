@@ -46,7 +46,7 @@ export async function run({ ok }) {
       STMT_DESK_KEY: KEY,
       COUNTER_MAKER_KEY: maker
     };
-    if (site) env.STMT_SITE = { fetch: async (u, init) => { const r = asReq(u, init); sent.push({ url: r.url, method: r.method, key: r.headers.get("X-Stmt-Desk"), body: await r.json() }); return Response.json(siteAnswer); } };
+    if (site) env.STMT_SITE = { fetch: async (u, init) => { const r = asReq(u, init); sent.push({ url: r.url, method: r.method, key: r.headers.get("X-Stmt-Desk-Key"), body: await r.json() }); return Response.json(siteAnswer); } };
     const obj = (name) => {
       if (!objects[name]) {
         const s = H.objectState();

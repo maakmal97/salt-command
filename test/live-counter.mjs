@@ -20,6 +20,7 @@ import { Store } from "./maker-order-controls.mjs";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { installSockets, clockOf } from "./live-fakes.mjs";
 import * as O from "../stmt/orders.js";
+import { idOf, liveProof } from "../stmt/signin.js";
 
 const BASE = "https://counter.fixture.test";
 const A = "abcd-efgh", B = "jkmn-pqrs", U1 = "abcd-efgh";
@@ -246,8 +247,9 @@ async function customerPage(ok, pageWork) {
     ok(R.before === 0 && R.socks.length === 1, "no socket is opened before sign-in, and one after it: " + JSON.stringify([R.before, R.socks.length]));
     ok(T.socks.length === 0, "the test surface keeps its two-second poll and opens none: " + T.socks.length);
     const s = R.socks[0];
-    ok(s.url === "wss://site.test/live" && JSON.stringify(s.protocols) === JSON.stringify(["stmt", "sess-live-0123456789abcdef"]),
-      "the page opens wss://<host>/live offering the subprotocols stmt and its session, so the proof is the handshake itself: " + JSON.stringify([s.url, s.protocols]));
+    const told = "s." + await idOf("sess-live-0123456789abcdef") + "." + await liveProof("sess-live-0123456789abcdef");
+    ok(s.url === "wss://site.test/live" && JSON.stringify(s.protocols) === JSON.stringify(["stmt", told]) && !JSON.stringify(s.protocols).includes("sess-live"),
+      "the page opens wss://<host>/live offering the subprotocols stmt and its session's word, never the token, so the proof is the handshake itself: " + JSON.stringify([s.url, s.protocols]));
     ok(R.clock.live(10000).length === 1 && R.clock.live(60000).length === 0, "before hello the orders poll runs every ten seconds");
     s.open().receive({ k: "hello" });
     ok(R.clock.live(10000).length === 0 && R.clock.live(60000).length === 1, "on hello the orders poll falls to a minute, and stays as the net: " + JSON.stringify(R.clock.ints.map((i) => [i.ms, i.off])));
@@ -321,6 +323,12 @@ async function customerPage(ok, pageWork) {
     const lock = R.d.getElementById("lock"); lock.click(); lock.click(); await R.work.quiet(); await sleep(50);
     const pend = R.clock.touts.filter((t) => !before.has(t) && !t.off && t.ms >= 1000 && t.ms <= 30000).length;
     ok(last.closedByPage && R.socks.length === 6 && pend === 0, "Log out closes the socket and nothing makes another: " + JSON.stringify([last.closedByPage, R.socks.length, pend]));
+    /* signed in again on the same page, a session of its own: its socket says that one's word */
+    const second = "sess-live-second-0123456";
+    opened.session = second; R.d.getElementById("un").value = u; R.d.getElementById("pw").value = pass;
+    R.d.getElementById("f").dispatchEvent(new R.w.Event("submit", { bubbles: true, cancelable: true }));
+    await until(() => R.socks.length === 7, 80); await R.work.quiet();
+    ok(R.socks.length === 7 && JSON.stringify(R.socks[6].protocols) === JSON.stringify(["stmt", "s." + await idOf(second) + "." + await liveProof(second)]), "signed in again, the socket says the new session's word: " + JSON.stringify([R.socks.length, (R.socks[6] || {}).protocols]).slice(0, 60));
   } finally { for (const w of wins) { try { w.close(); } catch (e) { /* jsdom */ } } }
 }
 

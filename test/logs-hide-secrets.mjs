@@ -32,8 +32,6 @@ const SHOWN = {
 /* read and never sent, so an open page and a deploy half landed are still heard: only the files in HEARD may name them */
 const OLD = ["x-stmt-desk", "x-stmt-session", "x-stmt-user"];
 const HEARD = ["stmt/wire.js", "src/ob/wire.js", "stmt/maintenance.js", "src/ob/maintenance.js", "src/maintenance.js"];
-/* THE FIRST OF TWO DEPLOYS sends the old names still, exactly these; the second empties both lists */
-const STILL = { page: ["stmt/page.js"], calls: ["Counter x-stmt-desk", "Desk x-stmt-desk", "Desk x-stmt-user"] };
 
 export async function run({ ok }) {
   /* H1 */
@@ -48,7 +46,7 @@ export async function run({ ok }) {
   const oldIn = OLD.flatMap((h) => [...(named[h] || [])]).filter((f) => !HEARD.includes(f));
   ok(files.length > 100 && ["x-salt-key", "x-book-key", "x-push-key", "x-counter-maker-key", "x-stmt-desk-key", "x-stmt-session-token", "x-stmt-auth-user"].every((h) => named[h] && W.HIDDEN_NAME.test(h)) && !odd.length && !unused.length,
     "H1 every header named here is one Cloudflare hides, or is listed with what it holds, and the list holds none that is gone: " + J([odd, unused]));
-  ok(J([...new Set(oldIn)]) === J(STILL.page), "H1 the three old names are read in stmt/wire.js, let through maintenance, and named nowhere else: " + J([...new Set(oldIn)]));
+  ok(!oldIn.length, "H1 the three old names are read in stmt/wire.js, let through maintenance, and named nowhere else: " + J([...new Set(oldIn)]));
   const cf = ["cookie", "Set-Cookie", "Authorization", "cf-access-jwt-assertion", "X-Salt-Key", "client-secret", "X-A-Token"], not = ["X-Stmt-Desk", "X-Stmt-Session", "X-Stmt-User", "Sec-WebSocket-Protocol", "cookies", "Referer"];
   ok(cf.every((h) => W.HIDDEN_NAME.test(h)) && !not.some((h) => W.HIDDEN_NAME.test(h)) && [W.DESK_KEY, W.SESSION, W.ACCOUNT].every((h) => W.HIDDEN_NAME.test(h)), "H1 the rule is Cloudflare's: cookie and set-cookie whole, and auth, jwt, key, secret or token anywhere");
 
@@ -108,7 +106,7 @@ async function sending(ok) {
   const clear = seen.flatMap((q) => q.headers.filter(([k, v]) => !W.HIDDEN_NAME.test(k) && values.some((x) => v.includes(x))).map(([k]) => q.to + " " + k).concat(values.some((x) => q.url.includes(x)) ? [q.to + " address"] : []));
   ok(n1 > 0 && n2 > n1 && n3 > n2 && n4 > n3 && n5 > n4 && seen.every((q) => q.headers.some(([, v]) => v === SECRET.STMT_DESK_KEY)) && seen[n5 - 1].headers.some(([, v]) => v === "aaaa-2222"),
     "H2 the relay, the ring, the hourly dump, the nightly check and an open's question each carry the desk key: " + J([n1, n2, n3, n4, n5]));
-  ok(J([...new Set(clear)].sort()) === J(STILL.calls), "H2 and nothing secret, no session and no username, under a name the logs show or in an address: " + J([...new Set(clear)]));
+  ok(!clear.length, "H2 and nothing secret, no session and no username, under a name the logs show or in an address: " + J([...new Set(clear)]));
 }
 const B_JWK = J({ kty: "EC", crv: "P-256", x: "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY", y: "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU" });
 
