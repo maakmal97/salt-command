@@ -1047,12 +1047,14 @@ await (async () => {
   ok(answer("VAPID_PRIVATE_JWK", list) === true && answer("SALT_PUSH_KEY", list) === false
     && failed instanceof Error && failed.message === "fetch failed",
     "a secret list answers set or not set only when it came back; a failed one throws wrangler's words, where it used to read as not set and a new key was minted");
+  const near = { status: 0, stdout: "a word first\n[{\"name\":\"STMT_DESK_KEY_NEXT\",\"type\":\"secret_text\"}]\n", stderr: "" }, noList = answer("STMT_DESK_KEY", { status: 0, stdout: "Logged in.", stderr: "" });
+  ok(answer("STMT_DESK_KEY", near) === false && answer("STMT_DESK_KEY_NEXT", near) === true && noList instanceof Error, "a name is read whole, never as the start of another, and an answer that is no list is a failure, not a list without it");
   /* the three cannot run here (they write live secrets), so the census holds each to the helper */
   const src = (f) => readFileSync(join(REPO, "tools", f), "utf8");
   const lists = readdirSync(join(REPO, "tools")).filter((f) => f.endsWith(".mjs") && src(f).includes("\"secret\", \"list\""));
   const bare = lists.filter((f) => src(f).split("\"secret\", \"list\"").length
-    !== src(f).split(/hasSecret\("\w+", \(\) => spawnSync\("npx", \["wrangler", "secret", "list"/).length);
-  ok(lists.length >= 3 && !bare.length, "every tool that lists secrets asks hasSecret (" + lists.join(", ") + "; reading the list itself: " + (bare.join(", ") || "none") + ")");
+    !== src(f).split(/(?:hasSecret\("\w+", |secretNames\()\(\) => spawnSync\("npx", \["wrangler", "secret", "list"/).length);
+  ok(lists.length >= 3 && !bare.length, "every tool that lists secrets asks hasSecret, or the names it reads (" + lists.join(", ") + "; reading the list itself: " + (bare.join(", ") || "none") + ")");
 })();
 
 /* ---- 3. Worker: access gate + routing ------------------------------------------ */
@@ -51939,6 +51941,11 @@ await (async () => {
 section("Counter A step 0.1: the publish says why its bulk read fell back, by a fixed reason class, and times each phase");
 await (async () => {
   await (await import("./bulk-read-reason.mjs")).run({ ok });
+})();
+
+section("No secret under a header Cloudflare's logs show: the names, the two slots of the desk key, the live socket's word, and the key replaced with nothing refused");
+await (async () => {
+  await (await import("./logs-hide-secrets.mjs")).run({ ok });
 })();
 
 section("A statement sealed as it is read: one set of rules, the keys, the road, a tap on it at once, never a wrong none, the old road for anything else, the poll, the comparison and the switch");

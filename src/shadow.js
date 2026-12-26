@@ -16,6 +16,7 @@
  * comes from the Book while ORDER_HOME is "shadow": the copy there is replaced each night. */
 import { orderDumpFault, orderTableHashes, ORDEREXPORT_CAP, readCapped } from "./backup.js";
 import { BOOK_NAME } from "./book.js";
+import { deskHeaders } from "../stmt/wire.js";
 
 export const SHADOW_HOUR_UTC = 19;
 export const SHADOW_NIGHTS = "orders:shadow";
@@ -37,7 +38,7 @@ export const shadowHour = (now) => new Date(now).getUTCHours() === SHADOW_HOUR_U
 /* the Counter's answer to one of its two keyed reads, as text, counted as it is read */
 async function askCounter(env, what) {
   let r;
-  try { r = await env.STMT_SITE.fetch("https://stmt/desk/orders/" + what, { method: "POST", headers: { "X-Stmt-Desk": env.STMT_DESK_KEY } }); }
+  try { r = await env.STMT_SITE.fetch("https://stmt/desk/orders/" + what, { method: "POST", headers: deskHeaders(env) }); }
   catch (e) { throw new Error("the Counter did not answer its " + what); }
   if (r.status !== 200) { try { if (r.body) await r.body.cancel(); } catch (e) { /* nothing to read */ } throw new Error("the Counter answered its " + what + " with http " + r.status); }
   return new TextDecoder().decode(await readCapped(r, ORDEREXPORT_CAP));

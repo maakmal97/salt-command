@@ -32,6 +32,7 @@ import PRICING_ENGINE from "../engine/pricing.mjs";
 import { rewardCrossOf, rewardReading, loyalReading, rwdOf, withCredit, rowPaidFor, importPlan, orderlessSales } from "../engine/stages.mjs";
 import { creditFor } from "./credit.js";
 import { TEST_USERS } from "../stmt/testusers.js";
+import { deskHeaders } from "../stmt/wire.js";
 import { byHead } from "./acting.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
@@ -90,7 +91,7 @@ export const ADMIN_ON = "admin:on";
 
 function site(env, path, init) {
   if (!env.STMT_SITE || !env.STMT_DESK_KEY) return null;
-  const h = Object.assign({ "X-Stmt-Desk": env.STMT_DESK_KEY }, (init && init.headers) || {});
+  const h = Object.assign(deskHeaders(env), (init && init.headers) || {});
   return env.STMT_SITE.fetch("https://stmt" + path, Object.assign({}, init || {}, { headers: h }));
 }
 

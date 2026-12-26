@@ -25,6 +25,7 @@ import { drainOutbox } from "./outbox.js";
 import { engineFrom } from "../engine/wasm.mjs";
 import { accountsWanted, ACCOUNT_RUNGS_MIN } from "./accounts-wanted.js";
 import { mapsOpen } from "../stmt/place.js";
+import { ACCOUNT, carried, deskKeyOk } from "../stmt/wire.js";
 import { pageMode, servedBook } from "./book-page.js";
 import { bookTap, bookNet, ridStmts, voidEntries, voidUnlessApproved, tapMode, sourceMode, noteFallback, TAP_COLS } from "./book-tap.js";
 import { compactAndMark } from "./book-compact.js";
@@ -177,14 +178,12 @@ const STMT_USER_RE = /^[23456789abcdefghjkmnpqrstvwxyz]{4}-[23456789abcdefghjkmn
 /* The Counter's keyed, internal read of the Desk build id, for its live statement gate.
  * Dispatched before the Access gate (a service binding carries no owner JWT); read-only,
  * and it accepts only the shared STMT_DESK_KEY.
- * ASKED FOR AN ACCOUNT (X-Stmt-User), it says which road that account's statement takes and, on the cloud road, answers the statement itself,
+ * ASKED FOR AN ACCOUNT (stmt/wire.js ACCOUNT), it says which road that account's statement takes and, on the cloud road, answers the statement itself,
  * built from the Book as it is read and sealed to that account's public key (src/stmt-live.js): `live`, `none`, or `refuse` and a word, and the
  * Counter then does what it always did. With X-Stmt-Head it answers the stamp and the road alone, for an open page's poll. */
 async function handleStmtRev(request, env, url, m, ctx) {
   if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
-  const key = String(env.STMT_DESK_KEY || "");
-  if (!secretMatches(String(request.headers.get("X-Stmt-Desk") || ""), key))
-    return json({ ok: false, error: "desk key required" }, 401);
+  if (!deskKeyOk(request, env)) return json({ ok: false, error: "desk key required" }, 401);
   try {
     const res = await env.ASSETS.fetch(new Request(new URL("/rev.json", url), { method: "GET" }));
     if (!res || !res.ok) return json({ ok: false, error: "no build manifest" }, 503);
@@ -195,7 +194,7 @@ async function handleStmtRev(request, env, url, m, ctx) {
        as updating until the next publish lands, as one sealed at an older build was. The Book not answering is a 503, never the plain id. */
     let id = rev.id;
     if (env.SALT_LEDGER && await sourceMode(env.SALT_LEDGER) === "book") {
-      const u = String(request.headers.get("X-Stmt-User") || ""), asked = STMT_USER_RE.test(u), now = new Date();
+      const u = carried(request, ACCOUNT), asked = STMT_USER_RE.test(u), now = new Date();
       const road = asked ? await stmtRoad(env.SALT_LEDGER) : null, served = !!road && servedLive(road, u), head = request.headers.get("X-Stmt-Head") === "1";
       if (served && !head) {
         const t0 = Date.now(), a = await liveOf(env, (path) => fromBook(env.SALT_LEDGER, path), u, rev.id, now).catch((e) => { console.log("stmt live FAILED: " + faultWord(e)); return null; });

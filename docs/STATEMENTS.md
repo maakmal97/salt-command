@@ -540,7 +540,7 @@ signed in (or Salt Admin, for a customer at his counter) hands the sign-in acros
 
 | Route | Takes | Answers |
 |---|---|---|
-| `POST /handover` | a live session (`X-Stmt-Session`) and JSON `{token, wrap}`: `token` a key the page mints (24 random bytes, base64url, the shape of a sign-in link's), `wrap` its content key wrapped under it exactly as `wrapUnder(new TextEncoder().encode(token), ck)` wraps | `{ok, code, token, exp, qr}`: `code` eight symbols of the username alphabet as `xxxx-xxxx`, `token` the key sent, `exp` ISO, fifteen minutes on, `qr` a data URI of `<site>/app#code` alone (S9 9.9), which opens the code screen in a browser's own words on any device. 401 with `session:false` with no session; 400 without a key of that shape and a wrap |
+| `POST /handover` | a live session (`stmt/wire.js`) and JSON `{token, wrap}`: `token` a key the page mints (24 random bytes, base64url, the shape of a sign-in link's), `wrap` its content key wrapped under it exactly as `wrapUnder(new TextEncoder().encode(token), ck)` wraps | `{ok, code, token, exp, qr}`: `code` eight symbols of the username alphabet as `xxxx-xxxx`, `token` the key sent, `exp` ISO, fifteen minutes on, `qr` a data URI of `<site>/app#code` alone (S9 9.9), which opens the code screen in a browser's own words on any device. 401 with `session:false` with no session; 400 without a key of that shape and a wrap |
 | `POST /handover/open` | JSON `{token}` or `{code}` (case, spaces and hyphens forgiven; `token` wins where both are sent); `tab: true` beside a token a browser tab found in its address, which opens only a key his `/all/handover` minted and refuses any other unspent | exactly what `POST /open-link` answers (`u`, `wrap`, `session`, `env`, `live`, `prices`, `card`, `assoc`, `issued`, `issues`, `remembered: true`) **plus `token`**: the page unwraps `wrap` under `token`, the one in the answer, whichever it typed. Both names are burnt. Every refusal is the door's one (401); a brake is the door's (429) |
 | `POST /all/handover` | behind Access, JSON `{u, token, wrap}`: his page opens the account under the master and wraps as above | `{ok, code, token, exp, url, qr}`: `url` is `<site>/app#qr.<token>`, the QR's own form, `qr` its rows of `0` and `1`; the record is marked his |
 
@@ -1672,6 +1672,14 @@ iPhone the page has to be on the Home Screen first; the copy says so. A subscrip
 them (`pushKeys` in `stmt/push.js`); a pair that is not one is dropped and the record kept without it,
 and a pair that passes the shape check but will not seal gets the payload-free wake.
 
+**No secret goes under a header Cloudflare's logs show** (27 Dec 2026, his yes). Workers Logs keep each request's headers and hide a value only where
+the name is cookie or set-cookie or holds auth, jwt, key, secret or token, so the desk key and customers' sessions stood there in clear.
+`stmt/wire.js` holds the names and reads the old ones too, for a page open since before; nothing else may name them. The live socket's
+subprotocol cannot be hidden, so the page offers a word in place of its token: the token's hash, which finds the session, and a second hash only its
+holder can make (`sessionOfSocket`), good for the socket alone and while the session lives, fifteen minutes. **To replace the desk key**:
+`node tools/desk-key.mjs --replace`, about eight minutes, one run at a time in a quiet hour, neither Worker refusing the other at any step, no value
+printed; open pages' sockets drop and come back; stopped, run it again. After a rollback of either Worker past a replacement, run it once more.
+
 **Setup, once:** `node tools/stmt-setup.mjs` mints `STMT_DESK_KEY` onto both Workers and the
 site's push pair (`STMT_VAPID_PRIVATE_JWK` as a secret, the public key written into
 `wrangler.stmt.jsonc`), then commit that file and push. Until the desk key exists the desk's
@@ -1804,7 +1812,7 @@ to that account's public key. Nothing is stored.
   Desk also building the document on each real open, throwing it away and logging the time; `cloud`, served, to the usernames in `only_users` or to
   everyone. `--go` takes his words and waits for the gate, 7 moves of the Book in a row compared with no difference (his answer, 27 Dec 2026);
   `--back` takes neither and is one row.
-- **The question** is `/stmt/rev` as before, with `X-Stmt-User` naming the account, and `X-Stmt-Head: 1` on an open page's poll, which wants no document.
+- **The question** is `/stmt/rev` as before, naming the account in a header (`stmt/wire.js` `ACCOUNT`), and `X-Stmt-Head: 1` on an open page's poll, which wants no document.
   The answer adds `road`, `day` and one of `live`, `none`, `refuse`. A question naming nobody is answered as it always was.
 - **The page says it can open one**: `X-Stmt-Can: 3` on every road that opens or re-reads an account. A page that does not say so gets the publish's copy.
 - **What falls back to the publish's copy**: any other road, a refusal (`no account`, `not on the roster`, `moved`, `fault`), a Desk silent for 4 s, a

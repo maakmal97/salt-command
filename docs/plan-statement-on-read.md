@@ -31,7 +31,7 @@ The old plan kept sealed copies in a new object, `Sealed`, and all the rest of i
 | The marks | `stmt/marks.js`, copied to `src/ob/` | The marks as markup, out of `stmt/page.js`, which hands them on |
 | The key pair | `sealPair` in `tools/stmt-crypto.mjs` | Worked out from the account's content key under a label of its own, the same every run. The private half goes in the record sealed under the content key (`seal`); the public half in the Desk's KV `stmt-seal`. Nobody is re-issued, and `STMT_KEY` never reaches Cloudflare (his answer of 19 Nov 2026) |
 | The seal | `engine/stmt-seal.mjs`, carried to the page as `stmt/stmt-seal.js` | An ephemeral P-256 pair, ECDH, HKDF-SHA-256, AES-GCM-256, label `salt-statement v1`, the stamp and the day bound in |
-| The Desk | `src/stmt-live.js`, `handleStmtRev` in `src/worker.js` | The question the Counter always asked, now naming the account (`X-Stmt-User`). It answers `live`, `none`, or `refuse` and a word |
+| The Desk | `src/stmt-live.js`, `handleStmtRev` in `src/worker.js` | The question the Counter always asked, now naming the account. It answers `live`, `none`, or `refuse` and a word |
 | The Counter | `liveVerdict` in `stmt/worker.js` | Asks for a page that says it can open one (`X-Stmt-Can`) and a record with its seal key. **Anything else at all is the old road, unchanged** |
 | The switch | D1 `stmt_road` (`migrations/0027`), `tools/stmt-road.mjs` | `kv`, `shadow`, `cloud`, and a few usernames to keep `cloud` to while it is tried. Back is one row, no deploy, no words |
 | The comparison | `tools/stmt-compare.mjs`, after the publish in `cloud-commit.yml`'s chain | After each publish, every account's statement as the Desk builds it is opened and held to the one the checkout builds for the same moment |

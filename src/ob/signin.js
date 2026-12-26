@@ -74,6 +74,8 @@ export const devPrefix = (u) => "dev:" + u + ":";
 /* S3 FIX: A SESSION IS FILED UNDER ITS TOKEN'S HASH TOO, as a remembered phone is (3.1), so its pointer,
  * and a copy of the store, name a key no browser can present: the pointer to a session held the live token itself. */
 export const sessKey = async (token) => "sess:" + (await idOf(token));
+/* what the holder of a session says to open its live socket (stmt/orders.js sessionOfSocket) */
+export const liveProof = (token) => idOf("live:" + token);
 export async function pointAt(env, u, key, fields, ttl) {
   await env.STMT.put(devPrefix(u) + (await idOf(key)), JSON.stringify(Object.assign({ key }, fields)), { expirationTtl: ttl });
 }
