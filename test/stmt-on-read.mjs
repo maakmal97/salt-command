@@ -267,7 +267,8 @@ export async function run({ ok }) {
     ok(noRec.code === 0 && noRec.compared && noRec.compared.n === 4 && !noRec.compared.behind.length, "R8 a code with a username and no record is nobody's statement yet, and no fault: " + J(noRec.lines));
     const locks = async (q, h) => (await desk.fetch(new Request("https://salt.test/book/statements" + q, { headers: h }), deskEnv, {})).status, at = "?at=" + encodeURIComponent(new Date().toISOString()), hk = { "X-Book-Key": deskEnv.SALT_BOOK_KEY };
     const codes = [await locks(at, {}), await locks(at, { "X-Book-Key": "no" }), await locks("", hk), await locks("?at=2026-01-01T00:00:00Z", hk), await locks(at, hk)];
-    ok(J(codes) === J([401, 401, 400, 400, 200]), "R8 the Desk answers every account only to the Book's key, and only for a moment near now: " + J(codes));
+    const unbound = await desk.fetch(new Request("https://salt.test/book/statements" + at, { headers: hk }), { ...deskEnv, BOOK: undefined, SALT_LEDGER: { prepare: (q) => D1.prepare(q), batch: (l) => D1.batch(l) } }, {}), said8 = [unbound.status, (await unbound.json()).error];
+    ok(J(codes) === J([401, 401, 400, 400, 200]) && J(said8) === J([503, "the Book is not bound"]), "R8 the Desk answers every account only to the Book's key, only for a moment near now, and with no Book says so: " + J([codes, said8]));
 
     /* the chain's wiring: the comparison never fails chain, which the suite waits on, and its red is a job of its own */
     const wf = readFileSync(join(REPO, ".github", "workflows", "cloud-commit.yml"), "utf8").replace(/\r\n/g, "\n"), step = wf.split(/\n(?=      - )/).find((x) => x.includes("run: node tools/stmt-compare.mjs")) || "", job = (/\n  compared:\n[\s\S]*?(?=\n  \S)/.exec(wf) || [""])[0];

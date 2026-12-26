@@ -51,7 +51,7 @@
  {"name": "R8 a wrong none is passed over", "file": "tools/stmt-compare.mjs", "find": "else bad(\"none, and a statement here\"); continue; }", "replace": "continue; }"},
  {"name": "R8 the tally goes on over a difference", "file": "tools/stmt-compare.mjs", "find": "  if (r.bad.length) return {", "replace": "  if (r.bad.length > 99) return {"},
  {"name": "R8 he is not woken", "file": "tools/stmt-compare.mjs", "find": "    if (!env.PUSH_KEY) return;", "replace": "    if (!env.NO_SUCH) return;"},
- {"name": "R8 the Book's key is not asked for", "file": "src/worker.js", "find": "  if (!bookKeyOk(request, env)) return needsKey();\n  if (!env.BOOK || !env.SALT_LEDGER || !env.SALT_QUEUE)", "replace": "  if (!env.BOOK || !env.SALT_LEDGER || !env.SALT_QUEUE)"},
+ {"name": "R8 the Book's key is not asked for", "file": "src/worker.js", "find": "  if (!bookKeyOk(request, env)) return needsKey();\n  if (!env.SALT_LEDGER || !env.SALT_QUEUE)", "replace": "  if (!env.SALT_LEDGER || !env.SALT_QUEUE)"},
  {"name": "R8 any moment is answered", "file": "src/worker.js", "find": " || Math.abs(at.getTime() - Date.now()) > 600000) return json(", "replace": ") return json("},
  {"name": "R8 a run on the old road counts", "file": "tools/stmt-compare.mjs", "find": "(a.road === \"kv\" || (t.last && t.last.rev === a.rev) ? 0 : 1)", "replace": "(t.last && t.last.rev === a.rev ? 0 : 1)"},
  {"name": "R8 an old map is not asked about again", "file": "tools/stmt-compare.mjs", "find": "if (again || !(c.bad.length || c.behind.length)", "replace": "if (true || !(c.bad.length || c.behind.length)"},

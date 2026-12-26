@@ -66,6 +66,7 @@ async function both(env, read) {
   const m = await env.SALT_QUEUE.get(SEAL_KEYS, "json");
   if (!m || m.v !== 1 || !Number.isInteger(m.fx) || m.fx < 0 || !m.accounts || typeof m.accounts !== "object") throw new Error("no map of the accounts");
   const res = await read("read?moved=" + m.fx + (Number.isInteger(m.voids) ? "." + m.voids : ""));
+  if (!res) throw new Error("the Book is not bound");
   return { accounts: m.accounts, res, book: unshape(res).book };
 }
 /** What a fault is called where someone else may read it: never a store's own text, which a parse error quotes. */

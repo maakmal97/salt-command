@@ -297,7 +297,7 @@ async function handleBookLedger(request, env, m, url) {
 async function handleBookStatements(request, env, m, url) {
   if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
   if (!bookKeyOk(request, env)) return needsKey();
-  if (!env.BOOK || !env.SALT_LEDGER || !env.SALT_QUEUE) return json({ ok: false, error: "the Book is not bound" }, 503);
+  if (!env.SALT_LEDGER || !env.SALT_QUEUE) return json({ ok: false, error: "the stores are not bound" }, 503);   /* the Book is fromBook's to reach, as every reader's */
   const at = new Date(String(url.searchParams.get("at") || ""));
   if (!Number.isFinite(at.getTime()) || Math.abs(at.getTime() - Date.now()) > 600000) return json({ ok: false, error: "at is a moment within ten minutes of now" }, 400);
   try {
