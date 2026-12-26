@@ -433,7 +433,7 @@ export async function run({ ok, okOff, pageWork, KV }) {
     const wRows = [...WN.d.querySelectorAll("#payBody .payref > .amb-plate__row")], wNote = WN.d.getElementById("payNote");
     const wiseNote = !!wNote && wRows[1] === wNote && wNote.tagName === "DIV" && tx(wNote.querySelector(".amb-plate__label")) === "Note" && tx(wNote.querySelector(".amb-plate__value")) === WISE.note;
     WN.pick("ambank");
-    ok(!!WISE && WISE.note === "Not from HSBC, Alliance Bank or AEON Bank." && wiseNote && !WN.d.getElementById("payNote"),
+    ok(!!WISE && WISE.note === "DuitNow only. Not from Alliance Bank, MBSB Bank or Citibank." && wiseNote && !WN.d.getElementById("payNote"),
       "Wise's note stands as a plain row after its account number, and AmBank, with none, shows no note: " + JSON.stringify([!!WISE && WISE.note, wRows.map((r) => r.id), !!WN.d.getElementById("payNote")]));
     WN.d.getElementById("payX").click();
     /* and on Scan a code (Wise takes QR): no account number is shown there, and the note still stands, the first row over the amount and the reference */

@@ -17,7 +17,7 @@ export const PAY_ACCOUNTS = [
   "transfer": true,
   "jompay": false,
   "maintenance": false,
-  "note": "Not from HSBC, Alliance Bank or AEON Bank."
+  "note": "DuitNow only. Not from Alliance Bank, MBSB Bank or Citibank."
  },
  {
   "key": "maybank",
