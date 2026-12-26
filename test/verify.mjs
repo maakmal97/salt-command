@@ -36035,6 +36035,12 @@ await (async () => {
     const kv2 = new KV(), env2 = armed(kv2);
     await kv2.put(WANT, JSON.stringify({ at: plus(0), reason: "restock date" }));
     const fresh = await tick(env2, plus(1), { runs: [{ id: 4, status: "queued", created_at: plus(-8) }] });
+    /* a run of an hour ago re-run just now is aged from the re-run (run_started_at), so it still covers; one re-run past ten minutes does not */
+    const again = async (from) => { const k = new KV(), e = armed(k); await k.put(WANT, JSON.stringify({ at: plus(0), reason: "restock date" }));
+      return tick(e, plus(1), { runs: [{ id: 6, status: "queued", created_at: plus(-60), run_started_at: plus(from) }], jobs: { 6: [] } }); };
+    const rerun = await again(-1), rerunOld = await again(-10.5);
+    ok(rerun.n === 0 && rerun.sent && rerun.sent.covered === 6 && rerunOld.n === 1,
+      "5d a run re-run a minute ago is aged from its re-run and covers the publish, and one re-run past ten minutes with no job does not: " + JSON.stringify([say(rerun), say(rerunOld)]));
     ok(stuck.n === 1 && stuck.sent && stuck.sent.covered === undefined && fresh.n === 0 && fresh.sent && fresh.sent.covered === 4
       && locked.n === 0 && locked.sent && locked.sent.covered === 5,
       "5d a run left queued past ten minutes with no job covers nothing and the publish goes; one queued nine minutes, or past ten with its chain waiting on the lock, still covers it: " + JSON.stringify([say(stuck), say(fresh), say(locked)]));

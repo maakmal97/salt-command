@@ -1,6 +1,7 @@
 [
  {"name":"5c the cron never asks","file":"src/worker.js","find":"          const aw = await accountsWanted(env, new Date(event.scheduledTime || Date.now()), (why) => wantPublish(env, why, new Date(event.scheduledTime || Date.now())));","replace":"          const aw = {};"},
  {"name":"5d a stuck run still covers","file":"src/worker.js","find":"      if (RUN_WAITING.includes(run.status) && !stuck) return run.id || 1;","replace":"      if (RUN_WAITING.includes(run.status)) return run.id || 1;"},
- {"name":"5d any queued run is stuck","file":"src/worker.js","find":"now - Date.parse(run.created_at) > STUCK_MIN * 60000;","replace":"now - Date.parse(run.created_at) > 0;"},
- {"name":"5d a stuck run is passed over unasked","file":"src/worker.js","find":"      if (!run || run.status === \"completed\") continue;\n      const stuck = runStuck(run, now);","replace":"      if (!run || run.status === \"completed\" || runStuck(run, now)) continue;\n      const stuck = runStuck(run, now);"}
+ {"name":"5d any queued run is stuck","file":"src/worker.js","find":"Number.isFinite(from) && now - from > STUCK_MIN * 60000;","replace":"Number.isFinite(from) && now - from > 0;"},
+ {"name":"5d a stuck run is passed over unasked","file":"src/worker.js","find":"      if (!run || run.status === \"completed\") continue;\n      const stuck = runStuck(run, now);","replace":"      if (!run || run.status === \"completed\" || runStuck(run, now)) continue;\n      const stuck = runStuck(run, now);"},
+ {"name":"5d a re-run is aged from its first attempt","file":"src/worker.js","find":"Date.parse(run.run_started_at || run.created_at); return run.status","replace":"Date.parse(run.created_at); return run.status"}
 ]

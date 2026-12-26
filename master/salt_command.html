@@ -5533,7 +5533,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.5">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.6">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16058,7 +16058,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1722","app":"v3.2.5","d":"26 Dec 2026","t":"AN OFFER THEY TOOK IS NEVER LEFT STUCK","n":["<b>An offer a customer took that the book then refused can now be agreed.</b> A costlier lot since the offer, a missing yes or a row rejected under Approve used to leave Decline as the only way on. Salt Admin now asks you to Agree it, at the price, size and delivery they took and nothing else, and asks your reason where the price is outside the band.","<b>Offer and Withdraw no longer say a row is drafted when none is.</b>"]}];
+const evolution=[{"v":"v1723","app":"v3.2.6","d":"26 Dec 2026","t":"WRITE-OFFS AND REWARDS AGREE AT THE EDGES","n":["<b>A write-off dated on or before the day a reward was earned now says so under Approve</b>, naming the units it would undo, so you can date it the day you write it off.","<b>An associate who stood down still holding reward stands on the customer reward table</b>, at the figure it froze at, and an order of theirs whose unit was raised before that day keeps its line on Salt Admin.","A publish re-run on GitHub is aged from the re-run, so a second one is not sent beside it."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16226,7 +16226,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='26 Dec 2026, 16:15 KL';
+const LAST_UPDATED='26 Dec 2026, 16:40 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -24090,13 +24090,20 @@ function customerRewards(){
   pricedSales.forEach(add); sales.forEach(s=>{if(s.rebate)add(s);});
   /* from the switch a customer's count stands where it stood, read on the rows it read then (the engine's rewardCut) */
   const cut=rewardWalkOf(null)?POSITION_ENGINE.rewardCut(rewardBookView()):null;
-  return [...ids].map(id=>{
+  /* AN ASSOCIATE WHO STOOD DOWN STILL HOLDING REWARD is off the network card with the rest of the bench, so what they hold is said here: their
+     own walk's figure as it froze, never a customer's count, and only while something is held */
+  const stood=PROD==='salt'?[...assoc].filter(id=>POSITION_ENGINE.standDown(sales,id)).map(id=>{
+    const walk=rewardWalkOf(id); if(!walk||walk.error||walk.step==null)return null;
+    const taken=rebateApplied(id), free=+(walk.earned-taken).toFixed(2);
+    return free>0.009?{id,n:0,margin:walk.progress,earned:walk.earned,toNext:null,taken,free,loyal:null,stood:true}:null;
+  }).filter(Boolean):[];
+  return stood.concat([...ids].map(id=>{
     const m=cut==null?rewardMargin(id,[]).mine:POSITION_ENGINE.rewardMargin({id,refs:[],sales:pSales(PROD).filter(s=>POSITION_ENGINE.rewardRid(s.rid)<=cut),averageCost:wavgBuy}).mine,
       u=rewardUnits(m.margin,unit), taken=rebateApplied(id);
     /* and their loyalty walk beside what they held, a customer with only that listed too */
     const loyal=PROD==='salt'?loyalWalkOf(id):null;
     return {id,n:m.n,margin:m.margin,earned:u.earned,toNext:u.toNext,taken,free:+(u.earned-taken).toFixed(2),loyal:loyal&&loyal.walks?loyal:null};
-  }).filter(r=>r.n>0||r.taken>0||r.loyal&&(r.loyal.units>0||r.loyal.earned>0)).sort((a,b)=>b.margin-a.margin);
+  }).filter(r=>r.n>0||r.taken>0||r.loyal&&(r.loyal.units>0||r.loyal.earned>0)).sort((a,b)=>b.margin-a.margin));
 }
 /* A CUSTOMER'S REWARD IS SPENT MOSTLY ON COVERING A LOWER MARGIN, on a sale
    he marks at entry, and a unit is worth the salt's cost. The gap is the board's ask for the size less the
@@ -24175,7 +24182,7 @@ function tabConcentration(){
      against them, what is left, and the margin still to go to the next unit: the same five fields
      an associate's card carries, because it is the same rule. */
   const cr=customerRewards(), crReady=cr.filter(r=>r.free>0.009);
-  const crBody=cr.length?cr.map(r=>`<tr><td class="l mono">${ID(r.id)}</td><td>${fmt0(r.margin)}</td><td>${units(r.earned)}</td><td>${units(r.taken)}</td><td>${r.free>0.009?(rewardWalkOf(null)?`${units(r.free)} held`:`<b class="amb-warn">${units(r.free)} free</b>`):r.free<-0.009?`${units(-r.free)} drawn ahead`:'none'}</td><td class="mono amb-muted">${fmt0(r.toNext)}</td><td class="mono">${r.loyal?(r.loyal.paused?'paused at ':'')+(+r.loyal.units)+' of '+r.loyal.every+(r.loyal.earned?' \u00b7 '+r.loyal.earned+' given':''):''}</td></tr>`).join('')
+  const crBody=cr.length?cr.map(r=>`<tr><td class="l mono">${ID(r.id)}</td><td>${fmt0(r.margin)}</td><td>${units(r.earned)}</td><td>${units(r.taken)}</td><td>${r.free>0.009?(rewardWalkOf(null)?`${units(r.free)} held`:`<b class="amb-warn">${units(r.free)} free</b>`):r.free<-0.009?`${units(-r.free)} drawn ahead`:'none'}</td><td class="mono amb-muted">${r.stood?'':fmt0(r.toNext)}</td><td class="mono">${r.stood?'stood down':r.loyal?(r.loyal.paused?'paused at ':'')+(+r.loyal.units)+' of '+r.loyal.every+(r.loyal.earned?' \u00b7 '+r.loyal.earned+' given':''):''}</td></tr>`).join('')
     :`<tr><td class="l amb-muted" colspan="7">${rewardUnitMargin(PROD)==null?'No reward on this book.':'No customer has a priced order yet.'}</td></tr>`;
   /* the sub lost "the band sets the units", which the Band pays column states per row
      and in units. NOT for width: this header measures 332px inside a 325px box at 375px, and
@@ -27270,7 +27277,7 @@ PH.thin=()=>{const K=phConc(),B=custBadges();return {t:'Thin margin',h:phTaps('U
 PH.clients=()=>{const c=concentration(),B=custBadges();return {t:'All '+phCount(c.n,'client','clients'),h:`<div class="amb-search"><svg class="amb-icon" aria-hidden="true"><use href="#amb-search"/></svg><input class="amb-input" id="phFind" type="search" aria-label="Find a client" placeholder="Find a client" autocomplete="off" oninput="phSift(this.value)"></div>${phTaps('By revenue',c.bc.map(x=>phBuyer(x,c,B)))}<div class="phwhy" id="phNone" hidden>No client matches.</div>`,draw:()=>{const f=document.getElementById('phFind');if(f&&phFound){f.value=phFound;phSift(phFound);}}};};
 let phFound='';
 function phSift(v){phFound=v;const q=String(v||'').trim().toLowerCase();let n=0;document.querySelectorAll('#phSheetBody > .amb-list > li').forEach(li=>{const on=phTxt(li.querySelector('.amb-row__title')).toLowerCase().includes(q);li.hidden=!on;if(on)n++;});document.getElementById('phNone').hidden=n>0;}
-PH.rewards=()=>{const l=customerRewards(),line=(r)=>({t:ID(r.id),s:`${fmt0(r.margin)} of margin, ${units(r.earned)} earned, ${units(r.taken)} taken`,fig:r.free>0.009?units(r.free):r.free<-0.009?'&minus;'+units(-r.free):'none',w:r.free<-0.009?'drawn ahead':`${fmt0(r.toNext)} to the next`});
+PH.rewards=()=>{const l=customerRewards(),line=(r)=>({t:ID(r.id),s:`${fmt0(r.margin)} of margin, ${units(r.earned)} earned, ${units(r.taken)} taken`,fig:r.free>0.009?units(r.free):r.free<-0.009?'&minus;'+units(-r.free):'none',w:r.stood?'stood down':r.free<-0.009?'drawn ahead':`${fmt0(r.toNext)} to the next`});
   return {t:'Rewards',h:phLines('Holding',l.filter(r=>r.free>0.009).map(line))+phLines('Nothing to take',l.filter(r=>!(r.free>0.009)).map(line))+`<div class="phwhy">${rewardRuleTxt(PROD)}. ${rewardWalkOf(null)?'What they hold stands; only an associate redeems.':'Redeem or offset on Salt Admin.'}</div>`};};
 PH.regulars=()=>{const l=phHabits().hs.filter(h=>/^(due|late|lapsed)$/.test(h.state));return {t:'Regulars to see',h:phTaps('The furthest past first',l.map(h=>phRow({go:phGo('owed:'+esc(h.code)),mark:phWho(h.code),t:ID(h.code),s:`${nDays(h.since)} since, usually every ${nDays(h.gap)}`,fig:fmt(h.margin30),w:'a month, '+h.state})))};};
 PH.fresh=()=>{const nb=phHabits().nb;if(!nb)return null;return {t:'New buyers',h:phLines('First orders by week',nb.weeks.map(w=>({t:'From '+ckDay(w.from),s:`${w.introduced} through an associate, ${w.back} came back`,fig:String(w.count)})))+(nb.thin?'<div class="phwhy">Thin: each of the last two weeks ran under half that.</div>':'')};};

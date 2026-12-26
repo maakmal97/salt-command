@@ -202,6 +202,20 @@ const CORRECT_REQUIRED = POSITION_ENGINE.CORRECT_REQUIRED;
  * row nothing could date-order. The Counter's inputs (maker-inputs.js, maker.js) already read it this way. */
 const DATE_RE = { test: (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v };
 
+/* A WRITE-OFF DATED ON OR BEFORE A REWARD'S DAY UNDOES IT: an associate stands down, and a customer's count pauses, on the write-off's own day, so a
+   unit raised on an order paid in full from that day on is earned no longer and the fold calls it STALE. Said on the card, never refused: the day is his.
+   Nothing new is undone where an earlier write-off already stands before it. */
+function backdatedOff(book, target, day) {
+  if (!DATE_RE.test(String(day))) return null;
+  const E = POSITION_ENGINE, owner = E.ownerCode(target.customer || ""), off = E.standDown(book.sales, owner);
+  if (off && off <= day) return null;
+  const hit = (book.sales || []).filter((s) => s && s.rewardOf && !s.cancelled && E.ownerCode(s.customer) === owner).filter((s) => {
+    const of = (book.sales || []).find((x) => x && x.rid === s.rewardOf), paid = of ? E.txDates(of).pOn : null;
+    return !!paid && String(paid) >= day;
+  }).map((s) => s.rid);
+  return hit.length ? `Dated ${day}, this write-off undoes the reward ${hit.length === 1 ? "unit" : "units"} ${owner} earned from that day (${hit.join(", ")}): date it the day you write it off to keep ${hit.length === 1 ? "it" : "them"}.` : null;
+}
+
 /* Each field checked against the book it is going onto, so a correction is refused for the same
  * reasons a new row is: an unknown product cannot be costed, an unknown code cannot be credited.
  * Anything checkable is CHECKED and refuses; anything merely unusual is FLAGGED and proceeds. */
@@ -919,6 +933,7 @@ export function draftRow(entry, book) {
 
       const flags = chk.flags.slice();
       const after = chk.after;
+      if (isSale && fields.defaulted === true && !target.defaulted) { const back = backdatedOff(book, target, pay.date); if (back) flags.push(back); }
       const product = after.product || "salt";
       const priced = isSale ? cogsFor(book, product, after.date || target.date) : { cost: null, mayBlend: false };
 

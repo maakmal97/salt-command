@@ -190,5 +190,6 @@
   "file": "src/orders.js",
   "find": ": !!(await db.prepare(\"SELECT 1 FROM preapproval WHERE id=?1\").bind(id).first());",
   "replace": ": false;"
- }
+ },
+  {"name":"R17b: a reservation is made over a taken offer","file":"stmt/orders.js","find":"    if (offerOpen(order, at) || (order.price && order.price.state === \"taken\")) return { error: \"an offer is open on this order, waiting on their answer\", status: 409 };\n","replace":"    if (offerOpen(order, at)) return { error: \"an offer is open on this order, waiting on their answer\", status: 409 };\n"}
 ]

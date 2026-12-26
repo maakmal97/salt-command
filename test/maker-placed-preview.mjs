@@ -126,8 +126,8 @@ export async function run({ ok }) {
     ok(!accept(id), "A preview on its way leaves no Accept, not only once the failure is confirmed.");
     await until(() => previews().length > beforeFail);
     await until(() => /The Desk did not answer/.test(card(id).textContent));
-    ok(!accept(id) && /The Desk did not answer/.test(card(id).textContent) && !!button(id, "Read the figures again"),
-      "A failed preview leaves no Accept, reports why and offers to read again: " + card(id).textContent);
+    ok(!accept(id) && /The Desk did not answer/.test(card(id).textContent) && !!button(id, "Read the figures again") && !!card(id).querySelector('[data-act="order.reread"]'),
+      "A failed preview leaves no Accept, reports why and offers to read again, in the action row and beside the reason: " + card(id).textContent);
 
     /* immutable Accept retry: a preview succeeding again, then an Accept retried after a failure, sends the same body twice */
     button(id, "Read the figures again").click();

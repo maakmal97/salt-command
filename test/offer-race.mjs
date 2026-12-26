@@ -259,6 +259,11 @@ export async function run({ ok, skip, pageWork }) {
     const held = O.decideDesk(base, off, in1), freed = O.decideDesk(base, off, out1), old = O.decideDesk(Object.assign({}, base, { reviewedAt: undefined }), off, in1);
     const within = O.decideDesk(base, { reserveReview: terms }, in1), renew = O.decideDesk(base, { reserveReview: terms }, out1);
     const marked = renew.ev ? O.applyEvent(JSON.parse(J(base)), renew.ev).order : null;
+    /* R17b: the order book's own answer, since the Desk's later guards would refuse such an Accept too and hide this one's loss */
+    const openTerms = Object.assign({}, base, { reviewed: undefined, reviewedAt: undefined }), withOffer = (price) => O.decideDesk(Object.assign({}, openTerms, { price }), { reserveReview: terms }, in1);
+    const offered = withOffer({ state: "offered", from: "accept", offer: { id: "o1", total: 230, delivery: 0, until: "2026-11-05T01:00:00.000Z" } }), taken = withOffer({ state: "taken", from: "accept", offer: { id: "o1", total: 230, delivery: 0 } }), plain = O.decideDesk(openTerms, { reserveReview: terms }, in1);
+    ok(offered.status === 409 && /an offer is open on this order/.test(offered.error || "") && taken.status === 409 && !!plain.ev,
+      "R17b: a reservation is refused by the order book itself over an open offer and over a taken one, and made on an order with neither: " + J([offered, taken, !!plain.ev]));
     ok(held.status === 409 && !!freed.ev && !!old.ev && within.none === true && !!renew.ev && marked && marked.reviewedAt === out1 && O.REVIEW_LEASE_MS === 120000,
       "R19: a reservation holds offers back two minutes and no longer, one with no moment holds nothing, and a stale one is renewed from this Accept: " + J([held.status, !!freed.ev, !!old.ev, within.none, !!renew.ev, marked && marked.reviewedAt]));
   }

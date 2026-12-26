@@ -96,7 +96,7 @@
   {
     "name": "Accept promises a stood-down associate a unit",
     "file": "engine/stages.mjs",
-    "find": "  if (off) return { associate: true, standDown: off, error: \"This associate stood down on \" + off + \", with their first written-off sale, and earns no more reward.\" };\n",
+    "find": "  if (off) return { associate: true, standDown: off, unit: unitOn(book, owner, opts.rid), error: \"This associate stood down on \" + off + \", with their first written-off sale, and earns no more reward.\" };\n",
     "replace": ""
   },
   {
@@ -104,5 +104,16 @@
     "file": "engine/apply.mjs",
     "find": "          : E.standDown(book.sales, by) ? `${by} stood down as an associate on ${E.standDown(book.sales, by)}`\n",
     "replace": ""
-  }
+  },
+  {"name":"a stood-down associate's raised unit is not named","file":"engine/stages.mjs","find":"standDown: off, unit: unitOn(book, owner, opts.rid), error:","replace":"standDown: off, unit: null, error:"},
+  {"name":"a raised unit is named on any order","file":"engine/stages.mjs","find":"s.rewardOf && s.rewardOf === rid && !s.cancelled && E.ownerCode","replace":"s.rewardOf && !s.cancelled && E.ownerCode"},
+  {"name":"reward held by a stood-down associate is on no table","find":"  return stood.concat([...ids].map(id=>{\n","replace":"  return [].concat([...ids].map(id=>{\n"},
+  {"name":"a stood-down associate with nothing held is listed","find":"    return free>0.009?{id,n:0,margin:walk.progress","replace":"    return true?{id,n:0,margin:walk.progress"},
+  {"name":"the table does not say stood down","find":"${r.stood?'stood down':r.loyal?","replace":"${r.loyal?"},
+  {"name":"the phone page does not say stood down","find":"w:r.stood?'stood down':","replace":"w:"},
+  {"name":"a backdated write-off is not said","file":"src/drafter.js","find":"if (back) flags.push(back);","replace":""},
+  {"name":"a write-off after the reward is said too","file":"src/drafter.js","find":"return !!paid && String(paid) >= day;","replace":"return !!paid;"},
+  {"name":"a write-off on the reward's own day is missed","file":"src/drafter.js","find":"return !!paid && String(paid) >= day;","replace":"return !!paid && String(paid) > day;"},
+  {"name":"anybody's reward counts as theirs","file":"src/drafter.js","find":"s.rewardOf && !s.cancelled && E.ownerCode(s.customer) === owner).filter(","replace":"s.rewardOf && !s.cancelled).filter("},
+  {"name":"an earlier write-off is not read","file":"src/drafter.js","find":"  if (off && off <= day) return null;\n","replace":""}
 ]

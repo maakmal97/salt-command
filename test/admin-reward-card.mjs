@@ -5,10 +5,12 @@
  *   1  a placed order reads the preview's figures: Reaches a reward, the meter, and the note with the step, the cost, what was given and the net
  *   2  an agreed order reads his reading by its ledgerKey: the chip says how far short, and the meter names the code
  *   3  an order whose unit is raised says where it goes (this delivery, still to go out) and its net; once handed over, on this delivery
+ *   3b one raised before an associate stood down says the same, and an order of theirs with no unit draws no card
  *   4  no card on an oil order, nor where the Desk does not read the party as an associate
  *   5  the card's words keep to the Admin's weights: nothing of its own over 500 (the eyebrow is the system's recipe, the Bill's own) */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
+const J = JSON.stringify;
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 /* the measure is Ambient's meter row, its words (title, then what it says) over a progress bar */
 const meter = (c) => [...c.querySelectorAll(".ameterrow .amb-row__title, .ameterrow .amb-row__sub")].map(t).join(" | ");
@@ -20,13 +22,16 @@ export async function run({ ok, pageWork }) {
     { ...base, id: "ord-r2", status: "acknowledged", ledgerKey: "AX1-ZED|2026-10-10|100" },
     { ...base, id: "ord-r3", status: "acknowledged", ledgerKey: "AX2-ZED|2026-10-10|100" },
     { ...base, id: "ord-r4", status: "acknowledged", product: "oil", ledgerKey: "AX1-ZED|2026-10-10|100|oil" },
+    { ...base, id: "ord-r6", status: "acknowledged", ledgerKey: "AX3-ZED|2026-10-10|100" }, { ...base, id: "ord-r7", status: "acknowledged", ledgerKey: "AX3-ZED|2026-10-11|100" },
     { ...base, id: "ord-r5", status: "acknowledged", ledgerKey: "CX1-ZED|2026-10-10|100" }];
   const reading = (more) => ({ associate: true, departed: false, times: 10, rate: 58, step: 580, progress: 300, next: 0.52, given: 20, net: 38, order: null, unit: null, ...more });
   const routes = {
+    ["/all/maker/reward/" + encodeURIComponent("AX3-ZED|2026-10-10|100")]: { ok: true, reading: { associate: true, standDown: "2026-10-12", error: "stood down", unit: { rid: "s9", cost: 58, given: 20, net: 38, delivered: false } } },
+    ["/all/maker/reward/" + encodeURIComponent("AX3-ZED|2026-10-11|100")]: { ok: true, reading: reading({ standDown: "2026-10-12", error: "stood down" }) },
     ["/all/maker/reward/" + encodeURIComponent("AX1-ZED|2026-10-10|100")]: { ok: true, reading: reading({ order: { rid: "s1", margin: 70, paid: false, step: 580, reaches: false, short: 210 } }) },
     ["/all/maker/reward/" + encodeURIComponent("AX2-ZED|2026-10-10|100")]: { ok: true, reading: reading({ unit: { rid: "s2", cost: 58, given: 20, net: 38, delivered: false } }) },
     ["/all/maker/reward/" + encodeURIComponent("AX1-ZED|2026-10-10|100|oil")]: { ok: true, reading: reading({ order: { margin: 70, reaches: false, short: 210, step: 580 } }) },
-    ["/all/maker/reward/" + encodeURIComponent("CX1-ZED|2026-10-10|100")]: { ok: true, reading: { associate: false } }
+    ["/all/maker/reward/" + encodeURIComponent("CX1-ZED|2026-10-10|100")]: { ok: true, reading: reading({ associate: false }) }
   };
   const preview = { ok: true, hash: "a".repeat(64), offerHash: "b".repeat(64), quote: 100, delivery: 0, card: 100, floor: 60, margin: { rm: 42, pct: 42 }, cost: { total: 58 },
     usual: { rate: 100 }, flags: [], row: { qty: 1, total: 100, rwdStep: 580 }, rwd: "cross",
@@ -56,6 +61,11 @@ export async function run({ ok, pageWork }) {
     const c3 = card("ord-r3");
     ok(!!c3 && !c3.hidden && t(c3.querySelector(".orwdnote")) === "1 reward unit raised: it goes with this delivery, 38.00 net." && !c3.querySelector("progress.amb-meter"),
       "a raised unit says it is on this delivery, with its net: " + t(c3));
+    /* 3b */
+    await click(byAct(d, "order.open", "ord-r6"));
+    const c6 = card("ord-r6"), gone = (await click(byAct(d, "order.open", "ord-r7")), card("ord-r7"));
+    ok(!!c6 && !c6.hidden && t(c6.querySelector(".orwdnote")) === "1 reward unit raised: it goes with this delivery, 38.00 net." && !!gone && gone.hidden,
+      "a unit raised before an associate stood down still says it goes with its order, and an order of theirs with none draws no card: " + t(c6) + J([gone && gone.hidden]));
     /* 4 */
     await click(byAct(d, "order.open", "ord-r4"));
     const c4 = p.card("ord-r4");
