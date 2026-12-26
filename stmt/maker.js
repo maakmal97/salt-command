@@ -193,6 +193,7 @@ async function deskCall(env, path, method, body) {
     || (path === "/_internal/maker/vendors" || /^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(path)) && method === "GET"
     || path === "/_internal/maker/turned" && method === "GET"
     || path === "/_internal/maker/week" && method === "GET"
+    || path === "/_internal/maker/margins" && method === "GET"
     || path === "/_internal/maker/cash" && method === "GET"
     || path === "/_internal/maker/audience" && method === "GET"
     || /^\/_internal\/maker\/drift-preview\/[A-Z][A-Z0-9-]{2,24}\/[a-z]{2,12}\/-?[0-9]{1,3}$/.test(path) && method === "GET"
@@ -604,6 +605,7 @@ function internalOperation(path) {
   /* turned-away demand and the pre-orders, a read */
   if (path === "/all/maker/turned") return { kind: "turned" };
   if (path === "/all/maker/week") return { kind: "week" };   /* the week, a read */
+  if (path === "/all/maker/margins") return { kind: "margins" };   /* what each sale made, a read */
   if (path === "/all/maker/cash") return { kind: "cash" };   /* the 30-day cash plan, a read */
   if (path === "/all/maker/audience") return { kind: "audience" };   /* who bought what and when last, a read */
   const vendor = /^\/all\/maker\/vendor-of\/([A-Z][A-Z0-9-]{2,24})$/.exec(path);
@@ -1098,6 +1100,10 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
     if (op.kind === "week") {   /* the week, a read that writes nothing */
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
       return json(await deskCall(env, "/_internal/maker/week", "GET"));
+    }
+    if (op.kind === "margins") {   /* what each sale made and whether salt is due a count, a read that writes nothing */
+      if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+      return json(await deskCall(env, "/_internal/maker/margins", "GET"));
     }
     if (op.kind === "cash") {   /* the cash plan, a read that writes nothing */
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);

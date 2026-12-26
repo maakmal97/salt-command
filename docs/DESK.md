@@ -1271,6 +1271,8 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   days old inside the week). `against` reads his target, a weekly gross margin , a book or all, in Desk KV `targets`
   (`makerTargets`, `targetsPut`), written by Salt Admin's `inputs/targets` once per request id (no draft, no fold) and read by the
   keyed `GET /targets`. `GET /_internal/maker/week` (`makerWeek`) serves Salt Admin's Week, drawn under Turned away.
+- **What each sale made** (27 Dec 2026). `GET /_internal/maker/margins` (`saleMargins`, `src/margins.js`) serves Salt Admin each sale's gross margin,
+  its share of the salt missing at a count included, and whether salt is due a count: `docs/STATEMENTS.md`, "WHAT EACH SALE MADE". It prices nothing.
 - **W1-D, the forecast scored.** `forecastSnapshot(w)` (`tools/book.mjs`) reads `restockFor(p)`'s forecast per book in the desk's
   window into the derived document `FORECAST` (`d7`/`use7`, `d14`/`use14`, `d28`/`use28`, `base`, `coverDays`, `free`, `lead`). The
   day's export (`book-export.mjs --day`) keeps it once a Kuala Lumpur week in `ledger/forecast-log.json` (`tools/forecast-log.mjs`,
