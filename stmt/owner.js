@@ -670,11 +670,12 @@ export const OWNER_JS = `
      begins another's is never counted with it (Orders' find field matches a part of a code) */
   function acctOrderCount(code){
     var m=makerData; if(!m||!code) return null;
-    var n={open:0, done:0, ended:0}, own=function(x){ return String(x||'').toLowerCase().replace(/\\s+/g,'').replace(/-r$/,''); }, want=own(code);
+    var n={open:0, done:0, ended:0, stars:0, rated:0}, own=function(x){ return String(x||'').toLowerCase().replace(/\\s+/g,'').replace(/-r$/,''); }, want=own(code);
     (m.orders||[]).forEach(function(o){
       var f=ordFiled(o);
       if(o.test||!f||own(codeOfParty({order:o}))!==want) return;
       if(ordOpen(o)&&(f==='todo'||f==='open')) n.open++; else if(orderPartsOf(o)==='orders.done') n.done++; else n.ended++;
+      var k=starsOf(o); if(k){ n.stars+=k; n.rated++; }
     });
     [].concat(m.rows||[], m.trips||[], m.sameDay||[]).forEach(function(g){
       if(own(g.party)!==want) return;
@@ -684,7 +685,7 @@ export const OWNER_JS = `
   }
   function acctOrders(a){
     var has=!a.test&&!!a.code, n=has?acctOrderCount(a.code):null;
-    return {value:has?(n?ordersWord(n):'Not read yet'):null, act:'acct.orders', key:has?a.code:'', open:function(){ ordersFor(a.code,'sales'); },
+    return {value:has?(n?ordersWord(n):'Not read yet'):null, rated:n&&n.rated?(Math.round(n.stars/n.rated*10)/10)+' of 5 on '+n.rated+(n.rated===1?' order':' orders'):'', act:'acct.orders', key:has?a.code:'', open:function(){ ordersFor(a.code,'sales'); },
       acts:[['Order for them','acct.order-for',function(){ makerForAccount(a); }, a.account===false?'No account yet':'']]};
   }
   /* the code's notes are read with This customer, as the card's prices are (GET /all/maker/customer-of/<CODE>, which carries the contacts rows of how note); a read that failed is said in the journal's place */
@@ -1570,6 +1571,7 @@ export const OWNER_JS = `
     var o=ctx.S.orders(a), g=aGroup('Orders','aorders'); g.setAttribute('aria-label','Orders');
     /* a side with no orders to count (a practice account has no code) draws its actions alone, and an action it cannot offer is shown and says why (x[3]) */
     if(o.value!=null){ var row=aOpens('Their orders', o.value, o.act, o.key); row.addEventListener('click', o.open); g.add(row); }
+    if(o.rated) g.add(aLine('Their ratings', o.rated)).setAttribute('data-rated','');   /* a customer's, off the orders they rated; a vendor has none */
     o.acts.forEach(function(x){ var b=aBtn(x[0],'amb-action',x[1],o.key); if(x[3]){ b.disabled=true; b.title=x[3]; } b.addEventListener('click', x[2]); g.add(b); });
     c.appendChild(g);
   }
@@ -7828,7 +7830,7 @@ export const OWNER_JS = `
   }
   /* what a row says, one place for both drawings: the books, the code, the way, the units, why it waits on him or what it still owes, how long, the total and the move */
   function ordFacts(e){
-    var o=e.order, st=e.stage, f={tags:[], code:'', who:'', way:'', units:'', why:'', age:'', owed:0, late:'', total:0, move:'', placed:false, pace:null};
+    var o=e.order, st=e.stage, f={tags:[], code:'', who:'', way:'', units:'', why:'', age:'', owed:0, late:'', total:0, move:'', placed:false, pace:null, stars:0};
     if(o){
       var held=makerAccHeld(o)&&o.price.state==='offered', sent=ordPays(o).reduce(function(s,p){ return s+(+p.amount||0); },0);
       f.tags=[o.product]; f.code=codeByUser(o.u); f.who=codeOfUser(o.u); f.way=ordWayWord(o,st); f.units=units(o.qty);
@@ -7841,6 +7843,7 @@ export const OWNER_JS = `
       /* cash held for the order shuts every control of its card, so the row offers no move beside it either */
       f.move=makerCashHeld[e.id]||makerCashStorageError?'':ordMove(o);
       f.age=st==='done'||st==='ended'?ordDay(e):ageOf(o.at);
+      f.stars=starsOf(o);
     }else if(e.row){
       /* a row of the book: the buyer's code, its book and units, the Desk's figures. Its way is a word, never the row's id. */
       var r=e.row;
@@ -7883,6 +7886,7 @@ export const OWNER_JS = `
     f.aria=[f.code,f.tags.map(bookWord).join(', '),f.way,f.units,f.cell,rmShort(f.total)].filter(Boolean).join(', ');
     /* the link says each measure that is strictly part; a measure at nothing or at its whole says nothing, the row's own words carry it */
     if(f.pace){ var say=o?paceSay(o,f.pace):{goods:paceNum(f.pace.moved)+' of '+paceNum(f.pace.qty)+' units received', paid:rmShort(f.pace.paid)+' of '+rmShort(f.pace.whole)+' paid'}; f.aria+=(f.pace.goods==='part'?', '+say.goods:'')+(f.pace.money==='part'?', '+say.paid:''); }
+    if(f.stars) f.aria+=', rated '+f.stars+' of 5';
     /* Orders holds both sides, so a row's second line ends with Sale or Purchase, the reason first, and its link says the side first */
     f.side=ordSideWord(e); f.aria=f.side+', '+f.aria;
     return f;
@@ -7927,6 +7931,7 @@ export const OWNER_JS = `
     /* the side stands last and never gives way to the ellipsis, which the words before it take (design/site.css .ordsides) */
     sub.appendChild(el('span','ordsub__what',f.sub)); if(e.lot) sub.appendChild(el('span','ordsub__side',' · '+f.side));   /* a sale is what Orders lists; only a purchase says its side */
     ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti); tx.appendChild(ti); tx.appendChild(sub); if(f.pace) tx.appendChild(paceNode(f.pace)); open.appendChild(tx);
+    if(f.stars) tx.appendChild(starsNode(f.stars));   /* what they rated it, on the rated rows alone */
     row.appendChild(open);
     var tr=el('span','amb-row__trail'); tr.appendChild(el('span','amb-row__amount',rmShort(f.total)));
     var g=ordMoveGhost(e,f); if(g) tr.appendChild(g);
@@ -8578,7 +8583,9 @@ export const OWNER_JS = `
       head.appendChild(sl);
     }
     card.appendChild(head);
+    var rated=ordRating(order), gave=starsOf(order); if(rated&&gave) card.appendChild(rated);   /* over the steps, so a tap on the banner of a rating lands with it in view */
     if(!order.writtenOff&&order.status!=='declined'&&order.status!=='cancelled'){ var st=ordSteps(order); card.appendChild(st); }
+    if(rated&&!gave) card.appendChild(rated);   /* asked and not answered is no news, so it stands under them */
     var bill=ordBill(order); card.appendChild(bill);
     rewardCard(card,order);   /* the associate reward, under the Bill */
     customerCard(card,order);   /* and This customer, the loyalty unit and the suggested %, for a customer */
@@ -8589,6 +8596,20 @@ export const OWNER_JS = `
     var owes=makerData&&makerData.refunds&&order.ledgerKey&&makerData.refunds[order.ledgerKey];
     if(+owes>0.004) bill.appendChild(el('p','amb-field__hint obillnote',rm(owes)+' refund here is their credit, spent at your next Accept or repaid by hand on the Desk.'));
   }
+  /* HOW WAS YOUR ORDER, READ HERE (F10): the customer's own five marks and the day they gave them, drawn as their page draws them (rateGave), or that they
+     were asked and have not answered. An older sale carries the ask's mark so that it is never asked, so it says nothing. It prices nothing. */
+  function starsOf(o){ var n=o&&o.rating?Math.round(+o.rating.stars):0; return n>=1&&n<=5?n:0; }
+  function ordRating(order){
+    var n=starsOf(order), asked=!n&&order.rateAsk&&order.imported!==true&&['declined','cancelled'].indexOf(order.status)<0;
+    if(!n&&!asked) return null;
+    var g=aGroup(null,'orating'), r=aLine('Their rating',n?'':'Not rated yet'), at=n?order.rating.at:order.rateAsk;
+    r.setAttribute('data-rating',String(n));
+    if(at) r.querySelector('.amb-setting__name').appendChild(el('span','obill__sub',(n?'':'Asked ')+fmtWhen(at)));
+    if(n){ var v=r.querySelector('.amb-setting__value'), gave=rateGave(n); gave.querySelector('.amb-rating__said').textContent=n+' of 5'; v.textContent=''; v.appendChild(gave); }
+    g.add(r); return g;
+  }
+  /* the marks alone, under a row's second line; the row's link says them in words */
+  function starsNode(n){ var p=rateGave(n); p.querySelector('.amb-rating__said').remove(); p.className='amb-rating amb-rating--shown ordstars'; return p; }
   /* THE BILL, headed so: Goods (at the list price while placed), Delivery cost, the Total they owe (goods and
      delivery, the engine's txOwed), then what is paid and what is owed or settled. The Counter's own Bill (oBillOf),
      a settings list, every figure at the right, the cost and the distance as a row's second line, what is owed in ember */
