@@ -517,7 +517,9 @@
   the fold stamps a restated size again off the extract's PRICING. **Where no price can be read for the new size the stamp stands**, with the size it was
   taken at (`listQty`), by a Correction or a Modification (26 Dec 2026; it was deleted until then), and every reader scales it to the row's size
   (`loyaltyWalk`, `loyalReading` and `rewardWalk`'s `given`; Order evidence reads it at its own size alone). It goes only where the row is no longer salt or
-  is now somebody else's. `test/mod-list.mjs`.
+  is now somebody else's. **A row moved to somebody else, by its party or its associate, takes the new owner's price and never the first one's** (26 Dec 2026;
+  the lower of the two stood until then), and drops it where none can be read. A move is undone by hand, so a row
+  moved back takes that owner's card again. `test/mod-list.mjs`.
 - **A partner's row counts only over the day's Median** (his decision of 04 Dec 2026). From the day in `REWARD.stated.salt.partner.since` (the master's `REWARD` const, beside `associate.since`
   and `loyal.since`; the day of the version that shipped it), a partner's own row, his -R row, or a first-week referee row (R3) he introduces counts in `rewardWalk` only when its total is strictly
   above the `medRM` stamped on it at its size (`medQty` equal to its qty), and then in full; the step is unchanged. At the Median exactly, nothing. The engine's `partnerGate(book, id)` is null where the

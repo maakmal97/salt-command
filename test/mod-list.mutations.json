@@ -2,50 +2,50 @@
  {
   "name": "a Modification keeps the old size's price, the condition before",
   "file": "engine/apply.mjs",
-  "find": "(f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod) && it.target.listRM != null && c.pricing) {",
-  "replace": "(f && (f.qty != null || f.total != null || f.product != null || f.party != null)) && it.target.listRM != null && c.pricing) {"
+  "find": "(moved || c.pricing && (f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod)) && it.target.listRM != null) {",
+  "replace": "(moved || c.pricing && (f && (f.qty != null || f.total != null || f.product != null || f.party != null))) && it.target.listRM != null) {"
  },
  {
   "name": "the same size takes the card today, what stood dropped",
   "file": "engine/apply.mjs",
-  "find": "const was = +it.target.listQty === +it.target.qty && +it.target.listRM > 0 ? +it.target.listRM : null;",
+  "find": "const was = !moved && +it.target.listQty === +it.target.qty && +it.target.listRM > 0 ? +it.target.listRM : null;",
   "replace": "const was = null;"
  },
  {
   "name": "a Modification stamps a row that had no stamp",
   "file": "engine/apply.mjs",
-  "find": "|| mod) && it.target.listRM != null && c.pricing) {",
-  "replace": "|| mod) && c.pricing) {"
+  "find": "|| mod)) && it.target.listRM != null) {",
+  "replace": "|| mod))) {"
  },
  {
   "name": "a row no longer salt keeps its stamp",
   "file": "engine/apply.mjs",
-  "find": "else if (prodOf(it.target) !== \"salt\" || E.ownerCode",
-  "replace": "else if (E.ownerCode"
+  "find": "else if (prodOf(it.target) !== \"salt\" || moved) {",
+  "replace": "else if (moved) {"
  },
  {
   "name": "a size no price can be read for loses the stamp, the fault of 12 Dec 2026",
   "file": "engine/apply.mjs",
-  "find": "else if (prodOf(it.target) !== \"salt\" || E.ownerCode(it.target.customer) !== whose) { delete",
+  "find": "else if (prodOf(it.target) !== \"salt\" || moved) { delete",
   "replace": "else { delete"
  },
  {
   "name": "a stamp kept at a new size claims that size",
   "file": "engine/apply.mjs",
-  "find": "|| E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM; delete it.target.listQty; }",
-  "replace": "|| E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM; delete it.target.listQty; } else it.target.listQty = +it.target.qty;"
+  "find": "|| moved) { delete it.target.listRM; delete it.target.listQty; }",
+  "replace": "|| moved) { delete it.target.listRM; delete it.target.listQty; } else it.target.listQty = +it.target.qty;"
  },
  {
   "name": "a row moved to somebody else keeps the first owner's price",
   "file": "engine/apply.mjs",
-  "find": " || E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM",
-  "replace": ") { delete it.target.listRM"
+  "find": "!== \"salt\" || moved) { delete it.target.listRM",
+  "replace": "!== \"salt\") { delete it.target.listRM"
  },
  {
   "name": "whose price it is read after the step moved it",
   "file": "engine/apply.mjs",
-  "find": "E.ownerCode(it.target.customer) !== whose)",
-  "replace": "E.ownerCode(it.target.customer) !== E.ownerCode(it.target.customer))"
+  "find": "E.ownerCode(it.target.customer) !== whose;",
+  "replace": "false;"
  },
  {
   "name": "the same size keeps what stood even over the card",
@@ -56,7 +56,19 @@
  {
   "name": "a Modification is stamped again only at a new size",
   "file": "engine/apply.mjs",
-  "find": "|| mod) && it.target.listRM != null && c.pricing) {",
-  "replace": "|| mod && +it.target.listQty !== +it.target.qty) && it.target.listRM != null && c.pricing) {"
+  "find": "|| mod)) && it.target.listRM != null) {",
+  "replace": "|| mod && +it.target.listQty !== +it.target.qty)) && it.target.listRM != null) {"
+ },
+ {
+  "name": "a moved row keeps the lower of two people's prices, the fault of 12 Dec 2026",
+  "file": "engine/apply.mjs",
+  "find": "const was = !moved && +it",
+  "replace": "const was = +it"
+ },
+ {
+  "name": "a row moved by its associate alone is not read again",
+  "file": "engine/apply.mjs",
+  "find": "(moved || c.pricing && (f &&",
+  "replace": "(c.pricing && (f &&"
  }
 ]

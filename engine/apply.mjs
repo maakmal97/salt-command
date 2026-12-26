@@ -1216,15 +1216,18 @@ function bookItem(book, it, c) {
          which restates the size and the total as newQty and newTotal and carries no fields, as the Median stamp below reads it */
       const f = it.pay && it.pay.fields;
       const mod = !!it.pay && it.pay.kind === "Modification";
-      if (it.dir !== "BUY" && (f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod) && it.target.listRM != null && c.pricing) {
+      /* A ROW MOVED TO SOMEBODY ELSE, by its party or its associate, takes the new owner's price and never the first one's (the laptop's finding of
+         12 Dec 2026: the lower of the two stood). A move is undone by hand (the engine's undoOf), so a row moved back takes that owner's card again */
+      const moved = it.dir !== "BUY" && E.ownerCode(it.target.customer) !== whose;
+      if (it.dir !== "BUY" && (moved || c.pricing && (f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod)) && it.target.listRM != null) {
         const card = PRICING_ENGINE.cardAt(c.pricing, E.ownerCode(it.target.customer), prodOf(it.target), +it.target.qty).card;
         /* at the same size their price stands at what it was, the lower of that and the card today, so a market
            move since Accept never reads an amended order as under their price; a new size takes the card today, as before */
-        const was = +it.target.listQty === +it.target.qty && +it.target.listRM > 0 ? +it.target.listRM : null;
+        const was = !moved && +it.target.listQty === +it.target.qty && +it.target.listRM > 0 ? +it.target.listRM : null;
         if (prodOf(it.target) === "salt" && card != null && isFinite(card) && card > 0) { it.target.listRM = +(was != null ? Math.min(card, was) : +card).toFixed(2); it.target.listQty = +it.target.qty; }
         /* no price can be read for the new size: the stamp stands with the size it was taken at (listQty), and each reader scales it to the row's.
            It goes only where the row is no longer salt, or is now somebody else's, whose price it never was */
-        else if (prodOf(it.target) !== "salt" || E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM; delete it.target.listQty; }
+        else if (prodOf(it.target) !== "salt" || moved) { delete it.target.listRM; delete it.target.listQty; }
       }
       /* and the day's Median it was stamped with (medRM, medQty): a restated size takes the Median for the new size off
          the same snapshot, by a Correction or a Modification (Fable's review: newQty is a restated size too); at the same size, on a restated party,
