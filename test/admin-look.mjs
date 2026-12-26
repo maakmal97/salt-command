@@ -1,4 +1,4 @@
-/* test/admin-look.mjs: SALT ADMIN'S LOOK (docs/STATEMENTS.md "His look").
+/* test/admin-look.mjs: SALT ADMIN'S LOOK.
  *
  * Light and dark follow each device, so there is no Look row, choice Sheet or look act, and this file holds that rule on his page. Each check is red
  * under its own mutation (test/admin-look.mutations.json, run with tools/section.mjs).

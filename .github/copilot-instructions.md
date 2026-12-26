@@ -22,7 +22,7 @@ project, and the owner's word in the conversation wins over both.
 - Build the simplest thing that fully works; code stays short enough for the owner to audit.
 - One version, many commits: a piece of work ships as one version, one commit per part.
 - Every new check is proved red by mutation before its green is trusted.
-- Never commit a real name, key or password in any form; the repo is public. Illustrate with codes and invented words.
+- Never commit a real name, key or password in any form. The project is private, a live simulation run by beta testers, and nothing that points to one is committed. Illustrate with codes and invented words.
 - Stage explicit paths; never `git add -A`.
 
 ## Approval

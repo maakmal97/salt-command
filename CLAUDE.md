@@ -1,8 +1,9 @@
 # Salt Command: engineering guide
 
-Salt Command is a strict-compliance simulation of an embeddable ordering, pricing and ledger system on Cloudflare: the Desk (`/desk`), Salt Counter and
-Salt Admin. All names, places, products, purchases, orders and figures are fictional (his word of 24 Dec 2026). **Every record, boundary and check is
-still held to production standard**: the Workers, the Book and the accounts are live, so never treat a write as harmless because the data is fictional.
+Salt Command is **private: a live simulation run by beta testers** (his word of 26 Dec 2026) of an embeddable ordering, pricing and ledger system on
+Cloudflare: the Desk (`/desk`), Salt Counter and Salt Admin. The names, places, products, purchases, orders and figures are the simulation's own, but the
+testers are real people using live Workers, a live Book and live accounts: **every record, boundary and check is held to production standard**, their
+sign-ins, chats and orders are private, and no write is harmless.
 
 - **Docs.** `docs/DESK.md` (the Desk, pricing, the chain), `docs/STATEMENTS.md` (Counter and Admin), `docs/PRODUCTS.md`, `docs/DESIGN.md` (Ambient),
   `docs/WORKING.md` (landing, the suite, sessions, instruments that lie), `docs/BACKUP.md`, `docs/CLOUD_FOLD.md`, and `docs/TRAPS.md`: grep it before a
@@ -42,8 +43,9 @@ still held to production standard**: the Workers, the Book and the accounts are 
    - The suite searches the public desk, comments and version notes included, for every directory name and place, and every tracked file for a local path:
      illustrate with codes and invented words.
 
-3. **The repo is public** (his decision of 24 Dec 2026). It carries a simulated ledger of fictional orders and payments, run under production rules; no
-   real name, key or password is ever committed, in any form, hashed included.
+3. **The project is private, and nothing real is committed** (his word of 26 Dec 2026). GitHub still showed this repository as public that day, so read its
+   setting (`gh api repos/maakmal97/salt-command --jq .visibility`) before relying on it. Either way no real name, key or password, and nothing that points
+   to a tester, is ever committed, in any form, hashed included.
 
 4. **No third-party loads at runtime.** Inline CSS and JS, no CDN; the build fails on an external `src`, `url(` or `@import`. CSP is self-only. No surface
    carries a font: Ambient draws in each device's own face, and `design/fonts/` stays only for the Counter's sealed statements.

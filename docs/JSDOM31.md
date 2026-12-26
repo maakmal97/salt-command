@@ -72,7 +72,7 @@ A green suite after an upgrade is not proof: every re-aimed or untouched check t
   vendors-lane); two held their own 30.1.1 (change-sheet-send, flip-board-flipped) and need their own `npm ci` after merging master. List them first
   (`dir /AL` of each worktree), get an all-clear for each one in use, check no node, workerd or esbuild process runs from them, then `npm ci` and read back the version.
   A trial worktree gets its own node_modules, never a link.
-- `stmt-publish --dry` skips jsdom: a dry run proves nothing about jsdom. Prove the deploy chain by hashing outputs (5.5).
+- `stmt-publish --dry` skips jsdom: a dry run proves nothing about jsdom. Prove the deploy chain by hashing outputs.
 - A JSON file under `docs/` makes a Notes push Full. Keep measured results in `docs/*.md` only.
 - No run of ten digits in any tracked text file (the leak scan in "Phase 7b: the pay sheet asks the bank first" reads it as an account number): an Actions
   run id is eleven digits, so name a run by its sha or the last six digits. The scan reads tracked files only, so a new file passes until it is committed.
@@ -111,7 +111,7 @@ A green suite after an upgrade is not proof: every re-aimed or untouched check t
 4. Re-aim each red to what the browser shows, and say in a dated comment what changed (04 Dec 2026, jsdom 31). Commit the re-aims apart from the bump.
 5. Prove each re-aimed check red by its own mutation (a throwaway edit of the page, tokens or rule it guards); file the hand proofs as manifests so they re-run.
 6. Sweep for vacuous checks: every `getComputedStyle`, `cssText` and `matchMedia`-shaped read, whether red or green. Fix by the "moves" pattern and prove red.
-7. Prove the deploy chain's outputs byte-identical across versions: `ab-outputs.mjs` on each tree (5.5), compare hashes; the chain's own compare steps after landing.
+7. Prove the deploy chain's outputs byte-identical across versions: hash each tree's outputs, compare hashes; the chain's own compare steps after landing.
 8. Baseline before: CI runs by id (`measure.mjs`), the chain's jsdom steps, Workers Builds with its Node line, npm ci; plus a local per-section CPU log on the old version.
 9. Measure on the same tree: the baseline tree and the upgraded tree differ by jsdom alone (no repack of suite costs, no other merge). Primary: CPU and the CI Tests sum. Secondary: wall.
 10. Land on the moderator's turn: queue, merge master, full suite (Full: it touches test and the lock), push, PR, moderator merges.
@@ -189,86 +189,6 @@ fb.click(); await p.settle();
 // only now: p.d.activeElement === fs
 ```
 
-### 5.5 `ab-outputs.mjs`: the deploy chain's outputs, hashed per tree (whole; scratch, not in the repo)
-
-Run it twice, once per tree, each tree with its own node_modules (book.mjs imported by file URL resolves jsdom from that tree). Compare the two `hashes` objects key by key.
-
-```js
-// ab-outputs.mjs <tree> <out.json>: open <tree>'s Desk master with <tree>'s own jsdom (tools/book.mjs by file URL)
-// and hash every output the deploy chain takes from it: the ledger readBook gives (PRICING, OPEN, TERMS, REWARD,
-// STOCK and every LEDGER key), supplySnapshot, associateSnapshot, each associateCard and each customerCard.
-// `at` stamps (new Date()) are dropped before hashing. Writes {jsdom, hashes, dump} to <out.json>.
-import { createHash } from "node:crypto";
-import { createRequire } from "node:module";
-import { writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-import { resolve } from "node:path";
-
-const [tree, out] = process.argv.slice(2);
-if (!tree || !out) { console.error("usage: node ab-outputs.mjs <tree> <out.json>"); process.exit(2); }
-const req = createRequire(resolve(tree, "tools", "payload.mjs"));
-const jsdomVersion = req("jsdom/package.json").version;
-const book = await import(pathToFileURL(resolve(tree, "tools", "book.mjs")).href);
-
-const strip = (v) => Array.isArray(v) ? v.map(strip)
-  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "at").map(([k, x]) => [k, strip(x)]))
-  : v;
-const dump = {};
-const put = (name, v) => { dump[name] = strip(v); };
-
-const t0 = process.hrtime.bigint();
-const rb = await book.readBook();
-const tOpen = Number(process.hrtime.bigint() - t0) / 1e9;
-for (const [k, v] of Object.entries(rb.ledger)) put("ledger." + k, v);
-put("missing", rb.missing); put("version", rb.version);
-put("supplySnapshot", book.supplySnapshot(rb.w));
-const assoc = book.associateSnapshot(rb.w); put("associateSnapshot", assoc);
-for (const prod of (assoc && assoc.products) || []) for (const row of prod.rows || []) {
-  if (row && row.id && !dump["associateCard." + row.id]) put("associateCard." + row.id, book.associateCard(rb.w, row.id));
-}
-for (const code of rb.ledger.roster || []) put("customerCard." + code, book.customerCard(rb.w, code));
-const hashes = Object.fromEntries(Object.entries(dump).map(([k, v]) =>
-  [k, createHash("sha256").update(JSON.stringify(v) ?? "undefined").digest("hex").slice(0, 16)]));
-writeFileSync(out, JSON.stringify({ tree, jsdom: jsdomVersion, openSeconds: +tOpen.toFixed(2), hashes, dump }, null, 1));
-console.log(`${tree}: jsdom ${jsdomVersion}, ${Object.keys(hashes).length} outputs hashed, open ${tOpen.toFixed(1)} s`);
-try { rb.w.close(); } catch {}
-process.exit(0);
-```
-
-Result on 04 Dec 2026: 134 outputs, 134 of 134 equal across 30.1.1 and 31.0.1 (verified, n=1 pair). Cold open 67.5 s (30) vs 78.4 s (31), one run each on a shared laptop: not resolved.
-
-### 5.6 `measure.mjs` (scratch, `gh api` only; run from the salt-command folder so `gh` resolves the repo)
-
-```
-node measure.mjs ci <runId>... [--json out.json]     # ci.yml runs by id: wall, verify, Tests 1 to 3, Tests sum, npm ci per job
-node measure.mjs ci --last N                         # last N successful master push runs whose tests jobs ran (Notes-only runs skipped)
-node measure.mjs chain <runId>... | --last N         # cloud-commit.yml job "chain": jsdom steps matched by name
-```
-
-The chain steps it matches (`stepSec`, by name regex): Fold; Export the Book to git; Gate; Extract the ledger from the master just shipped; Check the engine prices as the page did;
-Export the Book to the checkout for the publish; Publish the statements, live. A skipped step reads null. Medians in code. The script is not filed in the repo; rebuild from this
-description if the scratchpad is gone (`gh api repos/{owner}/{repo}/actions/runs/<id>/jobs`, `started_at` and `completed_at` per step).
-
-### 5.7 `ab-compare.mjs` (scratch): per-section CPU from two logs
-
-A suite run with `SALT_SECTION_LOG=<file>` writes one JSON line per section: `{t, wall, idle, active, cpu}` in ms. The comparison reads both files into maps by `t`,
-sums `cpu` and `wall` over the sections present in both, sorts by cpu change, and sums the Salt Admin and Counter sections (`/Salt Admin|Counter/.test(t)`).
-
-```js
-const rd = (f) => { const m = new Map(); for (const l of readFileSync(f, "utf8").trim().split("\n")) { try { const r = JSON.parse(l); if (r.t) m.set(r.t, r); } catch (e) {} } return m; };
-// node ab-compare.mjs cpu30.jsonl cpu31.jsonl   -> totals, ten biggest drops, six biggest rises, the Admin and Counter subset
-```
-
-### 5.8 `qsa-bench.cjs` (scratch): the selector micro-benchmark, trimmed
-
-```js
-const { JSDOM } = require(require.resolve("jsdom", { paths: [process.cwd()] }));   // run from the tree whose jsdom is measured
-let h = "<div id=root>"; for (let i = 0; i < 3000; i++) h += `<section class="aparts" data-place="p${i % 5}"><button data-count="c${i % 7}" data-part="x"><span class=a>t</span></button></section>`; h += "</div>";
-const d = new JSDOM("<!doctype html><html><body>" + h + "</body></html>").window.document;
-const sels = ['[data-count="c1"]', "[data-count]", "button", "#root button", '.aparts[data-place="p1"] [data-part]', ":scope > div", "section:not(.x) > button:first-child"];
-for (const s of sels) { let t = performance.now(); for (let i = 0; i < 30; i++) d.querySelectorAll(s); console.log(((performance.now() - t) / 30).toFixed(2), "ms", s); }
-```
-
 ## 6. Measured result
 
 All verified, 04 Dec 2026: jsdom 30.1.1 at ffb922b6 against jsdom 31.0.1 at cd99051c (landed 10:36 UTC). "Resolved" means the two ranges do not overlap.
@@ -307,101 +227,6 @@ Publish 164 to 218 s) and 14 slow (82 to 97 s, 237 to 284 s). The three runs on 
 shown; the gap between the two groups is far wider than any jsdom effect these runs could show. The first reading of these rows took the last five dispatches before the upgrade as the baseline: all five
 were slow, so it showed -22.8% and -15.4%. An Opus review caught it (2.4). "Engine prices as page" took 0 s on the push run. The deploy-gated steps (Fold, Gate, Extract the
 ledger, Engine prices) still have no baseline: only one push run in the 40 before the upgrade succeeded.
-
-### 6.2 Why the forecast was wrong, and the lesson
-
-Fable forecast -5 to -8% CPU and -3 to -6% wall, from the other session's A/B on a loaded laptop (-5.7% CPU). On a quiet laptop the gain is -33%, and CI agrees
-(-29% Tests, -21% wall). Under load the Desk's cold-open sections rose and hid the gain: per-section CPU time is steadier than wall time under contention,
-but not immune (shared cores, cache and turbo inflate it; A2's and B2's CPU rose by a third beside another session's jobs). Take one quiet pair, with a sampler
-proving it quiet, before forecasting from an A/B.
-
-### 6.3 Before landing, on a loaded laptop (kept for 6.2)
-
-The heap-crash session's figures, n=1 a side unless stated:
-
-| Measure | 30.1.1 | 31.0.1 | Change |
-|---|---|---|---|
-| Local suite wall | 611.1 s | 606.7 s | -0.7% (inside noise) |
-| Summed per-section CPU | 2,348 s | 2,214 s | -5.7% |
-| Salt Admin and Counter sections (243), CPU | 966 s | 662 s | -31% |
-| Desk cold-open section S1 1.12c, alone | 22.8 s | 22.4 s | equal (91% is the Desk's own code) |
-| Selector micro-benchmark (12k nodes, 9 selectors) | 110 ms | 16.6 ms | 6.6x |
-| Cold open of the Desk master (`ab-outputs.mjs`) | 67.5 s | 78.4 s | not resolved (one run each, shared laptop) |
-| `npm ci` | 8 to 10 s | not measured | Fable expected under 1 s of change (assumption) |
-
-Fable's expectation before measuring (estimate): suite CPU -5 to -8% on a quiet laptop, wall -3 to -6% of about 9 min; CI Tests sum -5 to -8%, wall 0 to -8%,
-possibly unresolved against a runner spread of about 15%; deploy steps no change beyond 1 s a step. All of it was beaten (6.1, 6.2).
-
-## 7. How this upgrade was run
-
-The user's request: Fable plans, baseline first, a detailed action list carried by the most efficient model per step (Opus hard, Sonnet and Haiku easy), Fable reviews,
-push, measure after, and record the whole session. The session started as one named for qr-command (which has no jsdom).
-
-| Step | Who | Effort | Time, tokens |
-|---|---|---|---|
-| Plan | Fable 5.2, read-only Plan agent | high | 408 s, about 184k tokens; usage then Fable weekly 13%, all models 16% |
-| Take over the branch: reword the trial commit, commit the re-aims without the new 7d hunk (`git apply --cached` of one hunk) | the session (Opus 5.5) | xhigh | not recorded |
-| Baseline (`measure.mjs`, CI per job, Tests sum, npm ci, chain steps; medians in code) | Sonnet | high | 113 s |
-| Deploy-chain identity (`ab-outputs.mjs`, 134 of 134) | the session | xhigh | not recorded |
-| Review findings fixed and proved | Opus (one agent), heavy turn | xhigh | 1,088 s, about 290k tokens; heavy turn about 7 minutes |
-| Words (stale comments, docs) | Sonnet | high | 96 s, about 123k tokens |
-| This notes file | Sonnet | high | 131 s, about 150k tokens |
-| Second Opus max review of the applied findings, the lock and the re-aims' leanings; two re-checks | Opus | max | 1,054 s, then 186 s and 84 s; about 351k tokens |
-| Its findings and Fable's test-side findings applied, each mutation proved red | Opus (one agent, resumed) | xhigh | 834 s, 161 s, 479 s; about 333k tokens; heavy turns 2b and 2c |
-| Fable's whole-diff review | Fable 5.2, read-only | high | 446 s, about 192k tokens; usage then Fable weekly 19%, all models 22% |
-| Quiet turn: six manifests, full suite (the Full check), gate, standing on both trees, jsdom-fast four runs, A1 A2 B2 | the session (`turn3.sh`, a sampler) | | 51 minutes, after one restart: a range-syntax mutation crashed its section (a throw) and `tools/section.mjs` counts a crash as proving nothing, so the guard now fails a check |
-| Landing: a fast-forward push of 18 commits on the moderator's turn; CI and Workers Builds read back; two CI dispatches after | the session | | push 10:36 UTC; CI green, Workers Builds GATE OK |
-| The shared node_modules swap and these results (a Notes push) | the session | | after Building Partner Pricing's all-clear |
-
-### Opus review (max) findings and how each was settled
-
-The first Opus max review (the heap-crash session's) of the nineteen re-aims; settled in this session (verified from the commits):
-- HIGH 1, the brass hairline check vacuous (`verify.mjs:42148`): re-aimed by the sentinel move, proved red by its two PAGE_CSS mutations (the tightening commit).
-  The second review found that move vacuous too (the Counter defines no brass token; a literal `#c5a059` passed): re-aimed to Ambient's own fill
-  tokens and proved red by a literal brass fill on each control (5.2).
-- MEDIUM 2, Ghosts lost its radius proof (`.navlink.salt-ghost{border-radius:100px}` passed): radius read with `--salt-radius-pill` moved to 13px, G7 and G8 (the tightening commit).
-- MEDIUM 3, `test/no-scrollbars.mjs:41` let `scrollbar-width:initial !important` through: unset/initial exempt only when not important (`getPropertyPriority`), B5 (the tightening commit).
-- LOW 7, no-scrollbars B4.1 reads the overflow longhands (the tightening commit).
-- Sweep of the reviewer's 50 `getComputedStyle` sites: one more weak check, `test/counter-tablet.mjs:77` (radius and max-height compared as resolved values), now read again
-  with every `--amb-*` token moved (the tightening commit). Two vacuous checks in all.
-- LOW 4: the hand proofs filed as manifests (the manifests commit): Actions A1 to A6, Ghosts G1 to G6, Tables T1 and T2, v684 V2 and V3, Home's pay foot tap heights, Account's column placement.
-  12 manifests re-run, 161 mutations, all red; every-mutation-needle green.
-- LOW 5 and 6, stale comments and docs (the words step). LOW 8, a quiet-laptop re-measure: section 6.
-- Not a finding: the 7d check (a coin drawn with no letter) was added by the heap-crash session after a mutation there went unnoticed since about 22 Nov; its mutation of
-  `yearMark`'s shape branch is red.
-
-### Second Opus max review (this session's, fresh) of the applied findings, the lock and what the re-aims lean on
-
-- HIGH: the brass fix still proved nothing: the Counter defines no brass token, so the `--salt-brass` sentinels only read back the check's own writes; a literal
-  `#c5a059` fill passed. Re-aimed to Ambient's own fill tokens (`--amb-well` on the month's `.amb-input`, `--amb-pill` on the pressed `.amb-segment__opt`), moved
-  to sentinels with the fill required to follow. Its re-check: still beatable, because a sentinel set on the control hides any value the Counter gives the token
-  (`#osheet{--amb-pill:#c5a059}`, `:root{--amb-pill:#c5a059 !important}`, an inline style). Fixed by also requiring the unmoved fill to equal the same control's
-  fill in a copy of the page with Ambient's sheet alone (every `<style>` emptied, inline styles dropped, `AMB_TOKENS` and `AMB_CSS` added, `<html>` kept).
-  Re-check: settled, every beating case red. Lesson: a sentinel proves the read follows a token, not that the token holds the right value.
-- MEDIUM: nothing pinned the jsdom 31 media answers the width rewrites lean on (height 768, fine pointer, hover): the canary section `test/jsdom-answers.mjs`
-  and jsdom pinned at exactly 31.0.1. Settled.
-- LOW: the S7 Rewards padding read was unproved (no mutation restating 16px as a literal) and the phone-frame manifest had not been re-run. Settled.
-- Lock: only jsdom's tree moved (removed @asamuzakjp/css-color, @asamuzakjp/dom-selector, @bramus/specificity, six @csstools/*, bidi-js, css-tree, mdn-data,
-  require-from-string, source-map-js and data-urls' nested whatwg-url; added bcp-47, bcp-47-match, is-alphabetical, is-alphanumerical, is-decimal,
-  parse5-parser-stream; re-versioned jsdom, @exodus/bytes, data-urls 8, entities 9, lru-cache, parse5 8.1.1, tr46 7, whatwg-url 17.3); every entry has its
-  registry URL and sha512 integrity.
-
-### Fable's whole-diff review (once, the finished version)
-
-No HIGH: nothing in the diff can change what the deploy chain produces. MEDIUM: `env()` (2.1, item 6) made one check vacuous, fixed with `envAtZero`, mutation
-PF5 and a canary pin; seven worktrees, not one, link the main node_modules (2.4); the rollback is the whole merge, not the bump. LOW: the width rewrites now
-throw on any width or height feature they leave unanswered (`answeredOnly`, range syntax proved red in four sections); the canary also pins colour scheme,
-reduced motion, forced colours, print and `not all and (pointer: coarse)`; the brass claim also requires the fill to differ from Ambient's accent; these notes'
-gaps (the tool list in section 1, the bump command, commit hashes, the `all: unset` line in `docs/TRAPS.md`).
-
-### Fable's plan in brief
-
-Keep jsdom-fast; baseline before; identity by hashes; fix the review findings with every mutation red; words; notes file with one MEMORY line; full `npm test` with `SALT_SECTION_LOG`,
-the gate, a local ABBA; Fable reviews the whole diff with the identity hashes; land on the moderator's turn; PR, moderator merges; all-clear to the sharing worktrees, `npm ci` in the main
-checkout, read back 31.0.1; measure after with Haiku on named run ids; record the result here (Notes push), the standing table, lane renamed 999.
-Risks it named: ledger or statement drift (hashes; rollback, corrected by its own review: revert the whole merge, not the bump alone, which would leave the
-re-aims and the canary red on 30.1.1, then `npm ci` with the same all-clear); the shared node_modules swap; a re-aim proving nothing; Workers Builds failing silently
-(read its log by API); noise larger than the effect (say "not resolved"); master moving under `verify.mjs`; a later jsdom stopping the jsdom-fast patch applying (moot since its retirement on 04 Dec 2026).
 
 ## 8. Follow-ups
 
