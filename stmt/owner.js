@@ -8673,12 +8673,12 @@ export const OWNER_JS = `
   function madeGroup(box,l,gone){
     box.textContent=''; if(!l||l.cost==null||!(+l.goods>0.004)) return;
     var goods=+l.goods, cost=+l.cost, made=l.made!=null?+l.made:goods-cost, g=aGroup(null), r;
-    function line(k,v,sub){ var n=aLine(k,rm(v),v<-0.004&&k==='Gross margin'); if(sub) n.querySelector('.amb-setting__name').appendChild(el('span','obill__sub',sub)); return g.add(n); }
+    function madeSay(k,v,sub){ var n=aLine(k,rm(v),v<-0.004&&k==='Gross margin'); if(sub) n.querySelector('.amb-setting__name').appendChild(el('span','obill__sub',sub)); return g.add(n); }
     if(+l.short>0.004){
-      line('Goods less cost',goods-cost,rm(goods)+' less '+rm(cost));
-      line('Missing at the count',-l.short,'Its share, '+units(l.shortUnits));
+      madeSay('Goods less cost',goods-cost,rm(goods)+' less '+rm(cost));
+      madeSay('Missing at the count',-l.short,'Its share, '+units(l.shortUnits));
     }
-    r=line('Gross margin',made,Math.round(made/goods*100)+'% of the goods'+(!gone?', expected':l.counted===false?', before a '+madeBook()+' count':''));
+    r=madeSay('Gross margin',made,Math.round(made/goods*100)+'% of the goods'+(!gone?', expected':l.counted===false?', before a '+madeBook()+' count':''));
     r.setAttribute('data-made',String(Math.round(made*100)/100)); if(made>=-0.004) r.classList.add('obill__total'); box.appendChild(g);
   }
   /* SALT IS COUNTED EVERY OTHER SALE (his words, 27 Dec 2026): once two salt sales have gone out since the last count, a to-do asks for one, and stands

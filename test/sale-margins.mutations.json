@@ -41,7 +41,7 @@
  {"name": "P1 the headline is what was settled", "file": "stmt/owner.js", "find": "      if(dMade.length) return rmShort(sum(dMade,", "replace": "      if(0) return rmShort(sum(dMade,"},
  {"name": "P1 the headline does not say what waits for a count", "file": "stmt/owner.js", "find": "+(dWait?'; '+plural(dWait,'sale')", "replace": "+(0?'; '+plural(dWait,'sale')"},
  {"name": "P2 the card says no margin", "file": "stmt/owner.js", "find": "var made=ordMade(order); if(made) card.appendChild(made);", "replace": ""},
- {"name": "P2 the card does not say what was missing", "file": "stmt/owner.js", "find": "    if(+l.short>0.004){\n      line('Goods less cost'", "replace": "    if(0){\n      line('Goods less cost'"},
+ {"name": "P2 the card does not say what was missing", "file": "stmt/owner.js", "find": "    if(+l.short>0.004){\n      madeSay('Goods less cost'", "replace": "    if(0){\n      madeSay('Goods less cost'"},
  {"name": "P2 goods still to go do not say expected", "file": "stmt/owner.js", "find": "(!gone?', expected':l.counted", "replace": "(0?', expected':l.counted"},
  {"name": "P2 a cancelled order says a margin", "file": "stmt/owner.js", "find": "if(order.test||order.writtenOff||['declined','cancelled'].indexOf(order.status)>=0) return null;\n    var box=el('div','omade');", "replace": "if(order.test) return null;\n    var box=el('div','omade');"},
  {"name": "P2 a practice order says a margin", "file": "stmt/owner.js", "find": "if(order.test||order.writtenOff||['declined'", "replace": "if(order.writtenOff||['declined'"},
