@@ -51921,6 +51921,11 @@ await (async () => {
   await (await import("./bulk-read-reason.mjs")).run({ ok });
 })();
 
+section("The extract holds the page's own memo for each read: no day's cover worked out over and over, the same figures, nothing kept after, never stale");
+await (async () => {
+  await (await import("./extract-held.mjs")).run({ ok });
+})();
+
 section("Counter A step 0.3: a publish whose inputs did not move stands down, and only a good run leaves a level");
 await (async () => {
   await (await import("./publish-level.mjs")).run({ ok });

@@ -1771,6 +1771,14 @@ account and the `stmt-account.mjs --mint` to run, records with no username, a us
 every run that publishes, so at least once a Kuala Lumpur day, no longer on every run: a run that stands down stops
 before them. A new input joins the level ("What asks for a publish", above).
 
+**A read of the master holds the page's own memo** (`HOLD` and `heldRead` in `tools/book.mjs`, 27 Dec 2026). An approval's run reads the
+master twice, in the export (`tools/ledger.mjs`) and in the publish (`readBook`). Each took 100 to 140 s of the run: a reader outside a
+render keeps nothing, so 66 days of cover were worked out about 119,000 times. The snapshots that read a price, a restock plan or the day's
+market (the open position, the market line and the observations in `pricingSnapshot`, stock, forecast and supply) now run inside the page's
+`taskMemo`, which drops the memo when that read ends; `pricingSnapshot`'s readings of one book already shared one. A read takes 3 to 5 s
+here, every document the same. A new snapshot of that kind goes through one of the two: `test/extract-held.mjs` counts the days worked out
+and holds the figures equal to a read with no memo.
+
 `node tools/stmt-publish.mjs --dry <dir>` writes the bulk files and touches nothing. Each wrangler
 call is a process, so it reads as little as it can (fold 5.5, 26 Sep 2026): the three lists that feed
 only the retirement not at all under `--no-retire`, and no guest link, since every link reads the one
