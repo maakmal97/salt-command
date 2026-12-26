@@ -261,6 +261,9 @@ export async function run({ ok }) {
     ok(r11.said.includes("threw exit 1") && r11.said.some((l) => /^::error::STMT_KEY here is not the key/.test(l)) && !left11
       && r11.said.includes(NO_LEVEL("an account is sealed under another key")) && r12.said.includes("returned") && r12.calls.includes("kv bulk put"),
       "L6: a run that sealed under a wrong key records no level, so the run with the right key publishes: " + JSON.stringify({ left11, r12: r12.calls.length }));
+    const w8m = world(), r12m = await publish(P, root, out, w8m, { key: K, fail: (op, arg) => op === "kv key put" && arg === "stmt-seal" ? failed() : null }), left12m = w8m.site.has(P.LEVEL_KEY);
+    ok(r12m.said.includes("returned") && !left12m && r12m.said.includes(NO_LEVEL("the desk's map of the accounts did not read")) && r12m.said.some((l) => /^::warning::the desk's map of the accounts did not reach its store/.test(l)),
+      "L6: a run whose map of the accounts did not reach the desk's store is a good publish that records no level, so the next run writes it: " + shown(r12m.said.filter((l) => /level|map/.test(l))));
     const lvl12 = w8.site.get(P.LEVEL_KEY), r12b = await publish(P, root, out, w8, { key: "another-key" });
     ok(typeof lvl12 === "string" && r12b.said.includes("moved since the publish's last good run: mode") && r12b.said.includes("threw exit 1")
       && r12b.said.some((l) => /^::error::STMT_KEY here is not the key/.test(l)) && !w8.site.has(P.LEVEL_KEY),
@@ -424,6 +427,7 @@ export async function priced({ ok }) {
       "a read-back, a key this run wrote before reading it (the account records, the desk's two keys)": (r) => r.after,
       "the u:, fail: and sent: lists, which feed the retirement alone": (r) => r.store === "site" && r.op === "kv key list" && ["u:", "fail:", "sent:"].includes(r.key),
       "the last stock lights, which feed the wake alone": (r) => r.store === "site" && r.op === "kv key get" && r.key === "stocklights",
+      "the accounts' public seal keys, read to leave out a write that would change nothing": (r) => r.store === "desk" && r.op === "kv key get" && r.key === "stmt-seal",
     };
     const wt = world({ expected: '{"salt":"2026-12-10"}', issue: "2026-09-01" });
     const rt = await publish(P, root, out, wt, { args: [], key: K });
@@ -432,7 +436,7 @@ export async function priced({ ok }) {
     const astray = wt.reads.filter((r) => !(r.store === "site" && inputs.has(r.key)) && !why(r));
     ok(rt.said.includes("returned") && rt.calls[0] === "kv bulk get" && inputs.has(P.LEVEL_KEY) && rt.calls.includes("kv bulk put")
       && Object.keys(NOT_INPUTS).every((n) => wt.reads.some((r) => why(r) === n)) && astray.length === 0,
-      "P4: a priced run's every read of a store is a level input or a named non-input (a read-back of its own write, the u:, fail: and sent: lists, the last stock lights): "
+      "P4: a priced run's every read of a store is a level input or a named non-input (a read-back of its own write, the u:, fail: and sent: lists, the last stock lights, the public seal keys): "
       + (astray.map((r) => r.store + " " + r.op + " " + r.key).join(", ") || "none astray") + " of " + wt.reads.length + " reads");
 
     /* ---- P5: a priced run whose supply, associates' report or cards did not read records no level, each named ---- */

@@ -432,7 +432,7 @@ async function handleOpen(request, env) {
      because this is the one place the password has just been proved. Fifteen minutes in the store;
      the page forgets it the moment it locks. The override gets none: the owner does not order. */
   const session = byMaster ? null : await openSession(env, u, "password", request);
-  const live = await customerLive(env, u, rec);
+  const live = await customerLive(env, u, rec, request);
   return new Response(JSON.stringify({
     ok: true, byMaster, issued: rec.issued || null,
     wrap: byMaster ? null : (rec.wrap || null),
@@ -495,7 +495,7 @@ async function handleCustomer(request, env, p, m, ctx) {
     if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
     const acct = await accountRecord(env, u);
     if (!acct) return signinAgain("signinOrders");
-    const live = await customerLive(env, u, acct);
+    const live = await customerLive(env, u, acct, request);
     return json({ ok: true, u, issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct),
       card: acct.card || null, env: acct.env, ...live, prices: acct.prices || null, ...maintField });
   }
@@ -507,8 +507,8 @@ async function handleCustomer(request, env, p, m, ctx) {
     if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
     const acct = await accountRecord(env, u);
     if (!acct) return signinAgain("signinOrders");
-    const live = await customerLive(env, u, acct);
-    return json({ ok: true, issued: acct.issued || null, liveStatus: live.liveStatus,
+    const live = await customerLive(env, u, acct, request, true);
+    return json({ ok: true, issued: acct.issued || null, liveStatus: live.liveStatus, ...(live.seen ? { seen: live.seen } : {}),
       live: live.live ? { at: live.live.at || null, buildId: live.live.buildId || null } : null,
       prices: acct.prices ? { at: acct.prices.at || null, digest: acct.prices.digest || null } : null,
       card: acct.card ? { at: acct.card.at || null } : null, off: live.off, ...maintField });
@@ -844,7 +844,7 @@ async function handleRemember(request, env) {
   /* S9 9.4: the session first, so the phone's pointer names it (`sess`): the account's list shows the phone once, and
      signing the phone out ends the session it opened */
   const session = await openSession(env, rec.u, "remembered", request);
-  const live = await customerLive(env, rec.u, acct);
+  const live = await customerLive(env, rec.u, acct, request);
   const d = deviceOf(request.headers.get("user-agent"));
   try {
     /* and the sessions it opened before (`was`, four at most), which may still be live in another tab on the same phone:
@@ -976,7 +976,7 @@ async function handlePasskeyOpen(request, env) {
     if (dkey) await env.STMT.put(dkey, JSON.stringify({ u, wrap, at: now }), { expirationTtl: PK_TTL });
   } catch (e) { /* it opens either way */ }
   const session = await openSession(env, u, "passkey", request);
-  const live = await customerLive(env, u, acct);
+  const live = await customerLive(env, u, acct, request);
   try {
     const old = await env.STMT.get(devPrefix(u) + (await idOf(got.key)), "json");
     const was = [old && old.sess].concat((old && old.was) || []).filter((x) => typeof x === "string").slice(0, 4);
@@ -1022,7 +1022,7 @@ async function handleSignin(request, env) {
   if (!acct) return refused();
   await markSeen(env, rec.u, acct, "link", request);
   const session = await openSession(env, rec.u, "link", request);
-  const live = await customerLive(env, rec.u, acct);
+  const live = await customerLive(env, rec.u, acct, request);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap,
     issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct), card: acct.card || null,
@@ -1096,7 +1096,7 @@ async function handleHandover(request, env, p, m) {
   }
   await markSeen(env, rec.u, acct, rec.by, request);
   const session = await openSession(env, rec.u, rec.by, request);
-  const live = await customerLive(env, rec.u, acct);
+  const live = await customerLive(env, rec.u, acct, request);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap, token: rec.token,
     issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct), card: acct.card || null,
@@ -1116,11 +1116,46 @@ const BUILD_ID_RE = /^[0-9a-f]{16}(?:\.\d+)?$/;   /* S5f-4: the Desk's build id,
 export const OWNER_WAKE_MS_MAX = 60000;   /* One Object M3: the longest deadline a ring over the binding may name (below, /desk/owner-wake) */
 /* every answer that opens or re-reads an account spreads this, so the books he has turned off travel with the live
    verdict, `off`; left out where the store cannot be read, and the page keeps the last it was told */
-async function customerLive(env, u, acct) {
-  const [verdict, off] = await Promise.all([liveVerdict(env, u, acct), booksOff(env)]);
+async function customerLive(env, u, acct, request, head = false) {
+  const [verdict, off] = await Promise.all([liveVerdict(env, u, acct, request, head), booksOff(env)]);
   return off ? Object.assign(verdict, { off }) : verdict;
 }
-async function liveVerdict(env, u, acct) {
+/* THE STATEMENT AS IT IS READ (docs/plan-statement-on-read.md). For a page that can open one (X-Stmt-Can, which this version's page and every
+   later one sends) and an account whose record carries its seal key, the question this always asked names the account. On the cloud road the Desk
+   answers with the statement itself, built from the Book as it stands and sealed to the account; `k` beside it is the account's private half,
+   sealed under its content key, so the page opens it and this Worker cannot. ANYTHING ELSE IS THE OLD ROAD, unchanged: another road, an older
+   Desk or page, a refusal, a fault, a key that is not this record's. `seen` is what an open page's poll compares on the cloud road: the stamp and
+   the day, never a moment. It is given only where the answer is level with them, so one that is not is asked again at the next poll. */
+const LIVE_ASK_MS = 4000, HEAD_ASK_MS = 2000, LIVE_ASKS = 30;
+const asks = new Map();
+/* the brake: documents asked an account a minute, in this isolate; over it the Desk is asked for the stamp and the day alone, and the publish's copy
+   answers, held to both, for the rest of that minute */
+function askRoom(u, now = Date.now()) {
+  const m = Math.floor(now / 60000), a = asks.get(u);
+  if (!a || a.m !== m) { if (asks.size > 500) asks.clear(); asks.set(u, { m, n: 1 }); return true; }
+  return ++a.n <= LIVE_ASKS;
+}
+const klDayOf = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? new Date(t + 8 * 3600000).toISOString().slice(0, 10) : ""; };
+async function askDesk(env, u, head) {
+  const ask = async (headers, ms) => {
+    const response = await env.DESK.fetch(new Request("https://salt-command/stmt/rev", Object.assign({
+      headers: Object.assign({ "X-Stmt-Desk": env.STMT_DESK_KEY }, headers)
+    }, ms ? { signal: AbortSignal.timeout(ms) } : {})));
+    if (!response.ok) throw new Error("revision endpoint returned " + response.status);
+    const revision = await response.json();
+    if (!revision || revision.ok !== true || typeof revision.id !== "string" || !BUILD_ID_RE.test(revision.id)) {
+      throw new Error("revision endpoint returned an invalid build id");
+    }
+    return revision;
+  };
+  /* the document, then the stamp and the day alone (what the publish's copy is held to on the cloud road), then the build id as any page's */
+  if (u) for (const [stamp, ms] of head ? [[true, LIVE_ASK_MS]] : [[false, LIVE_ASK_MS], [true, HEAD_ASK_MS]]) {
+    try { return await ask(Object.assign({ "X-Stmt-User": u }, stamp ? { "X-Stmt-Head": "1" } : {}), ms); }
+    catch (e) { console.error("The Desk did not answer for the account; asking for less."); }
+  }
+  return ask({}, 0);
+}
+async function liveVerdict(env, u, acct, request, head) {
   const live = acct && acct.live || null;
   if (isTest(u)) return { live, liveStatus: "fixture" };
   if (!env.DESK || !env.STMT_DESK_KEY) {
@@ -1128,13 +1163,16 @@ async function liveVerdict(env, u, acct) {
     return { live: null, liveStatus: "unavailable" };
   }
   try {
-    const response = await env.DESK.fetch(new Request("https://salt-command/stmt/rev", {
-      headers: { "X-Stmt-Desk": env.STMT_DESK_KEY }
-    }));
-    if (!response.ok) throw new Error("revision endpoint returned " + response.status);
-    const revision = await response.json();
-    if (!revision || revision.ok !== true || typeof revision.id !== "string" || !BUILD_ID_RE.test(revision.id)) {
-      throw new Error("revision endpoint returned an invalid build id");
+    const seal = acct && acct.seal, can = !!request && request.headers.get("X-Stmt-Can") === "3" && !!seal && typeof seal.kid === "string";
+    const revision = await askDesk(env, can ? u : "", head || (can && !askRoom(u)));
+    const cloud = can && revision.road === "cloud" && typeof revision.day === "string", seen = cloud ? { seen: revision.id + "|" + revision.day } : {};
+    if (cloud) {
+      if (head) return { live: null, liveStatus: "current", ...seen };
+      /* an admin code is no party of the book, so it has no statement to wait for */
+      if (revision.none === true || adminTier(acct)) return { live: null, liveStatus: "none", ...seen };
+      const d = revision.live;
+      if (d && d.v === 3 && d.kid === seal.kid && d.buildId === revision.id) return { live: Object.assign({}, d, { k: { iv: seal.iv, ct: seal.ct } }), liveStatus: "current", ...seen };
+      console.error("The Desk sealed no statement for an account (" + String(revision.refuse || (d ? "a key that is not this record's" : "asked too often")).slice(0, 40) + "); the publish's copy stands in for it.");
     }
     /* AN ACCOUNT THE PUBLISH PROVED HAS NO STATEMENT IS NONE, NOT UPDATING. An account with no row and no
        refund (a new customer before the first order folds, and an admin code, which is no party of the book) has no live document, and was
@@ -1142,9 +1180,11 @@ async function liveVerdict(env, u, acct) {
        proved for, once its key is proved (tools/make_statements.mjs liveRecords), and it is none only for that build, as a live document is
        current only for its own: after the next deploy (a first order folded, say) it reads updating until the publish has run again, and a
        record with no mark (a publish without the key, or with the wrong one) reads updating or unavailable, never as an empty account (C15) */
-    if (!live && acct && typeof acct.liveNone === "string" && acct.liveNone === revision.id) return { live: null, liveStatus: "none" };
+    if (!live && acct && typeof acct.liveNone === "string" && acct.liveNone === revision.id) return { live: null, liveStatus: "none", ...seen };
     if (!live || live.buildId !== revision.id) return { live: null, liveStatus: "updating" };
-    return { live, liveStatus: "current" };
+    /* on the cloud road the day turns at midnight, before the night's publish: a copy made yesterday is not level, its late and its due being yesterday's */
+    if (cloud && klDayOf(live.at) !== revision.day) return { live: null, liveStatus: "updating" };
+    return { live, liveStatus: "current", ...seen };
   } catch (e) {
     console.error("Desk build id unavailable; withholding the live statement.");
     return { live: null, liveStatus: "unavailable" };

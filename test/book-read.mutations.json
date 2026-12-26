@@ -56,8 +56,8 @@
  {
   "name": "the test object answers a read",
   "file": "src/book.js",
-  "find": "if (this.isTest()) return Response.json({ ok: false, error: \"not found\" }, { status: 404 });\n      const out",
-  "replace": "const out"
+  "find": "if (this.isTest()) return Response.json({ ok: false, error: \"not found\" }, { status: 404 });\n      let out",
+  "replace": "let out"
  },
  {
   "name": "the order digest is dropped from the read-back",
@@ -182,7 +182,7 @@
  {
   "name": "the readcheck is not a CI route",
   "file": "src/worker.js",
-  "find": "\"GET /book/window\", \"GET /book/readcheck\", \"GET /book/ledger\", \"GET /book/roster\"]);",
+  "find": "\"GET /book/window\", \"GET /book/readcheck\", \"GET /book/ledger\", \"GET /book/roster\", \"GET /book/statements\"]);",
   "replace": "\"GET /book/window\"]);"
  },
  {

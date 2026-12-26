@@ -266,7 +266,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="73ec7fa3b424b6c1";
+var SALT_BUILD_ID="08470eb5d6845f93";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5765,7 +5765,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.3.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.3.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16349,7 +16349,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1726","app":"v3.3.0","d":"27 Dec 2026","t":"EVERY PASSWORD HAS AN EYE","n":["<b>PASSWORDS.</b> Every box a password is typed in has an eye at its end: Salt Counter's sign-in, Salt Admin's password for names and places, and the Desk's passphrase and write key. A tap shows what was typed, a second hides it, and the phone's keyboard stays up. On Salt Counter it takes the place of the Show button beside the box."]}];
+const evolution=[{"v":"v1727","app":"v3.3.1","d":"27 Dec 2026","t":"A STATEMENT MADE AS IT IS READ, ON TRIAL","n":["<b>A customer's statement can now be made the moment they open it,</b> straight from the book, instead of waiting for a publish. It is on trial: every customer still gets the usual statement.","After each publish the two are compared for every account. After 7 changes to the book in a row with no difference, customers are moved over. A difference starts the count again.","Once customers are moved over, a difference puts them all back on the usual statement by itself and sends you a notice.","Nobody's password or sign-in changes."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16517,7 +16517,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 02:32 KL';
+const LAST_UPDATED='27 Dec 2026, 03:19 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

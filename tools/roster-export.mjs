@@ -77,6 +77,10 @@ export function sideFiles(events, files, spares) {
   return { users, places, suite, report: rep };
 }
 
+/** The watermark after a run: `seq`, the Book's highest booking order, and `fx`, the last roster entry the files hold, which only such an entry moves,
+ *  and `voids`, how many the Book had taken back. The publish files both with its map of accounts, and the Desk asks the Book what has moved since (src/stmt-live.js). A mark with no `fx` had every one up to its `seq`. */
+export const markAfter = (mark, res) => ({ seq: Math.max(mark.seq, res.max), fx: (res.events || []).reduce((a, e) => Math.max(a, e.seq), Number.isInteger(mark.fx) ? mark.fx : mark.seq), ...(Number.isInteger(res.voids) ? { voids: res.voids } : {}) });
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const argv = process.argv.slice(2), has = (f) => argv.includes(f);
@@ -99,6 +103,6 @@ if (isMain) {
   if (r.minted.length || r.moved.users) writeFileSync(USERS, usersJson(out.users));
   if (r.moved.locs) { writeFileSync(PLACES, JSON.stringify(out.places, null, 1) + "\n"); execFileSync("node", [resolve(REPO, "tools", "geosync.mjs"), "--sync"], { cwd: REPO, encoding: "utf8" }); }
   if (r.moved.suite) writeFileSync(SUITE, out.suite);
-  writeFileSync(MARK, JSON.stringify({ seq: Math.max(mark.seq, res.max) }) + "\n");
+  writeFileSync(MARK, JSON.stringify(markAfter(mark, res)) + "\n");
   console.log("  ok    the files are written and the watermark is " + Math.max(mark.seq, res.max));
 }

@@ -116,13 +116,14 @@ export async function run({ ok }) {
         "One Object M2 O7: a change of the site layer synced by tools/stmt-style.mjs --sync reaches src/ob/statement-css.js in the same step, leaving no drift: " + J({ was, status: run7.status, drift: d7, carried, err: (run7.stderr || "").slice(0, 160) }));
     }
 
-    /* O6. ONE DOOR INTO THE COPIES (which retired M2's "nothing imports them yet"): src/book.js alone imports
-       src/ob/, and only its orderbook.js, so the order book reaches the Desk through the Book's class and through nothing else of src/ */
+    /* O6. ONE DOOR INTO THE COPIES (which retired M2's "nothing imports them yet"): src/book.js alone imports the order book, and only its
+       orderbook.js, so it reaches the Desk through the Book's class and through nothing else of src/. The marks and the words a live statement is
+       drawn with are src/stmt-live.js's, and nothing else of the copies is (docs/plan-statement-on-read.md) */
     {
       const users = jsIn(join(REPO, "src")).filter((n) => /["']\.\/ob\//.test(readFileSync(join(REPO, "src", n), "utf8")));
-      const named = users.includes("book.js") ? [...readFileSync(join(REPO, "src", "book.js"), "utf8").matchAll(/["'](\.\/ob\/[^"']+)["']/g)].map((m) => m[1]) : [];
-      ok(J(users) === J(["book.js"]) && J(named) === J(["./ob/orderbook.js"]),
-        "One Object M3 O6: only src/book.js imports src/ob/, and only ./ob/orderbook.js: " + J({ users, named }));
+      const named = Object.fromEntries(users.map((n) => [n, [...readFileSync(join(REPO, "src", n), "utf8").matchAll(/["'](\.\/ob\/[^"']+)["']/g)].map((m) => m[1])]));
+      ok(J(named) === J({ "book.js": ["./ob/orderbook.js"], "stmt-live.js": ["./ob/marks.js", "./ob/words.js"] }),
+        "One Object M3 O6: src/book.js alone imports the order book from src/ob/, and src/stmt-live.js the marks and the words: " + J(named));
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
