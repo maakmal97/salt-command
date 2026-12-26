@@ -170,6 +170,15 @@ keep theirs; one list with filters; History newest first; nothing opens by itsel
   64 mutation needles re-aimed, each dated and proved red. Every section was run on its own (a throw ends its own process only) before the
   full split suite, which hides what follows a throw.
 
+## 27 Dec 2026: every password has the eye
+
+His word: "Everywhere where password is used on Ambient". The door's password, Salt Admin's password for names and places, the Desk's
+passphrase and its write key each stand in Ambient's `amb-peek` (0.7.83): an eye at the end of the box, which ambient.js turns, and which never takes
+the focus, so the phone's keyboard stays up. No control of ours shows or hides one. A field that is emptied, used or left is hidden again:
+`eyeShut(field)` in `stmt/page.js`, for Salt Admin too; the Desk draws its boxes afresh. Its label is tied by `for`, never round it, and an error is
+marked on `.closest('.amb-field')`, since the box's parent is now the eye's. `test/password-eye.mutations.json` holds the door's section red on a box with
+no eye.
+
 ## Traps in the layer
 
 - The product hues, `PRODUCTS.accent`, sit inside the generated BOOK block: edit `ledger/book.json`,

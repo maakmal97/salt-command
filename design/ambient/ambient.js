@@ -38,7 +38,8 @@
  *                           thread first, and fires amb:line (bubbles; detail.open), so an app that draws its lines again can open
  *                           the same line; Escape shuts an open line, before the sheet it stands in, and gives the focus back to
  *                           its words. One line of a thread is open at a time. A voice note's bar (.amb-msg__voice-bar[aria-controls],
- *                           0.7.73) opens its line's acts the same way; the circle beside it that plays it is the app's
+ *                           0.7.73) opens its line's acts the same way; the circle beside it that plays it is the app's. So does the
+ *                           button last in words that hold a link (.amb-msg__open[aria-controls], 0.7.81); the links are the browser's own
  *   .amb-menu-at            a control and the menu it opens, 0.7.68: a tap or a click on the button that names the menu (aria-controls)
  *                           turns its aria-expanded and the menu's hidden, under the button or over it where the room under is short
  *                           (data-amb-up), toward the start where it would leave the screen (data-amb-flip); an act or a choice in it
@@ -242,7 +243,7 @@
     if ((el = t.closest(".amb-menu-at > [aria-controls]"))) { menuTurn(el); return; }
     if ((el = t.closest(".amb-menu-at > .amb-menu .amb-menu__item"))) { var mbox = el.closest(".amb-menu-at"); menuShut(mbox, mbox.contains(document.activeElement)); }
     if ((el = t.closest(".amb-msg [data-amb-to]")) && msgTo(el)) return;
-    if ((el = t.closest(".amb-msg__text[aria-controls], .amb-msg__voice-bar[aria-controls]"))) { msgActs(el); return; }
+    if ((el = t.closest(MSG_WORDS))) { msgActs(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
       openSheet(document.getElementById(el.getAttribute("data-amb-open")));
@@ -270,6 +271,7 @@
       to.scrollIntoView();
       return;
     }
+    if ((el = t.closest(".amb-peek__eye"))) { peek(el); return; }
     if ((el = t.closest(".amb-date__step, .amb-date__today"))) {
       var dbox = el.closest(".amb-date"), dfield = dbox && dbox.querySelector("input[type=date]");
       if (dfield && !dfield.disabled && !dfield.readOnly) dayTo(dfield, el.classList.contains("amb-date__today") ? null : (parseInt(el.getAttribute("data-amb-day"), 10) < 0 ? -1 : 1));
@@ -745,7 +747,9 @@
   /* ---- a line of a thread that opens its acts (0.7.60): its words are a button naming the acts under it. One line of a
      thread is open at a time; the app keeps which by amb:line, since it draws its lines again as they change ---- */
   /* 0.7.73: a voice note's bar (its length, beside the circle that plays it) opens its line's acts as a line's words do */
-  var MSG_OPEN = '.amb-msg__text[aria-controls][aria-expanded="true"], .amb-msg__voice-bar[aria-controls][aria-expanded="true"]';
+  /* 0.7.81: a line whose words hold a link keeps them a paragraph, and a button last in it (.amb-msg__open) opens the acts the same way */
+  var MSG_WORDS = ".amb-msg__text[aria-controls], .amb-msg__voice-bar[aria-controls], .amb-msg__open[aria-controls]";
+  var MSG_OPEN = MSG_WORDS.replace(/\[aria-controls\]/g, '[aria-controls][aria-expanded="true"]');
   function msgActs(btn, open) {
     var acts = document.getElementById(btn.getAttribute("aria-controls"));
     if (!acts) return;
@@ -963,7 +967,7 @@
   function msgTo(el) {
     var to = document.getElementById(el.getAttribute("data-amb-to") || ""), from = el.closest(".amb-msg"), th = from && from.closest(".amb-thread");
     if (!to || to === from || !to.classList.contains("amb-msg") || !th || to.closest(".amb-thread") !== th || !to.getClientRects().length) return false;
-    var open = from.querySelector(MSG_OPEN), words = to.querySelector("button.amb-msg__text, button.amb-msg__voice-bar");
+    var open = from.querySelector(MSG_OPEN), words = to.querySelector("button.amb-msg__text, button.amb-msg__voice-bar, button.amb-msg__open");
     if (open) msgActs(open, false);
     if (words) words.focus({ preventScroll: true });
     else { to.setAttribute("tabindex", "-1"); to.focus({ preventScroll: true }); }
@@ -1243,6 +1247,19 @@
     field.dispatchEvent(new Event("change", { bubbles: true }));
     field.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: field.value } }));
     say(field.hasAttribute("data-amb-unit") && field.getAttribute("aria-valuetext") || field.value);
+  }
+  /* a secret shown or hidden (.amb-peek). The press never takes the focus (a mousedown's default would), so the keyboard a phone has
+     up stays up; a field that has the focus keeps its caret where it was, and one that has not is not given it. */
+  document.addEventListener("mousedown", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".amb-peek__eye")) e.preventDefault();
+  });
+  function peek(eye) {
+    var box = eye.closest(".amb-peek"), f = box && box.querySelector("input");
+    if (!f || f.disabled) return;
+    var on = f.type === "password", at = document.activeElement === f, a = f.selectionStart, b = f.selectionEnd;
+    f.type = on ? "text" : "password";
+    eye.setAttribute("aria-pressed", on ? "true" : "false");
+    if (at) { if (document.activeElement !== f) f.focus(); try { f.setSelectionRange(a, b); } catch (err) { /* the caret goes where the browser puts it */ } }
   }
   /* a date field's day: by (-1 or 1) days from its own day, or from today where it has none; today itself when by is null.
      Today is the device's own day, never UTC's, and a day is counted on the calendar, so a clock change never skips one. */

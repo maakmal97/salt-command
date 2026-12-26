@@ -2783,7 +2783,7 @@ export const OWNER_JS = `
   function vaultShut(quiet){
     bioLetGo(quiet);   /* a face or fingerprint being saved ends with the Sheet, and the password it held goes with it, unless a lock comes while the passkey is asked (bioLetGo) */
     if(!vaultSheetEl||vaultSheetEl.hidden) return;
-    sheetDown(vaultSheetEl); vaultPass.value=''; vaultSay.textContent='';
+    sheetDown(vaultSheetEl); vaultPass.value=''; vaultSay.textContent=''; eyeShut(vaultPass);
     if(!quiet){ try{ if(vaultBack&&vaultBack.isConnected&&vaultBack.focus) vaultBack.focus({preventScroll:true}); }catch(x){} }
   }
   /* every Unlock asks face or fingerprint first where this phone has saved it, from the same tap (a browser asks the passkey only inside a tap); turned down,
@@ -2795,7 +2795,7 @@ export const OWNER_JS = `
     if(bioMoved){ bioMoved=false; vaultSay.textContent=BIO_LINES.moved; }   /* a phone whose own names passkey was forgotten as the page opened is told why, once */
   }
   function vaultSheetUp(opener){
-    vaultBack=opener||document.activeElement; vaultSay.textContent=''; vaultPass.value='';
+    vaultBack=opener||document.activeElement; vaultSay.textContent=''; vaultPass.value=''; eyeShut(vaultPass);
     if(!vaultSheetEl.hidden) sheetDown(vaultSheetEl);   /* up already, with a Sheet that opened late over it (the points read), it is put down first, so it comes up on top and takes the tap */
     bioDraw(); sheetUp(vaultSheetEl);
     try{ vaultPass.focus({preventScroll:true}); }catch(x){}
@@ -2834,7 +2834,7 @@ export const OWNER_JS = `
   }
   async function vaultSubmit(){
     if(vaultBusy) return;
-    var secret=vaultPass.value, saving=bioMode==='setup'; vaultPass.value='';
+    var secret=vaultPass.value, saving=bioMode==='setup'; vaultPass.value=''; eyeShut(vaultPass);
     if(!secret){ vaultSay.textContent='Enter the password for names and places.'; return; }
     vaultBusy=true; vaultGo.disabled=true; vaultSay.textContent='Opening names, places and slips.';
     try{

@@ -3905,6 +3905,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `unsent.open` | The banner over every place, while an entry waits unconfirmed on this phone | Opens the form of the oldest such entry in the forms' sheet, its Unsent entry section above the form; with entries for more than one home it goes to Needs you, where each has its own card. |
 | `vault.bio` | The one unlock's Sheet | Use face or fingerprint: asks the owner's admin account's Counter passkey and opens the vault on the password it unseals; while turning it on, Save face or fingerprint seals the password under it. |
 | `vault.cancel` | The one unlock's Sheet | Closes it and sends nothing; whatever was typed is cleared. |
+| `vault.show` | The one unlock's Sheet, in the password's box | The eye: shows what was typed, and hides it again. Sends nothing; the Sheet hides it as it closes. |
 | `vault.close` | Same Sheet | Closes it, as Not now does. |
 | `vault.lock` | Shop, This device, Names and places, once open; a claim card's slip, once drawn (key: the username and claim id) | Locks the one unlock: every key, name, place and slip picture is let go. |
 | `vault.open` | The one unlock's Sheet | Opens the names, the places and the slip key together on the password typed. |

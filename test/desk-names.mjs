@@ -33,6 +33,11 @@ export async function run({ ok }) {
     const pass = d.getElementById("vrpass");
     ok(!!pass && pass.type === "password" && pass.classList.contains("amb-input") && !!d.querySelector('#idPanel label[for="vrpass"]') && !!d.getElementById("vrgo"),
       "N2.1 locked, the drawer asks for the passphrase in Ambient's labelled field, with Show names");
+    const eye = pass.nextElementSibling;
+    pass.value = "0000"; eye.click(); const seen = [pass.type, eye.getAttribute("aria-pressed")]; eye.click();
+    ok(eye.matches("button.amb-peek__eye[type=button]") && eye.getAttribute("aria-label") === "Show the passphrase" && J(seen) === J(["text", "true"]) && pass.type === "password" && eye.getAttribute("aria-pressed") === "false",
+      "N2.3 an eye in the box shows the passphrase and hides it again: " + J(seen));
+    pass.value = "";
     ok(people.length > 0 && people.every((r) => /••••••/.test(r.textContent)), "N2.2 and every person's row is masked: " + people.length);
     w.eval("idOpen=false;renderReveal();");
     /* N3 */
@@ -55,14 +60,14 @@ export async function run({ ok }) {
     await p;
     /* N5 */
     const fields = [];
-    w.prompt = (q) => { const f = d.getElementById("deskAskIn"); fields.push(f && f.type); return "k-123"; };
+    w.prompt = (q) => { const f = d.getElementById("deskAskIn"), e = f && f.nextElementSibling; fields.push(f && f.type); if (e) { e.click(); fields.push(e.getAttribute("aria-label"), f.type); } return "k-123"; };
     let typed = null, kept = "?";
     const pp = w.eval("deskAsk('This desk needs its write key.',{field:'Write key',secret:true})");
     const f0 = d.getElementById("deskAskIn");
     typed = await pp; kept = f0 ? f0.value : "?";
     w.prompt = () => null;
     const none = await w.eval("deskAsk('This desk needs its write key.',{field:'Write key',secret:true})");
-    ok(typed === "k-123" && fields[0] === "password" && kept === "" && none === null && !d.querySelector(".deskask"),
-      "N5 a secret is a password field, answered with what was typed, emptied as it answers; Cancel answers null: " + J([typed, fields, kept, none]));
+    ok(typed === "k-123" && J(fields) === J(["password", "Show the write key", "text"]) && kept === "" && none === null && !d.querySelector(".deskask"),
+      "N5 a secret is a password field with an eye that shows it, answered with what was typed, emptied as it answers; Cancel answers null: " + J([typed, fields, kept, none]));
   } finally { w.close(); }
 }

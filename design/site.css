@@ -375,10 +375,8 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
   #acct > #thisDevice { grid-column: 2; grid-row: 1 / span 3; }
   #acct > .acct__main { align-self: start; }
 }
-/* the door: one form in the stack; the password's Show stands beside its field, the field's own hint under both */
+/* the door: one form in the stack */
 #doorBox, #doorBox .amb-form { max-width: 28rem; width: 100%; margin-inline: auto; }
-#doorBox .pwrow { display: flex; align-items: end; gap: var(--amb-space-3); }
-#doorBox .pwrow > .amb-field { flex: 1 1 auto; min-width: 0; }
 #gate .msg, .amb-sheet .msg, .keeppage .msg { margin: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
 #gate .msg:empty, .amb-sheet .msg:empty, .keeppage .msg:empty { display: none; }
 #gate .amb-field__hint { margin: 0; }

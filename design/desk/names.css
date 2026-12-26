@@ -8,7 +8,7 @@
 .desk .names .idnote { font-size: var(--amb-text-footnote); }
 /* the passphrase and its action on one line, the field taking the room */
 .desk .idacts { display: flex; align-items: center; gap: var(--amb-space-2); flex-wrap: wrap; }
-.desk .idacts > .amb-input { flex: 1 1 10rem; min-width: 0; }
+.desk .idacts > .amb-peek { flex: 1 1 10rem; min-width: 0; }
 /* a question's words keep their own line breaks */
 .desk .deskask .amb-sheet__body > p { white-space: pre-line; }
 .desk .deskask .idacts { justify-content: flex-end; margin-top: var(--amb-space-3); }

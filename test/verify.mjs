@@ -25984,12 +25984,24 @@ await (async () => {
       "and beneath Sign in: Lost your password or your link? Ask us for a new sign-in link");
 
     /* Show */
-    const pw = D.getElementById("pw"), show = D.getElementById("pwShow");
+    const pw = D.getElementById("pw"), show = D.getElementById("pwShow"), first = show.getAttribute("aria-pressed");
     show.click();
-    const shown = [pw.type, show.getAttribute("aria-pressed"), show.textContent];
+    const shown = [pw.type, show.getAttribute("aria-pressed"), show.getAttribute("aria-label")];
     show.click();
-    ok(JSON.stringify(shown) === '["text","true","Hide"]' && pw.type === "password" && show.getAttribute("aria-pressed") === "false" && show.textContent === "Show",
-      "Show unmasks the password and says so; Hide masks it again: " + JSON.stringify(shown));
+    ok(first === "false" && JSON.stringify(shown) === '["text","true","Show the password"]' && pw.type === "password" && show.getAttribute("aria-pressed") === "false" && show.getAttribute("aria-label") === "Show the password",
+      "the eye shows the password and says so; a second tap hides it again: " + JSON.stringify(shown));
+    /* 27 Dec 2026, his word: the eye stands in the box and a press on it never takes the focus, so the phone's keyboard stays up */
+    pw.value = "typed so far"; pw.focus(); pw.setSelectionRange(5, 5);
+    const press = new D.defaultView.MouseEvent("mousedown", { bubbles: true, cancelable: true }); show.dispatchEvent(press); show.click();
+    ok(press.defaultPrevented && D.activeElement === pw && pw.selectionStart === 5 && show.parentElement === pw.parentElement && show.parentElement.classList.contains("amb-peek") && show.textContent === ""
+      && pw.labels.length === 1 && pw.labels[0].textContent === "Password", "the eye is in the password's own box, and a tap on it leaves the box in focus and its caret where it was: " + JSON.stringify([press.defaultPrevented, D.activeElement && D.activeElement.id, pw.selectionStart]));
+    show.click(); pw.value = "";
+
+    /* 27 Dec 2026, his word: every box a password is typed in has the eye, on the Counter, on Salt Admin and on the Desk */
+    const bare = ["stmt/page.js", "stmt/owner.js", "stmt/staff.js", "master/salt_command.html"].flatMap((f) => { const t = readFileSync((f.startsWith("master") && process.env.SALT_MASTER) || resolve(REPO, f), "utf8");
+      return [...t.matchAll(/<input[^>]*type="(?:password"|[$][{]opt[.]secret)/g)].map((m) => ({ f, eye: /amb-peek">(?:':''[}])?$/.test(t.slice(0, m.index)) && /amb-peek__eye/.test(t.slice(m.index, m.index + 700)) }))
+        .concat([...t.matchAll(/[.]type *= *['"]password/g)].filter((m) => !/^function eyeShut/.test(t.slice(t.lastIndexOf("function", m.index), m.index))).map(() => ({ f, eye: false }))); });
+    ok(bare.length === 4 && bare.every((x) => x.eye), "every password box, the door, the names, the Desk's drawer and its write key, has the eye: " + JSON.stringify(bare));
 
     /* the alphabet, on the device */
     const typo = pw37.replace(/[a-z]/, "o");
