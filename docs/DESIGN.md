@@ -31,6 +31,9 @@ The plan is `docs/desk-phone/plan.md`, with what was built under each place; wha
 - **Under 960px a part is drawn by `phoneBuilders[part]`** and from 960px by the laptop's `builders[part]`
   (`renderPart`). A phone's builder reads the figures the laptop's reads and prices nothing. The width is the shell's (`deskPhone()`), and a
   turned phone or a resized window draws the part again.
+- **From 960px a part is tidied after its builder has drawn it** (`deskTidy`, `design/desk/laptop.css`; D1, 26 Dec 2026): the books on one row, a tile's word
+  plain unless something is lost, what is studied folded, a long table eight rows and a pill, Today in two columns. No figure leaves a page
+  (`test/desk-laptop.mjs`), and the phone never comes there.
 - **The laptop's builders are not touched.** `test/desk-phone-today.mjs` T6.2 holds Today to the letter; each place's own test holds it the same way; before a version ships, every part is also
   compared picture by picture with the page before it, at 1180, 1440 and 1920.
 - **One sheet, `#phSheet`.** A row names what fills it in `data-ph` (`act:<key>`, `noticed`) and opens it with `data-amb-open`; `PH[name]` returns

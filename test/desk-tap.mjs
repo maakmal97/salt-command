@@ -192,6 +192,7 @@ async function late({ ok, openMaster, file }) {
 /* T8: the builders' own code, read whole. A global that something writes after the load and a builder reads must be one a tap can see has moved */
 const DERIVED = "worked out again from the book, or the draw's own scratch: it moves only when something in the key has", OPEN = "what the reader opened, already so in the page as it stands", SHELL = "the shell's own, drawn outside the places";
 const NAMED = {
+    wideOpen: "which folds and long tables he opened from 960px: the kept page holds them open in its own markup, and no figure reads it",
   AREA_SHAPES: DERIVED, CHART_KEEP: DERIVED, CHART_SEATED: DERIVED, DRAW_BLK: DERIVED, LATE: DERIVED, LATE_GEN: DERIVED, LED_FIT: "the Ledger's column widths, measured on its own markup", PLACE_KEPT: DERIVED, PRICE_TIERS: DERIVED,
   RENDER_MEMO: DERIVED, SESSION_MEMO: DERIVED, TASK_MEMO: DERIVED, TOK: DERIVED, WARM_T: DERIVED, _wavgMemo: DERIVED, ledShown: DERIVED, tdRemind: DERIVED, tdRowN: DERIVED,
   ccParetoObj: DERIVED, ccScatterObj: DERIVED, fwdCashObj: DERIVED, fwdStockObj: DERIVED, lgTimeObj: DERIVED, nwPartnerObj: DERIVED, tdCoverObj: DERIVED, tdKindObj: DERIVED,

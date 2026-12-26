@@ -5433,6 +5433,37 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .desk :is(.phspan, .phmap) .viewsw > button { flex: 1 1 0; white-space: normal; }
 }
 /* ==== END DESIGN desk phone ==== */
+/* ==== DESIGN desk laptop: generated from design/desk/laptop.css by tools/designsync.mjs. Edit the file, never this block. ==== */
+/* design/desk/laptop.css: THE DESK'S LAYER OVER AMBIENT, FROM 960PX (docs/POLISH.md, D1). Every rule stands in one container query from
+   960px, so nothing here reaches the phone. The page's own markup is tidied by deskTidy in the master. Tokens only, no colour named. */
+@container amb (min-width: 960px) {
+  /* the books are one row: a book's chip is its dot and its name, with no box of its own inside the option */
+  .desk .prodsw { flex-wrap: nowrap; gap: 0; }
+  .desk .prodsw > .amb-segment__opt { flex: 0 1 auto; white-space: nowrap; padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
+  .desk .prodsw > .amb-segment__opt > .amb-chip { padding-inline: 0; background: none; border-color: transparent; color: inherit; font-size: inherit; }
+  /* a tile's word is plain ink; the loss tone alone is kept, and only where there is something in it (deskTidy) */
+  .desk .amb-tile > .amb-tile__delta { font-weight: 400; }
+  .desk .amb-tile:not(.r) > .amb-tile__delta, .desk .kpi.calm > .amb-tile__delta { color: var(--amb-ink-2); }
+  .desk .kpi:is(.g, .gold) > .amb-tile__figure { color: var(--amb-ink); }
+  /* a size on the board is two lines: its prices, then what stands under each on one line */
+  .desk .pxboard td > .amb-table__sub { display: inline; }
+  .desk .pxboard td > .amb-table__sub + .amb-table__sub::before { content: "\00A0\00B7\00A0"; }
+  .desk .pxboard td > .amb-table__sub:first-of-type { margin-inline-start: var(--amb-space-2); }
+  .desk .pxboard td { white-space: nowrap; }
+}
+/* under 1340px the pressed book alone shows its figure; the others keep theirs for a reader */
+@container amb (min-width: 960px) and (max-width: 1339.98px) {
+  .desk .prodsw > [aria-pressed="false"] > .pv { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container amb (min-width: 960px) and (max-width: 1079.98px) {
+  .desk .prodsw > .amb-segment__opt { padding-inline: var(--amb-space-2); }
+  .desk .prodsw > .amb-segment__opt, .desk .prodsw > .amb-segment__opt > .amb-chip { gap: var(--amb-space-1); }
+}
+/* what is due now stands beside the week and the watch */
+@container amb (min-width: 1080px) {
+  .desk .tdcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--amb-space-6); align-items: start; }
+}
+/* ==== END DESIGN desk laptop ==== */
 </style>
 </head>
 <body class="amb">
@@ -27652,6 +27683,34 @@ function stripMethod(el){
     blocks.forEach(b=>{if(b!==keep&&!b.classList.contains('insight')&&b.parentNode)b.parentNode.removeChild(b);});
   });
 }
+/* FROM 960PX A PAGE IS TIDIED AFTER ITS BUILDER HAS DRAWN IT (docs/POLISH.md, D1): the builders are as they were, the phone never comes here, and no
+   figure leaves the page. What he studies rather than acts on is a fold, a long table shows its first rows and a pill for the rest, and what he opened
+   stays open through a redraw (wideOpen). The look of it is design/desk/laptop.css. */
+const wideOpen=new Set(),WIDE_FOLDS='#mkCard,#mkReading,#mkScore,#pbCard',WIDE_ROWS=8;
+function wideFold(tab,head,body){const k=tab+'|'+PROD+'|'+head.firstChild.textContent.trim(),q=head.querySelector('.sub'),d=document.createElement('details');
+  d.className='obsec amb-disclose amb-disclose--fold';d.open=wideOpen.has(k);d.dataset.wide=k;
+  d.innerHTML='<summary class="amb-disclose__head"><h3 class="amb-disclose__title"></h3> <span class="amb-disclose__line q"></span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>';
+  if(q){d.querySelector('.q').innerHTML=q.innerHTML;q.remove();}
+  d.querySelector('h3').textContent=head.textContent.trim();
+  head.replaceWith(d);body.forEach(n=>d.appendChild(n));
+  d.addEventListener('toggle',()=>{if(d.open)wideOpen.add(k);else wideOpen.delete(k);});return d;}
+function deskTidy(tab,el){
+  /* a tile in the loss tone with nothing lost in it ("none owed back") is plain */
+  el.querySelectorAll('.kpi.r').forEach(k=>{const n=k.querySelector('.amb-tile__delta');if(n&&/^(no|none|nothing|every lot|all lots)\b/i.test(n.textContent.trim()))k.classList.add('calm');});
+  el.querySelectorAll('.prodsw > [aria-pressed="false"] > .pv').forEach(v=>{const w=v.textContent;if(/ on hand$/.test(w)){v.parentNode.setAttribute('aria-label',v.previousElementSibling.textContent.trim()+', '+w);v.textContent=w.replace(/( unit)? on hand$/,'');}});
+  /* the pressed book is named by the row above, so its heading is a reader's alone unless it says more */
+  el.querySelectorAll('.prodsw + .prodblock > .prodhd').forEach(h=>{if(!h.querySelector('.amb-section__note'))h.classList.add('sr-only');});
+  if(tab==='today'){const h=[...el.querySelectorAll(':scope > .sevh')];
+    if(h.length>1){const g=document.createElement('div'),end=h.map(x=>[x].concat(x.nextElementSibling&&x.nextElementSibling.matches('.acts')?[x.nextElementSibling]:[]));
+      g.className='tdcols';h[0].before(g);[end.slice(0,1),end.slice(1)].forEach(c=>{const s=document.createElement('div');c.flat().forEach(n=>s.appendChild(n));g.appendChild(s);});}}
+  el.querySelectorAll(WIDE_FOLDS).forEach(c=>{const h=c.querySelector(':scope > .cardh');if(h)wideFold(tab,h,[...c.childNodes].filter(n=>n!==h));});
+  /* the working behind the board: from its heading to the next card or fold */
+  el.querySelectorAll('.pane .cardh.dmt3, .amb-pane > .cardh.dmt3').forEach(h=>{const b=[];for(let n=h.nextSibling;n&&!(n.nodeType===1&&n.matches('.cardh,.card,details'));n=n.nextSibling)b.push(n);if(b.some(n=>n.nodeType===1&&n.querySelector('table')))wideFold(tab,h,b);});
+  if(tab!=='ledger')el.querySelectorAll('table.amb-table:not(.pxboard):not(.fintab),table.amb-table:has(tr[data-c])').forEach((x,i)=>{const b=x.tBodies[0],r=b?[...b.rows]:[];if(r.length<=WIDE_ROWS+2)return;
+    const k=tab+'|'+PROD+'|t'+i,rest=r.slice(WIDE_ROWS),p=document.createElement('button');p.type='button';p.className='amb-pill amb-pill--sm amb-pill--quiet dfull dmt2';p.dataset.more='';
+    const put=()=>{const on=wideOpen.has(k);rest.forEach(y=>{y.hidden=!on;});p.setAttribute('aria-expanded',String(on));p.textContent=on?'Show the first '+WIDE_ROWS+' only':'Show the other '+rest.length;};
+    p.addEventListener('click',()=>{if(wideOpen.has(k))wideOpen.delete(k);else wideOpen.add(k);put();});put();(x.closest('.tblw')||x).after(p);});
+}
 function renderPart(tab,el,late){
   el.innerHTML=(deskPhone()&&phoneBuilders[tab]||builders[tab])();
   /* D10: where the parts strip already names this part, its h1 says it to a screen reader alone, so the pill and a
@@ -27659,6 +27718,7 @@ function renderPart(tab,el,late){
   const pill=el.parentNode&&el.parentNode.querySelector(`.dparts .dpart[data-s="${tab}"]`),h1=el.querySelector('h1');
   if(pill&&h1&&h1.textContent.trim().toLowerCase()===pill.textContent.trim().toLowerCase())h1.classList.add('sr-only');
   stripMethod(el);
+  if(!deskPhone())deskTidy(tab,el);
   wireSwitchers(el);
   /* AND THE OUTER CATCH WAS EMPTY TOO, WHICH IS THE WORSE OF THE PAIR. This one wraps the
      WHOLE draw pass for a part, so a throw before the first chart lost every chart on the tab

@@ -18,17 +18,17 @@ State: **live** (version, pull request), **built** (on a branch, not landed), **
 | A6 | Laptop: the list fills the width until something is opened; nothing opens by itself | Live, v3.1.0 |
 | A7 | Two columns on an upright tablet; a full row on the first screen of a phone held sideways | Live, v3.1.0; Accounts, Messages and Vendors sideways v3.1.1 |
 
-## Salt Counter (branch `claude/polish-counter`)
+## Salt Counter (his yes, 26 Dec 2026)
 
 | Item | What | State |
 |---|---|---|
-| C1 | One bar at Home's foot, where Pay and the order bar were two | Built, waits on his yes to go live |
-| C2 | Open said once; the username not repeated on every place | Built, waits on his yes to go live |
-| C3 | Shop: compact cards led by price, the delivery note one line | Built, waits on his yes to go live |
-| C4 | Orders leads with what is owed | Built, waits on his yes to go live |
-| C5 | Pay sheet: the amount said once, every block on one edge; New order's labels and chips spaced | Built, waits on his yes to go live |
-| C6 | Account: balance, messages and help before this device | Built, waits on his yes to go live |
-| C7 | Tablet and laptop: Orders' right side, even Shop cards, Home on its title's edge | Built, waits on his yes to go live |
+| C1 | One bar at Home's foot, where Pay and the order bar were two | Live, v3.2.0 |
+| C2 | Open said once; the username not repeated on every place | Live, v3.2.0 |
+| C3 | Shop: compact cards led by price, the delivery note one line | Live, v3.2.0 |
+| C4 | Orders leads with what is owed | Live, v3.2.0 |
+| C5 | Pay sheet: the amount said once, every block on one edge; New order's labels and chips spaced | Live, v3.2.0 |
+| C6 | Account: balance, messages and help before this device | Live, v3.2.0 |
+| C7 | Tablet and laptop: Orders' right side, even Shop cards, Home on its title's edge | Live, v3.2.0 |
 
 C6 reverses the order of 11 Oct 2026 (Account leads with this device).
 
@@ -42,11 +42,11 @@ C6 reverses the order of 11 Oct 2026 (Account leads with this device).
 | Q4 | Manage is one list of switches, Save close to them | **Live**, v2.1.0, qr-command #27 and #28; now v2.1.1 (#29) |
 | Q5 | Laptop: the empty right side improved, no account featured | **Live**, v2.1.0, qr-command #27 and #28; now v2.1.1 (#29) |
 
-## Salt Desk from 960px
+## Salt Desk from 960px (his yes, 26 Dec 2026)
 
 | Item | What | State |
 |---|---|---|
-| D1 | Fewer coloured tiles, one row of book filters, shorter pages; every figure still reachable and the phone unchanged | To do |
+| D1 | Fewer coloured tiles, one row of book filters, shorter pages; every figure still reachable and the phone unchanged | Live, v3.2.0 |
 
 ## Not run in this container
 
