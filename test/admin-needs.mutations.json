@@ -795,7 +795,7 @@
  {
   "name": "the headline is the hero's line again (the place head)",
   "file": "stmt/page.js",
-  "find": "const aLead = (id, parts) => '<p class=\"amb-lead\" id=\"'",
-  "replace": "const aLead = (id, parts) => '<p class=\"amb-hero__sub\" id=\"'"
+  "find": "const aLede = (id) => '<div class=\"amb-lede\" id=\"'",
+  "replace": "const aLede = (id) => '<div class=\"amb-hero__sub\" id=\"'"
  }
 ]
