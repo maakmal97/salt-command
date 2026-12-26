@@ -1,0 +1,164 @@
+[
+ {
+  "name": "Accept refuses every taken offer, the fault",
+  "file": "src/orders.js",
+  "find": "  if (!stuck && o.price && o.status === \"placed\"",
+  "replace": "  if (o.price && o.status === \"placed\""
+ },
+ {
+  "name": "a yes still waiting refuses the Accept",
+  "file": "src/orders.js",
+  "find": "  if (live && !(stuck && noRowYet(live))) return",
+  "replace": "  if (live) return"
+ },
+ {
+  "name": "the card reads a taken order at its placed terms",
+  "file": "src/orders.js",
+  "find": ": stuck ? await stuckTerms(env, o, kept, body, at, undefined) :",
+  "replace": ":"
+ },
+ {
+  "name": "Accept books a taken order at its placed terms",
+  "file": "src/orders.js",
+  "find": ": stuck ? await stuckTerms(env, o, live, body, at, mirror) :",
+  "replace": ":"
+ },
+ {
+  "name": "a raise they took is asked of them again",
+  "file": "src/orders.js",
+  "find": "  if (!again && !stuck && needsYes(o, {",
+  "replace": "  if (!again && needsYes(o, {"
+ },
+ {
+  "name": "Accept reserves a taken order, which the order book refuses",
+  "file": "src/orders.js",
+  "find": "  if (o.status === \"placed\" && !stuck) {",
+  "replace": "  if (o.status === \"placed\") {"
+ },
+ {
+  "name": "a row he rejected leaves the order stuck",
+  "file": "src/orders.js",
+  "find": "[\"waiting\", \"rejected\"].includes(o.sync.state)",
+  "replace": "[\"waiting\"].includes(o.sync.state)"
+ },
+ {
+  "name": "a take just made is Accept's at once",
+  "file": "src/orders.js",
+  "find": "at.getTime() - Date.parse(o.price.takenAt) > TAKE_MS);",
+  "replace": "true);"
+ },
+ {
+  "name": "a row waiting under Approve is agreed a second time",
+  "file": "src/orders.js",
+  "find": "const noRowYet = (live) => !live || (isOfferPre(live) && live.status === \"waiting\" && !live.entry);",
+  "replace": "const noRowYet = () => true;"
+ },
+ {
+  "name": "other goods are taken for theirs",
+  "file": "src/orders.js",
+  "find": "  if (off(b.total, +offer.total) || ",
+  "replace": "  if ("
+ },
+ {
+  "name": "another size is taken for theirs",
+  "file": "src/orders.js",
+  "find": " || off(b.qty, +order.qty)",
+  "replace": ""
+ },
+ {
+  "name": "another charge is taken for theirs",
+  "file": "src/orders.js",
+  "find": " || off(b.delivery, delivery)",
+  "replace": ""
+ },
+ {
+  "name": "another way is taken for theirs",
+  "file": "src/orders.js",
+  "find": " || (b.mode !== undefined && b.mode !== order.mode)",
+  "replace": ""
+ },
+ {
+  "name": "Offer says a row is drafted when none is",
+  "file": "src/orders.js",
+  "find": "  if (tookOffer(o) && takeStuck(o, await livePre(db, id, \"ack\"), at)) return { ok: false, status: 409, error: TAKE_STUCK };\n",
+  "replace": ""
+ },
+ {
+  "name": "Withdraw says a row is drafted when none is",
+  "file": "src/orders.js",
+  "find": "fresh: true, error: TAKE_STUCK };",
+  "replace": "fresh: true, error: SAID_YES };"
+ },
+ {
+  "name": "their delivery charge is dropped",
+  "file": "src/orders.js",
+  "find": "delivery = typeof offer.delivery === \"number\" ? offer.delivery : (mine && +shown.offer.delivery) || 0;",
+  "replace": "delivery = 0;"
+ },
+ {
+  "name": "their price on the row is what they placed at another size",
+  "file": "src/orders.js",
+  "find": "shown.listed !== undefined ? shown.listed : resized ?",
+  "replace": "false ? shown.listed : false ?"
+ },
+ {
+  "name": "the reason kept with his offer is not read",
+  "file": "src/orders.js",
+  "find": "why: mine ? shownWhy(shown) : null };",
+  "replace": "why: null };"
+ },
+ {
+  "name": "the preview says it needs their yes",
+  "file": "src/orders.js",
+  "find": "Object.assign(p, { taken: true, needsYes: false, winBack: null });",
+  "replace": "Object.assign(p, { taken: true });"
+ },
+ {
+  "name": "the page never offers a stuck order",
+  "file": "stmt/owner.js",
+  "find": "    return !!(order.sync&&(order.sync.state==='waiting'||order.sync.state==='rejected'))||Date.now()-Date.parse(p.takenAt)>120000;",
+  "replace": "    return false;"
+ },
+ {
+  "name": "the page offers one whose row waits under Approve",
+  "file": "stmt/owner.js",
+  "find": "d.status==='pending'&&d.entry&&d.entry.orderId===order.id; })) return false;\n    return !!",
+  "replace": "false; })) return false;\n    return !!"
+ },
+ {
+  "name": "the page offers one just taken",
+  "file": "stmt/owner.js",
+  "find": "Date.now()-Date.parse(p.takenAt)>120000;",
+  "replace": "true;"
+ },
+ {
+  "name": "the goods can be changed on a taken offer",
+  "file": "stmt/owner.js",
+  "find": "        if(took) total.disabled=true;\n",
+  "replace": ""
+ },
+ {
+  "name": "the card draws the size they placed",
+  "file": "stmt/owner.js",
+  "find": "took&&typeof took.qty==='number'?took.qty:order.qty",
+  "replace": "order.qty"
+ },
+ {
+  "name": "the charge they took is not sent",
+  "file": "stmt/owner.js",
+  "find": "          if(took) return +took.delivery||0;\n",
+  "replace": ""
+ },
+ {
+  "name": "a taken offer is sent to them again",
+  "file": "stmt/owner.js",
+  "find": "yes=!took&&(askOpen",
+  "replace": "yes=(askOpen"
+ },
+ {
+  "name": "Needs you shows the list price",
+  "file": "stmt/owner.js",
+  "find": "makerTakeStuck(o)?+o.price.offer.total||0:+o.total||0",
+  "replace": "+o.total||0"
+ }
+]

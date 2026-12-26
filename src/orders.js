@@ -669,8 +669,11 @@ export async function previewOrder(env, id, body, now) {
   const ro = reasonOfAgain(again, rej, body);
   if (ro.error) return { ok: false, status: 400, error: ro.error };
   const at = now || new Date();
-  const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode } : await placedTerms(env, o, body, at, f.orders, undefined);
+  const kept = tookOffer(o) ? await livePre(env.SALT_LEDGER, id, "ack") : null, stuck = takeStuck(o, kept, at);
+  const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode }
+    : stuck ? await stuckTerms(env, o, kept, body, at, undefined) : await placedTerms(env, o, body, at, f.orders, undefined);
   if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };
+  if (terms.why && !ro.why) ro.why = terms.why;   /* a taken offer's own reason, kept with its yes */
   const p = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, again, listed: again ? keptListed(rej) : terms.listed }, typedOf(terms), undefined, ro.why);
   if (!p.ok) return p;
   /* on an order whose price they asked for, the digest his Offer sends back is the offer's own,
@@ -681,6 +684,7 @@ export async function previewOrder(env, id, body, now) {
     needsYes: needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }) },
     o.price && o.price.from !== "accept" ? { ask: { state: o.price.state, proposed: typeof o.price.proposed === "number" ? o.price.proposed : null } } : {});
   delete p.entry;   /* what Accept will queue is Accept's to build again; the card holds the digest */
+  if (stuck) Object.assign(p, { taken: true, needsYes: false, winBack: null });   /* they said yes to these terms: nothing is asked of them again */
   return Object.assign(p, { again, chargeChosen: again || terms.order.mode !== "deliver" || terms.delivery != null });
 }
 
@@ -697,6 +701,27 @@ const livePre = async (db, orderId, stage) => {
   try { return await db.prepare("SELECT * FROM preapproval WHERE order_id=?1 AND stage=?2 AND status IN ('waiting','differs','applied') ORDER BY at DESC").bind(orderId, stage).first(); }
   catch (e) { return null; }
 };
+/* THEY TOOK HIS OFFER AND NO ROW OF IT IS ON ITS WAY. The book refused its row (a costlier lot since the offer, a twin that day) with his yes waiting
+   and tried again every minute, or with no yes on file, or he rejected the row under Approve. Accept, Offer and Withdraw all answered that a row was
+   drafted, so Decline was the order's one way on. His Accept takes it now, at the terms they took and no others (stuckTerms), a price outside the band
+   asked with his reason as any he types is. Never while the take may still be queueing its row: only once the order says it waits, or two minutes on */
+const TAKE_MS = 120e3;
+const tookOffer = (o) => !!(o && o.status === "placed" && o.price && o.price.state === "taken" && o.price.offer);
+const noRowYet = (live) => !live || (isOfferPre(live) && live.status === "waiting" && !live.entry);
+export const takeStuck = (o, live, at) => tookOffer(o) && noRowYet(live)
+  && (!!(o.sync && ["waiting", "rejected"].includes(o.sync.state)) || at.getTime() - Date.parse(o.price.takenAt) > TAKE_MS);
+const TAKE_STUCK = "they took your offer and the book holds no row of it: Accept it at what they took, or Decline";
+async function stuckTerms(env, o, live, body, at, mirror) {
+  const offer = o.price.offer;
+  let shown = {}; try { shown = JSON.parse((live && live.shown) || "{}") || {}; } catch (e) { shown = {}; }
+  const mine = !!shown.offer && shown.offer.id === offer.id, delivery = typeof offer.delivery === "number" ? offer.delivery : (mine && +shown.offer.delivery) || 0;
+  const order = takenTerms(o, offer, delivery), b = body || {}, off = (v, x) => typeof v === "number" && Math.abs(v - x) > 0.0004;
+  if (off(b.total, +offer.total) || off(b.qty, +order.qty) || off(b.delivery, delivery) || (b.mode !== undefined && b.mode !== order.mode) || (b.slot && b.slot !== order.slot))
+    return { status: 409, error: "they took your offer of " + (+offer.total) + " at " + (+order.qty) + " unit: Accept it at that, or Decline" };
+  const resized = Math.abs(+order.qty - (+o.qty || 0)) > 0.0004;
+  const listed = mine && shown.listed !== undefined ? shown.listed : resized ? sizeCard(await (mirror ? mirror() : readBook(env.SALT_LEDGER)), o, +order.qty, at) : placedOf(o);
+  return { order, price: +offer.total, goods: +offer.total, delivery, slot: null, qty: +order.qty, mode: order.mode, listed, why: mine ? shownWhy(shown) : null };
+}
 const preById = async (db, id) => db.prepare("SELECT * FROM preapproval WHERE id=?1").bind(id).first();
 /* the book's own reason for a yes it would not book (applyPre keeps it as shown.refused), said on the order card instead of "differs" */
 export const refusedOf = (pre) => { try { const r = (JSON.parse((pre && pre.shown) || "{}") || {}).refused; return typeof r === "string" && r ? r : ""; } catch (e) { return ""; } };
@@ -774,7 +799,8 @@ export async function acceptOrder(env, id, body, by, now, mirror) {
   if (!body || typeof body.hash !== "string") return { ok: false, status: 400, error: "Accept answers a preview: send the digest the preview gave" };
   /* an order whose price they asked for is agreed only by an offer of his that they take, while the
      ask is open; after No thanks or his withdrawal it is back at its listed price and Accept is his as ever */
-  if (o.price && o.status === "placed" && ASKING.includes(o.price.state) && !acceptClosed(o, at)) return { ok: false, status: 409, error: o.price.state === "taken"
+  const stuck = tookOffer(o) && takeStuck(o, await livePre(db, id, "ack"), at);   /* taken, and no row of it on its way: his Accept is the way on */
+  if (!stuck && o.price && o.status === "placed" && ASKING.includes(o.price.state) && !acceptClosed(o, at)) return { ok: false, status: 409, error: o.price.state === "taken"
     ? "they have taken your offer: its row is drafted at it, so there is nothing to accept here"
     : o.price.from === "accept" ? "an offer is open on this order, waiting on their answer"
     : "they asked for a price on this order: send them an offer, which they take or decline" };
@@ -793,24 +819,28 @@ export async function acceptOrder(env, id, body, by, now, mirror) {
   if (live && live.status === "applied") return o.status === "placed"
     ? Object.assign({ approved: true, again: true, draft: live.draft_id }, await ackOnApproval(env, live))   /* its move failed before: again */
     : { ok: true, approved: true, again: true, draft: live.draft_id, order: o };
-  if (live) return { ok: false, status: 409, error: live.status === "differs" ? "its row differs from what you saw and waits under Approve"
+  if (live && !(stuck && noRowYet(live))) return { ok: false, status: 409, error: live.status === "differs" ? "its row differs from what you saw and waits under Approve"
     : isOfferPre(live) ? "an offer is open on this order, waiting on their answer" : "its row is being drafted: look again in a moment" };
   const rej = o.status !== "placed" && ROWED_ON_SITE.includes(o.status) ? await rejectedOf(db, id, "ack") : null, again = !!rej;
   if (o.status !== "placed" && !again) return { ok: false, status: 409, error: "this order is " + o.status + ", so there is nothing to accept" };
   /* a rejected pending row whose order has its row on the book by another road (s218's pair, on s219) is agreed already:
      Accept again would book a second row beside it */
-  const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode } : await placedTerms(env, o, body, at, f.orders, mirror);
+  const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode }
+    : stuck ? await stuckTerms(env, o, live, body, at, mirror) : await placedTerms(env, o, body, at, f.orders, mirror);
   if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };
   const ro = reasonOfAgain(again, rej, body);
   if (ro.error) return { ok: false, status: 400, error: ro.error };
-  if (!again && needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }))
+  if (terms.why && !ro.why) ro.why = terms.why;
+  if (!again && !stuck && needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }))
     return { ok: false, status: 409, needsYes: true, error: "these terms need their yes: send them an offer" };
   const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, again, listed: again ? keptListed(rej) : terms.listed }, typedOf(terms), mirror, ro.why);
   if (!pv.ok) return pv;
   const entry = pv.entry;
   delete pv.entry;
   if (pv.hash !== body.hash) return { ok: false, status: 409, differs: true, error: "the row has changed since the card drew it: look at it again before you accept", preview: pv };
-  if (o.status === "placed") {
+  /* no reservation on a taken offer: the order book takes no offer, amendment or withdrawal on one, and recordPre lets the refused yes go in the
+     same step that files this one, so a minute's pass that queued the row first refuses this Accept instead */
+  if (o.status === "placed" && !stuck) {
     /* the window is named only on an order that has one, so a Counter not yet carrying windows still reserves the rest */
     const fields = ["status", "product", "qty", "total", "mode", "place", "forFriend", "wantBy"].concat(o.slot ? ["slot"] : []);
     const reserved = await moveOrder(env, o.u, id, { reserveReview: Object.fromEntries(fields.map((key) => [key, o[key] ?? null])) });
@@ -869,6 +899,7 @@ export async function offerOrder(env, id, body, by, now) {
     return acceptOffer(env, f, body, by, at);
   /* a retried Send for their yes whose first tap landed is answered with the offer it filed (Fable's review) */
   if (o.price.from === "accept" && body && typeof body.rid === "string" && o.price.offer && o.price.offer.id === body.rid) return { ok: true, again: true, order: o, offer: o.price.offer };
+  if (tookOffer(o) && takeStuck(o, await livePre(db, id, "ack"), at)) return { ok: false, status: 409, error: TAKE_STUCK };
   if (o.price.from === "accept") return { ok: false, status: 409, error: o.price.state === "taken" ? "they have said yes already: its row is drafted at it" : "an offer is open on this order, waiting on their answer" };
   if (o.price.state === "taken") return { ok: false, status: 409, error: "they have taken your offer already: its row is drafted at it" };
   if (!ASKING.includes(o.price.state)) return { ok: false, status: 409, error: "the ask is closed: the order stands at its listed price, so Accept or decline it" };
@@ -952,6 +983,7 @@ export async function withdrawOffer(env, id, body, by) {
   const f = await findOrder(env, id);
   if (!f.ok) return f;
   const o = f.order, rid = body && typeof body.rid === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(body.rid) ? body.rid : null;
+  if (env.SALT_LEDGER && tookOffer(o) && takeStuck(o, await livePre(env.SALT_LEDGER, id, "ack"), new Date())) return { ok: false, status: 409, fresh: true, error: TAKE_STUCK };
   if (o.price && o.price.state === "taken") return { ok: false, status: 409, fresh: true, error: SAID_YES };   /* fresh, as at the move: Salt Admin lets its id go */
   /* a retried Withdraw whose first tap landed finds the offer withdrawn already; it goes on to the order book, which answers a
      request id it has filed as the first answer (again) and refuses one it has not, as offerOrder answers a repeated Send */
@@ -1054,9 +1086,8 @@ export async function takeOffer(env, id, now, mirror) {
    figure under a yes that cannot match (its reason for a digest), so the drafter marks it and it waits under Approve, where
    approving it moves the order as any Accept that came out other than he saw. Once queued, a take finds that yes. Unless
    previewAck refuses it under what holds the take: then nothing is queued and no yes is left for the minute's pass to follow,
-   so Decline is the order's way on. With no yes on file his reason is not read, so his offer made with it under what holds
-   the take (his price where the post does not sit under it; the friend price) is
-   refused and stranded here: owed, his call (MEMORY.md, Partner) */
+   and his Accept at the terms they took is the order's way on, or Decline (takeStuck). With no yes on file his reason is not
+   read here, so that Accept asks it */
 /* the reason his offer was made with, kept on the row his yes was shown (the preapproval, D1: his alone, never the site's) */
 const shownWhy = (shown) => { const m = shown && shown.row && shown.row.oneOff; return markOk(m) ? m.why : null; };
 async function queueOffer(env, f, off, why, at, mirror, oneWhy) {

@@ -1756,6 +1756,13 @@ exists the page says notifications are not switched on.
   request id the order book's answer at the move decides, never the read: a newer offer of his open or taken is refused as
   fresh, and one for their yes that has lapsed (`acceptClosed`) is not called open. `test/offer-race.mjs` drives each
   interleaving.
+- **An offer they took that the book would not book is his to agree** (26 Dec 2026, his word). The book can refuse the row of a
+  taken offer (a costlier lot since, a twin that day), with his yes waiting and tried again each minute or with none on file, or
+  he rejects its row under Approve. The order is then placed, taken and with no row on its way (`takeStuck`: no yes with an
+  entry, and the order marked waiting or rejected, or two minutes since the take). His Accept takes it at the terms they took and
+  no others (`stuckTerms`): a price outside the band is asked his reason, unless the offer's yes kept one, and nothing is asked
+  of them again. Offer and Withdraw say no row is drafted. Salt Admin draws those terms locked under Their yes, with Agree and
+  Decline (`makerTakeStuck`). `test/taken-stuck.mjs`.
 
 ### Publishing, and the one-time setup
 

@@ -68,7 +68,7 @@
  {
   "name": "a sheet's money is its first order's",
   "file": "stmt/owner.js",
-  "find": "rm:shP.length>1?shP.reduce(function(s,x){ return s+(+x.total||0); },0):+o.total||0, tap:'agree',",
+  "find": "rm:shP.length>1?shP.reduce(function(s,x){ return s+(+x.total||0); },0):makerTakeStuck(o)?+o.price.offer.total||0:+o.total||0, tap:'agree',",
   "replace": "rm:0, tap:'agree',"
  },
  {

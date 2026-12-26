@@ -91,8 +91,7 @@ Never store a real name, password, token, key or local user path in this file.
 - Names and places are the D1 vault pair (`VAULT_STORE` `pair`). The old KV copies are recovery material, never a rollback. The write gate is `0016`'s.
 
 ## Partner
-- Known limit, his call (`queueOffer` in `src/orders.js`): a take refused where no yes of his is on file leaves the order placed and taken, with Decline its
-  only way on. Accept and Withdraw then answer that a row is drafted, which is untrue.
+- A take the book refuses is his to agree at the terms they took (`takeStuck` in `src/orders.js`, 26 Dec 2026); the known limit that left it to Decline is closed.
 
 ## The data home
 - **On the laptop, which was lost on 17 Dec 2026.** Until he has a computer again nothing here can be read, and a tool marked laptop only cannot run.

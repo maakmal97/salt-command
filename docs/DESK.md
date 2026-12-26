@@ -412,7 +412,8 @@
   block (`tools/pricelist.mjs`, in the digest only where present), and the Counter's sheet quotes and places them when he chooses a friend, with no new
   word. An order placed from his own list for a friend is asked once at Accept. An offer he made on one, once taken, is held to the friend price; unlike
   a stranger's take or his own, it is never lowered to the -100% post under it (his answer of 07 Dec 2026, `previewAck`'s `flHeld`). Taken after a costlier
-  lot or a higher supplier's price lifts the friend price, it is refused in the friend's words with the Floor itself beside it, and nothing is drafted. His
+  lot or a higher supplier's price lifts the friend price, it is refused in the friend's words with the Floor itself beside it, and nothing is drafted until he agrees it with his reason
+  (`docs/STATEMENTS.md`, "An offer they took"). His
   own take is held to the lower of his price and the post (since v1584), so it is refused in his words only where the post does not sit under his price
   (`test/partner-held.mjs`): a friend's take is held more strictly. `boundaryScan` names his -R Pending order from the day under the friend
   price as "Pending under friend price"; the Margin floor block keeps the Floor. `test/partner-friend.mjs`, `test/partner-friend-list.mjs`, and

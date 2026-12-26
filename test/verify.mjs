@@ -46959,6 +46959,11 @@ await (async () => {
   /* its mutations: ./partner-held.mutations.json */
   await (await import("./partner-held.mjs")).run({ ok, skip: skipOff });
 })();
+section("An offer they took that the book would not book is his to agree, at the terms they took");
+await (async () => {
+  /* its mutations: ./taken-stuck.mutations.json */
+  await (await import("./taken-stuck.mjs")).run({ ok, skip: skipOff, pageWork });
+})();
 section("Every salt sale carries the day's Median");
 await (async () => {
   /* its mutations: ./partner-median.mutations.json */

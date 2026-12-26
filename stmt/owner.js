@@ -2555,7 +2555,21 @@ export const OWNER_JS = `
     ||(typeof qty==='number'&&Math.abs(qty-(+order.qty||0))>0.0004)||(typeof mode==='string'&&mode!==order.mode); }
   /* an offer of the owner's on the order, open or said yes to: the order waits on them, or on its row. The owner's answer to THEIR ASK too (Negotiate, a
      price the customer asked for, from not accept), else the Desk refuses an Agree on an asked order */
-  function makerAccHeld(order){ var p=order&&order.price; return !!p&&(p.state==='taken'||(p.state==='offered'&&!!p.offer&&new Date().toISOString()<=String(p.offer.until))); }
+  function makerAccHeld(order){ var p=order&&order.price; return !!p&&(p.state==='taken'&&!makerTakeStuck(order)||(p.state==='offered'&&!!p.offer&&new Date().toISOString()<=String(p.offer.until))); }
+  /* THEY TOOK HIS OFFER AND NO ROW OF IT WAITS: the book would not take it, or he rejected it under Approve. The order is his to agree again, at the terms
+     they took and no others (the Desk's takeStuck, which decides); until the order says it waits, or two minutes on, its row may still be on its way */
+  function makerTakeStuck(order){
+    var p=order&&order.price;
+    if(!p||p.state!=='taken'||!p.offer||order.status!=='placed'||order.test||(order.queued&&order.queued.ack)) return false;
+    if(((makerData&&makerData.drafts)||[]).some(function(d){ return d.status==='pending'&&d.entry&&d.entry.orderId===order.id; })) return false;
+    return !!(order.sync&&(order.sync.state==='waiting'||order.sync.state==='rejected'))||Date.now()-Date.parse(p.takenAt)>120000;
+  }
+  /* the terms of an offer, said once: goods, delivery and the window it named */
+  function makerOfferSays(order){
+    var f=order.price.offer||{};
+    return rm(f.total)+((f.mode||order.mode)==='deliver'&&typeof f.delivery==='number'?' + '+rm(f.delivery):'')
+      +(f.slot&&f.slotSpan?', '+String(f.slotSpan).replace('-',' to ')+' on '+mwDayLabel(String(f.slot).slice(0,10)):'');
+  }
   /* THEY ASKED FOR A PRICE (the Counter's Negotiate) and no offer of his holds the order. The Desk agrees it only by an offer they take
      (src/orders.js acceptOrder refuses Accept while the ask is open), so the card's pill is Offer them, never Agree. An offer of his that lapsed
      reopens the ask; their No thanks or his Take back closes it (passed, withdrawn), and Agree at the listed price is his again */
@@ -8659,8 +8673,7 @@ export const OWNER_JS = `
       }
       if(order.status==='placed'&&makerAccHeld(order)){
         var ap=order.price, apf=ap.offer||{};
-        stageOf(ap.state==='taken'?'Their yes':'Waiting for them').appendChild(el('p','amb-field__hint maker-facts',(ap.state==='taken'?'They agreed to ':'Waiting for their yes to ')+rm(apf.total)
-          +(order.mode==='deliver'&&typeof apf.delivery==='number'?' + '+rm(apf.delivery):'')+(apf.slot&&apf.slotSpan?', '+String(apf.slotSpan).replace('-',' to ')+' on '+mwDayLabel(String(apf.slot).slice(0,10)):'')
+        stageOf(ap.state==='taken'?'Their yes':'Waiting for them').appendChild(el('p','amb-field__hint maker-facts',(ap.state==='taken'?'They agreed to ':'Waiting for their yes to ')+makerOfferSays(order)
           +(ap.state==='taken'?'. The row waits under Approve.':', until '+fmtWhen(apf.until)+'.')));
         if(ap.state!=='taken') aActBtn(stageRows,['Take back the offer','order.withdraw-offer'],function(){ makerTap(order,'withdraw',{},makerWithdrawSaid(order)); }).setAttribute('data-withdraw','');
       }else if(order.status==='placed'){
@@ -8670,17 +8683,22 @@ export const OWNER_JS = `
         var figs=part('The figures','ofigsec');
         var quote=makerQuotes[order.id]||(makerPv[order.id]&&makerPv[order.id].payload)||{}, form=el('div','oagree amb-stack');
         var sheetOrders=((makerData&&makerData.orders)||[]).filter(function(o){ return order.sheet&&o.u===order.u&&o.sheet===order.sheet&&o.status!=='cancelled'&&o.status!=='declined'; });
-        var wayAllowed=(!order.sheet||sheetOrders.length<2)&&!order.pool, termsMode=order.mode||'collect';
+        /* a taken offer the book has no row for is agreed at its own terms: every figure is drawn and none can be changed */
+        var took=makerTakeStuck(order)?order.price.offer:null;
+        var wayAllowed=!took&&(!order.sheet||sheetOrders.length<2)&&!order.pool, termsMode=(took&&took.mode)||order.mode||'collect';
         /* their ask is said first and the goods start at their figure, so one tap offers what they asked; he may type another */
         var asked=makerAsked(order), askRM=asked&&typeof order.price.proposed==='number'&&order.price.proposed>0?order.price.proposed:null;
-        var agreeSec=stageOf(asked?'Offer':'Change','oagreesec');
+        var agreeSec=stageOf(took?'Their yes':asked?'Offer':'Change','oagreesec');
+        if(took){ var tookLine=el('p','amb-field__hint maker-facts','They agreed to '+makerOfferSays(order)+'. The book has no row for it yet: agree it here, or decline.');
+          tookLine.setAttribute('data-took',''); agreeSec.appendChild(tookLine); }
         if(asked){ var askLine=el('p','amb-field__hint maker-facts',(askRM!=null?'They asked for '+rm(askRM)+'. ':'They asked for a better price. ')+(+order.total>0?'The list price is '+rm(order.total)+'.':'It has no list price.'));
           askLine.setAttribute('data-ask',''); agreeSec.appendChild(askLine); }
         agreeSec.appendChild(form);
         var refillGoods=false;
-        var total=makerField(form,['Goods','order.total'],'number',quote.total==null?(askRM!=null?askRM:order.total):quote.total);
-        var quantity=makerField(form,['Units','order.qty'],'number',order.qty);
-        quantity.min='0.001'; quantity.max='1000'; quantity.step='any'; quantity.disabled=!!order.pool;
+        var total=makerField(form,['Goods','order.total'],'number',took?took.total:quote.total==null?(askRM!=null?askRM:order.total):quote.total);
+        if(took) total.disabled=true;
+        var quantity=makerField(form,['Units','order.qty'],'number',took&&typeof took.qty==='number'?took.qty:order.qty);
+        quantity.min='0.001'; quantity.max='1000'; quantity.step='any'; quantity.disabled=!!took||!!order.pool;
         var way=el('select'); actOn(way,'order.mode'); [['collect','Collect'],['deliver','Deliver']].forEach(function(opt){ var op=el('option','',opt[1]); op.value=opt[0]; way.appendChild(op); });
         way.value=termsMode; way.disabled=!wayAllowed; makerRow(form,'Way',way);
         /* THE CARD LEADS WITH THE ANSWER. Agree is the filled pill at the top, the terms it will send written beside
@@ -8698,7 +8716,7 @@ export const OWNER_JS = `
         var lead0=group[0], leadAck=lead0?(lead0.history||[]).filter(function(h){ return h&&h.status==='acknowledged'; }).slice(-1)[0]:null;
         var leadToday=!!lead0&&(lead0.status==='placed'||!!leadAck&&new Date(leadAck.at).toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'})===tripToday());
         var follower=order.mode==='deliver'&&group.length>1&&group[0].id!==order.id&&leadToday;
-        var deliver=order.mode==='deliver'&&!follower;
+        var deliver=!took&&order.mode==='deliver'&&!follower;
         var chip=makerFee[order.id]||(makerFee[order.id]={value:'',other:''});
         var otherField=null, previewTurn=0, sig=JSON.stringify(order), feeSel=null, feeWrap=null, whenWrap=null, winDraw=null, distWrap=null;
         /* THE CARD READS ITS OWN PREVIEW, once, when its order is opened, and again when an input is
@@ -8738,7 +8756,7 @@ export const OWNER_JS = `
           if(chosen) makerButton(qfigs,['Read the figures again','order.reread'],makerPlacedRead,false);
         }
         /* what the figures stand on: the goods total, the charge, and the window, which decides whether Accept goes to them for their yes */
-        function makerPlacedWin(){ return termsMode==='deliver'?((follower?(makerWin[group[0].id]||{}).value:win.value)||''):''; }
+        function makerPlacedWin(){ return !took&&termsMode==='deliver'?((follower?(makerWin[group[0].id]||{}).value:win.value)||''):''; }
         function makerPlacedKey(){
           var d=makerPlacedDelivery();
           return d==null?'':JSON.stringify([{total:Number(total.value),delivery:d,qty:Number(quantity.value),mode:termsMode},makerPlacedWin()].concat(order.test?[(makerPayFirst[order.id]||{}).on===true]:[]).concat(makerOneOff[order.id]?[makerOneOff[order.id]]:[]));
@@ -8762,7 +8780,7 @@ export const OWNER_JS = `
           var wait=lead.querySelector('[data-accept-wait]'); if(wait) wait.remove();
           /* a sheet's lines take its first order's window, as they take its one delivery charge */
           /* an open ask is answered by an offer whatever the figure (the Desk's offerOrder files it as Negotiate's, on the same preview's offer digest) */
-          var wv=makerPlacedWin(), askOpen=makerAsked(order), yes=askOpen||q.result.needsYes===true||makerNeedsYes(order,q.total,wv,q.qty,q.mode);
+          var wv=makerPlacedWin(), askOpen=makerAsked(order), yes=!took&&(askOpen||q.result.needsYes===true||makerNeedsYes(order,q.total,wv,q.qty,q.mode));
           [].forEach.call(document.querySelectorAll('[data-reward="'+order.id+'"]'),function(n){ rewardPaint(n,order); });   /* the reward's figures come with the read */
           /* the pill says the one sum it sends, the goods and the delivery together, so it fits its half of the row; the terms stand above it */
           var accept=makerButton(row3,[(askOpen?'Offer them, ':yes?'Ask them, ':'Agree, ')+rmShort((+q.result.quote||0)+(+q.result.delivery||0)),yes?'order.send-yes':'order.accept'],function(){
@@ -8940,6 +8958,7 @@ export const OWNER_JS = `
           form.appendChild(win.showHint);
         }
         function makerPlacedDelivery(){
+          if(took) return +took.delivery||0;
           if(termsMode!=='deliver') return 0;
           if(follower) return 0;
           if(!feeSel) return null;
@@ -8967,7 +8986,7 @@ export const OWNER_JS = `
         if(distWrap) distWrap.hidden=termsMode!=='deliver'||follower;
         if(whenWrap) whenWrap.hidden=termsMode!=='deliver';
         if(win.showHint) win.showHint.hidden=termsMode!=='deliver';
-        if(!wayAllowed) form.appendChild(el('p','amb-field__hint','Way cannot change on a sheet with several orders or a group order.'));
+        if(!wayAllowed&&!took) form.appendChild(el('p','amb-field__hint','Way cannot change on a sheet with several orders or a group order.'));
       }else if(againAck){
         quoteStart=makerAcceptAgain(card,order,acts,stageOf('Agree again'));
       }else if(order.status==='acknowledged'){
@@ -11930,12 +11949,12 @@ export const OWNER_JS = `
       var held=o.status==='placed'&&makerAccHeld(o), apf=held&&o.price.offer||{};
       if(o.status==='placed'&&shP.length>1&&shP[0].id!==o.id){}
       /* his Accept sent for their yes is theirs to answer, so Pending, its one tap Withdraw, asked once on the card;
-         one they said yes to waits on its row under Approve, which the glance counts, so it draws no card here */
+         one they said yes to waits on its row under Approve, which the glance counts, so it draws no card here (with no row there, it is his to Agree) */
       else if(held&&o.price.state==='offered') L.push(item('soon','orders','Offer','f:'+o.id, o.price.offeredAt||o.at, {who:who, head:'Offer to ', mark:o.product, order:o.id,
         what:'Waits on their yes until '+fmtWhen(apf.until), practice:t, open:to, rm:(+apf.total||0)+(+apf.delivery||0), ways:true}, function(c){ offerButton(c,o,apf); }));
       else if(held){}
       else if(o.status==='placed') L.push(item('now','orders','Order','o:'+o.id, o.at, {who:who, head:makerAsked(o)?'Offer on ':'Agree ', rest:shP.length>1?"'s sheet":"'s order", mark:o.product, what:shP.length>1?shP.length+' orders on one sheet':orderWhat(o), practice:t, open:to, order:o.id,
-        rm:shP.length>1?shP.reduce(function(s,x){ return s+(+x.total||0); },0):+o.total||0, tap:'agree', late:!!(clockOf(o)||{}).late}, function(c){
+        rm:shP.length>1?shP.reduce(function(s,x){ return s+(+x.total||0); },0):makerTakeStuck(o)?+o.price.offer.total||0:+o.total||0, tap:'agree', late:!!(clockOf(o)||{}).late}, function(c){
         /* Agree needs the delivery charge and the window, which the full card asks for, so the button opens it; the clock stands in the opened card */
         var k=c._full&&clockOf(o);
         if(k){ var nc=el('p','need-clock'+(k.late?' need-clock--late':'')); nc.setAttribute('data-clock','');
