@@ -5529,7 +5529,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.1.1">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.2.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16054,7 +16054,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1716","app":"v3.1.1","d":"26 Dec 2026","t":"A PHONE HELD SIDEWAYS SHOWS A WHOLE ROW","n":["<b>Accounts, Messages and Vendors show a whole row over the bar on a phone held sideways.</b> The first head of each list gives its room to the row there and is kept for a screen reader.","<b>An open account's and vendor's heads are in sentence case,</b> as the rest of Salt Admin's are."]}];
+const evolution=[{"v":"v1717","app":"v3.2.0","d":"26 Dec 2026","t":"SALT COUNTER TIDIED ON EVERY SCREEN, AND THE LAPTOP DESK SHORTER","n":["<b>Salt Counter has one bar at Home's foot.</b> Pay and the order bar are one, and the shop's hours are said once.","<b>Shop leads with the price, Orders with what is to pay.</b> The Pay sheet says its amount once, with every block on one edge.","<b>Account leads with the balance, then messages and help,</b> and this device after them.","<b>A tablet and a laptop use the whole width on the Counter.</b>","<b>Salt Desk from 960px is shorter.</b> The books stand on one row, what is studied is folded, a long table shows eight rows and a pill, and Today stands in two columns. No figure left a page, and the phone is as it was.","<b>A tile's word is red only where something is lost.</b>"]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16222,7 +16222,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='26 Dec 2026, 06:31 KL';
+const LAST_UPDATED='26 Dec 2026, 12:42 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
