@@ -171,7 +171,7 @@
   "name": "#accounts no longer opens Accounts",
   "file": "stmt/owner.js",
   "find": "accounts:['customers','accounts']",
-  "replace": "accounts:['customers','links']"
+  "replace": "accounts:['customers','messages']"
  },
  {
   "name": "#cards no longer opens the report card",

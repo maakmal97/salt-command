@@ -130,6 +130,12 @@ export async function run({ ok, pageWork }) {
     field.value = "";
     await c.tick();
     ok(c.n.account === c0 + 1 && /Statement two/.test(c.shown()), "and with the field empty the next poll brings it in: " + (c.n.account - c0));
+    /* a field that was focused as its place was hidden holds nothing: a browser blurs it, and jsdom leaves it the page's active element */
+    const shut = c.d.createElement("div"); c.d.body.appendChild(shut); shut.appendChild(field); field.focus(); shut.hidden = true;
+    const held = c.d.activeElement === field;
+    c.state.live = { at: "2026-10-19T04:00:00Z", marker: "Statement three" };
+    await c.tick();
+    ok(held && c.n.account === c0 + 2 && /Statement three/.test(c.shown()), "and a field left focused in a place since hidden, as the door's is, holds nothing: " + JSON.stringify([held, c.n.account - c0, c.shown().slice(0, 40)]));
 
     /* 6. a page showing that the statement is updating moves once the publish lands */
     const u = await open("ctab-cdef", "updating");

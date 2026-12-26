@@ -1,4 +1,10 @@
 [
  {"name":"a tracked file spells a Windows user folder (planted in README.md)","file":"README.md","find":"**Simulation notice.**","replace":"**Simulation notice.** See C:\u005cUsers\u005csomeone\u005cx."},
- {"name":"git lists nothing, so no file is read","file":"test/user-folder.mjs","find":"[\"ls-files\", \"-z\"]","replace":"[\"ls-files\", \"-z\", \"--\", \"nothing-here\"]"}
+ {"name":"git lists nothing, so no file is read","file":"test/user-folder.mjs","find":"[\"ls-files\", \"-z\"]","replace":"[\"ls-files\", \"-z\", \"--\", \"nothing-here\"]"},
+ {
+  "name": "review 2: a comment in tools/book.mjs spells a user folder",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "/* it was C:/\u0055sers/someone/Claude/System/Code/Vault/salt */\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
+ }
 ]

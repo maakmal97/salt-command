@@ -122,8 +122,8 @@ export async function run({ ok, pageWork }) {
   p = await at("#tip/tip-1");
   try {
     const f = p.d.querySelector('#makerInputs section.maker-input[data-form="desk-reminders"]'), pick = f && byAct(f, "record.tip.tip");
-    ok(!!pick && pick.value === "tip-1" && p.w.__owner("fOpen") === "desk-reminders" && p.w.__owner("placeNow+'/'+partNow") === "needs/todo",
-      "A3 #tip/<id> opens Desk reminders with that reminder chosen: " + J([pick && pick.value, p.w.__owner("fOpen"), p.w.__owner("placeNow+'/'+partNow")]));
+    ok(!!pick && pick.value === "tip-1" && p.w.__owner("fOpen") === "desk-reminders" && p.w.__owner("placeNow+'/'+partNow") === "needs/todo" && p.d.activeElement && p.d.activeElement.id === "mfSheet",
+      "A3 #tip/<id> opens Desk reminders with that reminder chosen, the focus in its Sheet: " + J([p.d.activeElement && (p.d.activeElement.id || p.d.activeElement.tagName), pick && pick.value, p.w.__owner("fOpen"), p.w.__owner("placeNow+'/'+partNow")]));
   } finally { p.w.close(); }
   p = await at("#row/zz9");
   try {

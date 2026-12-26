@@ -1,6 +1,7 @@
 # Salt Command: operational memory
 
-Standing facts only for the simulation: Workers, endpoints, migrations, switches and known reds. What a version did is in `master/changelog.json`, how a
+The project is private: a live simulation run by beta testers (his word of 26 Dec 2026). GitHub showed this repository as public that day; whether to change
+that is his. Standing facts only: Workers, endpoints, migrations, switches and known reds. What a version did is in `master/changelog.json`, how a
 thing works is in `docs/`, and the rules are in `CLAUDE.md`. **A live switch is read from Cloudflare before it is acted on**: a value written here is the
 last one recorded.
 Never store a real name, password, token, key or local user path in this file.
@@ -60,8 +61,7 @@ Never store a real name, password, token, key or local user path in this file.
 
 ## Known red in the suite
 - None.
-- Off the laptop some checks stand down and say so: the name scan with no `salt_bio.json`, the pay store's leak scan, and S1, whose staged batches are read
-  from git and are not in this repository.
+- Off the laptop some checks stand down and say so: the name scan with no `salt_bio.json`, and the pay store's leak scan.
 - Not the suite but the chain: "Export the Book to the checkout for the publish" can fail with Access `401 not authenticated` in the minutes after a Desk
   deploy while `GET /rev` passes. Nothing moves on a refused call: `gh run rerun <id> --failed`.
 

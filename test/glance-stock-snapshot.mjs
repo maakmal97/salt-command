@@ -21,6 +21,12 @@ export async function run({ ok }) {
       && left === "salt",
     "the book read carries STOCK, every book with the desk's own shelf, free, commit and cover, its day and version, the desk put back: " + JSON.stringify(S));
     ok(salt.free !== salt.shelf || w.eval("defUnits") === 0, "free is the shelf less what is owed out, not the shelf: " + JSON.stringify(salt));
+    /* 1b: the frozen book's sales have aged past the days its demand is read on, so no book has a figure for its cover there; orders of this week give salt one,
+       read off the desk's own day, so the check never ages */
+    w.eval("(function(){for(var i=0;i<4;i++)sales.push({rid:'zGC'+i,customer:'CC9-OKR',product:'salt',date:new Date(TODAY.getTime()-(1+i*2)*86400000).toISOString().slice(0,10),qty:40,total:4000,cash:4000,deliveredQty:40,status:'paid'});recompute();})()");
+    const cov = stockSnapshot(w).books.salt.coverDays, own = w.eval("restockFor('salt').coverDays");
+    w.eval("for(var i=sales.length-1;i>=0;i--){if(/^zGC/.test(sales[i].rid))sales.splice(i,1);}recompute();");
+    ok(typeof cov === "number" && cov > 0 && cov === own, "a book with orders this week carries the desk's own days of cover, a figure and not null: " + JSON.stringify([cov, own]));
     /* 2 */
     const before = stockSnapshot(w).books.salt.transit;
     w.eval("purchases.push({rid:'zGS1',supplier:'SZ9-GLS',date:'2099-12-28',qty:10,total:100,pending:true},"

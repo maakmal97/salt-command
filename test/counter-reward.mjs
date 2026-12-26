@@ -37,9 +37,9 @@ export async function run({ ok, pageWork }) {
     ok(!!line && lt.startsWith("Reward · 1 unit") && lt.endsWith("No charge") && !!line.querySelector("svg.psym") && !/[0-9]+\.[0-9]|\bsalt\b/i.test(lt.replace("1 unit", "")),
       "a given order draws its reward line, mark, one unit, no charge, no amount or product word: " + lt);
     /* 3b: the line's mark is drawn at 20px, the floor every plain mark keeps, and carries no letter for salt */
-    const mk = line && line.querySelector("svg.psym"), ml = mk && mk.querySelector("text.plet");
-    ok(!!mk && mk.getAttribute("width") === "20" && mk.getAttribute("height") === "20" && !ml,
-      "the reward line's mark is 20px, salt's cube with no letter: " + (mk ? mk.getAttribute("width") + " " + (ml ? ml.textContent : "no letter") : "no mark"));
+    const mk = line && line.querySelector("svg.psym"), ml = mk && mk.querySelector("text.plet"), told = txt(line && line.querySelector(".sr"));
+    ok(!!mk && mk.getAttribute("width") === "20" && mk.getAttribute("height") === "20" && !ml && told === "Cube",
+      "the reward line's mark is 20px, salt's cube with no letter: " + (mk ? mk.getAttribute("width") + " " + (ml ? ml.textContent : "no letter") : "no mark") + ", told as " + told);
     /* 4 */
     const dm = await part(A, "rw6", "money");
     ok(!!dm && !dm.querySelector(".orwd") && !/Reward/.test(txt(dm)), "without the word, no reward line: " + txt(dm));

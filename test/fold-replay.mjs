@@ -1,32 +1,36 @@
-/* test/fold-replay.mjs: THE ENGINE'S applyBatch, DRIVEN BY TWENTY REAL BATCHES. Twenty staged batches in git history
-   ("Stage N approved row(s) for the fold", master/_to_fold.json at that commit) are folded through engine/apply.mjs against the book and
-   the master as they stood when each was folded, with the clock pinned: applyBatch leaves the book it is given alone, never alters a
-   staged batch, refuses a batch folded twice as a replay, dates an undated count by ctx.today, and returns the book the working fold
-   writes in place. A shallow clone has no history: the section then says so and checks nothing, which is why it is run on the laptop.
+/* test/fold-replay.mjs: THE ENGINE'S applyBatch, DRIVEN BY TWENTY BATCHES. Twenty staged batches, built here on the frozen book
+   (test/fixtures/book-frozen.json) with an invented customer, are folded through engine/apply.mjs with the clock pinned:
+   applyBatch leaves the book it is given alone, never alters a staged batch, refuses a batch folded twice as a replay, gives each new row the
+   next rid of its kind, dates an undated count by ctx.today, and returns the book the working fold writes in place.
 
-   The batches are fixtures, fixed at WINDOW_END, and the working fold is loaded with an extract that
+   The batches were once read from git history, which this repository's no longer holds, so the section checked nothing
+   anywhere (found 26 Dec 2026); built here they run on every clone. The working fold is loaded with an extract that
    does not exist, so no PRICING snapshot or reward scheme from another section's load leaks in. */
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { frozenBook } from "./frozen.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const git = (...a) => execFileSync("git", a, { cwd: REPO, encoding: "utf8", maxBuffer: 1 << 28 });
+const MASTER = join(REPO, "master", "salt_command.html");
 
-/* the newest staged batch in the window: the one that set CA5-SEN's salt figure */
-export const WINDOW_END = "8344070c";
 
-/* n staged batches, the newest being the one staged at `end`: [{sha, staged, book, master}] */
-export function batches(n = 20, end = WINDOW_END) {
-  const stages = git("log", "--format=%H", "-n", String(n), "--grep=approved row(s) for the fold", end, "--", "master/_to_fold.json").trim().split("\n").filter(Boolean);
-  return stages.map((sha) => {
-    const staged = JSON.parse(git("show", sha + ":master/_to_fold.json"));
-    /* the fold that took it is the next commit to move the book; its parent holds the book and master the fold read */
-    const next = git("log", "--reverse", "--format=%H", sha + "..HEAD", "--", "ledger/book.json").trim().split("\n")[0];
-    const base = next ? next + "^" : sha + "^";
-    return { sha, base, staged, book: git("show", base + ":ledger/book.json"), master: git("show", base + ":master/salt_command.html") };
+const DAY = (n) => "2031-01-" + String(n).padStart(2, "0");
+
+/* n staged batches on one book: a sale, a count and a new customer, a purchase, two sales, a sale beside a purchase and a count, in turn, each batch its own day and sizes: [{staged, book, master}] */
+export function batches(n = 20) {
+  const bk = frozenBook(); bk.roster.push("ZZ1-AAA");
+  const book = JSON.stringify(bk), master = readFileSync(MASTER, "utf8");
+  return Array.from({ length: n }, (_, i) => {
+    const d = DAY(i + 1), q = i + 1, id = (k) => d + "T0" + k + ":00:00.000Z";
+    const sale = (k, qty) => ({ id: id(k), status: "approved", collection: "sales", row: { customer: "ZZ1-AAA", date: d, qty, total: qty * 100, cash: qty * 100, deliveredQty: qty, product: "salt" } });
+    const buy = (k) => ({ id: id(k), status: "approved", collection: "purchases", row: { supplier: "SA5-BTR", date: d, qty: q, total: q * 56, cash: q * 56, receivedQty: q, product: "salt" } });
+    const count = (k) => ({ id: id(k), status: "approved", collection: "count", row: { product: "salt", qty: 10 + q, date: d } });
+    /* a new customer with the place found for them: the one value of a batch the book takes whole, so a fold that did not copy the batch would share it */
+    const join = (k) => ({ id: id(k), status: "approved", collection: "roster", row: { code: "ZZ9-NEW", kind: "customer", geo: { lat: 3.1, lng: 101.6 } } });
+    const approved = [[sale(1, 1), count(2), join(3)], [buy(1)], [sale(1, 1), sale(2, 2)], [sale(1, 1), buy(2), count(3)]][i % 4];
+    return { staged: { ok: true, count: approved.length, approved }, book, master };
   });
 }
 
@@ -39,12 +43,7 @@ export function notesFor(p, master) {
 }
 
 export async function run({ ok }) {
-  let bs;
-  try { bs = batches(20); } catch (e) { bs = []; }
-  if (!bs.length || git("rev-parse", "--is-shallow-repository").trim() === "true") {
-    ok(true, "S1: no staged batch in this clone's history (this repository's history holds none): the batches are folded on the laptop");
-    return;
-  }
+  const bs = batches(20);
   const dir = mkdtempSync(join(tmpdir(), "foldreplay-"));
   const realNow = Date.now;
   try {
@@ -56,30 +55,20 @@ export async function run({ ok }) {
     try {
       NEW = await import(pathToFileURL(join(REPO, "tools", "fold.mjs")).href + "?replay");
     } finally { process.argv = argv0; }
-    ok(bs.length === 20 && bs[0].sha.startsWith(WINDOW_END), `S1: the batches are the 20 staged up to ${WINDOW_END}, however many have been staged since: ${bs.length} from ${bs[0].sha.slice(0, 8)}`);
+    ok(bs.length === 20 && new Set(bs.map((b) => JSON.stringify(b.staged))).size === 20, "S1: twenty batches are folded, no two alike: " + bs.length);
     ok(process.argv === argv0 && !existsSync(none) && NEW.planCtx.pricing === null && NEW.planCtx.reward === null,
       "S1: the fold was given an extract that is not there, so it finds no PRICING snapshot or reward scheme, and the process's arguments are as they were");
     const { writeBookFile } = await import("../tools/booksync.mjs");
     const text = (book) => { const f = join(dir, "b.json"); writeBookFile(book, f); return readFileSync(f, "utf8"); };
-    /* every salt figure staged in this window travels as unit "pct", which the band drops with a note
-       (test/price-band.mjs holds that); a figure's unit is named as the band names it, and every other byte is the staged one */
-    const bandUnit = (staged) => {
-      const c = JSON.parse(JSON.stringify(staged));
-      for (const it of (c.approved || [])) {
-        const r = it.row || {}, t = it.collection === "roster" ? [r.tiers] : it.collection === "tierset" ? Object.values(r.tiers || {}) : [];
-        if (r.unit === "pct" && t.some((x) => x && typeof x === "object" && typeof x.salt === "number")) r.unit = "band";
-      }
-      return c;
-    };
     /* the engine's applyBatch leaves its argument alone and returns the folded book, equal to what the working fold writes in place */
     const ENG = await import("../engine/apply.mjs"), { nextRid } = await import("../tools/rid.mjs"), { sortBook } = await import("../tools/sort-ledger.mjs");
     const ctx = (extra = {}) => Object.assign(Object.create(NEW.planCtx), { nextRid, sortBook }, extra);
     const b0 = bs[0], book0 = JSON.parse(b0.book), frozen = JSON.stringify(book0);
-    const s0 = bandUnit(b0.staged);   /* the newest batch sets a salt figure, handed over in the band's unit as above */
+    const s0 = b0.staged;
     const p0 = NEW.plan(JSON.parse(b0.book), s0, null), n0 = notesFor(p0, b0.master);
     const out = ENG.applyBatch(book0, s0, n0, ctx());
     ok(JSON.stringify(book0) === frozen, "S1: applyBatch leaves the book it is given exactly as it was");
-    const inPlace = JSON.parse(b0.book), wrote = NEW.apply(inPlace, bandUnit(b0.staged), notesFor(NEW.plan(JSON.parse(b0.book), bandUnit(b0.staged), null), b0.master), b0.master);
+    const inPlace = JSON.parse(b0.book), wrote = NEW.apply(inPlace, b0.staged, notesFor(NEW.plan(JSON.parse(b0.book), b0.staged, null), b0.master), b0.master);
     ok(out.ok && wrote.ok && text(out.book) === text(inPlace), "S1: and returns the book the working fold writes in place");
     /* nothing aliases the staged batch */
     const mark = (o, seen = new Set()) => { if (!o || typeof o !== "object" || seen.has(o)) return; seen.add(o); if (Array.isArray(o)) o.push("TOUCHED"); else o.zzTouched = 1; for (const v of Object.values(o)) mark(v, seen); };
@@ -101,7 +90,7 @@ export async function run({ ok }) {
       if (JSON.stringify(b.staged) === sb) clean++;
     }
     ok(clean === bs.length, "S1: mutating the book applyBatch returns leaves every staged batch unchanged");
-    ok(appended >= 1 && inOrder === appended, `S1: every row a batch appends takes the next rid of its kind, none skipped: ${inOrder} of ${appended} batches that append`);
+    ok(appended === bs.length && inOrder === appended, `S1: every row a batch appends takes the next rid of its kind, none skipped: ${inOrder} of ${appended} batches that append`);
     /* a batch the plan refuses folds nothing: the book it just produced, folded again, is all replays */
     let replayed = 0;
     for (const b of bs) {
@@ -111,7 +100,7 @@ export async function run({ ok }) {
       const was = JSON.stringify(once.book), again = ENG.applyBatch(once.book, b.staged, nb, c);
       if (!again.ok && /replay/.test(again.problems.join(" ")) && JSON.stringify(once.book) === was) replayed++;
     }
-    ok(replayed >= 1, `S1: ${replayed} batch(es) folded twice are refused as replays through applyBatch, which returns its problems and leaves the book as it was`);
+    ok(replayed === bs.length, `S1: ${replayed} of ${bs.length} batches folded twice are refused as replays through applyBatch, which returns its problems and leaves the book as it was`);
     /* the clock comes in through ctx: an undated count is dated by ctx.today and by nothing else */
     const cnt = { ok: true, count: 1, approved: [{ id: "zz-count", status: "approved", collection: "count", row: { product: "salt", qty: 5 } }] };
     const pc = ENG.planBatch(JSON.parse(b0.book), cnt, null, ctx({ today: "2031-02-03" }));

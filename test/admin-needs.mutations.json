@@ -78,22 +78,22 @@
   "replace": "if(false) L.push(item('now'"
  },
  {
-  "name": "a card is not Ambient's To-do",
+  "name": "a row is not Ambient's row",
   "file": "stmt/owner.js",
-  "find": "c=el('article','amb-task'+(st[0]?' amb-task--'+st[0]:'')+' ntask')",
-  "replace": "c=el('article','amb-card'+(st[0]?' amb-task--'+st[0]:'')+' ntask')"
+  "find": "var li=el('li','amb-row nrow')",
+  "replace": "var li=el('li','nrow')"
  },
  {
-  "name": "a card is not coloured by its state",
+  "name": "a row's state is not coloured",
   "file": "stmt/owner.js",
-  "find": "c=el('article','amb-task'+(st[0]?' amb-task--'+st[0]:'')+' ntask')",
-  "replace": "c=el('article','amb-task ntask')"
+  "find": "el('span','nstate'+(st[0]?' amb-'+st[0]:''),st[1])",
+  "replace": "el('span','nstate',st[1])"
  },
  {
-  "name": "a card has no kind word",
+  "name": "a row does not say its kind",
   "file": "stmt/owner.js",
-  "find": "kd=el('span','amb-task__kind nkind',o.word)",
-  "replace": "kd=el('span','x nkind',o.word)"
+  "find": "sub=el('span','amb-row__sub'), kd=el('span','nkind',o.word)",
+  "replace": "sub=el('span','amb-row__sub'), kd=el('span','nkind','Item')"
  },
  {
   "name": "an age is counted in minutes",
@@ -337,10 +337,10 @@
   "replace": "b.classList.add('amb-pill');"
  },
  {
-  "name": "a card carries the old need--act class",
+  "name": "a row carries the old look's class",
   "file": "stmt/owner.js",
-  "find": "if(o.practice) c.setAttribute('data-practice','');\n    if(age){ kd.appendChild(document.createTextNode(' \\u00b7 '))",
-  "replace": "if(o.practice) c.setAttribute('data-practice',''); c.classList.add('need--act');\n    if(age){ kd.appendChild(document.createTextNode(' \\u00b7 '))"
+  "find": "var li=el('li','amb-row nrow')",
+  "replace": "var li=el('li','amb-row nrow salt-need')"
  },
  {
   "name": "the kinds' menu is not a group (the place head)",
@@ -379,16 +379,16 @@
   "replace": "function orderWhat(o){ return units(o.qty)+' '+o.product+' · '+rm(o.total); }"
  },
  {
-  "name": "an order card loses its book's chip",
+  "name": "an order's row loses its book's shape",
   "file": "stmt/owner.js",
-  "find": "if(o.mark) tp.appendChild(nBook(o.mark));",
-  "replace": ""
+  "find": "r.appendChild(o.mark?markThumb(o.mark):CODE_RE.test(tt)",
+  "replace": "r.appendChild(CODE_RE.test(tt)"
  },
  {
-  "name": "a card's title is not its tap",
+  "name": "a row's words are not its tap",
   "file": "stmt/owner.js",
-  "find": "title=el('h3','amb-task__title'), tp=el(tap?'button':'span','need-title'+(tap?' need-tap':''))",
-  "replace": "title=el('h3','amb-task__title'), tp=el('span','need-title')"
+  "find": "r=el(tap?'button':'span','amb-row__main need-title'+(tap?' need-tap':''))",
+  "replace": "r=el('span','amb-row__main need-title')"
  },
  {
   "name": "a group stands under a heading with a count (the place head)",

@@ -150,10 +150,10 @@
     "replace": "and as given"
   },
   {
-    "name": "Shop loses its Calendar tab",
+    "name": "Settings loses its Calendar row",
     "file": "stmt/page.js",
-    "find": "[\"market\", \"Market\"], [\"calendar\", \"Calendar\"], ",
-    "replace": "[\"market\", \"Market\"], "
+    "find": "[\"market\", \"calendar\", \"group\", \"pricing\"]",
+    "replace": "[\"market\", \"group\", \"pricing\"]"
   },
   {
     "name": "the Calendar part is not read",

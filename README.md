@@ -6,8 +6,9 @@ Salt Command demonstrates a complete, mobile-first ordering and ledger platform:
 the back office, for a company to embed in its own stack.
 
 > **Simulation notice.** All customer names, locations, products, purchases, orders and monetary figures in this repository are **fictional
-> simulation data**. Every workflow, encryption boundary, access gate and audit check is held to production standard, so the code can be judged and
-> embedded as it stands. Parties appear as codes only, and no real name, key or password is ever committed, in any form, hashed included.
+> simulation data**. The live service is private and used by beta testers only. Every workflow, encryption boundary, access gate and audit
+> check is held to production standard, so the code can be judged and embedded as it stands. Parties appear as codes only, and no real name,
+> key or password is ever committed, in any form, hashed included.
 
 ## Why embed Salt Command
 

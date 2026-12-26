@@ -579,61 +579,6 @@ another never signs the other in; the other device opens Salt Counter from the Q
 account normally; Account > This device keeps the optional install steps and, on an iPhone, a hand-over code for a separately
 stored Home Screen app. A browser can continue using the account without installing.
 
-### The customer's look: Night or Tide, chosen on each device (11 Oct 2026, his decision)
-
-Two themes on every surface, kept per device, **Tide until one is chosen**; the design is in `docs/DESIGN.md`. A customer chooses on
-their next sign-in and can change it under Account.
-
-- **Kept** in localStorage `salt-look`, `night` or `tide`, on the device and nowhere else: not on the site, in no record and in no
-  statement. Anything else, or a store that cannot be read, is nothing chosen and the page is Tide. Every read and write is in a try.
-- **The Sheet** (`lookSheet()` in `stmt/page.js`, opened by `lookAsk` from `enter`): the first time a signed-in customer page opens
-  on a device whose store is readable and holds no choice, the system's Sheet asks over the page, which is already Tide behind it.
-  Two large Option tiles, Night and Tide, each with a swatch of its own ground and accent, and one line, "You can change this under
-  Account." Choosing applies at once (`data-theme` and the browser bar's colour, through `saltLook`), keeps the choice and closes the
-  Sheet, with no reload. Escape, Close or a tap on the scrim keeps Tide, stores nothing and asks again on the next open. Focus goes
-  into the Sheet and Tab stays in it. **A visit asks once**: signing out and in again in the same page does not ask a second time, and
-  a sign-out with the Sheet open takes it down. A store that cannot be read is never asked, because the answer could not be kept.
-  Once chosen, a device is never asked again.
-- **Look, under Account**: This device holds a Look row of two ghosts, Night and Tide, the held one `aria-pressed`, 44px both ways.
-  It applies at once, keeps the choice and needs no reload; on a store that refuses the write it holds for the visit.
-- **His page has its own, below ("His look").** Salt Admin (`/all`) opens in the stored theme from the same head script. View as
-  them on it asks nothing and shows no setting.
-- **Not on a page with no script**: a guest board, the shut page and the maintenance page are Tide, always.
-- **Words**: `look.h` (Look), `look.sheetH` (Choose your look), `look.night`, `look.tide`, `look.note`, in `stmt/words.js`; no
-  product word and no brand, and a customer is never told a level.
-- **The test accounts** (fixture version 8) show it: their sealed bundle carries `look: "asked"` (`tools/testfix.mjs`, a line in
-  `FEATURES` and the case in `build()`), and a bundle that says so asks at every sign-in whatever the device holds, so the Sheet can
-  be tried again; the Look row is the same as anyone's. A real account's bundle says nothing and is asked once.
-
-### His look: Salt Admin chooses its own Night or Tide (11 Oct 2026, his decision)
-
-The same two themes, kept per device and **Tide until one is chosen**, chosen on Salt Admin itself: `salt-look` in localStorage on
-the Counter's origin, which is also the origin of `/all`. It is apart from the Desk's (another origin) and shared with the Counter's
-own pages on that device: the customer's pages (View as them, a test account) read the same key, so a browser that uses both wears
-one choice on both, there being no second key.
-
-- **The Sheet.** The first time Salt Admin opens on a device whose store is readable and holds no choice, the customer's Sheet
-  (`lookSheet(true)` in `stmt/page.js`; the same recipe, markup and script, with the acts below and one line that names Shop, "You can
-  change this later under Shop, in This device.") asks over the page, which is already Tide behind it. The owner's script calls
-  `lookAsk(null, true)` once at the end of its setup; the customer's own call passes nothing and an owner's account view is refused, so
-  View as them never asks. Choosing applies at once through `saltLook` (the attribute and the browser bar), keeps the choice and closes
-  the Sheet with no reload. Escape, Close or a tap on the scrim keeps Tide, stores nothing and asks again on the next open. Focus goes
-  into the Sheet and Tab stays in it. A store that cannot be read is never asked, because the answer could not be kept.
-- **An Access lapse wins.** The Sheet and its scrim are children of the body beside `#aEnded`, so `body.ended` hides them with the rest
-  of the page, and `ended()` in `stmt/owner.js` takes the Sheet down first (`lookShut`), so a lapse never leaves the choice open over
-  "Your admin sign-in has ended". After signing in again the page asks again if nothing was chosen.
-- **Shop, This device, Look.** Shop's fourth part, `This device` (`part.shop.device`, address `#shop/device`, reading nothing), holds
-  the customer's Look row (`lookRow(true)`): two ghosts, Night and Tide, 44px both ways, the held one `aria-pressed`, acts `look.night`
-  and `look.tide`. A tap applies at once, keeps the choice on this device and needs no reload; on a store that refuses the write it holds
-  for the visit.
-- **What it shares and what it does not.** Markup (`lookRow`, `lookSheet`) and script (`lookSet`, `lookShut`, `lookMark`, the Sheet's
-  focus and key handling) are the customer's; with no argument they draw as they did. The owner's version adds the acts and its own
-  line. No new CSS: the look rules are the customer's and apply to both pages.
-- **The suite.** The section "Salt Admin wears Night or Tide, chosen on its own (11 Oct 2026)" (`test/admin-look.mjs`, its mutations in
-  `test/admin-look.mutations.json`) drives his page in a window with a store that holds nothing, either theme, a value that is not a
-  theme and one that throws, and with the Access login's 401; the customer's page is checked drawn as it was. `test/maker-act.mjs`
-  audits the Sheet's controls with the rest of his page.
-
 ### A yes or no is a Sheet (Phase 7d part 1, 11 Oct 2026, his decision 4)
 
 The customer's page calls no native `confirm()`, `alert()` or `prompt()`. The three questions it asked that way, **Cancel this order**, the same
@@ -1999,8 +1944,8 @@ conversation moved into Customers > Messages: an order's thread opens there from
   claims under Payments, the group orders under Group, Order for them at the head of the place), **Customers** (Accounts,
   Messages, Links, Associates: the list and the card, the chat, the guest links, the report card), **Record** (Entry,
   Customers, Pricing: the forms by the part they belong to; each waits for his approval under Orders > Approve) and
-  **Shop** (Hours, Notice, Practice, This device: the operating hours, the notice, the three test accounts, and this device's Look,
-  see "His look" below). `data-in` on a section, a card or a
+  **Shop** (Hours, Notice, Practice, This device: the operating hours, the notice, the three test accounts, and this device's unlock
+  and notifications). `data-in` on a section, a card or a
   form names the places and parts it shows in (`orders` is every part of Orders, `orders.group` that part alone) and the owner's
   script hides the rest. **Each place reads only what it shows, on entering it, and a part on entering the part**: Orders reads the
   orders and the claims (the stages are one list, so moving between them reads nothing) and its Approve part the Desk's rows, Record the forms, and

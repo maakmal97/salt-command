@@ -89,6 +89,9 @@ export async function run({ ok }) {
   ok(!cOn.error && cOff.code === "offStep" && cOver.code === "overMax" && !cAsk.error && cAsk.order.total === 0 && cAsk.ask.state === "asked" && !cOld.error,
     "6.75 unit is on the salt grid, 6.8 is off its step, 30 is over its max unless asked for, and a list with no steps takes any size: "
     + JSON.stringify([cOn.error || "ok", cOff.code, cOver.code, cAsk.error || "ok", cOld.error || "ok"]));
+  /* a size under the first that stands on the step (0.25 of a grid from 0.5 in quarters) is refused by the grid's min alone, asked for or not */
+  const cUnder = [{ qty: 0.25, unit: 100, total: 25 }, { qty: 0.25, unit: 0, total: 0, ask: true }].map((x) => O.checkPlacement(body(x), [], at, false, steps));
+  ok(cUnder.every((c) => c.code === "offStep"), "0.25 unit, a whole step under the first size, is refused to buy and to ask for: " + JSON.stringify(cUnder.map((c) => c.code || c.error || "ok")));
   /* a Place with no stamp against a stamped list is refused, as a moved one is */
   const noStamp = O.decidePlace("ab12-cd34", body(), [], at, "d-one", "customer", null, { steps }), stamped = O.decidePlace("ab12-cd34", body({ digest: "d-one" }), [], at, "d-one", "customer", null, { steps });
   ok(noStamp.error === O.PRICES_MOVED && stamped.ev, "a Place with no stamp is refused as moved against a stamped list, and the stamped one placed: " + JSON.stringify([noStamp.error, !!stamped.ev]));

@@ -509,6 +509,8 @@ export async function run({ ok, pageWork }) {
       const tab = press("Tab", pass), tabFocus = d.activeElement === pass, esc = press("Escape", pass); await q.work.quiet();
       ok(raised && tab.defaultPrevented === false && tabFocus && vs.hidden === true && sheetOf() === sh && byAct(sh, "order.change-why").value === "Returned",
         "N10: a key pressed in the vault's Sheet, raised over the Change sheet, is that Sheet's own: Tab is let through and the focus stays on the password, Escape shuts the vault's Sheet and leaves the Change sheet standing with its words: " + J([raised, tab.defaultPrevented, tabFocus, vs.hidden, sheetOf() === sh]));
+      /* it was raised by the gate's pill, which goes with the unlock, so the focus goes to the field he was writing in and never to the pill */
+      ok(!!byAct(sh, "order.change-why") && d.activeElement === byAct(sh, "order.change-why"), "N10: the vault's Sheet, raised by the gate's Open the vault, gives the focus back to the reason as it comes down: " + J(d.activeElement && (d.activeElement.getAttribute("data-act") || d.activeElement.tagName)));
       ok(esc.defaultPrevented === true, "K2: Escape pressed in the vault's Sheet is answered by it (the event is consumed), so the browser has no close request left for the Sheet under it: " + J(esc.defaultPrevented));
       /* K3 (Fable's whole-diff review): with the vault's Sheet shut its Escape answers nothing, so no other Sheet's Escape is taken from it; checked with no yes or no Sheet open */
       d.getElementById("ynKeep").click(); await q.work.quiet();
@@ -573,7 +575,7 @@ export async function run({ ok, pageWork }) {
       const posted = q.posts.length;
       let sh = await changeSheet(q, cardOf("ord-n1"), { go: false });
       q.type(byAct(sh, "order.change-handed"), "-1");
-      const goN = d.getElementById("ynGo"), freeN = !byAct(sh, "order.change-why") && goN.disabled === false;
+      const goN = d.getElementById("ynGo"), freeN = !byAct(sh, "order.change-why") && goN.disabled === false && !/Taken back/.test(sh.textContent);
       /* Send's throw is an unhandled rejection of the page: kept as a fact of the check (as admin-flow.mjs does), so the red is a failed check and not a stopped run */
       const threw = []; const keep = (e) => threw.push(String(e && e.message || e)); process.on("unhandledRejection", keep);
       /* the hold says it in the Sheet's foot and the Sheet stays; past the hold (taken off) the check inside Send says it on the card */
@@ -585,7 +587,7 @@ export async function run({ ok, pageWork }) {
       await found("ord-n2");
       sh = await changeSheet(q, cardOf("ord-n2"), { go: false });
       q.type(byAct(sh, "order.change-paid-so-far"), "-5");
-      const goP = d.getElementById("ynGo"), freeP = !shown(byAct(sh, "vault.unlock", "change:ord-n2")) && goP.disabled === false;
+      const goP = d.getElementById("ynGo"), freeP = !shown(byAct(sh, "vault.unlock", "change:ord-n2")) && goP.disabled === false && !shown(byAct(sh, "order.change-why")) && !/Taken back/.test(sh.textContent);
       goP.click(); await q.work.quiet();
       const heldP = footSay();
       await q.w.__owner("yn.hold=null"); goP.click(); await q.work.quiet();

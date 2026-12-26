@@ -14,13 +14,14 @@
  *   5  a Sheet that refuses to close (the New order sheet while Place is on its way) refuses Back too, and its entry is put back
  *   6  an entry left behind (a reload with a Sheet open keeps its mark; Forward onto an entry whose Sheet has gone) never makes a second Back: the mark is
  *      cleared on load and a Forward onto a stale entry is stepped off
- *   7  NO ADDRESS WITH A KEY OR A TOKEN IS EVER PUSHED: the page at /app#<key>, /app#qr.<key> and /app#code, signed in at the door, opens the look Sheet and
+ *   7  NO ADDRESS WITH A KEY OR A TOKEN IS EVER PUSHED: the page at /app#<key>, /app#qr.<key> and /app#code, signed in at the door, opens a Sheet and
  *      pushes nothing, and closes it without taking an entry that was never pushed; the page at /s/<token> pushes nothing until the link is spent, and then pushes
  *      the clean address
- *   8  Salt Admin is unchanged: its look Sheet pushes nothing and Escape closes it as before; the guest board carries no script to push with
+ *   8  Salt Admin is unchanged: its question Sheet pushes nothing and Escape closes it as before; the guest board carries no script to push with
  * Every assertion observes a signed-in page's window in jsdom. Every code, name, key, token and password is invented. */
 import { webcrypto } from "node:crypto";
 import { TIDE_OFF } from "./tide-off.mjs";
+import { richOwnerPage, byAct } from "./maker-act.mjs";
 
 const BUILD = "b".repeat(16);
 
@@ -331,7 +332,8 @@ export async function run({ ok, pageWork }) {
     /* the last is not a road the page's own controls reach (a link's page has Continue and no door); its form is submitted by hand to ask the address alone */
     const keyRoads = [["/app#<key>", "https://site.test/app#" + KEY, KEY], ["/app#qr.<key>", "https://site.test/app#qr." + KEY, KEY], ["/app#code", "https://site.test/app#code", "#code"],
       ["/s/<token>", "https://site.test/s/" + TOK, TOK]];
-    if (!TIDE_OFF) { /* parked while Tide is off: no look Sheet opens */ 
+    /* the Sheet asked is Sign in another device, tapped where it stands: going to its place first would write the place over the address */
+    const devBtn = (pg) => [...pg.d.querySelectorAll("#devRows button")].find((b) => /^Sign in another device/.test(b.textContent.trim()));
     const keyRes = [];
     for (const [name, url, needle] of keyRoads) {
       const K = await open({ url, look: false, door: false });
@@ -342,41 +344,36 @@ export async function run({ ok, pageWork }) {
       K.d.getElementById("un").value = u; K.d.getElementById("pw").value = pass;
       K.d.getElementById("f").dispatchEvent(new K.w.Event("submit", { bubbles: true, cancelable: true }));
       await until(() => !K.d.getElementById("tabs").hidden);
-      const up = await until(() => shown(K, "lookSheet"));
+      await until(() => !!devBtn(K)); devBtn(K).click(); const up = await until(() => shown(K, "devSheet"));
       const addr = K.w.location.href, lenUp = K.w.history.length;
-      K.d.getElementById("lookX").click(); await flush();
-      keyRes.push([name, up, K.push.length === 0 && K.go.length === 0, lenUp === K.len0 && K.w.history.length === K.len0, stateIs(K, 0), addr.includes(needle), !K.d.getElementById("lookSheet") || K.d.getElementById("lookSheet").hidden]);
+      K.d.getElementById("devX").click(); await flush();
+      keyRes.push([name, up, K.push.length === 0 && K.go.length === 0, lenUp === K.len0 && K.w.history.length === K.len0, stateIs(K, 0), addr.includes(needle), !shown(K, "devSheet")]);
     }
-    ok(keyRes.every((r) => r.slice(1).every(Boolean)), "signed in at the door on an address carrying a key or a token (still in the address), the look Sheet opens and nothing is pushed, and its close takes no entry that was never pushed: " + JSON.stringify(keyRes));
+    ok(keyRes.every((r) => r.slice(1).every(Boolean)), "signed in at the door on an address carrying a key or a token (still in the address), a Sheet opens and nothing is pushed, and its close takes no entry that was never pushed: " + JSON.stringify(keyRes));
     const Lk = await open({ url: "https://site.test/s/" + TOK, look: false, door: false });
     await until(() => !Lk.d.getElementById("link").hidden && !Lk.d.getElementById("linkGo").disabled);
     const before = Lk.push.length;
     Lk.d.getElementById("linkGo").click();
-    await until(() => !Lk.d.getElementById("tabs").hidden); await until(() => shown(Lk, "lookSheet"));
+    await until(() => !Lk.d.getElementById("tabs").hidden); await until(() => !!devBtn(Lk)); devBtn(Lk).click(); await until(() => shown(Lk, "devSheet"));
     ok(before === 0 && Lk.w.location.pathname === "/" && Lk.push.length === 1 && Lk.push[0].at === "https://site.test/" && !JSON.stringify(Lk.push).includes(TOK) && stateIs(Lk, 1),
       "the page at /s/<token> pushes nothing while the link is waiting, and once it is spent the Sheet pushes the clean address, with no token in any entry: " + JSON.stringify(Lk.push) + " at " + Lk.w.location.href);
 
     /* ---- 8: Salt Admin is unchanged, and the guest board has no script. His page is served at /all, an address the customer's rule would refuse anyway; it is read at / as
        well, where only his own page's refusal stands between the Sheet and a push */
     for (const at of ["/all", "/"]) {
-      const errs = [], pushes = []; let work;
-      const dom = new JSDOM(landingPage("", "nco", { master: "fixture-master", accounts: [] }), { url: "https://counter.fixture.test" + at, runScripts: "dangerously", pretendToBeVisual: true,
-        beforeParse(w) {
-          Object.defineProperty(w, "crypto", { value: webcrypto, configurable: true });
-          w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder; w.scrollTo = () => {}; w.confirm = () => true;
-          w.setTimeout = () => 0; w.clearTimeout = () => {}; w.setInterval = () => 0; w.clearInterval = () => {};
-          w.addEventListener("error", (e) => errs.push(String(e.message)));
-          const realPush = w.history.pushState.bind(w.history); w.history.pushState = (s, t, a) => { pushes.push(s); return realPush(s, t, a); };
-          w.fetch = async () => ({ ok: true, status: 200, type: "basic", json: async () => ({ ok: true, accounts: [], refs: [], tiers: [], claims: [], threads: [], pools: [], lines: [], orders: [], drafts: [], refused: [], queue: [] }) });
-          work = pageWork(w);
-        } });
-      wins.push(dom.window);
-      const w = dom.window, d = w.document; await work.quiet();
-      const len = w.history.length, up = !!d.getElementById("lookSheet") && !d.getElementById("lookSheet").hidden;
+      const pushes = [], p = await richOwnerPage({ pageWork, slip: true, claimPreview: (j) => ({ ...j, rows: [{ date: "2026-10-08", rm: 30, owed: 40, rid: "s-fixture-1" }], left: 20 }) });
+      wins.push(p.w);
+      const w = p.w, d = p.d, tap = async (act, key) => { byAct(d, act, key).click(); await p.work.quiet(); };
+      await p.work.quiet(); await tap("nav.orders"); await tap("part.orders.payments"); await tap("claim.open", "abcd-efgh:c-1");
+      w.history.replaceState(w.history.state, "", at);
+      const realPush = w.history.pushState.bind(w.history); w.history.pushState = (s, t, a) => { pushes.push(s); return realPush(s, t, a); };
+      const len = w.history.length, was = JSON.stringify(w.history.state);
+      await tap("claim.received-booked", "abcd-efgh:c-1");
+      const up = !!d.getElementById("ynSheet") && !d.getElementById("ynSheet").hidden;
       d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); await flush();
-      ok(up && pushes.length === 0 && len === 1 && w.history.length === len && w.history.state === null && d.getElementById("lookSheet").hidden && !errs.length,
-        "Salt Admin's look Sheet at " + at + " pushes nothing, Escape closes it as before and takes no entry: pushes " + pushes.length + " length " + w.history.length + "/" + len + " errors " + errs.length);
-    }
+      const down = !d.getElementById("ynSheet") || d.getElementById("ynSheet").hidden;
+      ok(up && pushes.length === 0 && w.history.length === len && JSON.stringify(w.history.state) === was && down,
+        "Salt Admin's question Sheet at " + at + " pushes nothing, Escape closes it as before and takes no entry: up " + up + " pushes " + pushes.length + " length " + w.history.length + "/" + len + " closed " + down);
     }
     const { shutPage, notFoundPage } = await import("../stmt/page.js");
     const frames = [shutPage("n1"), notFoundPage("n1")];

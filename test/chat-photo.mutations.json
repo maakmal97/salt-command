@@ -386,8 +386,8 @@
   {
     "name": "B7 a landed photo line finds no copy",
     "file": "stmt/page.js",
-    "find": "if(m&&typeof m.pic==='string') ln.pic=m.by==='desk'?picHis(m,ln.conv):picKept(m.pic);",
-    "replace": ""
+    "find": "ln.pic=m.by==='desk'?picHis(m,ln.conv):picKept(m.pic);",
+    "replace": "ln.pic=null;"
   },
   {
     "name": "B7 a photo on its way on an order never lands",

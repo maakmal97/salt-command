@@ -240,10 +240,10 @@
 "replace": "if(m.fail){ m.fail=false; m.bad=false; m.note=''; }"
 },
 {
-"name": "a typed name escapes its tag",
+"name": "a book's name is typed beside its mark",
 "file": "stmt/owner.js",
-"find": "    if(o.mark) tp.appendChild(nBook(o.mark));\n",
-"replace": "    if(o.mark){ tp.appendChild(nBook(o.mark)); tp.appendChild(document.createTextNode(o.mark)); }\n"
+"find": "r.appendChild(o.mark?markThumb(o.mark):CODE_RE.test(tt)",
+"replace": "if(o.mark) title.appendChild(document.createTextNode(o.mark)); r.appendChild(o.mark?markThumb(o.mark):CODE_RE.test(tt)"
 },
 {
 "name": "the tag names another book",

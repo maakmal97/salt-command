@@ -259,7 +259,7 @@ export async function run({ ok }) {
     const nameP = marks(S.d), nameL = marks(L.d);
     /* a heading is its mark thumb and its light's chip, the light being words of the light and no shape word */
     const headText = (h) => { const c = h.cloneNode(true); c.querySelectorAll(".amb-chip, .amb-thumb--element").forEach((x) => x.remove()); return drawnText(c).trim(); };   /* an element's lines are its mark */
-    const heads = [...S.d.querySelectorAll("#pPrices h2.pmark")].map((h) => [h.getAttribute("aria-label").split(",")[0], headText(h)]);
+    const heads = [...S.d.querySelectorAll("#pPrices h2.pmark")].map((h) => [(h.getAttribute("aria-label") || "").split(",")[0], headText(h)]);
     ok(seen.marks >= 25 && shapesDrawn(S.d.body).length === 0 && shapesDrawn(L.d.body).length === 0 && nameP.length === 0 && nameL.length === 0
       && heads.length === 4 && heads.every(([a, b]) => b === "" && SAID(a)) && heads.some(([a]) => !SHAPES.includes(a)),
       "no shape word is drawn across Prices, Home, Your orders, each order's screen and the order sheet, every mark is still named by its shape for the reader, and a heading is its mark alone, a variant told after its shape and drawn as its element (19 Dec 2026): " + JSON.stringify({ marks: seen.marks, drawn: shapesDrawn(S.d.body).concat(shapesDrawn(L.d.body)), nameless: nameP.length + nameL.length, heads }));
@@ -273,7 +273,7 @@ export async function run({ ok }) {
     /* plan version 9: the size started is the basket's line; it is taken out before the basket is built */
     for (const x of [...checkL.d.querySelectorAll("#pPrices [data-bkout]")]) x.click();
     for (const pn of [...checkL.d.querySelectorAll("#pPrices .pane")].filter((x) => x.querySelector(".szrow"))) {
-      const sh = pn.querySelector("h2.pmark").getAttribute("aria-label").split(",")[0];
+      const sh = (pn.querySelector("h2.pmark").getAttribute("aria-label") || "").split(",")[0];
       await basketAdd(checkL, sh, pn.querySelector(".szrow").getAttribute("data-q"));
     }
     await toSheet(checkL);
