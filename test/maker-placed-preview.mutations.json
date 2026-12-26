@@ -62,7 +62,7 @@
   {
     "name": "a sheet's later order asks for a charge",
     "file": "stmt/owner.js",
-    "find": "var deliver=order.mode==='deliver'&&!follower;",
+    "find": "var deliver=!took&&order.mode==='deliver'&&!follower;",
     "replace": "var deliver=order.mode==='deliver';"
   },
   {

@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1722",
+  "app": "v3.2.5",
+  "d": "26 Dec 2026",
+  "t": "AN OFFER THEY TOOK IS NEVER LEFT STUCK",
+  "n": [
+   "<b>An offer a customer took that the book then refused can now be agreed.</b> A costlier lot since the offer, a missing yes or a row rejected under Approve used to leave Decline as the only way on. Salt Admin now asks you to Agree it, at the price, size and delivery they took and nothing else, and asks your reason where the price is outside the band.",
+   "<b>Offer and Withdraw no longer say a row is drafted when none is.</b>"
+  ]
+ },
+ {
   "v": "v1721",
   "app": "v3.2.4",
   "d": "26 Dec 2026",

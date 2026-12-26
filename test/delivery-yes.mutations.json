@@ -80,7 +80,7 @@
  {
   "name": "Accept agrees a raise alone",
   "file": "src/orders.js",
-  "find": "  if (!again && needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }))",
+  "find": "  if (!again && !stuck && needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }))",
   "replace": "  if (false)"
  },
  {
@@ -218,8 +218,8 @@
  {
   "name": "a retried Send for their yes is refused",
   "file": "src/orders.js",
-  "find": "  if (o.price.from === \"accept\" && body && typeof body.rid === \"string\" && o.price.offer && o.price.offer.id === body.rid) return { ok: true, again: true, order: o, offer: o.price.offer };\n  if (o.price.from === \"accept\") return",
-  "replace": "  if (o.price.from === \"accept\") return"
+  "find": "  if (o.price.from === \"accept\" && body && typeof body.rid === \"string\" && o.price.offer && o.price.offer.id === body.rid) return { ok: true, again: true, order: o, offer: o.price.offer };\n  if (tookOffer(o) && takeStuck(o, await livePre(db, id, \"ack\"), at)) return { ok: false, status: 409, error: TAKE_STUCK };\n  if (o.price.from === \"accept\") return",
+  "replace": "  if (tookOffer(o) && takeStuck(o, await livePre(db, id, \"ack\"), at)) return { ok: false, status: 409, error: TAKE_STUCK };\n  if (o.price.from === \"accept\") return"
  },
  {
   "name": "their history reads the desk's shorthand",
@@ -332,7 +332,7 @@
  {
   "name": "V3: a group order's units and way are locked in the sheet",
   "file": "stmt/owner.js",
-  "find": "wayAllowed=(!order.sheet||sheetOrders.length<2)&&!order.pool",
+  "find": "wayAllowed=!took&&(!order.sheet||sheetOrders.length<2)&&!order.pool",
   "replace": "wayAllowed=(!order.sheet||sheetOrders.length<2)"
  },
  {

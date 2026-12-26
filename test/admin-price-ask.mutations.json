@@ -14,13 +14,13 @@
   {
     "name": "an open ask is agreed, not offered",
     "file": "stmt/owner.js",
-    "find": "askOpen=makerAsked(order), yes=askOpen||q.result.needsYes===true||",
-    "replace": "askOpen=false, yes=q.result.needsYes===true||"
+    "find": "askOpen=makerAsked(order), yes=!took&&(askOpen||q.result.needsYes===true||",
+    "replace": "askOpen=false, yes=!took&&(q.result.needsYes===true||"
   },
   {
     "name": "a Negotiate offer does not hold the card",
     "file": "stmt/owner.js",
-    "find": "return !!p&&(p.state==='taken'||",
+    "find": "return !!p&&(p.state==='taken'&&!makerTakeStuck(order)||",
     "replace": "return !!p&&p.from==='accept'&&(p.state==='taken'||"
   },
   {
