@@ -49316,6 +49316,12 @@ await (async () => {
   await (await import("./notify-landing.mjs")).run({ ok, pageWork });
 })();
 
+section("Salt Admin shows what a customer rated an order: on its card, on its row under Done and on the customer's page");
+await (async () => {
+  /* its mutations: ./admin-rating.mutations.json */
+  await (await import("./admin-rating.mjs")).run({ ok, pageWork });
+})();
+
 section("An earlier amendment holds a change only while the book the tap read does not carry it");
 await (async () => {
   await (await import("./amend-held.mjs")).run({ ok });

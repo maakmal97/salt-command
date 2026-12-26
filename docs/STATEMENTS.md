@@ -1559,8 +1559,11 @@ A phone with no push meets the same ask as Home's card (`homeRate`, the same two
 itself asks for good once the two days are past (`oRate`). **The rating** is the customer's `rate` move, `POST
 /orders/<id>/rate {stars}`: a whole number from one to five, once every unit is with them (`e.rateEarly`), once
 (`e.rated`; a second is refused, never a change of mind), folded as `rating: {stars, at}`. It marks `last-theirs`
-`|rate`, so his minute nudge says **A customer rated an order**, and his Site orders card shows it as five marks with
-the figure, or that they were asked and have not answered: a rating in the last fortnight keeps its order on his
+`|rate`, so his minute nudge says **A customer rated an order**, and its tap opens the order on Salt Admin. **What Salt Admin
+shows of it** (v1725; nothing drew it until then): the order's card says Their rating over its steps, the five marks, the figure
+and the day, or under them that they were asked and have not answered, never of an older sale (`ordRating`); its row under Done
+carries the marks (`starsNode`); and the customer's page says Their ratings, the average and on how many orders
+(`acctOrderCount`), never a practice order's. A rating in the last fortnight keeps its order on the Desk's
 default list (`ratedSince`), and `GET /desk/orders?all=1` carries every one. **It prices nothing**:
 no entry, row or note reads it, and a rating queues no stage (`orderWork`). A word about the order goes on its thread.
 
