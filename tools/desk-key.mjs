@@ -17,7 +17,7 @@
  *   node tools/desk-key.mjs              what each Worker holds, by name
  *   node tools/desk-key.mjs --replace    the five steps, then a proof: the Counter takes the new key and refuses another */
 import "./cloudflare.mjs";
-import { againIfLapsed, wranglerSaid } from "./cloudflare.mjs";
+import { againIfLapsed, secretNames, wranglerSaid } from "./cloudflare.mjs";
 import { siteBaseUrl } from "./make_statements.mjs";
 import { DESK_KEY } from "../stmt/wire.js";
 import { spawnSync } from "node:child_process";
@@ -32,20 +32,18 @@ export const SIDES = [{ who: "the Desk", cfg: [] }, { who: "the Counter", cfg: [
 /* wrangler, with a value on its standard input or none */
 function wrangler(args, input) {
   const r = againIfLapsed(() => spawnSync("npx", ["wrangler", ...args], { cwd: REPO, shell: process.platform === "win32", encoding: "utf8", input: input === undefined ? "" : input }));
-  return { code: r.status === null ? 1 : r.status, out: String(r.stdout || ""), said: r.status === 0 ? "" : wranglerSaid(r) };
+  return { code: r.status === null ? 1 : r.status, said: r.status === 0 ? "" : wranglerSaid(r) };
 }
+const listed = (side) => secretNames(() => spawnSync("npx", ["wrangler", "secret", "list", ...side.cfg], { cwd: REPO, shell: process.platform === "win32", encoding: "utf8" }));
 /** the names of the three secrets a side holds, or {error} */
-export function held(side, run = wrangler) {
-  const r = run(["secret", "list", ...side.cfg]);
-  if (r.code !== 0) return { error: side.who + "'s secrets did not list: " + r.said };
-  let names;
-  try { names = JSON.parse(r.out.slice(r.out.indexOf("["), r.out.lastIndexOf("]") + 1)).map((x) => x.name); } catch (e) { return { error: side.who + "'s secrets did not list" }; }
-  return { names: [FIRST, NEXT, SEND].filter((n) => names.includes(n)) };
+export function held(side, list = listed) {
+  try { const names = list(side); return { names: [FIRST, NEXT, SEND].filter((n) => names.includes(n)) }; }
+  catch (e) { return { error: side.who + "'s secrets did not list: " + e.message }; }
 }
 
-/** The five steps: {ok, said}. `mint` makes a value, `sleep` waits, `prove(key)` answers what the Counter says to a key (an http status). */
-export async function replace({ run = wrangler, mint = () => randomBytes(32).toString("hex"), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = console.log, prove } = {}) {
-  const now = SIDES.map((s) => held(s, run)), bad = now.find((h) => h.error);
+/** The five steps: {ok, said}. `run` is a command, `list` a side's names, `mint` makes a value, `sleep` waits, `prove(key)` answers what the Counter says to a key (an http status). */
+export async function replace({ run = wrangler, list = listed, mint = () => randomBytes(32).toString("hex"), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = console.log, prove } = {}) {
+  const now = SIDES.map((s) => held(s, list)), bad = now.find((h) => h.error);
   if (bad) return { ok: false, said: bad.error };
   const has = (n) => now.map((h) => h.names.includes(n));
   if (!has(FIRST).every(Boolean)) return { ok: false, said: "a Worker holds no " + FIRST + ": tools/stmt-setup.mjs sets the first" };
@@ -69,7 +67,7 @@ export async function replace({ run = wrangler, mint = () => randomBytes(32).toS
     ["the second slot taken off", ["delete", NEXT]],
   ];
   for (const [what, args, value] of steps) { const fault = await each(what, args, value); if (fault) return { ok: false, said: fault }; }
-  const end = SIDES.map((s) => held(s, run));
+  const end = SIDES.map((s) => held(s, list));
   if (end.some((h) => h.error || h.names.join() !== FIRST)) return { ok: false, said: "the steps ran and a Worker does not read as holding the one key: " + end.map((h, i) => SIDES[i].who + " " + (h.error || h.names.join(" "))).join("; ") };
   const yes = await prove(last), no = await prove(mint());
   return yes === 200 && no === 401 ? { ok: true, said: "replaced: the Counter takes the new key and refuses another" } : { ok: false, said: "replaced, and the Counter answered the new key " + yes + " and another " + no + ", not 200 and 401" };

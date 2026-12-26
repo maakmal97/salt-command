@@ -120,17 +120,17 @@ async function replacing(ok) {
     const run = (args, input) => {
       const i = args.includes("-c") ? 1 : 0;
       log.push({ args: args.join(" "), input });
-      if (args[1] === "list") return { code: 0, out: "a word first\n" + J(Object.keys(w[i]).map((name) => ({ name, type: "secret_text" }))) };
-      if (++n > stopAt) return { code: 1, out: "", said: "stopped here" };
+      if (++n > stopAt) return { code: 1, said: "stopped here" };
       was = w.map((x) => ({ ...x }));
       if (args[1] === "put") w[i][args[2]] = input; else delete w[i][args[2]];
       /* each Worker as it is, or as it was before this command, against the other either way */
       for (const a of [w[0], was[0]]) for (const b of [w[1], was[1]]) { if (!takes(a, b)) refused.push(n + ": the Counter refuses the Desk"); if (!takes(b, a)) refused.push(n + ": the Desk refuses the Counter"); }
-      return { code: 0, out: "" };
+      return { code: 0, said: "" };
     };
-    return { run, log, refused, said: [], steps: () => n };
+    const list = (side) => Object.keys(w[side.cfg.length ? 1 : 0]).concat("ANOTHER_SECRET");
+    return { run, list, log, refused, said: [], steps: () => n };
   };
-  let m = 0; const opts = (x, w, said = x.said) => ({ run: x.run, mint: () => "minted-" + (++m), sleep: async () => { said.push("wait"); }, say: (l) => said.push(l), prove: async (key) => (W.deskKeyOk(new Request("https://x.test/", { headers: { [W.DESK_KEY]: key } }), w[1]) ? 200 : 401) });
+  let m = 0; const opts = (x, w, said = x.said) => ({ run: x.run, list: x.list, mint: () => "minted-" + (++m), sleep: async () => { said.push("wait"); }, say: (l) => said.push(l), prove: async (key) => (W.deskKeyOk(new Request("https://x.test/", { headers: { [W.DESK_KEY]: key } }), w[1]) ? 200 : 401) });
   const w = env(), x = world(w), r = await K.replace(opts(x, w));
   ok(r.ok && !x.refused.length && x.steps() === 10 && w.every((e) => J(Object.keys(e)) === '["STMT_DESK_KEY"]') && w[0].STMT_DESK_KEY === w[1].STMT_DESK_KEY && w[0].STMT_DESK_KEY !== "the-old-key" && x.said.filter((l) => l === "wait").length === 5,
     "H5 ten commands, one Worker at a time, and neither refuses the other at any of them, each step waited for: " + J([r.said, x.refused.slice(0, 3), x.steps()]));
@@ -147,7 +147,7 @@ async function replacing(ok) {
   ok(tried === 363 && !wrong.length, "H5 nor stopped twice or three times, at any of the ten, does either refuse the other: " + J([tried, wrong.slice(0, 4)]));
   const text = x.said.join("\n") + x.log.map((l) => l.args).join("\n") + r.said;
   ok(!/minted-|the-old-key/.test(text) && x.log.some((l) => /^minted-/.test(l.input || "")), "H5 no value is said, or put on a command line");
-  const odd = [{ STMT_DESK_KEY: "k", STMT_DESK_SEND: "next" }, { STMT_DESK_KEY: "k" }], none = [{ STMT_DESK_KEY: "k" }, {}], o = world(odd), z = world(none), shut = await K.replace({ ...opts(x, w), run: () => ({ code: 1, out: "", said: "no login" }) });
+  const odd = [{ STMT_DESK_KEY: "k", STMT_DESK_SEND: "next" }, { STMT_DESK_KEY: "k" }], none = [{ STMT_DESK_KEY: "k" }, {}], o = world(odd), z = world(none), shut = await K.replace({ ...opts(x, w), list: () => { throw new Error("no login"); } });
   const ro = await K.replace(opts(o, odd)), rz = await K.replace(opts(z, none)), dead = await K.replace({ ...opts(world(env()), env()), prove: async () => 401 });
   ok(!ro.ok && !rz.ok && o.steps() === 0 && z.steps() === 0 && !shut.ok && /did not list/.test(shut.said) && !dead.ok && /answered the new key 401/.test(dead.said), "H5 a state it does not know, a Worker with no key, a list that fails and a proof that fails are each said, and the first three touch nothing: " + J([ro.said, rz.said, shut.said, dead.said]));
 }

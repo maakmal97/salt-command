@@ -53,10 +53,18 @@ export function wrangler(args, { quiet = false } = {}) {
    stmt-setup mint and put a new secret when `wrangler secret list` does not name theirs, and a
    list that failed named nothing, so they went on: for VAPID the new pair silences every phone
    subscribed. The answer comes only from a list that came back; any other ending throws, in
-   wrangler's own words. run is the spawnSync call, tried once more if the login lapsed. */
-export function hasSecret(name, run) {
+   wrangler's own words. run is the spawnSync call, tried once more if the login lapsed. The names are read whole, so one that
+   begins with another is not taken for it, and a list that is no list is a failure too. */
+export const hasSecret = (name, run) => secretNames(run).includes(name);
+export function secretNames(run) {
   const r = againIfLapsed(run);
-  if (r && r.status === 0) return String(r.stdout || "").includes(name);
+  if (r && r.status === 0) {
+    const out = String(r.stdout || "");
+    let names = null;
+    try { names = JSON.parse(out.slice(out.indexOf("["), out.lastIndexOf("]") + 1)).map((x) => x.name); } catch (e) { names = null; }
+    if (names && names.every((n) => typeof n === "string")) return names;
+    throw new Error("wrangler's list of secrets did not read as one");
+  }
   const why = (r && r.error && r.error.message) || "wrangler secret list exited " + (r && r.status);
   throw new Error(wranglerSaid({ ...r, message: why }));
 }
