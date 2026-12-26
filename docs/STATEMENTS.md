@@ -1136,6 +1136,13 @@ and one line in the 09:00 digest, `orders shadow digest: ...`, which rings when 
 in a row are the flip's first two gates (M6). The step also found that a whole list (every order, claim, thread or pool) gave rows of
 one moment in the order they were written, which a copy does not keep: each now breaks such a tie by the account and the id, and one
 account's own list by the id. `test/one-object-m5.mjs` holds each piece.
+**The first four nights differed by a space** (23 to 26 Dec 2026): the live `fixture_thread` was made as `fixture_thread (u`, and the
+code, with the Book's table made by it, said `fixture_thread(u`. A table's hash holds its CREATE statement, so every night stopped there,
+its rows equal and the four tables after it (`meta`, `ord`, `pool`, `thr`) and the reads not compared. The code now says the live
+words, and a restore makes again any order table whose own statement is not this build's, so the check stays exact. On his word of
+26 Dec 2026 ("if not material, allow the count to start retrospectively") the four nights count towards the seven: each record in KV keeps
+what it said that night under `was`. Read live that day: the table empty at both, and the last night's copy the Counter's in every event
+and in every order, claim, thread and pool not moved since. The copies of the first three nights were replaced and cannot be read again.
 **The customer is handed a view, not the record**: their order list and every answer to a move of
 theirs carry `customerView` (`CUSTOMER_FIELDS`, a whitelist), never `ledgerKey`, `queued`, `sync` or `rateAsk`; `rowOn`, the day the
 key names, is read off it so the page can tell which part of To pay now is the order's; `rating` (F10) travels.

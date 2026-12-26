@@ -26,9 +26,9 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 const quiet = async (f, logs) => { const l = console.log; console.log = (...x) => { if (logs) logs.push(x.join(" ")); }; try { return await f(); } finally { console.log = l; } };
 let n = 0;
 const rid = () => ("tiesTap" + (++n) + "0".repeat(24)).slice(0, 24);
-/* the eight statements, by name, as the book made them before M2 (read off master at 8c0aacf): a statement changed changes what an older
-   database's sqlite_master reads, so this moves only on purpose */
-const STATEMENTS_SHA = "cb5d95fa76c6ad88";
+/* the eight statements, by name, each the words the live Counter's own database keeps (read off its sqlite_master, 26 Dec 2026): a statement
+   changed changes what an older database's sqlite_master reads, so this moves only on purpose */
+const STATEMENTS_SHA = "9578fbd2c39e379c";
 
 export async function run({ ok, skip }) {
   let H = null;

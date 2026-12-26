@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1719",
+  "app": "v3.2.2",
+  "d": "26 Dec 2026",
+  "t": "THE NIGHTLY ORDERS CHECK COMPARES LIKE WITH LIKE",
+  "n": [
+   "<b>The nightly check of the orders' copy no longer stops at a space.</b> One empty table was made with other spacing in the copy than at the Counter, so each night read as a difference with every row the same. The copy now makes that table again in the Counter's own words, and the check stays exact.",
+   "<b>No screen changes.</b>"
+  ]
+ },
+ {
   "v": "v1718",
   "app": "v3.2.1",
   "d": "26 Dec 2026",

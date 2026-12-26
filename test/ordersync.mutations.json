@@ -62,7 +62,7 @@
  {
   "name": "O6 the Book imports no copy",
   "file": "src/book.js",
-  "find": "import { OrderBook, ORDER_TABLES, DUMP_KIND } from \"./ob/orderbook.js\";\n",
+  "find": "import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from \"./ob/orderbook.js\";\n",
   "replace": ""
  },
  {
