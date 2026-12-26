@@ -7620,7 +7620,7 @@ export const OWNER_JS = `
       var reading=await refs('/all/maker/review');
       await makerVerifySaved();
       if(gen!==makerGen) return;
-      nGot('review');
+      nGot('review'); madeLoad(reading);
       if(!changed('review', reading)&&poll) return;
       apply=true;
       makerCashReconcile(reading);makerData=reading;
@@ -7830,7 +7830,7 @@ export const OWNER_JS = `
   }
   /* what a row says, one place for both drawings: the books, the code, the way, the units, why it waits on him or what it still owes, how long, the total and the move */
   function ordFacts(e){
-    var o=e.order, st=e.stage, f={tags:[], code:'', who:'', way:'', units:'', why:'', age:'', owed:0, late:'', total:0, move:'', placed:false, pace:null, stars:0};
+    var o=e.order, st=e.stage, f={tags:[], code:'', who:'', way:'', units:'', why:'', age:'', owed:0, late:'', total:0, move:'', placed:false, pace:null, stars:0, made:null};
     if(o){
       var held=makerAccHeld(o)&&o.price.state==='offered', sent=ordPays(o).reduce(function(s,p){ return s+(+p.amount||0); },0);
       f.tags=[o.product]; f.code=codeByUser(o.u); f.who=codeOfUser(o.u); f.way=ordWayWord(o,st); f.units=units(o.qty);
@@ -7887,6 +7887,8 @@ export const OWNER_JS = `
     /* the link says each measure that is strictly part; a measure at nothing or at its whole says nothing, the row's own words carry it */
     if(f.pace){ var say=o?paceSay(o,f.pace):{goods:paceNum(f.pace.moved)+' of '+paceNum(f.pace.qty)+' units received', paid:rmShort(f.pace.paid)+' of '+rmShort(f.pace.whole)+' paid'}; f.aria+=(f.pace.goods==='part'?', '+say.goods:'')+(f.pace.money==='part'?', '+say.paid:''); }
     if(f.stars) f.aria+=', rated '+f.stars+' of 5';
+    if(st==='done'&&!f.move) f.made=madeOfEntry(e);
+    if(f.made) f.aria+=', gross margin '+rmShort(f.made.made)+' of '+rmShort(f.made.goods)+(f.made.counted===false?', before a '+madeBook()+' count':'');
     /* Orders holds both sides, so a row's second line ends with Sale or Purchase, the reason first, and its link says the side first */
     f.side=ordSideWord(e); f.aria=f.side+', '+f.aria;
     return f;
@@ -7934,6 +7936,7 @@ export const OWNER_JS = `
     if(f.stars) tx.appendChild(starsNode(f.stars));   /* what they rated it, on the rated rows alone */
     row.appendChild(open);
     var tr=el('span','amb-row__trail'); tr.appendChild(el('span','amb-row__amount',rmShort(f.total)));
+    if(e.stage==='done'&&!e.lot&&!f.move){ tr.setAttribute('data-madeof',e.id); madeTrail(tr,f); }
     var g=ordMoveGhost(e,f); if(g) tr.appendChild(g);
     row.appendChild(tr);
     if(ordOpened===e.id){ open.setAttribute('aria-current','true'); row.setAttribute('aria-current','true'); }
@@ -8041,6 +8044,10 @@ export const OWNER_JS = `
       /* settled is the money the sales brought in; a purchase done is money he paid out, so it is counted apart and never added to it, as Open says its
          purchases apart (a done sale of 200 beside a lot of 1,060 read "1,260 settled on 2 done orders shown") */
       var dSales=list.filter(function(e){ return !e.lot; }), dLots=n-dSales.length;
+      /* what they made leads once the Desk's reading is in (madeOfEntry), of the goods it came of; a gift, a reward and a sale with no cost on its row are in neither */
+      var dMade=dSales.map(madeOfEntry).filter(Boolean), dWait=dMade.filter(function(m){ return m.counted===false; }).length;
+      if(dMade.length) return rmShort(sum(dMade,function(m){ return m.made; }))+' gross margin of '+rmShort(sum(dMade,function(m){ return m.goods; }))+' sold'
+        +(dWait?'; '+plural(dWait,'sale')+(dWait===1?' waits':' wait')+' for a '+madeBook()+' count':'')+'.';
       if(dLots) return (dSales.length?rmShort(sum(dSales,due))+' settled on '+plural(dSales.length,'done order')+' shown; ':'')+plural(dLots,'purchase')+' received and paid.';
       return rmShort(sum(list,due))+' settled on '+plural(n,'done order')+' shown, the newest first.';
     }
@@ -8401,6 +8408,7 @@ export const OWNER_JS = `
       billCosts[order.id]={rate:typeof r==='number'&&isFinite(r)?r:null};
     },function(){ billCosts[order.id]={rate:null}; }).then(function(){
       [].forEach.call(document.querySelectorAll('[data-cost="'+order.id+'"]'),function(n){ n.textContent=billCostWords(order); });
+      [].forEach.call(document.querySelectorAll('[data-madecard="'+order.id+'"]'),function(n){ madeFill(n,order); });
     });
   }
   /* Salt Admin A to C, P3: HIS USUAL, the figure a customer reads (stmt/confirm.js confirmView: ten or more measured, the
@@ -8587,6 +8595,7 @@ export const OWNER_JS = `
     if(!order.writtenOff&&order.status!=='declined'&&order.status!=='cancelled'){ var st=ordSteps(order); card.appendChild(st); }
     if(rated&&!gave) card.appendChild(rated);   /* asked and not answered is no news, so it stands under them */
     var bill=ordBill(order); card.appendChild(bill);
+    var made=ordMade(order); if(made) card.appendChild(made);   /* what the sale made, under what they pay */
     rewardCard(card,order);   /* the associate reward, under the Bill */
     customerCard(card,order);   /* and This customer, the loyalty unit and the suggested %, for a customer */
     /* an ended order's last move is under Approve until he decides it, and the book keeps its row live until then */
@@ -8610,6 +8619,81 @@ export const OWNER_JS = `
   }
   /* the marks alone, under a row's second line; the row's link says them in words */
   function starsNode(n){ var p=rateGave(n); p.querySelector('.amb-rating__said').remove(); p.className='amb-rating amb-rating--shown ordstars'; return p; }
+  /* WHAT A SALE MADE (his words, 27 Dec 2026: "more useful to me is the gross margin from that sale"). The Desk's reading (src/margins.js, GET /all/maker/margins):
+     each sale's goods less the cost on its row and, on salt, less its share of the units its count found missing; and whether salt is due a count.
+     A row under Done leads with it and says the goods it came of; the order's card says how it is made up. Until the goods are on the book at a cost it is
+     what the trade reading gives, said as expected. Read when the orders move, or five minutes on; a failed read is asked again a minute on and keeps
+     what stood. It prices nothing, and no customer's page reads it. */
+  var madeRead=null, madeOut=false, madeAt=0, madeSig=null;
+  function madeLoad(j){
+    if(TESTING||madeOut||!j) return;
+    var sig=JSON.stringify([(j.orders||[]).map(function(o){ return [o.id,o.status,o.moved,o.total,o.ledgerKey]; }),(j.rows||[]).map(function(r){ return [r.rid,r.handed,r.total,r.waiting]; }),(j.drafts||[]).map(function(d){ return d.id; })]);
+    if(sig===madeSig&&Date.now()-madeAt<3e5) return;
+    madeOut=true;
+    refs('/all/maker/margins').then(function(r){ return r&&r.reading&&r.reading.sales?r.reading:null; },function(){ return null; }).then(function(got){
+      madeOut=false; madeSig=sig; madeAt=Date.now()-(got?0:24e4);
+      if(!got||JSON.stringify(got)===JSON.stringify(madeRead)) return;
+      madeRead=got; madePaint(); drawNeeds();
+    });
+  }
+  function madeBook(){ return bookWord(madeRead.count.book).toLowerCase(); }
+  function madeLine(rid,key){ var m=madeRead; return m?m.sales[rid]||m.sales[(m.keys||{})[key]]||null:null; }
+  function madeOf(o){ return o&&!o.test&&!isLot(o)?madeLine(o.rid,o.ledgerKey):null; }
+  /* a row under Done: a site order's line, a book row's, or every line of an order of several books together; none where one of them states no cost */
+  function madeOfEntry(e){
+    var L=e.order?[madeOf(e.order)]:e.row?[madeLine(e.row.rid,e.row.key)]:e.trip||e.day?(e.trip||e.day).lines.map(function(l){ return madeLine(l.rid,l.key); }):[];
+    if(!L.length||L.some(function(l){ return !l||l.made==null; })) return null;
+    return {made:L.reduce(function(s,l){ return s+l.made; },0), goods:L.reduce(function(s,l){ return s+l.goods; },0), counted:L.some(function(l){ return l.counted===false; })?false:true};
+  }
+  function madeTrail(tr,f){
+    var amt=tr.querySelector('.amb-row__amount'), sub=tr.querySelector('.amb-row__age'); if(sub) sub.remove();
+    amt.textContent=rmShort(f.made?f.made.made:f.total); amt.classList.toggle('amb-neg',!!f.made&&f.made.made<-0.004); tr.classList.toggle('amb-row__trail--stack',!!f.made);
+    if(f.made) tr.appendChild(el('span','amb-row__age',(f.made.counted===false?'uncounted, of ':'margin of ')+rmShort(f.made.goods)));
+  }
+  function madePaint(){
+    [].forEach.call(document.querySelectorAll('#makerOrderList [data-madeof]'), function(tr){
+      var e=ordEntries[tr.getAttribute('data-madeof')]; if(!e) return;
+      var f=ordFacts(e), link=tr.parentNode.querySelector('.ordrow'); madeTrail(tr,f); if(link) link.setAttribute('aria-label',f.aria);
+    });
+    if(placeNow==='orders') paintOrdStatus();
+    var md=makerData||{};
+    [].forEach.call(document.querySelectorAll('[data-madecard]'), function(n){ var o=(md.orders||[]).filter(function(x){ return x.id===n.getAttribute('data-madecard'); })[0]; if(o) madeFill(n,o); });
+    [].forEach.call(document.querySelectorAll('[data-maderow]'), function(n){ var rid=n.getAttribute('data-maderow'), r=(md.rows||[]).filter(function(x){ return x.rid===rid; })[0]; if(r) madeGroup(n,madeLine(rid),(+r.handed||0)>0.0004); });
+  }
+  function ordMade(order){
+    if(order.test||order.writtenOff||['declined','cancelled'].indexOf(order.status)>=0) return null;
+    var box=el('div','omade'); box.setAttribute('data-madecard',order.id); madeFill(box,order); return box;
+  }
+  function madeFill(box,order){
+    var l=madeOf(order), c=billCosts[order.id];
+    if(!l||l.cost==null) l=c&&c.rate!=null?{goods:l?l.goods:+order.total||0, cost:c.rate*(+order.qty||0)}:null;
+    madeGroup(box,l,(+order.moved||0)>0.0004);
+  }
+  /* the lines: what was left over the cost, the units missing it carries, then the margin; goods still to go say expected */
+  function madeGroup(box,l,gone){
+    box.textContent=''; if(!l||l.cost==null||!(+l.goods>0.004)) return;
+    var goods=+l.goods, cost=+l.cost, made=l.made!=null?+l.made:goods-cost, g=aGroup(null), r;
+    function madeSay(k,v,sub){ var n=aLine(k,rm(v),v<-0.004&&k==='Gross margin'); if(sub) n.querySelector('.amb-setting__name').appendChild(el('span','obill__sub',sub)); return g.add(n); }
+    if(+l.short>0.004){
+      madeSay('Goods less cost',goods-cost,rm(goods)+' less '+rm(cost));
+      madeSay('Missing at the count',-l.short,'Its share, '+units(l.shortUnits));
+    }
+    r=madeSay('Gross margin',made,Math.round(made/goods*100)+'% of the goods'+(!gone?', expected':l.counted===false?', before a '+madeBook()+' count':''));
+    r.setAttribute('data-made',String(Math.round(made*100)/100)); if(made>=-0.004) r.classList.add('obill__total'); box.appendChild(g);
+  }
+  /* SALT IS COUNTED EVERY OTHER SALE (his words, 27 Dec 2026): once two salt sales have gone out since the last count, a to-do asks for one, and stands
+     until the count is sent. It holds nothing up. A count that waits under Approve is on its way, so it asks for none. */
+  function countWaits(book){
+    return pendingRows().some(function(d){ return d.collection==='count'&&d.row&&(d.row.product||'salt')===book; })
+      ||((makerData&&makerData.queue)||[]).some(function(e){ var p=e&&e.state!=='refused'&&e.state!=='committed'&&e.entry&&e.entry.payload; return !!p&&p.mode==='count'&&p.product===book; });
+  }
+  function countNeed(){
+    var c=madeRead&&madeRead.count; if(!c||!c.due||countWaits(c.book)) return null;
+    var w=bookWord(c.book).toLowerCase(), last=c.last, say=c.since+' '+w+' sales since '+(last?'the count of '+fmtWhen(last.day):'the book began');
+    var open=function(){ formFor('stock-count',[{set:['record.count.book',c.book]},{set:['record.count.date',tripToday()]}]); };
+    return item('now','rows','Count','n:'+c.book, last?last.at||last.day+'T00:00:00+08:00':'', {who:'the '+w, title:'Count the '+w, head:'Count ', mark:c.book, fig:['Uncounted',c.since+' sales'], what:say,
+      why:'What a count finds missing comes off the margin of the sales since the count before.', open:open, onTap:open}, function(k){ mainButton(k,'Count','need.count-due','n:'+c.book, open); });
+  }
   /* THE BILL, headed so: Goods (at the list price while placed), Delivery cost, the Total they owe (goods and
      delivery, the engine's txOwed), then what is paid and what is owed or settled. The Counter's own Bill (oBillOf),
      a settings list, every figure at the right, the cost and the distance as a row's second line, what is owed in ember */
@@ -9488,6 +9572,7 @@ export const OWNER_JS = `
     card.appendChild(head);
     if(r.reward) card.appendChild(el('p','amb-field__hint',REWARD_WORD[r.reward]+' for '+r.rewardOf+', at cost and free to them: it goes with that order or their next salt handover.'));
     card.appendChild(metrics([['Owed',rm(r.owed)],['Paid',rm(r.paid)],['Handed',String(+(+r.handed||0).toFixed(3))+' of '+units(r.qty)]]));
+    if(live){ var made=el('div','omade'); made.setAttribute('data-maderow',r.rid); madeGroup(made,madeLine(r.rid),(+r.handed||0)>0.0004); card.appendChild(made); }
     if(r.waiting>0) card.appendChild(el('p','amb-field__hint','As it will stand once '+(r.waiting===1?'the move':'the '+r.waiting+' moves')+' waiting under Approve '+(r.waiting===1?'is':'are')+' approved.'));
     if(+r.refund>0.004) card.appendChild(el('p','amb-field__hint',rm(r.refund)+' refund here is their credit, spent at your next Accept or repaid by hand on the Desk.'));
     function amend(send,body,said){
@@ -12000,6 +12085,7 @@ export const OWNER_JS = `
         why:'A step you rejected waits to be sent again.', practice:t, open:to, order:o.id}, function(c){ mainButton(c,'Review','need.review','a:'+o.id, to); }));
     });
     lotNeeds().forEach(function(x){ L.push(x); });
+    var due=countNeed(); if(due) L.push(due);
     waitingClaims().forEach(function(c){
       L.push(item('now','payments','Payment','c:'+c.u+':'+c.id, c.at, {who:codeByUser(c.u), head:'Confirm ', rest:"'s "+rm(c.amount), what:'Says they paid',
         practice:!!c.test, open:goPlace('orders','payments'), rm:+c.amount||0, tap:'confirm'}, function(card){ claimPayButton(card,c); }));

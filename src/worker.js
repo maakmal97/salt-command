@@ -42,6 +42,7 @@ import { makerTrips, makerTripSplit, makerTripPay, makerTripJoin, makerTradeRead
 import { makerRequestFingerprint, makerRequestRead, makerRequestClaim, makerRequestFinish, makerAppointmentClaim, makerOrderOnce } from "./maker-request.js";
 import { readVaultRegistrations } from "./vault-pair.js";
 import POSITION_ENGINE from "../engine/position.mjs";
+import { saleMargins, readMoments } from "./margins.js";
 import PRICING_RULES from "../engine/rules.mjs";
 import { reservedInputs, admitInput, withdrawInputAdmission, finishInputAdmission, admissionDecision, hasInputAdmission,
   acquireDeviceQueueLock, releaseDeviceQueueLock, claimDeviceQueueWithdrawal, finishDeviceQueueWithdrawal,
@@ -829,6 +830,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     && !/^\/_internal\/maker\/(reward-of|customer-of)\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
     && p !== "/_internal/maker/turned"
     && p !== "/_internal/maker/week"
+    && p !== "/_internal/maker/margins"
     && p !== "/_internal/maker/cash"
     && p !== "/_internal/maker/audience"
     && p !== "/_internal/maker/vendors" && !/^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
@@ -1116,6 +1118,15 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     if (reading.error) return json({ ok: false, error: reading.error }, 503);
     if (!listed.ok) reading.turnedUnread = true;
     return json({ ok: true, reading });
+  }
+  if (p === "/_internal/maker/margins") {
+    /* what each sale made, and whether salt is due a count (src/margins.js); read off the Book and the approvals' own moments, writing nothing */
+    if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+    if (!env.SALT_LEDGER) return json({ ok: false, error: "The Desk mirror is required." }, 503);
+    const [book, moments] = await Promise.all([readBook(env.SALT_LEDGER), readMoments(env.SALT_LEDGER)]);
+    if (!book.version) return json({ ok: false, error: "The mirror is being seeded." }, 503);
+    const reading = saleMargins(book, moments);
+    return reading.error ? json({ ok: false, error: reading.error }, 503) : json({ ok: true, reading });
   }
   if (p === "/_internal/maker/cash") {
     /* THE 30-DAY CASH PLAN for Salt Admin, walked off the mirror, the Counter's open orders and his figures in KV.

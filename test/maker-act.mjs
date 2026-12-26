@@ -808,6 +808,15 @@ export async function auditStates({ pageWork }) {
     await wk.click(byAct(wk.d, "nav.needs")); await wk.work.quiet(); await wk.work.quiet();
     states.push(["Stock by book with the week", actAudit(wk.d)]);
   } finally { wk.w.close(); }
+  /* a salt count is due: its to-do, and the count form it opens */
+  const ctRead = { sales: {}, keys: {}, count: { book: "salt", every: 2, since: 2, due: true, last: { day: "2026-10-06", at: null, qty: 11, short: 0, unshared: false } } };
+  const ct = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/margins" ? { ok: true, reading: ctRead } : undefined) });
+  try {
+    await ct.work.quiet(); await ct.click(byAct(ct.d, "nav.needs")); await ct.work.quiet();
+    states.push(["a salt count due", actAudit(ct.d)]);
+    await ct.click(byAct(ct.d, "need.count-due")); await ct.work.quiet();
+    states.push(["the count form its to-do opens", actAudit(ct.d)]);
+  } finally { ct.w.close(); }
   /* an order's conversation is opened in Messages, its box and moves drawn there */
   const mt = await richOwnerPage({ pageWork });
   try {

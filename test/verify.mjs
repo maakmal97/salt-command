@@ -49336,6 +49336,12 @@ await (async () => {
   await (await import("./admin-rating.mjs")).run({ ok, pageWork });
 })();
 
+section("What each sale made: its gross margin on Salt Admin, the salt missing at a count shared into it, and a salt count asked for every other sale");
+await (async () => {
+  /* its mutations: ./sale-margins.mutations.json */
+  await (await import("./sale-margins.mjs")).run({ ok, pageWork, KV, worker, REPO });
+})();
+
 section("An earlier amendment holds a change only while the book the tap read does not carry it");
 await (async () => {
   await (await import("./amend-held.mjs")).run({ ok });
