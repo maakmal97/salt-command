@@ -13,6 +13,7 @@
  *   11 a row the opening already read (rid at or under upTo) is not counted again; one Pending then (pend) is
  *   12 rewardAccount takes an associate's units from the walk, and refuses one with no opening; before the switch it is unchanged
  *   13 given is their own price over the goods since the last crossing, never a row over their price
+ *   13b on a row whose price stands at another size (no price could be read for its new one), given reads it at the row's size, as loyaltyWalk does
  *   14 a row stamped at Accept is measured at the lesser of its own cost and the Accept-day rate (rwdRate), so a dearer lot never breaks it */
 import E from "../engine/position.mjs";
 
@@ -89,4 +90,7 @@ export async function run({ ok }) {
   const costly = walk(book([sale("s101", "2026-10-21", 300, { cost: 60 })])), promised = walk(book([sale("s101", "2026-10-21", 300, { cost: 60, rwdStep: 500, rwdRate: 50 })]));
   ok(costly.earned === 2 && promised.earned === 3, "a row is measured at the Accept-day rate it was promised at: " + JSON.stringify([costly.progress, promised.crossings]));
   ok(gv.crossings[0].given === 20 && gv.given === 40, "given is their own price over the goods since the last crossing: " + JSON.stringify([gv.crossings, gv.given]));
+  /* 13b: 1,300 at 12.5 units is 104 a unit: 2 units sold at 200 give 8, never 1,100; a size with none beside it reads as the row's own */
+  const sized = walk(book([sale("s101", "2026-10-21", 200, { qty: 2, deliveredQty: 2, cost: 100, listRM: 1300, listQty: 12.5 })]));
+  ok(sized.rows === 1 && sized.given === 8, "a price held at another size is read at the row's own: " + JSON.stringify([sized.rows, sized.given]));
 }

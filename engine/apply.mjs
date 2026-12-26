@@ -1169,6 +1169,7 @@ function rewardFollow(book, code, crossings, mine, touched, day, c, unitMoves, w
 function bookItem(book, it, c) {
   const { src, n, notes, stockCost, nextRid, moves, renames } = c;
     if (it.target) {
+      const whose = it.dir !== "BUY" ? E.ownerCode(it.target.customer) : null;   /* whose price the row's stamp is, before the step can move it */
       applyAmend(it.target, it.pay, it.dir, String(n.note || "").trim() || undefined);
       /* a cancelled order that was paid for is a payable, recorded exactly
          like an overpayment. This sits after applyAmend rather than inside it because applyAmend
@@ -1221,7 +1222,9 @@ function bookItem(book, it, c) {
            move since Accept never reads an amended order as under their price; a new size takes the card today, as before */
         const was = +it.target.listQty === +it.target.qty && +it.target.listRM > 0 ? +it.target.listRM : null;
         if (prodOf(it.target) === "salt" && card != null && isFinite(card) && card > 0) { it.target.listRM = +(was != null ? Math.min(card, was) : +card).toFixed(2); it.target.listQty = +it.target.qty; }
-        else { delete it.target.listRM; delete it.target.listQty; }
+        /* no price can be read for the new size: the stamp stands with the size it was taken at (listQty), and each reader scales it to the row's.
+           It goes only where the row is no longer salt, or is now somebody else's, whose price it never was */
+        else if (prodOf(it.target) !== "salt" || E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM; delete it.target.listQty; }
       }
       /* and the day's Median it was stamped with (medRM, medQty): a restated size takes the Median for the new size off
          the same snapshot, by a Correction or a Modification (Fable's review: newQty is a restated size too); at the same size, on a restated party,

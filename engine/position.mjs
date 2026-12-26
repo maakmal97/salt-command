@@ -172,7 +172,7 @@ function rewardWalk(book,id,today){
     }
     if(off&&day>=off)return;
     rows.push({rid:s.rid,day,margin:+margin.toFixed(2),rwdStep:+s.rwdStep>0?+s.rwdStep:null,...(r3?{r3}:{}),
-      given:s.listRM!=null&&!s.goodwill?Math.max(0,+(+s.listRM-(+s.total||0)).toFixed(2)):0});
+      given:s.listRM!=null&&!s.goodwill?Math.max(0,+((+s.listQty>0?+s.listRM*(+s.qty||0)/+s.listQty:+s.listRM)-(+s.total||0)).toFixed(2)):0});   /* at the row's size, as loyaltyWalk */
   });
   rows.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:rewardRid(a.rid)-rewardRid(b.rid));
   const first=rewardStep(purchases,on,scheme.times);

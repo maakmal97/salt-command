@@ -20,8 +20,32 @@
  {
   "name": "a row no longer salt keeps its stamp",
   "file": "engine/apply.mjs",
-  "find": "        else { delete it.target.listRM; delete it.target.listQty; }",
-  "replace": "        else { }"
+  "find": "else if (prodOf(it.target) !== \"salt\" || E.ownerCode",
+  "replace": "else if (E.ownerCode"
+ },
+ {
+  "name": "a size no price can be read for loses the stamp, the fault of 12 Dec 2026",
+  "file": "engine/apply.mjs",
+  "find": "else if (prodOf(it.target) !== \"salt\" || E.ownerCode(it.target.customer) !== whose) { delete",
+  "replace": "else { delete"
+ },
+ {
+  "name": "a stamp kept at a new size claims that size",
+  "file": "engine/apply.mjs",
+  "find": "|| E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM; delete it.target.listQty; }",
+  "replace": "|| E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM; delete it.target.listQty; } else it.target.listQty = +it.target.qty;"
+ },
+ {
+  "name": "a row moved to somebody else keeps the first owner's price",
+  "file": "engine/apply.mjs",
+  "find": " || E.ownerCode(it.target.customer) !== whose) { delete it.target.listRM",
+  "replace": ") { delete it.target.listRM"
+ },
+ {
+  "name": "whose price it is read after the step moved it",
+  "file": "engine/apply.mjs",
+  "find": "E.ownerCode(it.target.customer) !== whose)",
+  "replace": "E.ownerCode(it.target.customer) !== E.ownerCode(it.target.customer))"
  },
  {
   "name": "the same size keeps what stood even over the card",

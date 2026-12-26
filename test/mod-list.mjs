@@ -10,6 +10,12 @@
    4. A row no longer salt (an oil row carrying a stamp) loses it, both keys deleted, never left holding nothing.
    5. A Modification of the total alone, at the same size, takes the card when it is under what stood: 290 stamped falls to 270, listQty 2.
       With 2, the same size keeps the lower of the card and what stood; it also proves the same size is stamped again, not only a new size.
+   THE LAPTOP'S FINDING OF 12 DEC 2026: where no price can be read for the size, the stamp was deleted. It stands now, by both kinds of step:
+   6. A Modification, and a Correction, from 12.5 units to 3, a size with no card and no way to price it: 1,300 at 12.5 stands.
+   7. The total alone, for a customer with no cards at all: 250 at 2 stands.
+   8. Put back to 12.5 after 6, the stamp is whole again at 1,300; and a card read at the next size takes over, 270 at 2.
+   9. Moved to somebody else with no card, the stamp goes: it was never their price. To the same person's -R account, it stands.
+  10. No longer salt with no card, and by a Correction, it goes as in 4.
    Every code is invented. Mutations: test/mod-list.mutations.json. */
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
@@ -44,6 +50,30 @@ export async function run({ ok }) {
     "a row with no stamp gains none: " + J(say("s9203")));
   ok(res.ok && got("s9204").product === "oil" && got("s9204").qty === 5 && !("listRM" in got("s9204")) && !("listQty" in got("s9204")),
     "a row no longer salt loses its stamp, both keys deleted: " + J(say("s9204")));
+  /* 6 to 10, a batch of their own */
+  const fb2 = frozenBook();
+  fb2.roster.push("CX1-ZED", "CX2-ZED");
+  fb2.sales.push(row("s9211"), row("s9212"), row("s9213", { customer: "CX2-ZED", qty: 2, total: 260, listRM: 250, listQty: 2 }), row("s9214"), row("s9215"),
+    row("s9216"), row("s9217", { customer: "CX2-ZED" }), row("s9218"));
+  const correct = (id, rid, fields) => ({ id, status: "approved", collection: "sales", amends: rid, amendKind: "Correction", row: {},
+    entry: { at: id, payload: { mode: "amend", kind: "Correction", direction: "SELL", date: "2031-01-03", fields } } });
+  const steps = [modify(T(1), "s9211", 3, 330), correct(T(2), "s9212", { qty: 3, total: 330 }), correct(T(3), "s9213", { total: 255 }),
+    modify(T(4), "s9214", 3, 330), modify(T(5), "s9215", 3, 330), correct(T(6), "s9216", { party: "CX2-ZED" }), correct(T(7), "s9217", { party: "CX2-ZED-R" }), correct(T(8), "s9218", { product: "oil" })];
+  const one = ENG.applyBatch(fb2, { ok: true, count: steps.length, approved: steps }, { version: "v9999", rows: {} }, ctx);
+  const two = one.ok ? ENG.applyBatch(one.book, { ok: true, count: 2, approved: [correct("2031-01-04T04:00:00.000Z", "s9214", { qty: 12.5, total: 1300 }),
+    modify("2031-01-04T05:00:00.000Z", "s9215", 2, 260)] }, { version: "v9998", rows: {} }, ctx) : one;
+  const g2 = (rid) => (two.ok ? two.book.sales.find((s) => s.rid === rid) : null) || {};
+  const s2 = (...rids) => J(two.ok ? rids.map((x) => [g2(x).customer, g2(x).product, g2(x).qty, g2(x).total, g2(x).listRM, g2(x).listQty]) : two.problems || two.refused);
+  const holds = (rid, qty, listRM, listQty) => g2(rid).qty === qty && g2(rid).listRM === listRM && g2(rid).listQty === listQty;
+  const bareRow = (rid) => !!g2(rid).rid && !("listRM" in g2(rid)) && !("listQty" in g2(rid));
+  ok(holds("s9211", 3, 1300, 12.5), "a Modification to a size no price can be read for keeps their price at the size it was taken, 1,300 at 12.5: " + s2("s9211"));
+  ok(holds("s9212", 3, 1300, 12.5), "and so does a Correction: " + s2("s9212"));
+  ok(holds("s9213", 2, 250, 2) && g2("s9213").total === 255, "a restated total for a customer with no cards keeps it, 250 at 2: " + s2("s9213"));
+  ok(holds("s9214", 12.5, 1300, 12.5) && holds("s9215", 2, 270, 2),
+    "put back to its first size the price is whole again, and the next size with a card takes that card: " + s2("s9214", "s9215"));
+  ok(g2("s9216").customer === "CX2-ZED" && bareRow("s9216"), "moved to somebody else with no card, the price goes, since it was never theirs: " + s2("s9216"));
+  ok(g2("s9217").customer === "CX2-ZED-R" && holds("s9217", 12.5, 1300, 12.5), "moved to the same person's -R account it stands, the price being theirs: " + s2("s9217"));
+  ok(g2("s9218").product === "oil" && bareRow("s9218"), "corrected off salt, the price goes: " + s2("s9218"));
   ok(res.ok && got("s9205").qty === 2 && got("s9205").total === 280 && got("s9205").listRM === 270 && got("s9205").listQty === 2,
     "a Modification of the total alone, at the same size, takes the card when it is under what stood: 290 stamped falls to 270, listQty 2: " + J(say("s9205")));
 }

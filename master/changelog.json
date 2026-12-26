@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1720",
+  "app": "v3.2.3",
+  "d": "26 Dec 2026",
+  "t": "A RESIZED ORDER KEEPS THEIR SAVED PRICE",
+  "n": [
+   "<b>An order changed to a size with no price on their list keeps the price saved on it.</b> It was deleted, so the order no longer counted toward a customer's free unit. It now stands with the size it was taken at, and is read at the order's own size. An order moved to somebody else, or to another product, still drops it.",
+   "<b>No order on the book had lost one, and no screen changes.</b>"
+  ]
+ },
+ {
   "v": "v1719",
   "app": "v3.2.2",
   "d": "26 Dec 2026",
