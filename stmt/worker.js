@@ -55,7 +55,6 @@ import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointA
 import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
 import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
 import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64 } from "./icons.js";
-import { FONTS } from "./fonts.js";
 import { AMB_THEME } from "./statement-css.js";
 import { refusal, clip, WORDS } from "./words.js";
 import { PK_TTL, PK_ALGS, PK_ID_RE, PKT_RE, pkKey, pkdPrefix, pkdKey, b64u, unb64, mintChallenge, spendChallenge, readChallenge, clientOk, authOk, sigOk, wrapShape, handleOf } from "./passkey.js";
@@ -1890,7 +1889,7 @@ const guestHtml = (html, nonce, status) => new Response(html, {
        script to do, so the strongest thing that can be said about it is free to say. */
     "content-security-policy":
       "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
-      + "img-src 'self' data:; font-src 'self'; style-src 'nonce-" + nonce + "'; script-src 'none'"
+      + "img-src 'self' data:; style-src 'nonce-" + nonce + "'; script-src 'none'"
   }, HEADERS)
 });
 const guestNonce = () => b64e(crypto.getRandomValues(new Uint8Array(16))).replace(/[^A-Za-z0-9]/g, "");
@@ -1948,7 +1947,7 @@ const worker = {
           "content-type": "text/html; charset=utf-8",
           "content-security-policy":
             "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors " + (test ? "'self'" : "'none'") + "; "
-            + "img-src 'self' data:" + (owner ? " blob:" : "") + "; media-src data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; "
+            + "img-src 'self' data:" + (owner ? " blob:" : "") + "; media-src data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; "
             + "style-src 'nonce-" + nonce + "'; script-src 'nonce-" + nonce + "'"
         }, HEADERS)
       });
@@ -2216,7 +2215,7 @@ const worker = {
         for (const t of TEST_USERS) state[t] = !(await env.STMT.get("u:" + t)) ? "none" : !(await env.STMT.get(fixKey(t))) ? "waiting" : "ready";
         const nonce = b64e(crypto.getRandomValues(new Uint8Array(16))).replace(/[^A-Za-z0-9]/g, "");
         return new Response(testShell(nonce, state), { headers: Object.assign({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store",
-          "content-security-policy": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; font-src 'self'; "
+          "content-security-policy": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; "
             + "connect-src 'self'; frame-src 'self'; style-src 'nonce-" + nonce + "'; script-src 'nonce-" + nonce + "'" }, HEADERS) });
       }
       if (p === "/all/test") {
@@ -2273,20 +2272,6 @@ const worker = {
        The site had no manifest and no icon, so adding it to a home screen gave a screenshot with
        no name. These two are the whole of it, served from the Worker because there are no assets:
        a neutral tile and a name that says what the page is and not whose it is. */
-    /* the two font files the page's @font-face names, as bytes from
-       stmt/fonts.js, because this Worker serves no files. A year of cache: a font file is immutable,
-       and a new face would be a new name. */
-    if (p.startsWith("/fonts/")) {
-      if (m !== "GET" && m !== "HEAD") return json({ ok: false, error: "method not allowed" }, 405);
-      /* its own names only: a bare FONTS[face] read /fonts/__proto__ and /fonts/constructor off
-         Object.prototype, and atob threw on them where an unknown face answers 404 */
-      const face = p.slice(7);
-      const b64 = Object.hasOwn(FONTS, face) ? FONTS[face] : null;
-      if (!b64) return notFound();
-      const bytes = bytesOf(p, b64);
-      return new Response(bytes, { headers: Object.assign({}, HEADERS, {
-        "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable" }) });
-    }
     /* S9 9.7: Salt Admin's own icon, the ring with a keyhole (his D13). Outside /all on purpose: a home screen
        fetches an icon without the Access cookie, and a ring names nothing. */
     if (p === "/icon.png" || p === "/icon-key.png") {

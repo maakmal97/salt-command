@@ -410,21 +410,6 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 .paysaid { margin: 0; }
 .inv .invd { display: inline; }
 .inv .amb-list { margin: 0; }
-/* the sealed issues' old classes: an issue sent before this day still reads in the system's tokens, as lines and as a foot. Nothing draws these now. */
-.salt-lines { display: grid; border-top: 1px solid var(--amb-line); font-size: var(--amb-text-subhead); }
-.salt-lines__head { display: none; }
-.salt-lines__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--amb-space-3); padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
-.salt-lines__date, .salt-lines__sub { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
-.salt-lines__amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-.salt-lines__sub { display: block; }
-.salt-lines__state { grid-column: 1 / -1; font-size: var(--amb-text-footnote); }
-.salt-lines__state--verdigris { color: var(--amb-pos); }
-.salt-lines__state--ember { color: var(--amb-neg); }
-.salt-lines__row--cancelled { color: var(--amb-ink-3); text-decoration: line-through; }
-.salt-settings { display: grid; border-top: 1px solid var(--amb-line); }
-.salt-settings__row { display: flex; justify-content: space-between; gap: var(--amb-space-3); padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
-.salt-settings__value { font-variant-numeric: tabular-nums; font-weight: 600; }
-.salt-settings__row--muted, .salt-settings__row--text { color: var(--amb-ink-2); }
 .amb-sheet .amb-stack { padding-inline: 0; }
 .stm-cell .amb-table__sub { color: var(--amb-ink-2); font-weight: 400; }
 #devSlot { display: grid; gap: var(--amb-space-3); }

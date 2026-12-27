@@ -6,9 +6,6 @@
  * jsdom lays nothing out, so the rules are proved as each surface's served stylesheets and markup, and two behaviours (the bar of places, the cap)
  * by driving the page. The measured pages (the bar and the rail at one place on all three at 1180, 1440 and 1920, 16px down on a phone; panes 14px
  * apart; one drop shadow on a page's own panes, none inside one) are the Chromium probe's, in the version's notes.
- *   O1  the recipe: a glass card casts no drop shadow, a card inside a card none
- *   O2  the recipe's side frame: the bar laid over the column's one cell, the column one bar and a gap down, room for a shadow at each side, drawn
- *       from the bar's middle, running to the frame's foot with the rail --salt-frame-foot above it
  *   O3  the Desk: panes one under another 14px apart (not inside a grid that spaces them); a tile, and a pane inside a pane, no drop shadow; the
  *       Counter's 16px padding; a phone's 16px gutter and bar
  *   O4  the Desk: Ambient's working shell, as Salt Admin and the Counter (the Desk, K2: the salt-ds frame,
@@ -22,7 +19,6 @@ import { readFileSync } from "node:fs";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { openMaster } from "../tools/payload.mjs";
 import { landingPage } from "../stmt/page.js";
-import { SITE_RECIPES } from "../stmt/statement-css.js";
 
 const J = JSON.stringify;
 const sel = (r) => r.selectorText.replace(/\s*,\s*/g, ",").replace(/\s*>\s*/g, " > ").replace(/\s*\+\s*/g, " + ").replace(/\s+/g, " ").trim();
@@ -37,24 +33,6 @@ const sheetsOf = (html) => new JSDOM("<!doctype html><html><head>" + [...html.ma
   { virtualConsole: new VirtualConsole() }).window.document.styleSheets;
 
 export async function run({ ok }) {
-  const Q = "(min-width:1080px)", U = "(max-width:1079.98px)";
-  /* O1, O2: the recipes as carried to the Counter and Salt Admin (the Desk carries the same file, design/salt-ds.css) */
-  {
-    const { at, top } = rulesOf(new JSDOM("<style>" + SITE_RECIPES + "</style>").window.document.styleSheets);
-    const card = top(".salt-glass-card"), inner = top(".salt-glass-card .salt-glass-card");
-    ok(/box-shadow: inset 0(px)? 1px 0(px)? var\(--salt-highlight\)/.test(card) && !/--salt-shadow/.test(card), "O1.1 a glass card casts no drop shadow on any surface, its highlight alone: " + card.slice(0, 200));
-    ok(/box-shadow: inset 0(px)? 1px 0(px)? var\(--salt-highlight\)/.test(inner) && !/--salt-shadow/.test(inner), "O1.2 a card inside a card casts no drop shadow, its highlight alone: " + inner);
-    const col = at(Q, ".salt-frame__col"), bar = at(Q, ".salt-frame__col > .salt-frame__bar"), main = at(Q, ".salt-frame__col > .salt-frame__main"),
-      pane = at(Q, ".salt-frame__col > .salt-frame__main .salt-pane"), rail = at(Q, ".salt-frame--side > .salt-rail");
-    ok(/display: grid/.test(col) && /grid-area: 1 \/ 1/.test(bar) && /grid-area: 1 \/ 1/.test(main) && /z-index: 3/.test(bar) && /align-self: start/.test(bar),
-      "O2.1 the side frame's bar lies over the column's one cell, above what scrolls: " + J([col, bar]));
-    ok(/padding: calc\(var\(--salt-frame-bar-h, 64px\) \+ var\(--salt-frame-gap, 20px\)\) var\(--salt-frame-room, 20px\) calc\(var\(--salt-frame-room, 20px\) \+ var\(--salt-frame-foot, 24px\)\)/.test(main)
-      && /margin: 0(px)? calc\(-1 \* var\(--salt-frame-room, 20px\)\)/.test(main),
-      "O2.2 the column opens one bar and a gap down and reaches past its sides and over its foot, so no shadow is cut flat: " + main);
-    ok(/clip-path: inset\(calc\(var\(--salt-frame-bar-h, 64px\) \/ 2\) 0(px)? 0(px)? 0(px)?\)/.test(main), "O2.3 what slides under the bar is drawn from its middle down, nothing at its rounded corners: " + main);
-    ok(/top: calc\(var\(--salt-frame-bar-h, 64px\) \+ var\(--salt-frame-gap, 20px\)\)/.test(pane) && /margin-bottom: var\(--salt-frame-foot, 24px\)/.test(rail),
-      "O2.4 a pane holds under the bar, and the rail stands its foot above the screen's: " + J([pane, rail]));
-  }
   /* O3, O4, O5: the Desk */
   const { w } = await openMaster();
   try {

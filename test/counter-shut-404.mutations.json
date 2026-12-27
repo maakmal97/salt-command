@@ -74,8 +74,8 @@
  {
   "name": "the shut page admits an image from anywhere",
   "file": "stmt/worker.js",
-  "find": "+ \"img-src 'self' data:; font-src 'self'; style-src 'nonce-\" + nonce + \"'; script-src 'none'\"",
-  "replace": "+ \"img-src *; font-src 'self'; style-src 'nonce-\" + nonce + \"'; script-src 'none'\""
+  "find": "+ \"img-src 'self' data:; style-src 'nonce-\" + nonce + \"'; script-src 'none'\"",
+  "replace": "+ \"img-src *; style-src 'nonce-\" + nonce + \"'; script-src 'none'\""
  },
  {
   "name": "the 404 names the app",

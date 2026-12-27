@@ -440,8 +440,8 @@
  {
   "name": "A3 the CSP allows no media",
   "file": "stmt/worker.js",
-  "find": "\"; media-src data:; font-src 'self';",
-  "replace": "\"; font-src 'self';"
+  "find": "\"; media-src data:;",
+  "replace": "\";"
  },
  {
   "name": "B8 a sound whose head says another rate plays",

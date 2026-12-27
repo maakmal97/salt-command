@@ -6,10 +6,10 @@
  * The page's style-src refuses a style attribute, so segSync sets --n and --i from the script in each handler that moves a choice.
  * Every check observes the page in jsdom or the stylesheet it carries; each was proved red by its own mutation
  * (test/counter-c-counter-slider.mutations.json, tools/section.mjs).
- *   1  the recipe is carried in SITE_RECIPES, with its 44px option, its reduced-motion rule and its greyed option
  *   2  the customer's Look row is a slider of two, Night chosen and marked, the thumb at it, Tide greyed and inert
  *   3  the Orders tabs are the system's four counted tabs, in the head, sliding and never wrapping, and a tap presses the chosen one and lets the others go
- *   4 Salt Admin's Record and Customers strips are Ambient's Segment, the part entered the option pressed, a hidden option never the one pressed\n *   5  the strips that do not fit stay pills: the stages' arrows, Orders' second strip, the months; the kinds, Shop's and Orders' parts are Ambient's Segments, counted where they carry a count\n *   6  no rule of the page lowers a slider's option under 44px */
+ *   4 Salt Admin's Record and Customers strips are Ambient's Segment, the part entered the option pressed, a hidden option never the one pressed
+ *   5  the strips that do not fit stay pills: the stages' arrows, Orders' second strip, the months; the kinds, Shop's and Orders' parts are Ambient's Segments, counted where they carry a count\n *   6  no rule of the page lowers a slider's option under 44px */
 import { JSDOM, VirtualConsole } from "jsdom";
 import { webcrypto } from "node:crypto";
 import { open, ord, ago } from "./counter-b-kit.mjs";
@@ -21,15 +21,8 @@ const seg = (g) => g && { cls: g.className, n: g.style.getPropertyValue("--n"), 
 
 export async function run({ ok, pageWork }) {
   const P = await import("../stmt/page.js?" + Date.now());
-  const { SITE_RECIPES } = await import("../stmt/statement-css.js?" + Date.now());
   const wins = [];
   try {
-    /* ---- 1 ---- */
-    const R = SITE_RECIPES.replace(/\/\*[\s\S]*?\*\//g, "");
-    ok(/\.salt-segment \{[^}]*grid-template-columns: repeat\(var\(--n\)/.test(R) && /\.salt-segment__opt \{[^}]*min-height: 44px/.test(R)
-      && /@media \(prefers-reduced-motion: reduce\) \{\s*\.salt-segment::before \{ transition: none; \}/.test(R) && /\.salt-segment__opt:disabled[^{]*\{[^}]*opacity/.test(R),
-      "the Counter carries the slider: equal columns, 44px options, still under reduced motion, a greyed option");
-
     /* ---- 2 and 3: the customer's page ---- */
     const A = await open({ pageWork, orders: [ord("c1", "done", ago(300), { paid: 100, moved: 1 }), ord("c2", "placed", ago(100)), ord("c3", "acknowledged", ago(50))] });
     wins.push(A);

@@ -10203,8 +10203,7 @@ export const OWNER_JS = `
     return card;
   }
   /* the Desk's rows waiting for him and the entries the server holds, on Orders > Approve */
-  /* THE APPROVE CARD, FOR A PERSON. Still the system's approve card (salt-approve, carried whole by SITE_RECIPES and
-     restated nowhere), now saying what the change does rather than what the order is. Its head is the row, the customer's code and the book's mark, and where the entry
+  /* THE APPROVE CARD, FOR A PERSON. It says what the change does rather than what the order is. Its head is the row, the customer's code and the book's mark, and where the entry
      came from and when; then one plain verb; then Now and After, Paid, Owed and Handed over, read off the engine's figures the Desk sends with the draft (src/approve-figures.js)
      and computed nowhere here, only what changes marked; then at most two lines that ask a decision; then Approve, saying the result, Reject and Details, which keeps the
      drafter's whole note, every flag and the row. Every draft on one row, or on one trip, is one card and one Approve. */
@@ -11386,8 +11385,7 @@ export const OWNER_JS = `
   }
   function bookTile(product,q){ return markThumb(product,'md'); }
   function bookItem(product){ return {value:product,label:pshape(product),mark:product}; }
-  /* A BOOK ON A ROW WEARS THE SYSTEM'S PRODUCT TAG, the book's mark in it and its own accent as its hue (PRODUCTS.accent in ledger/book.json is
-     the system's --salt-product-<book> token, which the tag's modifier for the book reads). The tag holds no words; this page alone draws one. */
+  /* A BOOK ON A ROW WEARS ITS MARK in its family's Ambient kind (stmt/marks.js). The tag holds no words; this page alone draws one. */
   /* bookTag, read by Orders' Ledger, Group and Approve alone, is the typed Product tag, as Needs you's cards name a book */
 
   /* a quantity, its book and a sum on one line: 2 units [its tag], 100.00 */

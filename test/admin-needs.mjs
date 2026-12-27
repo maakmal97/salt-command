@@ -20,7 +20,7 @@
  *      changed, a part he has begun on left alone, a tap in flight kept
  * Drawn by the maker harness (test/maker-act.mjs), whose hooks change what each read answers. */
 import { richOwnerPage, byAct, cardOf, formSheetOpen } from "./maker-act.mjs";
-import { SITE_RECIPES, AMB_CSS } from "../stmt/statement-css.js";
+import { AMB_CSS } from "../stmt/statement-css.js";
 import { PSYM } from "../stmt/page.js";
 import worker from "../src/worker.js";
 /* a book by its hue: the shapes' own order, a word each */

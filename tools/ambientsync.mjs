@@ -2,8 +2,8 @@
 /* ambientsync.mjs: Salt's design is Ambient's own files, never a copy typed here.
  *
  * THE MOVE TO AMBIENT: a copy of Code/ambient-ds consumer/designsync.mjs with
- * the two paths set for this repo. It sits beside tools/designsync.mjs, which keeps carrying salt-ds to a surface that has
- * not moved yet, and takes that name when the last surface has moved and salt-ds is retired.
+ * the two paths set for this repo. It sits beside tools/designsync.mjs, which writes what this one
+ * pulls into the Desk's master.
  *
  * COPY THIS FILE to the app's tools/designsync.mjs and set the two paths under "This app".
  * Nothing in the app may load off another origin, so the app carries the design system:

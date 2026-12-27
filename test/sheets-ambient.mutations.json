@@ -1,0 +1,15 @@
+[
+  {"name":"W1 the statement on another mood","file":"src/statement.js","find":"<html lang=\"en\" class=\"amb\" data-mood=\"slate\">","replace":"<html lang=\"en\" class=\"amb\" data-mood=\"dusk\">"},
+  {"name":"W1 the review sheet with no root class","file":"tools/make_statements.mjs","find":"<html lang=\"en\" class=\"amb\" data-mood=\"slate\">","replace":"<html lang=\"en\" data-mood=\"slate\">"},
+  {"name":"W1 the send sheet dark for everybody","file":"tools/stmt-send.mjs","find":"<meta name=\"color-scheme\" content=\"light dark\">","replace":"<meta name=\"color-scheme\" content=\"dark\">"},
+  {"name":"W1 every size a step large","file":"tools/stmt-style.mjs","find":".amb{font-size:100%}","replace":".amb{font-size:106%}"},
+  {"name":"W2 the print rule left out","file":"tools/stmt-style.mjs","find":"export const SHEET_PARTS = [\"amb\"];","replace":"export const SHEET_PARTS = [\"amb-pill\"];"},
+  {"name":"W3 a layer's colour let through","file":"tools/stmt-style.mjs","find":"throw new Error(\"stmt-style: \" + name + \" names a colour; it reads --amb-* tokens only\");","replace":"{}"},
+  {"name":"W3 a face named","file":"tools/stmt-style.mjs","find":"h2,h3,h4{font-weight:600}","replace":"h2,h3,h4{font-weight:600;font-family:Georgia}"},
+  {"name":"W4 words in the third ink","file":"tools/stmt-style.mjs","find":".meta{color:var(--amb-ink-2)","replace":".meta{color:var(--amb-ink-3)"},
+  {"name":"W4 words in the line's colour","file":"tools/stmt-send.mjs","find":".un{font-size:var(--amb-text-subhead);color:var(--amb-ink-2)","replace":".un{font-size:var(--amb-text-subhead);color:var(--amb-line)"},
+  {"name":"W5 the index link its words' height","file":"tools/stmt-style.mjs","find":"min-width:var(--amb-tap);min-height:var(--amb-tap);color:var(--amb-accent)","replace":"min-width:var(--amb-tap);color:var(--amb-accent)"},
+  {"name":"W5 the tick a line high","file":"tools/stmt-send.mjs","find":"gap:8px;min-height:var(--amb-tap);font-size:var(--amb-text-subhead);\n  cursor:pointer;user-select:none}","replace":"gap:8px;font-size:var(--amb-text-subhead);\n  cursor:pointer;user-select:none}"},
+  {"name":"W5 the search at 15px","file":"tools/stmt-send.mjs","find":"font-size:var(--amb-text-field)","replace":"font-size:var(--amb-text-subhead)"},
+  {"name":"W6 a brand on the statement","file":"src/statement.js","find":"'<title>Statement of account</title>'","replace":"'<title>Salt Command statement</title>'"}
+]

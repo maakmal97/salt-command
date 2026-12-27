@@ -445,7 +445,7 @@ Each of these stayed green, or read clean, through a real fault.
   junction with `[System.IO.Directory]::Delete(path, $false)`, recycle, `git worktree prune`, `git branch -D`, delete the remote
   branch. Anything with a diff goes to him.
 - **CI stays not required** (he declined it; do not re-propose): the fold pushes straight to master. GitHub
-  auto-merge cannot work here, so the session merges the pull request itself once its checks are green on the final commit; `maakmal97/salt-ds` allows squash only (`--squash`).
+  auto-merge cannot work here, so the session merges the pull request itself once its checks are green on the final commit; this repository allows squash, merge commits and rebase (read 27 Dec 2026).
 - **After handing him a command, read his Terminal panel** with `read_terminal` and `wait_for_output_ms` in the same turn, and
   act on what it shows; polling origin or runs instead does not count.
 - **A waiting session card is resent as is**: dismiss and re-propose it, same brief, as the last call of

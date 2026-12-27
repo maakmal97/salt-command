@@ -457,8 +457,8 @@ export async function makeStatements(outDir, issue, opts) {
     const owe = sheets.filter(x => x.t.owed > 0.009), gds = sheets.filter(x => x.t.toGet > 0.009);
     const pnd = sheets.filter(x => x.t.pend > 0.009);
     const sumT = k => sheets.reduce((a, x) => a + x.t[k], 0);
-    const review = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
-      + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    const review = '<!DOCTYPE html>\n<html lang="en" class="amb" data-mood="slate"><head><meta charset="utf-8">'
+      + '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">'
       + '<title>Statements to review · ' + esc(issue) + '</title><style>' + css
       + REVIEW_CSS
       + '</style></head><body>'
@@ -487,7 +487,7 @@ export async function makeStatements(outDir, issue, opts) {
       + (pnd.length ? ' <b>' + pnd.length + '</b> hold' + (pnd.length === 1 ? 's' : '') + ' an order agreed but not yet '
         + 'collected or paid, which is money to chase rather than money owed.' : '')
       + '</p>'
-      + '<table class="idx"><thead><tr><th class="l">Account</th>' + (archive ? '' : '<th class="l">Username</th>')
+      + '<div class="idxw"><table class="idx"><thead><tr><th class="l">Account</th>' + (archive ? '' : '<th class="l">Username</th>')
       + '<th>Orders</th><th>Quantity</th>'
       + '<th>Ordered</th>' + (archive ? '' : '<th>Delivery</th>') + '<th>Paid</th><th class="r">Outstanding</th><th class="r">Owed goods</th>'
       + '<th class="r">Not actioned</th></tr></thead>'
@@ -496,7 +496,7 @@ export async function makeStatements(outDir, issue, opts) {
       + '<td>' + m2(sumT('total')) + '</td>' + (archive ? '' : '<td>' + m2(sumT('delivery')) + '</td>') + '<td>' + m2(sumT('paid')) + '</td>'
       + '<td class="r"><b class="owe">' + m2(sumT('owed')) + '</b></td>'
       + '<td class="r"><b class="gd">' + n2(sumT('toGet')) + ' unit</b></td>'
-      + '<td class="r"><b class="pd">' + m2(sumT('pend')) + '</b></td></tr></tfoot></table></div>'
+      + '<td class="r"><b class="pd">' + m2(sumT('pend')) + '</b></td></tr></tfoot></table></div></div>'
       + sheets.map(x => '<p class="slab" id="s-' + esc(x.who) + '">' + esc(x.who) + '</p><hr class="cut">'
         + '<div class="sheet">' + bodyOf(x.html) + '</div>').join('')
       + '</body></html>';

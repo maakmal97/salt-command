@@ -8124,11 +8124,9 @@ section("Tables: the system's .salt-table recipe owns the material of every data
 await (async () => {
   /* the tables group of the migration (CLAUDE.md rule 6). Every data table carries the recipe's `salt-table`
      beside its own classes and every label cell `salt-table__label` beside `l`; the mist caps head, the salt figures, the faint
-     hairline, the opaque warm panel under the sticky head and label column and the total row's wash layered over it are the
-     recipe's (design/salt-ds.css). The desk keeps the sticky geometry, the statements' gutters and the cells it owns. */
+     hairline and the total row's wash are the recipe's (design/ambient/ambient.css). The desk keeps the sticky geometry, the statements' gutters and the cells it owns. */
   const mT = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const bT = readFileSync(join(REPO, "public", "desk.html"), "utf8");
-  const dsT = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
   /* salt-ds's table recipe left the master with its base block; Ambient's table is the recipe */
   ok(!/\.salt-table thead th \{/.test(mT) && !mT.includes("/* ==== DESIGN base:") && /\.amb-table/.test(mT.slice(mT.indexOf("/* ==== DESIGN ambient: generated"))), "the recipe is Ambient's table, and salt-ds's is out of the master");
   /* the markup: every <table> after the style block, but the calendar popover's two key-and-value lists (not data tables) */
@@ -8187,8 +8185,6 @@ await (async () => {
   const dk = deskLayerCss();
   /* K12: carried in design/desk/base.css, the hairline Ambient's line */
   ok(/\.fintab th,\.fintab td\{padding:7px 9px;?\}/.test(dk) && /\.istmt td\{padding:6px 9px;?\}/.test(dk) && /\.fintab tbody td\{border-bottom-color:var\(--amb-line\);?\}/.test(dk), "the statements keep their denser gutters and their hairline, scoped to .fintab and .istmt");
-  /* a phone: the recipe closes the gutters up to 7px 8px, as the desk drew them */
-  ok(/@media \(max-width: 560px\) \{ \.salt-table th, \.salt-table td \{ padding: 7px 8px; \} \}/.test(dsT), "the recipe closes the gutters up on a phone");
 })();
 
 section("The desk in the Salt identity");
@@ -8226,9 +8222,6 @@ await (async () => {
   ok((m472.match(/aria-label="Salt crystal"/g) || []).length === 1, "the crystal is drawn on the printed board (v537), the rail and the old bar having gone with the move to Ambient");
   ok(!m472.includes('class="logo">&#9670;') && !m472.includes('class="logo sm">&#9670;'), "and the diamond glyph is gone");
   ok(/<link rel="icon" type="image\/png" sizes="128x128" href="\/icon-tab\.png">/.test(m472), "the browser favicon is the crystal on a clear ground");
-  /* the books' hues come from the identity, through the book, which is where the extract reads them */
-  const bk472 = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
-  ok(bk472.PRODUCTS.salt.accent === "var(--salt-product-salt)" && bk472.PRODUCTS.oil.accent === "var(--salt-product-oil)", "salt is the pale book and oil the golden one, declared in ledger/book.json");
   ok(m472.includes("D.font.family=tokenRead('--amb-font')||") && !m472.includes("D.font.family=tokenRead('--amb-font-mono')") && m472.includes("D.borderColor=tcol('brass',0.14)"), "Chart.js is told once that a chart's words are the page's own face (Ambient's font token) and hairlines are the first series");   /* the device's own mono, no Geist: the page's face, as Ambient's own charts are; its red is test/desk-redesign.mutations.json R2.1 (the same line driven) and test/charts-ambient.mutations.json K11 */
   /* the built desk and the install surface carry it too */
   const built472 = readFileSync(join(REPO, "public", "desk.html"), "utf8");
@@ -8254,7 +8247,7 @@ await (async () => {
   await (await import("./counter-two-themes.mjs")).run({ ok });
 })();
 
-section("Salt Admin wears the recipes: Table, Product tag and Metric row, no restated geometry, 4.5:1, 44px and 11px on both themes");
+section("Salt Admin wears Ambient's parts: no restated geometry, 4.5:1, 44px and 12px on both themes");
 await (async () => {
   await (await import("./counter-page-css.mjs")).run({ ok, pageWork });
 })();
@@ -9668,12 +9661,15 @@ await (async () => {
 
 section("Statements — the QR, the sort and the Salt identity");
 await (async () => {
-  const { statementCss, saltTokens } = await import("../tools/stmt-style.mjs");
+  const { statementCss, sheetBase } = await import("../tools/stmt-style.mjs");
   const css = statementCss();
-  const dsRoot = saltTokens();
-  ok(dsRoot.includes("--salt-brass") && dsRoot.includes("--salt-verdigris"),
-    "the tokens are read out of design/salt-ds.css rather than transcribed");
-  ok(css.startsWith(dsRoot), "and the statement's stylesheet is built on that exact block");
+  const base = sheetBase(), layer = css.slice(base.length).replace(/\/\*[\s\S]*?\*\//g, "");
+  const ambTok = readFileSync(join(REPO, "design", "ambient", "app.css"), "utf8");
+  ok(css.startsWith(base) && /--amb-l-surface:/.test(base) && base.includes(/--amb-l-surface:[^;]+;/.exec(ambTok)[0]),
+    "the statement's stylesheet is built on Ambient's own tokens, read out of design/ambient/ rather than transcribed");
+  ok(layer.length > 1000 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(layer) && /var\(--amb-ink-2\)/.test(layer),
+    "and its own layer names no colour, only Ambient's tokens");
+  ok(!/--salt-|@font-face|url\(|Newsreader|Geist|Fraunces|JetBrains/.test(css), "and it carries no token of the retired system and no face");
   /* The statement is drawn in the product's material: none of these hexes of the old scheme may
      come back, or the one document a customer sees is the only surface not drawn in it. */
   const DEAD = ["#0f1115", "#2a3140", "#ffc75a", "#7fd7e8", "#eef1f6", "#6b7688", "#b9c2d0"];
@@ -9693,8 +9689,6 @@ await (async () => {
       ok(!src.includes(dead), `the pre-identity colour ${dead} is gone from the markup too`);
     }
   }
-  ok(/--salt-font-mono/.test(css) && /--salt-font-display/.test(css),
-    "figures are mono and sentences are the display face, as the identity requires");
 
   /* NO STATEMENT CAN PRINT AN UNDATED ROW, because the book carries none. A loop over undated
      rows runs over an empty set and cannot fail, so the invariant is asserted directly. stmtRows'
@@ -9711,7 +9705,7 @@ await (async () => {
     .some(r => String(r.date) === "Invalid Date"), "and no row carries an unparseable date");
 
   /* THE WORKER HAS NO FILESYSTEM, and the first cut of the unlock page forgot it:
-     src/statement-page.js imported tools/stmt-style.mjs, which reads design/salt-ds.css, so the
+     src/statement-page.js imported tools/stmt-style.mjs, which reads design/, so the
      bundle pulled in node:fs and the Cloudflare build failed. Had it bundled, readFileSync
      would have thrown on every /s/ request instead. This is the guard: nothing under src/ may
      reach for a node builtin or into tools/, whatever it needs. */
@@ -9743,12 +9737,6 @@ await (async () => {
     : `all ${stmtFiles.length} statements-site sources import only a sibling`);
   ok(!existsSync(join(REPO, "src", "statement-page.js")) && !existsSync(join(REPO, "src", "statement-css.js")),
     "and nothing of the statements remains under src/");
-
-  /* and the generated stylesheet is the one the module produces, or a design retune silently
-     leaves the page a customer opens on the old material */
-  const genCss = (await import("../stmt/statement-css.js")).STATEMENT_CSS;
-  ok(genCss === statementCss(),
-    "stmt/statement-css.js is what tools/stmt-style.mjs produces (run --sync if this fails)");
 
   /* THE SITE, THE USERNAME AND THE HISTORY. An August archive
      and a September issue are made side by side, the way the real folders sit, and the
@@ -12282,30 +12270,10 @@ await (async () => {
      Colour asserted from the stylesheet, thresholds asserted against each row's own figures so the rule
      holds whatever the book does next. */
   const css = deskLayerCss();
-  /* the colour moved upstream into the identity, and the layer only points at it */
-  const dsAlarm = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  const alarm = (dsAlarm.match(/--salt-alarm:\s*(#[0-9a-fA-F]{6})/) || [])[1];
-  ok(!!alarm, `the identity defines a true alarm colour (${alarm || "none"})`);
-  ok(!/--salt-alarm:\s*#/.test(css), "and the desk layer no longer defines one of its own");
-  ok(alarm && alarm.toLowerCase() !== "#d4694c", "and it is not ember, which is the accent it was");
   /* the Desk's alarm is Ambient's --amb-neg, which every warning the layer carried
      reads in place of --crim (so they still move together), and --rose, which no reader used, left with design/desk.css */
   ok(!/--crim:/.test(css) && (css.match(/var\(--amb-neg\)/g) || []).length >= 20, "the Desk's warnings read Ambient's alarm, --amb-neg, so they move together");
   ok(!/--rose:/.test(css), "and --rose, which no reader used, is gone");
-  /* the perceptual test, because hue alone said nothing: ember sits dE 20.7 from copper and that
-     is the collision he pointed at, so the alarm must be a clear step further than that */
-  const lab = (h) => {
-    let [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-      .map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
-    const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b,
-      Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
-    const f = (t) => t > 0.008856 ? Math.cbrt(t) : (7.787 * t + 16 / 116);
-    return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
-  };
-  const dE = (a, b) => { const A = lab(a), B = lab(b); return Math.sqrt(A.reduce((s, v, i) => s + (v - B[i]) ** 2, 0)); };
-  const baseline = dE("#d4694c", "#b87333");
-  ok(alarm && dE(alarm, "#d4694c") > baseline * 1.4,
-    `and it is a clear step from ember: dE ${dE(alarm, "#d4694c").toFixed(1)} against the ${baseline.toFixed(1)} that ember sits from copper`);
   /* THE THRESHOLDS, read off the rendered row against that row's own figures. */
   const { openMaster: om5 } = await import("../tools/payload.mjs");
   const { w } = await om5();
@@ -12409,37 +12377,6 @@ await (async () => {
      in the page. tools/designsync.mjs and the gate hold the two files together. */
   const desk7 = deskLayerCss();
 
-  /* ---- the sticky table fills, read out of the design layer as it is shipped ---- */
-  /* a token may point at the identity's own (--panel is var(--salt-panel)); one step is followed */
-  const ds7 = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  const tok = (name, src = desk7) => {
-    const m = new RegExp("--" + name + ":\\s*(rgba?\\([^)]*\\)|var\\(--([\\w-]+)\\))").exec(src);
-    if (!m) return null;
-    return m[2] ? tok(m[2], ds7) : m[1];
-  };
-  const rgba = (s) => {
-    const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/.exec(s || "");
-    return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
-  };
-  /* the tables moved onto the system's .salt-table (the Tables section below), so the fills are read out of the
-     recipe in design/salt-ds.css; the desk layer no longer declares them */
-  const ruleBg = (sel) => {
-    const m = new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}").exec(ds7);
-    const b = m ? /background:\s*([^;]+);/.exec(m[1]) : null;
-    return b ? b[1].trim() : null;
-  };
-  /* no warm opaque panel stands under every head and label column whether anything scrolls
-     under it or not (a brown band on a glass card). The head, the label column and the total row take the
-     card's own glass. Ghosting stays answered, but only while figures have scrolled under the label
-     column (salt-table--scrolled, set by tscrollLeft), and then by the ground itself: opaque, as it must
-     be, and never the brown. */
-  for (const [sel, why] of [[".salt-table thead th", "every table head"], [".salt-table .salt-table__label", "every label column"], [".salt-table tr.tot td", "every total row"]]) {
-    const bg = ruleBg(sel);
-    ok(!bg, `${why} is painted with nothing, so the card's glass shows through it (${bg || "no background"})`);
-  }
-  const scrolledBg = ruleBg(".salt-table--scrolled .salt-table__label, .salt-table--scrolled tbody tr:hover .salt-table__label");
-  ok(scrolledBg === "var(--salt-obsidian)", `a label column with figures scrolled under it is backed by the ground (${scrolledBg})`);
-  ok(/--salt-obsidian:\s*#[0-9a-f]{6}\s*;/.test(ds7), "and the ground is fully opaque, so nothing scrolling under it can ghost through");
   /* the Desk's tables no longer slide sideways under a label column. wrapTables,
      tscrollLeft and the .tscroll wrap retired; a table with no room stacks as Ambient's amb-table--stack (stackTables), each cell
      labelled by its head, so no figure scrolls under a label and nothing needs the opaque backing. Re-aimed, not dropped: the
@@ -12782,40 +12719,7 @@ await (async () => {
 
 section("A rail heading and a rail destination are told apart");
 await (async () => {
-  /* the rail must say which rows you can tap: .grouplbl and .tab in one mono face, uppercase,
-     weight 500 and one colour, separated by 1.5px of size and a little tracking, do not. Four axes
-     carry it, and each is asserted, because any one of them alone fails. Colour and type are decided in
-     design/desk.css and synced into the master (hard rule 6), so they are read there; the directory is
-     markup and is read in the master. */
-  /* the rail is the system's recipe, so its dress is read there */
-  const railCss = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  const rule = (sel) => {
-    const at = railCss.indexOf("\n" + sel + " {");
-    return at < 0 ? null : railCss.slice(at + sel.length + 3, railCss.indexOf("}", at));
-  };
-  /* the group headings and PRODUCT are off the rail; what stays here is the destination's own
-     dress, which the headings were set against. */
-  const tab = rule(".salt-rail__tab");
-  ok(!!tab, "the layer states the rail's tab in one rule");
-  ok(/text-transform: none/.test(tab), "the tab is sentence case");
-  ok(/color: var\(--salt-mist-light\)/.test(tab), "the tab rests at mist-light");
-  ok(/padding:[^;]*\s12px[;}]/.test(tab), "every destination is inset 12px");
-
-  /* THE WIDTH IS THE STANDING RAIL'S ONLY. A bare .rail with no media query, after the drawer block
-     at the same specificity, would silently hold the phone drawer at the desk's rail width instead of
-     min(272px,100vw - 28px). The rail stands on the wide desk and on any screen that is not a touch one. */
-  /* the standing rule took a comment and a block of its own, for the fill below */
-  const standing = (railCss.match(/@media \(min-width: 861px\), not all and \(pointer: coarse\) \{\s*(?:\/\*[\s\S]*?\*\/\s*)?\.salt-rail \{([^}]*)\}/) || [])[1] || "";
-  ok(/^\s*width: \d+px; flex: 0 0 \d+px;/.test(standing),
-     "the rail's width is scoped to wherever it stands, never the drawer");
-  const bare = rule(".salt-rail");
-  ok(bare !== null && !/width:/.test(bare), "and the unscoped .rail sets no width, so the drawer keeps its own");
-  /* HIS WORD (canvas V66): the standing rail runs to the foot of the screen, not of the page, and stops
-     the margin of its top short of it, scrolling inside itself; the drawer is a phone's and keeps its own height */
-  ok(/position: sticky; top: 24px;/.test(standing) && /height: calc\(100dvh - 48px\);/.test(standing) && /overflow-y: auto;/.test(standing)
-     && bare !== null && !/height:/.test(bare),
-     "the standing rail is sized to the screen, 24px from its top and its foot, and scrolls inside itself; the drawer sets no height");
-
+  /* The rail's own dress left the Desk with the move to Ambient; what stays here is the directory, read off the master. */
   /* THE DIRECTORY: the rail has no groups; its own section asserts the rail. */
   const masterRail = readFileSync(FROZEN_MASTER, "utf8");
   /* the six destinations are the tabs of Ambient's dock, nav#tabs */
@@ -38250,24 +38154,17 @@ await (async () => {
 
 section("Every book has a hue, and a book with no mark draws the Ring");
 await (async () => {
-  /* AN UNDEFINED var() WITH NO FALLBACK RESOLVES TO NOTHING. A book whose hue was never added
-     to the design system therefore loses its accent in SILENCE, on the desk's switch and dots
-     and on the customer's statement alike, with nothing anywhere to say a colour was missed.
-     The hue lives upstream because tools/stmt-style.mjs generates the statement's stylesheet
-     from the :root of design/salt-ds.css, so a hue put only in the desk layer never reaches a
-     customer and one put only in the vendored copy is reverted by the next --pull. These
-     assertions are what make all three of those loud instead of quiet. */
-  const ds = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  const css = readFileSync(join(REPO, "stmt", "statement-css.js"), "utf8");
+  /* its mutations: ./book-hues.mutations.json */
+  /* A BOOK'S HUE IS AMBIENT'S KIND, by its family's place: the Desk reads PROD_ORDER (prodKind), the site reads the marks' own
+     order (stmt/marks.js). Two orders that part would draw one book in two hues, and a seventh family would draw in none, each in
+     SILENCE. This makes both loud. */
   const book = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
-  const ids = Object.keys(book.PRODUCTS || {});
-
-  const noHue = ids.filter((id) => !ds.includes("--salt-product-" + id + ":"));
-  ok(!noHue.length, `every book has a hue in the design system (${ids.length} books, missing: ${noHue.join(", ") || "none"})`);
-  const noStmt = ids.filter((id) => !css.includes("--salt-product-" + id));
-  ok(!noStmt.length, `and every one reaches the customer's statement stylesheet (missing: ${noStmt.join(", ") || "none"})`);
-  const wrongAccent = ids.filter((id) => (book.PRODUCTS[id] || {}).accent !== "var(--salt-product-" + id + ")");
-  ok(!wrongAccent.length, `and each book's accent names its own token (wrong: ${wrongAccent.join(", ") || "none"})`);
+  const { markThumbHtml } = await import("../stmt/marks.js");
+  const live = book.PROD_ORDER.filter((id) => book.PRODUCTS[id] && !book.PRODUCTS[id].retired), famH = (id) => book.PRODUCTS[id].family || id;
+  const ids = Object.keys(book.PRODUCTS), fams = [...new Set(live.map(famH))];
+  const kindH = (id) => (/\bamb-kind-(\d)\b/.exec(markThumbHtml(id, "md")) || [])[1];
+  const parted = live.filter((id) => kindH(id) !== String(fams.indexOf(famH(id)) + 1));
+  ok(fams.length > 0 && !parted.length, `the ${fams.length} live families each wear one of Ambient's six kinds, and the site draws every book in the kind of its family's place on the Desk (parted: ${parted.map((id) => id + " " + kindH(id)).join(", ") || "none"})`);
 
   const { PSYM, PSHAPE, psymSvg } = await import("../stmt/page.js");
   ok(Object.keys(PSYM).every((k) => PSHAPE[k]),
@@ -39189,7 +39086,7 @@ await (async () => {
      with two books and a cancelled row, Account's totals line widened a 320px page to 322. Read through the cascade of the
      live statement's own stylesheet, over the line the generator writes. */
   const { stmtDoc } = await import("../tools/make_statements.mjs");
-  const { STATEMENT_CSS } = await import("../stmt/statement-css.js");
+  const STATEMENT_CSS = (await import("../tools/stmt-style.mjs")).statementCss();
   const { JSDOM } = await import("jsdom");
   const row = (x) => Object.assign({ gift: false, resale: false, date: "2026-09-10", qty: 1, total: 110, unit: 110, paidCash: 110, inKind: 0, got: 1, inKindUnits: 0,
     owed: 0, pendingOrder: false, cancelled: false, cancelledOn: null, agreedOn: null, credit: 0, deliverable: 0, toGet: 0, paidOn: "2026-09-10",
@@ -41976,9 +41873,9 @@ await (async () => {
     "every table on " + docs + " live statements (" + tables + " tables: " + [...kinds].join(", ") + ") opens inside div.tblw"
     + (bare.length ? "; bare: " + bare.slice(0, 4).join(", ") : ""));
   if (!kinds.has("mini")) skipData("no live statement carries a reconciliation, so its box went unchecked");
-  const SCSS = (await import("../stmt/statement-css.js")).STATEMENT_CSS;
+  const SCSS = (await import("../tools/stmt-style.mjs")).statementCss();
   ok(/\.tblw\{overflow-x:auto/.test(SCSS),
-    "and the box scrolls sideways inside itself, in the stylesheet the page carries");
+    "and the box scrolls sideways inside itself, in the stylesheet a statement of its own carries");
   /* UX1: the box is the net, not the answer. Held at 340px inside a phone's column of 280 to 335, the
      Status column was cut mid-word (measured in the rig at 320, 360 and 375: 71, 31 and 16px cut; 0 after).
      The cascade is read in jsdom, a sealed table beside a live one. */
@@ -42157,15 +42054,13 @@ await (async () => {
      are the identity's. Each assertion below was proved red by mutation, one at a time. */
   const mX = readFileSync(FROZEN_MASTER, "utf8");
   const dX = deskLayerCss().replace(/\/\*[\s\S]*?\*\//g, "");
-  const sX = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
   const bodyX = mX.slice(mX.indexOf("<body"));
   /* the light */
   /* THE MOVE TO AMBIENT, THE DESK (K2): the light is Ambient's now, the mood's mesh the working shell draws over the page
      (amb-shell--page on #deskShell), so salt-ds's aurora stands down with the desk's own orbs. */
   ok(!/class="salt-aurora/.test(bodyX) && !/class="orb [ab]"/.test(bodyX) && /<div id="deskShell" class="amb-shell\b[^"]*\bamb-shell--page\b/.test(bodyX),
     "the light is Ambient's mesh, drawn by the working shell, and neither salt-ds's aurora nor the desk's own orbs are drawn");
-  ok(/\.salt-aurora--fixed\s*\{\s*position:\s*fixed;?\s*\}/.test(sX) && !/\.orb\{/.test(dX),
-    "the system pins it and the layer draws no light of its own");
+  ok(!/\.orb\{/.test(dX), "and the layer draws no light of its own");
   /* the tiles: every tile carries the recipe's name, and its three parts theirs */
   const tiles = (bodyX.match(/class="kpi(?=[" ])/g) || []).length;
   /* THE MOVE TO AMBIENT, THE DESK (K3): every tile is Ambient's (amb-tile, its label, figure and word), the desk's kpi and
@@ -42201,40 +42096,18 @@ await (async () => {
     "the parts strip is the system's, and its open part is read off aria-pressed rather than a second class");
   ok(!/verChip/.test(mX) && !/\.chip\.ver\{/.test(dX),
     "the layer draws no version of its own, and the status line has none");
-  /* the identity owns every colour the layer used to decide */
-  ok(/--salt-alarm:\s*#fa3c5a/.test(sX) && /--salt-panel:\s*rgb\(28, 20, 13\)/.test(sX) && /--salt-mist-bright:\s*#b4bcc2/.test(sX),
-    "the alarm, the opaque panel and the bright mist are the identity's tokens");
   /* the layer names no panel (the tables take the card's glass, salt-ds 1.34.0) */
   /* the Desk's layer names Ambient's tokens alone; the muted word is --amb-ink-2, never --mut */
   ok(!/--panel:/.test(dX) && !/--mut\b/.test(dX) && /var\(--amb-ink-2\)/.test(dX) && !/#b4bcc2|#fa3c5a|rgba\(28,20,13/.test(dX),
     "and the layer points at Ambient's tokens rather than restating any colour");
-  ok(!/rgba\(197,160,89,\.4[25]\)|rgba\(255,255,255,\.06\)/.test(dX) && /--salt-line-strong:/.test(sX) && /--salt-glass-hover:/.test(sX),
-    "the lifted hairline and the hover fill are the identity's words, not alphas written by hand");
-  /* the system itself, read with its comments stripped: the root's own comment names what it no longer does */
-  const sXcode = sX.replace(/\/\*[\s\S]*?\*\//g, "");
-  ok(!/\.salt-root \{[^}]*overflow: hidden/.test(sXcode), "the system's root no longer clips, so a sticky bar inside it can stick (measured 22 Sep 2026)");
-  /* the recipes set their type in rem, so the floor is read in either unit */
-  const sizesX = [...sXcode.matchAll(/font-size: ([0-9.]+)(px|rem)/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
-  ok(sizesX.length > 30 && sizesX.every((v) => v >= 11), "and nothing in the system is set under the smallest type token, in px or in rem (" + sizesX.filter((v) => v < 11).join(", ") + ")");
-  ok(/\.salt-field__input \{[^}]*background: var\(--salt-well\);/.test(sXcode) && /\.salt-field__input \{[^}]*font-size: max\(16px, 1rem\);/.test(sXcode) && /\.salt-field__input \{[^}]*min-height: var\(--salt-tap\);/.test(sXcode),
-    "a field is a well, never under 16px so a phone never zooms, and 44px tall, as principles 4 and 7 say and the recipe did not");
+  ok(!/rgba\(197,160,89,\.4[25]\)|rgba\(255,255,255,\.06\)/.test(dX),
+    "the lifted hairline and the hover fill are not alphas written by hand");
 })();
 
 section("The Counter draws its field, pill, quiet button, tabs and state chip from the system's recipes");
 await (async () => {
-  /* HIS INSTRUCTION, the Counter's half. The site already took the identity's tokens
-     through tools/stmt-style.mjs; it restated every recipe by hand. Now the five it uses are sliced
-     out of the vendored stylesheet into SITE_RECIPES, the page carries them, and its own layer keeps
-     geometry only. Each assertion was proved red by mutation, one at a time. */
-  const { siteRecipes: srY } = await import("../tools/stmt-style.mjs");
-  const genY = await import("../stmt/statement-css.js");
-  ok(typeof genY.SITE_RECIPES === "string" && genY.SITE_RECIPES === srY(),
-    "the site's recipes are generated from the vendored stylesheet, and the shipped copy is what the tool produces");
-  ok(/\.salt-pill \{/.test(genY.SITE_RECIPES) && /\.salt-ghost \{/.test(genY.SITE_RECIPES) && /\.salt-field__input \{/.test(genY.SITE_RECIPES)
-    && /\.salt-tabs__pill\[aria-selected="true"\]/.test(genY.SITE_RECIPES) && /\.salt-status--verdigris/.test(genY.SITE_RECIPES),
-    "and they are the pill, the ghost, the field, the tab strip and the state chip");
-  ok(!/url\(/.test(genY.SITE_RECIPES) && !/salt-field__input\.salt-field__select/.test(genY.SITE_RECIPES) && /\.salt-field__select option \{/.test(genY.SITE_RECIPES),
-    "and none of them loads anything: the select's data: chevron stays out, the page draws its own from gradients, while its open list is the system's slate (18 Oct 2026)");
+  /* HIS INSTRUCTION, the Counter's half: the page draws the system's parts and its own layer keeps geometry only.
+     Each assertion was proved red by mutation, one at a time. */
   const pgY = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
   /* both pages carry Ambient (SITE_STYLE: its tokens and parts and the site's layer) before the page's own layer, and no recipe */
   /* PAGE_CSS is empty and the coin's layer is gone, so each page's one style is SITE_STYLE (the second page adds the empty PAGE_CSS) */
@@ -42292,103 +42165,41 @@ await (async () => {
   const AMBCSS = (await import("../stmt/statement-css.js")).AMB_CSS;
   ok(/\.amb-table \{[^}]*font-variant-numeric: tabular-nums/.test(AMBCSS), "the shipped Counter CSS carries the system's tabular figures for the table, pulled and never restated (C3)");
 })();
-section("S2 2.11: the Counter carries the recipes it will use, whole, in the system's order, and none of the system's notes");
+section("No surface carries a face: each draws in the device's own");
 await (async () => {
-  /* The salt-ds recipes for the Counter are sliced into SITE_RECIPES before any markup uses them. The comments
-     are stripped: the Inbox row's note names Salt Admin, which is kept off a customer's page. */
-  const R = (await import("../stmt/statement-css.js")).SITE_RECIPES;
-  const rule = (c) => new RegExp("(^|\\n)" + c.replace(/\./g, "\\.") + "[\\s,{:.\\[]").test(R);
-  const missing = [".salt-sheet", ".salt-appbar", ".salt-inbox-row", ".salt-option__face", ".salt-field__input--code", ".salt-lines",
-    ".salt-ledger--plain", ".salt-steps", ".salt-bubble", ".salt-composer", ".salt-glass-card", ".salt-eyebrow", ".salt-kpi",
-    ".salt-action", ".salt-approve", ".salt-insight", ".salt-meter", ".salt-ledger", ".salt-queue", ".salt-qr", ".salt-rail",
-    ".salt-plan", ".salt-orb"].filter((c) => !rule(c));
-  ok(!missing.length, "the site carries the nine new recipes and fold 2.11's (missing: " + (missing.join(", ") || "none") + ")");
-  const at = (s) => R.indexOf("\n" + s);
-  ok(at(".salt-ledger {") >= 0 && at(".salt-ledger {") < at(".salt-ledger--plain") && at(".salt-field__input {") >= 0 && at(".salt-field__input {") < at(".salt-field__input--code"),
-    "in the system's own order, so the plain ledger list and the code field come after the rules they modify");
-  ok(!/\/\*|\*\//.test(R) && !/Salt Admin|Salt Desk|Salt Admin|Salt Command/.test(R), "and with no comment, so no note of the system's reaches a customer's page");
-  /* WHOLE, read against the vendored stylesheet and not the tool that made R (S2-CODE-4): each carried
-     section is sliced here by its own head, its comments and the select's two rules (the page loads no data: image) are
-     taken out, and what is left must stand in R rule for rule, whitespace aside. A section cut short at a rule boundary
-     kept every earlier assertion green. */
-  const { RECIPE_HEADS: headsW } = await import("../tools/stmt-style.mjs");
-  const cssW = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8"), flat = (s) => s.replace(/\s+/g, " ").trim(), flatR = flat(R);
-  const shortW = headsW.filter((h) => {
-    const i = cssW.indexOf(h), j = cssW.indexOf("\n/* ---- ", i + h.length);
-    const sec = cssW.slice(i, j < 0 ? cssW.length : j).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\.salt-field__input\.salt-field__select \{[^}]*\}/g, "");
-    return i < 0 || !flatR.includes(flat(sec));
-  });
-  ok(headsW.length > 25 && !shortW.length, "and each of its " + headsW.length + " sections whole, every rule the system states in it (short: " + (shortW.join(" ") || "none") + ")");
-  /* each proved red by mutation on its own */
-  /* plan version 9: the stepper's typed field is the one px size, 16px so a phone never zooms into it (salt-ds 1.23); every other recipe stays in rem */
-  ok(!/font-size: [0-9.]+px/.test(R.replace(/\n\.salt-stepper__input \{[^}]*\}/, "")) && /\.salt-pill--md \{[^}]*font-size: 0\.875rem/.test(R),
-    "every recipe it carries sets its type in rem, so the pill, the field and the tabs grow with the prose beside them (S2R-2, U5)");
-  ok(/\n\.salt-field__input:focus-visible \{[^}]*outline: 2px solid var\(--salt-brass\);[^}]*outline-offset: 2px;/.test(R) && !/--salt-focus-ring/.test(R),
-    "and a focused field wears a 2px brass ring clear of its edge, a change of 3:1 (U1)");
-})();
-
-section("The brand faces reach every surface, self-hosted");
-await (async () => {
-  /* HIS YES to fetching the fonts (the faces Newsreader and Geist Mono since his choice). Fraunces and JetBrains Mono were designed into the
-     identity and never loaded where it mattered, because every surface's policy is self-only. Google
-     Fonts' own latin subsets are kept in the design system (fonts/, with their licences) and each surface
-     serves them beside its page: the desk from public/fonts/, the Counter from bytes in stmt/fonts.js.
-     Each assertion was proved red by mutation, one at a time. */
-  const FF = ["newsreader-latin.woff2", "geist-mono-latin.woff2"];
-  const has = (p) => { try { readFileSync(p); return true; } catch (e) { return false; } };
-  const mF = readFileSync(FROZEN_MASTER, "utf8");
-  const fcss = readFileSync(join(REPO, "design", "fonts.css"), "utf8");
-  ok(/font-family: 'Newsreader'[^}]*url\(fonts\/newsreader-latin\.woff2\)/.test(fcss) && /font-family: 'Geist Mono'[^}]*url\(fonts\/geist-mono-latin\.woff2\)/.test(fcss) && !/https?:\/\//.test(fcss),
-    "the two faces are declared from the page's own fonts/ folder and name no other origin");
-  /* the Desk draws in each device's own face, as Salt Admin and the Counter do (hard rule 4), so it carries no
-     face: no fonts block, no public/fonts, nothing precached. The faces stay in design/fonts/ for the Counter's
-     sealed statements, read below. */
-  ok(!mF.includes("/* ==== DESIGN fonts:") && !/@font-face/.test(mF) && !/'(Newsreader|Geist Mono)'/.test(mF),
-    "the desk carries no face: no fonts block, no @font-face and no stack naming Newsreader or Geist Mono");
-  for (const f of FF) ok(!has(join(REPO, "public", "fonts", f)) && has(join(REPO, "design", "fonts", f)),
-    "public/fonts/" + f + " is gone from the desk, and design/fonts/ keeps it for the Counter");
+  /* its mutations: ./no-face.mutations.json */
+  /* Hard rule 4. The faces left the Desk on 17 Dec 2026 and the rest with the design system they came from: no file, no route,
+     no policy and no stack asks for one. Each assertion was proved red by mutation, one at a time. */
+  const mF = readFileSync(FROZEN_MASTER, "utf8"), NAMED = /'(Newsreader|Geist Mono|Fraunces|JetBrains Mono)'/;
+  ok(!mF.includes("/* ==== DESIGN fonts:") && !/@font-face/.test(mF) && !NAMED.test(mF),
+    "the desk carries no face: no fonts block, no @font-face and no stack naming one");
+  ok(!existsSync(join(REPO, "public", "fonts")) && !existsSync(join(REPO, "design", "fonts")) && !existsSync(join(REPO, "stmt", "fonts.js")),
+    "no font file stands in public/, design/ or stmt/");
   const swF = readFileSync(join(REPO, "public", "sw.js"), "utf8");
   ok(!/woff2|\.\/fonts\//.test(swF), "the shell precaches no face");
-  ok(/font-src 'self'/.test(readFileSync(join(REPO, "public", "_headers"), "utf8")), "and the desk's policy admits its own fonts");
-  /* the faces became Newsreader and Geist Mono; the retired files ship nowhere and no stack names them */
-  const OLD = ["fraunces-latin.woff2", "jetbrains-mono-latin.woff2"], oldRx = /'(Fraunces|JetBrains Mono)'/, { FONTS: fontsOld } = await import("../stmt/fonts.js");
-  ok(OLD.every((f) => !has(join(REPO, "public", "fonts", f)) && !has(join(REPO, "design", "fonts", f)) && !swF.includes(f))
-    && !oldRx.test(mF) && !oldRx.test(readFileSync(join(REPO, "stmt", "maintenance.js"), "utf8")) && !oldRx.test(readFileSync(join(REPO, "stmt", "statement-css.js"), "utf8"))
-    && !OLD.some((f) => Object.prototype.hasOwnProperty.call(fontsOld, f)),
-    "the retired faces ship from neither surface, the shell caches neither, and no stack in the master or the Counter names them");
-  /* the Counter */
-  const { expected: fontsExpected } = await import("../tools/stmt-fonts.mjs");
-  ok(readFileSync(join(REPO, "stmt", "fonts.js"), "utf8") === fontsExpected(), "stmt/fonts.js is what tools/stmt-fonts.mjs writes from design/fonts/");
-  const { FONTS: fontsF } = await import("../stmt/fonts.js");
-  ok(FF.every((f) => Buffer.from(fontsF[f] || "", "base64").equals(readFileSync(join(REPO, "design", "fonts", f)))), "and its bytes are the files");
-  const wF = readFileSync(join(REPO, "stmt", "worker.js"), "utf8");
-  ok((wF.match(/font-src 'self'/g) || []).length === 3 && /p\.startsWith\("\/fonts\/"\)/.test(wF) && /"content-type": "font\/woff2"/.test(wF),
-    "each of the site's three policies (the account page, the test surface's shell and the shut page; the guest and join pages went 17 Dec 2026) admits its own fonts and the Worker serves them at /fonts/");
-  const stmtWF = (await import("../stmt/worker.js")).default;
-  const rF = await stmtWF.fetch(new Request("https://site.test/fonts/newsreader-latin.woff2"), { STMT: new KV() });
-  const bodyF = Buffer.from(await rF.arrayBuffer());
-  ok(rF.status === 200 && rF.headers.get("content-type") === "font/woff2" && /immutable/.test(rF.headers.get("cache-control") || "") && bodyF.equals(readFileSync(join(REPO, "design", "fonts", "newsreader-latin.woff2"))),
-    "a request for a face answers the file with a year of cache");
-  const r404 = await stmtWF.fetch(new Request("https://site.test/fonts/nothing.woff2"), { STMT: new KV() });
-  ok(r404.status === 404, "and a face that is not there is the site's usual 404");
   const genF = await import("../stmt/statement-css.js");
-  const pgF = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
-  /* the vendored file's comment is left out of what a customer is served; the rules are the file's to the character */
-  /* the faces stay generated for the sealed statements, and no page of the site carries them (the device's own face) */
-  ok(genF.FONT_FACE_CSS === fcss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s+/, "").split("url(fonts/").join("url(/fonts/") && !/FONT_FACE_CSS/.test(pgF.replace(/\/\*[\s\S]*?\*\//g, "")),
-    "the faces are generated as the vendored file holds them, and no page of the site carries them");
+  const siteF = readFileSync(join(REPO, "stmt", "statement-css.js"), "utf8") + readFileSync(join(REPO, "stmt", "maintenance.js"), "utf8") + readFileSync(join(REPO, "stmt", "page.js"), "utf8");
+  ok(!/@font-face/.test(siteF) && !NAMED.test(siteF), "no style the site serves declares a face or names one in a stack");
+  ok(Object.keys(genF).sort().join(" ") === "AMB_CSS AMB_ICONS AMB_JS AMB_MAINT_CSS AMB_THEME AMB_TOKENS SITE_CSS" && Object.values(genF).every((v) => !/--salt-|\.salt-/.test(typeof v === "string" ? v : JSON.stringify(v))),
+    "the site's generated stylesheet is Ambient's parts and the site's own layer, and nothing of the system before: " + Object.keys(genF).sort().join(" "));
+  const wF = readFileSync(join(REPO, "stmt", "worker.js"), "utf8");
+  ok((wF.match(/default-src 'none'/g) || []).length >= 3 && !/font-src/.test(wF) && !/\/fonts\//.test(wF) && !/font\/woff2/.test(wF),
+    "each of the site's policies admits no face, under default-src 'none', and the Worker has no road to one");
+  const stmtWF = (await import("../stmt/worker.js")).default;
+  for (const name of ["newsreader-latin.woff2", "__proto__"]) {
+    let st; try { st = (await stmtWF.fetch(new Request("https://site.test/fonts/" + name), { STMT: new KV(), SIGNINS: signIns() })).status; } catch (e) { st = "threw " + e.name; }
+    ok(st === 404, "/fonts/" + name + " is the site's usual 404: " + st);
+  }
 })();
 
-section("C5: the Counter decodes each face and icon once per isolate, never at import");
+section("C5: the Counter decodes each icon once per isolate, never at import");
 await (async () => {
-  /* Every GET /fonts/<face>, /icon.png and /icon-key.png decoded its base64 afresh, a few ms of CPU a
+  /* Every GET /icon.png and /icon-key.png decoded its base64 afresh, a few ms of CPU a
      request. The Worker now keeps the bytes in a module Map filled on first use. Counted through atob
      by the string it is handed, on a fresh copy of the Worker so no earlier section has filled its Map;
      each body is checked against an independent decoder, twice, so a spent or crossed array is red. */
-  const { FONTS: F5 } = await import("../stmt/fonts.js");
   const { ICON_PNG_B64: I5, ADMIN_ICON_PNG_B64: A5 } = await import("../stmt/icons.js");
-  const assets = [["/fonts/newsreader-latin.woff2", F5["newsreader-latin.woff2"]], ["/fonts/geist-mono-latin.woff2", F5["geist-mono-latin.woff2"]],
-    ["/icon.png", I5], ["/icon-key.png", A5]];
+  const assets = [["/icon.png", I5], ["/icon-key.png", A5]];
   const seen = new Map(assets.map(([p]) => [p, 0]));
   const realAtob = globalThis.atob;
   globalThis.atob = function (s) { for (const [p, b] of assets) if (s === b) seen.set(p, seen.get(p) + 1); return realAtob.call(this, s); };
@@ -42405,20 +42216,6 @@ await (async () => {
       ok(seen.get(p) === 1, p + " is decoded once across two requests: " + seen.get(p));
     }
   } finally { globalThis.atob = realAtob; }
-})();
-
-section("The Counter's /fonts/ answers its own faces only, never a name off Object.prototype");
-await (async () => {
-  /* FONTS[name] read through the prototype chain, so /fonts/__proto__ and /fonts/constructor found an object and a
-     function, handed them to atob and threw: an error where an unknown face answers 404. A real face is the control. */
-  const W = (await import("../stmt/worker.js")).default;
-  const st = async (name) => {
-    try { return (await W.fetch(new Request("https://site.test/fonts/" + name), { STMT: new KV(), SIGNINS: signIns() })).status; }
-    catch (e) { return "threw " + e.name; }
-  };
-  ok(await st("newsreader-latin.woff2") === 200, "the control: a face the site has still answers 200");
-  for (const name of ["__proto__", "constructor", "toString", "hasOwnProperty"])
-    ok(await st(name) === 404, "/fonts/" + name + " is the site's 404, as an unknown face is: " + await st(name));
 })();
 
 section("The desk's status move takes its own states only, never a name off Object.prototype");
@@ -42632,7 +42429,6 @@ await (async () => {
      time. */
   const mR = readFileSync(FROZEN_MASTER, "utf8");
   const dR = deskLayerCss().replace(/\/\*[\s\S]*?\*\//g, "");
-  const sR = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const bodyR = mR.slice(mR.indexOf("<body"));
   const baseR = mR.slice(mR.indexOf("<style>"), mR.indexOf("/* ==== DESIGN base:"));
   const nR = (s, re) => (s.match(re) || []).length;
@@ -42654,8 +42450,6 @@ await (async () => {
   /* the rail and its tabs left the markup in K2, so the layer states neither, in any rule */
   ok(!/(^|\n|,)\.rail[\s,{:.]/.test(dR) && !/(^|\n|,)\.tab[,{:.]/.test(dR) && !/\.subs \.sub\{/.test(dR) && !/salt-rail/.test(dR) && !/class="rail[" ]/.test(mR),
     "the layer states no rail and no rail tab, which the markup no longer draws");
-  ok(/@media \(min-width: 861px\), not all and \(pointer: coarse\) \{\s*\.salt-rail \{ width: 212px; flex: 0 0 212px; position: sticky;/.test(sR) && !/\n\.salt-rail \{[^}]*position: sticky/.test(sR),
-    "the rail stands and sticks only where it stands beside the page; on a phone the drawer's geometry is the page's");
   /* the rail stands beside the page from 1080px; under it the bar of places takes the page and the rail floats from the orb with its brand */
   /* the rail's brand went with the rail (K2): no markup draws it and no rule hides it */
   ok(!/railbrand/.test(mR) && !/railbrand/.test(dR),
@@ -47005,7 +46799,7 @@ await (async () => {
   await (await import("./counter-b-bar.mjs")).run({ ok, pageWork });
 })();
 
-section("Counter Batch C: section and field labels at 600, fields at 0.18em, from salt-ds through the Desk and the Counter (P1)");
+section("Counter Batch C: the Desk's headings at 700 and its labels at 600, with no spaced capitals (P1)");
 await (async () => {
   await (await import("./counter-c-labels.mjs")).run({ ok });
 })();
@@ -51445,36 +51239,10 @@ await (async () => {
   await (await import("./stock-light-wake.mjs")).run({ ok });
 })();
 
-section("designsync --drift: design/ against the design system's checkout");
+section("The statement of its own, the review sheet and the send sheet wear Ambient");
 await (async () => {
-  /* A change to salt-ds reaches every surface in the same piece of work, and --drift is how a session sees one that has
-     not: green while design/ is the checkout's, red on a changed stylesheet or a renamed face, and quiet (exit 0) where no
-     checkout is, as in CI. The checkout here is a stand-in built from design/ itself, so the run needs no salt-ds. */
-  const { tmpdir } = await import("node:os");
-  const { cpSync } = await import("node:fs");
-  const ds = join(tmpdir(), "salt-ds-drift-" + process.pid);
-  rmSync(ds, { recursive: true, force: true });
-  mkdirSync(join(ds, "src"), { recursive: true });
-  cpSync(join(REPO, "design", "salt-ds.css"), join(ds, "src", "styles.css"));
-  cpSync(join(REPO, "design", "fonts.css"), join(ds, "src", "fonts-local.css"));
-  cpSync(join(REPO, "design", "fonts"), join(ds, "src", "fonts"), { recursive: true });
-  const drift = (root) => spawnSync(process.execPath, [join(REPO, "tools", "designsync.mjs"), "--drift"], { cwd: REPO, encoding: "utf8", env: { ...process.env, SALT_DS: root } });
-  try {
-    const level = drift(ds);
-    ok(level.status === 0 && /ok\s+design\/ is/.test(level.stdout), "designsync --drift: green while design/ is the checkout's, byte for byte");
-    writeFileSync(join(ds, "src", "styles.css"), readFileSync(join(ds, "src", "styles.css"), "utf8") + "\n:root { --drift-probe: 0; }\n");
-    const moved = drift(ds);
-    ok(moved.status === 1 && /DRIFT design\/salt-ds\.css/.test(moved.stdout), "designsync --drift: red when the design system's stylesheet moved");
-    cpSync(join(REPO, "design", "salt-ds.css"), join(ds, "src", "styles.css"));
-    const css = readFileSync(join(ds, "src", "fonts-local.css"), "utf8");
-    const face = /([\w-]+)-latin\.woff2/.exec(css)[1];
-    writeFileSync(join(ds, "src", "fonts-local.css"), css.split(face + "-latin.woff2").join("probe-latin.woff2"));
-    cpSync(join(ds, "src", "fonts", face + "-latin.woff2"), join(ds, "src", "fonts", "probe-latin.woff2"));
-    const renamed = drift(ds);
-    ok(renamed.status === 1 && /faces are[^\n]*probe-latin\.woff2/.test(renamed.stdout), "designsync --drift: red, naming FONT_FILES, when the design system renames a face");
-    const none = drift(join(ds, "absent"));
-    ok(none.status === 0 && /skip\s+no design system/.test(none.stdout), "designsync --drift: quiet where no checkout is, as in CI");
-  } finally { rmSync(ds, { recursive: true, force: true }); }
+  /* its mutations: ./sheets-ambient.mutations.json */
+  await (await import("./sheets-ambient.mjs")).run({ ok, KEEP: join(REPO, "test", "tmp", "sheets-ambient") });
 })();
 
 section("The move to Ambient, the Desk (K1): Ambient stands beside salt-ds in the master, each block its file");
@@ -51523,6 +51291,9 @@ await (async () => {
     writeFileSync(mc, mText.replace("</style>", "/* ==== DESIGN desk ghost: generated from design/desk/ghost.css by tools/designsync.mjs. Edit the file, never this block. ==== */\n/* ==== END DESIGN desk ghost ==== */\n</style>"));
     const ghost = check();
     ok(ghost.status === 1 && /FAIL\s+desk ghost:/.test(ghost.stdout), "designsync --check: red on a DESIGN desk block whose layer file is gone");
+    writeFileSync(mc, mText.replace("</style>", "/* ==== DESIGN base: generated from an old stylesheet by tools/designsync.mjs. ==== */\n/* ==== END DESIGN base ==== */\n</style>"));
+    const back = check();
+    ok(back.status === 1 && /FAIL\s+base: a retired DESIGN base block/.test(back.stdout), "designsync --check: red when a block of the system before Ambient comes back");
   } finally { rmSync(repo, { recursive: true, force: true }); }
 })();
 

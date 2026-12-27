@@ -25,7 +25,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, resolve, join, basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { qrMatrix } from "./qr.mjs";
-import { saltTokens } from "./stmt-style.mjs";
+import { sheetBase, noColour } from "./stmt-style.mjs";
 
 const esc = (s) => String(s == null ? "" : s)
   .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -37,78 +37,48 @@ import { linkMessage, passwordMessage, totalsLine, monthNameOf } from "../stmt/s
 export { linkMessage, passwordMessage, totalsLine, monthNameOf };
 
 const LAYER = `
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;padding:36px 20px 80px;color:var(--salt-text);
-  background:radial-gradient(1200px 640px at 82% -12%, rgba(184,115,51,.16) 0%, transparent 62%),
-    radial-gradient(900px 560px at -10% 6%, rgba(197,160,89,.10) 0%, transparent 58%),var(--salt-obsidian);
-  background-attachment:fixed;font-family:var(--salt-font-display);
-  font-size:var(--salt-text-md);line-height:1.6;-webkit-font-smoothing:antialiased}
+body{margin:0;padding:36px 20px 80px;font-size:var(--amb-text-callout);line-height:1.6}
 .w{max-width:1080px;margin:0 auto}
-.eyebrow{font-size:var(--salt-text-xs);letter-spacing:.32em;color:var(--salt-copper);
-  font-weight:700;margin:0 0 10px;text-transform:uppercase;font-family:var(--salt-font-mono)}
-h1{margin:0 0 8px;font-size:var(--salt-text-2xl);font-weight:600;letter-spacing:-.01em}
-.sub{color:var(--salt-text-muted);font-size:var(--salt-text-sm);margin:0 0 22px;line-height:1.7}
-.warn{border:1px solid rgba(212,105,76,.4);border-radius:var(--salt-radius-md);padding:14px 18px;
-  background:rgba(212,105,76,.08);color:var(--salt-mist-light);font-size:var(--salt-text-sm);
-  line-height:1.7;margin:0 0 24px}
-.warn b{color:var(--salt-ember)}
+.eyebrow{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);font-weight:600;margin:0 0 6px}
+h1{margin:0 0 8px;font-size:var(--amb-text-title1);font-weight:700;line-height:1.15}
+.sub{color:var(--amb-ink-2);font-size:var(--amb-text-subhead);margin:0 0 22px}
+.warn{border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);padding:14px 18px;
+  background:var(--amb-surface);color:var(--amb-ink-2);font-size:var(--amb-text-subhead);margin:0 0 24px}
+.warn b{color:var(--amb-neg)}
 /* the bar: a search and a count, sticky so it survives thirty-seven cards */
 .bar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
-  padding:12px 16px;margin:0 0 22px;background:var(--salt-veil);border:1px solid var(--salt-line);
-  border-radius:var(--salt-radius-sm);backdrop-filter:blur(10px)}
-.bar input{flex:1 1 220px;min-height:var(--salt-tap);padding:10px 14px;font-size:16px;
-  font-family:var(--salt-font-mono);color:var(--salt-text);background:var(--salt-well);
-  border:1px solid var(--salt-line);border-radius:var(--salt-radius-sm);outline:none}
-.bar input:focus{border-color:var(--salt-brass)}
-.bar .n{font-family:var(--salt-font-mono);font-size:var(--salt-text-sm);color:var(--salt-text-muted);
-  font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar .n b{color:var(--salt-brass)}
-.bar button{font-family:var(--salt-font-mono);font-size:var(--salt-text-xs);letter-spacing:.06em;
-  color:var(--salt-text-muted);background:none;border:1px solid var(--salt-line);
-  border-radius:var(--salt-radius-pill);padding:8px 14px;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
-/* a pane is white 3% with a brass hairline: glass once, decision 4 */
-.card{border:1px solid var(--salt-line);border-radius:var(--salt-radius-md);
-  background:var(--salt-glass);padding:18px 20px 20px;display:flex;flex-direction:column;gap:2px}
-.card.done{opacity:.5}
+  padding:12px 16px;margin:0 0 22px;background:var(--amb-surface);border:1px solid var(--amb-line);
+  border-radius:var(--amb-radius-lg)}
+.bar input{flex:1 1 220px;min-width:0;min-height:var(--amb-tap);padding:10px 14px;font-size:var(--amb-text-field);
+  background:var(--amb-well);border:1px solid var(--amb-line-field);border-radius:var(--amb-radius-md)}
+.bar input:focus{border-color:var(--amb-accent)}
+.bar input::placeholder{color:var(--amb-ink-2);opacity:1}
+.bar .n{font-size:var(--amb-text-subhead);color:var(--amb-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .n b{color:var(--amb-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
+.card{border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);min-width:0;
+  background:var(--amb-surface);padding:18px 20px 20px;display:flex;flex-direction:column;gap:2px}
+.card.done{border-style:dashed}
 .card.hide{display:none}
-.who{font-family:var(--salt-font-mono);font-size:var(--salt-text-lg);font-weight:700;
-  letter-spacing:.06em;color:var(--salt-text);margin:0}
-.un{font-family:var(--salt-font-mono);font-size:var(--salt-text-sm);color:var(--salt-brass);
-  letter-spacing:.1em;margin:2px 0 0}
-.site{display:inline-block;margin:6px 0 0;font-family:var(--salt-font-mono);font-size:var(--salt-text-xs);
-  color:var(--salt-copper);letter-spacing:.02em;word-break:break-all;text-decoration:underline;
-  text-underline-offset:3px;min-height:var(--salt-tap);line-height:var(--salt-tap)}
-.site:hover{color:var(--salt-brass)}
-.tot{font-family:var(--salt-font-mono);font-size:var(--salt-text-xs);color:var(--salt-text-muted);
-  margin:6px 0 0;font-variant-numeric:tabular-nums}
+.who{font-size:var(--amb-text-title3);font-weight:700;margin:0}
+.un{font-size:var(--amb-text-subhead);color:var(--amb-ink-2);margin:2px 0 0}
+.site{display:flex;align-items:center;min-height:var(--amb-tap);font-size:var(--amb-text-footnote);
+  color:var(--amb-accent);word-break:break-all;text-decoration:underline;text-underline-offset:3px}
+.tot{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:6px 0 0;font-variant-numeric:tabular-nums}
 .qrw{display:flex;gap:14px;align-items:center;margin:14px 0 4px}
-canvas{background:var(--salt-salt);border-radius:var(--salt-radius-sm);display:block;flex:0 0 auto;
-  width:104px;height:104px;image-rendering:pixelated}
-.qrn{font-size:var(--salt-text-xs);color:var(--salt-text-muted);line-height:1.6;margin:0}
+canvas{display:block;flex:0 0 auto;width:104px;height:104px;image-rendering:pixelated}
+.qrn{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-button.act{min-height:var(--salt-tap);padding:11px 15px;font-family:var(--salt-font-mono);
-  font-size:var(--salt-text-sm);font-weight:700;letter-spacing:.03em;cursor:pointer;
-  border-radius:var(--salt-radius-pill);border:1px solid var(--salt-line);
-  background:none;color:var(--salt-text)}
-button.act.lead{background:var(--salt-gradient);color:var(--salt-obsidian);border:0}
-button.act.pw{border-color:rgba(212,105,76,.45);color:var(--salt-ember)}
-button.act:active{transform:translateY(1px)}
-button.act.ok{border-color:var(--salt-verdigris);color:var(--salt-verdigris)}
-.tick{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:var(--salt-text-sm);
-  color:var(--salt-text-muted);cursor:pointer;user-select:none}
-.tick input{width:18px;height:18px;accent-color:var(--salt-verdigris);cursor:pointer}
-.msg{margin:10px 0 0;font-size:var(--salt-text-xs);color:var(--salt-text-muted);min-height:1.3em;
-  font-family:var(--salt-font-mono)}
-.msg.ok{color:var(--salt-verdigris)}
-.msg.bad{color:var(--salt-ember)}
-details.peek{margin-top:10px}
-details.peek summary{font-size:var(--salt-text-xs);color:var(--salt-text-muted);cursor:pointer;
-  font-family:var(--salt-font-mono);letter-spacing:.04em}
-details.peek pre{white-space:pre-wrap;word-break:break-word;font-family:var(--salt-font-mono);
-  font-size:var(--salt-text-xs);color:var(--salt-mist-light);background:var(--salt-well);
-  border:1px solid var(--salt-line);border-radius:var(--salt-radius-sm);padding:10px 12px;margin:8px 0 0}
+.tick{margin-top:12px;display:flex;align-items:center;gap:8px;min-height:var(--amb-tap);font-size:var(--amb-text-subhead);
+  cursor:pointer;user-select:none}
+.tick input{width:22px;height:22px;accent-color:var(--amb-accent);cursor:pointer}
+.msg{margin:10px 0 0;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);min-height:1.3em}
+.msg.ok{color:var(--amb-pos)}
+.msg.bad{color:var(--amb-neg)}
+details.peek summary{min-height:var(--amb-tap);line-height:var(--amb-tap);font-size:var(--amb-text-footnote);
+  color:var(--amb-ink-2);cursor:pointer}
+details.peek pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:var(--amb-text-footnote);
+  background:var(--amb-well);border-radius:var(--amb-radius-md);padding:10px 12px;margin:8px 0 0}
 @media print{body{display:none}}
 `;
 
@@ -131,8 +101,9 @@ const JS = `
     var n = rows.length, quiet = 4, side = n + quiet * 2, px = 8;
     cv.width = side * px; cv.height = side * px;
     var g = cv.getContext('2d');
-    g.fillStyle = '#f2f4f5'; g.fillRect(0, 0, cv.width, cv.height);
-    g.fillStyle = '#05080a';
+    var qr = getComputedStyle(document.documentElement);
+    g.fillStyle = qr.getPropertyValue('--amb-qr-field').trim(); g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = qr.getPropertyValue('--amb-qr-ink').trim();
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
       if (rows[r][c] === '1') g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
   }
@@ -171,9 +142,9 @@ const JS = `
       + '<div class="qrw"><canvas></canvas><p class="qrn">Scan or share the code.<br>It opens the '
       + 'statement with the username filled in.</p></div>'
       + '<div class="btns">'
-      + '<button class="act lead" data-a="share">Share</button>'
-      + '<button class="act" data-a="link">Copy message</button>'
-      + '<button class="act pw" data-a="pw">Copy password</button>'
+      + '<button class="act lead amb-pill amb-pill--accent" data-a="share">Share</button>'
+      + '<button class="act amb-pill amb-pill--quiet" data-a="link">Copy message</button>'
+      + '<button class="act pw amb-pill amb-pill--quiet" data-a="pw">Copy password</button>'
       + '</div>'
       + '<p class="msg"></p>'
       + '<label class="tick"><input type="checkbox"> Sent</label>'
@@ -273,11 +244,11 @@ export function sendSheet(rows, opts) {
     msg: linkMessage(r),
     qr: qrMatrix(r.url).map((line) => line.join(""))
   }));
-  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
-    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+  return '<!DOCTYPE html>\n<html lang="en" class="amb" data-mood="slate"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">'
     + '<meta name="robots" content="noindex,nofollow,noarchive">'
     + "<title>Send the " + esc(o.issue || "") + " statements</title>"
-    + "<style>" + saltTokens() + LAYER + "</style></head><body><div class=\"w\">"
+    + "<style>" + sheetBase(["amb", "amb-pill", "amb-pill--accent", "amb-pill--quiet"]) + noColour(LAYER, "the send sheet's layer") + "</style></head><body><div class=\"w\">"
     + '<p class="eyebrow">Salt Command</p>'
     + "<h1>Send the " + esc(monthName || o.issue || "") + " statements</h1>"
     + '<p class="sub">One card per customer. <b>Share</b> or <b>Copy message</b> sends the link and '
@@ -290,7 +261,7 @@ export function sendSheet(rows, opts) {
     + '<div class="bar">'
     + '<input id="q" type="search" placeholder="find a code or username" aria-label="Find a customer">'
     + '<span class="n" id="count"></span>'
-    + '<button id="reset" type="button">Clear ticks</button>'
+    + '<button id="reset" class="amb-pill amb-pill--quiet" type="button">Clear ticks</button>'
     + "</div>"
     + '<div class="grid" id="grid"></div>'
     + "</div><script>"

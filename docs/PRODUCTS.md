@@ -108,8 +108,9 @@ desk's `tieredBooks()`), so a new book reaches them at once, and its reward only
 hard-coded list of two anywhere in `stmt/page.js`, `stmt/orders.js`, `stmt/refs.js` or
 `stmt/send.js`.
 
-The one hard-coded pair is the CSS: `stmt/statement-css.js` declares exactly two product
-hues, and it is generated, so a new hue is added upstream and synced.
+No CSS names a book. Its hue is Ambient's kind (`amb-kind-1` to `6`), by its family's place in `PROD_ORDER` on the Desk
+and in the order of the marks on the Counter and Salt Admin, which the suite holds together. `PRODUCTS.accent` stays a
+field in `ledger/book.json` that nothing draws.
 
 ## 5. Product-agnostic: what a new product never touches
 
@@ -181,10 +182,8 @@ but a purchase defaults to null.
 
 **The look:**
 
-8. A hue upstream in the design system, then `designsync --pull` and `--sync`, plus its
-   `.salt-product--<id>` and `.salt-producttag--<id>` pairs, and the generated
-   `stmt/statement-css.js`. Miss that last one and the product's statement rows silently lose
-   their accent, because an undefined `var()` with no fallback resolves to nothing.
+8. No hue to add: a new family takes the next of Ambient's six kinds by its place in `PROD_ORDER`, and a seventh draws in
+   the plain ink (`tools/product.mjs` says so).
 9. A `PSYM` path standing 2.6 to 21.4 about the centre like the others (the suite measures it) and a
    `PSHAPE` word, or accept the Ring. A `PLET`
    letter only if he gives one, with a `PLET_ROOM` drawing if a line of the mark crosses it: never the book's
@@ -232,12 +231,6 @@ the case was anticipated.
   gave NaN while the desk returned clean zeros; and a page check that expected every switch to
   list every book, when Sourcing skips an empty one by design. A fixture wider than production
   hides this class; only a real third book finds it.
-- **`--salt-product-salt` is used as a generic pale hue**, not as salt's product colour, by
-  about a dozen ordinary selectors in `design/desk.css` (`.mono`, `.sell`, `.breg`, `.apchip`
-  and others). Renaming that token to free it up would recolour half the desk. Oil's hue has
-  no such leakage. Note also that `--salt-product-oil` and `--salt-brass` are the same value,
-  so oil's product colour is already indistinguishable from ordinary furniture, and that
-  `--salt-salt` is the brand ink, one character from `--salt-product-salt`.
 - **A new book inherits salt's limits, and the desk now says so.** `creditCapFor` falls back to
   `RULES[...][DEFAULT_PROD]` when a product has no entry of its own (`reorderFor` does so only for a
   book with no demand; any book with a priced sale gets its own measured point from `restockFor`), which is what keeps the breach arithmetic working on a book nobody has set a policy for.

@@ -8,8 +8,8 @@
   {
     "name": "E3 the send sheet's style takes a lone backslash",
     "file": "tools/stmt-send.mjs",
-    "find": ".bar input:focus{border-color:var(--salt-brass)}",
-    "replace": ".bar input:focus{border-color:var(--salt-brass)} .x\\:y{}"
+    "find": ".bar input:focus{border-color:var(--amb-accent)}",
+    "replace": ".bar input:focus{border-color:var(--amb-accent)} .x\\:y{}"
   },
   {
     "name": "E4 the resend line becomes a comment again",

@@ -16,46 +16,25 @@
  *   DESIGN ambient js      design/ambient/ambient.js, its own <script>, before the Desk's
  *   DESIGN icons           design/ambient/icons.svg, straight after <body>
  *
- *   node tools/designsync.mjs --pull    copy the salt-ds stylesheet into design/ (from ../salt-ds,
- *                                       or $SALT_DS)
  *   node tools/designsync.mjs --sync    write the files into the master between the markers
  *   node tools/designsync.mjs --check   exit 1 if a block in the master is not its file
- *   node tools/designsync.mjs --drift   exit 1 if design/ is not the design system checkout's files
  *
- * No face is served: there is no public/fonts/, and --check refuses it back. The salt-ds files
- * stay in design/ (salt-ds.css, fonts.css, fonts/) for the statements site alone
- * (tools/stmt-style.mjs, tools/stmt-fonts.mjs), so --pull and --drift keep them; --sync and
- * --check carry Ambient only.
+ * No face is served: there is no public/fonts/, and --check refuses it back, as it does a block of
+ * the design system the Desk left on 17 Dec 2026.
  *
  * THE FILES ARE THE SOURCE. Edit design/desk/<name>.css, or Ambient and then tools/ambientsync.mjs --pull; run
  * --sync; build. An edit inside the markers is overwritten by the next --sync and fails
  * --check in CI until then. */
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /* DESIGNSYNC_REPO points the tool at a copy of the checkout, so the suite proves its refusals on a copy and never here */
 const REPO = resolve(process.env.DESIGNSYNC_REPO || resolve(dirname(fileURLToPath(import.meta.url)), ".."));
 const MASTER = resolve(REPO, "master", "salt_command.html");
-const DS_ROOT = resolve(process.env.SALT_DS || resolve(REPO, "..", "salt-ds"));
-const DS_SRC = resolve(DS_ROOT, "src", "styles.css");
-const DS_FONTS_CSS = resolve(DS_ROOT, "src", "fonts-local.css");
-const DS_FONTS = resolve(DS_ROOT, "src", "fonts");   /* beside fonts-local.css */
-const FONT_FILES = ["newsreader-latin.woff2", "geist-mono-latin.woff2"];
-const FONTS_SRC = resolve(REPO, "design", "fonts");
 const FONTS_PUB = resolve(REPO, "public", "fonts");   /* K12: retired, and --check refuses it back */
-/* the salt-ds files the statements site reads; since K12 none of them is a block in the master */
-const SALT_FILES = [
-  { name: "base", file: resolve(REPO, "design", "salt-ds.css"),
-    begin: "/* ==== DESIGN base: generated from design/salt-ds.css, vendored from Code/salt-ds src/styles.css, by tools/designsync.mjs. Edit the design system, --pull, --sync; never this block. ==== */",
-    end: "/* ==== END DESIGN base ==== */" },
-  { name: "desk", file: resolve(REPO, "design", "desk.css"),   /* the file left with K12; its markers are kept so --check refuses the block back */
-    begin: "/* ==== DESIGN desk: generated from design/desk.css by tools/designsync.mjs. Edit the file, never this block. ==== */",
-    end: "/* ==== END DESIGN desk ==== */" },
-  { name: "fonts", file: resolve(REPO, "design", "fonts.css"),
-    begin: "/* ==== DESIGN fonts: generated from design/fonts.css, vendored from Code/salt-ds src/fonts-local.css, by tools/designsync.mjs. Edit the design system, --pull, --sync; never this block. ==== */",
-    end: "/* ==== END DESIGN fonts ==== */" },
-];
+/* the blocks the Desk wore before Ambient: --check refuses each back */
+const RETIRED = ["base", "desk", "fonts"].map((name) => ({ name, begin: `/* ==== DESIGN ${name}:` }));
 const BLOCKS = [];
 const text = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n").replace(/\n+$/, "");
 
@@ -121,39 +100,6 @@ function locate(master, b) {
 }
 
 const mode = process.argv[2];
-if (mode === "--pull") {
-  if (!existsSync(DS_SRC)) { console.log(`  FAIL  no design system at ${DS_SRC} (set SALT_DS)`); process.exit(1); }
-  const css = text(DS_SRC);
-  if (/@import\s+url\(\s*["']?https?:/.test(css)) { console.log("  FAIL  the design system's styles.css imports a remote font; that belongs in fonts.css"); process.exit(1); }
-  writeFileSync(SALT_FILES[0].file, css + "\n", "utf8");
-  console.log(`  ok    pulled ${css.split("\n").length} lines into design/salt-ds.css`);
-  const fcss = text(DS_FONTS_CSS);
-  if (/https?:\/\//.test(fcss)) { console.log("  FAIL  the design system's fonts-local.css names another origin; the faces must be self-hosted"); process.exit(1); }
-  writeFileSync(SALT_FILES[2].file, fcss + "\n", "utf8");
-  mkdirSync(FONTS_SRC, { recursive: true });
-  for (const f of FONT_FILES) copyFileSync(resolve(DS_FONTS, f), resolve(FONTS_SRC, f));
-  console.log(`  ok    pulled design/fonts.css and ${FONT_FILES.length} font files into design/fonts/`);
-  process.exit(0);
-}
-/* a change to the design system reaches every surface at once. --drift
-   says whether design/ still is the design system's checkout (none on this machine is not drift). */
-if (mode === "--drift") {
-  if (!existsSync(DS_SRC)) { console.log(`  skip  no design system at ${DS_ROOT} (set SALT_DS)`); process.exit(0); }
-  /* the faces the design system names, read off its own fonts-local.css, so a renamed face is drift too */
-  const faces = [...text(DS_FONTS_CSS).matchAll(/url\(\s*["']?(?:[^"')]*\/)?([^"')/]+\.woff2)/g)].map((m) => m[1]);
-  const same = (a, b) => existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
-  const pairs = [[DS_SRC, SALT_FILES[0].file, true], [DS_FONTS_CSS, SALT_FILES[2].file, true],
-    ...[...new Set(faces)].map((f) => [resolve(DS_FONTS, f), resolve(FONTS_SRC, f), false])];
-  let bad = 0;
-  for (const [src, dst, txt] of pairs) {
-    const ok = txt ? existsSync(dst) && text(src) === text(dst) : same(src, dst);
-    if (!ok) { console.log(`  DRIFT ${dst.slice(REPO.length + 1).replace(/\\/g, "/")} is not the design system's. Run salt-ds's npm run propagate, or here: --pull, --sync, npm run build`); bad++; }
-  }
-  if (faces.some((f) => !FONT_FILES.includes(f))) { console.log(`  DRIFT the design system's faces are ${faces.join(", ")}; FONT_FILES here and in tools/stmt-fonts.mjs name ${FONT_FILES.join(", ")}`); bad++; }
-  if (!bad) console.log(`  ok    design/ is ${DS_ROOT}, byte for byte`);
-  process.exit(bad ? 1 : 0);
-}
-
 let master = readFileSync(MASTER, "utf8");
 if (mode === "--check") {
   let bad = 0;
@@ -170,8 +116,8 @@ if (mode === "--check") {
   for (const m of master.matchAll(/\/\* ==== DESIGN desk ([a-z0-9-]+): generated from design\/desk\//g)) {
     if (!layerFiles().includes(m[1])) { console.log(`  FAIL  desk ${m[1]}: a DESIGN desk ${m[1]} block in the master with no design/desk/${m[1]}.css. Take the block out`); bad++; }
   }
-  /* salt-ds is out of the master, and the Desk serves no face */
-  for (const b of SALT_FILES) if (master.includes(b.begin) || master.includes(b.end)) { console.log(`  FAIL  ${b.name}: a retired DESIGN ${b.name} block is back in the master; the Desk draws on Ambient alone`); bad++; }
+  /* the system before Ambient is out of the master, and the Desk serves no face */
+  for (const b of RETIRED) if (master.includes(b.begin)) { console.log(`  FAIL  ${b.name}: a retired DESIGN ${b.name} block is back in the master; the Desk draws on Ambient alone`); bad++; }
   if (existsSync(FONTS_PUB)) { console.log("  FAIL  public/fonts/ is back; the Desk serves no face since K12 (17 Dec 2026)"); bad++; }
   process.exit(bad ? 1 : 0);
 }
@@ -184,9 +130,8 @@ if (mode === "--sync") {
     else if (b.at) { const k = firstPlace(master, b); master = master.slice(0, k) + wrapFirst(b, block) + master.slice(k); }
     console.log(`  ok    ${b.name}: ${at ? "replaced" : "inserted"} (${block.split("\n").length} lines)`);
   }
-  for (const b of SALT_FILES) { const at = locate(master, b); if (at) { master = master.slice(0, at.i) + master.slice(at.j).replace(/^\n/, ""); console.log(`  ok    ${b.name}: the retired DESIGN ${b.name} block taken out (K12)`); } }
   writeFileSync(MASTER, master, "utf8");
   process.exit(0);
 }
-console.log("usage: node tools/designsync.mjs --pull | --sync | --check | --drift");
+console.log("usage: node tools/designsync.mjs --sync | --check");
 process.exit(2);

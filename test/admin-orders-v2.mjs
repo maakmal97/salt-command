@@ -17,7 +17,6 @@
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { landingPage } from "../stmt/page.js";
-import { FONT_FACE_CSS, STATEMENT_CSS, SITE_RECIPES } from "../stmt/statement-css.js";
 import { JSDOM } from "jsdom";
 
 const NOW = Date.now(), ago = (h) => new Date(NOW - h * 3600000).toISOString();
@@ -40,7 +39,7 @@ const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentEle
 /* the owner page's own stylesheet read as rules, by selector (jsdom does no layout and answers width queries only for a fixed 1024x768 window, so a width is proved as the rule that sets it) */
 function pageRules() {
   const html = landingPage("", "ord2-nonce", { master: "fixture-master", accounts: [] });
-  const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ""])[1].slice((FONT_FACE_CSS + STATEMENT_CSS + SITE_RECIPES).length);
+  const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ""])[1];
   const sheet = new JSDOM("<style>" + css + "</style>").window.document.styleSheets[0], out = [];
   const walk = (rules) => { for (const r of rules) { if (r.selectorText) out.push([r.selectorText, r.style]); if (r.cssRules) walk(r.cssRules); } };
   walk(sheet.cssRules);
