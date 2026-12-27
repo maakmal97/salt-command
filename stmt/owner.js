@@ -178,6 +178,7 @@ export const OWNER_JS = `
     if(placeNow==='orders'&&moved2&&makerData) paintOrdStatus();
     say('');
     unsentPaint();
+    if(TALLY) TALLY.at();
     if(fresh&&PLACE_READ[placeNow]) PLACE_READ[placeNow]();
     if(PART_READ[placeNow+'.'+partNow]) PART_READ[placeNow+'.'+partNow]();
     if(!ledgerAt||Date.now()-ledgerAt>600000) ledgerRead();
@@ -714,14 +715,19 @@ export const OWNER_JS = `
     else if(now&&was){ var av=was.querySelector('[data-act="'+now.act+'"] .amb-setting__value'); if(av&&av.textContent!==now.value) av.textContent=now.value; }   /* the figure is said again where the lot moved on (on order, on the way, to pay) */
   }
   /* WHAT HE GIVES OR SETS ON A CUSTOMER sits on their card, one row a form, each opening that form in the forms' sheet with this code in it: Gift (stock at cost),
-     Rewards (what they hold, given or taken off what they owe), Offsets (units off an order they already have) and Make an associate. The form is the one that sends; a row sends nothing. */
+     Rewards (what they hold, given or taken off what they owe), Offsets (units off an order they already have) and Make an associate. The form is the one that sends; a row sends nothing.
+     RARELY USED, SO FOLDED (his yes of 27 Dec 2026): the group stands shut under its own head, which names the four, and stays open while he goes from card to card once he opens it. */
+  var giveOpen=false;
   function acctSlotGive(c, a, ctx){
     if(a.test||!a.code) return;
-    var g=aGroup('Give and set','agive'); g.setAttribute('aria-label','Give and set');
+    var g=aGroup(null), box=el('details','amb-disclose amb-disclose--fold agive'), sm=actOn(el('summary','amb-disclose__head'),'acct.give',a.code);
+    sm.appendChild(el('h3','amb-disclose__title','Give and set')); sm.appendChild(ambIcon('chevron','amb-icon--sm amb-disclose__mark')); sm.appendChild(el('span','amb-disclose__line','Gift, Rewards, Offsets, Make an associate'));
+    g.classList.add('amb-disclose__body'); box.open=giveOpen; box.addEventListener('toggle', function(){ if(box.isConnected) giveOpen=box.open; });
+    box.appendChild(sm); box.appendChild(g);
     [['Gift','acct.gift','gift',[{set:['record.gift.party',a.code]}]], ['Rewards','acct.rewards','rewards',[]], ['Offsets','acct.offsets','offsets',[]], ['Make an associate','acct.associate','make-an-associate',[{set:['record.appoint.customer',a.code]}]]].forEach(function(x){
       var b=aBtn(x[0],'amb-action',x[1],a.code); b.addEventListener('click', function(){ formFor(x[2],x[3]); }); g.add(b);
     });
-    c.appendChild(g);
+    c.appendChild(box);
   }
   function acctCard(a){ return partyPage('customer', a); }
   /* WHAT PRICES A CUSTOMER STANDS ON THEIR CARD. Their %:
@@ -13704,6 +13710,13 @@ export const OWNER_JS = `
   }
   /* THE THEME, his page's own (stmt/page.js THEME): kept for whoever opened this page (/all/look, the door's account), read once it is on screen and asked for where none
      was ever chosen; never while the page is on its way back to the door. Its row is Settings' own. */
+  /* what is opened and tapped here is counted as Salt Admin's (stmt/page.js TALLY): the place and its part, and under an account opened to view, the customer's own place after view */
+  if(TALLY){
+    tallyAt=function(){ return document.body.classList.contains('ended')?'':view?'view.'+PLACES.filter(function(x){ return x[0]===tab; })[0][2]:placeNow+(partNow?'.'+partNow:''); };
+    tallyRoad='/all/tally';
+    tallyMay=function(){ return !doorGoing&&!document.body.classList.contains('ended'); };
+    TALLY.at();
+  }
   if(THEME){
     themeLead='It stays with you on Salt Admin. Change it any time in Settings.';
     themeRoad=function(v){ return refs('/all/look',v); };

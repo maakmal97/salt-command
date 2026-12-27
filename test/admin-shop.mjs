@@ -260,7 +260,7 @@ export async function run({ ok, pageWork }) {
     await tb.tap("nav.shop"); await tb.tap("part.shop.hours");
     const strip = tb.d.querySelector('.aparts[data-place="shop"]'), tabs = strip ? [...strip.querySelectorAll("button")] : [];
     /* Settings' seven parts slide on one row in the place's head (div.amb-head) and never wrap; they wrapped inside a stack until then */
-    const names = () => tabs.map((b) => b.firstChild.textContent + ":" + b.hasAttribute("aria-current")), rest = ["Collection points:false", "What customers see:false", "Notice:false", "Their help:false", "Market:false", "Calendar:false", "Group orders:false", "Pricing:false", "Theme:false", "This device:false", "Practice:false"];
+    const names = () => tabs.map((b) => b.firstChild.textContent + ":" + b.hasAttribute("aria-current")), rest = ["Collection points:false", "What customers see:false", "Notice:false", "Market:false", "Their help:false", "Theme:false", "This device:false", "Calendar:false", "Group orders:false", "Pricing:false", "Practice:false"];
     ok(!!strip && strip.id === "shopList" && strip.hidden && tabs.length === 12 && tabs.every((b) => b.matches("ul.amb-settings__list > li > button.amb-setting") && !/salt-/.test(b.className))
       && JSON.stringify(names()) === JSON.stringify(["Shop hours:true"].concat(rest)),
       "Settings' eleven parts, and the theme between them, are the rows of its list (26 Dec 2026), which gives way to the part open, Shop hours the one marked: " + tabs.map((b) => t(b) + ":" + b.getAttribute("aria-pressed")).join());

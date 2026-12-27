@@ -567,6 +567,12 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 .asetlist__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .adm :is(#oShop, #oAccts, #oVend) .amb-settings__head { font-size: var(--amb-text-footnote); letter-spacing: 0; text-transform: none; }
 .adm .asetlist > .amb-settings { margin-top: 0; }
+/* the fold of what is rarely used, its head in line with the groups' heads and in their weight */
+.asetlist > .amb-disclose > .amb-disclose__head { padding-inline: var(--amb-space-4); }
+.asetlist .amb-disclose__title { font-weight: 600; color: var(--amb-ink-2); }
+/* and the one on a customer's card, Give and set, a section of the card like those about it */
+.agive { margin-top: var(--amb-space-3); }
+.agive > .amb-disclose__head { padding-inline: var(--amb-space-4); }
 .adm #oShop > .amb-head:not(:has(.arec:not([hidden]))) { margin-bottom: 0; }
 @container amb (min-width: 720px) { .asetlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--amb-pane-gap); } .asetlist > .amb-settings { max-width: none; } }
 @container amb (min-width: 960px) { .asetlist { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -112,12 +112,14 @@ export const LAST_THEIRS = "last-theirs";
  * entries the desk queues are built from fixed words and figures, and the suite asserts that nothing
  * a customer wrote reaches one.
  *
- * TWENTY AN ORDER, TWO HUNDRED CHARACTERS EACH, and the count is of THEIR OWN lines, so an answer
- * never uses up their allowance. Enough for a conversation about one order; not enough to be a
- * channel. The line at placement is shorter, 140, because it is an aside on a form and not a reply.
+ * A HUNDRED AN ORDER, TWO HUNDRED CHARACTERS EACH, and the count is of THEIR OWN lines, so an answer
+ * never uses up their allowance. It was twenty until 27 Dec 2026, on the thought that an order is not a
+ * channel; it is one, and a customer in the middle of talking was refused twenty-four times over (his yes
+ * that day to fixing it). A hundred bounds what one account can file on one order and is met by nobody
+ * talking. The line at placement is shorter, 140, because it is an aside on a form and not a reply.
  */
 export const MSG_MAX = 200;
-export const MSG_CAP = 20;
+export const MSG_CAP = 100;
 export const NOTE_MAX = 140;
 export const LAST_SAID = "last-said";
 /* one reader for both: collapsed to single spaces, trimmed, cut to length. Whitespace is where a
@@ -2250,14 +2252,14 @@ export function expectedSet(cur, product, on, at) {
 /* ---- STEP 7: THE ACCOUNT'S THREAD (one thread per account) -----------------------------------
  * A question that is about no one order has somewhere to go: one thread an account, beside the order threads, which it
  * copies. { id: "thread", u, kind: "thread", at, msgs[], quiet? }: each line { at, by, text }, 200 characters, the
- * last 200 lines kept. Theirs are capped at 20 a Kuala Lumpur day, counted by `at`; his are not. His No reply needed is
+ * last 200 lines kept. Theirs are capped at 100 a Kuala Lumpur day (20 until 27 Dec 2026), counted by `at`; his are not. His No reply needed is
  * `quiet`, the moment of their line it answers, as on an order. IT NEVER RIDES INTO A LEDGER NOTE: nothing that
  * queues an entry reads it. IN THE ORDER BOOK ONLY: its own table and its own events (oid `thread`); with no order
  * book bound the thread is paused, never kept anywhere else.
  * A -R bucket and a guest board have no session, so no thread; a test account's lives in its fixture. */
 export const THREAD_ID = "thread";
 export const THREAD_KEEP = 200;
-export const THREAD_DAY_CAP = 20;
+export const THREAD_DAY_CAP = 100;
 export const isThreadId = (id) => id === THREAD_ID;
 /* AN ANNOUNCEMENT IS HIS LINE on each chosen customer's thread, sent from Salt Admin
    one customer at a time under the announcement's own request id (so a retry lands once on each), and kept on the line as `ann`, that id, which their

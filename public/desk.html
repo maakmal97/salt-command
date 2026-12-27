@@ -191,6 +191,109 @@ async function road(kv,key,method,read,who,at){
 return Object.assign(C,{client:client, road:road});
 })();
 /* ==== END ENGINE look ==== */
+/* ==== ENGINE tally: generated from engine/tally.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
+/* engine/tally.mjs: WHAT IS OPENED AND TAPPED, COUNTED, ONE COPY.
+ *
+ * HIS YES OF 27 DEC 2026 to a private daily tally of each page and button on Salt Counter, Salt Admin and the Desk, so that what nobody uses is seen before it is
+ * folded away. It is a count and nothing else: a day, which of the three apps, the place, the control's own name in the code, and how many. NO ONE IS IN IT: no
+ * account, no order, no device, no word on the screen and no moment finer than the day, and nothing here reads one.
+ *
+ * A CONTROL IS NAMED FROM THE CODE ALONE, never from what it says or what it carries: its act (data-act), the function its tap calls, its id where that is letters
+ * alone, its word's key (data-wl), the name of its first data attribute, its own class, or "other". A value is never read, so no name, code or figure can be one.
+ *
+ * NOUGHT IS COUNTED TOO. The first tap on a place files every control then on screen at nought, so one that was there and never tapped is a row, not a silence.
+ *
+ * IT NEVER HOLDS THE PAGE UP. Counts wait in the page and go when it is left, or with a tap a minute after the last send; a send that fails keeps them for the next
+ * and says nothing. Inlined into the master by node tools/engine.mjs --sync and carried to the site as stmt/tally.js by node tools/tallysite.mjs --sync, each with a
+ * --check the gate runs. client() reads nothing outside itself, so the statements page carries it as its own source. No backslash and no backtick in this file. */
+const TALLY_ENGINE=(function(){
+function tallyClient(){
+  var CTRL='button,a[href],summary,select,input[type=checkbox],input[type=radio],input[type=file],input[type=submit],[role=button]';
+  var NAME=/^[a-z][a-z0-9.-]{0,47}$/, MOST=400, EVERY=60000, AWAY=300000;
+  /* attributes that every control or no control in particular carries: none is a name */
+  var DULL=/^data-(key|k|u|n|v|r|s|t|w|wt|word|value|lab|i|id|idx|amb-.*)$/;
+  function cleanName(v){ v=String(v==null?'':v).toLowerCase(); return NAME.test(v)?v:''; }
+  function nameOf(e){
+    var a=cleanName(e.getAttribute('data-act')), m, i, n;
+    if(a) return a;
+    m=/^(?:return )?([A-Za-z_$][A-Za-z0-9_$]*)[(]/.exec(String(e.getAttribute('onclick')||'')); if(m&&cleanName(m[1])) return cleanName(m[1]);
+    if(/^[A-Za-z]{2,40}$/.test(e.id||'')) return cleanName(e.id);
+    a=cleanName(e.getAttribute('data-wl')); if(a) return a;
+    for(i=0;i<e.attributes.length;i++){ n=e.attributes[i].name; if(n.indexOf('data-')===0&&!DULL.test(n)&&cleanName(n.slice(5))) return cleanName(n.slice(5)); }
+    for(i=0;i<e.classList.length;i++){ n=e.classList[i].split('__')[0]; if(!/^(amb|is)-/.test(n)&&cleanName(n)) return cleanName(n); }
+    if(e.tagName==='SUMMARY'&&e.parentNode&&e.parentNode.classList) return nameOf(e.parentNode);   /* a fold is its details' own */
+    if(e.hasAttribute('data-amb-close')) return 'close';
+    return 'other';
+  }
+  function shown(e){ return e.checkVisibility?e.checkVisibility():e.offsetParent!==null; }
+  /* ONE TALLY A PAGE. o: doc; now(), the moment, since the engine reads no clock of its own; place(), the place on screen by its name in the code; may(), whether a send can be made now; send(body), a promise of true once kept;
+     name(e) and sheet(d), a surface's own name for a control and for a sheet, or nothing */
+  function tallyBegin(o){
+    var q={}, size=0, base='', sheet='', seen={}, last=o.now(), left=0, doc=o.doc;
+    function addTo(p,n,by){ var k=p+'|'+n; if(!(k in q)){ if(size>=MOST) return; q[k]=0; size++; } q[k]+=by; }
+    function topSheet(){ var d=doc.querySelectorAll('dialog[open]'); return d.length?d[d.length-1]:null; }
+    /* where the page stands: a place, or a sheet over it. Either is counted as opened when it was not the one before; a sheet shut is not its place opened again */
+    function at(){
+      var p=cleanName(o.place()), d=topSheet(), s=d?cleanName(o.sheet&&o.sheet(d))||(/^[A-Za-z]{2,40}$/.test(d.id)?cleanName(d.id):'sheet'):'';
+      if(p&&p!==base){ base=p; addTo(p,'',1); }
+      if(s!==sheet){ sheet=s; if(s) addTo(s,'',1); }
+      return d;
+    }
+    function called(e){ return cleanName(o.name&&o.name(e))||nameOf(e); }
+    function hit(e){
+      var d=at(), p=sheet||base;
+      if(!p||e.closest('.amb-tabbar')) return;   /* the dock's own taps are the places' opens */
+      if(!seen[p]){ seen[p]=true; [].forEach.call((d||doc).querySelectorAll(CTRL),function(x){ if(shown(x)&&!x.closest('.amb-tabbar')) addTo(p,called(x),0); }); }
+      addTo(p,called(e),1);
+      if(o.now()-last>EVERY) flush();
+    }
+    function flush(){
+      var b=q, k=Object.keys(b);
+      if(!k.length||!o.may()) return;
+      q={}; size=0; last=o.now();
+      var back=function(){ k.forEach(function(x){ var c=x.split('|'); addTo(c[0],c[1],b[x]); }); };
+      try{ Promise.resolve(o.send({c:k.map(function(x){ var c=x.split('|'); return [c[0],c[1],b[x]]; })})).then(function(ok){ if(!ok) back(); },back); }catch(e){ back(); }
+    }
+    /* a tap the person made, read before the page's own answer to it changes what is on screen; a select is counted when it is changed */
+    doc.addEventListener('click',function(ev){
+      if(!ev.isTrusted||!ev.target.closest) return;
+      var e=ev.target.closest(CTRL); if(e&&e.tagName!=='SELECT') hit(e);
+    },true);
+    doc.addEventListener('change',function(ev){ if(ev.isTrusted&&ev.target.tagName==='SELECT') hit(ev.target); },true);
+    /* left for five minutes or more, a page come back to is opened again */
+    doc.addEventListener('visibilitychange',function(){
+      if(doc.visibilityState==='hidden'){ left=o.now(); flush(); return; }
+      if(left&&o.now()-left>AWAY){ base=''; sheet=''; at(); }
+    });
+    try{ new doc.defaultView.MutationObserver(at).observe(doc.documentElement,{subtree:true, attributes:true, attributeFilter:['open']}); }catch(e){}
+    return {at:at, hit:hit, flush:flush, waiting:function(){ return q; }};
+  }
+  return {nameOf:nameOf, clean:cleanName, begin:tallyBegin};
+}
+var C=tallyClient();
+/* WHAT IS KEPT: one row a day, an app, a place and a name, in a D1 of its own (salt_tally), which holds nothing else and is bound to both Workers as TALLY. A name of ''
+   is the place opened. The day is Kuala Lumpur's and the server's. A row that is not three such fields is dropped, never mended; a store unbound keeps nothing and
+   says so without fault, since no page may stop for want of a count. ROWS bounds what one app can file in a day. */
+var ROWS=4000, KEEP=120;
+var ADD='INSERT INTO tally (day,app,place,name,n) SELECT ?1,?2,value->>0,value->>1,value->>2 FROM json_each(?3) WHERE (SELECT count(*) FROM tally WHERE day=?1 AND app=?2)<'+ROWS
+  +' ON CONFLICT(day,app,place,name) DO UPDATE SET n=n+excluded.n WHERE excluded.n>0';
+function dayOf(ms){ return new Date(ms+8*3600000).toISOString().slice(0,10); }
+async function road(db,app,method,read,ms){
+  if(method!=='POST') return {status:405, body:{ok:false, error:'method not allowed'}};
+  var b=await read(), c=b&&typeof b==='object'?b.c:null;
+  if(!Array.isArray(c)||!c.length||c.length>400) return {status:400, body:{ok:false, error:'A tally is up to 400 counts.'}};
+  var rows=c.filter(function(r){ return Array.isArray(r)&&r.length===3&&typeof r[0]==='string'&&C.clean(r[0])===r[0]&&!!r[0]&&(r[1]===''||typeof r[1]==='string'&&!!r[1]&&C.clean(r[1])===r[1])
+    &&Number.isInteger(r[2])&&r[2]>=0&&r[2]<=1000; });
+  if(!db||!rows.length) return {status:200, body:{ok:true, kept:0}};
+  try{ await db.prepare(ADD).bind(dayOf(ms),app,JSON.stringify(rows)).run(); }
+  catch(e){ return {status:503, body:{ok:false, error:'The tally could not be kept just now.'}}; }
+  return {status:200, body:{ok:true, kept:rows.length}};
+}
+/* a count older than KEEP days is let go, on the site's hourly turn */
+async function prune(db,ms){ if(db) await db.prepare('DELETE FROM tally WHERE day<?1').bind(dayOf(ms-KEEP*86400000)).run(); }
+return Object.assign(C,{client:tallyClient, road:road, prune:prune});
+})();
+/* ==== END ENGINE tally ==== */
 /* ==== ENGINE device: generated from engine/device.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/device.mjs: WHICH DEVICE, WHICH BROWSER, AND THE WAY TO NOTIFICATIONS, TO AN INSTALL AND TO SHARING A LOCATION THERE, ONE COPY.
  *
@@ -443,7 +546,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="03d21dbc943e0ce7";
+var SALT_BUILD_ID="2af36333b5ae230b";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6043,7 +6146,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.5.2">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.5.3">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16601,7 +16704,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1734","app":"v3.5.2","d":"27 Dec 2026","t":"TIDIER PRODUCT LISTS","n":["<b>The product lists on the Desk, Salt Admin and Salt Counter are tidied.</b> No price, count or total changes."]}];
+const evolution=[{"v":"v1735","app":"v3.5.3","d":"27 Dec 2026","t":"WHAT IS USED, COUNTED, LONGER CONVERSATIONS, AND A SHORTER SALT ADMIN","n":["<b>A customer can now send 100 messages on one order, and 100 a day in Messages.</b> Each stopped at 20 before, and a busy order had already reached it.","<b>Salt Admin folds away what is rarely used.</b> In Settings, Calendar, Group orders, Pricing and Practice stand under Rarely used. On a customer's page, Gift, Rewards, Offsets and Make an associate stand under Give and set. A tap opens either, and nothing is gone.","<b>Salt Counter, Salt Admin and the Desk now count which pages are opened and which buttons are tapped, a day at a time.</b> It is so that what nobody uses can be tidied away. It holds counts only: no name, account, order, device or message.","Counts are kept for 120 days. The practice pages count nothing, and no screen looks any different."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16769,7 +16872,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 13:26 KL';
+const LAST_UPDATED='27 Dec 2026, 14:00 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -28334,6 +28437,11 @@ const lookAsk=async(b)=>{
   return r.ok?r.json():r.status===401&&!b?{ok:true,look:null,who:''}:null;
 };
 let THEME_DREW=deskScheme()+'|'+document.documentElement.getAttribute('data-mood');
+/* WHAT IS OPENED AND TAPPED IS COUNTED (engine/tally.mjs): the view's address or the sheet, the control's name in this code, and how many, never who or what it said.
+   Sent as the page is left, from the cloud's Desk alone; a count lost says nothing. */
+let TALLY=null;
+try{TALLY=TALLY_ENGINE.begin({doc:document,now:()=>Date.now(),place:()=>curAddr||curTab,may:()=>cloudMode(),
+  send:(b)=>fetch('tally',{method:'POST',cache:'no-store',keepalive:true,redirect:'manual',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok)});}catch(e){}
 const THEME=LOOK_ENGINE.begin({doc:document,store:()=>localStorage,key:'salt-desk-theme',
   words:()=>Object.assign({title:'Choose your theme',lead:deskPhone()?'It stays until you change it, from Theme under More.':'It stays until you change it, from Theme at the top.',mood:'Colour',modes:'Light or dark',
     hint:'System follows this device.',done:'Done',close:'Close'},LOOK_ENGINE.WORD),
@@ -28658,6 +28766,7 @@ function switchTab(s){
      refresh) reopens where you were. replaceState, never push: the phone's back
      gesture should leave the desk, not unwind every tab visited. */
   try{if(location.hash!=='#'+addr)history.replaceState(null,'','#'+addr);}catch(e){}
+  if(TALLY)TALLY.at();
   try{if(window.__railMark)window.__railMark();}catch(e){}
   /* a tab is a new page, so it opens at the top. Without this you land halfway down
      the next tab because the window keeps the scroll offset of the one you left. */

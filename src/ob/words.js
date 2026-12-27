@@ -94,7 +94,7 @@ export const EN = {
   "e.payHow": "choose how you are paying first",
   "e.payCash": "cash is recorded by us when we take it, so there is nothing to send here",
   "e.sayEmpty": "write something first",
-  "e.sayCap": "there are already {n} of your messages on this order",
+  "e.sayCap": "there are already {n} of your messages on this order; write to us in Messages on Home instead",
   "e.reBad": "that reply names no message",
   "e.threadCap": "you have sent {n} messages today; write again tomorrow",
   /* chat step 2c: an edit, a delete or a reaction refused */

@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1735",
+  "app": "v3.5.3",
+  "d": "27 Dec 2026",
+  "t": "WHAT IS USED, COUNTED, LONGER CONVERSATIONS, AND A SHORTER SALT ADMIN",
+  "n": [
+   "<b>A customer can now send 100 messages on one order, and 100 a day in Messages.</b> Each stopped at 20 before, and a busy order had already reached it.",
+   "<b>Salt Admin folds away what is rarely used.</b> In Settings, Calendar, Group orders, Pricing and Practice stand under Rarely used. On a customer's page, Gift, Rewards, Offsets and Make an associate stand under Give and set. A tap opens either, and nothing is gone.",
+   "<b>Salt Counter, Salt Admin and the Desk now count which pages are opened and which buttons are tapped, a day at a time.</b> It is so that what nobody uses can be tidied away. It holds counts only: no name, account, order, device or message.",
+   "Counts are kept for 120 days. The practice pages count nothing, and no screen looks any different."
+  ]
+ },
+ {
   "v": "v1734",
   "app": "v3.5.2",
   "d": "27 Dec 2026",

@@ -48980,6 +48980,18 @@ await (async () => {
   await (await import("./theme.mjs")).run({ ok });
 })();
 
+section("Salt Admin folds what is rarely used, and nothing of it is gone");
+await (async () => {
+  /* its mutations: ./fold-away.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./fold-away.mjs")).run({ ok, pageWork });
+})();
+
+section("What is opened and tapped is counted, a day at a time, and nobody is in it");
+await (async () => {
+  /* its mutations: ./tally.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./tally.mjs")).run({ ok });
+})();
+
 /* Salt Admin's Night and Tide retired with his answer; the section holds that none of them returns */
 section("The move to Ambient: Salt Admin asks for no look, light and dark following the device");
 await (async () => {

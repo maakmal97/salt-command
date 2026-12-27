@@ -153,9 +153,11 @@ export async function run({ ok, pageWork }) {
     const placeBefore = a.$("tabs").getAttribute("data-place");
     const n1 = a.st.posts.length;
     await a.away(301000);
-    const after1 = a.after(n1).filter((x) => x.p !== "/all/keep");
+    /* the count of what was tapped goes as the page is left, before the lock, so it is the first of these and the only one of its kind */
+    const went = a.after(n1).map((x) => x.p), left = went.indexOf("/tally") <= 0 && went.lastIndexOf("/tally") <= 0;
+    const after1 = a.after(n1).filter((x) => x.p !== "/all/keep" && x.p !== "/tally");
     ok(a.door() && a.$("barw").hidden && t(a.$("msg")) === LOCKED && t(a.$("pkGo")) === "Open with face or fingerprint"
-      && after1.every((x) => !x.session) && a.has("/account", n1).length === 0 && a.has("/passkey/challenge", n1).length === 1,
+      && left && after1.every((x) => !x.session) && a.has("/account", n1).length === 0 && a.has("/passkey/challenge", n1).length === 1,
       "B: back after five minutes away, the phone is locked again: the account out of sight, the door asking for the face, nothing re-read and no request carries the session: "
       + JSON.stringify({ door: a.door(), said: t(a.$("msg")), after: after1.map((x) => x.p + (x.session ? "+session" : "")) }));
     await a.face();

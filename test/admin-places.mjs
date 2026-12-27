@@ -28,7 +28,7 @@ const PARTS = {
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
-  shop: [["hours", "Shop hours"], ["points", "Collection points"], ["seen", "What customers see"], ["notice", "Notice"], ["help", "Their help"], ["market", "Market"], ["calendar", "Calendar"], ["group", "Group orders"], ["pricing", "Pricing"], ["device", "This device"], ["practice", "Practice"]]   /* the rows of Settings' list, in its order (26 Dec 2026); Pricing came from Record */
+  shop: [["hours", "Shop hours"], ["points", "Collection points"], ["seen", "What customers see"], ["notice", "Notice"], ["market", "Market"], ["help", "Their help"], ["device", "This device"], ["calendar", "Calendar"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"]]   /* the rows of Settings' list, in its order, the last four under Rarely used (27 Dec 2026); Pricing came from Record */
 };
 /* the sections that stand for a place or a part, and so show or do not */
 const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList",

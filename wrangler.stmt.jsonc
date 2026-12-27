@@ -31,6 +31,16 @@
 			"remote": true
 		}
 	],
+	// WHAT IS OPENED AND TAPPED, COUNTED, the one D1 here: a day, an app, a place, a control's name and how many, and no
+	// one's name, account or order. It is never the ledger's, which this Worker is not given. engine/tally.mjs.
+	"d1_databases":
+	[
+		{
+			"binding": "TALLY",
+			"database_name": "salt_tally",
+			"database_id": "c2aaaf30-2836-4218-bbd8-58a13cee101f"
+		}
+	],
 	// THE DESK'S BUILD ID, READ ONLY: live account documents are served only
 	// when their publish stamp matches this keyed read over the shared STMT_DESK_KEY.
 	"services": [

@@ -44,6 +44,7 @@ import { PLACE_LINK_JS } from "./place-link.js";
 import GEO_ENGINE from "./geo.js";
 import DEVICE_ENGINE from "./device.js";
 import LOOK_ENGINE from "./look.js";
+import TALLY_ENGINE from "./tally.js";
 import { TEST_USERS, TEST_PASS } from "./testfix.js";
 import { EN, WORDS, fill, fillHtml, unitsIn } from "./words.js";
 import { AT_VERSION } from "./version.js";
@@ -532,7 +533,9 @@ export const BODY_OPEN = '<body class="amb">' + AMB_ICONS;
    the head, after the stylesheet, so the browser's bar takes the ground it reads. The pages at rest (the shut page, the 404, a guest's) carry none of it. */
 /* still: the test surface, which wears the theme kept on this device, has no control of it and neither reads nor asks; a real page is given nothing of it */
 const lookScript = (nonce, key, still) => '<script nonce="' + nonce + '">(function(){var __name=function(f){return f;};window.SaltLook=(' + String(LOOK_ENGINE.client)
-  + ')();SaltLook.start(document,function(){return window.localStorage;},' + JSON.stringify(key) + ");" + (still ? "SaltLook.still=true;" : "") + "})();</script>";
+  + ')();SaltLook.start(document,function(){return window.localStorage;},' + JSON.stringify(key) + ");" + (still ? "SaltLook.still=true;" : "")
+  /* the count of what is opened and tapped (stmt/tally.js), left as SaltTally the same way; the test surface counts nothing */
+  + (still ? "" : "window.SaltTally=(" + String(TALLY_ENGINE.client) + ")();") + "})();</script>";
 export const ambScript = (nonce) => '<script nonce="' + nonce + '">' + AMB_JS + "</script>";
 function guestPage(mood, hero, inner, nonce, title) {
   /* every page a guest or a stranger sees is one shell of the system, its hero first; none carries the
@@ -623,14 +626,19 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
   : "";
 /* SETTINGS IS A LIST: a row a part with what it is set to now (stmt/owner.js shopPaint), each opening its page, in three groups. The strip of eight slid, and
    five of the eight were off a phone's edge. The rows are the part's buttons (data-part), so an address, an act and a tap are what they were; Theme alone is
-   no part, its row opening the theme's sheet over the list (stmt/owner.js). */
-const SHOP_GROUPS = [["The counter", ["hours", "points", "seen", "notice", "help"]], ["Selling", ["market", "calendar", "group", "pricing"]], ["This app", ["theme", "device", "practice"]]];
+   no part, its row opening the theme's sheet over the list (stmt/owner.js).
+   RARELY USED IS FOLDED, NEVER GONE (his yes of 27 Dec 2026): the parts nobody had opened stand under one shut head that names them, each row, act and address as it was. */
+const SHOP_GROUPS = [["The counter", ["hours", "points", "seen", "notice", "market", "help"]], ["This app", ["theme", "device"]]];
+const SHOP_RARE = ["calendar", "group", "pricing", "practice"];
 /* what a part with nothing to read says it holds */
 const SHOP_SAY = { market: "Demand, stock", calendar: "Holidays, marks", group: "Bulk orders", pricing: "Sizes, reminders", help: "Four answers" };
 const SHOP_WORD = Object.assign({ theme: "Theme" }, Object.fromEntries(ADMIN_PARTS.shop));
+const shopRow = (k) => '<li><button type="button" class="amb-setting"' + (k === "theme" ? ' data-act="shop.theme"' : ' data-part="' + k + '" data-act="part.shop.' + k + '"') + '><span class="amb-setting__name">' + SHOP_WORD[k]
+  + '</span><span class="amb-setting__value" data-shopval="' + k + '">' + (SHOP_SAY[k] || "") + "</span>" + AMB.glyph("next", "sm") + "</button></li>";
 const aSettings = () => '<div id="shopList" class="amb-stack aparts asetlist" data-in="shop.all" data-place="shop" role="group" aria-label="Settings">' + SHOP_GROUPS.map(([h, ks]) => '<div class="amb-settings"><h2 class="amb-settings__head asetlist__head">' + h
-  + '</h2><ul class="amb-settings__list">' + ks.map((k) => '<li><button type="button" class="amb-setting"' + (k === "theme" ? ' data-act="shop.theme"' : ' data-part="' + k + '" data-act="part.shop.' + k + '"') + '><span class="amb-setting__name">' + SHOP_WORD[k]
-    + '</span><span class="amb-setting__value" data-shopval="' + k + '">' + (SHOP_SAY[k] || "") + "</span>" + AMB.glyph("next", "sm") + "</button></li>").join("") + "</ul></div>").join("") + "</div>";
+  + '</h2><ul class="amb-settings__list">' + ks.map(shopRow).join("") + "</ul></div>").join("")
+  + '<details class="amb-disclose amb-disclose--fold" id="shopRare"><summary class="amb-disclose__head" data-act="shop.rare"><h2 class="amb-disclose__title asetlist__head">Rarely used</h2>' + AMB.glyph("chevron", "sm").replace('class="', 'class="amb-disclose__mark ')
+  + '<span class="amb-disclose__line">' + SHOP_RARE.map((k) => SHOP_WORD[k]).join(", ") + '</span></summary><div class="amb-disclose__body amb-settings"><ul class="amb-settings__list">' + SHOP_RARE.map(shopRow).join("") + "</ul></div></details></div>";
 /* a part's own head: the way back to the list, and the part's name */
 const aShopHead = () => '<header id="shopHead" class="amb-thread__head arec" data-place="shop" data-in="' + ADMIN_PARTS.shop.slice(1).map(([k]) => "shop." + k).join(" ") + '" hidden>'
   + '<button type="button" class="amb-circle" data-part="all" data-act="shop.back" aria-label="All settings">' + AMB.glyph("back") + '</button><div class="amb-thread__who"><h2 class="amb-thread__title" id="shopHeadT"></h2></div></header>';
@@ -1981,7 +1989,7 @@ const CLIENT_JS = `
         if(n!==devN||!session) return;
         var has=!!pn&&pn.has.length>0;
         if(has){ var pu=devQuiet(tw('dev.pkUse')); pu.button.addEventListener('click', function(){ pkSave(pu.button, true); }); acts.push(pu); }
-        var ps=devQuiet(tw(has?'dev.pkNew':'dev.pkSave')); ps.button.addEventListener('click', function(){ pkSave(ps.button, false); }); acts.push(ps);
+        var ps=devQuiet(tw(has?'dev.pkNew':'dev.pkSave')); ps.button.setAttribute('data-act','account.passkey'); ps.button.addEventListener('click', function(){ pkSave(ps.button, false); }); acts.push(ps);
       }
     }
     devPut('slot',acts); devSlot.appendChild(note);
@@ -2306,6 +2314,7 @@ const CLIENT_JS = `
     liveShow();
     placeTitle();
     oTabsShow();
+    if(TALLY) TALLY.at();
     if(tapped&&(!location.hash||placeOf(location.hash))){
       var p=PLACES.filter(function(x){ return x[0]===t; })[0];
       try{ history.replaceState(history.state,'',location.pathname+location.search+'#'+p[2]); }catch(e){}
@@ -2579,7 +2588,7 @@ const CLIENT_JS = `
   }
   function devBtn(t,go){ var b=el('button','amb-pill amb-pill--quiet',t); b.type='button'; b.disabled=devBusy===ticket; b.addEventListener('click',go); return b; }
   /* the Switch: on or off, its name the row's, free unless a tap for this account is still in flight; a native checkbox, so a tap flips it and the page answers */
-  function devSwitch(on,label,go){ var b=el('input','amb-switch'); b.type='checkbox'; b.setAttribute('role','switch'); b.checked=!!on; b.setAttribute('aria-label',label); b.disabled=devBusy===ticket; b.addEventListener('change',go); return b; }
+  function devSwitch(on,label,go,act){ var b=el('input','amb-switch'); b.type='checkbox'; b.setAttribute('data-act',act); b.setAttribute('role','switch'); b.checked=!!on; b.setAttribute('aria-label',label); b.disabled=devBusy===ticket; b.addEventListener('change',go); return b; }
   function devValue(t){ return el('span','amb-setting__value',t); }
   function drawDevice(){
     drawBell();
@@ -2591,13 +2600,13 @@ const CLIENT_JS = `
     var note=document.getElementById('devNote'), why='';
     /* why none here, and the way to a browser that takes them, from the device engine (nfy.<code>, stmt/words.js) */
     if(!pushCan()){ why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:tw('br.'+DEVD.browser)}); own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }
-    else if(on) own.push(devRow(tw('push.h'),said||tw('push.devOn'),devSwitch(true,tw('push.h'),devPushOff)));
-    else own.push(devRow(tw('push.h'),said||tw('push.devOff'),devSwitch(false,tw('push.h'),devPushOn)));
+    else if(on) own.push(devRow(tw('push.h'),said||tw('push.devOn'),devSwitch(true,tw('push.h'),devPushOff,'account.push')));
+    else own.push(devRow(tw('push.h'),said||tw('push.devOff'),devSwitch(false,tw('push.h'),devPushOn,'account.push')));
     /* the line under the list: why there are none on this browser, or what a tap was answered */
     if(note) note.textContent=why||said||'';
     /* their switch for announcements from us, the account's own and kept on its thread, beside Notifications; never on
        his own account, which is told nothing */
-    if(!admin){ var annOn=!(thread&&thread.annOff); own.push(devRow(tw('ann.h'),annNote||tw(annOn?'ann.devOn':'ann.devOff'),devSwitch(annOn,tw('ann.h'),annFlip))); }
+    if(!admin){ var annOn=!(thread&&thread.annOff); own.push(devRow(tw('ann.h'),annNote||tw(annOn?'ann.devOn':'ann.devOff'),devSwitch(annOn,tw('ann.h'),annFlip,'account.announce'))); }
     /* Saving the app is optional; the install guide sits with this device's settings. */
     if(STANDALONE) own.push(devRow(tw('dev.saved'),tw('dev.inIt'),devValue(tw('dev.yes'))));
     if(admin){
@@ -2679,6 +2688,18 @@ const CLIENT_JS = `
     show:function(d,shut){ sheetShow(d,shut); bkOpen('theme',shut); behind(); try{ d.focus({preventScroll:true}); }catch(e){} },
     hide:function(d,from){ sheetDown(d); d.remove(); bkDrop('theme'); behind(); if(from) focusBack(from,function(){ return document.querySelector('[data-act="account.theme"]'); }); },
     drawn:function(){ themeDrawn(); }});
+  /* WHAT IS OPENED AND TAPPED IS COUNTED (stmt/tally.js): the place or the sheet, the control's name in this code, and how many, never who or what it said. A step of
+     the order sheet is a sheet of its own, so how far an order got can be read. It goes to /tally on the session as the page is left, and by itself: a count
+     refused or lost ends no session and says nothing. His page names his own places and sends its own road (stmt/owner.js). */
+  var tallyAt=function(){ return OWNER?'':session?PLACES.filter(function(x){ return x[0]===tab; })[0][2]:'door'; }, tallyRoad='/tally', tallyMay=function(){ return !!session; };
+  var TALLY=window.SaltTally?SaltTally.begin({doc:document, now:function(){ return Date.now(); }, place:function(){ return tallyAt(); }, may:function(){ return tallyMay(); },
+    sheet:function(d){ return osh&&d===osh.box?'order.'+(draft.step||'form'):''; }, name:function(e){
+      /* the words this code itself writes into these, a few each: a control's key before any count or id after it, and which step, tab, line or start it is */
+      var k=/^([a-z]+)[0-9]*(:|$)/.exec(e.getAttribute('data-k')||e.getAttribute('data-back')||''), w='';
+      ['st','otab','glance','start','attach','line-act'].forEach(function(a){ var v=e.getAttribute('data-'+a); if(v&&/^[a-z]+$/.test(v)) w=a+'.'+v; });
+      return w||(k?k[1]:''); },
+    send:function(b){ return fetch(tallyRoad,{method:'POST', cache:'no-store', keepalive:true, redirect:'manual', headers:Object.assign({'content-type':'application/json'}, session&&!OWNER?{'X-Stmt-Session-Token':session}:{}),
+      body:JSON.stringify(b)}).then(function(r){ return r.ok; }); }}):null;
   /* its row under This device: what it is set to now, opening the sheet */
   function themeRow(){
     var li=el('li'), b=el('button','amb-setting'); b.type='button'; b.setAttribute('data-act','account.theme');
@@ -3580,6 +3601,7 @@ const CLIENT_JS = `
     osh.drawn=draft.step+(draft.spotEdit?':spot':'');
     osh.body.scrollTop=was===osh.drawn?keepY:0;
     osh.foot.hidden=!osh.foot.firstChild;
+    if(TALLY) TALLY.at();
     if(fk){ var back=[].filter.call(osh.box.querySelectorAll('[data-k]'),function(x){ return x.getAttribute('data-k')===fk; })[0];
       if(back) try{ back.focus({preventScroll:true}); }catch(e){} }
     /* a redraw that took the focused control away (Place, once it is answered) leaves focus on the sheet itself, never on

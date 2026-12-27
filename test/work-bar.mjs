@@ -66,7 +66,7 @@ export async function run({ ok, pageWork }) {
     "Orders has no More list: its parts are the four stages, and no row stands for Payments, Group or Ledger");
   const sp = [...d0.querySelectorAll('.aparts[data-place="shop"] [data-part]')].map((b) => b.getAttribute("data-part"));
   const pools = d0.getElementById("makerPools");
-  ok(sp.join() === "hours,points,seen,notice,help,market,calendar,group,pricing,device,practice" && !!pools && pools.closest("[data-in]").getAttribute("data-in") === "shop.group" && !!pools.closest("#oShop") && !pools.closest("#oOrders")
+  ok(sp.join() === "hours,points,seen,notice,market,help,device,calendar,group,pricing,practice" && !!pools && pools.closest("[data-in]").getAttribute("data-in") === "shop.group" && !!pools.closest("#oShop") && !pools.closest("#oOrders")
     && d0.querySelector('.aparts[data-place="shop"] [data-part="group"]').firstChild.textContent === "Group orders",
     "Group orders is a part of Settings, a row of its list between Calendar and Pricing, and its section stands there: " + sp.join());
   ok(!!d0.querySelector('#oOrders section[data-in="orders.payments"] #makerClaims') && !!d0.querySelector('#oOrders #oLedger[data-in="orders.ledger"]'),
