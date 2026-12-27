@@ -2,8 +2,8 @@
  {
   "name": "a page carries the coin's layer again (the red fix)",
   "file": "stmt/page.js",
-  "find": "'\">' + SITE_STYLE + PAGE_CSS + \"</style></head>\" + BODY_OPEN",
-  "replace": "'\">' + SITE_STYLE + PAGE_CSS /* COIN_CSS */ + \"</style></head>\" + BODY_OPEN"
+  "find": "'\">' + SITE_STYLE + PAGE_CSS + \"</style>\"",
+  "replace": "'\">' + SITE_STYLE + PAGE_CSS /* COIN_CSS */ + \"</style>\""
  },
  {
   "name": "Log in is not the block pill (the red fix)",

@@ -1,15 +1,15 @@
 [
  {
-  "name": "tight is Flare again, the red mood",
+  "name": "tight paints the shell again, Dusk",
   "file": "stmt/owner.js",
-  "find": "m=placeNow==='shop'?'slate':tight?'dusk':'lagoon';",
-  "replace": "m=placeNow==='shop'?'slate':tight?'flare':'lagoon';"
+  "find": "tight=!!(b&&b.salt&&b.salt.heat==='tight');\n",
+  "replace": "tight=!!(b&&b.salt&&b.salt.heat==='tight');\n    r.setAttribute('data-mood', tight?'dusk':'lagoon');\n"
  },
  {
-  "name": "tight takes no mood of its own",
+  "name": "Settings is Slate again",
   "file": "stmt/owner.js",
-  "find": "m=placeNow==='shop'?'slate':tight?'dusk':'lagoon';",
-  "replace": "m=placeNow==='shop'?'slate':'lagoon';"
+  "find": "tight=!!(b&&b.salt&&b.salt.heat==='tight');\n",
+  "replace": "tight=!!(b&&b.salt&&b.salt.heat==='tight');\n    if(placeNow==='shop') r.setAttribute('data-mood','slate');\n"
  },
  {
   "name": "the hero carries a line again",
@@ -80,8 +80,8 @@
  {
   "name": "the app bar comes back",
   "file": "stmt/page.js",
-  "find": "? '<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\">'",
-  "replace": "? '<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"></div>'"
+  "find": "? '<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\">'",
+  "replace": "? '<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\"><div class=\"amb-appbar\"></div>'"
  },
  {
   "name": "a filter's menu stands open",
@@ -230,8 +230,8 @@
  {
   "name": "the Counter keeps an app bar",
   "file": "stmt/page.js",
-  "find": "+ '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden>'",
-  "replace": "+ '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden><div class=\"amb-appbar\"></div>'"
+  "find": "+ '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden>'",
+  "replace": "+ '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden><div class=\"amb-appbar\"></div>'"
  },
  {
   "name": "the Counter's hero keeps a line",

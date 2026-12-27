@@ -945,6 +945,13 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--even th.is-num { width: 7rem; }
 .amb-table--even th.is-day { width: 7.5rem; }
 .amb-table--even td.is-day { white-space: nowrap; }
+/* 0.7.87: a column of words may take a share of its table, 20 to 60 in the hundred, on its head; the rest share what is left. On a slide, whose
+   face is one width, the columns then stand where they are put whatever the words, and the builder can tell how tall the table is */
+.amb-table--even > thead > tr > th.amb-col-20 { width: 20%; }
+.amb-table--even > thead > tr > th.amb-col-30 { width: 30%; }
+.amb-table--even > thead > tr > th.amb-col-40 { width: 40%; }
+.amb-table--even > thead > tr > th.amb-col-50 { width: 50%; }
+.amb-table--even > thead > tr > th.amb-col-60 { width: 60%; }
 /* 0.7.49: a figure or a day after a figure keeps its own 7rem or 7.5rem, and its column adds the 16px that stands it off the figure before (G22):
    7rem was its whole column, so the 16px left 96px, and "RM 123,456.00" (98px) broke in two (Salt Admin's associates, Introduced after Sold). Now
    every figure has 7rem, which holds "RM 999,999.00" on one line. Where the table stacks its heads take no width, as before */
@@ -973,7 +980,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
    plain words in a heading or a brief line */
 @container amb (max-width: 719px) {
   /* a stacked even table has no columns to keep equal: its heads (clipped, or a key) take no fixed width, and its lines are labelled lines */
-  .amb-table--stack.amb-table--even th:is(.is-num, .is-day), .amb-table--stack.amb-table--even th { width: auto; }
+  .amb-table--stack.amb-table--even th:is(.is-num, .is-day), .amb-table--stack.amb-table--even th, .amb-table--stack.amb-table--even > thead > tr > th[class*="amb-col-"] { width: auto; }
   .amb-table--brief :is(tbody, tfoot) > tr:not(.amb-table__group, .amb-table__none) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; padding: var(--amb-space-3) 0; }
   .amb-table--brief tr > th[scope="row"] { order: 0; flex: 1 1 0; min-width: 0; padding: 0 var(--amb-space-3) 0 0; font-size: var(--amb-text-callout); font-weight: 500; }
   .amb-table--brief tr > td.amb-table__lead { order: 1; display: block; text-align: right; font-size: var(--amb-text-subhead); font-weight: 600; white-space: nowrap; }
@@ -1149,7 +1156,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
 /* ---- 0.7.43: column groups in a wide statement (G23; his answer of 24 Nov 2026, "Yes, extend A3", for Salt Desk's Financials). A wide table of
    figures may keep its columns in groups (months, quarters, halves, then the year). A first head row names them over their columns: an
-   empty corner, then one <th scope="colgroup" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
+   empty corner, then one <th scope="col" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
    and the foot, carries data-amb-group-start, and every cell of a group data-amb-group="its name". A group starts under a 1px rule in
    --amb-line-field at its left, with 12px of room after it, and its name stands at its start in the head's own type. The app chooses which
    group shows (it sets hidden on every cell of a group it stands down and on its head), so the rule is drawn at each start after the first
@@ -1157,9 +1164,9 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    stand down. Both head rows are pinned, the second under the first (the first has one set height), and the corner stands over both. A
    statement's group row (G19) keeps its name at the pinned column's edge as the frame scrolls sideways ---- */
 .amb-table--wide { --amb-group-h: calc(1.5 * var(--amb-text-caption) + 2 * var(--amb-space-2)); }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > td { top: 0; }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) + tr > th { top: var(--amb-group-h); }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) > td { top: 0; }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) + tr > th { top: var(--amb-group-h); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start] { padding-left: var(--amb-space-3); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > :has(+ [data-amb-group-start]) { padding-right: var(--amb-space-3); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start]:not([hidden]) ~ [data-amb-group-start]:not([hidden]) { border-left: 1px solid var(--amb-line-field); }
@@ -1262,14 +1269,55 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-prose > ul, .amb-prose > ol { padding-left: 1.3em; }
 .amb-prose li + li { margin-top: .35em; }
 .amb-prose strong { font-weight: 700; }
+/* 0.7.86: a link inside a sentence. Its tap is 44px high by padding that moves no line (12px above and under its words, as a link in a
+   thread), so in a paragraph the taps of two links on lines that follow each other overlap and the later one takes the shared strip */
+.amb-link { position: relative; z-index: 1; padding-block: 13px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (hover: hover) { .amb-link:hover { text-decoration-thickness: 2px; } }
+/* the ring stands on the words, not on the tap */
+.amb-link:focus-visible { outline-offset: -8px; }
+/* 0.7.86: a footnote's call, a small figure over the line whose tap is 44px each way by padding and takes no room in the sentence (in the line's own text, so it never falls on the next line alone); on a sheet of paper it
+   is a plain <sup>, since nothing there is pressed. Its notes stand last in the document, numbered by the list, each with a way back */
+/* over a link's tap on the next line, being the smaller of the two */
+.amb-call { position: relative; z-index: 2; top: -.4em; margin-inline: -18px; padding: 15px 19px; font-size: var(--amb-text-caption); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-accent); text-decoration: none; }
+sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: inherit; }
+.amb-call:focus-visible { outline-offset: -10px; }
+.amb-notes { display: grid; gap: var(--amb-space-2); max-width: calc(70ch + 2 * var(--amb-space-4)); margin: 0; padding: var(--amb-space-4) var(--amb-space-4) 0; border-top: 1px solid var(--amb-line); list-style: none; counter-reset: amb-note; font-size: var(--amb-text-footnote); line-height: 1.5; color: var(--amb-ink-2); }
+.amb-sec + .amb-notes { margin-top: var(--amb-space-6); }
+.amb-notes > li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: start; counter-increment: amb-note; border-radius: var(--amb-radius-sm); scroll-margin-block: 25dvh; }
+.amb-notes > li::before { content: counter(amb-note); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
+.amb-notes > li:target { outline: 2px solid var(--amb-accent); outline-offset: 6px; }
+.amb-notes__back { display: grid; place-items: center; width: 44px; height: 44px; margin: calc((1lh - 44px) / 2) 0; color: var(--amb-accent); }
+.amb-notes__back > .amb-icon { transform: rotate(90deg); }
+.amb-call:target { outline: 2px solid var(--amb-accent); outline-offset: -10px; border-radius: 50%; }
+/* 0.7.86: somebody's own words, large, with who said them and when under them */
+.amb-quote { max-width: 40rem; margin: 0; padding-block: var(--amb-space-2); }
+.amb-quote__words { margin: 0; font-size: var(--amb-text-title2); font-weight: 500; line-height: 1.35; letter-spacing: -.01em; quotes: "\201c" "\201d"; text-wrap: pretty; }
+.amb-quote__words::before { content: open-quote; margin-left: -.45em; }
+.amb-quote__words::after { content: close-quote; }
+.amb-quote__who { margin-top: var(--amb-space-2); font-size: var(--amb-text-footnote); line-height: 1.4; color: var(--amb-ink-2); }
+/* 0.7.86: a picture and its caption. The picture keeps its room before it loads by its own width and height, and is never cut or stretched */
+.amb-figure { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--amb-space-2); max-width: 45rem; margin: 0; }
+.amb-figure__img { display: block; max-width: 100%; height: auto; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); }
+.amb-figure__caption { max-width: 60ch; font-size: var(--amb-text-footnote); line-height: 1.45; color: var(--amb-ink-2); }
+.amb-figure__caption > b { font-weight: 600; color: var(--amb-ink); }
 /* evidence: how far a claim can be trusted, as one of four words, each with a mark of its own
    shape: verified is filled, an estimate half filled, an assumption hollow, unverified broken */
 .amb-claim { display: inline-flex; align-items: center; gap: 6px; font-size: var(--amb-text-caption); font-weight: 700; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; white-space: nowrap; color: var(--amb-ink-2); }
 .amb-claim::before { content: ""; flex: none; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+/* 0.7.86: how sure an Estimate or an Assumption is, one of five levels after its word, and the mark filled as far. The words say it; the mark
+   repeats it, a slice a quarter at a time */
+.amb-claim__level { align-self: baseline; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.amb-claim:has(> .amb-claim__level) { flex-wrap: wrap; gap: 0 6px; white-space: normal; }
+.amb-claim:has(> .amb-claim__level)::before { width: 14px; height: 14px; }
 .amb-claim--verified { color: var(--amb-pos); }
 .amb-claim--verified::before { background: currentColor; }
 .amb-claim--estimate::before { background: linear-gradient(to right, currentColor 50%, transparent 50%); }
 .amb-claim--assumption::before { background: none; }
+.amb-claim--0::before { background: none; }
+.amb-claim--25::before { background: conic-gradient(currentColor 25%, transparent 0); }
+.amb-claim--50::before { background: conic-gradient(currentColor 50%, transparent 0); }
+.amb-claim--75::before { background: conic-gradient(currentColor 75%, transparent 0); }
+.amb-claim--100::before { background: currentColor; }
 .amb-claim--unverified { color: var(--amb-warn); }
 .amb-claim--unverified::before { border-style: dotted; }
 /* a source, in one format, and the one line under a figure that says what it rests on */
@@ -1296,6 +1344,15 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    (the strongest mark in light and in dark), what is to come is hollow; each says so in a word as
    well. Dated, the same list is a timeline. */
 .amb-steps { margin: 0; padding: 0; list-style: none; counter-reset: amb-step; }
+/* 0.7.84: a list that carries on from one before it (the later steps in a fold) starts where that one stopped, by the list's own start */
+.amb-steps[start="2"] { counter-reset: amb-step 1; }
+.amb-steps[start="3"] { counter-reset: amb-step 2; }
+.amb-steps[start="4"] { counter-reset: amb-step 3; }
+.amb-steps[start="5"] { counter-reset: amb-step 4; }
+.amb-steps[start="6"] { counter-reset: amb-step 5; }
+.amb-steps[start="7"] { counter-reset: amb-step 6; }
+.amb-steps[start="8"] { counter-reset: amb-step 7; }
+.amb-steps[start="9"] { counter-reset: amb-step 8; }
 .amb-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 36rem) auto; justify-content: start; gap: 2px var(--amb-space-3); align-items: start; padding-bottom: var(--amb-space-5); counter-increment: amb-step; }
 .amb-step:last-child { padding-bottom: 0; }
 .amb-step > * { grid-column: 2; }
@@ -1391,14 +1448,22 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line-field); }
 /* an axis that does not start at zero has no foot to stand on: its last line is one more of the scale */
 .amb-chart__plot--raised > .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line); }
+/* 0.7.85: bars either side of zero. The scale's own 0 is the line they stand on; its foot is one more line of the scale */
+.amb-chart__plot--signed > .amb-chart__scale > li.amb-chart__zero::after { border-top-color: var(--amb-line-field); }
+.amb-chart__plot--signed > .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line); }
 .amb-chart__marks { grid-area: 1 / 2; display: block; width: 100%; height: var(--amb-chart-h); margin-top: .5em; overflow: visible; }
 .amb-chart__marks rect { fill: currentColor; }
+/* 0.7.85: bars that stack: a hair of the ground stands between two pieces, as in a share bar, so they part without leaning on their colours */
+.amb-chart__plot--stacked rect { stroke: var(--amb-base); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.amb-pane .amb-chart__plot--stacked rect { stroke: var(--amb-surface); }
 /* a line keeps its weight whatever the plot's shape, and each series its own make of line, so a
    line is told by more than its colour: whole, broken, dotted, a dash and a dot */
 .amb-chart__marks polyline { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .amb-chart__marks polyline.amb-series-2 { stroke-dasharray: 7 6; }
 .amb-chart__marks polyline.amb-series-3 { stroke-dasharray: 1 6; }
 .amb-chart__marks polyline.amb-series-4 { stroke-dasharray: 12 6 1 6; }
+/* 0.7.85: a figure alone between two gaps, a dot the size of a mark: its point written twice, so the round ends of the line draw it */
+.amb-chart__marks polyline.amb-chart__dot { stroke-width: 9; stroke-dasharray: none; }
 .amb-chart__axis { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; }
 .amb-chart__axis > li { overflow: hidden; white-space: nowrap; }
 /* 0.7.39, the owner's word of 25 Nov 2026: a bar's value beside it, a bar out of focus, a target line across the bars.
@@ -1513,6 +1578,10 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 }
 
 /* ---- Decks: a slide is a 16:9 face that scales with its frame ---- */
+/* 0.7.84: the width a scale is worked out from (a slide's face, a map's marks, a diagram's words), read first as a length of its own. The
+   newest WebKit (read in WebKitGTK 2.52) reads a container's unit wrongly inside atan2(): the slide kept its 960px in a wider frame, a
+   bare strip beside it. Registered as a length it is worked out before atan2() reads it, in every engine */
+@property --amb-cq { syntax: "<length>"; inherits: false; initial-value: 960px; }
 /* The face is drawn at 960 by 540. From a frame 960px wide it takes a zoom that CSS works out
    from the frame's own width, so everything on it (its type, tiles, a chart, a table) scales as
    one and no script sets a size. Zoom lays the face out again, where a transform would not: a
@@ -1525,6 +1594,14 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-slide__face { container: amb / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--amb-space-4); min-height: 56.25cqi; padding: var(--amb-space-5) var(--amb-space-4) var(--amb-space-4); color: var(--amb-ink); }
 :where(.amb-slide__face > *), :where(.amb-slide__body > *) { min-width: 0; }
 .amb-slide__head { display: grid; gap: var(--amb-space-1); }
+/* 0.7.87: what the speaker says over a slide, under it and as wide, shut until it is asked for (N opens and shuts them all), so a deck on a
+   wall shows its slides alone; never printed. It stands on the page's ground, closer to its own slide than to the next */
+.amb-said { width: min(100%, 1280px, max(20rem, calc((100dvh - 2 * var(--amb-space-6)) * 16 / 9))); margin-top: calc(-1 * var(--amb-space-5) + var(--amb-space-1)); }
+.amb-said > summary { display: inline-flex; align-items: center; gap: var(--amb-space-2); min-height: var(--amb-tap); padding-inline: var(--amb-space-1); font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); cursor: pointer; list-style: none; touch-action: manipulation; }
+.amb-said > summary::-webkit-details-marker { display: none; }
+.amb-said > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 4px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-said[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+.amb-said > p { max-width: 62ch; margin: 0 0 .7em; padding-inline: var(--amb-space-1); font-size: var(--amb-text-body); line-height: 1.55; }
 /* 0.7.51, every slide on its mood. A slide's face is the mood's wash: the mesh's three stops again,
    in the wash's own colours (--amb-wash-*, solved so that every ink, state, line, series and kind
    measured on the surface holds on them and on every blend of them with the surface), over the
@@ -1569,6 +1646,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-slide__title { max-width: 36ch; margin: 0; font-size: var(--amb-text-title2); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 /* the body holds one part, or two: in the middle of the room the face leaves it */
 .amb-slide__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--amb-space-4); }
+.amb-slide .amb-figure__img { width: auto; max-height: 300px; }
 .amb-slide__body > .amb-tiles, .amb-slide__body > .amb-prose, .amb-slide__body > .amb-stack { padding-inline: 0; }
 .amb-slide__body > .amb-list { max-width: none; margin-inline: 0; }
 .amb-slide .amb-chart__plot { --amb-chart-h: 150px; }
@@ -1601,7 +1679,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 }
 @supports (zoom: tan(atan2(1px, 1px))) {
   @container amb-slide (min-width: 960px) {
-    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); zoom: tan(atan2(100cqi, 960px)); }
+    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); --amb-cq: 100cqi; zoom: tan(atan2(var(--amb-cq, 100cqi), 960px)); }
     .amb-slide__face:has(> .amb-slide__body)::before { margin: calc(-1 * var(--amb-space-7)) calc(-1 * var(--amb-space-8)) 0; }
     .amb-slide__title { max-width: none; font-size: var(--amb-text-title1); }
     .amb-slide--cover > .amb-slide__face { padding-bottom: var(--amb-space-8); }
@@ -1680,6 +1758,11 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   .amb-slide .amb-chart__figures:not([open]) { display: none; }
   /* a list is not cut from the sentence that leads to it, nor a line left alone */
   .amb-prose { orphans: 3; widows: 3; }
+  /* on paper a link says its address, a note's way back goes, and a note, a quotation and a picture are each kept whole */
+  .amb-link[href^="http"]::after { content: " (" attr(href) ")"; font-size: var(--amb-text-caption); }
+  .amb-notes__back { display: none; }
+  .amb-notes > li, .amb-quote, .amb-figure { break-inside: avoid; }
+  .amb-figure__img { max-height: 160mm; width: auto; }
   .amb-prose ul, .amb-prose ol { break-inside: avoid; }
   .amb-prose p:has(+ ul), .amb-prose p:has(+ ol) { break-after: avoid; }
   .amb-sec--page { break-before: page; }
@@ -1697,7 +1780,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   /* a deck: one slide a page, each page the slide's own shape */
   .amb-deck { display: block; padding: 0; }
   .amb-slide { width: 100%; border: 0; border-radius: 0; box-shadow: none; page: amb-slide; break-inside: avoid; }
-  .amb-slide + .amb-slide { break-before: page; }
+  .amb-said { display: none; }
+  .amb-slide ~ .amb-slide { break-before: page; }
   /* A slide on a screen grows when it holds too much; a printed page cannot. So in print the face is
      as tall as its page and the space above, below and between its three parts gives way first, from
      84px in all down to 32px: a face up to 52px over still prints on its one page. Only a fuller
@@ -1959,7 +2043,9 @@ button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var
    in a gutter of its own at the bubble's end, so a line that is a link and nothing else still has a tap that opens its menu. A link's card
    is the page behind it in brief, last of what is read: a picture where it has one, its title, a line of what it is and its site, on the
    surface whatever the bubble, one tap that opens the link too. The page draws it when the app has read it; without it the link stands */
-.amb-msg__text:has(> .amb-msg__open) { position: relative; isolation: isolate; padding-inline-end: var(--amb-tap); }
+/* a tap and the bubble's own two edges tall at the least: a line of one row is 45px in an engine that lays lines on whole pixels (WebKit), and
+   the button inside its edges was 43 */
+.amb-msg__text:has(> .amb-msg__open) { position: relative; isolation: isolate; min-height: calc(var(--amb-tap) + 2px); padding-inline-end: var(--amb-tap); }
 .amb-msg__url { position: relative; z-index: 1; padding-block: 12px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .amb-msg--mine:not(.is-error) .amb-msg__url { color: inherit; }
 /* the ring stands on the words, not on the tap, which reaches the bubble's edge */
@@ -2125,6 +2211,17 @@ svg.amb-option__glyph:not(.amb-icon) { fill: currentColor; }
 .amb-options--record .amb-option:not(:has(.amb-option__input:checked)) > .amb-option__mark { visibility: hidden; }
 /* the one chosen is told by an edge and a filled mark, which are painted: keep them on paper */
 .amb-option:has(.amb-option__input:checked), .amb-option:has(.amb-option__input:checked) > .amb-option__mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* 0.7.88: the four moods to choose from: real radios again, each a tile that shows its own mood. The face carries the mood, so its mesh is
+   that mood's in the page's own mode, and its name is in the ink, the one ink a mesh holds. The tile round it is in the page's mood, so the
+   edge of the one chosen is the page's accent; a tick says it as well, so it is never told by a colour alone. */
+.amb-looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--amb-space-2); min-width: 0; max-width: 36rem; margin: 0; padding: 0; border: 0; }
+.amb-looks > legend { padding: 0 0 6px; }
+.amb-look { position: relative; display: grid; min-width: 0; min-height: 88px; padding: 4px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-surface); cursor: pointer; touch-action: manipulation; transition: border-color var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-look__face { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--amb-space-1); min-width: 0; padding: var(--amb-space-2) var(--amb-space-3); border-radius: calc(var(--amb-radius-md) - 5px); font-size: var(--amb-text-callout); font-weight: 600; line-height: 1.3; color: var(--amb-ink); }
+.amb-look__face > .amb-icon { visibility: hidden; }
+.amb-look:has(.amb-look__input:checked) { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); }
+.amb-look:has(.amb-look__input:checked) > .amb-look__face > .amb-icon { visibility: visible; }
+.amb-look:has(.amb-look__input:focus-visible) { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
 /* settings: a group of rows under a short head, one name and at most one control a row, and at
    most one line under the group. An action row is in the accent, a row that cannot be undone in
    the colour of a loss, and each says what it does in its own words. */
@@ -2225,6 +2322,8 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
+  .amb-look { border: 1px solid CanvasText; }
+  .amb-look:has(.amb-look__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* ---- Places: a map drawn in the page, the key it is read against, a path of stops, a Wi-Fi card (0.6) ---- */
@@ -2248,7 +2347,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-map__street { stroke: var(--amb-line-field); stroke-width: 2; }
 /* the route is a line of dots, so it is told from a road by its form as well as its colour */
 .amb-map__route { stroke: var(--amb-accent); stroke-width: 6; stroke-dasharray: 0.1 10; }
-.amb-map__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-map__mark { --amb-cq: 100cqi; transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, var(--amb-cq, 100cqi)))); }
 .amb-map__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
 .amb-map__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; }
 /* where you stay: the one solid mark, ringed in the land so it stands off a road under it */
@@ -2298,14 +2397,14 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-diagram__drawing { display: block; width: 100%; height: auto; }
 .amb-diagram__drawing text { dominant-baseline: central; }
 .amb-diagram__lane > rect { fill: var(--amb-well); rx: 10px; }
-.amb-diagram__lane > text { fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 12px, calc(13px * tan(atan2(320px, 100cqi)))); font-weight: 600; }
+.amb-diagram__lane > text { --amb-cq: 100cqi; fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 12px, calc(13px * tan(atan2(320px, var(--amb-cq, 100cqi))))); font-weight: 600; }
 .amb-diagram__box > rect { fill: var(--amb-surface); stroke: var(--amb-line-field); stroke-width: 1; vector-effect: non-scaling-stroke; rx: 8px; }
 .amb-diagram__name, .amb-diagram__line { text-anchor: middle; }
-.amb-diagram__name { fill: var(--amb-ink); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 13px, calc(15px * tan(atan2(320px, 100cqi)))); font-weight: 600; }
-.amb-diagram__line { fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 12px, calc(13px * tan(atan2(320px, 100cqi)))); }
+.amb-diagram__name { --amb-cq: 100cqi; fill: var(--amb-ink); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 13px, calc(15px * tan(atan2(320px, var(--amb-cq, 100cqi))))); font-weight: 600; }
+.amb-diagram__line { --amb-cq: 100cqi; fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 12px, calc(13px * tan(atan2(320px, var(--amb-cq, 100cqi))))); }
 .amb-diagram__road > polyline { fill: none; stroke: var(--amb-ink-2); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .amb-diagram__head > path { fill: var(--amb-ink-2); }
-.amb-diagram__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-diagram__mark { --amb-cq: 100cqi; transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, var(--amb-cq, 100cqi)))); }
 .amb-diagram__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
 .amb-diagram__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; }
 .amb-diagram__road--locked .amb-diagram__mark > circle { fill: var(--amb-pill); stroke: var(--amb-pill); }
@@ -2932,6 +3031,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
      of a few choices no wider than it needs, a row whose amount stays near its name */
   .amb-section { justify-content: flex-start; }
   .amb-segment { max-width: 30rem; }
+  .amb-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* filters wrap, so they take their row's width rather than wrap their words */
   .amb-segment--wrap { max-width: none; }
   /* 0.7.32: a place head's two rows run the content's width together */

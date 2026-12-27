@@ -2,8 +2,8 @@
  {
   "name": "one door says no version",
   "file": "stmt/page.js",
-  "find": "return '<div id=\"codeBox\" class=\"amb-shell\" data-mood=\"lagoon\" hidden><main class=\"amb-screen\"' + AT_VERSION + '>'",
-  "replace": "return '<div id=\"codeBox\" class=\"amb-shell\" data-mood=\"lagoon\" hidden><main class=\"amb-screen\">'"
+  "find": "return '<div id=\"codeBox\" class=\"amb-shell\" hidden><main class=\"amb-screen\"' + AT_VERSION + '>'",
+  "replace": "return '<div id=\"codeBox\" class=\"amb-shell\" hidden><main class=\"amb-screen\">'"
  },
  {
   "name": "the staff page says no version",

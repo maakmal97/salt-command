@@ -260,10 +260,10 @@ export async function run({ ok, pageWork }) {
     await tb.tap("nav.shop"); await tb.tap("part.shop.hours");
     const strip = tb.d.querySelector('.aparts[data-place="shop"]'), tabs = strip ? [...strip.querySelectorAll("button")] : [];
     /* Settings' seven parts slide on one row in the place's head (div.amb-head) and never wrap; they wrapped inside a stack until then */
-    const names = () => tabs.map((b) => b.firstChild.textContent + ":" + b.hasAttribute("aria-current")), rest = ["Collection points:false", "What customers see:false", "Notice:false", "Their help:false", "Market:false", "Calendar:false", "Group orders:false", "Pricing:false", "This device:false", "Practice:false"];
-    ok(!!strip && strip.id === "shopList" && strip.hidden && tabs.length === 11 && tabs.every((b) => b.matches("ul.amb-settings__list > li > button.amb-setting") && !/salt-/.test(b.className))
+    const names = () => tabs.map((b) => b.firstChild.textContent + ":" + b.hasAttribute("aria-current")), rest = ["Collection points:false", "What customers see:false", "Notice:false", "Their help:false", "Market:false", "Calendar:false", "Group orders:false", "Pricing:false", "Theme:false", "This device:false", "Practice:false"];
+    ok(!!strip && strip.id === "shopList" && strip.hidden && tabs.length === 12 && tabs.every((b) => b.matches("ul.amb-settings__list > li > button.amb-setting") && !/salt-/.test(b.className))
       && JSON.stringify(names()) === JSON.stringify(["Shop hours:true"].concat(rest)),
-      "Settings' eleven parts are the rows of its list (26 Dec 2026), which gives way to the part open, Shop hours the one marked: " + tabs.map((b) => t(b) + ":" + b.getAttribute("aria-pressed")).join());
+      "Settings' eleven parts, and the theme between them, are the rows of its list (26 Dec 2026), which gives way to the part open, Shop hours the one marked: " + tabs.map((b) => t(b) + ":" + b.getAttribute("aria-pressed")).join());
     await tb.tap("part.shop.notice"); await tb.tap("nav.needs"); await tb.tap("nav.shop");
     ok(!strip.hidden && names().every((x) => /:false$/.test(x)), "coming back to Settings opens its list, no row marked");
     ok(["makerPointsTitle", "mHelpH"].every((id) => tb.d.getElementById(id).matches("h2.amb-vh")), "Collection points and Help are named by their page's own head, their headings kept for a reader");

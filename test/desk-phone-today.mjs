@@ -5,7 +5,7 @@
  *   T2  every item has its row, in its own state, with its own amount; the buyers past their habit are one row, counted and summed
  *   T3  a row opens its item: the amount, the state, the book, the whole why, and each way there
  *   T4  what the laptop said in a table and in a fold is a row each: where each book stands, and Noticed whole
- *   T5  the sheet: one memo a fill, the shell's mood, shut on the way out
+ *   T5  the sheet: one memo a fill, the page's own theme, shut on the way out
  *   T6  the width chooses the builder, both ways, and from 960px Today is the laptop's
  * Every assertion is red under its own mutation (test/desk-phone-today.mutations.json). */
 import { readFileSync } from "node:fs";
@@ -77,8 +77,8 @@ export async function run({ ok, root }) {
     /* T5 */
     w.eval("window.__memo=[];{const f=PH.noticed;PH.noticed=()=>{__memo.push(!!RENDER_MEMO);return {t:'x',h:''};};phFill('noticed');__memo.push(!!RENDER_MEMO);PH.noticed=f;}");
     ok(J(w.__memo) === J([true, false]), "T5.1 a fill reads the book under a memo of its own, and leaves none behind: " + J(w.__memo));
-    w.eval("document.getElementById('deskShell').setAttribute('data-mood','flare');phFill('noticed')");
-    ok($("phSheet").getAttribute("data-mood") === "flare", "T5.2 the sheet wears the shell's mood: " + $("phSheet").getAttribute("data-mood"));
+    w.eval("phFill('noticed')");
+    ok(!$("phSheet").hasAttribute("data-mood") && !$("phSheet").hasAttribute("data-theme"), "T5.2 the sheet names no mood of its own, so it wears the page's theme: " + $("phSheet").getAttribute("data-mood"));
     let shut = 0; $("phSheet").close = () => { shut++; $("phSheet").removeAttribute("open"); }; $("phSheet").setAttribute("open", ""); w.eval("switchTab('inventory')");
     ok(shut === 1 && !$("phSheet").hasAttribute("open"), "T5.3 and a way out of it shuts it");
     w.eval("switchTab('today')"); const sheet = $("phSheet"), up = (on) => { if (on) sheet.setAttribute("open", ""); else sheet.removeAttribute("open"); };

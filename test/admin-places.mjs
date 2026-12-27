@@ -100,7 +100,9 @@ export async function run({ ok, pageWork }) {
     const strips = [...d.querySelectorAll(".aparts")];
     const stripsOf = (place) => strips.filter((s) => s.getAttribute("data-place") === place);
     const form = (place) => { const s = stripsOf(place); return s.length ? s.flatMap((x) => [...x.querySelectorAll("button")]).map((b) => b.getAttribute("data-part") + ":" + b.firstChild.textContent + ":" + b.getAttribute("data-act")) : null; };
-    const wantParts = (place) => (place === "orders" ? PARTS[place].slice(0, 4) : PARTS[place]).map(([k, t]) => k + ":" + t + ":part." + place + "." + k);
+    const wantParts = (place) => (place === "orders" ? PARTS[place].slice(0, 4) : PARTS[place]).map(([k, t]) => k + ":" + t + ":part." + place + "." + k)
+      /* Settings' Theme is a row and no part: it opens a sheet over the list (27 Dec 2026), before This device */
+      .flatMap((x) => (x.startsWith("device:") ? ["null:Theme:shop.theme", x] : [x]));
     /* Needs you has a strip too, five in all, each in its place's head */
     ok(strips.length === 5 && PLACES.every((m) => same(form(m), wantParts(m))),
       "Needs you, Orders, Customers, Vendors and Settings each have their parts in order (Settings' Pricing came from Record), each tab with its act: " + JSON.stringify(PLACES.map(form)));

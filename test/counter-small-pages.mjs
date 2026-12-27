@@ -15,7 +15,7 @@ export async function run({ ok }) {
   /* ---- the screens between the door and the account: shells of the system, shown by the page's own script ---- */
   const lh = PG.landingPage("abcd-efgh", "nE4", null), ld = doc(lh);
   const link = ld.getElementById("link"), code = ld.getElementById("codeBox"), opening = ld.getElementById("opening");
-  const shell = (e) => !!e && e.hidden && e.classList.contains("amb-shell") && e.getAttribute("data-mood") === "lagoon" && !!e.querySelector(":scope > main.amb-screen > header.amb-hero.amb-hero--compact.amb-mesh");
+  const shell = (e) => !!e && e.hidden && e.classList.contains("amb-shell") && !e.hasAttribute("data-mood") && !!e.querySelector(":scope > main.amb-screen > header.amb-hero.amb-hero--compact.amb-mesh");
   ok(shell(link) && shell(code) && shell(opening), "the link page, the code screen and the remembered phone's opening are each one hidden Ambient shell with its hero");
   const rows = [...link.querySelectorAll(".amb-settings .amb-setting")];
   ok(link.querySelector("h1.amb-hero__title").textContent === W.EN["link.h"] && link.querySelector("p#linkLead.amb-hero__sub") && rows.length === 3

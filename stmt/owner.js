@@ -16,7 +16,7 @@
  * Customers, the accounts (one list, read off /all/sheet, the publish's account list merged with the opens this
  * Worker records, a row opening the account's card), their messages and the associates' report card;
  * Record, his own entries (Approve, the Desk's rows waiting for him, is under Orders); and Shop, the hours, the notice, the practice
- * accounts and This device, whose Look is Night or Tide for this page. View as them opens the account the customer's own way,
+ * accounts, the Theme and This device. View as them opens the account the customer's own way,
  * through the form. */
 
 import { MAKER_GEO_JS } from "./maker-geo.js";
@@ -2177,6 +2177,7 @@ export const OWNER_JS = `
   function ended(){
     ynShut(true);   /* and so does a yes or no left open, as lapsed() and lock() take it, never left standing over the lapse screen */
     makerVaultLock();   /* and every key, name, place and picture the one unlock holds (Phase 4b) */
+    if(THEME) THEME.shut();
     document.getElementById('aEnded').hidden=false; document.body.classList.add('ended'); barDraw();
     /* the Needs poll ends with the sign-in: every poll after a lapse would send seven requests to the login and fail each */
     if(needsTimer){ clearInterval(needsTimer); needsTimer=null; }
@@ -10831,6 +10832,7 @@ export const OWNER_JS = `
       set('hours',(st.open?'Open':held?'Paused':'Closed')+(w?(st.open||held?' to ':', opens ')+w:''));
       set('seen',maintUntil()?'Under maintenance':seenOff?(seenOff.length?(COUNTER_BOOKS.length-seenOff.length)+' of '+COUNTER_BOOKS.length+' books':'Every book'):''); }
     if(makerPoints){ n=((makerPoints.points&&makerPoints.points.list)||[]).length; set('points',n?String(n):'None'); }
+    if(THEME) set('theme',THEME.say());
     if(makerNotice) set('notice',makerNotice.length?makerNotice.length+(makerNotice.length===1?' line up':' lines up'):'None up');
     if(mkt) set('market',!mkt.market?'Nothing to set':mkt.market.on?'On':'Off');   /* these two are read as their parts are opened, never for the list */
     if(cal) set('calendar',cal.length?cal.length+(cal.length===1?' mark':' marks'):'No marks');
@@ -12330,14 +12332,12 @@ export const OWNER_JS = `
     });
   }
   function drawGlanceAll(){ drawGlance(); drawStockBooks(); moodSet(); }
-  /* THE MOVE TO AMBIENT: THE MOOD IS THE MARKET'S HEAT, for him. Salt's heat in the stock he polls
-     (STOCK.books.salt.heat, the engine's marketHeat off its supply step): tight is Dusk (blue and purple are the base: it was Flare, and no Salt screen sets the Flare mood now), and Needs you, Orders and Customers say Supply tight in
-     their hero's chip; anything else is Lagoon with no chip. Shop is at rest, Slate. Heat is never good or bad, and prices nothing. */
+  /* THE MARKET'S HEAT IS SAID, NEVER PAINTED (his word of 27 Dec 2026: the colour is each person's own, THEME in stmt/page.js). Salt's heat in the stock he polls
+     (STOCK.books.salt.heat, the engine's marketHeat off its supply step): while it is tight the status and the title's line say Supply tight, on every
+     place. Heat is never good or bad, and prices nothing. */
   function moodSet(){
     var r=document.getElementById('roster'); if(!r) return;
-    var b=glanceStock&&glanceStock.books, tight=!!(b&&b.salt&&b.salt.heat==='tight'), m=placeNow==='shop'?'slate':tight?'dusk':'lagoon';
-    if(window.Ambient&&window.Ambient.mood) window.Ambient.mood(m, r); else r.setAttribute('data-mood', m);
-    /* the status is the same on every place, so Supply tight is said on Settings too, where the mood stays Slate */
+    var b=glanceStock&&glanceStock.books, tight=!!(b&&b.salt&&b.salt.heat==='tight');
     [].forEach.call(r.querySelectorAll('[data-heat],[data-kickheat]'), function(c){ if(c.hidden===tight) c.hidden=!tight; });
   }
   /* THE STOCK, the Desk's figures (the master measures them at each
@@ -13707,5 +13707,15 @@ export const OWNER_JS = `
       });
     }catch(e){ /* a browser that will not listen still opens the page */ }
   }
-  /* light and dark follow the device; nothing here asks for a look */
+  /* THE THEME, his page's own (stmt/page.js THEME): kept for whoever opened this page (/all/look, the door's account), read once it is on screen and asked for where none
+     was ever chosen; never while the page is on its way back to the door. Its row is Settings' own. */
+  if(THEME){
+    themeLead='It stays with you on Salt Admin. Change it any time in Settings.';
+    themeRoad=function(v){ return refs('/all/look',v); };
+    themeMay=function(){ return !doorGoing&&!document.body.classList.contains('ended'); };
+    themeDrawn=shopPaint;
+    var themeBtn=document.querySelector('[data-act="shop.theme"]');
+    if(themeBtn) themeBtn.addEventListener('click', function(){ THEME.open(themeBtn); });
+    if(!doorGoing) THEME.settle();
+  }
 `;

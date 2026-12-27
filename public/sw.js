@@ -43,7 +43,8 @@ const SHELL = [
 /* /slips joins 29 Sep 2026 (F13): a slip is fetched live when he opens it, and never kept on the phone, ciphertext or not. */
 /* /book joins 28 Oct 2026 (S5d): the Book's view is fetched live when the revision moves, and a cached first answer would be the book it read for ever. */
 /* /threads joins 29 Sep 2026 (Step 7): his Chat reads it every 2 seconds, and a cached first answer would be all it ever read. */
-const API = /^\/(queue|vault|menu|qr|rev|rev\.json|drafts|push|orders|stmt-users|draft-now|bulletin|slips|pins|threads|book)(\/|$)/;
+/* /look joins 27 Dec 2026: the theme chosen on another device, which a cached first answer would never show. */
+const API = /^\/(queue|vault|menu|qr|rev|rev\.json|drafts|push|orders|stmt-users|draft-now|bulletin|look|slips|pins|threads|book)(\/|$)/;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

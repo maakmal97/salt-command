@@ -1,6 +1,7 @@
 /* test/admin-look.mjs: SALT ADMIN'S LOOK.
  *
- * Light and dark follow each device, so there is no Look row, choice Sheet or look act, and this file holds that rule on his page. Each check is red
+ * Night and Tide stay gone: no Look row, choice Sheet or look act of theirs, and a page with no theme chosen follows the device (the theme itself, his word of
+ * 27 Dec 2026, is test/theme.mjs's). This file holds that rule on his page. Each check is red
  * under its own mutation (test/admin-look.mutations.json, run with tools/section.mjs).
  *   1  his page draws no Look row, no choice Sheet and no look act, and Shop > This device holds the one unlock and the notifications
  *   2  opened on a device that kept a look, his page sets no theme, reads and writes no salt-look, and asks nothing

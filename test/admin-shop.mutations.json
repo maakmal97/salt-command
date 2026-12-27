@@ -110,8 +110,8 @@
  {
   "name": "a Settings part is a tab again, not a row of its list",
   "file": "stmt/page.js",
-  "find": "'<li><button type=\"button\" class=\"amb-setting\" data-part=\"' + k + '\" data-act=\"part.shop.'",
-  "replace": "'<li><button type=\"button\" class=\"amb-segment__opt\" data-part=\"' + k + '\" data-act=\"part.shop.'"
+  "find": "'<li><button type=\"button\" class=\"amb-setting\"' + (k === \"theme\" ",
+  "replace": "'<li><button type=\"button\" class=\"amb-segment__opt\"' + (k === \"theme\" "
  },
  {
   "name": "a part of Settings' list is not marked",

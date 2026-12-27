@@ -48970,7 +48970,13 @@ await (async () => {
   await (await import("./app-version.mjs")).run({ ok });
 })();
 
-/* Salt Admin's Night and Tide retired with his answer; the section holds the rule that replaced them */
+section("The theme each person chooses: Lagoon, Flare, Dusk or Slate, and Light, Dark or System, asked once, kept, and changed under Account, Settings or Theme");
+await (async () => {
+  /* its mutations: ./theme.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./theme.mjs")).run({ ok });
+})();
+
+/* Salt Admin's Night and Tide retired with his answer; the section holds that none of them returns */
 section("The move to Ambient: Salt Admin asks for no look, light and dark following the device");
 await (async () => {
   await (await import("./admin-look.mjs")).run({ ok, pageWork });

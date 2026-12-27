@@ -49,6 +49,7 @@ export const CHECKS = [
   ["the pay code check is Salt QR's (stands down without it)", ["tools/paycrcsync.mjs", "--check"]],
   ["the site's distance is engine/geo.mjs", ["tools/geosite.mjs", "--check"]],
   ["the site's device reading is engine/device.mjs", ["tools/devicesite.mjs", "--check"]],
+  ["the site's theme choice is engine/look.mjs", ["tools/looksite.mjs", "--check"]],
   /* Salt Admin's Backup check opens a sealed copy on the phone with the one opener the Desk seals with */
   ["Salt Admin's backup opener is engine/backup-open.mjs", ["tools/backupsite.mjs", "--check"]],
   ["the statement's seal on the page is engine/stmt-seal.mjs", ["tools/sealsite.mjs", "--check"]],

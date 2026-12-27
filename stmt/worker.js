@@ -48,6 +48,7 @@ import { handleStaff } from "./staff.js";
 import { adminTier, doorOn, cookieOf, enterCookie, leaveCookie, staffCookie, keepFor, withinDay, actingCode, ownerOf, DESK_BY, ADMIN_COOKIE, ADMIN_TTL, ADMIN_IDLE, ADMIN_KEY_RE } from "./admins.js";
 import { maintenance, exempt, MAINT_KEY, maintOf, switchOf, backWords } from "./maintenance.js";
 import QR from "./qr.js";
+import LOOK_ENGINE from "./look.js";
 import { getMany } from "./kvbulk.js";
 import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointAt, unpoint, devPrefix, mintHandover, burnHandover, dropHandover, sessKey, deviceOf } from "./signin.js";
 import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
@@ -84,6 +85,8 @@ const FKEY = (k) => "fail:" + k;          // keyed on address AND username; see 
 const IPKEY = (ip) => "ipfail:" + ip;     // one caller sweeping many accounts
 const MKEY = (ip) => "mfail:" + ip;       // the override's own brake, so a locked account cannot shut it
 const SKEY = (u) => "seen:" + u;
+/* the theme a person chose (his word of 27 Dec 2026), a customer's on the Counter and an admin's on Salt Admin, each its own record; engine/look.mjs reads and checks both */
+const LOOKKEY = (u) => "look:" + u, ADMLOOKKEY = (u) => "look-admin:" + u;
 const MAX_FAILS = 10;
 const MAX_IP_FAILS = 30;
 const FAIL_TTL = 900;                                   // fifteen minutes; the KV minimum is 60
@@ -499,6 +502,11 @@ async function handleCustomer(request, env, p, m, ctx) {
     const live = await customerLive(env, u, acct, request);
     return json({ ok: true, u, issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct),
       card: acct.card || null, env: acct.env, ...live, prices: acct.prices || null, ...maintField });
+  }
+  /* the theme they chose, read as they come in and written as they choose; it holds a colour's name, light or dark, and the moment, and nothing of the account */
+  if (p === "/account/look") {
+    const r = await LOOK_ENGINE.road(env.STMT, LOOKKEY(u), m, () => readJson(request), u);
+    return json(r.body, r.status);
   }
   /* R1: WHAT TELLS THAT THE ACCOUNT MOVED, and nothing else. An open page reads this on its poll and
      re-reads /account only when it differs from the stamp it opened with, so a republished statement or price list reaches a page that
@@ -1709,7 +1717,7 @@ async function unmakeTest(env) {
   return n;
 }
 async function unmakeOne(env, t) {
-  const gone = ["u:" + t, "seen:" + t, fixKey(t)];
+  const gone = ["u:" + t, "seen:" + t, LOOKKEY(t), fixKey(t)];
   for (const pre of ["push:" + t + ":", "sent:", devPrefix(t)]) {
     let cursor;
     do {
@@ -1970,6 +1978,12 @@ const worker = {
           if (ttl) await env.STMT.put(admLive(door.k), "1", { expirationTtl: ttl });
         }
         return json({ ok: true });
+      }
+      /* the theme chosen for Salt Admin, kept for the account the door let in, so two admins keep their own; one record where the door is off */
+      if (p === "/all/look") {
+        const by = door && door.u ? String(door.u) : "";
+        const r = await LOOK_ENGINE.road(env.STMT, ADMLOOKKEY(by), m, () => readJson(request), by);
+        return json(r.body, r.status);
       }
       /* THE TEST SURFACE: his alone, inside this gate, so both locks hold every road under it. Counter
          Admin's moves on the example orders, the customer's own routes on a test account's session, and Reset. */
@@ -2287,7 +2301,7 @@ const worker = {
     /* S3 3.9: the hand-over, minted on a session and opened by its key or its code */
     if (p === "/handover" || p === "/handover/open") return handleHandover(request, env, p, m);
     if (p === "/live") return handleLive(request, env, url);
-    if (p === "/orders" || p.startsWith("/orders/") || p === "/push/subscribe" || p === "/remember" || p === "/logout" || p === "/account" || p === "/account/stamp"
+    if (p === "/orders" || p.startsWith("/orders/") || p === "/push/subscribe" || p === "/remember" || p === "/logout" || p === "/account" || p === "/account/stamp" || p === "/account/look"
       || p === "/account/claim" || p === "/claims" || p === "/slip/key" || p === "/pay/accounts" || p === "/devices" || p === "/devices/signout" || p === "/push/unsubscribe"
       || p === "/passkey/new" || p === "/passkey/save" || p === "/passkey/link" || p === "/passkey/wrap" || p === "/passkey/remove"
       || p === "/thread" || p === "/pools" || p.startsWith("/pools/") || p === "/place/search" || p === "/quote") return handleCustomer(request, env, p, m, ctx);

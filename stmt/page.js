@@ -43,6 +43,7 @@ import { openParts } from "./hours.js";
 import { PLACE_LINK_JS } from "./place-link.js";
 import GEO_ENGINE from "./geo.js";
 import DEVICE_ENGINE from "./device.js";
+import LOOK_ENGINE from "./look.js";
 import { TEST_USERS, TEST_PASS } from "./testfix.js";
 import { EN, WORDS, fill, fillHtml, unitsIn } from "./words.js";
 import { AT_VERSION } from "./version.js";
@@ -138,10 +139,10 @@ const wt = (tag, attrs, k, px) => "<" + tag + (attrs ? " " + attrs : "") + ' dat
 const wl = (k) => ' aria-label="' + esc(EN[k]) + '" data-wl="' + k + '"';
 /* whose account it is: the username is a slot, filled by the script (data-who) */
 
-/* every Sheet of the Counter's account is the system's, a native dialog with the shell's mood and a close circle;
+/* every Sheet of the Counter's account is the system's, a native dialog in the page's own theme with a close circle;
    the page's script shows and hides it (sheetUp, sheetDown: `hidden` stays the page's own word for shut, as it was with the scrim), and its own back-stack
    closes it. ambSheet writes one: its id, its title's id and words, its close's id, the body, and a class. */
-const ambSheet = (id, tid, cid, titleHtml, body, cls) => '<dialog id="' + id + '" class="amb-sheet' + (cls ? " " + cls : "") + '" data-mood="lagoon" role="dialog" aria-modal="true" aria-labelledby="' + tid
+const ambSheet = (id, tid, cid, titleHtml, body, cls) => '<dialog id="' + id + '" class="amb-sheet' + (cls ? " " + cls : "") + '" role="dialog" aria-modal="true" aria-labelledby="' + tid
   + '" tabindex="-1" hidden><div class="amb-sheet__head">' + titleHtml + '<button type="button" class="amb-circle" id="' + cid + '"' + wl("x.close") + ">" + AMB.glyph("close") + "</button></div>"
   + body + "</dialog>";
 const sheetTitle = (tid, k) => wt("h2", 'class="amb-sheet__title" id="' + tid + '"', k);
@@ -149,7 +150,7 @@ const sheetTitle = (tid, k) => wt("h2", 'class="amb-sheet__title" id="' + tid + 
    remembered, a Sheet says so over whatever they were doing, and the door's own form moves into it. */
 function signedOutSheet() {
   /* the remembered phone's opening is one shell of the system, the app name a glass chip over its one line */
-  return '<div id="opening" class="amb-shell" data-mood="lagoon" hidden><main class="amb-screen"' + AT_VERSION + '><header class="amb-hero amb-hero--compact amb-mesh">'
+  return '<div id="opening" class="amb-shell" hidden><main class="amb-screen"' + AT_VERSION + '><header class="amb-hero amb-hero--compact amb-mesh">'
     + wt("span", 'class="amb-chip amb-chip--glass"', "door.app") + wt("h1", 'class="amb-hero__title" role="status"', "open.lead") + "</header></main></div>"
     + ambSheet("outSheet", "outT", "outX", sheetTitle("outT", "out.h"), '<div class="amb-sheet__body">' + wt("p", "", "out.p") + '<div id="outForm"></div></div>');
 }
@@ -357,7 +358,7 @@ function codeScreen() {
   /* ONE STEP TO FINISH is one shell, as the door is: its hero over a column holding the one solid Paste, the
      system's one-time code field (one field for the eight symbols; the device can fill it, a code pasted with its spaces lands whole), the other way in
      and the help. In the signed-out Sheet the shell gives up its hero and its height (site.css) and is the form's own box. */
-  return '<div id="codeBox" class="amb-shell" data-mood="lagoon" hidden><main class="amb-screen"' + AT_VERSION + '>'
+  return '<div id="codeBox" class="amb-shell" hidden><main class="amb-screen"' + AT_VERSION + '>'
     + '<header class="amb-hero amb-hero--compact amb-mesh">' + wt("h1", 'class="amb-hero__title" id="codeH"', "code.h")
     + wt("p", 'class="amb-hero__sub" id="codeLead"', "code.lead") + "</header>"
     + '<div class="amb-stack gcol">'
@@ -383,7 +384,7 @@ function linkScreen(maint) {
   /* the link page is one shell, its hero the app's name over the line that says which {dev} it opens, then
      what is inside as the system's settings rows, an app's own browser told where to go in a notice, one quiet Copy and one solid Continue */
   const row = (g, k) => '<li><div class="amb-setting"><span class="amb-setting__name">' + AMB.glyph(g) + wt("span", "", k) + "</span></div></li>";
-  return '<div id="link" class="amb-shell" data-mood="lagoon" hidden><main class="amb-screen"' + AT_VERSION + '>'
+  return '<div id="link" class="amb-shell" hidden><main class="amb-screen"' + AT_VERSION + '>'
     + '<header class="amb-hero amb-hero--compact amb-mesh">' + wt("h1", 'class="amb-hero__title"', "link.h")
     + wt("p", 'class="amb-hero__sub" id="linkLead"', "link.lead") + "</header>"
     + '<div class="amb-stack gcol">' + maintNotice("linkMaint", maint)
@@ -509,7 +510,7 @@ const deviceJs = (words) => "var DEVICE=(function(){var NOTIFY=" + (words ? JSON
    in stmt/words.js, a browser's name too, br.<code>) */
 export const DEVICE_JS = deviceJs(true), DEVICE_JS_BARE = deviceJs(false);
 /* THE MOVE TO AMBIENT (light and dark follow each device). ONE HEAD FOR EVERY PAGE THE SITE SERVES:
-   no data-theme on the root, so Ambient follows the device; the page says it is drawn for both schemes, and the browser bar takes Lagoon's
+   no theme on the root as it is served, so Ambient follows the device until a person's own is put on (lookScript); the page says it is drawn for both schemes, and the browser bar takes Lagoon's
    base in each (AMB_THEME, read out of the carried tokens by tools/stmt-style.mjs, never typed). The Night and Tide head script, its store
    (salt-look), the iPhone saved app's height script and the Aurora are gone: Ambient's shell is the screen's height by itself (100dvh).
    DOC_OPEN is the head's first half; SITE_STYLE the stylesheet every page carries under its nonce (Ambient's tokens and parts, the site's
@@ -526,6 +527,11 @@ const noNotes = (c) => c.replace(/\/\*[\s\S]*?\*\//g, "");
 export const AMB_STYLE = noNotes(AMB_TOKENS + AMB_CSS);
 export const SITE_STYLE = AMB_STYLE + noNotes(SITE_CSS);
 export const BODY_OPEN = '<body class="amb">' + AMB_ICONS;
+/* THE THEME A PERSON CHOSE IS PUT ON <html> BEFORE ANYTHING IS DRAWN (his word of 27 Dec 2026): Ambient's mood by name, and light, dark or the device's own, read off
+   this device's copy under key by the one engine the Desk runs too (stmt/look.js), carried as its own source and left as SaltLook for the page's script. It stands in
+   the head, after the stylesheet, so the browser's bar takes the ground it reads. The pages at rest (the shut page, the 404, a guest's) carry none of it. */
+const lookScript = (nonce, key) => '<script nonce="' + nonce + '">(function(){var __name=function(f){return f;};window.SaltLook=(' + String(LOOK_ENGINE.client)
+  + ')();SaltLook.start(document,function(){return window.localStorage;},' + JSON.stringify(key) + ");})();</script>";
 export const ambScript = (nonce) => '<script nonce="' + nonce + '">' + AMB_JS + "</script>";
 function guestPage(mood, hero, inner, nonce, title) {
   /* every page a guest or a stranger sees is one shell of the system, its hero first; none carries the
@@ -615,13 +621,14 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
     + '" aria-pressed="' + (k === ADMIN_PARTS[p][0][0] ? "true" : "false") + '">' + w + (p === "needs" ? '<span class="amb-segment__count" hidden></span>' : "") + "</button>").join("") + "</div>"
   : "";
 /* SETTINGS IS A LIST: a row a part with what it is set to now (stmt/owner.js shopPaint), each opening its page, in three groups. The strip of eight slid, and
-   five of the eight were off a phone's edge. The rows are the part's buttons (data-part), so an address, an act and a tap are what they were. */
-const SHOP_GROUPS = [["The counter", ["hours", "points", "seen", "notice", "help"]], ["Selling", ["market", "calendar", "group", "pricing"]], ["This app", ["device", "practice"]]];
+   five of the eight were off a phone's edge. The rows are the part's buttons (data-part), so an address, an act and a tap are what they were; Theme alone is
+   no part, its row opening the theme's sheet over the list (stmt/owner.js). */
+const SHOP_GROUPS = [["The counter", ["hours", "points", "seen", "notice", "help"]], ["Selling", ["market", "calendar", "group", "pricing"]], ["This app", ["theme", "device", "practice"]]];
 /* what a part with nothing to read says it holds */
 const SHOP_SAY = { market: "Demand, stock", calendar: "Holidays, marks", group: "Bulk orders", pricing: "Sizes, reminders", help: "Four answers" };
-const SHOP_WORD = Object.fromEntries(ADMIN_PARTS.shop);
+const SHOP_WORD = Object.assign({ theme: "Theme" }, Object.fromEntries(ADMIN_PARTS.shop));
 const aSettings = () => '<div id="shopList" class="amb-stack aparts asetlist" data-in="shop.all" data-place="shop" role="group" aria-label="Settings">' + SHOP_GROUPS.map(([h, ks]) => '<div class="amb-settings"><h2 class="amb-settings__head asetlist__head">' + h
-  + '</h2><ul class="amb-settings__list">' + ks.map((k) => '<li><button type="button" class="amb-setting" data-part="' + k + '" data-act="part.shop.' + k + '"><span class="amb-setting__name">' + SHOP_WORD[k]
+  + '</h2><ul class="amb-settings__list">' + ks.map((k) => '<li><button type="button" class="amb-setting"' + (k === "theme" ? ' data-act="shop.theme"' : ' data-part="' + k + '" data-act="part.shop.' + k + '"') + '><span class="amb-setting__name">' + SHOP_WORD[k]
     + '</span><span class="amb-setting__value" data-shopval="' + k + '">' + (SHOP_SAY[k] || "") + "</span>" + AMB.glyph("next", "sm") + "</button></li>").join("") + "</ul></div>").join("") + "</div>";
 /* a part's own head: the way back to the list, and the part's name */
 const aShopHead = () => '<header id="shopHead" class="amb-thread__head arec" data-place="shop" data-in="' + ADMIN_PARTS.shop.slice(1).map(([k]) => "shop." + k).join(" ") + '" hidden>'
@@ -694,15 +701,17 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     /* his page is Salt Admin, as its manifest says; the customer's is Salt Counter */
     + '<meta name="apple-mobile-web-app-title" content="' + (owner ? "Salt Admin" : "Salt Counter") + '">'
     + "<title>" + (owner ? "Salt Admin" : "Salt Counter") + "</title>"
-    + '<style nonce="' + nonce + '">' + SITE_STYLE + PAGE_CSS + "</style></head>" + BODY_OPEN
+    + '<style nonce="' + nonce + '">' + SITE_STYLE + PAGE_CSS + "</style>"
+    /* the test surface wears his own theme and keeps none */
+    + lookScript(nonce, owner || test ? "salt-admin-theme" : "salt-theme") + "</head>" + BODY_OPEN
     + (owner
       /* THE OWNER'S PAGE IS ONE AMBIENT SHELL, with no app bar (the place
        head: Record is one tap in the dock); the screen holds each place, each opening with its title alone, then its
        head (the parts, then the status) and its headline (aHero, aHead, aLead above); one dock of the five places,
-       which Ambient stands up as the rail from 960px. The mood is the market's heat off STOCK (moodSet in stmt/owner.js): Dusk and Supply
-       tight while salt's supply is tight, Lagoon otherwise, Slate on Shop. .adm stays on the root, where every older rule of the owner's page is
+       which Ambient stands up as the rail from 960px. The mood is the theme chosen, on <html> (lookScript); the market's heat is said in the
+       status, Supply tight, and colours nothing. .adm stays on the root, where every older rule of the owner's page is
        scoped until its place is redrawn. */
-      ? '<div id="roster" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work adm" data-mood="lagoon">'
+      ? '<div id="roster" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work adm">'
         + '<main class="amb-screen amb-screen--docked"' + AT_VERSION + '>'
         /* PHASE 4c: THE UNSENT-ENTRY BANNER, over every place and shown by the owner's script only while an entry sent from this phone waits unconfirmed on it */
         + '<div id="unsentBar" class="amb-stack" hidden></div>'
@@ -870,7 +879,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     /* THE DOOR is one shell of the system, the hero naming the app (its one name, a glass chip) over Sign in,
        and the lock screen's own form: a field for each secret, the password's Show a quiet pill beside it, one solid Sign in, then the other ways in under
        "or". His own page carries the door hidden (Access is his door) and no app name. */
-    + '<div id="gate" class="amb-shell" data-mood="lagoon"' + (owner ? " hidden" : "") + '><main class="amb-screen"' + AT_VERSION + '>'
+    + '<div id="gate" class="amb-shell"' + (owner ? " hidden" : "") + '><main class="amb-screen"' + AT_VERSION + '>'
     + '<header class="amb-hero amb-hero--compact amb-mesh">' + (owner ? "" : wt("span", 'class="amb-chip amb-chip--glass"', "door.app"))
     + wt("h1", 'class="amb-hero__title"', "door.h") + wt("p", 'class="amb-hero__sub"', "door.lead") + "</header>"
     /* ONE FIELD FOR EACH SECRET, named as a password manager reads them, so one can
@@ -905,11 +914,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     + (owner ? "" : linkScreen(maint) + codeScreen() + signedOutSheet() + replaceAsk() + bellSheet() + paySheet() + devSheet() + threadSheet())
     /* plan version 7 (Fable's review): Full statement on his View as them and Order as them too, the owner page being theirs read in his hands */
     + fullSheet()
-    /* THE PLACES, Home first. One Ambient shell, always Lagoon for now (the
-     heat reaches the Counter only after review, and a customer sees the mood alone, never told); no app bar, the bell ending the head's status row; the
+    /* THE PLACES, Home first. One Ambient shell in the theme the customer chose (on <html>, lookScript); no app bar, the bell ending the head's status row; the
      screen opens on the place's hero, its name the title, whose account it is under it and the time under that; then the owner's read-only line
      on View as them and Order as them, or a lapsed session's, each a notice with its one quiet pill; then the places; then one dock. */
-    + '<div id="tabs" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work" data-mood="lagoon" hidden>'
+    + '<div id="tabs" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work" hidden>'
     + '<main class="amb-screen amb-screen--docked"' + AT_VERSION + '>'
     /* the place's title alone, then its head: Orders' four views as
        row 1 on Orders alone (oTabsPaint, oTabsShow), and on every place the status row: open or closed and when that changes (todayDraw), who is signed
@@ -2154,6 +2162,7 @@ const CLIENT_JS = `
     curCk=null; closeSignedOut(true); if(opening) opening.hidden=true;
     keepReset(); closePay(true); if(codeBox) codeBox.hidden=true;
     closeDevSheet(); fsClose(); ynShut(true); devN++; if(devSlot) devSlot.textContent=''; devPut('slot',[]);
+    if(THEME&&!OWNER) THEME.leave();   /* the colours stay for the door, and no longer say whose they were */
     faceClose(); pkNew=null; pkJust=null; if(!OWNER) pkPrime();   /* Step 6: the door is on screen again */
     /* S3 fix: a key the Keep Sheet wrote into the address leaves it with the account */
     try{ if(location.hash) history.replaceState(history.state,'',location.pathname); }catch(e){}
@@ -2233,6 +2242,7 @@ const CLIENT_JS = `
     if(osh&&!view&&(draft.step==='form'||draft.step==='check'||draft.step==='ask')) draft.sheetBack=true;
     ynShut(true);   /* a question open when the session lapses goes with it, never left over the door */
     faceClose();   /* and so does the lock's offer, which needs the session */
+    if(THEME) THEME.shut();   /* and the theme's sheet: what was only tried goes back */
     sheetClose();
     if(poll){ clearInterval(poll); poll=null; }
     if(!lapse.hidden) return;
@@ -2575,7 +2585,7 @@ const CLIENT_JS = `
     if(!devEl) return;
     devEl.hidden=!session||view||OWNER;
     if(devEl.hidden) return;
-    var own=[];
+    var own=THEME?[themeRow()]:[];
     var on=!!draft.pushed||(pushCan()&&Notification.permission==='granted'&&!!draft.pushDone), said=devNote||noteSaid(draft.pushNote);
     var note=document.getElementById('devNote'), why='';
     /* why none here, and the way to a browser that takes them, from the device engine (nfy.<code>, stmt/words.js) */
@@ -2650,8 +2660,30 @@ const CLIENT_JS = `
     drawDevice(); drawOrder();
   }
 
-  /* light and dark follow each device. The look's store on the device, its row under
-     This device and the first-open Sheet are gone, on this page and on his; nothing here reads or writes a theme. */
+  /* ---- THE THEME (his word of 27 Dec 2026) ------------------------------------------------------------
+     Lagoon, Flare, Dusk or Slate, and Light, Dark or System: asked once a person is in and nothing says which they chose, then changed from Theme under This device
+     (Salt Admin's, from Settings). SaltLook is the one engine, put on the page in its head: the sheet, the ask and the two copies, this device's and the
+     account's (/account/look). His page sends its own road and says its own line (stmt/owner.js). The test surface has none: it wears his and asks for nothing.
+     Night, Tide and their store stay gone. */
+  var themeLead='', themeRoad=function(v){ return api('/account/look',v).then(function(r){ return r.body; }); }, themeMay=function(){ return !!session&&!view&&lapse.hidden; }, themeDrawn=function(){ drawDevice(); };
+  function themeWords(){
+    var w={title:tw('theme.h'), lead:themeLead||tw('theme.p'), mood:tw('theme.mood'), modes:tw('theme.modes'), hint:tw('theme.hint'), done:tw('theme.done'), close:tw('x.close')};
+    SaltLook.MOODS.concat(SaltLook.MODES).forEach(function(k){ w[k]=tw('theme.'+k); });
+    return w;
+  }
+  var THEME=typeof TCFG!=='undefined'?null:SaltLook.begin({doc:document, store:function(){ return localStorage; }, key:SaltLook.key, words:themeWords,
+    glyph:function(id,cls){ return '<svg class="amb-icon'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#amb-'+id+'"/></svg>'; },
+    read:function(){ return themeRoad(); }, send:function(v){ return themeRoad(v); }, may:function(){ return themeMay(); },
+    show:function(d,shut){ sheetShow(d,shut); bkOpen('theme',shut); behind(); try{ d.focus({preventScroll:true}); }catch(e){} },
+    hide:function(d,from){ sheetDown(d); d.remove(); bkDrop('theme'); behind(); if(from) focusBack(from,function(){ return document.querySelector('[data-act="dev.theme"]'); }); },
+    drawn:function(){ themeDrawn(); }});
+  /* its row under This device: what it is set to now, opening the sheet */
+  function themeRow(){
+    var li=el('li'), b=el('button','amb-setting'); b.type='button'; b.setAttribute('data-act','dev.theme');
+    b.appendChild(el('span','amb-setting__name',tw('theme.row'))); b.appendChild(el('span','amb-setting__value',THEME.say())); b.appendChild(ambIcon('next','sm'));
+    b.addEventListener('click',function(){ THEME.open(b); });
+    li.appendChild(b); return li;
+  }
 
   /* the statements a customer has: the first opens, the rest are at the foot */
   function show(b){
@@ -3229,7 +3261,7 @@ const CLIENT_JS = `
   function sheetUp(d){ d.hidden=false; try{ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }catch(e){ d.setAttribute('open',''); } }
   function sheetDown(d){ try{ if(d.close) d.close(); else d.removeAttribute('open'); }catch(e){ d.removeAttribute('open'); } d.hidden=true; }
   function sheetNode(id,cls,titleId){
-    var d=el('dialog','amb-sheet'+(cls?' '+cls:'')); d.id=id; d.setAttribute('data-mood','lagoon'); d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+    var d=el('dialog','amb-sheet'+(cls?' '+cls:'')); d.id=id; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
     d.setAttribute('aria-labelledby',titleId); d.tabIndex=-1; return d;
   }
   function sheetShow(d,dismiss){
@@ -7788,6 +7820,8 @@ const CLIENT_JS = `
    the owner's phones. */
   function askPush(){
     if(OWNER||!session) return;
+    /* every way in ends here, the lock offered already: the account's theme is read, and asked for where it has none. Never on his door, which goes on to /all */
+    if(THEME&&!ADMIN) THEME.settle(user);
     try{
       var can=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
       if(!can) return;

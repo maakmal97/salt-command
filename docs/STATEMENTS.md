@@ -392,6 +392,7 @@ has lost his asks for it again, and it is read back from `_passwords.json`.
 | `STMT_MASTER` | `statements\_secrets.json`, `"master"` | Cloudflare secret on the site; since 18 Dec 2026 also the GitHub Actions secret `STMT_MASTER`, saved by him, read only by the day's export to top up the spare accounts | His override. The Worker compares it; the laptop wraps the key under it at issue time, and the export wraps each new spare's key under it. |
 | the passwords | `statements\<YYYY-MM>\_passwords.json` | sealed under `STMT_MASTER` as `pwMaster`, served only behind Access | One per customer, one live month. In the clear on the laptop alone (v688), and since v710 no message carries one at all. |
 | a sign-in link | nowhere | KV `ot:<sha256(token)>`, 3 days (7 until his D1), one use | The content key wrapped under a token his page mints (v710). The token is stored nowhere, so the record opens only for whoever holds the link. Its page asks which account first (`peek`, spending nothing) and spends it on Continue; spent, the record answers the nonce of the page that spent it for two minutes (`RETRY_TTL`), its peek included, so a lost answer is tried again, from a reload of that tab too, and a second device is refused (S3 3.3). Continue also remembers the phone with the door's own split key, and the message says so and names the username (S3 3.4, his D1). |
+| the theme a person chose | nowhere | KV `look:<username>`, and `look-admin:<username>` for Salt Admin | A colour's name, light, dark or system, and the moment; nothing of the account. Read and written on the session at `/account/look`, and under `/all` at `/all/look` |
 | a remembered phone | nowhere | KV `rem:<sha256(token)>`, 30 days from the last open (S3 3.6; from the tick until then) | The content key wrapped under a key that never leaves that browser (v692). Filed under the token's hash since S3 3.1, so a copy of the store names no token; a record filed the old way is re-filed on its next open, keeping the end it had, thirty days from its tick, and never sliding, so a copy taken before then dies on time (S3 fix). |
 | a passkey (Step 6) | nowhere | KV `pk:<sha256(credential id)>`, a year from its last use | A customer's passkey, saved on a session (his decisions of 29 Sep 2026): its public key and algorithm, the share of the unlock key the Worker hands back once the passkey's signature checks, and the roaming wrap once a device whose passkey gives a secret has made one. Listed with the account's devices through its `dev:` pointer; Log out keeps it; Remove, Sign out everywhere, Sign out other devices and his own Sign out end it with its devices' wraps. Nothing here opens an account: the share is half of the key. |
 | a device's passkey wrap (Step 6) | nowhere | KV `pkd:<credential hash>:<sha256(device token)>`, a year from its last use | The content key wrapped under the share and 32 bytes that never leave that browser (`salt-stmt-passkey`), for a passkey whose store gives no secret (NordPass). A new device signs in by password once, after Open with a passkey answers `once`, and files its own. |
@@ -565,6 +566,8 @@ signed in (or Salt Admin, for a customer at his counter) hands the sign-in acros
 - The same two limits as the link: a bearer credential inside its fifteen minutes, and one use best effort on KV.
 
 ### This device (S9 9.9, his D2)
+
+Its first row is **Theme** (27 Dec 2026), what is set to now, opening the sheet that asked for it: `docs/DESIGN.md`, "The theme each person chooses".
 
 Drawn by `drawDev` into Account's This device (its rows into the one list `#devRows` after the settings, Sign out last; `#devSlot` holds the line under the group; 17 Nov 2026, Fable's review), once signed in and never on his read-only view; its
 Turn off (`drawDevice`) also sends `POST /push/unsubscribe {endpoint}`, which drops that phone's own record. Its
@@ -3806,7 +3809,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `shop.sizes` | Settings > Pricing, Printed sizes | Opens the Printed sizes form in the forms' sheet. Sends nothing itself. |
 | `shop.reminders` | Settings > Pricing, Desk reminders | Opens the Desk reminders form in the forms' sheet. Sends nothing itself. |
 | `part.shop.practice` | Settings' list, Practice | Shows the two practice accounts. |
-| `part.shop.device` | Settings' list, This device | Shows this device's Look, Night or Tide for Salt Admin, reading nothing. |
+| `part.shop.device` | Settings' list, This device | Shows this device's unlock and its notifications, reading nothing. |
+| `shop.theme` | Settings' list, Theme (27 Dec 2026) | Opens the theme's sheet over the list, on what is set now: four colours, Light, Dark or System, and Done, which keeps it on this device and at `/all/look`. The sheet's own controls are `engine/look.mjs`'s, on every surface alike. |
 | `points.add` | Collection points, New point, Add point | Adds the point typed to the list, unsaved. |
 | `points.code` | Collection points | The point code: one capital letter and one or two digits, such as A2. |
 | `points.place` | Collection points, New point, Place | Its place: words searched on OpenStreetMap as he types, a Google Maps, Waze or Apple Maps link (a short one opened on the Worker), or two figures. |

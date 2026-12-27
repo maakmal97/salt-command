@@ -120,9 +120,9 @@
   "replace": "finally{}if(!r)"
  },
  {
-  "name": "T5.2 the sheet keeps its own mood",
-  "find": "document.getElementById('phSheet').setAttribute('data-mood',document.getElementById('deskShell').getAttribute('data-mood'));",
-  "replace": ""
+  "name": "T5.2 the sheet names a mood of its own",
+  "find": "<dialog id=\"phSheet\" class=\"amb-sheet desk\"",
+  "replace": "<dialog id=\"phSheet\" class=\"amb-sheet desk\" data-mood=\"lagoon\""
  },
  {
   "name": "T5.3 a way out leaves the sheet open",

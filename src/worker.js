@@ -45,6 +45,7 @@ import { readVaultRegistrations } from "./vault-pair.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { saleMargins, readMoments } from "./margins.js";
 import PRICING_RULES from "../engine/rules.mjs";
+import LOOK_ENGINE from "../engine/look.mjs";   /* the theme chosen, GET and POST /look */
 import { reservedInputs, admitInput, withdrawInputAdmission, finishInputAdmission, admissionDecision, hasInputAdmission,
   acquireDeviceQueueLock, releaseDeviceQueueLock, claimDeviceQueueWithdrawal, finishDeviceQueueWithdrawal,
   queueWithdrawalKey, queueOwnerKey } from "./input-admission.js";
@@ -3341,7 +3342,7 @@ export default {
     if ((p === "/queue" || /^\/queue\/[^/]+\/withdraw$/.test(p) || p === "/ledger" || p.startsWith("/ledger/")
       || p === "/drafts" || p.startsWith("/drafts/")
       || p === "/book/page"   /* S5d: the Book's view is the whole ledger, cost and margin included */
-      || p === "/orders" || p.startsWith("/orders/") || p === "/stmt-users" || p === "/bulletin" || p === "/expected" || p === "/quotes" || p === "/calendar" || p === "/hush" || p === "/targets" || p === "/plan"
+      || p === "/orders" || p.startsWith("/orders/") || p === "/stmt-users" || p === "/bulletin" || p === "/expected" || p === "/quotes" || p === "/calendar" || p === "/hush" || p === "/look" || p === "/targets" || p === "/plan"
       || p.startsWith("/claims/")   /* S6: a claim against an account, read and answered like an order */
       || p === "/threads" || p.startsWith("/threads/")   /* Step 7: an account's thread, read and answered like an order's */
       || p === "/vault/addr" || p === "/vault/pair" || p === "/geo/expand"   /* F14: an exact point is more than a name, and a short link opened is his */
@@ -3502,6 +3503,12 @@ export default {
       const fault = extra ? "A hush carries only id, until and clear." : hushFault(b.id, b.clear === true ? null : until, today);
       if (fault || b.clear !== undefined && b.clear !== true) return json({ ok: false, error: fault || "clear is true or absent" }, 400);
       return json({ ok: true, hush: await hushPut(env.SALT_QUEUE, b.id, until, today, b.clear === true) });
+    }
+    /* the theme chosen for the Desk (his word of 27 Dec 2026), one record, his alone as the Desk is: engine/look.mjs reads and checks it */
+    if (p === "/look") {
+      if (!env.SALT_QUEUE) return json({ ok: false, error: "the Desk queue is required" }, 503);
+      const r = await LOOK_ENGINE.road(env.SALT_QUEUE, "look", m, () => request.json().catch(() => null), "");
+      return json(r.body, r.status);
     }
     /* Wave 1, item 4: his weekly targets, the store Salt Admin's Target writes, for the Desk's own Week */
     if (p === "/targets") {

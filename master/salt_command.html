@@ -8,7 +8,7 @@
   "mcpServerNames": []
 }
 </script>
-<html lang="en-GB" data-tod="register">
+<html lang="en-GB" data-tod="register" data-mood="slate">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,6 +16,180 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2c2d39">
 <meta name="color-scheme" content="light dark">
 <script>
+/* ==== ENGINE look: generated from engine/look.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
+/* engine/look.mjs: THE THEME A PERSON CHOOSES, ONE COPY.
+ *
+ * HIS WORD OF 27 DEC 2026: on Salt Admin, Salt Desk and Salt Counter each person is asked once for a theme colour, Lagoon, Flare, Dusk or Slate, and for Light,
+ * Dark or System; the choice stays, and is changed under Account or Settings. Three surfaces ask it, so what is kept, how it is painted, when it is asked and
+ * the sheet itself are here once: inlined into the master between markers by node tools/engine.mjs --sync, and carried into the statements site as stmt/look.js,
+ * byte for byte, by node tools/looksite.mjs --sync, each with a --check the gate runs.
+ *
+ * THE CHOICE STANDS ON <html>: data-mood is the colour, data-theme light or dark, and no data-theme is System, the device's own. Every shell and sheet takes it
+ * from there, so none names a mood of its own but the pages at rest, which stay Slate. The browser's bar takes the ground on screen.
+ *
+ * TWO COPIES. This device's, read before the first paint so nothing flashes, and the account's, so the choice follows the person to another device. settle() holds
+ * them together once a person is in: a choice this device never got through goes up, a newer one comes down, and with neither the person is asked. A read that
+ * failed never asks. Log out takes the name off the device's copy and leaves the colours, so the door keeps them.
+ *
+ * client() is one function that reads nothing outside itself, so the statements page carries it as its own source, in its head.
+ * No backslash and no backtick anywhere in this file: the statements site ships it inside its own script. */
+const LOOK_ENGINE=(function(){
+function client(){
+  var MOODS=['lagoon','flare','dusk','slate'], MODES=['light','dark','system'];
+  var WORD={lagoon:'Lagoon',flare:'Flare',dusk:'Dusk',slate:'Slate',light:'Light',dark:'Dark',system:'System'};
+  /* a choice as it is kept, or null for anything else */
+  function lookOf(v){
+    if(!v||typeof v!=='object'||MOODS.indexOf(v.mood)<0||MODES.indexOf(v.mode)<0) return null;
+    return {mood:v.mood, mode:v.mode, at:typeof v.at==='string'?v.at:''};
+  }
+  /* this device's copy: whose it is, and whether it still has to go up. A private window throws on the first touch of its storage, so store is a function */
+  function kept(store,key){
+    try{
+      var v=JSON.parse(store().getItem(key)||'null'), l=lookOf(v);
+      if(!l) return null;
+      l.who=typeof v.who==='string'?v.who:null; l.due=v.due===true;
+      return l;
+    }catch(e){ return null; }
+  }
+  function keep(store,key,l){ try{ store().setItem(key,JSON.stringify(l)); return true; }catch(e){ return false; } }
+  /* what a device's copy and the account's say to do. The moments are the server's own, so they are compared as they stand */
+  function turn(mine,theirs,who){
+    var same=!!mine&&mine.who===who;
+    if(same&&mine.due) return 'send';
+    if(theirs) return same&&!(theirs.at>mine.at)?'rest':'take';
+    return same?'send':'ask';
+  }
+  /* the page as it was served, so a choice tried and not kept goes back to it; on, whether a choice stands on it now */
+  var served=null, on=false;
+  function bars(doc){ return [].slice.call(doc.querySelectorAll('meta[name="theme-color"]')); }
+  function barDraw(doc){
+    var c='';
+    try{ c=doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--amb-base').trim(); }catch(e){}
+    if(c) bars(doc).forEach(function(m){ m.setAttribute('content',c); });
+  }
+  function put(h,name,v){ if(v==null) h.removeAttribute(name); else if(h.getAttribute(name)!==v) h.setAttribute(name,v); }
+  function paint(doc,l){
+    var h=doc.documentElement, v=lookOf(l);
+    if(!served) served={mood:h.getAttribute('data-mood'), theme:h.getAttribute('data-theme'), bars:bars(doc).map(function(m){ return m.getAttribute('content'); })};
+    on=!!v;
+    if(!v){
+      put(h,'data-mood',served.mood); put(h,'data-theme',served.theme);
+      bars(doc).forEach(function(m,i){ if(served.bars[i]!=null) m.setAttribute('content',served.bars[i]); });
+      return;
+    }
+    put(h,'data-mood',v.mood); put(h,'data-theme',v.mode==='system'?null:v.mode);
+    barDraw(doc);
+  }
+  /* before the first paint: this device's copy, and the bar again when the device itself turns light or dark */
+  function start(doc,store,key){
+    var l=kept(store,key);
+    me.key=key;
+    if(l) paint(doc,l);
+    try{
+      var mq=doc.defaultView.matchMedia('(prefers-color-scheme: dark)'), again=function(){ if(on) barDraw(doc); };
+      if(mq.addEventListener) mq.addEventListener('change',again); else if(mq.addListener) mq.addListener(again);
+      doc.addEventListener('DOMContentLoaded',again);   /* a head whose stylesheet comes after this has no ground to read yet */
+    }catch(e){}
+  }
+  /* the sheet: Ambient's four tiles, Light, Dark or System under them, and Done. w is the surface's words, glyph its icons as markup */
+  function sheet(doc,w,glyph,now){
+    var d=doc.createElement('dialog');
+    d.id='themeSheet'; d.className='amb-sheet'; d.tabIndex=-1;
+    d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','themeT');
+    d.innerHTML='<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="themeT">'+w.title+'</h2><button type="button" class="amb-circle" id="themeX" data-act="theme.close" aria-label="'+w.close+'">'+glyph('close','')+'</button></div>'
+      +'<div class="amb-sheet__body"><p>'+w.lead+'</p><fieldset class="amb-looks"><legend class="amb-field__label">'+w.mood+'</legend>'
+      +MOODS.map(function(k){ return '<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="themeMood" value="'+k+'" data-act="theme.mood.'+k+'"'+(k===now.mood?' checked':'')+'><span class="amb-look__face amb-mesh" data-mood="'+k+'">'
+        +w[k]+glyph('check','amb-icon--sm')+'</span></label>'; }).join('')
+      +'</fieldset><div class="amb-field"><span class="amb-field__label" id="themeModeL">'+w.modes+'</span><div class="amb-segment" id="themeMode" role="group" aria-labelledby="themeModeL">'
+      +MODES.map(function(k){ return '<button type="button" class="amb-segment__opt" value="'+k+'" data-act="theme.mode.'+k+'" aria-pressed="'+(k===now.mode)+'">'+w[k]+'</button>'; }).join('')
+      +'</div><p class="amb-field__hint">'+w.hint+'</p></div></div>'
+      +'<div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--block" id="themeGo" data-act="theme.done">'+w.done+'</button></div>';
+    return d;
+  }
+  /* ONE CONTROLLER A SURFACE. o: doc, store and key (this device's copy); words(), glyph; read() and send(look), each a promise of the server's answer or of
+     null; show(sheet, shut) and hide(sheet, opener); and drawn(), told whenever the choice on screen is another */
+  function begin(o){
+    var who='', box=null, back=null, want=false, turnN=0, loose=null;
+    /* a window that can keep nothing wears the choice until it is closed, and still sends it */
+    var mine=function(){ return kept(o.store,o.key)||loose; }, hold=function(l){ loose=keep(o.store,o.key,l)?null:l; }, drawn=function(){ if(o.drawn) o.drawn(); };
+    /* what stands now: the kept choice, or the page as it was served */
+    function now(){ var h=o.doc.documentElement; return mine()||{mood:h.getAttribute('data-mood')||'lagoon', mode:'system'}; }
+    function say(){ var n=now(), w=o.words(); return w[n.mood]+', '+w[n.mode]; }
+    async function up(){
+      var l=mine();
+      if(!l||!l.due) return;
+      var a=null; try{ a=await o.send({mood:l.mood, mode:l.mode}); }catch(e){ a=null; }
+      var s=a&&a.ok?lookOf(a.look):null, n=mine();
+      /* another tap since keeps its own turn to go up; one this device no longer holds is left alone */
+      if(s&&n&&n.due&&n.who===l.who&&n.mood===l.mood&&n.mode===l.mode) hold({mood:s.mood, mode:s.mode, at:s.at, who:n.who, due:false});
+    }
+    function shut(){
+      var d=box, f=back;
+      if(!d) return;
+      box=null; back=null;
+      paint(o.doc,mine());   /* what was only tried goes back; a choice just kept is what is kept */
+      drawn(); o.hide(d,f);
+    }
+    function open(opener){
+      if(box) return;
+      want=false;
+      var n=now(), pick={mood:n.mood, mode:n.mode}, d=sheet(o.doc,o.words(),o.glyph,n);
+      box=d; back=opener||null;
+      var tried=function(){ paint(o.doc,pick); drawn(); };
+      d.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.name==='themeMood'&&t.checked){ pick.mood=t.value; tried(); } });
+      d.addEventListener('amb:change',function(ev){ var v=ev.detail&&ev.detail.value; if(MODES.indexOf(v)>=0){ pick.mode=v; tried(); } });
+      d.querySelector('#themeX').addEventListener('click',shut);
+      d.querySelector('#themeGo').addEventListener('click',function(){
+        hold({mood:pick.mood, mode:pick.mode, at:'', who:who, due:true});
+        shut(); up();
+      });
+      d.addEventListener('close',function(){ if(box===d) shut(); });   /* closed by anything else, it is shut all the same */
+      o.show(d,shut);
+    }
+    /* THE ASK WAITS ITS TURN: over a page with no other sheet up, and never on a browser that cannot hold one open. A sheet that shuts asks again */
+    function ask(){
+      if(!want||box) return;
+      if(typeof o.doc.createElement('dialog').showModal!=='function'||o.doc.querySelector('dialog[open]')||o.may&&!o.may()) return;
+      open(null);
+    }
+    o.doc.addEventListener('close',function(){ setTimeout(ask,0); },true);
+    /* once a person is in: u is who the page says they are, and an answer that names one is believed over it */
+    async function settle(u){
+      var t=++turnN, l=mine(), a=null;
+      who=typeof u==='string'?u:l&&l.who||'';
+      try{ a=await o.read(); }catch(e){ a=null; }
+      if(t!==turnN||!a||!a.ok||!('look' in a)) return;
+      if(typeof a.who==='string') who=a.who;
+      var theirs=lookOf(a.look), to=turn(mine(),theirs,who);
+      if(to==='send'){ l=mine(); l.due=true; hold(l); await up(); }
+      else if(to==='take'){ theirs.who=who; theirs.due=false; hold(theirs); if(!box){ paint(o.doc,theirs); drawn(); } }
+      else if(to==='ask'){ want=true; ask(); }
+    }
+    /* Log out: the sheet goes with the account, the colours stay and no longer say whose they were */
+    function leave(){ turnN++; want=false; shut(); who=''; var l=mine(); if(l){ l.who=null; l.due=false; hold(l); } }
+    return {settle:settle, open:open, shut:shut, leave:leave, say:say, isOpen:function(){ return !!box; }};
+  }
+  var me={key:'', MOODS:MOODS, MODES:MODES, WORD:WORD, lookOf:lookOf, kept:kept, keep:keep, turn:turn, paint:paint, start:start, sheet:sheet, begin:begin};
+  return me;
+}
+var C=client();
+/* THE ACCOUNT'S COPY, one small record in the surface's own store: {mood, mode, at}, the moment the server's. read() is the request's body as JSON. The answer
+   names whose it is, so a page that does not know who opened it can tell one person's copy on the device from another's */
+async function road(kv,key,method,read,who){
+  var no=function(status,error){ return {status:status, body:{ok:false, error:error}}; };
+  if(method!=='GET'&&method!=='POST') return no(405,'method not allowed');
+  try{
+    if(method==='GET') return {status:200, body:{ok:true, look:C.lookOf(await kv.get(key,'json')), who:who||''}};
+    var b=await read();
+    if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(function(k){ return k!=='mood'&&k!=='mode'; })||!C.lookOf(b)) return no(400,'A theme is Lagoon, Flare, Dusk or Slate, and Light, Dark or System.');
+    var l={mood:b.mood, mode:b.mode, at:new Date().toISOString()};
+    await kv.put(key,JSON.stringify(l));
+    return {status:200, body:{ok:true, look:l, who:who||''}};
+  }catch(e){ return no(503,'The theme could not be kept just now.'); }
+}
+return Object.assign(C,{client:client, road:road});
+})();
+/* ==== END ENGINE look ==== */
 /* ==== ENGINE device: generated from engine/device.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/device.mjs: WHICH DEVICE, WHICH BROWSER, AND THE WAY TO NOTIFICATIONS, TO AN INSTALL AND TO SHARING A LOCATION THERE, ONE COPY.
  *
@@ -206,9 +380,11 @@ function haversineKm(a,b){var r=function(x){return x*Math.PI/180;},dLa=r(b.lat-a
 return {haversineKm:haversineKm};
 })();
 /* ==== END ENGINE geo ==== */
-/* The shell is Ambient's. The Desk follows the device, light or dark, as Salt Admin does; the browser
-   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.
-   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */
+/* The shell is Ambient's. The theme is his (27 Dec 2026): a colour of Ambient's four on <html>, and light, dark or the device's own, chosen on the theme sheet and
+   kept on this device (salt-desk-theme) and in the cloud (/look). It is put on here, before anything is drawn. Until one is chosen the Desk stands on Slate and
+   follows the device, the browser's bar taking Slate's base for each mode from the two theme-color metas, as the manifest takes its light one.
+   Night and Tide, their head script, the salt-look store and their choice sheet stay retired. */
+LOOK_ENGINE.start(document,()=>localStorage,'salt-desk-theme');
 </script>
 <title>Salt Desk</title>
 <link rel="icon" type="image/png" sizes="128x128" href="/icon-tab.png">
@@ -235,7 +411,7 @@ return {haversineKm:haversineKm};
   #pbSheet td.l{text-align:left;padding-left:0;font-family:Georgia,serif;color:#f2f4f5;}
 }
 /* ==== DESIGN ambient tokens: generated from design/ambient/app.css (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */
-/* Ambient tokens 0.7.83. GENERATED by scripts/build-tokens.mjs from src/palette.mjs and src/scale.css:
+/* Ambient tokens 0.7.88. GENERATED by scripts/build-tokens.mjs from src/palette.mjs and src/scale.css:
    change those and run npm run build, never this file. A consumer carries it whole, byte for byte. */
 :root {
   /* Geometry. One number each; a component never restates one. */
@@ -447,7 +623,7 @@ return {haversineKm:haversineKm};
   --amb-l-ink-2: #513c38;
   --amb-l-ink-3: #735d58;
   --amb-l-line-field: #917a75;
-  --amb-l-accent: #ae0081;
+  --amb-l-accent: #923296;
   --amb-l-pill: #360904;
   --amb-l-on-pill: #ffffff;
   --amb-l-glass-capsule: rgba(255, 255, 255, 0.82);
@@ -486,7 +662,7 @@ return {haversineKm:haversineKm};
   --amb-d-ink-2: #edd4ce;
   --amb-d-ink-3: #c4aca6;
   --amb-d-line-field: #a38c86;
-  --amb-d-accent: #ff8ad2;
+  --amb-d-accent: #f08df4;
   --amb-d-pill: #ffffff;
   --amb-d-on-pill: #48211a;
   --amb-d-glass-capsule: rgba(61, 23, 17, 0.84);
@@ -922,7 +1098,7 @@ return {haversineKm:haversineKm};
     --amb-l-ink-2: color-mix(in srgb, #364b55, #513c38 var(--amb-turn, 0%));
     --amb-l-ink-3: color-mix(in srgb, #516771, #735d58 var(--amb-turn, 0%));
     --amb-l-line-field: color-mix(in srgb, #6e848e, #917a75 var(--amb-turn, 0%));
-    --amb-l-accent: color-mix(in srgb, #006b8a, #ae0081 var(--amb-turn, 0%));
+    --amb-l-accent: color-mix(in srgb, #006b8a, #923296 var(--amb-turn, 0%));
     --amb-l-pill: color-mix(in srgb, #082556, #360904 var(--amb-turn, 0%));
     --amb-l-on-pill: #ffffff;
     --amb-l-glass-capsule: rgba(255, 255, 255, 0.86);
@@ -961,7 +1137,7 @@ return {haversineKm:haversineKm};
     --amb-d-ink-2: color-mix(in srgb, #c7e0eb, #edd4ce var(--amb-turn, 0%));
     --amb-d-ink-3: color-mix(in srgb, #9fb7c2, #c4aca6 var(--amb-turn, 0%));
     --amb-d-line-field: color-mix(in srgb, #7f96a0, #a38c86 var(--amb-turn, 0%));
-    --amb-d-accent: color-mix(in oklab, #40c1ee, #ff8ad2 var(--amb-turn, 0%));
+    --amb-d-accent: color-mix(in oklab, #40c1ee, #f08df4 var(--amb-turn, 0%));
     --amb-d-pill: #ffffff;
     --amb-d-on-pill: color-mix(in srgb, #1b2d4d, #48211a var(--amb-turn, 0%));
     --amb-d-glass-capsule: color-mix(in srgb, color-mix(in srgb, #122442, #3d1711 var(--amb-turn, 0%)) 85%, transparent);
@@ -1006,7 +1182,7 @@ return {haversineKm:haversineKm};
     --amb-l-ink-2: color-mix(in srgb, #513c38, #434557 var(--amb-turn, 0%));
     --amb-l-ink-3: color-mix(in srgb, #735d58, #5f6275 var(--amb-turn, 0%));
     --amb-l-line-field: color-mix(in srgb, #917a75, #7c7f92 var(--amb-turn, 0%));
-    --amb-l-accent: color-mix(in srgb, #ae0081, #7f3ace var(--amb-turn, 0%));
+    --amb-l-accent: color-mix(in srgb, #923296, #7f3ace var(--amb-turn, 0%));
     --amb-l-pill: color-mix(in srgb, #360904, #190733 var(--amb-turn, 0%));
     --amb-l-on-pill: #ffffff;
     --amb-l-glass-capsule: rgba(255, 255, 255, 0.86);
@@ -1045,7 +1221,7 @@ return {haversineKm:haversineKm};
     --amb-d-ink-2: color-mix(in srgb, #edd4ce, #d5d9ef var(--amb-turn, 0%));
     --amb-d-ink-3: color-mix(in srgb, #c4aca6, #adb1c6 var(--amb-turn, 0%));
     --amb-d-line-field: color-mix(in srgb, #a38c86, #8d90a3 var(--amb-turn, 0%));
-    --amb-d-accent: color-mix(in oklab, #ff8ad2, #c3a1ff var(--amb-turn, 0%));
+    --amb-d-accent: color-mix(in oklab, #f08df4, #c3a1ff var(--amb-turn, 0%));
     --amb-d-pill: #ffffff;
     --amb-d-on-pill: color-mix(in srgb, #48211a, #312649 var(--amb-turn, 0%));
     --amb-d-glass-capsule: color-mix(in srgb, color-mix(in srgb, #3d1711, #281d3f var(--amb-turn, 0%)) 85%, transparent);
@@ -2723,6 +2899,13 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--even th.is-num { width: 7rem; }
 .amb-table--even th.is-day { width: 7.5rem; }
 .amb-table--even td.is-day { white-space: nowrap; }
+/* 0.7.87: a column of words may take a share of its table, 20 to 60 in the hundred, on its head; the rest share what is left. On a slide, whose
+   face is one width, the columns then stand where they are put whatever the words, and the builder can tell how tall the table is */
+.amb-table--even > thead > tr > th.amb-col-20 { width: 20%; }
+.amb-table--even > thead > tr > th.amb-col-30 { width: 30%; }
+.amb-table--even > thead > tr > th.amb-col-40 { width: 40%; }
+.amb-table--even > thead > tr > th.amb-col-50 { width: 50%; }
+.amb-table--even > thead > tr > th.amb-col-60 { width: 60%; }
 /* 0.7.49: a figure or a day after a figure keeps its own 7rem or 7.5rem, and its column adds the 16px that stands it off the figure before (G22):
    7rem was its whole column, so the 16px left 96px, and "RM 123,456.00" (98px) broke in two (Salt Admin's associates, Introduced after Sold). Now
    every figure has 7rem, which holds "RM 999,999.00" on one line. Where the table stacks its heads take no width, as before */
@@ -2751,7 +2934,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
    plain words in a heading or a brief line */
 @container amb (max-width: 719px) {
   /* a stacked even table has no columns to keep equal: its heads (clipped, or a key) take no fixed width, and its lines are labelled lines */
-  .amb-table--stack.amb-table--even th:is(.is-num, .is-day), .amb-table--stack.amb-table--even th { width: auto; }
+  .amb-table--stack.amb-table--even th:is(.is-num, .is-day), .amb-table--stack.amb-table--even th, .amb-table--stack.amb-table--even > thead > tr > th[class*="amb-col-"] { width: auto; }
   .amb-table--brief :is(tbody, tfoot) > tr:not(.amb-table__group, .amb-table__none) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; padding: var(--amb-space-3) 0; }
   .amb-table--brief tr > th[scope="row"] { order: 0; flex: 1 1 0; min-width: 0; padding: 0 var(--amb-space-3) 0 0; font-size: var(--amb-text-callout); font-weight: 500; }
   .amb-table--brief tr > td.amb-table__lead { order: 1; display: block; text-align: right; font-size: var(--amb-text-subhead); font-weight: 600; white-space: nowrap; }
@@ -2927,7 +3110,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
 /* ---- 0.7.43: column groups in a wide statement (G23; his answer of 24 Nov 2026, "Yes, extend A3", for Salt Desk's Financials). A wide table of
    figures may keep its columns in groups (months, quarters, halves, then the year). A first head row names them over their columns: an
-   empty corner, then one <th scope="colgroup" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
+   empty corner, then one <th scope="col" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
    and the foot, carries data-amb-group-start, and every cell of a group data-amb-group="its name". A group starts under a 1px rule in
    --amb-line-field at its left, with 12px of room after it, and its name stands at its start in the head's own type. The app chooses which
    group shows (it sets hidden on every cell of a group it stands down and on its head), so the rule is drawn at each start after the first
@@ -2935,9 +3118,9 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    stand down. Both head rows are pinned, the second under the first (the first has one set height), and the corner stands over both. A
    statement's group row (G19) keeps its name at the pinned column's edge as the frame scrolls sideways ---- */
 .amb-table--wide { --amb-group-h: calc(1.5 * var(--amb-text-caption) + 2 * var(--amb-space-2)); }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > td { top: 0; }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) + tr > th { top: var(--amb-group-h); }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) > td { top: 0; }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) + tr > th { top: var(--amb-group-h); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start] { padding-left: var(--amb-space-3); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > :has(+ [data-amb-group-start]) { padding-right: var(--amb-space-3); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start]:not([hidden]) ~ [data-amb-group-start]:not([hidden]) { border-left: 1px solid var(--amb-line-field); }
@@ -3040,14 +3223,55 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-prose > ul, .amb-prose > ol { padding-left: 1.3em; }
 .amb-prose li + li { margin-top: .35em; }
 .amb-prose strong { font-weight: 700; }
+/* 0.7.86: a link inside a sentence. Its tap is 44px high by padding that moves no line (12px above and under its words, as a link in a
+   thread), so in a paragraph the taps of two links on lines that follow each other overlap and the later one takes the shared strip */
+.amb-link { position: relative; z-index: 1; padding-block: 13px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (hover: hover) { .amb-link:hover { text-decoration-thickness: 2px; } }
+/* the ring stands on the words, not on the tap */
+.amb-link:focus-visible { outline-offset: -8px; }
+/* 0.7.86: a footnote's call, a small figure over the line whose tap is 44px each way by padding and takes no room in the sentence (in the line's own text, so it never falls on the next line alone); on a sheet of paper it
+   is a plain <sup>, since nothing there is pressed. Its notes stand last in the document, numbered by the list, each with a way back */
+/* over a link's tap on the next line, being the smaller of the two */
+.amb-call { position: relative; z-index: 2; top: -.4em; margin-inline: -18px; padding: 15px 19px; font-size: var(--amb-text-caption); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-accent); text-decoration: none; }
+sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: inherit; }
+.amb-call:focus-visible { outline-offset: -10px; }
+.amb-notes { display: grid; gap: var(--amb-space-2); max-width: calc(70ch + 2 * var(--amb-space-4)); margin: 0; padding: var(--amb-space-4) var(--amb-space-4) 0; border-top: 1px solid var(--amb-line); list-style: none; counter-reset: amb-note; font-size: var(--amb-text-footnote); line-height: 1.5; color: var(--amb-ink-2); }
+.amb-sec + .amb-notes { margin-top: var(--amb-space-6); }
+.amb-notes > li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: start; counter-increment: amb-note; border-radius: var(--amb-radius-sm); scroll-margin-block: 25dvh; }
+.amb-notes > li::before { content: counter(amb-note); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
+.amb-notes > li:target { outline: 2px solid var(--amb-accent); outline-offset: 6px; }
+.amb-notes__back { display: grid; place-items: center; width: 44px; height: 44px; margin: calc((1lh - 44px) / 2) 0; color: var(--amb-accent); }
+.amb-notes__back > .amb-icon { transform: rotate(90deg); }
+.amb-call:target { outline: 2px solid var(--amb-accent); outline-offset: -10px; border-radius: 50%; }
+/* 0.7.86: somebody's own words, large, with who said them and when under them */
+.amb-quote { max-width: 40rem; margin: 0; padding-block: var(--amb-space-2); }
+.amb-quote__words { margin: 0; font-size: var(--amb-text-title2); font-weight: 500; line-height: 1.35; letter-spacing: -.01em; quotes: "\201c" "\201d"; text-wrap: pretty; }
+.amb-quote__words::before { content: open-quote; margin-left: -.45em; }
+.amb-quote__words::after { content: close-quote; }
+.amb-quote__who { margin-top: var(--amb-space-2); font-size: var(--amb-text-footnote); line-height: 1.4; color: var(--amb-ink-2); }
+/* 0.7.86: a picture and its caption. The picture keeps its room before it loads by its own width and height, and is never cut or stretched */
+.amb-figure { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--amb-space-2); max-width: 45rem; margin: 0; }
+.amb-figure__img { display: block; max-width: 100%; height: auto; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); }
+.amb-figure__caption { max-width: 60ch; font-size: var(--amb-text-footnote); line-height: 1.45; color: var(--amb-ink-2); }
+.amb-figure__caption > b { font-weight: 600; color: var(--amb-ink); }
 /* evidence: how far a claim can be trusted, as one of four words, each with a mark of its own
    shape: verified is filled, an estimate half filled, an assumption hollow, unverified broken */
 .amb-claim { display: inline-flex; align-items: center; gap: 6px; font-size: var(--amb-text-caption); font-weight: 700; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; white-space: nowrap; color: var(--amb-ink-2); }
 .amb-claim::before { content: ""; flex: none; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+/* 0.7.86: how sure an Estimate or an Assumption is, one of five levels after its word, and the mark filled as far. The words say it; the mark
+   repeats it, a slice a quarter at a time */
+.amb-claim__level { align-self: baseline; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.amb-claim:has(> .amb-claim__level) { flex-wrap: wrap; gap: 0 6px; white-space: normal; }
+.amb-claim:has(> .amb-claim__level)::before { width: 14px; height: 14px; }
 .amb-claim--verified { color: var(--amb-pos); }
 .amb-claim--verified::before { background: currentColor; }
 .amb-claim--estimate::before { background: linear-gradient(to right, currentColor 50%, transparent 50%); }
 .amb-claim--assumption::before { background: none; }
+.amb-claim--0::before { background: none; }
+.amb-claim--25::before { background: conic-gradient(currentColor 25%, transparent 0); }
+.amb-claim--50::before { background: conic-gradient(currentColor 50%, transparent 0); }
+.amb-claim--75::before { background: conic-gradient(currentColor 75%, transparent 0); }
+.amb-claim--100::before { background: currentColor; }
 .amb-claim--unverified { color: var(--amb-warn); }
 .amb-claim--unverified::before { border-style: dotted; }
 /* a source, in one format, and the one line under a figure that says what it rests on */
@@ -3074,6 +3298,15 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    (the strongest mark in light and in dark), what is to come is hollow; each says so in a word as
    well. Dated, the same list is a timeline. */
 .amb-steps { margin: 0; padding: 0; list-style: none; counter-reset: amb-step; }
+/* 0.7.84: a list that carries on from one before it (the later steps in a fold) starts where that one stopped, by the list's own start */
+.amb-steps[start="2"] { counter-reset: amb-step 1; }
+.amb-steps[start="3"] { counter-reset: amb-step 2; }
+.amb-steps[start="4"] { counter-reset: amb-step 3; }
+.amb-steps[start="5"] { counter-reset: amb-step 4; }
+.amb-steps[start="6"] { counter-reset: amb-step 5; }
+.amb-steps[start="7"] { counter-reset: amb-step 6; }
+.amb-steps[start="8"] { counter-reset: amb-step 7; }
+.amb-steps[start="9"] { counter-reset: amb-step 8; }
 .amb-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 36rem) auto; justify-content: start; gap: 2px var(--amb-space-3); align-items: start; padding-bottom: var(--amb-space-5); counter-increment: amb-step; }
 .amb-step:last-child { padding-bottom: 0; }
 .amb-step > * { grid-column: 2; }
@@ -3169,14 +3402,22 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line-field); }
 /* an axis that does not start at zero has no foot to stand on: its last line is one more of the scale */
 .amb-chart__plot--raised > .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line); }
+/* 0.7.85: bars either side of zero. The scale's own 0 is the line they stand on; its foot is one more line of the scale */
+.amb-chart__plot--signed > .amb-chart__scale > li.amb-chart__zero::after { border-top-color: var(--amb-line-field); }
+.amb-chart__plot--signed > .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line); }
 .amb-chart__marks { grid-area: 1 / 2; display: block; width: 100%; height: var(--amb-chart-h); margin-top: .5em; overflow: visible; }
 .amb-chart__marks rect { fill: currentColor; }
+/* 0.7.85: bars that stack: a hair of the ground stands between two pieces, as in a share bar, so they part without leaning on their colours */
+.amb-chart__plot--stacked rect { stroke: var(--amb-base); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.amb-pane .amb-chart__plot--stacked rect { stroke: var(--amb-surface); }
 /* a line keeps its weight whatever the plot's shape, and each series its own make of line, so a
    line is told by more than its colour: whole, broken, dotted, a dash and a dot */
 .amb-chart__marks polyline { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .amb-chart__marks polyline.amb-series-2 { stroke-dasharray: 7 6; }
 .amb-chart__marks polyline.amb-series-3 { stroke-dasharray: 1 6; }
 .amb-chart__marks polyline.amb-series-4 { stroke-dasharray: 12 6 1 6; }
+/* 0.7.85: a figure alone between two gaps, a dot the size of a mark: its point written twice, so the round ends of the line draw it */
+.amb-chart__marks polyline.amb-chart__dot { stroke-width: 9; stroke-dasharray: none; }
 .amb-chart__axis { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; }
 .amb-chart__axis > li { overflow: hidden; white-space: nowrap; }
 /* 0.7.39, the owner's word of 25 Nov 2026: a bar's value beside it, a bar out of focus, a target line across the bars.
@@ -3291,6 +3532,10 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 }
 
 /* ---- Decks: a slide is a 16:9 face that scales with its frame ---- */
+/* 0.7.84: the width a scale is worked out from (a slide's face, a map's marks, a diagram's words), read first as a length of its own. The
+   newest WebKit (read in WebKitGTK 2.52) reads a container's unit wrongly inside atan2(): the slide kept its 960px in a wider frame, a
+   bare strip beside it. Registered as a length it is worked out before atan2() reads it, in every engine */
+@property --amb-cq { syntax: "<length>"; inherits: false; initial-value: 960px; }
 /* The face is drawn at 960 by 540. From a frame 960px wide it takes a zoom that CSS works out
    from the frame's own width, so everything on it (its type, tiles, a chart, a table) scales as
    one and no script sets a size. Zoom lays the face out again, where a transform would not: a
@@ -3303,6 +3548,14 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-slide__face { container: amb / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--amb-space-4); min-height: 56.25cqi; padding: var(--amb-space-5) var(--amb-space-4) var(--amb-space-4); color: var(--amb-ink); }
 :where(.amb-slide__face > *), :where(.amb-slide__body > *) { min-width: 0; }
 .amb-slide__head { display: grid; gap: var(--amb-space-1); }
+/* 0.7.87: what the speaker says over a slide, under it and as wide, shut until it is asked for (N opens and shuts them all), so a deck on a
+   wall shows its slides alone; never printed. It stands on the page's ground, closer to its own slide than to the next */
+.amb-said { width: min(100%, 1280px, max(20rem, calc((100dvh - 2 * var(--amb-space-6)) * 16 / 9))); margin-top: calc(-1 * var(--amb-space-5) + var(--amb-space-1)); }
+.amb-said > summary { display: inline-flex; align-items: center; gap: var(--amb-space-2); min-height: var(--amb-tap); padding-inline: var(--amb-space-1); font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); cursor: pointer; list-style: none; touch-action: manipulation; }
+.amb-said > summary::-webkit-details-marker { display: none; }
+.amb-said > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 4px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-said[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+.amb-said > p { max-width: 62ch; margin: 0 0 .7em; padding-inline: var(--amb-space-1); font-size: var(--amb-text-body); line-height: 1.55; }
 /* 0.7.51, every slide on its mood. A slide's face is the mood's wash: the mesh's three stops again,
    in the wash's own colours (--amb-wash-*, solved so that every ink, state, line, series and kind
    measured on the surface holds on them and on every blend of them with the surface), over the
@@ -3347,6 +3600,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-slide__title { max-width: 36ch; margin: 0; font-size: var(--amb-text-title2); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 /* the body holds one part, or two: in the middle of the room the face leaves it */
 .amb-slide__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--amb-space-4); }
+.amb-slide .amb-figure__img { width: auto; max-height: 300px; }
 .amb-slide__body > .amb-tiles, .amb-slide__body > .amb-prose, .amb-slide__body > .amb-stack { padding-inline: 0; }
 .amb-slide__body > .amb-list { max-width: none; margin-inline: 0; }
 .amb-slide .amb-chart__plot { --amb-chart-h: 150px; }
@@ -3379,7 +3633,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 }
 @supports (zoom: tan(atan2(1px, 1px))) {
   @container amb-slide (min-width: 960px) {
-    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); zoom: tan(atan2(100cqi, 960px)); }
+    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); --amb-cq: 100cqi; zoom: tan(atan2(var(--amb-cq, 100cqi), 960px)); }
     .amb-slide__face:has(> .amb-slide__body)::before { margin: calc(-1 * var(--amb-space-7)) calc(-1 * var(--amb-space-8)) 0; }
     .amb-slide__title { max-width: none; font-size: var(--amb-text-title1); }
     .amb-slide--cover > .amb-slide__face { padding-bottom: var(--amb-space-8); }
@@ -3458,6 +3712,11 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   .amb-slide .amb-chart__figures:not([open]) { display: none; }
   /* a list is not cut from the sentence that leads to it, nor a line left alone */
   .amb-prose { orphans: 3; widows: 3; }
+  /* on paper a link says its address, a note's way back goes, and a note, a quotation and a picture are each kept whole */
+  .amb-link[href^="http"]::after { content: " (" attr(href) ")"; font-size: var(--amb-text-caption); }
+  .amb-notes__back { display: none; }
+  .amb-notes > li, .amb-quote, .amb-figure { break-inside: avoid; }
+  .amb-figure__img { max-height: 160mm; width: auto; }
   .amb-prose ul, .amb-prose ol { break-inside: avoid; }
   .amb-prose p:has(+ ul), .amb-prose p:has(+ ol) { break-after: avoid; }
   .amb-sec--page { break-before: page; }
@@ -3475,7 +3734,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   /* a deck: one slide a page, each page the slide's own shape */
   .amb-deck { display: block; padding: 0; }
   .amb-slide { width: 100%; border: 0; border-radius: 0; box-shadow: none; page: amb-slide; break-inside: avoid; }
-  .amb-slide + .amb-slide { break-before: page; }
+  .amb-said { display: none; }
+  .amb-slide ~ .amb-slide { break-before: page; }
   /* A slide on a screen grows when it holds too much; a printed page cannot. So in print the face is
      as tall as its page and the space above, below and between its three parts gives way first, from
      84px in all down to 32px: a face up to 52px over still prints on its one page. Only a fuller
@@ -3737,7 +3997,9 @@ button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var
    in a gutter of its own at the bubble's end, so a line that is a link and nothing else still has a tap that opens its menu. A link's card
    is the page behind it in brief, last of what is read: a picture where it has one, its title, a line of what it is and its site, on the
    surface whatever the bubble, one tap that opens the link too. The page draws it when the app has read it; without it the link stands */
-.amb-msg__text:has(> .amb-msg__open) { position: relative; isolation: isolate; padding-inline-end: var(--amb-tap); }
+/* a tap and the bubble's own two edges tall at the least: a line of one row is 45px in an engine that lays lines on whole pixels (WebKit), and
+   the button inside its edges was 43 */
+.amb-msg__text:has(> .amb-msg__open) { position: relative; isolation: isolate; min-height: calc(var(--amb-tap) + 2px); padding-inline-end: var(--amb-tap); }
 .amb-msg__url { position: relative; z-index: 1; padding-block: 12px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .amb-msg--mine:not(.is-error) .amb-msg__url { color: inherit; }
 /* the ring stands on the words, not on the tap, which reaches the bubble's edge */
@@ -3903,6 +4165,17 @@ svg.amb-option__glyph:not(.amb-icon) { fill: currentColor; }
 .amb-options--record .amb-option:not(:has(.amb-option__input:checked)) > .amb-option__mark { visibility: hidden; }
 /* the one chosen is told by an edge and a filled mark, which are painted: keep them on paper */
 .amb-option:has(.amb-option__input:checked), .amb-option:has(.amb-option__input:checked) > .amb-option__mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* 0.7.88: the four moods to choose from: real radios again, each a tile that shows its own mood. The face carries the mood, so its mesh is
+   that mood's in the page's own mode, and its name is in the ink, the one ink a mesh holds. The tile round it is in the page's mood, so the
+   edge of the one chosen is the page's accent; a tick says it as well, so it is never told by a colour alone. */
+.amb-looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--amb-space-2); min-width: 0; max-width: 36rem; margin: 0; padding: 0; border: 0; }
+.amb-looks > legend { padding: 0 0 6px; }
+.amb-look { position: relative; display: grid; min-width: 0; min-height: 88px; padding: 4px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-surface); cursor: pointer; touch-action: manipulation; transition: border-color var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-look__face { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--amb-space-1); min-width: 0; padding: var(--amb-space-2) var(--amb-space-3); border-radius: calc(var(--amb-radius-md) - 5px); font-size: var(--amb-text-callout); font-weight: 600; line-height: 1.3; color: var(--amb-ink); }
+.amb-look__face > .amb-icon { visibility: hidden; }
+.amb-look:has(.amb-look__input:checked) { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); }
+.amb-look:has(.amb-look__input:checked) > .amb-look__face > .amb-icon { visibility: visible; }
+.amb-look:has(.amb-look__input:focus-visible) { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
 /* settings: a group of rows under a short head, one name and at most one control a row, and at
    most one line under the group. An action row is in the accent, a row that cannot be undone in
    the colour of a loss, and each says what it does in its own words. */
@@ -4003,6 +4276,8 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
+  .amb-look { border: 1px solid CanvasText; }
+  .amb-look:has(.amb-look__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* ---- Places: a map drawn in the page, the key it is read against, a path of stops, a Wi-Fi card (0.6) ---- */
@@ -4026,7 +4301,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-map__street { stroke: var(--amb-line-field); stroke-width: 2; }
 /* the route is a line of dots, so it is told from a road by its form as well as its colour */
 .amb-map__route { stroke: var(--amb-accent); stroke-width: 6; stroke-dasharray: 0.1 10; }
-.amb-map__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-map__mark { --amb-cq: 100cqi; transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, var(--amb-cq, 100cqi)))); }
 .amb-map__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
 .amb-map__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; }
 /* where you stay: the one solid mark, ringed in the land so it stands off a road under it */
@@ -4076,14 +4351,14 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-diagram__drawing { display: block; width: 100%; height: auto; }
 .amb-diagram__drawing text { dominant-baseline: central; }
 .amb-diagram__lane > rect { fill: var(--amb-well); rx: 10px; }
-.amb-diagram__lane > text { fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 12px, calc(13px * tan(atan2(320px, 100cqi)))); font-weight: 600; }
+.amb-diagram__lane > text { --amb-cq: 100cqi; fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 12px, calc(13px * tan(atan2(320px, var(--amb-cq, 100cqi))))); font-weight: 600; }
 .amb-diagram__box > rect { fill: var(--amb-surface); stroke: var(--amb-line-field); stroke-width: 1; vector-effect: non-scaling-stroke; rx: 8px; }
 .amb-diagram__name, .amb-diagram__line { text-anchor: middle; }
-.amb-diagram__name { fill: var(--amb-ink); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 13px, calc(15px * tan(atan2(320px, 100cqi)))); font-weight: 600; }
-.amb-diagram__line { fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 12px, calc(13px * tan(atan2(320px, 100cqi)))); }
+.amb-diagram__name { --amb-cq: 100cqi; fill: var(--amb-ink); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 13px, calc(15px * tan(atan2(320px, var(--amb-cq, 100cqi))))); font-weight: 600; }
+.amb-diagram__line { --amb-cq: 100cqi; fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 12px, calc(13px * tan(atan2(320px, var(--amb-cq, 100cqi))))); }
 .amb-diagram__road > polyline { fill: none; stroke: var(--amb-ink-2); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .amb-diagram__head > path { fill: var(--amb-ink-2); }
-.amb-diagram__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-diagram__mark { --amb-cq: 100cqi; transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, var(--amb-cq, 100cqi)))); }
 .amb-diagram__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
 .amb-diagram__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; }
 .amb-diagram__road--locked .amb-diagram__mark > circle { fill: var(--amb-pill); stroke: var(--amb-pill); }
@@ -4710,6 +4985,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
      of a few choices no wider than it needs, a row whose amount stays near its name */
   .amb-section { justify-content: flex-start; }
   .amb-segment { max-width: 30rem; }
+  .amb-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* filters wrap, so they take their row's width rather than wrap their words */
   .amb-segment--wrap { max-width: none; }
   /* 0.7.32: a place head's two rows run the content's width together */
@@ -5334,6 +5610,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .desk .mapperiod > label { display: grid; gap: var(--amb-space-1); width: 100%; }
   .desk .mapperiod > label > .amb-date { width: 100%; }
 }
+/* the theme's sheet comes up by itself, so it takes the focus with nothing tapped: the sheet is no control, and draws no ring round itself */
+#themeSheet:focus-visible { outline: none; }
 /* ==== END DESIGN desk kit ==== */
 /* ==== DESIGN desk today: generated from design/desk/today.css by tools/designsync.mjs. Edit the file, never this block. ==== */
 /* design/desk/today.css: THE DESK'S LAYER OVER AMBIENT, TODAY. To do is Ambient's to-dos under section headings, Noticed Ambient's fold of folds, the queue box Ambient's notices
@@ -5572,10 +5850,9 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Ambient stands up as the rail from 960px and keeps at a phone's foot below it; the screen is the one box that scrolls, under its bar: the place's
      title, then its status (Read only or Live, the time, the date, Updated and the version, Supply tight while it is) and at its end Now, Waiting and
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
-     (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
-     live. -->
-<div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.4.3">
+     (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
+<div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.5.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -6765,14 +7042,18 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
   /* the elements that narrow a table or list holding n (n itself included): lines drawn or taken away there read them again, and so does
      a table or list the app draws new; and, for a node the app has just put in the page, a table or list inside what was drawn */
-  function narrowersOf(n, list, added) {
+  function narrowersOf(n, list, added, els) {
     if (!n || n.nodeType !== 1) return;
-    [].forEach.call(document.querySelectorAll("[data-amb-narrows]"), function (el) {
+    [].forEach.call(els(), function (el) {
       if (list.indexOf(el) < 0 && (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).some(function (id) { var t = id && document.getElementById(id); return t && (t.contains(n) || (added && n.contains(t))); })) list.push(el);
     });
   }
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
-    var again = [];
+    var again = [], held = null;
+    /* the elements that narrow, found once for all this callback's records and only where one asks (0.7.84): a page of 33,000 elements
+       was searched whole for every record and every node drawn, on pages that narrow nothing too. The page stands as the records left it
+       while they are read, so one reading serves them all */
+    var els = function () { return held || (held = document.querySelectorAll("[data-amb-narrows]")); };
     for (var i = 0; i < records.length; i++) {
       var r = records[i], n = r.target;
       if (r.type === "childList") {
@@ -6782,7 +7063,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
           /* a table or list a row narrows, drawn after the row (or drawn again as a new element). Each time narrow itself puts a table or
              list back it is counted, and as many of its arrivals are passed over, so a pass never feeds itself: with a bare flag, two
              narrowers putting one target back in one pass cleared it once and narrowed again for ever (the review) */
-          if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true);
+          if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true, els);
           if (x.nodeType === 1) menusIn(x);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
@@ -6794,7 +7075,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
         var sx = n.closest ? n.closest(".amb-status") : null;
         if (sx) { fitWire(sx); fitSoon(); }
         /* lines drawn or taken away in a table or list that filters narrow (0.7.57, the review): the filters read them again */
-        narrowersOf(n, again);
+        narrowersOf(n, again, false, els);
         continue;
       }
       if (!n.closest) continue;
@@ -6831,6 +7112,20 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     }
     e.preventDefault();
     slides[Math.max(0, Math.min(slides.length - 1, at + by))].scrollIntoView({ block: "center" });
+  });
+
+  /* 0.7.87: N opens every slide's notes, or shuts them all where any is open, and the slide on show stays where it is */
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "n" && e.key !== "N") || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, [contenteditable]")) return;
+    var said = document.querySelectorAll(".amb-deck > .amb-said"), slides = document.querySelectorAll(".amb-deck > .amb-slide"), any = document.querySelector(".amb-deck > .amb-said[open]");
+    if (!said.length) return;
+    var here = null, best = Infinity;
+    for (var i = 0; i < slides.length; i++) { var r = slides[i].getBoundingClientRect(), off = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (off < best) { best = off; here = slides[i]; } }
+    var was = here ? here.getBoundingClientRect().top : 0, sc = here ? vScroller(here) : null;
+    for (var j = 0; j < said.length; j++) said[j].open = !any;
+    if (sc) jumpTo(sc, sc.scrollTop + here.getBoundingClientRect().top - was);
+    say(any ? "Notes shut" : "Notes open");
   });
 
   /* ---- a file dragged over a drop zone ---- */
@@ -16159,7 +16454,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1731","app":"v3.4.3","d":"27 Dec 2026","t":"SIGN-IN LINKS KEPT OUT OF THE LOGS","n":["<b>A one-time sign-in link now carries its secret part after a #, which a browser never sends, so no log holds it.</b>","A link already sent still opens, once and within its three days.","A link that arrives cut short now says part of it is missing, where it was a page not found."]}];
+const evolution=[{"v":"v1732","app":"v3.5.0","d":"27 Dec 2026","t":"THE THEME EACH PERSON CHOOSES","n":["<b>The next time anyone opens Salt Counter, Salt Admin or the Desk, it asks for their theme.</b> Lagoon, Flare, Dusk or Slate, and Light, Dark or System. A tap shows it at once and Done keeps it. Closed without Done, it asks again the next time.","The choice stays with the account, so another phone or computer signed in to it takes the same theme. Salt Counter, Salt Admin and the Desk each keep their own.","Change it any time: Salt Counter under Account, This device, Theme. Salt Admin under Settings, Theme. The Desk by the sun at the top, or under More on a phone.","Colour no longer follows the market. Supply tight is still said in words, and the Desk still says when it is not live."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16327,7 +16622,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 09:07 KL';
+const LAST_UPDATED='27 Dec 2026, 11:21 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -23530,13 +23825,13 @@ function ensureChart(cb){
    at a time). The values are kept against the look (data-theme) and <html>'s own style attribute (where a stub or a runtime token
    is set), and dropped when the window is resized, since a token may follow a width. The look is Ambient's light or dark
    (deskScheme, the body's hold or the device's), so it is part of the key beside <html>'s attribute. */
-/* THE MOVE TO AMBIENT, THE DESK (K11): THE CHARTS AND THE MAP DRAW IN AMBIENT'S COLOURS. The mood is set on the working
-   shell (#deskShell, data-mood), not on <html>, so the tokens are read there, and the shell's mood and style attribute join the key. */
+/* THE MOVE TO AMBIENT, THE DESK (K11): THE CHARTS AND THE MAP DRAW IN AMBIENT'S COLOURS, read off the working shell (#deskShell).
+   The theme's colour stands on <html> (data-mood), so it joins the key with light or dark, and so does the shell's style attribute. */
 let TOK=null;
 function tokenBox(){return document.getElementById('deskShell')||document.documentElement;}
 function tokenRead(name){
   const de=document.documentElement,sh=tokenBox(),key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'')
-    +'|'+(sh.getAttribute('data-mood')||'')+'|'+(sh===de?'':(sh.getAttribute('style')||''));
+    +'|'+(de.getAttribute('data-mood')||'')+'|'+(sh===de?'':(sh.getAttribute('style')||''));
   if(!TOK||TOK.key!==key)TOK={key,v:new Map()};
   let v=TOK.v.get(name);
   if(v===undefined){v='';try{v=getComputedStyle(sh).getPropertyValue(name).trim();}catch(e){}TOK.v.set(name,v);}
@@ -23544,7 +23839,7 @@ function tokenRead(name){
 }
 try{window.addEventListener('resize',()=>{TOK=null;});}catch(e){}
 /* the device turning light or dark redraws the charts and the map in the new scheme's
-   tokens, and so does the shell's mood (deskMood): a canvas or an SVG fill keeps the colour it was drawn in until the next render. */
+   tokens, and so does the theme chosen (THEME): a canvas or an SVG fill keeps the colour it was drawn in until the next render. */
 let REDRAW_T=0;
 function deskRedraw(){if(REDRAW_T)return;REDRAW_T=setTimeout(()=>{REDRAW_T=0;TOK=null;try{chartTheme();}catch(e){}try{render();}catch(e){}},0);}
 try{const mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');if(mq){if(mq.addEventListener)mq.addEventListener('change',deskRedraw);else if(mq.addListener)mq.addListener(deskRedraw);}}catch(e){}
@@ -27173,7 +27468,6 @@ function phBack(){const t=phTrail.pop(),from=phSaid;if(!t)return;phFill(t[0]);ph
 /* filled under a memo of its own, as a render is: what a builder reads walks the whole book, and with none kept Noticed took half a minute */
 function phFill(say){const at=say.indexOf(':'),f=PH[at<0?say:say.slice(0,at)];if(!f)return false;
   const held=RENDER_MEMO;if(!held)RENDER_MEMO={};let r;try{r=f(at<0?'':say.slice(at+1));}finally{RENDER_MEMO=held;}if(!r)return false;
-  document.getElementById('phSheet').setAttribute('data-mood',document.getElementById('deskShell').getAttribute('data-mood'));   /* it stands outside the shell, and wears its mood */
   document.getElementById('phSheetTitle').textContent=r.t;
   const b=document.getElementById('phSheetBody');b.innerHTML=r.h;b.scrollTop=0;stripMethod(b);dSweep(b);if(r.draw)r.draw(b);phSaid=say;return true;}
 /* open the sheet on something no row names: over the page, or over what the sheet already says */
@@ -27867,20 +28161,40 @@ function navCounts(){
   try{deskLiveDraw();}catch(e){}
   try{deskMood();}catch(e){}
 }
-/* K2, HIS ANSWERS AND A7: THE MOOD IS THE MARKET'S HEAT. Salt's heat off the snapshot the Desk already computes
-   (the engine's marketHeat off its supply step, as Salt Admin reads it from STOCK): tight is Dusk and the status says Supply tight ("the red colour is annoying. I prefer the green, blue and purple colour of
-   Ambient as base"; it was Flare, and no Salt screen sets the Flare mood now; the Counter's app icon keeps its warm mesh until he says); Lagoon
-   otherwise; Slate while the Desk cannot read live (no queue server answered, or the sign-in lapsed), never because the names are locked.
-   It reads and prices nothing. */
+/* THE MARKET'S HEAT IS SAID, NEVER PAINTED (his word of 27 Dec 2026: the colour is each person's own). Salt's heat off the snapshot the Desk already computes (the
+   engine's marketHeat off its supply step, as Salt Admin reads it from STOCK): while it is tight the status says Supply tight. It reads and prices nothing. */
 function deskHeat(){try{return SNAPSHOT_ENGINE.marketHeat(snapCtx(),'salt');}catch(e){return 'neutral';}}
 function deskMood(){
   const r=document.getElementById('deskShell');if(!r)return;
-  const live=(function(){try{return qSyncState==='server';}catch(e){return false;}})(),tight=deskHeat()==='tight';
-  const m=!live?'slate':tight?'dusk':'lagoon';
-  if(r.getAttribute('data-mood')!==m){if(window.Ambient&&window.Ambient.mood)window.Ambient.mood(m,r);else r.setAttribute('data-mood',m);try{deskRedraw();}catch(e){}}   /* review M2: what was drawn in the old mood's tokens is drawn again */
+  const tight=deskHeat()==='tight';
   r.querySelectorAll('[data-heat]').forEach(c=>{if(c.hidden===tight)c.hidden=!tight;});
   deskKick();
 }
+/* THE THEME (his word of 27 Dec 2026): Lagoon, Flare, Dusk or Slate, and Light, Dark or System, asked once where the Desk is live and changed from Theme, a
+   circle in the status row's end and a row under More on a phone. The sheet, the ask and what is kept are engine/look.mjs, one copy for the three surfaces. The
+   cloud's copy is read and written with the write key; a device with none keeps its own. */
+const lookAsk=async(b)=>{
+  if(!saltWriteKey())return b?null:{ok:true,look:null,who:''};
+  const r=await fetch('look',b?{method:'POST',headers:Object.assign({'content-type':'application/json'},qHeaders()),body:JSON.stringify(b)}:{cache:'no-store',headers:qHeaders()});
+  return r.ok?r.json():r.status===401&&!b?{ok:true,look:null,who:''}:null;
+};
+let THEME_DREW=deskScheme()+'|'+document.documentElement.getAttribute('data-mood');
+const THEME=LOOK_ENGINE.begin({doc:document,store:()=>localStorage,key:'salt-desk-theme',
+  words:()=>Object.assign({title:'Choose your theme',lead:deskPhone()?'It stays until you change it, from Theme under More.':'It stays until you change it, from Theme at the top.',mood:'Colour',modes:'Light or dark',
+    hint:'System follows this device.',done:'Done',close:'Close'},LOOK_ENGINE.WORD),
+  glyph:(id,cls)=>'<svg class="amb-icon'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#amb-'+id+'"/></svg>',
+  read:()=>lookAsk(null),send:(v)=>lookAsk(v),
+  show:(d,shut)=>{
+    d.addEventListener('cancel',e=>{e.preventDefault();shut();});
+    d.addEventListener('click',e=>{if(e.target!==d)return;e.stopPropagation();const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shut();});
+    document.body.appendChild(d);
+    try{d.showModal();}catch(e){d.setAttribute('open','');}
+    try{d.focus({preventScroll:true});}catch(e){}
+  },
+  hide:(d,from)=>{try{if(d.close)d.close();else d.removeAttribute('open');}catch(e){}d.remove();if(!from)return;
+    const b=deskPhone()?document.getElementById('deskMore'):document.querySelector('#deskEnd [data-dl="theme"]');if(b)try{b.focus({preventScroll:true});}catch(e){}},
+  /* the charts and the map are drawn again in the new colours once, when the sheet is down: the page under it follows each tap by its tokens */
+  drawn:()=>{if(THEME.isOpen())return;try{deskBar();}catch(e){}const n=deskScheme()+'|'+document.documentElement.getAttribute('data-mood');if(n!==THEME_DREW){THEME_DREW=n;deskRedraw();}}});
 const VIEW_PART={};   /* the part each view is showing; its lead until a part is chosen */
 function partOf(view){const V=VIEWS.find(v=>v.id===view);if(!V)return 'today';
   const p=VIEW_PART[view];return (p&&[V.lead].concat(V.parts).includes(p))?p:V.lead;}
@@ -27909,10 +28223,11 @@ function deskLiveDraw(){
     h+='<a class="amb-pill amb-pill--quiet dlact" href="admin" target="_blank" rel="noopener" title="Approve, on Salt Admin" aria-label="Approve, '+rows+', on Salt Admin">'+g('check')+'<span class="amb-status__word">Approve</span>'+n(rows)+'</a>';
     h+='<button type="button" class="amb-circle amb-circle--plain dlbell'+(al==='on'?' is-on':'')+'" data-amb-open="deskAlerts" data-dl="alerts" aria-label="'+(al==='on'?'Alerts on':al==='off'?'Alerts off':'Alerts')+', this device"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bell"/></svg></button>';
   }
+  h+='<button type="button" class="amb-circle amb-circle--plain" data-dl="theme" aria-label="Theme" title="Theme"><svg class="amb-icon" aria-hidden="true"><use href="#amb-sun"/></svg></button>';
   const drawn=[...end.children].filter(x=>x!==key);
   if(DESK_LIVE_H!==h||!drawn.length){DESK_LIVE_H=h;drawn.forEach(x=>x.remove());
     key.insertAdjacentHTML('beforebegin',h);
-    end.querySelectorAll('[data-dl]').forEach(b=>{const k=b.dataset.dl;if(k==='alerts')return;b.onclick=()=>switchTab('today');});}
+    end.querySelectorAll('[data-dl]').forEach(b=>{const k=b.dataset.dl;if(k==='alerts')return;b.onclick=k==='theme'?()=>THEME.open(b):()=>switchTab('today');});}
   deskBar(cloud,wait,rows,al);
 }
 /* THE PHONE'S SHELL (docs/desk-phone/plan.md, part 1). Under 960px the status row is not drawn (design/desk/phone.css): what it says is the
@@ -27940,6 +28255,7 @@ function deskBar(cloud,wait,rows,al){
     bar=document.getElementById('deskAppbar');
     document.getElementById('deskMenu').addEventListener('click',e=>{const b=e.target.closest('[data-more]'),k=b&&b.dataset.more;if(!k||k==='approve')return;
       if(k==='names'){idOpen=true;renderReveal();return;}
+      if(k==='theme'){THEME.open(b);return;}
       if(k==='wait')switchTab('today');});
   }
   const bell=document.getElementById('deskBell'),menu=document.getElementById('deskMenu'),say=(al==='on'?'Alerts on':al==='off'?'Alerts off':'Alerts')+', this device';
@@ -27949,6 +28265,7 @@ function deskBar(cloud,wait,rows,al){
   const h=(cloud?row('wait','inbox','Waiting on you, '+wait)
       +'<a class="amb-menu__item" data-more="approve" href="admin" target="_blank" rel="noopener">'+g('check')+'Approve on Salt Admin, '+rows+'</a>':'')
     +row('names','key','Names and IDs')
+    +row('theme','sun','Theme, '+THEME.say())
     +'<button type="button" class="amb-menu__item" data-more="updated" data-amb-open="phSheet" data-ph="noticed">'+g('clock')+'Updated '+esc(LAST_UPDATED.replace(/ KL$/,''))+'</button>';
   if(DESK_MENU_H!==h||!menu.firstChild){DESK_MENU_H=h;menu.innerHTML=h;}
 }
@@ -28122,9 +28439,8 @@ function placeBack(view){
   if(lateOn())lateRun(gen,steps);else steps.forEach(f=>{try{f();}catch(e){try{console.error('placeBack: a step threw',e);}catch(_){}}});
 }
 function placeDraw(view,part,rec){if(!rec.vp.isConnected)return;RENDER_MEMO={};try{drawPass(part,rec.vp);}finally{RENDER_MEMO=null;}placeDrawn(view,rec);}
-/* Night and Tide are gone, so a cache that held what a look drew is keyed by the scheme in force: the body's held one
-   (dark, until K12) or the device's */
-function deskScheme(){const t=document.body&&document.body.getAttribute('data-theme');if(t)return t;try{return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){return 'light';}}
+/* light or dark as it is in force, for a cache that holds what was drawn in it: the theme's, held on <html>, or the device's */
+function deskScheme(){const t=document.documentElement.getAttribute('data-theme');if(t)return t;try{return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){return 'light';}}
 function renderNow(late){recompute();
   late=late&&lateOn();
   const V=VIEWS.find(v=>v.id===curTab); if(!V)return;
@@ -28349,6 +28665,7 @@ try{qInit().then(()=>{   // ask the Worker whether it answers; nothing is posted
      and read nothing. They run here instead, once the answer is in; the part on screen is opened again
      so it draws the cloud's card. */
   if(!cloudMode())return;
+  THEME.settle('');   /* the theme kept in the cloud, or the ask where none is kept anywhere */
   warmSoon();   /* F3: the desk now knows it is the cloud, a new key for every kept read: counted once it settles, not on the first tap */
   /* THE RAIL KNOWS BEFORE APPROVE IS OPENED. One read on load: cloud only, and only where a
      write key is already stored, so a stranger with the URL is neither prompted nor served anything new. */

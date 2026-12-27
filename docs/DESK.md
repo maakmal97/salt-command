@@ -1120,6 +1120,8 @@ shown at all when a line was.
 | `stmt/qr.js` | GENERATED from `engine/qr.mjs` by `tools/qrsync.mjs --sync`; never edit it |
 | `engine/device.mjs` | The ONE reading of a device and browser and its way to notifications and to saving the app; inlined into the master, the Counter carries its own words for the same codes (`nfy.<code>` in `stmt/words.js`) |
 | `stmt/device.js` | GENERATED from `engine/device.mjs` by `tools/devicesite.mjs --sync`; never edit it |
+| `engine/look.mjs` | The ONE theme choice of the Counter, Salt Admin and the Desk: what is kept, how it is put on `<html>`, when it is asked, the sheet, and the road that keeps the account's copy; inlined into the master, and the Counter's page carries `client()` as its own source, so no backtick and no backslash |
+| `stmt/look.js` | GENERATED from `engine/look.mjs` by `tools/looksite.mjs --sync`; never edit it |
 | `engine/backup-open.mjs` | The ONE seal and opener of a sealed copy: the Desk's seal (`src/backup.js`), the laptop's three openers (`tools/backup-open.mjs`) and Salt Admin's Backup check (`sealedVerdict`) import it; one function, no backtick and no backslash, since Salt Admin carries it as text |
 | `stmt/backup-open.js` | GENERATED from `engine/backup-open.mjs` by `tools/backupsite.mjs --sync`; never edit it |
 | `src/ob/*.js` | GENERATED from `stmt/orderbook.js` and every sibling it imports, to the end, by `tools/ordersync.mjs --sync`, after the syncs that write `stmt/` files; never edit them. `src/book.js` imports `orderbook.js` alone and `src/stmt-live.js` the marks and the words, and nothing else imports them (held by the suite); the build id reads them |
