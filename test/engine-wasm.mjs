@@ -25,16 +25,24 @@ export async function run({ ok }) {
   /* what the shadow says to the log while `f` runs */
   const T0 = Date.now, heard = (f) => { const [w, l] = [console.warn, console.log], lines = []; console.warn = console.log = (t) => lines.push(String(t)); try { f(); } finally { console.warn = w; console.log = l; } return lines; };
   try {
-    /* W1: unset is js, the engine of record, and the compiled module is not even made */
+    /* W1: with nothing said Node runs the engine that answers in the live Worker (wrangler.jsonc), and at js the compiled module is not even made.
+       Asked of fresh processes: here another section may have set the switch, or made the engine */
+    const { answering } = await import("../engine/wasm-binary.node.mjs");
     const env = { ...process.env }; delete env.SALT_ENGINE; delete env.SALT_ENGINE_STRICT;
-    /* asked of a fresh process: here another section may have set the switch, or made the engine */
-    const fresh = spawnSync(process.execPath, ["--input-type=module", "-e", 'const W = await import("./engine/wasm.mjs"), { isPinned } = await import("./engine/pinned.mjs"); console.log(JSON.stringify([isPinned("CJ4-OKR"), isPinned("nothing"), W.made(), ...["A", "B", "C"].map((g) => W.engineMode(g))]));'],
-      { cwd: REPO, env, encoding: "utf8", timeout: 60000 });
-    ok(fresh.stdout.trim() === '[true,false,false,"js","js","js"]', "W1 the switch unset reads js for every group, and a call to isPinned never makes the compiled engine: " + (fresh.stdout.trim() || fresh.stderr.slice(0, 200)));
+    const asks = (said) => {
+      const r = spawnSync(process.execPath, ["--input-type=module", "-e", 'const W = await import("./engine/wasm.mjs"), { isPinned } = await import("./engine/pinned.mjs"); console.log(JSON.stringify([isPinned("CJ4-OKR"), isPinned("nothing"), W.made(), ...["A", "B", "C"].map(W.engineMode)]))'],
+        { cwd: REPO, env: { ...env, ...said }, encoding: "utf8", timeout: 60000 });
+      return r.stdout.trim() || r.stderr.slice(0, 200);
+    };
+    const live = ["A", "B", "C"].map((g) => W.modeIn(answering(readFileSync(resolve(REPO, "wrangler.jsonc"), "utf8")), g)), unsaid = asks({}), js = asks({ SALT_ENGINE: "js" });
+    ok(js === '[true,false,false,"js","js","js"]', "W1 the switch at js is js for every group, and a call to isPinned never makes the compiled engine: " + js);
+    ok(unsaid === JSON.stringify([true, false, live[0] === "wasm", ...live]) && !live.includes("both"), "W1 with nothing said Node runs what answers in the live Worker, and compares nothing: " + unsaid);
+    const configs = ['\t"SALT_ENGINE": "wasm",', '"SALT_ENGINE": "both"', '"SALT_ENGINE": "A=wasm,B=both,C=js"', '// "SALT_ENGINE": "wasm"', "{}"].map(answering);
+    ok(JSON.stringify(configs) === '["wasm","js","A=wasm,B=js,C=js","js","js"]', "W1 and reads it off wrangler.jsonc's own line, where both is the JavaScript's answer: " + JSON.stringify(configs));
     put("A=both,B=js");
     ok(W.engineMode("A") === "both" && W.engineMode("B") === "js" && W.engineMode("C") === "js", "W1 a per-group switch names each group, and a group it does not name reads js");
-    put("wasm-ish");
-    ok(W.engineMode("A") === "js", "W1 a value the switch does not know reads js");
+    const odd = ["wasm-ish", "", "A=wasm-ish"].map((said) => { put(said); return W.engineMode("A"); });
+    ok(odd.join() === "js,js,js", "W1 a value the switch does not know reads js, and so does an empty one: " + odd);
 
     /* W2: every party code in the book, each pinned code and what sits under it, and the edges, answered the same by both bodies */
     const { FROZEN_BOOK } = await import("./frozen.mjs");
@@ -106,6 +114,41 @@ export async function run({ ok }) {
     /* a real booking is counted by its entry's own line; what is replayed under one, and what is compared under none, says nothing */
     const own6 = lines.filter((l) => l.startsWith("engine both: entry "));
     ok(JSON.stringify(own6) === '["engine both: entry 2031-01-02T01:00:00.000Z: 1 compared, 1 differ, 0 not compared"]', "W6 a booking compared says so in one line of its own, by its entry's id: " + JSON.stringify(own6));
+
+    /* W7: at wasm the log is what says that the Rust answers. A booking has its one line; what the JavaScript had to answer is said by the export and
+       the kind of thing that could not be handed over, never by a word of it, the first of each export and each hundredth */
+    put("wasm", "0");
+    const sly = () => probe("oneoff.heldWords", (x) => "the JavaScript's"), names7 = Array.from({ length: 101 }, () => { const l = ["ZZ1-SECRET"]; l.note = "ZZ1-SECRET"; return l; });
+    const d7 = W.shadowed().differ;
+    let a7;
+    const lines7 = heard(() => {
+      W.comparing("always", () => heldWords("partner"), "2031-01-02T03:00:00.000Z");
+      W.comparing("never", () => heldWords("partner"), "2031-01-02T04:00:00.000Z");
+      W.comparing("always", () => { a7 = names7.map((l) => sly()(l)); }, "2031-01-02T05:00:00.000Z");
+    });
+    ok(a7.length === 101 && a7.every((x) => x === "the JavaScript's") && JSON.stringify(lines7) === JSON.stringify(["engine wasm: entry 2031-01-02T03:00:00.000Z: booked by the Rust, 0 of its calls by the JavaScript",
+      ...[1, 100].map((i) => `engine: oneoff.heldWords answered by the JavaScript: a list with a hole, or a key of its own on what has none (${i} in this isolate)`),
+      "engine wasm: entry 2031-01-02T05:00:00.000Z: booked by the Rust, 101 of its calls by the JavaScript"]),
+      "W7 at wasm a booking says the Rust booked it, and what the JavaScript had to answer is said by its export and its kind, never by a value: " + JSON.stringify(lines7));
+    const words7 = [], kind7 = (f) => { words7.push(...heard(() => { try { f(); } catch { /* its own */ } })); };
+    kind7(() => probe("position.ovKey", () => "")({ customer: { valueOf: 1 }, date: "ZZ1-SECRET", total: 1 }));
+    kind7(() => probe("expect.recvOf", () => 0)({ get qty() { throw new Error("ZZ1-SECRET"); } }));
+    ok(words7.length === 2 && words7.every((l) => /^engine: [\w.]+ answered by the JavaScript: [a-z' ]+ \(1 in this isolate\)$/.test(l)) && !/SECRET/.test(words7.join()) && W.shadowed().differ === d7, "W7 nor is what a getter threw, nor a word of the row, and none of it is counted as a difference: " + JSON.stringify([words7, d7, W.shadowed().differ]));
+
+    /* W8: a Worker's log keeps nothing said while it starts, where its clock stands at nought: that waits for the first request, is said there once and in its order. A call that was not
+       compared is said by its export and the kind of thing that kept it back, the first and each hundredth, never by a word of it; and how many were compared, at each thousandth */
+    put("both", "0");
+    const start = (f) => heard(() => { Date.now = () => 0; try { f(); } finally { Date.now = T0; } }), at8 = "2031-01-02T06:00:00.000Z", gone = "nowhere.start" + W.registered.size;
+    const quiet = start(() => { W.comparing("always", () => probe(gone, (x) => x)(1)); W.comparing("always", () => wrong("supplier"), at8); }), first8 = heard(() => W.engineFrom({})), then8 = heard(() => W.engineFrom({}));
+    ok(quiet.length === 0 && first8.length === 3 && first8[0] === `engine both: ${gone} not compared: no such export (1 in this isolate)` && first8[1].startsWith(`engine both: oneoff.heldWords differs at entry ${at8} (`)
+      && first8[2] === `engine both: entry ${at8}: 1 compared, 1 differ, 0 not compared` && then8.length === 0, "W8 what the log would be told while a Worker starts is said by its first request, once and in its order: " + JSON.stringify([quiet, first8, then8]));
+    const b8 = n("oneoff.heldWords not compared"), lost8 = heard(() => W.comparing("always", () => { for (const l of names7) sly()(l); }));
+    const due8 = Array.from({ length: 101 }, (_, i) => b8 + i + 1).filter((i) => i === 1 || i % 100 === 0);
+    ok(due8.length > 0 && JSON.stringify(lost8) === JSON.stringify(due8.map((i) => `engine both: oneoff.heldWords not compared: a list with a hole, or a key of its own on what has none (${i} in this isolate)`)),
+      "W8 a call not compared is said by its export and its kind, the first and each hundredth, never by a word of it: " + JSON.stringify([b8, lost8]));
+    const c8 = W.shadowed().compared, told8 = heard(() => W.comparing("always", () => { for (let i = 0; i < 2000; i++) heldWords("partner"); })).map((l) => +/^engine both: (\d+) compared, /.exec(l)[1]);
+    const thousands = Array.from({ length: 2000 }, (_, i) => c8 + i + 1).filter((i) => i % 1000 === 0 || i === 1 || i === 10 || i === 100);
+    ok(thousands.length >= 2 && JSON.stringify(told8) === JSON.stringify(thousands), "W8 the log says how many were compared at each thousandth: " + JSON.stringify(told8));
 
     /* W4: the binary is its crate, read with no Rust installed; W5: the Workers take the module by import, Node reads the file */
     const faults = process.env.SALT_CRATE_LANE === "1" ? [] : lockFaults();

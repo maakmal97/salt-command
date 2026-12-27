@@ -52,8 +52,8 @@ const ENGINES = [
 const BEGIN = (n) => `/* ==== ENGINE ${n}: generated from engine/${n}.mjs by tools/engine.mjs. Edit the module, never this block. ==== */`;
 const END = SHUTS, HEADERS = resolve(REPO, "public", "_headers");
 
-function blockFor(e) {
-  const src = readFileSync(e.file, "utf8").replace(/\r\n/g, "\n");
+function blockFor(e, text = readFileSync(e.file, "utf8")) {
+  const src = text.replace(/\r\n/g, "\n");
   const lines = src.replace(/\n+$/, "").split("\n").filter((l) => !/^import (?:\w+|\{ twin \}) from "\.\/\w+\.mjs";$/.test(l));
   const last = lines[lines.length - 1];
   /* the last line is the export, through the switch where the module is under it (engine/wasm.mjs): the page runs the module itself */
@@ -72,12 +72,13 @@ function locate(master, e) {
   return { start: b, end: en + END(e.name).length };
 }
 
-/** A master on either engine, made one on the modules: what the compiled page is held against (test/engine-page.mjs), the switch thrown or not. */
-export function modulePage(master) {
+/** A master on either engine, made one on the modules: what the compiled page is held against (test/engine-page.mjs), the switch thrown or not.
+ *  `texts` gives a module's text in place of its file's, by name: a mutation of a rule, seen by the page (tools/section.mjs). */
+export function modulePage(master, texts = {}) {
   for (const [name] of FACES) {
     const e = ENGINES.find((x) => x.name === name), at = locate(master, e);
     if (!at) throw new Error(`the master carries no ${name} block`);
-    master = master.slice(0, at.start) + blockFor(e) + master.slice(at.end);
+    master = master.slice(0, at.start) + blockFor(e, texts[name]) + master.slice(at.end);
   }
   return master;
 }

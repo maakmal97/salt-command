@@ -95,10 +95,11 @@ Never store a real name, password, token, key or local user path in this file.
 - The switch is `SALT_ENGINE` in `wrangler.jsonc`, `both` for all three groups: the Rust runs beside the JavaScript in the Desk's Worker and is compared. The
   page and Salt Counter run the JavaScript alone. The page's own build on the compiled engine is made and proved (`tools/engine-page.mjs`); group B at `wasm`,
   then `node tools/engine.mjs --sync`, puts it in the master and its one word in `public/_headers`.
-- His words of 27 Dec 2026: "No need for 7 days. 7 orders is enough", then "Yes to all" (read as the plan's open asks: `docs/plan-engine-rust.html`). So a
-  group moves to `wasm` once seven real orders have been booked at `both` with no difference. The count starts at the version that carries the new crossing
-  (`engine/twins.mjs`, after v1747), since that is what goes live. Count them in the Worker's log: one line a booking,
-  `engine both: entry <id>: N compared, D differ, X not compared`. No line that says `differs` may stand beside them.
+- His words of 27 Dec 2026: "No need for 7 days. 7 orders is enough", then "Yes to all" (read as the plan's open asks: `docs/plan-engine-rust.html`). So the
+  groups move to `wasm` once seven real orders have been booked at `both` with no difference. The count starts at v1750, whose engine is the one that takes over.
+  Count them in the Worker's log, two lines a booking: `engine both: entry <id>: N compared, D differ, X not compared`, with nought for D and X, and
+  `engine both: a booking by the Rust alone: the same`. No line that says `differs` may stand beside them.
+- Until R9 a booking and the Book's view are worked out by both engines, whole, and compared before one goes on the record (`twice`, `engine/wasm.mjs`).
 
 ## S0b backup
 - R2 `salt-d1-backup`: each night the D1 tables and the Book, each hour the Counter's orders, all sealed to `BACKUP_PUBLIC_JWK`. The key,

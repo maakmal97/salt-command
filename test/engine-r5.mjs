@@ -14,8 +14,8 @@
  *   E7  what JSON cannot say crosses all the same (a key there but undefined, a list's undefined, a lone surrogate, a text that begins as the
  *       wire's own marks do, a Date, a Set of rows), what cannot cross (a cycle, a list with a hole) is answered in JavaScript, and the Rust
  *       sort hands back the caller's own rows, a collection that did not move left as it was
- *   E8  the Worker runs all three groups at both: wrangler.jsonc says so, and fetch, scheduled and the Book read it off env, keeping a
- *       setting already made
+ *   E8  the Worker runs all three groups by one word: wrangler.jsonc says it of each alike, and fetch, scheduled and the Book read it off
+ *       env, keeping a setting already made
  * Every assertion is red under its own mutation (test/engine-r5.mutations.json), the crate's rebuilt in its lane. Invented codes only. */
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -39,19 +39,19 @@ export async function run({ ok }) {
     const exported = Object.entries(mods).flatMap(([m, x]) => Object.entries(x).filter(([, f]) => typeof f === "function").map(([k]) => m + "." + k));
     const plain = exported.filter((n) => !W.registered.has(n) || W.registered.get(n).fn !== exportOf(n)).sort();
     /* at js nothing makes the compiled engine: asked of a fresh process, since an earlier section in this one may have made it */
-    let made = null;
-    if (!(typeof process !== "undefined" && process.env.SALT_ENGINE)) {
+    let made;
+    {
       const code = 'const W = await import("./engine/wasm.mjs"); const rid = await import("./engine/rid.mjs"), ex = await import("./engine/expect.mjs"), so = await import("./engine/sort.mjs"), oo = await import("./engine/oneoff.mjs");'
         + ' const before = W.made(); rid.nextRid([{ rid: "s1" }], "s")(1); rid.ridMax([], "s"); rid.reservedRids(null); ex.expectFault({ cash: 1 }, { cash: 1 }); ex.recvOf({ qty: 1 });'
         + ' so.sortRecords([{ date: "2026-01-02" }, { date: "2026-01-01" }]); so.outOfOrder([]); so.dateOf({}); so.sortBook({ sales: [], purchases: [] });'
         + ' oo.outsideBand(10, { floor: 12, exact: true }, null); oo.reasonOf(null); oo.heldWords("partner"); oo.markOk(null); oo.markOf({ side: "under", by: 1 }, "w");'
         + ' oo.oneOffFlag({ why: "abc", side: "over", by: 1 }, null); oo.bandRefusal({ side: "over", by: 1, floor: 1, ceiling: 2 }, null, 1);'
         + ' console.log(JSON.stringify({ before, after: W.made() }));';
-      const env = { ...process.env }; delete env.SALT_ENGINE; delete env.SALT_ENGINE_STRICT;
+      const env = { ...process.env, SALT_ENGINE: "js" }; delete env.SALT_ENGINE_STRICT;
       const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: REPO, env, encoding: "utf8" });
       try { made = JSON.parse(r.stdout.trim().split("\n").pop()); } catch { made = { failed: (r.stderr || "").slice(0, 200) }; }
     }
-    ok(J(inA) === J(GROUP_A) && J(plain) === J(["rid.nextRid", "rid.nextRidReserving"]) && (made === null || (made.before === false && made.after === false)),
+    ok(J(inA) === J(GROUP_A) && J(plain) === J(["rid.nextRid", "rid.nextRidReserving"]) && made.before === false && made.after === false,
       "E1: every Group A export but the two that hand back a closure is under the switch in group A, and at js none makes the compiled engine: " + J({ missing: GROUP_A.filter((n) => !inA.includes(n)), plain, made }));
 
     /* E2 */
@@ -160,12 +160,13 @@ export async function run({ ok }) {
       + ' await one("fetch", () => worker.fetch(new Request("https://x.example/rev"), env, { waitUntil() {} }));'
       + ' await one("scheduled", () => worker.scheduled({ cron: "* * * * *", scheduledTime: 0 }, env, { waitUntil() {} }));'
       + ' await one("book", () => new Book({ storage: {}, blockConcurrencyWhile() {} }, env));'
+      + ' W.engineFrom({ SALT_ENGINE: "wasm" }); W.engineFrom({}); out.moved = [globalThis.SALT_ENGINE, W.engineMode("B")];'
       + ' globalThis.SALT_ENGINE = "js"; W.engineFrom(env); out.kept = globalThis.SALT_ENGINE;'
       + ' console.log("E8 " + JSON.stringify(out));';
     const env8 = { ...process.env }; delete env8.SALT_ENGINE; delete env8.SALT_ENGINE_STRICT;
     const r8 = spawnSync(process.execPath, ["--input-type=module", "-e", code8], { cwd: REPO, env: env8, encoding: "utf8", timeout: 60000 });
     let e8; try { e8 = JSON.parse(r8.stdout.split("\n").find((l) => l.startsWith("E8 ")).slice(3)); } catch { e8 = { failed: (r8.stderr || r8.stdout || "").slice(-300) }; }
-    ok(J(groups8) === J(["both", "both", "both"]) && J(e8) === J({ fetch: "both", scheduled: "both", book: "both", kept: "js" }),
-      "E8: the Worker runs all three groups at both, read off env by fetch, scheduled and the Book, a setting already made kept: " + J({ vars: vars && vars[1], e8 }));
+    ok(["js", "both", "wasm"].some((m) => J(groups8) === J([m, m, m])) && J(e8) === J({ fetch: "both", scheduled: "both", book: "both", moved: ["wasm", "wasm"], kept: "js" }),
+      "E8: the Worker runs all three groups by one word, read off env by fetch, scheduled and the Book and followed where it moves, a setting already made by another hand kept: " + J({ vars: vars && vars[1], groups8, e8 }));
   } finally { put(was.mode, was.strict); if (was.mode === undefined) delete globalThis.SALT_ENGINE; if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT; }
 }

@@ -7,7 +7,18 @@
  * The watch reads the memo the Desk itself hands in (snapCtx's own getter), never RENDER_MEMO beside it, so a Desk that hands in the wrong object
  * is seen. While that is null the engine is handed an object that keeps nothing, so every ask is a make, as a call with no memo computes fresh;
  * otherwise the object handed in is read and written through a Proxy, one per memo object, so the render keeps what it keeps.
- * Nothing here runs the engine's work for it: a Proxy's traps see keys and values, and the engine computes as it does on the page. */
+ * Nothing here runs the engine's work for it: a Proxy's traps see keys and values, and the engine computes as it does on the page.
+ *
+ * THE COMPILED ENGINE keeps the render's memo on its own side and asks nothing of the object, so a section that listens takes its window by listening(). */
+import { openMaster } from "../tools/payload.mjs";
+
+/** The window the engine can be heard in: `w` where the page carries the engine's JavaScript, else another on the same master with the JavaScript put back in it,
+ *  the source the compiled engine is written from. `shut()` closes it where it is another. */
+export async function listening(w, opts = {}) {
+  if (!w.ENGINE_PAGE) return { w, shut() {} };
+  const other = (await openMaster(process.env.SALT_MASTER || undefined, { ...opts, modules: true })).w;
+  return { w: other, shut() { try { other.close(); } catch { /* best effort */ } } };
+}
 export const MEMO_WATCH = `window.__memoWatch=function(ask,make,skip){
   var C=snapCtx(),d=Object.getOwnPropertyDescriptor(C,'memo'),seen=new WeakMap();
   var none=new Proxy({},{has:function(t,k){if(ask)ask(k);return false;},set:function(t,k){if(make)make(k);return true;}});

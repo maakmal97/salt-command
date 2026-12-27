@@ -10,8 +10,8 @@
  *   D3  the memo is the object handed in: pricing() writes its figures there by key, each the figure a fresh read gives; a second pricing() over
  *       the same object writes nothing and answers the same, and a context with no memo answers the same
  *   D4  the Desk hands in data: snapCtx() holds B, R, W, today, over and memo and no function at any depth (the rules and the book walked whole),
- *       memo is RENDER_MEMO (null outside a render, the render's own object inside one, where the engine's drift| keys land), and B.loanUnits is
- *       loanDrawUnits()
+ *       memo is RENDER_MEMO (null outside a render, the render's own object inside one, where the engine's drift| keys land: the JavaScript's, for the
+ *       compiled one keeps its own and leaves the object as it was), and B.loanUnits is loanDrawUnits()
  *   D5  the board the Desk draws, fiveTiersNow(), is the board on its own cost stack, pxCost(), handed in as data, for every live book; inside one
  *       render a cost moved mid-way (as boardHeadroom moves it) reads the board a fresh read gives, and moving it back reads the first
  *   D6  the snapshot's source calls nothing it was handed: no call on a member of C or B that is not a method of a list, a text, a day or a
@@ -23,6 +23,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FROZEN_BOOK } from "./frozen.mjs";
 import { openMaster } from "../tools/payload.mjs";
+import { listening } from "./memo-watch.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FIXTURE_NOW = Date.parse("2026-10-16T04:00:00Z");   /* the day the frozen book's fixture was taken (test/pricing-from-book.mjs) */
@@ -152,10 +153,10 @@ export async function run({ ok }) {
     + J({ kinds, keys: Object.keys(M).length, driftKey, sameAsFresh: !!driftKey && r8(M[driftKey]) === fresh, writes, second: second === first, none: none === first }));
 
   /* D4 and D5: the Desk */
-  const { w } = await openMaster(process.env.SALT_MASTER || undefined);
-  const rd = (e) => { try { return JSON.parse(String(w.eval("JSON.stringify(" + e + ")"))); } catch (x) { return { threw: String((x && x.message) || x) }; } };
+  const { w } = await openMaster(process.env.SALT_MASTER || undefined), heard = await listening(w);
+  const rd = (e, win = w) => { try { return JSON.parse(String(win.eval("JSON.stringify(" + e + ")"))); } catch (x) { return { threw: String((x && x.message) || x) }; } };
   try {
-    const d4 = rd(`(function(){
+    const asked4 = `(function(){
       var C=snapCtx(),out={keys:Object.keys(C).sort(),fns:[],walked:0},seen=new Set();
       (function walk(v,where){if(typeof v==='function'){if(out.fns.length<10)out.fns.push(where);return;}
         if(!v||typeof v!=='object'||v instanceof Date||seen.has(v))return;seen.add(v);out.walked++;
@@ -166,9 +167,10 @@ export async function run({ ok }) {
       renderNow=function(){var r=on.apply(this,arguments);seen={same:RENDER_MEMO!==null&&C.memo===RENDER_MEMO,drift:Object.keys(RENDER_MEMO||{}).filter(function(k){return k.indexOf('drift|')===0;}).length};return r;};
       try{switchTab('concentration');}finally{renderNow=on;}
       out.inside=seen;out.after=RENDER_MEMO===null&&C.memo===null;
-      return out;})()`);
-    ok(J(d4.keys) === J(["B", "R", "W", "memo", "over", "today"]) && J(d4.fns) === "[]" && d4.walked > d4.rows && d4.outside && d4.loan && !!d4.inside && d4.inside.same && d4.inside.drift >= 10 && d4.after,
-      "D4: the Desk's context is data: B, R, W, today, over and memo, no function at any depth (the rules and the book walked whole), memo RENDER_MEMO itself (null outside a render, the render's own object inside, holding the engine's drift| keys), and B.loanUnits the loans net: " + J(d4));
+      return out;})()`, d4 = rd(asked4), js4 = heard.w === w ? d4 : rd(asked4, heard.w);
+    ok(J(d4.keys) === J(["B", "R", "W", "memo", "over", "today"]) && J(d4.fns) === "[]" && d4.walked > d4.rows && d4.outside && d4.loan && !!d4.inside && d4.inside.same && d4.after
+      && !!js4.inside && js4.inside.same && js4.inside.drift >= 10 && (js4 === d4 || d4.inside.drift === 0),
+      "D4: the Desk's context is data: B, R, W, today, over and memo, no function at any depth (the rules and the book walked whole), memo RENDER_MEMO itself (null outside a render, the render's own object inside, holding the engine's drift| keys, none of them the compiled engine's), and B.loanUnits the loans net: " + J([d4, js4 === d4 ? "the same page" : js4]));
     const d5 = rd(`(function(){var keep=PROD,out={books:[],differ:[],ruled:0};
       var board=function(){return JSON.stringify(fiveTiersNow());},onStack=function(){return JSON.stringify(SNAPSHOT_ENGINE.fiveTiers(snapCtx(),PROD,pxCost()));};
       out.over={moved:0,bad:[]};
@@ -185,7 +187,7 @@ export async function run({ ok }) {
       return out;})()`);
     ok(Array.isArray(d5.books) && d5.books.length >= 2 && d5.ruled >= 2 && d5.differ.length === 0 && d5.over && d5.over.moved >= 1 && d5.over.bad.length === 0,
       "D5: the board the Desk draws is the board on its own cost stack, handed in as data, for every live book, and inside a render a cost moved mid-way reads the moved board and moving it back the first: " + J(d5));
-  } finally { try { w.close(); } catch (e) { /* best effort */ } }
+  } finally { heard.shut(); try { w.close(); } catch (e) { /* best effort */ } }
 
   /* D6: the source calls nothing it was handed */
   const ts = (await import("typescript")).default;

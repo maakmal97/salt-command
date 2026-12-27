@@ -169,19 +169,31 @@ pub fn set_depth(n: usize) { unsafe { DEPTH = n; } }
 /// `v` is kept outside the arena until the call ends (a module's own table for one call): no region open now may give it back.
 pub fn stays(v: V) -> V { unsafe { for o in &mut (&mut *std::ptr::addr_of_mut!(OPEN))[..DEPTH.min(DEEP)] { o.pinned = true; } } v }
 
-/* whether what stands points at something the call now running made */
-static mut STANDS: bool = false;
-pub fn stands() -> bool { unsafe { STANDS } }
-pub fn set_stands(on: bool) { unsafe { STANDS = on; } }
+/// What of the call now running outlasts it, because something that stands was made to name it: nothing, the words it met, or all it made.
+pub const NAMES: u32 = 1;
+pub const ALL: u32 = 2;
+static mut STANDS: u32 = 0;
+pub fn stands() -> u32 { unsafe { STANDS } }
+pub fn set_stands(n: u32) { unsafe { STANDS = n; } }
 
 /// `holder` now points at `held`: every region opened after the one and at or before the other must keep what it made.
 #[inline(always)]
-pub fn barrier(holder: Addr, held: V) { if held.on_heap() && held.addr() > holder { pin(holder, held.addr()); } }
+pub fn barrier(holder: Addr, held: V) { if held.on_heap() { if held.addr() > holder { pin(holder, held.addr()); } } else if held.tag() == super::T_ATOM { named(holder, held.addr()); } }
+/// `holder` now names an atom. A word has no place here for a region to give back, but its number goes with the call that met it, and the next word
+/// takes it: so where the holder outlasts the call, the words of the call do.
+#[inline(always)]
+pub fn named(holder: Addr, atom: u32) { if super::hold::met(atom) && super::host::kept(holder) { names(holder); } }
+#[inline(never)]
+fn names(holder: Addr) {
+    if super::host::fixed(holder) { super::host::fail("\u{4}engine: a constant is written to"); }
+    unsafe { STANDS = STANDS.max(NAMES); }
+    super::hold::wrote(holder);
+}
 #[inline(never)]
 pub fn pin(holder: Addr, held: Addr) {
     /* a constant may never point at what a call made: the call's end gives that back. What a caller holds here may, and then nothing this
        call made is given back until the caller lets go */
-    if super::host::kept(holder) { if super::host::fixed(holder) { super::host::fail("\u{4}engine: a constant is written to"); } unsafe { STANDS = true; } super::hold::wrote(holder); }
+    if super::host::kept(holder) { if super::host::fixed(holder) { super::host::fail("\u{4}engine: a constant is written to"); } unsafe { STANDS = ALL; } super::hold::wrote(holder); }
     unsafe {
         let mut i = DEPTH.min(DEEP);
         while i > 0 {

@@ -5,11 +5,14 @@ import ts from "typescript";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, "stmt", "maker-geo.js");
-export function makerGeoText(master) {
+/* how a place's name is read, and what the names' vault keeps, come from the engine's own module: the Desk's page may carry that module compiled,
+   with no text of it to take (docs/engine-port/engine-rs.md) */
+const POSITION = resolve(ROOT, "engine", "position.mjs");
+export function makerGeoText(master, engine = readFileSync(POSITION, "utf8")) {
   const scripts = [...master.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]).join("\n");
-  const tree = ts.createSourceFile("desk.js", scripts, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  const named = (name, kind) => {
+  const treeOf = (text) => ts.createSourceFile("desk.js", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS), desk = treeOf(scripts), module = treeOf(engine);
+  const named = (name, kind, tree) => {
     const hits = [];
     const walk = (node) => {
       if (kind(node) && node.name?.getText(tree) === name) hits.push(node);
@@ -19,18 +22,18 @@ export function makerGeoText(master) {
     if (hits.length !== 1) throw new Error("Expected one incumbent geography declaration: " + name);
     return hits[0].getText(tree);
   };
-  const fn = (name) => named(name, ts.isFunctionDeclaration);
-  const constant = (name) => "const " + named(name, ts.isVariableDeclaration) + ";";
-  const position = ["PLACE_ABBR", "PLACE_GENERIC", "PLACE_SPELL", "PLACE_LOWER"].map(constant)
-    .concat(["placeKey", "placeBare", "placeCandidates", "placeShape", "placeCanon"].map(fn)).join("\n");
-  const data = ["AREAS", "DISTRICTS", "PLACE_LIST", "GAZ", "PLACE_WORDS", "SHORE", "GAZ_HOME", "STATE_ALIAS", "isState"].map(constant).join("\n");
+  const fn = (name, tree = desk) => named(name, ts.isFunctionDeclaration, tree);
+  const constant = (name, tree = desk) => "const " + named(name, ts.isVariableDeclaration, tree) + ";";
+  const position = ["PLACE_ABBR", "PLACE_GENERIC", "PLACE_SPELL", "PLACE_LOWER"].map((name) => constant(name, module))
+    .concat(["placeKey", "placeBare", "placeCandidates", "placeShape", "placeCanon"].map((name) => fn(name, module))).join("\n");
+  const data = ["AREAS", "DISTRICTS", "PLACE_LIST", "GAZ", "PLACE_WORDS", "SHORE", "GAZ_HOME", "STATE_ALIAS", "isState"].map((name) => constant(name)).join("\n");
   const functions = ["decodeRing", "areaShape", "inShape", "districtAt", "areaOf", "placeWords", "placeNames", "placePicks", "localityFor",
-    "gazDecode", "gazPoint", "listPlaces", "areaKeys", "sha7", "placeWithin", "placeFromText", "mapsLink", "dmsPoint", "plusPoint", "geohashPoint"].map(fn).join("\n");
+    "gazDecode", "gazPoint", "listPlaces", "areaKeys", "sha7", "placeWithin", "placeFromText", "mapsLink", "dmsPoint", "plusPoint", "geohashPoint"].map((name) => fn(name)).join("\n");
   const script = "(function(){\n" + data + "\n"
     + "const POSITION_ENGINE=(function(){\n" + position + "\nreturn {placeKey,placeCandidates,placeCanon};})();\n"
     + "let PLACED={},AREA_SHAPES={},AREA_KEYS=null,GAZ_INDEX=null,LIST_KEYS=null,LIST_READ=null;\n"
     + constant("placeTidy") + "\n" + constant("placeLocality") + "\n" + constant("geoWhere") + "\n" + constant("areaName") + "\n" + constant("gazIndex") + "\n"
-    + functions + "\n" + fn("vaultMapMerge") + "\n" + fn("vaultRekeyMap") + "\n" + constant("TIP_ID") + "\n" + fn("vaultPendingOk")
+    + functions + "\n" + fn("vaultMapMerge", module) + "\n" + fn("vaultRekeyMap", module) + "\n" + constant("TIP_ID", module) + "\n" + fn("vaultPendingOk", module)
     + "\nreturn {configure:function(places){PLACED=places||{};},picks:placePicks,find:placeFromText,where:geoWhere,locality:localityFor,official:function(){return AREAS.map(function(a){return a.short;}).concat(AREAS.map(areaName),DISTRICTS.map(function(d){return d.name;}));},link:mapsLink,merge:vaultMapMerge,rekey:vaultRekeyMap,pendingOk:vaultPendingOk};\n})()";
   return "// GENERATED from the incumbent Desk geography by tools/maker-geosync.mjs; never edit.\n"
     + "export const MAKER_GEO_JS = " + JSON.stringify(script) + ";\n";

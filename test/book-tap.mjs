@@ -9,6 +9,7 @@
  *      booked it differently; an entry the new base can no longer take is left out of the view and named `stuck`, and a tap then falls back
  *   5  the verbs answer on the live Book alone, a Book behind the mirror falls back, and void takes an open entry back
  *   8  the view is replayed on one book, not a copy an entry, and is what the copies gave; an entry that throws half way or is refused leaves nothing it wrote
+ *   9  what goes on the record is worked out by both engines, each on a book of its own, and the log says so; what goes on file is the entry as it was booked
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -17,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { objectState } from "./orderbook-harness.mjs";
 import { frozenBook } from "./frozen.mjs";
 import { Book, bookEntry, canon, lawCtx, DRIFT_BOOKS, FOLD_ONLY } from "../src/book.js";
+import { engineMode } from "../engine/wasm.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const V = "v1252", AT_STAMP = "27 Oct 2026, 10:00 KL";
@@ -358,6 +360,30 @@ export async function run({ ok }) {
   const wrote = []; for (const [B, on] of [[N8, got8.book], [X8, x8.book]]) { const still = freeze(copyOf(on));
     for (const e of B.b.events()) { try { ENG.planBatch(still, { approved: [JSON.parse(e.item)] }, { version: "the tap", rows: { [e.draft_id]: { what: "", note: "" } } }, lawCtx({ ...derived8, PRICING: pricing8 }, e.day)); } catch (err) { wrote.push(e.draft_id + ": " + err.message); } } }
   ok(wrote.length === 0, "and the plan of an entry never writes on the book, taken or refused: " + JSON.stringify(wrote));
-  ok(plays === 2, "and two that throw cost one second replay, not one each: " + plays);
+  /* once more by the other engine, where there is one (9, below) */
+  const engines = ["A", "B", "C"].every((g) => engineMode(g) !== "js") ? 2 : 1;
+  ok(plays === 2 * engines, "and two that throw cost one second replay, not one each: " + JSON.stringify([plays, engines]));
   ok(x8.stuck.length === 3 && [0, 2].every((i) => /COUNT_ON|undefined/.test(x8.stuck[i].why)) && /no row on the book matches/.test(x8.stuck[1].why), "each with the reason it threw or was refused: " + JSON.stringify(x8.stuck));
+
+  /* 9: WHAT GOES ON THE RECORD IS WORKED OUT BY BOTH ENGINES until the JavaScript is gone (`twice`, engine/wasm.mjs): the booking and the view it is booked on, each whole. Three taps on a Book of
+     their own, the second's row undated: the plan dates it from its entry. What is counted is the copies of the whole book, for each working out makes its own. */
+  const was9 = [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT], say9 = [console.log, console.warn, console.error], nine = {};
+  for (const mode of ["js", "both", "wasm"]) {
+    const lines = [], undated = sale(IDN(2), 1, undefined, { pending: true, cash: 0, deliveredQty: 0 }); undated.entry = { at: IDN(2), payload: { mode: "new", date: T(6) } };
+    let copies9 = 0; const E9 = mk(); await E9.load();
+    globalThis.SALT_ENGINE = mode; globalThis.SALT_ENGINE_STRICT = "0"; globalThis.structuredClone = (v, o) => { if (whole(v)) copies9++; return copyOf(v, o); };
+    console.log = console.warn = console.error = (t) => { if (/^engine/.test(String(t))) lines.push(String(t)); else say9[0](t); };
+    try {
+      const out = []; for (const it of [sale(IDN(1), 2, T(2)), undated, count(IDN(3), 9, T(5))]) out.push(E9.b.tap({ items: [it], day: T(2), v: V }));
+      const file = E9.os.db.prepare("SELECT item FROM booked ORDER BY seq").all().map((r) => JSON.parse(r.item).row.date);
+      nine[mode] = { copies: copies9, handed: "date" in undated.row && undated.row.date !== undefined, file, lines, gave: textOf([out, await E9.read()]) };
+    } finally { globalThis.structuredClone = copyOf; [console.log, console.warn, console.error] = say9; [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT] = was9; if (was9[0] === undefined) delete globalThis.SALT_ENGINE; if (was9[1] === undefined) delete globalThis.SALT_ENGINE_STRICT; }
+  }
+  const alone9 = nine.both.lines.filter((l) => /by the Rust alone/.test(l)).map((l) => l.replace(/^engine both: /, ""));
+  ok(nine.js.lines.length === 0 && nine.js.copies === 3 && nine.both.copies === 6 && nine.wasm.copies === 6 && nine.both.gave === nine.js.gave && nine.wasm.gave === nine.js.gave && !/differs/.test(nine.both.lines.concat(nine.wasm.lines).join()),
+    "9: each booking is worked out by both engines, each on a copy of its own, and all three settings give the same Book: " + JSON.stringify([nine.js.copies, nine.both.copies, nine.wasm.copies, nine.js.gave === nine.both.gave, nine.js.gave === nine.wasm.gave]));
+  ok(JSON.stringify(alone9) === JSON.stringify(["a booking by the Rust alone: the same, 0 of its calls by the JavaScript", "a view of 1 open by the Rust alone: the same, 0 of its calls by the JavaScript", "a booking by the Rust alone: the same, 0 of its calls by the JavaScript",
+    "a view of 2 open by the Rust alone: the same, 0 of its calls by the JavaScript", "a booking by the Rust alone: the same, 0 of its calls by the JavaScript", "a view of 3 open by the Rust alone: the same, 0 of its calls by the JavaScript"]),
+    "and the log says of each booking and of each view that the Rust alone comes to the same: " + JSON.stringify(alone9));
+  ok(["js", "both", "wasm"].every((m) => nine[m].handed === false && nine[m].file.join() === [T(2), T(6), T(5)].join()), "what goes on file is the entry as it was booked, dated where the plan dated it, and the item handed in is as it was: " + JSON.stringify([nine.js.file, nine.js.handed, nine.both.handed, nine.wasm.handed]));
 }

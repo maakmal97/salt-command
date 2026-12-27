@@ -4,9 +4,9 @@
  * "#salt-engine-binary" in package.json: the Workers' condition imports engine-rs/pkg/salt_engine.wasm statically (a Worker may
  * not compile a module from bytes), Node's reads the file. The page and jsdom will decode it from the ENGINE block (R7).
  *
- * THE SWITCH (D7). SALT_ENGINE is js, both or wasm, for every group at once ("both") or per group ("A=both,B=js"); unset is js,
- * which is the engine of record and runs exactly as before this file existed: the module is not even instantiated. Read from
- * globalThis.SALT_ENGINE first (a Worker or a page sets it), else the process's environment.
+ * THE SWITCH (D7). SALT_ENGINE is js, both or wasm, for every group at once ("both") or per group ("A=both,B=js"), and a group it does not
+ * name is js, which runs exactly as before this file existed: the module is not even instantiated. Read from globalThis.SALT_ENGINE first (a
+ * Worker sets it), else the process's environment; with neither, Node runs the engine that answers in the live Worker (wasm-binary.node.mjs).
  *
  *   js    the JavaScript body only
  *   both  the JavaScript body answers, on the caller's own arguments; the Rust one runs on them as they were handed over before the
@@ -16,7 +16,7 @@
  *
  * Group A is pinned, rid, sort, expect and oneoff (R4, R5); B is pricing, position, snapshot and book-inputs (R6, R7); C is held,
  * vault-check, stages and apply (R8). The tables of engine/rules.mjs are compiled in with them. */
-import { binary } from "#salt-engine-binary";
+import { binary, own } from "#salt-engine-binary";
 import { held, isDate, plain, refuse, thrown, NotCarried } from "./twins.mjs";
 
 const env = () => (typeof process !== "undefined" && process && process.env) || {};
@@ -30,13 +30,25 @@ export function modeIn(setting, group) {
   }
   return "js";
 }
-export const engineMode = (group) => modeIn(globalThis.SALT_ENGINE != null ? globalThis.SALT_ENGINE : env().SALT_ENGINE, group);
+export const engineMode = (group) => modeIn(globalThis.SALT_ENGINE ?? env().SALT_ENGINE ?? own, group);
 /* The Worker's own setting (wrangler.jsonc vars SALT_ENGINE): read off each entry's env, at the top of fetch,
-   scheduled and the Book's constructor. A setting already made on globalThis (a test's, a page's) is kept, and nothing here makes the
+   scheduled and the Book's constructor, and followed where it moves, for an isolate can outlive a deploy that changes nothing else. A setting
+   made on globalThis by another hand (a test's, a page's) is kept, and nothing here makes the
    run strict. src/door.js forwards only and asks the engine nothing; it takes the call when One Object M4 gives it work. */
+let mine = null;
 export function engineFrom(env) {
-  if (globalThis.SALT_ENGINE == null && env && typeof env.SALT_ENGINE === "string" && env.SALT_ENGINE.trim()) globalThis.SALT_ENGINE = env.SALT_ENGINE.trim();
+  const word = env && typeof env.SALT_ENGINE === "string" ? env.SALT_ENGINE.trim() : "";
+  if (word && (globalThis.SALT_ENGINE == null || globalThis.SALT_ENGINE === mine)) globalThis.SALT_ENGINE = mine = word;
+  for (const [how, line] of early.splice(0)) console[how](line);
 }
+/* A Worker asks the engine some two thousand things while it starts. Its clock stands at nought there and its log keeps nothing: what would be said waits for the
+   first request, which says it (`engineFrom`). */
+const early = [];
+const tell = (how, line) => { if (clock()) console[how](line); else early.push([how, line]); };
+/* the kind of thing that kept a call from crossing, never a word of what was asked about */
+const kind = (e) => String((e && e.message) || e).replace(/[\u0000-\u001f]/g, "").replace(/^((not carried|engine): )+/, "").split(/: | '| \(/)[0];
+/* one of its sort is said the first time and each hundredth */
+const due = (n) => n === 1 || n % 100 === 0;
 const strict = () => String(globalThis.SALT_ENGINE_STRICT != null ? globalThis.SALT_ENGINE_STRICT : env().SALT_ENGINE_STRICT || "") === "1";
 
 /* ---- A WHOLE MODULE UNDER THE SWITCH ----
@@ -56,7 +68,10 @@ export const registered = new Map();
 
 const ENV = env().SALT_ENGINE;
 let modes = null, modesOf;
+/* `twice`: whether something is being worked out by both engines, and the one that answers for every group meanwhile, whatever the switch says */
+let doubled = false, alone = null;
 const modeOf = (group) => {
+  if (alone !== null) return alone;
   const raw = globalThis.SALT_ENGINE != null ? globalThis.SALT_ENGINE : ENV;
   if (!modes || raw !== modesOf) { modesOf = raw; modes = { A: engineMode("A"), B: engineMode("B"), C: engineMode("C") }; }
   return modes[group];
@@ -81,6 +96,14 @@ const roads = [whole];
 let level = 0;
 
 const tally = (name) => { counts.set(name, (counts.get(name) || 0) + 1); return counts.get(name); };
+/* WHAT THE RUST GAVE BACK AT wasm, and the JavaScript body answered in its place. The Worker's log says it by the export's name and the kind of thing that could not be
+   handed over, never by what was asked about, the first of each export and each hundredth: the JavaScript can go (R9) once no such line is left. */
+const BACK = " answered by the JavaScript";
+function fell(name, e) {
+  const n = tally(name + BACK);
+  if (!strict() && due(n)) tell("warn", `engine: ${name}${BACK}: ${kind(e)} (${n} in this isolate)`);
+}
+const fallen = () => [...counts].reduce((t, [k, m]) => t + (k.endsWith(BACK) ? m : 0), 0);
 /* a refusal's words are compared; what the runtime itself says of a value that is not there is compared where the words are fixed, and by
    its kind where they quote the source */
 const alike = (a, b) => a === b || (a[0] === b[0] && (a[0] === "\u0003" || (a[0] === "\u0001" && !/^.Cannot read properties of /.test(a))));
@@ -199,15 +222,45 @@ function afford() {
 }
 let pace = null, whose = null;
 /** How the calls `f` makes are compared, at `both` and outside the suite: `"always"`, whatever has been spent, and `"never"`. `id` names a
- *  difference found meanwhile, and what is compared under one is said in a line of its own: a real order is counted by it. */
+ *  difference found meanwhile, and what is compared under one is said in a line of its own: a real order is counted by it. At `wasm` a first
+ *  booking says in that line that the Rust booked it, and how many of its calls the JavaScript had to answer. */
 export function comparing(how, f, id = null) {
-  const was = [pace, whose], before = id && !strict() ? shadowed() : null;
+  const was = [pace, whose], before = id && !strict() && alone === null ? shadowed() : null, given = before && fallen();
   [pace, whose] = [how, id];
   try { return f(); } finally {
     [pace, whose] = was;
-    if (before) { const c = shadowed(), n = c.compared - before.compared, x = c.notCompared - before.notCompared; if (n || x) console.log(`engine both: entry ${id}: ${n} compared, ${c.differ - before.differ} differ, ${x} not compared`); }
+    if (before) { const c = shadowed(), n = c.compared - before.compared, x = c.notCompared - before.notCompared; if (n || x) tell("log", `engine both: entry ${id}: ${n} compared, ${c.differ - before.differ} differ, ${x} not compared`);
+      else if (how === "always" && modeOf("C") === "wasm") tell("log", `engine wasm: entry ${id}: booked by the Rust, ${fallen() - given} of its calls by the JavaScript`); }
   }
 }
+/** WHAT GOES ON THE RECORD IS WORKED OUT BY BOTH ENGINES, WHOLE. A call compared by itself says nothing of how the Rust does over many of them with a book held in
+ *  between, which is how it works where it answers alone. So a booking, and the Book's view of its open entries, are worked out a second time, `f` making afresh whatever it
+ *  writes in, and the two outcomes are compared to the letter: at `both` the second time is the Rust's alone, as it will be after the switch; at `wasm` it is the JavaScript's,
+ *  for as long as that is here (R9). Where they differ the answer is the JavaScript's, in either place, and the log says so. `what` names the work, `more` says which. */
+export function twice(what, f, more = "") {
+  const all = ["A", "B", "C"].map(modeOf), mode = all[0];
+  if (inside || doubled || mode === "js" || !all.every((m) => m === mode)) return f();
+  const by = (engine) => { doubled = true; alone = engine; try { return { r: f(), e: null }; } catch (e) { return { r: null, e: { e } }; } finally { doubled = false; alone = null; } };
+  const still = present ? present.setNow(present.now()) : null;
+  let first, second, n, why = null;
+  try { first = by(null); n = fallen(); second = by(mode === "both" ? "wasm" : "js"); n = fallen() - n; } finally { if (present) present.setNow(still); }
+  const [js, rust] = mode === "both" ? [first, second] : [second, first], words = (o) => (o.e ? thrown(o.e.e) : JSON.stringify(o.r));
+  try {
+    const a = words(js), b = words(rust);
+    if (!js.e !== !rust.e) why = `the JavaScript ${js.e ? "threw " + a : "gave an answer"}, the Rust ${rust.e ? "threw " + b : "gave one"}`; else if (a !== b && !(js.e && alike(a, b))) why = "the JavaScript's is " + apart(a, b);
+  } catch (e) { why = String((e && e.message) || e); }
+  if (why && strict()) differs(what + more, why);
+  if (!strict()) {
+    const m = why ? tally(what) : rounds[what] = (rounds[what] || 0) + 1, line = `engine ${mode}: ${what}${more}`;
+    if (why) tell("error", mode === "both" ? `${line} by the Rust alone: differs (${m} in this isolate)` : `${line}: differs from the JavaScript's, which is given (${m} in this isolate)`);
+    else if (mode === "both") tell("log", `${line} by the Rust alone: the same, ${n} of its calls by the JavaScript`);
+    else if (due(m)) tell("log", `${line} by the JavaScript as well: the same (${m} in this isolate)`);
+  }
+  const given = why ? js : first;
+  if (given.e) throw given.e.e;
+  return given.r;
+}
+const rounds = {};
 /* THE JAVASCRIPT ANSWERS, THE RUST BESIDE IT. Whatever the shadow does or fails to do, the caller gets what the JavaScript alone would have
    given it: a call that cannot cross, and any fault of the comparison's own, is counted as not compared, and only the suite is told. */
 function compared(name, export_, body, self, args, law) {
@@ -216,7 +269,10 @@ function compared(name, export_, body, self, args, law) {
     if (!afford() && pace !== "always") { passed++; return body.apply(self, args); }
   }
   /* a getter that throws is a test's own way of asking what a fault costs: it is no fault of the comparison's */
-  const lost = (e) => { tally(name + " not compared"); if (strict() && !(e && e.getter)) differs(name, String((e && e.message) || e)); };
+  const lost = (e) => {
+    const n = tally(name + " not compared");
+    if (strict()) { if (!(e && e.getter)) differs(name, String((e && e.message) || e)); } else if (due(n)) tell("warn", `engine both: ${name} not compared: ${kind(e)} (${n} in this isolate)`);
+  };
   /* what a call changes is compared as well by the suite, and always for an export whose work is the change (`law.changes`) */
   const all = strict() || !!(law && law.changes);
   let road = null, lent, call, theirs;
@@ -257,16 +313,22 @@ function compared(name, export_, body, self, args, law) {
    difference by its export's name, its count and, on a tap, the entry's id: never its arguments, which can carry a row (D7, R8). */
 let compares = 0;
 /** What this isolate's shadow has done so far. */
-export const shadowed = () => { const c = [...counts], sum = (f) => c.reduce((t, [k, m]) => t + (k.endsWith(" not compared") === f ? m : 0), 0); return { compared: compares, differ: sum(false), notCompared: sum(true), passed }; };
+export const shadowed = () => { const c = [...counts].filter(([k]) => !k.endsWith(BACK)), sum = (f) => c.reduce((t, [k, m]) => t + (k.endsWith(" not compared") === f ? m : 0), 0); return { compared: compares, differ: sum(false), notCompared: sum(true), passed }; };
 function done(name, why) {
   compares++;
   const n = why ? tally(name) : 0;
   if (strict()) return;
-  if (why && (whose || n === 1 || n % 100 === 0)) console.warn(`engine both: ${name} differs${whose ? " at entry " + whose : ""} (${n} in this isolate)`);
-  if (/^10*$/.test(String(compares))) { const c = shadowed(); console.log(`engine both: ${c.compared} compared, ${c.differ} differ, ${c.notCompared} not compared, ${c.passed} passed over (this isolate)`); }
+  if (why && (whose || due(n))) tell("warn", `engine both: ${name} differs${whose ? " at entry " + whose : ""} (${n} in this isolate)`);
+  if (compares % 1000 === 0 || /^10{0,2}$/.test(String(compares))) { const c = shadowed(); tell("log", `engine both: ${c.compared} compared, ${c.differ} differ, ${c.notCompared} not compared, ${c.passed} passed over (this isolate)`); }
 }
-/* an export's arguments as they cross; what reads them for it may throw (a context read off a file that is not there): the JavaScript answers */
-const sent = (args, law) => { if (!law || !law.into) return args; try { return law.into(...args); } catch (e) { throw new NotCarried("not carried: " + String((e && e.message) || e)); } };
+/* an export's arguments as they cross; what reads them for it may throw (a context read off a file that is not there): the JavaScript answers. What it asks of the
+   engine to do so is no call of the caller's: the JavaScript body answers it, compared with nothing */
+const sent = (args, law) => {
+  if (!law || !law.into) return args;
+  const within = inside;
+  inside = true;
+  try { return law.into(...args); } catch (e) { throw new NotCarried("not carried: " + String((e && e.message) || e)); } finally { inside = within; }
+};
 const answered = (export_, args, law) => { const its = export_(), go = sent(args, law), r = whole.ask(its[0], go, Math.min(go.length, its[1])); return law && law.back ? law.back(r) : r; };
 /* a call the compiled engine gave up after it had asked the caller's own functions something: the JavaScript body has the same answers first, so a
    mint is never asked twice for one row */
@@ -307,7 +369,7 @@ export function twin(group, module, exports, laws = {}) {
       if (mode === "both") return deep.only && !deep.only(name) ? body.apply(this, args) : compared(name, export_, body, this, args, law);
       /* the Rust body answers for the one word that asks for it: whatever else the switch says, or fails to say, is the JavaScript */
       if (mode !== "wasm") return body.apply(this, args);
-      try { return answered(export_, args, law); } catch (e) { if (e instanceof NotCarried) { tally(name + " answered by the JavaScript"); whole.loose(); return e.given ? handedBack(e.given, body, this, args) : body.apply(this, args); } throw e; }
+      try { return answered(export_, args, law); } catch (e) { if (e instanceof NotCarried) { fell(name, e); whole.loose(); return e.given ? handedBack(e.given, body, this, args) : body.apply(this, args); } throw e; }
     };
     if (!registered.has(name)) registered.set(name, { group, fn: one, body });
     out[key] = one;

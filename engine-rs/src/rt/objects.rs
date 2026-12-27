@@ -4,7 +4,7 @@
 //! once an object of many keys has been scanned often enough to be worth one.
 
 use super::atoms::{self, NOT};
-use super::heap::{alloc, at, barrier, pin, Addr};
+use super::heap::{alloc, at, barrier, named, pin, Addr};
 use super::*;
 
 #[repr(C)]
@@ -178,6 +178,7 @@ pub fn set(x: V, k: K, v: V) {
 /// The same as `JSON.parse` writes a key: the object's own whatever its name.
 pub fn define(x: V, k: K, v: V) { let a = x.addr(); if k == PROTO && place(a, k).is_none() { add(a, k, v); } else { set(x, k, v); } }
 fn add(a: Addr, k: K, v: V) {
+    named(a, k.0);
     let o = unsafe { &mut *at::<Obj>(a) };
     if o.len == o.cap { grow(a, o.len + 1); }
     let n = o.len as usize;

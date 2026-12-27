@@ -384,6 +384,8 @@
   },
   {
     "name": "M1 a pricing reader nets a delivery mark's units short off the units received",
+    "file": "engine/position.mjs",
+    "page": true,
     "find": "function poRecvUnits(p){\n  /* A CANCELLED LOT IS NOT A LOT.",
     "replace": "function poRecvUnits(p){var s=lotShort(p,contacts);return s>0?Math.max(0,poRecvUnits0(p)-s):poRecvUnits0(p);}\nfunction poRecvUnits0(p){\n  /* A CANCELLED LOT IS NOT A LOT."
   },

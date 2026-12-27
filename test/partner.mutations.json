@@ -109,6 +109,8 @@
  },
  {
   "name": "the desk's own engine quotes a partner the Floor",
+  "file": "engine/pricing.mjs",
+  "page": true,
   "find": "if(d==='partner')return partnerTotal(q,C,P);",
   "replace": "if(d==='partner')return +F.toFixed(2);"
  },
@@ -126,6 +128,8 @@
  },
  {
   "name": "the Desk's policy carries no partner schedule",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "    tierRule:ruleFor(C,p),",
   "replace": "    tierRule:(r=>r&&Object.assign({},r,{partner:undefined}))(ruleFor(C,p)),"
  },

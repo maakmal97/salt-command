@@ -62,8 +62,8 @@
  {
   "name": "P4 what is not of the book is taken as it stood too",
   "file": "engine/twins.mjs",
-  "find": "(trusts && t.gen === 0 && !wary)",
-  "replace": "trusts"
+  "find": "      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }\n",
+  "replace": "      if (trusts) return t;\n"
  },
  {
   "name": "P5 a new cache takes the book as it stood",
@@ -74,8 +74,8 @@
  {
   "name": "P5 a question with no cache open takes the book as it stood",
   "file": "engine/twins.mjs",
-  "find": "        memo = m;\n        trusts = false;\n",
-  "replace": "        memo = m;\n"
+  "find": "          memo = m;\n          trusts = false;\n",
+  "replace": "          memo = m;\n"
  },
  {
   "name": "P5 the book changed inside a cache is not looked over again",
@@ -127,8 +127,8 @@
  {
   "name": "P6 an instance whose memory ran out is asked again",
   "file": "engine/twins.mjs",
-  "find": "{ over(); refuse(\"no memory left\"); }",
-  "replace": "refuse(\"no memory left\");"
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        /* nothing here throws of itself",
+  "replace": "        if (e instanceof WebAssembly.RuntimeError) refuse(\"no memory left\");\n        /* nothing here throws of itself"
  },
  {
   "name": "P6 an instance is kept however large it has grown",
@@ -191,6 +191,18 @@
   "replace": "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';"
  },
  {
+  "name": "P7 the extract does not know the page's loader",
+  "file": "tools/ledger.mjs",
+  "find": " \"ENGINE_DESK\" /* the page's loader of the compiled engine (tools/engine-page.mjs): functions, and the binary in letters */,",
+  "replace": ""
+ },
+ {
+  "name": "P7 Salt Admin's geography is taken off the page's own engine",
+  "file": "tools/maker-geosync.mjs",
+  "find": "desk = treeOf(scripts), module = treeOf(engine);",
+  "replace": "desk = treeOf(scripts), module = desk;"
+ },
+ {
   "name": "P8 a browser that does not run the engine is not told so",
   "file": "tools/engine-page.mjs",
   "find": "try{desk.engine();}catch(e){",
@@ -229,5 +241,17 @@
   "name": "P10 a caller writes in the policy it is served",
   "find": "function ladderMarkup(q){ return PRICING_ENGINE.ladderMarkup(q,pxPolicy()); }",
   "replace": "function ladderMarkup(q){ const P=pxPolicy();P.floorTo=(+P.floorTo||0)+1;return PRICING_ENGINE.ladderMarkup(q,P); }"
+ },
+ {
+  "name": "P11 the page works a book's cost out for itself, where its engine never sees it",
+  "find": "()=>SNAPSHOT_ENGINE.cost(snapCtx(),PROD)); }",
+  "replace": "()=>PRICING_ENGINE.costStack(pxInputs())); }"
+ },
+ {
+  "name": "P11 a key met for the first time by an answer of nothing goes with its call",
+  "file": "engine-rs/src/rt/objects.rs",
+  "page": true,
+  "find": "    named(a, k.0);\n",
+  "replace": ""
  }
 ]
