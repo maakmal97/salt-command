@@ -10489,6 +10489,10 @@ await (async () => {
   ok(testAt522 > 0 && gateAt522 > testAt522 && deployAt522 > gateAt522 && /\.code !== 0\) \{ fail\("the gate failed: nothing deploys"\); process\.exit\(1\); \}/.test(upd522),
     "tools/update.mjs runs the whole gate after the suite and before it deploys, and stops on a failure: " + JSON.stringify({ testAt522, gateAt522, deployAt522 }));
   rmG(dirG, { recursive: true, force: true });
+  /* package.json's own deploy ships both Workers, and ran no gate: every `wrangler deploy` in any script stands after the gate */
+  const scripts522 = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).scripts;
+  const ungated522 = Object.entries(scripts522).filter(([, c]) => /wrangler deploy/.test(c) && !(c.indexOf("node tools/gate.mjs &&") >= 0 && c.indexOf("node tools/gate.mjs &&") < c.indexOf("wrangler deploy"))).map(([k]) => k);
+  ok(/wrangler deploy/.test(scripts522.deploy || "") && ungated522.length === 0, "and no npm script deploys a Worker before the gate has passed: " + JSON.stringify(ungated522));
   const wf = readFileSync(join(REPO, ".github", "workflows", "cloud-commit.yml"), "utf8");
   const gateAt = wf.indexOf("- name: Gate\n"), deployAt = wf.indexOf("- name: Deploy\n"), suiteAt = wf.indexOf("- name: The full suite, after the phone is live"), stmtAt = wf.indexOf("- name: Publish the statements, live");
   /* its shell stands down on a tree the Fold step's gate passed (the fold 3.4 section drives it) */
@@ -42996,6 +43000,13 @@ await (async () => {
      buys what today. Each assertion was proved red by its own mutation, one at a time. */
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster();
+  /* A CHIP IN THE RAIL IS A TAP TARGET (rule 6). It was 4px of padding round 12px type: 27px high in Chromium at 1180, 1440 and
+     1920, where a hit test 21px above and below its centre missed all 26. jsdom does no layout, so what is held here is the rule that
+     makes it 44, as the pen's is; its mutation: ./approach-chip.mutations.json. Measured again after: 44 high, 26 of 26 hit. */
+  const cssAp = String(w.eval("[].slice.call(document.querySelectorAll('style')).map(function(s){return s.textContent;}).join(' ')"));
+  const railChip = (cssAp.match(/\.aprail \.apchip\{([^}]*)\}/) || [])[1] || "";
+  ok(/(^|;)min-height:var\(--amb-tap\)(;|$)/.test(railChip) && /(^|;)min-width:var\(--amb-tap\)(;|$)/.test(railChip) && /(^|;)display:inline-flex(;|$)/.test(railChip) && /(^|;)align-items:center(;|$)/.test(railChip),
+    "an Approach chip in the rail is a tap target, 44px in both dimensions by Ambient's token, its words centred: " + railChip);
   function probe() {
     const ago = (n) => new Date(TODAY.getTime() - n * 864e5).toISOString().slice(0, 10);
     const row = (rid, customer, n, paid) => ({ rid, customer, qty: 1, total: 100, cost: 50, cash: paid === false ? 0 : 100, deliveredQty: 1, deliveredOn: ago(n), date: ago(n) });
@@ -44035,7 +44046,7 @@ await (async () => {
      reads the book in a window book by book, as the desk shows it, and the queue through the tools' own reads. Driven
      offline: the book on this master against the desk's own figures for each book, the counts on rows made here, the
      three reads on their answers (a failure and a folded entry included), a read tried once more, and the table on a
-     state made here. */
+     state made here. Git's answer and the exit: their mutations, ./standing-tool.mutations.json. */
   const T = await import("../tools/standing.mjs");
   const E = (await import("../engine/position.mjs")).default;
   const { openMaster: omSt } = await import("../tools/payload.mjs");
@@ -44107,6 +44118,18 @@ await (async () => {
     && tb[8] === "| Tree | master at abc1234, clean, level with origin |"
     && tb2[7] === "| Queue, drafts, staged | not read (--offline); staged _to_fold.json |" && tb2[8] === "| Tree | master at abc1234, 2 files changed (a.js, b.js), 1 ahead of origin, 0 behind, as last fetched |",
     "the table names each line, the free shelf only where it differs and a restock now only where it is below nothing, money by book, a failed read as not read, and the tree as git has it:\n" + tb.concat(tb2.slice(7)).join("\n"));
+  /* git's own answer through the tool's own reader: the first porcelain line opens with a space, which a full trim ate,
+     so the first changed file lost its first letter. The answers are git's shapes, given whole. */
+  const gAns = { "status --porcelain": " M tools/a.mjs\n?? b.txt\n", "rev-list --left-right --count origin/master...HEAD": "0\t0\n", "rev-parse --abbrev-ref HEAD": "master\n", "rev-parse --short HEAD": "abc1234\n" };
+  const gFake = (...a) => T.gitOut(a.join(" ") in gAns ? { status: 0, stdout: gAns[a.join(" ")] } : { status: 1, stdout: "" });
+  const ts = T.treeState(gFake, true);
+  ok(JSON.stringify(ts.dirty) === JSON.stringify(["tools/a.mjs", "b.txt"]) && ts.branch === "master" && ts.head === "abc1234" && ts.ahead === 0 && ts.behind === 0 && T.gitOut({ status: 1, stdout: "x" }) === null,
+    "the first changed file keeps its first letter: only the end of git's answer is stripped: " + JSON.stringify(ts));
+  /* the exit: a fetch that failed, or an origin that could not be read, is a failed read unless --offline */
+  const okQ = { list: { n: 0 }, approved: { n: 0 }, queue: Q };
+  const ex = [T.exitOf(state(okQ, {}), false), T.exitOf(state(okQ, { fetched: false }), false), T.exitOf(state(okQ, { ahead: null, behind: null }), false),
+    T.exitOf(state(null, { fetched: false }), true), T.exitOf(state(null, { fetched: false, ahead: null }), true), T.exitOf(state({ list: Lf, approved: { n: 0 }, queue: Q }, {}), false)];
+  ok(JSON.stringify(ex) === "[0,1,1,0,0,1]", "the tool exits 1 when the fetch failed or origin was not read, 0 under --offline, and 1 on a failed queue read: " + JSON.stringify(ex));
 })();
 section("Only the agreed figures are struck: a handover or a cash correction strikes no quantity or sum, a corrected size still does");
 await (async () => {
