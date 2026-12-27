@@ -624,10 +624,10 @@
     "replace": "sayAdd(\"New\", \"Add a vendor\", \"vend.new\")"
   },
   {
-    "name": "N1 the new row draws no plus",
+    "name": "N1 the New button draws no plus",
     "file": "stmt/page.js",
-    "find": "<span class=\"amb-action__icon\">' + AMB.glyph(\"plus\", \"sm\") + \"</span>\" + word",
-    "replace": "<span class=\"amb-action__icon\"></span>' + word"
+    "find": "aria-label=\"' + label + '\">' + AMB.glyph(\"plus\", \"sm\") + word + \"</button>\"",
+    "replace": "aria-label=\"' + label + '\">' + word + \"</button>\""
   },
   {
     "name": "N2 New vendor sets the Role to Customer",

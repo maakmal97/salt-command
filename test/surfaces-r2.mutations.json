@@ -36,10 +36,10 @@
   "replace": ".aprh{font-size:10px;"
  },
  {
-  "name": "D8: a Noticed list says simply again",
+  "name": "D8: the words under a table's head say simply",
   "file": "master/salt_command.html",
-  "find": "bought within the last fortnight and may not be due yet`,",
-  "replace": "bought within the last fortnight and may simply not be due yet`,"
+  "find": "exTh('xhBkOut','Out','Promised out and not yet handed over.')",
+  "replace": "exTh('xhBkOut','Out','Promised out and simply not yet handed over.')"
  },
  {
   "name": "A1: Try again keeps the read mark again",

@@ -314,6 +314,7 @@ export async function run({ ok, pageWork }) {
       ok(sent(p4).length === 0 && /half sent/.test(t(sheet(p4).querySelector('.amb-sheet__foot [role="status"]'))) && p4.w.localStorage.getItem(KEY) === OLD.kept.text,
         "E6 a different purchase is not sent while one is kept: nothing posts, the sheet says it is half sent, and the kept entry stays as it was: " + t(sheet(p4).querySelector('.amb-sheet__foot [role="status"]')));
     } finally { p4.w.close(); }
+    /* E6b is held twice over (the refusal drops the tap's body, and the next tap drops one whose entry is gone), so no one break turns it red */
     /* the half-sent refusal leaves nothing of that tap in the button: with the kept entry discarded, the next Send sends what the sheet holds then, not the body the refused tap built */
     const p6 = await open(pageWork, { bare: true, retained: [[OLD.kept.key, OLD.kept.text]] });
     try {

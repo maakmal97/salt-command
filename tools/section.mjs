@@ -266,10 +266,17 @@ if (isMain) {
   const onCopy = muts.filter((m) => m.onMaster), inCheckout = muts.filter((m) => !m.onMaster);
 
   let seq = 0;
+  /* a mutation of the suite's own text runs the section as the lane now holds it, never the one read here */
+  const held = (root) => {
+    const own = readSuite(readFileSync(join(root, "test", "verify.mjs"), "utf8")), b = own && own.blocks.find((x) => x.title === block.title);
+    if (!b) throw new Error("the section is not in the mutated suite");
+    return [own, b];
+  };
   const run = (env, root) => {
     const name = `section-${seq++}-${process.pid}`, lines = [], t0 = Date.now();
     if (!root) flying.add(name);
-    return runShard(suite, name, [block], (l) => lines.push(l), env, root)
+    const [from, it] = root ? held(root) : [suite, block];
+    return runShard(from, name, [it], (l) => lines.push(l), env, root)
       .then(({ code, res }) => { flying.delete(name); return { code, res, lines, s: (Date.now() - t0) / 1000 }; });
   };
 

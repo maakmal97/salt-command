@@ -391,12 +391,12 @@ export async function run({ ok, skip, pageWork }) {
     await pass(); await pass(); await pass();
     ok(staffMs.ok === true && ownMs.status === 200 && at18(rms)[1] === 200 && booked(rms) === 200,
       "T20 his own cash and a staff cash of the same sum in the same millisecond are two payments on the Counter and two on the book: " + J([staffMs, ownMs.status, at18(rms), booked(rms)]));
-    const r9 = await R(); onBook(r9); F.siteCut = 2; await cash20(r9, 90); F.siteCut = 0; F.siteSays = 401; await pass(); F.siteSays = 404; await pass(); const wait9 = [booked(r9), waits18(r9)]; F.siteSays = 0; await pass(); await pass();
+    const r9 = await R(); onBook(r9); F.siteCut = 2; await cash20(r9, 90); F.siteCut = 0; F.siteSays = 401; await pass(); F.siteSays = 404; await pass(); const relay9 = denv.STMT_SITE; denv.STMT_SITE = undefined; await pass(); denv.STMT_SITE = relay9; const wait9 = [booked(r9), waits18(r9)]; F.siteSays = 0; await pass(); await pass();
     const drop = (id) => () => db.prepare("UPDATE preapproval SET status='void' WHERE order_id=? AND stage='cash' AND status='waiting'").run(id);
     const r10 = await R(); onBook(r10); F.onStep = drop(r10); await cash20(r10, 80); await pass(); await pass();
     const r11 = await R(), b11 = { rid: rid(), amount: 70, owed: 300 }; onBook(r11); F.siteDead = 2; await tap(p18(r11, "cash"), b11); F.siteDead = 0; F.onStep = drop(r11); await tap(p18(r11, "cash"), b11); await pass(); await pass();
     ok(J(wait9) === "[0,1]" && J([booked(r9), at18(r9)[1]]) === "[90,90]" && J([booked(r10), at18(r10)[1]]) === "[80,80]" && J([booked(r11), at18(r11)[1]]) === "[70,70]",
-      "T20 cash that landed is always booked: a yes is let go only on the order book's own no, and one let go while its step was landing waits again: " + J([wait9, booked(r9), at18(r9), booked(r10), at18(r10), booked(r11), at18(r11)]));
+      "T20 cash that landed is always booked: a yes is let go only on the order book's own no, never on a pass with no relay to ask it by, and one let go while its step was landing waits again: " + J([wait9, booked(r9), at18(r9), booked(r10), at18(r10), booked(r11), at18(r11)]));
     const rheld = await R(), bheld = { rid: rid(), amount: 60, owed: 300 }; onBook(rheld); const runheld = denv.SALT_LEDGER.prepare; let heldheld = 0;
     denv.SALT_LEDGER.prepare = function (q) { const st = runheld.call(this, q); if (/^INSERT INTO preapproval/.test(q) && !heldheld) { heldheld = 1; const bind = st.bind.bind(st);
       st.bind = (...a) => { const s2 = bind(...a), go = s2.run.bind(s2); s2.run = async () => { const s = JSON.parse(a[5]); db.prepare("INSERT INTO preapproval (id,order_id,u,stage,hash,shown,entry,status,tapped_by,at) VALUES (?,?,?,?,?,?,?,'waiting',?,?)").run(a[0] + "x", a[1], a[2], a[3], a[4], J(s), a[6], a[7], a[8]); return go(); }; return s2; }; } return st; };

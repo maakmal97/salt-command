@@ -400,11 +400,5 @@
     "file": "stmt/owner.js",
     "find": "if(Object.keys(homes).length>1) showPlace(",
     "replace": "if(true) showPlace("
-  },
-  {
-    "name": "E6b a half-sent refusal leaves the tap's body in the button",
-    "file": "stmt/owner.js",
-    "find": "            if(fresh) pending=null;\n",
-    "replace": ""
   }
 ]

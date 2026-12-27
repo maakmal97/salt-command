@@ -6,7 +6,8 @@
       order open to join, and no claim waiting, so no gate stands;
    3. the order book takes 0000-0002 on both fixture ops and refuses a real username on each;
    4. Salt Admin offers Make for each of the three: with two made it makes the third alone, with none all three;
-   5. missing() is empty: every feature line still has its case, the fresh account's own line among them. */
+   5. missing() is empty: every feature line still has its case, the fresh account's own line among them.;
+   6. the example account carries each kind of delivery window (test/testfix-delivery.mutations.json). */
 import { JSDOM, VirtualConsole } from "jsdom";
 import { webcrypto } from "node:crypto";
 import * as TF from "../tools/testfix.mjs";
@@ -88,4 +89,9 @@ export async function run({ ok, pageWork }) {
   /* 5. every feature line keeps its case */
   ok(JSON.stringify(TF.missing(all)) === "[]" && TF.FEATURES.some(([n, t]) => /fresh account/.test(n) && t(f) && !t(all["0000-0000"])),
     "missing() is empty over the three fixtures, and the fresh account's own line is held by 0000-0002 alone: " + JSON.stringify(TF.missing(all)));
+
+  /* 6. the delivery windows, whatever day it is built on: asked, asked where the hours leave part of it, given at his Accept, offered, and asked later */
+  const windows = all["0000-0000"].orders.filter((o) => /4[1235]$|61$/.test(o.id)).map((o) => [o.id.slice(-2), String(o.slot || "").slice(11), o.slotSpan || null]).sort();
+  ok(JSON.stringify(windows) === JSON.stringify([["41", "12", "12:00-16:00"], ["42", "08", "09:00-12:00"], ["43", "12", "12:00-16:00"], ["45", "08", "08:00-12:00"], ["61", "08", "09:00-12:00"]]),
+    "the example account carries each kind of delivery window, the Counter's hours read where they cut one: " + JSON.stringify(windows));
 }

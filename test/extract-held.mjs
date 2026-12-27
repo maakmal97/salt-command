@@ -10,6 +10,7 @@
  *   H5  every pxCost|, tierAt| and suggest| key a snapshot asks of the engine names the book in view at the call: the engine's cost stack
  *       reads the walk in view, so a key naming another book would hold that book's price off the wrong walk for the rest of the read
  *   H6  nothing kept while one book is in view is read again while another is, by any key of the engine's or the Desk's own (renderMemo)
+ *   H7  salt's pricing snapshot carries the engine's own Align readings (test/align-extract.mutations.json)
  * Every check is red under its own mutation (test/extract-held.mutations.json). Counts, never a clock. Invented codes only. */
 import { openMaster } from "../tools/payload.mjs";
 import * as BOOK from "../tools/book.mjs";
@@ -82,5 +83,9 @@ export async function run({ ok }) {
         if(!p){p=new Proxy(R,{has:function(t,k){var h=k in t;if(h)note(t,k,true);return h;},set:function(t,k,v){note(t,k,false);t[k]=v;return true;}});seen.set(R,p);}return p;}});})();`);
     const x = READS.map((n) => { cold(); w.eval("__ehX.hits=0;__ehX.cross=[];"); BOOK[n](w); return [n, ...JSON.parse(w.eval("JSON.stringify([__ehX.hits,__ehX.cross])"))]; });
     ok(x.every((r) => r[1] > 0 && !r[2].length), "H6: nothing kept with one book in view is read again with another in view: " + J(x));
+    /* H7: Salt Admin's Align reads its suggestions off the extract alone, so a snapshot without them empties the list and says nothing */
+    cold(); w.eval("PROD='salt';recompute();");
+    const mine = J(BOOK.pricingSnapshot(w).byProduct.salt.align || null), engine = w.eval("JSON.stringify(SNAPSHOT_ENGINE.alignMap(snapCtx(),'salt')||null)");
+    ok(mine === engine && Object.keys(JSON.parse(engine) || {}).length > 0, "H7: salt's snapshot carries the engine's own Align readings, some customers among them: " + mine.slice(0, 160));
   } finally { w.close(); }
 }

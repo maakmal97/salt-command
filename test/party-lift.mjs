@@ -304,7 +304,7 @@ export async function run({ ok, pageWork }) {
   const before = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.none.hidden, live()]);
   pr.scroll.scrollTop = 50; pr.wide(true); spy();
   V("partyOpen('probe', 'P3')");
-  const logWide = spy(), scrolledWide = pr.scroll.scrollTop, headB = pr.pane.firstElementChild, backB = headB.querySelector("button"), pageB = pr.pane.children[1];
+  const logWide = spy(), scrolledWide = pr.scroll.scrollTop, nil = d.createElement("i"), headB = pr.pane.firstElementChild || nil, backB = headB.querySelector("button") || nil, pageB = pr.pane.children[1] || nil;   /* an empty pane is a named failure, never a crash */
   pr.scroll.scrollTop = 50; pr.wide(false);
   V("partyOpen('probe', 'P1')");
   const logNarrow = spy(), scrolledNarrow = pr.scroll.scrollTop;

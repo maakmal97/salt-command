@@ -982,5 +982,11 @@
   "file": "stmt/page.js",
   "find": "if(ac&&ac.note) plate('payNote',tw('pay.note'),ac.note,'',null);",
   "replace": "if(ac) plate('payNote',tw('pay.note'),ac.note||'-','',null);"
+ },
+ {
+  "name": "a copy the phone refuses says Copied",
+  "file": "stmt/page.js",
+  "find": "await navigator.clipboard.writeText(s2); t=tw('pay.copied'); }catch(e){ t=tw('pay.copyFail'); }",
+  "replace": "await navigator.clipboard.writeText(s2); t=tw('pay.copied'); }catch(e){ t=tw('pay.copied'); }"
  }
 ]

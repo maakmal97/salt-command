@@ -104,7 +104,7 @@ export async function run({ ok, pageWork }) {
   /* the link says the side first, Orders holding both sides; the clauses are as they were */
   ok(label("out-unpaid") === "Sale, CX1-ZED, Salt, Out, 1 unit, owes 100, 100",
     "goods all out with nothing paid keeps the label it had, no clause for a measure at its whole or at nothing: " + label("out-unpaid"));
-  ok(!/collected|delivered/.test(label("prepaid")) && !/ of [\d,]+\.\d/.test(label("prepaid")), "prepaid with nothing out adds no clause either: " + label("prepaid"));
+  ok(!/collected|delivered/.test(label("prepaid")) && !/\d of \d| paid/.test(label("prepaid")), "prepaid with nothing out adds no clause either: " + label("prepaid"));
 
   /* P9: the second line is the words it was */
   ok(/^Collect 5 units · /.test(t(sub)) && t(paceOf("ca7-salt")) === "", "the second line keeps its words and the pace holds none: " + t(sub));

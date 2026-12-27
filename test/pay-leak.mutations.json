@@ -2,7 +2,7 @@
   {"name": "a served comment names Salt QR", "file": "stmt/page.js", "find": "var CODE_PX=8;", "replace": "var CODE_PX=8; /* the code Salt QR holds */"},
   {"name": "the served script names the old binding", "file": "stmt/page.js", "find": "var CODE_PX=8;", "replace": "var CODE_PX=8; var QRCMD=0;"},
   {"name": "a served word names the payment page", "file": "stmt/words.js", "find": "\"pay.codeSave\": \"Save the code\"", "replace": "\"pay.codeSave\": \"Save the code from the payment page\""},
-  {"name": "the served styles name the other site", "file": "stmt/statement-css.js", "find": "export const FONT_FACE_CSS = \"", "replace": "export const FONT_FACE_CSS = \"/* inlined by the Counter and QR Command */"},
+  {"name": "the served styles name the other site", "file": "stmt/statement-css.js", "find": "export const SITE_CSS = \"", "replace": "export const SITE_CSS = \".x::after{content:'QR Command'}"},
   {"name": "the rails carry an address", "file": "stmt/pay.js", "find": "export const PAY_ACCOUNTS = [", "replace": "export const PAY_SITE = \"https://x.example\";\nexport const PAY_ACCOUNTS = ["},
   {"name": "the rails carry a link builder", "file": "stmt/pay.js", "find": "export const PAY_ACCOUNTS = [", "replace": "export function payHref() { return \"\"; }\nexport const PAY_ACCOUNTS = ["},
   {"name": "the sync tool reads the address again", "file": "tools/paysync.mjs", "find": "export function shipAccounts(doc) {", "replace": "export function paySiteUrl() { return \"\"; }\nexport function shipAccounts(doc) {"},
