@@ -4,5 +4,8 @@
  {"name":"an inline handler on Salt Admin's page calls a name nothing defines","file":"stmt/page.js","find":"<link rel=\"manifest\" href=\"/all/manifest.webmanifest\" crossorigin=\"use-credentials\">","replace":"<link rel=\"manifest\" onclick=\"noSuchFn()\" href=\"/all/manifest.webmanifest\" crossorigin=\"use-credentials\">"},
  {"name":"a name the Counter leaves out of reach is no longer listed","file":"tools/freenames.mjs","find":"    actKey: \"stmt/owner.js; called only behind act, for the slip key\",\n","replace":""},
  {"name":"a name Salt Admin defines is listed as left out of reach","file":"tools/freenames.mjs","find":"  admin: {},\n","replace":"  admin: { loadView: \"listed, but Salt Admin defines it\" },\n"},
- {"name":"the window answers function for every name","file":"tools/freenames.mjs","find":"return w.eval(\"typeof \" + n);","replace":"return \"function\";"}
+ {"name":"the window answers function for every name","file":"tools/freenames.mjs","find":"return w.eval(\"typeof \" + n);","replace":"return \"function\";"},
+ {"name":"the Counter's msgHead, out of reach there, is no longer listed","file":"tools/freenames.mjs","find":"    msgHead: \"stmt/owner.js; called only behind actMsg, which stmt/owner.js alone sets, so it is null on a customer's page\",\n","replace":""},
+ {"name":"the Counter's msgOpen, out of reach there, is no longer listed","file":"tools/freenames.mjs","find":"    msgOpen: \"stmt/owner.js; called only behind act and actMsg, when the page is drawn again\",\n","replace":""},
+ {"name":"a message helper's call misspelt behind its guard","file":"stmt/page.js","find":"actMsg&&msgIs(l)?","replace":"actMsg&&msgIsZ(l)?"}
 ]

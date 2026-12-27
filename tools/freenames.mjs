@@ -39,6 +39,10 @@ export const STMT_FREE = {
     actParties: "stmt/owner.js; typeof-guarded, and inside the act branch of the order sheet",
     actPlace: "stmt/owner.js; called only behind act, by Place",
     actKey: "stmt/owner.js; called only behind act, for the slip key",
+    msgHead: "stmt/owner.js; called only behind actMsg, which stmt/owner.js alone sets, so it is null on a customer's page",
+    msgShop: "stmt/owner.js; a tap's listener, added only behind actMsg",
+    msgIs: "stmt/owner.js; called only behind actMsg, on the check of one line",
+    msgOpen: "stmt/owner.js; called only behind act and actMsg, when the page is drawn again",
   },
 };
 
