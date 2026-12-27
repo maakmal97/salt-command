@@ -546,7 +546,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="de3f3e8e22b00cd9";
+var SALT_BUILD_ID="0b9b05a6f23c4b49";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6322,7 +6322,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.3.7">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.4.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16928,7 +16928,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1753","app":"v4.3.7","d":"28 Dec 2026","t":"THE BAR STANDS WHOLE ON AN ANDROID PHONE","n":["<b>THE BAR AT THE FOOT.</b> On some Android phones the installed app was told the screen is 56px taller than it is, which could put the bar under the foot of the glass. Salt Admin, Salt Counter and the Desk now take the height a person sees, and so does every sheet that rises from the foot (Ambient 0.7.93).","<b>LARGER TEXT.</b> At a larger text size words and figures keep clear of each other and of the round buttons at the top.","<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."]}];
+const evolution=[{"v":"v1754","app":"v4.4.0","d":"28 Dec 2026","t":"NOTIFICATIONS STAY ON, AND EACH APP CAN SEND A TEST","n":["<b>NOTIFICATIONS STAY ON.</b> Salt Admin and the Desk now remember that you turned them on. If the phone drops them, opening the app puts them back with no question, and if the phone has blocked them, the app says so and how to allow them again.","<b>SETTINGS SAYS WHAT IS TRUE.</b> The This device line on Salt Admin could read Alerts off while they were on. It now follows the switch.","<b>SEND A TEST.</b> Under Notifications on Salt Admin and Salt Counter, and beside the Desk's alerts, one tap rings that device alone. If no banner shows, the line under it says where that device keeps its switch.","<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -17096,7 +17096,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='28 Dec 2026, 04:35 KL';
+const LAST_UPDATED='28 Dec 2026, 07:36 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -25638,6 +25638,17 @@ async function hushLoad(quiet){
    already on file, so a switch turned on earlier need not be turned off and on again.
    The service worker reads the write key from IndexedDB, so it is written there too. ---- */
 const ALERT_TOPICS=['orders','approve','salt'];
+/* HIS CHOICE IS KEPT ON THIS DEVICE while alerts are on: a subscription the browser dropped is made again on opening, once a load, while
+   its answer is still yes, where the switch read off for good; where it no longer is, the switch says the device stopped them */
+const ALERT_WANT='salt-alerts';let ordRemade=false;
+function ordWant(){try{return localStorage.getItem(ALERT_WANT)==='1';}catch(e){return false;}}
+function ordWantSet(on){try{if(on)localStorage.setItem(ALERT_WANT,'1');else localStorage.removeItem(ALERT_WANT);}catch(e){/* for this visit only */}}
+async function ordRemake(){
+  try{const kj=await (await fetch('push/key',{cache:'no-store'})).json();if(!kj||!kj.key)return null;
+    const reg=await ordReady(),s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
+    const r=await fetch('push/subscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:s.endpoint,topics:ALERT_TOPICS})});
+    if(r.ok)return s;await s.unsubscribe();}catch(e){/* the switch says off, and Alert me tries again */}
+  return null;}
 function ordB64(s){const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));const o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
 function ordKeyToSw(k){return new Promise(res=>{let r;try{r=indexedDB.open('salt-push',1);}catch(e){return res(false);}
   r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv');}catch(e){}};r.onerror=()=>res(false);
@@ -25651,9 +25662,11 @@ async function ordAlertDraw(note){
   const dv=deskDevice(),way=DEVICE_ENGINE.notifyWay(dv),keep=deskKeepLine(dv);
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')
     return say(esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[DEVICE_ENGINE.notifyNone(dv)],dv,'Salt Desk'))+(DEVICE_ENGINE.notifyNone(dv)==='iosTab'?'':keep));   /* the iPhone's line already says to save it */
+  if(ordWant()&&Notification.permission!=='granted')note=(note?note+' ':'')+'You turned alerts on here, and this device has since stopped them.';
   if(Notification.permission==='denied')return say('Alerts are blocked on this device. '+esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[way],dv,'Salt Desk')));
   let sub=null;try{const sw=navigator.serviceWorker,reg=sw.getRegistration?await sw.getRegistration():await ordReady();sub=reg?await reg.pushManager.getSubscription():null;}catch(e){}
-  if(sub){ordKeyToSw(saltWriteKey());ordTopicsSync(sub);ordKeyCheck(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-alert="test">Send a test</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-alert="off">Turn off</button>','on');}
+  if(!sub&&!ordRemade&&ordWant()&&Notification.permission==='granted'){ordRemade=true;sub=await ordRemake();}
+  if(sub){ordWantSet(true);ordKeyToSw(saltWriteKey());ordTopicsSync(sub);ordKeyCheck(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-alert="test">Send a test</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-alert="off">Turn off</button>','on');}
   say('Alerts are off on this device.'+keep,'<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-alert="on">Alert me</button>','off');
 }
 /* this device as the engine reads it, and, until the desk is saved as an app here, the line that says how */
@@ -25699,12 +25712,15 @@ async function ordAlertAct(what){
     const reg=await ordReady(), sub=await reg.pushManager.getSubscription();
     if(what==='off'){
       if(sub){await post('push/unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();}
-      note='Nothing will wake this device.';
+      ordWantSet(false);note='Nothing will wake this device.';
     }else if(what==='test'){
-      const r=await post('push/send',{tag:'orders',urgency:'high'});let j={};try{j=await r.json();}catch(e){}
+      /* to this device alone; one the push service has given up on is subscribed again and asked once more */
+      const ring=async(s)=>{const r=await post('push/send',{tag:'orders',urgency:'high',endpoint:s?s.endpoint:'none'});let j={};try{j=await r.json();}catch(e){}return [r,j];};
+      let [r,j]=await ring(sub);
+      if(r.ok&&!j.sent&&!j.failed&&!j.error){if(sub)await sub.unsubscribe();const s=await ordRemake();if(s)[r,j]=await ring(s);}
       note=!r.ok?'The desk refused to send (http '+r.status+').'
-        :j.sent?'Test sent: a banner should appear within a few seconds.'
-        :'Nothing was sent ('+esc(j.note||j.error||'no subscription on file')+'). Turn alerts off and on again.';
+        :j.sent?'Test sent: a banner should appear within a few seconds. If none does: '+esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[DEVICE_ENGINE.notifyWay(deskDevice())],deskDevice(),'Salt Desk'))
+        :'Nothing was sent ('+esc(j.note||j.error||(j.failed?'the push service refused it':'no subscription on file'))+'). Turn alerts off and on again.';
     }else if(await asked!=='granted'){
       note='Permission was not given, so nothing can be sent.';
     }else{

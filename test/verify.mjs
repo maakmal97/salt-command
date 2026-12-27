@@ -16337,10 +16337,11 @@ await (async () => {
   const realFetch = globalThis.fetch, realLog = console.log, hit = [], logs = [];
   const tick = async (iso) => { const waits = []; await deskW.scheduled({ cron: "* * * * *", scheduledTime: Date.parse(iso) }, denv, { waitUntil: (pr) => waits.push(pr) }); await Promise.all(waits); };
   globalThis.fetch = async (url, init) => { hit.push({ url: String(url), topic: init && init.headers && init.headers.Topic }); return new Response(null, { status: 201 }); };
-  let a, o, at7, logs7, at8, at15, logs15, o2;
+  let a, o, one, at7, logs7, at8, at15, logs15, o2;
   try {
     await sendPush(denv, { tag: "approve" }); a = hit.splice(0).map((h) => h.url);
     await sendPush(denv, { tag: "orders" }); o = hit.splice(0).map((h) => h.url);
+    await sendPush(denv, { tag: "orders", only: "https://push.example/orders-only" }); one = hit.splice(0).map((h) => h.url);
     console.log = (...x) => logs.push(x.join(" "));
     await tick("2026-09-16T14:07:00Z"); at7 = hit.splice(0); logs7 = logs.splice(0);
     await tick("2026-09-16T14:08:00Z"); at8 = hit.splice(0); logs.splice(0);
@@ -16349,6 +16350,7 @@ await (async () => {
   } finally { globalThis.fetch = realFetch; console.log = realLog; }
   ok(JSON.stringify(a) === '["https://push.example/everything"]' && o.length === 2,
     "a row waiting wakes only the device that asked for everything, and an order wakes both: " + JSON.stringify({ a, o }));
+  ok(JSON.stringify(one) === '["https://push.example/orders-only"]', "and a test that names its own device rings that one and no other: " + JSON.stringify(one));
   ok(at7.some((h) => h.url.endsWith("orders-only") && h.topic === "orders") && !logs7.some((l) => /^drafter:/.test(l)),
     "at 22:07 KL, off the quarter-hour, the schedule pushes the new order and leaves the drafter alone: " + JSON.stringify({ at7, logs7 }));
   ok(at8.length === 0, "and the next minute sends nothing for the same order");
@@ -16418,10 +16420,21 @@ await (async () => {
       + "narrowing it was written for lives at the source instead: " + JSON.stringify({ on, idb, textOn }));
     await w75.eval("ordAlertAct('test')");
     const test = sent.find((x) => x.path === "push/send");
-    ok(test && test.body.tag === "orders" && /Test sent/.test(box.textContent), "Send a test wakes it on the orders topic: " + box.textContent);
+    ok(test && test.body.tag === "orders" && test.body.endpoint === "https://push.example/desk" && /Test sent/.test(box.textContent), "Send a test wakes this device alone on the orders topic: " + box.textContent);
+    /* HIS CHOICE IS KEPT: a subscription the browser dropped is made again on opening, once a load, and one it now refuses is said */
+    const kept75 = w75.localStorage.getItem("salt-alerts");
+    subN = null; sent.length = 0; w75.Notification.permission = "granted";
+    await w75.eval("ordAlertDraw('')");
+    ok(kept75 === "1" && subN && sent.some((x) => x.path === "push/subscribe" && x.body.endpoint === "https://push.example/desk" && x.body.topics.length === 3) && /Alerts on/.test(box.textContent),
+      "alerts turned on and dropped by the browser are on again at the next opening, with no tap: " + JSON.stringify([kept75, sent.map((x) => x.path), box.textContent]));
+    subN = null; sent.length = 0; w75.Notification.permission = "default";
+    await w75.eval("ordRemade=false; ordAlertDraw('')");
+    ok(!subN && !sent.some((x) => x.path === "push/subscribe") && /has since stopped them/.test(box.textContent) && /Alerts are off/.test(box.textContent),
+      "and where the browser no longer allows them, the switch says the device stopped them: " + box.textContent);
+    subN = { endpoint: "https://push.example/desk", unsubscribe: async () => { subN = null; return true; } }; await w75.eval("ordAlertDraw('')");
     await w75.eval("ordAlertAct('off')");
-    ok(sent.some((x) => x.path === "push/unsubscribe" && x.body.endpoint === "https://push.example/desk") && subN === null && /Alerts are off/.test(box.textContent),
-      "and Turn off removes it on the Worker and in the browser: " + box.textContent);
+    ok(sent.some((x) => x.path === "push/unsubscribe" && x.body.endpoint === "https://push.example/desk") && subN === null && /Alerts are off/.test(box.textContent) && !/since stopped/.test(box.textContent) && w75.localStorage.getItem("salt-alerts") === null,
+      "and Turn off removes it on the Worker and in the browser, and forgets the choice: " + box.textContent);
     /* a subscription made with a key the desk no longer publishes is made again, at Alert me and on opening */
     const stale75 = () => ({ endpoint: "https://push.example/old", options: { applicationServerKey: new Uint8Array([9]).buffer }, unsubscribe: async () => { subN = null; return true; } });
     subN = stale75(); sent.length = 0;
@@ -39021,7 +39034,7 @@ await (async () => {
   const u = "abcd-efgh", pass = "fixture-pass-s7m1", ck = await C.contentKey("test-secret", u);
   const body = { ok: true, wrap: await C.wrapKey(pass, ck), session: "sess-s7m1",
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] })) };
-  const st = { subbed: false, unsub: 0, told: [] };
+  const st = { subbed: false, unsub: 0, told: [], tests: [], said: null };
   const dom = new JSDOM(landingPage(u, "ns7m1", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
     try { Object.defineProperty(win, "crypto", { value: webcrypto, configurable: true }); } catch (e) { win.crypto = webcrypto; }
     win.scrollTo = () => {}; win.HTMLElement.prototype.scrollIntoView = () => {};
@@ -39032,7 +39045,9 @@ await (async () => {
     Object.defineProperty(win.navigator, "serviceWorker", { configurable: true, value: { register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg } });
     win.fetch = async (path, o) => { const p = String(path);
       if (p === "/push/unsubscribe") st.told.push({ session: o.headers["X-Stmt-Session-Token"], body: JSON.parse(o.body) });
-      const j = p === "/open" ? body : p === "/orders" ? { ok: true, orders: [] } : p === "/push/key" ? { ok: true, key: "AAAA", configured: true } : { ok: true };
+      if (p === "/push/test") st.tests.push({ session: o.headers["X-Stmt-Session-Token"], body: JSON.parse(o.body) });
+      const j = p === "/open" ? body : p === "/orders" ? { ok: true, orders: [] } : p === "/push/key" ? { ok: true, key: "AAAA", configured: true }
+        : p === "/push/test" ? st.said || (st.tests.length === 1 ? { ok: true, sent: 0, gone: 1 } : { ok: true, sent: 1, gone: 0 }) : { ok: true };
       return { ok: true, status: 200, json: async () => j }; };
   } });
   const W = dom.window, D = W.document;
@@ -39044,12 +39059,22 @@ await (async () => {
     D.getElementById("un").value = u; D.getElementById("pw").value = pass;
     D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
     ok(await until(() => btn() && btn().checked), "signed in, This device offers Turn off");
+    /* SEND A TEST, while they are on: this phone's own endpoint on its session, a dead subscription made again and asked once more */
+    const tbtn = () => D.querySelector('#thisDevice [data-act="account.push-test"]'), line = () => D.getElementById("devNote").textContent;
+    ok(await until(() => tbtn() && !tbtn().disabled), "and Send a test under it");
+    tbtn().click();
+    ok(await until(() => /^Test sent[.]/.test(line())) && st.tests.length === 2 && st.tests.every((t) => t.session === "sess-s7m1" && t.body.endpoint === "https://push.test/s7m1") && st.unsub === 1 && btn().checked,
+      "Send a test rings this phone on its session; one its push service gave up on is subscribed again, tested once more and still On: " + JSON.stringify([st.tests, st.unsub, line()]));
+    st.unsub = 0; st.said = { ok: true, sent: 0, gone: 0, failed: 1 };
+    tbtn().click();
+    ok(await until(() => /could not be sent/.test(line())), "and a test that was not taken is never called sent: " + line());
+    st.told.length = 0;
     btn().click();
     ok(await until(() => btn() && !btn().checked) && st.unsub === 1
       && st.told.length === 1 && st.told[0].session === "sess-s7m1" && st.told[0].body.endpoint === "https://push.test/s7m1"
       && W.localStorage.getItem("salt-push-off") === "1"
-      && [...D.querySelectorAll("#thisDevice .amb-setting__name")].filter((l) => l.textContent === "Notifications").length === 1,
-      "Turn off drops the subscription, tells the site which phone on its session, keeps off on the device, and This device has one Notifications row: " + JSON.stringify([st.unsub, st.told]));
+      && [...D.querySelectorAll("#thisDevice .amb-setting__name")].filter((l) => l.textContent === "Notifications").length === 1 && !tbtn(),
+      "Turn off drops the subscription and its test, tells the site which phone on its session, keeps off on the device, and This device has one Notifications row: " + JSON.stringify([st.unsub, st.told]));
   } finally { await new Promise((r) => setTimeout(r, 50)); W.close(); }
 })();
 

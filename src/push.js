@@ -62,7 +62,16 @@ export async function listSubs(env) {
 
 /* `tag` collapses a banner rather than stacking one per send: a second "row waiting" replaces
    the first instead of queueing behind it. The service worker reads it back off the wake. */
-export async function sendPush(env, { tag = "salt", urgency = "normal" } = {}) {
+/* one device's record by its own key (the hash of its endpoint, as /push/subscribe files it), since a list of keys can lag a record just filed */
+async function oneSub(env, endpoint) {
+  if (!env.SALT_QUEUE) return [];
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint));
+  const key = "push:" + [...new Uint8Array(h)].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
+  try { const v = JSON.parse((await env.SALT_QUEUE.get(key)) || "null"); return v ? [{ key, ...v }] : []; } catch { return []; }
+}
+/* `only`, an endpoint, sends to that one device's record and no other: the desk's Send a test, which said Test sent for
+   any other device's banner while this one's subscription was dead. */
+export async function sendPush(env, { tag = "salt", urgency = "normal", only = "" } = {}) {
   const key = await signingKey(env);
   if (!key) return { ok: false, error: "no VAPID_PRIVATE_JWK", sent: 0 };
   const pub = env.VAPID_PUBLIC_KEY;
@@ -70,7 +79,7 @@ export async function sendPush(env, { tag = "salt", urgency = "normal" } = {}) {
 
   /* A subscription naming topics hears only those (the desk's switch asks for orders
      alone, so a row he entered himself does not wake him). One with none hears everything. */
-  const subs = (await listSubs(env)).filter((s) => !Array.isArray(s.topics) || s.topics.includes(tag));
+  const subs = (only ? await oneSub(env, only) : await listSubs(env)).filter((s) => !Array.isArray(s.topics) || s.topics.includes(tag));
   if (!subs.length) return { ok: true, sent: 0, note: "nobody is subscribed to " + tag };
 
   const tokens = new Map();

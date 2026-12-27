@@ -148,6 +148,36 @@ export async function run({ ok, pageWork }) {
     ok(off.status === 200 && !s.store.values.has("opush:" + idA) && s.store.values.has("opush:" + await endpointId(EC)),
       "unsubscribe deletes that endpoint's record and no other: " + JSON.stringify([off.status, keysOf(s.store).filter((k) => k.startsWith("opush:")).length]));
 
+    /* ---- SEND A TEST: one banner to the phone that asked, on either surface, and to no other ---- */
+    {
+      const EX = "https://push.example/test-one", EY = "https://push.example/test-two", PX = await phone(), PY = await phone(), T = "/all/push/test";
+      await sub({ endpoint: EX, keys: PX.keys }); await sub({ endpoint: EY, keys: PY.keys });
+      const shut = await sub({ endpoint: EX }, "", T), wrongVerb = await s.owner(T, undefined, s.jwt, "GET"), noDesk = await wake({ k: "test" });
+      ok(shut.status === 401 && wrongVerb.status === 405 && noDesk.status === 400,
+        "Salt Admin's test is inside the gate, answers POST alone, and is no kind the Desk may send: " + JSON.stringify([shut.status, wrongVerb.status, noDesk.status]));
+      hits.length = 0;
+      const t1 = await sub({ endpoint: EX }, s.jwt, T), read = hits.length ? await PX.read(hits[0].body) : null;
+      ok(t1.j && t1.j.ok && t1.j.sent === 1 && hits.length === 1 && hits[0].u === EX && same(read, { k: "test" }),
+        "a test rings the phone that asked and no other of his, sealed as { k: test } and nothing else: " + JSON.stringify([t1.j, hits.map((x) => x.u), read]));
+      const t2 = await sub({ endpoint: EX }, s.jwt, T);
+      ok(t2.j && t2.j.wait === true && t2.j.sent === 0 && hits.length === 1, "a second test at once is told to wait and sends nothing: " + JSON.stringify([t2.j, hits.length]));
+      status[EY] = 410;
+      const t3 = await sub({ endpoint: EY }, s.jwt, T), t4 = await sub({ endpoint: "https://push.example/never-filed" }, s.jwt, T);
+      ok(t3.j.gone === 1 && !s.store.values.has("opush:" + await endpointId(EY)) && t4.j.gone === 1 && hits.length === 2,
+        "a phone its push service has given up on, or one never filed, is answered gone, its record dropped: " + JSON.stringify([t3.j, t4.j, hits.length]));
+      /* the Counter's own, on a session: that account's record of that phone alone */
+      const V = "0000-0002", ses = await O.mintSession(s.env, V), EV = "https://push.example/counter-v", PV = await phone();
+      await s.store.put("push:" + V + ":" + await endpointId(EV), JSON.stringify({ endpoint: EV, at: "2026-10-01T00:00:00Z", keys: PV.keys }));
+      const ask = async (ep, token) => { const r = await s.counter.fetch(new Request("https://counter.fixture.test/push/test", { method: "POST",
+        headers: Object.assign({ "content-type": "application/json" }, token ? { "X-Stmt-Session-Token": token } : {}), body: JSON.stringify({ endpoint: ep }) }), s.env); return { status: r.status, j: await r.json().catch(() => null) }; };
+      hits.length = 0;
+      const c0 = await ask(EV, ""), c1 = await ask(EV, ses), c2 = await ask(EU, ses);
+      ok(c0.status >= 400 && c1.j && c1.j.sent === 1 && c2.j && c2.j.gone === 1 && hits.length === 1 && hits[0].u === EV && same(await PV.read(hits[0].body), { k: "test" }),
+        "the Counter's test needs a session, rings that account's own phone and never another account's: " + JSON.stringify([c0.status, c1, c2, hits.map((x) => x.u)]));
+      hits.length = 0;
+      for (const e of [EX, EY]) await sub({ endpoint: e }, s.jwt, "/all/push/unsubscribe");
+    }
+
     /* a fixture move wakes Admin never */
     const tok = await O.mintSession(s.env, "0000-0002"), at = new Date(Date.now() - 3600e3).toISOString();
     await s.putFixture("0000-0002", { orders: [], makerOrders: [], prices: { digest: "admin-push" }, thread: { u: "0000-0002", msgs: [{ at, by: "maker", text: "Hello there" }] } });
@@ -196,6 +226,17 @@ export async function run({ ok, pageWork }) {
     const unknown = await push({ k: "zzz" }), missing = await push(null), garbled = await push(undefined, true);
     ok([unknown, missing, garbled].every((x) => x[0] === ADMIN_FALLBACK[0] && x[1].body === ADMIN_FALLBACK[1] && x[1].tag === "admin-update") && ADMIN_FALLBACK[0] === "Something needs you",
       "an unknown kind, no payload and a payload that will not parse are the fixed Something needs you: " + JSON.stringify([unknown[0], missing[0], garbled[0]]));
+    ok(got.test[0] === "Test notification" && got.test[1].tag === "admin-test" && got.test[1].data.hash === "#shop/device", "a test says it is one, and a tap opens This device: " + JSON.stringify(got.test));
+    /* a subscription the browser took away and gave back is made and filed again by the worker, no page open */
+    {
+      const calls = [], subs = []; let p;
+      ctx.atob = atob; ctx.Uint8Array = Uint8Array;
+      ctx.self.registration.pushManager = { subscribe: async (o) => { subs.push(o); return { endpoint: "https://push.example/again", toJSON: () => ({ keys: A.keys }) }; } };
+      ctx.fetch = async (u, o) => { calls.push([u, o]); return { json: async () => ({ ok: true, key: "AAAA", configured: true }) }; };
+      handlers.pushsubscriptionchange({ waitUntil: (x) => { p = x; } }); await p;
+      ok(subs.length === 1 && subs[0].userVisibleOnly === true && calls.length === 2 && calls[1][0] === "/all/push/subscribe" && same(JSON.parse(calls[1][1].body), { endpoint: "https://push.example/again", keys: A.keys }),
+        "a subscription the browser replaced is made again by the worker and filed with the site: " + JSON.stringify(calls.map((c) => c[0])));
+    }
     const lean = await push({ k: "pay", o: ORDER, name: "Zed Tester", code: "CX1-ZED", amount: 987654, product: "salt" });
     ok(!JSON.stringify(lean).match(/Zed|CX1|987654|salt/) && lean[0] === titles.pay,
       "a payload that carries a name, a code, an amount or a product shows none of them: " + JSON.stringify(lean));
@@ -239,6 +280,7 @@ export async function run({ ok, pageWork }) {
         pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { if (opts.subFail) throw new Error("Registration failed - push service not available"); st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
+          if (opts.want) w.localStorage.setItem("salt-admin-push", "1");
           w.PushManager = function PushManager() {};
           /* the order of the ask and the key's fetch, read back: the ask must come in the tap's own moment, before any wait */
           w.Notification = { get permission() { return st.perm; }, requestPermission: () => { st.asked++; st.order.push("ask"); st.inTap.push(st.tapping); st.perm = st.answer === "default" ? "default" : st.answer; return Promise.resolve(st.answer); } };
@@ -250,8 +292,8 @@ export async function run({ ok, pageWork }) {
             register: async (url, o) => { st.regs.push([url, o]); st.reg = REG("https://counter.fixture.test/all", true); return st.reg; },
             getRegistration: async () => (opts.rootReg ? REG("https://counter.fixture.test/") : st.reg || (opts.sub ? REG("https://counter.fixture.test/all") : undefined)) } });
         },
-        failRoutes: opts.keyFails ? ["/push/key"] : [],
-        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: opts.siteOff ? null : (st.keyNow || KEYB), configured: !opts.siteOff }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
+        failRoutes: (opts.keyFails ? ["/push/key"] : []).concat(opts.fileFails ? ["/all/push/subscribe"] : []),
+        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: opts.siteOff ? null : (st.keyNow || KEYB), configured: !opts.siteOff }) : route === "/all/push/test" ? (opts.tests || []).shift() || { ok: true, sent: 1, gone: 0, failed: 0 } : route.startsWith("/all/push/") ? { ok: true } : undefined) });
       await p.work.quiet();
       /* opening registers Admin's worker (an install needs one); st.open keeps it, st.regs what a tap registers after */
       st.open = st.regs; st.regs = [];
@@ -351,6 +393,40 @@ export async function run({ ok, pageWork }) {
     const b3 = await bell({ perm: "granted", sub: true });
     ok(b3.asked === 0 && b3.state() === "On" && b3.regs.length === 0 && same(b3.posts().map((x) => x.route), ["/all/push/subscribe"]),
       "a phone already subscribed says On on opening, asks nothing and files its subscription again: " + JSON.stringify([b3.state(), b3.asked, b3.posts().map((x) => x.route)]));
+    /* ---- HIS CHOICE IS KEPT: turned on, it is on again at the next opening, whatever the browser did with the subscription ---- */
+    const kept = (b) => b.p.w.localStorage.getItem("salt-admin-push"), noteOf = (b) => b.p.d.getElementById("alertNote").textContent,
+      lineOf = (b) => b.p.d.querySelector('[data-shopval="device"]').textContent, rowOf = (b) => b.p.d.getElementById("alertTestRow");
+    const k1 = await bell(); const k1was = [kept(k1), rowOf(k1).hidden];
+    k1.tap(); await k1.p.work.quiet(); const k1on = [kept(k1), rowOf(k1).hidden, lineOf(k1)];
+    k1.sw.click(); await k1.p.work.quiet();
+    ok(same(k1was, [null, true]) && same(k1on, ["1", false, "Alerts on"]) && kept(k1) === null && rowOf(k1).hidden && lineOf(k1) === "Alerts off",
+      "Turn on keeps the choice on the device and offers Send a test, Turn off forgets both, and Settings' own line says the same each time: " + JSON.stringify([k1was, k1on, kept(k1), lineOf(k1)]));
+    ok(lineOf(b3) === "Alerts on" && kept(b3) === "1", "opened again already on, Settings' own line says Alerts on, where it stayed at off: " + lineOf(b3));
+    const k2 = await bell({ perm: "granted", want: true });
+    ok(k2.state() === "On" && k2.sw.checked && k2.asked === 0 && k2.subscribed.length === 1 && same(k2.posts().map((x) => x.route), ["/all/push/subscribe"]),
+      "turned on before, its subscription dropped by the browser: opening subscribes and files it again, asks nothing and says On: " + JSON.stringify([k2.state(), k2.subscribed.length, k2.posts().map((x) => x.route)]));
+    const k3 = await bell({ perm: "granted" });
+    ok(k3.state() === "Off" && k3.subscribed.length === 0 && k3.posts().length === 0, "a phone allowed for the Counter alone, never turned on here, is left off: " + JSON.stringify([k3.state(), k3.subscribed.length]));
+    const k4 = await bell({ perm: "default", want: true }), k5 = await bell({ perm: "denied", want: true, ua: DROID, standalone: true });
+    ok([k4, k5].every((b) => b.state() === "Off" && b.asked === 0 && /has since stopped them/.test(noteOf(b))) && /App info/.test(noteOf(k5)) && kept(k4) === "1",
+      "turned on before and the browser now says no: Off, why, and the way back, with nothing asked: " + JSON.stringify([noteOf(k4), noteOf(k5)]));
+    k4.perm = "granted"; k4.p.d.dispatchEvent(new k4.p.w.Event("visibilitychange")); await k4.p.work.quiet();
+    ok(k4.state() === "On" && k4.asked === 0 && noteOf(k4) === "", "allowed again in the phone's settings, coming back to the page puts it back on and clears the line: " + JSON.stringify([k4.state(), noteOf(k4)]));
+    const k6 = await bell({ perm: "granted", sub: true, want: true, fileFails: true });
+    ok(k6.state() === "On" && /not checked with the site/.test(noteOf(k6)), "a phone still subscribed that cannot reach the site says On, and that it was not checked: " + JSON.stringify([k6.state(), noteOf(k6)]));
+    /* ---- SEND A TEST ---- */
+    const tb = (b) => b.p.d.getElementById("alertTest"), testsOf = (b) => b.posts().filter((x) => x.route === "/all/push/test");
+    const q1 = await bell({ perm: "granted", sub: true, ua: DROID, standalone: true });
+    tb(q1).click(); await q1.p.work.quiet();
+    ok(testsOf(q1).length === 1 && same(testsOf(q1)[0].body, { endpoint: "https://push.example/admin-bell" }) && /^Test sent[.]/.test(noteOf(q1)) && /App info/.test(noteOf(q1)) && !tb(q1).disabled,
+      "Send a test names this phone's own subscription, says it was sent, and where the phone keeps its switch if none shows: " + noteOf(q1));
+    const q2 = await bell({ perm: "granted", sub: true, tests: [{ ok: true, sent: 0, gone: 1 }] });
+    tb(q2).click(); await q2.p.work.quiet();
+    ok(q2.unsub === 1 && q2.subscribed.length === 1 && testsOf(q2).length === 2 && /^Test sent[.]/.test(noteOf(q2)) && q2.state() === "On",
+      "a subscription the push service has given up on is made again and tested once more: " + JSON.stringify([q2.unsub, testsOf(q2).length, noteOf(q2)]));
+    const q3 = await bell({ perm: "granted", sub: true, tests: [{ ok: true, sent: 0, gone: 0, failed: 1 }] });
+    tb(q3).click(); await q3.p.work.quiet();
+    ok(testsOf(q3).length === 1 && /did not take the test/.test(noteOf(q3)), "a test the push service refuses is never called sent: " + noteOf(q3));
     const b4 = await bell({ perm: "granted", sub: true, rootReg: true });
     ok(b4.state() === "Off" && b4.posts().length === 0, "a registration at the root, the customer's, is never taken for Admin's: " + JSON.stringify([b4.state(), b4.posts().length]));
     const msg = b3.listeners.find((l) => l[0] === "message");

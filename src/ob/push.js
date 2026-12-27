@@ -206,6 +206,30 @@ async function wake(env, u, topic, news, opts) {
   }
 }
 
+/* ONE TEST BANNER TO THE ONE PHONE THAT ASKED. `name` is that phone's own record (push:<username>:<hash> or opush:<hash>), so a test
+   never rings another phone and never another account's. What is sealed is { k: "test" } and nothing else; the words are each service
+   worker's own. Answers { ok, sent, gone, failed }: `gone` is a record that is not on file, holds no keys or that the push service has
+   given up on, and the page then subscribes the phone again and asks once more. A record tested in the last TEST_GAP_MS says { wait }. */
+export const TEST_GAP_MS = 5000;
+export async function wakeTest(env, name) {
+  const none = { ok: true, sent: 0, gone: 0, failed: 0 };
+  try {
+    const key = await signingKey(env), pub = env.STMT_VAPID_PUBLIC_KEY;
+    if (!key || !pub) return { ok: false, error: "push is not configured", sent: 0 };
+    let rec = null;
+    try { rec = JSON.parse((await env.STMT.get(name)) || "null"); } catch { rec = null; }
+    const keys = rec && pushKeys(rec.keys);
+    if (!keys) return Object.assign(none, { gone: 1 });
+    if (rec.tested && Date.now() - Date.parse(rec.tested) < TEST_GAP_MS) return Object.assign(none, { wait: true });
+    await env.STMT.put(name, JSON.stringify(Object.assign({}, rec, { tested: new Date().toISOString() })));
+    const body = await sealFor(keys, JSON.stringify({ k: "test" })), origin = new URL(rec.endpoint).origin;
+    const r = await fetch(rec.endpoint, { method: "POST", body, headers: { TTL: "300", Urgency: "high", Topic: "salt-test",
+      Authorization: `vapid t=${await vapidToken(env, key, origin)}, k=${pub}`, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream" } });
+    if (r.status === 404 || r.status === 410) { await env.STMT.delete(name); return Object.assign(none, { gone: 1 }); }
+    return Object.assign(none, r.ok ? { sent: 1 } : { failed: 1 });
+  } catch { return Object.assign(none, { failed: 1 }); }   /* never the endpoint, which is a capability address */
+}
+
 /* ---- SALT ADMIN'S OWN BANNERS --------------------------------
    The owner's app has its own subscriptions, filed at opush:<hash of the endpoint>, a prefix that is NOT push:, so no customer
    listing, no per-account count and no Sign out everywhere ever reads them. The sender is the one above (the site's own VAPID pair,

@@ -1787,6 +1787,16 @@ iPhone the page has to be on the Home Screen first; the copy says so. A subscrip
 them (`pushKeys` in `stmt/push.js`); a pair that is not one is dropped and the record kept without it,
 and a pair that passes the shape check but will not seal gets the payload-free wake.
 
+**On stays on, and a test proves it** (28 Dec 2026, his "able to turn on notifications, but does not persist"). Salt Admin and the Desk read the
+browser's subscription alone, so one the browser had dropped read as Off though he never turned it off, and Settings' line on Salt Admin was painted
+before the phone had answered and kept saying Alerts off. Each now keeps the choice on the device (`salt-admin-push`, `salt-alerts`; the Counter had
+`salt-push-off`): on opening, a dropped subscription is made and filed again while the browser's answer is still yes, once more on coming back to Salt
+Admin until it is confirmed, and a browser that has since said no is named with its way back. Salt Admin's worker does the same on `pushsubscriptionchange`.
+A likely cause, unverified on a phone: Salt Admin and Salt Counter share one address, and Android keeps one notification permission an address, so
+turning one app's off drops both apps' subscriptions. **Send a test** stands on all three while they are on, and rings that one device: `POST
+/all/push/test` and `/push/test {endpoint}` (`wakeTest` in `stmt/push.js`, `{k: "test"}` sealed to that record, one in five seconds), and the Desk's
+`/push/send` with `endpoint`. A record the push service gave up on answers `gone`; the page subscribes again and asks once more.
+
 **No secret goes under a header Cloudflare's logs show** (27 Dec 2026, his yes). Workers Logs keep each request's headers and hide a value only where
 the name is cookie or set-cookie or holds auth, jwt, key, secret or token, so the desk key and customers' sessions stood there in clear.
 `stmt/wire.js` holds the names and reads the old ones too, for a page open since before; nothing else may name them. The live socket's
@@ -3691,6 +3701,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vault.switch` | Shop, This device, Show names | On asks for the password in the one Sheet; off locks names, places and slips again. |
 | `vault.bio-switch` | Shop, This device, Face or fingerprint, where the browser has a built-in authenticator or one is saved | On asks for the vault password once and seals it under the owner's admin account's Counter passkey (21 Dec 2026); off forgets the sealed password and this phone's share, never the passkey. |
 | `alerts.switch` | Shop, This device | Notifications on or off; it presses Turn on or Turn off, which stay hidden. |
+| `alerts.test` | Shop, This device, while Notifications is on | Rings this phone alone with one test banner (`POST /all/push/test`) and says whether it was sent. |
 | `backup.sheet` | Shop, This device, Backup check | Opens the Backup check Sheet, reading the copies the Desk keeps. |
 | `backup.close` | The Backup check Sheet | Closes it, dropping the key file and any verdict. |
 | `backup.kind` | The Backup check Sheet, a Segment (key: `backup`, `bookexport` or `orderexport`) | The copy: Decisions, Book or Orders; the nights follow it. |

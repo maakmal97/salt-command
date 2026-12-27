@@ -13701,7 +13701,9 @@ export const OWNER_JS = `
     st.textContent=on?'On':'Off'; a.hidden=true; b.hidden=true; a.disabled=false; b.disabled=false;
     /* the Switch shows it, coloured when on, and is free again once the answer is in */
     var sw=document.getElementById('alertSwitch'); if(sw){ sw.checked=!!on; sw.disabled=false; }
-    if(note&&n) n.textContent=note;
+    if(typeof note==='string'&&n) n.textContent=note;
+    var tr=document.getElementById('alertTestRow'); if(tr) tr.hidden=!on;
+    shopPaint();   /* Settings' own line says the same: it was painted before the phone had answered, and kept saying off */
   }
   function alertKey(k){ var raw=atob(k.replace(/-/g,'+').replace(/_/g,'/')), out=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
   function alertIsAdmin(reg){ try{ return !!reg&&new URL(reg.scope).pathname==='/all'; }catch(e){ return false; } }
@@ -13718,14 +13720,16 @@ export const OWNER_JS = `
       });
     });
   }
+  async function alertReg(){ return alertActive(await navigator.serviceWorker.register('/all/sw.js',{scope:'/all'})); }
   /* a refusal says where this device keeps the switch. On Android
      an installed app holds its own notification switch in App info, which the browser's question cannot reach once it is off; a question
      closed without an answer is not a refusal and is asked again by the next tap. The icon is not named: Salt Admin opened from the installed
      Counter stays in the Counter's window, whose switch is the Counter's */
+  function alertWay(){ return DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyWay(DEVD)],DEVD,'Salt Admin'); }
   function alertRefused(perm){
     if(perm==='default') return 'The question was closed without an answer. Tap again to be asked.';
     /* every device and browser its own way, from the device engine (engine/device.mjs), as the Desk and the Counter say it */
-    return 'Notifications are blocked here. '+DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyWay(DEVD)],DEVD,'Salt Admin');
+    return 'Notifications are blocked here. '+alertWay();
   }
   /* where this browser cannot take them at all, the same engine's reason and the way to one that can */
   function alertNone(){ return DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyNone(DEVD)],DEVD,'Salt Admin'); }
@@ -13759,8 +13763,16 @@ export const OWNER_JS = `
     if(sub&&!alertSame(sub,k)){ try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null; }
     return sub||(await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:alertKey(k)}));
   }
+  /* HIS CHOICE IS KEPT ON THIS DEVICE ('1' while on). The switch read the browser's subscription alone, so one the browser dropped (its
+     permission taken and given back, a new push address) read as Off for good, though he had never turned it off. With the choice kept, opening
+     subscribes again while the browser's answer is still yes, and says so in words where it no longer is. A tap goes after a read under way
+     (alertJob), so a Turn off is never undone behind it. */
+  var ALERT_WANT='salt-admin-push', alertJob=null, alertTap=false, alertGood=false;
+  function alertWant(){ try{ return localStorage.getItem(ALERT_WANT)==='1'; }catch(e){ return false; } }
+  function alertWantSet(on){ try{ if(on) localStorage.setItem(ALERT_WANT,'1'); else localStorage.removeItem(ALERT_WANT); }catch(e){ /* for this visit only */ } }
+  function alertWait(){ return alertJob||Promise.resolve(); }
   async function alertTurnOn(){
-    var a=document.getElementById('alertOn'); a.disabled=true;
+    var a=document.getElementById('alertOn'); a.disabled=true; alertTap=true;
     try{
       if(!alertCan()){ alertPaint(false,alertNone()); return; }
       /* THE ASK COMES FIRST, in the tap's own moment, as the Counter's has. It waited on /push/key, and a Chromium
@@ -13776,40 +13788,89 @@ export const OWNER_JS = `
       if(!k.key||!k.configured){ alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var perm=await asked;
       if(perm!=='granted'){ alertPaint(false,alertRefused(perm)); return; }
-      var reg=await alertActive(await navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}));
+      await alertWait();
+      var reg=await alertReg();
       var sub=await alertSubFor(reg,k.key);
       await alertFile(sub);
+      alertWantSet(true); alertGood=true;
       alertPaint(true,'Salt Admin rings this phone for what waits on your decision.');
     }catch(e){ var bf=DEVICE.notifyFail(DEVD); alertPaint(false,bf?DEVICE.say(DEVICE.NOTIFY[bf],DEVD,'Salt Admin'):(e&&e.message)||'Notifications could not be turned on. Try again.'); }   /* Brave on a computer says why */
+    finally{ alertTap=false; }
   }
   async function alertTurnOff(){
-    var b=document.getElementById('alertOff'); b.disabled=true;
+    var b=document.getElementById('alertOff'); b.disabled=true; alertTap=true;
     try{
+      await alertWait();
       var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
       if(sub){ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); await sub.unsubscribe(); }
+      alertWantSet(false); alertGood=false;
       alertPaint(false,'Notifications are off on this phone.');
     }catch(e){ alertPaint(true,(e&&e.message)||'Notifications could not be turned off. Try again.'); }
+    finally{ alertTap=false; }
+  }
+  /* SEND A TEST: one banner to this phone alone, sealed as every wake is, so what it proves is the whole road. A record the push service has
+     given up on is answered gone: the phone is subscribed again and asked once more. A banner that does not show is held by the phone itself,
+     so the line says where this one keeps its switch */
+  async function alertTest(){
+    var b=document.getElementById('alertTest'), n=document.getElementById('alertNote'); if(!b||b.disabled||alertTap) return;
+    b.disabled=true; n.textContent='Sending a test.';
+    try{
+      await alertWait();
+      var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
+      var j=sub?await refs('/all/push/test',{endpoint:sub.endpoint}):{gone:1};
+      if(j.gone){
+        var k=await alertKeyGet(); if(!k.key||!k.configured) throw new Error('Notifications are not set up on the site yet.');
+        if(sub) await sub.unsubscribe();
+        reg=await alertReg();
+        sub=await alertSubFor(reg,k.key); await alertFile(sub);
+        j=await refs('/all/push/test',{endpoint:sub.endpoint});
+      }
+      n.textContent=j.sent?'Test sent. A banner should show within a few seconds. If none does: '+alertWay()
+        :j.wait?'A test has just been sent. Wait a few seconds, then try again.':'The phone\u2019s push service did not take the test. Try again, or turn notifications off and on.';
+    }catch(e){ n.textContent=(e&&e.message)||'The test could not be sent. Try again.'; }
+    b.disabled=false;
   }
   /* on opening: a phone already subscribed says On, and files the subscription again so a record the site lost is put back; one made with
-     a key the site no longer publishes is made again first, with no question, since the answer is already yes */
-  async function alertRead(){
+     a key the site no longer publishes, or one he turned on that the browser has since dropped, is made again first, with no question, since
+     the answer is already yes. A phone he turned on whose browser now says otherwise is told so, where it read Off in silence */
+  function alertRead(){ if(!alertJob&&!alertTap) alertJob=alertReadNow().then(function(){ alertJob=null; }); return alertWait(); }
+  async function alertReadNow(){
+    var sub=null, want=alertWant();
     try{
       if(!alertCan()) return;
       var kr=alertKeyGet().catch(function(){ return null; });   /* a failed read only skips the key's comparison */
-      if(Notification.permission!=='granted') return;
-      var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
-      if(!sub) return;
-      var k=await kr;
-      if(k&&k.key&&k.configured&&!alertSame(sub,k.key)) sub=await alertSubFor(reg,k.key);
-      await alertFile(sub);
-      alertPaint(true);
-    }catch(e){ /* the row stays Off; a tap on Turn on tries again */ }
+      if(Notification.permission!=='granted'){
+        alertGood=false;
+        if(want) alertPaint(false,'You turned notifications on here, and this phone has since stopped them. '+(Notification.permission==='denied'?alertWay():'Tap the switch to allow them again.'));
+        return;
+      }
+      var reg=await navigator.serviceWorker.getRegistration('/all'); sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
+      if(!sub&&!want) return;
+      if(sub&&want) alertPaint(true);   /* said at once: the filing below only confirms it */
+      var k=await kr, ready=!!(k&&k.key&&k.configured);
+      if(!sub){
+        if(!ready) throw new Error('The site could not be read.');
+        reg=await alertReg();
+        await alertFile(await alertSubFor(reg,k.key));
+      }else{
+        if(ready&&!alertSame(sub,k.key)) sub=await alertSubFor(reg,k.key);
+        await alertFile(sub);
+      }
+      alertWantSet(true); alertGood=true;
+      alertPaint(true,'');
+    }catch(e){
+      alertGood=false;
+      if(want) alertPaint(!!sub,(sub?'On, but not checked with the site just now. ':'Notifications could not be put back on just now. ')+'Salt Admin tries again when you come back to it.');
+    }
   }
   if(!TESTING&&document.getElementById('alertOn')){
     document.getElementById('alertOn').addEventListener('click', alertTurnOn);
     document.getElementById('alertOff').addEventListener('click', alertTurnOff);
     var alertSw=document.getElementById('alertSwitch');
     if(alertSw) alertSw.addEventListener('click', function(){ if(alertSw.disabled) return; var was=!alertSw.checked; alertSw.disabled=true; alertSw.checked=was; (was?alertTurnOff:alertTurnOn)(); });
+    document.getElementById('alertTest').addEventListener('click', alertTest);
+    /* back from the phone's own settings, or on line again: a phone he turned on that is not yet confirmed is read once more */
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden&&!alertGood&&alertWant()) alertRead(); });
     alertRead();
     keepNote();
     /* his worker is registered on opening, not only at Turn on, since Samsung Internet's install

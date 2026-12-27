@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1754",
+  "app": "v4.4.0",
+  "d": "28 Dec 2026",
+  "t": "NOTIFICATIONS STAY ON, AND EACH APP CAN SEND A TEST",
+  "n": [
+   "<b>NOTIFICATIONS STAY ON.</b> Salt Admin and the Desk now remember that you turned them on. If the phone drops them, opening the app puts them back with no question, and if the phone has blocked them, the app says so and how to allow them again.",
+   "<b>SETTINGS SAYS WHAT IS TRUE.</b> The This device line on Salt Admin could read Alerts off while they were on. It now follows the switch.",
+   "<b>SEND A TEST.</b> Under Notifications on Salt Admin and Salt Counter, and beside the Desk's alerts, one tap rings that device alone. If no banner shows, the line under it says where that device keeps its switch.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1753",
   "app": "v4.3.7",
   "d": "28 Dec 2026",
