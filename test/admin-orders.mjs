@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { richOwnerPage, byAct, cardOf, openForm, wakeForms, formSheetOpen, closeFormSheet } from "./maker-act.mjs";
 import { landingPage } from "../stmt/page.js";
-import { FONT_FACE_CSS, STATEMENT_CSS, SITE_RECIPES, SITE_CSS } from "../stmt/statement-css.js";
+import { SITE_CSS } from "../stmt/statement-css.js";
 
 const U1 = "abcd-efgh";
 const NOW = Date.now(), ago = (h) => new Date(NOW - h * 3600000).toISOString();

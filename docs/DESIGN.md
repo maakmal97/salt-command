@@ -18,8 +18,8 @@ longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it 
   literal in a layer file, and refuses a retired salt-ds block or `public/fonts/` back.
 - The shell is Ambient's working shell in the theme chosen (`THEME`, below), Slate and following the device until one is; the two
   theme-color metas carry Slate's base for each mode as served and the ground on screen once a theme is on, and the manifest Slate's light base.
-- No face is served: Ambient draws in the device's own. `design/salt-ds.css`, `design/fonts.css` and `design/fonts/`
-  stay only for the statements site (`tools/stmt-style.mjs`, `tools/stmt-fonts.mjs`).
+- No face is served: Ambient draws in the device's own. salt-ds and its faces are gone from this repository: a statement made
+  as a page of its own, its review sheet and the send sheet wear Ambient too (`tools/stmt-style.mjs`).
 - Charts and the map read Ambient's tokens through `tcol` (K11), which resolves the on-light and on-dark switch itself.
 - The printed price board keeps its own dark look (his A8): the one style the master names colours in.
 - Contrast is Ambient's to measure (ambient-ds `scripts/build-tokens.mjs`); a layer file names tokens only.
@@ -90,15 +90,15 @@ Ambient's parts; then a file a place, after them), in which `tools/designsync.mj
 The Desk's shell is Ambient's working shell. Night, Tide, the `salt-look` store, their choice sheet,
 the four times of day, `salt-time.js` and the clock's picker are retired and stay so (`test/tide-off.mjs`,
 `test/desk-frame.mjs`; the suite fails if any returns). The one place the Desk names colours itself is the printed
-price board's own style in the master. salt-ds stays in `design/` (`salt-ds.css`, `fonts.css`, `fonts/`) only for the
-statements site's sealed pages, through `tools/stmt-style.mjs`. Ambient is carried in `design/ambient/` by
+price board's own style in the master. A statement made as a page of its own, its review sheet and the send sheet wear
+Ambient's tokens and a few of its rules through `tools/stmt-style.mjs`, Slate, light or dark by the device. Ambient is carried in `design/ambient/` by
 `tools/ambientsync.mjs` (`--pull` from a clean, pushed ambient-ds main; `--check` against `tools/ambient.lock.json`, in
 the gate and CI: pull, then `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync` and `node
 tools/designsync.mjs --sync`); a part Ambient lacks is added there, never drawn here. **A design change he gives goes
 to Ambient, unasked**, then reaches every Salt surface and Money QR (`qr-command`) in the same piece of work. **THE PARTS ARE USED,
 NOT RESTATED**: markup carries Ambient's class beside the surface's own hook, and no layer restates what a part draws.
-A colour is an Ambient token, never a literal; chart series and the map read Ambient's tokens (`tcol`), and product
-hues are `PRODUCTS.accent` in `ledger/book.json`. Every text colour holds 4.5:1, measured in ambient-ds
+A colour is an Ambient token, never a literal; chart series and the map read Ambient's tokens (`tcol`), and a book's
+hue is Ambient's kind, by its family's place in `PROD_ORDER`, 1 to 6. Every text colour holds 4.5:1, measured in ambient-ds
 (`docs/DESIGN.md`). **A tap target is 44px in both dimensions** (`--amb-tap`), settled by a hit test.
 
 ## The move to Ambient, part 1 (carried, nothing drawn)
@@ -208,8 +208,9 @@ no eye.
 
 ## Traps in the layer
 
-- The product hues, `PRODUCTS.accent`, sit inside the generated BOOK block: edit `ledger/book.json`,
-  never the master, then `node tools/ledger.mjs`.
+- A book's hue is its family's place in `PROD_ORDER`, so reordering it repaints books; the site reads the order of the marks
+  (`stmt/marks.js`), and the suite holds the two together. `PROD_ORDER` sits inside the generated BOOK block: edit
+  `ledger/book.json`, never the master, then `node tools/ledger.mjs`.
 - The recolour regex `#[0-9a-f]{6}\b` misses 8-digit hex: sweep for the 6-digit prefix without the
   boundary. A regex over the whole master also matches the rendered DESIGN block: edit only above
   the `DESIGN base` marker.

@@ -108,8 +108,9 @@ desk's `tieredBooks()`), so a new book reaches them at once, and its reward only
 hard-coded list of two anywhere in `stmt/page.js`, `stmt/orders.js`, `stmt/refs.js` or
 `stmt/send.js`.
 
-The one hard-coded pair is the CSS: `stmt/statement-css.js` declares exactly two product
-hues, and it is generated, so a new hue is added upstream and synced.
+No CSS names a book. Its hue is Ambient's kind (`amb-kind-1` to `6`), by its family's place in `PROD_ORDER` on the Desk
+and in the order of the marks on the Counter and Salt Admin, which the suite holds together. `PRODUCTS.accent` stays a
+field in `ledger/book.json` that nothing draws.
 
 ## 5. Product-agnostic: what a new product never touches
 
@@ -181,10 +182,8 @@ but a purchase defaults to null.
 
 **The look:**
 
-8. A hue upstream in the design system, then `designsync --pull` and `--sync`, plus its
-   `.salt-product--<id>` and `.salt-producttag--<id>` pairs, and the generated
-   `stmt/statement-css.js`. Miss that last one and the product's statement rows silently lose
-   their accent, because an undefined `var()` with no fallback resolves to nothing.
+8. No hue to add: a new family takes the next of Ambient's six kinds by its place in `PROD_ORDER`, and a seventh draws in
+   the plain ink (`tools/product.mjs` says so).
 9. A `PSYM` path standing 2.6 to 21.4 about the centre like the others (the suite measures it) and a
    `PSHAPE` word, or accept the Ring. A `PLET`
    letter only if he gives one, with a `PLET_ROOM` drawing if a line of the mark crosses it: never the book's
@@ -232,12 +231,6 @@ the case was anticipated.
   gave NaN while the desk returned clean zeros; and a page check that expected every switch to
   list every book, when Sourcing skips an empty one by design. A fixture wider than production
   hides this class; only a real third book finds it.
-- **`--salt-product-salt` is used as a generic pale hue**, not as salt's product colour, by
-  about a dozen ordinary selectors in `design/desk.css` (`.mono`, `.sell`, `.breg`, `.apchip`
-  and others). Renaming that token to free it up would recolour half the desk. Oil's hue has
-  no such leakage. Note also that `--salt-product-oil` and `--salt-brass` are the same value,
-  so oil's product colour is already indistinguishable from ordinary furniture, and that
-  `--salt-salt` is the brand ink, one character from `--salt-product-salt`.
 - **A new book inherits salt's limits, and the desk now says so.** `creditCapFor` falls back to
   `RULES[...][DEFAULT_PROD]` when a product has no entry of its own (`reorderFor` does so only for a
   book with no demand; any book with a priced sale gets its own measured point from `restockFor`), which is what keeps the breach arithmetic working on a book nobody has set a policy for.
@@ -296,7 +289,7 @@ The fifth book, `spare`, opened on 22 Sep 2026 to prove that adding a book is a 
 word of 27 Oct 2026: `node tools/product.mjs --rename spare gas` (it held no row, so the tool allowed it), then `--add prep --name PrEP`.
 Both are live and empty, so the fold refuses a first sale until a lot is entered by hand. **Gas** (named Aroma on 27 Oct 2026 and Gas again on 28 Oct, the id kept) is a twelve-point starburst lettered P (POP until his word of 25 Nov 2026), his choice of an explosion over a diffuser flask; **PrEP** is a
 heart-shaped pill lettered PrEP, the one word in a mark: `pletSize` in `stmt/page.js` sets a longer letter so its width stays inside
-the heart. Their hues are salt-ds 1.20.0's `--salt-product-gas` (flame) and `--salt-product-prep` (magenta), which replaced the spare hue.
+the heart. Gas's hue is its place in `PROD_ORDER`, as every book's is.
 Their names join `PRODUCT_WORDS`, the position engine's word list and the Admin's book-name pattern. The suite section is
 `test/gas-prep-books.mjs`.
 
@@ -322,7 +315,7 @@ a rate).
 
 - **The Desk** names each in full, the family's word and the variant (`Rice Black 200`, `Rice Jelly 100`), in the family's hue: `prodKind`
   counts families only (`prodFam`), so a variant never moves a later book's hue (gas stays kind 5, flour kind 6).
-- **The Counter** draws a variant as its family's mark, letter and hue (`PFAM` in `stmt/page.js`) and writes the variant's name beside the
+- **The Counter** draws a variant as its family's mark, letter and hue (`PFAM` in `stmt/marks.js`) and writes the variant's name beside the
   mark in a sentence (`markHtml`, `markLead`). In a row's title, a heading or a legend the shape's word leads (27 Dec 2026, `bookTitle`, `shapeName`) and the variant is drawn in its coin
   alone, told to a reader after the shape. The family's word stays the
   mark: no product word is drawn. A reader hears the shape and the name. The statement names it under the size (outside `.stm-size`,
@@ -331,7 +324,7 @@ a rate).
   `Jelly 100` (`noVariant`) before the family's word is taken out.
 - **Opening one**: `node tools/product.mjs --label <family> "<name>"` names the family's first book once, then `node tools/product.mjs --add
   <id> --of <family> --variant "<name>"` opens the next one after it, named and coloured from its family; it refuses a name the family
-  already has, a family never labelled, and removing a family's first book while it has a variant. Then PFAM and PVAR in `stmt/page.js`
+  already has, a family never labelled, and removing a family's first book while it has a variant. Then PFAM and PVAR in `stmt/marks.js`
   (the suite holds them to the registry both ways), the book's pricing rules, its quote, and `open_book: <id>` on the day the version
   lands: `tools/book-open.mjs` carries the family's names (`KIN_KEYS`: name, family, variant) with the new book, since the label renamed
   a book the Book already holds. The id joins `QUOTE_BOOKS` and the position engine's word list; `PRODUCT_WORDS` keeps the family's word

@@ -1,13 +1,12 @@
-/* test/counter-page-css.mjs: THE PAGE'S OWN CSS WEARS THE SYSTEM'S RECIPES AND RESTATES NONE, ON BOTH THEMES.
+/* test/counter-page-css.mjs: THE PAGE'S OWN CSS IS PLACEMENT OVER AMBIENT'S PARTS, ON BOTH THEMES.
  *
- * PAGE_CSS (stmt/page.js) is what the customer's page and Salt Admin add to the recipes SITE_RECIPES carries. Rule 6 is that a recipe is used and never restated: the
- * markup carries the system's class beside the page's own, and what the page's CSS keeps is placement. This module reads the CSS the page is served and the owner page's
- * markup, so a deleted restatement cannot come back, a control cannot go under 44px, a text colour cannot fall under 4.5:1 on either theme's ground, and type cannot go
- * under the system's 11px. Every assertion observes the generated stylesheet or a window, and each was proved red by its own mutation (test/counter-page-css.mutations.json,
+ * The page is served Ambient (its tokens and parts), then the site's layer (design/site.css), then PAGE_CSS (stmt/page.js). Rule 6 is that a part is used and never
+ * restated: the markup carries Ambient's class beside the page's own, and what the page's CSS keeps is placement. This module reads the CSS the page is served and the
+ * owner page's markup, so a deleted restatement cannot come back, a control cannot go under 44px, a text colour cannot leave Ambient's tokens and type cannot go under
+ * Ambient's 12px floor. Every assertion observes the served stylesheet or a window, and each was proved red by its own mutation (test/counter-page-css.mutations.json,
  * run with tools/section.mjs). Every code, name and amount here is invented.
- * AMBIENT: the page is served Ambient (its tokens and parts, then the site's layer) and then PAGE_CSS; no salt-ds recipe,
- * face or statement stylesheet is served. The page's own layer is cut after Ambient's;
- * there is Ambient's mesh, a hero's, and no Aurora; and the head of each place is that hero, with no Desk bar, rail or customer's header.
+ * No salt-ds class or token is served. The page's own layer is the end pass of the site's; there is Ambient's mesh, a hero's, and no Aurora; and the head of each
+ * place is that hero, with no Desk bar, rail or customer's header.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +14,6 @@ import { byAct, richOwnerPage, drawEverything, wakeForms } from "./maker-act.mjs
 
 const REPO = join(import.meta.dirname, "..");
 const strip = (c) => c.replace(/\/\*[\s\S]*?\*\//g, "");
-const squash = (c) => strip(c).replace(/\s+/g, " ").trim();
 
 /* a stylesheet as [selector, body, media] triples, descending into @media */
 function rulesOf(css, media = "") {
@@ -36,44 +34,22 @@ const subjects = (sel) => sel.split(",").map((s) => s.trim()).filter(Boolean).ma
 
 export async function run({ ok, pageWork }) {
   const { landingPage } = await import("../stmt/page.js");
-  const { STATEMENT_CSS, SITE_RECIPES, AMB_CSS } = await import("../stmt/statement-css.js");
+  const { AMB_CSS } = await import("../stmt/statement-css.js");
   const { SITE_STYLE, AMB_STYLE } = await import("../stmt/page.js");
   const { SITE_CSS } = await import("../stmt/statement-css.js");
-  const { RECIPE_HEADS } = await import("../tools/stmt-style.mjs");
   const OWNER_SRC = readFileSync(join(REPO, "stmt", "owner.js"), "utf8"), PAGE_SRC = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
-  const ds = strip(readFileSync(join(REPO, "design", "salt-ds.css"), "utf8"));
 
   /* ---- the page's own layer, cut from the style it is served in: Ambient's tokens and parts, the site's layer, then PAGE_CSS ---- */
   const allCss = (landingPage("abcd-efgh", "nct", null).match(/<style[^>]*>([\s\S]*?)<\/style>/) || ["", ""])[1];
   /* PAGE_CSS is empty, so nothing is served after Ambient's tokens and parts and the site's layer, and the page's own layer is the end pass of
      design/site.css (what the older layer left that something still draws), cut from SITE_CSS by its head; every rule of the site's layer is read where a check says the site's layer */
   const END = SITE_CSS.indexOf("/* ---- The end pass"), pageCss = END >= 0 ? SITE_CSS.slice(END) : "", R = rulesOf(pageCss), SITE_ALL = rulesOf(SITE_CSS);
-  ok(END > 0 && R.length >= 60 && pageCss.includes(".adm .rnone") && allCss === SITE_STYLE && !allCss.includes(SITE_RECIPES.slice(0, 300)) && !allCss.includes(STATEMENT_CSS.slice(0, 300)),
-    `the page's own layer is the end pass of the site's (${R.length} rules), nothing is served after the site's layer, and no salt-ds recipe or statement stylesheet is served before it`);
+  ok(END > 0 && R.length >= 60 && pageCss.includes(".adm .rnone") && allCss === SITE_STYLE && !/salt-/.test(allCss),
+    `the page's own layer is the end pass of the site's (${R.length} rules), nothing is served after the site's layer, and no salt-ds class or token is served`);
 
-  /* ---- 1. the three recipes Salt Admin was drawing by hand are carried whole, every rule of them as the system holds it ---- */
-  const heads = ["/* ---- Metric row ---- */", "/* ---- Table (synced to the desk", "/* ---- Product tag:"];
-  const carried = squash(SITE_RECIPES), wanted = rulesOf(ds).filter(([sel]) => /\.salt-(metrics|table|producttag)\b/.test(sel));
-  const missing = wanted.filter(([sel, body, media]) => !carried.includes(squash(media ? "" : sel + " {" + body + "}"))).map((r) => r[0]);
-  ok(heads.every((h) => RECIPE_HEADS.includes(h)) && new Set(RECIPE_HEADS).size === RECIPE_HEADS.length && wanted.length >= 18 && missing.length === 0 && !SITE_RECIPES.includes("/*"),
-    `Table, Product tag and Metric row are in the recipes the page carries, ${wanted.length} rules whole and in the system's words, with none of its notes (missing: ${missing.join(" ") || "none"})`);
   /* the typed tag is Ambient's chip now, so neither script names the older tag */
   ok(!/salt-producttag/.test(PAGE_SRC.replace(/\/\*[\s\S]*?\*\//g, "")) && !/salt-producttag/.test(OWNER_SRC.replace(/\/\*[\s\S]*?\*\//g, "")),
-    "and the Product tag is Ambient's chip: neither script draws the older tag, and a customer's page still shows a mark and never a word");
-
-  /* ---- 1a. Counter Batch A's recipes (salt-ds 1.7.0): each new head is carried once, every rule of it whole as the system holds it, @media
-     ones included, so the batch's markup wears them and the page restates none ---- */
-  {
-    const key = ([sel, body, media]) => squash(media) + "|" + squash(sel) + "{" + squash(body) + "}", have = new Set(rulesOf(SITE_RECIPES).map(key));
-    const batch = ["/* ---- Root ---- */", "/* ---- Brand title ---- */", "/* ---- Status glyph:", "/* ---- Steps, marked:", "/* ---- Notice:", "/* ---- Ledger list, receipt:",
-      "/* ---- Band:", "/* ---- Empty state:", "/* ---- Glass card, link:", "/* ---- Pin:", "/* ---- Glance:"];
-    const once = batch.filter((h) => RECIPE_HEADS.filter((x) => x === h).length === 1);
-    const want = rulesOf(ds).filter(([sel]) => /\.salt-(status__glyph|steps--marks|steps__mark|steps__time|steps__step--next|notice|ledger__sub|ledger__row--due|band|empty|glass-card--link|pin|glance)(?![a-z])/.test(sel));
-    const lost = want.filter((r) => !have.has(key(r))).map((r) => (r[2] ? r[2] + " " : "") + r[0]);
-    const restated = R.filter(([sel]) => /\.salt-(status__glyph|steps__mark|notice|band|empty|pin|glance)(?![a-z])/.test(sel) && !/^\.[\w-]+ \.salt-/.test(sel)).map((r) => r[0]);
-    ok(once.length === batch.length && want.length >= 60 && want.filter((r) => r[2]).length >= 8 && lost.length === 0 && restated.length === 0,
-      `Batch A's ${batch.length} heads are carried once each (${once.length}), ${want.length} rules whole (${want.filter((r) => r[2]).length} under @media or @container), the reduced-motion and container ones among them (missing: ${lost.slice(0, 4).join(", ") || "none"}), and the page restates none (${restated.join(" ") || "none"})`);
-  }
+    "the Product tag is Ambient's chip: neither script draws the older tag, and a customer's page still shows a mark and never a word");
 
   /* ---- 1b. THE LIGHT. The light is the mood's mesh, each place's hero's: no Aurora drawn and no light of the page's own ---- */
   {

@@ -1,23 +1,5 @@
 [
  {
-  "name": "the Product tag is left out of the recipes the page carries",
-  "file": "tools/stmt-style.mjs",
-  "find": "\"/* ---- Table (synced to the desk\", \"/* ---- Product tag:\",",
-  "replace": "\"/* ---- Table (synced to the desk\","
- },
- {
-  "name": "a carried rule of the Table differs from the system's",
-  "file": "stmt/statement-css.js",
-  "find": ".salt-table th, .salt-table td { padding: 8px 10px;",
-  "replace": ".salt-table th, .salt-table td { padding: 8px 12px;"
- },
- {
-  "name": "a note of the system's rides in with the recipes",
-  "file": "stmt/statement-css.js",
-  "find": ".salt-table-wrap { overflow-x: auto; }",
-  "replace": "/* x */ .salt-table-wrap { overflow-x: auto; }"
- },
- {
   "name": "a customer's page draws a Product tag",
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
@@ -130,24 +112,6 @@
   "file": "stmt/statement-css.js",
   "find": ".pcover { display: block; margin-top: 2px; }",
   "replace": ".pcover { display: block; margin-top: 2px; } .oscreen { position: sticky; }"
- },
- {
-  "name": "the Pin recipe is left out of the recipes the page carries",
-  "file": "tools/stmt-style.mjs",
-  "find": "\"/* ---- Glass card, link:\", \"/* ---- Pin:\",",
-  "replace": "\"/* ---- Glass card, link:\","
- },
- {
-  "name": "a carried rule of the Pin differs from the system's",
-  "file": "stmt/statement-css.js",
-  "find": ".salt-pin:hover { border-color: var(--salt-brass); }",
-  "replace": ".salt-pin:hover { border-color: var(--salt-copper); }"
- },
- {
-  "name": "the notice's reduced-motion rule is not carried",
-  "file": "stmt/statement-css.js",
-  "find": ".salt-notice__dots, .salt-notice__pause { display: none; }",
-  "replace": ""
  },
  {
   "name": "the page restates the Band",

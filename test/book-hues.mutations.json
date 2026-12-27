@@ -1,0 +1,4 @@
+[
+  {"name": "the site numbers its kinds from another place", "file": "stmt/marks.js", "find": "(size ? \" amb-thumb--\" + size : \"\") + (b >= 0 && b < 6 ? \" amb-kind-\" + (b + 1) : \"\")", "replace": "(size ? \" amb-thumb--\" + size : \"\") + (b >= 0 && b < 6 ? \" amb-kind-\" + (b + 2) : \"\")"},
+  {"name": "a book drawn in no kind", "file": "stmt/marks.js", "find": "(size ? \" amb-thumb--\" + size : \"\") + (b >= 0 && b < 6 ?", "replace": "(size ? \" amb-thumb--\" + size : \"\") + (b >= 0 && b < 1 ?"}
+]

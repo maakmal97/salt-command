@@ -1,40 +1,26 @@
-/* tools/stmt-style.mjs: THE STATEMENT IN THE SALT IDENTITY.
+/* tools/stmt-style.mjs: THE STATEMENT, THE REVIEW SHEET AND THE SITE'S STYLESHEET, IN AMBIENT.
  *
- * The statement is drawn in the Salt design system (docs/DESIGN.md), not in hardcoded hexes of its
- * own, so the one document a customer ever sees is in the product's own material.
+ * A statement of account made as a page of its own (tools/make_statements.mjs), the review sheet beside it and the
+ * send sheet (tools/stmt-send.mjs) are drawn on Ambient's own tokens, read out of design/ambient/ and never typed here
+ * (docs/DESIGN.md): Slate, light or dark by the device, the device's own face, ink on white in print. sheetBase() is
+ * the tokens and the few rules of ambient.css such a page wears; a layer below adds layout and names no colour.
  *
- * TWO THEMES: the :root block is Night and the :root[data-theme="tide"] block after it is Tide, both
- * read the same way. The Counter sets data-theme on <html> from the device's choice (stmt/page.js); nothing below holds a
- * colour that is not a token: the print block is drawn in the system's paper inks, --salt-paper-*,
- * which are the same under both themes, and a tint is a mix of a token into transparent.
- *
- * ONE COPY OF THE TOKENS, NOT A SECOND. The :root block is read out of design/salt-ds.css at
- * generation time rather than transcribed, so a retune of the design system reaches the
- * statement with nothing to keep in step. What is NOT carried over is the rest of that file:
- * the salt- recipes are a desk vocabulary and a statement uses none of them, so inlining all
- * 45KB into every standalone document, every month, would be weight in the repo for nothing.
- * The tokens are the part that must not drift, and they are 3KB.
- *
- * THE THREE SEMANTIC WORDS ARE READ FROM THE CUSTOMER'S SIDE, and that is a real decision
- * rather than an oversight. On the desk, verdigris is "settled and owed to you" and ember is
+ * THE STATE WORDS ARE READ FROM THE CUSTOMER'S SIDE, and that is a real decision
+ * rather than an oversight. On the desk, positive is "settled and owed to you" and negative is
  * "what you owe", where "you" is the owner. This document is read by the buyer, so the same
- * two words point the other way round: the CUSTOMER'S outstanding balance is ember, because it is what
- * they owe, and salt still to collect is verdigris, because it is owed to them. Keeping the
+ * two words point the other way round: the CUSTOMER'S outstanding balance is negative, because it is what
+ * they owe, and salt still to collect is positive, because it is owed to them. Keeping the
  * desk's polarity here would print a customer's debt in the colour of a settled account.
- * Steel stays pending in both readings. There is no fourth colour: a gift is not a state, so
- * it is mist, and a cancelled line is struck through rather than coloured.
+ * There is no third colour: a gift and a pending order are not states, so they are the second ink,
+ * and a cancelled line is struck through rather than coloured.
  *
  * THE WORKER CANNOT READ A FILE, AND THIS FILE DOES. So the Worker must never import this module:
  * the bundle would pull in node:fs, node:path and node:url, the Cloudflare build fails, and even
- * bundled, readFileSync would throw on every request. The stylesheet is GENERATED into
+ * bundled, readFileSync would throw on every request. What the site serves is GENERATED into
  * stmt/statement-css.js by `node tools/stmt-style.mjs --sync`, the statements Worker imports that
  * plain constant, and `--check` proves the generated copy is what this file produces. It is the
  * same arrangement the engines, the book and the geography use: one source, a generated copy where
  * the source cannot reach, and CI holding the two together.
- *
- * PRINT IS NOT AN AFTERTHOUGHT. These are printed and photographed, and a dark page prints as
- * a black rectangle or not at all, so the print block inverts to ink on white and keeps the
- * three semantic words legible as ink colours (the --salt-paper-* tokens of the design system).
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -43,276 +29,109 @@ import { carried } from "./ambientsync.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The design system's own :root block, verbatim, and after it the Tide block (two themes, Night and
-    Tide, on every surface). Night is :root; Tide is :root[data-theme="tide"], which restates colour tokens only, so a page
-    wears it by setting data-theme on <html> and every rule below follows. A document that sets no attribute stays Night:
-    the sealed issues and his sheets carry the Tide block unused. */
-export function saltTokens() {
-  const css = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  const m = /:root\s*\{[\s\S]*?\n\}/.exec(css), t = /:root\[data-theme="tide"\]\s*\{[\s\S]*?\n\}/.exec(css);
-  if (!m) throw new Error("stmt-style: no :root block in design/salt-ds.css");
-  if (!t) throw new Error("stmt-style: no :root[data-theme=\"tide\"] block in design/salt-ds.css");
-  return m[0] + "\n\n" + t[0];
-}
-
-/** The brand faces' @font-face rules, vendored as design/fonts.css: the page carries
-    them first and the Worker serves the files they name from stmt/fonts.js.
-    THE ADDRESS IS MADE ABSOLUTE HERE. The vendored
-    rules say url(fonts/...), which is right beside the desk and wrong on this site: the page is also
-    served at /s/<token> and /g/<id>, where a relative url asks /s/fonts/ and /g/fonts/, and the Worker
-    serves the faces at /fonts/ alone. The desk's copy is untouched. */
-export function fontFaceCss() {
-  /* the vendored file's own note names the other sites that inline these rules, and a customer is served this
-     constant. The rules are the file's, to the character. */
-  const css = readFileSync(join(REPO, "design", "fonts.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s+/, "").split("url(fonts/").join("url(/fonts/");
-  if (/url\((?!\/fonts\/)/.test(css)) throw new Error("stmt-style: a face in design/fonts.css is not under fonts/, so the site would not serve it");
-  return css;
-}
-
-/* THE SYSTEM'S RECIPES THE SITE USES, VERBATIM (his instruction that the Counter use
-   the design system rather than restate it): the one filled button, the quiet one, the field, the
-   tab strip and the state chip, sliced by their headers out of the same vendored stylesheet as the
-   tokens. The page carries them beside the tokens, so a recipe changed upstream reaches the
-   customer at the next sync, and the page's own layer decides only geometry. */
-export const RECIPE_HEADS = [
-  "/* ---- Pill button ---- */", "/* ---- Fields ---- */", "/* ---- Tab strip ---- */",
-  "/* ---- Status chip:", "/* ---- Ghost button:", "/* ---- Status chip, the added tones ---- */",
-  /* the nine recipes the system gained for it, and those the Counter will use from stage 3 on.
-     Carried before the page uses them, so a stage 3 fold changes markup and never this list. The
-     Sheet's close control is the Orb, carried from its own section.
-     FOR STAGE 3, WHAT IS CARRIED BUT NEEDS THE PAGE'S SCRIPT: Steps reads --salt-steps-n (4 unless set)
-     and the Meter its fill and marker from --salt-fill and --salt-mark (0 unless set), which the
-     components write in a style attribute. This page's style-src is a nonce and refuses a style
-     attribute, so either one written in markup draws four steps or an empty bar: set them from the
-     nonce'd script through el.style.setProperty, which the policy allows, and leave the Meter off the
-     guest board, where no script runs. And the Code field is held to its width only inside its
-     wrapper, .salt-code, the container it measures. */
-  "/* ---- Sheet:", "/* ---- Orb:", "/* ---- App bar:", "/* ---- Inbox row:", "/* ---- Option ---- */",
-  "/* ---- Code field ---- */", "/* ---- Statement lines ---- */", "/* ---- Ledger list, plain ---- */",
-  "/* ---- Steps:", "/* ---- Bubble and thread:",
-  "/* ---- Glass card ---- */", "/* ---- Eyebrow ---- */", "/* ---- KPI tile:", "/* ---- Action:",
-  "/* ---- Approve card:", "/* ---- Insight:", "/* ---- Meter:", "/* ---- Ledger list ---- */",
-  "/* ---- Queue chip:", "/* ---- QR panel.", "/* ---- Desk rail", "/* ---- Plan:",
-  /* HIS WORD ("like Mail or Messages on a Mac"): his page's frame from 1080px, the bar and the rail fixed and the column
-     the one scroll box, and the pane a record opens in, its one main action pinned at its foot (salt-ds 1.28.0) */
-  "/* ---- Frame and pane",
-  /* PHASE 5 OF THE SALT ADMIN REDESIGN: the three recipes his page was drawing by hand. Metric row, a label over a
-     figure, which the approve card's figures were drawn on maker-facts lines for lack of and the report card's three
-     cells restated; Table, the hours grid; Product tag, the book's name on a row of his page, its hue the book's own accent
-     (PRODUCTS.accent in ledger/book.json, reached as the system's --salt-product-* token). Product tag is his page's alone:
-     no customer's page draws one, and the site's rule that a product is a mark and never a word stands. */
-  "/* ---- Metric row ---- */", "/* ---- Table (synced to the desk", "/* ---- Product tag:",
-  /* HIS WORD: THE LIGHT IS THE SYSTEM'S, as the Desk draws it. The ground was two radial gradients restated here at a fraction of the
-     orbs' strength, so the glass rail and cards read flat black on the Counter and warm on the Desk. Aurora is carried whole and both pages draw
-     .salt-aurora--page --fixed first in the body; the layer below only lays it under the content. The system's last section comes with it: no Aurora under
-     reduced transparency or on paper, and the pane fill where a renderer cannot frost the glass. */
-  "/* ---- Aurora ---- */", "/* ---- Where the frost cannot be drawn ----",
-  /* and the Desk bar, which heads Salt Admin as it heads the Desk */
-  "/* ---- Desk bar (synced to the desk",
-  /* the root and the brand title, which head the wide rail as Salt Counter, and the nine recipes the
-     batch drew: the state chip's glyph, the marked steps, the turning notice, the receipt, the band, the empty state, the card that is a link, the pin
-     and the glance. Carried before the page uses them, so each part of the batch changes markup and never this list. */
-  "/* ---- Root ---- */", "/* ---- Brand title ---- */", "/* ---- Status glyph:", "/* ---- Steps, marked:", "/* ---- Notice:",
-  "/* ---- Ledger list, receipt:", "/* ---- Band:", "/* ---- Empty state:", "/* ---- Glass card, link:", "/* ---- Pin:", "/* ---- Glance:",
-  /* the slider, his pick of three, for a choice of two to six that fits a phone */
-  "/* ---- Segment (",
-  /* one thing on or off, and the plain list of settings that holds it */
-  "/* ---- Switch (",
-  "/* ---- Settings (",
-  /* the kinds are a text tab row on the system's Nav bar, so its link is carried */
-  "/* ---- Nav bar ---- */",
-  /* a book's units chosen on Order, a step at a time */
-  "/* ---- Stepper (",
-  /* a book's mark as a coin, and the restock light as a dot and its word beside it */
-  "/* ---- Coin (",
-  /* HIS WORD (salt-ds 1.30.0): no scrollbar drawn on any surface, so a page that scrolls and one that does not are the same width */
-  "/* ---- No scrollbars (",
-];
-export function siteRecipes() {
-  const css = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  /* IN THE SYSTEM'S OWN ORDER, whatever the order of the list: a modifier (the plain ledger list, the
-     code field) wins over its base only by coming after it, as it does upstream. */
-  const out = RECIPE_HEADS.map((h) => {
-    const i = css.indexOf(h);
-    if (i < 0) throw new Error("stmt-style: no recipe headed " + h + " in design/salt-ds.css");
-    if (css.indexOf(h, i + 1) >= 0) throw new Error("stmt-style: two recipes headed " + h + " in design/salt-ds.css");
-    const j = css.indexOf("\n/* ---- ", i + h.length);
-    return [i, css.slice(i, j < 0 ? css.length : j)];
-  }).sort((a, b) => a[0] - b[0]).map((s) => s[1]).join("\n")
-    /* NOT THE SELECT. The recipe draws its chevron with a data: image, and this site's page loads
-       NOTHING, a data: URL included (asserted): its own select.fld draws the chevron
-       out of two gradients and keeps it. Stripped here, and a url( anywhere else in a recipe
-       stops the generation rather than the suite. */
-    .replace(/\n\.salt-field__input\.salt-field__select \{[^}]*\}/, "")
-    /* NOT THE COMMENTS. The system's notes name its other surfaces (the Inbox row's
-       names Salt Admin, which S1 1.10 keeps off the customer's page) and are a fifth of the bytes;
-       the rules are carried whole, the prose stays upstream. No recipe holds a string with a comment
-       mark in it; one that did would unbalance the braces, which stops the generation. */
-    .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n{3,}/g, "\n\n");
-  if (/url\(/.test(out)) throw new Error("stmt-style: a site recipe carries a url(), which the page may not load");
-  if (out.split("{").length !== out.split("}").length) throw new Error("stmt-style: the site recipes' braces do not balance");
-  return out;
-}
-
 /* The statement's own layer. Class names are the ones stmtDoc already emits: this is a
-   change of material, not a rewrite of the markup, so it stays a layer. */
+   material, not a rewrite of the markup, so it stays a layer. It names no colour (noColour below). */
 const LAYER = `
-/* HIS WORD: THE DESK'S TYPE AND GUTTER, from salt-ds. A heading is the display face at 300, as the Desk's; every figure, label and
-   total is at the system's 500, where this layer had set 600 and 700 (the system keeps 700 for the one filled pill); the page starts 22px from the top, as the Desk's does. */
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;padding:22px 18px 60px;
-  color:var(--salt-text);
-  background:var(--salt-obsidian);
-  font-family:var(--salt-font-display);
-  font-size:var(--salt-text-md);line-height:1.6;-webkit-font-smoothing:antialiased}
-/* the light is the system's Aurora (SITE_RECIPES), the first thing in the body; laid under every block of the page and over the body's ground, a selector that outweighs the recipe's z-index, which the recipes, coming later, would otherwise win */
-body>.salt-aurora{z-index:-1}
+body{margin:0;padding:22px 18px 60px;font-size:var(--amb-text-callout);line-height:1.6}
 
-/* FIGURES IN MONO, SENTENCES IN THE DISPLAY FACE. Decision 3 of the identity, and the whole
-   figure vocabulary of a statement is listed here once. */
-.dt,.q,.amt,.u,.tr>span:last-child,.owedv,.who,.idx td,.mini td,.mini th,.pw,
-.ok,.due,.pend,.cx,.owedunits,.gift,.nilamt,.eyebrow,.whol,th,.rvh,.slab
-  {font-family:var(--salt-font-mono);font-variant-numeric:tabular-nums}
+/* figures line up by their digits, in the device's own face */
+.dt,.q,.amt,.tr>span:last-child,.owedv,.idx td,.mini td{font-variant-numeric:tabular-nums}
 
 .w{max-width:620px;margin:0 auto}
-.eyebrow{font-size:var(--salt-text-xs);letter-spacing:.32em;color:var(--salt-copper);
-  font-weight:500;margin:0 0 10px;text-transform:uppercase}
-/* a section head is the system's 500, never the browser's bold */
-h2,h3,h4{font-weight:500}
-h1,h2.stmth{margin:0;font-size:var(--salt-text-2xl);font-weight:300;letter-spacing:.04em;line-height:1.12;
-  font-family:var(--salt-font-display)}
-.meta{color:var(--salt-text-muted);font-size:var(--salt-text-sm);margin:10px 0 0}
-.whol{font-size:var(--salt-text-xs);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--salt-copper);font-weight:500;margin:0}
+.eyebrow,.whol,.owedl,.recl{margin:0;font-size:var(--amb-text-footnote);font-weight:600;color:var(--amb-ink-2)}
+.eyebrow{margin:0 0 10px}
+h2,h3,h4{font-weight:600}
+h1,h2.stmth{margin:0;font-size:var(--amb-text-title1);font-weight:700;line-height:1.15}
+.meta{color:var(--amb-ink-2);font-size:var(--amb-text-subhead);margin:10px 0 0}
 .whol.gap1{margin:26px 0 0}.whol.gap2{margin:30px 0 0}
-.who{margin:8px 0 4px;font-size:var(--salt-text-lg);font-weight:500;color:var(--salt-text);
-  letter-spacing:.06em}
-/* brass leads the hairlines: decision 1 */
-.rule{height:1px;background:var(--salt-line);margin:24px 0 4px;border:0}
+.who{margin:4px 0;font-size:var(--amb-text-title3);font-weight:600}
+.rule{height:1px;background:var(--amb-line);margin:24px 0 4px;border:0}
 
 .tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:340px}
-/* A LIVE TABLE FITS THE PHONE'S COLUMN. Held at 340px inside a box of 280 to 335, the Status column is
+/* A TABLE IN ITS BOX FITS THE PHONE'S COLUMN. Held at 340px inside a box of 280 to 335, the Status column is
    cut mid-word with nothing to say the box scrolls; so the long status line wraps instead, and the box
-   stays only as the net. .tblw is on live documents alone, so a sealed issue keeps the look it was
-   issued with. */
+   stays only as the net. */
 .tblw table{min-width:0}
 .tblw .owedunits{white-space:normal}
 /* UX10: each column is set apart from the one before, where the quantity and the amount read as one token */
 .tblw td+td,.tblw th+th{padding-left:10px}
 table.rft{margin-top:10px}
-th{font-size:var(--salt-text-xs);letter-spacing:.16em;text-transform:uppercase;
-  color:var(--salt-text-muted);font-weight:500;padding:0 0 10px;text-align:right;white-space:nowrap}
+th{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);font-weight:600;padding:0 0 10px;text-align:right;white-space:nowrap}
 th.l{text-align:left}
-td{padding:15px 0;border-bottom:1px solid var(--salt-line-faint);text-align:right;vertical-align:top}
+td{padding:15px 0;border-bottom:1px solid var(--amb-line);text-align:right;vertical-align:top}
 td.l{text-align:left}
-.dt{font-size:var(--salt-text-md);color:var(--salt-text)}
-.nodt{color:var(--salt-text-muted)}
-.sub2{font-size:var(--salt-text-sm);color:var(--salt-text-muted);margin-top:4px;
-  font-family:var(--salt-font-display)}
-.rsn{font-size:var(--salt-text-sm);color:var(--salt-text-muted);font-family:var(--salt-font-display)}
-.q{font-size:var(--salt-text-md);color:var(--salt-mist-light)}
-.u{font-size:var(--salt-text-xs);color:var(--salt-text-muted);margin-left:5px}
-/* THE BOOK'S MARK, beside the quantity it qualifies. It takes the row's own colour rather
+.nodt,.nilamt,.cx,.cxn,.gift,.pend{color:var(--amb-ink-2)}
+.sub2,.rsn{font-size:var(--amb-text-footnote);color:var(--amb-ink-2)}
+.sub2{margin-top:4px;font-weight:400}
+.u{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin-left:5px}
+/* THE BOOK'S MARK, beside the quantity it qualifies. It takes the row's own ink rather
    than the book's hue, because a statement is read on paper as often as on a screen and a hue
    that survives one may not survive the other; the SHAPE is what carries the meaning, which is
    why the shape is also the accessible name. .sr is the name for a screen reader and is off the
    page rather than display:none, which would take it out of the accessibility tree as well. */
-.pm{display:inline-flex;align-items:center;margin-right:5px;vertical-align:-1px;color:var(--salt-text-muted)}
+.pm{display:inline-flex;align-items:center;margin-right:5px;vertical-align:-1px;color:var(--amb-ink-2)}
 .pm .psym{display:block}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.amt{font-size:var(--salt-text-lg);font-weight:500;color:var(--salt-text)}
+.amt{font-weight:600}
 
-/* THE THREE WORDS. Each is a mono word in its colour; nothing here is a filled badge. */
-.ok{font-size:var(--salt-text-sm);color:var(--salt-verdigris);letter-spacing:.02em}
-.due{font-size:var(--salt-text-sm);font-weight:500;color:var(--salt-ember);white-space:nowrap}
-.pend{color:var(--salt-steel);font-weight:500;font-size:var(--salt-text-sm);letter-spacing:.02em}
-.owedunits{font-size:var(--salt-text-sm);color:var(--salt-verdigris);margin-top:5px;
-  font-weight:500;white-space:nowrap}
-.cx{color:var(--salt-text-muted);font-weight:500;font-size:var(--salt-text-sm);letter-spacing:.02em}
-.cxn{color:var(--salt-text-muted);font-weight:500}
-.cxr{text-decoration:line-through;text-decoration-thickness:1px;opacity:.45}
-.gift{font-size:var(--salt-text-sm);color:var(--salt-mist-light);letter-spacing:.02em;white-space:nowrap}
-.nilamt{color:var(--salt-text-muted);font-weight:400}
+/* THE STATE WORDS. Each is a word in its colour; nothing here is a filled badge. */
+.ok,.due,.pend,.owedunits,.cx,.gift{font-size:var(--amb-text-subhead)}
+.ok,.owedunits{color:var(--amb-pos)}
+.due{font-weight:600;color:var(--amb-neg);white-space:nowrap}
+.pend,.cx,.owedunits{font-weight:600}
+.owedunits{margin-top:5px;white-space:nowrap}
+.cxr{text-decoration:line-through;color:var(--amb-ink-2)}
+.gift{white-space:nowrap}
+.nilamt{font-weight:400}
 
 .tot{margin-top:30px}
-.tot:not(.salt-settings) .tr{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;
-  font-size:var(--salt-text-sm);color:var(--salt-text-muted)}
+.tot .tr{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;
+  font-size:var(--amb-text-subhead);color:var(--amb-ink-2)}
 /* the figure is the row's own last child: the cancelled note nested in the words wraps */
-.tot:not(.salt-settings) .tr>span:last-child{color:var(--salt-text);white-space:nowrap}
-.tot:not(.salt-settings) .tr.big{margin-top:10px;padding-top:16px;border-top:1px solid var(--salt-line);
-  font-size:var(--salt-text-xl);font-weight:500;color:var(--salt-text)}
-.tot:not(.salt-settings) .tr.big span:last-child{color:var(--salt-ember)}
-.tot:not(.salt-settings) .tr.big.clear span:last-child{color:var(--salt-verdigris)}
-.tot:not(.salt-settings) .tr.sub{color:var(--salt-text-muted);font-size:var(--salt-text-sm)}
-/* the live footer is a settings list, the figures at the right in the text
-   colour, the balance in ember or verdigris, a row of marks alone, and a line under the sums in the muted ink */
-.tot.salt-settings .salt-settings__value{color:var(--salt-text);font-size:var(--salt-text-md)}
-.tot.salt-settings .tr.big .salt-settings__value{color:var(--salt-ember)}
-.tot.salt-settings .tr.big.clear .salt-settings__value{color:var(--salt-verdigris)}
-.tot.salt-settings .tr.sub .salt-settings__label{color:var(--salt-text-muted);font-size:var(--salt-text-sm)}
-.tot.salt-settings .salt-settings__row--tiles{min-height:0;padding:12px 0}
-.tot.salt-settings .salt-settings__row--tiles .mtiles{margin:0}
+.tot .tr>span:last-child{color:var(--amb-ink);white-space:nowrap}
+.tot .tr.big{margin-top:10px;padding-top:16px;border-top:1px solid var(--amb-line);
+  font-size:var(--amb-text-title3);font-weight:700;color:var(--amb-ink)}
+.tot .tr.big.due{white-space:normal}
+.tot .tr.big>span:last-child{color:var(--amb-neg)}
+.tot .tr.big.clear>span:last-child{color:var(--amb-pos)}
 
-/* GLASS ONCE: a pane is white 3% with a brass hairline. A pane inside a pane is flat. */
-.owed,.rec{margin-top:26px;border:1px solid var(--salt-line);border-radius:var(--salt-radius-md);
-  background:var(--salt-glass)}
+/* a pane on the ground; a pane inside a pane is never drawn */
+.owed,.rec{margin-top:26px;border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);
+  background:var(--amb-surface)}
 .owed{padding:20px 22px}
-.owedl{margin:0;font-size:var(--salt-text-xs);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--salt-copper);font-weight:500}
-.owedv{margin:8px 0 0;font-size:var(--salt-text-2xl);font-weight:500;color:var(--salt-verdigris);
-  letter-spacing:-.01em}
-.owedv>span:last-child{font-size:var(--salt-text-md);font-weight:500;margin-left:6px;color:var(--salt-text-muted)}
-.owedn{margin:12px 0 0;font-size:var(--salt-text-sm);color:var(--salt-text-muted);line-height:1.6}
+.owedv{margin:8px 0 0;font-size:var(--amb-text-title1);font-weight:700;color:var(--amb-pos)}
+.owedv>span:last-child{font-size:var(--amb-text-callout);font-weight:600;margin-left:6px;color:var(--amb-ink-2)}
 .rec{padding:22px 22px 8px}
-.recl{margin:0 0 18px;font-size:var(--salt-text-xs);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--salt-copper);font-weight:500}
+.recl{margin:0 0 18px}
 .stp{display:flex;gap:14px;margin-bottom:20px}
-.stpn{flex:0 0 24px;height:24px;border-radius:var(--salt-radius-pill);border:1px solid var(--salt-line);
-  color:var(--salt-brass);font-size:var(--salt-text-xs);font-weight:500;font-family:var(--salt-font-mono);
+.stpn{flex:0 0 24px;height:24px;border-radius:var(--amb-radius-pill);border:1px solid var(--amb-line-field);
+  color:var(--amb-ink-2);font-size:var(--amb-text-caption);font-weight:600;
   display:flex;align-items:center;justify-content:center;line-height:1}
 .stpb{flex:1 1 auto;min-width:0}
-.stpt{margin:0;font-size:var(--salt-text-md);font-weight:500;color:var(--salt-text);line-height:1.5}
-.stpd{margin:7px 0 0;font-size:var(--salt-text-sm);color:var(--salt-text-muted);line-height:1.65}
-table.mini{width:100%;border-collapse:collapse;margin-top:10px;min-width:0}
-table.mini th{font-size:var(--salt-text-xs);letter-spacing:.14em;padding:0 0 6px;color:var(--salt-text-muted)}
-table.mini td{padding:8px 0;font-size:var(--salt-text-sm);border-bottom:1px solid var(--salt-line-faint);
-  color:var(--salt-mist-light)}
-table.mini tr.tot td{border-bottom:0;border-top:1px solid var(--salt-line);font-weight:500;
-  color:var(--salt-text);padding-top:9px}
-table.mini tr.sub td{border-bottom:0;color:var(--salt-text);font-weight:500}
-b.short{color:var(--salt-ember)}
-.recn{margin:2px 0 16px;font-size:var(--salt-text-sm);color:var(--salt-text-muted);line-height:1.65;
-  border-top:1px solid var(--salt-line-faint);padding-top:14px}
-.note{margin-top:34px;font-size:var(--salt-text-sm);color:var(--salt-text-muted);line-height:1.7}
+.stpt{margin:0;font-weight:600;line-height:1.5}
+.stpd{margin:7px 0 0;font-size:var(--amb-text-subhead);color:var(--amb-ink-2)}
+table.mini{margin-top:10px;min-width:0}
+table.mini th{padding:0 0 6px}
+table.mini td{padding:8px 0;font-size:var(--amb-text-subhead)}
+table.mini tr.tot td{border-bottom:0;border-top:1px solid var(--amb-line);font-weight:600;padding-top:9px}
+table.mini tr.sub td{border-bottom:0;font-weight:600}
+b.short{color:var(--amb-neg)}
+.recn{margin:2px 0 16px;font-size:var(--amb-text-subhead);color:var(--amb-ink-2);
+  border-top:1px solid var(--amb-line);padding-top:14px}
+.note{margin-top:34px;font-size:var(--amb-text-subhead);color:var(--amb-ink-2)}
 
 /* The QR block. A code on paper is only useful if what it opens is written beside it. */
 .qrb{margin-top:34px;display:flex;gap:20px;align-items:center;
-  border-top:1px solid var(--salt-line);padding-top:26px}
-.qrb svg{border-radius:var(--salt-radius-sm);display:block;flex:0 0 auto}
-.qrt{margin:0;font-size:var(--salt-text-sm);color:var(--salt-text-muted);line-height:1.7}
-.qrt code{font-family:var(--salt-font-mono);font-size:var(--salt-text-xs);color:var(--salt-brass);
-  word-break:break-all}
+  border-top:1px solid var(--amb-line);padding-top:26px}
+.qrb svg{display:block;flex:0 0 auto}
+.qrt{margin:0;font-size:var(--amb-text-subhead);color:var(--amb-ink-2)}
+.qrt code{font-size:var(--amb-text-footnote);word-break:break-all}
 @media (max-width:460px){.qrb{flex-direction:column;align-items:flex-start}}
 
-@media print{
-  body{background:var(--salt-paper);color:var(--salt-paper-ink);padding:24px}
-  .eyebrow,.whol,.owedl,.recl{color:var(--salt-paper-copper)}
-  .meta,.note,.sub2,.u,.nilamt,.cxn,.cx,.stpd,.recn,.qrt,.rsn,.nodt{color:var(--salt-paper-ink-muted)}
-  .q,.mini td{color:var(--salt-paper-ink-soft)}
-  .ok,.owedunits,.tr.big.clear span:last-child,.owedv{color:var(--salt-paper-verdigris)}
-  .due,.tr.big span:last-child,b.short{color:var(--salt-paper-ember)}
-  .pend{color:var(--salt-paper-steel)}
-  .gift{color:var(--salt-paper-ink-muted)}
-  td{border-color:var(--salt-paper-rule)}.rule,.tr.big{border-color:var(--salt-paper-brass)}
-  .tr{color:var(--salt-paper-ink-soft)}.tr>span:last-child,.amt,.dt{color:var(--salt-paper-ink)}
-  .owed,.rec{background:var(--salt-paper-card);border-color:var(--salt-paper-edge)}
-  .stpn{color:var(--salt-paper-copper);border-color:var(--salt-paper-edge)}
-  .stpt{color:var(--salt-paper-ink)}
-  .qrb{border-color:var(--salt-paper-rule)}.qrt code{color:var(--salt-paper-copper)}
-}`;
+/* the inks turn to ink on white by Ambient's own print rule, in sheetBase() */
+@media print{body{padding:24px}.owed,.rec,.stp,tr{break-inside:avoid}}`;
 
 /* Salt Admin's page carries Ambient, which tools/ambientsync.mjs pulls into design/ambient/ and checks
    there against its lock: the token block, ambient.css, ambient.js and the icon sprite, each byte for byte
@@ -383,71 +202,66 @@ export function cutRules(css, keep) {
   return out;
 }
 
+/* What a page made here wears of ambient.css: the root, its focus ring and its print rule, and for the send sheet the
+   pill. */
+export const SHEET_PARTS = ["amb"];
+/** Ambient's tokens and the rules of ambient.css that `parts` names, for a page that stands alone. */
+export function sheetBase(parts = SHEET_PARTS) {
+  const css = readFileSync(join(REPO, "design", "ambient", "ambient.css"), "utf8").replace(/\r\n/g, "\n"), tokens = carried();
+  if (tokens == null) throw new Error("stmt-style: design/ambient/app.css carries no DESIGN tokens block: run node tools/ambientsync.mjs --pull");
+  return tokens.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n") + "\n" + cutRules(css, parts)
+    + "\n.amb{font-size:100%}\n";   /* the class stands on <html>, whose size every rem is read against */
+}
+/** A layer without its comments, which are not the reader's, refused where it names a colour: it reads --amb-* tokens only. */
+export function noColour(src, name) {
+  const layer = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n");
+  if (/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|--salt-/.test(layer)) throw new Error("stmt-style: " + name + " names a colour; it reads --amb-* tokens only");
+  return layer;
+}
 /** The whole stylesheet for a statement document. */
 export function statementCss() {
-  return saltTokens() + LAYER;
+  return sheetBase() + noColour(LAYER, "the statement's layer");
 }
 
 /* The review sheet's own additions. It is his page and not a customer's, so it carries the
-   two things a statement must never: every account side by side, and the passwords. */
-export const REVIEW_CSS = `
+   thing a statement must never: every account side by side. */
+export const REVIEW_CSS = noColour(`
 .rv{max-width:960px;margin:0 auto 40px}
-.rvh{font-size:var(--salt-text-xs);letter-spacing:.3em;text-transform:uppercase;
-  color:var(--salt-copper);font-weight:500;margin:0 0 10px}
-.rvt{margin:0 0 8px;font-size:var(--salt-text-2xl);font-weight:300;letter-spacing:.04em}
-.rvs{color:var(--salt-text-muted);font-size:var(--salt-text-sm);margin:0 0 26px;line-height:1.7}
-.rvs b{color:var(--salt-text)}
+.rvh{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);font-weight:600;margin:0 0 6px}
+.rvt{margin:0 0 8px}
+.rvs{color:var(--amb-ink-2);font-size:var(--amb-text-subhead);margin:0 0 26px}
+.rvs b{color:var(--amb-ink)}
 .idxw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.idx{width:100%;border-collapse:collapse;margin-bottom:14px;min-width:760px}
-.idx th{font-size:var(--salt-text-xs);letter-spacing:.16em;text-transform:uppercase;
-  color:var(--salt-text-muted);font-weight:500;padding:0 10px 9px;text-align:right;
-  border-bottom:1px solid var(--salt-line);white-space:nowrap}
-.idx th.l{text-align:left}
-.idx td{padding:11px 10px;border-bottom:1px solid var(--salt-line-faint);text-align:right;
-  font-size:var(--salt-text-sm)}
-.idx td.l{text-align:left}.idx td.r{text-align:right}
-.idx a{color:var(--salt-brass);text-decoration:none;font-weight:500}
-.idx a:hover{text-decoration:underline}
-.idx tr.f-owes{background:color-mix(in srgb, var(--salt-ember) 7%, transparent)}
-.idx tr.f-goods{background:color-mix(in srgb, var(--salt-verdigris) 7%, transparent)}
-.idx tr.f-pend{background:color-mix(in srgb, var(--salt-steel) 7%, transparent)}
-/* the fourth flag: money owed back TO a customer. It is the owner's liability, so it takes
-   ember like anything else the owner owes, and the row tint follows the same reading. */
-.idx tr.f-refund{background:color-mix(in srgb, var(--salt-ember) 7%, transparent)}
-b.owe{color:var(--salt-ember)}b.gd{color:var(--salt-verdigris)}b.pd{color:var(--salt-steel)}
-b.rf{color:var(--salt-ember)}
-.pw{font-size:var(--salt-text-sm);color:var(--salt-brass);letter-spacing:.04em;white-space:nowrap}
-.cut{margin:0;border:0;border-top:1px dashed var(--salt-line);padding:0}
-.slab{max-width:960px;margin:34px auto 6px;font-size:var(--salt-text-xs);letter-spacing:.24em;
-  text-transform:uppercase;color:var(--salt-copper);font-weight:500}
-.warn{max-width:960px;margin:0 auto 26px;border:1px solid color-mix(in srgb, var(--salt-ember) 40%, transparent);
-  border-radius:var(--salt-radius-md);padding:16px 20px;background:color-mix(in srgb, var(--salt-ember) 8%, transparent);
-  color:var(--salt-mist-light);font-size:var(--salt-text-sm);line-height:1.7}
-.warn b{color:var(--salt-ember)}
-@media print{
-  .rv,.slab{color:var(--salt-paper-ink)}.idx a{color:var(--salt-paper-copper)}.sheet{page-break-after:always}
-  .rvs,.idx td{color:var(--salt-paper-ink-soft)}.pw{color:var(--salt-paper-ink)}
-  .warn{background:var(--salt-paper-warn);border-color:var(--salt-paper-edge-ember);color:var(--salt-paper-ink-soft)}
-  .idx tr.f-owes,.idx tr.f-goods,.idx tr.f-pend{background:transparent}
-}`;
+.idx{margin-bottom:14px;min-width:760px}
+.idx th{padding:0 10px 9px;border-bottom:1px solid var(--amb-line)}
+.idx td{padding:0 10px;height:var(--amb-tap);vertical-align:middle;font-size:var(--amb-text-subhead)}
+.idx td.r{text-align:right}
+.idx a{display:flex;align-items:center;white-space:nowrap;min-width:var(--amb-tap);min-height:var(--amb-tap);color:var(--amb-accent);font-weight:600}
+b.owe,b.rf{color:var(--amb-neg)}b.gd{color:var(--amb-pos)}
+.pw{white-space:nowrap;font-family:var(--amb-font-mono)}
+.cut{margin:0;border:0;border-top:1px dashed var(--amb-line);padding:0}
+.slab{max-width:960px;margin:34px auto 6px;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);font-weight:600}
+.warn{max-width:960px;margin:0 auto 26px;border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);
+  padding:16px 20px;background:var(--amb-surface);color:var(--amb-ink-2);font-size:var(--amb-text-subhead)}
+.warn b{color:var(--amb-neg)}
+/* on paper the index is drawn whole: nothing scrolls there */
+@media print{.sheet{page-break-after:always}.idxw{overflow:visible}.idx{min-width:0}.idx th,.idx td{padding:0 4px;font-size:var(--amb-text-caption)}
+.idx th{white-space:normal;padding-bottom:6px}.idx td{height:auto;padding-block:6px}.idx a{min-width:0;min-height:0}}`, "the review sheet's layer");
 
 /* ---- the generated copy, for the one consumer that cannot read a file ----------------
    stmt/statement-css.js is written from here and committed. The statements Worker imports
-   it; nothing else should. `--check` is what stops it drifting from design/salt-ds.css, and it
+   it; nothing else should. `--check` is what stops it drifting from design/, and it
    belongs in CI beside the engine, book and geography checks for exactly the same reason. */
 const GENERATED = resolve(REPO, "stmt", "statement-css.js");
 
 function moduleText() {
   return "/* GENERATED by `node tools/stmt-style.mjs --sync`. Do not edit.\n"
     + " *\n"
-    + " * The statement stylesheet, baked flat so the statements Worker can serve its page\n"
+    + " * What the site's pages wear, baked flat so the statements Worker can serve them\n"
     + " * without reading a file: a Worker has no filesystem, and tools/stmt-style.mjs reads\n"
-    + " * design/salt-ds.css for its tokens. Edit that module or the design system, then sync.\n"
+    + " * design/ambient/ and design/site.css. Edit Ambient or design/site.css, then sync.\n"
     + " * CI runs `--check` and fails if this file is not what the module produces.\n"
     + " */\n"
-    + "export const STATEMENT_CSS = " + JSON.stringify(statementCss()) + ";\n"
-    + "export const SITE_RECIPES = " + JSON.stringify(siteRecipes()) + ";\n"
-    + "export const FONT_FACE_CSS = " + JSON.stringify(fontFaceCss()) + ";\n"
     + ambientModule();
 }
 function ambientModule() {

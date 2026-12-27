@@ -509,15 +509,14 @@ function stmtDoc(party,rows,o){
         +(r.delivery>0.009?'<div class="sub2">plus delivery '+money(r.delivery)+tripSaid(r)+'</div>':'')+'</td>'
       +'<td class="r">'+stat+'</td></tr>';
   }).join('');
-  return ['<!DOCTYPE html>','<html lang="en"><head><meta charset="utf-8">',
+  return ['<!DOCTYPE html>','<html lang="en" class="amb" data-mood="slate"><head><meta charset="utf-8">',
    '<meta name="viewport" content="width=device-width,initial-scale=1">',
-   '<meta name="robots" content="noindex,nofollow">',
+   '<meta name="robots" content="noindex,nofollow">','<meta name="color-scheme" content="light dark">',
    '<title>Statement of account</title>','<style>',
-   /* THE STATEMENT IN THE SALT IDENTITY. The stylesheet is one shared string built on
-      design/salt-ds.css own :root, so a retune of the system reaches the statement, the
-      review sheet and the unlock page with nothing to keep in step by hand. See
-      tools/stmt-style.mjs, including why the three semantic colours are read from the
-      customer side here and not the desk s. */
+   /* THE STATEMENT IN AMBIENT. The stylesheet is one shared string built on Ambient's own tokens
+      (design/ambient/), so a retune of the system reaches the statement and the review sheet
+      with nothing to keep in step by hand. See tools/stmt-style.mjs, including why the state
+      colours are read from the customer side here and not the desk s. */
    statementCss(),
    '</style></head><body><div class="w">',
    /* the name Salt Command appears nowhere a customer can

@@ -48,7 +48,7 @@ sign-ins, chats and orders are private, and no write is harmless.
    to a tester, is ever committed, in any form, hashed included.
 
 4. **No third-party loads at runtime.** Inline CSS and JS, no CDN; the build fails on an external `src`, `url(` or `@import`. CSP is self-only. No surface
-   carries a font: Ambient draws in each device's own face, and `design/fonts/` stays only for the Counter's sealed statements.
+   carries a font: Ambient draws in each device's own face.
 
 5. **Copy, units and price.**
    - **Amounts are bare: no symbol, code or currency word.** The goods are in units, and new identifiers say `Units`, never kg.
@@ -66,7 +66,7 @@ sign-ins, chats and orders are private, and no write is harmless.
    - **THE PARTS ARE USED, NOT RESTATED.** A part Ambient lacks is added in `ambient-ds`, then pulled: `node tools/ambientsync.mjs --pull`, then
      `stmt-style.mjs`, `ordersync.mjs` and `designsync.mjs`, each `--sync`. **A design change he gives goes to Ambient, unasked**, then reaches every Salt
      surface and Money QR (`qr-command`) in the same piece of work.
-   - Charts and the map read Ambient's tokens (`tcol`); product hues are `PRODUCTS.accent` in `ledger/book.json`.
+   - Charts and the map read Ambient's tokens (`tcol`); a book's hue is Ambient's kind, by its family's place in `PROD_ORDER`, 1 to 6.
    - Text holds 4.5:1. **A tap target is 44px in both dimensions** (`--amb-tap`), settled by a hit test.
    - Night, Tide, the `salt-look` store, their choice sheet and the four times of day are retired and stay so: the suite fails if any returns.
 
