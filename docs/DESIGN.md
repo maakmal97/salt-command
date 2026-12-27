@@ -111,6 +111,9 @@ first, a fresh Opus reviewer may gate the first version while Fable is rate-limi
   `icons.svg` beside it, with `tools/ambient.lock.json` (the version, ambient-ds's commit, a SHA-256 of each); `--check` compares the
   copies with the lock (CI has no ambient-ds) and, on a laptop with a clean ambient-ds main beside it, fails once that main has moved on.
   A carried file is never edited here.
+- **The icons (27 Dec 2026, his word: one colour per group).** Ambient draws every app's icon from one recipe (its
+  `scripts/app-icons.mjs`), and the three Salt apps are one group, on Flare. `tools/app-icons.mjs` asks for them, by hand, since CI has no
+  browser; then `node tools/stmt-icon.mjs --sync` and a bump of `CACHE` in `public/sw.js`, which serves them cache first.
 - **To the Worker.** `tools/stmt-style.mjs` writes the four as JSON strings into `stmt/statement-css.js` (`AMB_TOKENS`, `AMB_CSS`,
   `AMB_JS`, `AMB_ICONS`) with the site's own layer `design/site.css` (`SITE_CSS`, tokens only; the generator refuses a colour; it was
   Salt Admin's `design/admin.css` until 15 Nov 2026), the browser bar's two colours `AMB_THEME` (Lagoon's base in light and dark, read

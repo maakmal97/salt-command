@@ -13,7 +13,8 @@
 /* Bumped 19 Dec 2026: the Names panel reads /desk by a fetch, which the worker this one replaces kept for ever in this cache on
    its first answer; the new name drops any such copy as it starts. */
 /* Bumped 27 Dec 2026: the cache this one replaces may hold a first answer to /expected, /hush, /calendar or /quotes, and the new name drops it. */
-const CACHE = "salt-shell-v15";
+/* Bumped 27 Dec 2026 (his word, one colour for the three Salt apps): every icon is the cube over Flare's mesh, no longer Dusk's. */
+const CACHE = "salt-shell-v16";
 
 /* "./index.html" is deliberately absent: the host serves "./" and a navigation
    cannot be answered from a redirected response. The manifest starts at "./" too. */
