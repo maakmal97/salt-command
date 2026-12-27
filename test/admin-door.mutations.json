@@ -326,8 +326,8 @@
  {
   "name": "4: the Counter's open takes a challenge minted for Salt Admin's names",
   "file": "stmt/worker.js",
-  "find": "  if (!ch || ch.use !== \"open\") return refused();\n  if (!got) return refused();",
-  "replace": "  if (!ch) return refused();\n  if (!got) return refused();"
+  "find": "  if (!ch || ch.rec.use !== \"open\" || !got) return refused();",
+  "replace": "  if (!ch || !got) return refused();"
  },
  {
   "name": "3 staff's cookie on every address",

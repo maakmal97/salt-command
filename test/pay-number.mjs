@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
-
+import { signIns } from "./signins-harness.mjs";
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 /* an invented number, joined at run time */
 const DIG = (...p) => p.join("");
@@ -111,7 +111,7 @@ export async function run({ ok, okOff, pageWork, KV }) {
   const n1 = DIG("5550", "1234", "5678"), n2 = DIG("5550", "9999", "0001", "2");
   const stmtW = (await import("../stmt/worker.js")).default;
   const kv = new KV();
-  const env = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const env = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key" };
 
   /* ---- 5: the leak scan, on an invented pay store: a number as stored, closed up, regrouped, dashed or inside a longer run; a payload;
           a name in any case; a short code only as a whole number; and a report that names a field and a count, never a value */

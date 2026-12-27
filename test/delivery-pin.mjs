@@ -7,7 +7,7 @@ import { startAt } from "./counter-b-kit.mjs";
 import { createHash, webcrypto } from "node:crypto";
 import { orderBook } from "./orderbook-harness.mjs";
 import { Store } from "./maker-order-controls.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const U = "pnab-cdef", PASS = "fixture-pass-spot-02";
 const S = webcrypto.subtle, enc = new TextEncoder();
 const b64 = (u8) => Buffer.from(u8).toString("base64");
@@ -46,11 +46,11 @@ export async function run({ ok }) {
   const puts = [];
   class TStore extends Store { async put(k, v, o) { puts.push([k, o && o.expirationTtl]); return super.put(k, v); } }
   const kv = new TStore();
-  ok(!(await P.keepPin({ STMT: kv }, U, t.pin, "f".repeat(32))) && !(await P.keepPin({ STMT: kv }, U, t.pin, null)) && !puts.length,
+  ok(!(await P.keepPin({ STMT: kv, SIGNINS: signIns(kv) }, U, t.pin, "f".repeat(32))) && !(await P.keepPin({ STMT: kv, SIGNINS: signIns(kv) }, U, t.pin, null)) && !puts.length,
     "a pin no recorded order names is filed nowhere");
-  ok(await P.keepPin({ STMT: kv }, U, t.pin, t.pin.id) && puts.length === 1 && puts[0][0] === "pin:" + U + ":" + t.pin.id && puts[0][1] === 30 * 86400,
+  ok(await P.keepPin({ STMT: kv, SIGNINS: signIns(kv) }, U, t.pin, t.pin.id) && puts.length === 1 && puts[0][0] === "pin:" + U + ":" + t.pin.id && puts[0][1] === 30 * 86400,
     "the order naming it files the ciphertext under the account and the id, for 30 days: " + JSON.stringify(puts));
-  const read = await P.readPin({ STMT: kv }, U, t.pin.id);
+  const read = await P.readPin({ STMT: kv, SIGNINS: signIns(kv) }, U, t.pin.id);
   ok(read && read.ct === sealed.ct && puts.length === 2 && puts[1][1] === 30 * 86400, "a read by the desk's relay keeps it 30 days more: " + JSON.stringify(puts[1]));
 
   /* 2. AT PLACE: a delivery with a pin needs no area words; a pin is a delivery's; the customer reads that it is shared */
@@ -75,7 +75,7 @@ export async function run({ ok }) {
 
   /* 3. THE WORKER: Place over its real road; the book's events hold the id, KV the ciphertext, and the desk's relay reads it */
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new TStore(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new TStore(), senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const ob = orderBook(senv); senv.ORDERBOOK = ob.ns;
   const tok = "p".repeat(24);
   await skv.put("sess:" + createHash("sha256").update(tok).digest("hex"), JSON.stringify({ u: U, at: new Date().toISOString() }));

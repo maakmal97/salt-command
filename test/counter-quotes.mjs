@@ -18,7 +18,7 @@ import { open, startAt, until } from "./counter-b-kit.mjs";
 import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
 import * as C from "../tools/stmt-crypto.mjs";
 import { rig, U1, rid } from "./pool.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 class KV {
   constructor() { this.m = new Map(); this.opts = new Map(); this.gets = 0; }
   async put(k, v, o) { this.m.set(k, v); this.opts.set(k, o || null); }
@@ -139,7 +139,7 @@ export async function run({ ok, pageWork }) {
     "Q7 Place marks the line of the sheet the order carries, then by book and size, never a size nobody was shown: " + JSON.stringify([p1.status, p2.status, p3.status, flag(after1), flag(after2), flag(after3), p1.b && p1.b.error]));
 
   /* Q8: the reading, over a window */
-  const k2 = new KV(), senv = { STMT: k2, STMT_DESK_KEY: "desk-key" };
+  const k2 = new KV(), senv = { STMT: k2, SIGNINS: signIns(k2), STMT_DESK_KEY: "desk-key" };
   const entry = (u, lines) => JSON.stringify([{ at: "2026-11-01T00:00:00.000Z", u, sheet: SHEET, lines }]);
   await k2.put("quote:" + kl(0) + ":aaaa-bbbb", entry("aaaa-bbbb", [{ b: "salt", q: 1, p: 100, placed: true }, { b: "oil", q: 3, p: 115 }]));
   await k2.put("quote:" + kl(-1) + ":cccc-dddd", entry("cccc-dddd", [{ b: "salt", q: 1, p: 100 }, { b: "salt", q: 2.5, p: 250 }]));
@@ -158,7 +158,7 @@ export async function run({ ok, pageWork }) {
   /* Q8b: the counts ride on each key, so a 90-day window is list calls, never one read a key (a Worker's subrequests are limited) */
   {
     const Q = await import("../stmt/quotes.js");
-    const k3 = new KV(), e3 = { STMT: k3 }, day = Date.now();
+    const k3 = new KV(), e3 = { STMT: k3, SIGNINS: signIns(k3) }, day = Date.now();
     await Q.fileQuote(e3, "aaaa-bbbb", { sheet: SHEET, lines: [{ b: "salt", q: 1, p: 100 }, { b: "oil", q: 3, p: 115 }] }, day);
     await Q.fileQuote(e3, "aaaa-bbbb", { sheet: "t".repeat(32), lines: [{ b: "salt", q: 1, p: 105 }] }, day);
     await Q.fileQuote(e3, "cccc-dddd", { sheet: SHEET, lines: [{ b: "salt", q: 2.5, p: 250 }] }, day - 3 * 864e5);
@@ -172,7 +172,7 @@ export async function run({ ok, pageWork }) {
 
   /* Q9 */
   const nokey = await call("/desk/quotes", undefined, {}, senv), wrong = await call("/desk/quotes", undefined, { "X-Stmt-Desk": "nope" }, senv), cust = await call("/desk/quotes", undefined, undefined, senv);
-  const unset = await call("/desk/quotes", undefined, dk, { STMT: k2 });
+  const unset = await call("/desk/quotes", undefined, dk, { STMT: k2, SIGNINS: signIns(k2) });
   ok(nokey.status === 401 && wrong.status === 401 && cust.status === 401 && unset.status === 401 && !JSON.stringify([nokey.b, wrong.b, cust.b]).includes("salt"),
     "Q9 the Desk route needs X-Stmt-Desk: none, a wrong one, a customer's session and an unset key all refused, no figure in the answer: " + JSON.stringify([nokey.status, wrong.status, cust.status, unset.status]));
 

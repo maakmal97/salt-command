@@ -16,7 +16,10 @@ Never store a real name, password, token, key or local user path in this file.
 | Staff, `/staff` | `wrangler.stmt.jsonc` | the same Worker | a staff key alone |
 
 - D1 is `salt_ledger`, the Desk's binding `SALT_LEDGER`. A second, `salt_tally` (binding `TALLY` in both Workers, since 27 Dec 2026), counts what is opened and
-  tapped and nothing else; no page shows it. To read what is used: `SELECT app,place,name,SUM(n) FROM tally GROUP BY 1,2,3 ORDER BY 1,4 DESC` over Cloudflare's API. The Book is the Durable Object class `Book`, binding `BOOK`.
+  tapped and nothing else; no page shows it. To read what is used: `SELECT app,place,name,SUM(n) FROM tally GROUP BY 1,2,3 ORDER BY 1,4 DESC` over Cloudflare's API. The Book is the Durable Object class `Book`, binding `BOOK`. The Counter's are
+  `OrderBook` (`ORDERBOOK`, tag `v1`) and, since 27 Dec 2026, `SignIns` (`SIGNINS`, tag `v2`: what is spent once and each wrong try, `docs/STATEMENTS.md`).
+  Its way back is the branch `claude/strictly-once-way-back`, one commit to carry onto master's tip and land as a version of its own, never a revert or a
+  rollback; drop the branch after 10 Jan 2027 if it was never needed.
 
 ## Access
 - One owner Access application covers the Desk's host and the Counter's `/all`; its team and audience are `ACCESS_TEAM` and `ACCESS_AUD` in both wrangler

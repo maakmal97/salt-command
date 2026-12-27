@@ -41,6 +41,8 @@
 			"database_id": "c2aaaf30-2836-4218-bbd8-58a13cee101f"
 		}
 	],
+	// WHEN THIS VERSION WAS MADE, for the two minutes after a deploy in which KV may not yet show what the version before it spent (stmt/once.js changedOver)
+	"version_metadata": { "binding": "VERSION" },
 	// THE DESK'S BUILD ID, READ ONLY: live account documents are served only
 	// when their publish stamp matches this keyed read over the shared STMT_DESK_KEY.
 	"services": [
@@ -65,11 +67,16 @@
 	// tag already applied is a record, and a new class is a new tag after it.
 	"durable_objects": {
 		"bindings": [
-			{ "name": "ORDERBOOK", "class_name": "OrderBook" }
+			{ "name": "ORDERBOOK", "class_name": "OrderBook" },
+			// WHAT IS SPENT ONCE AND EACH WRONG TRY, decided one at a time (stmt/signins.js, 27 Dec 2026). Without it no password, link, code
+			// or passkey opens an account: the door answers try again. THE WAY BACK keeps this line, the class and its tag, and undoes only what
+			// asks it: Cloudflare refuses a deploy that no longer exports a class it holds, and no rollback passes a class's migration.
+			{ "name": "SIGNINS", "class_name": "SignIns" }
 		]
 	},
 	"migrations": [
-		{ "tag": "v1", "new_sqlite_classes": ["OrderBook"] }
+		{ "tag": "v1", "new_sqlite_classes": ["OrderBook"] },
+		{ "tag": "v2", "new_sqlite_classes": ["SignIns"] }
 	],
 	// The owner's override lives in the STMT_MASTER secret:
 	//   npx wrangler secret put STMT_MASTER -c wrangler.stmt.jsonc

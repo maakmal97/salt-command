@@ -543,18 +543,57 @@ open itself for all five:
   calls at a time is all Cloudflare lets wait, so no way in writes more than six.
 - **Every write goes at once, beside the question to the Desk, and all are done before the answer.** Nothing is left for after it. The writes begin
   only when every check has passed: a refusal writes what it spent, or the wrong try it counts, and nothing else.
-- **What a way in spends** (a link, a code, a challenge) is under way as soon as it is read and is gone before any answer, a refusal or a fault
-  included (`spending`, `hold`).
-- **When the store refuses a write**: the session's own, a challenge's delete, or the forgetting of wrong tries before a right password, fails the open, and
-  the page is given no token. The last two leave nothing behind. A session that was not written may leave its own pointer, which lists a device that is not there
-  for fifteen minutes, and the phone's naming it until the phone next opens; neither opens anything. A link that would not burn keeps its pointer, so Sign out
-  everywhere still ends it. A remembered phone past its thirty days is no longer counted as an open before it is refused. Any other write is best effort, as it was, and a count or a
-  phone's pointer that did not read is not written over.
-- **What KV cannot promise is as it was.** The store has no lock: two requests that present the same link, code or challenge in the same instant are
-  both let in, and wrong tries made at once are counted as one, so the limits are not absolute. The way to make them so is to spend and to count in a
-  Durable Object, which does one thing at a time: the order book's, or one of its own. A sign-out that lands while a sign-in is under way can lose to it: in one or two of its waits, where it was six.
+- **What a way in spends** (a link, a code, a challenge) is asked for beside the account and answered before anything is written for the open, and KV's
+  own copies go beside the open's writes, a refusal or a fault included (`spending`).
+- **When the store refuses a write**: the session's own fails the open, and the page is given no token. A session that was not written may leave its own
+  pointer, which lists a device that is not there for fifteen minutes, and the phone's naming it until the phone next opens; neither opens anything.
+  A remembered phone past its thirty days is no longer counted as an open before it is refused. Any other write is best effort, as it was, and a count or
+  a phone's pointer that did not read is not written over.
+- A sign-out that lands while a sign-in is under way can lose to it: in one or two of its waits, where it was six.
 
-A sign-in waits for the store four times, five for a code: the switch, the token, the account, the writes (`test/signin-fast.mjs`, F1).
+A sign-in waits for the store four times, five for a code: the switch, the token, the account, the writes, and before a code's account the site's count, asked
+once the address's has answered (`test/signin-fast.mjs`, F1).
+
+### What opens once, and how many tries are wrong (27 Dec 2026, his "make one-time codes and links work strictly once")
+
+KV has no lock and its copies lag. Two requests that used the same link, code or challenge at the very same instant both got in, and wrong tries sent at
+once were counted as one. Both are now decided by a Durable Object, which does one thing at a time: `SignIns` (`stmt/signins.js`), binding `SIGNINS`,
+asked through `stmt/once.js`. It holds what was spent and how many tries were wrong, and nothing that opens an account.
+
+- **A link, a code with its key (one thing under the key's name) and a passkey's challenge open strictly once.** The record stays in KV under its hash and
+  says whose it is; the object says whether it is still to use. The page that spent a link may ask again for two minutes, by its own nonce, if its answer
+  was lost (S3 3.3). Everybody else is refused. A challenge is spent only by a signature that checks, so a stranger's made-up answers ask the object nothing.
+- **A try is held against its limits before the password or the code is looked at**, so a hundred at once are weighed one by one and the tenth wrong one is
+  the last. The limits are as they were: ten for an account from an address, thirty for an address, ten for his override from an address, ten codes from
+  an address and a hundred across the site, each a quarter of an hour from the last. The override's is asked only for what could be the override, so
+  customers' tries never hold it up. The site's hundred is asked only once the address has a try left, so one address takes ten of it at most.
+- **Hanging up mid-try is a wrong try.** One never settled counts against the limit for its minute and as a wrong one after it, so a request dropped on
+  purpose costs what a wrong guess does. Our own slowness costs nobody: a try whose holding went unheard is let go. What is left is a right answer whose
+  settling was lost twice, a fault of ours and rare, which counts as one wrong try for fifteen minutes.
+- **`fail:` in KV is told when an account is locked at an address**, for Salt Admin's list alone. It decides nothing.
+- **If the object cannot be reached, nobody is let in**: 503, "Signing in could not be reached just now. Try again in a minute." (`signinOff`), with nothing
+  written. It is asked twice, two and a half seconds each at most, as one request, so an answer lost on the way is not a link lost; and a request that gives
+  up sends word that it has, so a link it had taken unheard is given back, unless that word is lost as well. A device kept signed in spends and counts
+  nothing, so it opens without this at all.
+- **The change-over.** What a version mints names the road it is spent on (`road` in the record, `ROAD` in `stmt/once.js`). A link, a code or a challenge without
+  this one was made before this went live, and may have been spent a moment ago by the version before, which KV may not show for a minute: for two minutes from
+  the version's own making (the `VERSION` binding), and a challenge for the five it lives, one of those is asked to wait, unspent. After that it opens, once. Wrong tries standing in KV that day are not carried over: ten more
+  against sixteen random symbols are worth nothing, and the code to carry them would have outlived them by years. `VERSION` is when a version was MADE, so
+  each deploy in the three days a link from before still lives makes it wait again, and going back to an older version by a Cloudflare rollback, never by a
+  deploy, would open no wait: nothing here rolls back that way.
+- **Sign out everywhere and Log out win**: a link or a code they end is spent in the object too, so a copy of KV that lags opens nothing.
+- **Many objects, each for a share**: what is spent goes to one of 16 by a sum of its hash (`spent:0` to `spent:15`), tries to one of 32 by a sum of the address
+  (`tries:0` to `tries:31`, a v6 address by its /64), the site's count of codes to one of its own (`tries:site`). No name holds a code, an account or an address, and
+  a log line says which operation went unanswered and why, no more. A name used for the first time is looked up round the world, some hundreds of
+  milliseconds, so there is not one for each link. Made near the customers (`apac-se`).
+- **Its rows clear themselves**: a sweep runs a quarter of an hour after a try, so an address is gone within half an hour of its last wrong one, and a
+  spent link after four days, a day longer than one lives.
+- **The way back is a commit of its own**, not a revert: Cloudflare refuses a deploy that no longer exports a class it holds, and no rollback goes behind a
+  class's migration, so the binding, the class and its tag `v2` stay, and `stmt/once.js` alone changes: KV answers again, under a road of its own, so the same
+  change-over holds the other way. KV's own copies are dropped before the answer, each tried twice, so that road finds a spent link spent. The one it cannot know of is a link whose
+  copy KV refused twice (it is said in the log) or whose caller hung up between the two: it could open once more, inside its three days.
+
+`test/strictly-once.mjs` holds all of it against a store that never catches up.
 
 ### The hand-over: a key and an eight-symbol code (S3 3.9, his decision D2 of 24 Sep 2026)
 
@@ -574,20 +613,17 @@ signed in (or Salt Admin, for a customer at his counter) hands the sign-in acros
 - **Keyed and sealed**: filed as `ho:<HMAC(STMT_HANDOVER_KEY, "code:" + code)>` and `ho:<HMAC(..., "key:" + token)>`,
   each holding the other's name, `exp`, and the username, key and wrap sealed under AES-GCM keyed from the same
   secret. Eight symbols are 39 bits: never a plain hash.
-- **A code is braked** per address (`hofail:<address>`, a v6 address by its /64, ten misses) and site-wide (`hofail`, a
+- **A code is braked** (`SignIns`, above) per address (`hofail:<address>`, a v6 address by its /64, ten misses) and site-wide (`hofail`, a
   hundred), fifteen minutes each. A miss is any refused code; a success clears nothing. A key is neither braked nor
   counted (192 bits, as a link's token is), so a flood shuts code sign-in for everyone for fifteen minutes and no other
   door, the key included (S3 fix). JSON only, as `/open`.
-- **What the brakes are worth: they bound time, not guesses.** Each count is a KV read then a write, not atomic, and KV
-  takes one write to a key a second (a refused put is swallowed), so under a flood the site count rises about once a
-  second and cannot trip for the first 100 to 160 seconds; the per-address count lags the same way. The safety is the
-  space: 30 to the eighth is 6.6e11 codes (39 bits), so the 1.6e5 guesses 1,000 a second makes before the brake can
-  trip find a given live code with odds of 2.4e-7, and 10,000 a second 2.4e-6. A code cannot be walked inside its
-  fifteen minutes. An atomic count waits for a Durable Object.
+- **What the brakes are worth**: each try is weighed before it is looked at, one at a time (above), so ten wrong codes from an address and a hundred across
+  the site are exact, whatever is sent at once. The space is 30 to the eighth, 6.6e11 codes (39 bits): a hundred a quarter of an hour find a given live
+  code with odds of 1.5e-10.
 - **Log out burns them**: `POST /logout` takes `handover`, the keys the page minted (ten at most), and deletes both
   records of each unopened, so a key left on a handed-on phone's clipboard or address opens nothing (S3 fix).
 - **A code open is an open**: `seen:` says `code` or `key`, and its session leaves a pointer (`dev:`).
-- The same two limits as the link: a bearer credential inside its fifteen minutes, and one use best effort on KV.
+- As the link: a bearer credential inside its fifteen minutes, and one use, strictly.
 
 ### This device (S9 9.9, his D2)
 
@@ -4368,7 +4404,7 @@ it.
   from its last use; Log out keeps it; Remove, Sign out everywhere and his own Sign out end it. Detail: `docs/STATEMENTS.md`.
 - **The shared link signs them in, once, and keeps the phone signed in** (his D1: the door's split key,
   three days to use, the message naming the username): the password is never in it. A link
-  inside its window is a bearer credential, and single use is best effort (KV). **The link is `/s#<token>`**
+  inside its window is a bearer credential, and it opens strictly once. **The link is `/s#<token>`**
   (27 Dec 2026): what follows the `#` stays in the browser, so the site is asked for `/s` alone and no log of an
   address holds a token; the page posts it to `/open-link` in the body. A link sent before that is `/s/<token>`,
   still opens, and is rewritten to the new form as the page opens; that route is gated on the token's SHAPE.

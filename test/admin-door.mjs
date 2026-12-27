@@ -27,7 +27,7 @@ import { mintSession } from "../stmt/orders.js";
 import { adminMap, ADMIN_COOKIE, ADMIN_CODE_RE } from "../stmt/admins.js";
 import { idOf, devPrefix } from "../stmt/signin.js";
 import { orderBook } from "./orderbook-harness.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const BUILD = "d".repeat(16);
 
 export async function run({ ok, pageWork }) {
@@ -116,7 +116,7 @@ export async function run({ ok, pageWork }) {
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
   const obk = orderBook({});
-  const envOff = { ORDERBOOK: obk.ns, STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "door-local-master", ADMIN_DOOR: "" };
+  const envOff = { ORDERBOOK: obk.ns, STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "door-local-master", ADMIN_DOOR: "" };
   const envOn = Object.assign({}, envOff, { ADMIN_DOOR: "1" });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -168,7 +168,7 @@ export async function run({ ok, pageWork }) {
       && byPasskey.status === 200 && /^salt_adm=[A-Za-z0-9_-]{32};/.test(byPasskey.headers.get("set-cookie") || ""),
       "the owner's password or passkey open mints an admin key (19 Dec 2026), and remembered, link or handover sessions do not: "
       + JSON.stringify([byPasskey.status, otherWays]));
-    const failing = new Store(), envFail = Object.assign({}, envOff, { STMT: failing });
+    const failing = new Store(), envFail = Object.assign({}, envOff, { STMT: failing, SIGNINS: signIns(failing) });
     await failing.put("u:" + OWNER, JSON.stringify({ u: OWNER, admin: 1 }));
     const failSession = await mintSession(envFail, OWNER, "password");
     const put = failing.put.bind(failing);

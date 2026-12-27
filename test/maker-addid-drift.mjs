@@ -9,7 +9,7 @@ import { landingPage } from "../stmt/page.js";
 import { contentKey, wrapKey } from "../tools/stmt-crypto.mjs";
 import { tile, wakeForms } from "./maker-act.mjs";
 import { orderBook } from "./orderbook-harness.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 export async function run({ ok }) {
   const check = ok || ((condition, message) => { if (!condition) throw new Error(message); });
   const pass = "invented-addid-drift-pass", key = "counter-addid-drift-fixture-key-00001";
@@ -83,7 +83,7 @@ export async function run({ ok }) {
     list: async ({ prefix = "" } = {}) => ({ keys: [...map.keys()].filter((name) => name.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const deskEnv = { SALT_LEDGER: d1, SALT_QUEUE: kv, COUNTER_MAKER_KEY: key, REQUIRE_ACCESS: "0", VAULT_STORE: "pair" };
   const obk = orderBook({});
-  const bridged = [], counterEnv = { ORDERBOOK: obk.ns, STMT: kv, COUNTER_MAKER_KEY: key,
+  const bridged = [], counterEnv = { ORDERBOOK: obk.ns, STMT: kv, SIGNINS: signIns(kv), COUNTER_MAKER_KEY: key,
     DESK_MAKER: { fetch: async (request) => {
       const path = new URL(request.url).pathname;
       const body = request.method === "POST" ? await request.clone().json() : null;

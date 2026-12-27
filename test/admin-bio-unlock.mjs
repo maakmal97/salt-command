@@ -26,7 +26,7 @@
 import { webcrypto, createHash, generateKeyPairSync, sign } from "node:crypto";
 import { richOwnerPage, byAct, slipFixture } from "./maker-act.mjs";
 import { handleAdminBio } from "../stmt/adminbio.js";
-
+import { signIns } from "./signins-harness.mjs";
 const KEY = "salt-admin-vault-bio", WRONG = "invented-wrong-pass", OWNER = "fixture-owner", CODE = "AZZ9-TST", HOST = "counter.fixture.test";
 const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -118,7 +118,7 @@ export async function run({ ok, pageWork }) {
       if (bio.noShare && route === "/all/bio/link") return { ok: true, phone: b64url(webcrypto.getRandomValues(new Uint8Array(32))) };
       return (async () => {
         if (bio.hold && bio.hold.route === route) await bio.hold.p;
-        const r = await handleAdminBio({ STMT: W.STMT }, route.slice("/all/bio/".length), body, new URL("https://" + HOST + route), W.own);
+        const r = await handleAdminBio({ STMT: W.STMT, SIGNINS: signIns(W.STMT) }, route.slice("/all/bio/".length), body, new URL("https://" + HOST + route), W.own);
         if (r.status === 200 && bio.noPhone && route === "/all/bio/link") return { ok: true, share: r.body.share };
         return r.status === 200 ? r.body : { refuse: r.body.error, status: r.status, detail: r.body };
       })();
