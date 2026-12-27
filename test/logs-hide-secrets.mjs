@@ -26,7 +26,7 @@ const SHOWN = {
   "content-type": "a kind", "content-length": "a size", "cache-control": "a rule", "user-agent": "a browser", "origin": "this site", "upgrade": "a kind", "accept": "a kind", "if-none-match": "a digest of what the asker holds", "range": "a size",
   "content-security-policy": "an answer's, no request's", "referrer-policy": "an answer's, no request's", "location": "an answer's, no request's", "retry-after": "an answer's, no request's",
   "x-robots-tag": "an answer's, no request's", "x-content-type-options": "an answer's, no request's", "x-github-api-version": "GitHub's own version",
-  "x-stmt-can": "what a page can open, a figure", "x-stmt-head": "whether a poll wants the stamp alone",
+  "x-stmt-can": "what a page can open, a figure", "x-stmt-head": "whether a poll wants the stamp alone", "x-stmt-have": "the stamp and the day of the copy held",
   "x-counter-maker-by": "the acting admin's code", "x-desk-admin": "the acting admin's code",
 };
 /* read and never sent, so an open page and a deploy half landed are still heard: only the files in HEARD may name them */

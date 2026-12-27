@@ -1817,7 +1817,8 @@ to that account's public key. Nothing is stored.
   everyone. `--go` takes his words and waits for the gate, 7 moves of the Book in a row compared with no difference (his answer, 27 Dec 2026);
   `--back` takes neither and is one row.
 - **The question** is `/stmt/rev` as before, naming the account in a header (`stmt/wire.js` `ACCOUNT`), and `X-Stmt-Head: 1` on an open page's poll, which wants no document.
-  The answer adds `road`, `day` and one of `live`, `none`, `refuse`. A question naming nobody is answered as it always was.
+  `X-Stmt-Have` says what copy the Counter holds, its stamp and its day: on the `cloud` road, while that is level, the Desk builds nothing and the copy is served.
+  The answer adds `road`, `day` and one of `live`, `none`, `level`, `refuse`. A question naming nobody is answered as it always was.
 - **The page says it can open one**: `X-Stmt-Can: 3` on every road that opens or re-reads an account. A page that does not say so gets the publish's copy.
 - **What falls back to the publish's copy**: any other road, a refusal (`no account`, `not on the roster`, `moved`, `fault`), a Desk silent for 4 s, a
   document under a key that is not the record's, and more than thirty documents a minute for one account in one isolate. The copy is still held to its

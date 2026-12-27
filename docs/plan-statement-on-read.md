@@ -21,6 +21,13 @@ can be out of date: no rounds, no due marks, no new Durable Object class, no sig
     Desk: the Book's view and its revision in one read -> the one account's document -> sealed to that account's public key -> back
     phone: its content key opens the account's private key, which opens the document; the stamp inside must be the stamp outside
 
+**The copy first, while it is level** (27 Dec 2026, from the trial). The first real open in shadow took 1.8 s, nearly all of it waiting on stores: the
+Book's view is read whole. An open that waited for that every time would be slower than today's for a statement that has not changed. So the Counter says
+what it holds, `X-Stmt-Have`: the stamp and the Kuala Lumpur day of the publish's copy. While that is level the Desk, asking the Book its revision
+alone, answers the stamp and the day and builds nothing, and the copy is served as it always was. It builds only when something has moved since: the
+minute or so until the publish lands, and after midnight until the night's. An account with no statement yet is always asked in full: its record keeps
+no day, and a row dated tomorrow makes it one at midnight.
+
 The old plan kept sealed copies in a new object, `Sealed`, and all the rest of it existed to keep those copies level.
 
 ## What each piece does
@@ -42,6 +49,7 @@ The old plan kept sealed copies in a new object, `Sealed`, and all the rest of i
   the roster does not hold is refused, and so is any code a registration or a rename has named since the map was made: it may be somebody else's by now.
 - **Never worse than today.** A refusal, a fault, a Desk silent for 4 s, a key that is not the record's, an older page or an older Desk: each is served
   as it was. On the cloud road a copy made yesterday is not level once the day has turned.
+- **The Counter believes nothing about its own copy.** Told it is level, it still holds the copy to the stamp and the day in that answer.
 - **An open page neither misses a move nor re-reads for ever.** On the cloud road the poll compares `seen`, the stamp and the Kuala Lumpur day, never a moment.
 - **A fault is not quiet.** A difference makes the run red, wakes him, puts every customer back on the old road by itself and starts the tally again. A
   check that cannot be made is not a pass: three in a row, or a day with none, does the same.
@@ -69,8 +77,11 @@ drafter's own documents, git's export. Each is a later plan if he wants it.
 
 ## Known limits
 
-- A sealed read costs one read of the Book's view (about 1.2 MB) and one document. The Desk logs its time; read it in shadow before the switch.
+- A sealed read costs one read of the Book's view (about 1.2 MB) and one document. The Desk logs its time, and `level` where none was made; in shadow it
+  builds every time and says `level` where on the cloud road it would not have. Read both before the switch.
 - With the Desk not answering, the statement is withheld, as before.
+- A Book put back to an earlier point by Cloudflare's own restore could reach an old revision's number again with other rows, and a copy of that number and
+  that day would read as level until the next publish, on either road. Run the publish straight after a restore.
 - An approval that moves no order of theirs reaches an open page at its next poll: 10 s, or a minute with the socket up. One that moves an order tells the
   page at once.
 - An entry the tap cannot book is the fold's, and one that is stuck is left out of the view: both reach the statement as they always did.

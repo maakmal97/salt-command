@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1737",
+  "app": "v3.6.1",
+  "d": "27 Dec 2026",
+  "t": "A STATEMENT THAT HAS NOT CHANGED OPENS AT ONCE",
+  "n": [
+   "<b>Statements built as they are read are still on trial. When they start, a customer whose saved copy is up to date is given it straight away.</b>",
+   "Only a statement that something has just changed is built afresh, which takes a second or two.",
+   "Nothing changes for customers until the trial ends."
+  ]
+ },
+ {
   "v": "v1736",
   "app": "v3.6.0",
   "d": "27 Dec 2026",
