@@ -141,10 +141,11 @@ export async function run({ ok, pageWork }) {
     const p = await open(pageWork);
     try {
       const strip = [...p.d.querySelectorAll('.aparts[data-place="shop"] button')].map((b) => b.getAttribute("data-part"));
+      const word = (p.d.querySelector('.aparts[data-place="shop"] button[data-part="pricing"] .amb-setting__name') || {}).textContent;
       await openForm(p, "printed-sizes"); const sizes = sheetNow(p); await closeFormSheet(p);
       await openForm(p, "desk-reminders"); const tips = sheetNow(p);
-      ok(strip.includes("pricing") && strip.indexOf("pricing") === strip.indexOf("group") + 1 && sizes.forms === "printed-sizes" && sizes.title === "Printed sizes" && tips.forms === "desk-reminders" && tips.title === "Desk reminders",
-        "A5 Settings has Pricing after Group orders, with Printed sizes and Desk reminders, each one row opening its form: " + J([strip, sizes, tips]));
+      ok(word === "Pricing" && strip.indexOf("pricing") === strip.indexOf("group") + 1 && sizes.forms === "printed-sizes" && sizes.title === "Printed sizes" && tips.forms === "desk-reminders" && tips.title === "Desk reminders",
+        "A5 Settings has Pricing after Group orders, with Printed sizes and Desk reminders, each one row opening its form: " + J([word, strip, sizes, tips]));
     } finally { p.w.close(); }
   });
 

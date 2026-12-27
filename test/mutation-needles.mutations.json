@@ -2,14 +2,14 @@
  {
   "name": "a needle's line is reworded, so it finds nothing",
   "file": "test/owner-notice-hours.mutations.json",
-  "find": "#makerBulletinCurrent{overflow-wrap:anywhere}",
-  "replace": "#makerBulletinCurrent{overflow-wrap:break-word}"
+  "find": ".adm #makerBulletinCurrent { overflow-wrap: anywhere; }",
+  "replace": ".adm #makerBulletinCurrent { overflow-wrap: break-word; }"
  },
  {
-  "name": "a needle is cut back to a phrase the file holds three times",
+  "name": "a needle is cut back to a phrase the file holds many times",
   "file": "test/owner-notice-hours.mutations.json",
-  "find": "\"find\": \"#makerBulletinCurrent{overflow-wrap:anywhere}\"",
-  "replace": "\"find\": \"overflow-wrap:anywhere\""
+  "find": "\"find\": \"      sw.disabled=true;\\n      refs('/all/maker/hours',{clearManual:true})\"",
+  "replace": "\"find\": \"sw.disabled=true;\""
  },
  {
   "name": "an entry names a file that is not there",
@@ -27,7 +27,7 @@
   "name": "an entry's replacement is its own needle",
   "file": "test/owner-notice-hours.mutations.json",
   "find": "\"replace\": \"('Notice set.'+makerPushResult(result.push))\"",
-  "replace": "\"replace\": \"(result.unchanged?'That notice is already up. No phone was woken.':'Notice set.'+makerPushResult(result.push))\""
+  "replace": "\"replace\": \"(result.unchanged?'That notice is already up. Nobody was notified.':'Notice set.'+makerPushResult(result.push))\""
  },
  {
   "name": "a manifest stops being JSON",
