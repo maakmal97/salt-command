@@ -15,7 +15,8 @@ Never store a real name, password, token, key or local user path in this file.
 | Salt Admin, `/all` | `wrangler.stmt.jsonc` | the same Worker | the same Access application, the owner's exact email |
 | Staff, `/staff` | `wrangler.stmt.jsonc` | the same Worker | a staff key alone |
 
-- D1 is `salt_ledger`, the Desk's binding `SALT_LEDGER`. The Book is the Durable Object class `Book`, binding `BOOK`.
+- D1 is `salt_ledger`, the Desk's binding `SALT_LEDGER`. A second, `salt_tally` (binding `TALLY` in both Workers, since 27 Dec 2026), counts what is opened and
+  tapped and nothing else; no page shows it. To read what is used: `SELECT app,place,name,SUM(n) FROM tally GROUP BY 1,2,3 ORDER BY 1,4 DESC` over Cloudflare's API. The Book is the Durable Object class `Book`, binding `BOOK`.
 
 ## Access
 - One owner Access application covers the Desk's host and the Counter's `/all`; its team and audience are `ACCESS_TEAM` and `ACCESS_AUD` in both wrangler
@@ -119,6 +120,7 @@ The Desk, keyed by `X-Salt-Key` unless it says otherwise:
 | `GET\|POST /vault`, `GET\|POST /vault/addr`, `GET /vault/key`, `POST /geo/expand` | Names, places and the slip key, sealed (only `seed-vault.mjs --slip-key` writes the key); a map link read |
 | `GET\|POST /hush`, `GET /expected`, `GET /targets` | The tips he snoozed or dismissed; the restock day (set on Salt Admin alone); the targets |
 | `GET\|POST /look` | The theme chosen for the Desk, `{mood, mode}` in, KV `look` (`engine/look.mjs` `road`) |
+| `POST /tally` | What was opened and tapped on the Desk, counted, behind Access with no key: D1 `salt_tally` (`engine/tally.mjs`) |
 | `GET /stmt/rev` | The Counter alone, by `STMT_DESK_KEY` (`stmt/wire.js`); naming an account it answers with that account's sealed statement, when the road says so |
 | `GET /book/statements?at=` | Every account's statement sealed as the Desk builds it, for the comparison after each publish, under `SALT_BOOK_KEY` |
 
@@ -128,6 +130,7 @@ The statements Worker:
 |---|---|
 | Salt Admin, under `/all/maker/` | `orders/<id>/hold\|offer\|withdraw`, `inputs/*`, `turned`, `week`, `expected`, `staff`, `pools`, `pools/<id>/close`, `backups`, `backup/<kind>/<date>`, `maintenance`, `geo/open`, `geo/search` (Photon, then Geoapify by the Counter's secret `GEOAPIFY_KEY`) |
 | A customer's session, and Salt Admin | `GET\|POST /account/look` and `/all/look`, the theme each person chose: Counter KV `look:<username>` and `look-admin:<username>` (no username while the admin door is off) |
+| A customer's session, and Salt Admin | `POST /tally` and `/all/tally`, what was opened and tapped, counted: D1 `salt_tally`, nobody named |
 | A customer's session | `POST /orders/<id>/amend`, `POST /place/search`, `GET /pools`, `POST /pools/<id>/join` |
 | A staff key alone (`stmt/staff.js`) | `GET /staff`, `GET /staff/data`, `POST /staff/order/<id>/handed\|cash\|handpaid`, `POST /staff/chat/<code>`, `/staff/keep`, `/staff/leave` |
 

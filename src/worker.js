@@ -46,6 +46,7 @@ import POSITION_ENGINE from "../engine/position.mjs";
 import { saleMargins, readMoments } from "./margins.js";
 import PRICING_RULES from "../engine/rules.mjs";
 import LOOK_ENGINE from "../engine/look.mjs";   /* the theme chosen, GET and POST /look */
+import TALLY_ENGINE from "../engine/tally.mjs";   /* what is opened and tapped, counted, POST /tally */
 import { reservedInputs, admitInput, withdrawInputAdmission, finishInputAdmission, admissionDecision, hasInputAdmission,
   acquireDeviceQueueLock, releaseDeviceQueueLock, claimDeviceQueueWithdrawal, finishDeviceQueueWithdrawal,
   queueWithdrawalKey, queueOwnerKey } from "./input-admission.js";
@@ -3508,6 +3509,12 @@ export default {
     if (p === "/look") {
       if (!env.SALT_QUEUE) return json({ ok: false, error: "the Desk queue is required" }, 503);
       const r = await LOOK_ENGINE.road(env.SALT_QUEUE, "look", m, () => request.json().catch(() => null), "", new Date().toISOString());
+      return json(r.body, r.status);
+    }
+    /* what was opened and tapped on the Desk, counted, behind the gate above and with no write key asked: it reads nothing and holds nothing of the book.
+       JSON alone, so no page elsewhere can send one */
+    if (p === "/tally") {
+      const r = await TALLY_ENGINE.road(env.TALLY, "desk", m, () => /^application\/json\b/i.test(String(request.headers.get("content-type") || "")) ? request.json().catch(() => null) : null, Date.now());
       return json(r.body, r.status);
     }
     /* Wave 1, item 4: his weekly targets, the store Salt Admin's Target writes, for the Desk's own Week */

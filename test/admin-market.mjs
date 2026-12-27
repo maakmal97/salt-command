@@ -50,7 +50,7 @@ export async function run({ ok, pageWork }) {
     const sec = p.d.getElementById("makerMarket"), other = p.d.getElementById("makerBulletin");
     const here = shown(sec), notHere = !shown(other);
     enter(p.d, "shop", "notice"); await p.work.quiet();
-    ok(!!tab && tabs.join() === "hours:Shop hours,points:Collection points,seen:What customers see,notice:Notice,help:Their help,market:Market,calendar:Calendar,group:Group orders,pricing:Pricing,device:This device,practice:Practice" && here && notHere && !shown(sec),
+    ok(!!tab && tabs.join() === "hours:Shop hours,points:Collection points,seen:What customers see,notice:Notice,market:Market,help:Their help,device:This device,calendar:Calendar,group:Group orders,pricing:Pricing,practice:Practice" && here && notHere && !shown(sec),
       "Settings has a Market row among its parts, and its section shows in that part alone: " + tabs.join());
   }
 

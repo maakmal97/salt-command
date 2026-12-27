@@ -152,8 +152,8 @@
   {
     "name": "Settings loses its Calendar row",
     "file": "stmt/page.js",
-    "find": "[\"market\", \"calendar\", \"group\", \"pricing\"]",
-    "replace": "[\"market\", \"group\", \"pricing\"]"
+    "find": "const SHOP_RARE = [\"calendar\", \"group\", \"pricing\", \"practice\"];",
+    "replace": "const SHOP_RARE = [\"group\", \"pricing\", \"practice\"];"
   },
   {
     "name": "the Calendar part is not read",

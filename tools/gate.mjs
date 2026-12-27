@@ -50,6 +50,7 @@ export const CHECKS = [
   ["the site's distance is engine/geo.mjs", ["tools/geosite.mjs", "--check"]],
   ["the site's device reading is engine/device.mjs", ["tools/devicesite.mjs", "--check"]],
   ["the site's theme choice is engine/look.mjs", ["tools/looksite.mjs", "--check"]],
+  ["the site's tally is engine/tally.mjs", ["tools/tallysite.mjs", "--check"]],
   /* Salt Admin's Backup check opens a sealed copy on the phone with the one opener the Desk seals with */
   ["Salt Admin's backup opener is engine/backup-open.mjs", ["tools/backupsite.mjs", "--check"]],
   ["the statement's seal on the page is engine/stmt-seal.mjs", ["tools/sealsite.mjs", "--check"]],

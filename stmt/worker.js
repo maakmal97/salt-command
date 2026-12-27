@@ -49,6 +49,7 @@ import { adminTier, doorOn, cookieOf, enterCookie, leaveCookie, staffCookie, kee
 import { maintenance, exempt, MAINT_KEY, maintOf, switchOf, backWords } from "./maintenance.js";
 import QR from "./qr.js";
 import LOOK_ENGINE from "./look.js";
+import TALLY_ENGINE from "./tally.js";
 import { getMany } from "./kvbulk.js";
 import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointAt, unpoint, devPrefix, mintHandover, burnHandover, dropHandover, sessKey, deviceOf } from "./signin.js";
 import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
@@ -506,6 +507,11 @@ async function handleCustomer(request, env, p, m, ctx) {
   /* the theme they chose, read as they come in and written as they choose; it holds a colour's name, light or dark, and the moment, and nothing of the account */
   if (p === "/account/look") {
     const r = await LOOK_ENGINE.road(env.STMT, LOOKKEY(u), m, () => readJson(request), u, new Date().toISOString());
+    return json(r.body, r.status);
+  }
+  /* what was opened and tapped, counted (engine/tally.mjs): the session is the lock on the road and goes no further, so no count says whose it was */
+  if (p === "/tally") {
+    const r = await TALLY_ENGINE.road(env.TALLY, "counter", m, () => readJson(request), Date.now());
     return json(r.body, r.status);
   }
   /* R1: WHAT TELLS THAT THE ACCOUNT MOVED, and nothing else. An open page reads this on its poll and
@@ -1985,6 +1991,11 @@ const worker = {
         const r = await LOOK_ENGINE.road(env.STMT, ADMLOOKKEY(by), m, () => readJson(request), by, new Date().toISOString());
         return json(r.body, r.status);
       }
+      /* what was opened and tapped on Salt Admin, counted: which admin is never said */
+      if (p === "/all/tally") {
+        const r = await TALLY_ENGINE.road(env.TALLY, "admin", m, () => readJson(request), Date.now());
+        return json(r.body, r.status);
+      }
       /* THE TEST SURFACE: his alone, inside this gate, so both locks hold every road under it. Counter
          Admin's moves on the example orders, the customer's own routes on a test account's session, and Reset. */
       if (p.startsWith("/all/test/maker/")) return handleMaker(request, env, "/all/maker/" + p.slice("/all/test/maker/".length), who, Object.assign({ test: true }, writes ? { by: await makerCode(env, door) } : {}));
@@ -2301,7 +2312,7 @@ const worker = {
     /* S3 3.9: the hand-over, minted on a session and opened by its key or its code */
     if (p === "/handover" || p === "/handover/open") return handleHandover(request, env, p, m);
     if (p === "/live") return handleLive(request, env, url);
-    if (p === "/orders" || p.startsWith("/orders/") || p === "/push/subscribe" || p === "/remember" || p === "/logout" || p === "/account" || p === "/account/stamp" || p === "/account/look"
+    if (p === "/orders" || p.startsWith("/orders/") || p === "/push/subscribe" || p === "/remember" || p === "/logout" || p === "/account" || p === "/account/stamp" || p === "/account/look" || p === "/tally"
       || p === "/account/claim" || p === "/claims" || p === "/slip/key" || p === "/pay/accounts" || p === "/devices" || p === "/devices/signout" || p === "/push/unsubscribe"
       || p === "/passkey/new" || p === "/passkey/save" || p === "/passkey/link" || p === "/passkey/wrap" || p === "/passkey/remove"
       || p === "/thread" || p === "/pools" || p.startsWith("/pools/") || p === "/place/search" || p === "/quote") return handleCustomer(request, env, p, m, ctx);
@@ -2367,6 +2378,11 @@ const worker = {
    * a wake that reaches nobody and a wake that was not needed look identical from outside.
    */
   async scheduled(event, env, ctx) {
+    /* counts past their days are let go, in a wait of its own and never in the way of the chase */
+    ctx.waitUntil((async () => {
+      try { await TALLY_ENGINE.prune(env.TALLY, Date.now()); }
+      catch (e) { console.log("tally prune FAILED: " + String((e && e.message) || e)); }
+    })());
     /* the door to the Book asked every hour and its answer logged as one line, so the road is known to stand before
        any order takes it (docs/plan-one-object.html M4). In a wait of its own, so a Book that does not answer never holds the measures or the
        chase; doorPing gives up after DOOR_PING_MS and never throws, and the try is the cron's rule */
