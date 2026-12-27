@@ -154,14 +154,15 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 /* ---- Counter: Home, Today and Rewards ---- */
 /* a part of Home and of the reward card takes no place of its own: its heading, its list and its notes stand in the stack, so
    Ambient's gaps and insets are the only ones. The boxes stay because each is drawn afresh and put on the page only where it reads differently. */
-#payHead, #hNeeds, #hRate, #hThread, #hSupply, #hStart, #hPool, #hComing, #hAgain, #hReward, #hYear,
+#payHead, #hNeeds, #hRate, #hThread, #hSupply, #hPool, #hComing, #hAgain, #hReward, #hYear,
 .hinv, .hprod { display: contents; }
 /* Home's lede stands in a box that takes no place (#payHead), so Ambient's own rule for a lede straight in a stack
    (.amb-stack > .amb-lede) cannot see it; the same one edge, said here for that box alone */
 #payHead > .amb-lede { margin-inline: 0; }
 /* a part's quiet head stands on the stack's edge, its count at the other end */
+#pHome .amb-section { padding-inline: 0; }
 #pHome .amb-section--quiet, #pOrder .amb-section--quiet { display: flex; justify-content: space-between; padding-inline: 0; }
-/* what paying late costs, under the figure at its own edge */
+/* what the figure is for and what paying in time keeps, one line under it at its own edge */
 #payHead > .amb-prose { padding: 0; }
 #payHead > .amb-prose > p { margin: 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 /* the pay sheet's blocks all stand on the sheet's own edge */
@@ -179,19 +180,11 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 }
 /* in one column a list in one of the boxes takes the stack's edge and not a second inset; an upright tablet has the two columns */
 @media (min-height: 640px) and (min-width: 720px) and (max-width: 959.98px) { #pHome { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } #pHome > .amb-stack + .amb-stack { margin-block-start: 0; } }
-@container amb (max-width: 959px) {
-  /* the first stack stands empty in one column (its parts are in the last, over which the Pay stays pinned) and leaves no gap */
-  #pHome > .amb-stack:not(:has(*)) { display: none; }
-  #pHome > .amb-stack + .amb-stack { margin-top: 0; }
-}
 #pHome .amb-stack .amb-list { margin-inline: 0; max-width: none; }
 .oledeb { margin-bottom: var(--amb-space-2); }
-/* a book's mark alone heads its block */
-.hbook { margin: 0; }
-/* the live order is the dock's mini bar, a tap anywhere on it opening the order */
-.amb-mini[data-live] { cursor: pointer; }
-/* a hidden mini bar keeps no room over a record's foot. The site's stand-in for it (36px) left with Ambient 0.7.15, whose R27b
-   reserves the mini bar's room only while one shows; the page holds no override of the bleed. */
+/* a book's mark and its shape's name head its block */
+.hbook { margin: 0; display: flex; align-items: center; gap: var(--amb-space-3); }
+.pmark__name { font-size: var(--amb-text-body); font-weight: 600; color: var(--amb-ink); }
 
 /* ---- Counter: Shop, the order sheet and spots ---- */
 /* the way, the notices and the book panes stand in Shop's stack; the way's box and the basket's bar take no place of their own */
@@ -204,10 +197,13 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .pane { display: grid; gap: var(--amb-space-3); min-width: 0; }
 .pane > h2.pmark { display: flex; align-items: center; gap: var(--amb-space-3); margin: 0; }
 .pane .amb-list { margin: 0; }
-.ptop { display: flex; align-items: center; gap: var(--amb-space-3); min-width: 0; }
-.ptop > .pfig { flex: 1 1 auto; min-width: 0; order: 1; }
+/* the mark, then its shape's name over its figure, and the light at the end */
+.ptop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--amb-space-3); min-width: 0; }
+.ptop > .pfig { grid-area: 2 / 2; min-width: 0; }
 .ptop > h2.pmark { display: contents; }
-.ptop > h2.pmark > .amb-chip { order: 2; }
+.ptop > h2.pmark > .amb-thumb { grid-area: 1 / 1 / span 2; }
+.ptop > h2.pmark > .pmark__name { grid-area: 1 / 2; min-width: 0; font-size: var(--amb-text-subhead); }
+.ptop > h2.pmark > .amb-chip { grid-area: 1 / 3 / span 2; }
 .pfig { display: grid; gap: 2px; }
 .pfig__q { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-1) var(--amb-space-2); }
 .prfold { border: 0; }

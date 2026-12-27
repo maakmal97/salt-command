@@ -10,7 +10,8 @@
  *   4  a card's caption is its size alone, its coin and its reader's words name the variant; the family's word never reaches the Counter
  *   4b a statement's rows and its lines still to collect draw a variant as its coin, a reader told its name
  *   5  Jelly 100's board, sizes, buying lot and quote are his
- *   6  the Counter drawn: Prices heads and order rows draw each variant as its coin, its name never written beside it
+ *   6  the Counter drawn: Prices heads and order rows draw each variant as its coin and name its family's shape, Capsule; the variant's own
+ *      name is told to a reader after the shape, once, and never written (27 Dec 2026, the owner's yes: before it no shape word was drawn)
  *   6b a 20px mark in a sentence carries a variant's word as a superscript and its number as a subscript, hidden, the reader told its name
  *   7  Salt Admin: a variant's chip is its full name in the family's hue, and the Desk's sentences say the variant's own name
  *   8  the Desk: prodKind counts families, so ricejelly wears rice's hue and gas and flour keep theirs
@@ -146,16 +147,19 @@ export async function run({ ok, pageWork }) {
     const heads = [...d.querySelectorAll("#pPrices .pmark")];
     /* the coin's word, letter and number, read apart (the letter in its shape); anything drawn in the heading outside its thumb is words beside the mark */
     const lines = (t) => (t && /amb-thumb--element/.test(t.className) ? [":scope > .amb-thumb__corner", ":scope > .amb-thumb__foot"].map((c) => tx(t.querySelector(c))).join("|") : "");
-    const beside = (h) => { const c = bare(h); c.querySelectorAll(".amb-thumb, [data-light]").forEach((n) => n.remove()); return tx(c); };   /* a book's light (Pre-order) is its own chip, not a name */
-    const hd = heads.map((h) => { const t = h.querySelector(".amb-thumb"); return { said: h.getAttribute("aria-label"), beside: beside(h), el: lines(t), kind: kind(t.className), md: /amb-thumb--md/.test(t.className) }; });
-    ok(hd.length === 3 && hd.every((x) => x.beside === "") && hd[0].el === "" && hd[0].md && hd[1].el === "Black|200" && hd[2].el === "Jelly|100" && !hd[1].md && !hd[2].md
-      && hd[1].kind === "4" && hd[2].kind === "4" && hd[2].said === "Capsule Jelly 100, Pre-order" && hd[1].said === "Capsule Black 200" && hd[0].said === "Cube" && !d.querySelector(".pmark__name"),
-      "on Prices each rice is rice's coin in its hue, Black 200 and Jelly 100 at 56px, nothing written beside it, and salt is its 44px mark alone: " + J(hd));
+    const beside = (h) => { const c = bare(h); c.querySelectorAll(".amb-thumb, [data-light], .amb-vh").forEach((n) => n.remove()); return tx(c); };   /* a book's light (Pre-order) is its own chip, not a name */
+    const hd = heads.map((h) => { const t = h.querySelector(".amb-thumb"); return { said: h.getAttribute("aria-label"), beside: beside(h), name: tx(h.querySelector(".pmark__name[data-named]")), el: lines(t), kind: kind(t.className), md: /amb-thumb--md/.test(t.className) }; });
+    ok(hd.length === 3 && J(hd.map((x) => x.beside)) === J(["Cube", "Capsule", "Capsule"]) && J(hd.map((x) => x.name)) === J(["Cube", "Capsule Black 200", "Capsule Jelly 100"])
+      && hd[0].el === "" && hd[0].md && hd[1].el === "Black|200" && hd[2].el === "Jelly|100" && !hd[1].md && !hd[2].md
+      && hd[1].kind === "4" && hd[2].kind === "4" && hd[2].said === "Capsule Jelly 100, Pre-order" && hd[1].said === "Capsule Black 200" && hd[0].said === "Cube",
+      "on Prices each rice is rice's coin in its hue, Black 200 and Jelly 100 at 56px, named Capsule beside it and no variant written, a reader told which, and salt is its 44px mark named Cube: " + J(hd));
     d.querySelector('button[data-t="order"]').click();
     await until(() => d.querySelectorAll("#pOrder [data-row]").length === 3);
-    const rows = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), tx(r.querySelector(".amb-row__title")) + " / " + lines(r.querySelector(".amb-thumb"))]));
-    ok(rows.rv01 === "4 units / Jelly|100" && rows.rv02 === "5 units / Black|200" && rows.rv03 === "1 unit / ",
-      "an order of each rice says its size and its coin says which, Jelly 100 and Black 200, and a salt order its size by its mark: " + J(rows));
+    /* a row's title as drawn, as read, and its coin */
+    const drawnT = (r) => { const c = r.querySelector(".amb-row__title").cloneNode(true); c.querySelectorAll(".amb-vh").forEach((n) => n.remove()); return tx(c); };
+    const rows = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), drawnT(r) + " / " + lines(r.querySelector(".amb-thumb"))]));
+    ok(rows.rv01 === "Capsule, 4 units / Jelly|100" && rows.rv02 === "Capsule, 5 units / Black|200" && rows.rv03 === "Cube, 1 unit / ",
+      "an order of each rice says Capsule and its size and its coin says which, Jelly 100 and Black 200, and a salt order Cube and its size: " + J(rows));
     /* the row's name, which a reader hears in place of its words, tells the two apart too, and so does the order's own screen */
     const said = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), r.getAttribute("aria-label") || ""]));
     d.querySelector('#pOrder [data-row$="rv01"]').click();
@@ -165,11 +169,14 @@ export async function run({ ok, pageWork }) {
     ok(/, Jelly 100, 4 units,/.test(said.rv01) && /, Black 200, 5 units,/.test(said.rv02) && /, 1 unit,/.test(said.rv03) && /^Your order of Jelly 100, 4 units,/.test(scr) && band.length >= 1 && band.every((b) => b === "Capsule Jelly 100, 4 units"),
       "and a reader hears Jelly 100, 4 units in the row's name, the order's screen and its band: " + J({ said, scr, band }));
     d.querySelector('button[data-t="home"]').click();
-    /* the element is hidden from a reader, so the words a reader hears beside it name the variant: a row's and the mini bar's */
-    const vh = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), tx(r.querySelector(".amb-row__text > .amb-vh"))]));
-    const mini = tx(d.querySelector(".amb-mini .amb-mini__text > .amb-vh")), sup = [...d.querySelectorAll("[data-sup]")].map((r) => r.getAttribute("data-sup") + ": " + tx(r.querySelector(".amb-row__text > .amb-vh")) + " / " + lines(r.querySelector(".amb-thumb")));
-    ok(vh.rv01 === "Capsule Jelly 100," && vh.rv02 === "Capsule Black 200," && vh.rv03 === "Cube" && /^Capsule (Jelly 100|Black 200),$/.test(mini) && J(sup) === J(["ricejelly: Capsule Jelly 100, / Jelly|100"]),
-      "and the words a reader hears beside a hidden element name its variant, on an order's row, Home's light and Home's mini bar: " + J({ vh, mini, sup }));
+    /* the element is hidden from a reader, so the title beside it names the variant, once: no second hidden name in the row. An order's row under Orders,
+       the latest open order in Needs you (nothing waits on them) and Home's light */
+    const told = (r) => (r ? tx(r.querySelector(".amb-row__title")) + (r.querySelector(".amb-row__text > .amb-vh") ? " + " + tx(r.querySelector(".amb-row__text > .amb-vh")) : "") : "none");
+    const vh = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), told(r)]));
+    const lead = d.querySelector("#hNeeds [data-row]"), top = lead ? told(lead) + " / " + lines(lead.querySelector(".amb-thumb")) : "none";
+    const sup = [...d.querySelectorAll("[data-sup]")].map((r) => r.getAttribute("data-sup") + ": " + told(r) + " / " + lines(r.querySelector(".amb-thumb")));
+    ok(vh.rv01 === "Capsule Jelly 100, 4 units" && vh.rv02 === "Capsule Black 200, 5 units" && vh.rv03 === "Cube, 1 unit" && top === "Capsule Jelly 100, 4 units / Jelly|100" && J(sup) === J(["ricejelly: Capsule Jelly 100 / Jelly|100"]),
+      "and a reader hears each variant once, in the row's own title, on an order's row, Home's Needs you and Home's light: " + J({ vh, top, sup }));
     /* the twins draw one element: every element on the page is the markup's own for its book and size, class for class and line for line */
     const byWord = Object.fromEntries(Object.entries(P.PVAR).map(([k, v]) => [P.pvarParts(v).word, k]));
     /* read as markup parsed in this page, the reader's name and the svg's focusable (the server's alone, as on every coin) set aside */
@@ -177,7 +184,7 @@ export async function run({ ok, pageWork }) {
     const twinOf = (h) => { const tp = d.createElement("template"); tp.innerHTML = h; return tp.content.firstElementChild ? canonOf(tp.content.firstElementChild) : ""; };
     const els = [...d.querySelectorAll(".amb-thumb--element")], twinOff = els.filter((t) => canonOf(t) !== twinOf(P.markThumbHtml(byWord[tx(t.querySelector(".amb-thumb__corner"))], /amb-thumb--lg/.test(t.className) ? "lg" : "")));
     ok(els.length >= 6 && !twinOff.length, "and each of the page's " + els.length + " elements is the markup's own for its book and size: " + J(twinOff.slice(0, 2).map((t) => t.outerHTML)));
-    /* the words drawn outside an element never name a variant: no heading, size, row, light or mini bar writes Black 200 or Jelly 100 beside its mark */
+    /* the words drawn outside an element never name a variant: no heading, size, row or light writes Black 200 or Jelly 100 */
     const drawn = (() => { const c = bare(d.body); c.querySelectorAll(".amb-thumb--element, .amb-vh, .sr, svg").forEach((n) => n.remove()); return tx(c); })();
     const named = Object.values(P.PVAR).filter((v) => drawn.includes(v));
     ok(!named.length, "and nothing drawn outside an element names a variant, on Prices, Order and Home: " + J({ named, near: named.map((v) => drawn.slice(Math.max(0, drawn.indexOf(v) - 60), drawn.indexOf(v) + 30)) }));
@@ -191,24 +198,27 @@ export async function run({ ok, pageWork }) {
     const KB = await import("./counter-b-kit.mjs");
     const G = KB.done("rvg1", KB.ago(3), { product: "ricejelly", qty: 1, total: 20, rwd: "given" }), S = KB.done("rvg2", KB.ago(4), { rwd: "given" });
     const A = KB.ord("rvg3", "acknowledged", KB.ago(2), { product: "ricejelly", qty: 4, total: 75 });
-    const pg6 = await KB.open({ ok, pageWork, orders: [G, S, A] });
+    const pg6 = await KB.open({ ok, pageWork, orders: [G, S, A], card: { products: [{ product: "ricejelly", unit: "unit", loyal: { next: 0.5 } }] } });
     try {
       const d6 = pg6.d;
+      /* a row whose title does not name its book (Home's next reward) has the coin's name said ahead of the title */
+      const rrow = d6.querySelector('#hReward [data-reward="loyal"]'), heard = rrow ? KB.txt(rrow.querySelector(".amb-row__text > .amb-vh")) : "no row";
+      ok(heard === "Capsule Jelly 100,", "and a row titled by something else than its book, Home's next reward, tells a reader the shape and the variant: " + J(heard));
       const screen = async (id) => { d6.querySelector('button[data-t="order"]').click(); await pg6.settle(); const row = () => d6.querySelector('#pOrder [data-row="' + id + '"]');
         if (!row()) { const later = d6.querySelector("#pOrder .olater"); if (later) later.click(); await KB.until(row, 60); }
         if (!row()) return null; row().click(); await KB.until(() => d6.querySelector('#pOrder .oscreen[data-order="' + id + '"]'), 60); return d6.querySelector('#pOrder .oscreen[data-order="' + id + '"]'); };
       /* word|the mark and its size|number|what a reader hears|both hidden: the superscript, the mark, the subscript and the reader's words, in that order */
       const formOf = (n) => { const sp = n && n.querySelector("sup.pvs"); if (!sp) return n && n.querySelector("svg.psym") ? "no superscript" : "none"; const m = sp.nextElementSibling, sb = m && m.nextElementSibling, sr = sb && sb.nextElementSibling;
-        return [tx(sp), m && m.matches("svg.psym") ? "mark " + m.getAttribute("width") : "?", sb && sb.matches("sub.pvs") ? tx(sb) : "?", sr && sr.matches(".sr") ? tx(sr) : "?", sp.getAttribute("aria-hidden") === "true" && sb && sb.getAttribute("aria-hidden") === "true" ? "hidden" : "heard"].join("|"); };
+        return [tx(sp), m && m.matches("svg.psym") ? "mark " + m.getAttribute("width") : "?", sb && sb.matches("sub.pvs") ? tx(sb) : "?", sr && sr.matches(".sr") ? tx(sr) : sr && sr.matches("[data-named]") ? "named " + tx(sr) : "?", sp.getAttribute("aria-hidden") === "true" && sb && sb.getAttribute("aria-hidden") === "true" ? "hidden" : "heard"].join("|"); };
       const gl = ((await screen("rvg1")) || { querySelector: () => null }).querySelector(".orwd"), sl = ((await screen("rvg2")) || { querySelector: () => null }).querySelector(".orwd");
       const as = await screen("rvg3"), pb = as && as.querySelector('[data-back="pay:rvg3"]');
       if (pb) pb.click();
       await KB.until(() => [...d6.querySelectorAll("sup.pvs")].some((x) => !x.closest(".oscreen")), 60);
       const note = [...d6.querySelectorAll("sup.pvs")].map((x) => x.parentElement).find((x) => !x.closest(".oscreen")) || null;
       const forms = { reward: formOf(gl), salt: formOf(sl), pay: formOf(note), said: note ? KB.txt(note) : "" };
-      ok(forms.reward === "Jelly|mark 20|100|Capsule Jelly 100,|hidden" && forms.pay === "Jelly|mark 20|100|Capsule Jelly 100,|hidden" && forms.salt === "no superscript"
-        && !/Jelly 100/.test(KB.txt(gl) + forms.said) && /^Jelly ?100 4 units, ordered/.test(forms.said),
-        "a variant's 20px mark in a sentence carries Jelly as a superscript and 100 as a subscript, both hidden and the reader told Capsule Jelly 100, on a reward line (markLead) and the pay sheet's note (markHtml), never Jelly 100 written beside it, and salt's mark stands alone: " + J(forms));
+      ok(forms.reward === "Jelly|mark 20|100|Capsule Jelly 100,|hidden" && forms.pay === "Jelly|mark 20|100|named Capsule Jelly 100|hidden" && forms.salt === "no superscript"
+        && !/Jelly 100/.test(KB.txt(gl)) && /^Jelly ?100 ?Capsule Jelly 100, 4 units, ordered/.test(forms.said) && note.querySelectorAll("[data-named] > .amb-vh").length === 1,
+        "a variant's 20px mark in a sentence carries Jelly as a superscript and 100 as a subscript, both hidden and the reader told Capsule Jelly 100, on a reward line (markLead); the pay sheet's note (markHtml) writes Capsule after it, Jelly 100 for the reader alone, and salt's mark stands alone: " + J(forms));
     } finally { pg6.close(); }
   }
 

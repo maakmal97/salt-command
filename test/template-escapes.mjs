@@ -1,7 +1,7 @@
 /* A SCRIPT SHIPPED INSIDE A TEMPLATE LITERAL CARRIES NO LONE BACKSLASH (CLAUDE.md, Statements site: stmt/page.js CLIENT_JS, stmt/owner.js
  * and the send sheet in tools/stmt-send.mjs ship inside template literals). The literal eats a lone one, so a regex's `\/` is served as `/`, which makes
  * Salt Admin's line after a resend a comment (the status is set to what loadMaker answered, nothing), and a `\s` is served as `s`, so a quote tile's
- * figure loses its unit and a customer's order row keeps the space after its state's word. Every backslash in those literals is a pair (served as one) or
+ * figure loses its unit and a statement's month is read off the letter d. Every backslash in those literals is a pair (served as one) or
  * a `\u` escape of four hex digits (served as the character); code inside a `${...}` is plain JavaScript and is not read. The served script is also
  * read for those three lines. Its mutations: ./template-escapes.mutations.json.
  * Each literal that ships a script is named by its opener, never found by counting backticks (a comment's backticks
@@ -49,6 +49,6 @@ export async function run({ ok }) {
   const client = (await import("../stmt/page.js")).landingPage("", "escape-nonce", { master: "fixture-master", accounts: [] });
   ok(OWNER_JS.includes("/[/]inputs[/](targets|plan)$/.test(resent)?'Saved.'") && !OWNER_JS.includes("=//inputs/(targets|plan)$/"),
     "template escapes: the line after a resend is served as code, not as a comment");
-  ok(client.includes(".replace(/^[,.\\s]+/,'')") && !client.includes(".replace(/^[,.s]+/,'')"),
-    "template escapes: a customer's order row drops the space after its state's word, and never an s");
+  ok(client.includes("/^(\\d{4})-(\\d{2})/.exec(String(d||''))") && !client.includes("/^(d{4})-(d{2})/"),
+    "template escapes: a statement's month is read off its figures, and never off the letter d");
 }

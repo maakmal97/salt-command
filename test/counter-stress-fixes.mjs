@@ -73,7 +73,7 @@ export async function run({ ok }) {
     d.getElementById("un").value = u; d.getElementById("pw").value = pass;
     d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
     await until(() => !d.getElementById("tabs").hidden && !!d.getElementById("pOrder").textContent);
-    if (list.length) await until(() => !d.getElementById("homeFoot").hidden);
+    if (list.length) await until(() => !!d.getElementById("payNow"));
     return { w, d, st };
   };
   const key = (pg, k) => pg.d.dispatchEvent(new pg.w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));

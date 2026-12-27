@@ -2,8 +2,8 @@
  {
   "name": "a part's row loses its mark (the red fix)",
   "file": "stmt/page.js",
-  "find": "var b=hRow({attrs:{'data-part':'1'}, thumb:markThumb(p.product),",
-  "replace": "var b=hRow({attrs:{'data-part':'1'}, thumb:null,"
+  "find": "var b=hRow({attrs:{'data-part':'1'}, named:true, thumb:markThumb(p.product),",
+  "replace": "var b=hRow({attrs:{'data-part':'1'}, named:true, thumb:null,"
  },
  {
   "name": "a row's figure loses its amount class (the red fix)",
@@ -16,5 +16,17 @@
   "file": "stmt/page.js",
   "find": "var b=el(p.tag||'button','amb-row'+(p.meter?' amb-row--meter':''));",
   "replace": "var b=el(p.tag||'button','amb-rw'+(p.meter?' amb-row--meter':''));"
+ },
+ {
+  "name": "a part tells its shape a second time",
+  "file": "stmt/page.js",
+  "find": "named:true, thumb:markThumb(p.product),",
+  "replace": "thumb:markThumb(p.product),"
+ },
+ {
+  "name": "a part's row says no shape",
+  "file": "stmt/page.js",
+  "find": "sub.appendChild(bookTitle(p.product,p.qty,unitFor(p.product)));",
+  "replace": "sub.appendChild(document.createTextNode(unitsOf(p.qty,unitFor(p.product))));"
  }
 ]

@@ -1,7 +1,7 @@
 /* test/order-stream-p8-order.mjs: ORDER IS WHERE EVERY ORDER STARTS. Each check red under its own mutation (test/order-stream-p8-order.mutations.json). The Counter page is the real
  * stmt/page.js in jsdom (test/counter-b-kit.mjs open()), every code and name invented:
- *   8a Prices is named Shop and stands second after Home; Orders' New order, Home's start tiles and Home's Collect and Deliver land on
- *      Order, never on the sheet, a tile at its book with its size in focus and the way chosen kept
+ *   8a Prices is named Shop and stands second after Home; Orders' New order, Home's start rows and Home's Something else (27 Dec 2026, in place of
+ *      Collect and Deliver) land on Shop, never on the sheet, a start row at its book with its size in focus
  *   8b a new order's sheet keeps the way, the place, when, the note and the check: no size is chosen in it; its lines are the basket's (or
  *      the size tapped), listed with their figures, and the units change on Order; opened on the way alone it lists none, offers no
  *      Review and closes with Done, keeping the way; nothing is filled in for them, a size tapped before included */
@@ -18,10 +18,9 @@ export async function run({ ok, pageWork }) {
     ok(bar.length >= 4 && p.d.querySelectorAll("#tabs button[data-t]").length === bar.length && bar[0].getAttribute("data-t") === "home" && bar[1].getAttribute("data-t") === "prices" && K.txt(bar[1]) === "Shop",
       "8a Prices is named Shop (Order until 11 Nov 2026, his word) and stands second after Home, on the one tab bar: " + JSON.stringify(bar.map(K.txt)));
     ok(!p.d.body.innerHTML.includes(">Prices<"), "8a no place is named Prices any more");
-    /* a fresh account: Home's start tiles and its Collect and Deliver */
-    /* a fresh account's start rows on Home are the system's rows (data-hagain) and its two settings (data-start) */
+    /* an account with nothing to order again: Home's start rows are the system's rows (data-hagain), and Something else under them (data-start) */
     const tile = p.d.querySelector("#pHome [data-hagain]");
-    ok(!!tile, "the fixture: a fresh account's Home draws start tiles");
+    ok(!!tile, "the fixture: a Home with no order to repeat draws start rows");
     tile.click(); await p.settle();
     const focused = p.d.activeElement;
     ok(shown(p) && !sheet(p), "8a a start tile lands on Order and opens no sheet");
@@ -29,8 +28,12 @@ export async function run({ ok, pageWork }) {
     ok(!!focused && focused.getAttribute("data-st") === "val" && focused.value === "1" && !!focused.closest(".pane") && !!focused.closest(".pane").querySelector(".pmark"),
       "8a the tile's size is in focus on Order, in its book's pane: " + (focused ? focused.className + " " + K.txt(focused) : "none"));
     p.d.querySelector('#tabs button[data-t="home"]').click(); await p.settle();
-    p.d.querySelector('#pHome [data-start="deliver"]').click(); await p.settle();
-    ok(shown(p) && !sheet(p) && /Delivering/.test(K.txt(p.d.getElementById("pWay"))), "8a Home's Deliver lands on Order, the way said there, no sheet: " + K.txt(p.d.getElementById("pWay")));
+    const ways = () => [...p.d.querySelectorAll('#pHome [data-start]')].map((x) => x.getAttribute("data-start")).join();
+    const other = p.d.querySelector('#pHome [data-start="other"]');
+    ok(ways() === "other", "8a Home offers no way to choose, only Something else: " + ways());
+    other.click(); await p.settle();
+    const said = () => K.txt(p.d.getElementById("pWay"));
+    ok(shown(p) && !sheet(p) && !/Collecting|Delivering/.test(said()), "8a Home's Something else lands on Shop, no sheet and no way chosen for them: " + said());
     p.d.querySelector('#tabs button[data-t="order"]').click(); await p.settle();
     const nb = p.d.getElementById("oNew");
     ok(!!nb, "the fixture: Orders offers New order");
@@ -65,5 +68,8 @@ export async function run({ ok, pageWork }) {
     p.d.querySelector('#osheet [data-k="mode:0"]').click(); await p.settle();
     p.d.getElementById("oDone").click(); await p.settle();
     ok(!sheet(p) && /Collecting/.test(K.txt(p.d.getElementById("pWay"))), "8b Done closes the sheet and the way chosen stands on Order: " + K.txt(p.d.getElementById("pWay")));
+    p.d.querySelector('#tabs button[data-t="home"]').click(); await p.settle();
+    p.d.querySelector('#pHome [data-start="other"]').click(); await p.settle();
+    ok(shown(p) && /Collecting/.test(said()), "8a and the way chosen is kept, and said, when Something else lands there again: " + said());
   } finally { pages.forEach((x) => x.close()); }
 }

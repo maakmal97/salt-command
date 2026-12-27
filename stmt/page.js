@@ -676,7 +676,7 @@ const placeAttrs = (t, id) => (id ? ' id="t' + t.charAt(0).toUpperCase() + t.sli
    count is Ambient's (0.7.2, amb-tab__count, data-n: the orders that need them): drawn from 1, hidden from the reader, the tab's own name
    saying it (placeCounts writes "Orders, 3 waiting"). */
 function placesDock() {
-  return '<div class="amb-dock"><div id="hLive" hidden></div><nav class="amb-tabbar"' + wl("place.bar") + ">" + PLACES.map(([t]) => '<button type="button" class="amb-tab"' + placeAttrs(t, true)
+  return '<div class="amb-dock"><nav class="amb-tabbar"' + wl("place.bar") + ">" + PLACES.map(([t]) => '<button type="button" class="amb-tab"' + placeAttrs(t, true)
     + wl("place." + t) + ' data-word="' + esc(EN["place." + t]) + '">'
     + AMB.glyph(PLACE_GLYPH[t]) + wt("span", "", "place." + t) + '<span class="amb-tab__count" data-n="' + t + '" aria-hidden="true" hidden></span></button>').join("") + '</nav></div>';
 }
@@ -954,18 +954,16 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     + '<div id="lapse" class="amb-notice amb-notice--warn" role="alert" hidden>' + AMB.glyph("info") + '<span id="lapseT"></span>'
     + wt("button", 'type="button" class="amb-pill amb-pill--quiet amb-pill--sm" id="lapseGo"', "link.go") + "</div>"
     + "</div>"
-    /* HOME: what they owe, what needs them and what they order again; the notice first (S7 7.5). What they owe is
-       stage 6's To pay now (S6 6.2), its one filled Pay opening the pay sheet. Two columns from 1080px (S7 7.2) */
-    /* Home is a split of two stacks (two columns from 960px). Each part stands in its own box, drawn afresh
-       and put on the page only where it reads differently, and the box takes no place of its own (display: contents in the site layer). The
-       foot is the one Pay, the last thing in the first stack, where Ambient keeps it above the dock; their latest open order is the dock's
-       mini bar (hLive, in placesDock). */
-    /* Home stands in a place of its own, so Ambient's ground under the dock follows its foot; in one column the foot is the
-       last thing of the last stack (footPlace), over the dock, and from 960px the first stack's. */
+    /* HOME, SHORT (his yes of 27 Dec 2026): what they owe with its one Pay under it, what needs them, their last order again or something else, their messages, and
+       the rest under one shut head that names it. The notice first (S7 7.5). Each part stands in its own box, drawn afresh and put on the page only where it reads
+       differently, and the box takes no place of its own (display: contents in the site layer). More is markup and its boxes are drawn one by one, so a read never shuts
+       it or takes a focus out of it; from two columns its boxes stand in the second with no fold (morePlace). Nothing floats over it. */
+    /* Home stands in a place of its own, so Ambient's ground under the dock follows its foot */
     + '<div class="amb-place"><div id="pHome" class="amb-split"><div class="amb-stack">' + noticeCard(bulletin)
-    + '<div id="payHead" hidden></div><div id="hNeeds"></div><div id="hRate"></div><div id="hThread"></div><div id="hSupply"></div><div id="hStart"></div>'
-    + '<div id="homeFoot" class="amb-foot" hidden></div></div>'
-    + '<div class="amb-stack"><div id="hPool"></div><div id="hComing"></div><div id="hAgain"></div><div id="hReward"></div><div id="hYear"></div></div></div></div>'
+    + '<div id="payHead" hidden></div><div id="hNeeds"></div><div id="hAgain"></div><div id="hThread"></div></div>'
+    + '<div class="amb-stack"><details id="hMore" class="amb-disclose amb-disclose--fold" hidden><summary class="amb-disclose__head">' + wt("h2", 'class="amb-disclose__title"', "ho.more")
+    + AMB.glyph("chevron", "sm").replace('class="', 'class="amb-disclose__mark ') + '<span id="hMoreLine" class="amb-disclose__line"></span></summary><div id="hMoreBody" class="amb-disclose__body">'
+    + '<div id="hComing"></div><div id="hRate"></div><div id="hSupply"></div><div id="hPool"></div><div id="hReward"></div><div id="hYear"></div></div></details></div></div></div>'
     /* ACCOUNT, what drawAccount(el) puts in a place. Messages, then This device, then the
      statement (its one month filter placed beside the list it filters and nothing after it) under a gap of its
      own; This device stands beside them from 1080px */
@@ -1166,10 +1164,10 @@ const CLIENT_JS = `
   function todayDraw(){
     var chip=document.getElementById('cOpen'), note=document.getElementById('todayNote'), line=document.getElementById('todayLine'); if(!chip||!note||!line) return;
     var h=counterHours, known=!!h&&!hoursError&&typeof h.open==='boolean';
-    chip.hidden=!known; note.hidden=!known; todayShow();
+    chip.hidden=!known;
     var wn0=document.getElementById('cWhen'); if(!known&&wn0){ wn0.textContent=''; wn0.hidden=true; }
     var kick=document.getElementById('cKick'); if(kick) kick.hidden=!known;
-    if(!known){ chip.textContent=''; line.textContent=''; if(kick) kick.textContent=''; return; }
+    if(!known){ chip.textContent=''; if(kick) kick.textContent=''; homePart('hAgain',homeAgain()); todaySay(); return; }
     /* open or closed is the status row's chip on every place, a dot and its word, the gain's colour while open, and when that changes
        stands beside it in #cWhen, which every phone keeps; the Today card keeps what it means for an order */
     var at=h.open?h.nextChange:h.nextOpen;
@@ -1180,7 +1178,15 @@ const CLIENT_JS = `
     var wn=document.getElementById('cWhen'); if(wn){ wn.textContent=at?tw(h.open?(sameDay(at)?'head.until':'head.untilOn'):(sameDay(at)?'head.opens':'head.opensOn'),{t:hhmm(at), d:stamp(at)}):''; wn.hidden=!wn.textContent; }
     /* under 960px the row is not drawn: the same words stand as one small line over the title, on every place */
     if(kick) kick.textContent=tw(h.open?'today.open':'today.closed')+(wn&&wn.textContent?(h.open?' ':', ')+wn.textContent:'');
-    line.textContent=tw(h.open?'today.openB':'today.closedB');
+    homePart('hAgain',homeAgain()); todaySay();
+  }
+  /* WHAT OPEN OR CLOSED MEANS FOR AN ORDER IS SAID ONCE: open, under Home's Something else, where the order starts; closed, or where that row is not drawn (his view, a new
+     account), in the notice; under the overdue hold nowhere, since no order can be made */
+  function hoursOpen(){ var h=counterHours; return !!h&&!hoursError&&h.open===true; }
+  function todaySay(){
+    var note=document.getElementById('todayNote'), line=document.getElementById('todayLine'), h=counterHours, known=!!h&&!hoursError&&typeof h.open==='boolean'; if(!note||!line) return;
+    var there=known&&(hold||h.open&&!!document.querySelector('#hAgain [data-start="other"]'));
+    line.textContent=known&&!there?tw(h.open?'today.openB':'today.closedB'):''; note.hidden=!known||there; todayShow();
   }
   /* the test account asks on its session, and is answered the fixture's notice while none of his is set (stmt/testfix.js) */
   var TESTS=__TEST_USERS__;
@@ -1358,8 +1364,12 @@ const CLIENT_JS = `
   /* A VARIANT IS DRAWN AS ITS FAMILY'S MARK (pfam), its name (pvar) tiny in the coin's free corners; the server's famOf and pvarOf */
   function pfam(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PFAM,k)?PFAM[k]:k; }
   function pvar(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PVAR,k)?PVAR[k]:''; }
-  /* a size in words; a variant's name is drawn on its mark (its coin's corners, or a superscript and a subscript in a sentence) and told to a reader */
-  function bookUnits(product,q,u){ return unitsOf(q,u); }
+  /* A SIZE BESIDE ITS MARK IS NAMED BY THE MARK'S SHAPE (his yes of 27 Dec 2026, over C19 of 12 Oct: a mark with no word beside it asks what it is): Cube, 1 unit. The shape's
+     word alone, off PSHAPE: never a product's word. A variant's own name stays in its coin for the eye (19 Dec 2026) and is told to a reader after its shape, Capsule Jelly 100, 4 units.
+     bookUnits is those words whole, for a sentence with no mark beside it */
+  function bookUnits(product,q,u){ return pshape(product)+', '+unitsOf(q,u); }
+  function shapeName(product,cls){ var s=el('span',cls||null,shapeWord(product)), v=pvar(product); s.setAttribute('data-named',''); if(v) s.appendChild(el('span','amb-vh',' '+v)); return s; }
+  function bookTitle(product,q,u,after){ var s=shapeName(product); s.appendChild(document.createTextNode(', '+unitsOf(q,u)+(after||''))); return s; }
   /* a variant's word and number, its coin's superscript and subscript: Black 200 is Black and 200 (pvarParts' twin) */
   function pvarParts(v){ var m=/^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(String(v||'')); return m?{word:m[1], num:m[2]}:{word:String(v||''), num:''}; }
   /* S13: a mark's name is the table's, by its shape (shape.<Shape>), so a screen reader says it in the reader's language; a variant's name follows it */
@@ -1383,9 +1393,9 @@ const CLIENT_JS = `
   var COINB=Object.keys(PSYM).filter(function(k){ return k!=='_'; });
   /* a statement line's book (data-b): its place in BOOK_INDEX, a list that only grows (tools/make_statements.mjs writes the same list) */
   var BOOKIX=__BOOKIX__;
-  /* a book's heading: its mark alone, named by the shape (and by its light, where it has one); no shape word is drawn */
+  /* a book's heading: its mark and its shape's name (and its light, where it has one) */
   function pmarkHead(tag,product){
-    var h=el(tag,'pmark'); h.setAttribute('aria-label',pshape(product)); h.appendChild(markThumb(product,'md'));   /* a variant's element carries its name */
+    var h=el(tag,'pmark'); h.setAttribute('aria-label',pshape(product)); h.appendChild(markThumb(product,'md')); h.appendChild(shapeName(product,'pmark__name'));
     return h;
   }
   /* A VARIANT'S MARK IN A SENTENCE CARRIES ITS WORD AS A SUPERSCRIPT AND ITS NUMBER AS A SUBSCRIPT, Jelly over the 20px mark's
@@ -1402,9 +1412,9 @@ const CLIENT_JS = `
     return f;
   }
   /* IN A CARD THE MARK IS A BUTTON AND ITS CAPTION SITS UNDER IT, the size in words ("2.5 units"); a reader hears the shape and the size
-     once (mtileSvg's twin). The shape word is never drawn. */
+     once (mtileSvg's twin), and the caption under a mark says the size alone. */
   function mtile(product,q,u,px){
-    var w=el('span','mtile'), words=bookUnits(product,q,u); w.appendChild(el('span','sr',pshape(product)+(pvar(product)?',':'')+' '+unitsOf(q,u)));   /* Capsule Jelly 100, 4 units, as mtileSvg says it */
+    var w=el('span','mtile'), words=unitsOf(q,u); w.appendChild(el('span','sr',pshape(product)+(pvar(product)?',':'')+' '+unitsOf(q,u)));   /* Capsule Jelly 100, 4 units, as mtileSvg says it */
     w.appendChild(px&&px<28?psym(product,px):markThumb(product,'md'));
     var f=el('span','mq',words); f.setAttribute('aria-hidden','true'); w.appendChild(f);
     return w;
@@ -2316,7 +2326,6 @@ const CLIENT_JS = `
     Object.keys(PANEL).forEach(function(k){ PANEL[k].hidden=k!==t; });
     /* Home's place is shown with Home and hidden with every other, as Ambient reads only the place shown */
     var hp=pHome.parentNode; if(hp&&hp.classList.contains('amb-place')) hp.hidden=pHome.hidden;
-    liveShow();
     placeTitle();
     oTabsShow();
     if(TALLY) TALLY.at();
@@ -2777,7 +2786,7 @@ const CLIENT_JS = `
         /* R3 (plan version 6): the first-week orders of people they brought in that counted toward it, a count and nothing else */
         if(+rw.r3>0) pane.appendChild(hSay(tw(+rw.r3===1?'rew.r3One':'rew.r3',{n:String(rw.r3)})));
       }
-      if(!led){ var h3=el('h3','hbook'); h3.setAttribute('aria-label',pshape(p.product)); h3.appendChild(markThumb(p.product,'lg')); pane.insertBefore(h3,pane.firstChild); }
+      if(!led){ var h3=el('h3','hbook'); h3.setAttribute('aria-label',pshape(p.product)); h3.appendChild(markThumb(p.product,'lg')); h3.appendChild(shapeName(p.product,'pmark__name')); pane.insertBefore(h3,pane.firstChild); }
       var sm=p.summary||{}, st=el('div','amb-settings'), sl=el('ul','amb-settings__list');
       [[tw('rew.bought'),rm(sm.bought||0)],
        [tw('rew.sold'),rm(sm.soldFor||0)],
@@ -3108,7 +3117,7 @@ const CLIENT_JS = `
   function sheetLines(B){
     var qs=quotes();
     if(!qs.length){ B.appendChild(el('p','amb-muted',tw('sh.wayOnly'))); return; }
-    var L=hList(qs.map(function(x){ return hRow({tag:'div', thumb:markThumb(x.p.product,'md'), title:bookUnits(x.p.product,x.q,x.p.unit), amount:x.over?'':rm(x.total)}); }));
+    var L=hList(qs.map(function(x){ return hRow({tag:'div', thumb:markThumb(x.p.product,'md'), title:bookTitle(x.p.product,x.q,x.p.unit), amount:x.over?'':rm(x.total)}); }));
     L.setAttribute('data-sheet-lines','');
     B.appendChild(L);
     B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));
@@ -3585,7 +3594,7 @@ const CLIENT_JS = `
   function ynFind(key){ return function(){ return [].filter.call(document.querySelectorAll('[data-yn]'),function(x){ return x.getAttribute('data-yn')===key; })[0]||null; }; }
   /* the order as the limit list draws it: its mark with the size under it, its word, its figure and the day it was placed */
   function ynOrderRow(o){
-    return hList([hRow({tag:'div', thumb:markThumb(o.product,'md'), title:bookUnits(o.product,o.qty,oUnit(o)), sub:stateWord(o)+DOT+tw('sh.placed',{t:Dd(stamp,o.at)}), amount:rm((+o.total||0)+(+o.delivery||0))})]);
+    return hList([hRow({tag:'div', thumb:markThumb(o.product,'md'), title:bookTitle(o.product,o.qty,oUnit(o)), sub:stateWord(o)+DOT+tw('sh.placed',{t:Dd(stamp,o.at)}), amount:rm((+o.total||0)+(+o.delivery||0))})]);
   }
   /* Cancel this order: the order, what is lost and what becomes of the money; send is the call the old confirm let through */
   function ynCancel(o,opener,key,send){
@@ -3955,7 +3964,7 @@ const CLIENT_JS = `
     if(!draft.amend) sheetLines(B);
     else S.forEach(function(P,i){
       var fs=el('fieldset','amb-options'), lg=el('legend','amb-field__label'), cur=draft.pick[P.product];
-      lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',pshape(P.product)));   /* a variant's name told to a reader, drawn in its element */
+      lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(shapeName(P.product,'pmark__name'));
       fs.appendChild(lg);
       P.sizes.forEach(function(x){
         var lab=el('label','amb-option'), r=el('input','amb-vh amb-option__input'), on=cur!=null&&String(x.q)===String(cur);
@@ -4179,7 +4188,7 @@ const CLIENT_JS = `
       var mv=+o.moved||0, part=mv>0&&!movedAll(o), dl=o.mode==='deliver';
       var sub=el('span'); sub.appendChild(document.createTextNode((part?tw(dl?'st.partDelivered':'st.partCollected'):stateWord(o))+DOT));
       sub.appendChild(document.createTextNode(+o.moved>0?tw(!part?'sh.withYou':(+o.paid||0)<(+o.total||0)+(+o.delivery||0)-0.004?'sh.partOwed':'sh.part'):tw('sh.placed',{t:Dd(stamp,o.at)})));
-      var r=hRow({tag:'li', thumb:markThumb(o.product,'md'), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});
+      var r=hRow({tag:'li', thumb:markThumb(o.product,'md'), title:bookTitle(o.product,o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});
       if(!(+o.moved>0)){
         var tr=r.querySelector('.amb-row__trail')||r.appendChild(el('span','amb-row__trail'));
         var cb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('ord.cancel')); cb.type='button'; cb.setAttribute('data-k','cancel:'+o.id); cb.setAttribute('data-yn','limit:'+o.id);
@@ -4225,7 +4234,7 @@ const CLIENT_JS = `
      placed says so, a price in advance says so, and a basket's line can come off */
     var rmOk=!one&&draft.src==='basket'&&!c.amend&&!c.pool&&!draft.busy&&!c.lines.some(function(l){ return l.placed; });
     var LR=hUl(c.lines.map(function(l){
-      var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed?tw('sh.lineSent'):lk?tw('sh.inAdvance'):'', amount:one?'':rm(l.total)});
+      var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookTitle(l.product,l.q,l.unit), sub:one?'':l.placed?tw('sh.lineSent'):lk?tw('sh.inAdvance'):'', amount:one?'':rm(l.total)});
       if(rmOk){ var tr=r.querySelector('.amb-row__trail')||r.appendChild(el('span','amb-row__trail'));
         var rb=el('button','amb-pill amb-pill--quiet amb-pill--sm bkrm',tw('bk.remove')); rb.type='button'; rb.setAttribute('data-k','rm:'+c.lines.indexOf(l));
         rb.appendChild(el('span','amb-vh',' '+pshape(l.product)+' '+unitsOf(l.q,l.unit)));
@@ -4296,7 +4305,7 @@ const CLIENT_JS = `
     var c=draft.check, B=osh.body, a=c&&c.lines[0];
     if(!a){ toForm(); return; }
     sheetHead(tw('sh.askT'),toCheck);
-    B.appendChild(hList([hRow({tag:'div', thumb:markThumb(a.product,'md'), title:bookUnits(a.product,a.q,a.unit)})]));
+    B.appendChild(hList([hRow({tag:'div', thumb:markThumb(a.product,'md'), title:bookTitle(a.product,a.q,a.unit)})]));
     B.appendChild(pNote(tw('sh.askHint')));
     var ki=el('input','amb-input amb-input--amount'); ki.id='oAsk'; ki.type='number'; ki.inputMode='decimal'; ki.min='0'; ki.step='0.01';
     ki.value=c.propose||''; ki.placeholder='0.00'; ki.autocomplete='off'; ki.setAttribute('data-k','ask');
@@ -4619,7 +4628,7 @@ const CLIENT_JS = `
     /* a state and its words in one (Placed for you) is said once, not as Placed, placed for you */
     if(why&&why.indexOf(stateWord(o))===0){ sub=el('span'); sub.appendChild(el('span',null,why)); }
     var pc=orderPace(o);
-    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub, pace:pc,
+    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:sub, pace:pc,
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
     b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Bq(o.product,o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));
     b.addEventListener('click',function(){ oOpen(o.id); });
@@ -5850,7 +5859,8 @@ const CLIENT_JS = `
   /* "The rest of [cube] 2.5 units you received Wed 16 Sep": the rest where part of the order is paid; a part not yet
      received says when it was ordered. A part to come is Coming up's own row (partRow) */
   /* S13: the mark as a slot, so the sentence round it is one of the table's; {mark} is the symbol with its shape's name */
-  function markHtml(pr,px){ return pvMark(el('span'),pr,px).innerHTML; }   /* a variant's word and number about its mark: Jelly over the mark, 100 under it, then 2.5 units */
+  /* a mark inside a sentence: its shape's name stands beside it, then a comma (Cube, 1 unit), said once; a variant's word and number are about the mark, and a reader hears them */
+  function markHtml(pr,px){ var s=pvMark(el('span'),pr,px); s.lastChild.replaceWith(shapeName(pr),','); return s.innerHTML; }
   function partSpan(p){
     var k=(+p.whole>+p.rm+0.004?'part.rest':'part.')+(p.gotOn?'Got':p.date?'Ordered':'Bare')+(p.resale?'F':'');
     return setW(el('span'),k,{mark:markHtml(p.product,20), u:function(L){ return esch(unitsOf(p.qty,unitFor(p.product),L)); },
@@ -5966,9 +5976,11 @@ const CLIENT_JS = `
   function sentWaiting(){ return +(acctWaiting()+orders.reduce(function(n,o){ return n+(['cancelled','declined'].indexOf(o.status)>=0?0:oClaimed(o)); },0)).toFixed(2); }
   /* the lines under To pay now: what waits on him, and his answers since the statement was written, or in the last fortnight.
      V2: the invoice's Less sent carries what reaches its lines, so the first two are said only where it does not carry all of it */
+  /* more was sent than these lines carry, so it is said whole on a line of its own and never as a second figure beside it */
+  function sentPast(lines){ return invSent(lines||[]).rm+0.004<+(sentWaiting()+sumOf(acctSince())).toFixed(2); }
   function claimLines(lines){
-    var out=[], sw=sentWaiting(), rc=acctSince(), inv=(lines||[]).reduce(function(t,x){ return t+x.own+x.acct; },0);
-    if(inv+0.004<+(sw+sumOf(rc)).toFixed(2)){
+    var out=[], sw=sentWaiting(), rc=acctSince();
+    if(sentPast(lines)){
       if(sw>0.004) out.push(tw('cl.waiting',{rm:rm(sw)}));
       rc.forEach(function(c){ out.push(tw('cl.received',{rm:rm(c.amount), d:Dd(oDay,c.answered)})); });
     }
@@ -6057,18 +6069,17 @@ const CLIENT_JS = `
      figure; Less sent where something was sent, a row of its own; the lines past the third fold behind "N more", a quiet pill that opens
      them and stays as it was across a poll (was the Plan recipe's details) */
   function invHome(lines){
-    var rows=[], rest=[], sent=0, wait=lines.some(function(x){ return x.o&&oClaimed(x.o)>0.004&&x.own>0.004; })||(acctWaiting()>0.004&&lines.some(function(x){ return x.acct>0.004; }));
+    var rows=[], rest=[], S=invSent(lines);
     lines.forEach(function(x,i){
       var d=invOf(x), late=!!x.p&&lateNow(x.p), when=invWhen(x,false), sub=el('span');
       if(when) sub.appendChild(el('span',late?'amb-neg':null,when));
       if(x.p&&x.p.cover){ if(when) sub.appendChild(document.createTextNode('. ')); sub.appendChild(setW(el('span'),'part.cover')); }
-      var u=bookUnits(d.product,d.q,unitFor(d.product)), r=hRow({tag:'li', attrs:{'data-inv':String(i)}, thumb:markThumb(d.product), title:d.friend?tw('part.BareF',{mark:'', u:u}).trim():u, sub:sub, amount:rm(x.fig)});
+      var r=hRow({tag:'li', attrs:{'data-inv':String(i)}, thumb:markThumb(d.product), title:bookTitle(d.product,d.q,unitFor(d.product),d.friend?' '+tw('part.BareF',{mark:'', u:''}).trim():''), sub:sub, amount:rm(x.fig)});
       if(i>=HOME_LINES){ r.hidden=!invMoreOpen; r.classList.add('invrest'); rest.push(r); }
-      rows.push(r); sent+=x.own+x.acct;
+      rows.push(r);
     });
-    sent=+sent.toFixed(2);
-    if(sent>0.004){ var ic=el('span','amb-thumb'); ic.setAttribute('aria-hidden','true'); ic.appendChild(ambIcon('send'));
-      rows.push(hRow({tag:'li', attrs:{'data-inv':'sent'}, thumb:ic, title:tw('inv.lessSent'), sub:wait?tw('om.waiting'):'', amount:rm(sent)})); }
+    if(S.rm>0.004){ var ic=el('span','amb-thumb'); ic.setAttribute('aria-hidden','true'); ic.appendChild(ambIcon('send'));
+      rows.push(hRow({tag:'li', attrs:{'data-inv':'sent'}, thumb:ic, title:tw('inv.lessSent'), sub:S.wait?tw('om.waiting'):'', amount:rm(S.rm)})); }
     var ul=el('ul','amb-list amb-list--card'); rows.forEach(function(r){ if(r.tagName==='LI') ul.appendChild(r); else { var li=el('li'); li.appendChild(r); ul.appendChild(li); } });
     var box=el('div','hinv'); box.appendChild(ul);
     if(rest.length){
@@ -6084,17 +6095,17 @@ const CLIENT_JS = `
     var bad=liveBad(), old=staleNow();
     box.hidden=!bundle||!(old||bad||fr||payDue||lines.length||said.length);
     if(box.hidden) return box;
-    /* 7D4: the figures are as of the last read, so the line stands where they would, and the foot below goes with them */
+    /* 7D4: the figures are as of the last read, so the line stands where they and the Pay would */
     if(old){ box.appendChild(staleNode()); return box; }
     /* C15: an account that could not be read leads with that, never with nothing to pay */
     if(bad) box.appendChild(unreadNode(bad,bad==='acct.unread'?retryAccount:null));
     if(lines.length){
-      /* the foot holds the one Pay and nothing else, so To pay now's figure always stands here, over the lines it adds up */
-      var st=hLede(tw('pay.now'),rm(tot)); st.setAttribute('data-now',tot>0.004?'owing':'clear'); box.appendChild(st);
-      box.appendChild(invHome(lines));
+      var st=hLede(tw('pay.now'),rm(tot)), lk=lateKeep(); st.setAttribute('data-now',tot>0.004?'owing':'clear'); box.appendChild(st);
+      /* ONE LINE, THEN THE ONE PAY (his yes of 27 Dec 2026): the pay sheet's What this pays holds the rows whole. Where no Pay is drawn, his read-only view or everything
+         sent already, no sheet can show them, so they stand here as they did */
+      if(payOn(lines,tot)){ box.appendChild(payLine(lines,lk)); box.appendChild(payNowBtn(tot)); }
+      else { box.appendChild(invHome(lines)); if(lk&&tot>0.004) box.appendChild(hSay(lk,'lateKeep')); }
       if(hold) box.appendChild(hNote(tw('pay.hold',{rm:rm(odLeft())})));
-      /* V5c: what paying late costs, in few words, while something is to pay */
-      var lk=lateKeep(); if(lk&&tot>0.004) box.appendChild(hSay(lk,'lateKeep'));
       var sn=stageNote(); if(sn) box.appendChild(hSay(sn,'stageNote'));
     }
     else if(fr){ var f0=hLede(tw('pay.toPay'),rm(0)); f0.setAttribute('data-now','clear'); box.appendChild(f0); box.appendChild(hSay(tw('acct.nothing'),'','',true)); }
@@ -6107,48 +6118,53 @@ const CLIENT_JS = `
   function lateKeep(){ var P=payDue; if(!P||typeof P.term!=='number') return ''; return tw(P.term===1?'late.keepDay':'late.keep',{t:P.term}); }
   function lateFull(){ var P=payDue; if(!P||typeof P.term!=='number'||typeof P.lock!=='number'||typeof P.window!=='number') return '';
     return tw('late.full',{s:P.term+1, l:P.lock, w:P.window}); }
-  /* PHASE 7A: HOME LEADS WITH THE ONE ACTION. Something to pay now, and not his read-only view of an
-     account (no Pay there), puts To pay now's tile and its one filled Pay in a sticky foot above the App bar, so the pill is never
-     under it and never below the fold. S6 6.4: the pill opens the pay sheet on what is to pay now, the one road for Home's Pay.
-     With nothing to pay now no foot is drawn: the tile stays in the head, as it was. */
-  /* the width the shell turns at, read as footPlace reads it */
-  function oneCol(){ return window.innerWidth<960; }
-  function payFootOn(lines,tot){ return !view&&tot>0.004&&lines.length>0; }
-  function payFootNode(){
-    var f=el('div','amb-foot'); f.id='homeFoot';
-    var lines=nowOf(), tot=invTotal(lines);
-    /* under 960px the Pay is the dock's one bar (homeLive), so the foot stands from 960px alone */
-    f.hidden=oneCol()||!bundle||staleNow()||!payFootOn(lines,tot);
-    if(f.hidden) return f;
-    f.appendChild(payNowBtn(tot,'amb-pill--block'));
-    return f;
+  /* HOME LEADS WITH THE ONE ACTION (Phase 7a; since 27 Dec 2026 it stands in the page straight under its figure at every width, never in a foot or the dock too).
+     Something to pay now, and not his read-only view of an account (no Pay there), draws the one filled Pay. S6 6.4: it opens the pay sheet on what is to pay now,
+     the one road for Home's Pay. */
+  function payOn(lines,tot){ return !view&&tot>0.004&&lines.length>0; }
+  /* what the figure is for, in one line: the one order's size and when it is due, or how many there are and when the first is; what they sent that is not off it yet; and
+     what paying in time keeps (V5c). Overdue is in the loss colour, as its row was */
+  function payLine(lines,lk){
+    var late=lines.filter(function(x){ return x.p&&lateNow(x.p); })[0], x=late||lines[0], one=lines.length===1, d=invOf(x), when=invWhen(x,false), p=el('p','payline'), box=el('div','amb-prose');
+    var u=bookUnits(d.product,d.q,unitFor(d.product)), lead=one?(d.friend?tw('part.BareF',{mark:'', u:u}).trim():u):tw('ho.lineN',{n:lines.length});
+    p.appendChild(document.createTextNode(lead+(when?', ':'.')));
+    if(when){ p.appendChild(el('span',late?'amb-neg':null,one?lcFirst(when):tw('ho.lineFirst',{w:lcFirst(when)}))); p.appendChild(document.createTextNode('.')); }
+    if(one&&x.p&&x.p.cover){ p.appendChild(document.createTextNode(' ')); p.appendChild(setW(el('span'),'part.cover')); p.appendChild(document.createTextNode('.')); }
+    var S=invSent(lines); if(S.rm>0.004&&!sentPast(lines)){ var ss=el('span',null,S.wait?tw('cl.waiting',{rm:rm(S.rm)}):tw('inv.lessSent')+' '+rm(S.rm)+'.'); ss.setAttribute('data-inv','sent'); p.appendChild(document.createTextNode(' ')); p.appendChild(ss); }
+    if(lk){ var k=el('span',null,lk); k.id='lateKeep'; p.appendChild(document.createTextNode(' ')); p.appendChild(k); }
+    box.appendChild(p); return box;
   }
-  function payNowBtn(tot,cls){
-    var pb=el('button','amb-pill '+cls,tw('pay.payRm',{rm:rm(tot)})); pb.type='button'; pb.id='payNow';
+  /* what of these lines is sent and not off the book yet, and whether any of it still waits for him */
+  function invSent(lines){
+    return {rm:+lines.reduce(function(t,x){ return t+x.own+x.acct; },0).toFixed(2),
+      wait:lines.some(function(x){ return x.o&&oClaimed(x.o)>0.004&&x.own>0.004; })||(acctWaiting()>0.004&&lines.some(function(x){ return x.acct>0.004; }))};
+  }
+  function payNowBtn(tot){
+    var pb=el('button','amb-pill amb-pill--block',tw('pay.h')); pb.type='button'; pb.id='payNow'; pb.setAttribute('aria-label',tw('pay.payRm',{rm:rm(tot)}));   /* its figure stands over it, so the word is enough; a reader hears both */
     pb.setAttribute('data-back','pay:now');
     pb.addEventListener('click',function(){ openPay(acctCtx(),pb,'pay:now'); });
     return pb;
   }
-  /* in one column Home is ONE stack, the last, with the Pay its last thing: Ambient pins a foot only inside the stack that holds it, so a Pay in the
-     first of two stacks was pinned for the first stack alone and stood mid-page; in the last stack it stays over the dock from the top of Home to its end, and the first stack stands
-     empty. From 960px, where Home is two columns, the first stack's parts go back to it and the Pay is its foot. The width is the shell's, which is the window's. */
-  var HOME1=['today','payHead','hNeeds','hRate','hThread','hSupply','hStart'];
-  function footPlace(){
-    var f=document.getElementById('homeFoot'), h=document.getElementById('pHome'); if(!f||!h) return;
-    var st=h.querySelectorAll(':scope > .amb-stack'); if(st.length<2) return;
-    var one=window.innerWidth<720||(oneCol()&&window.innerHeight<640), a=st[0], b=st[1], to=one?b:a;   /* an upright tablet has Home's two columns too */
-    (one?HOME1.slice().reverse():HOME1).forEach(function(id){
-      var n=document.getElementById(id); if(!n||n.parentNode===to) return;
-      if(one) to.insertBefore(n,to.firstChild); else to.appendChild(n);
+  /* MORE, AND WHERE ITS PARTS STAND. In one column they are folded under one head that names what it holds and how many wait there, so nothing in it is a surprise; in two
+     columns (from 720px where there is the height, always from 960px) they stand in the second with no fold. A part with nothing draws nothing and is not named; with none, no head. */
+  var HMORE=['hComing','hRate','hSupply','hPool','hReward','hYear'];
+  function morePlace(){
+    var m=document.getElementById('hMore'), b=document.getElementById('hMoreBody'); if(!m||!b) return;
+    var one=window.innerWidth<720||(window.innerWidth<960&&window.innerHeight<640), to=one?b:m.parentNode, said=[];
+    HMORE.forEach(function(id){
+      var n=document.getElementById(id); if(!n) return;
+      if(n.parentNode!==to) to.appendChild(n);
+      if(!n.firstChild) return;
+      var c=n.querySelectorAll('[data-row],[data-part]').length;
+      said.push(id==='hComing'?tw('hc.h')+' '+c:id==='hRate'?(c>1?tw('ho.rateN',{n:c}):tw('ho.rate1')):tw({hSupply:'av.h',hPool:'hp.h',hReward:'ho.reward',hYear:'hy.h'}[id]));
     });
-    if(to.lastElementChild!==f) to.appendChild(f);
+    var line=document.getElementById('hMoreLine'), t=said.join(', '); if(line.textContent!==t) line.textContent=t;
+    m.hidden=!one||!said.length; grey(m.firstElementChild,locked);
   }
-  var wasOne=oneCol();
-  window.addEventListener('resize',function(){ if(wasOne!==oneCol()){ wasOne=oneCol(); if(session&&!view) drawPayHead(); } footPlace(); });   /* the Pay goes between the dock's bar and the column's foot */
+  window.addEventListener('resize',morePlace);
   function drawPayHead(){
-    [['payHead',payHeadNode],['homeFoot',payFootNode],['hLive',homeLive]].forEach(function(p){
-      var was=document.getElementById(p[0]), n=p[1](); n.id=p[0]; if(was&&was.outerHTML!==n.outerHTML) was.replaceWith(n); });
-    liveShow(); footPlace(); nothingDraw();
+    var was=document.getElementById('payHead'), n=payHeadNode(); if(was&&was.outerHTML!==n.outerHTML) was.replaceWith(n);
+    nothingDraw();
     cBar();
     glanceDraw();
   }
@@ -6177,7 +6193,10 @@ const CLIENT_JS = `
     return x&&m!=='tngbiz'?fill(wordIn(L||LANG,'pay.mTo'),{m:w, a:x.name}):w; }
   /* ---- S6 6.4: THE PAY SHEET ----------------------------
      Every Pay opens it: To pay now's, an order's, the held page's. The figure and what it is for, All or Part of it,
-     then the ways, Transfer, Scan a code or JomPAY, as the system's Option tiles. NO ACCOUNT IS CHOSEN FOR THEM: they
+     then the ways, Transfer, Scan a code or JomPAY, as the system's Option tiles. THE ACCOUNT THEY LAST SENT TO IS CHOSEN AS IT OPENS (his yes
+     of 27 Dec 2026, over his D8, under which none was chosen for them), read off their own claims (payLast), said to be the last used, and only while
+     the sheet can draw it: then the sheet is short, that account's details and I have paid lit, and each other question is a row that opens where it
+     stands. With no history, an account suspended since or accounts that could not be read, nothing is chosen for them and the sheet is whole: they
      choose which of his accounts to pay into, from the accounts the sheet can draw, so a suspended one is never offered.
      THE SHEET DRAWS EVERYTHING ITSELF AND LINKS NOWHERE: GET /pay/accounts, on their own session,
      answers per account only what its rails need (the code as its modules, the account number and bank, the biller code
@@ -6241,15 +6260,26 @@ const CLIENT_JS = `
       return setW(el('span'),movedAll(o)?'pn.orderedWithYou':'pn.ordered',{mark:markHtml(o.product,20),
         u:function(L){ return esch(unitsOf(o.qty,oUnit(o),L)); }, d:Dd(oDay,o.at)}); }};
   }
+  /* WHERE THEY LAST SENT TO: the newest of their own claims, on an order or on the account, that waits or was received; never one he has not found, never a line he entered, never
+     cash. Only the way and the account's key; the sheet applies it once the Worker's answer says that account can be drawn on that way */
+  function payLast(){
+    var all=claims.map(function(c){ return c&&{at:c.at, m:c.method, a:c.account, s:c.state, by:c.by}; });
+    orders.forEach(function(o){ (o.payments||[]).forEach(function(p){ if(p) all.push({at:p.at, m:p.method, a:p.account, s:p.claim, by:p.by}); }); });
+    all=all.filter(function(x){ return x&&!x.by&&(x.s==='waiting'||x.s==='received')&&['transfer','qr','jompay'].indexOf(x.m)>=0&&!!acct(x.a); })
+      .sort(function(p,q){ return String(q.at||'').localeCompare(String(p.at||'')); });
+    return all.length?{rail:all[0].m, acct:all[0].a}:null;
+  }
   /* from: the Pay that opened it, and key: its data-back, to find it again if a redraw replaces it while the sheet is open (focusBack) */
   function openPay(ctx,from,key){
     if(!paySh||view||!(ctx.fig>0.004)) return;
-    /* S6 fix: Transfer is the way chosen as it opens, as the mockup draws it; the way is not the account, and no account is */
-    PS={ctx:ctx, part:false, amt:'', rail:'transfer', acct:'', said:'', step:'pay', away:null, busy:false, what:false, from:from||null, back:key||''};
+    /* S6 fix: Transfer is the way chosen as it opens, as the mockup draws it, until the last used is applied (drawPay). ask: the questions of the short sheet they have opened */
+    PS={ctx:ctx, part:false, amt:'', rail:'transfer', acct:'', last:payLast(), used:null, ask:{}, said:'', step:'pay', away:null, busy:false, what:false, from:from||null, back:key||''};
     bkOpen('pay',closePay);
     payNumLoad();
     sheetUp(paySh); behind(); drawPay();
     try{ paySh.focus(); }catch(e){}
+    /* an answer that is slow to come holds nobody: after four seconds the whole sheet stands, as it does with no history */
+    var ps=PS; if(ps.last) setTimeout(function(){ if(PS===ps&&ps.last&&ps.step==='pay'){ ps.last=null; drawPay(); } },4000);
   }
   /* ---- THE CODE, DRAWN HERE. One rect a run of dark modules, as engine/qr.mjs's qrRectSvg draws them (a stroked path
      does not scan), in the QR panel's ink on its white. It stands as a PNG picture of its own (a data: image, which their phone can
@@ -6728,6 +6758,12 @@ const CLIENT_JS = `
         heldInto=document.activeElement&&document.activeElement.id==='payIntoSel';
     body.textContent=''; payTitle();
     if(c.kind==='order'&&PS.rail==='cod'&&readyDue(oFind(c.id))) PS.rail='transfer';
+    /* the last used, applied once, before there is any question to answer, and only where the sheet can draw that account on that way */
+    var waits=!!PS.last&&payNumAsked;
+    if(PS.last&&!payNumAsked){
+      var pl=Date.now()-payNumAt<PAY_FRESH_MS?PS.last:{}; PS.last=null;   /* an answer that did not come leaves them the whole sheet, never the account of an old one */
+      if(payInto(pl.rail).some(function(x){ return x.key===pl.acct; })){ PS.rail=pl.rail; PS.acct=pl.acct; PS.used=pl; }
+    }
     /* JomPAY is offered while some account gives its details; if they go while it is chosen, the way falls back to Transfer, and an account the sheet can no longer draw is not kept */
     if(PS.rail!=='cod'){
       var vis=['transfer','qr','jompay'].filter(function(x){ return x==='jompay'?jomOn():wayOn(x); });
@@ -6735,12 +6771,57 @@ const CLIENT_JS = `
     }
     if(PS.acct&&PS.rail!=='cod'&&!payInto(PS.rail).some(function(x){ return x.key===PS.acct; })) PS.acct='';
     var cash=PS.rail==='cod';
+    /* the account that was applied can no longer be drawn, so there is nothing short to show and every question stands open */
+    if(PS.used&&!payInto(PS.used.rail).some(function(x){ return x.key===PS.used.acct; })) PS.used=null;
+    /* THE SHORT SHEET (his yes of 27 Dec 2026): where they last sent to is chosen, so its details lead, and the way, how much and the account are a row each that opens its question where it
+       stands. While the accounts are being read it says so, rather than drawing the whole sheet and taking it away. Nothing below but the order of the parts differs */
+    if(PS.used||waits){
+      payForDraw(body,c);
+      if(PS.used&&PS.ask.way) payWaysDraw(body,c);
+      if(PS.used&&!cash) payIntoDraw(body,!PS.ask.acct&&!PS.ask.way&&!!PS.acct);
+      payDetailsDraw(body,c,cash);
+      if(PS.used&&!cash){ if(PS.ask.part||PS.part) payPartDraw(body,c); payMoreRows(body,c); }
+      payWhatDraw(body,c); payLateDraw(body);
+    } else {
+      payForDraw(body,c); payWhatDraw(body,c);
+      if(!cash) payPartDraw(body,c);
+      payLateDraw(body); payWaysDraw(body,c);
+      if(PS.rail&&!cash) payIntoDraw(body,false);
+      payDetailsDraw(body,c,cash);
+    }
+    drawPayFoot();
+    if(held){
+      var again=[].filter.call(body.querySelectorAll('input[type=radio]'),function(x){ return x.name+'|'+x.value===held&&!x.disabled; })[0];
+      try{ if(again) again.focus({preventScroll:true}); }catch(e){}
+    }
+    if(heldInto){ var si=document.getElementById('payIntoSel'); try{ if(si) si.focus({preventScroll:true}); }catch(e){} }
+  }
+  /* a question of the short sheet, opened: it is drawn where it stands and takes the focus */
+  function payAskOpen(k,sel){ if(!PS) return; PS.ask[k]=true; if(k==='part') PS.part=true; drawPay(); var n=document.getElementById('payBody').querySelector(sel); try{ if(n) n.focus(); }catch(e){} }
+  function payRow(id,name,value,go){
+    var li=el('li'), r=el(go?'button':'div','amb-setting'); r.id=id; if(go){ r.type='button'; r.addEventListener('click',go); }
+    r.appendChild(el('span','amb-setting__name',name)); if(value) r.appendChild(el('span','amb-setting__value',value));
+    if(go) r.appendChild(ambIcon('next','amb-icon--sm')); li.appendChild(r); return li;
+  }
+  function payRows(head,rows){ var g=el('div','amb-settings'), u=el('ul','amb-settings__list'); if(head) g.appendChild(el('h3','amb-settings__head',head)); rows.forEach(function(r){ u.appendChild(r); }); g.appendChild(u); return g; }
+  /* what is still theirs to change: another way, naming only the ways offered now (cash that is not offered is there too, with its reason, and never named), and part of it */
+  function payMoreRows(body,c){
+    var rows=[], cw=c.kind==='order'&&!readyDue(oFind(c.id))?cashWay():null, W={transfer:'pay.byAcct', qr:'pay.byCode', jompay:'pay.jompay'};
+    var ways=HOW.filter(function(w){ return w.v!==PS.rail&&payInto(w.v).length>0; }).map(function(w){ return tw(W[w.v]); }); if(cw&&!cw.off) ways.push(tw('pay.byCash'));
+    if((ways.length||cw)&&!PS.ask.way) rows.push(payRow('payWayRow',tw('pay.other'),ways.length<2?ways[0]||'':tw('pay.orLast',{a:ways.slice(0,-1).join(', '), b:ways[ways.length-1]}),function(){ payAskOpen('way','input[name=payHow]:checked'); }));
+    if(!PS.ask.part&&!PS.part) rows.push(payRow('payPartRow',tw('pay.partRow'),'',function(){ payAskOpen('part','#payAmt'); }));
+    if(rows.length) body.appendChild(payRows('',rows));
+  }
+  function payForDraw(body,c){
     /* in the system's parts. A choice is its Options (a real radio each, a mark, its title and its line), the figure its Tile,
        All or Part its Segment, an amount its Field, the details its Plate (a row each, a tap on it copying it), the code its frame. */
     /* HIS ORDER (reversing Phase 7b's banks first): WHAT IS STILL TO PAY AND WHAT FOR, then how much of it they pay, then the way,
        then which of his accounts that way runs, as a drop-down, then that account's details. Each answer narrows the next question. */
     /* the sheet's title is the figure; what it is for stands under it in words, never the figure again */
-    var pw=el('p','amb-basis payfor',tw(c.label)), pn=c.note(); if(pn){ pw.appendChild(document.createTextNode('. ')); pw.appendChild(typeof pn==='string'?document.createTextNode(pn):pn); } body.appendChild(pw);
+    var pw=el('p','amb-basis payfor',tw(c.label)), pn=c.note(); if(pn){ pw.appendChild(document.createTextNode('. ')); pw.appendChild(typeof pn==='string'?document.createTextNode(pn):pn); } if(!pn&&(PS.used||PS.last)) pw.classList.add('amb-vh');   /* on the short sheet the title has said it, so it is kept for a reader alone */
+    body.appendChild(pw);
+  }
+  function payWhatDraw(body,c){
     /* What this pays: the invoice's lines, shut, and as they left it across a redraw (the system's More; the lines are its rows) */
     if(c.lines){
       var wd=el('button','amb-more paywhat',tw('pay.what')); wd.type='button'; wd.id='payWhat'; wd.setAttribute('aria-expanded',PS.what?'true':'false');
@@ -6748,14 +6829,16 @@ const CLIENT_JS = `
       body.appendChild(wd);
       var ib=invNode(c.lines,true); ib.id='payInv'; ib.hidden=!PS.what; body.appendChild(ib);
     }
+  }
+  function payPartDraw(body,c){
     var seg=el('div','amb-segment payseg'); seg.setAttribute('role','group');
     [[false,tw('pay.all')],[true,tw('pay.part')]].forEach(function(x){
       var b=el('button','amb-segment__opt',x[1]); b.type='button'; b.setAttribute('aria-pressed',PS.part===x[0]?'true':'false');
       b.addEventListener('click',function(){ PS.part=x[0]; drawPay(); var f=document.getElementById('payAmt'); if(f) try{ f.focus(); }catch(e){} });
       seg.appendChild(b);
     });
-    if(!cash) body.appendChild(seg);
-    if(PS.part&&!cash){
+    body.appendChild(seg);
+    if(PS.part){
       var row=el('label','amb-field payamt'), inp=el('input','amb-input amb-input--amount');
       row.appendChild(el('span','amb-field__label',tw('pay.amtAria')));
       inp.id='payAmt'; inp.type='number'; inp.min='0'; inp.step='0.01'; inp.inputMode='decimal';
@@ -6764,8 +6847,10 @@ const CLIENT_JS = `
         var ar=document.getElementById('payAmtRow'); if(ar) ar.querySelector('.amb-plate__value').firstChild.nodeValue=rm(payAmt()||c.fig); });
       row.appendChild(inp); row.appendChild(el('span','amb-field__hint',tw('pay.upTo',{rm:rm(c.fig)}))); body.appendChild(row);
     }
-    /* V5c: the pay sheet says in full what paying late can cost */
-    var lf=lateFull(); if(lf){ var lp=el('p','amb-basis',lf); lp.id='lateFull'; body.appendChild(lp); }
+  }
+  /* V5c: the pay sheet says in full what paying late can cost */
+  function payLateDraw(body){ var lf=lateFull(); if(lf){ var lp=el('p','amb-basis',lf); lp.id='lateFull'; body.appendChild(lp); } }
+  function payWaysDraw(body,c){
     var fs=el('fieldset','amb-options payhow');
     fs.appendChild(el('legend','amb-field__label',tw('pay.how')));
     /* V2 (his C1): an order at Ready is due now, so its sheet offers no cash way, cash on handover chosen or not */
@@ -6778,9 +6863,15 @@ const CLIENT_JS = `
       fs.appendChild(lab);
     });
     body.appendChild(fs);
-    if(PS.rail&&!cash){
+  }
+  /* which of his accounts: the drop-down, or, on the short sheet while one is chosen and they have not asked to change it, that account on a row of its own that says it is the last they used */
+  function payIntoDraw(body,row){
       var offer=payInto(PS.rail);
       if(offer.length===1) PS.acct=offer[0].key;
+      if(row){
+        body.appendChild(payRows(tw('pay.into'),[payRow('payIntoRow',acct(PS.acct).name,PS.used&&PS.used.acct===PS.acct&&PS.used.rail===PS.rail?tw('pay.last'):'',
+          offer.length>1?function(){ payAskOpen('acct','#payIntoSel'); }:null)])); return;
+      }
       if(offer.length){
         var fi=el('label','amb-field payinto'), sw=el('span','amb-select'), sel=el('select','amb-input');
         fi.id='payInto'; fi.appendChild(el('span','amb-field__label',tw('pay.into')));
@@ -6791,7 +6882,8 @@ const CLIENT_JS = `
         sel.addEventListener('change',function(){ PS.acct=sel.value; drawPay(); });
         sw.appendChild(sel); sw.appendChild(ambIcon('chevron','amb-icon--sm')); fi.appendChild(sw); body.appendChild(fi);
       } else if(!payNumAsked){ var na=el('p','amb-basis',tw('pay.noAcct')); na.id='payNone'; body.appendChild(na); }
-    }
+  }
+  function payDetailsDraw(body,c,cash){
     /* the details of the account chosen, each a Plate row with its own copy: the code and Save for a code, the number for Transfer, the biller code and Ref-1 for
        JomPAY (Ref-2 is left empty), then the figure on every rail and the username as the reference on a code and on Transfer only (his B1). Copy and Save
        leave for the banking app and so mark the visit away, the net for a phone that reloads while they pay. */
@@ -6832,12 +6924,6 @@ const CLIENT_JS = `
     if(!cash) plate('payAmtRow',tw('pay.amount'),rm(payAmt()||c.fig),'',function(){ return (payAmt()||c.fig).toFixed(2); },'pay.amountCopy',false);
     if(rail!=='jompay') plate('payRef',tw('pay.ref'),user,tw('pay.refHint'),user,'pay.refCopy',false);
     if(!cash){ body.appendChild(L); body.appendChild(said); }
-    drawPayFoot();
-    if(held){
-      var again=[].filter.call(body.querySelectorAll('input[type=radio]'),function(x){ return x.name+'|'+x.value===held&&!x.disabled; })[0];
-      try{ if(again) again.focus({preventScroll:true}); }catch(e){}
-    }
-    if(heldInto){ var si=document.getElementById('payIntoSel'); try{ if(si) si.focus({preventScroll:true}); }catch(e){} }
   }
   /* they have paid, or have copied or saved a detail and are back: the one question, with the figure, the way and the bank as they stand */
   function payAway(a){ PS.away={amt:a, rail:PS.rail, acct:PS.acct, gone:false}; payqPut(); }
@@ -6855,8 +6941,9 @@ const CLIENT_JS = `
     }
     /* THE PILL LIGHTS AS SOON AS AN ACCOUNT IS CHOSEN, and is I have paid on every rail: it goes straight to Did you send, and nothing on
        the sheet opens anywhere else. */
-    foot.appendChild(el('p','amb-basis paycap',ready?tw(rail==='qr'?'pay.capQr':rail==='jompay'?'pay.capJompay':'pay.capTransfer')
-      :!a?tw('pay.sayHowMuch',{rm:rm(PS.ctx.fig)}):tw(!rail?'pay.chooseHow':'pay.chooseAcct')));
+    /* on the short sheet they have paid this way before, so the steps are not told again; what is still to choose always is */
+    if(!(ready&&PS.used&&PS.used.acct===PS.acct&&PS.used.rail===rail)) foot.appendChild(el('p','amb-basis paycap',ready?tw(rail==='qr'?'pay.capQr':rail==='jompay'?'pay.capJompay':'pay.capTransfer')
+      :!a?tw('pay.sayHowMuch',{rm:rm(PS.ctx.fig)}):tw(!rail?'pay.chooseHow':PS.last&&payNumAsked?'pay.finding':'pay.chooseAcct')));
     var go=el('button','amb-pill amb-pill--block',tw('pay.iPaid')); go.type='button'; go.id='payGo'; go.disabled=!ready;
     if(ready) go.addEventListener('click',function(){ payAsk(a); });
     foot.appendChild(go);
@@ -6881,7 +6968,7 @@ const CLIENT_JS = `
     if(!q) return;
     var w=q.away||{}, ctx=q.kind==='order'?(oFind(q.id)?orderCtx(q.id):null):acctCtx();
     if(q.who!==payqWho(user)||!(Date.now()-q.at<2*3600e3)||!ctx||!(ctx.fig>0.004)||!(w.amt>0)||!acct(w.acct)){ payqDrop(); return; }
-    PS={ctx:ctx, part:false, amt:'', rail:w.rail, acct:w.acct, said:'', step:'check', away:{amt:w.amt, rail:w.rail, acct:w.acct, gone:false}, busy:false,
+    PS={ctx:ctx, part:false, amt:'', rail:w.rail, acct:w.acct, said:'', step:'check', away:{amt:w.amt, rail:w.rail, acct:w.acct, gone:false}, last:null, used:null, ask:{}, busy:false,
       from:null, back:q.kind==='order'?'pay:'+q.id:'pay:now'};
     bkOpen('pay',closePay);
     sheetUp(paySh); behind(); drawPay();
@@ -6945,11 +7032,12 @@ const CLIENT_JS = `
      that no order accounts for (comingParts). A new account says there is
      nothing on it yet, and Prices and ordering work from here. Each part is drawn afresh and put on the page only
      where it reads differently, so a poll moves nothing that has not changed. A row opens its order in Orders. */
+  function homePart(id,n){ var was=document.getElementById(id); if(!was) return; n.id=id; grey(n,locked); if(was.outerHTML!==n.outerHTML) was.replaceWith(n); }
   function drawHome(){
     /* V5: a locked account still sees Home, greyed out; only To pay now is live */
-    var parts={hNeeds:homeNeeds(), hRate:homeRate(), hThread:homeThread(), hSupply:homeSupply(), hStart:homeStart(), hPool:homePool(), hComing:homeComing(), hAgain:homeAgain(),
-      hReward:homeReward(), hYear:homeYear()};
-    Object.keys(parts).forEach(function(id){ var was=document.getElementById(id), n=parts[id]; n.id=id; grey(n,locked); if(was.outerHTML!==n.outerHTML) was.replaceWith(n); });
+    var parts={hNeeds:homeNeeds, hAgain:homeAgain, hThread:homeThread, hComing:homeComing, hRate:homeRate, hSupply:homeSupply, hPool:homePool, hReward:homeReward, hYear:homeYear};
+    Object.keys(parts).forEach(function(id){ homePart(id,parts[id]()); });
+    morePlace(); todaySay();
     thDraw();
     wayDraw();
     bsPatch();
@@ -7034,7 +7122,9 @@ const CLIENT_JS = `
     var b=el(p.tag||'button','amb-row'+(p.meter?' amb-row--meter':'')); if(b.tagName==='BUTTON') b.type='button';
     Object.keys(p.attrs||{}).forEach(function(k){ b.setAttribute(k,p.attrs[k]); });
     if(p.thumb) b.appendChild(p.thumb);
-    var tx=el('span','amb-row__text'); if(p.thumb&&p.thumb.getAttribute('data-shape')) tx.appendChild(el('span','amb-vh',p.thumb.getAttribute('data-shape'))); tx.appendChild(hSlot('amb-row__title',p.title)); if(p.sub!=null&&p.sub!=='') tx.appendChild(hSlot('amb-row__sub',p.sub));
+    var tx=el('span','amb-row__text'), shp=p.thumb&&p.thumb.getAttribute('data-shape');
+    /* the mark is named to a reader, once: a title that opens with the shape's name has said it, or a second line that does (named) */
+    if(shp&&!p.named&&!(p.title&&p.title.nodeType===1&&p.title.hasAttribute('data-named'))) tx.appendChild(el('span','amb-vh',shp)); tx.appendChild(hSlot('amb-row__title',p.title)); if(p.sub!=null&&p.sub!=='') tx.appendChild(hSlot('amb-row__sub',p.sub));
     if(p.pace) tx.appendChild(p.pace.node);
     b.appendChild(tx);
     if(p.age||p.amount||p.act){
@@ -7046,7 +7136,7 @@ const CLIENT_JS = `
     }
     /* the lanes are for the eye alone: a row with no name of its own is named by what it says, then by what its lanes say */
     if(p.pace&&p.pace.words&&!(p.attrs&&p.attrs['aria-label'])){
-      var said=[].map.call(b.querySelectorAll('.amb-vh,.amb-row__title,.amb-row__sub,.amb-row__age,.amb-row__amount,.amb-row__act'),function(n){ return n.textContent.trim(); }).filter(Boolean);
+      var said=[].map.call(b.querySelectorAll('.amb-row__text>.amb-vh,.amb-row__title,.amb-row__sub,.amb-row__age,.amb-row__amount,.amb-row__act'),function(n){ return n.textContent.trim(); }).filter(Boolean);
       b.setAttribute('aria-label',said.concat(p.pace.words).join(', '));
     }
     return b;
@@ -7061,27 +7151,36 @@ const CLIENT_JS = `
   /* the second line of an order's row: its state as a word, then why it is here */
   function hSub(o,what){
     var s=el('span'), st=el('span',(o.status==='acknowledged'||o.status==='done'||oPayable(o))&&!(o.status==='ready'&&!movedAll(o))?'amb-pos':null,stateWord(o));
-    var w=String(what||''), sw=stateWord(o); if(w.toLowerCase().indexOf(sw.toLowerCase())===0) w=w.slice(sw.length).replace(/^[,.\\s]+/,'');   /* a reason that opens with the state's own word says it once; the space is a backslash pair, since the template literal eats a lone one */
-    s.appendChild(st); if(w) s.appendChild(document.createTextNode(', '+lcFirst(w))); return s;
+    s.appendChild(st); if(what) s.appendChild(document.createTextNode(', '+lcFirst(what))); return s;
   }
   /* the Orders row, with Home's own sentence for why it is here */
   function homeRow(o,what){
-    return hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:hSub(o,what), pace:orderPace(o),
+    return hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:hSub(o,what), pace:orderPace(o),
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
   }
   function homeRowGo(o,what){ var r=homeRow(o,what); r.addEventListener('click',function(){ oOpen(o.id); }); return r; }
   function toCollect(o){ return o.status==='ready'&&o.mode!=='deliver'&&!movedAll(o); }
   /* handed over in full and still owing: counted on Orders from the handover, so Home says it too (S7-R6 and S7R-4) */
   function withYouOwing(o){ return movedAll(o)&&oOwes(o); }
+  /* a row that opens something says so by the chevron alone */
+  function hGo(r){ var tr=el('span','amb-row__trail'); tr.appendChild(ambIcon('next','amb-icon--sm')); r.appendChild(tr); return r; }
+  function homeNeed(o){ return replyWaiting(o)||toCollect(o)||withYouOwing(o); }
+  /* WITH NOTHING WAITING ON THEM, THEIR LATEST OPEN ORDER STANDS THERE, how far it has come in words; it was a bar over the tabs, which covered the page it told of. Coming up, under
+     More, then holds the others */
+  function homeLead(){ if(view||orders.some(homeNeed)) return null; return orders.filter(function(o){ return !oClosed(o); }).sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); })[0]||null; }
+  function comingWhy(o){ var c=oClaimed(o), t=o.status==='placed'?tw('hc.placed'):oToPay(o)>0.004?tw('hc.still'+payWhenKey(o),{rm:rm(oToPay(o))}):tw('hc.paid'); return t+(c>0?'. '+tw('hc.sent',{rm:rm(c)}):''); }
   function homeNeeds(){
-    var box=el('div'), list=orders.filter(function(o){ return replyWaiting(o)||toCollect(o)||withYouOwing(o); });
+    var box=el('div'), list=orders.filter(homeNeed), lead=homeLead();
     if(ordersFailed) box.appendChild(unreadNode('ord.unread',retryOrders));
-    if(!list.length) return box;
-    box.appendChild(hHead(tw('x.needs'),list.length));
+    if(!list.length&&!lead) return box;
+    box.appendChild(el('h2','amb-vh',tw(lead?'hl.h':'x.needs')));
+    if(lead) list=[lead];
+    /* what it is and why it is here, no more: its day, its figure and how far it has come are on the order, one tap on */
     box.appendChild(hCard(list.map(function(o){
       var m=(o.msgs||[]).filter(function(x){ return x.by==='desk'; }).pop(), t=m?LINKS.plain(m.text||''):'';
-      return homeRowGo(o,replyWaiting(o)?tw('hn.reply',{t:t.length>120?t.slice(0,117)+'...':t})
-        :withYouOwing(o)?tw('hn.owing',{rm:rm(oToPay(o))}):tw('hn.ready',{d:Dd(oDay,firstAt(o,'ready'))}));
+      var r=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:hSub(o,o===lead?comingWhy(o):replyWaiting(o)?tw('hn.reply',{t:t.length>120?t.slice(0,117)+'...':t})
+        :withYouOwing(o)?tw('hn.owing',{rm:rm(oToPay(o))}):o.point?tw('pt.at',{c:o.point}):'')});
+      r.addEventListener('click',function(){ oOpen(o.id); }); return hGo(r);
     })));
     return box;
   }
@@ -7108,7 +7207,7 @@ const CLIENT_JS = `
       said.push(shut?tw('hp.closed'):inn?tw('hp.joined',{q:unitsOf(p.q,u)}):tw('hp.in',{n:p.unitsIn,t:unitsOf(p.target,u)}));
       if(inn&&!shut) said.push(tw('hp.in',{n:p.unitsIn,t:unitsOf(p.target,u)}));
       if(p.closesOn&&!shut) said.push(tw('hp.closes',{d:Dd(ymdDay,p.closesOn)}));
-      var r=hRow({tag:inn?'button':'li', attrs:{'data-pool':p.id}, thumb:markThumb(p.product), title:bookUnits(p.product,p.q,u), sub:said.join(' ')});
+      var r=hRow({tag:inn?'button':'li', attrs:{'data-pool':p.id}, thumb:markThumb(p.product), title:bookTitle(p.product,p.q,u), sub:said.join(' ')});
       if(inn) r.addEventListener('click',function(){ if(oFind(p.joined)) oOpen(p.joined); else placeShow('order'); });
       else if(!shut&&sold1){
         var tr=el('span','amb-row__trail'), j=el('button','amb-pill amb-pill--sm',tw('hp.join')); j.type='button'; j.setAttribute('data-pool-join',p.id);
@@ -7120,14 +7219,12 @@ const CLIENT_JS = `
     return box;
   }
   function homeComing(){
-    /* V2: an order at Ready still owing is a line of To pay now, so it leaves Coming up */
-    var box=el('div'), list=orders.filter(function(o){ return OPEN_ST.indexOf(o.status)>=0&&!movedAll(o)&&!replyWaiting(o)&&!toCollect(o)&&!readyDue(o); }), more=comingParts();
+    /* V2: an order at Ready still owing is a line of To pay now, so it leaves Coming up, but only where those lines are drawn (no Pay); under the Pay they are one line, and it stands here */
+    var due=nowOf(), rows0=!payOn(due,invTotal(due)), lead=homeLead(), box=el('div'), more=comingParts(),
+      list=orders.filter(function(o){ return OPEN_ST.indexOf(o.status)>=0&&!movedAll(o)&&!homeNeed(o)&&o!==lead&&!(rows0&&readyDue(o)); });
     if(!list.length&&!more.length) return box;
     box.appendChild(hHead(tw('hc.h')));
-    var rows=list.map(function(o){
-      var c=oClaimed(o), t=o.status==='placed'?tw('hc.placed'):oToPay(o)>0.004?tw('hc.still'+payWhenKey(o),{rm:rm(oToPay(o))}):tw('hc.paid');
-      return homeRowGo(o,t+(c>0?'. '+tw('hc.sent',{rm:rm(c)}):''));
-    });
+    var rows=list.map(function(o){ return homeRowGo(o,comingWhy(o)); });
     more.forEach(function(p){ rows.push(partRow(p)); });
     box.appendChild(hCard(rows));
     return box;
@@ -7136,8 +7233,8 @@ const CLIENT_JS = `
      order above it is: its mark and size, then (S6 fix) its due day and never an offer to pay now, which Home has no control for; the day and
      the figure at the side. There is no order to open, so a tap opens Account, whose statement carries the row. */
   function partRow(p){
-    var sub=el('span'); sub.appendChild(document.createTextNode(bookUnits(p.product,p.qty,unitFor(p.product)))); coverTo(sub,p);
-    var b=hRow({attrs:{'data-part':'1'}, thumb:markThumb(p.product), title:tw(p.resale?'hc.dueOnReceiptF':'hc.dueOnReceipt'), sub:sub,
+    var sub=el('span'); sub.appendChild(bookTitle(p.product,p.qty,unitFor(p.product))); coverTo(sub,p);
+    var b=hRow({attrs:{'data-part':'1'}, named:true, thumb:markThumb(p.product), title:tw(p.resale?'hc.dueOnReceiptF':'hc.dueOnReceipt'), sub:sub,
       age:p.date?oDay(p.date):'', amount:rm(p.rm)});
     b.addEventListener('click',function(){ placeShow('stmt',true); });
     return b;
@@ -7166,25 +7263,10 @@ const CLIENT_JS = `
     sheetOpen(a.product,a.q,tile,null,null,a);
     if(osh&&draft.step==='form'&&!formWhy()) reviewSheet();
   }
-  /* COUNTER BATCH B: A NEW ORDER FROM HOME BY HOW IT REACHES THEM. Two settings, I will collect and Deliver to me,
-     each opening the sheet with that way chosen (at the limit, the limit step, as every sheet does). Nothing is drawn where nothing can be
-     ordered from here: his read-only view, the overdue gate, a list with nothing priced */
-  function homeStart(){
-    var box=el('div'); if(!bundle||ro()||hold||!sold().length) return box;
-    box.appendChild(hHead(tw('sh.new')));
-    var ul=el('ul','amb-settings__list'), LD=oLatest(function(o){ return o.mode==='deliver'&&!!o.place; }), w=LD?{place:String(LD.place)}:null;
-    [['collect','sh.collect','hs.coll'],['deliver','sh.deliver',w&&w.place.trim()?'hs.delivLast':'hs.delivNew']].forEach(function(x){
-      var li=el('li'), b=el('button','amb-setting'); b.type='button'; b.setAttribute('data-start',x[0]);
-      b.appendChild(el('span','amb-setting__name',tw(x[1]))); b.appendChild(el('span','amb-setting__value',tw(x[2]))); b.appendChild(ambIcon('next','amb-icon--sm'));
-      b.addEventListener('click',function(){ draft.mode=x[0]; startPlace=x[0]==='deliver'&&w&&w.place.trim()?w.place:''; goOrder(); });
-      li.appendChild(b); ul.appendChild(li);
-    });
-    var st=el('div','amb-settings'); st.appendChild(ul); box.appendChild(st); return box;
-  }
   /* AVAILABILITY, one row a book on their list, its mark ringed in its hue and the light
    in words (Available, Selling fast, Low on stock, Pre-order), More by DD Mon under any but green with the owner's day; no figure.
    The light is a chip with its dot and word (Low on stock coloured, Pre-order plain, Available coloured, Selling fast plain
-   with its word), the row's title, since a book is named by no word here. A row opens Prices at that book. Sealed with the list, so it is
+   with its word), at the side of the book's shape and its name. A row opens Prices at that book. Sealed with the list, so it is
    as fresh as the last publish, and nothing here refuses an order. */
   function hLight(l){
     /* red is Pre-order, an invitation, so it is the plain chip with its word, never the negative tone */
@@ -7195,65 +7277,39 @@ const CLIENT_JS = `
     var box=el('div'), list=sold().filter(supLit); if(!bundle||!list.length) return box;
     box.appendChild(hHead(tw('av.h')));
     box.appendChild(hCard(list.map(function(p){
-      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';   /* a variant's light is told whose by its element */
-      var b=hRow({attrs:{'data-sup':p.product}, thumb:markThumb(p.product), title:hLight(s.light), sub:sub});
+      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';
+      var b=hRow({attrs:{'data-sup':p.product}, thumb:markThumb(p.product), title:shapeName(p.product), sub:sub}), tr=el('span','amb-row__trail'); tr.appendChild(hLight(s.light)); b.appendChild(tr);
       b.addEventListener('click',function(){ placeShow('prices',true); var pn=supPanes[p.product]; if(pn&&pn.scrollIntoView) pn.scrollIntoView({block:'start'}); });
       return b;
     })));
     return box;
   }
+  /* ORDER (his yes of 27 Dec 2026: the last order first, one tap to its check): the newest thing they ordered that their list still sells, at today's price, with Order again; then
+     Something else, which is Shop, its second line what an order now means while the Counter is open (todaySay). A new account has the sizes it can start from and the whole list */
   function homeAgain(){
     var box=el('div'); if(!bundle||ro()||hold||!sold().length) return box;
-    var list=againList(), start=!list.length;
-    if(start) sold().forEach(function(P){ P.sizes.slice(0,2).forEach(function(z){ list.push({product:P.product, q:z.q, start:true}); }); });
-    box.appendChild(hHead(tw(!start?'ha.again':fresh()?'ha.first':'ha.start')));
-    /* S7 7.4: a row opens the check, so nothing here is a radio; nothing of the book in an attribute: the tap reads the row from its own
-       closure (S7R-2 of the stage 7 review). The size under the mark is said in its unit and the price a figure */
-    box.appendChild(hCard(list.slice(0,4).map(function(a){
-      var P=soldFor(!!(assoc&&a.forFriend)).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};
-      var b=hRow({attrs:{'data-hagain':'1'}, thumb:markThumb(a.product), title:bookUnits(a.product,a.q,P.unit),
-        sub:a.start?rm(z.price):tw('ha.'+(a.mode==='deliver'?'deliv':'coll')+(a.forFriend?'F':''),{rm:rm(z.price), p:a.place})});
+    var a=againList()[0], start=!a, rows=[];
+    box.appendChild(el('h2','amb-section',tw(!start?'ho.order':fresh()?'ha.first':'ha.start')));
+    function soldIn(x){ return soldFor(!!(assoc&&x.forFriend)).filter(function(P){ return P.product===x.product; })[0]; }
+    if(!start){
+      /* only the pill is the control, so a tap on the row's words opens nothing; the tap reads the row from its own closure, nothing of the book in an attribute (S7R-2) */
+      var P0=soldIn(a), r=hRow({tag:'li', thumb:markThumb(a.product), title:bookTitle(a.product,a.q,P0.unit,', '+rm(priceAt(P0,a.q))), sub:tw('ho.'+(a.mode==='deliver'?'deliv':'coll')+(a.forFriend?'F':''),{p:a.place})}),
+        tr=el('span','amb-row__trail'), pb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('ha.again'));
+      pb.type='button'; pb.setAttribute('data-hagain','1'); pb.addEventListener('click',function(){ againOpen(a,pb); });
+      tr.appendChild(pb); r.appendChild(tr); rows.push(r);
+    } else sold().forEach(function(P){ P.sizes.slice(0,2).forEach(function(z){ if(rows.length>3) return;
+      var b=hRow({attrs:{'data-hagain':'1'}, thumb:markThumb(P.product), title:bookTitle(P.product,z.q,P.unit), sub:rm(priceAt(P,z.q))}), li=el('li');
       b.querySelector('.amb-row__sub').classList.add('mono');   /* the price is a figure, and figures are mono (C19) */
-      b.addEventListener('click',function(){ if(a.start) goOrder(a.product,a.q); else againOpen(a,b); });
-      return b;
-    })));
-    /* a new account's one filled control, under the sizes it can start from: the whole list (S7-R5, as the plan's first
-       Home has it; it stood above them, under To pay) */
+      b.addEventListener('click',function(){ goOrder(P.product,z.q); }); li.appendChild(b); rows.push(li);
+    }); });
+    if(!fresh()){
+      var ob=hRow({attrs:{'data-start':'other'}, title:tw('ho.other'), sub:hoursOpen()?tw('today.openB'):''}), oi=el('li');
+      ob.addEventListener('click',function(){ goOrder(); }); oi.appendChild(hGo(ob)); rows.push(oi);
+    }
+    var ul=hUl(rows); ul.className='amb-list amb-list--card'; box.appendChild(ul);
+    /* a new account's one filled control, under the sizes it can start from: the whole list (S7-R5) */
     if(fresh()){ var sp=el('button','amb-pill amb-pill--block',tw('ha.all')); sp.type='button'; sp.id='hPrices';
       sp.addEventListener('click',function(){ placeShow('prices',true); }); box.appendChild(sp); }
-    return box;
-  }
-  /* THEIR LATEST OPEN ORDER, its state, the moment it last moved, and while it waits at one
-   of the owner's points the point and its pin. The dock's mini bar, which Ambient keeps over the tabs on a phone and at the foot of the
-   rail from 960px, so it needs no place or height of its own. A tap opens the order; the pin is its own link beside it. Home's only. */
-  function lastMoved(o){ var h=o.history||[]; return h.length&&h[h.length-1].at?h[h.length-1].at:o.at; }
-  function liveShow(){ var n=document.getElementById('hLive'); if(n) n.hidden=!(tab==='home'&&(n.hasAttribute('data-live')||n.hasAttribute('data-paybar'))); }
-  /* the mini bar's moment says its day: Today, 00:01 on the Kuala Lumpur day, else the date in the page's own date words */
-  function miniWhen(iso){ var w=stepWhen(iso); return /^[0-9]{1,2}:[0-9]{2}$/.test(w)?tw('today.aria')+', '+w:w; }
-  function homeLive(){
-    var box=el('div'); box.hidden=true; if(!session||view) return box;
-    /* ONE BAR OVER THE TABS. While something is to pay now it is the Pay, with when it is due, live on a locked account too; their latest order is then a row
-       of Home itself (Needs you or Coming up). A bar of each over the other covered 29% of a phone, and an order's words beside a Pay would read as its Pay */
-    var due=nowOf(), tot=invTotal(due);
-    if(oneCol()&&bundle&&!staleNow()&&payFootOn(due,tot)){
-      box.className='amb-mini'; box.setAttribute('data-paybar',''); box.hidden=tab!=='home';
-      var px=el('span','amb-mini__text'), late=due.filter(function(x){ return x.p&&lateNow(x.p); })[0]; px.appendChild(el('span','amb-mini__title',tw('pay.now')));
-      px.appendChild(el('span','amb-mini__sub',invWhen(late||due[0],false))); box.appendChild(px); box.appendChild(payNowBtn(tot,'amb-pill--sm'));
-      return box;
-    }
-    if(!orders.length) return box; grey(box,locked);
-    var o=orders.filter(function(x){ return !oClosed(x); }).sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); })[0];
-    if(!o) return box;
-    box.className='amb-mini'; box.setAttribute('data-live',o.id); box.hidden=tab!=='home';
-    var th=markThumb(o.product,'md'); box.appendChild(th);   /* the mini bar's 44px coin carries the letter inside its shape, cut out in the coin's ground */
-    var tx=el('span','amb-mini__text'), waits=o.point&&o.status==='ready'&&o.mode==='collect'&&!movedAll(o);
-    tx.appendChild(el('span','amb-vh',pshape(o.product)+(pvar(o.product)?',':''))); tx.appendChild(el('span','amb-mini__title',stateWord(o)));
-    tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))+(waits?', '+tw('pt.at',{c:o.point}):'')));
-    box.appendChild(tx);
-    var go=el('button','amb-circle amb-circle--plain hlivego'); go.type='button'; go.setAttribute('aria-label',tw('hl.h')); go.appendChild(ambIcon('next'));
-    box.appendChild(go);
-    box.addEventListener('click',function(ev){ if(ev.target.closest('a')) return; oOpen(o.id); });
-    if(waits&&o.pointAt&&isFinite(o.pointAt.lat)&&isFinite(o.pointAt.lng)) box.appendChild(pinLink(o));
     return box;
   }
   /* THE NEAREST REWARD, an associate's alone, across the books that carry one: its mark, the meter to the next unit and what is theirs to
@@ -7356,7 +7412,7 @@ const CLIENT_JS = `
     box.appendChild(fig);
     /* the units of each mark, a row each: two books' units are never summed */
     box.appendChild(hCard(ps.map(function(p){
-      var b=hRow({tag:'li', attrs:{'data-year':p}, thumb:markThumb(p,'md'), title:bookUnits(p,+by[p].toFixed(2),'unit')});
+      var b=hRow({tag:'li', attrs:{'data-year':p}, thumb:markThumb(p,'md'), title:bookTitle(p,+by[p].toFixed(2),'unit')});
       return b;
     })));
     return box;
@@ -7493,19 +7549,19 @@ const CLIENT_JS = `
   function thSame(w){ return thread.msgs.filter(function(m){ return m.by==='customer'&&oWords(m.text)===w; }).length; }
   /* chat step 3: a photo has landed once a line names its id */
   function thLanded(){ for(var i=thOut.length-1;i>=0;i--) if(thOut[i].pic?picIn(thread,thOut[i].pic.id):thSame(thOut[i].w)>thOut[i].n){ if(thOut[i].pic) picLanded('thread',thOut[i]); thOut.splice(i,1); } return thOut; }
-  /* the row that opens it, on Home under its heading and on Account: the last line, theirs or ours, and New on a reply */
-  function thRow(){
+  /* the row that opens it, on Home and on Account: the last line, theirs or ours, and New on a reply; on Home a chevron stands where the day does */
+  function thRow(home){
     var l=thread.msgs[thread.msgs.length-1], x=l?LINKS.plain(l.text||''):'', cutx=x.length>120?x.slice(0,117)+'...':x;
     var said=!l?tw('th.start'):l.by==='desk'?tw('hn.reply',{t:cutx}):tw('th.you',{t:cutx}), sub=el('span');
     if(thWaiting()){ sub.appendChild(el('span','amb-pos',tw('msg.new'))); sub.appendChild(document.createTextNode(', '+lcFirst(said))); } else sub.textContent=said;
     var th=el('span','amb-thumb'); th.setAttribute('aria-hidden','true'); th.appendChild(ambIcon('people'));
-    var b=hRow({attrs:{'data-thread':'1'}, thumb:th, title:tw('th.row'), sub:sub, age:l?oDay(l.at):''});
+    var b=hRow({attrs:{'data-thread':'1'}, thumb:th, title:tw('th.row'), sub:sub, age:l&&!home?oDay(l.at):''});
     b.addEventListener('click',function(){ thOpen(b); });
     return b;
   }
-  function homeThread(){ var box=el('div'); if(!session||view) return box; box.appendChild(hHead(tw('th.h'))); box.appendChild(hCard([thRow()])); return box; }
+  function homeThread(){ var box=el('div'); if(!session||view) return box; box.appendChild(el('h2','amb-vh',tw('th.h'))); box.appendChild(hCard([hGo(thRow(true))])); return box; }
   /* Home's card and Account's row alone, as drawHome draws them, for a change to the thread and nothing else */
-  function thHome(){ var was=document.getElementById('hThread'); if(was){ var n=homeThread(); n.id='hThread'; grey(n,locked); if(was.outerHTML!==n.outerHTML) was.replaceWith(n); } thDraw(); cBar(); }
+  function thHome(){ homePart('hThread',homeThread()); thDraw(); cBar(); }
   /* COUNTER BATCH A: THE GLANCE at the head of Account. To pay now, the same figure Home's tile shows, with when
      it is due and a link to the order it is for; the thread, with a reply waiting said; the statement, up to date as at its moment. Nothing in it
      names a code: the account is theirs by its username alone. Drawn with Home and with To pay now, replaced only when it reads differently. */

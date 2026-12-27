@@ -1,0 +1,7 @@
+[
+ {"name": "overdue: Home's Pay is not named by its figure", "file": "stmt/page.js", "find": "pb.setAttribute('aria-label',tw('pay.payRm',{rm:rm(tot)}));", "replace": "pb.setAttribute('aria-label',tw('pay.h'));"},
+ {"name": "S4 4.6: the limit list says its shape to a reader alone", "file": "stmt/page.js", "find": "title:bookTitle(o.product,o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});\n      if(!(+o.moved>0)){", "replace": "title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});\n      if(!(+o.moved>0)){"},
+ {"name": "S4 4.8 and V4b: the sheet's line says its shape to a reader alone", "file": "stmt/page.js", "find": "title:bookTitle(x.p.product,x.q,x.p.unit), amount:x.over?''", "replace": "title:unitsOf(x.q,x.p.unit), amount:x.over?''"},
+ {"name": "V4b: the check's line says its shape to a reader alone", "file": "stmt/page.js", "find": "title:bookTitle(l.product,l.q,l.unit), sub:one?''", "replace": "title:unitsOf(l.q,l.unit), sub:one?''"},
+ {"name": "S4 4.6, 4.8 and V4b: a row says its shape twice, drawn and hidden", "file": "stmt/page.js", "find": "if(shp&&!p.named&&!(p.title&&p.title.nodeType===1&&p.title.hasAttribute('data-named')))", "replace": "if(shp&&!p.named)"}
+]

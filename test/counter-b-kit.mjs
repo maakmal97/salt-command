@@ -36,7 +36,7 @@ export const ord = (id, status, at, extra = {}) => Object.assign({ id, status, a
 export const done = (id, at, extra = {}) => ord(id, "done", at, Object.assign({ moved: extra.qty || 1, movedOn: at.slice(0, 10), paid: extra.total || 100 }, extra));
 
 /* page: the module whose landingPage draws it, stmt/page.js unless a test gives another (the bundle as wrangler builds it, test/bundled-page.mjs) */
-export async function open({ ok, pageWork, user = "abcd-efgh", orders = [], assoc = false, late = 0, list = LIST(), poll = true, width = 0, hours = null, card = null, body: liveBody = "<p>Live</p>", page = null, hash = "", sw = null } = {}) {
+export async function open({ ok, pageWork, user = "abcd-efgh", orders = [], assoc = false, late = 0, list = LIST(), poll = true, width = 0, hours = null, card = null, body: liveBody = "<p>Live</p>", page = null, hash = "", sw = null, newAccount = false } = {}) {
   const P = page || await import("../stmt/page.js");
   const C = await import("../tools/stmt-crypto.mjs");
   const { JSDOM } = await import("jsdom");
@@ -45,7 +45,8 @@ export async function open({ ok, pageWork, user = "abcd-efgh", orders = [], asso
   const pay = { term: 1, hide: 3, lock: 4, window: 60, now: { rm: late ? 50 : 0, due: parts.length ? parts[0].due : null, parts }, overdue: { rm: late ? 50 : 0, parts }, coming: { rm: 0, parts: [] } };
   const stamped = { at: ago(1), body: liveBody, owed: late ? 50 : 0, pay, buildId: BUILD };
   const body = { ok: true, assoc, wrap: await C.wrapKey(pass, ck), session: "sess-bb-abcdefghij", liveStatus: "current",
-    live: Object.assign({ at: stamped.at, buildId: BUILD }, await C.encryptWith(ck, JSON.stringify(stamped))),
+    /* newAccount: an account with nothing on it yet, so no live statement is served (with no orders either, the page takes it as new) */
+    live: newAccount ? null : Object.assign({ at: stamped.at, buildId: BUILD }, await C.encryptWith(ck, JSON.stringify(stamped))),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [] })), prices: await C.encryptWith(ck, JSON.stringify(list)),
     ...(card ? { card: await C.encryptWith(ck, JSON.stringify(card)) } : {}) };
   /* refuse: the products whose Place answers as a dropped request (503), until the check lifts it */

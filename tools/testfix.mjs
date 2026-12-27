@@ -59,7 +59,8 @@ const ago = (now, n, m = 0) => new Date(now.getTime() - n * 864e5 - (60 - m) * 6
 const railFor = (method) => {
   if (method === "cod") return { method, account: null };
   if (method === "tngbiz") { const a = PAY_ACCOUNTS.find((x) => x.key === "tngbiz" && !x.maintenance && x.qr); return a ? { method, account: a.key } : null; }
-  const a = PAY_ACCOUNTS.find((x) => x.key !== "tngbiz" && !x.maintenance && x[method]);
+  /* one the invented store holds first, so the pay sheet can open on the account they last used (27 Dec 2026) */
+  const on = PAY_ACCOUNTS.filter((x) => x.key !== "tngbiz" && !x.maintenance && x[method]), held = invented().accounts.map((x) => x.key), a = on.find((x) => held.includes(x.key)) || on[0];
   return a ? { method, account: a.key } : null;
 };
 /** Every way to pay the site offers today: the methods the suite asks a case of. */
@@ -501,6 +502,10 @@ export const FEATURES = [
   ["a claim on an order waiting on him", (f) => has(f, (o) => (o.payments || []).some((p) => p.claim === "waiting"))],
   ["a claim against the account waiting on him", (f) => f.claims.some((c) => c.state === "waiting")],
   ["cash he took", (f) => has(f, (o) => (o.payments || []).some((p) => p.method === "cod" && p.by === "desk"))],
+  ["an account they last sent to that the pay sheet can draw, so Pay opens short on it (27 Dec 2026)", (f) => { const last = f.claims.map((c) => ({ at: c.at, m: c.method, a: c.account, s: c.state }))
+    .concat(f.orders.flatMap((o) => (o.payments || []).filter((p) => !p.by).map((p) => ({ at: p.at, m: p.method, a: p.account, s: p.claim })))).filter((x) => ["waiting", "received"].includes(x.s) && ["transfer", "qr", "jompay"].includes(x.m))
+    .sort((p, q) => String(q.at).localeCompare(String(p.at)))[0], a = last && f.pay && f.pay.accounts.find((x) => x.key === last.a);
+    return !!a && !f.pay.down[a.key] && !!(last.m === "transfer" ? a.acct : last.m === "qr" ? a.payload : a.biller && a.ref1); }],
   ["a transfer he received", (f) => has(f, (o) => (o.payments || []).some((p) => p.method === "transfer" && p.claim === "received"))],
   ["a sheet agreed together, the charge on its first order alone (V4b.2)", (f) => { const s = {}; f.orders.forEach((o) => { if (o.sheet && o.status !== "placed") (s[o.sheet] = s[o.sheet] || []).push(o); });
     return Object.values(s).some((l) => l.length > 1 && l.filter((o) => +o.delivery > 0).length === 1); }],

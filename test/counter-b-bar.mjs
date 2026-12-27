@@ -32,7 +32,9 @@ export async function run({ ok, pageWork }) {
     await put(A, 0, 10);
     const k1 = kpi(A);
     const D = await page({ orders: [done("o1", ago(100), { mode: "deliver", place: "Veloria" })] });
-    D.d.querySelector('[data-start="deliver"]').click(); await D.settle();   // no order presets the way; Home's Deliver tile answers it
+    /* no order presets the way; Home's Order again answers it, its sheet closed unsent (27 Dec 2026) */
+    D.d.querySelector("#hAgain [data-hagain]").click(); await D.settle();
+    D.d.querySelector('#osheet [data-k="close"]').click(); await D.settle();
     await put(D, 1, 3);
     ok(JSON.stringify(k1) === '["1 in the basket","980.00","to collect"]' && JSON.stringify(kpi(D)) === JSON.stringify(["1 in the basket","115.00",EN["sh.plusDeliv"]]),
       "the bar's figure is the summed amount's own off the list, 10 units at 980.00, the goods alone, delivery said as his at confirmation: " + JSON.stringify([k1, kpi(D)]));

@@ -76,7 +76,10 @@ export async function run({ ok, pageWork }) {
       "10b C10 a card's mark, the open order's band, is the 44px coin, never the plain mark: " + (band ? band.innerHTML.slice(0, 200) : "none"));
     const fresh = await K.open({ ok, pageWork }); pages.push(fresh);
     const tile = fresh.d.querySelector("#pHome [data-hagain]");
-    ok(!!tile && !!tile.querySelector(".amb-thumb--mark.amb-thumb--ring") && !tile.querySelector("svg.psym"), "10b Home's order-again rows carry the book's mark thumb");
+    ok(!!tile && !!tile.querySelector(".amb-thumb--mark.amb-thumb--ring") && !tile.querySelector("svg.psym"), "10b a new account's sizes to start from carry the book's mark thumb");
+    const back = await K.open({ ok, pageWork, orders: [K.done("o7", K.ago(90))] }); pages.push(back);
+    const pill = back.d.querySelector("#pHome button.amb-pill[data-hagain]"), again = pill && pill.closest(".amb-row"), at = again && again.querySelector(".amb-thumb");
+    ok(!!at && at.matches(".amb-thumb--mark.amb-thumb--ring") && bookOf(at) === "salt" && !again.querySelector("svg.psym"), "10b C11 and so does Home's row of their last order, beside Order again");
     /* the guest board went with the links; the account still carries every book's hue by its index */
     const land = P.landingPage("abcd-efgh", "n10", null);
     ok([1, 2, 3, 4, 5, 6].every((n) => land.includes(".amb-kind-" + n)),

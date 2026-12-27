@@ -46,17 +46,18 @@ export async function page({ ok }) {
   const wait = async (f) => { for (let i = 0; i < 100 && !f(); i++) await new Promise((r) => setTimeout(r, 25)); return f(); };
   const text = (n) => (n ? n.textContent : "");
 
-  /* THE CARD: one row a pool between Needs you and Coming up, its words the table's own */
+  /* THE CARD: one row a pool, among the parts after Order, under Availability and above the reward (27 Dec 2026; it stood between Needs you and Coming up),
+     its words the table's own */
   const P1 = open("p20261004000000-aaaa", { closesOn: "2026-10-12" }), P2 = open("p20261004000000-bbbb", { joined: mine.id, unitsIn: 6 }),
     P3 = open("p20261004000000-cccc", { state: "closed", joined: mine.id, unitsIn: 8 }), P4 = open("p20261004000000-dddd", { state: "closed", unitsIn: 8 });
   const A = await drive({ pools: [P1, P2, P3, P4], orders: [mine] });
   try {
     const { d } = A, rows = [...d.querySelectorAll("#hPool [data-pool]")], row = (id) => rows.find((r) => r.getAttribute("data-pool") === id);
-    const order = [...d.getElementById("payHead").parentNode.children].map((x) => x.id).filter(Boolean);
-    const hc = [...d.querySelectorAll("#pHome > .amb-stack > div")].map((x) => x.id);   /* a pool is a row (title the size, second line the words), its Join a pill */
-    ok(rows.length === 4 && hc.indexOf("hPool") >= 0 && hc.indexOf("hPool") < hc.indexOf("hComing") && order.indexOf("hNeeds") >= 0
+    const [first, second] = [...d.querySelectorAll("#pHome > .amb-stack")].map((s) => [...s.children].map((x) => x.id).filter(Boolean));   /* a pool is a row (title the size, second line the words), its Join a pill */
+    const at = (id) => second.indexOf(id);
+    ok(rows.length === 4 && first.indexOf("hNeeds") >= 0 && at("hPool") >= 0 && at("hPool") === at("hSupply") + 1 && at("hReward") === at("hPool") + 1
       && text(d.querySelector("#hPool .amb-section")).startsWith(W.fill(W.EN["hp.h"])),
-      "Home draws a row for each group order, under its heading, after Needs you and before Coming up: " + JSON.stringify([rows.length, hc]));
+      "Home draws a row for each group order, under its heading, in the second column after Availability and before the reward, Needs you in the first: " + JSON.stringify([rows.length, first, second]));
     const t1 = text(row(P1.id).querySelector(".amb-row__sub")), t2 = text(row(P2.id).querySelector(".amb-row__sub")), t3 = text(row(P3.id).querySelector(".amb-row__sub"));
     ok(t1 === W.fill(W.EN["hp.in"], { n: 4, t: "10 units" }) + " " + W.fill(W.EN["hp.closes"], { d: "12 Oct 2026" })
       && t2 === W.fill(W.EN["hp.joined"], { q: "2 units" }) + " " + W.fill(W.EN["hp.in"], { n: 6, t: "10 units" }) && t3 === W.EN["hp.closed"],

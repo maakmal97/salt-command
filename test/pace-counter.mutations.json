@@ -238,5 +238,11 @@
   "file": "stmt/page.js",
   "find": "put(d?'ow.partDeliveredOn':'ow.partCollectedOn',{d:went(",
   "replace": "put(d?'ow.partCollectedOn':'ow.partCollectedOn',{d:went("
+ },
+ {
+  "name": "a row that needs them draws lanes",
+  "file": "stmt/page.js",
+  "find": "var r=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:",
+  "replace": "var r=hRow({attrs:{'data-row':o.id}, pace:orderPace(o), thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:"
  }
 ]

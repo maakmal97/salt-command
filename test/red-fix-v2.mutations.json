@@ -1,9 +1,9 @@
 [
  {
-  "name": "the figure's value loses its stat class (the red fix)",
+  "name": "the figure's value loses its class (the red fix)",
   "file": "stmt/page.js",
-  "find": "d.appendChild(el('span','amb-stat__value',value)); return d; }",
-  "replace": "d.appendChild(el('span','amb-stat__val',value)); return d; }"
+  "find": "d.appendChild(el('p','amb-lede__figure',value)); return d; }",
+  "replace": "d.appendChild(el('p','amb-lede__fig',value)); return d; }"
  },
  {
   "name": "a row's figure loses its amount class (the red fix)",
@@ -30,15 +30,33 @@
   "replace": "r.appendChild(el('span','amb-setting__val',v)); li.appendChild(r); gl.appendChild(li); return r;"
  },
  {
-  "name": "a reason that repeats the state word says it twice (the red fix)",
-  "file": "stmt/page.js",
-  "find": "if(w.toLowerCase().indexOf(sw.toLowerCase())===0) w=",
-  "replace": "if(false) w="
- },
- {
   "name": "Home's Pay is a quiet pill (the red fix)",
   "file": "stmt/page.js",
-  "find": "    f.appendChild(payNowBtn(tot,'amb-pill--block'));",
-  "replace": "    f.appendChild(payNowBtn(tot,'amb-pill--quiet amb-pill--block'));"
+  "find": "var pb=el('button','amb-pill amb-pill--block',tw('pay.h'));",
+  "replace": "var pb=el('button','amb-pill amb-pill--quiet amb-pill--block',tw('pay.h'));"
+ },
+ {
+  "name": "an order at Ready still owing is said nowhere under the line",
+  "file": "stmt/page.js",
+  "find": "&&!homeNeed(o)&&o!==lead&&!(rows0&&readyDue(o)); });",
+  "replace": "&&!homeNeed(o)&&o!==lead&&!readyDue(o); });"
+ },
+ {
+  "name": "an order at Ready stands twice where the rows are drawn",
+  "file": "stmt/page.js",
+  "find": "&&!homeNeed(o)&&o!==lead&&!(rows0&&readyDue(o)); });",
+  "replace": "&&!homeNeed(o)&&o!==lead; });"
+ },
+ {
+  "name": "Coming up says nothing of what is due now",
+  "file": "stmt/words.js",
+  "find": "\"hc.stillDueNow\": \"{rm} still to pay, due now\",",
+  "replace": "\"hc.stillDueNow\": \"\","
+ },
+ {
+  "name": "the line leaves out what was sent",
+  "file": "stmt/page.js",
+  "find": "var S=invSent(lines); if(S.rm>0.004&&!sentPast(lines)){",
+  "replace": "var S=invSent(lines); if(false){"
  }
 ]

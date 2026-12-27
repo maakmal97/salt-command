@@ -5,10 +5,11 @@
  *      saying why; the Shop line says no way either
  *   3  Orders' New order lands on Shop, and the same basket and sheet follow, asking the way the same
  *   4  a way chosen lets Review go; once Sent, the next order asks again
- *   5  Home's Deliver to me is the answer: its sheet opens on deliver
+ *   5  Home's two roads (27 Dec 2026): Order again carries the last order's way, its row saying As last time, so its sheet opens on deliver;
+ *      Something else carries none, so its basket's sheet asks
  * Each check observes the signed-in page in jsdom (test/counter-b-kit.mjs) and was proved red by its own mutation
  * (test/order-way-ask.mutations.json, tools/section.mjs). */
-import { open, ord, ago, txt, basketAdd, toSheet, SHAPE } from "./counter-b-kit.mjs";
+import { open, ord, done, ago, txt, basketAdd, toSheet, SHAPE } from "./counter-b-kit.mjs";
 
 export async function run({ ok, pageWork }) {
   const pages = [];
@@ -55,10 +56,19 @@ export async function run({ ok, pageWork }) {
       "a way chosen lets Review go, and after Sent the next order asks again: " + JSON.stringify([goes, !!place, A.st.posts.length, sent, asks, pressed(A)]));
     await close(A);
     /* ---- 5 ---- */
-    const B = await page({ orders: [ord("s2", "done", ago(300))] });
-    const tile = B.d.querySelector('[data-start="deliver"]');
-    if (tile) { tile.click(); await B.settle(); }
-    await basketAdd(B, SHAPE.salt, 1); await toSheet(B);
-    ok(!!tile && pressed(B) === "mode:1", "Home's Deliver to me is the answer: its sheet opens on deliver: " + pressed(B));
+    const delivered = () => ({ orders: [done("s2", ago(300), { mode: "deliver", place: "Home" })] });
+    const B = await page(delivered());
+    const pill = B.d.querySelector("#hAgain [data-hagain]");
+    const said = txt(pill && pill.closest(".amb-row"));
+    if (pill) { pill.click(); await B.settle(); }
+    ok(!!pill && /As last time, to Home/.test(said) && pressed(B) === "mode:1",
+      "Home's Order again is the answer, as its row says: its sheet opens on deliver: " + JSON.stringify([said, pressed(B)]));
+    const C = await page(delivered());
+    const other = C.d.querySelector('#hAgain [data-start="other"]');
+    if (other) { other.click(); await C.settle(); }
+    const onShop2 = C.d.getElementById("tabs").getAttribute("data-place") || "";
+    await basketAdd(C, SHAPE.salt, 1); await toSheet(C);
+    ok(!!other && onShop2 === "prices" && pressed(C) === "" && /Choose collect or deliver\./.test(foot(C)),
+      "Home's Something else answers nothing: it lands on Shop, and the sheet asks the way: " + JSON.stringify([!!other, onShop2, pressed(C)]));
   } finally { for (const p of pages) try { p.close(); } catch (e) { /* closed */ } }
 }

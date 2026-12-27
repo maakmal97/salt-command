@@ -3,9 +3,10 @@
  *
  * An order is Placed, Confirmed, Ready,
  * Collected or Delivered, Complete, or Declined; a claim of theirs is Waiting for us to confirm; the acknowledgement family is gone from
- * every word the customer reads, the banners included; and a mark stands alone: no shape word (Cube, Droplet, Lozenge, Capsule, Ring) is
- * drawn on any screen, beside a mark or under it, while the screen reader is still told the shape (the name of a heading, a tile, a legend
- * and a line), and no shape word is a product's. Every assertion observes the generated page in jsdom (the text it renders after each
+ * every word the customer reads, the banners included. A shape word (Cube, Droplet, Lozenge, Capsule, Ring) is drawn only as a thing's
+ * name (27 Dec 2026, the owner's yes; before it no shape word was drawn anywhere): in the span marked data-named, leading a row's title or
+ * standing beside a heading's or a legend's mark, and read to a screen reader once. It is drawn nowhere else, under a mark or beside it in
+ * a sentence included; a variant's own name is never drawn but in its coin; and no shape word is a product's. Every assertion observes the generated page in jsdom (the text it renders after each
  * state is driven, the banners the service worker builds from the real wake of each move) or the server's own markup; the table sweep
  * below is only the net under what cannot be driven. Each check was proved red by its own mutation
  * (test/counter-state-words.mutations.json, run with tools/section.mjs). Every code, name and password is invented.
@@ -15,7 +16,7 @@
  *   4  the banner of each move, built by the service worker from the wake the move sends: its title and its body
  *   5  every word the page is served, swept for the family (the net under 3 and 4), and the keys all still there
  *   6  supply reads More by 20 Oct under a yellow mark, nothing under red or green, and never Expected by
- *   7  a mark stands alone: no screen draws a shape word, and every mark on every screen still has its shape as the reader's name
+ *   7  a screen draws a shape word only as a thing's name, once, and every mark on every screen still has its shape as the reader's name
  *   8  the tile's caption is the size in words alone, the same on the statement's server markup, and the page carries no rule for a shape word
  *   9  no shape word is a product's: what the reader is told, scanned as the product words and the level words, on every screen
  *  10  his answers and his reasons that use the new words pass siteWords, and the locks still refuse
@@ -49,8 +50,8 @@ export async function run({ ok }) {
   const PRODUCTS = SO.PRODUCT_WORDS.concat(SO.LEVEL_WORDS);
   const SHAPES = Object.values(P.PSHAPE);
   /* a variant (rice's Black 200, Jelly 100) is told to a reader after its shape; it is drawn as its element (word, letter,
-     number), never written beside the mark, so a size is a size alone */
-  const VARS = Object.values(P.PVAR), VARSIZE = /^\d+(\.\d+)? units?$/;
+     number) in its coin, and its name is never written */
+  const VARS = Object.values(P.PVAR);
   const SAID = (a) => SHAPES.includes(a) || VARS.some((v) => a.replace(/,$/, "").endsWith(" " + v) && SHAPES.includes(a.replace(/,$/, "").slice(0, -v.length - 1)));
 
   const ord = (id, x) => Object.assign({ id, product: "salt", qty: 1, unit: 100, total: 100, delivery: 0, paid: 0, moved: 0, mode: "collect", status: "placed",
@@ -114,18 +115,33 @@ export async function run({ ok }) {
   const tab = (pg, k) => pg.d.querySelector('button[data-t="' + k + '"]').click();
   /* what is DRAWN: every text node a person can see, which leaves out what the reader alone is told (.sr), a mark's own letter (it is in the svg)
      and the page's script and style */
-  const drawnText = (root) => { const out = [], tw = root.ownerDocument.createTreeWalker(root, 4);
-    while (tw.nextNode()) { const n = tw.currentNode; if (!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) && !n.parentNode.closest(".sr, .amb-vh, .amb-thumb__word, svg")) out.push(n.nodeValue); }
+  const drawnText = (root, skip) => { const out = [], tw = root.ownerDocument.createTreeWalker(root, 4);
+    while (tw.nextNode()) { const n = tw.currentNode; if (!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) && !n.parentNode.closest(".sr, .amb-vh, .amb-thumb__word, svg" + (skip ? ", " + skip : ""))) out.push(n.nodeValue); }
     return out.join(" ").replace(/\s+/g, " "); };
-  /* the shape words drawn under root, each as many times as it stands (a mark whose shape word is drawn is a mark that is not alone) */
-  const shapesDrawn = (root) => { const s = drawnText(root); return SHAPES.flatMap((w) => s.match(new RegExp("\\b" + w + "\\b", "g")) || []); };
+  /* the shape words in a string, each as many times as it stands */
+  const shapeWords = (s) => SHAPES.flatMap((w) => s.match(new RegExp("\\b" + w + "\\b", "g")) || []);
+  const shapesDrawn = (root) => shapeWords(drawnText(root));
+  /* drawn outside a thing's name: stray */
+  const stray = (root) => shapeWords(drawnText(root, "[data-named]"));
+  /* what a thing's name draws: the span's own words less what only a reader is told (a variant's name) */
+  const shown1 = (n) => { const c = n.cloneNode(true); c.querySelectorAll(".amb-vh").forEach((x) => x.remove()); return c.textContent; };
+  /* a name that does not open with one shape word, or holds a second */
+  const misnamed = (d) => [...d.querySelectorAll("[data-named]")].map(shown1).filter((s) => !SHAPES.some((w) => s === w || s.startsWith(w + ", ")) || shapeWords(s).length !== 1);
+  /* a name told to a reader twice: a hidden shape word beside it in the same row, heading or legend. A row's own control, as Remove, names what it
+     acts on, which is that control's name and not the row's told again */
+  const HOLDS = ".amb-row, .pmark, .hbook, legend";
+  const twice = (d) => [...d.querySelectorAll("[data-named]")].filter((n) => { const h = n.closest(HOLDS);
+    const ctl = (x) => { const b = x.closest("button, a"); return !!b && b !== h && h.contains(b); };
+    return !h || [...h.querySelectorAll(".amb-vh, .sr")].some((x) => !n.contains(x) && !ctl(x) && SHAPES.includes(t(x).split(/[ ,]/)[0])); }).map((n) => n.textContent);
   /* a mark with no name: the reader is told its shape by the heading's own label, by the .sr that follows it, or by its tile's .sr. A nameless mark is a hole. */
   /* plan version 10: a mark that stands alone is a coin (span.salt-coin), a mark under 28px keeps svg.psym; both are marks and both are named by their shape */
   /* Home's and Rewards' marks are the mark thumb, named by a visually hidden shape word in its row (.amb-vh), never drawn */
   const MARKS = "svg.psym:not(.glyph), .salt-coin, .amb-thumb--mark";
   const nameless = (d) => [...d.querySelectorAll(MARKS)].filter((s) => {
     const host = s.closest("[aria-label]"), nx = s.nextElementSibling, tile = s.closest(".mtile, .mstack, .amb-row, .amb-mini"), tsr = tile && tile.querySelector(".sr, .amb-vh");
-    return !((host && SHAPES.some((x) => host.getAttribute("aria-label").startsWith(x)))
+    const held = s.closest(HOLDS), name = held && held.querySelector("[data-named]");
+    return !((name && SHAPES.some((x) => t(name).startsWith(x)))
+      || (host && SHAPES.some((x) => host.getAttribute("aria-label").startsWith(x)))
       || (nx && nx.classList.contains("sr") && SHAPES.includes(t(nx))) || (tsr && SHAPES.some((x) => t(tsr).startsWith(x))));
   });
   const seen = { marks: 0 };
@@ -207,8 +223,8 @@ export async function run({ ok }) {
     const sentText = t(L.d.getElementById("osheet"));
     ok(sentText.startsWith("Order placed") && sentText.includes("We confirm it there, and you pay once it is confirmed.") && !FAMILY.test(sentText),
       "Place answers Order placed, and that we confirm it there: " + JSON.stringify(sentText.slice(0, 120)));
-    ok(marks(L.d).length === 0 && marks(S.d).length === 0 && shapesDrawn(L.d.body).length === 0 && shapesDrawn(S.d.body).length === 0,
-      "and no screen of either page draws a shape word, nor leaves a mark without its name (see 7)");
+    ok(marks(L.d).length === 0 && marks(S.d).length === 0 && stray(L.d.body).length === 0 && stray(S.d.body).length === 0,
+      "and no screen of either page draws a shape word but as a thing's name, nor leaves a mark without its name (see 7): " + JSON.stringify([stray(L.d.body), stray(S.d.body)]));
 
     /* ---- 4: the banner of each move, off the real wake and the service worker's own builder */
     const shown = [], handlers = {};
@@ -255,20 +271,27 @@ export async function run({ ok }) {
     ok(panes[0].aria === "Cube, Selling fast" && panes[0].by === "More by 20 Oct" && panes[1].aria === "Droplet, Pre-order" && panes[1].by === "Order now, handed over when the next lot lands" && panes[2].aria === "Lozenge, Available" && panes[2].by === "" && !/Expected by/.test(priceText),
       "yellow with a day reads More by 20 Oct, red with none reads its pre-order line (17 Dec 2026), green with one reads nothing under the mark, and it never reads Expected by: " + JSON.stringify(panes));
 
-    /* ---- 7: a mark stands alone: no shape word is drawn, and the reader is still told the shape */
+    /* ---- 7: a shape word is drawn only as a thing's name, and the reader is told it once */
     const nameP = marks(S.d), nameL = marks(L.d);
     /* a heading is its mark thumb and its light's chip, the light being words of the light and no shape word */
     const headText = (h) => { const c = h.cloneNode(true); c.querySelectorAll(".amb-chip, .amb-thumb--element").forEach((x) => x.remove()); return drawnText(c).trim(); };   /* an element's lines are its mark */
     const heads = [...S.d.querySelectorAll("#pPrices h2.pmark")].map((h) => [(h.getAttribute("aria-label") || "").split(",")[0], headText(h)]);
-    ok(seen.marks >= 25 && shapesDrawn(S.d.body).length === 0 && shapesDrawn(L.d.body).length === 0 && nameP.length === 0 && nameL.length === 0
-      && heads.length === 4 && heads.every(([a, b]) => b === "" && SAID(a)) && heads.some(([a]) => !SHAPES.includes(a)),
-      "no shape word is drawn across Prices, Home, Your orders, each order's screen and the order sheet, every mark is still named by its shape for the reader, and a heading is its mark alone, a variant told after its shape and drawn as its element (19 Dec 2026): " + JSON.stringify({ marks: seen.marks, drawn: shapesDrawn(S.d.body).concat(shapesDrawn(L.d.body)), nameless: nameP.length + nameL.length, heads }));
+    /* the things named on Home, Prices and Your orders: the check is of nothing if a screen loses its names */
+    const named = ["pHome", "pPrices", "pOrder"].map((id) => S.d.getElementById(id).querySelectorAll("[data-named]").length);
+    const faults = [stray(S.d.body).concat(stray(L.d.body)), misnamed(S.d).concat(misnamed(L.d)), twice(S.d).concat(twice(L.d)), nameP.length + nameL.length];
+    ok(named.every((n, i) => n >= [11, 4, 10][i]) && seen.marks >= 22 && JSON.stringify(faults) === "[[],[],[],0]"
+      && heads.length === 4 && heads.every(([a, b]) => SHAPES.includes(b) && SAID(a) && (a === b || a.startsWith(b + " "))) && heads.some(([a, b]) => a !== b),
+      "across Prices, Home, Your orders, each order's screen and the order sheet a shape word is drawn only as a thing's name, told to a reader once, every mark is named, and a heading is its mark and its shape, a variant's name told after it and never drawn (27 Dec 2026): " + JSON.stringify({ named, marks: seen.marks, faults, heads }));
     const checkL = await open({ orders: [] });
     tab(checkL, "order"); await until(() => checkL.d.getElementById("oNew"));
     /* plan version 8: the sheet lists the lines Order made, each its mark and its size; the form holds the line of one tap, the check one a book of the basket */
     await startAt(checkL.d);
     const legsAll = [...checkL.d.querySelectorAll("#osheet [data-sheet-lines] .amb-row")].filter((f) => f.querySelector(".amb-thumb--mark, .amb-thumb--element"));
-    const legs = legsAll.map((f) => [t(f.querySelector(".amb-vh")), drawnText(f.querySelector(".amb-row__title")).trim()]);
+    /* a line's title: what a reader is told, what is drawn, and whether a second hidden shape word stands beside it */
+    const line = (f) => { const ti = f.querySelector(".amb-row__title"); return [t(ti), ti.querySelector("[data-named]") ? shown1(ti).trim() : "", !!f.querySelector(".amb-row__text > .amb-vh")]; };
+    const TITLE = new RegExp("^(" + SHAPES.join("|") + "), \\d+(\\.\\d+)? units?$");
+    const lineOk = ([said, drawn, extra]) => !extra && TITLE.test(drawn) && (said === drawn || VARS.some((v) => said === drawn.replace(",", " " + v + ",")));
+    const legs = legsAll.map(line);
     checkL.d.querySelector('#osheet [data-k="close"]').click();
     /* plan version 9: the size started is the basket's line; it is taken out before the basket is built */
     for (const x of [...checkL.d.querySelectorAll("#pPrices [data-bkout]")]) x.click();
@@ -277,10 +300,10 @@ export async function run({ ok }) {
       await basketAdd(checkL, sh, pn.querySelector(".szrow").getAttribute("data-q"));
     }
     await toSheet(checkL);
-    const lines = [...checkL.d.querySelectorAll("#osheet .amb-list .amb-row")].map((x) => [t(x.querySelector(".amb-vh")), drawnText(x.querySelector(".amb-row__title")).trim()]);
-    ok(legs.length === 1 && legs.every(([said, drawn]) => SAID(said) && VARSIZE.test(drawn)) && lines.length >= 4 && lines.every(([said, drawn]) => SAID(said) && VARSIZE.test(drawn))
-      && marks(checkL.d).length === 0 && shapesDrawn(checkL.d.body).length === 0,
-      "the order sheet names each book by its shape for the reader only, in the line of the form and in each line of the check, drawn as the size beside the mark thumb, a variant told after its shape (19 Dec 2026): " + JSON.stringify({ legs, lines }));
+    const lines = [...checkL.d.querySelectorAll("#osheet .amb-list .amb-row")].map(line);
+    ok(legs.length === 1 && legs.every(lineOk) && lines.length >= 4 && lines.every(lineOk) && lines.some(([said, drawn]) => said !== drawn)
+      && marks(checkL.d).length === 0 && stray(checkL.d.body).length === 0 && twice(checkL.d).length === 0,
+      "the order sheet titles each line by its shape and size, in the line of the form and in each line of the check, told once, a variant's name told after the shape and never drawn (27 Dec 2026): " + JSON.stringify({ legs, lines }));
 
     /* 7b: a sheet of two books whose list moved at Place: each line that moved leads with its mark, named by its shape for the reader only */
     const list2 = (digest, oil10) => ({ at: new Date().toISOString(), digest, week: { monday: "2026-10-05", label: "5 to 11 Oct 2026" }, soon: [],
@@ -302,17 +325,17 @@ export async function run({ ok }) {
       && shapesDrawn(mv).length === 0 && marks(M.d).length === 0,
       "a line of the check whose price moved at Place leads with its mark, named by its shape for the reader and drawn with no shape word: " + JSON.stringify(mv && drawnText(mv)));
 
-    /* ---- 7b: a mark in a sentence the page words again (markHtml: the pay sheet's note, its lines) is read aloud as its shape and never drawn as one
-       (Home no longer calls markHtml, so the check drives the pay sheet, which does) */
+    /* ---- 7b: a mark in a sentence the page words again (markHtml: the pay sheet's note, its lines) stands before its name, written once and so read once
+       (his yes of 27 Dec 2026; Home no longer calls markHtml, so the check drives the pay sheet, which does) */
     const PY = await open({ orders: [R] }); tab(PY, "order");
     await until(() => PY.d.querySelector('#pOrder [data-row="' + R.id + '"]')); PY.d.querySelector('#pOrder [data-row="' + R.id + '"]').click();
     await until(() => PY.d.querySelector("#pOrder .amb-foot button")); PY.d.querySelector("#pOrder .amb-foot button").click();
-    /* a variant's mark (rice's, here) carries its word and number drawn about it, hidden from a reader, and its reader's words say the shape first, then the
-       variant (Capsule Black 200): each mark's reader words are the next .sr, past a subscript */
-    const readOf = (m) => { let n = m.nextElementSibling; while (n && n.matches("sub.pvs")) n = n.nextElementSibling; return n && n.matches(".sr") ? n : null; };
-    const pmk = [...PY.d.querySelectorAll("#paySheet .psym")], srs = pmk.map(readOf).filter(Boolean), drawn = [...PY.d.querySelectorAll("#paySheet .pshape")];
-    ok(srs.length > 0 && srs.length === pmk.length && drawn.length === 0 && srs.every((x) => SHAPES.includes(t(x).split(" ")[0].replace(/,$/, ""))),
-      "a mark in a sentence on the pay sheet is the drawing and its shape word read aloud, and no shape word is drawn beside it: " + JSON.stringify(srs.map((x) => t(x))));
+    /* a variant's mark (rice's, here) carries its word and number drawn about it, hidden from a reader, and its name says the shape, the variant after it
+       for a reader alone: each mark's name is the next [data-named], past a subscript */
+    const nameOf = (m) => { let n = m.nextElementSibling; while (n && n.matches("sub.pvs")) n = n.nextElementSibling; return n && n.matches("[data-named]") ? n : null; };
+    const pmk = [...PY.d.querySelectorAll("#paySheet .psym")], names = pmk.map(nameOf).filter(Boolean), doubled = names.filter((n) => [...n.parentElement.children].some((x) => x.matches(".sr, .pshape")));
+    ok(names.length > 0 && names.length === pmk.length && doubled.length === 0 && names.every((x) => SHAPES.includes(t(x).split(" ")[0])),
+      "a mark in a sentence on the pay sheet stands before its shape's name, written once with no second telling for a reader: " + JSON.stringify([names.map((x) => t(x)), pmk.length, doubled.length]));
     /* ---- 8: the tile's caption is the size alone */
     /* the list's rows are the system's Row (no tile); the size under the mark stands in the open order's band */
     await screen(A);

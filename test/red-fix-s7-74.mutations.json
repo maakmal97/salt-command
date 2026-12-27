@@ -6,10 +6,10 @@
   "replace": "0;"
  },
  {
-  "name": "a row's hidden book word is left out (the red fix)",
+  "name": "a row tells its shape a second time",
   "file": "stmt/page.js",
-  "find": "tx.appendChild(el('span','amb-vh',p.thumb.getAttribute('data-shape')));",
-  "replace": "0;"
+  "find": "if(shp&&!p.named&&!(p.title&&p.title.nodeType===1&&p.title.hasAttribute('data-named')))",
+  "replace": "if(shp&&!p.named)"
  },
  {
   "name": "the stepper's size in words loses its mark (the red fix)",
@@ -20,19 +20,43 @@
  {
   "name": "the check's line shows a size off by one (the moderator's three)",
   "file": "stmt/page.js",
-  "find": "title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed",
-  "replace": "title:bookUnits(l.product,l.q+1,l.unit), sub:one?'':l.placed"
+  "find": "title:bookTitle(l.product,l.q,l.unit), sub:one?'':l.placed",
+  "replace": "title:bookTitle(l.product,l.q+1,l.unit), sub:one?'':l.placed"
  },
  {
   "name": "the check's line has no mark (the moderator's three)",
   "file": "stmt/page.js",
-  "find": "thumb:markThumb(l.product,'md'), title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed",
-  "replace": "title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed"
+  "find": "thumb:markThumb(l.product,'md'), title:bookTitle(l.product,l.q,l.unit), sub:one?'':l.placed",
+  "replace": "title:bookTitle(l.product,l.q,l.unit), sub:one?'':l.placed"
  },
  {
   "name": "the check names no place (the moderator's three)",
   "file": "stmt/page.js",
   "find": "tw('sh.deliveredTo',{p:c.place}):tw('sh.youCollect'));\n    if(c.mode==='deliver'&&(c.pin",
   "replace": "tw('sh.deliveredTo',{p:''}):tw('sh.youCollect'));\n    if(c.mode==='deliver'&&(c.pin"
+ },
+ {
+  "name": "Order again opens nothing",
+  "file": "stmt/page.js",
+  "find": "pb.addEventListener('click',function(){ againOpen(a,pb); });",
+  "replace": "0;"
+ },
+ {
+  "name": "the row's words open the check too",
+  "file": "stmt/page.js",
+  "find": "tr.appendChild(pb); r.appendChild(tr); rows.push(r);",
+  "replace": "r.addEventListener('click',function(){ againOpen(a,pb); }); tr.appendChild(pb); r.appendChild(tr); rows.push(r);"
+ },
+ {
+  "name": "Something else is not drawn",
+  "file": "stmt/page.js",
+  "find": "oi.appendChild(hGo(ob)); rows.push(oi);",
+  "replace": "oi.appendChild(hGo(ob));"
+ },
+ {
+  "name": "Home offers the oldest, not the last",
+  "file": "stmt/page.js",
+  "find": "return String(b.at).localeCompare(String(a.at)); }).forEach(function(o){\n      if(!oAgainOk(o)) return;",
+  "replace": "return String(a.at).localeCompare(String(b.at)); }).forEach(function(o){\n      if(!oAgainOk(o)) return;"
  }
 ]

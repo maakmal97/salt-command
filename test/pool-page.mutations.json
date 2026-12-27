@@ -1,0 +1,5 @@
+[
+ {"name":"no group orders on Home","file":"stmt/page.js","find":"hPool:homePool, ","replace":"hPool:function(){ return el('div'); }, "},
+ {"name":"the group orders stand above Availability","file":"stmt/page.js","find":"var HMORE=['hComing','hRate','hSupply','hPool','hReward','hYear'];","replace":"var HMORE=['hComing','hRate','hPool','hSupply','hReward','hYear'];"},
+ {"name":"the group orders stand after the reward","file":"stmt/page.js","find":"var HMORE=['hComing','hRate','hSupply','hPool','hReward','hYear'];","replace":"var HMORE=['hComing','hRate','hSupply','hReward','hPool','hYear'];"}
+]

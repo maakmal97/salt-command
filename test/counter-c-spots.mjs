@@ -11,7 +11,7 @@
  *   3  a name under two letters or an address under five is refused at Use this spot, saying which
  *   4  a spot added is picked, kept under this account's key as name and address, and Review goes; its name is the order's place
  *   5  one kept spot is picked on opening and reaches the check as Address, Shared, sealed; 5b two open with none picked;
- *      5c To your last place picks the one kept under that name
+ *      5c Home's Order again on a delivery (its row reads As last time, to the place) picks the one kept under that name (27 Dec 2026)
  *   6  a pasted map link takes the address's place: the field gives way to the line and Remove, and the spot keeps the point alone
  *   7  each spot's Edit is named for it and is 44px, as is Remove
  *   8  at three kept, Add a spot gives way to the line; Remove drops one with no confirm
@@ -21,7 +21,7 @@
  *   12 a new spot's name comes filled as Home
  *   13 a link no reader takes is kept whole as the address, over 200 characters, and they are told we will open it
  *   14 a placed collection changed to a delivery says how to give its exact spot, since a change carries none */
-import { open, ord, ago, txt, startAt } from "./counter-b-kit.mjs";
+import { open, ord, done, ago, txt, startAt } from "./counter-b-kit.mjs";
 import { EN } from "../stmt/words.js";
 
 const KEY = "salt-spots:abcd-efgh";
@@ -89,14 +89,17 @@ export async function run({ ok, pageWork }) {
     await close(A); A.w.localStorage.setItem(KEY, kept1);
     /* ---- 5c ---- */
     {
-      const C = await page({ orders: [ord("s1", "done", ago(300), { mode: "deliver", place: "Home" })] });
+      const C = await page({ orders: [done("s1", ago(300), { mode: "deliver", place: "Home" })] });
       C.w.localStorage.setItem(KEY, JSON.stringify([{ id: "a1", label: "Shop", addr: "3 Jalan Veloria" }, { id: "a2", label: "Home", addr: "9 Lorong Orlen" }]));
-      const tile = C.d.querySelector('[data-start="deliver"]');
-      const said = tile ? txt(tile) : "";
-      if (tile) { tile.click(); await C.settle(); await startAt(C.d); await C.settle(); }
+      const pill = C.d.querySelector("#hAgain [data-hagain]");
+      const said = pill ? txt(pill.closest(".amb-row")) : "";
+      if (pill) { pill.click(); await C.settle(); }
+      /* with nothing left to ask it opens on the check: Change shows the spot it picked */
+      const back = C.d.querySelector('#osheet [data-k="back"]');
+      if (back && !C.d.querySelector("#osheet .ospot")) { back.click(); await C.settle(); }
       const fromHome = list(C);
-      ok(/To your last place/.test(said) && JSON.stringify(fromHome.map((x) => [x.label, x.on])) === JSON.stringify([["Shop", false], ["Home", true]]),
-        "To your last place picks the spot kept under that name: " + JSON.stringify([said, fromHome]));
+      ok(/As last time, to Home/.test(said) && JSON.stringify(fromHome.map((x) => [x.label, x.on])) === JSON.stringify([["Shop", false], ["Home", true]]),
+        "Order again to their last place picks the spot kept under that name: " + JSON.stringify([said, fromHome]));
       await close(C);
     }
     /* ---- 6 ---- */

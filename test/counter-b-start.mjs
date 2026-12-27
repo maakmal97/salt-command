@@ -1,60 +1,66 @@
-/* test/counter-b-start.mjs: COLLECT AND DELIVER ON HOME (re-aimed by plan version 8).
+/* test/counter-b-start.mjs: SOMETHING ELSE ON HOME (re-aimed 27 Dec 2026, when Home's two tiles, I will collect and Deliver to me, gave way to one
+ * row under the last order; before that by plan version 8, which took the sheet off the tiles).
  *
- * Two tiles in Home's first column, I will collect and Deliver to me, each landing on Order with that way chosen (said by the way's line, and
- * pressed when Change opens the sheet); at five open orders Order says the limit and opens no sheet. None under the overdue gate or with nothing
- * priced, and the part greyed and inert when the account is locked. Every assertion observes the signed-in page in jsdom (test/counter-b-kit.mjs);
- * each was proved red by its own mutation (test/counter-b-start.mutations.json, tools/section.mjs).
- *   1  Deliver lands on Order with Delivering to the last place said though the last order was collected, Change pressing Deliver; Collect says Collecting
- *   2  the Deliver tile says the last place is used, or that one is named, off the same read as the sheet
- *   3  at five open orders a tile lands on Order, which says the limit, and opens no sheet
- *   4  none under the overdue gate or with nothing priced; greyed and inert when locked
- * Plan version 8 took the sheet off the tile: it opened the form at a size nobody had chosen. */
-import { open, ord, done, txt, ago, LIST } from "./counter-b-kit.mjs";
+ * Under Home's last order stands a row, Something else, which opens Shop with nothing chosen for them: no way, nothing in the basket, no sheet. At five
+ * open orders Shop says the limit. It is not drawn under the overdue gate or with nothing priced, and its part is greyed and inert when the account is
+ * locked. That an order is confirmed today is said once: under the row while the Counter is open, else by the line under the greeting, which alone says
+ * that it is closed. Every assertion observes the signed-in page in jsdom (test/counter-b-kit.mjs); each was proved red by its own mutation
+ * (test/counter-b-start.mutations.json, tools/section.mjs).
+ *   1  Something else lands on Shop, with no way chosen, nothing in the basket and no sheet, and the two old tiles are gone
+ *   2  the confirm-today sentence is on Home once: open, closed, held and new account
+ *   3  at five open orders it lands on Shop, which says the limit, and opens no sheet
+ *   4  none under the overdue gate or with nothing priced; greyed and inert when locked */
+import { open, ord, done, txt, ago, LIST, until } from "./counter-b-kit.mjs";
 
 export async function run({ ok, pageWork }) {
   const pages = [];
   const page = async (o) => { const p = await open(Object.assign({ pageWork }, o)); pages.push(p); return p; };
-  const tile = (p, k) => p.d.querySelector('#hStart [data-start="' + k + '"]');
-  const pressed = (p) => { const b = p.d.querySelector('#osheet [data-k^="mode:"][aria-pressed="true"]'); return b ? b.getAttribute("data-k") : null; };
+  const other = (p) => p.d.querySelector('#hAgain button[data-start="other"]');
+  const onShop = (p) => !p.d.getElementById("pPrices").hidden && !p.d.getElementById("osheet");
+  const OPEN = "Order now and we confirm it today.", SHUT = "You can still order; we confirm it when we open.";
+  const hours = (isOpen) => ({ ok: true, open: isOpen, source: "schedule", nextChange: null, nextOpen: null, config: { schedule: null, manual: null } });
+  const times = (p, s) => p.d.getElementById("pHome").textContent.split(s).length - 1;
   try {
     /* ---- 1 ---- */
-    const A = await page({ orders: [done("o1", ago(300), { mode: "deliver", place: "Veloria" }), done("o2", ago(100))] });
-    const onOrder = (p) => !p.d.getElementById("pPrices").hidden && !p.d.getElementById("osheet");
-    const wayLine = (p) => txt(p.d.querySelector("#pWay .pway__t"));
-    tile(A, "deliver").click(); await A.settle();
-    const l1 = wayLine(A), on1 = onOrder(A);
-    A.d.getElementById("pWayGo").click(); await A.settle();
-    const p1 = pressed(A), where = A.d.getElementById("oWhere");
-    const waiting = !!A.d.getElementById("spAdd") && !A.d.getElementById("oGo") && !!A.d.getElementById("oDone");
-    A.d.querySelector('#osheet [data-k="close"]').click(); await A.settle();
-    tile(A, "collect").click(); await A.settle();
-    const l0 = wayLine(A), on0 = onOrder(A);
-    A.d.getElementById("pWayGo").click(); await A.settle();
-    const p0 = pressed(A);
-    ok(on1 && on0 && l1 === "Delivering" && l0 === "Collecting" && p1 === "mode:1" && !where && waiting && p0 === "mode:0" && txt(A.d.querySelector("#hStart .amb-section")) === "New order",
-      "Deliver to me lands on Order saying Delivering, and Change opens the sheet with Deliver pressed, no spot picked and no line to review (the last place is no longer filled: Counter Batch C, his answer 4 of 20 Oct 2026); I will collect says Collecting and presses Collect: " + JSON.stringify([on1, on0, l1, l0, p1, p0]));
+    const A = await page({ orders: [done("o1", ago(300), { mode: "deliver", place: "Veloria" }), done("o2", ago(100))], hours: hours(true) });
+    await until(() => times(A, OPEN) > 0);
+    const title = txt(other(A) && other(A).querySelector(".amb-row__title"));
+    const gone = !A.d.getElementById("hStart") && !A.d.querySelector('#pHome [data-start="collect"], #pHome [data-start="deliver"]') && !/I will collect|Deliver to me/.test(A.d.getElementById("pHome").textContent);
+    other(A).click(); await A.settle();
+    const way = A.d.getElementById("pWay"), go = A.d.getElementById("bkGo");
+    ok(title === "Something else" && gone && onShop(A) && !!way && way.hidden && !A.d.querySelector("#pPrices [data-bkout]") && (!go || go.hidden || go.disabled),
+      "Something else lands on Shop with no way chosen, nothing in the basket and no sheet, and the two tiles that chose a way are gone: " + JSON.stringify([title, gone, onShop(A), way && way.hidden, go && go.hidden]));
 
     /* ---- 2 ---- */
-    const N = await page({ orders: [done("o1", ago(100))] });
-    const say = (p, k) => [".amb-setting__name", ".amb-setting__value"].map((s) => txt(tile(p, k).querySelector(s))).join(" / ");
-    ok(say(A, "deliver") === "Deliver to me / To your last place" && say(N, "deliver") === "Deliver to me / To a place you name" && say(N, "collect") === "I will collect / Point told at Ready",
-      "the Deliver tile says the last place is used, or that one is named: " + JSON.stringify([say(A, "deliver"), say(N, "deliver")]));
+    const C = await page({ orders: [done("o1", ago(100))], hours: hours(false) });
+    const H = await page({ orders: [done("o1", ago(300))], late: 1, hours: hours(true) });
+    const N = await page({ orders: [], newAccount: true, hours: hours(true) });
+    const M = await page({ orders: [], newAccount: true, hours: hours(false) });
+    await until(() => times(C, SHUT) > 0 && /^Open/.test(txt(H.d.getElementById("cKick"))) && times(N, OPEN) > 0 && times(M, SHUT) > 0);
+    const under = (p) => txt(other(p) && other(p).querySelector(".amb-row__sub"));
+    const note = (p) => (p.d.getElementById("todayNote").hidden ? "" : txt(p.d.getElementById("todayLine")));
+    const said = (p) => [times(p, OPEN), times(p, SHUT), under(p), note(p), !!other(p)];
+    const got = { open: said(A), closed: said(C), held: said(H), newOpen: said(N), newClosed: said(M) };
+    ok(JSON.stringify(got) === JSON.stringify({ open: [1, 0, OPEN, "", true], closed: [0, 1, "", SHUT, true], held: [0, 0, "", "", false],
+      newOpen: [1, 0, "", OPEN, false], newClosed: [0, 1, "", SHUT, false] }),
+      "that an order is confirmed today is said once: under Something else while the Counter is open, by the line under the greeting where that row is not drawn for a new account, never to an account that can only pay, and closed always there: " + JSON.stringify(got));
 
     /* ---- 3 ---- */
     const five = [1, 2, 3, 4, 5].map((i) => ord("o" + i, "placed", ago(i)));
     const L = await page({ orders: five });
-    tile(L, "deliver").click(); await L.settle();
+    other(L).click(); await L.settle();
     const lim = L.d.getElementById("bkLim");
-    ok(!!lim && !lim.hidden && /^Five open orders is the most/.test(txt(lim)) && onOrder(L) && !L.d.querySelector('#osheet [data-k^="mode:"]'),
-      "at five open orders a tile lands on Order, which says the limit, and opens no form: " + txt(lim));
+    ok(!!lim && !lim.hidden && /^Five open orders is the most/.test(txt(lim)) && onShop(L) && !L.d.querySelector('#osheet [data-k^="mode:"]'),
+      "at five open orders Something else lands on Shop, which says the limit, and opens no form: " + txt(lim));
 
     /* ---- 4 ---- */
-    const G = await page({ orders: [done("o1", ago(300))], late: 1 });
-    const E = await page({ orders: [], list: Object.assign(LIST(), { products: [] }) });
+    const E = await page({ orders: [done("o1", ago(300))], list: Object.assign(LIST(), { products: [] }) });
     const K = await page({ orders: [done("o1", ago(300))], late: 5 });
-    const k = K.d.getElementById("hStart");
-    ok(!G.d.querySelector("#hStart button") && !E.d.querySelector("#hStart button") && !!tile(N, "collect") && !!k && k.classList.contains("lockd") && k.hasAttribute("inert"),
-      "no tiles under the overdue gate or with nothing priced, and the part greyed and inert on a locked account: " + JSON.stringify([!!G.d.querySelector("#hStart button"), !!E.d.querySelector("#hStart button"), k && k.className]));
+    const k = K.d.getElementById("hAgain"), rows = (p) => p.d.querySelectorAll("#hAgain .amb-row, #hAgain [data-start]").length;
+    ok(rows(H) === 0 && rows(E) === 0 && !!H.d.getElementById("payHead") && !!E.d.getElementById("hNeeds") && !!other(C) && !other(N)
+      && !!k && k.classList.contains("lockd") && k.hasAttribute("inert") && rows(K) === 0,
+      "no Something else under the overdue gate or with nothing priced, none for a new account, and the part greyed and inert on a locked one: "
+      + JSON.stringify([rows(H), rows(E), !!other(N), k && k.className]));
   } catch (e) { ok(false, "counter-b-start stopped on an error: " + (e && e.stack)); }
   finally { pages.forEach((p) => p.close()); }
 }
