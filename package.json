@@ -13,7 +13,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy && wrangler deploy -c wrangler.stmt.jsonc",
+    "deploy": "npm run build && node tools/gate.mjs && wrangler deploy && wrangler deploy -c wrangler.stmt.jsonc",
     "drain": "node tools/drain.mjs",
     "icons": "node tools/app-icons.mjs",
     "test": "node tools/suite-split.mjs",

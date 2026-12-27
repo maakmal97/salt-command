@@ -32,10 +32,9 @@ import { createServer } from "node:http";
 import { readFileSync, mkdirSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { resolve, dirname, join, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { homedir } from "node:os";
 import { execSync } from "node:child_process";
 import { gzipSync, brotliCompressSync } from "node:zlib";
-import { loadChromium, MIME } from "./pw-rig.mjs";
+import { loadChromium, MIME, PW_ROOT } from "./pw-rig.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -43,7 +42,6 @@ const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : arg
 const LABEL = opt("label", "base"), RUNS = +opt("runs", 3);
 const ONLY = String(opt("only", "desk,counter,qr")).split(",");
 const QR = resolve(opt("qr", process.env.QR_REPO || resolve(REPO, "..", "qr-command")));
-const PW_ROOT = process.env.SALT_PW || join(homedir(), "Claude", "Code", "salt-ds", ".ds-sync", "node_modules");
 const die = (m) => { console.error("perf-baseline: " + m); process.exit(2); };
 const med = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 const medObj = (list) => { const o = {}; for (const k of Object.keys(list[0])) o[k] = typeof list[0][k] === "number" ? med(list.map((x) => x[k])) : list[0][k]; return o; };
@@ -78,7 +76,7 @@ if (args[0] === "--merge") {
   console.log("wrote " + outFile);
   process.exit(0);
 }
-let chromium; try { chromium = loadChromium(PW_ROOT); } catch { die("no playwright under " + PW_ROOT); }
+let chromium; try { chromium = loadChromium(PW_ROOT); } catch (e) { die(e.message); }
 
 const ALL_PROFILES = {
   laptop: { w: 1440, h: 900, cpu: 1, net: null, touch: false, mobile: false },

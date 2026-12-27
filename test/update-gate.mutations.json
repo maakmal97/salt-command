@@ -1,4 +1,5 @@
 [
  {"name":"Update deploys with no gate","file":"tools/update.mjs","find":"else if (sh(\"node\", [\"tools/gate.mjs\"]).code !== 0) { fail(\"the gate failed: nothing deploys\"); process.exit(1); }\n","replace":"\n"},
- {"name":"a failed gate does not stop Update","file":"tools/update.mjs","find":"{ fail(\"the gate failed: nothing deploys\"); process.exit(1); }","replace":"{ fail(\"the gate failed: nothing deploys\"); }"}
+ {"name":"a failed gate does not stop Update","file":"tools/update.mjs","find":"{ fail(\"the gate failed: nothing deploys\"); process.exit(1); }","replace":"{ fail(\"the gate failed: nothing deploys\"); }"},
+ {"name":"npm run deploy ships with no gate","file":"package.json","find":"npm run build && node tools/gate.mjs && wrangler deploy","replace":"npm run build && wrangler deploy"}
 ]

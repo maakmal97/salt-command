@@ -1,6 +1,6 @@
 # Tool traps in this repo
 
-One line each: the job or symptom, what works, what fails, the date. `grep -n -i "<tool>" docs/TRAPS.md` before a tool's first use here. Instrument traps (assertions, mutations, jsdom) are in `docs/WORKING.md` section 3; machine-wide traps are in the root `TOOLING.md`.
+One line each: the job or symptom, what works, what fails, the date. `grep -n -i "<tool>" docs/TRAPS.md` before a tool's first use here. Instrument traps (assertions, mutations, jsdom) are in `docs/WORKING.md` section 3; machine-wide traps were in the root `TOOLING.md`, the owner's own file, which is not in this repository: a rule a tool here leans on is written below.
 
 ## Suite and mutations
 
@@ -60,6 +60,7 @@ One line each: the job or symptom, what works, what fails, the date. `grep -n -i
 
 ## Wrangler and deploy
 
+- One Cloudflare timeout, or one failed `wrangler` or API read, is "run it again": try the same read once more before saying it failed, and say it failed if the second does too; never read a failed read as nothing (`tools/standing.mjs` `runTool`; from the owner's `TOOLING.md`, written here 27 Dec 2026).
 - Workers Logs (and `wrangler tail`) print every request header but those whose NAME is cookie or set-cookie or holds auth, jwt, key, secret or token: a secret under any other name stands in clear, `Sec-WebSocket-Protocol` too. When reading the logs, print names and timings, never a header's value (27 Dec 2026).
 - `pull-vault.mjs` or `seed-vault.mjs` answering `Unexpected token '<', "<!DOCTYPE "...`: the Desk's Access gate served its login page because `SALT_ACCESS_JWT` was unset, and under pair authority the tools also need `SALT_WRITE_KEY`; `cloudflared` is at `C:\Program Files (x86)\cloudflared\cloudflared.exe` (not on an open terminal's PATH until restarted); set the token with `access token -app=...`, never `access login` (it prints it), read the write key with `Read-Host -MaskInput`, run from the repo folder or Node looks for `tools\` under the current folder (11 and 13 Oct 2026).
 - `update.mjs` redeploys an unchanged build when the checkout has no `.deployed.json` (the laptop cannot read live `/rev`, Access answers 302, so `deployVerdict` calls it undeployed and `wrangler deploy` can time out and print UPDATE INCOMPLETE after the push succeeded): check the last Cloud commit run's "The phone is serving it" line, and if it names the `public/rev.json` id no deploy is owed (07 Oct 2026).

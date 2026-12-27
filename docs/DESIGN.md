@@ -95,7 +95,7 @@ statements site's sealed pages, through `tools/stmt-style.mjs`. Ambient is carri
 `tools/ambientsync.mjs` (`--pull` from a clean, pushed ambient-ds main; `--check` against `tools/ambient.lock.json`, in
 the gate and CI: pull, then `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync` and `node
 tools/designsync.mjs --sync`); a part Ambient lacks is added there, never drawn here. **A design change he gives goes
-to Ambient, unasked**, then reaches every Salt surface and QR Command in the same piece of work. **THE PARTS ARE USED,
+to Ambient, unasked**, then reaches every Salt surface and Money QR (`qr-command`) in the same piece of work. **THE PARTS ARE USED,
 NOT RESTATED**: markup carries Ambient's class beside the surface's own hook, and no layer restates what a part draws.
 A colour is an Ambient token, never a literal; chart series and the map read Ambient's tokens (`tcol`), and product
 hues are `PRODUCTS.accent` in `ledger/book.json`. Every text colour holds 4.5:1, measured in ambient-ds
