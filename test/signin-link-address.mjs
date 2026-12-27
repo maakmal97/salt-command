@@ -36,7 +36,7 @@ export async function run({ ok }) {
       Object.defineProperty(win, "crypto", { value: webcrypto, configurable: true }); win.scrollTo = () => {}; win.HTMLElement.prototype.scrollIntoView = () => {};
       win.fetch = async (path, init) => { const r = await ask(path, init); return { ok: r.ok, status: r.status, headers: r.headers, json: () => r.json(), text: () => r.text() }; };
     } });
-    const w = dom.window, $ = (id) => w.document.getElementById(id); wins.push(w);
+    const w = dom.window, none = { hidden: true, disabled: true, textContent: "", click() {} }, $ = (id) => w.document.getElementById(id) || none; wins.push(w);   /* a 404 has none of the page's parts: the check fails, and does not throw */
     return { w, $, seen, nav, status: page.status, at: () => w.location.pathname + w.location.search + w.location.hash };
   };
   const ready = (p) => until(() => !p.$("link").hidden && !p.$("linkGo").disabled), go = (p) => { p.$("linkGo").click(); return until(() => !p.$("tabs").hidden); };
