@@ -10,6 +10,7 @@
  * tools/engine.mjs's list, so the master's ENGINE block does not carry it. */
 import PRICING_ENGINE from "./pricing.mjs";
 import POSITION_ENGINE from "./position.mjs";
+import { twin } from "./wasm.mjs";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
@@ -83,7 +84,7 @@ export function bandFor(book, product, qty, code) {
 /* WHAT A PRICE THE APP ITSELF QUOTED, OR A SALE ALREADY MADE AND PUT RIGHT, IS HELD TO: the figure heldFor answers with, except where the
    Floor stands on the unsold lots, whose cost no price reads: there it is the Floor without them (`priced`). A figure he types today is asked under
    the Floor itself. */
-export const quotedFloor = (fl) => fl && !fl.held && isNum(fl.priced) ? fl.priced : fl ? fl.floor : null;
+export let quotedFloor = (fl) => fl && !fl.held && isNum(fl.priced) ? fl.priced : fl ? fl.floor : null;
 
 /* the least a customer's own card may be at a size, the lower of the Floor and the band's -100% post: on salt's
    three curves a deep discount sits under the Floor, while under about 5 units the low curve sits over it, and a partner's card is his own schedule, never under COGS. `code` is the account, whose tier's price is never over it (bandFor) */
@@ -106,7 +107,7 @@ export function leastFor(book, product, qty, code) {
    a partner is one the book or the snapshot names (partnerResale, the higher side). Before the day, with no day named, or where the price cannot be
    read, his -R keeps the Floor. */
 /* today in Kuala Lumpur off the engine's one clock (POSITION_ENGINE.now), the wall clock unless a test fixes it */
-export const klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);
+export let klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);
 export function heldFor(book, product, qty, code, day) {
   const fl = floorFor(book, product, qty);
   if (!fl || typeof code !== "string") return fl;
@@ -144,3 +145,10 @@ export function withPending(book, row) {
   state.OPEN = open;
   return Object.assign({}, book, { sales: (book.sales || []).concat([row]), state });
 }
+
+/* RUST (docs/plan-engine-rust.html, D7): every function above that this file exports goes through the switch, group C, from here on. */
+({
+  floorFor, bandFor, quotedFloor, leastFor, klToday, heldFor, partnerResale, withPending,
+} = twin("C", "held", {
+  floorFor, bandFor, quotedFloor, leastFor, klToday, heldFor, partnerResale, withPending,
+}));

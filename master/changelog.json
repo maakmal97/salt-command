@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1747",
+  "app": "v4.3.1",
+  "d": "27 Dec 2026",
+  "t": "THE ENGINE IN RUST WORKS OUT EVERY ORDER BESIDE THE JAVASCRIPT",
+  "n": [
+   "<b>The whole engine now stands twice.</b> The rules that price, that say what is owed, held and in stock, and that book an order were JavaScript alone. They are compiled from Rust as well, written from the same source by one tool, so the two cannot drift.",
+   "<b>Nothing changes on any screen.</b> The JavaScript still answers everything. On the server the Rust works out the same answer beside it, and the two are compared to the last figure and the last word.",
+   "<b>Seven real orders with no difference, and the Rust takes over.</b> Each order booked is counted. A difference would be named by the order's entry, never by what is in it, and the order is booked by the JavaScript as before.",
+   "<b>Checked.</b> The whole suite with both engines at once, every call compared; 23,000 calls in the server's own runtime; every new check proved red by breaking the line it guards."
+  ]
+ },
+ {
   "v": "v1746",
   "app": "v4.3.0",
   "d": "27 Dec 2026",

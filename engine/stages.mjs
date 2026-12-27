@@ -10,13 +10,14 @@
 import POSITION_ENGINE from "./position.mjs";
 import { withPending, heldFor, bandFor } from "./held.mjs";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk, heldWords } from "./oneoff.mjs";
+import { twin } from "./wasm.mjs";
 
 /* ---- WORDS AND FIGURES THE STAGES SHARE ------------------------------------------------------------------------------- */
-export const rm = (n) => (Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2));
-export const chargeOf = (b) => (b && typeof b.delivery === "number" && Number.isFinite(b.delivery) && b.delivery >= 0 ? +b.delivery.toFixed(2) : null);
+export let rm = (n) => (Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2));
+export let chargeOf = (b) => (b && typeof b.delivery === "number" && Number.isFinite(b.delivery) && b.delivery >= 0 ? +b.delivery.toFixed(2) : null);
 /* Step 2: THE PRICE HE SETS ON THIS ONE ORDER at its acknowledgement, the goods to 2 dp. Absent, the
    order's own total; present and not a figure above nothing, refused. The board, the tiers and the pricing state never move. */
-export const priceOf = (b) => {
+export let priceOf = (b) => {
   if (!b || b.total === undefined || b.total === null) return { price: null };
   const t = b.total;
   if (typeof t !== "number" || !Number.isFinite(t) || !(t > 0) || t > 1000000) return { error: "the price has to be a figure above nothing" };
@@ -243,13 +244,13 @@ export function amendEntry(order, code, figs, was, now, mode) {
    noughts, which is the sort of thing that only shows when the chain is driven end to end. */
 /* AND ovKey BUILDS IT, from the goods, the carriage and the product the row will carry, so the key
    and the row cannot part: `party|date|amount` on salt, as it always was, and `|product` after it on any other book. */
-export const orderKeyFor = (code, date, total, product, delivery) => POSITION_ENGINE.ovKey({ customer: code, date, total, delivery, product });
+export let orderKeyFor = (code, date, total, product, delivery) => POSITION_ENGINE.ovKey({ customer: code, date, total, delivery, product });
 /* the Kuala Lumpur day as the eight-hour shift the engine uses elsewhere, not toLocaleDateString's language
    and zone tables. Equal on every instant from 1982 to the year 9999 (Malaysia has kept UTC+8 since 01 Jan 1982 and has no summer time); an instant
    that is no date reads "Invalid Date", as toLocaleDateString's did. */
 /* the instant a stage is dated: the caller's own (a Date, or what new Date reads), else the engine's one clock */
 const atOf = (now) => (now instanceof Date ? now : new Date(now || POSITION_ENGINE.now()));
-export const klDate = (now) => {
+export let klDate = (now) => {
   const t = atOf(now).getTime();
   return isNaN(t) ? "Invalid Date" : new Date(t + 8 * 36e5).toISOString().slice(0, 10);
 };
@@ -260,9 +261,9 @@ export const klDate = (now) => {
  * not after today, at most ON_DAYS back, not before ON_SINCE (the reward and loyalty walks' start), and not before the book's
  * newest lot of it, so the Floor and the cost are the day's as they are today's. `newest` is that lot's day, or null. */
 export const ON_SINCE = "2026-10-21", ON_DAYS = 30;
-export const isDay = (v) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(v || "")) && !isNaN(Date.parse(v + "T00:00:00Z"))
+export let isDay = (v) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(v || "")) && !isNaN(Date.parse(v + "T00:00:00Z"))
   && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
-export const dayBack = (today, n) => { const d = new Date(today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+export let dayBack = (today, n) => { const d = new Date(today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
 export function onFault(on, today, newest, theirs) {
   if (!isDay(on)) return "the day of the sale is a date";
   if (on > today) return "the day of the sale cannot be after today";
@@ -275,7 +276,7 @@ export function onFault(on, today, newest, theirs) {
 }
 /* Fable's review: HIS DAY HOLDS ONLY ON THE DAY HE PLACED IT, where Handed over and paid now runs; an order left Placed and agreed later, or
    paid and handed over on a later day, is dated as that day, so nothing is recorded as done on a day it was not */
-export const onLive = (order, at) => !!order && isDay(order.on) && !!order.at && klDate(at) === klDate(new Date(order.at));
+export let onLive = (order, at) => !!order && isDay(order.on) && !!order.at && klDate(at) === klDate(new Date(order.at));
 /* ---- ONE SHEET, ONE TRIP (one delivery for a trip of several books) ----------------
  * The delivered lines of one sheet of theirs are one trip: the Desk names it from the sheet (the same id for every line, nothing stored on the order),
  * its one delivery rides the sheet's first line still standing (by id), and a line joins it only on the day its siblings' rows are dated, since a
@@ -285,11 +286,11 @@ export function tripOf(o) {
   const h = /^[0-9a-f]+$/i.test(o.sheet) ? BigInt("0x" + o.sheet) : [...o.sheet].reduce((n, c) => (n * 131n + BigInt(c.charCodeAt(0))) % (10n ** 18n), 0n);
   return "t" + String(h % (10n ** 16n)).padStart(16, "0");
 }
-export const tripLines = (o, orders) => (tripOf(o) ? [o].concat((orders || []).filter((x) => x && x.id !== o.id && x.u === o.u && x.sheet === o.sheet
+export let tripLines = (o, orders) => (tripOf(o) ? [o].concat((orders || []).filter((x) => x && x.id !== o.id && x.u === o.u && x.sheet === o.sheet
   && x.mode === "deliver" && !["cancelled", "declined"].includes(x.status))).sort((a, b) => POSITION_ENGINE.textOrder(String(a.id), String(b.id))) : [o]);
-export const tripCarrier = (o, orders) => tripLines(o, orders)[0];
+export let tripCarrier = (o, orders) => tripLines(o, orders)[0];
 /* the day an order's stages are dated: its own day of the sale, on the day he placed it, else the day of the stage */
-export const dayOf = (order, at) => (onLive(order, at) ? order.on : klDate(at));
+export let dayOf = (order, at) => (onLive(order, at) ? order.on : klDate(at));
 
 /* ---- ON BEHALF OF A FRIEND ----------------------------
  * An associate's own order and one placed for somebody else are no longer told apart by what they
@@ -301,19 +302,19 @@ export const dayOf = (order, at) => (onLive(order, at) ? order.on : klDate(at));
  * THE KEY NAMES THE ROW AS IT WILL STAND, so it is built on the BUCKET, because that is the party
  * the fold will write. Built on the associate's own code, every later amendment would miss its row.
  */
-export const bucketFor = (code) => POSITION_ENGINE.bookR2({}, "customer", code, null).customer;
-export const partyOnBook = (order, code) => (order && order.forFriend ? bucketFor(code) : code);
+export let bucketFor = (code) => POSITION_ENGINE.bookR2({}, "customer", code, null).customer;
+export let partyOnBook = (order, code) => (order && order.forFriend ? bucketFor(code) : code);
 /* THE KEY AN ORDER NAMES ITS ROW BY, for every stage it builds and every road here that looks the row up: its own
    ledgerKey, given the product's tail where it lacks one, so an order still holding the old shape never
    names a salt twin's row by the old shape */
-export const ledgerKeyOf = (order) => POSITION_ENGINE.ovRekey(order && order.ledgerKey, order && order.product) || null;
+export let ledgerKeyOf = (order) => POSITION_ENGINE.ovRekey(order && order.ledgerKey, order && order.product) || null;
 /* EVERY ORDER FOLLOWS ITS ROW BY RID. The one reader of an order's row: the row its
    `rid` names, while that row is live and of the order's own book, and its key the row's key AS IT STANDS, so a Correction that moved the key moves no
    order off its row; else, as before, the row its key names (`byKey`, rowIndex's). A rid naming a cancelled row falls back to the key, so a row he
    cancelled and booked again reads as it always did (Opus's M1: a rid moves only by a mark naming the old and the new). `idx` is { byKey, byRid }
    (Maps); `tally`, when given, is a Map of reader to the ids of the orders read by key that should have named their row by rid (accepted, not a
    test, not ended, their row on the book), which the seven days before version B count. ADDITIVE: an order with no rid reads exactly as before. */
-export const ridLive = (o, idx) => {
+export let ridLive = (o, idx) => {
   const r = o && typeof o.rid === "string" && o.rid && idx && idx.byRid ? idx.byRid.get(o.rid) : null;
   /* Fable's M1: and of the order's own account, its code or their bucket: a row moved to another party never takes this order's moves */
   return r && !r.cancelled && (r.product || "salt") === ((o && o.product) || "salt") && !!o.code && POSITION_ENGINE.ownerCode(r.customer) === o.code ? r : null;
@@ -329,7 +330,7 @@ export function rowFor(o, idx, tally, reader) {
   return { row, k, by: "key" };
 }
 /* the key an order's row is read by, for a reader that holds key-indexed figures (the open rows, money on its way): the rid's row's key when live, else its own */
-export const rowKeyFor = (o, idx) => rowFor(o, idx).k;
+export let rowKeyFor = (o, idx) => rowFor(o, idx).k;
 /* the one live row a tap reads for an order: its rid's, else the first live row its key names, as before */
 export function orderRow(book, o) {
   const sales = (book && book.sales) || [], byRid = new Map();
@@ -457,7 +458,7 @@ export function redateFrom(order, date) {
   return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date || "") && date > rowOn ? rowOn : "";
 }
 const redateWords = (was, date) => (was ? ", its first handover, so the row moves from " + was + " to " + date : "");
-export const keyAfter = (order, e) => (e.status === "Close" || e.redate ? closedKey(order, e.redate ? e.payload.fields.date : undefined) : ledgerKeyOf(order));
+export let keyAfter = (order, e) => (e.status === "Close" || e.redate ? closedKey(order, e.redate ? e.payload.fields.date : undefined) : ledgerKeyOf(order));
 
 /** S11 11.9: an order closed at what was handed over, as a Correction restating the row: its size and the
  *  goods' total at what went, what was handed over and when. The cost follows the size in the fold. */
@@ -483,7 +484,7 @@ export function closeEntry(order, code, now) {
    stage waits for its pending row, and the return leg finds the row by the name it will carry. */
 /* V4a: and the product the order carries, so a close keeps a row's tail. `date` is a day a stage restates in place of
    the key's own: Step 2's early handover redates the row, and its key moves here as a close's does. */
-export const closedKey = (order, date) => {
+export let closedKey = (order, date) => {
   const [party, was] = String(order.ledgerKey || "").split("|");
   return POSITION_ENGINE.ovKey({ customer: party, date: date || was, total: +(+order.total).toFixed(2), delivery: +order.delivery || 0, product: order.product });
 };
@@ -579,7 +580,7 @@ export function withCredit(entry, credit) {
 }
 /* what the row says the order paid, less the credit the order carries apart from `paid`: the return leg, a settled order's restatement
    and the tie-out read it, so the credit is never told to the order as a payment of theirs */
-export const rowPaidFor = (o, row) => +Math.max(0, POSITION_ENGINE.txPaid(row) - (+(o && o.credit) || 0)).toFixed(2);
+export let rowPaidFor = (o, row) => +Math.max(0, POSITION_ENGINE.txPaid(row) - (+(o && o.credit) || 0)).toFixed(2);
 /* never under the floor at this size: the one line no price he sets goes under (rule 5). A price is set only against the
    floor AT this size: none known, or only a carded size below it (an older snapshot), and no price can be set on it. `fl` is
    the drafter's floorFor answer, or its heldFor answer (a partner's own figure is held to his partner price at every size,
@@ -611,15 +612,15 @@ const NO_ROW = (r, imported) => imported ? ({ ok: false, status: 409, error: "an
    when the OPEN snapshot lists it. OPEN is derived (the Desk's open rows at the Book's derived revision): it lags a row the tap booked into the
    Book at once, and it never lists a row paid and handed over in full. Read alone, it would draft a stage against the book with its Accept row
    added a second time, and the drafter refuses the twin. A live sale under the key is the row; a cancelled one is not. */
-export const keyOnBook = (book, key) => {
+export let keyOnBook = (book, key) => {
   if (!key) return false;
   const open = (book && book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
   return !!open[key] || ((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key);
 };
 /* whether a stage's preview reads the order's early-handover redate: only while its row is not on the book under the stage's key (Fable's re-check:
    a redate already booked, read again, rebuilt the redated row beside itself and the drafter refused the twin) */
-export const redateWanted = (book, entry, o) => !keyOnBook(book, entry.payload.orderKey) && !!(o && o.queued && o.queued.redate);
-export const ackRowWanted = (book, entry, rd) =>
+export let redateWanted = (book, entry, o) => !keyOnBook(book, entry.payload.orderKey) && !!(o && o.queued && o.queued.redate);
+export let ackRowWanted = (book, entry, rd) =>
   rd && rd.status !== "rejected" ? !keyOnBook(book, JSON.parse(rd.entry).payload.orderKey) : !keyOnBook(book, entry.payload.orderKey);
 export function stageAgainst(book, entry, rd, ackRow, imported) {
   if (rd && rd.status !== "rejected") {
@@ -663,7 +664,7 @@ export function againEntry(rejected, o, at) {
   return entry;
 }
 /* A CLOSE OR REDATE HE REJECTS NEVER LANDS, so the row keeps the name it had: the key the order is given back, or null */
-export const keyGivenBack = (entry, o) => ((entry.status === "Close" || entry.redate) && entry.payload && entry.payload.orderKey ? POSITION_ENGINE.ovRekey(entry.payload.orderKey, o.product) : null);
+export let keyGivenBack = (entry, o) => ((entry.status === "Close" || entry.redate) && entry.payload && entry.payload.orderKey ? POSITION_ENGINE.ovRekey(entry.payload.orderKey, o.product) : null);
 
 /* ---- THE TAPS: what each queues, from the order and what the caller read ------------------------------------------------
    Each answers as stageTap's build does: { error, status } | { again: stage } | { entry, site, shown, ... }. None reads a store. */
@@ -920,7 +921,7 @@ export function settledFromRow(o, row) {
    clamps each mark to the Book's moment, so a compacted one is never held), plainly where it does not (a book from the mirror, the rule as before).
    A rejected draft the book still names (a void that has not run yet) holds too: the book carries figures nobody approved (Fable's review). Item 3B's
    gate asks the same question of an order's Accept and could take `onTheBook` against the tie-out's own book; it still reads committed_at. */
-export const heldOpen = (book, id) => !!book && Array.isArray(book.booked) && typeof id === "string" && book.booked.includes(id);
+export let heldOpen = (book, id) => !!book && Array.isArray(book.booked) && typeof id === "string" && book.booked.includes(id);
 const committedBy = (d, book) => {
   if (!d.committed_at) return false;
   const at = book && typeof book.at === "string" ? Date.parse(book.at) : NaN;
@@ -928,8 +929,8 @@ const committedBy = (d, book) => {
   const c = Date.parse(d.committed_at);
   return Number.isFinite(c) && c <= at;
 };
-export const onTheBook = (d, book) => !!d && d.status === "approved" && (committedBy(d, book) || heldOpen(book, d.id));
-export const amendHolds = (d, book) => !!d && (d.status === "pending" || (d.status === "rejected" && heldOpen(book, d.id)) || (d.status === "approved" && !onTheBook(d, book)));
+export let onTheBook = (d, book) => !!d && d.status === "approved" && (committedBy(d, book) || heldOpen(book, d.id));
+export let amendHolds = (d, book) => !!d && (d.status === "pending" || (d.status === "rejected" && heldOpen(book, d.id)) || (d.status === "approved" && !onTheBook(d, book)));
 /* only open in the Book's view (not folded): the row's key has moved in the view, and the order follows it at the next pass of the return leg */
 const openOnly = (d, book) => !!d && d.status === "approved" && !committedBy(d, book) && heldOpen(book, d.id);
 /** one Correction restating size, goods and delivery. ctx: { book, room, earlier: the order's
@@ -1238,3 +1239,20 @@ export function orderlessSales(book, orders, idx) {
   }
   return out;
 }
+
+/* RUST (docs/plan-engine-rust.html, D7): every function above that this file exports goes through the switch, group C, from here on. */
+({
+  rm, chargeOf, priceOf, lateHistory, r3For, rewardReading, loyalReading, rewardCrossOf, rwdOf, advanceOf, pastRoom, claimOrderFlight, claimRows,
+  amendEntry, orderKeyFor, klDate, isDay, dayBack, onFault, onLive, tripOf, tripLines, tripCarrier, dayOf, bucketFor, partyOnBook, ledgerKeyOf,
+  ridLive, rowFor, rowKeyFor, orderRow, keyClash, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, keyAfter, closeEntry, closedKey,
+  cancelEntry, stageAt, twinCandidates, siteTwins, acceptEntry, withCredit, rowPaidFor, floorRefusal, keyOnBook, redateWanted, ackRowWanted,
+  stageAgainst, jobEntry, againEntry, keyGivenBack, handoverTap, receivedTap, againRoomOrder, cashTap, handPaidTap, holdStale, rowOut, rowWay,
+  termsFromRow, settledFromRow, heldOpen, onTheBook, amendHolds, restateTap, lowerTap, importOf, importPlan, orderlessSales,
+} = twin("C", "stages", {
+  rm, chargeOf, priceOf, lateHistory, r3For, rewardReading, loyalReading, rewardCrossOf, rwdOf, advanceOf, pastRoom, claimOrderFlight, claimRows,
+  amendEntry, orderKeyFor, klDate, isDay, dayBack, onFault, onLive, tripOf, tripLines, tripCarrier, dayOf, bucketFor, partyOnBook, ledgerKeyOf,
+  ridLive, rowFor, rowKeyFor, orderRow, keyClash, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, keyAfter, closeEntry, closedKey,
+  cancelEntry, stageAt, twinCandidates, siteTwins, acceptEntry, withCredit, rowPaidFor, floorRefusal, keyOnBook, redateWanted, ackRowWanted,
+  stageAgainst, jobEntry, againEntry, keyGivenBack, handoverTap, receivedTap, againRoomOrder, cashTap, handPaidTap, holdStale, rowOut, rowWay,
+  termsFromRow, settledFromRow, heldOpen, onTheBook, amendHolds, restateTap, lowerTap, importOf, importPlan, orderlessSales,
+}, ["claimOrderFlight", "rowFor", "withCredit"]));

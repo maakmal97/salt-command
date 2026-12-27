@@ -87,6 +87,17 @@ Never store a real name, password, token, key or local user path in this file.
 | `stmt_road` | D1, one row | `cloud`, everyone, since 27 Dec 2026, 09:00 UTC, his yes | `tools/stmt-road.mjs`: `--shadow` serves nobody, `--go` waits for 7 moves of the Book compared with no difference, `--back` is at once, and a failed comparison goes back by itself |
 | `ORDER_HOME` | both wrangler files, the same word | `shadow` | `book` only on his typed go. Now the Counter's own store serves the orders and the Desk copies it nightly |
 
+## The Rust engine
+- Every module of `engine/` that prices, books or reads the book stands in Rust too (`engine-rs/`, R6 to R8, 27 Dec 2026), written from the JavaScript by
+  `tools/rustgen.mjs`. The JavaScript is still the source, and it answers. How it is made, crossed and proved: `docs/engine-port/engine-rs.md`.
+- **After any edit to `engine/*.mjs`**: `node tools/rustgen.mjs --sync`, `node tools/wasm.mjs --build`, `node tools/engine.mjs --sync`, `npm run build`. The gate
+  refuses a step left out.
+- The switch is `SALT_ENGINE` in `wrangler.jsonc`, `both` for all three groups: the Rust runs beside the JavaScript in the Desk's Worker and is compared. The
+  page and Salt Counter run the JavaScript alone.
+- His words of 27 Dec 2026: "No need for 7 days. 7 orders is enough", then "Yes to all" (read as the plan's open asks: `docs/plan-engine-rust.html`). So a
+  group moves to `wasm` once seven real orders have been booked at `both` with no difference. Count them in the Worker's log: one line a booking,
+  `engine both: entry <id>: N compared, D differ, X not compared`. No line that says `differs` may stand beside them.
+
 ## S0b backup
 - R2 `salt-d1-backup`: each night the D1 tables and the Book, each hour the Counter's orders, all sealed to `BACKUP_PUBLIC_JWK`. The key,
   `salt_backupkey.json`, is in the data home and opens with his passphrase; without it no copy opens. Mechanism, drill and check on the phone:

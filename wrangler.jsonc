@@ -109,9 +109,9 @@
 	"vars": {
 		// Maintenance guard (src/maintenance.js): an ISO UTC time here turns it on and it lifts itself; empty is off.
 		"MAINTENANCE_UNTIL": "",
-		// The Rust engine's switch (engine/wasm.mjs, docs/plan-engine-rust.html R5): group A runs both engines, answers with the
-		// JavaScript and logs "engine both: <export> differs" on a difference. Seven days at zero, then his typed word, then A=wasm.
-		"SALT_ENGINE": "A=both",
+		// The Rust engine's switch (engine/wasm.mjs, docs/plan-engine-rust.html D7): all three groups run both engines, answer with the
+		// JavaScript and log "engine both: <export> differs" on a difference. Seven real orders at zero (his word of 27 Dec 2026), then wasm.
+		"SALT_ENGINE": "both",
 		// Names and places were bootstrapped under the durable paused write gate.
 		// Pair revision/readback must match before that gate is explicitly reopened.
 		"VAULT_STORE": "pair",

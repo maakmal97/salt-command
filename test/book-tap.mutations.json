@@ -104,8 +104,8 @@
  {
   "name": "the engine imports the drafter again",
   "file": "engine/apply.mjs",
-  "find": "import { nextRidReserving } from \"./rid.mjs\";",
-  "replace": "import { nextRidReserving } from \"./rid.mjs\";\nimport { CORRECT_TEXT as _x } from \"../src/drafter.js\";"
+  "find": "import { nextRidReserving, nextRid } from \"./rid.mjs\";",
+  "replace": "import { nextRidReserving, nextRid } from \"./rid.mjs\";\nimport { CORRECT_TEXT as _x } from \"../src/drafter.js\";"
  },
  {
   "name": "the fold mints a booked row's rid afresh",

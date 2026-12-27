@@ -7,15 +7,19 @@
  * proves exactly the exports engine/wasm.mjs's registered map holds. Arguments are npm test's (--part, --jobs, --tier).
  *
  *   npm run test:both
+ *   npm run test:both -- --record <folder>             nothing thrown: every difference, and calls for the fuzz, kept (tools/engine-record.mjs)
  *   node tools/suite-both.mjs --part 1/3 --jobs 2      (as CI would)
  *
  * A shell-free way to set the two variables, so the laptop's PowerShell and the runner's bash run the same command. */
 import { spawnSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const r = spawnSync(process.execPath, [resolve(REPO, "tools", "suite-split.mjs"), ...process.argv.slice(2)], {
-  cwd: REPO, stdio: "inherit", env: { ...process.env, SALT_ENGINE: "both", SALT_ENGINE_STRICT: "1" },
-});
+const args = process.argv.slice(2), at = args.indexOf("--record"), env = { ...process.env, SALT_ENGINE: "both", SALT_ENGINE_STRICT: "1" };
+if (at >= 0) {
+  env.ENGINE_RECORD = resolve(args.splice(at, 2)[1] || "engine-record");
+  env.NODE_OPTIONS = `${env.NODE_OPTIONS || ""} --import=${pathToFileURL(resolve(REPO, "tools", "engine-record.mjs")).href}`.trim();
+}
+const r = spawnSync(process.execPath, [resolve(REPO, "tools", "suite-split.mjs"), ...args], { cwd: REPO, stdio: "inherit", env });
 process.exit(r.status == null ? 1 : r.status);

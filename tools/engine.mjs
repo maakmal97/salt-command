@@ -10,9 +10,9 @@
  *
  * THE MODULE IS THE SOURCE. Edit engine/pricing.mjs, run --sync, build. An edit inside the
  * markers in the master is overwritten by the next --sync and fails --check in CI until then.
- * The transformation is exactly one line: the module's final `export default` is dropped,
- * because the desk's script is classic, not a module. Nothing else is rewritten, so what the
- * tests import is byte for byte what the desk runs. */
+ * The transformation is the module's import lines and its final `export default`, dropped because the
+ * desk's script is classic, not a module. Nothing else is rewritten, so what the tests import is byte
+ * for byte what the desk runs. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,9 +49,10 @@ const END = (n) => `/* ==== END ENGINE ${n} ==== */`;
 
 function blockFor(e) {
   const src = readFileSync(e.file, "utf8").replace(/\r\n/g, "\n");
-  const lines = src.replace(/\n+$/, "").split("\n").filter((l) => !/^import \w+ from "\.\/\w+\.mjs";$/.test(l));
+  const lines = src.replace(/\n+$/, "").split("\n").filter((l) => !/^import (?:\w+|\{ twin \}) from "\.\/\w+\.mjs";$/.test(l));
   const last = lines[lines.length - 1];
-  if (!/^export default \w+;$/.test(last)) {
+  /* the last line is the export, through the switch where the module is under it (engine/wasm.mjs): the page runs the module itself */
+  if (!/^export default (?:\w+|twin\("[A-C]", "\w+", \w+(?:, \[(?:"\w+"(?:, )?)+\])?\));$/.test(last)) {
     throw new Error(`engine/${e.name}.mjs must end with a single 'export default NAME;' line, found: ${last}`);
   }
   return BEGIN(e.name) + "\n" + lines.slice(0, -1).join("\n") + "\n" + END(e.name);

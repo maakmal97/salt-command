@@ -1,10 +1,10 @@
 /* engine/sort.mjs: THE BOOK'S ORDER, PURE (S4a of the Book plan). Lifted out of tools/sort-ledger.mjs with no change so the Book can
    sort the view as the fold sorts the book (tools/sort-ledger.mjs re-exports every name). No fs, no clock. */
-import { switched, callRust } from "./wasm.mjs";
+import { twin } from "./wasm.mjs";
 export const ARRAYS = ["purchases", "sales"];
 
 /* a record is an array of lines (the master's block) or a row object (the book) */
-function dateOf(rec) {
+export function dateOf(rec) {
   if (rec && !Array.isArray(rec) && typeof rec === "object") return rec.date || null;
   /* A ROW'S OWN date CAN LAND ANYWHERE IN THE TEXT, not reliably before its amend or
      paidSplit array: applyAmend adds date to a row that has none, and `row.date = pay.date`
@@ -36,7 +36,7 @@ function dateOf(rec) {
   }
   return null;
 }
-function sortRecords(recs) {
+export function sortRecords(recs) {
   return recs
     .map((rec, i) => ({ rec, i, d: dateOf(rec) }))
     .sort((a, b) => {
@@ -47,7 +47,7 @@ function sortRecords(recs) {
     })
     .map((x) => x.rec);
 }
-function outOfOrder(recs) {
+export function outOfOrder(recs) {
   const bad = [];
   let last = null, seenUndated = false;
   recs.forEach((rec, i) => {
@@ -60,7 +60,7 @@ function outOfOrder(recs) {
   return bad;
 }
 
-function sortBook(book) {
+export function sortBook(book) {
   let changed = 0;
   const report = [];
   for (const name of ARRAYS) {
@@ -77,32 +77,6 @@ function sortBook(book) {
   return { changed, report };
 }
 
-/* R5 of docs/plan-engine-rust.html: each export answered under the switch of engine/wasm.mjs, group A, by its twin in
-   engine-rs/src/group_a.rs. Unset, the switch is js and the bodies above are the only ones that run; at both the Rust body runs on a
-   copy and what each prints is compared. The bodies keep their names, so a call inside this file stays JavaScript. */
-const A = (name, js, rust, leaves = true) => switched("A", "sort." + name, js, rust || ((...args) => callRust("sort." + name, args)), { leaves });
-/* sortRecords and sortBook: the crate answers the order, as indices, and the caller's own rows are taken in that order, so what comes
-   back is the rows handed in and a collection that did not move is left as it was. The sort reads only each
-   row's date, so only that crosses. sortBook changes the book it is handed, so at both it is the one export compared on a copy, and
-   it asks the crate one collection at a time, so a refusal on sales comes after purchases is written, as in the JavaScript. */
-const dateOnly = (rows) => (Array.isArray(rows) ? rows.map((r) => (r && typeof r === "object" && !Array.isArray(r) ? { date: r.date } : r)) : rows);
-const inOrder = (rows, order) => order.map((i) => rows[i]);
-const sortRecordsRust = (recs) => inOrder(recs, callRust("sort.sortRecords", [dateOnly(recs)]));
-const outOfOrderRust = (recs) => callRust("sort.outOfOrder", [dateOnly(recs)]);
-const sortBookRust = (book) => {
-  let changed = 0;
-  const report = [];
-  for (const key of ARRAYS) {
-    const rows = book[key] || [];
-    const p = callRust("sort.sortPart", [dateOnly(rows)]);
-    const sorted = inOrder(rows, p.order);
-    let moved = 0;
-    sorted.forEach((r, i) => { if (r !== rows[i]) moved++; });
-    report.push({ name: key, rows: rows.length, moved, bad: p.bad });
-    if (moved) { book[key] = sorted; changed += moved; }
-  }
-  return { changed, report };
-};
-const dateOfA = A("dateOf", dateOf), sortRecordsA = A("sortRecords", sortRecords, sortRecordsRust), outOfOrderA = A("outOfOrder", outOfOrder, outOfOrderRust),
-  sortBookA = A("sortBook", sortBook, sortBookRust, false);
-export { dateOfA as dateOf, sortRecordsA as sortRecords, outOfOrderA as outOfOrder, sortBookA as sortBook };
+/* R5 of docs/plan-engine-rust.html: under the switch of engine/wasm.mjs, group A. What comes back is the caller's own rows in their order,
+   and sortBook's work is a change to the book it is handed, so that is compared too */
+({ dateOf, sortRecords, outOfOrder, sortBook } = twin("A", "sort", { dateOf, sortRecords, outOfOrder, sortBook }, { sortBook: { changes: true } }));

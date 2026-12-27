@@ -6,7 +6,9 @@
  *   C2  setNow(null) gives the wall clock back (now() within a second of Date.now()), setNow returns what it replaced, and a value that is
  *       no instant is refused, leaving the clock as it was
  *   C3  a caller's own instant still wins over the set clock
- *   C4  the engine has one read of the wall clock: one Date.now( under engine/, in now(), and no new Date(), Date() or performance.now
+ *   C4  the engine has one read of the wall clock: one Date.now( under engine/, in now(), and no new Date(), Date() or performance.now. The switch
+ *       (engine/wasm.mjs) has two that no figure reads: the compiled engine's clock before position.mjs has handed it now(), and the
+ *       shadow's allowance
  *   C5  nothing sets the clock outside engine/ and test/: no setNow( in src/, stmt/, tools/, or the master outside its ENGINE blocks
  * Every assertion is red under its own mutation (test/engine-r2c.mutations.json). Invented codes only. */
 import E from "../engine/position.mjs";
@@ -82,8 +84,10 @@ export async function run({ ok }) {
   const eng = readdirSync(join(REPO, "engine")).filter((f) => /\.mjs$/.test(f) && !/^wasm-binary|^qr\.mjs$/.test(f));
   const reads = eng.flatMap((f) => { const t = code(join(REPO, "engine", f)); return [
     ...[...t.matchAll(/Date\.now\(/g)].map(() => f + ": Date.now("), ...[...t.matchAll(/new Date\(\s*\)|(^|[^.\w])Date\(\s*\)|performance\.now\(/g)].map((m) => f + ": " + m[0].trim())]; });
-  ok(eng.length >= 10 && J(reads) === J(["position.mjs: Date.now("]) && /function now\(\)\{return NOW_AT!=null\?NOW_AT:Date\.now\(\);\}/.test(code(join(REPO, "engine", "position.mjs"))),
-    "C4: the engine reads the wall clock once, in now(): " + J({ files: eng.length, reads }));
+  const sw = code(join(REPO, "engine", "wasm.mjs"));
+  ok(eng.length >= 10 && J(reads) === J(["position.mjs: Date.now(", "wasm.mjs: Date.now(", "wasm.mjs: Date.now("]) && /function now\(\)\{return NOW_AT!=null\?NOW_AT:Date\.now\(\);\}/.test(code(join(REPO, "engine", "position.mjs")))
+    && sw.includes("link(binary, () => (present ? present.now() : Date.now()))") && /function afford\(\) \{\s*const t = Date\.now\(\);/.test(sw),
+    "C4: the engine reads the wall clock once, in now(), and the switch twice, where no figure does: " + J({ files: eng.length, reads }));
   const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === "node_modules" ? [] : walk(p)) : /\.(m?js)$/.test(n) ? [p] : []; });
   const setters = ["src", "stmt", "tools"].flatMap((d) => walk(join(REPO, d))).filter((f) => /setNow\(/.test(code(f))).map((f) => f.slice(REPO.length + 1));
   const master = readFileSync(join(REPO, "master", "salt_command.html"), "utf8").replace(/\/\* ==== ENGINE (\w+):[\s\S]*?\/\* ==== END ENGINE \1 ==== \*\//g, "");

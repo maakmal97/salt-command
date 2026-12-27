@@ -4,8 +4,8 @@
 //! pass. Where Rust's own library differs from the language, this module is the language: `to_fixed` takes an exact tie away from
 //! zero (Number.prototype.toFixed), `round` takes a half up (Math.round, so -2.5 is -2), `to_js_string` prints a whole number with
 //! no ".0" and switches to an exponent where JavaScript does, `from_js_str` is unary plus on text (whitespace, hex, octal, binary,
-//! "Infinity", and the empty string as 0), and `max`/`min` carry NaN and order -0 below +0. `pow` and `log` are the routines the
-//! compiled engine uses; tools/jsnum-fuzz.mjs compares every one of these with Node on ten million values.
+//! "Infinity", and the empty string as 0). A power and a logarithm are the host's own (rt/host.rs).
+//! tools/jsnum-fuzz.mjs compares every one of these with Node, through the runtime that calls them, on ten million values.
 
 use std::fmt::Write;
 
@@ -58,24 +58,6 @@ fn bump_last(s: &str) -> String {
     String::from_utf8(chars).unwrap()
 }
 
-/// toFixed by the exact expansion, the slow road, kept for the fuzz to check the fast one against.
-pub fn to_fixed_exact(x: f64, digits: u32) -> String {
-    if x.is_nan() { return "NaN".into(); }
-    if x.abs() >= 1e21 || x.is_infinite() { return to_js_string(x); }
-    let neg = x < 0.0;
-    let full = format!("{:.1100}", x.abs());
-    let dot = full.find('.').unwrap();
-    let int_part = &full[..dot];
-    let frac = &full[dot + 1..];
-    let keep = &frac[..digits as usize];
-    let rest = &frac[digits as usize..];
-    let up = match rest.as_bytes().first() { Some(b) if *b > b'5' => true, Some(b'5') => true, _ => false };
-    let mut base = String::from(int_part);
-    if digits > 0 { base.push('.'); base.push_str(keep); }
-    let s = if up { bump_last(&base) } else { base };
-    if neg { format!("-{}", s) } else { s }
-}
-
 /// Math.round: the nearest whole number, a half toward +Infinity, -0 kept for -0.5 <= x < 0.
 pub fn round(x: f64) -> f64 {
     if !x.is_finite() || x == 0.0 { return x; }
@@ -84,28 +66,6 @@ pub fn round(x: f64) -> f64 {
     if r == 0.0 && x < 0.0 { -0.0 } else { r }
 }
 
-/// Math.max over two: NaN if either is NaN, +0 above -0.
-pub fn max(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() { return f64::NAN; }
-    if a == 0.0 && b == 0.0 { return if a.is_sign_negative() && b.is_sign_negative() { -0.0 } else { 0.0 }; }
-    if a > b { a } else { b }
-}
-/// Math.min over two: NaN if either is NaN, -0 below +0.
-pub fn min(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() { return f64::NAN; }
-    if a == 0.0 && b == 0.0 { return if a.is_sign_negative() || b.is_sign_negative() { -0.0 } else { 0.0 }; }
-    if a < b { a } else { b }
-}
-
-/// Math.pow: fdlibm's, as V8's; the language's own cases first (NaN for 1 ** ±Infinity and for 1 ** NaN).
-pub fn pow(x: f64, y: f64) -> f64 {
-    if y.is_nan() { return f64::NAN; }
-    if y == 0.0 { return 1.0; }
-    if (x == 1.0 || x == -1.0) && y.is_infinite() { return f64::NAN; }
-    crate::fdlibm::pow(x, y)
-}
-/// Math.log: fdlibm's, as V8's.
-pub fn log(x: f64) -> f64 { crate::fdlibm::log(x) }
 
 /* the one tie found where V8 keeps the upper digit (see to_js_string) */
 const V8_GRISU_UPPER_AT_TIE: f64 = 5.960_464_477_539_062_5e-8; // 2^-24

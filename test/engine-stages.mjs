@@ -67,7 +67,7 @@ export async function run({ ok }) {
   const realDate = globalThis.Date;
   try {
     const NEW = await import(at("src/orders.js") + "?stages");
-    const S = await import(at("engine/stages.mjs") + "?direct");
+    const S = await import(at("engine/stages.mjs"));
     const D = await import(at("src/drafter.js"));
     const E = (await import(at("engine/position.mjs"))).default;
     const src = await readBook();

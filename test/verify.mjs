@@ -7376,7 +7376,7 @@ await (async () => {
   const { readFileSync: rf10 } = await import("node:fs");
   const { join: j10 } = await import("node:path");
   const { pathToFileURL: pu10 } = await import("node:url");
-  const E10 = (await import(pu10(j10(REPO, "engine", "position.mjs")).href + "?v460")).default;
+  const E10 = (await import(pu10(j10(REPO, "engine", "position.mjs")).href)).default;
   const bk10 = JSON.parse(rf10(FROZEN_BOOK, "utf8"));
   const canc = bk10.sales.filter((x) => x.cancelled);
   ok(canc.length >= 5, `the book still holds the case: ${canc.length} cancelled sales`);
@@ -7437,7 +7437,7 @@ await (async () => {
      cancellation before the order. The engine is asked directly, then the master's inlined copy. */
   const { join: j12 } = await import("node:path");
   const { pathToFileURL: pu12 } = await import("node:url");
-  const E12 = (await import(pu12(j12(REPO, "engine", "position.mjs")).href + "?v462")).default;
+  const E12 = (await import(pu12(j12(REPO, "engine", "position.mjs")).href)).default;
   const live = { customer: "F12", product: "salt", date: "2026-08-01", qty: 2, total: 200, cost: 64, cash: 0, deliveredQty: 0 };
   const gone = Object.assign({}, live, { cancelled: true, cancelledOn: "2026-08-05" });
   const has = (out, re) => out.some((x) => re.test(x));
@@ -52294,7 +52294,7 @@ await (async () => {
   await (await import("./engine-wasm.mjs")).run({ ok });
 })();
 
-section("Rust R3: the crate's toFixed, number text, unary plus, round, max, min, log, pow, dates, string order and JSON agree with Node, and it writes every book back as renderBook does");
+section("Rust R3: the crate's toFixed, number text, unary plus, round, max, min, dates, string order and JSON agree with Node, and it writes every book back as renderBook does");
 await (async () => {
   await (await import("./engine-wasm.mjs")).runR3({ ok });
 })();
@@ -52338,6 +52338,12 @@ section("Rust R5: Group A in Rust: rid, sort, expect and oneoff answered by the 
 await (async () => {
   /* its mutations: ./engine-r5.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-r5.mjs")).run({ ok });
+})();
+
+section("Rust R6 to R8: the whole engine in Rust beside its JavaScript: written by one tool from the source, a book priced and booked alike at every edge found, the caller's functions asked once, and what the crate cannot answer handed back");
+await (async () => {
+  /* its mutations: ./engine-twin.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-twin.mjs")).run({ ok });
 })();
 
 section("Wave 1 W1-A: an expected day on every lot still to arrive, prefilled from the vendor's ordered-ahead lead, on time from the dates, and the reorder point reads that lead");

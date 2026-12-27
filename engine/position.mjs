@@ -12,6 +12,7 @@
 /* the rule tables, for COST_MIN (latestCogs). Written exactly so, the one form tools/engine.mjs drops: in the master the
    rules block's PRICING_RULES is the global of the same name. Another name (RULES, say) would bind the master's other table. */
 import PRICING_RULES from "./rules.mjs";
+import { twin } from "./wasm.mjs";
 const POSITION_ENGINE=(function(){
 function stockCountEntry({at,product,date,qty}){
   return {at,type:'COUNT',party:'stock count',qty,total:null,status:'count',
@@ -2385,4 +2386,4 @@ return {placeOf:placeOf,now:now,setNow:setNow,textOrder:textOrder,coverPlan:cove
         ADDID_APPOINTS:ADDID_APPOINTS,BUCKET_SFX:BUCKET_SFX,isBucket:isBucket,ownerCode:ownerCode,ownsCode:ownsCode,partyOwedRM:partyOwedRM,standingRow:standingRow,accountStanding:accountStanding,appointBucket:appointBucket,addIdPlan:addIdPlan,bookR2:bookR2,claimAlloc:claimAlloc,TRIP_RE:TRIP_RE,tripRows:tripRows,tripFault:tripFault,
         vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates,placeShape:placeShape,placeCanon:placeCanon};
 })();
-export default POSITION_ENGINE;
+export default twin("B", "position", POSITION_ENGINE, ["refundOnCancel", "refundOnOverpay", "setOffCredit", "bookR2", "renameInBook"]);

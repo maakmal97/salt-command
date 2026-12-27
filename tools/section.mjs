@@ -311,7 +311,7 @@ if (isMain) {
     const envIn = (root) => ({ ...envFor(master), ...(process.env.SALT_BOOK === frozenBook ? { SALT_BOOK: join(root, rel(frozenBook)) } : {}) });
     const done = pool(inCheckout.map((m) => (root) => {
       const file = join(root, rel(m.path));
-      /* SALT_CRATE_LANE: the crate's sources no longer match its lock in this lane, so a check of the lock stands down (W4 has its own needle) */
+      /* SALT_CRATE_LANE: in this lane the crate is neither its lock's nor the translator's, so the checks that say it is stand down (W4 and T1, each with its own needle) */
       if (rel(m.path).startsWith("engine-rs/")) return withCrateEdit(root, file, mutate(readFileSync(file, "utf8"), m), () => run({ ...envIn(root), SALT_CRATE_LANE: "1" }, root));
       return withEdit(file, mutate(readFileSync(file, "utf8"), m), () => run(envIn(root), root));
     }), lanes, async (n) => {

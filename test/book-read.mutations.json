@@ -188,8 +188,8 @@
  {
   "name": "the fetch entry does not bind the Book",
   "file": "src/worker.js",
-  "find": "    engineFrom(env);   /* R5: group A at both for its seven days (wrangler.jsonc vars), on each request */\n    if (env.SALT_LEDGER && env.BOOK) bindBook(env.SALT_LEDGER, env.BOOK);",
-  "replace": "    engineFrom(env);   /* R5: group A at both for its seven days (wrangler.jsonc vars), on each request */"
+  "find": "    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), on each request */\n    if (env.SALT_LEDGER && env.BOOK) bindBook(env.SALT_LEDGER, env.BOOK);",
+  "replace": "    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), on each request */"
  },
  {
   "name": "the readers get a /read route",
