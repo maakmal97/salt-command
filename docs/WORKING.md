@@ -462,6 +462,9 @@ Each of these stayed green, or read clean, through a real fault.
   the design, at 390 (touch), 1180, 1440 and 1920 in Chromium; measure the property on each and report the matrix.
 - **A display-only push greps `test/`** for every class, id and phrase the change removes, renames or reuses, and runs each
   section that names one.
+- **The closing table's exit says whether it reached origin**: `node tools/standing.mjs` exits 1 when a queue read failed, and also when the
+  fetch failed or origin could not be read (the Tree line then says "as last fetched" or "origin not read"). A session closing with no network
+  runs it with `--offline`, which reads neither and exits 0.
 - **PRs are named by number and title**: "#N (its title)", the title read with `gh pr view N --json title`. **A version
   update is told by what it changed**: the changelog entry's `n` as a short list in the closing message, with what is not
   yet live.
