@@ -44,6 +44,7 @@ import { PLACE_LINK_JS } from "./place-link.js";
 import GEO_ENGINE from "./geo.js";
 import DEVICE_ENGINE from "./device.js";
 import LOOK_ENGINE from "./look.js";
+import LINK_ENGINE from "./links.js";
 import TALLY_ENGINE from "./tally.js";
 import { TEST_USERS, TEST_PASS } from "./testfix.js";
 import { EN, WORDS, fill, fillHtml, unitsIn } from "./words.js";
@@ -329,7 +330,7 @@ function threadSheet() {
     + '<div class="amb-menu-at" id="thPicAt" hidden><button type="button" class="amb-circle amb-compose__add" id="thPic" aria-expanded="false" aria-controls="thAttach"' + wl("msg.attach") + ">" + AMB.glyph("plus") + "</button>"
     + '<div class="amb-menu" id="thAttach" hidden><button type="button" class="amb-menu__item" id="thAttachPic" data-attach="pic">' + AMB.glyph("image") + wt("span", "", "msg.attachPhotos") + "</button>"
     + '<button type="button" class="amb-menu__item" id="thAttachDoc" data-attach="doc">' + AMB.glyph("doc") + wt("span", "", "msg.attachPdf") + "</button></div></div>"
-    + '<input class="amb-input" id="thIn" type="text" maxlength="200" autocomplete="off" enterkeyhint="send"'
+    + '<input class="amb-input" id="thIn" type="text" autocomplete="off" enterkeyhint="send"'
     + ' placeholder="' + esc(EN["th.ph"]) + '" data-wp="th.ph"' + wl("th.ph") + ">"
     + '<button type="submit" class="amb-circle amb-circle--lg"' + wl("msg.send") + ">" + AMB.glyph("send") + wt("span", 'class="amb-vh"', "msg.send") + "</button>"
     + '<input type="file" id="thPicIn" accept="image/*" multiple hidden><input type="file" id="thDocIn" accept="application/pdf,.pdf" hidden></form>'
@@ -507,6 +508,8 @@ const deviceJs = (words) => "var DEVICE=(function(){var NOTIFY=" + (words ? JSON
   + ",LOCATE=" + (words ? JSON.stringify(DEVICE_ENGINE.LOCATE) : "{}") + ",BROWSER=" + (words ? JSON.stringify(DEVICE_ENGINE.BROWSER) : "{}") + ";\n"
   + ["deviceOf", "notifyWay", "notifyNone", "notifyFail", "installWay", "locateWay", "locateOff", "locatePrecise"].concat(words ? ["say"] : []).map((k) => "var " + k + "=" + String(DEVICE_ENGINE[k]) + ";\n").join("")
   + "return {deviceOf:deviceOf,notifyWay:notifyWay,notifyNone:notifyNone,notifyFail:notifyFail,installWay:installWay,locateWay:locateWay,locateOff:locateOff,locatePrecise:locatePrecise," + (words ? "say:say," : "") + "NOTIFY:NOTIFY,INSTALL:INSTALL,LOCATE:LOCATE,BROWSER:BROWSER};})();";
+/* the reading of a link (stmt/links.js), as a page's script carries it; __name is what the bundler puts round a named function */
+export const LINKS_JS = "var LINKS=(function(){var __name=function(f){return f;};return (" + String(LINK_ENGINE.client) + ")();})();";
 /* his page carries the engine's words and say(); a customer's the reading functions alone (S13 13.3: every word the Counter draws is a key's
    in stmt/words.js, a browser's name too, br.<code>) */
 export const DEVICE_JS = deviceJs(true), DEVICE_JS_BARE = deviceJs(false);
@@ -1009,6 +1012,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       /* the device engine, its functions carried as their own source and its words as data (each function reads only its arguments
          and these three tables) */
       .replace("/*__DEVICE__*/", () => (owner ? DEVICE_JS : DEVICE_JS_BARE))
+      .replace("/*__LINKS__*/", () => LINKS_JS)
       .replace("/*__FILL__*/", () => [fill, fillHtml, unitsIn, glyphOf].map(String).join("\n"))
       .replace("__GLS__", () => JSON.stringify(GLYPH))
       /* S6 6.4: the pay sheet's marks, one a rail */
@@ -1236,6 +1240,7 @@ const CLIENT_JS = `
   /* the device engine (engine/device.mjs, carried as stmt/device.js): this device and browser, and the way to notifications
      and to saving the app on it; a customer's page carries its functions alone, every word it draws being a key's */
   /*__DEVICE__*/
+  /*__LINKS__*/
   var DEVD=DEVICE.deviceOf({ua:UA, platform:navigator.platform, touch:navigator.maxTouchPoints, standalone:STANDALONE, brave:!!navigator.brave});
   /* ---- S13 13.3: EVERY WORD BY KEY, from one table a language (stmt/words.js) ----------------
      tw(k,s) is a key's words with its slots filled, twh(k,s) the same as markup, and a key the reader's language lacks is
@@ -3684,7 +3689,11 @@ const CLIENT_JS = `
     var r=null; try{ r=placeLink(t); }catch(e){ r=null; }
     if(!r) return null;
     if(r.short) return /^https:[/][/]/.test(r.short)&&r.short.length<=600?{link:r.short, src:'link'}:null;
-    return pinPt(r.lat,r.lng)?{lat:r.lat, lng:r.lng, src:r.src==='pin'?'pin':'link'}:null;
+    if(!pinPt(r.lat,r.lng)) return null;
+    var p={lat:r.lat, lng:r.lng, src:r.src==='pin'?'pin':'link'}, u=p.src==='link'?LINKS.parts(t).filter(function(x){ return x.href&&LINKS.card(x.href); })[0]:null;
+    /* the link itself goes with the point, sealed with it, so what opens on either side is the place they chose and not only its figures */
+    if(u&&u.href.length<=600) p.url=u.href;
+    return p;
   }
   /* the phone's location, read once, fresh, and kept nowhere: done(point) or done(null, why); why is 'denied' where the page was told no (the
      question answered no, or the phone's own setting), 'off' where the phone could not place itself in time, and 'wait' where 20 seconds pass
@@ -3789,6 +3798,18 @@ const CLIENT_JS = `
   function ambField(label,id,input,hint){
     var f=el('div','amb-field'), l=el('label','amb-field__label',label); l.htmlFor=id; f.appendChild(l); f.appendChild(input); if(hint) f.appendChild(hint); return f;
   }
+  /* WHERE A SPOT IS, AS A LINK TO THE MAP: the place the link they gave names, or the point, and which map it opens. Drawn from the address alone,
+     nothing fetched, and opened only by their tap */
+  function spotCard(p,label){
+    if(!p) return null;
+    var own=String(p.url||p.link||''), c=LINKS.card(own), href=c?own:pinPt(p.lat,p.lng)?pointHref('',p.lat,p.lng):'';
+    if(!href) return null;
+    var th=el('span','amb-thumb amb-thumb--sm'); th.setAttribute('aria-hidden','true'); th.appendChild(ambIcon('pin'));
+    var a=hRow({tag:'a', attrs:{href:href, id:'spMap'}, thumb:th, title:c&&c.place||label||tw('msg.place'), sub:c?tw('sp.openIn',{map:c.site}):tw('sp.openMap')});
+    if(href.slice(0,6)==='https:'){ a.target='_blank'; a.rel=LINKS.REL; }
+    var mk=ambIcon('chevron'); mk.classList.add('amb-row__more'); a.appendChild(mk);
+    var w=el('div','amb-list'); w.appendChild(a); return w;
+  }
   function spotList(L){
     var fs=el('fieldset','amb-options ospots'), lg=el('legend','amb-field__label',tw('sh.whereTo'));
     /* where it is going is asked as every unanswered question is, Choose one beside it, and says why it is asked */
@@ -3807,6 +3828,7 @@ const CLIENT_JS = `
       var ed=el('button','amb-pill amb-pill--quiet amb-pill--sm ospot__edit',tw('sp.edit')); ed.type='button'; ed.setAttribute('aria-label',tw('sp.editOf',{n:s.label})); ed.setAttribute('data-k','spotedit:'+i);
       ed.addEventListener('click',function(){ spotOpen(s); }); row.appendChild(ed); fs.appendChild(row);
     });
+    if(draft.spot&&draft.spot.pt){ var sc=spotCard(draft.spot.pt,draft.spot.label); if(sc) fs.appendChild(sc); }
     if(!act){
       /* a spot with its address alone is found from the address before we confirm; the way to its exact point is said under the list */
       if(draft.spot&&!draft.spot.pt){ var ap=el('p','amb-field__hint',tw('sp.addPt')); ap.id='spAddPt'; fs.appendChild(ap); }
@@ -3836,6 +3858,7 @@ const CLIENT_JS = `
     if(draft.pin){
       /* either-or: a point taken stands in the address's place, with Remove to type one instead; a rough one says so, with Use my location again */
       af.appendChild(el('span','amb-field__hint',far?tw('sh.pinRough',{far:far}):tw(draft.pin.src==='gps'?'sh.pinOk':draft.pin.src==='pin'?'sh.pinOkFigures':'sh.pinOkLink')));
+      var ec=spotCard(draft.pin,''); if(ec) af.appendChild(ec);
       if(far&&!act){ var again=el('button','amb-pill amb-pill--quiet',tw('sh.pinHere')); again.type='button'; again.id='oPinHere'; again.setAttribute('data-k','pinhere'); again.disabled=!!draft.pinBusy;
         again.addEventListener('click',pinHere); af.appendChild(again); }
       var off=el('button','amb-pill amb-pill--quiet',tw('sh.pinOff')); off.type='button'; off.id='oPinOff'; off.setAttribute('data-k','pinoff');
@@ -4842,7 +4865,7 @@ const CLIENT_JS = `
   /* THE PIN to a collection point: their maps app at the point's place, named by its code alone. Apple Maps on an iPhone, iPad or Mac, the
      geo: link Android hands to its maps app, Google Maps anywhere else; a plain navigation, so nothing is loaded from elsewhere */
   function pointHref(code,lat,lng){
-    var ua=(navigator&&navigator.userAgent)||'', q='Point%20'+code, ll=lat+','+lng;
+    var ua=(navigator&&navigator.userAgent)||'', q=code?'Point%20'+code:'Location', ll=lat+','+lng;
     if(/iPhone|iPad|iPod|Macintosh/.test(ua)) return 'https://maps.apple.com/?ll='+ll+'&q='+q;
     if(/Android/.test(ua)) return 'geo:'+ll+'?q='+ll+'('+q+')';
     return 'https://www.google.com/maps/search/?api=1&query='+ll;
@@ -4929,7 +4952,7 @@ const CLIENT_JS = `
   /* the composer: a box and a round Send, each side saying what its box is for */
   function oComposerOf(ph,send){
     var f=el('form','amb-compose'), si=el('input','amb-input'), sg=el('button','amb-circle amb-circle--lg');
-    si.type='text'; si.maxLength=200; si.autocomplete='off'; si.setAttribute('enterkeyhint','send'); si.placeholder=ph; si.setAttribute('aria-label',ph);
+    si.type='text'; LINKS.hold(si,200); si.autocomplete='off'; si.setAttribute('enterkeyhint','send'); si.placeholder=ph; si.setAttribute('aria-label',ph);
     sg.type='submit'; sg.setAttribute('aria-label',send); sg.appendChild(ambIcon('send')); sg.appendChild(el('span','amb-vh',send));
     f.appendChild(si); f.appendChild(sg); f.field=si; f.sendButton=sg;
     return f;
@@ -5131,7 +5154,7 @@ const CLIENT_JS = `
   /* A LINE STORED WHOSE ANSWER WAS LOST stood twice, Sent from the thread and Not sent from here. An out line also
      goes once the thread holds more of their lines in its words than it did when it was sent (n), so a line said
      twice on purpose is still two. The words are compared as the site keeps them, spaces run together. */
-  function oWords(s){ return String(s||'').split(' ').filter(Boolean).join(' ').slice(0,200); }
+  function oWords(s){ return LINKS.clip(String(s||'').split(' ').filter(Boolean).join(' '),200); }
   function oSame(o,w){ return (o.msgs||[]).filter(function(m){ return m.by==='customer'&&oWords(m.text)===w; }).length; }
   function oLanded(o){ var q=oOut(o.id); for(var i=q.length-1;i>=0;i--) if(q[i].pic?picIn(o,q[i].pic.id):oSame(o,q[i].w)>q[i].n){ if(q[i].pic) picLanded(o.id,q[i]); q.splice(i,1); } return q; }
   /* chat step 3: a photo on its way has landed once a line of the conversation names its id */
@@ -5178,8 +5201,8 @@ const CLIENT_JS = `
   }
   /* the lines of one conversation in order, a day standing over the first line of each Kuala Lumpur day */
   function withDays(into,items){ var last=''; items.forEach(function(it){ var k=dayKey(it.at); if(k&&k!==last){ into.push(dayLi(it.at)); last=k; } into.push(it.li); }); return into; }
-  /* the first eighty characters, as the book's quote keeps them (QUOTE_MAX), never half a pair */
-  function clip80(t){ t=String(t||'').slice(0,80); var c=t.charCodeAt(t.length-1); return c>=0xD800&&c<=0xDBFF?t.slice(0,-1):t; }
+  /* the first eighty characters, as the book's quote keeps them (QUOTE_MAX), never half a pair, its links said short */
+  function clip80(t){ return LINKS.clip(LINKS.plain(t),80); }
   function lineOpen(conv,lid){ var o=draft.lineOpen; return !!o&&o.conv===conv&&o.lid===lid; }
   document.addEventListener('amb:line',function(ev){
     var t=ev.target, lid=t&&t.getAttribute&&t.getAttribute('data-line'), conv=t&&t.getAttribute&&t.getAttribute('data-conv');
@@ -5333,9 +5356,11 @@ const CLIENT_JS = `
   /* a line of the thread, the system's Message: its quote first where it answers a line, its words, then who and when, then where it is (Sending,
      Sent with one tick, Seen with two, Not sent; Ambient 0.7.61). His line, new to this device, says so in a chip. A line that has landed (ln.m, in its conversation ln.conv)
      opens Reply and Copy, except on his read-only view; a line still on its way (ln.re) shows the quote it carries */
+  function lineWords(t,text){ return LINKS.draw(t,text,tw('msg.place')); }
   function bubble(side,text,meta,state,isNew,ln){
     var b=el('li','amb-msg'+(side==='mine'?' amb-msg--mine':'')+(state==='failed'?' is-error':'')), opens=!!(ln&&ln.m&&ln.conv&&!view);
-    var vo=!!(ln&&ln.pic&&ln.pic.voice), t=el(opens&&!vo?'button':'p','amb-msg__text'), re=ln&&(ln.m?ln.m.re:ln.re);   /* chat step 5: a voice line's bar opens its acts, its words a paragraph */
+    /* a line holding a link is a paragraph, since a link cannot be tapped inside a button; what opens its acts is a button last in it (Ambient 0.7.81) */
+    var vo=!!(ln&&ln.pic&&ln.pic.voice), url=!(ln&&ln.pic!==undefined)&&LINKS.has(text), t=el(opens&&!vo&&!url?'button':'p','amb-msg__text'), op=t, re=ln&&(ln.m?ln.m.re:ln.re);   /* chat step 5: a voice line's bar opens its acts, its words a paragraph */
     /* chat step 2c: a quote of a line since deleted says so, its words gone with it */
     if(re&&(re.text||re.gone)){ var q=el('span','amb-msg__quote'); q.appendChild(el('b','amb-msg__quote-who',tw(re.by==='desk'?'msg.qUs':'msg.qYou'))); q.appendChild(el('span','amb-msg__quote-text',re.gone?tw('msg.qGone'):re.text)); t.appendChild(q);
       /* chat step 5: a quote whose line is drawn above it takes the reader there (Ambient 0.7.65), with Go to quote first in its acts */
@@ -5343,7 +5368,8 @@ const CLIENT_JS = `
     if(opens) b.id=lineDom(ln.conv,lidOf(ln.m));
     /* chat step 3: a photo line's words are the picture, or Photo sent, and nothing else */
     if(vo) voiceWords(t,ln.pic,opens,ln.conv);
-    else if(ln&&ln.pic!==undefined) picWords(t,ln.pic,ln.m?ln.m.at:ln.at); else t.appendChild(document.createTextNode(text));
+    else if(ln&&ln.pic!==undefined) picWords(t,ln.pic,ln.m?ln.m.at:ln.at); else lineWords(t,text);
+    if(url&&opens){ op=el('button','amb-msg__open'); op.setAttribute('aria-label',tw('msg.acts')); op.appendChild(ambIcon('more')); t.appendChild(op); }
     b.appendChild(t);
     var m=el('p','amb-msg__meta'); m.appendChild(el('span',null,meta));
     if(isNew) m.appendChild(el('span','amb-chip',tw('msg.new')));
@@ -5363,7 +5389,7 @@ const CLIENT_JS = `
       [[RX_ME==='customer'?'desk':'customer','msg.rxUs'],[RX_ME,'msg.rxYou']].forEach(function(s){ var e=rx[s[0]]; if(RXS.indexOf(e)<0) return; var c=el('span','amb-chip',e); c.appendChild(el('span','amb-vh',tw(s[1]))); rp.appendChild(c); });
       if(rp.childNodes.length) b.appendChild(rp);
     }
-    if(opens) lineActs(b,vo?t.querySelector('.amb-msg__voice-bar'):t,ln);
+    if(opens) lineActs(b,vo?t.querySelector('.amb-msg__voice-bar'):op,ln);
     return b;
   }
   function oThread(o){
@@ -7053,7 +7079,7 @@ const CLIENT_JS = `
     if(!list.length) return box;
     box.appendChild(hHead(tw('x.needs'),list.length));
     box.appendChild(hCard(list.map(function(o){
-      var m=(o.msgs||[]).filter(function(x){ return x.by==='desk'; }).pop(), t=m?String(m.text||''):'';
+      var m=(o.msgs||[]).filter(function(x){ return x.by==='desk'; }).pop(), t=m?LINKS.plain(m.text||''):'';
       return homeRowGo(o,replyWaiting(o)?tw('hn.reply',{t:t.length>120?t.slice(0,117)+'...':t})
         :withYouOwing(o)?tw('hn.owing',{rm:rm(oToPay(o))}):tw('hn.ready',{d:Dd(oDay,firstAt(o,'ready'))}));
     })));
@@ -7469,7 +7495,7 @@ const CLIENT_JS = `
   function thLanded(){ for(var i=thOut.length-1;i>=0;i--) if(thOut[i].pic?picIn(thread,thOut[i].pic.id):thSame(thOut[i].w)>thOut[i].n){ if(thOut[i].pic) picLanded('thread',thOut[i]); thOut.splice(i,1); } return thOut; }
   /* the row that opens it, on Home under its heading and on Account: the last line, theirs or ours, and New on a reply */
   function thRow(){
-    var l=thread.msgs[thread.msgs.length-1], x=l?String(l.text||''):'', cutx=x.length>120?x.slice(0,117)+'...':x;
+    var l=thread.msgs[thread.msgs.length-1], x=l?LINKS.plain(l.text||''):'', cutx=x.length>120?x.slice(0,117)+'...':x;
     var said=!l?tw('th.start'):l.by==='desk'?tw('hn.reply',{t:cutx}):tw('th.you',{t:cutx}), sub=el('span');
     if(thWaiting()){ sub.appendChild(el('span','amb-pos',tw('msg.new'))); sub.appendChild(document.createTextNode(', '+lcFirst(said))); } else sub.textContent=said;
     var th=el('span','amb-thumb'); th.setAttribute('aria-hidden','true'); th.appendChild(ambIcon('people'));
@@ -7620,6 +7646,7 @@ const CLIENT_JS = `
     sheetWire(thSheetEl,function(){ thClose(); });
     /* an Escape that shut an open line (ambient.js, which runs first) leaves the sheet open */
     document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'&&!ev.defaultPrevented) thClose(); });
+    LINKS.hold(thIn,200);
     thIn.addEventListener('input', function(){ draft.thDraft=thIn.value; if(thIn.value.trim()) typingTell('thread'); });
     /* chat step 5: the circle that records, in Send's place while the box holds nothing to send, and its recording line */
     voiceAdd('thread',thIn,thForm.querySelector('button[type="submit"]'));

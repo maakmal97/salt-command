@@ -825,6 +825,26 @@ What holds now, over the older lines of this part where they differ. The items a
   `test/admin-fee-distance.mjs`; `test/admin-place.mjs` U5b; `test/counter-c-spots.mjs` 14; `test/order-as-them-page.mjs` B12b, B12c;
   `test/order-why-plain.mjs` W4.
 
+### Links in messages and locations (27 Dec 2026, his "I want location to allow link embed and link in messages are shortened and hyperlinked")
+
+- **One reading, `engine/links.mjs`**, carried to `stmt/links.js` by `tools/linksite.mjs --sync` and into each page's script as its own source
+  (`LINKS_JS` in `stmt/page.js`). The book, both relays, Salt Counter, Salt Admin and the staff page read a link nowhere else.
+- **Said short, whole behind.** A link is http, https or www; it is said by its true site and the start of its path, 24 letters at most, and opens the
+  whole address in a new tab with no referrer. No shortening service is asked, so nobody else learns of a customer's link. A long site keeps its end,
+  which says whose it is. An address carrying a name or a password, any other scheme and a bare host stay words.
+- **A link is never cut.** A message is still 200 letters, a link counting as 24 of them however long, and nothing passes 1,000 (`clip`, `fits`); before,
+  a full Maps link was cut at 200 and opened nothing. The page's boxes hold to it as they are typed in (`hold`, in place of `maxlength`), the relays ask
+  `fits`, and `cleanMsg` holds what the book keeps. A quote, a list's last line, Home's row and his banner say the link short (`plain`).
+- **A map link draws one card** under the words: the place its address names, else Location, and which map it opens (Google Maps, Waze, Apple Maps, by
+  the map's own host). It is read from the address alone: hard rule 4 lets the page fetch nothing, so there is no picture and no title off the site.
+- A line with a link is a paragraph, since a link cannot be tapped inside a button; the button last in it opens its acts (Ambient's `amb-msg__open`), as
+  a tap on its plain words does. Copy and Edit take the whole message.
+- **A location.** A map link pasted in Add a spot is a row naming the place that opens it, there and under the spot picked; a point alone opens the
+  phone's map. The link goes with the point, inside the seal (`pt.url`), never in the clear. Salt Admin, after the one unlock, says the Place and offers
+  Their link beside Maps, and a map link pasted in any of its place fields draws the same row (data-act `<field>.map`). A spot sealed before has no link
+  and reads as it did.
+- Tests: `test/chat-links.mjs`; `test/admin-ac-spot.mjs` 13.
+
 ### Counter Batch C: saved spots, the sealed name and unit, the confirm time, Help, the sliders (his answers of 20 Oct 2026)
 
 - **Saved spots** (item 18; his answers 3, 4, 12 and 13). A delivery's Where to is the spots kept on this phone for this account, localStorage
@@ -3482,7 +3502,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `chat.cancel-retry` | Open chat, Delete in the menu of an unsent reply (his line Not sent; 21 Dec 2026, chat step 5) | Asks on the Sheet, then deletes only the unsent copy kept on this device; a reply already sent stays sent, and any words opened go back in the box. |
 | `chat.close` | Open chat, the back circle first in its head (21 Dec 2026, chat step 5) | Closes the chat, back to the list. |
 | `chat.find` | Customers > Messages, the search over the list (18 Dec 2026) | Narrows the list to the customers whose code, order reference or words hold what is typed; a row then shows the line that matched. Reads nothing. |
-| `chat.line` | Open chat, a line's words (key: the line's id, `c:` or `d:` and its moment, or `unsent` for his unsent reply; 19 Dec 2026, chat step 2a) | Opens the line's menu over the thread (Ambient 0.7.68, since 21 Dec 2026: under the line, or over it where the room under it is short; nothing under it moves), shutting any other open line; a second tap, or Escape, shuts it. Kept open across the read every 2 seconds. Sends nothing. |
+| `chat.line` | Open chat, a line's words (key: the line's id, `c:` or `d:` and its moment, or `unsent` for his unsent reply; 19 Dec 2026, chat step 2a) | Opens the line's menu over the thread (Ambient 0.7.68, since 21 Dec 2026: under the line, or over it where the room under it is short; nothing under it moves), shutting any other open line; a second tap, or Escape, shuts it. Kept open across the read every 2 seconds. On a line holding a link it is the button last in the words (27 Dec 2026). Sends nothing. |
 | `chat.line-copy` | Open chat, an open line (key: the line's id) | Copies the line's words to this device and says Copied. Sends nothing. |
 | `chat.line-quote` | Open chat, an open line whose quote answers a line drawn above it in the same conversation (key: the line's id; 20 Dec 2026, chat step 5) | Go to quote, first of its rows after the reactions: takes him to the line the quote answers, scrolled into view and marked for a moment (Ambient 0.7.65, `data-amb-to`), and shuts the open line; a tap on the quote itself does the same. Sends nothing. |
 | `chat.line-reply` | Open chat, an open line (key: the line's id) | Makes the box answer that line: the box moves to the line's conversation first (their messages or the order), his words kept, and the line stands over the box. Send carries the line's id as `re`, and the book quotes the line from its own copy. While an unsent reply is kept on this device it says so and does nothing. |

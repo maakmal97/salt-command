@@ -124,11 +124,11 @@ export async function run({ ok }) {
   } finally { globalThis.fetch = realFetch; }
 
   /* 4. THE PAGE: Use my location reads once, Place seals it to the key and sends the envelope; links are read on the phone */
-  const { landingPage } = await import("../stmt/page.js"), C = await import("../tools/stmt-crypto.mjs"), { JSDOM } = await import("jsdom");
+  const { landingPage, LINKS_JS } = await import("../stmt/page.js"), C = await import("../tools/stmt-crypto.mjs"), { JSDOM } = await import("jsdom");
   const html = landingPage("", "np", null, null), script = html.slice(html.lastIndexOf('<script nonce="np">') + 19, html.lastIndexOf("</script>"));
   const p0 = script.indexOf("  function pinPt("), p1 = script.indexOf("  function pinHere(");
   let pinRead = () => "missing";
-  try { if (p0 >= 0 && p1 > p0) pinRead = new Function(script.slice(p0, p1) + "\nreturn pinRead;")(); } catch (e) { pinRead = () => "throws"; }
+  try { if (p0 >= 0 && p1 > p0) pinRead = new Function(LINKS_JS + "\n" + script.slice(p0, p1) + "\nreturn pinRead;")(); } catch (e) { pinRead = () => "throws"; }
   const cases = [
     ["https://www.google.com/maps/place/X/@3.1412,101.6865,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d3.1501!4d101.7002", 3.1501, 101.7002],
     ["https://www.google.com/maps?q=3.1412,101.6865", 3.1412, 101.6865],

@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1739",
+  "app": "v3.8.0",
+  "d": "27 Dec 2026",
+  "t": "LINKS IN MESSAGES AND LOCATIONS",
+  "n": [
+   "<b>A link in a message is tappable and short.</b> On Salt Counter, Salt Admin and the staff page it shows its site and the start of its address, and a tap opens the whole of it in a new tab. Copy and Edit still give the full message.",
+   "<b>A map link shows a card.</b> The place it names and whether it opens in Google Maps, Waze or Apple Maps, read from the link itself, so nothing is fetched from the map.",
+   "<b>A long map link is no longer cut.</b> A message still holds 200 letters, and a link counts as 24 of them however long it is.",
+   "<b>A location can be a map link.</b> Pasted into Add a spot it becomes a row that opens it, and it travels sealed with the exact spot. After Unlock, Salt Admin shows the place and Their link beside Maps.",
+   "<b>Checked.</b> One review, all twelve points fixed; every new check proved by breaking the line it guards."
+  ]
+ },
+ {
   "v": "v1738",
   "app": "v3.7.0",
   "d": "27 Dec 2026",

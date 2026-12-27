@@ -7,7 +7,7 @@
   {"name": "the band has no state chip", "file": "stmt/page.js", "find": "    top.appendChild(b.chip);\n", "replace": ""},
   {"name": "the band is no band", "file": "stmt/page.js", "find": "var h=el('section','oband'), top=el('p','oband__head');", "replace": "var h=el('section','oband0'), top=el('p','oband__head');"},
   {"name": "the point stays after collection", "file": "stmt/page.js", "find": "var waits=o.point&&o.status==='ready'&&o.mode==='collect'&&!movedAll(o), col=", "replace": "var waits=!!o.point, col="},
-  {"name": "the pin names the order's id", "file": "stmt/page.js", "find": "    var ua=(navigator&&navigator.userAgent)||'', q='Point%20'+code, ll=lat+','+lng;", "replace": "    var ua=(navigator&&navigator.userAgent)||'', q='Point%20'+code+'%20'+location.hash, ll=lat+','+lng;"},
+  {"name": "the pin names the order's id", "file": "stmt/page.js", "find": "q=code?'Point%20'+code:'Location', ll=lat+','+lng;", "replace": "q=(code?'Point%20'+code:'Location')+'%20'+location.hash, ll=lat+','+lng;"},
   {"name": "an iPhone gets Google Maps", "file": "stmt/page.js", "find": "    if(/iPhone|iPad|iPod|Macintosh/.test(ua)) return", "replace": "    if(/NoSuchDevice/.test(ua)) return"},
   {"name": "Android gets Google Maps", "file": "stmt/page.js", "find": "    if(/Android/.test(ua)) return 'geo:'", "replace": "    if(/NoSuchDevice/.test(ua)) return 'geo:'"},
   {"name": "the pin searches the words", "file": "stmt/page.js", "find": "return 'https://maps.apple.com/?ll='+ll+'&q='+q;", "replace": "return 'https://maps.apple.com/?q='+q;"},
