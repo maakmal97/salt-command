@@ -21,7 +21,7 @@ import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { installSockets, clockOf } from "./live-fakes.mjs";
 import * as O from "../stmt/orders.js";
 import { idOf, liveProof } from "../stmt/signin.js";
-
+import { signIns } from "./signins-harness.mjs";
 const BASE = "https://counter.fixture.test";
 const A = "abcd-efgh", B = "jkmn-pqrs", U1 = "abcd-efgh";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,11 +49,11 @@ async function roads(ok) {
       return header + "." + c + "." + Buffer.from(await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", signing.privateKey, new TextEncoder().encode(header + "." + c))).toString("base64url");
     };
     const owner = await jwtOf("maakmal97@icloud.com"), stranger = await jwtOf("someone@example.test");
-    const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };
+    const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };
     const harness = orderBook(env);
     const made = liveSeam(harness.book);
     env.ORDERBOOK = harness.ns;
-    const kvEnv = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };   /* no order book bound */
+    const kvEnv = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };   /* no order book bound */
     const go = (path, headers, e = env, init = {}) => counter.fetch(new Request(BASE + path, { headers, ...init }), e);
     const up = (extra) => ({ Upgrade: "websocket", Origin: BASE, ...extra });
     const sessionOf = async (u) => O.mintSession(env, u);

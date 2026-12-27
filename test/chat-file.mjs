@@ -40,7 +40,7 @@ import desk from "../src/worker.js";
 import counter from "../stmt/worker.js";
 import { TEST_USER, TEST_PASS, fixKey, exampleThread } from "../stmt/testfix.js";
 import { build, sealFixture } from "../tools/testfix.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const J = JSON.stringify;
 const copy = (x) => JSON.parse(J(x));
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -212,7 +212,7 @@ export async function run({ ok, pageWork }) {
       await takePhoto({ file: tiny, rid: R }), await takePhoto({ file: sF, photo: sF, rid: R }), await takePhoto({ file: sF, photos: [sF, sF], rid: R }),
       await takePhoto({ file: sF, text: "This.", rid: R }), await takePhoto({ file: sF, re: "d:" + T(30), rid: R }), await takePhoto({ pic: idF, doc: 50, rid: R }),
       await takePhoto({ text: "Hello.", doc: 50, rid: R }), await takePhoto({ file: "a PDF", rid: R })].map(code);
-    const kv = new Store(), env = { STMT: kv }, keys = () => [...kv.values.keys()].sort();
+    const kv = new Store(), env = { STMT: kv, SIGNINS: signIns(kv) }, keys = () => [...kv.values.keys()].sort();
     const kNone = await keepPhotos(env, U1, took, { msgs: [] }), after0 = keys();
     const kOne = await keepPhotos(env, U1, took, { msgs: [{ at: NOW, by: "customer", text: "PDF", pic: idF, doc: packed.length }] }), after1 = keys(), ttl = kv.opts.get(picKey(U1, idF));
     const kept = kv.values.get(picKey(U1, idF)), opened = kept ? await unseal(slipKeys.privateKey, JSON.parse(kept), "salt-photo v1") : null;
@@ -233,7 +233,7 @@ export async function run({ ok, pageWork }) {
     const bad3b = [await tryOut({ rid: R, file: oF, message: "Here." }), await tryOut({ rid: R, file: oF, photo: oF }), await tryOut({ rid: R, file: Object.assign({}, oF, { ct: "A".repeat(FILE_MAX + 4) }) }),
       await tryOut({ rid: R, file: sF }), await tryOut({ rid: R, file: oTiny }), await tryOut({ rid: R, file: Object.assign({}, oF, { to: oF.to.slice(0, 1) }) }),
       await tryOut({ rid: R, pic: oid, doc: 50 })].map((x) => x.status || 0);
-    const kv2 = new Store(), env2 = { STMT: kv2 }, keys2 = () => [...kv2.values.keys()].sort();
+    const kv2 = new Store(), env2 = { STMT: kv2, SIGNINS: signIns(kv2) }, keys2 = () => [...kv2.values.keys()].sort();
     kv2.refuse = (k) => k === opicKey(U1, oid);
     const oRefused = await keepPhotosOut(env2, U1, tookO, { msgs: [{ pic: oid, doc: packed2.length }] }), oPart = keys2();
     const oAll = await keepPhotosOut(env2, U1, tookO, { msgs: [{ pic: oid, doc: packed2.length }] }), oKept = keys2();
@@ -253,7 +253,7 @@ export async function run({ ok, pageWork }) {
     const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
     const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
     const pushSigning = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-    const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "chat-file-local-master",
+    const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "chat-file-local-master",
       STMT_DESK_KEY: "chat-file-desk-test-capability-0000001", COUNTER_MAKER_KEY: "chat-file-maker-test-capability-000001",
       STMT_VAPID_PRIVATE_JWK: J(await webcrypto.subtle.exportKey("jwk", pushSigning.privateKey)), STMT_VAPID_PUBLIC_KEY: "chat-file-public-push-key" };
     const harness = orderBook(env); env.ORDERBOOK = harness.ns;

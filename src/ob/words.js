@@ -35,6 +35,7 @@ export const EN = {
   "e.tooMany": "Too many attempts. Try again in fifteen minutes.",
   "e.signinOrders": "Sign in again to see your orders.",
   /* Step 6: a passkey */
+  "e.signinOff": "Signing in could not be reached just now. Try again in a minute.",
   "e.pkStale": "That took too long. Try again.",
   "e.pkNot": "That passkey does not open this account.",
   "e.signinCode": "Sign in again to make a code.",

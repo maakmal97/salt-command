@@ -18,6 +18,7 @@ import * as W from "../stmt/wire.js";
 import { mintSession, sessionOfSocket, sessionUser } from "../stmt/orders.js";
 import { idOf, liveProof } from "../stmt/signin.js";
 import * as K from "../tools/desk-key.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), ".."), J = JSON.stringify;
 /* the headers whose value may stand in a log, and what it is */
@@ -100,7 +101,7 @@ async function sending(ok) {
   const n4 = seen.length;
   /* the Counter asking the Desk, on a customer's open */
   const st = new Store(), tok = "customer-session-token-000001"; await st.put("sess:" + await idOf(tok), J({ u: "aaaa-2222", how: "password", at: "x" })); await st.put("u:aaaa-2222", J({ u: "aaaa-2222", issued: "2026-12-01", wrap: { v: 2 }, env: { v: 2 }, seal: { kid: "k", v: 2, iv: "i", ct: "c" } }));
-  const cenv = { ...SECRET, STMT: st, DESK: { fetch: note("Desk", async () => Response.json({ ok: true, id: "0123456789abcdef.1" })) } };
+  const cenv = { ...SECRET, STMT: st, SIGNINS: signIns(st), DESK: { fetch: note("Desk", async () => Response.json({ ok: true, id: "0123456789abcdef.1" })) } };
   await quiet(() => counter.fetch(new Request("https://c.test/account", { headers: { [W.SESSION]: tok, "X-Stmt-Can": "3" } }), cenv));
   const n5 = seen.length, values = Object.values(SECRET).concat(tok, "aaaa-2222");
   const clear = seen.flatMap((q) => q.headers.filter(([k, v]) => !W.HIDDEN_NAME.test(k) && values.some((x) => v.includes(x))).map(([k]) => q.to + " " + k).concat(values.some((x) => q.url.includes(x)) ? [q.to + " address"] : []));

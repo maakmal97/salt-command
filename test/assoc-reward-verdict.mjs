@@ -18,6 +18,7 @@ import { rewardReading, rewardCrossOf, rwdOf } from "../engine/stages.mjs";
 import { stageDigest, offerDigest, draftRow } from "../src/drafter.js";
 import PRICING_ENGINE from "../engine/pricing.mjs";
 import { orderBook } from "./orderbook-harness.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -78,7 +79,7 @@ export async function run({ ok }) {
   ok(crossRow && crossRow.rwdStep === 580 && plainRow && plainRow.rwdStep === undefined, "the drafter puts the promised step on the row only with cross: " + JSON.stringify([crossRow && crossRow.rwdStep, plainRow && plainRow.rwdStep]));
   /* 7 and 8: the site's own order book */
   const O = await import("../stmt/orders.js"), stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const read = async (id) => sbk.book.order("abcd-efgh", id);
   const placed = (await O.placeOrder(senv, "abcd-efgh", { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
   await O.deskMove(senv, "abcd-efgh", placed.id, { status: "acknowledged", mode: "collect", rwd: "cross" });

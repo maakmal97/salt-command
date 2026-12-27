@@ -12,6 +12,7 @@
  * id and word is invented. */
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { signIns } from "./signins-harness.mjs";
 
 class Store {
   values = new Map();
@@ -42,7 +43,7 @@ export async function run({ ok, skip }) {
     const st = H.objectState(), held = [];
     st.waitUntil = (p) => { held.push(p); };
     if (wrap) wrap(st);
-    const e = env || { STMT: new Store() };
+    const e = env || { STMT: new Store(), SIGNINS: signIns() };
     const book = new OrderBook(st, e, ties);
     e.ORDERBOOK = { idFromName: (x) => ({ name: x }), get: () => ({ fetch: (url, init) => book.fetch(new Request(url, init)) }) };
     const busy = () => book.nudging || (book.rings && book.rings.size);

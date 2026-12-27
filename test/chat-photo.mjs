@@ -36,7 +36,7 @@ import desk from "../src/worker.js";
 import counter from "../stmt/worker.js";
 import { TEST_USER, TEST_PASS, fixKey, exampleThread } from "../stmt/testfix.js";
 import { build, sealFixture } from "../tools/testfix.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const J = JSON.stringify;
 const copy = (x) => JSON.parse(J(x));
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -122,7 +122,7 @@ export async function run({ ok, pageWork }) {
       await takePhoto({ photo: Object.assign({}, sealed, { epk: "QQ==" }), rid: R }), await takePhoto({ photo: Object.assign({}, sealed, { ct: "A".repeat(PHOTO_MAX + 4) }), rid: R }),
       await takePhoto({ photo: "a photo", rid: R }), await takePhoto({ photo: sealed, re: "d:" + T(10), rid: R })].map(code);
     const reNone = await takePhoto({ photo: sealed, re: null, rid: R });
-    const kv = new Store(), env = { STMT: kv };
+    const kv = new Store(), env = { STMT: kv, SIGNINS: signIns(kv) };
     const keptNone = await keepPhoto(env, U1, took.photo, null), afterNone = [...kv.values.keys()];
     const kept = await keepPhoto(env, U1, took.photo, id), read = await readPhoto(env, U1, id), opt = kv.opts.get(picKey(U1, id));
     const dropped = await dropPhoto(env, U1, id), gone = await readPhoto(env, U1, id);
@@ -144,7 +144,7 @@ export async function run({ ok, pageWork }) {
     const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
     const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
     const pushSigning = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-    const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "chat-photo-local-master",
+    const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "chat-photo-local-master",
       STMT_DESK_KEY: "chat-photo-desk-test-capability-000001", COUNTER_MAKER_KEY: "chat-photo-maker-test-capability-00001",
       STMT_VAPID_PRIVATE_JWK: J(await webcrypto.subtle.exportKey("jwk", pushSigning.privateKey)), STMT_VAPID_PUBLIC_KEY: "chat-photo-public-push-key" };
     const harness = orderBook(env); env.ORDERBOOK = harness.ns;

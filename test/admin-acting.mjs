@@ -40,6 +40,7 @@ import { actingCode, codeOf, ADMIN_TIERS } from "../stmt/admins.js";
 import { idOf } from "../stmt/signin.js";
 import { makerBy, byHead, ADMIN_BY } from "../src/acting.js";
 import { ownBy, OWN_BY } from "../src/own-yes.js";
+import { signIns } from "./signins-harness.mjs";
 
 const J = JSON.stringify;
 const OWNER_EMAIL = (readFileSync(new URL("../stmt/maker.js", import.meta.url), "utf8").match(/const OWNER_EMAIL = "([^"]+)"/) || [])[1];
@@ -82,7 +83,7 @@ export async function run({ ok, skip }) {
     const seen = [];
     const DESK_MAKER = { fetch: async (req) => { seen.push({ path: new URL(req.url).pathname, method: req.method, by: req.headers.get("X-Counter-Maker-By") });
       return new Response(J({ ok: true, drafts: [], orders: [], refused: [] }), { headers: { "content-type": "application/json" } }); } };
-    const envOff = { ORDERBOOK: orderBook({}).ns, STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "acting-master", ADMIN_DOOR: "",
+    const envOff = { ORDERBOOK: orderBook({}).ns, STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "acting-master", ADMIN_DOOR: "",
       COUNTER_MAKER_KEY: "acting-fixture-key-0123456789abcdef", DESK_MAKER };
     const envOn = Object.assign({}, envOff, { ADMIN_DOOR: "1" });
     const originalFetch = globalThis.fetch;
@@ -187,7 +188,7 @@ export async function run({ ok, skip }) {
     const deskJobs = [], dctx = { waitUntil(p) { deskJobs.push(Promise.resolve(p).catch(() => {})); } };
     const KEY = "acting-bridge-key-0123456789abcdef";
     let forwarded = 0;
-    const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY,
+    const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY,
       DESK_MAKER: { fetch: async (req) => { if (++forwarded > 400) return new Response("{}", { status: 503 }); return deskW.fetch(req, denv, dctx); } } };
     const ob = orderBook(senv);
     senv.ORDERBOOK = ob.ns;

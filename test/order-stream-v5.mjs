@@ -9,6 +9,7 @@ import { tripOf, tripLines, tripCarrier } from "../engine/stages.mjs";
 import { tripCheck } from "../src/drafter.js";
 import { orderBook } from "./orderbook-harness.mjs";
 import { Store } from "./maker-order-controls.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -51,7 +52,7 @@ export async function run({ ok }) {
   const O = await import("../stmt/orders.js");
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer, "wxyz-ijkl": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   let k = 0;
@@ -115,7 +116,7 @@ export async function run({ ok }) {
 
   /* M1 to M4: his Agree on the first line agrees the others in the same request */
   const { handleMaker } = await import("../stmt/maker.js");
-  const kv = new Store(), env = { STMT: kv };
+  const kv = new Store(), env = { STMT: kv, SIGNINS: signIns(kv) };
   const ob = orderBook(env); env.ORDERBOOK = ob.ns;
   const U = "oatg-trip", OWNER = { email: "maakmal97@icloud.com" };
   await kv.put("u:" + U, J({ prices: { digest: "dg" } }));

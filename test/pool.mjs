@@ -1,5 +1,6 @@
 /* test/pool.mjs: THE POOL, A GROUP ORDER. One exported function a fold, each run as a section of
  * test/verify.mjs. Every assertion here was proved red by its own mutation (see the fold's commit). */
+import { signIns } from "./signins-harness.mjs";
 export const U1 = "abcd-efgh", U2 = "jklm-npqr", rid = (s) => s.repeat(16).slice(0, 32);
 
 export async function sqlite() {
@@ -9,7 +10,7 @@ export async function sqlite() {
 /* a customer with a list stamped d1, and the site's order book */
 export async function rig(KV) {
   const O = await import("../stmt/orders.js"), H = await import("./orderbook-harness.mjs");
-  const kv = new KV(), bk = H.orderBook({}), env = { STMT: kv, ORDERBOOK: bk.ns };
+  const kv = new KV(), bk = H.orderBook({}), env = { STMT: kv, SIGNINS: signIns(kv), ORDERBOOK: bk.ns };
   for (const u of [U1, U2]) await kv.put("u:" + u, JSON.stringify({ prices: { digest: "d1" } }));
   const join = (u, id, extra) => O.poolJoin(env, u, id, Object.assign({ q: 2, total: 90, unit: 45, digest: "d1", rid: rid(u[0] + "1") }, extra || {}));
   return { O, env, bk, kv, join };
@@ -104,7 +105,7 @@ export async function store({ ok, KV, skipOff }) {
   ok(delivered.place && delivered.place.order.mode === "collect" && delivered.place.order.place === "", "the order a join makes is always collected, with no place");
 
   /* with no order book bound there is no pool */
-  const kv2 = new KV(), env2 = { STMT: kv2 };
+  const kv2 = new KV(), env2 = { STMT: kv2, SIGNINS: signIns(kv2) };
   const k1 = await O.poolOpen(env2, { product: "salt", q: 2, target: 10 }), k2 = await O.poolJoin(env2, U1, pid, { q: 2, total: 90, unit: 45 });
   ok(k1.status === 503 && k1.error === O.POOL_NO_BOOK && k2.status === 503 && (await O.poolsOf(env2, U1)).length === 0 && ![...kv2.m.keys()].some((k) => /^(pool|order)/.test(k)),
     "with no order book bound a pool is refused and nothing is kept anywhere else");

@@ -12,7 +12,7 @@
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-
+import { signIns } from "./signins-harness.mjs";
 const J = JSON.stringify, tick = () => new Promise((r) => setTimeout(r, 25));
 const until = async (f, n = 400) => { for (let i = 0; i < n && !f(); i++) await new Promise((r) => setTimeout(r, 15)); return f(); };
 
@@ -135,7 +135,7 @@ export async function run({ ok }) {
     /* ---- A6: the Workers ---- */
     const kv = { m: new Map(), get: async (k, ty) => (kv.m.has(k) ? (ty === "json" ? JSON.parse(kv.m.get(k)) : kv.m.get(k)) : null), put: async (k, v) => { kv.m.set(k, String(v)); }, delete: async (k) => { kv.m.delete(k); }, list: async () => ({ keys: [], list_complete: true }) };
     const W = tallyStore(), stmtW = (await import("../stmt/worker.js")).default, { mintSession } = await import("../stmt/orders.js"), { orderBook } = await import("./orderbook-harness.mjs");
-    const senv = { STMT: kv, TALLY: W, ORDERBOOK: orderBook({}).ns, STMT_MASTER: "tally-local-master", ADMIN_DOOR: "" }; await kv.put("u:" + U, J({ u: U }));
+    const senv = { STMT: kv, SIGNINS: signIns(kv), TALLY: W, ORDERBOOK: orderBook({}).ns, STMT_MASTER: "tally-local-master", ADMIN_DOOR: "" }; await kv.put("u:" + U, J({ u: U }));
     const sess = await mintSession(senv, U, "password"), send = async (path, headers, type = "application/json") => (await stmtW.fetch(new Request("https://counter.fixture.test" + path, { method: "POST", headers: { "content-type": type, ...headers }, body: J({ c: [["home", "", 1]] }) }), senv, { waitUntil() {} })).status;
     const s0 = await send("/tally", {}), s1 = await send("/all/tally", {}), s2 = await send("/tally", { "X-Stmt-Session": sess }), s3 = await send("/tally", { "X-Stmt-Session": sess }, "text/plain");
     ok(s0 === 401 && s1 === 401 && s2 === 200 && s3 === 400 && J(W.rows().map((r) => r.slice(1))) === J([["counter", "home", "", 1]]),

@@ -16,6 +16,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { signIns } from "./signins-harness.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const J = JSON.stringify;
@@ -89,7 +90,7 @@ export async function run({ ok, KV }) {
   /* THE COUNTER'S BINDING as the Desk sees it: every request to the real Counter Worker (stmt/worker.js) over a Counter's env on that site;
      `before` runs ahead of each, and may move the site or fail the road */
   const roadTo = (site, before = null, rewrite = null) => {
-    const calls = [], cenv = { STMT: new KV(), STMT_DESK_KEY: KEY, ORDERBOOK: site.ns, ORDER_HOME: "shadow" };
+    const calls = [], cenv = { STMT: new KV(), SIGNINS: signIns(), STMT_DESK_KEY: KEY, ORDERBOOK: site.ns, ORDER_HOME: "shadow" };
     return { calls, fetch: async (u, init) => {
       const r = asReq(u, init), path = new URL(r.url).pathname;
       calls.push(path);
@@ -163,7 +164,7 @@ export async function run({ ok, KV }) {
   /* ---- C. THE ROADS: the Counter's keyed relay, the site's own object whatever ORDER_HOME says, the Book's own route and no door ---- */
   {
     const site = siteOf(), own = await parityOf(site);
-    const env = { STMT: new KV(), STMT_DESK_KEY: KEY, ORDERBOOK: site.ns, ORDER_HOME: "shadow" };
+    const env = { STMT: new KV(), SIGNINS: signIns(), STMT_DESK_KEY: KEY, ORDERBOOK: site.ns, ORDER_HOME: "shadow" };
     const call = async (host, { key = KEY, method = "POST", e = env } = {}) => {
       const r = await quiet(() => SW.fetch(new Request("https://" + host + "/desk/orders/parity", { method, headers: key ? { "X-Stmt-Desk": key } : {} }), e));
       const t = await r.text();

@@ -20,7 +20,7 @@ import { TEST_USER, FIX_VERSION, fixKey, exampleAccount, EXAMPLE_POINTS } from "
 import { sealedNews } from "../stmt/push.js";
 import { NEWS } from "../stmt/sw.js";
 import { WORDS } from "../stmt/words.js";
-
+import { signIns } from "./signins-harness.mjs";
 const REPO = join(import.meta.dirname, "..");
 const A2 = { code: "A2", lat: 3.11111, lng: 101.22222 }, C3 = { code: "C3", lat: 3.33333, lng: 101.44444 };
 const coords = (x) => [x.lat, x.lng].map(String);
@@ -44,7 +44,7 @@ export async function run({ ok, pageWork }) {
   const store = new Store(), queue = new Store(), team = "points-fixture", audience = "points-audience", kid = "points-key";
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
-  const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "points-local-master",
+  const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "points-local-master",
     STMT_DESK_KEY: "points-desk-test-capability-000001", COUNTER_MAKER_KEY: "points-maker-test-capability-000001" };
   const harness = orderBook(env);
   /* the replace road hands back an order from the book's receipt: the fixture answers one carrying a place, so its strip is measured */

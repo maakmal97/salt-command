@@ -7,6 +7,7 @@
  * product, a shape or a level. Each check below was proved red by its own mutation (test/counter-shut-404.mutations.json, run with
  * tools/section.mjs). Every address and id here is invented.
  */
+import { signIns } from "./signins-harness.mjs";
 export async function run({ ok }) {
   const PG = await import("../stmt/page.js"), W = await import("../stmt/words.js"), O = await import("../src/orders.js");
   const Worker = (await import("../stmt/worker.js")).default;
@@ -47,8 +48,8 @@ export async function run({ ok }) {
 
   /* ---- the shut link: every kind answers one page ---- */
   const kv = { get: async () => null, put: async () => {}, delete: async () => {}, list: async () => ({ keys: [] }) };
-  const go = (path, headers, env) => Worker.fetch(new Request("https://k7m3p2.example" + path, { headers: headers || {} }), env || { STMT: kv }, {});
-  const shutKinds = [["an id nobody holds", "/g/zzzz-zzzz", { STMT: kv }], ["a malformed id", "/g/nope", { STMT: kv }], ["a link with more after it", "/g/zzzz-zzzz/x", { STMT: kv }],
+  const go = (path, headers, env) => Worker.fetch(new Request("https://k7m3p2.example" + path, { headers: headers || {} }), env || { STMT: kv, SIGNINS: signIns(kv) }, {});
+  const shutKinds = [["an id nobody holds", "/g/zzzz-zzzz", { STMT: kv, SIGNINS: signIns(kv) }], ["a malformed id", "/g/nope", { STMT: kv, SIGNINS: signIns(kv) }], ["a link with more after it", "/g/zzzz-zzzz/x", { STMT: kv, SIGNINS: signIns(kv) }],
     ["a site with no store", "/g/zzzz-zzzz", {}]];
   const shuts = [];
   for (const [what, path, env] of shutKinds) { const r = await go(path, {}, env); shuts.push({ what, r, csp: r.headers.get("content-security-policy") || "", body: await r.text() }); }
@@ -78,7 +79,7 @@ export async function run({ ok }) {
   const pt = await Promise.all(plain.map((x) => x.text()));
   ok(plain.every((x, i) => x.status === 404 && /^text\/plain/.test(x.headers.get("content-type")) && pt[i] === "Not found" && !x.headers.get("content-security-policy")),
     "a request that does not ask for a page, a page's own fetch or a machine, keeps the plain Not found: " + JSON.stringify(pt));
-  const key = "desk-key-404", env2 = { STMT: kv, STMT_DESK_KEY: key };
+  const key = "desk-key-404", env2 = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: key };
   const slip = await go("/desk/slips/abcd-efgh/" + "0".repeat(32), { "x-stmt-desk": key, accept: "text/html" }, env2);
   const slipBody = await slip.text();
   ok(slip.status === 404 && /^application\/json/.test(slip.headers.get("content-type")) && /that slip is not kept/.test(slipBody),

@@ -10,6 +10,7 @@ import { onFault, dayOf, ON_SINCE, ON_DAYS, pendingEntry, payEntry, handoverTap,
 import { rateDue } from "../stmt/orders.js";
 import { orderBook } from "./orderbook-harness.mjs";
 import { Store } from "./maker-order-controls.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -79,7 +80,7 @@ export async function run({ ok }) {
 
   /* M1 to M3: his route takes the day only with Handed over and paid now, and keeps both on the order */
   const { handleMaker } = await import("../stmt/maker.js");
-  const kv = new Store(), env = { STMT: kv };
+  const kv = new Store(), env = { STMT: kv, SIGNINS: signIns(kv) };
   const ob = orderBook(env); env.ORDERBOOK = ob.ns;
   const U = "oatf-five", OWNER = { email: "maakmal97@icloud.com" };
   await kv.put("u:" + U, J({ prices: { digest: "dg" } }));
@@ -124,7 +125,7 @@ export async function run({ ok }) {
   const O = await import("../stmt/orders.js");
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer, "wxyz-ijkl": customer, "wxyz-efgh": assoc }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   /* an order is written as his road would leave it, in the order book: placed now, then its day set */

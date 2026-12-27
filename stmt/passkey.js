@@ -28,7 +28,8 @@
  *
  * Nothing here imports anything but siblings, and nothing here holds a word a customer reads.
  */
-import { idOf, hold } from "./signin.js";
+import { idOf } from "./signin.js";
+import { spendOnce, settled, changedOver, ROAD } from "./once.js";
 
 export const PK_TTL = 365 * 86400;
 export const CH_TTL = 300;
@@ -62,16 +63,22 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
  *  customer's save or link, naming the account and the share a new passkey will keep). */
 export async function mintChallenge(env, fields) {
   const ch = b64u(crypto.getRandomValues(new Uint8Array(32)));
-  await env.STMT.put(await chKey(ch), JSON.stringify(Object.assign({ at: new Date().toISOString() }, fields)), { expirationTtl: CH_TTL });
+  await env.STMT.put(await chKey(ch), JSON.stringify(Object.assign({ at: new Date().toISOString(), road: ROAD }, fields)), { expirationTtl: CH_TTL });
   return ch;
 }
-/** The challenge's record, spent: read and deleted, so it answers once (best effort, as KV is). Given a list, `later`, the
- *  delete is put there under way, for a caller that waits for it before it answers. */
-export async function spendChallenge(env, ch, later) {
+/** The challenge's record, spent: it answers strictly once (stmt/signins.js decides which of two is the first), and KV's copy goes. */
+export async function spendChallenge(env, ch) {
+  const c = await readChallenge(env, ch), later = [], mine = !!c && await c.spend(later, [c.drop]);
+  await settled(later);
+  return mine ? c.rec : null;
+}
+/** The same in two steps, for an open that reads the account beside the question: { rec, spend(later) }, or null. NOTHING IS OPENED UNTIL spend ANSWERS TRUE.
+ *  An open leaves KV's copy to lapse in its five minutes: it decides nothing, and an open by passkey has six writes already, all that go at once. */
+export async function readChallenge(env, ch) {
   if (typeof ch !== "string" || !PKT_RE.test(ch)) return null;
   const k = await chKey(ch), rec = await env.STMT.get(k, "json");
-  if (rec) await hold(env.STMT.delete(k), later);
-  return rec;
+  if (rec) changedOver(env, rec, CH_TTL * 1000);
+  return rec && { rec, drop: () => env.STMT.delete(k), spend: (later, copies) => spendOnce(env, k, later, copies) };
 }
 
 /** The client data, read and held to this ceremony: its type, the challenge minted for it, and this address. */

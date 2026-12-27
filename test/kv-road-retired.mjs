@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
+import { signIns } from "./signins-harness.mjs";
 const J = JSON.stringify;
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const U = "kq7w-z3xa", U2 = "mv8r-t2yb", AT = "2026-11-09T16:00:00.000Z";
@@ -213,7 +213,7 @@ export async function run({ ok }) {
       "M1b 6: the dump lists the eight tables, no behind, says frozen: false, and the Desk's orderDumpFault passes it: " + J({ tables: t6, frozen: d6.frozen, fault: orderDumpFault(d6, new Date()) }));
 
     /* 7. WITH NO ORDER BOOK BOUND A MOVE IS REFUSED AND A READ FAILS: nothing falls back to KV, and nothing reads as an empty list */
-    const kv7 = new KV(), env7 = { STMT: kv7, STMT_DESK_KEY: "desk-key" };
+    const kv7 = new KV(), env7 = { STMT: kv7, SIGNINS: signIns(kv7), STMT_DESK_KEY: "desk-key" };
     const tok7 = await O.mintSession(env7, U), keys7 = () => [...kv7.m.keys()].sort().join(), k70 = keys7();
     const at7 = async (method, path, body) => {
       try {
@@ -230,7 +230,7 @@ export async function run({ ok }) {
       + J({ place: p7.status, code: b7.code, wrote: keys7() !== k70, get: g7.threw ? "threw" : g7.status, read: Array.isArray(r7) ? J(r7) : r7 }));
 
     /* 8. NOTHING READS THE OLD SWITCH: "kv" set in the env changes nothing, and each move reaches the book */
-    const h8 = H.orderBook({}), kv8 = new KV(), env8 = { STMT: kv8, STMT_DESK_KEY: "desk-key", ORDERBOOK: h8.ns, ORDER_STORE: "kv" };
+    const h8 = H.orderBook({}), kv8 = new KV(), env8 = { STMT: kv8, SIGNINS: signIns(kv8), STMT_DESK_KEY: "desk-key", ORDERBOOK: h8.ns, ORDER_STORE: "kv" };
     const p8 = await O.placeOrder(env8, U, Object.assign({ rid: rid("p8") }, PLACE));
     const t8 = await O.sayThread(env8, U, { text: "Open on Sunday?", rid: rid("t8") }), th8 = await O.threadOf(env8, U);
     await Promise.all([...(h8.book.rings || [])]);
@@ -238,16 +238,16 @@ export async function run({ ok }) {
       "M1b 8: with the old switch set to kv, a Place and a line on the thread still reach the book, and nothing of either reaches KV: " + J({ place: p8.error || "ok", thread: t8.error || "ok" }));
 
     /* 9. NO CHECK AND NO COMPARE: the ops are unknown to the object, the route to the Worker, and the hour asks the book for neither */
-    const h9 = H.orderBook({ STMT: new KV() });
+    const h9 = H.orderBook({ STMT: new KV(), SIGNINS: signIns() });
     const c9 = await post(h9.book, "check", {}), k9 = await post(h9.book, "compare", {});
     ok(c9.ok === false && c9.status === 404 && c9.error === "not found" && J(k9) === J(c9),
       "M1b 9: the ops check and compare answer as any op the object does not know, 404: " + J([c9, k9]));
-    const kv9 = new KV(), env9 = { STMT: kv9, STMT_DESK_KEY: "desk-key", ORDERBOOK: h9.ns };
+    const kv9 = new KV(), env9 = { STMT: kv9, SIGNINS: signIns(kv9), STMT_DESK_KEY: "desk-key", ORDERBOOK: h9.ns };
     const desk9 = async (path) => { const r = await SW.fetch(new Request("https://k7m3p2.example" + path, { headers: { "X-Stmt-Desk": "desk-key" } }), env9, {}); return [r.status, await r.text()]; };
     const sc = await desk9("/desk/orders/store-check"), unknown = await desk9("/desk/orders/qx-no-such-road");
     ok(sc[0] === 404 && J(sc) === J(unknown), "M1b 9: GET /desk/orders/store-check, keyed, answers as any desk path the Worker does not know: " + J({ storeCheck: sc, unknown }));
     const opsAsked = [], ns9 = { idFromName: (n) => h9.ns.idFromName(n), get: (id) => ({ fetch: (url, init) => { opsAsked.push(new URL(String(url && url.url ? url.url : url)).pathname.slice(1)); return h9.ns.get(id).fetch(url, init); } }) };
-    const tickEnv = { STMT: kv9, ORDERBOOK: ns9, ORDER_STORE: "object+kv" };
+    const tickEnv = { STMT: kv9, SIGNINS: signIns(kv9), ORDERBOOK: ns9, ORDER_STORE: "object+kv" };
     const waits = [];
     await SW.scheduled({ scheduledTime: Date.parse("2026-12-08T02:05:00Z") }, tickEnv, { waitUntil: (p) => waits.push(p) });
     await Promise.all(waits);
@@ -255,7 +255,7 @@ export async function run({ ok }) {
       "M1b 9: the hour's tick asks the book for its orders and asks no check, even with the old week-of-reading-both value set: " + J(opsAsked));
 
     /* 10. AN ORDER MOVED IN BEFORE M1b: a `copy` event first, a move-in `rid` event beside it, then moves; it is still the fold of its events */
-    const h10 = H.orderBook({ STMT: new KV() }), db10 = h10.db;
+    const h10 = H.orderBook({ STMT: new KV(), SIGNINS: signIns() }), db10 = h10.db;
     const id10 = "20261005010101-cp01", o10 = { id: id10, u: U, at: AT, status: "placed", product: "salt", qty: 1, unit: 120, total: 120, mode: "collect", week: "", place: "",
       forFriend: false, paid: 0, payments: [], claimed: 0, moved: 0, history: [{ at: AT, status: "placed", by: "customer" }], msgs: [] };
     /* written as the move-in wrote them, row by row, so nothing here leans on the code under test */
@@ -297,7 +297,7 @@ export async function run({ ok }) {
        fixture the publish sealed into KV is not written, byte for byte */
     const { build: build12 } = await import("../tools/testfix.mjs");
     const TF = await import("../stmt/testfix.js");
-    const TU12 = TF.TEST_USER, fx12 = build12(new Date(), "open", TU12), kv12 = new KV(), env12 = { STMT: kv12 };
+    const TU12 = TF.TEST_USER, fx12 = build12(new Date(), "open", TU12), kv12 = new KV(), env12 = { STMT: kv12, SIGNINS: signIns(kv12) };
     fx12.salt = "kv-road-retired-fixture";
     await kv12.put("u:" + TU12, J({ test: true, wrap: { salt: fx12.salt }, prices: { digest: fx12.prices.digest } }));
     await kv12.put(TF.fixKey(TU12), J(fx12));
@@ -317,7 +317,7 @@ export async function run({ ok }) {
     /* 13. A BOOK THAT DOES NOT ANSWER (the P2 review: the deleted S10 10.3 held the only check of it): bound, its fetch throws, so a Place
        answers 503 busy and nothing falls back to KV */
     const kv13 = new KV(), down13 = { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error("the object is overloaded"); } }) };
-    const env13 = { STMT: kv13, STMT_DESK_KEY: "desk-key", ORDERBOOK: down13 };
+    const env13 = { STMT: kv13, SIGNINS: signIns(kv13), STMT_DESK_KEY: "desk-key", ORDERBOOK: down13 };
     const tok13 = await O.mintSession(env13, U), keys13 = () => [...kv13.m.keys()].sort().join(), k130 = keys13();
     let p13;
     try {

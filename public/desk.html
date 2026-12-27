@@ -546,7 +546,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="59334bd59950bbe4";
+var SALT_BUILD_ID="9f71d236c70b3c26";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6154,7 +6154,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.2.2">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.3.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16712,7 +16712,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1745","app":"v4.2.2","d":"27 Dec 2026","t":"AN ACCOUNT YOU OPEN IS TAKEN WHEN IT IS CHOSEN","n":["<b>PAYING.</b> An account opened in Money QR since the last sync was shown on the Counter's pay sheet and refused when a customer chose it or said they had paid. Every account the sheet offers is now taken, by QR, transfer and JomPAY, on an order and on the account.","<b>A SUSPENDED ACCOUNT</b> is refused as before, in the same words.","<b>WHEN MONEY QR CANNOT BE READ</b> an account opened since the last sync is not offered until it can be read again. The others work as ever."]}];
+const evolution=[{"v":"v1746","app":"v4.3.0","d":"27 Dec 2026","t":"A SIGN-IN LINK OR CODE WORKS STRICTLY ONCE","n":["<b>STRICTLY ONCE.</b> A sign-in link or a one-time code opens one time only, even when two people use it at the very same instant. Before, both could get in.","<b>WRONG TRIES ARE COUNTED ONE BY ONE.</b> Ten wrong passwords from one place stop the next, however many are sent at once.","Sign out everywhere ends an unused link or code there and then.","Nobody is signed out. For two minutes after this version, a link or code made before it may say to try again in a minute; it is not used up, and then it opens."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16880,7 +16880,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 19:35 KL';
+const LAST_UPDATED='27 Dec 2026, 19:50 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

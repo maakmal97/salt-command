@@ -6,6 +6,7 @@
  * stops counting rows to approve once Admin has a device. Each check below was proved red by its own mutation (test/desk-informs.mutations.json,
  * run with tools/section.mjs). Every code, address and id here is invented.
  */
+import { signIns } from "./signins-harness.mjs";
 class KV {
   constructor() { this.m = new Map(); this.opts = new Map(); }
   async put(k, v, o) { this.m.set(k, v); this.opts.set(k, o || null); }
@@ -31,7 +32,7 @@ export async function run({ ok }) {
   let reply = { status: 200, body: { ok: true, sent: 1, failed: 0, devices: 0 } };
   const world = async () => {
     const { orderBook } = await import("./orderbook-harness.mjs");
-    const skv = new KV(), sbk = orderBook({}), dkv = new KV(), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+    const skv = new KV(), sbk = orderBook({}), dkv = new KV(), senv = { ORDERBOOK: sbk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
     const env = Object.assign({ SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", REQUIRE_ACCESS: "0",
       STMT_SITE: { fetch: async (url, init) => {
         if (new URL(url).pathname === "/desk/owner-wake") { wakes.push(JSON.parse(init.body)); return new Response(JSON.stringify(reply.body), { status: reply.status }); }

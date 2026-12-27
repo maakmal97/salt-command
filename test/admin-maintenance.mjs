@@ -22,7 +22,7 @@ import { webcrypto } from "node:crypto";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { Store } from "./maker-order-controls.mjs";
 import { orderBook } from "./orderbook-harness.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const t = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
 const OWNER = { email: "maakmal97@icloud.com" };
 
@@ -74,7 +74,7 @@ export async function run({ ok, pageWork }) {
   }
   const wrap = { salt: "s", iv: "i", ct: "c" };
   const obk = orderBook({});
-  const wenv = { ORDERBOOK: obk.ns, STMT: store, STMT_HANDOVER_KEY: "handover-fixture-key", STMT_MASTER: "master-fixture" };
+  const wenv = { ORDERBOOK: obk.ns, STMT: store, SIGNINS: signIns(store), STMT_HANDOVER_KEY: "handover-fixture-key", STMT_MASTER: "master-fixture" };
   const sCust = await mintSession(wenv, CUST, "password"), sAdm = await mintSession(wenv, ADM, "password");
   const wcall = (e, path, { method = "GET", session, body, accept, headers } = {}) => Worker.fetch(new Request("https://k7m3p2.example" + path, {
     method, headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(session ? { "X-Stmt-Session": session } : {}),
@@ -92,7 +92,7 @@ export async function run({ ok, pageWork }) {
     const dbody = await door["/"].text();
     const noticeOn = (h) => /<div id="doorMaint"[^>]*role="status">/.test(h) && !/<div id="doorMaint"[^>]*hidden/.test(h) && h.includes("Under maintenance") && (h.includes("Back at " + at) || h.includes(" at " + at + "<"));
     const others = await Promise.all(["/g/abcdefghij", "/sw.js", "/manifest.webmanifest", "/icon.png", "/hours"].map((p) => wcall(wenv, p, { accept: "text/html" })));
-    const guestOff = (await (async () => { const s2 = { STMT: new Store() }; return wcall(s2, "/g/abcdefghij", { accept: "text/html" }); })()).status;
+    const guestOff = (await (async () => { const s2 = { STMT: new Store(), SIGNINS: signIns() }; return wcall(s2, "/g/abcdefghij", { accept: "text/html" }); })()).status;
     ok(Object.values(door).every((r) => r.status === 200) && noticeOn(dbody) && noticeOn(await door["/admin"].text()) && noticeOn(await door["/app"].text())
       && noticeOn(await door["/s"].text()) && noticeOn(await door["/s/" + tok].text()) && others.every((r) => r.status !== 503) && others[0].status === guestOff && others[1].status === 200 && others[2].status === 200 && others[3].status === 200,
       "under the switch the Worker is no block: the door pages are served with the notice and its time, guest links, the service worker, manifest and icons as usual: "
@@ -105,7 +105,7 @@ export async function run({ ok, pageWork }) {
     const failPage = await Worker.fetch(new Request("https://k7m3p2.example/", { headers: { accept: "text/html" } }), broken, {}).catch((error) => ({ status: 0, thrown: error.message }));
     const failBody = failPage.status === 200 ? await failPage.text() : "";
     const failOpen = await Worker.fetch(new Request("https://k7m3p2.example/open", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ u: CUST, password }) }), { STMT: { ...store, get: async (k, ...a) => { if (k === "maint") throw new Error("KV"); return sget(k, ...a); }, put: store.put.bind(store), delete: store.delete.bind(store), list: store.list.bind(store) } }, {})
+      body: JSON.stringify({ u: CUST, password }) }), { STMT: { ...store, get: async (k, ...a) => { if (k === "maint") throw new Error("KV"); return sget(k, ...a); }, put: store.put.bind(store), delete: store.delete.bind(store), list: store.list.bind(store) }, SIGNINS: signIns() }, {})
       .catch((error) => ({ status: 0, thrown: error.message }));
     ok(failPage.status === 200 && !/<div id="doorMaint"[^>]*hidden/.test(failBody) && /Back (?:on \d{1,2} [A-Z][a-z]{2} \d{4} )?at \d\d:\d\d</.test(failBody) && (await isMaint(failOpen)),
       "a switch that cannot be read is read as on for a minute: the door carries the notice and a sign-in is refused, never a raw error and never open: "
@@ -342,7 +342,7 @@ export async function run({ ok, pageWork }) {
     put: async (k, v) => { ckv.set(k, v); }, delete: async (k) => { ckv.delete(k); },
     list: async ({ prefix = "" } = {}) => ({ keys: [...ckv.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const cbk = orderBook({});
-  const cenv = { ORDERBOOK: cbk.ns, STMT: CSTMT, STMT_VAPID_PUBLIC_KEY: "maint-public", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const cenv = { ORDERBOOK: cbk.ns, STMT: CSTMT, SIGNINS: signIns(CSTMT), STMT_VAPID_PUBLIC_KEY: "maint-public", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", vp.privateKey)) };
   const CU = "wxyz-abcd", ep = "https://push.example/" + CU;
   ckv.set("push:" + CU + ":" + await endpointId(ep), JSON.stringify({ endpoint: ep, at: new Date().toISOString() }));

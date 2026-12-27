@@ -37,7 +37,7 @@ import desk from "../src/worker.js";
 import counter from "../stmt/worker.js";
 import { TEST_USER, TEST_PASS, fixKey, exampleThread } from "../stmt/testfix.js";
 import { build, sealFixture } from "../tools/testfix.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const J = JSON.stringify;
 const copy = (x) => JSON.parse(J(x));
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -187,7 +187,7 @@ export async function run({ ok, pageWork }) {
       await takePhoto({ photo: sA[0], photos: sA, rid: R }), await takePhoto({ photos: sA, text: "These.", rid: R }), await takePhoto({ photos: sA, re: "d:" + T(30), rid: R }),
       await takePhoto({ photos: [sA[0], big], rid: R }), await takePhoto({ photos: [sA[0], Object.assign({}, sA[1], { epk: "QQ==" })], rid: R }),
       await takePhoto({ pics: idsA, rid: R }), await takePhoto({ photos: "these", rid: R }), await takePhoto({ photos: null, photo: sA[0], text: "Here.", rid: R })].map(code);
-    const kv = new Store(), env = { STMT: kv }, keys = () => [...kv.values.keys()].sort();
+    const kv = new Store(), env = { STMT: kv, SIGNINS: signIns(kv) }, keys = () => [...kv.values.keys()].sort();
     const kNone = await keepPhotos(env, U1, took, { msgs: [] }), kOrder = await keepPhotos(env, U1, took, { msgs: [{ pics: [idsA[1], idsA[0], idsA[2]] }] }), after0 = keys();
     const kSome = await keepPhotos(env, U1, took, { msgs: [{ pics: idsA.slice(0, 2) }] }), after1 = keys();
     const kAll = await keepPhotos(env, U1, took, { msgs: [{ at: NOW, by: "customer", text: "3 photos", pics: idsA }] }), after2 = keys(), ttl = kv.opts.get(picKey(U1, idsA[2]));
@@ -210,7 +210,7 @@ export async function run({ ok, pageWork }) {
     const bad3b = [await tryOut({ rid: R, photos: oA, message: "Here." }), await tryOut({ rid: R, photos: [oA[0]] }), await tryOut({ rid: R, photos: o11 }),
       await tryOut({ rid: R, photos: [oA[0], oA[0]] }), await tryOut({ rid: R, photos: [oA[0], sA[0]] }),
       await tryOut({ rid: R, photos: [oA[0], Object.assign({}, oA[1], { ct: "A".repeat(ALBUM_PIC_MAX + 4) })] }), await tryOut({ rid: R, pics: oids })].map((x) => x.status || 0);
-    const kv2 = new Store(), env2 = { STMT: kv2 }, keys2 = () => [...kv2.values.keys()].sort();
+    const kv2 = new Store(), env2 = { STMT: kv2, SIGNINS: signIns(kv2) }, keys2 = () => [...kv2.values.keys()].sort();
     const oNone = await keepPhotosOut(env2, U1, tookO, { msgs: [{ pics: oids.slice(0, 2) }] });
     kv2.refuse = (k) => k === opicKey(U1, oids[1]);
     const oRefused = await keepPhotosOut(env2, U1, tookO, { msgs: [{ pics: oids }] }), oPart = keys2();
@@ -231,7 +231,7 @@ export async function run({ ok, pageWork }) {
     const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
     const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
     const pushSigning = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-    const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "chat-album-local-master",
+    const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "chat-album-local-master",
       STMT_DESK_KEY: "chat-album-desk-test-capability-000001", COUNTER_MAKER_KEY: "chat-album-maker-test-capability-00001",
       STMT_VAPID_PRIVATE_JWK: J(await webcrypto.subtle.exportKey("jwk", pushSigning.privateKey)), STMT_VAPID_PUBLIC_KEY: "chat-album-public-push-key" };
     const harness = orderBook(env); env.ORDERBOOK = harness.ns;

@@ -58,7 +58,7 @@ import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TA
 import { FONTS } from "./fonts.js";
 import { AMB_THEME } from "./statement-css.js";
 import { refusal, clip, WORDS } from "./words.js";
-import { PK_TTL, PK_ALGS, PK_ID_RE, PKT_RE, pkKey, pkdPrefix, pkdKey, b64u, unb64, mintChallenge, spendChallenge, clientOk, authOk, sigOk, wrapShape, handleOf } from "./passkey.js";
+import { PK_TTL, PK_ALGS, PK_ID_RE, PKT_RE, pkKey, pkdPrefix, pkdKey, b64u, unb64, mintChallenge, spendChallenge, readChallenge, clientOk, authOk, sigOk, wrapShape, handleOf } from "./passkey.js";
 import { handleAdminBio } from "./adminbio.js";
 import { takeSlip, keepSlip, slipTooBig, slipPub, readSlip, SLIP_ID_RE } from "./slip.js";
 import { takePhoto, keepPhoto, dropPhoto, dropPhotoOut, keepPhotos, dropPhotos, dropPhotosOut, photoTooBig, picNamed, fileKey, keyBad, kidOf, readPhotoOut, PIC_ID_RE } from "./photo.js";
@@ -74,6 +74,9 @@ import { TEST_USER, TEST_PASS, TESTS, TEST_USERS, isTest, fixKey, accountRecord,
 /* S10 (D10): the site's one Durable Object is exported from the main module, which is where the binding in
    wrangler.stmt.jsonc looks for its class */
 export { OrderBook } from "./orderbook.js";
+/* and the one that decides what is spent and counts the wrong tries, one at a time */
+export { SignIns } from "./signins.js";
+import { SignInsOff, beginTry, withTry, settled, spendUnused } from "./once.js";
 import { readPoints, resolvePoint } from "./points.js";
 import { booksOff } from "./books.js";
 import { sendReminders } from "./remind.js";
@@ -277,11 +280,11 @@ async function letIn(env, u, acct, how, request, ahead = aheadOf(env, u), beside
 /* what an open reads before it writes, begun as soon as the username is known: the count, the books he has turned off, and for a phone its own pointer */
 const seenOf = (env, u) => soft(() => env.STMT.get(SKEY(u), "json"));
 const aheadOf = (env, u, key) => ({ seen: seenOf(env, u), off: booksOff(env), phone: key ? soft(async () => env.STMT.get(devPrefix(u) + (await idOf(key)), "json")) : null });
-/* WHAT A WAY IN SPENDS (a link, a code, a challenge) IS GONE BEFORE ANY ANSWER, a refusal and a fault included, while what the open does next is not held up by it:
-   `go` puts each write under way in the list, and the answer waits here for them all */
+/* WHAT A WAY IN SPENDS (a link, a code, a challenge) IS GONE BEFORE ANY ANSWER, a refusal and a fault included: stmt/signins.js has said whose it is before
+   anything is written for the open, and KV's own copies go beside the open's writes. `go` puts each under way in the list, and the answer waits here for them all */
 async function spending(go) {
   const later = [];
-  try { return await go(later); } finally { await Promise.all(later); }
+  try { return await go(later); } finally { await settled(later); }
 }
 /* the sessions a phone opened before this one, four at most, off its own pointer as it stood */
 const wasOpen = (old) => [old && old.sess].concat((old && old.was) || []).filter((x) => typeof x === "string").slice(0, 4);
@@ -379,33 +382,41 @@ async function handleOpen(request, env) {
      random symbols, about 78 bits. The lockout is a brake on a person with the address, never the
      thing the secrecy rests on. */
   const who = String(request.headers.get("CF-Connecting-IP") || "local");
-  const readN = async (k) => parseInt(await env.STMT.get(k) || "0", 10) || 0;
-  /* the count rides on the key's metadata as well, so lockedOut reads it off the listing (S9 fix) */
-  const bump = async (k, n) => env.STMT.put(k, String(n + 1), { expirationTtl: FAIL_TTL, metadata: { n: n + 1 } });
   const uKey = FKEY(who + ":" + u), ipKey = IPKEY(who), mKey = MKEY(who);
-  const tooMany = tooManyNow;
+  /* THE OVERRIDE'S BRAKE WEIGHS OVERRIDE ATTEMPTS ONLY. The page sends every typed
+     value as both password and master, so ten wrong customer passwords from one address locked the
+     owner's override from that address for fifteen minutes: on his own phone, helping that
+     customer, exactly when it is for. A value shaped like a statement password was never a
+     master attempt. */
+  /* THE SHAPE IS READ AS normPass READS IT. The page sends what was typed in the four
+     boxes joined with hyphens, so the raw test never matched and every mistyped customer password
+     still counted here; the test password's sixteen zeros are a password's shape too. */
+  const masterKey = String(env.STMT_MASTER || ""), shaped = master.toLowerCase().replace(/[^a-z0-9]/g, ""), isMaster = !!(master && masterKey) && ctEq(master, masterKey);
+  const asMaster = isMaster || (!!(master && masterKey) && !PASS_RE.test(shaped) && !/^0{16}$/.test(shaped));
 
-  /* 5.3: THE FOUR READS GO AT ONCE, not one after another: the address's count, the record, the override's count
-     and the account's count. Each is a pure read and every write below comes after every check, so no check sees
-     a different value; the checks keep their order (address, empty username, override, account lockout). An
-     empty username reads no record, as before. */
-  const [ipFails, got, mFails, uFails] = await Promise.all([
-    readN(ipKey), u ? accountRecord(env, u) : null, readN(mKey), readN(uKey)]);   /* the test account with its fixture */
-  if (ipFails >= MAX_IP_FAILS) return tooMany();
-  if (!u) { await bump(ipKey, ipFails); return refused(); }
+  /* THE TRY IS HELD AGAINST ITS COUNTS BEFORE THE PASSWORD IS LOOKED AT (stmt/signins.js, 27 Dec 2026), so a hundred sent at once are weighed one at a
+     time and the tenth wrong one is the last. The counts were in KV, read by each request as they stood, and a race landed a few more. */
+  return withTry(beginTry(env, netOf(who), [[ipKey, MAX_IP_FAILS], [uKey, MAX_FAILS]].concat(asMaster ? [[mKey, MAX_FAILS]] : [])),
+    (begun, settle) => passwordOpen(request, env, { u, pass, isMaster, asMaster, uKey, ipKey, mKey }, begun, settle));
+}
+async function passwordOpen(request, env, { u, pass, isMaster, asMaster, uKey, ipKey, mKey }, begun, settle) {
+  /* beside the read of the record, and the checks keep their order (address, empty username, override, account lockout). An empty username reads no record */
+  const [trying, got] = await Promise.all([begun, u ? accountRecord(env, u) : null]);   /* the test account with its fixture */
+  const [ipOk, uOk, mOk] = trying.ok;
+  if (!ipOk) return tooManyNow();
+  if (!u) { await settle({ miss: [ipKey] }); return refused(); }
 
   /* D15: A SPARE ACCOUNT IS NOBODY'S YET. The publish marks one the laptop minted ahead of need and the
      fold has not bound to a code, and the door treats it as no account at all, his override included:
      nobody has been handed its password, and an open would be counted as a customer's. */
   const rec = got && got.spare === true ? null : got;
-  const masterKey = String(env.STMT_MASTER || "");
 
   /* THE OVERRIDE IS WEIGHED BEFORE THE CUSTOMER'S LOCKOUT, on its own counter. It is the
      break-glass: the one moment it is needed is the moment a customer cannot get in, which under
      a shared counter was exactly when it had also stopped working. */
-  const byMaster = !!(rec && rec.env && master && masterKey && mFails < MAX_FAILS && ctEq(master, masterKey));
+  const byMaster = !!(rec && rec.env && isMaster && mOk);
 
-  if (!byMaster && uFails >= MAX_FAILS) return tooMany();
+  if (!byMaster && !uOk) return tooManyNow();
 
   /* THE SAME WORK FOR A NAME THAT EXISTS AND ONE THAT DOES NOT. The verifier ran only
      when the record existed, so an unknown username answered in a fraction of a millisecond and a
@@ -416,24 +427,14 @@ async function handleOpen(request, env) {
   const byPass = known && passOk;
 
   if (!byMaster && !byPass) {
-    /* KV counts are eventually consistent, so someone racing many requests can land a few
-       more than ten before the count catches up. That is a brake, not a lock. */
-    await bump(uKey, uFails);
-    await bump(ipKey, ipFails);
-    /* THE OVERRIDE'S BRAKE COUNTS OVERRIDE ATTEMPTS ONLY. The page sends every typed
-       value as both password and master, so ten wrong customer passwords from one address locked the
-       owner's override from that address for fifteen minutes: on his own phone, helping that
-       customer, exactly when it is for. A value shaped like a statement password was never a
-       master attempt. */
     /* AND HIS CORRECT MASTER IS NEVER A MISS. On a username with no account behind it
        the override has nothing to open, so it refuses, but that is the account's fault and not a wrong
        passphrase: counted, ten taps on such a row locked his override on every account for fifteen
        minutes. */
-    /* THE SHAPE IS READ AS normPass READS IT. The page sends what was typed in the four
-       boxes joined with hyphens, so the raw test never matched and every mistyped customer password
-       still counted here; the test password's sixteen zeros are a password's shape too. */
-    const shaped = String(master).toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (master && masterKey && !ctEq(master, masterKey) && !PASS_RE.test(shaped) && !/^0{16}$/.test(shaped)) await bump(mKey, mFails);
+    /* counted before the answer says it was wrong; a count that will not be kept answers nothing (SignInsOff) */
+    const n = (await settle({ miss: asMaster && !isMaster ? [uKey, ipKey, mKey] : [uKey, ipKey] }))[uKey];
+    /* THE ONE THAT LOCKS IT IS TOLD TO KV, on the key's metadata as well, for lockedOut's list alone (S9 fix): it decides nothing, and KV takes one write a second to a key */
+    if (n >= MAX_FAILS) try { await env.STMT.put(uKey, String(n), { expirationTtl: FAIL_TTL, metadata: { n } }); } catch (e) { /* the list lags; the count does not */ }
     return refused();
   }
 
@@ -442,8 +443,10 @@ async function handleOpen(request, env) {
   const heldAt = byMaster ? 0 : maintHeld(request, rec);
   if (heldAt) return maintNo(heldAt);
 
-  /* the wrong tries forgotten first, and only where there were some: a count that will not go fails the open before it has written anything */
-  if (uFails || (mFails && byMaster)) await Promise.all([uFails ? env.STMT.delete(uKey) : null, mFails && byMaster ? env.STMT.delete(mKey) : null]);
+  /* the wrong tries are forgotten beside what the open writes, waited for as the request leaves (withTry), and the open stands whether or not they are: one kept lapses in fifteen minutes */
+  settle({ forget: byMaster ? [uKey, mKey] : [uKey] }).catch(() => {});
+  /* his override has just unlocked it, so Salt Admin's list no longer names it */
+  if (byMaster && !uOk) try { await env.STMT.delete(uKey); } catch (e) { /* the list lags, and lapses with the lock */ }
 
   /* ONLY THE WRAP THAT MATCHED TRAVELS BACK, and returning BOTH wraps
      to everyone is the worst leak here. wrapMaster is the customer's content key sealed
@@ -815,7 +818,7 @@ async function logOut(request, env, m, su) {
   const ep = b && typeof b.endpoint === "string" && /^https:\/\//.test(b.endpoint) ? b.endpoint : null;
   if (u && ep) await env.STMT.delete("push:" + u + ":" + await endpointId(ep));
   /* S3 fix: and the hand-overs this page minted, ten at most */
-  for (const k of (b && Array.isArray(b.handover) ? b.handover.slice(0, 10) : [])) await dropHandover(env, k);
+  await Promise.all((b && Array.isArray(b.handover) ? b.handover.slice(0, 10) : []).map((k) => dropHandover(env, k)));
   return json({ ok: true });
 }
 
@@ -994,23 +997,20 @@ async function passkeyOpen(request, env, later) {
   if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
   const b = await readJson(request);
   if (!b) return refused();
-  /* the challenge spent and the signature checked, neither waiting for the other; a passkey opens nothing without both */
-  const url = new URL(request.url), proof = passkeyAssert(env, b, url);
-  proof.catch(() => {});   /* a store that refuses it is met below, once the challenge is being spent */
-  const ch = await spendChallenge(env, b.challenge, later), got = await proof;
-  if (!ch || ch.use !== "open") return refused();
-  if (!got) return refused();
+  /* the challenge read and the signature checked, neither waiting for the other; a passkey opens nothing without both. ONLY A SIGNATURE THAT CHECKS SPENDS THE
+     CHALLENGE, beside the read of the account: a stranger's made-up answer asks nothing of what decides (stmt/signins.js), so no flood of them slows a customer's */
+  const url = new URL(request.url), [ch, got] = await Promise.all([readChallenge(env, b.challenge), passkeyAssert(env, b, url)]);
+  if (!ch || ch.rec.use !== "open" || !got) return refused();
   const u = got.rec.u, ahead = aheadOf(env, u, got.key);
   const dkeyOf = typeof b.t === "string" && PKT_RE.test(b.t) ? await pkdKey(got.key, b.t) : null;
-  const [acct, dev] = await Promise.all([accountRecord(env, u), dkeyOf ? env.STMT.get(dkeyOf, "json") : null]);
-  if (!acct) return refused();
+  const [acct, dev, first] = await Promise.all([accountRecord(env, u), dkeyOf ? env.STMT.get(dkeyOf, "json") : null, ch.spend(later)]);
+  if (!first || !acct) return refused();
   /* a passkey opens nothing under his switch, an admin account's excepted */
   const heldAt = maintHeld(request, acct);
   if (heldAt) return maintNo(heldAt);
   const wrap = dev && dev.u === u && dev.wrap ? dev.wrap : null, dkey = wrap ? dkeyOf : null;
   const prfWrap = b.prf === true ? got.rec.prfWrap || null : null;
   if (!wrap && !prfWrap) return json({ ok: true, once: true, u, share: got.rec.share });
-  await Promise.all(later);   /* the challenge is gone before anything is written for the open: one that cannot be spent leaves no session behind */
   const now = new Date().toISOString();
   /* a year from the last use, the passkey and this device's wrap both; best effort, as a remembered phone's */
   const keep = async (k, v) => { try { await env.STMT.put(k, JSON.stringify(v), { expirationTtl: PK_TTL }); } catch (e) { /* it opens either way */ } };
@@ -1059,10 +1059,10 @@ async function signinOpen(request, env, later) {
     const heldAt = pk ? maintHeld(request, await accountRecord(env, pk.u)) : 0;
     if (heldAt) return maintNo(heldAt);
   }
-  const rec = tok ? await burnSignin(env, tok, b && b.nonce, later) : null;
-  if (!rec) return refused();
-  const ahead = aheadOf(env, rec.u), acct = await accountRecord(env, rec.u);
-  if (!acct) return refused();
+  const link = tok ? await burnSignin(env, tok, b && b.nonce, later) : null;
+  if (!link) return refused();
+  const rec = link.rec, ahead = aheadOf(env, rec.u), [acct, first] = await Promise.all([accountRecord(env, rec.u), link.mine]);
+  if (!first || !acct) return refused();
   const { session, live } = await letIn(env, rec.u, acct, "link", request, ahead);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap,
@@ -1118,26 +1118,28 @@ async function handoverRoad(request, env, p, m, later) {
   if (!b) return refused();
   const byKey = typeof b.token === "string" && SIGNIN_RE.test(b.token);
   const who = netOf(String(request.headers.get("CF-Connecting-IP") || "local"));
-  const readN = async (k) => parseInt(await env.STMT.get(k) || "0", 10) || 0;
-  const [ipN, siteN] = byKey ? [0, 0] : await Promise.all([readN(HO_FAIL(who)), readN(HO_SITE)]);
-  if (ipN >= MAX_HO_FAILS || siteN >= MAX_HO_SITE) return tooManyNow();
+  /* A KEY IS NOT WEIGHED. A code is a try, held against both brakes before anybody is told whether it was right (stmt/signins.js). THE ADDRESS IS ASKED FIRST, and the
+     site only where the address has a try left, so no one address takes more than its ten of the site's hundred; both beside the read of the code, which spends nothing */
+  if (byKey) return handoverOpen(request, env, b, later, { ok: true }, async () => null);
+  return withTry(beginTry(env, who, [[HO_FAIL(who), MAX_HO_FAILS]]), (own, mine) => withTry(own.then((t) => (t.ok[0] ? beginTry(env, null, [[HO_SITE, MAX_HO_SITE]]) : { ok: [false], settle: () => null })),
+    (all, sites) => handoverOpen(request, env, b, later, all.then((t) => ({ ok: t.ok[0] })), (wrong) => Promise.all([mine(wrong ? { miss: [HO_FAIL(who)] } : {}), sites(wrong ? { miss: [HO_SITE] } : {})]))));
+}
+/* `weighed` says whether the code may be looked at; `tell` how it went: a wrong one is counted before the answer says so, a right one let go beside what the open writes */
+async function handoverOpen(request, env, b, later, weighed, tell) {
+  const [rec, may] = await Promise.all([burnHandover(env, b), weighed]);
+  if (!may.ok) return tooManyNow();
+  const ahead = rec ? aheadOf(env, rec.u) : null;
   /* under his switch a customer's code or key is read and NOT spent, then refused; an admin account's is spent as ever */
   const onSwitch = !!MAINT_SW.get(request);
-  let rec = await burnHandover(env, b, onSwitch, later);
-  const ahead = rec ? aheadOf(env, rec.u) : null, acct = rec ? await accountRecord(env, rec.u) : null;
+  let [acct, first] = rec ? await Promise.all([accountRecord(env, rec.u), onSwitch ? null : rec.spend(later)]) : [null, false];
   if (acct && onSwitch) {
     const heldAt = maintHeld(request, acct);
     if (heldAt) return maintNo(heldAt);
-    rec = await burnHandover(env, b, false, later);
+    first = await rec.spend(later);
   }
-  if (!acct && byKey) return refused();
-  if (!acct) {
-    /* KV takes one write to a key a second, and the site-wide count is one key: a put it refuses is a brake that
-       lags, never an open that fails */
-    try { await env.STMT.put(HO_FAIL(who), String(ipN + 1), { expirationTtl: FAIL_TTL }); } catch (e) { /* the next miss counts */ }
-    try { await env.STMT.put(HO_SITE, String(siteN + 1), { expirationTtl: FAIL_TTL }); } catch (e) { /* the next miss counts */ }
-    return refused();
-  }
+  /* a code or a key used before is one that is not there, and a code that is not there is a wrong try, counted before it is refused */
+  if (!first || !acct) { await tell(true); return refused(); }
+  tell(false).catch(() => { /* waited for as the request leaves (withTry); one never let go is a wrong try, and lapses */ });
   const { session, live } = await letIn(env, rec.u, acct, rec.by, request, ahead);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap, token: rec.token,
@@ -1857,6 +1859,8 @@ async function dropPhones(env, u, keepId) {
 async function signOutEverywhere(env, u, keep) {
   const ptrs = await pointersOf(env, u), devs = devicesIn(ptrs);
   let links = 0, phones = 0;
+  /* a link or a code nobody has opened is spent where that is decided as well, so a copy of KV that has not caught up opens nothing after this */
+  await Promise.all(ptrs.filter((p) => /^(ot|ho):/.test(p.key) && !(keep && p.key === "ot:" + keep && !p.out)).map((p) => spendUnused(env, p.key)));
   for (const p of ptrs) {
     /* S9 fix: a device ends as his one-device Sign out ends it, a remembered phone taking the sessions it names, whose
        own pointers may be missing (written best effort, or not yet in the list) */
@@ -2488,7 +2492,13 @@ const worker = {
 export default {
   ...worker,
   async fetch(request, env, ctx) {
-    const res = await worker.fetch(request, env, ctx);
+    let res;
+    try { res = await worker.fetch(request, env, ctx); }
+    catch (e) {
+      /* the place that decides what is spent, and counts the wrong tries, did not answer (stmt/signins.js): nobody is let in, and they are told to try again */
+      if (e instanceof SignInsOff) return refuse(Object.assign(refusal("signinOff"), { status: 503 }));
+      throw e;
+    }
     return PLAIN404.has(res) && /text\/html/i.test(request.headers.get("accept") || "") ? lost() : res;
   }
 };

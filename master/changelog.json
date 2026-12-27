@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1746",
+  "app": "v4.3.0",
+  "d": "27 Dec 2026",
+  "t": "A SIGN-IN LINK OR CODE WORKS STRICTLY ONCE",
+  "n": [
+   "<b>STRICTLY ONCE.</b> A sign-in link or a one-time code opens one time only, even when two people use it at the very same instant. Before, both could get in.",
+   "<b>WRONG TRIES ARE COUNTED ONE BY ONE.</b> Ten wrong passwords from one place stop the next, however many are sent at once.",
+   "Sign out everywhere ends an unused link or code there and then.",
+   "Nobody is signed out. For two minutes after this version, a link or code made before it may say to try again in a minute; it is not used up, and then it opens."
+  ]
+ },
+ {
   "v": "v1745",
   "app": "v4.2.2",
   "d": "27 Dec 2026",

@@ -15,7 +15,7 @@ import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-
+import { signIns } from "./signins-harness.mjs";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const J = JSON.stringify, tick = () => new Promise((r) => setTimeout(r, 25));
 const until = async (f, n = 400) => { for (let i = 0; i < n && !f(); i++) await new Promise((r) => setTimeout(r, 15)); return f(); };
@@ -200,7 +200,7 @@ export async function run({ ok }) {
   ok(k0.status === 401 && k1.status === 401 && wrote0 === 0 && k2.status === 200 && k2.b.look === null && k3.status === 200 && k4.status === 400 && k5.b.look.mood === "dusk" && lately(k5.b.look.at) && k6.status === 503 && store.m.has("look"),
     "T6.1 the Desk's /look needs the write key to read and to write, and keeps one record with the moment it was: " + J([k0.status, k1.status, wrote0, k2.status, k3.status, k4.status, k5.b, k6.status]));
   const stmtW = (await import("../stmt/worker.js")).default, { mintSession } = await import("../stmt/orders.js"), { orderBook } = await import("./orderbook-harness.mjs");
-  const senv = { STMT: store, ORDERBOOK: orderBook({}).ns, STMT_MASTER: "theme-local-master", ADMIN_DOOR: "" };
+  const senv = { STMT: store, SIGNINS: signIns(store), ORDERBOOK: orderBook({}).ns, STMT_MASTER: "theme-local-master", ADMIN_DOOR: "" };
   for (const u of [U, V]) await store.put("u:" + u, J({ u }));
   const [sU, sV] = [await mintSession(senv, U, "password"), await mintSession(senv, V, "password")];
   const acct = async (method, session, body) => { const r = await stmtW.fetch(new Request("https://counter.fixture.test/account/look", { method, headers: { "content-type": "application/json", ...(session ? { "X-Stmt-Session": session } : {}) }, ...(body ? { body: J(body) } : {}) }), senv, { waitUntil() {} }); let b = null; try { b = await r.json(); } catch (x) { b = null; } return { status: r.status, b }; };

@@ -37,7 +37,7 @@ import { orderBook, liveSeam } from "./orderbook-harness.mjs";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { installSockets, clockOf } from "./live-fakes.mjs";
 import * as C from "../tools/stmt-crypto.mjs";
-
+import { signIns } from "./signins-harness.mjs";
 const A = "abcd-efgh", B = "jkmn-pqrs", D = "tvwx-yz23";
 const J = JSON.stringify, t = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -204,7 +204,7 @@ async function measure(ok) {
   /* 10 */
   const stmtW = (await import("../stmt/" + "worker.js")).default;
   const kp = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, STMT: kv, STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: J(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
+  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: J(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
   const hoursOf = async (env) => (await (await stmtW.fetch(new Request("https://counter.fixture.test/hours"), env, { waitUntil() {} })).json());
   const kv1 = new KV(), env1 = await envOf(kv1, orderBook({}));
   await kv1.put("maker:hours", J({ schedule: WEEK }));
@@ -254,7 +254,7 @@ async function measure(ok) {
   } finally { globalThis.fetch = realFetch; }
   /* 12 */
   const { handleMaker } = await import("../stmt/maker.js");
-  const kv4 = new KV(), env4 = { STMT: kv4 };
+  const kv4 = new KV(), env4 = { STMT: kv4, SIGNINS: signIns(kv4) };
   await kv4.put("reply:within", J({ mins: 15, n: 20, at: "2026-12-21T01:00:00.000Z" }));
   const call = async (method, body, path = "/all/maker/presence", opts) => {
     const r = await handleMaker(new Request("https://counter.test" + (opts ? "/all/test/maker/presence" : path), { method, body: body === undefined ? undefined : typeof body === "string" ? body : J(body), headers: { "content-type": "application/json" } }), env4, path, OWNER_ID, opts);

@@ -16,6 +16,7 @@
  *  10  GET /hours carries {mins, n} and nothing else of the orders, and drops a figure over three hours old */
 import { webcrypto } from "node:crypto";
 import { orderBook } from "./orderbook-harness.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); this.opts = new Map(); }
@@ -105,7 +106,7 @@ export async function run({ ok }) {
   /* ---- 9 ---- */
   const stmtW = (await import("../stmt/worker.js")).default;
   const kp = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, STMT: kv, STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
+  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
   const logs = [], hits = [], realFetch = globalThis.fetch;
   const tick = async (at, env) => {
     const w = [], realLog = console.log;

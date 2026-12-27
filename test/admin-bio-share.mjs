@@ -20,6 +20,7 @@ import { createHash, generateKeyPairSync, sign, webcrypto } from "node:crypto";
 import { handleAdminBio, ABIO_FOR } from "../stmt/adminbio.js";
 import { mintChallenge } from "../stmt/passkey.js";
 import { ownerOf } from "../stmt/admins.js";
+import { signIns } from "./signins-harness.mjs";
 
 const HOST = "counter.fixture.test", ORIGIN = "https://" + HOST;
 const b64url = (b) => Buffer.from(b).toString("base64url");
@@ -32,7 +33,7 @@ function kvStore() {
   const kv = new Map(), ttl = new Map();
   const STMT = { async get(k, t) { const v = kv.has(k) ? kv.get(k) : null; return v === null || t !== "json" ? v : JSON.parse(v); },
     async put(k, v, opts) { kv.set(k, v); ttl.set(k, opts && opts.expirationTtl); }, async delete(k) { kv.delete(k); ttl.delete(k); } };
-  return { env: { STMT }, kv, ttl };
+  return { env: { STMT, SIGNINS: signIns(STMT) }, kv, ttl };
 }
 function passkey(rsa) {
   const raw = webcrypto.getRandomValues(new Uint8Array(16)), pair = rsa ? generateKeyPairSync("rsa", { modulusLength: 2048 }) : generateKeyPairSync("ec", { namedCurve: "P-256" });

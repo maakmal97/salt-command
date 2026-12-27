@@ -23,15 +23,16 @@
  * issue re-wraps the content key under a fresh one minted on the laptop. A password a customer chose
  * would stop working at the next publish, silently. That is a standing rule, not a preference.
  *
- * TWO LIMITS, SAID PLAINLY RATHER THAN PROMISED AWAY:
+ * ONE LIMIT, SAID PLAINLY RATHER THAN PROMISED AWAY, AND ONE THAT IS GONE:
  *   - A link inside its window IS a bearer credential, exactly as a guest link's id is. What this
  *     buys over sending a password is that it expires and it burns, not that it cannot be forwarded.
- *   - SINGLE USE IS BEST EFFORT. This Worker has KV and nothing else, and KV is eventually
- *     consistent, so two opens inside the propagation window can both succeed. The copy says once;
- *     the mechanism cannot swear to it, and this comment is where that is admitted.
+ *   - SINGLE USE WAS BEST EFFORT, on KV alone, until 27 Dec 2026 (his "make one-time codes and links work strictly
+ *     once"). Which of two opens is the first is now decided by stmt/signins.js, one at a time; KV keeps the record.
  *
  * NO IMPORT BUT A SIBLING; the suite holds every file under stmt/ to that rule.
  */
+
+import { spendOnce, spendUnused, changedOver, ROAD } from "./once.js";
 
 /** The same shape the remembered-device token has: 24 random bytes, base64url. */
 export const SIGNIN_RE = /^[A-Za-z0-9_-]{20,64}$/;
@@ -59,7 +60,7 @@ export async function mintSignin(env, u, token, wrap) {
   const key = "ot:" + (await idOf(token)), at = new Date().toISOString();
   /* S9 9.4: its pointer first, so Sign out everywhere reaches a link not yet opened */
   await pointAt(env, u, key, { how: "link", at }, SIGNIN_TTL);
-  await env.STMT.put(key, JSON.stringify({ u, wrap, at }), { expirationTtl: SIGNIN_TTL });
+  await env.STMT.put(key, JSON.stringify({ u, wrap, at, road: ROAD }), { expirationTtl: SIGNIN_TTL });
   return true;
 }
 
@@ -111,13 +112,6 @@ export function deviceOf(ua) {
 export const NONCE_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const RETRY_TTL = 120;
 
-/** Writes that must be done before the answer, and need not be waited for one by one: put in the caller's list, or waited for here when it gave none. */
-export function hold(work, later) {
-  if (!later) return work;
-  work.catch(() => {});   /* it is the caller's wait that fails, never a rejection nobody holds */
-  later.push(work);
-}
-
 async function readSignin(env, token) {
   if (!SIGNIN_RE.test(String(token || ""))) return null;
   const key = "ot:" + (await idOf(token));
@@ -137,22 +131,19 @@ export async function peekSignin(env, token, nonce) {
   return mine && r.rec.nonce === mine ? { u: r.rec.u } : null;
 }
 
-/** Spend it, keeping the answer two minutes for the page that spent it. Returns the record, or null
- *  for anything at all wrong, a second device included. Its writes are done when it returns; given a list, `later`,
- *  they are put there under way, for a caller that waits for them all before it answers. */
+/** Spend it, keeping the answer two minutes for the page that spent it. Null for anything at all wrong; else its record, `rec`,
+ *  at once, and `mine`, whether it was this open's to spend: asked of stmt/signins.js, under way, so a caller reads the account beside it.
+ *  NOTHING IS OPENED ON `rec` ALONE. KV's own copy is marked spent once `mine` is true, best effort and in the caller's list, `later`. */
 export async function burnSignin(env, token, nonce, later) {
   const r = await readSignin(env, token);
   if (!r) return null;
-  const mine = NONCE_RE.test(String(nonce || "")) ? String(nonce) : null;
-  if (r.rec.spent) return mine && r.rec.nonce === mine ? r.rec : null;
-  const spend = async () => {
-    try {
-      await env.STMT.put(r.key, JSON.stringify({ u: r.rec.u, wrap: r.rec.wrap, spent: new Date().toISOString(), nonce: mine }), { expirationTtl: RETRY_TTL });
-      await unpoint(env, r.rec.u, r.key);   /* S9 9.4: a spent link is no longer one to sign out, and one that would not burn still is */
-    } catch (e) { /* it expires on its own; the open still stands */ }
-  };
-  await hold(spend(), later);
-  return r.rec;
+  const page = NONCE_RE.test(String(nonce || "")) ? String(nonce) : null;
+  if (r.rec.spent && !(page && r.rec.nonce === page)) return null;
+  changedOver(env, r.rec);
+  return { rec: r.rec, mine: spendOnce(env, r.key, later, r.rec.spent ? [] : [
+    () => env.STMT.put(r.key, JSON.stringify({ u: r.rec.u, wrap: r.rec.wrap, spent: new Date().toISOString(), nonce: page, road: ROAD }), { expirationTtl: RETRY_TTL }),
+    () => unpoint(env, r.rec.u, r.key)   /* S9 9.4: a spent link is no longer one to sign out */
+  ], page) };
 }
 
 /* ---- THE HAND-OVER: A KEY AND AN EIGHT-SYMBOL CODE ---------------
@@ -176,8 +167,7 @@ export async function burnSignin(env, token, nonce, later) {
  * any rate the site answers, and the brakes in stmt/worker.js slow it further (their real bound, which is time and not
  * guesses: docs/STATEMENTS.md).
  *
- * THE SAME TWO LIMITS AS THE LINK: inside its fifteen minutes it is a bearer credential, and single use is best
- * effort on KV. With the secret unset every hand-over route answers 503 and nothing else changes.
+ * AS THE LINK: inside its fifteen minutes it is a bearer credential, and it opens strictly once (stmt/signins.js). With the secret unset every hand-over route answers 503 and nothing else changes.
  */
 export const HANDOVER_TTL = 15 * 60;
 const CODE_ALPHA = "23456789abcdefghjkmnpqrstvwxyz";
@@ -214,7 +204,7 @@ export async function mintHandover(env, u, token, wrap, admin) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await sealKey(secret), enc(JSON.stringify({ u, token, wrap })));
   const exp = new Date(Date.now() + HANDOVER_TTL * 1000).toISOString(), s = { iv: b64(iv), ct: b64(ct) };
-  const mark = admin === true ? { admin: true } : {};
+  const mark = Object.assign({ road: ROAD }, admin === true ? { admin: true } : {});
   /* S9 9.4: its pointer, under the key's name with the code's beside it, so Sign out everywhere reaches it unopened */
   await pointAt(env, u, byKey, { how: "code", at: new Date().toISOString(), pair: byCode }, HANDOVER_TTL);
   await env.STMT.put(byCode, JSON.stringify(Object.assign({ pair: byKey, exp, s }, mark)), { expirationTtl: HANDOVER_TTL });
@@ -245,18 +235,21 @@ export async function dropHandover(env, token) {
   let rec = null;
   try { rec = await env.STMT.get(id, "json"); } catch (e) { rec = null; }
   if (!rec) return false;
+  await spendUnused(env, id);
   await env.STMT.delete(id);
   if (rec.pair) await env.STMT.delete(rec.pair);
   return true;
 }
 
-/** Open by { token } or { code }: both records burnt, then { u, token, wrap, by }, or null for anything at all wrong.
+/** Open by { token } or { code }: { u, token, wrap, by, spend }, or null for anything at all wrong. READING SPENDS NOTHING, so under his
+ *  maintenance switch a customer's code or key survives a refused open; `spend(later)` asks stmt/signins.js whether it is this open's to
+ *  use, the code and its key one thing under the key's name, and only then deletes both. NOTHING IS OPENED UNTIL IT ANSWERS TRUE.
  *  `by` is the road (S9 fix): qr, the key of one his counter minted, which only its QR carries; copy, a customer's own
  *  key, pasted or carried in the saved app's address; code, the eight symbols typed.
  *  S3 FIX: A KEY A BROWSER TAB FOUND IN ITS ADDRESS ({ token, tab: true }) OPENS ONLY ONE HE MINTED, the QR
  *  at his counter, and anything else is refused unspent. Any customer can mint a key for their own account, and
  *  /app#<key> sent to somebody else signed that browser into the sender's account with no tap, and kept it. */
-export async function burnHandover(env, b, keep = false, later) {
+export async function burnHandover(env, b) {
   const secret = String(env.STMT_HANDOVER_KEY || "");
   const token = b && typeof b.token === "string" && SIGNIN_RE.test(b.token) ? b.token : "";
   const code = token ? "" : normCode(b && b.code);
@@ -265,15 +258,14 @@ export async function burnHandover(env, b, keep = false, later) {
   let rec = null;
   try { rec = await env.STMT.get(id, "json"); } catch (e) { rec = null; }
   if (!rec || !rec.s || (b.tab === true && rec.admin !== true)) return null;
-  /* `keep` (under his maintenance switch): READ it, spend nothing, so a customer's code or key survives a refused open */
-  const soft = (work) => hold(work.catch(() => { /* each expires on its own */ }), later);
-  if (!keep) await soft(Promise.all([env.STMT.delete(id), rec.pair ? env.STMT.delete(rec.pair) : null]));
+  changedOver(env, rec);
   if (!(Date.parse(rec.exp) > Date.now())) return null;
   try {
     const body = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(rec.s.iv) },
       await sealKey(secret), unb64(rec.s.ct))));
     if (!(body && body.u && body.token && body.wrap)) return null;
-    if (!keep) await soft(unpoint(env, body.u, token ? id : rec.pair));
-    return Object.assign(body, { by: token ? (rec.admin === true ? "qr" : "copy") : "code" });
+    const key = token ? id : rec.pair;
+    const spend = (later) => spendOnce(env, key, later, [() => env.STMT.delete(id), () => env.STMT.delete(rec.pair), () => unpoint(env, body.u, key)]);
+    return Object.assign(body, { by: token ? (rec.admin === true ? "qr" : "copy") : "code", spend });
   } catch (e) { return null; }
 }

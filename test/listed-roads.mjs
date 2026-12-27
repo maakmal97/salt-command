@@ -9,6 +9,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { orderBook } from "./orderbook-harness.mjs";
 import { Store } from "./maker-order-controls.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 export async function run({ ok, skip }) {
   let DatabaseSync = null;
@@ -40,7 +41,7 @@ export async function run({ ok, skip }) {
   setState("REWARD", { stated: { salt: { associate: { times: 5, since: "2026-10-20" } } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v902',NULL)").run();
   const skv = new Store(), dkv = new Store();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   senv.ORDERBOOK = orderBook(senv).ns;
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2, [U3]: C3, [U4]: C4, [U5]: C5, [U6]: C6, [U7]: C7, [U8]: C8 }));
   const assets = { fetch: async () => new Response(JSON.stringify({ id: "rev-fixture" }), { headers: { "content-type": "application/json" } }) };

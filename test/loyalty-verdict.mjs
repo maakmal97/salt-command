@@ -12,6 +12,7 @@ import { rewardCrossOf, rwdOf, loyalReading } from "../engine/stages.mjs";
 import { stageDigest, offerDigest, draftRow } from "../src/drafter.js";
 import PRICING_ENGINE from "../engine/pricing.mjs";
 import { orderBook } from "./orderbook-harness.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -86,7 +87,7 @@ export async function run({ ok }) {
   });
   const { previewOrder } = await import("../src/orders.js");
   const O = await import("../stmt/orders.js"), stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", j({ "wxyz-abcd": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) },
     SALT_LEDGER: mirror({ ...L, REWARD: scheme6 }, customer ? L.sales.concat(prior(customer)) : L.sales, L.purchases, L.PRICING.v) };
