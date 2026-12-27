@@ -589,6 +589,9 @@ asked through `stmt/once.js`. It holds what was spent and how many tries were wr
   (`tries:0` to `tries:31`, a v6 address by its /64), the site's count of codes to one of its own (`tries:site`). No name holds a code, an account or an address, and
   a log line says which operation went unanswered and why, no more. A name used for the first time is looked up round the world, some hundreds of
   milliseconds, so there is not one for each link. Made near the customers (`apac-se`).
+- **The first seconds after a class goes live answer 503.** The object is made on its first use, in a place that may not have the new version yet: on
+  27 Dec 2026 the site's count answered "Worker not found" from four to six seconds after the deploy step ended and never since. The door failed closed, as it
+  is meant to. A check straight after a deploy that adds a class is asked again a quarter of a minute later before it is believed.
 - **Its rows clear themselves**: a sweep runs a quarter of an hour after a try, so an address is gone within half an hour of its last wrong one, and a
   spent link after four days, a day longer than one lives.
 - **The way back is a commit of its own**, not a revert: Cloudflare refuses a deploy that no longer exports a class it holds, and no rollback goes behind a
