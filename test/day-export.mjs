@@ -208,6 +208,12 @@ export async function run({ ok }) {
     ok(f1.code === 0 && f1.o.export === "1" && f1.o.deploy === "1" && f2.code === 1 && /fix_book corrects rows on the live Book/.test(f2.out) && f3.code === 1 && /one import a run/.test(f3.out) && f4.o.export === "0"
       && planStep.env.FIX_BOOK === "${{ inputs.fix_book }}" && planStep.env.OPEN_BOOK === "${{ inputs.open_book }}",
       "a dispatch with fix_book exports the day first, is refused with git as the source or beside open_book, and one without it exports nothing: " + J([f1.o, f2.code, f3.code, f4.o]));
+    /* a dispatch naming a book to close: the same three rules */
+    const g1 = await plan({ "github.event_name": "workflow_dispatch" }, done, { CLOSE_BOOK: "sugar" }), g2 = await plan({ "github.event_name": "workflow_dispatch", "steps.source.outputs.mode": "d1" }, done, { CLOSE_BOOK: "sugar" }),
+      g3 = await plan({ "github.event_name": "workflow_dispatch" }, done, { CLOSE_BOOK: "sugar", OPEN_BOOK: "flour" }), g4 = await plan({ "github.event_name": "workflow_dispatch" }, done, { CLOSE_BOOK: "sugar", FIX_BOOK: "a-list" });
+    ok(g1.code === 0 && g1.o.export === "1" && g1.o.deploy === "1" && g2.code === 1 && /close_book takes a book out of the live Book/.test(g2.out) && [g3, g4].every((g) => g.code === 1 && /one import a run/.test(g.out))
+      && planStep.env.CLOSE_BOOK === "${{ inputs.close_book }}",
+      "a dispatch with close_book exports the day first, and is refused with git as the source or beside open_book or fix_book: " + J([g1.o, g2.code, g3.code, g4.code]));
     const c7 = await plan({}, { runs: [R(1)], jobs: { 1: [chain([FAILED])] }, status: 200 });
     ok(c7.code === 0 && c7.o.export === "0" && c7.o.publish === "1", "a scheduled run after the export step failed today does not export, and publishes: " + J(c7.o));
     const c5 = await plan({ "steps.source.outputs.mode": "d1" }, none), c6 = await plan({ "github.event_name": "push" }, none);

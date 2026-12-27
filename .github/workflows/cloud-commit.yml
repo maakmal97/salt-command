@@ -104,6 +104,11 @@ on:
         description: 'Open this book on the live Book: one id git already opens (tools/book-open.mjs); it exports the day first'
         type: string
         default: ''
+      # the other way about: a book with no sale and no lot, taken out of the live Book before the version that drops it from the code.
+      close_book:
+        description: 'Take this book out of the live Book: one id with no sale, no lot and no open loan (tools/book-close.mjs); it exports the day first'
+        type: string
+        default: ''
       # a list he has confirmed, committed as ledger/fixes/<name>.json, applied to the live Book after the day's export.
       fix_book:
         description: 'Correct rows on the live Book: the name of a list in ledger/fixes (tools/book-fix.mjs); it exports the day first'
@@ -309,6 +314,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OPEN_BOOK: ${{ inputs.open_book }}
+          CLOSE_BOOK: ${{ inputs.close_book }}
           FIX_BOOK: ${{ inputs.fix_book }}
         run: |
           fold=0
@@ -321,9 +327,11 @@ jobs:
           if [ -n "${OPEN_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::open_book opens a book on the live Book, and the Book is not the source of the ledger: nothing is opened."; exit 1; fi
           if [ -n "${FIX_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::fix_book corrects rows on the live Book, and the Book is not the source of the ledger: nothing is corrected."; exit 1; fi
           if [ -n "${FIX_BOOK:-}" ] && [ -n "${OPEN_BOOK:-}" ]; then echo "::error::one import a run: dispatch open_book and fix_book apart."; exit 1; fi
+          if [ -n "${CLOSE_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::close_book takes a book out of the live Book, and the Book is not the source of the ledger: nothing is closed."; exit 1; fi
+          if [ -n "${CLOSE_BOOK:-}" ] && [ -n "${OPEN_BOOK:-}${FIX_BOOK:-}" ]; then echo "::error::one import a run: dispatch close_book apart from open_book and fix_book."; exit 1; fi
           if [ "${{ inputs.mint_pool }}" = "true" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::mint_pool runs in the day's export on the live Book, and the Book is not the source of the ledger: no spare account is minted."; exit 1; fi
           if [ "${{ steps.source.outputs.mode }}" = "book" ]; then
-            if [ "${{ inputs.export }}" = "true" ] || [ -n "${OPEN_BOOK:-}" ] || [ -n "${FIX_BOOK:-}" ] || [ "${{ inputs.mint_pool }}" = "true" ]; then export=1
+            if [ "${{ inputs.export }}" = "true" ] || [ -n "${CLOSE_BOOK:-}" ] || [ -n "${OPEN_BOOK:-}" ] || [ -n "${FIX_BOOK:-}" ] || [ "${{ inputs.mint_pool }}" = "true" ]; then export=1
             elif [ "${{ github.event_name }}" = "schedule" ] && node tools/day-export.mjs --due; then export=1; fi
           fi
           if [ "${{ steps.guard.outputs.staged }}" = "1" ] || [ "${{ steps.commit.outputs.staged }}" = "1" ]; then fold=1; fi
@@ -415,6 +423,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           OPEN_BOOK: ${{ inputs.open_book }}
+          CLOSE_BOOK: ${{ inputs.close_book }}
           FIX_BOOK: ${{ inputs.fix_book }}
         run: |
           set -euo pipefail
@@ -427,6 +436,7 @@ jobs:
           # a run opening a book commits the export with the opened book, once, after the import (Fable's M1): pushed here, a failure after it would leave
           # git without the registry the next dispatch takes
           if [ -n "${OPEN_BOOK:-}" ]; then echo "The export is committed with the opened book, after the import."; exit 0; fi
+          if [ -n "${CLOSE_BOOK:-}" ]; then echo "The export is committed without the closed book, after the import."; exit 0; fi
           if [ -n "${FIX_BOOK:-}" ]; then echo "The export is committed with the corrected rows, after the import."; exit 0; fi
           git add -A
           if git diff --cached --quiet; then echo "The export changed nothing."; exit 0; fi
@@ -499,6 +509,40 @@ jobs:
           git pull -q --rebase origin master
           git push origin HEAD:master
           echo "corrected $FIX_BOOK on the Book and pushed"
+
+      # the book a dispatch names in `close_book`, taken off the day's export and imported, by the two steps above's road.
+      # tools/book-close.mjs says what it may take. A CHANGE HERE NEVER TESTS ITSELF: dispatch it and read the step list.
+      - name: Close the book on the live Book
+        if: steps.plan.outputs.export == '1' && inputs.close_book != ''
+        env:
+          CLOSE_BOOK: ${{ inputs.close_book }}
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          git config user.name  "salt-command export"
+          git config user.email "noreply@github.com"
+          node tools/book-open.mjs --check-base
+          cp ledger/book.json "$RUNNER_TEMP/exported-book.json"
+          node tools/book-close.mjs --apply "$CLOSE_BOOK"
+          if cmp -s ledger/book.json "$RUNNER_TEMP/exported-book.json"; then
+            echo "The Book does not hold that book: nothing imported."
+          else
+            node tools/ledger.mjs
+            npm run build
+            node tools/gate.mjs
+            node tools/book-open.mjs --check-still "$RUNNER_TEMP/exported-book.json"
+            node tools/book-load.mjs --import
+          fi
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          git commit -q -m "Book export $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d): git's book as the Book holds it"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "closed on the Book and pushed"
 
       # THE SPARE ACCOUNTS TOP UP IN THE CLOUD.
       # After the day's export, so no Add ID waits uncommitted (tools/stmt-account.mjs poolHold reads D1 and refuses otherwise), and before
@@ -948,7 +992,7 @@ jobs:
   # for no suite: the run's verdict and the phone's notice wait for both.
   # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read every job.
   tip:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.stage_only && !inputs.probe_key && !inputs.export && !inputs.fix_book && !inputs.open_book && !inputs.mint_pool)
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.stage_only && !inputs.probe_key && !inputs.close_book && !inputs.export && !inputs.fix_book && !inputs.open_book && !inputs.mint_pool)
     runs-on: ubuntu-latest
     # BOUNDED: a checkout, one read, and suite-proved's two minutes at most.
     timeout-minutes: 5

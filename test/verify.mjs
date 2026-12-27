@@ -47004,6 +47004,11 @@ await (async () => {
   /* its mutations: ./book-fix.mutations.json */
   await (await import("./book-fix.mjs")).run({ ok });
 })();
+section("A book taken out of the live Book from the chain, the other half of opening one");
+await (async () => {
+  /* its mutations: ./book-close.mutations.json */
+  await (await import("./book-close.mjs")).run({ ok });
+})();
 section("A book may have variants, rice's Black 200 and Jelly 100, each its own book, drawn on the Counter as its family's coin with its word and number tiny in the corners");
 await (async () => {
   await (await import("./rice-variants.mjs")).run({ ok, pageWork });
