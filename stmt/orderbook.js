@@ -730,7 +730,7 @@ export class OrderBook {
       const seen = eid ? this.event(eid) : null;
       if (seen) return { ok: true, order: this.order(seen.u, seen.oid), again: true };
       const waiting = this.state.storage.sql.exec("SELECT doc FROM acl WHERE u = ?", u).toArray().map((r) => JSON.parse(r.doc)).filter((c) => c.state === "waiting");
-      const d = decideAccountClaim(u, a.body, waiting, at);
+      const d = decideAccountClaim(u, a.body, waiting, at, a.down);
       if (d.error) return no(d, d.status || 400);
       return this.append(eid, u, d.ev.claim.id, d.ev, null);
     }
@@ -840,7 +840,7 @@ export class OrderBook {
       const u = String(a.u || ""), id = String(a.id || ""), eid = a.rid ? "c:" + u + ":" + id + ":" + a.rid : null;
       const order = this.order(u, id);
       if (eid && order && this.event(eid)) return { ok: true, order, again: true };
-      const d = decideCustomer(order, a.action, a.body, this.ordersOf(u), at);
+      const d = decideCustomer(order, a.action, a.body, this.ordersOf(u), at, a.down);
       if (d.error) return no(d, d.status || 400);
       /* chat step 2b: a move that changes nothing (a seen already marked) appends nothing; tell and the ring pass over none */
       if (d.none) return { ok: true, order, none: true };
