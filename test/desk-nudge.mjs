@@ -23,6 +23,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { orderBook } from "./orderbook-harness.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class Store {
   values = new Map();
@@ -61,7 +62,7 @@ async function counterSide(ok, O, OB) {
     if (hold) await hold;
     return answer();
   } };
-  const env = { STMT: new Store(), STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY, DESK_MAKER };
+  const env = { STMT: new Store(), SIGNINS: signIns(), STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY, DESK_MAKER };
   const h = orderBook(env);
   env.ORDERBOOK = h.ns;
   /* a move that moves a banner mark rings Salt Admin first and nudges after (the ring), so both are waited on */
@@ -252,7 +253,7 @@ async function bothWorkers(ok, O, W, deskW, stmtW, DatabaseSync) {
   const assets = { fetch: async () => new Response(J({ id: "rev-fixture" }), { headers: { "content-type": "application/json" } }) };
   const deskJobs = [], dctx = { waitUntil(p) { deskJobs.push(Promise.resolve(p).catch(() => {})); } };
   let bridge = "on", forwarded = 0;   /* on: the call reaches the Desk; off: it is dropped */
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY,
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY,
     /* capped, so a mutation that has the two Workers call each other for ever ends the run instead of spinning it */
     DESK_MAKER: { fetch: async (req) => { if (bridge !== "on") throw new Error("dropped"); if (++forwarded > 400) return new Response("{}", { status: 503 }); return deskW.fetch(req, denv, dctx); } } };
   const ob = orderBook(senv);

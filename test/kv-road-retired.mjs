@@ -238,7 +238,7 @@ export async function run({ ok }) {
       "M1b 8: with the old switch set to kv, a Place and a line on the thread still reach the book, and nothing of either reaches KV: " + J({ place: p8.error || "ok", thread: t8.error || "ok" }));
 
     /* 9. NO CHECK AND NO COMPARE: the ops are unknown to the object, the route to the Worker, and the hour asks the book for neither */
-    const h9 = H.orderBook({ STMT: new KV() });
+    const h9 = H.orderBook({ STMT: new KV(), SIGNINS: signIns() });
     const c9 = await post(h9.book, "check", {}), k9 = await post(h9.book, "compare", {});
     ok(c9.ok === false && c9.status === 404 && c9.error === "not found" && J(k9) === J(c9),
       "M1b 9: the ops check and compare answer as any op the object does not know, 404: " + J([c9, k9]));
@@ -255,7 +255,7 @@ export async function run({ ok }) {
       "M1b 9: the hour's tick asks the book for its orders and asks no check, even with the old week-of-reading-both value set: " + J(opsAsked));
 
     /* 10. AN ORDER MOVED IN BEFORE M1b: a `copy` event first, a move-in `rid` event beside it, then moves; it is still the fold of its events */
-    const h10 = H.orderBook({ STMT: new KV() }), db10 = h10.db;
+    const h10 = H.orderBook({ STMT: new KV(), SIGNINS: signIns() }), db10 = h10.db;
     const id10 = "20261005010101-cp01", o10 = { id: id10, u: U, at: AT, status: "placed", product: "salt", qty: 1, unit: 120, total: 120, mode: "collect", week: "", place: "",
       forFriend: false, paid: 0, payments: [], claimed: 0, moved: 0, history: [{ at: AT, status: "placed", by: "customer" }], msgs: [] };
     /* written as the move-in wrote them, row by row, so nothing here leans on the code under test */

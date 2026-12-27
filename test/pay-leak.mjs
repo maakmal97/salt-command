@@ -10,6 +10,7 @@
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
+import { signIns } from "./signins-harness.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIG = (...p) => p.join("");
@@ -64,13 +65,13 @@ export async function run({ ok, KV }) {
     return { status: r.status, raw, headers: [...r.headers.entries()].map((e) => e.join(": ")).join("\n") };
   };
   const sess = async (env, u) => ({ "X-Stmt-Session": await O.mintSession(env, u) });
-  const E1 = Object.assign({}, env0, { STMT: new KV(), QRCMD: mk((u) => (/data[.]js$/.test(u) ? new Response(text) : new Response(JSON.stringify({ maintenance: { ambank: false }, order: [] })))) });
+  const E1 = Object.assign({}, env0, { STMT: new KV(), SIGNINS: signIns(), QRCMD: mk((u) => (/data[.]js$/.test(u) ? new Response(text) : new Response(JSON.stringify({ maintenance: { ambank: false }, order: [] })))) });
   const r1 = await call(E1, "/pay/accounts", await sess(E1, "abcd-efgh"));
-  const E2 = Object.assign({}, env0, { STMT: new KV(), QRCMD: mk(new Error("Salt QR at jb3zkzyqguu5.qyts8mh72kyg.workers.dev refused: QR Command is down")) });
+  const E2 = Object.assign({}, env0, { STMT: new KV(), SIGNINS: signIns(), QRCMD: mk(new Error("Salt QR at jb3zkzyqguu5.qyts8mh72kyg.workers.dev refused: QR Command is down")) });
   const r2 = await call(E2, "/pay/accounts", await sess(E2, "abcd-efgh"));
-  const E3 = Object.assign({}, env0, { STMT: new KV(), QRCMD: mk(new Response("Salt QR says: the payment page is down at qr-command", { status: 500 })) });
+  const E3 = Object.assign({}, env0, { STMT: new KV(), SIGNINS: signIns(), QRCMD: mk(new Response("Salt QR says: the payment page is down at qr-command", { status: 500 })) });
   const r3 = await call(E3, "/pay/accounts", await sess(E3, "abcd-efgh"));
-  const T = TF.TEST_USER, E4 = Object.assign({}, env0, { STMT: new KV(), QRCMD: mk(new Error("QR Command")) });
+  const T = TF.TEST_USER, E4 = Object.assign({}, env0, { STMT: new KV(), SIGNINS: signIns(), QRCMD: mk(new Error("QR Command")) });
   await E4.STMT.put("u:" + T, JSON.stringify({ test: true, wrap: { salt: "pl-salt" } }));
   await E4.STMT.put(TF.fixKey(T), JSON.stringify({ v: TF.FIX_VERSION, salt: "pl-salt", at: "2026-11-06T00:00:00.000Z", pay: TX.invented() }));
   const r4 = await call(E4, "/pay/accounts", await sess(E4, T));

@@ -5,6 +5,7 @@
  * call. Each check is read off the database by the test's own queries, never off what the dump computed. Every check was proved red by its
  * own mutation (test/orderbook-dump.mutations.json, run with tools/section.mjs). Every id, code, place and word here is invented. */
 import { readFileSync, readdirSync } from "node:fs";
+import { signIns } from "./signins-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); this.calls = 0; }
@@ -49,7 +50,7 @@ export async function run({ ok }) {
   };
 
   /* A. EVERY TABLE THE OBJECT HOLDS, AS IT HOLDS IT */
-  const kv = new KV(), h = H.orderBook({ STMT: kv });
+  const kv = new KV(), h = H.orderBook({ STMT: kv, SIGNINS: signIns(kv) });
   plant(h.db);
   h.db.exec("CREATE TABLE later_x (k TEXT PRIMARY KEY, v TEXT)");
   h.db.prepare("INSERT INTO later_x (k, v) VALUES (?, ?)").run("k1", "it's a \"quoted\" line\nand a second, café; --");
@@ -92,7 +93,7 @@ export async function run({ ok }) {
   ok(d2.ok && whole(d2) && has(d2, "ord", C) && has(d2, "ev", C), "and the next dump holds that move whole: a write between two dumps shows in the second only");
 
   /* C. IT ONLY READS: NO KV, NO ALARM, NO MARK, NO TABLE CHANGED (M1b: nothing moves in, so `frozen` is a constant false) */
-  const kvC = new KV(), rd = H.orderBook({ STMT: kvC });
+  const kvC = new KV(), rd = H.orderBook({ STMT: kvC, SIGNINS: signIns(kvC) });
   plant(rd.db);
   const rd0 = snapshot(rd.db), dr = await dumpOf(rd);
   ok(dr.ok === true && dr.frozen === false && kvC.calls === 0 && rd.state.alarmAt() == null && snapshot(rd.db) === rd0,
@@ -114,7 +115,7 @@ export async function run({ ok }) {
   h.db.exec("DROP TABLE later_big");
 
   /* E. THE RELAY: THE DESK'S KEY, ON THE DESK'S BINDING, POST, NEVER CACHED, THE OBJECT'S ANSWER HANDED ON */
-  const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns };
+  const env = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns };
   const logs = [], realLog = console.log;
   const call = async (host, { key = "desk-key", method = "POST", e = env } = {}) => {
     const headers = key ? { "X-Stmt-Desk": key } : {};

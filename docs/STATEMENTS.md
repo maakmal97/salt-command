@@ -581,6 +581,9 @@ asked through `stmt/once.js`. It holds what was spent and how many tries were wr
   against sixteen random symbols are worth nothing, and the code to carry them would have outlived them by years. `VERSION` is when a version was MADE, so
   each deploy in the three days a link from before still lives makes it wait again, and going back to an older version by a Cloudflare rollback, never by a
   deploy, would open no wait: nothing here rolls back that way.
+- **Who asks it.** The Counter's own ways in, and Salt Admin where it opens an account under the master (Send a sign-in link, Show a code, View as them, which are a
+  try like any other: unreached, nothing is made and the card says so in the same words) and where a face opens its names. Making a link, the list of who is
+  locked out and everything of the Desk's ask it nothing. Sign out everywhere asks once for each unopened link and goes on without the answer.
 - **Sign out everywhere and Log out win**: a link or a code they end is spent in the object too, so a copy of KV that lags opens nothing.
 - **Many objects, each for a share**: what is spent goes to one of 16 by a sum of its hash (`spent:0` to `spent:15`), tries to one of 32 by a sum of the address
   (`tries:0` to `tries:31`, a v6 address by its /64), the site's count of codes to one of its own (`tries:site`). No name holds a code, an account or an address, and

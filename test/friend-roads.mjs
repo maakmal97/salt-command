@@ -22,6 +22,7 @@
    invented. Mutations: test/friend-roads.mutations.json. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { signIns } from "./signins-harness.mjs";
 
 export async function run({ ok, skip }) {
   const E = (await import("../engine/pricing.mjs")).default;
@@ -103,7 +104,7 @@ export async function run({ ok, skip }) {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new Store(), dkv = new Store();
   const KEY = "friend-roads-maker-test-capability-01";
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY };
   const OB = orderBook(senv);
   senv.ORDERBOOK = OB.ns;
   await dkv.put("stmt-users", J(Object.fromEntries(Object.values(WHO).map(([c, u]) => [u, c]))));

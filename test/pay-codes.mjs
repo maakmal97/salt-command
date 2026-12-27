@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { signIns } from "./signins-harness.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIG = (...p) => p.join("");
@@ -73,38 +74,38 @@ export async function run({ ok, KV }) {
   const mk = (answer) => { const calls = []; return { calls, fetch: async (u, init) => { calls.push({ u: String(u), init }); if (answer instanceof Error) throw answer; return typeof answer === "function" ? answer(String(u), init) : answer; } }; };
   const T0 = Date.parse("2026-11-06T04:00:00Z"), DAY = 864e5, kv = new KV();
   const good = mk(new Response(text, { status: 200 }));
-  const first = await PC.payCodes({ QRCMD: good, STMT: kv }, PAY_ACCOUNTS, T0);
+  const first = await PC.payCodes({ QRCMD: good, STMT: kv, SIGNINS: signIns(kv) }, PAY_ACCOUNTS, T0);
   const filed = JSON.parse(await kv.get("paycodes"));
   ok(first && first.length === 5 && good.calls.length === 1 && /^https:\/\/[a-z-]+\/data\.js$/.test(good.calls[0].u) && !!good.calls[0].init.signal && (good.calls[0].init.headers || {})["cache-control"] === "no-store",
     "a good read goes through the binding to /data.js, no-store and with a timeout, and answers the accounts: " + good.calls.map((c) => c.u.replace(/^https:\/\/[a-z-]+/, "")).join());
   ok(Object.keys(filed).join() === "v,at,accounts" && filed.v === 1 && filed.at === T0 && JSON.stringify(filed.accounts) === JSON.stringify(first) && !/INVENTED HOLDER|INVENTED OWNER|MID-INVENTED|maintenance|down/.test(JSON.stringify(filed)),
     "it files the last good read in KV paycodes as {v, at, accounts}, whitelisted, with no owner, holder, member number or suspension: " + Object.keys(filed).join());
-  const maint = await PC.payCodes({ QRCMD: mk(new Response(dataJs([A("maybank", { acct: DIG("8880", "0000", "0001"), bank: "Maybank", maintenance: true })]), { status: 200 })), STMT: new KV() }, PAY_ACCOUNTS, T0);
+  const maint = await PC.payCodes({ QRCMD: mk(new Response(dataJs([A("maybank", { acct: DIG("8880", "0000", "0001"), bank: "Maybank", maintenance: true })]), { status: 200 })), STMT: new KV(), SIGNINS: signIns() }, PAY_ACCOUNTS, T0);
   ok(maint.length === 1 && !("maintenance" in maint[0]), "a suspension in the file is never carried, so none can be filed or served from a copy");
   for (const [why, ans] of [["throws", new Error("unreachable")], ["answers 500", new Response("nope", { status: 500 })], ["answers no anchor", new Response("hello")], ["answers no accounts", new Response(dataJs([A("nokey")]))]]) {
-    const r = await PC.payCodes({ QRCMD: mk(ans), STMT: kv }, PAY_ACCOUNTS, T0 + 2 * DAY);
+    const r = await PC.payCodes({ QRCMD: mk(ans), STMT: kv, SIGNINS: signIns(kv) }, PAY_ACCOUNTS, T0 + 2 * DAY);
     ok(r && r.length === 5 && JSON.stringify(r) === JSON.stringify(first), "when Salt QR " + why + " the copy filed two days ago is answered");
   }
-  const stale = await PC.payCodes({ QRCMD: mk(new Error("down")), STMT: kv }, PAY_ACCOUNTS, T0 + 3 * DAY + 1);
-  const edge = await PC.payCodes({ QRCMD: mk(new Error("down")), STMT: kv }, PAY_ACCOUNTS, T0 + 3 * DAY - 1);
-  const ahead = await PC.payCodes({ QRCMD: mk(new Error("down")), STMT: kv }, PAY_ACCOUNTS, T0 - DAY);
+  const stale = await PC.payCodes({ QRCMD: mk(new Error("down")), STMT: kv, SIGNINS: signIns(kv) }, PAY_ACCOUNTS, T0 + 3 * DAY + 1);
+  const edge = await PC.payCodes({ QRCMD: mk(new Error("down")), STMT: kv, SIGNINS: signIns(kv) }, PAY_ACCOUNTS, T0 + 3 * DAY - 1);
+  const ahead = await PC.payCodes({ QRCMD: mk(new Error("down")), STMT: kv, SIGNINS: signIns(kv) }, PAY_ACCOUNTS, T0 - DAY);
   ok(stale === null && !!edge && ahead === null, "a copy over three days old is refused, one a moment under is answered, and one dated in the future is refused");
-  ok(await PC.payCodes({ STMT: new KV() }, PAY_ACCOUNTS, T0) === null && await PC.payCodes({ QRCMD: {}, STMT: new KV() }, PAY_ACCOUNTS, T0) === null && await PC.payCodes(null) === null,
+  ok(await PC.payCodes({ STMT: new KV(), SIGNINS: signIns() }, PAY_ACCOUNTS, T0) === null && await PC.payCodes({ QRCMD: {}, STMT: new KV(), SIGNINS: signIns() }, PAY_ACCOUNTS, T0) === null && await PC.payCodes(null) === null,
     "with no binding and no copy, nothing is answered");
   const dirty = new KV();
   await dirty.put("paycodes", JSON.stringify({ v: 1, at: T0, down: { maybank: true }, accounts: [{ key: "maybank", acct: DIG("8880", "0000", "0001"), holder: "INVENTED HOLDER", payload: "0002xx6304ABCD", maintenance: true }, { key: "nokey", acct: DIG("8880", "0000", "0006") }] }));
-  const cleaned = await PC.payCodes({ STMT: dirty }, PAY_ACCOUNTS, T0 + 1);
+  const cleaned = await PC.payCodes({ STMT: dirty, SIGNINS: signIns(dirty) }, PAY_ACCOUNTS, T0 + 1);
   ok(cleaned.length === 1 && Object.keys(cleaned[0]).join() === "key,acct", "a copy is read through the same whitelist: a field it should not hold, a payload that fails its checksum and a key the rails lack are dropped: " + JSON.stringify(cleaned).replace(/[0-9]{6,}/g, "#"));
   await dirty.put("paycodes", JSON.stringify({ v: 2, at: T0, accounts: [{ key: "maybank", acct: DIG("8880", "0000", "0001") }] }));
-  ok(await PC.payCodes({ STMT: dirty }, PAY_ACCOUNTS, T0 + 1) === null, "and a copy of another version is not answered");
+  ok(await PC.payCodes({ STMT: dirty, SIGNINS: signIns(dirty) }, PAY_ACCOUNTS, T0 + 1) === null, "and a copy of another version is not answered");
   const slow = mk((u, init) => new Promise((_, rej) => init.signal.addEventListener("abort", () => rej(new Error("timed out")))));
   const hold = setInterval(() => {}, 50);   /* AbortSignal.timeout's own timer is unref'd: keep node alive while the stand-in waits for it */
-  const t1 = Date.now(), none = await PC.payCodes({ QRCMD: slow, STMT: new KV() }, PAY_ACCOUNTS, T0);
+  const t1 = Date.now(), none = await PC.payCodes({ QRCMD: slow, STMT: new KV(), SIGNINS: signIns() }, PAY_ACCOUNTS, T0);
   clearInterval(hold);
   ok(none === null && Date.now() - t1 < 4000 && (await import("../stmt/paystate.js")).STATE_WAIT_MS <= 2000, "a binding that never answers is given up on within the state wait, not waited for");
   let puts = 0; const counted = new KV(), put0 = counted.put.bind(counted); counted.put = async (k, v) => { puts++; return put0(k, v); };
-  await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: counted }, PAY_ACCOUNTS, T0);
-  await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: counted }, PAY_ACCOUNTS, T0 + 36e5);
+  await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: counted, SIGNINS: signIns(counted) }, PAY_ACCOUNTS, T0);
+  await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: counted, SIGNINS: signIns(counted) }, PAY_ACCOUNTS, T0 + 36e5);
   ok(puts === 1, "an unchanged read within hours is not filed again: " + puts + " writes");
 
   /* ---- 3: the route */
@@ -118,7 +119,7 @@ export async function run({ ok, KV }) {
   const hide = (s) => s.replace(/[0-9]{6,}/g, "#");
   const stateOf = (m, status = 200) => new Response(JSON.stringify({ maintenance: m, order: [] }), { status });
   const qr = (data, state) => mk((u) => (/data\.js$/.test(u) ? data : state));
-  const mkEnv = (b) => Object.assign({}, env0, { STMT: new KV(), QRCMD: b });
+  const mkEnv = (b) => Object.assign({}, env0, { STMT: new KV(), SIGNINS: signIns(), QRCMD: b });
   const E1 = mkEnv(mk((u) => (/data\.js$/.test(u) ? new Response(text) : stateOf({ ambank: false }))));
   const S1 = await asker(E1, "abcd-efgh");
   const r1 = await call(E1, "/pay/accounts", S1);
@@ -178,11 +179,11 @@ export async function run({ ok, KV }) {
 
   /* the binding's answer is capped at a megabyte: over by content-length or by its text, the filed copy answers instead */
   const big = "x".repeat(1048577), capKv = new KV();
-  await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: capKv }, PAY_ACCOUNTS, T0);
+  await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: capKv, SIGNINS: signIns(capKv) }, PAY_ACCOUNTS, T0);
   const small = dataJs([A("maybank", { payload: pl("0001", "INVENTED ONE"), acct: DIG("8880", "0000", "0001"), bank: "Maybank" })]);   /* one account, so a read that is let through shows */
-  const overHeader = await PC.payCodes({ QRCMD: mk(new Response(small, { headers: { "content-length": "2000000" } })), STMT: capKv }, PAY_ACCOUNTS, T0 + 1000);
-  const overText = await PC.payCodes({ QRCMD: mk(new Response(small + "/* " + big + " */")), STMT: capKv }, PAY_ACCOUNTS, T0 + 1000);
-  const textOk = await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: capKv }, PAY_ACCOUNTS, T0 + 1000);
+  const overHeader = await PC.payCodes({ QRCMD: mk(new Response(small, { headers: { "content-length": "2000000" } })), STMT: capKv, SIGNINS: signIns(capKv) }, PAY_ACCOUNTS, T0 + 1000);
+  const overText = await PC.payCodes({ QRCMD: mk(new Response(small + "/* " + big + " */")), STMT: capKv, SIGNINS: signIns(capKv) }, PAY_ACCOUNTS, T0 + 1000);
+  const textOk = await PC.payCodes({ QRCMD: mk(new Response(text)), STMT: capKv, SIGNINS: signIns(capKv) }, PAY_ACCOUNTS, T0 + 1000);
   const stateBig = await (await import("../stmt/paystate.js")).payDown({ QRCMD: mk(new Response(JSON.stringify({ maintenance: { ambank: true } }), { headers: { "content-length": "2000000" } })) });
   ok(overHeader && overHeader.length === 5 && overText && overText.length === 5 && textOk.length === 5 && stateBig === null && JSON.stringify(overHeader) === JSON.stringify(first) && JSON.stringify(overText) === JSON.stringify(first),
     "an answer over a megabyte, by its content-length or by its text, is refused and the filed copy answers, and so is a state file over it: " + [overHeader && overHeader.length, overText && overText.length].join());

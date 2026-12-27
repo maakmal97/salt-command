@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { orderBook } from "./orderbook-harness.mjs";
 import { Store } from "./maker-order-controls.mjs";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 const J = JSON.stringify;
 export async function run({ ok, skip, pageWork }) {
@@ -52,7 +53,7 @@ export async function run({ ok, skip, pageWork }) {
   setState("REWARD", { stated: { salt: { associate: { times: 5, since: "2026-10-20" } } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v903',NULL)").run();
   const skv = new Store(), dkv = new Store();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   senv.ORDERBOOK = orderBook(senv).ns;
   await dkv.put("stmt-users", J(Object.fromEntries(Object.values(WHO).map(([c, u]) => [u, c]))));
   const assets = { fetch: async () => new Response(J({ id: "rev-fixture" }), { headers: { "content-type": "application/json" } }) };

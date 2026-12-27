@@ -17,13 +17,14 @@ import PE from "../engine/position.mjs";
 import { landingPage } from "../stmt/page.js";
 import { TEST_USER, FIX_VERSION, fixKey, exampleAccount } from "../stmt/testfix.js";
 import { Store, ledger } from "./maker-order-controls.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 export async function run({ ok }) {
   const store = new Store(), queue = new Store(), team = "maker-amend-fixture", audience = "maker-amend-audience", kid = "maker-amend-key";
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
-  const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "amend-local-master",
+  const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "amend-local-master",
     STMT_DESK_KEY: "amend-desk-test-capability-0000001", COUNTER_MAKER_KEY: "amend-maker-test-capability-000001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   const L = ledger();

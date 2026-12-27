@@ -6,6 +6,7 @@
  * AND IT TAKES EVERY ACCOUNT THE SHEET OFFERS: one opened since the last paysync was offered by the live flags and refused by the baked one (27 Dec 2026).
  * Each check is proved red by its own mutation (test/pay-claim-down.mutations.json, run with tools/section.mjs). */
 import { orderBook } from "./orderbook-harness.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 export async function run({ ok, KV }) {
   const PS = await import("../stmt/paystate.js");
@@ -33,7 +34,7 @@ export async function run({ ok, KV }) {
   const mkEnv = (state) => {
     const calls = [];
     const bk = orderBook({});
-    return { calls, bk, env: { ORDERBOOK: bk.ns, STMT_DESK_KEY: "desk-key", STMT: new KV(), QRCMD: { fetch: async (u) => { calls.push(String(u)); if (state instanceof Error) throw state; return /state\.json$/.test(String(u)) ? stateOf(state) : new Response("", { status: 404 }); } } } };
+    return { calls, bk, env: { ORDERBOOK: bk.ns, STMT_DESK_KEY: "desk-key", STMT: new KV(), SIGNINS: signIns(), QRCMD: { fetch: async (u) => { calls.push(String(u)); if (state instanceof Error) throw state; return /state\.json$/.test(String(u)) ? stateOf(state) : new Response("", { status: 404 }); } } } };
   };
   const U = "abcd-efgh";
   const claimOf = (method, account, n) => Object.assign({ amount: 12, method, rid: "r" + n }, account ? { account } : {});

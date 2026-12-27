@@ -25,6 +25,7 @@ import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { handleMaker } from "../stmt/maker.js";
 import counter from "../stmt/worker.js";
 import desk from "../src/worker.js";
+import { signIns } from "./signins-harness.mjs";
 
 const J = JSON.stringify;
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -38,7 +39,7 @@ function road() {
   const w = world(), smap = new Map();
   const skv = { get: async (k, type) => { const v = smap.get(k) ?? null; return type === "json" && v ? JSON.parse(v) : v; },
     put: async (k, v) => { smap.set(k, v); }, delete: async (k) => smap.delete(k), list: async () => ({ keys: [], list_complete: true }) };
-  const cenv = { STMT: skv, STMT_DESK_KEY: DK };
+  const cenv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: DK };
   w.desk.STMT_SITE = { fetch: (url, init) => counter.fetch(new Request(url, init), cenv, { waitUntil() {} }) };
   w.desk.STMT_DESK_KEY = DK;
   const stored = () => JSON.parse(smap.get("expected") || "{}");

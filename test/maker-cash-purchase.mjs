@@ -13,6 +13,7 @@ import { orderBook } from "./orderbook-harness.mjs";
 import * as O from "../stmt/orders.js";
 import { landingPage } from "../stmt/page.js";
 import { Store, ledger } from "./maker-order-controls.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 export async function run({ ok }) {
   /* ---- the real roads, through the verified owner and the private capability ---- */
@@ -20,7 +21,7 @@ export async function run({ ok }) {
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
-  const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "cash-local-master",
+  const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "cash-local-master",
     STMT_DESK_KEY: "cash-desk-test-capability-000000001", COUNTER_MAKER_KEY: "cash-maker-test-capability-0000001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   const L = ledger();

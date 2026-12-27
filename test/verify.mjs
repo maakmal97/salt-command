@@ -8894,7 +8894,7 @@ await (async () => {
     const okv = new KV();
     await okv.put("u:aaaa-bbbb", "{}");
     await okv.put("u:cccc-dddd", "{}");
-    const oenv = { STMT: okv, STMT_MASTER: "the-master-passphrase", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+    const oenv = { STMT: okv, SIGNINS: signIns(okv), STMT_MASTER: "the-master-passphrase", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
     const hit = (h, env = oenv) => stmtWorker.fetch(new Request("https://k7m3p2.example/all", { headers: h || {} }), env);
     const st = async (h, env) => (await hit(h, env)).status;
 
@@ -9002,8 +9002,8 @@ await (async () => {
       const sig = await subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c));
       return h + "." + c + "." + b64u(new Uint8Array(sig));
     };
-    const env1 = { STMT: new KV(), ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-    const env2 = { STMT: new KV(), ACCESS_TEAM: TEAM2, ACCESS_AUD: AUD };
+    const env1 = { STMT: new KV(), SIGNINS: signIns(), ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+    const env2 = { STMT: new KV(), SIGNINS: signIns(), ACCESS_TEAM: TEAM2, ACCESS_AUD: AUD };
     const MAN = "/all/manifest.webmanifest";
     const st = async (path, tok, env = env1) => (await stmtWorker.fetch(new Request("https://k7m3p2.example" + path,
       { headers: tok ? { "cf-access-jwt-assertion": tok } : {} }), env)).status;
@@ -16400,7 +16400,7 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
   const skv = new KV(), dkv = new KV();
-  const senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", VAPID_PUBLIC_KEY: "pub",
     VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", kp.privateKey)),
@@ -17145,6 +17145,7 @@ await (async () => {
 })();
 section("S1 1.35: Salt Admin's Sign-in link says what really happened when the clipboard or the share sheet refuses");
 await (async () => {
+  /* its mutations: ./signin-off-admin.mutations.json (tools/pins.mjs reads the section by this name) */
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* L38, L40: Copy message and Copy link called writeText without awaiting it, so a refused
@@ -17168,7 +17169,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17207,6 +17208,11 @@ await (async () => {
     for (let i = 0; i < 400 && !(pill() && !pill().disabled); i++) await new Promise((r) => setTimeout(r, 25));
     ok(pill() && !pill().disabled && await work.quiet() && pill().textContent === "Send a sign-in link" && (await kv.list({ prefix: "ot:" })).keys.length === 0,
       "its row opens the account, its link not made: " + note() + " " + (pill() ? pill().textContent : "no pill"));
+    /* 27 Dec 2026: with the object that counts the tries missing, nothing opens and nothing is made, and he is told that, not that his master is wrong; the next tap makes it */
+    delete env.SIGNINS; pill().click();
+    ok(await until(() => pill().textContent === "Try again") && note() === "Could not make a link: Signing in could not be reached just now. Try again in a minute." && (await kv.list({ prefix: "ot:" })).keys.length === 0,
+      "with what decides a sign-in unreachable no link is made, and he is told so and to try again: " + note());
+    env.SIGNINS = signIns(kv);
     pill().click();
     ok(await until(() => pill().textContent === "Share the link") && (await kv.list({ prefix: "ot:" })).keys.length === 1,
       "its first tap makes the link: " + (pill() ? pill().textContent : "no pill"));
@@ -17241,7 +17247,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: "mp-s1-36", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: "mp-s1-36", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17359,7 +17365,7 @@ await (async () => {
     await kv87.put("sheet", JSON.stringify({ at: now87.toISOString(), issue: "2026-09-01",
       accounts: [{ code: "CX0-AA", username: "aaaa-bbbb", issued: "2026-09-01", t: { owed: 272, toGet: 0, refund: 0, pend: 0 }, flag: "owes" }], spares: 2 }));
     await kv87.put("seen:aaaa-bbbb", JSON.stringify({ first: "2026-09-02T01:00:00Z", last: "2026-09-14T09:00:00Z", opens: 3, issued: "2026-09-01" }));
-    const env87 = { STMT: kv87, STMT_MASTER: "mp87", ACCESS_TEAM: TEAM87, ACCESS_AUD: AUD87 };
+    const env87 = { STMT: kv87, SIGNINS: signIns(kv87), STMT_MASTER: "mp87", ACCESS_TEAM: TEAM87, ACCESS_AUD: AUD87 };
     const get87 = async (path, tok) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, tok ? { headers: { "cf-access-jwt-assertion": tok } } : {}), env87);
 
     const shut = await Promise.all(["/all/sheet", "/all/assoc", "/all/nope"].map((p) => get87(p)));
@@ -17566,7 +17572,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: "mp-s9-2", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: "mp-s9-2", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17675,7 +17681,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17749,7 +17755,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17831,7 +17837,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17954,7 +17960,7 @@ await (async () => {
      waiting on his word. Driven through both real Workers and the desk's own page. */
   const W = (await import("../stmt/worker.js")).default;
   const skv = new KV(), dkv = new KV();
-  const senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key-s98", STMT_MASTER: "mp-s9-8", ACCESS_TEAM: "maakmal", ACCESS_AUD: "aud-s9-8" };
+  const senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key-s98", STMT_MASTER: "mp-s9-8", ACCESS_TEAM: "maakmal", ACCESS_AUD: "aud-s9-8" };
   const siteCalls = [];
   const denv = { ...mkEnv(dkv), STMT_DESK_KEY: "desk-key-s98",
     STMT_SITE: { fetch: (url, init) => { siteCalls.push(new URL(url).pathname); return W.fetch(new Request(url, init), senv); } } };
@@ -18092,7 +18098,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18169,7 +18175,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18230,7 +18236,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18496,7 +18502,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: "mp-p2-25", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: "mp-p2-25", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const realFetch = globalThis.fetch, realQr = QR.qrMatrix;
   let encodes = 0;
   globalThis.fetch = async (x) => {
@@ -19275,7 +19281,7 @@ await (async () => {
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX6-RT", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   const TEAM = "maakmal", AUD = "aud-s9r6", KID = "kid-s9r6";
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -19647,9 +19653,9 @@ await (async () => {
   await kv.put("seen:" + u, JSON.stringify({ first: "2026-09-20T01:00:00Z", last: "2026-09-26T01:00:00Z", opens: 3, how: "password" }));
   const rem = "rem:" + (await S.idOf("s9r9-phone"));
   await kv.put(rem, JSON.stringify({ u, wrap: { v: 2, salt: "c2FsdA==", iv: "aXY=", ct: "Y3Q=" }, at: "2026-09-26T01:00:00Z" }));
-  await S.pointAt({ STMT: kv }, u, rem, { how: "remember", at: "2026-09-26T01:00:00Z", last: "2026-09-26T01:00:00Z" }, 3600);
+  await S.pointAt({ STMT: kv, SIGNINS: signIns(kv) }, u, rem, { how: "remember", at: "2026-09-26T01:00:00Z", last: "2026-09-26T01:00:00Z" }, 3600);
   const TEAM = "maakmal", AUD = "aud-s9r9", KID = "kid-s9r9";
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -19699,7 +19705,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   const st = { answer: "default", sub: null, order: [] };
@@ -19765,7 +19771,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   const st = { answer: "default", sub: null, order: [] };
@@ -19819,7 +19825,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   const st = { answer: "default", sub: null, order: [], paths: [], unsub: 0 };
@@ -19877,7 +19883,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   const st = { answer: "default", sub: null, order: [], paths: [], unsub: 0 };
@@ -20016,7 +20022,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r10", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   /* Saving as an app is a row of This device in standalone mode; browser users reach the account directly and can open
@@ -20155,7 +20161,7 @@ await (async () => {
     accounts: [{ code: "CX2-DW", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   await kv.put("sent:2026-09-01:" + u, JSON.stringify({ at: "2026-09-02T01:00:00Z" }));
   const TEAM = "maakmal", AUD = "aud-s9r2b", KID = "kid-s9r2b";
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_DESK_KEY: "dk-s9r2b" };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_DESK_KEY: "dk-s9r2b" };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -20296,7 +20302,7 @@ await (async () => {
     await kv88.put("issue", "2026-09-01");
     await kv88.put("sheet", JSON.stringify({ at: "2026-09-18T02:00:00Z", issue: "2026-09-01",
       accounts: [{ code: "CX0-AA", username: "aaaa-bbbb", issued: "2026-09-01", t: { n: 3, total: 420, owed: 110, toGet: 0, refund: 0, pend: 0 }, flag: "owes", pwMaster: sealedPw }] }));
-    const env88 = { STMT: kv88, STMT_MASTER: MASTER88, ACCESS_TEAM: TEAM88, ACCESS_AUD: AUD88 };
+    const env88 = { STMT: kv88, SIGNINS: signIns(kv88), STMT_MASTER: MASTER88, ACCESS_TEAM: TEAM88, ACCESS_AUD: AUD88 };
     const call88 = (path, init) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, Object.assign({ headers: { "cf-access-jwt-assertion": tok88 } }, init || {})), env88);
     const sheet88 = await (await call88("/all/sheet")).json();
     const card = sheet88.accounts[0];
@@ -21435,7 +21441,7 @@ await (async () => {
     })();
     const kv91 = new KV();
     await kv91.put("assoc", put91.value);
-    const env91 = { STMT: kv91, STMT_MASTER: "mp91", ACCESS_TEAM: TEAM91, ACCESS_AUD: AUD91 };
+    const env91 = { STMT: kv91, SIGNINS: signIns(kv91), STMT_MASTER: "mp91", ACCESS_TEAM: TEAM91, ACCESS_AUD: AUD91 };
     const shut91 = await stmtWorker.fetch(new Request("https://k7m3p2.example/all/assoc"), env91);
     const open91 = await stmtWorker.fetch(new Request("https://k7m3p2.example/all/assoc", { headers: { "cf-access-jwt-assertion": tok91 } }), env91);
     const cards91 = await open91.json();
@@ -21892,7 +21898,7 @@ await (async () => {
      writes no em-dash. The character is built here from its code, so this file carries none either. */
   const DASH = String.fromCharCode(0x2014);
   const { landingPage: lpG } = await import("../stmt/page.js");
-  const env = { STMT: new KV() };
+  const env = { STMT: new KV(), SIGNINS: signIns() };
   const served = await (await stmtWorker.fetch(new Request("https://k7m3p2.example/"), env)).text();
   ok(served.length > 1000 && !served.includes(DASH) && !lpG("", "nG", { master: "m", accounts: [] }).includes(DASH),
     "neither the customer's page nor the owner's carries an em-dash");
@@ -21940,7 +21946,7 @@ await (async () => {
      got a 401 and its wrap stayed on the site for the rest of thirty days; and the phone stayed subscribed,
      so a phone handed on kept waking for the account it had signed out of (it should not). */
   const { endpointId } = await import("../stmt/push.js");
-  const kv = new KV(), env = { STMT: kv };
+  const kv = new KV(), env = { STMT: kv, SIGNINS: signIns(kv) };
   const uI = "aaaa-iiii", other = "cccc-iiii", tok = "t".repeat(32), ep = "https://push.example/ep-i";
   const pushKey = "push:" + uI + ":" + (await endpointId(ep));
   const post = (body, sess) => stmtWorker.fetch(new Request("https://k7m3p2.example/logout", { method: "POST",
@@ -22068,7 +22074,7 @@ section("S3 3.1: a remembered device is filed under the hash of its token, and a
 await (async () => {
   /* The key was the token, so a copy of the store was a list of tokens any browser could post to
      /remember/open for a session. Filed under the hash, the copy names nothing a phone can present. */
-  const kv = new KV(), env = { STMT: kv }, u = "aaaa-rrrr", sess = "sess31" + "a".repeat(22);
+  const kv = new KV(), env = { STMT: kv, SIGNINS: signIns(kv) }, u = "aaaa-rrrr", sess = "sess31" + "a".repeat(22);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", env: { v: 2, iv: "aXY=", ct: "Y3Q=" } }));
   await kv.put("sess:" + createHash("sha256").update(sess).digest("hex"), JSON.stringify({ u, at: new Date().toISOString() }));
   const post = (path, body, headers) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, { method: "POST",
@@ -22176,7 +22182,7 @@ section("S3 3.6: Keep me signed in runs thirty days from the last open, not from
 await (async () => {
   /* HIS DECISION D1. Thirty days from the tick signed out a customer who opened the page every day, on
      the thirty-first, silently. Every open now files the record, and its pointer, again for thirty days. */
-  const kv = new KV(), env = { STMT: kv }, u = "aaaa-ssss";
+  const kv = new KV(), env = { STMT: kv, SIGNINS: signIns(kv) }, u = "aaaa-ssss";
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", env: { v: 2, iv: "aXY=", ct: "Y3Q=" } }));
   const post = (path, body) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, { method: "POST",
     headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), env);
@@ -22533,7 +22539,7 @@ await (async () => {
      manifest is built in the Worker. NOTHING ON A HOME SCREEN NAMES THE BUSINESS: the tile is a ring. */
   /* stmt/icons.js against its generator: S9 9.7 holds it, Salt Admin's icon included */
 
-  const env93 = { STMT: new KV() };
+  const env93 = { STMT: new KV(), SIGNINS: signIns() };
   const mres = await stmtWorker.fetch(new Request("https://k7m3p2.example/manifest.webmanifest"), env93);
   const mf = await mres.json();
   ok(mres.status === 200 && /application\/manifest\+json/.test(mres.headers.get("content-type"))
@@ -22660,7 +22666,7 @@ await (async () => {
   const { applyAmend } = await import("../tools/fold.mjs");
   const PE94 = (await import("../engine/position.mjs")).default;
 
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const un94 = "a2c4-e6g8";
   await skv.put("u:" + un94, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   const tok94 = await O.mintSession(senv, un94);
@@ -23287,7 +23293,7 @@ await (async () => {
   await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
     card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
-  const env = { STMT: kv };
+  const env = { STMT: kv, SIGNINS: signIns(kv) };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
   let win = null;
@@ -23336,7 +23342,7 @@ await (async () => {
   await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
     card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const env = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
   let win = null;
@@ -23741,7 +23747,7 @@ await (async () => {
      sends an opened statement to a translation service. Each page as it is served, and his own as the route builds it. */
   const W = (await import("../stmt/worker.js")).default;
   const P = await import("../stmt/page.js");
-  const env = { STMT: new KV() };
+  const env = { STMT: new KV(), SIGNINS: signIns() };
   const get = async (p) => (await W.fetch(new Request("https://k7m3p2.example" + p), env)).text();
   /* the guest board is retired with the links; a link to one answers the shut page */
   const pages = [["the door", await get("/")], ["the door with a username", await get("/?u=abcd-efgh")],
@@ -24117,7 +24123,7 @@ await (async () => {
   const deskW = (await import("../src/worker.js")).default;
   const PE = (await import("../engine/position.mjs")).default;
 
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const un = "b3d5-f7h9", un2 = "c4d6-f8h2";   /* two accounts: five open orders is the cap on one */
   for (const u of [un, un2]) await skv.put("u:" + u, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   const S = { "X-Stmt-Session": await O.mintSession(senv, un) }, S2 = { "X-Stmt-Session": await O.mintSession(senv, un2) }, D = { "X-Stmt-Desk": "desk-key" };
@@ -24315,7 +24321,7 @@ await (async () => {
   const PE = (await import("../engine/position.mjs")).default;
   const DR = await import("../tools/drain.mjs");
 
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const un = "c4e6-g8j2", un2 = "d5f7-h9k3";
   for (const u of [un, un2]) await skv.put("u:" + u, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   const S = { "X-Stmt-Session": await O.mintSession(senv, un) }, S2 = { "X-Stmt-Session": await O.mintSession(senv, un2) }, D = { "X-Stmt-Desk": "desk-key" };
@@ -24451,7 +24457,7 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
   const { siteWords, bulletinRelay } = await import("../src/orders.js");
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const D = { "X-Stmt-Desk": "desk-key" };
   const req = (p, m, b, h) => stmtW.fetch(new Request("https://site.test" + p, { method: m || "GET",
     headers: Object.assign(b ? { "content-type": "application/json" } : {}, h || {}), body: b ? JSON.stringify(b) : undefined }), senv);
@@ -27699,7 +27705,7 @@ await (async () => {
   /* S3-SEC-7. The first open after landing moved a raw record under its hash with a fresh thirty days,
      and every later open slid it again, so a token read off a copy of the store taken before landing, which died thirty
      days after the tick until this stage, could be renewed for as long as it was used. */
-  const kv = new KV(), env = { STMT: kv }, u = "aaaa-eeee";
+  const kv = new KV(), env = { STMT: kv, SIGNINS: signIns(kv) }, u = "aaaa-eeee";
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", env: { v: 2, iv: "aXY=", ct: "Y3Q=" } }));
   const post = (body) => stmtWorker.fetch(new Request("https://k7m3p2.example/remember/open", { method: "POST",
     headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), env);
@@ -28174,7 +28180,7 @@ await (async () => {
     const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
     const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c));
     const jwt = h + "." + c + "." + b64u(new Uint8Array(sig));
-    const env = { STMT: kv, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+    const env = { STMT: kv, SIGNINS: signIns(kv), ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
     const get = (path, withToken) => W.fetch(new Request("https://k7m3p2.example" + path,
       withToken ? { headers: { "cf-access-jwt-assertion": jwt } } : undefined), env);
 
@@ -29887,7 +29893,7 @@ await (async () => {
   bk.book.setMeta(O.LAST_PLACED, "2026-09-16T00:00:00.000Z");
   bk.book.setMeta(O.LAST_TOUCHED, "2026-09-17T00:00:00.000Z");
   bk.book.setMeta(O.LAST_SAID, "2026-09-18T00:00:00.000Z");
-  const senv = { ORDERBOOK: bk.ns, STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key" };
   const lastR = await stmtW.fetch(new Request("https://k7m3p2.example/desk/orders/last", { headers: { "X-Stmt-Desk": "desk-key" } }), senv);
   const last = await lastR.json();
   ok(lastR.status === 200 && last.last === "2026-09-16T00:00:00.000Z" && last.touched === "2026-09-17T00:00:00.000Z" && last.said === "2026-09-18T00:00:00.000Z",
@@ -30961,7 +30967,7 @@ await (async () => {
   const ord = { id: "20260920000000-aaaa", u: "aaaa-bbbb", status: "ready", qty: 1, total: 110, at: "2026-09-20T00:00:00.000Z",
     msgs: [{ at: "2026-09-20T01:00:00.000Z", by: "customer", text: "is it ready?" }], history: [], paid: 0, moved: 0 };
   bk.book.append(null, "aaaa-bbbb", ord.id, { kind: "copy", at: ord.at, order: ord }, null);
-  const senv = { ORDERBOOK: bk.ns, STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key" };
   const dj = (body) => new Request("https://k7m3p2.example/desk/orders/aaaa-bbbb/" + ord.id,
     { method: "POST", headers: { "content-type": "application/json", "X-Stmt-Desk": "desk-key" }, body: JSON.stringify(body) });
 
@@ -31535,7 +31541,7 @@ await (async () => {
     "and with the snapshot back the same entry drafts: " + JSON.stringify({ drafted: done.r.drafted, skipped: done.r.skipped, drafts: done.drafts }));
 
   /* AND THE ACCEPT PREVIEW ANSWERS 503, never a drafter's reason off a book in transition */
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U]: CODE }));
   const o = (await O.placeOrder(senv, U, { product: "salt", qty: 1, mode: "collect", unit: 90, total: 90, week: "" })).order;
   const preview = async (db) => {
@@ -32184,7 +32190,7 @@ await (async () => {
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const DO = await import("../src/orders.js");
-  const kv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: kv };
+  const kv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv) };
   const u = "m3n5-q7s9", tok = await O.mintSession(senv, u), S = { "X-Stmt-Session": tok };
   const base = { u, status: "done", product: "salt", qty: 2, unit: 100, total: 200, delivery: 0, mode: "collect", paid: 200,
     payments: [{ amount: 200 }], moved: 2, movedOn: "2026-09-16", history: [], msgs: [], rateAsk: "2026-09-18T02:00:00.000Z" };
@@ -33009,7 +33015,7 @@ await (async () => {
     .run("sales", i, "h" + i, JSON.stringify({ rid: "s90" + i, customer: CODE, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d })));
   setState("roster", [CODE]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U]: CODE }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -33132,7 +33138,7 @@ await (async () => {
   setState("roster", [CODE]); setState("OPEN", { byKey: {}, position: {} });
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U]: CODE }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -33234,7 +33240,7 @@ await (async () => {
     const q = typeof v === "string" ? JSON.parse(v) : v;
     for (const e of q.queue || []) if (e.status === "Pending" && e.payload) e.payload.note = e.payload.note + " Changed on the way.";
     return t === "json" ? q : JSON.stringify(q); } }
-  const skv = new KV(), dkv = new TKV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new TKV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -33369,7 +33375,7 @@ await (async () => {
   setState("roster", [C1, C2].concat(Object.values(CL))); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   setState("TERMS", { ceiling: 250, holdDays: 1, lockDays: 4, v: "v900" });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: obk1.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: obk1.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2, ...Object.fromEntries(Object.keys(CL).map((k) => [UL[k], CL[k]])) }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -33515,7 +33521,7 @@ await (async () => {
     .run("sales", seq++, "h" + seq, JSON.stringify({ rid: "s8" + seq, customer: C1, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d }));
   setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -33744,7 +33750,7 @@ await (async () => {
      the tap's moment and the site stamps the move a few milliseconds after it, so stageAt(order, "ack") is NOT the
      entry's `at` (4 ms apart). What keeps a second Pending out is the mark, which names the
      entry's own moment, so the mark is what is pinned. */
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const denv = { SALT_QUEUE: kv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
   const call = async (path, body) => {
@@ -33808,7 +33814,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -33951,7 +33957,7 @@ await (async () => {
     const q = typeof v === "string" ? JSON.parse(v) : v;
     for (const e of q.queue || []) if (e.status === "Pending" && e.payload) e.payload.note = e.payload.note + " Changed on the way.";
     return t === "json" ? q : JSON.stringify(q); } }
-  const skv = new KV(), dkv = new TKV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new TKV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -34224,7 +34230,7 @@ await (async () => {
   const { nudgeOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default, deskW = (await import("../src/worker.js")).default;
   const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", VAPID_PUBLIC_KEY: "pub", VAPID_SUBJECT: "mailto:a@b.test",
     VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", kp.privateKey)),
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -34298,7 +34304,7 @@ await (async () => {
   const U = "abcd-efgh", C = "CX1-AB";
   {
     const kv = new KV(), bk = H.orderBook({});
-    const senv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+    const senv = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
     const mine = async (id) => (await O.ordersOf(senv, U)).find((x) => x.id === id);
     const o = (await O.placeOrder(senv, U, { product: "salt", qty: 2, mode: "collect", unit: 50, total: 100, week: "" })).order;
     await O.deskMove(senv, U, o.id, { status: "acknowledged", mode: "collect" });
@@ -34344,7 +34350,7 @@ await (async () => {
       first() { const r = st.get(...a); return r === undefined ? null : r; }, all() { return { results: st.all(...a) }; } });
     const self = mk([]); self.bind = (...a) => mk(a); return self; } };
   const kv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
   const o = (await O.placeOrder(senv, U, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
@@ -34416,7 +34422,7 @@ await (async () => {
   const rid = (s) => s.repeat(16).slice(0, 32);
   {
     const kv = new KV(), bk = H.orderBook({});
-    const senv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+    const senv = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
     const tok = await O.mintSession(senv, U);
     const call = async (path, body, h) => {
       const r = await stmtW.fetch(new Request("https://k7m3p2.example" + path, body === undefined ? { headers: h || { "X-Stmt-Session": tok } }
@@ -34517,7 +34523,7 @@ await (async () => {
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const U = "abcd-efgh", C = "CX1-AB";
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
   await skv.put("push:" + U + ":p1", JSON.stringify({ endpoint: "https://push.example/p1", at: "2026-09-24T00:00:00Z", keys: { p256dh: b64u(pub), auth: b64u(auth) } }));
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
@@ -34676,7 +34682,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -34751,7 +34757,7 @@ await (async () => {
         first() { const r = st.get(...a); return r === undefined ? null : r; }, all() { return { results: st.all(...a) }; } });
       const self = mk([]); self.bind = (...a) => mk(a); return self; } };
     const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-    const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+    const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
     await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
     const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
       STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -34828,7 +34834,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const realSite = { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) };
   /* the site's claims route answers 503 while its book is frozen for a move-in */
@@ -34886,7 +34892,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const realSite = { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) };
   const frozen = { fetch: async (url, init) => (/\/desk\/claims\//.test(new URL(url).pathname) && init && init.method === "POST"
@@ -35038,7 +35044,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35125,7 +35131,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "2": { floor: 80 } }, inputs: null, sizes: [2] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped,at) VALUES (1,'v900',NULL,'2026-09-27T10:00:00.000Z')").run();
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35356,7 +35362,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 }, "2": { floor: 80 } }, inputs: null, sizes: [1, 2] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped,at) VALUES (1,'v900',NULL,'2026-09-27T10:00:00.000Z')").run();
   const skv = new KV(), dkv = new KV(), bko = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35459,7 +35465,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new KV(), dkv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35623,7 +35629,7 @@ await (async () => {
   const U = "qw7r-t2zx", CODE = "ZQ5-FIC", realLog = console.log;
   const stand = (counter, ledger) => {
     const skv = new KV(), dkv = new KV(), asked = [];
-    const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: H.orderBook({}).ns };
+    const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: H.orderBook({}).ns };
     const denv = Object.assign({ SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: async (url, init) => {
       const u = new URL(url);
       asked.push(((init && init.method) || "GET") + " " + u.pathname + u.search);
@@ -36037,7 +36043,7 @@ await (async () => {
   /* ---- 1. THE WRITE ROAD: a restock date set through Salt Admin's road to the desk (the only
      one) marks a publish; a refused one marks nothing, and so does a set sent to the desk's own /expected ---- */
   {
-    const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+    const skv = new KV(), senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" }, dkv = new KV();
     const pxDb = { prepare() { const all = async () => ({ results: [{ key: "PRICING", doc: JSON.stringify({ byProduct: { salt: {}, oil: {} } }) }] });
       return { bind: () => ({ all, first: async () => null }), all, first: async () => null }; } };
     const MK = "m".repeat(40);
@@ -36199,7 +36205,7 @@ await (async () => {
   const { reconcileOrders, listOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const drafts = new Map();
   const D1 = { prepare(sql) {
     const s = sql.replace(/\s+/g, " ").trim(); let b = [];
@@ -36270,7 +36276,7 @@ await (async () => {
   const O = await import("../stmt/orders.js");
   const { reconcileOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const STATE = { OPEN: { byKey: {} } };
   const D1 = { prepare(sql) {
     const s = sql.replace(/\s+/g, " ").trim(); let b = [];
@@ -36316,7 +36322,7 @@ await (async () => {
   const { nudgeOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
@@ -36365,7 +36371,7 @@ await (async () => {
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const d1 = { prepare: (q) => { const first = async () => (/COUNT\(\*\)/.test(q) ? { n: 0 } : null);
     const all = async () => ({ results: [] }); return { bind: () => ({ all, first, run: async () => ({}) }), all, first, run: async () => ({}) }; } };
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: d1, REQUIRE_ACCESS: "0", STMT_DESK_KEY: "desk-key",
@@ -36412,7 +36418,7 @@ await (async () => {
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   await dkv.put("stmt-users", JSON.stringify({ [u]: "CC9-OKR" }));
   const denv = { SALT_QUEUE: dkv, SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", STMT_DESK_KEY: "desk-key",
@@ -36798,7 +36804,7 @@ await (async () => {
      mark, only the cash route, which books the row, may send it. */
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default, deskW = (await import("../src/worker.js")).default;
-  const kv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const kv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 2, mode: "collect", unit: 100, total: 200, week: "" })).order;
   await O.deskMove(senv, u, o.id, { status: "acknowledged", mode: "collect" });
@@ -36860,7 +36866,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -36943,7 +36949,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 }, "2": { floor: 150 } }, inputs: null, sizes: [1, 2],
     cards: { [C1]: [[1, 100], [2, 200]] } } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -36997,7 +37003,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -37078,7 +37084,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -37142,7 +37148,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -37218,7 +37224,7 @@ await (async () => {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const land = (draftId) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq });
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN); };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -37273,7 +37279,7 @@ await (async () => {
   setState("roster", [C1]); setState("OPEN", { byKey: {}, position: {} });
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => {
@@ -37356,7 +37362,7 @@ await (async () => {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN); return key; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -37446,7 +37452,7 @@ await (async () => {
       first() { const r = st.get(...a); return r === undefined ? null : r; }, all() { return { results: st.all(...a) }; } });
     const self = mk([]); self.bind = (...a) => mk(a); return self; } };
   const U1 = "abcd-efgh";
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: "CX1-AB" }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -37489,7 +37495,7 @@ await (async () => {
   setState("roster", [C1]); setState("OPEN", { byKey: {}, position: {} });
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -41998,7 +42004,7 @@ await (async () => {
      page served at /s/<token> asked /s/fonts/ and a guest board at /g/<id> asked /g/fonts/, and both
      answered 404. Every url() in the style each page is SERVED with, resolved against the page's own
      address, is fetched back through the Worker. */
-  const env = { STMT: new KV() };
+  const env = { STMT: new KV(), SIGNINS: signIns() };
   /* the guest board is retired with the links; a link to one answers the shut page */
   const pages = ["/s/" + "a".repeat(24), "/s", "/"];
   const bad = [];
@@ -42406,7 +42412,7 @@ await (async () => {
      function, handed them to atob and threw: an error where an unknown face answers 404. A real face is the control. */
   const W = (await import("../stmt/worker.js")).default;
   const st = async (name) => {
-    try { return (await W.fetch(new Request("https://site.test/fonts/" + name), { STMT: new KV() })).status; }
+    try { return (await W.fetch(new Request("https://site.test/fonts/" + name), { STMT: new KV(), SIGNINS: signIns() })).status; }
     catch (e) { return "threw " + e.name; }
   };
   ok(await st("newsreader-latin.woff2") === 200, "the control: a face the site has still answers 200");
@@ -44391,7 +44397,7 @@ await (async () => {
     if (out) Object.assign(row, { deliveredQty: row.qty, deliveredOn: row.date });
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), id); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify(Object.fromEntries(WHO)));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -44666,7 +44672,7 @@ await (async () => {
     oil: { stockCost: 7, floors: { "2": { floor: 18 } }, inputs: null, sizes: [2] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped,at) VALUES (1,'v900',NULL,'2026-09-27T10:00:00.000Z')").run();
   const skv = new KV(), dkv = new KV(), bko = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -45276,7 +45282,7 @@ await (async () => {
   const body = { ok: true, wrap: await C.wrapKey(pw, ck), session: "fixture-session-token-slip-abcdefg",
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] })),
     prices: await C.encryptWith(ck, JSON.stringify(list)) };
-  const html = await (await stmtW.fetch(new Request("https://k7m3p2.example/?u=" + un), { STMT: new KV() })).text();
+  const html = await (await stmtW.fetch(new Request("https://k7m3p2.example/?u=" + un), { STMT: new KV(), SIGNINS: signIns() })).text();
   const answer = (status, j) => ({ ok: status === 200, status, json: async () => j });
   const run = async (withKey) => {
     const sent = { pay: [], keyAsks: 0, drawn: [] };
@@ -45411,7 +45417,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped,at) VALUES (1,'v900',NULL,'2026-09-27T10:00:00.000Z')").run();
   const skv = new KV(), dkv = new KV(), bko = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -45525,7 +45531,7 @@ await (async () => {
   setState("PRICING", { v: "v1027", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped,at) VALUES (1,'v1027',NULL,'2026-10-06T00:00:00.000Z')").run();
   const skv = new KV(), dkv = new KV(), bko = H.orderBook({});
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bko.ns };
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -46230,8 +46236,8 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const J = JSON.stringify, setup = (c, what) => { if (!c) throw new Error("fix 4 setup: " + what); };
   const road = () => {
-    const skv = new KV(), dkv = new KV(), bk = H.orderBook({ STMT: skv });
-    const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+    const skv = new KV(), dkv = new KV(), bk = H.orderBook({ STMT: skv, SIGNINS: signIns(skv) });
+    const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
     /* the mirror as the return leg reads it: a version, and one row that no order here names */
     const R = { senv, dkv, ver: "vfx4-1", calls: 0 };
     const D1 = { prepare(sql) { const q = (a) => ({
@@ -46514,7 +46520,7 @@ await (async () => {
   const H = await import("../test/orderbook-harness.mjs");
   const U = "abcd-efgh", rid = (s) => s.repeat(16).slice(0, 32);
   const kv = new KV(), bk = H.orderBook({});
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const senv = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   const tok = await O.mintSession(senv, U);
   const call = async (env, path, body, h) => {
     const r = await stmtW.fetch(new Request("https://k7m3p2.example" + path, body === undefined ? { headers: h || { "X-Stmt-Session": tok } }
@@ -46543,7 +46549,7 @@ await (async () => {
     "a line of theirs marks last-said, so his minute nudge wakes him, and touches no order, so the reconcile is not sent to list: " + JSON.stringify({ said, touched }));
 
   /* WITH NO ORDER BOOK BOUND: a line is refused, nothing is written, and the read is empty */
-  const kv2 = new KV(), env2 = { STMT: kv2, STMT_DESK_KEY: "desk-key" };
+  const kv2 = new KV(), env2 = { STMT: kv2, SIGNINS: signIns(kv2), STMT_DESK_KEY: "desk-key" };
   const tok2 = await O.mintSession(env2, U);
   const onKv = await call(env2, "/thread", { text: "Hello", rid: rid("t3") }, { "X-Stmt-Session": tok2 });
   const kvRead = await call(env2, "/thread", undefined, { "X-Stmt-Session": tok2 });
@@ -46592,7 +46598,7 @@ await (async () => {
 
   /* THE ORDER BOOK: one call, the same bytes */
   const kv = new KV(), bk = H.orderBook({});
-  const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
+  const env = { STMT: kv, SIGNINS: signIns(kv), STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns };
   const tok = await O.mintSession(env, U), tok2 = await O.mintSession(env, U2);
   await fill(env, tok, tok2, true);
   const was = await threeWay(env, U), c0 = bk.calls(), got = await call(env, tok, "/orders"), calls = bk.calls() - c0;
@@ -46765,7 +46771,7 @@ await (async () => {
   for (const d of ["2026-08-01", "2026-08-10", "2026-08-20"]) addRow({ rid: "s8" + seq, customer: C1, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d });
   setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -51294,7 +51300,7 @@ await (async () => {
     "and a read that failed is read again on the next call, so a caller's catch keeps its meaning: " + JSON.stringify({ failed, reads: nF.state }));
 
   /* THE WORLD: two orders on the site, one acknowledged and owing its row, the mirror on the real schema */
-  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" }, DESK = { "content-type": "application/json", "X-Stmt-Desk": "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" }, DESK = { "content-type": "application/json", "X-Stmt-Desk": "desk-key" };
   await skv.put("u:" + U, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   /* two equal orders of one account rowed the same day are refused at Accept, the book keeping one row a
      key, so the order Accept is tapped on here is a different size from the one already rowed */

@@ -9,6 +9,7 @@ import { TEST_USER, TEST_PASS, FIX_VERSION, fixKey, exampleThread } from "../stm
 import { build, sealFixture } from "../tools/testfix.mjs";
 import { allThreads, applyEvent, fixtureThreadMove } from "../stmt/orders.js";
 import { answerSheets } from "./maker-act.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 class Store {
   values = new Map();
@@ -31,7 +32,7 @@ export async function run({ ok }) {
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
   const pushSigning = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const env = {
-    STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "communications-local-master",
+    STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "communications-local-master",
     STMT_DESK_KEY: "communications-desk-test-capability", COUNTER_MAKER_KEY: "communications-maker-test-capability",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", pushSigning.privateKey)),
     STMT_VAPID_PUBLIC_KEY: "communications-public-push-key"

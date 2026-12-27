@@ -266,6 +266,8 @@ export const OWNER_JS = `
   async function keyFor(a){
     var o=await (await fetch('/open', {method:'POST', headers:{'content-type':'application/json'},
       body:JSON.stringify({u:a.username, password:OWNER.master, master:OWNER.master})})).json();
+    /* where what counts the tries could not be reached the account never got as far as the master, so it says that and not a wrong master */
+    if(o.code==='signinOff') throw new Error(o.error);
     if(!o.ok||!o.wrapMaster) throw new Error('that account did not open under the master');
     var ck=await unwrap(OWNER.master, o.wrapMaster);
     var raw=crypto.getRandomValues(new Uint8Array(24));

@@ -44,6 +44,7 @@ import { landingPage } from "../stmt/page.js";
 import { richOwnerPage } from "./maker-act.mjs";
 import { staffPlan } from "../tools/staff-account.mjs";
 import { POOL_LOW } from "../tools/stmt-pool.mjs";
+import { signIns } from "./signins-harness.mjs";
 
 const J = JSON.stringify;
 const OWNER_EMAIL = (readFileSync(new URL("../stmt/maker.js", import.meta.url), "utf8").match(/const OWNER_EMAIL = "([^"]+)"/) || [])[1];
@@ -141,7 +142,7 @@ export async function run({ ok, skip, pageWork }) {
   const KEY = "staff-bridge-key-0123456789abcdef", team = "staff-fixture", audience = "staff-audience", kid = "staff-key";
   const asked = []; let cut = 0;   /* cut: that many of the Desk's answers are lost after it acted */
   const F = { dead: 0, siteCut: 0, siteDead: 0, siteSays: 0, onStep: null, gate: null };   /* the Desk never reached; the order book's answers to the Desk lost, or it never reached; its answer held back */
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "staff-local-master", ADMIN_DOOR: "",
+  const senv = { STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "staff-local-master", ADMIN_DOOR: "",
     DESK_MAKER: { fetch: async (req) => { asked.push(new URL(req.url).pathname); if (F.dead) { F.dead--; throw new Error("the Desk was never reached"); } const r = await deskW.fetch(req, denv, dctx); if (cut) { cut--; throw new Error("connection lost"); } return r; } } };
   const ob = orderBook(senv); senv.ORDERBOOK = ob.ns;
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", COUNTER_MAKER_KEY: KEY,
@@ -316,7 +317,7 @@ export async function run({ ok, skip, pageWork }) {
     for (let i = 0; i < 1100; i++) await many.put(key(day, i), "1", { metadata: { at: day, by: CODE, c: "CN4-NA", a: "cash", amount: 1 } });
     await many.put(key(yday, 9001), "1", { metadata: { at: yday, by: CODE, c: "CN4-NA", a: "cash", amount: 500 } });
     await many.put(key(new Date(Date.parse(day) + 1000).toISOString(), 0), "1", { metadata: { at: day, by: CODE, c: "CN4-NA", a: "cash", amount: 1 } });   /* one request filed twice */
-    const big = await S.staffLog({ STMT: many }); for (let i = 1100; i < 5001; i++) await many.put(key(day, i), "1", { metadata: { at: day, by: CODE, c: "CN4-NA", a: "cash", amount: 1 } }); const huge = await S.staffLog({ STMT: many });
+    const big = await S.staffLog({ STMT: many, SIGNINS: signIns(many) }); for (let i = 1100; i < 5001; i++) await many.put(key(day, i), "1", { metadata: { at: day, by: CODE, c: "CN4-NA", a: "cash", amount: 1 } }); const huge = await S.staffLog({ STMT: many, SIGNINS: signIns(many) });
     ok(read.status === 200 && post.status === 405 && pubAll.status !== 200 && J(acts) === J(log.acts) && acts.length === 9 && acts.every((x, i) => !i || acts[i - 1].at >= x.at) && acts.every((x) => x.by === CODE) && J(acts.map((x) => x.a)) === J(["noReply", "say", "say", "handed", "cash", "cash", "handpaid", "cash", "handed"])
       && J(read.body.cash) === J({ [CODE]: 380 }) && !J(acts).includes("Yes, from ten") && logTtl.every((x) => x === 90 * 86400) && big.acts.length === 20 && big.cash[CODE] === 1100 && !big.more && huge.cash[CODE] === 4999 && huge.more === true,
       "T15 his reading holds each act once, newest first, by code and figure alone, with the cash each code took since midnight; it is a GET behind his own door, and says so where the day held more than was read: "

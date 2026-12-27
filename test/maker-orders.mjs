@@ -7,6 +7,7 @@ import { siteWords } from "../src/orders.js";
 import { orderBook } from "./orderbook-harness.mjs";
 import * as O from "../stmt/orders.js";
 import { TEST_USER, FIX_VERSION, fixKey, exampleAccount } from "../stmt/testfix.js";
+import { signIns } from "./signins-harness.mjs";
 
 class Store {
   values = new Map();
@@ -26,7 +27,7 @@ export async function run({ ok }) {
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
-  const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "orders-local-master",
+  const env = { STMT: store, SIGNINS: signIns(store), ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "orders-local-master",
     STMT_DESK_KEY: "orders-desk-test-capability-0001", COUNTER_MAKER_KEY: "orders-maker-test-capability-00001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   /* a Desk mirror of just the draft rows a claim answer touches; any other statement is a fault in the test */
