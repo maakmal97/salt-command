@@ -207,8 +207,7 @@ and its figures are reachable in the row named.
    (seen in the first shots). One rule, `.amb-screen > .amb-stack + .amb-lede, .amb-screen > .amb-lede +
    .amb-stack { margin-top: var(--amb-space-4) }`, and the guide's "straight after the hero" widened to "or
    after the place's segment". The mock-ups' pictures were drawn with it.
-3. A seventh and eighth kind: Flour and Smiley have no hue (six kinds). The mock-ups ring Flour in the
-   hairline. Already listed in ambient-ds as not had; the Desk's `PRODUCTS.accent` covers it today.
+3. A seventh kind: Flour has no hue (six kinds). The mock-ups ring it in the hairline. Already listed in ambient-ds as not had; the Desk's `PRODUCTS.accent` covers it today.
 4. Not a part, a rule to settle: the tab bar's guide says two to five tabs; the Desk has six and the builder
    does not count. He keeps six, so the guide says six for a working shell.
 5. Wanted, not blocking: a quiet head inside a sheet (a settings head is held to three words and upper case).

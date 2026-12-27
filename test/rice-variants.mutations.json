@@ -158,8 +158,8 @@
  {
   "name": "7 Salt Admin's word is the book id",
   "file": "stmt/owner.js",
-  "find": "f=pfam(k), v=pvar(k); if(Object.prototype",
-  "replace": "f=k, v=''; if(Object.prototype"
+  "find": "f=pfam(k), v=pvar(k); return f.charAt(0)",
+  "replace": "f=k, v=''; return f.charAt(0)"
  },
  {
   "name": "7 a Desk sentence keeps the variant's Desk name",

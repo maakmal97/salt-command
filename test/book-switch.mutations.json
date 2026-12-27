@@ -1,5 +1,5 @@
 [
- {"name": "1 never written, every book is on", "file": "stmt/books.js", "find": "Object.freeze([\"happy\"])", "replace": "Object.freeze([])"},
+ {"name": "1 never written, a book is off", "file": "stmt/books.js", "find": "? v.off : [];", "replace": "? v.off : [\"flour\"];"},
  {"name": "1 a list naming a book twice is taken", "file": "stmt/books.js", "find": " && new Set(list).size === list.length;", "replace": ";"},
  {"name": "1 a body with another key is taken", "file": "stmt/books.js", "find": " || Object.keys(body).length !== 1", "replace": ""},
  {"name": "1 an unread store throws", "file": "stmt/books.js", "find": "  catch (e) { return null; }", "replace": "  catch (e) { throw e; }"},

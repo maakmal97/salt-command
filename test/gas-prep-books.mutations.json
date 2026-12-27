@@ -1,7 +1,7 @@
 [
  {"name":"gas retired on the live book","file":"ledger/book.json","find":"      \"note\": \"Opened 27 Oct 2026 on his word, by renaming the retired spare book (no row, opening or price). Letter P, a flame mark. No lot, no sale and no count yet, so the fold will refuse a sale on it until its first lot is entered by hand.\",\n      \"retired\": false,","replace":"      \"note\": \"Opened 27 Oct 2026 on his word, by renaming the retired spare book (no row, opening or price). Letter P, a flame mark. No lot, no sale and no count yet, so the fold will refuse a sale on it until its first lot is entered by hand.\",\n      \"retired\": true,"},
- {"name":"prep back on the word list","file":"src/orders.js","find":"\"rice\", \"gas\", \"flour\", \"smiley\"]","replace":"\"rice\", \"gas\", \"flour\", \"smiley\", \"prep\"]"},
- {"name":"prep shape back","file":"stmt/marks.js","find":"gas: \"Starburst\", flour: \"Sack\", happy: \"Grin\", _: \"Ring\"","replace":"gas: \"Starburst\", flour: \"Sack\", happy: \"Grin\", prep: \"Heart\", _: \"Ring\""},
+ {"name":"prep back on the word list","file":"src/orders.js","find":"\"rice\", \"gas\", \"flour\"]","replace":"\"rice\", \"gas\", \"flour\", \"prep\"]"},
+ {"name":"prep shape back","file":"stmt/marks.js","find":"gas: \"Starburst\", flour: \"Sack\", _: \"Ring\"","replace":"gas: \"Starburst\", flour: \"Sack\", prep: \"Heart\", _: \"Ring\""},
  {"name":"prep sizes back in the engine","file":"engine/rules.mjs","find":"    gas:[1,5,10,20],\n","replace":"    gas:[1,5,10,20],\n    prep:[12,30],\n"},
  {"name":"prep hue back in the design","file":"design/salt-ds.css","find":"  --salt-product-gas:","replace":"  --salt-product-prep: #c77ae0;\n  --salt-product-gas:"},
  {"name":"multiples take any step of 6","file":"stmt/orders.js","find":"  return !Array.isArray(g.multiples) || !g.multiples.length || g.multiples.some(","replace":"  return true || g.multiples.some("},

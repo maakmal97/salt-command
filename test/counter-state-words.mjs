@@ -335,9 +335,9 @@ export async function run({ ok }) {
     /* the signed-in screens: the door and Account say the app's own name, Salt Counter, the one name the site may write */
     const screens = (d) => ["pHome", "pPrices", "pOrder", "pCard", "osheet", "ynSheet", "paySheet"].map((id) => d.getElementById(id)).filter(Boolean).map(words).join(" ");
     const bits9 = { page: screens(S.d), placed: screens(L.d), sheet: screens(checkL.d), tiles: t(sv.body) }, everyText = Object.values(bits9).join(" ");
-    const where9 = Object.entries(bits9).filter(([, v]) => SO.wordsIn(v, PRODUCTS).length).map(([k, v]) => [k, (v.match(/.{0,30}\b(salt|oil|candy|rice|gas|flour|smiley)\b.{0,30}/i) || [""])[0]]);
-    ok(SO.wordsIn(everyText, PRODUCTS).length === 0 && !SHAPES.some((s) => SO.wordsIn(s, PRODUCTS).length) && !PRODUCTS.some((w) => new RegExp("(^|[^a-z])" + w, "i").test(SHAPES.join(" "))) && SHAPES.length === 8,   /* seven books and the Ring */
-      "no product word and no level word in the captions, headings and lines of any screen, what the reader is told included, and none among the seven shape words: " + JSON.stringify(where9));
+    const where9 = Object.entries(bits9).filter(([, v]) => SO.wordsIn(v, PRODUCTS).length).map(([k, v]) => [k, (v.match(/.{0,30}\b(salt|oil|candy|rice|gas|flour)\b.{0,30}/i) || [""])[0]]);
+    ok(SO.wordsIn(everyText, PRODUCTS).length === 0 && !SHAPES.some((s) => SO.wordsIn(s, PRODUCTS).length) && !PRODUCTS.some((w) => new RegExp("(^|[^a-z])" + w, "i").test(SHAPES.join(" "))) && SHAPES.length === 7,   /* six books and the Ring */
+      "no product word and no level word in the captions, headings and lines of any screen, what the reader is told included, and none among the six shape words: " + JSON.stringify(where9));
 
     /* ---- 10: his words, through the Worker's lock */
     const newWords = ["Placed", "Confirmed", "Declined", "Waiting for us to confirm", "Order confirmed", "Order declined", "More by 20 Oct", "We could not take this order."]

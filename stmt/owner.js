@@ -7800,9 +7800,7 @@ export const OWNER_JS = `
   function lotDay(d){ var s=fmtWhen(d), now=fmtWhen(tripToday()); return s&&now&&s.slice(-4)===now.slice(-4)?s.slice(0,-5):s; }
   function ordWide(){ return !!(window.matchMedia&&window.matchMedia('(min-width:1080px)').matches); }
   /* a book's word: its family's, with the variant's name after it (Rice Black 200, Rice Jelly 100), so two variants' chips, which share a hue, never read the same */
-  /* the book keyed happy is Smiley. The key stays on every row, so the word for it is held here (src/orders.js BOOK_SAY says the same) */
-  var BOOK_SAY={happy:'Smiley'};
-  function bookWord(p){ var k=String(p||'').toLowerCase().replace(/[^a-z]/g,''), f=pfam(k), v=pvar(k); if(Object.prototype.hasOwnProperty.call(BOOK_SAY,f)) return BOOK_SAY[f]+(v?' '+v:''); return f.charAt(0).toUpperCase()+f.slice(1)+(v?' '+v:''); }
+  function bookWord(p){ var k=String(p||'').toLowerCase().replace(/[^a-z]/g,''), f=pfam(k), v=pvar(k); return f.charAt(0).toUpperCase()+f.slice(1)+(v?' '+v:''); }
   /* the moment a done or ended order is filed under: its stage's own, else the day it was placed; a row of the book has its date */
   function ordStamp(e){
     var o=e.order;
@@ -11241,15 +11239,12 @@ export const OWNER_JS = `
   }
   function units(n){ return unitsOf(Number(n)||0); }
   /* NO BOOK HAS A NAME ON THIS PAGE: a book is its mark,
-   and no word for it is drawn, not the Desk's (salt, oil, candy, rice, gas, flour, smiley) and not the shape's (Cube, Droplet, Lozenge, Capsule, Starburst, Sack, Face). A reader is told the
+   and no word for it is drawn, not the Desk's (salt, oil, candy, rice, gas, flour) and not the shape's (Cube, Droplet, Lozenge, Capsule, Starburst, Sack, Face). A reader is told the
    shape, as on the customer's page (pshape: a hidden .sr or an aria-label), never the product. The Desk keeps its names; this page does not. bookMark is a mark in
    a line, bookTile mtile for a card (the mark, and under it "2.5 units"), bookTag the typed Product tag (Orders), bookItem a tile of a form that is the
    mark alone, and pmarkHead, the customer's, a heading that is the mark alone. A select cannot hold a mark, so an option says the book's letter in brackets, [I],
    and nothing for a book with none. noBook takes a book's name out of a sentence the Desk or the Counter wrote, for the words that are not this page's to change. */
-  /* happy is an everyday word as well as a book, so it is taken out only where it is not the word before to, with, about, for
-   or that (the Desk writes the book as its key, "on happy", "happy 5 units"; a drafter's reasoning may write "the customer is happy to wait"). Its name is Smiley, taken out
-   beside the key */
-  var BOOKS=/\\b(salt|oil|candy|rice|gas|flour|smiley|happy(?!\\s+(?:to|with|about|for|that)\\b))\\b(?!\\s+(?:account|admin|counter|command|desk)\\b)/gi;
+  var BOOKS=/\\b(salt|oil|candy|rice|gas|flour)\\b(?!\\s+(?:account|admin|counter|command|desk)\\b)/gi;
   /* THE WORDS OF THE DESK THAT REACH A SCREEN pass here, the book's name never said and a vendor never a supplier in any case (the Desk's own sentences keep the word, the stored kind stays supplier);
      a refusal's Details, an Approve line and a flag are drawn through it */
   function noBook(text){ return String(noBookOf(text)).replace(/\\bSupplier(s?)\\b/g,'Vendor$1').replace(/\\bsupplier(s?)\\b/g,'vendor$1'); }

@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1734",
+  "app": "v3.5.2",
+  "d": "27 Dec 2026",
+  "t": "TIDIER PRODUCT LISTS",
+  "n": [
+   "<b>The product lists on the Desk, Salt Admin and Salt Counter are tidied.</b> No price, count or total changes."
+  ]
+ },
+ {
   "v": "v1733",
   "app": "v3.5.1",
   "d": "27 Dec 2026",

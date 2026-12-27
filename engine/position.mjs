@@ -1142,7 +1142,7 @@ function stockBasis(purchases,stock,opening){
    what the newest N units cost. Lots that together fall short are all taken whole. p, rid and date stay the newest lot's; quote,
    freight and units are the shares counted, rate their sum over the units; and `lots` ([{rid, date, units, rate, draft}], newest
    first) names each lot, the units taken from it and its own rate. `lots` is present only when a blend is in force.
-   A LOT HE WAS GIVEN IS NO PURCHASE AND SETS NO COST. Its quote is nought (five Smiley from CM4-TO), so it is passed over,
+   A LOT HE WAS GIVEN IS NO PURCHASE AND SETS NO COST. Its quote is nought, so it is passed over,
    whatever its trip cost, as the snapshot's windowLots always did: read as the latest lot it would put COGS and the Floor at 0, or at the trip alone.
    With no paid lot the book prices as one never bought. */
 function latestCogs(purchases,onOrBefore){
@@ -2258,7 +2258,7 @@ function vaultPendingOk(record,publicWord=()=>false){
     'id','until','cancelledOn','unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill','hide','orderCode','second','extras','cover',
     'shares','rids','undo','introducer','expect','expectedOn','by'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with; expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (Vendors part 4 review) */
   const enumWords=['customer','supplier','reseller','referral','downstream','bucket','cash','goods','in','out',
-    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','ricejelly','gas','flour','happy','delivered','collected',
+    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','ricejelly','gas','flour','delivered','collected',
     'Ambassador','Titanium','Platinum','Gold','Silver','A','T1','T2','T3','T4','small','mid','big','pct','band','rm90','rm100','rm110','rm120','rm130','rm140','rm150'];   /* band: the unit a salt % travels with since the price band */
   const house=object(record)&&typeof record.path==='string'&&/\/house-sizes$/.test(record.path);
   const offset=object(record)&&typeof record.path==='string'&&/^\/?all\/maker\/inputs\/offset$/.test(record.path);

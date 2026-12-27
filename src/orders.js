@@ -104,7 +104,7 @@ function site(env, path, init) {
  * ladder never reaches a customer. English only (the owner's decision).
  * A word with no Latin letter is found as a substring, \b being blind to it, and is never one character. */
 export const LEVEL_WORDS = ["ambassador", "titanium", "platinum", "gold", "silver", "bronze"];
-export const PRODUCT_WORDS = ["salt", "oil", "candy", "rice", "gas", "flour", "smiley"];
+export const PRODUCT_WORDS = ["salt", "oil", "candy", "rice", "gas", "flour"];
 /** Which of `words` the text holds: whole words for Latin ones, a substring for any other script. */
 export function wordsIn(text, words) {
   const t = String(text || "").toLowerCase();
@@ -2876,9 +2876,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export const sayDay = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || "")); return m && MONTHS[+m[2] - 1] ? m[3] + " " + MONTHS[+m[2] - 1] + " " + m[1] : String(d || "an unknown day"); };
 const TAP_WORD = { ack: "Accept", pay: "Received", cash: "Cash received", move: "handover", close: "close", cancel: "cancellation", amend: "change" };
 const sayRM = (x) => (+(+x || 0).toFixed(2));
-/* the book keyed happy is Smiley (stmt/owner.js BOOK_SAY says the same); any other is its key, capitalised */
-const BOOK_SAY = { happy: "Smiley" };
-const sayBook = (b) => BOOK_SAY[b] || b.charAt(0).toUpperCase() + b.slice(1);
+/* a book is its key, capitalised */
+const sayBook = (b) => b.charAt(0).toUpperCase() + b.slice(1);
 export function tieWho(o) {
   if (!o) return "an order no longer on the site";
   const book = String(o.product || "salt"), q = +(+o.qty || 0).toFixed(3), party = o.code ? (o.forFriend ? bucketFor(o.code) : o.code) : "an account with no code";

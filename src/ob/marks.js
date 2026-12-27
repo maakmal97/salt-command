@@ -34,19 +34,14 @@ export const PSYM = {
   gas: 'M12 2.6 L13.99 4.56 L16.7 3.86 L17.44 6.56 L20.14 7.3 L19.44 10.01 L21.4 12 L19.44 13.99 L20.14 16.7 L17.44 17.44 L16.7 20.14 L13.99 19.44 L12 21.4 L10.01 19.44 L7.3 20.14 L6.56 17.44 L3.86 16.7 L4.56 13.99 L2.6 12 L4.56 10.01 L3.86 7.3 L6.56 6.56 L7.3 3.86 L10.01 4.56 Z',
   /* a flour sack, tied at the neck with its two ears standing above the tie, the same
      square (2.6 to 21.4 about the centre). */
-  flour: 'M9 6.6 L7.6 2.6 L12 4.6 L16.4 2.6 L15 6.6 C19.4 8.8 21.4 13.6 21.4 17.2 C21.4 20 18.6 21.4 12 21.4 C5.4 21.4 2.6 20 2.6 17.2 C2.6 13.6 4.6 8.8 9 6.6 Z M9 6.6 L15 6.6',
-  /* a round smiley, the same square (2.6 to 21.4 about the centre). The face
-     is drawn clockwise and its two eyes and its grin the other way round, so a filled coin cuts them out of the face (the grin
-     a curve, not an arc of an ellipse). Each
-     eye stands clear of the face's edge by more than the hairline mark's stroke (Fable's review M1: at r 1.45 the stroked eye met the rim). */
-  happy: 'M2.6 12 A9.4 9.4 0 0 1 21.4 12 A9.4 9.4 0 0 1 2.6 12 Z M6.2 7.1 A1.1 1.1 0 0 0 8.4 7.1 A1.1 1.1 0 0 0 6.2 7.1 Z M15.6 7.1 A1.1 1.1 0 0 0 17.8 7.1 A1.1 1.1 0 0 0 15.6 7.1 Z M7.4 17 C7.4 20.33 16.6 20.33 16.6 17 Z'
+  flour: 'M9 6.6 L7.6 2.6 L12 4.6 L16.4 2.6 L15 6.6 C19.4 8.8 21.4 13.6 21.4 17.2 C21.4 20 18.6 21.4 12 21.4 C5.4 21.4 2.6 20 2.6 17.2 C2.6 13.6 4.6 8.8 9 6.6 Z M9 6.6 L15 6.6'
 };
 export const RING = 'M12 3.4 A8.6 8.6 0 1 1 11.99 3.4 Z';
 /* A CONTROL STILL NEEDS A NAME, and the name is the SHAPE, never the product. A button holding
    only a decorative mark is unusable with a screen reader; an aria-label naming the product would
    put the word back for exactly the readers who cannot see that it was taken away. The shape is
    what is on the screen, so saying it aloud gives away no more than looking does. */
-export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "Capsule", gas: "Starburst", flour: "Sack", happy: "Grin", _: "Ring" };
+export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "Capsule", gas: "Starburst", flour: "Sack", _: "Ring" };
 /* NO MARK CARRIES A LETTER OR A FIGURE: each book is its shape alone, drawn the
    same wherever it stands. A product with no mark keeps the Ring, and the aria stays the shape. */
 /* ---- A BOOK MAY HAVE VARIANTS (rice: Black 200 and Jelly 100, ricejelly). Each variant is a book of
@@ -56,11 +51,11 @@ export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "C
    name. The Desk's registry is the source (ledger/book.json PRODUCTS[id].family and .variant, tools/product.mjs --of --variant); the suite
    holds these two to it. */
 export const PFAM = { ricejelly: "rice" };
-/* Happy, the seventh book; Fable's review M2: A LIVE STATEMENT LINE'S BOOK IS ITS PLACE IN THIS LIST (data-b), WHICH ONLY EVER GROWS.
+/* Fable's review M2: A LIVE STATEMENT LINE'S BOOK IS ITS PLACE IN THIS LIST (data-b), WHICH ONLY EVER GROWS.
    It was the marks then the variants, so a new mark moved every variant's place, and a page and a statement a run apart read Jelly 100's lines as
    the new book's. A new book, mark or variant, goes at the end; the suite holds it to PSYM and PFAM both ways and holds every place it had.
    tools/make_statements.mjs writes it and the page's BOOKIX reads it. */
-export const BOOK_INDEX = Object.freeze(["salt", "oil", "candy", "rice", "gas", "flour", "ricejelly", "happy"]);
+export const BOOK_INDEX = Object.freeze(["salt", "oil", "candy", "rice", "gas", "flour", "ricejelly"]);
 export const PVAR = { rice: "Black 200", ricejelly: "Jelly 100" };
 export const famOf = (k) => (Object.hasOwn(PFAM, k) ? PFAM[k] : k);
 /** a variant's name, the words beside its mark; "" for a book with none */

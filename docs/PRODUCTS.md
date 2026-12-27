@@ -337,27 +337,11 @@ a rate).
   a book the Book already holds. The id joins `QUOTE_BOOKS` and the position engine's word list; `PRODUCT_WORDS` keeps the family's word
   once. The suite section is `test/rice-variants.mjs`.
 
-## 12. Smiley, the seventh book (21 Dec 2026; named Happy until 22 Dec 2026)
-
-His word of 21 Dec 2026: a round smiley with his figure 5 as its nose (`PSYM.happy`, `PLET.happy` "5", the only
-letter that is a figure, `PSHAPE.happy` "Grin"). **Named Smiley on his word of 22 Dec 2026; its key stays `happy`** on every row, map and mark, so the
-name is held where a page says one: `PRODUCTS.happy.name`, `BOOK_SAY` in `stmt/owner.js` and `src/orders.js`, and `PRODUCT_WORDS`. A name changed in git
-reaches the live Book by the same dispatch that opens one (`open_book: happy`; `tools/book-open.mjs` carries a changed name or note onto the export). 25 for 1 unit, 100 for 5, 150 for 10, ordered at 1 to 5, 10 and then in tens to 100
-(his cards: 1, 5, 10 and tens in the morning, 2 to 4 added that evening for a sale of 3), walking on past 10 at 15 a unit; bought 100 at a time at 800 from SM4-KEP (`COST_MIN` 100); a partner 9 a unit,
-his word of 22 Dec 2026 ("10% margin to the whole number", on 8 a unit). Five came free from CM4-TO: a lot logged at 0 is a gift and
-sets no cost (`latestCogs` and the snapshot's `latestLot` pass it over), so the Floor stays on what is paid for, and a sale off it costs 0 until a paid lot lands. The face is drawn one way round and its eyes and grin the other, so the filled coin cuts them out as
-it cuts the letter (`test/happy-book.mjs` reads each subpath's signed area). **No hue is left for it**: Ambient has six kinds and every one
-is a family's (salt, oil, candy, rice, gas, flour), and no seventh seed passes Ambient's colour-blind rules beside the six (a sweep of hue,
-chroma and rung on 21 Dec 2026 found none that clears rose for a protanope in light), so Smiley's coin, chip and chart line wear the plain
-ring and the steel series (`prodKind`, `markThumbHtml` and `kindChip` stop at kind 6). A hue for it needs Ambient to move a kind or relax a
-rule: his call. A live statement line's book is its place in `BOOK_INDEX` (`stmt/page.js`), which only ever grows (Fable's review of
-21 Dec 2026): Jelly 100 keeps `data-b` 6 and Smiley takes 7, so a page sealed before this version still reads every line as the book it was.
-
-## 13. A book customers see, or do not (22 Dec 2026)
+## 12. A book customers see, or do not (22 Dec 2026)
 
 His word: "turn a book on or off, so that whether customer can see them or not". Salt Admin, Shop, Now holds **Books customers see**, one Switch a
 book. The list of books off is KV `books:off` on the Counter's store (`stmt/books.js`), written whole by `POST /all/maker/books`; before his first tap
-it reads as Smiley off and every other on. While a book is off:
+every book is on. While a book is off:
 
 - the customer's page cuts it out of the price list, the books coming back, Order again and the associate's card (`booksCut` in `stmt/page.js`). Every
   answer that opens or reads an account carries `off` beside the live verdict (`customerLive`), and `/account/stamp` carries it, so an open page follows

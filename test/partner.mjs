@@ -27,11 +27,10 @@ const SCHEDULE = {
   rice: [[1, 5], [5, 25], [10, 50]],
   gas: [[1, 70], [5, 350], [10, 700], [20, 1400]],
   flour: [[1, 150], [2.5, 375], [5, 750]],
-  ricejelly: [[1, 14], [4, 56], [7, 98]],   /* rice's Jelly 100, 14 a unit until he names a rate */
-  happy: [[1, 9], [5, 45], [10, 90]]   /* Smiley, 9 a unit, his word: a 10% margin on 8, to the whole number */
+  ricejelly: [[1, 14], [4, 56], [7, 98]]   /* rice's Jelly 100, 14 a unit until he names a rate */
 };
 /* a cost a unit under his rate at every size on each book, so the schedule alone sets the price */
-const LOW = { salt: 50, oil: 7, candy: 30, rice: 2.95, gas: 50, flour: 66, ricejelly: 10, happy: 8 };
+const LOW = { salt: 50, oil: 7, candy: 30, rice: 2.95, gas: 50, flour: 66, ricejelly: 10 };
 
 export async function run({ ok }) {
   const E = (await import("../engine/pricing.mjs")).default;
@@ -73,8 +72,8 @@ export async function run({ ok }) {
     if (!rows.length) toff++;
     table[p] = rows.map(([q, x]) => { tn++; const v = E.quoteAt(q, K(LOW[p]), pol(p), "partner"); if (v !== x) toff++; return v; });
   }
-  ok(tn === 37 && toff === 0,
-    "his figures where COGS is under them, each up to the book's own grid: salt 40, 80, 120, 160, 195, 230, 300, 370, 445 and 750 from half a unit to 12.5 (80 a unit at 1 unit to 60 at 12.5, a straight line in size) and 1,500 for 25 (flat beyond both ends), oil 8 a unit, candy 45, rice 5, gas 70, flour 150, rice's Jelly 100 14 and Smiley 9: " + J(table));
+  ok(tn === 34 && toff === 0,
+    "his figures where COGS is under them, each up to the book's own grid: salt 40, 80, 120, 160, 195, 230, 300, 370, 445 and 750 from half a unit to 12.5 (80 a unit at 1 unit to 60 at 12.5, a straight line in size) and 1,500 for 25 (flat beyond both ends), oil 8 a unit, candy 45, rice 5, gas 70, flour 150 and rice's Jelly 100 14: " + J(table));
 
   /* 3. COGS HOLDS IT UP, ON THE BOOK'S OWN GRID, AND THE SHARE MOVES NONE OF IT */
   const under = (p, at, rate) => Object.assign({}, TR[p], { partner: { rates: [[at, rate]] } });   /* a schedule under COGS, on a copy */
@@ -94,7 +93,7 @@ export async function run({ ok }) {
   }
   const broken = [{}, { rates: [] }, { rates: [[0, 80]] }, { rates: [[1, -5]] }, { rates: [["x", 80]] }, { rates: [[1, 80], [12.5, NaN]] }, { rates: [1, 80] }]
     .map((S) => E.quoteAt(1, K(59.2, 0.2094), pol("salt", Object.assign({}, TR.salt, { partner: S })), "partner"));
-  ok(fn === 37 && foff === 0 && broken.every((v) => v === 75) && E.floorTotal(1, K(59.2, 0.2094), pol("salt")) === 75,
+  ok(fn === 34 && foff === 0 && broken.every((v) => v === 75) && E.floorTotal(1, K(59.2, 0.2094), pol("salt")) === 75,
     "a rule with no schedule, or a broken one, keeps the Floor, 5 up and carrying the unpaid share, as every book did from 18 Oct 2026: " + J({ fn, foff, broken }));
 
   /* 5. THE GRID IS quoteAt AT EVERY POINT, AND EACH IS THE RULE */
