@@ -19016,6 +19016,7 @@ await (async () => {
 })();
 section("S9 9.9: the customer's This device card lists their devices with this one marked, signs the others out, and signs in another device by a code made as its Sheet opens");
 await (async () => {
+  /* its mutations: ./code-tap.mutations.json (tools/pins.mjs reads the section by this name) */
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* HIS D2 AND THE PLAN'S 9.9: This device, at the foot of the statement until stage 7 moves it into Account. Driven on
@@ -22281,6 +22282,7 @@ await (async () => {
 })();
 section("S3 3.13: Salt Admin shows a customer at the counter a QR and the eight symbols, minted as the sheet opens, copied only by a tap and never shared");
 await (async () => {
+  /* its mutations: ./code-tap-admin.mutations.json (tools/pins.mjs reads the section by this name) */
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* HIS DECISION D2. At the counter the customer's own phone signs in from his screen: a QR their
@@ -27009,6 +27011,7 @@ await (async () => {
 })();
 section("S3 fix: every opening of the keep page mints a fresh key and code, so a code the saved app spent is never shown or copied again");
 await (async () => {
+  /* its mutations: ./code-tap-keep.mutations.json (tools/pins.mjs reads the section by this name) */
   /* F4, S3R-5. The Sheet minted once and showed the same key and code on every opening until a minute
      before expiry, so a customer whose saved app had spent it (or burnt it and lost the answer) was handed the dead
      code again, while the app told them to make a new one. Step 1b: the Sheet became the keep page, the whole page in a
@@ -27050,6 +27053,8 @@ await (async () => {
     ok(!D.getElementById("keepCode").value && D.getElementById("keepCopy").disabled && !/Copied/.test(D.getElementById("keepMsg").textContent)
       && D.getElementById("keepCard").hidden,
       "signing out from This device forgets its code, and Copy has nothing to copy");
+    const had = st.clip.length; D.getElementById("keepCode").click();
+    ok(!D.getElementById("keepCode").hasAttribute("data-amb-copy") && st.clip.length === had, "and neither has a tap on the field the code stood in");
     D.getElementById("pw").value = passF;
     D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
     await until(() => D.getElementById("keepCode").value);

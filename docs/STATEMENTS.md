@@ -2682,8 +2682,8 @@ conversation moved into Customers > Messages: an order's thread opens there from
 - **SHOW A CODE, IN PERSON** (S3 3.13, his decision D2). For a customer at his counter: the card's Show a code opens
   the system's Sheet and, as it opens, mints a hand-over through `POST /all/handover` (his page opens the account
   under the master and wraps as the Sign-in link does). It shows a QR of `<site>/app#qr.<key>`, drawn in rectangles,
-  and the eight symbols in the Code field with when they stop working. It copies and shares nothing, so no
-  clipboard waits on the derivation and the fetch. Closing it does not spend the code. The camera opens the QR in
+  and the eight symbols in the Code field with when they stop working. A tap on the code, once it is shown, copies it, and
+  nothing is shared, so no clipboard waits on the derivation and the fetch. Closing it does not spend the code. The camera opens the QR in
   a browser tab, which spends that form alone and marks it a tab's (`tab: true`), and the Worker opens a tab's key only
   where his route minted it, before the phone's memory, so Replace asks over another account. The plain `/app#<key>` a customer's own Keep Sheet writes is spent by the saved app alone,
   so an address one customer sends another signs nobody in (S3 fix). An app's own browser spends nothing.
