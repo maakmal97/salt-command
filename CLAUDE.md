@@ -12,8 +12,8 @@ sign-ins, chats and orders are private, and no write is harmless.
   each section the task touches, and grep it for any name, id or version the task mentions.
 - **There is no laptop** (lost 17 Dec 2026): he works from his phone. Never hand him a command or a script; do it here, or give steps that work in a phone's
   browser. Where a rule or a doc says "the laptop", nothing runs there until he has a computer again.
-- **Voice.** The owner's root `CLAUDE.md` governs voice, verification and precedence. Terse, no flourish, no em or en dash, and never the word the suite
-  bans (write "costly" or the figure), in files, code and copy.
+- **Voice.** British English, terse, no flourish, no em or en dash, and never the word the suite bans (write "costly" or the figure), in files, code and
+  copy. A claim is labelled verified, estimate, assumption or unverified. His word in the session leads, then the nearest file, then the newer rule.
 - **THE HARD RULE NUMBERS ARE LOAD BEARING.** Rules 1 to 8 are cited by number from code, the suite and the `update-names-id` skill. Reorganise within a
   rule; grep `rule [0-9]` before touching the list.
 
@@ -43,7 +43,7 @@ sign-ins, chats and orders are private, and no write is harmless.
    - The suite searches the public desk, comments and version notes included, for every directory name and place, and every tracked file for a local path:
      illustrate with codes and invented words.
 
-3. **The project is private, and nothing real is committed** (his word of 26 Dec 2026). GitHub still showed this repository as public that day, so read its
+3. **The project is private, and nothing real is committed** (his word of 26 Dec 2026). GitHub has had this repository private since 27 Dec 2026: read its
    setting (`gh api repos/maakmal97/salt-command --jq .visibility`) before relying on it. Either way no real name, key or password, and nothing that points
    to a tester, is ever committed, in any form, hashed included.
 
@@ -175,7 +175,8 @@ node tools/standing.mjs   # the closing table (--offline skips Cloudflare and th
   when it is live, something is blocked, or a decision is his.** Never skip or weaken a test to save time.
 - **Which check a push needs.** Read `git diff --name-only --no-renames origin/master...HEAD` and `git status --porcelain`; the highest kind any path asks
   wins, and an unlisted path or any doubt is Full. CI runs the same kinds: the Notes sections alone on a Notes push, nothing on a push of README.md alone,
-  the suite on every other. The standing yes to push is in root `CLAUDE.md` section 7.
+  the suite on every other. **His standing yes covers the push, the merge and the deploy**: "Yes, you may merge and
+  deploy without asking when the checks are green" (27 Dec 2026). A live switch whose row in `MEMORY.md` names his typed go or his yes still waits for it.
   - **Notes** (only `CLAUDE.md`, `MEMORY.md`, `README.md`, `docs/*.md`): `node tools/section.mjs` once each for "The word he banned", "Phase 7b: the pay
     sheet asks the bank first", "The Counter fetches the code" and "The repo is public: no tracked file spells a Windows user folder". `docs/STATEMENTS.md`
     adds "The monthly issue is retired", "Every mutation needle" and "Salt Admin: every control carries a stable data-act". No gate.

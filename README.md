@@ -43,7 +43,7 @@ npm install               # once
 npm run build             # master/salt_command.html -> public/desk.html
 npm run dev               # build, then a local Worker
 npm test                  # the full suite, split across processes, no network
-npm run deploy            # build, then deploy the Desk
+npm run deploy            # build, gate, then deploy the Desk and the Counter
 node tools/standing.mjs   # the standing state in seven lines (--offline skips Cloudflare)
 ```
 

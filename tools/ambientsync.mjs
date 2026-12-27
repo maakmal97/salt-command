@@ -15,8 +15,8 @@
  *   node tools/ambientsync.mjs --pull     write the block, the files and the lock from ../ambient-ds
  *                                        (or $AMBIENT_DS). Refused unless that checkout is a clean main.
  *   node tools/ambientsync.mjs --pull --preview   pull whatever is there, to look. A preview never passes --check.
- *   node tools/ambientsync.mjs --check    non-zero if anything carried is not what the lock recorded, or if
- *                                        a clean main beside the app has moved on since
+ *   node tools/ambientsync.mjs --check    non-zero if anything carried is not what the lock recorded, or if the design
+ *                                        system's origin/main, as last fetched beside the app, has moved on since
  *
  * THE DESIGN SYSTEM IS THE SOURCE. Change it there, land it on main, --pull, build. An edit inside
  * the markers, or to a carried file, is overwritten by the next --pull and fails --check until then.
@@ -71,7 +71,7 @@ export function version() {
 function source() {
   if (tokens() == null) return null;
   /* twenty seconds at most: a fetch with no network must not hold a pull for ever */
-  const git = (...a) => execFileSync("git", ["-C", DS_ROOT, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 20000 }).trim();
+  const git = (...a) => execFileSync("git", ["-C", DS_ROOT, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 20000, maxBuffer: 1 << 26 }).trim();
   try { return { commit: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), dirty: git("status", "--porcelain") !== "", git }; }
   catch { return { commit: null, branch: null, dirty: true, git }; }
 }
@@ -108,13 +108,22 @@ export function drift() {
   for (const [name, f] of Object.entries(CARRIED)) {
     if (!existsSync(f) || sha(read(f)) !== l.files[name]) out.push(f + " is not what was pulled");
   }
-  /* and where a clean main of the design system is beside the app, the app must be level with it */
-  const src = source();
-  if (src && src.commit && !src.dirty && src.branch === "main" && src.commit !== l.commit) {
-    const behind = tokens() !== mine || Object.entries(CARRIED).some(([name, f]) => !existsSync(f) || read(f) !== read(resolve(DS_SRC, name)));
-    if (behind) out.push("the design system has moved on to " + src.commit.slice(0, 7) + " since the pull at " + String(l.commit).slice(0, 7));
-  }
+  /* and where the design system's checkout is beside the app, the app must be level with the main everyone has */
+  const tip = ahead(l);
+  if (tip) out.push("the design system has moved on to " + tip.slice(0, 7) + " since the pull at " + String(l.commit).slice(0, 7));
   return out;
+}
+/* The commit the design system's main has moved on to with a change to a file this app carries, or null. It reads origin/main as last fetched, never the files checked
+   out: a cloud session's checkout stands on a branch of its own, or on none, and is often half written. Where the app was pulled from a main this checkout has not heard
+   of, origin/main is fetched once, and with no network nobody can say which is the newer, so nothing is said. */
+function ahead(l) {
+  const src = source();
+  if (!src) return null;
+  const ask = (...a) => { try { return src.git(...a); } catch { return null; } }, tip = () => ask("rev-parse", "-q", "--verify", "origin/main");
+  if (!tip() || tip() === l.commit) return null;
+  if (ask("merge-base", "--is-ancestor", String(l.commit), "origin/main") === null && ask("fetch", "-q", "origin", "main") === null) return null;
+  const was = [["tokens.css", carried()], ...Object.entries(CARRIED).map(([name, f]) => [name, existsSync(f) ? read(f).trim() : null])];
+  return tip() !== l.commit && was.some(([name, mine]) => (ask("show", "origin/main:src/" + name) || "").replace(/\r\n/g, "\n") !== mine) ? tip() : null;
 }
 /** True when everything carried is what the last pull wrote, and no newer design waits on main. */
 export const matches = () => drift().length === 0;

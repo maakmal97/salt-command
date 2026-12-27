@@ -42864,6 +42864,9 @@ await (async () => {
   const railChip = (cssAp.match(/\.aprail \.apchip\{([^}]*)\}/) || [])[1] || "";
   ok(/(^|;)min-height:var\(--amb-tap\)(;|$)/.test(railChip) && /(^|;)min-width:var\(--amb-tap\)(;|$)/.test(railChip) && /(^|;)display:inline-flex(;|$)/.test(railChip) && /(^|;)align-items:center(;|$)/.test(railChip),
     "an Approach chip in the rail is a tap target, 44px in both dimensions by Ambient's token, its words centred: " + railChip);
+  /* the calendar's own chip was 39.6px high in Chromium at the same widths; a day's column is wider than 44 wherever the grid is drawn */
+  const dayChip = (cssAp.match(/\.apday \.apchip\{([^}]*)\}/) || [])[1] || "";
+  ok(/(^|;)min-height:var\(--amb-tap\)(;|$)/.test(dayChip), "a chip on the Approach calendar is 44px high by Ambient's token: " + dayChip);
   function probe() {
     const ago = (n) => new Date(TODAY.getTime() - n * 864e5).toISOString().slice(0, 10);
     const row = (rid, customer, n, paid) => ({ rid, customer, qty: 1, total: 100, cost: 50, cash: paid === false ? 0 : 100, deliveredQty: 1, deliveredOn: ago(n), date: ago(n) });
@@ -50363,7 +50366,6 @@ await (async () => {
 
 section("Maintenance guard on both Workers");
 await (async () => {
-  const TEXT = "The store is currently under maintenance. We are open for business again at 00:01 midnight of October 5.";
   const deskM = (await import("../src/worker.js")).default, stmtM = (await import("../stmt/worker.js")).default;
   const future = new Date(Date.now() + 3600e3).toISOString(), past = new Date(Date.now() - 3600e3).toISOString();
   const req = (p, h) => new Request("https://k7m3p2.example" + p, { headers: h || {} });
@@ -50376,8 +50378,8 @@ await (async () => {
     ok(page.status === 503 && page.headers.get("retry-after") > 0 && page.headers.get("cache-control") === "no-store"
       && /^text\/html/.test(page.headers.get("content-type")), name + ": a page request before the window ends answers 503 with Retry-After and no-store");
     /* the Counter's sentence is the hero's sub line, a p with amb-hero__sub */
-    /* the desk's page keeps its sentence; the Counter's says when it is back, read from the time in Kuala Lumpur (test/counter-maintenance.mjs) */
-    ok((name === "desk" ? body.includes("<p>" + TEXT + "</p>") : /<p class="amb-hero__sub">Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)<\/p>/.test(body)) && body.includes("<title>Maintenance</title>") && body.includes('lang="en-GB"')
+    /* both say when they are back, read from the time in Kuala Lumpur (test/counter-maintenance.mjs) */
+    ok((name === "desk" ? /<p>Under maintenance\. Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)\.<\/p>/.test(body) : /<p class="amb-hero__sub">Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)<\/p>/.test(body)) && (name !== "desk" || body.includes("Under maintenance. " + (await import("../src/maintenance.js")).backWords(Date.parse(future), Date.now()) + ".</p>")) && body.includes("<title>Maintenance</title>") && body.includes('lang="en-GB"')
       && !/<script|https?:\/\//.test(body), name + ": the page carries its words, a title and language, no script and no external load");
     ok(page.headers.get("content-security-policy") === "default-src 'none'; style-src 'unsafe-inline'", name + ": the page's CSP is the closed one");
     const js = await get("/queue", { accept: "application/json" });
@@ -50400,8 +50402,16 @@ await (async () => {
   {
     const words = { MAINTENANCE_UNTIL: future, MAINTENANCE_TEXT: "  Back by 6:00 a.m. <b>&</b> 'soon'  " };
     const r = await stmtM.fetch(req("/", { accept: "text/html" }), words, {}), b = await r.text();
-    ok(r.status === 503 && b.includes('<p class="amb-hero__sub">Back by 6:00 a.m. &#60;b&#62;&#38;&#60;/b&#62; &#39;soon&#39;</p>') && !b.includes(TEXT),
+    ok(r.status === 503 && b.includes('<p class="amb-hero__sub">Back by 6:00 a.m. &#60;b&#62;&#38;&#60;/b&#62; &#39;soon&#39;</p>') && !/Back (at|on) \d/.test(b),
       "counter: MAINTENANCE_TEXT replaces the words, trimmed and escaped");
+  }
+  {
+    /* the Desk's own reading of the time against the Counter's: today, tomorrow, past midnight by a second, the turn of the year, a single-figure day */
+    const deskB = (await import("../src/maintenance.js")).backWords, stmtB = (await import("../stmt/maintenance.js")).backWords;
+    const said = [["2026-10-12T06:30:00Z", "2026-10-12T01:00:00Z"], ["2026-10-12T16:01:00Z", "2026-10-12T15:00:00Z"], ["2026-10-12T15:59:01Z", "2026-10-12T15:00:00Z"],
+      ["2026-12-31T16:00:00Z", "2026-12-31T10:00:00Z"], ["2027-03-04T22:05:30Z", "2027-02-28T10:00:00Z"]].map((x) => x.map(Date.parse)).map(([u, n]) => [deskB(u, n), stmtB(u, n)]);
+    ok(said.every(([d, s]) => d === s) && said[0][0] === "Back at 14:30" && said[1][0] === "Back on 13 Oct 2026 at 00:01" && said[3][0] === "Back on 01 Jan 2027 at 00:00",
+      "desk: the page says when it is back in the Counter's own words: " + JSON.stringify(said));
   }
   ok(/^\s*"MAINTENANCE_UNTIL": "",/m.test(readFileSync(join(REPO, "wrangler.jsonc"), "utf8")), "wrangler.jsonc carries MAINTENANCE_UNTIL empty (guard off)");
   ok(/^\s*"MAINTENANCE_UNTIL": "(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)?",/m.test(readFileSync(join(REPO, "wrangler.stmt.jsonc"), "utf8")),

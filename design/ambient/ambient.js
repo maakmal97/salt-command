@@ -4,10 +4,13 @@
  *
  *   data-amb-open="id"      opens the <dialog class="amb-sheet"> with that id
  *   data-amb-close          closes the sheet it is in; a tap on the scrim closes one too
- *   data-amb-copy="value"   copies that value (or, left empty, the .amb-plate__value inside) and says so
- *   .amb-segment__opt       presses itself and releases its neighbours, then fires amb:change
+ *   data-amb-copy="value"   copies that value (or, left empty, the .amb-plate__value inside) and says so in the toast, the element
+ *                           that carries data-amb-toast; left empty inside an .amb-secret, only while its data-state is "full"
+ *     data-amb-label="Account number"  names what was copied, where no .amb-plate__label inside does
+ *   .amb-segment__opt       presses itself and releases its neighbours, then fires amb:change (detail.value: its value, or
+ *                           its data-value where it has none; a filter's choice the same)
  *     data-amb-mood="name"  ...and takes the shell to that mood
- *   .amb-more               opens and closes the drawer named by aria-controls
+ *   .amb-more               opens and closes the drawer named by aria-controls; with data-amb-less="Less" it says that while open
  *   .amb-table__toggle      a group row's button: a tap, a click, Enter or Space turns its aria-expanded, and the stylesheet hides or draws the part's rows
  *   .amb-filter             its pill (.amb-filter__btn) opens and closes its menu; a choice (.amb-filter__opt) presses
  *                           itself and releases the others, fires amb:change, closes the menu and puts its word
@@ -72,7 +75,10 @@
  *   .amb-contents           a document's contents: a link takes the reader to its section, and the
  *                           link of the section on screen carries aria-current
  *   .amb-stepper            data-amb-step="-1|1" takes its field one step down or up, held between the
- *                           field's min and max; at either end that control carries aria-disabled. With
+ *                           field's min and max; at either end that control carries aria-disabled. A disabled field holds the
+ *                           stepper still and marks both; a read-only one is walked by its controls, and by its
+ *                           arrow keys where it carries data-amb-values, never typed. The marks are the script's own, read from the
+ *                           field each time: a page holds a stepper by disabling its field, never by marking a control. With
  *     data-amb-values="a b c" on the field, the steps walk that list (any figures, in order) instead: to the
  *                           next value above the figure, or the last below it, so a typed figure between two
  *                           stands and the next step lands on a value; the up and down arrow keys walk it too.
@@ -101,6 +107,7 @@
  * to nothing, and a timer of nothing still fires. */
 (function () {
   "use strict";
+  if (self.Ambient && self.Ambient.toast) return;   /* loaded twice, every tap would be heard twice */
   var root = document.documentElement;
 
   /** A duration token in milliseconds, as the page has it now (0 under reduced motion). */
@@ -148,7 +155,6 @@
   if (document.body) region(document.body); else document.addEventListener("DOMContentLoaded", function () { region(document.body); });
 
   /* ---- toast ---- */
-  var toastTimer = 0;
   function toast(text, el) {
     say(text);
     el = el || document.querySelector("[data-amb-toast]");
@@ -160,8 +166,8 @@
       try { el.showPopover(); } catch (e) { /* stay in the page */ }
     }
     el.classList.add("is-on");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
+    clearTimeout(el.ambToast);
+    el.ambToast = setTimeout(function () {
       el.classList.remove("is-on");
       setTimeout(function () {
         if (el.classList.contains("is-on") || !el.hidePopover) return;
@@ -279,7 +285,9 @@
     }
     if ((el = t.closest("[data-amb-step]"))) {
       var box = el.closest(".amb-stepper"), field = box && box.querySelector("input");
-      if (!field || el.getAttribute("aria-disabled") === "true") return;
+      if (!field) return;
+      bounds(box);
+      if (el.getAttribute("aria-disabled") === "true") return;
       stepBy(field, parseFloat(el.getAttribute("data-amb-step")) < 0 ? -1 : 1);
       return;
     }
@@ -297,7 +305,7 @@
       roomFor(el, menu);
       sideFor(fbox, menu);
       if (menu.scrollIntoView) menu.scrollIntoView({ block: "nearest" });
-      var first = menu.querySelector('.amb-filter__opt[aria-pressed="true"]') || menu.querySelector(".amb-filter__opt");
+      var first = menu.querySelector('.amb-filter__opt[aria-pressed="true"]') || menu.querySelector('.amb-filter__opt:not([aria-disabled="true"])');
       if (first) first.focus();
       return;
     }
@@ -530,11 +538,13 @@
   document.addEventListener("keydown", function (e) {
     var menu = e.target && e.target.closest ? e.target.closest(".amb-filter__menu") : null;
     if (!menu || ["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) < 0) return;
-    var opts = [].filter.call(menu.querySelectorAll(".amb-filter__opt"), function (o) { return o.getAttribute("aria-disabled") !== "true"; });
-    if (!opts.length) return;
-    var at = opts.indexOf(document.activeElement), to = e.key === "Home" ? 0 : e.key === "End" ? opts.length - 1 : e.key === "ArrowDown" ? (at + 1) % opts.length : (at - 1 + opts.length) % opts.length;
+    var opts = [].slice.call(menu.querySelectorAll(".amb-filter__opt")), n = opts.length, live = function (o) { return o.getAttribute("aria-disabled") !== "true"; };
+    if (!opts.some(live)) return;
+    var by = e.key === "ArrowDown" || e.key === "Home" ? 1 : -1, at = e.key === "Home" ? n - 1 : e.key === "End" ? 0 : opts.indexOf(document.activeElement);
+    if (at < 0) at = by > 0 ? n - 1 : 0;
+    do at = (at + by + n) % n; while (!live(opts[at]));
     e.preventDefault();
-    opts[to].focus();
+    opts[at].focus();
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
@@ -872,7 +882,7 @@
     /* first under a held head; where the menu does not fit there, over the head too (the review's re-check M1: at 568 by 320 a menu of 146px
        lost its last rows under the dock in the 118px under the head, though 194px stood under the app bar). The control stays clear of the head */
     for (var t = 0; t < 4; t++) {
-      var k = t % 2, o = t > 1;
+      var o = t > 1;
       if (o && (best.out < 0.5 || g.tm >= g.top - 0.5)) break;
       if (t) { if (menu.hasAttribute("data-amb-up")) menu.removeAttribute("data-amb-up"); else menu.setAttribute("data-amb-up", ""); }
       jumpTo(sc, was);
@@ -1131,7 +1141,7 @@
     if (bar && bar !== st.ambBar) { st.ambBar = bar; [bar].concat([].slice.call(bar.querySelectorAll(":scope > *, :scope > * > *"))).forEach(function (c) { fitSized.observe(c); }); }
   }
 
-  function wire(rootEl) {
+  function wire(rootEl, soon) {
     var slides = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-segment--slide") : [];
     for (var i = 0; i < slides.length; i++) if (!slides[i].ambSlide) { slides[i].ambSlide = true; if (sized) sized.observe(slides[i]); slideShow(slides[i]); }
     var boxes = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-filter") : [];
@@ -1141,7 +1151,7 @@
     for (var n = 0; n < narrows.length; n++) narrow(narrows[n]);
     var stats = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-status") : [];
     for (var k = 0; k < stats.length; k++) fitWire(stats[k]);
-    if (stats.length) fitAll();
+    if (stats.length) (soon ? fitSoon : fitAll)();
   }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
   /* the elements that narrow a table or list holding n (n itself included): lines drawn or taken away there read them again, and so does
@@ -1153,7 +1163,7 @@
     });
   }
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
-    var again = [], held = null;
+    var again = [], held = null, wired = [];
     /* the elements that narrow, found once for all this callback's records and only where one asks (0.7.84): a page of 33,000 elements
        was searched whole for every record and every node drawn, on pages that narrow nothing too. The page stands as the records left it
        while they are read, so one reading serves them all */
@@ -1163,7 +1173,7 @@
       if (r.type === "childList") {
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
-          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]"))) wire(x.parentNode || x);
+          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]")) && wired.indexOf(x.parentNode || x) < 0) { wired.push(x.parentNode || x); wire(x.parentNode || x, true); }
           /* a table or list a row narrows, drawn after the row (or drawn again as a new element). Each time narrow itself puts a table or
              list back it is counted, and as many of its arrivals are passed over, so a pass never feeds itself: with a bare flag, two
              narrowers putting one target back in one pass cleared it once and narrowed again for ever (the review) */
@@ -1183,6 +1193,7 @@
         continue;
       }
       if (!n.closest) continue;
+      if (r.attributeName === "disabled") { var sp = n.closest(".amb-stepper"); if (sp) bounds(sp); continue; }
       var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide"), nw = n.closest("[data-amb-narrows]");
       if (box) sayFilter(box);
       if (seg) slideShow(seg);
@@ -1190,7 +1201,7 @@
       if (nw && again.indexOf(nw) < 0) again.push(nw);
     }
     for (var q = 0; q < again.length; q++) narrow(again[q]);
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wire(document); }); else wire(document);
 
   /* ---- a handle moves its row without a drag ---- */
@@ -1207,7 +1218,7 @@
   document.addEventListener("keydown", function (e) {
     var by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!by || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, .amb-segment, .amb-wide")) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, [contenteditable], .amb-segment, .amb-wide")) return;
     var slides = document.querySelectorAll(".amb-deck > .amb-slide"), at = 0, best = Infinity;
     if (!slides.length) return;
     for (var i = 0; i < slides.length; i++) {
@@ -1308,7 +1319,7 @@
     var field = box.querySelector("input"); if (!field) return;
     var b = ends(field), v = parseFloat(field.value) || 0;
     Array.prototype.forEach.call(box.querySelectorAll("[data-amb-step]"), function (c) {
-      var at = parseFloat(c.getAttribute("data-amb-step")) < 0 ? v <= b.lo : v >= b.hi;
+      var at = field.disabled || (parseFloat(c.getAttribute("data-amb-step")) < 0 ? v <= b.lo : v >= b.hi);
       if (at) c.setAttribute("aria-disabled", "true"); else c.removeAttribute("aria-disabled");
     });
   }
@@ -1389,7 +1400,8 @@
   /* ---- a document's contents: the link of the section on screen is the current one ---- */
   function contents(nav) {
     var links = nav.querySelectorAll(".amb-contents__link"), i;
-    if (!links.length || !("IntersectionObserver" in self) || nav.ambSpy) return;
+    if (nav.ambSpy) { nav.ambSpy.disconnect(); nav.ambSpy = null; }   /* its links drawn again: watch the new ones */
+    if (!links.length || !("IntersectionObserver" in self)) return;
     /* a section counts as on screen while it crosses the upper half of what scrolls it; the first of
        those is the current one, so the mark moves on as a section leaves by the top */
     var on = {};

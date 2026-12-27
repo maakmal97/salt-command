@@ -1,7 +1,7 @@
 # Salt Command: operational memory
 
-The project is private: a live simulation run by beta testers (his word of 26 Dec 2026). GitHub showed this repository as public that day; whether to change
-that is his. Standing facts only: Workers, endpoints, migrations, switches and known reds. What a version did is in `master/changelog.json`, how a
+The project is private: a live simulation run by beta testers (his word of 26 Dec 2026). The repository has been private on GitHub since
+27 Dec 2026. Standing facts only: Workers, endpoints, migrations, switches and known reds. What a version did is in `master/changelog.json`, how a
 thing works is in `docs/`, and the rules are in `CLAUDE.md`. **A live switch is read from Cloudflare before it is acted on**: a value written here is the
 last one recorded.
 Never store a real name, password, token, key or local user path in this file.
@@ -73,7 +73,7 @@ Never store a real name, password, token, key or local user path in this file.
 ## The Book and its switches
 - The Book is the source of the ledger. Git's `ledger/book.json` is its daily export, D1's mirror stands still, and `drafts.mjs --approve`, `update.mjs` and
   `d1.mjs --seed` refuse (`tools/source-flag.mjs`, failing closed).
-- A load of the Book is an import only (`?import=1`, the `book-hand-edit` skill, which is his own and not in this repository: the tracked steps are
+- A load of the Book is an import only (`?import=1`, the `book-hand-edit` skill, lost with the computer: the tracked steps are
   `docs/DESK.md`, "A load is an import"). `SALT_BOOK_KEY` is one value on the Worker and in GitHub, with no laptop
   copy: an import from the laptop sets a fresh one in both.
 
@@ -122,8 +122,8 @@ Never store a real name, password, token, key or local user path in this file.
 ## The one Salt board
 - The `moderator-board` skill's page, `System\Code\Artifacts\carrying-salt-lanes-board`: `docs/WORKING.md` 7, "Board updates ask nothing".
 - **`.claude/skills` holds `update-names-id` alone.** `book-hand-edit`, `moderator-board`, `landing-kit` and `counter-render`, named in notes and tool
-  headers, are his own skills and are not in this repository: a session without them follows the tracked steps (`docs/DESK.md`, "A load is an import";
-  `docs/WORKING.md` 7).
+  headers, were lost with the computer on 17 Dec 2026. The Book's steps are tracked (`docs/DESK.md`, "A load is an import"); the board's are not, since
+  its folder and scripts went too: asked to update it, say so.
 
 ## Endpoints
 

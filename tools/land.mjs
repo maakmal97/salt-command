@@ -18,8 +18,9 @@
  * extract, build and gate, for a checkout that is not a desk: every landing moves the master, so a checkout holding
  * tools/build.mjs is refused it.
  *
- * IT NEVER PUSHES. A push deploys the customer Counter and goes only on his typed yes in the acting session (the
- * landing-kit skill, B.6): the run ends by printing the push, guarded so it goes only while origin is where this landed.
+ * IT NEVER PUSHES. A push to master deploys, so the session pushes a branch, opens its pull request and merges it once its checks are
+ * green, with no ask (his word of 27 Dec 2026: CLAUDE.md, "Which check a push needs"). The run ends by printing the push straight to
+ * master, for when Actions is refused, guarded so it goes only while origin is where this landed.
  * The suite is not run here: it runs once on the unbumped tree before this (one full suite a
  * piece of work), and this run is the number, build and gate taken last, within a minute of the push.
  */
@@ -90,7 +91,7 @@ export function land({ notes, pairFiles = [], repo = REPO, fetch = true, build =
   if (!subject.startsWith(v + ": ")) throw new Error("land: the commit's subject lacks its " + v + ": prefix: " + subject);
   log("  ok    committed " + sha.slice(0, 8) + " " + subject);
   log(git("diff", "--stat", osha, sha).split("\n").slice(-1)[0]);
-  log("\nNot pushed. On his typed yes, in PowerShell 7:\n");
+  log("\nNot pushed. Push it to a branch, open the pull request and merge when green (his standing yes). Straight to master, in PowerShell 7:\n");
   log("git -C \"" + repo + "\" fetch origin; if ((git -C \"" + repo + "\" rev-parse origin/master) -eq '" + osha + "') { git -C \"" + repo + "\" push origin " + sha + ":master } else { 'origin moved: land again' }");
   return { v, osha, sha };
 }

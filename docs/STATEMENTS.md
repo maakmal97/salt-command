@@ -588,6 +588,9 @@ asked through `stmt/once.js`. It holds what was spent and how many tries were wr
   (`tries:0` to `tries:31`, a v6 address by its /64), the site's count of codes to one of its own (`tries:site`). No name holds a code, an account or an address, and
   a log line says which operation went unanswered and why, no more. A name used for the first time is looked up round the world, some hundreds of
   milliseconds, so there is not one for each link. Made near the customers (`apac-se`).
+- **The first seconds after a class goes live answer 503.** The object is made on its first use, in a place that may not have the new version yet: on
+  27 Dec 2026 the site's count answered "Worker not found" from four to six seconds after the deploy step ended and never since. The door failed closed, as it
+  is meant to. A check straight after a deploy that adds a class is asked again a quarter of a minute later before it is believed.
 - **Its rows clear themselves**: a sweep runs a quarter of an hour after a try, so an address is gone within half an hour of its last wrong one, and a
   spent link after four days, a day longer than one lives.
 - **The way back is a commit of its own**, not a revert: Cloudflare refuses a deploy that no longer exports a class it holds, and no rollback goes behind a
@@ -967,8 +970,8 @@ line and brings the figure and its Pay back. A page that has not yet read once h
 with Try again). Sign-out and a new sign-in forget the time. The test accounts need no case: it is not data, so `FEATURES` asks for none (airplane mode shows
 it). `test/counter-offline-line.mjs`, its mutations in `test/counter-offline-line.mutations.json`.
 
-**The maintenance page is the Counter's frame** (`stmt/maintenance.js`, which imports `stmt/words.js` and nothing else; `src/maintenance.js` is the Desk's
-own and is untouched). The app's ring inline over a heading (`maint.h`) and one sentence, Tide (the page runs no script), under the same closed
+**The maintenance page is the Counter's frame** (`stmt/maintenance.js`, which imports `stmt/words.js` and nothing else; `src/maintenance.js` is the Desk's,
+a plain page with the same words). The app's ring inline over a heading (`maint.h`) and one sentence, Tide (the page runs no script), under the same closed
 policy, `default-src 'none'; style-src 'unsafe-inline'`, so no face, image or script loads. The sentence is read from `MAINTENANCE_UNTIL` in Kuala Lumpur
 (`backWords`): `maint.at`, "Back at 14:30", or `maint.on`, "Back on 13 Oct 2026 at 00:01" once that is not today there; a moment past the minute is
 rounded up, so the page never promises a time before the guard lifts. `MAINTENANCE_TEXT`, when set, still replaces the sentence, trimmed and escaped. The old
