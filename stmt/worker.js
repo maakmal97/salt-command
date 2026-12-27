@@ -214,12 +214,12 @@ const tooManyNow = () => json(Object.assign({ ok: false }, refusal("tooMany")), 
 const refuse = (r, extra) => json(Object.assign({ ok: false, error: r.error }, r.code ? { code: r.code } : {}, r.vars ? { vars: r.vars } : {}, extra || {}), r.status || 400);
 /* THE CLAIM FOLLOWS THE SHEET. The account a rail choice or a claim names is refused while Salt QR has it suspended,
    by the flags the pay sheet draws by (payDownKept: the fresh word, else the baked flags OR the last fresh word); only a body naming
-   an account pays the read. A test account never reaches here: its fixture answers first, and its road never reads Salt QR. */
+   an account pays the read. The same `flags` go on to the order book, so an account opened since the last paysync is taken (pickRail). A test account never reaches here: its fixture answers first, and its road never reads Salt QR. */
 async function railDown(env, body) {
   const m = body && typeof body === "object" ? String(body.method || "") : "";
-  if (!/^(transfer|qr|jompay|tngbiz)$/.test(m)) return null;
-  const key = railDownKey(body, (await payDownKept(env)).effective);
-  return key ? Object.assign(refusal("railDown"), { status: 409 }) : null;
+  if (!/^(transfer|qr|jompay|tngbiz)$/.test(m)) return { no: null, flags: null };
+  const flags = (await payDownKept(env)).effective;
+  return { no: railDownKey(body, flags) ? Object.assign(refusal("railDown"), { status: 409 }) : null, flags };
 }
 const signinAgain = (code) => json(Object.assign({ ok: false }, refusal(code), { session: false }), 401);
 
@@ -564,9 +564,9 @@ async function handleCustomer(request, env, p, m, ctx) {
     /* a test account's waits in its fixture, as a customer's waits on him, and its slip is not filed */
     const ex = isTest(u) ? await exampleClaim(env, u, f.body) : null;
     if (ex) return ex.error ? refuse(ex) : json({ ok: true, claim: claimView(ex.claim) });
-    const down = await railDown(env, f.body);
-    if (down) return refuse(down);
-    const r = await claimAccount(env, u, f.body);
+    const { no, flags } = await railDown(env, f.body);
+    if (no) return refuse(no);
+    const r = await claimAccount(env, u, f.body, flags);
     if (r.error) return refuse(r);
     await keepSlip(env, u, f.slip, r.claim && r.claim.slip);
     return json({ ok: true, claim: claimView(r.claim) });
@@ -781,9 +781,9 @@ async function handleCustomer(request, env, p, m, ctx) {
   /* the test account's examples move by the same rules, in its fixture; a slip or a photo on one is not filed */
   if (isExample(u, mm[1])) { const x = await exampleMove(env, u, mm[1], mm[2], f.body); return x.error ? refuse(x) : json({ ok: true, order: customerView(x.order) }); }
   /* a rail chosen or a claim made names no account Salt QR has suspended now, read as the sheet reads it */
-  const down = (mm[2] === "method" || mm[2] === "pay") && !isTest(u) ? await railDown(env, f.body) : null;
-  if (down) return refuse(down);
-  const r = await customerMove(env, u, mm[1], mm[2], f.body);
+  const { no, flags } = (mm[2] === "method" || mm[2] === "pay") && !isTest(u) ? await railDown(env, f.body) : {};
+  if (no) return refuse(no);
+  const r = await customerMove(env, u, mm[1], mm[2], f.body, flags);
   if (r.error) return refuse(r);
   /* their Accept on his offer: the desk is told at once, its minute's pass the net; its answer is never theirs to read */
   if (mm[2] === "take" && !r.again && ctx && ctx.waitUntil) ctx.waitUntil(takeNudge(env, mm[1]).catch(() => null));

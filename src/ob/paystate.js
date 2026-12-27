@@ -38,6 +38,9 @@ export function liveAccounts(down, list = PAY_ACCOUNTS) {
   return down ? list.map((a) => Object.assign({}, a, { maintenance: down[a.key] === true })) : list;
 }
 
+/** Whether an account is suspended by these flags; its baked flag where they do not name it, or where there are none. */
+export const isDown = (a, down) => (down && typeof down[a.key] === "boolean" ? down[a.key] : a.maintenance === true);
+
 /** QR Command's live state through the QRCMD binding, as downOf reads it; null on any failure. */
 export async function payDown(env) {
   if (!env || !env.QRCMD || typeof env.QRCMD.fetch !== "function") return null;
@@ -58,7 +61,7 @@ export function tooBig(r) {
 /** a suspension he made live must hold while /state.json cannot be read, so each fresh read is filed in KV
  *  `paydown` ({v, at, down}), and when the read fails the effective flags are the baked ones OR what the last fresh read said was down, for three days at most.
  *  A stored word may add a suspension and never lift one; with none stored the baked flags stand. {fresh, effective}: fresh is what a customer is told as `down`
- *  (null when the read failed), effective the flags to draw by (null: the baked flags as they are). */
+ *  (null when the read failed), effective the flags to draw by and to judge a claim by (null: the baked flags as they are). */
 export async function payDownKept(env, now = Date.now(), list = PAY_ACCOUNTS) {
   const fresh = await payDown(env);
   if (fresh) {
@@ -81,7 +84,7 @@ export async function payDownKept(env, now = Date.now(), list = PAY_ACCOUNTS) {
 }
 
 /** the account a rail choice or a claim names, by the method and account its body sends, when the
- *  effective flags (payDownKept) have it suspended now; null otherwise, and always null with no flags read (the baked check in pickRail stands).
+ *  effective flags (payDownKept) have it suspended now; null otherwise, and always null with no flags read (pickRail then reads the baked ones).
  *  A claim naming no method takes the order's own, chosen earlier, as the baked check always has. */
 export function railDownKey(body, effective) {
   if (!effective || !body || typeof body !== "object") return null;

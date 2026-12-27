@@ -3,6 +3,7 @@
  * account he had suspended live in Salt QR's /admin. The Worker now reads the same flags the pay sheet draws by (stmt/paystate.js
  * payDownKept: the fresh /state.json, else the baked flags OR the last fresh word kept in KV `paydown`) and refuses, before the
  * move, a rail choice or a claim whose body names a suspended account, on the account road and on an order's method and pay.
+ * AND IT TAKES EVERY ACCOUNT THE SHEET OFFERS: one opened since the last paysync was offered by the live flags and refused by the baked one (27 Dec 2026).
  * Each check is proved red by its own mutation (test/pay-claim-down.mutations.json, run with tools/section.mjs). */
 import { orderBook } from "./orderbook-harness.mjs";
 
@@ -20,7 +21,7 @@ export async function run({ ok, KV }) {
   ok(PS.railDownKey({ method: "tngbiz" }, eff) === "tngbiz", "the Touch 'n Go Business code is read by its own key, its body naming no account");
   ok(PS.railDownKey({ method: "transfer", account: "wise" }, eff) === null && PS.railDownKey({ method: "cod" }, eff) === null && PS.railDownKey({ amount: 5 }, eff) === null,
     "an account up, cash, or a body naming no method is not refused");
-  ok(PS.railDownKey({ method: "qr", account: "maybank" }, null) === null, "with no flags read at all the check stands down, pickRail's baked flags standing");
+  ok(PS.railDownKey({ method: "qr", account: "maybank" }, null) === null, "with no flags read at all the check stands down, pickRail reading the baked flags");
 
   /* ---- 2: the Worker's two roads */
   const call = async (env, path, headers, body) => {
@@ -84,4 +85,69 @@ export async function run({ ok, KV }) {
   ok(t1.b.code !== "railDown" && !T.calls.some((u) => /state\.json$/.test(u)), "a practice account's claim never reads Salt QR: " + t1.status + " " + (t1.b.code || ""));
   await call(T.env, "/orders/" + OID + "/pay", ST, claimOf("transfer", "maybank", 12));
   ok(!T.calls.some((u) => /state\.json$/.test(u)), "nor does a practice account's move on an order its fixture lacks");
+
+  /* ---- 3: AN ACCOUNT HE HAS OPENED SINCE THE LAST PAYSYNC. The sheet offers it by the live flags, so it is taken when it is chosen: hidden in the
+     carried copy, open live. The accounts are made up and put on the carried list for these checks alone, the Desk's copy of the order book with it */
+  const lists = [(await import("../stmt/pay.js")).PAY_ACCOUNTS, (await import("../src/ob/pay.js")).PAY_ACCOUNTS];
+  const made = (key, maintenance) => ({ key, name: "Made Up " + key, qr: true, transfer: true, jompay: true, maintenance });
+  const biz = lists.map((l) => l.find((a) => a.key === "tngbiz")), bizWas = biz.map((a) => a && a.maintenance);
+  for (const l of lists) l.push(made("opened", true), made("closed", false), made("steady", false));
+  const RAILS = ["qr", "transfer", "jompay"];
+  let n = 100;
+  const at = async (state, word) => {
+    const w = mkEnv(state);
+    if (word) await w.env.STMT.put(PS.PAYDOWN_KEY, JSON.stringify({ v: 1, at: Date.now() - 36e5, down: word }));
+    const s = { "X-Stmt-Session": await O.mintSession(w.env, U) };
+    const o = await O.placeOrder(w.env, U, { product: "salt", qty: 2, mode: "collect", place: "", unit: 100, total: 200, week: "", rid: "made-up-order-" + (++n) + "-0000" });
+    await w.bk.book.fetch(new Request("https://orderbook/desk", { method: "POST", body: JSON.stringify({ u: U, id: o.order.id, body: { status: "acknowledged", delivery: 0 } }) }));
+    const say = (r) => r.status + (r.b.code ? " " + r.b.code : "");
+    const three = async (method, account) => [
+      say(await call(w.env, "/account/claim", s, claimOf(method, account, ++n))),
+      say(await call(w.env, "/orders/" + o.order.id + "/method", s, { method, ...(account ? { account } : {}), rid: "r" + (++n) })),
+      say(await call(w.env, "/orders/" + o.order.id + "/pay", s, claimOf(method, account, ++n)))];
+    return { w, s, three };
+  };
+  const all = async (x, account) => { const o = {}; for (const m of RAILS) o[m] = (await x.three(m, account)).join(", "); return o; };
+  const every = (o, want) => RAILS.every((m) => o[m] === [want, want, want].join(", "));
+  try {
+    const live = await at({ opened: false, closed: true });
+    const a1 = await all(live, "opened");
+    ok(every(a1, "200"), "an account opened since the last paysync is taken by QR, transfer and JomPAY, on the account's claim, an order's way and an order's claim: " + JSON.stringify(a1));
+    const a2 = await all(live, "closed");
+    ok(every(a2, "409 railDown"), "and one suspended since is refused railDown on every one of them: " + JSON.stringify(a2));
+
+    /* Salt QR's state unreadable: the word filed may add a suspension and never lifts one, so the sheet and the claim agree on all three */
+    const kept = await at(new Error("state down"), { opened: false, closed: true, steady: false });
+    const b1 = await all(kept, "opened"), b2 = await all(kept, "closed");
+    const files = JSON.stringify({ v: 1, at: Date.now(), accounts: ["opened", "closed", "steady"].map((key) => ({ key, acct: "88800000" + "0001" })) });
+    const sheet = async (x) => { await x.w.env.STMT.put("paycodes", files);
+      const r = await stmtW.fetch(new Request("https://k7m3p2.example/pay/accounts", { headers: x.s }), x.w.env), b = await r.json(); return { keys: Object.keys(b.accounts || {}).join(), down: "down" in b }; };
+    const s1 = await sheet(live), s2 = await sheet(kept);
+    ok(s1.keys === "opened,steady" && s1.down, "the sheet offers the opened account and not the suspended one, the live state read: " + JSON.stringify(s1));
+    ok(s2.keys === "steady" && !s2.down && every(b1, "409 railDown") && every(b2, "409 railDown"),
+      "with Salt QR unreadable an account opened since the last paysync is neither offered nor taken, nor is the suspended one: " + JSON.stringify([s2, b1, b2]));
+    const b3 = await all(await at(new Error("state down"), { opened: false, closed: true, steady: false }), "steady");
+    ok(every(b3, "200"), "while the others are offered and taken as ever: " + JSON.stringify(b3));
+
+    const none = await at(new Error("state down"));
+    const c1 = await all(none, "opened"), c2 = await all(none, "closed");
+    ok(every(c1, "400 railAccount") && every(c2, "200"), "with no word at all the carried flag stands as it did, its own refusal with it: " + JSON.stringify([c1, c2]));
+
+    const silent = await at({ closed: true });
+    ok(every(await all(silent, "opened"), "409 railDown"), "an account the live state says nothing of is read by its carried flag");
+
+    for (const a of biz) if (a) a.maintenance = true;
+    const bz = async (x) => (await x.three("tngbiz", null)).join(", ");
+    const d1 = await bz(await at({ tngbiz: false })), d2 = await bz(await at({ tngbiz: true })), d3 = await bz(await at(new Error("state down")));
+    ok(biz.every(Boolean) && d1 === "200, 200, 200" && d2 === "409 railDown, 409 railDown, 409 railDown" && d3 === "400 tngOff, 400 tngOff, 400 tngOff",
+      "the business code, which its own key names, follows the same flags: " + JSON.stringify([d1, d2, d3]));
+
+    /* the flags ride beside what the customer's page sent, never in it */
+    const forged = await call(live.w.env, "/account/claim", live.s, Object.assign(claimOf("qr", "closed", ++n), { down: { closed: false } }));
+    const forged2 = await call(none.w.env, "/account/claim", none.s, Object.assign(claimOf("qr", "opened", ++n), { down: { opened: false } }));
+    ok(forged.status === 409 && forged2.status === 400, "a body carrying flags of its own opens nothing: " + forged.status + ", " + forged2.status);
+  } finally {
+    for (const l of lists) for (const k of ["opened", "closed", "steady"]) l.splice(l.findIndex((a) => a.key === k), 1);
+    biz.forEach((a, i) => { if (a) { if (bizWas[i] === undefined) delete a.maintenance; else a.maintenance = bizWas[i]; } });
+  }
 }

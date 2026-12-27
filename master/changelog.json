@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1745",
+  "app": "v4.2.2",
+  "d": "27 Dec 2026",
+  "t": "AN ACCOUNT YOU OPEN IS TAKEN WHEN IT IS CHOSEN",
+  "n": [
+   "<b>PAYING.</b> An account opened in Money QR since the last sync was shown on the Counter's pay sheet and refused when a customer chose it or said they had paid. Every account the sheet offers is now taken, by QR, transfer and JomPAY, on an order and on the account.",
+   "<b>A SUSPENDED ACCOUNT</b> is refused as before, in the same words.",
+   "<b>WHEN MONEY QR CANNOT BE READ</b> an account opened since the last sync is not offered until it can be read again. The others work as ever."
+  ]
+ },
+ {
   "v": "v1744",
   "app": "v4.2.1",
   "d": "27 Dec 2026",

@@ -60,6 +60,7 @@
  * minutes, the page drops it when it locks); the order routes take the token and nothing else.
  */
 import { PAY_ACCOUNTS } from "./pay.js";
+import { isDown } from "./paystate.js";
 import { wakeCustomer } from "./push.js";
 import { idOf, liveProof, sessKey } from "./signin.js";
 import { sessionToken } from "./wire.js";
@@ -1008,7 +1009,7 @@ export const seenUpto = (doc, by, lid) => {
 const SEEN_LID = { error: "a seen names the newest line of the other side shown", status: 400 };
 /* the fold of a seen: the side's moment, never moved backwards (a replay of an older event changes nothing) */
 const seenAfter = (seen, by, upto) => (String((seen && seen[by]) || "") >= upto ? seen : Object.assign({}, seen || {}, { [by]: upto }));
-export function decideCustomer(order, action, body, mine, at) {
+export function decideCustomer(order, action, body, mine, at, down = null) {
   if (!order) return Object.assign(refusal("noOrder"), { status: 404 });
   /* chat step 2b: they have seen his lines on this order; a repeat, or no line of his, is none and appends nothing */
   if (action === "seen") {
@@ -1063,7 +1064,7 @@ export function decideCustomer(order, action, body, mine, at) {
   }
   if (action === "method") {
     if (!PAYABLE.includes(order.status)) return Object.assign(refusal("methodEarly"), { status: 409 });
-    const r = pickRail(order, body, mine);
+    const r = pickRail(order, body, mine, down);
     if (r.error) return r;
     return { ev: { kind: "method", at, method: r.method, account: r.account } };
   }
@@ -1079,7 +1080,7 @@ export function decideCustomer(order, action, body, mine, at) {
     if (amount > due + 0.004) return Object.assign(refusal("payOver", { rm: due.toFixed(2) }), { status: 400 });
     let method = order.method || null, account = order.account || null;
     if (body && body.method) {
-      const r = pickRail(order, body, mine);
+      const r = pickRail(order, body, mine, down);
       if (r.error) return r;
       method = r.method; account = r.account;
     }
@@ -2062,9 +2063,10 @@ export async function replaceOrder(env, u, id, body) {
   return result.error ? result : { order: result.order };
 }
 
-/** The customer's own moves: a rail at ready, or a withdrawal before anything is on the road. */
-export async function customerMove(env, u, id, action, body) {
-  const r = await bookMove(env, "customer", { u, id, action, body, rid: ridOf(body) });
+/** The customer's own moves: a rail at ready, or a withdrawal before anything is on the road. `down`: the flags the Worker just judged the
+ *  account by (payDownKept), carried beside the body and never in it, so the book judges it by the same ones. */
+export async function customerMove(env, u, id, action, body, down = null) {
+  const r = await bookMove(env, "customer", Object.assign({ u, id, action, body, rid: ridOf(body) }, down ? { down } : {}));
   if (r.error) return r;
   /* a payment that completes the order is the one customer move worth waking the phone for,
      because it is the only one whose answer arrives after they have put the phone down. Every
@@ -2074,8 +2076,9 @@ export async function customerMove(env, u, id, action, body) {
 }
 
 /* The rail, checked against the pay master, with the one rail his rules withhold: on an order paid in advance (V3),
-   since paying at the door is not paying in advance, and while goods are out unpaid. */
-function pickRail(order, body, mine) {
+   since paying at the door is not paying in advance, and while goods are out unpaid. An account is up or down by `down`,
+   the flags the pay sheet draws by, so one it offers is one that is taken; with none read, by the flag stmt/pay.js carries. */
+function pickRail(order, body, mine, down) {
   const method = String((body && body.method) || "");
   if (!METHODS.includes(method)) return Object.assign(refusal("railNone"), { status: 400 });
   if (method === "cod" && order && order.prepay)
@@ -2085,11 +2088,11 @@ function pickRail(order, body, mine) {
   let account = null;
   if (method === "transfer" || method === "qr" || method === "jompay") {
     const key = String((body && body.account) || "");
-    const a = PAY_ACCOUNTS.find((x) => x.key === key && !x.maintenance);
+    const a = PAY_ACCOUNTS.find((x) => x.key === key && !isDown(x, down));
     if (!a || !a[method]) return Object.assign(refusal("railAccount"), { status: 400 });
     account = a.key;
   } else if (method === "tngbiz") {
-    const a = PAY_ACCOUNTS.find((x) => x.key === "tngbiz" && !x.maintenance && x.qr);
+    const a = PAY_ACCOUNTS.find((x) => x.key === "tngbiz" && !isDown(x, down) && x.qr);
     if (!a) return Object.assign(refusal("tngOff"), { status: 400 });
     account = a.key;
   }
@@ -2182,12 +2185,13 @@ export async function deskMove(env, u, id, body, pointAt, admin) {
 export const CLAIM_ID_RE = /^a[0-9]{14}-[a-z0-9]{1,8}$/;
 export const isClaimId = (id) => CLAIM_ID_RE.test(String(id || ""));
 const MAX_CLAIMS = 5;
-/** Their claim against the account, checked. `waiting` is their claims still waiting. Returns { ev } or { error, status }. */
-export function decideAccountClaim(u, body, waiting, at) {
+/** Their claim against the account, checked. `waiting` is their claims still waiting. `down`: as customerMove's.
+ *  Returns { ev } or { error, status }. */
+export function decideAccountClaim(u, body, waiting, at, down = null) {
   const amount = body && body.amount;
   if (!isNum(amount) || amount <= 0 || amount > 1000000) return Object.assign(refusal("claimHowMuch"), { status: 400 });
   if (String((body && body.method) || "") === "cod") return Object.assign(refusal("payCash"), { status: 409 });
-  const r = pickRail(null, body, []);
+  const r = pickRail(null, body, [], down);
   if (r.error) return r;
   if (waiting.length >= MAX_CLAIMS) return Object.assign(refusal("claimsMax", { n: waiting.length }), { status: 409 });
   const claim = { id: "a" + mintOrderId(at), u, kind: "account", at, amount: +amount.toFixed(2), method: r.method, account: r.account,
@@ -2224,9 +2228,9 @@ export async function deskClaim(env, u, id, body, admin) {
   return { claim: r.order, push: r.wake ? await wakeCustomer(env, u, r.wake) : null };
 }
 
-/** POST /account/claim: their word that they sent a figure against the account. A retry under its id lands once. */
-export async function claimAccount(env, u, body) {
-  const r = await bookMove(env, "aclaim", { u, body, rid: ridOf(body) });
+/** POST /account/claim: their word that they sent a figure against the account. A retry under its id lands once. `down`: as customerMove's. */
+export async function claimAccount(env, u, body, down = null) {
+  const r = await bookMove(env, "aclaim", Object.assign({ u, body, rid: ridOf(body) }, down ? { down } : {}));
   return r.error ? r : { claim: r.order };
 }
 
