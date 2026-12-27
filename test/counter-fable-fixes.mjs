@@ -109,8 +109,8 @@ export async function run({ ok }) {
     await until(() => [...narrow.d.querySelectorAll("#devRows button")].some((b) => /^Sign in another device/.test(t(b))));
     const grp = narrow.d.querySelector("#thisDevice > .amb-settings"), rows = [...narrow.d.querySelectorAll("#devRows > li")], lock = narrow.d.getElementById("lock");
     ok(!!grp && grp.querySelectorAll("ul").length === 1 && grp.querySelector("ul") === narrow.d.getElementById("devRows") && rows.length >= 3
-      && /^Notifications/.test(t(rows[0])) && rows.some((r) => /^Sign in another device/.test(t(r))) && rows[rows.length - 1].contains(lock) && lock.classList.contains("amb-action--danger") && lock.closest("li") === rows[rows.length - 1],
-      "This device is one group of one list: Notifications first, the other devices and the ways in, and Sign out last as the danger action: " + JSON.stringify(rows.map((r) => t(r).slice(0, 24))));
+      && /^Theme/.test(t(rows[0])) && /^Notifications/.test(t(rows[1])) && rows.some((r) => /^Sign in another device/.test(t(r))) && rows[rows.length - 1].contains(lock) && lock.classList.contains("amb-action--danger") && lock.closest("li") === rows[rows.length - 1],
+      "This device is one group of one list: the theme chosen (27 Dec 2026) and Notifications first, the other devices and the ways in, and Sign out last as the danger action: " + JSON.stringify(rows.map((r) => t(r).slice(0, 24))));
     ok(narrow.d.querySelectorAll("#devSlot button, #devSlot li").length === 0, "and nothing loose stands under it: the line under the group is the only thing in the slot");
 
     /* ---- 22 (B): the mini bar's moment says its day: "Today, 00:01" on the Kuala Lumpur day, the date on any other */

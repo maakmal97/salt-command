@@ -1,12 +1,12 @@
 /* test/desk-frame.mjs: THE DESK'S SHELL ON AMBIENT: Salt Admin's working shell.
  * The six places are Ambient's dock, which stands up as the rail from 960px and
  * stays at a phone's foot below it; #deskcol is the screen, the one box that scrolls, its bar the place's title and its status; the mood is the
- * market's heat. jsdom lays nothing out, so the shell is proved as markup and as what the script writes; the measured page is the version's.
+ * theme chosen, on <html> (test/theme.mjs), and the market's heat is said. jsdom lays nothing out, so the shell is proved as markup and as what the script writes; the measured page is the version's.
  *   D1  the shell is Ambient's working shell, its screen holding the bar, the status and every page, its dock the six places
  *   D2  nothing of the old frame is left: no menu button, veil, floating rail, Back to top, Close, crystal, aurora, theme switch or #deskApp
  *   D3  a place opens at the screen's top, under its own title, its dock tab current; its pages are Ambient's underlined tabs, the shown one pressed
  *   D4  the status: the role a dot and a word, the date and Updated, the indicators and the bell at its end
- *   D5  the mood: Slate while the Desk cannot read live, Dusk while salt's supply is tight (and Supply tight said; no red mood), Lagoon otherwise
+ *   D5  the mood is <html>'s alone, Slate until a theme is chosen; the market's heat says Supply tight and colours nothing (his word of 27 Dec 2026)
  *   D6  every old address lands where it did
  * Every assertion is red under its own mutation (test/desk-frame.mutations.json). */
 import { openMaster } from "../tools/payload.mjs";
@@ -71,14 +71,13 @@ export async function run({ ok }) {
     ok(!!bell && !!d.querySelector("#deskEnd > [data-dl='wait']") && !!d.querySelector("#deskEnd > a.dlact[href='admin']") && !!sheet && sheet.tagName === "DIALOG" && !!sheet.querySelector("#ordAlert"),
       "D4.4 on the cloud desk Waiting and Approve stand there too, and the bell opens this device's alerts in Ambient's sheet");
     /* D5 */
-    const mood = () => shell.getAttribute("data-mood"), flag = () => !d.querySelector("#deskStatus [data-heat]").hidden;
+    const mood = () => [d.documentElement.getAttribute("data-mood"), shell.getAttribute("data-mood")], flag = () => !d.querySelector("#deskStatus [data-heat]").hidden;
     w.eval("deskMood()");
-    ok(mood() === "slate", "D5.1 Slate while the Desk cannot read live: " + mood());
+    ok(J(mood()) === J(["slate", null]), "D5.1 the mood stands on <html>, Slate until a theme is chosen, and the shell names none of its own: " + J(mood()));
     w.eval("qSyncState='server';deskHeat=()=>'neutral';deskMood()");
-    ok(mood() === "lagoon" && !flag(), "D5.2 Lagoon while it reads live and supply is not tight: " + J([mood(), flag()]));
+    ok(J(mood()) === J(["slate", null]) && !flag(), "D5.2 live, with supply not tight, says nothing of it and moves no colour: " + J([mood(), flag()]));
     w.eval("deskHeat=()=>'tight';deskMood()");
-    /* tight is Dusk, never Flare: no red mood */
-    ok(mood() === "dusk" && flag(), "D5.3 Dusk, never Flare, and Supply tight said, while salt's supply is tight: " + J([mood(), flag()]));
+    ok(J(mood()) === J(["slate", null]) && flag(), "D5.3 Supply tight is said while salt's supply is tight, and the colour stays the theme's: " + J([mood(), flag()]));
     /* D6 */
     const lands = ["enter", "orders", "approve", "add", "plans", "inventory", "sourcing", "ledger", "map"].map((a) => { w.eval("switchTab(" + J(a) + ")"); return [a, w.eval("curTab")]; });
     ok(J(lands) === J([["enter", "money"], ["orders", "money"], ["approve", "money"], ["add", "today"], ["plans", "today"], ["inventory", "stock"], ["sourcing", "stock"], ["ledger", "book"], ["map", "people"]]),

@@ -118,6 +118,7 @@ The Desk, keyed by `X-Salt-Key` unless it says otherwise:
 | `GET /threads`, `POST /threads/<username>`, `GET /slips/<username>/<id>` | The conversations; a slip, as ciphertext |
 | `GET\|POST /vault`, `GET\|POST /vault/addr`, `GET /vault/key`, `POST /geo/expand` | Names, places and the slip key, sealed (only `seed-vault.mjs --slip-key` writes the key); a map link read |
 | `GET\|POST /hush`, `GET /expected`, `GET /targets` | The tips he snoozed or dismissed; the restock day (set on Salt Admin alone); the targets |
+| `GET\|POST /look` | The theme chosen for the Desk, `{mood, mode}` in, KV `look` (`engine/look.mjs` `road`) |
 | `GET /stmt/rev` | The Counter alone, by `STMT_DESK_KEY` (`stmt/wire.js`); naming an account it answers with that account's sealed statement, when the road says so |
 | `GET /book/statements?at=` | Every account's statement sealed as the Desk builds it, for the comparison after each publish, under `SALT_BOOK_KEY` |
 
@@ -126,6 +127,7 @@ The statements Worker:
 | Who | Roads |
 |---|---|
 | Salt Admin, under `/all/maker/` | `orders/<id>/hold\|offer\|withdraw`, `inputs/*`, `turned`, `week`, `expected`, `staff`, `pools`, `pools/<id>/close`, `backups`, `backup/<kind>/<date>`, `maintenance`, `geo/open`, `geo/search` (Photon, then Geoapify by the Counter's secret `GEOAPIFY_KEY`) |
+| A customer's session, and Salt Admin | `GET\|POST /account/look` and `/all/look`, the theme each person chose: Counter KV `look:<username>` and `look-admin:<username>` (no username while the admin door is off) |
 | A customer's session | `POST /orders/<id>/amend`, `POST /place/search`, `GET /pools`, `POST /pools/<id>/join` |
 | A staff key alone (`stmt/staff.js`) | `GET /staff`, `GET /staff/data`, `POST /staff/order/<id>/handed\|cash\|handpaid`, `POST /staff/chat/<code>`, `/staff/keep`, `/staff/leave` |
 
@@ -139,4 +141,4 @@ Gone, and not to be made again.
 | The laptop's Names page (`serve_desk.py`, `Open Salt Command.bat`) and the Names panel's laptop branch | A name is filed on the phone and reaches the laptop by `node tools/pull-vault.mjs` |
 | `salt_sync.ps1` | Rule 8's deployers |
 | The Worker's `/bio` and `/bye` | Unknown roads, refused, storing nothing |
-| Night, Tide, the clock's picker and the four times of day | Light and dark follow the device (rule 6) |
+| Night, Tide, the clock's picker and the four times of day | The theme each person chooses, light and dark following the device until then (rule 6) |

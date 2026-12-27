@@ -56,8 +56,8 @@
   {
     "name": "O6.1 Salt Admin is no rail shell",
     "file": "stmt/page.js",
-    "find": "'<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\">'",
-    "replace": "'<div id=\"roster\" class=\"amb-shell amb-shell--page adm\" data-mood=\"lagoon\">'"
+    "find": "'<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\">'",
+    "replace": "'<div id=\"roster\" class=\"amb-shell amb-shell--page adm\">'"
   },
   {
     "name": "O6.1 the site lays the bar across the rail",
@@ -86,8 +86,8 @@
   {
     "name": "O8 the Counter is no rail shell",
     "file": "stmt/page.js",
-    "find": "'<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden>'",
-    "replace": "'<div id=\"tabs\" class=\"amb-shell amb-shell--page\" data-mood=\"lagoon\" hidden>'"
+    "find": "'<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden>'",
+    "replace": "'<div id=\"tabs\" class=\"amb-shell amb-shell--page\" hidden>'"
   },
   {
     "name": "O8 the site sets its own rail gap",
@@ -128,8 +128,8 @@
   {
     "name": "O6.1 the Counter keeps an app bar over its title",
     "file": "stmt/page.js",
-    "find": "data-mood=\"lagoon\" hidden>'\n    + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'",
-    "replace": "data-mood=\"lagoon\" hidden>'\n    + '<div class=\"amb-appbar\"><span></span></div><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'"
+    "find": "    + '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden>'\n    + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'",
+    "replace": "    + '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden>'\n    + '<div class=\"amb-appbar\"><span></span></div><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'"
   },
   {
     "name": "O4.1 the Desk is not Ambient's working shell",

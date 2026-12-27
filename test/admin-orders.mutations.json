@@ -506,14 +506,14 @@
  {
   "name": "the rail's + comes back",
   "file": "stmt/page.js",
-  "find": "adm\" data-mood=\"lagoon\">'",
-  "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" data-act=\"rail.add\" id=\"oAddRail\"></button>'"
+  "find": "adm\">'",
+  "replace": "adm\"><button type=\"button\" data-act=\"rail.add\" id=\"oAddRail\"></button>'"
  },
  {
   "name": "the + comes back in an app bar",
   "file": "stmt/page.js",
-  "find": "adm\" data-mood=\"lagoon\">'",
-  "replace": "adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"><span></span><div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-circle\" id=\"oAdd\" data-act=\"nav.add\" aria-label=\"Record an entry\"></button></div></div>'"
+  "find": "adm\">'",
+  "replace": "adm\"><div class=\"amb-appbar\"><span></span><div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-circle\" id=\"oAdd\" data-act=\"nav.add\" aria-label=\"Record an entry\"></button></div></div>'"
  },
  {
   "name": "V3: the card has no units field",

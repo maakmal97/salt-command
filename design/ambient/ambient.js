@@ -1146,14 +1146,18 @@
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
   /* the elements that narrow a table or list holding n (n itself included): lines drawn or taken away there read them again, and so does
      a table or list the app draws new; and, for a node the app has just put in the page, a table or list inside what was drawn */
-  function narrowersOf(n, list, added) {
+  function narrowersOf(n, list, added, els) {
     if (!n || n.nodeType !== 1) return;
-    [].forEach.call(document.querySelectorAll("[data-amb-narrows]"), function (el) {
+    [].forEach.call(els(), function (el) {
       if (list.indexOf(el) < 0 && (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).some(function (id) { var t = id && document.getElementById(id); return t && (t.contains(n) || (added && n.contains(t))); })) list.push(el);
     });
   }
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
-    var again = [];
+    var again = [], held = null;
+    /* the elements that narrow, found once for all this callback's records and only where one asks (0.7.84): a page of 33,000 elements
+       was searched whole for every record and every node drawn, on pages that narrow nothing too. The page stands as the records left it
+       while they are read, so one reading serves them all */
+    var els = function () { return held || (held = document.querySelectorAll("[data-amb-narrows]")); };
     for (var i = 0; i < records.length; i++) {
       var r = records[i], n = r.target;
       if (r.type === "childList") {
@@ -1163,7 +1167,7 @@
           /* a table or list a row narrows, drawn after the row (or drawn again as a new element). Each time narrow itself puts a table or
              list back it is counted, and as many of its arrivals are passed over, so a pass never feeds itself: with a bare flag, two
              narrowers putting one target back in one pass cleared it once and narrowed again for ever (the review) */
-          if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true);
+          if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true, els);
           if (x.nodeType === 1) menusIn(x);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
@@ -1175,7 +1179,7 @@
         var sx = n.closest ? n.closest(".amb-status") : null;
         if (sx) { fitWire(sx); fitSoon(); }
         /* lines drawn or taken away in a table or list that filters narrow (0.7.57, the review): the filters read them again */
-        narrowersOf(n, again);
+        narrowersOf(n, again, false, els);
         continue;
       }
       if (!n.closest) continue;
@@ -1212,6 +1216,20 @@
     }
     e.preventDefault();
     slides[Math.max(0, Math.min(slides.length - 1, at + by))].scrollIntoView({ block: "center" });
+  });
+
+  /* 0.7.87: N opens every slide's notes, or shuts them all where any is open, and the slide on show stays where it is */
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "n" && e.key !== "N") || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, [contenteditable]")) return;
+    var said = document.querySelectorAll(".amb-deck > .amb-said"), slides = document.querySelectorAll(".amb-deck > .amb-slide"), any = document.querySelector(".amb-deck > .amb-said[open]");
+    if (!said.length) return;
+    var here = null, best = Infinity;
+    for (var i = 0; i < slides.length; i++) { var r = slides[i].getBoundingClientRect(), off = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (off < best) { best = off; here = slides[i]; } }
+    var was = here ? here.getBoundingClientRect().top : 0, sc = here ? vScroller(here) : null;
+    for (var j = 0; j < said.length; j++) said[j].open = !any;
+    if (sc) jumpTo(sc, sc.scrollTop + here.getBoundingClientRect().top - was);
+    say(any ? "Notes shut" : "Notes open");
   });
 
   /* ---- a file dragged over a drop zone ---- */

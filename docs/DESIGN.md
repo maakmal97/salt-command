@@ -16,8 +16,8 @@ longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it 
 
 - `node tools/designsync.mjs --sync` writes them, `--check` (gate and CI) proves each is its file, refuses a colour
   literal in a layer file, and refuses a retired salt-ds block or `public/fonts/` back.
-- The shell is Ambient's working shell in the Slate mood, light and dark following the device; the two theme-color
-  metas carry Slate's base for each mode, and the manifest Slate's light base.
+- The shell is Ambient's working shell in the theme chosen (`THEME`, below), Slate and following the device until one is; the two
+  theme-color metas carry Slate's base for each mode as served and the ground on screen once a theme is on, and the manifest Slate's light base.
 - No face is served: Ambient draws in the device's own. `design/salt-ds.css`, `design/fonts.css` and `design/fonts/`
   stay only for the statements site (`tools/stmt-style.mjs`, `tools/stmt-fonts.mjs`).
 - Charts and the map read Ambient's tokens through `tcol` (K11), which resolves the on-light and on-dark switch itself.
@@ -38,7 +38,7 @@ The plan is `docs/desk-phone/plan.md`, with what was built under each place; wha
   compared picture by picture with the page before it, at 1180, 1440 and 1920.
 - **One sheet, `#phSheet`.** A row names what fills it in `data-ph` (`act:<key>`, `noticed`) and opens it with `data-amb-open`; `PH[name]` returns
   its title and body. A row is named by what it is about, never by its place in a list: `phKey` for an item of Today. `phFill` fills it under a memo of its own: without one, Noticed read the whole book again for every figure and took half
-  a minute. The sheet stands outside the shell, so it takes the shell's mood as it opens, and `switchTab` shuts it.
+  a minute. The sheet stands outside the shell and names no mood, so it wears the page's theme, and `switchTab` shuts it.
 - **An open sheet follows the book.** `renderNow` calls `phAgain`, which says the open sheet again, or shuts it where what it said is gone; a sheet
   that shuts with its row redrawn gives the focus to the row as it now stands. A width crossed shuts it, and a lock empties it (`phForget`).
 - **The pieces** are `phLede`, `phList`, `phRow`, `phMark` and `phSet`, each Ambient's own part. `design/desk/phone.css` holds one container query
@@ -83,11 +83,11 @@ parts; the redraw takes it out. What holds now, each held by `test/desk-redesign
 
 ## Hard rule 6 in full
 
-**The look is Ambient, applied as a layer.** Every surface draws only Ambient's parts, light and dark following each
-device. Salt Admin and the Counter add the site layer `design/site.css` (tokens only); the Desk adds its layer files
+**The look is Ambient, applied as a layer.** Every surface draws only Ambient's parts, in the theme each person chose
+("The theme each person chooses", below). Salt Admin and the Counter add the site layer `design/site.css` (tokens only); the Desk adds its layer files
 `design/desk/*.css` (`base.css`, what its older CSS still draws, carried onto Ambient's tokens, standing before
 Ambient's parts; then a file a place, after them), in which `tools/designsync.mjs --check` refuses a colour literal.
-The Desk's shell is Ambient's working shell in the Slate mood. Night, Tide, the `salt-look` store, the choice sheet,
+The Desk's shell is Ambient's working shell. Night, Tide, the `salt-look` store, their choice sheet,
 the four times of day, `salt-time.js` and the clock's picker are retired and stay so (`test/tide-off.mjs`,
 `test/desk-frame.mjs`; the suite fails if any returns). The one place the Desk names colours itself is the printed
 price board's own style in the master. salt-ds stays in `design/` (`salt-ds.css`, `fonts.css`, `fonts/`) only for the
@@ -135,6 +135,30 @@ first, a fresh Opus reviewer may gate the first version while Fable is rate-limi
   under, soft past 14, neutral between, and neutral switched off, before the rule's since and on a book with no market. The stock
   document (`STOCK.books[p].heat`) carries it to Salt Admin, which polls it already. It prices nothing.
 - Checks: section "The move to Ambient, part 1" (`test/ambient-carry.mjs`, 7 checks, 8 mutations, each red).
+
+## 27 Dec 2026: the theme each person chooses
+
+His word: on Salt Admin, the Desk and Salt Counter, the next time a person uses it they are asked for a colour, Lagoon, Flare, Dusk or Slate, and for
+Light, Dark or System; the choice stays, and is changed under Account or Settings. It takes the place of three older rules: the mood as the market's
+heat (Dusk while salt is tight, Slate on Shop and on a Desk not live), no Flare on a Salt surface, and nothing asked about light and dark.
+
+- **One engine, `engine/look.mjs`.** Inlined into the master (`node tools/engine.mjs --sync`) and carried to the site as `stmt/look.js`
+  (`node tools/looksite.mjs --sync`), each checked by the gate. The sheet is Ambient's own part (`amb-looks`, `amb-look`, 0.7.88).
+- **Where it stands.** `data-mood` and `data-theme` on `<html>`, no `data-theme` being System. No shell or sheet names a mood, so all wear it; the
+  pages at rest (ended, shut, the 404, a guest's, maintenance, the test surface's shell) name Slate and stay so. The browser's bar takes the ground on
+  screen. With none chosen: the Counter and Salt Admin in Lagoon, the Desk in Slate, following the device.
+- **Before the first paint.** The head puts on this device's copy: `salt-theme`, `salt-admin-theme` or `salt-desk-theme` in localStorage,
+  `{mood, mode, at, who, due}`.
+- **The account's copy.** `/account/look`, `/all/look` and the Desk's `/look` keep `{mood, mode, at}`, the moment the server's. `turn` holds the two
+  together: a choice that never got through goes up, a newer one comes down, neither asks, and a read that failed never asks. A Desk with no write key
+  keeps its own.
+- **The ask** comes once a person is in, over a page with no other sheet up, and never on the owner's view of a customer, on the test surface, or on
+  the door that goes on to Salt Admin. A tap shows the theme at once; shut without Done it goes back, and the next open asks again.
+- **Changed from** Account, This device, Theme; Settings, This app, Theme; and on the Desk the sun at the end of the status, or More on a phone.
+- **Log out** keeps the colours on the device and takes the name off them, so the next person to sign in is asked for their own.
+- **The heat is said.** Supply tight stands in the status and over the title as before; no colour moves with it. The Desk's charts and map read the
+  tokens, so they are drawn again once, as the sheet shuts.
+- Checks: section "The theme each person chooses" (`test/theme.mjs`, `test/theme.mutations.json`), and Salt Admin's road in `test/admin-door.mjs`.
 
 ## 17 Nov 2026: the move to Ambient, part 2, Salt Admin and Salt Counter (v1528)
 

@@ -43,9 +43,9 @@ export async function run({ ok, pageWork }) {
     const devList = A.d.querySelector("#thisDevice .amb-settings #devRows"), devLabels = devList ? [...devList.querySelectorAll('li[data-dev="own"] .amb-setting__name')].map((n) => n.textContent) : [];   /* This device is one list, the other devices' rows in it after these */
     const pushRow = devList && [...devList.querySelectorAll(".amb-setting")].find((r) => r.querySelector(".amb-setting__name").textContent === "Notifications");
     /* their Announcements switch stands after Notifications */
-    ok(!!devList && J(devLabels) === J(["Notifications", "Announcements"]) && !!pushRow && (pushRow.querySelector(".amb-setting__value") || {}).textContent === "Not here"
+    ok(!!devList && J(devLabels) === J(["Theme", "Notifications", "Announcements"]) && !!pushRow && (pushRow.querySelector(".amb-setting__value") || {}).textContent === "Not here"
       && /cannot take notifications[.] Chrome, Edge, Safari, Firefox and Samsung Internet can/.test(A.d.getElementById("devNote").textContent),
-      "This device is a list of settings, Notifications and Announcements (Tide theme gone, 15 Nov 2026, the move to Ambient); with none on this browser its row says Not here and the line under the list says why: " + J(devLabels));
+      "This device is a list of settings, the theme chosen (27 Dec 2026), Notifications and Announcements (Tide theme gone, 15 Nov 2026, the move to Ambient); with none on this browser its row says Not here and the line under the list says why: " + J(devLabels));
     /* the Orders tabs stand in the head, its first row, not in the list, and slide on one row (amb-segment--slide) where they once wrapped */
     const row = () => A.d.querySelector("#cHead > .otabs");
     /* the Orders tabs are the system's counted tabs (amb-segment--tabs, aria-pressed), no slider and no thumb */
@@ -83,7 +83,8 @@ export async function run({ ok, pageWork }) {
     const ambSeg = (g) => !!g && g.classList.contains("amb-segment") && !/salt-/.test(g.className) && [...g.querySelectorAll("button")].every((b) => b.classList.contains("amb-segment__opt") && !/salt-/.test(b.className));
     /* Settings is a list, a row a part (26 Dec 2026): the row whose page is open is the current one */
     const picked = () => [...rec.querySelectorAll("button[aria-current]")].map((b) => b.getAttribute("data-part")).join();
-    ok(!!rec && !/salt-|amb-segment/.test(rec.className) && rec.querySelectorAll("ul.amb-settings__list > li > button.amb-setting[data-part]").length === rec.querySelectorAll("button").length && rec.querySelectorAll("button").length === 11,
+    ok(!!rec && !/salt-|amb-segment/.test(rec.className) && rec.querySelectorAll("ul.amb-settings__list > li > button.amb-setting").length === rec.querySelectorAll("button").length && rec.querySelectorAll("button[data-part]").length === 11
+      && [...rec.querySelectorAll("button:not([data-part])")].map((b) => b.getAttribute("data-act")).join() === "shop.theme",   /* the theme's row opens a sheet over the list, so it is no part */
       "Salt Admin's Settings, which holds Record's Pricing, is Ambient's settings list, a row a part, never a strip, a slider or pills: " + (rec && rec.className));
     const go = async (h) => { dom.window.location.hash = h; dom.window.dispatchEvent(new dom.window.HashChangeEvent("hashchange")); await work.quiet(); };
     await go("#record/pricing");

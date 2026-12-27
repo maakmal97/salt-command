@@ -173,8 +173,8 @@ export async function run({ ok, pageWork }) {
     await q.work.quiet();
     const words = [...q.d.querySelectorAll("#roster [data-ledger] .aled__word")].map((w) => w.classList.contains("amb-status__word"));
     ok(words.length === 5 && words.every(Boolean), "once the tick says it, Ledger's word is one a phone does without: " + JSON.stringify(words));
-    /* tight is Dusk, never Flare */
-    const moodOf = () => q.d.getElementById("roster").getAttribute("data-mood"), tightMood = moodOf();
+    /* the heat is said and paints nothing: the colour is the theme's, on <html> (his word of 27 Dec 2026) */
+    const moodOf = () => [q.d.getElementById("roster").getAttribute("data-mood"), q.d.documentElement.getAttribute("data-mood")], tightMood = moodOf();
     /* K1 to K5, the status as one small line over the title.
        K1 every hero's kicker says Live or Offline and, while salt's supply is tight, Supply tight */
     const kicks = [...q.d.querySelectorAll("#roster .amb-place > header.amb-hero > p.amb-hero__kicker")];
@@ -214,7 +214,7 @@ export async function run({ ok, pageWork }) {
     await q.click(kacts[0]);
     ok(/^#shop/.test(q.w.location.hash) && !q.d.getElementById("oShop").hidden && q.d.getElementById("oOrders").hidden, "K5 a tap on the kicker's state opens Settings > Hours: " + q.w.location.hash);
     await q.click(byAct(q.d, "nav.shop"));
-    ok(tightMood === "dusk" && moodOf() === "slate", "while salt's supply is tight Salt Admin is Dusk, never the red Flare, and Settings stays Slate: " + JSON.stringify([tightMood, moodOf()]));
+    ok(JSON.stringify([tightMood, moodOf()]) === "[[null,null],[null,null]]", "while salt's supply is tight no mood is set, on any place or on Settings: the colour is the theme's: " + JSON.stringify([tightMood, moodOf()]));
     ok(!q.d.querySelector("#oShop [data-heat]").hidden && [...q.d.querySelectorAll("#roster [data-heat]")].every((c) => !c.hidden), "while salt's supply is tight every place says so, Settings too");
   } finally { q.w.close(); }
   /* H9 */

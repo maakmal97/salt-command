@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1732",
+  "app": "v3.5.0",
+  "d": "27 Dec 2026",
+  "t": "THE THEME EACH PERSON CHOOSES",
+  "n": [
+   "<b>The next time anyone opens Salt Counter, Salt Admin or the Desk, it asks for their theme.</b> Lagoon, Flare, Dusk or Slate, and Light, Dark or System. A tap shows it at once and Done keeps it. Closed without Done, it asks again the next time.",
+   "The choice stays with the account, so another phone or computer signed in to it takes the same theme. Salt Counter, Salt Admin and the Desk each keep their own.",
+   "Change it any time: Salt Counter under Account, This device, Theme. Salt Admin under Settings, Theme. The Desk by the sun at the top, or under More on a phone.",
+   "Colour no longer follows the market. Supply tight is still said in words, and the Desk still says when it is not live."
+  ]
+ },
+ {
   "v": "v1731",
   "app": "v3.4.3",
   "d": "27 Dec 2026",

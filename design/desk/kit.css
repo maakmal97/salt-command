@@ -160,3 +160,5 @@
   .desk .mapperiod > label { display: grid; gap: var(--amb-space-1); width: 100%; }
   .desk .mapperiod > label > .amb-date { width: 100%; }
 }
+/* the theme's sheet comes up by itself, so it takes the focus with nothing tapped: the sheet is no control, and draws no ring round itself */
+#themeSheet:focus-visible { outline: none; }

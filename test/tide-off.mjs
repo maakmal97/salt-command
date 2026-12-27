@@ -1,6 +1,6 @@
 /* test/tide-off.mjs: TIDE IS OFF. No choice Sheet opens, since there is nothing to choose; the
- * stored choice is left as it was and Tide's tokens stay in the stylesheets. The Counter and Salt Admin
- * follow each device, light or dark, and their part below asserts that. The two-themes sections are parked behind TIDE_OFF until
+ * stored choice is left as it was and Tide's tokens stay in the stylesheets. The theme each person chooses since
+ * 27 Dec 2026 (test/theme.mjs) is Ambient's and keeps nothing of it: with none chosen the three surfaces follow each device, light or dark, and the parts below assert that. The two-themes sections are parked behind TIDE_OFF until
  * Tide returns. Each check is proved red by its own mutation (test/tide-off.mutations.json, run with tools/section.mjs). */
 import { webcrypto } from "node:crypto";
 

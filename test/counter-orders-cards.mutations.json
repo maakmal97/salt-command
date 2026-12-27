@@ -170,8 +170,8 @@
  {
   "name": "an app bar stands over the Counter's title again",
   "file": "stmt/page.js",
-  "find": "data-mood=\"lagoon\" hidden>'\n    + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'",
-  "replace": "data-mood=\"lagoon\" hidden>'\n    + '<div class=\"amb-appbar\"><span></span></div><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'"
+  "find": "    + '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden>'\n    + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'",
+  "replace": "    + '<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" hidden>'\n    + '<div class=\"amb-appbar\"><span></span></div><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'"
  },
  {
   "name": "a dimmed view takes a tap",

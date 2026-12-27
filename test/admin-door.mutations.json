@@ -1,5 +1,23 @@
 [
  {
+  "name": "10 every admin shares one theme",
+  "file": "stmt/worker.js",
+  "find": "ADMLOOKKEY = (u) => \"look-admin:\" + u;",
+  "replace": "ADMLOOKKEY = () => \"look-admin:\";"
+ },
+ {
+  "name": "10 Salt Admin's theme is the Counter account's",
+  "file": "stmt/worker.js",
+  "find": "ADMLOOKKEY = (u) => \"look-admin:\" + u;",
+  "replace": "ADMLOOKKEY = LOOKKEY;"
+ },
+ {
+  "name": "10 Salt Admin's theme is kept with no moment",
+  "file": "stmt/worker.js",
+  "find": "ADMLOOKKEY(by), m, () => readJson(request), by, new Date().toISOString());",
+  "replace": "ADMLOOKKEY(by), m, () => readJson(request), by);"
+ },
+ {
   "name": "1 two owners let through",
   "file": "stmt/admins.js",
   "find": "if (owners.length > 1) throw",

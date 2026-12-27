@@ -51,8 +51,8 @@
   },
   {
     "name": "a pill goes nowhere",
-    "find": "b.onclick=()=>switchTab('today');});}",
-    "replace": "b.onclick=()=>{};});}"
+    "find": ":()=>switchTab('today');});}",
+    "replace": ":()=>{};});}"
   },
   {
     "name": "The indicators in a box of their own again",

@@ -1,13 +1,13 @@
 [
   {
     "name": "the Desk reads the stored Tide again (K2)",
-    "find": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.\n   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */",
-    "replace": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.\n   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */\n(function(){try{var s=localStorage.getItem('salt-look');if(s==='tide')document.documentElement.setAttribute('data-theme',s);}catch(e){}})();"
+    "find": "   Night and Tide, their head script, the salt-look store and their choice sheet stay retired. */",
+    "replace": "   Night and Tide, their head script, the salt-look store and their choice sheet stay retired. */\n(function(){try{var s=localStorage.getItem('salt-look');if(s==='tide')document.documentElement.setAttribute('data-theme',s);}catch(e){}})();"
   },
   {
     "name": "the Desk writes a look again (K2)",
-    "find": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.\n   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */",
-    "replace": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base.\n   Night and Tide, their head script, the salt-look store and the choice sheet stay retired. */\ntry{localStorage.setItem('salt-look','night');}catch(e){}"
+    "find": "   Night and Tide, their head script, the salt-look store and their choice sheet stay retired. */",
+    "replace": "   Night and Tide, their head script, the salt-look store and their choice sheet stay retired. */\ntry{localStorage.setItem('salt-look','night');}catch(e){}"
   },
   {
     "name": "the Desk's bar starts at Tide",
@@ -45,20 +45,20 @@
   {
     "name": "the page's script sets a theme",
     "file": "stmt/page.js",
-    "find": "  /* light and dark follow each device. The look's store on the device, its row under",
-    "replace": "  document.documentElement.setAttribute('data-theme','dark');\n  /* light and dark follow each device. The look's store on the device, its row under"
+    "find": "  /* ---- THE THEME (his word of 27 Dec 2026) ----",
+    "replace": "  document.documentElement.setAttribute('data-theme','dark');\n  /* ---- THE THEME (his word of 27 Dec 2026) ----"
   },
   {
     "name": "the page's script reads the stored look",
     "file": "stmt/page.js",
-    "find": "  /* light and dark follow each device. The look's store on the device, its row under",
-    "replace": "  try{ localStorage.getItem('salt-look'); }catch(e){}\n  /* light and dark follow each device. The look's store on the device, its row under"
+    "find": "  /* ---- THE THEME (his word of 27 Dec 2026) ----",
+    "replace": "  try{ localStorage.getItem('salt-look'); }catch(e){}\n  /* ---- THE THEME (his word of 27 Dec 2026) ----"
   },
   {
     "name": "his page writes the look",
     "file": "stmt/owner.js",
-    "find": "  /* light and dark follow the device; nothing here asks for a look */",
-    "replace": "  try{ localStorage.setItem('salt-look','night'); }catch(e){}\n  /* light and dark follow the device; nothing here asks for a look */"
+    "find": "  /* THE THEME, his page's own (stmt/page.js THEME): kept for whoever opened this page",
+    "replace": "  try{ localStorage.setItem('salt-look','night'); }catch(e){}\n  /* THE THEME, his page's own (stmt/page.js THEME): kept for whoever opened this page"
   },
   {
     "name": "This device asks for a look again (the second red fix)",

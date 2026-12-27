@@ -354,6 +354,13 @@ export async function run({ ok, pageWork }) {
         && keptOff.status === 200 && keptNoAccess.status === 401 && keptGet.status === 405 && ttls.length === 0,
         "the key's record is filed once for twelve hours and its liveness for five minutes; /all/keep renews the liveness alone; with the door off or no Access nothing is renewed: "
         + JSON.stringify([minted, kept.status, renewed, keptOff.status, keptNoAccess.status, keptGet.status, ttls]));
+      /* the theme chosen for Salt Admin (his word of 27 Dec 2026, test/theme.mjs) stands behind the same two locks and is kept for the account the door let in */
+      const theme = { mood: "dusk", mode: "dark" }, road = async (env, o) => { const r = await call(env, "/all/look", o); return [r.status, r.status === 200 ? await r.json() : null]; };
+      const [noKey, noAccess] = [await road(envOn, { method: "POST", access: true, body: theme }), await road(envOn, { method: "POST", cookie: B1.key, body: theme })], shutOut = [...store.values.keys()].some((k) => /^look-admin:/.test(k));
+      const chose = await road(envOn, { method: "POST", access: true, cookie: B1.key, body: theme }), reads = await road(envOn, { access: true, cookie: B1.key }), doorOff = await road(envOff, { access: true });
+      ok(noKey[0] === 401 && noAccess[0] === 401 && !shutOut && chose[0] === 200 && reads[1].look.mood === "dusk" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(reads[1].look.at) && reads[1].who === OWNER && store.values.has("look-admin:" + OWNER) && !store.values.has("look:" + OWNER)
+        && doorOff[0] === 200 && doorOff[1].look === null && doorOff[1].who === "",
+        "Salt Admin's theme is read and written behind both locks alone, kept for the account the door let in and apart from its Counter theme: " + JSON.stringify([noKey, noAccess, shutOut, chose, reads, doorOff]));
       /* five minutes with no keep: the liveness is gone and the door is shut, though the twelve-hour record stands */
       const liveWas = await plainGet(l1);
       await store.delete(l1);

@@ -82,10 +82,13 @@ export async function run({ ok }) {
   w.eval("window.__r=0;window.__c=0;"); heard.forEach((f) => f({ matches: true })); await wait();
   const scheme = count();
   ok(heard.length >= 1 && scheme[0] >= 1 && scheme[1] >= 1, "S8.1 the device turning dark draws the page again, charts' theme first: " + J({ heard: heard.length, scheme }));
-  w.eval("window.__r=0;window.__c=0;document.getElementById('deskShell').setAttribute('data-mood','dusk');deskMood();"); await wait();
+  /* the theme's sheet: a colour tried moves the page by its tokens alone, and the charts are drawn again once, as it shuts */
+  w.eval("window.__r=0;window.__c=0;THEME.open(null);var __d=document.getElementById('themeSheet'),__i=__d.querySelector('[value=dusk]');__i.checked=true;__i.dispatchEvent(new Event('change',{bubbles:true}));"); await wait();
+  const tried = count();
+  w.eval("document.getElementById('themeGo').click();"); await wait();
   const moved = count();
-  w.eval("window.__r=0;window.__c=0;deskMood();"); await wait();
+  w.eval("window.__r=0;window.__c=0;THEME.open(null);document.getElementById('themeX').click();"); await wait();
   const still = count();
-  ok(moved[0] === 1 && still[0] === 0, "S8.2 a change of mood draws the page again, once, and a mood that stands draws nothing: " + J({ moved, still }));
+  ok(tried[0] === 0 && moved[0] === 1 && moved[1] >= 1 && still[0] === 0, "S8.2 a new theme draws the page again, once, as its sheet shuts, and one that stands draws nothing: " + J({ tried, moved, still }));
   try { w.close(); } catch (e) {}
 }

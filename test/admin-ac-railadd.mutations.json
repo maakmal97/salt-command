@@ -2,20 +2,20 @@
  {
   "name": "the + comes back as a circle in an app bar",
   "file": "stmt/page.js",
-  "find": "adm\" data-mood=\"lagoon\">'",
-  "replace": "adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"><div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-circle\" id=\"oAdd\" data-act=\"nav.add\" aria-label=\"Record an entry\"></button></div></div>'"
+  "find": "adm\">'",
+  "replace": "adm\"><div class=\"amb-appbar\"><div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-circle\" id=\"oAdd\" data-act=\"nav.add\" aria-label=\"Record an entry\"></button></div></div>'"
  },
  {
   "name": "an app bar comes back with nothing in it",
   "file": "stmt/page.js",
-  "find": "adm\" data-mood=\"lagoon\">'",
-  "replace": "adm\" data-mood=\"lagoon\"><div class=\"amb-appbar\"></div>'"
+  "find": "adm\">'",
+  "replace": "adm\"><div class=\"amb-appbar\"></div>'"
  },
  {
   "name": "the rail's + comes back",
   "file": "stmt/page.js",
-  "find": "adm\" data-mood=\"lagoon\">'",
-  "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" id=\"oAddRail\" data-act=\"rail.add\"></button>'"
+  "find": "adm\">'",
+  "replace": "adm\"><button type=\"button\" id=\"oAddRail\" data-act=\"rail.add\"></button>'"
  },
  {
   "name": "the page places the + again",
@@ -26,8 +26,8 @@
  {
   "name": "the orb comes back as a pill with the retired act",
   "file": "stmt/page.js",
-  "find": "adm\" data-mood=\"lagoon\">'",
-  "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" class=\"amb-pill\" id=\"oAdd\" data-act=\"nav.add\"></button>'"
+  "find": "adm\">'",
+  "replace": "adm\"><button type=\"button\" class=\"amb-pill\" id=\"oAdd\" data-act=\"nav.add\"></button>'"
  },
  {
   "name": "a tap on Vendors in the dock opens Settings",

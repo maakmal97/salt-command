@@ -68,6 +68,7 @@ const NOT_LEDGER = new Set([
   "GAZ_HOME", "STATE_ALIAS" /* the six states a typed place is looked for first, and the other names people write for a state. */,
   "GEO_ENGINE" /* the inlined distance, engine/geo.mjs, one function; points are not held here. */,
   "DEVICE_ENGINE" /* the inlined device reading, engine/device.mjs, its functions and its words; holds nothing of the book. */,
+  "LOOK_ENGINE", "THEME" /* the inlined theme choice, engine/look.mjs, and the Desk's own use of it: functions and the four colours' names; holds nothing of the book. */,
   "MEASURE_ENGINE" /* the inlined measures, engine/measure.mjs, functions only; holds nothing of the book. */,
   "PB_A4" /* the page size the board sheet's PDF is written onto, in points. A measurement of
      paper, not of anything that happened. */,

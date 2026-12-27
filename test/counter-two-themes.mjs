@@ -1,6 +1,7 @@
-/* test/counter-two-themes.mjs: ONE AMBIENT HEAD ON EVERY PAGE OF THE SITE, FOLLOWING THE DEVICE.
+/* test/counter-two-themes.mjs: ONE AMBIENT HEAD ON EVERY PAGE OF THE SITE, FOLLOWING THE DEVICE UNTIL A THEME IS CHOSEN.
  *
- * The Counter and Salt Admin have no Night or Tide theme: light and dark follow each device, and these checks hold that rule.
+ * The Counter and Salt Admin have no Night or Tide: every page is served following the device, and a person's own theme (test/theme.mjs) is put on by the one
+ * script in its head, on the two pages that are a person's own and no other.
  * Every page the statements Worker draws (Salt Counter, Salt Admin, the shut page,
  * the 404 and his test surface) opens on one head: no theme on the root, a page drawn for light and dark, the browser bar at
  * Ambient's base in each (AMB_THEME, read out of the tokens by tools/stmt-style.mjs), the body Ambient's with the icon sprite first, one
@@ -47,12 +48,15 @@ export async function run({ ok }) {
     ok(!/@font-face|\/fonts\/|salt-aurora|saltLook|salt-look/.test(html) && !html.includes(A.FONT_FACE_CSS) && !html.includes(A.SITE_RECIPES.slice(0, 400)),
       name + ": no face is loaded, no Aurora drawn, and nothing reads or writes a look");
     const amb = html.indexOf('<script nonce="' + nonce + '">' + A.AMB_JS + "</script>"), scripts = [...html.matchAll(/<script(?![^>]*application\/json)[^>]*>/g)].map((m) => m.index);
-    ok(runs ? amb > 0 && scripts.length >= 2 && scripts[0] === amb && html.lastIndexOf("</script>") > amb + A.AMB_JS.length
+    const own = name === "Salt Counter" || name === "Salt Admin", put = [...html.slice(0, html.indexOf("</head>")).matchAll(/<script(?![^>]*application\/json)[^>]*>/g)].length;
+    ok(put === (own ? 1 : 0) && (html.includes("window.SaltLook=") === own) && (!own || html.includes('SaltLook.start(document,function(){return window.localStorage;},"' + (name === "Salt Admin" ? "salt-admin-theme" : "salt-theme") + '")')),
+      name + (own ? ": its head's one script puts on the theme this device keeps, under its own key" : ": its head runs no script, so it reads no theme"));
+    ok(runs ? amb > 0 && scripts.length >= 2 && scripts[own ? 1 : 0] === amb && html.lastIndexOf("</script>") > amb + A.AMB_JS.length
       : amb < 0 && !html.includes(A.AMB_JS.slice(0, 200)),
       name + (runs ? ": Ambient's script under the nonce, before the page's own" : ": no Ambient script, the page running none of its own or only its own"));
   }
 
-  /* ---- signed in, the Counter's shell is Ambient's and asks for no look ---- */
+  /* ---- signed in, the Counter's shell is Ambient's ---- */
   const U = "ctab-cdef", PASS = "fixture-pass-two-1", ck = await C.contentKey("test-secret", U);
   const env = await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] }));
   const b = { ok: true, wrap: await C.wrapKey(PASS, ck), session: "sess-two", env };
@@ -74,7 +78,7 @@ export async function run({ ok }) {
   const tabs = d.getElementById("tabs");
   ok(typeof w.Ambient === "object" && typeof w.Ambient.mood === "function" && errs.length === 0,
     "signed in, Ambient's script has run on the Counter and the page threw nothing: " + JSON.stringify(errs.slice(0, 2)));
-  ok(!tabs.hidden && tabs.classList.contains("amb-shell") && tabs.getAttribute("data-mood") === "lagoon" && !d.documentElement.hasAttribute("data-theme"),
-    "and its places stand in one Ambient shell, Lagoon, the device choosing light or dark");
+  ok(!tabs.hidden && tabs.classList.contains("amb-shell") && !tabs.hasAttribute("data-mood") && !d.documentElement.hasAttribute("data-mood") && !d.documentElement.hasAttribute("data-theme"),
+    "and its places stand in one Ambient shell naming no mood, so Lagoon until a theme is chosen, the device choosing light or dark");
   w.close();
 }

@@ -35,12 +35,12 @@ export async function run({ ok, root }) {
     const bell = $("deskBell"), menu = $("deskMenu"), more = $("deskMore"), rows = () => [...menu.children].map((x) => [x.dataset.more, x.textContent]);
     ok(!!bell && !bell.hidden && bell.dataset.ambOpen === "deskAlerts" && bell.classList.contains("amb-circle") && /^Alerts.*, this device$/.test(bell.getAttribute("aria-label")), "N3.1 the bell opens this device's alerts and says them: " + J(bell && bell.outerHTML.slice(0, 160)));
     ok(more.getAttribute("aria-controls") === "deskMenu" && more.getAttribute("aria-expanded") === "false" && menu.hidden && menu.parentElement === more.parentElement && more.parentElement.className === "amb-menu-at", "N3.2 More opens a menu that starts shut");
-    ok(J(rows()) === J([["wait", "Waiting on you, 3"], ["approve", "Approve on Salt Admin, 2"], ["names", "Names and IDs"], ["updated", "Updated " + w.eval("LAST_UPDATED").replace(/ KL$/, "")]]), "N3.3 its rows carry the row's own figures: " + J(rows()));
+    ok(J(rows()) === J([["wait", "Waiting on you, 3"], ["approve", "Approve on Salt Admin, 2"], ["names", "Names and IDs"], ["theme", "Theme, Slate, System"], ["updated", "Updated " + w.eval("LAST_UPDATED").replace(/ KL$/, "")]]), "N3.3 its rows carry the row's own figures: " + J(rows()));
     ok(menu.querySelector("a[data-more='approve']").getAttribute("href") === "admin" && [...menu.children].every((x) => x.matches(".amb-menu__item") && x.firstElementChild.matches("svg.amb-icon")), "N3.4 Approve is the link to Salt Admin, and every row opens with its glyph");
     w.eval("AP_DRAFTS=[{}];deskLiveDraw()");
     ok(rows()[1][1] === "Approve on Salt Admin, 1" && $("deskMenu") === menu, "N3.5 and follow them in the same menu: " + J(rows()[1]));
     w.eval("cloudMode=()=>false;deskLiveDraw()");
-    ok(bell.hidden && J(rows().map((r) => r[0])) === J(["names", "updated"]), "N3.6 a desk that reads no queue draws no bell, no Waiting and no Approve: " + J([bell.hidden, rows()]));
+    ok(bell.hidden && J(rows().map((r) => r[0])) === J(["names", "theme", "updated"]), "N3.6 a desk that reads no queue draws no bell, no Waiting and no Approve: " + J([bell.hidden, rows()]));
     /* N4 */
     const tap = (k) => menu.querySelector(`[data-more='${k}']`).dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
     w.eval("cloudMode=()=>true;deskLiveDraw();switchTab('ledger')"); tap("wait");

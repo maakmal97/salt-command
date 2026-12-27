@@ -267,11 +267,11 @@ export async function runF12({ ok }) {
     const STUB = ["amb-ink", "amb-ink-2", "amb-ink-3", "amb-line", "amb-line-field", "amb-base", "amb-surface", "amb-raised", "amb-well",
       "amb-series-1", "amb-series-2", "amb-series-3", "amb-series-4", "amb-pos", "amb-neg", "amb-warn", "amb-accent",
       "amb-kind-1", "amb-kind-2", "amb-kind-3", "amb-kind-4", "amb-kind-5", "amb-kind-6"];
-    /* Night, Tide and saltLook are gone; the look is Ambient's light or dark, held on <body>
-       (data-theme) until K12 lets it follow the device, and deskScheme() reads it. A change of it is driven as the device's would be: the
+    /* Night, Tide and saltLook are gone; the look is Ambient's light or dark, the theme's on <html>
+       (data-theme) or the device's, and deskScheme() reads it. A change of it is driven as the theme's own is: the
        attribute set, the part drawn again */
     const look = rd(`(function(){
-      var L=function(t){document.body.setAttribute('data-theme',t);render();};
+      var L=function(t){document.documentElement.setAttribute('data-theme',t);render();};
       var de=document.getElementById('deskShell'),hex=${JSON.stringify(STUB)};
       hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(16+i).toString(16));});
       try{
@@ -288,7 +288,7 @@ export async function runF12({ ok }) {
 
     /* the tokens: read once a look, and read again the moment the look changes */
     const tok = rd(`(function(){
-      var L=function(t){document.body.setAttribute('data-theme',t);};
+      var L=function(t){document.documentElement.setAttribute('data-theme',t);};
       L('dark');TOK=null;
       var n=0,o=window.getComputedStyle;window.getComputedStyle=function(){n++;return o.apply(window,arguments);};
       var reads,again;
