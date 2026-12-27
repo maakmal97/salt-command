@@ -3,10 +3,11 @@
  * session builds them by hand. Shelf, live credit and written off are each live book's, read in an openMaster window
  * after setProdView, as the desk reads them; pending orders (the engine's txStat Pending: nothing paid, nothing moved)
  * and undated rows count every book. The queue line is the tools' own reads (drafts.mjs --list and --approved, drain.mjs
- * --status), each tried once more on a failure (TOOLING.md: one Cloudflare timeout is "run it again"), and a queued entry
+ * --status), each tried once more on a failure (docs/TRAPS.md: one Cloudflare timeout is "run it again"), and a queued entry
  * is folded or waiting as drain.mjs --status groups it, by its draft where D1 answered and by QUEUE_COMMITTED where it
  * did not, since a phone's own key keeps what it sent. Staged and the tree are git's. A read that fails says so in its
- * line and never reads as nothing, and the tool then exits 1.
+ * line and never reads as nothing, and the tool then exits 1; a fetch that failed or an origin that could not be read
+ * is such a read, except under --offline.
  *
  *   node tools/standing.mjs             the table, in markdown, for this checkout's master (SALT_MASTER reads another)
  *   node tools/standing.mjs --offline   no Cloudflare and no fetch: the queue line says it was not read
@@ -88,7 +89,10 @@ export async function runTool(file, args, run = runOnce) {
 }
 
 /* ---- the tree, from git ---- */
-const git = (...a) => { const p = spawnSync("git", a, { cwd: REPO, encoding: "utf8" }); return p.status === 0 ? String(p.stdout).trim() : null; };
+/* THE END ALONE IS STRIPPED. A full trim took the leading space of the first porcelain line (" M file"), so the first
+   changed file lost its first letter under slice(3). */
+export const gitOut = (p) => (p.status === 0 ? String(p.stdout).replace(/\s+$/, "") : null);
+const git = (...a) => gitOut(spawnSync("git", a, { cwd: REPO, encoding: "utf8" }));
 export function treeState(g, fetched) {
   const lr = g("rev-list", "--left-right", "--count", "origin/master...HEAD");
   const [behind, ahead] = lr ? lr.split(/\s+/).map(Number) : [null, null];
@@ -132,6 +136,11 @@ export function table(s) {
   return ["| Line | State |", "|---|---|"].concat(rows.map(([k, v]) => "| " + k + " | " + String(v).replace(/\|/g, "/") + " |")).join("\n");
 }
 
+/* THE EXIT. 1 when a read failed: a queue read, or, unless --offline, the fetch or origin itself (the tree line then
+   says "as last fetched" or "origin not read", and a green exit beside it read as level). --offline reads neither and is 0. */
+export const exitOf = (s, offline) => ((s.queue && [s.queue.list, s.queue.approved, s.queue.queue].some((x) => x.error))
+  || (!offline && (!s.tree.fetched || s.tree.ahead == null)) ? 1 : 0);
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const argv = process.argv.slice(2), offline = argv.includes("--offline");
@@ -144,5 +153,5 @@ if (isMain) {
   const queue = reads && await reads.then(([l, a, d]) => ({ list: readList(l), approved: readApproved(a), queue: readQueue(d) }));
   const state = { book, queue, tree: treeState(git, fetched) };
   console.log(argv.includes("--json") ? JSON.stringify(state, null, 1) : table(state));
-  process.exit(queue && [queue.list, queue.approved, queue.queue].some((x) => x.error) ? 1 : 0);
+  process.exit(exitOf(state, offline));
 }
