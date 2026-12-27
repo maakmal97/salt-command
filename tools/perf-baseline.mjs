@@ -329,6 +329,8 @@ async function openOnce(browser, S, [pk, prof], warm, profiled) {
   await ctx.addInitScript(RECORDER);
   if (S.look) await ctx.addInitScript((t) => { try { localStorage.setItem("salt-look", t); } catch {} }, S.look);
   else await ctx.addInitScript(() => { try { localStorage.setItem("salt-look", "tide"); } catch {} });
+  /* and a theme, or the Desk's own question stands over the rail and no tap lands (engine/look.mjs) */
+  await ctx.addInitScript(() => { try { localStorage.setItem("salt-desk-theme", JSON.stringify({ mood: "slate", mode: "dark", at: "", who: "", due: false })); } catch {} });
   const page = await ctx.newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
   if (warm) {   /* install the service worker on a first, unmeasured open, then measure the next */

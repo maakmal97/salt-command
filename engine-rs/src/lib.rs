@@ -2,13 +2,12 @@
 //!
 //!   port   the engine's modules, each written from its JavaScript by tools/rustgen.mjs
 //!   hand   the few places of it written by hand
-//!   rt     JavaScript's values, which the port is written in, and how a call crosses (rt/wire.rs, with engine/wire.mjs)
+//!   rt     JavaScript's values, which the port is written in, and how a call crosses (rt/hold.rs, with engine/twins.mjs)
 //!   jsnum, jsdate, v8sort   the language's figures, dates and sort, to the bit
 //!
-//! The boundary (D5): plain exported functions and the crate's own allocate and free, no binding generator. Text crosses as UTF-8 at a
-//! pointer and a length the caller wrote into memory it took with `salt_alloc`, and gives back with `salt_free`. An answer is left in
-//! one buffer: the call returns its length, and `salt_answer` its address, read before the next call. One loader, engine/wasm.mjs,
-//! serves every runtime.
+//! The boundary (D5): plain exported functions, no binding generator. engine/twins.mjs is the one way in for every runtime: the loader of
+//! the Workers and of Node (engine/wasm.mjs) and the Desk's page both hold the engine by it. `salt_alloc` and `salt_free` below are for the
+//! language's own functions alone, which a tool asks by themselves.
 
 pub mod hand;
 pub mod jsdate;
@@ -21,7 +20,7 @@ pub mod v8sort;
 #[path = "pad.rs"]
 pub mod pad;
 
-use rt::{dates, json, ops, text, wire::alone, V};
+use rt::{dates, hold::alone, json, ops, text, V};
 
 /// Memory for the caller to write text into. Zero bytes ask for nothing and get a pointer that is never read.
 #[no_mangle]

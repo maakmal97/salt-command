@@ -92,7 +92,8 @@
     {"date":"2026-12-26","drift":5,"product":"oil","qty":0,"was":-5},
     {"date":"2026-12-26","drift":-1,"product":"gas","qty":2,"was":3},
     {"date":"2026-12-26","drift":-3,"product":"ricejelly","qty":10,"was":13},
-    {"date":"2026-12-27","drift":-8,"product":"salt","qty":10,"was":18}
+    {"date":"2026-12-27","drift":-8,"product":"salt","qty":10,"was":18},
+    {"date":"2026-12-27","drift":-1,"product":"rice","qty":3,"was":4}
   ],
   "INTRODUCTIONS": [
     {"by":"CJ4-OKR","customer":"CC9-OKR","note":"Declared network, counted retrospectively on his word of 13 Sep 2026."},
@@ -410,7 +411,9 @@
     "CN6-KB-R",
     "CR6-KD",
     "CA9-UK",
-    "CW5-CK"
+    "CW5-CK",
+    "CC6-PER",
+    "CC10-BB"
   ],
   "sales": [
     {"cash":100,"cost":64,"customer":"CG5-SB","date":"2026-06-26","deliveredQty":1,"qty":1,"ref":"CJ4-OKR","refKg":1,"rid":"s001","road":"hand","total":100},
@@ -1057,7 +1060,7 @@
     {"amend":[{"cash":0,"date":"2026-12-22","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-27","kg":0,"kind":"Correction","note":"corrected on 2026-12-27: total 370 to 340","was":{"total":370}}],"cash":0,"customer":"CY4-KLC","date":"2026-12-22","deliveredQty":0,"delivery":20,"listQty":3,"listRM":340,"medQty":3,"medRM":330,"mod":"corrected on 2026-12-27: total 370 to 340","note":"Booked when it was approved and written into this book by the export of 2026-12-23. Written by the tool, not a model: the figures are the row's own.","qty":3,"rid":"s643","road":"site","total":340},
     {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":36,"date":"2026-12-23","kg":1,"kind":"Correction","note":"corrected on 2026-12-23: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":130,"date":"2026-12-23","kg":0,"kind":"Fulfilment"}],"cash":130,"cost":36,"customer":"CS6-PER-R","date":"2026-12-23","deliveredOn":"2026-12-23","deliveredQty":1,"delivery":20,"handover":"delivered","listQty":1,"listRM":110,"medQty":1,"medRM":130,"mod":"corrected on 2026-12-23: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-23","qty":1,"rev":"R2","rid":"s644","road":"site","total":110,"trip":"t7605581915744791"},
     {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-23","kg":0,"kind":"Cancellation"}],"cancelled":true,"cancelledOn":"2026-12-23","cash":0,"customer":"CS6-PER-R","date":"2026-12-23","deliveredQty":0,"note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","product":"rice","qty":1,"rev":"R2","rid":"s645","road":"site","total":8,"trip":"t7605581915744791"},
-    {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":90,"date":"2026-12-23","kg":2.5,"kind":"Correction","note":"corrected on 2026-12-23: deliveredQty 0 to 2.5; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":200,"date":"2026-12-23","kg":0,"kind":"Fulfilment"}],"cash":200,"cost":90,"customer":"CM4-TO-R","date":"2026-12-23","deliveredOn":"2026-12-23","deliveredQty":2.5,"delivery":20,"handover":"delivered","listQty":2.5,"listRM":195,"medQty":2.5,"medRM":285,"mod":"corrected on 2026-12-23: deliveredQty 0 to 2.5; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","oneOff":{"by":55,"side":"under","why":"Tiered pricing"},"qty":2.5,"rev":"R2","rid":"s646","road":"site","total":230},
+    {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":90,"date":"2026-12-23","kg":2.5,"kind":"Correction","note":"corrected on 2026-12-23: deliveredQty 0 to 2.5; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":200,"date":"2026-12-23","kg":0,"kind":"Fulfilment"},{"cash":50,"date":"2026-12-27","kg":0,"kind":"Fulfilment"}],"cash":250,"cost":90,"customer":"CM4-TO-R","date":"2026-12-23","deliveredOn":"2026-12-23","deliveredQty":2.5,"delivery":20,"handover":"delivered","listQty":2.5,"listRM":195,"medQty":2.5,"medRM":285,"mod":"corrected on 2026-12-23: deliveredQty 0 to 2.5; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","oneOff":{"by":55,"side":"under","why":"Tiered pricing"},"paidOn":"2026-12-27","qty":2.5,"rev":"R2","rid":"s646","road":"site","total":230},
     {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":36,"date":"2026-12-23","kg":1,"kind":"Correction","note":"corrected on 2026-12-23: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":130,"date":"2026-12-23","kg":0,"kind":"Fulfilment"}],"cash":130,"cost":36,"customer":"CF7-KUC","date":"2026-12-23","deliveredOn":"2026-12-23","deliveredQty":1,"delivery":10,"handover":"delivered","listQty":1,"listRM":120,"medQty":1,"medRM":130,"mod":"corrected on 2026-12-23: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-23","qty":1,"rid":"s647","road":"site","total":120},
     {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-23","kg":0,"kind":"Correction","note":"corrected on 2026-12-23: total 35 to 40; delivery (unset) to 0","was":{"delivery":null,"total":35}},{"cash":40,"cost":16,"date":"2026-12-23","kg":5,"kind":"Fulfilment","undone":"2026-12-23"},{"cash":0,"date":"2026-12-23","kg":0,"kind":"Correction","note":"corrected on 2026-12-23: cash 40 to 0; deliveredQty 5 to 0; paidOn 2026-12-23 to (cleared); deliveredOn 2026-12-23 to (cleared); handover delivered to (cleared)","took":{"cash":40,"units":5},"undoes":2,"was":{"cash":40,"deliveredOn":"2026-12-23","deliveredQty":5,"handover":"delivered","paidOn":"2026-12-23"}},{"cash":0,"date":"2026-12-23","kg":0,"kind":"Correction","note":"corrected on 2026-12-23: total 40 to 30","was":{"total":40}},{"cash":0,"cost":16,"date":"2026-12-23","kg":5,"kind":"Correction","note":"corrected on 2026-12-23: deliveredQty 0 to 5; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":30,"date":"2026-12-23","kg":0,"kind":"Fulfilment"}],"cash":30,"cost":16,"customer":"CF7-KUC","date":"2026-12-23","deliveredOn":"2026-12-23","deliveredQty":5,"delivery":0,"handover":"delivered","mod":"corrected on 2026-12-23: total 35 to 40; delivery (unset) to 0, then corrected on 2026-12-23: cash 40 to 0; deliveredQty 5 to 0; paidOn 2026-12-23 to (cleared); deliveredOn 2026-12-23 to (cleared); handover delivered to (cleared), then corrected on 2026-12-23: total 40 to 30, then corrected on 2026-12-23: deliveredQty 0 to 5; deliveredOn (unset) to 2026-12-23; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-23","product":"rice","qty":5,"rid":"s648","road":"site","total":30},
     {"amend":[{"cash":0,"date":"2026-12-23","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":72,"date":"2026-12-23","kg":2,"kind":"Correction","note":"corrected on 2026-12-23: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-23; handover (unset) to collected","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":255,"date":"2026-12-23","kg":0,"kind":"Fulfilment"}],"cash":255,"cost":72,"customer":"CP5-PJ","date":"2026-12-23","deliveredOn":"2026-12-23","deliveredQty":2,"handover":"collected","listQty":2,"listRM":255,"medQty":2,"medRM":235,"mod":"corrected on 2026-12-23: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-23; handover (unset) to collected","note":"Booked when it was approved and written into this book by the export of 2026-12-25. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-23","qty":2,"rid":"s649","road":"site","total":255},
@@ -1086,7 +1089,10 @@
     {"amend":[{"cash":0,"date":"2026-12-26","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-26","kg":0,"kind":"Correction","note":"corrected on 2026-12-26: total 345 to 300","was":{"total":345}},{"cash":330,"cost":156,"date":"2026-12-26","kg":3,"kind":"Fulfilment"}],"cash":330,"cost":156,"customer":"CA9-UK","date":"2026-12-26","deliveredOn":"2026-12-26","deliveredQty":3,"delivery":30,"handover":"delivered","listQty":3,"listRM":345,"medQty":3,"medRM":320,"mod":"corrected on 2026-12-26: total 345 to 300","note":"Booked when it was approved and written into this book by the export of 2026-12-27. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-26","qty":3,"rid":"s672","road":"site","total":300},
     {"amend":[{"cash":0,"date":"2026-12-26","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":360,"date":"2026-12-26","kg":0,"kind":"Fulfilment"},{"cash":0,"cost":156,"date":"2026-12-26","kg":3,"kind":"Correction","note":"corrected on 2026-12-26: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-26; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}}],"cash":360,"cost":156,"customer":"CS3-WM","date":"2026-12-26","deliveredOn":"2026-12-26","deliveredQty":3,"delivery":15,"handover":"delivered","listQty":3,"listRM":345,"medQty":3,"medRM":320,"mod":"corrected on 2026-12-26: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-26; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-27. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-26","qty":3,"rid":"s673","road":"site","total":345},
     {"amend":[{"cash":0,"date":"2026-12-26","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-26","kg":0,"kind":"Correction","note":"corrected on 2026-12-26: total 35 to 30; delivery (unset) to 0","was":{"delivery":null,"total":35}},{"cash":17,"date":"2026-12-26","kg":0,"kind":"Fulfilment"},{"cash":0,"cost":16,"date":"2026-12-26","kg":5,"kind":"Correction","note":"corrected on 2026-12-26: deliveredQty 0 to 5; deliveredOn (unset) to 2026-12-26; handover (unset) to collected","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}}],"cash":17,"cost":16,"customer":"CW5-CK","date":"2026-12-26","deliveredOn":"2026-12-26","deliveredQty":5,"delivery":0,"handover":"collected","mod":"corrected on 2026-12-26: total 35 to 30; delivery (unset) to 0, then corrected on 2026-12-26: deliveredQty 0 to 5; deliveredOn (unset) to 2026-12-26; handover (unset) to collected","note":"Booked when it was approved and written into this book by the export of 2026-12-27. Written by the tool, not a model: the figures are the row's own.","product":"rice","qty":5,"rid":"s674","road":"site","total":30},
-    {"auto":true,"cash":0,"cost":40,"customer":"CE4-AD","date":"2026-12-26","deliveredOn":"2026-12-26","deliveredQty":1,"given":40,"goodwill":true,"handover":"delivered","note":"<b>REWARD UNIT: 1 UNIT OF SALT TO CE4-AD AT COST, NO CHARGE.</b> Their margin on their own buying and resale reached the step of 400 (10 units at 40 landed on 2026-12-26) with s671, paid in full. Raised by the fold at 40 and settled by the reward, so it is cost and not revenue; it goes with s671's delivery, or with their next salt order where that has gone. 40 was given under their own price since the last reward (his information only).","product":"salt","qty":1,"rebate":true,"rebateKg":1,"rewardOf":"s671","rid":"s675","road":"fold","settledRM":40,"total":40}
+    {"auto":true,"cash":0,"cost":40,"customer":"CE4-AD","date":"2026-12-26","deliveredOn":"2026-12-26","deliveredQty":1,"given":40,"goodwill":true,"handover":"delivered","note":"<b>REWARD UNIT: 1 UNIT OF SALT TO CE4-AD AT COST, NO CHARGE.</b> Their margin on their own buying and resale reached the step of 400 (10 units at 40 landed on 2026-12-26) with s671, paid in full. Raised by the fold at 40 and settled by the reward, so it is cost and not revenue; it goes with s671's delivery, or with their next salt order where that has gone. 40 was given under their own price since the last reward (his information only).","product":"salt","qty":1,"rebate":true,"rebateKg":1,"rewardOf":"s671","rid":"s675","road":"fold","settledRM":40,"total":40},
+    {"amend":[{"cash":0,"date":"2026-12-27","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":40,"date":"2026-12-27","kg":1,"kind":"Correction","note":"corrected on 2026-12-27: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-27; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":135,"date":"2026-12-27","kg":0,"kind":"Fulfilment"}],"cash":135,"cost":40,"customer":"CK5-PUD","date":"2026-12-27","deliveredOn":"2026-12-27","deliveredQty":1,"delivery":5,"handover":"delivered","listQty":1,"listRM":130,"medQty":1,"medRM":130,"mod":"corrected on 2026-12-27: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-27; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-28. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-27","qty":1,"rid":"s676","road":"site","total":130,"trip":"t2942931956955097"},
+    {"amend":[{"cash":0,"date":"2026-12-27","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":87.33,"date":"2026-12-27","kg":10,"kind":"Correction","note":"corrected on 2026-12-27: deliveredQty 0 to 10; deliveredOn (unset) to 2026-12-27; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":130,"date":"2026-12-27","kg":0,"kind":"Fulfilment"}],"cash":130,"cost":87.33,"customer":"CK5-PUD","date":"2026-12-27","deliveredOn":"2026-12-27","deliveredQty":10,"handover":"delivered","mod":"corrected on 2026-12-27: deliveredQty 0 to 10; deliveredOn (unset) to 2026-12-27; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-28. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-27","product":"oil","qty":10,"rid":"s677","road":"site","total":130,"trip":"t2942931956955097"},
+    {"amend":[{"cash":0,"date":"2026-12-27","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-27","kg":0,"kind":"Correction","note":"corrected on 2026-12-27: qty 5 to 10; delivery (unset) to 0","was":{"delivery":null,"qty":5}},{"cash":0,"cost":32,"date":"2026-12-27","kg":10,"kind":"Correction","note":"corrected on 2026-12-27: deliveredQty 0 to 10; deliveredOn (unset) to 2026-12-27; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":35,"date":"2026-12-27","kg":0,"kind":"Fulfilment"}],"cash":35,"cost":32,"customer":"CK5-PUD","date":"2026-12-27","deliveredOn":"2026-12-27","deliveredQty":10,"delivery":0,"handover":"delivered","mod":"corrected on 2026-12-27: qty 5 to 10; delivery (unset) to 0, then corrected on 2026-12-27: deliveredQty 0 to 10; deliveredOn (unset) to 2026-12-27; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2026-12-28. Written by the tool, not a model: the figures are the row's own.","oneOff":{"by":5,"side":"under","why":"Loyalty"},"paidOn":"2026-12-27","product":"rice","qty":10,"rid":"s678","road":"site","total":35,"trip":"t2942931956955097"}
   ],
   "selfUseLog": [
     {"date":"2026-08-23","kg":6.8,"note":"Self use, the 20 in his 20:80; dated at the count.","product":"oil","why":"personal"},
@@ -1142,7 +1148,7 @@
     "flour": null,
     "gas": "2026-12-26",
     "oil": "2026-12-26",
-    "rice": "2026-12-23",
+    "rice": "2026-12-27",
     "ricejelly": "2026-12-26",
     "salt": "2026-12-27"
   },
@@ -1179,6 +1185,7 @@
       "v781, 22 Sep 2026: WHO EARNS IS A FIELD ON THE BOOK NOW. The reward scheme was salt-only by five bare string comparisons in the master and two in the drafter, so no book opened after salt could ever earn without a code edit, whatever the book said about itself. reward is true on salt and false on every other book, which is exactly what those comparisons meant, so nothing moves today. Whether candy or rice ever earn is his decision and a data one."
     ],
     "PROD_OPENING": [
+      "COUNTED AT the tap on 2026-12-27: the rice inventory held 3 against 4 on the roll, a difference of -1. A COUNT AND NOT A ROLL, so COUNT_ON.rice moves to 2026-12-27.",
       "COUNTED AT the tap on 2026-12-26: the ricejelly inventory held 10 against 13 on the roll, a difference of -3. A COUNT AND NOT A ROLL, so COUNT_ON.ricejelly moves to 2026-12-26.",
       "COUNTED AT the tap on 2026-12-26: the gas inventory held 2 against 3 on the roll, a difference of -1. A COUNT AND NOT A ROLL, so COUNT_ON.gas moves to 2026-12-26.",
       "COUNTED AT the tap on 2026-12-26: the oil inventory held 0 against -5 on the roll, a difference of 5. A COUNT AND NOT A ROLL, so COUNT_ON.oil moves to 2026-12-26.",
@@ -1652,10 +1659,20 @@
       101.66,
       "Segambut"
     ],
+    "CC10-BB": [
+      3.15,
+      101.71,
+      "Bukit Bintang"
+    ],
     "CC2-TD": [
       3.11,
       101.69,
       "Taman Desa"
+    ],
+    "CC6-PER": [
+      3.1,
+      101.72,
+      "Permaisuri"
     ],
     "CC9-OKR": [
       2.57,
@@ -2149,12 +2166,12 @@
     "oil": {
       "costPerKg": 7.666666666666667,
       "qty": 5,
-      "stated": 30
+      "stated": 20
     },
     "rice": {
       "costPerKg": null,
       "qty": 0,
-      "stated": 4
+      "stated": -7
     },
     "ricejelly": {
       "costPerKg": null,
@@ -2167,7 +2184,7 @@
       "stated": null
     }
   },
-  "QUEUE_COMMITTED": "2026-12-27T04:51:27.552Z",
+  "QUEUE_COMMITTED": "2026-12-27T15:53:50.220Z",
   "QUOTES": {
     "candy": {
       "kind": "live quote",
@@ -2382,7 +2399,7 @@
       "upTo": "s411"
     }
   },
-  "STATED_STOCK": 10,
+  "STATED_STOCK": 9,
   "TIER_OF": {
     "CA2-SEN": {
       "salt": -0.8
@@ -2441,8 +2458,14 @@
     "CB8-SEG": {
       "salt": 0.2
     },
+    "CC10-BB": {
+      "salt": 0.3
+    },
     "CC2-TD": {
       "salt": 0.1
+    },
+    "CC6-PER": {
+      "salt": 0.3
     },
     "CC9-OKR": {
       "salt": -0.65
@@ -2613,7 +2636,7 @@
       "salt": -0.5
     },
     "CV3-DAM": {
-      "salt": 0.4
+      "salt": "rm120"
     },
     "CV7-CK": {
       "salt": 0.3

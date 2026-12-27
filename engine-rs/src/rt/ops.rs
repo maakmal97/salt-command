@@ -166,7 +166,7 @@ pub fn at(x: V, k: V) -> V {
         if x.is_text() { let n = i as u32; if n as f64 == i && n < text::units(x) { return text::cut(x, n, n + 1); } return UNDEF; }
     }
     if x.tag() == T_OBJ { return objects::get(x, key_of(k)); }
-    if x.nil() { no_read(x, k.text()); }
+    if x.nil() { no_read(x, k); }
     objects::get(x, key_of(k))
 }
 /// `x[i]` for a figure
@@ -179,7 +179,7 @@ pub fn key_of(k: V) -> K { K(text::atom_of(k.text())) }
 #[inline(never)]
 pub fn put(x: V, k: V, v: V) {
     if x.tag() == T_ARR && k.is_num() { let i = k.f(); let n = i as u32; if n as f64 == i { arrays::set(x, n, v); return; } }
-    if x.nil() { fail_type(&["Cannot set properties of ", &said(x), " (setting '", &said(k), "')"]); }
+    if x.nil() { no_way(x, k, "set", "setting"); }
     objects::set(x, key_of(k), v);
 }
 /// `delete x[k]`
@@ -190,15 +190,19 @@ pub fn drop_key(x: V, k: K) {
 }
 #[cold]
 #[inline(never)]
-pub fn no_read(x: V, k: V) -> ! {
+pub fn no_read(x: V, k: V) -> ! { no_way(x, k, "read", "reading") }
+#[cold]
+#[inline(never)]
+fn no_way(x: V, k: V, does: &str, doing: &str) -> ! {
     /* the runtime names a key that is an object by its kind, and says nothing of one that is a list or a Date */
     let key = match k.tag() {
-        T_ARR => fail_type(&["Cannot read properties of ", &said(x)]),
-        T_OBJ => "#<Object>".to_string(),
-        T_MORE => match k.kind() { dates::DATE => fail_type(&["Cannot read properties of ", &said(x)]), sets::SET => "#<Set>".to_string(), sets::MAP => "#<Map>".to_string(), _ => said(k) },
-        _ => said(k),
+        T_ARR => None,
+        T_OBJ => Some("#<Object>".to_string()),
+        T_MORE => match k.kind() { dates::DATE => None, sets::SET => Some("#<Set>".to_string()), sets::MAP => Some("#<Map>".to_string()), _ => Some(said(k)) },
+        _ => Some(said(k)),
     };
-    fail_type(&["Cannot read properties of ", &said(x), " (reading '", &key, "')"])
+    let named = key.map_or(String::new(), |k| [" (", doing, " '", &k, "')"].concat());
+    fail_type(&["Cannot ", does, " properties of ", &said(x), &named])
 }
 #[cold]
 #[inline(never)]

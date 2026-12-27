@@ -6,7 +6,7 @@ use super::*;
 
 pub const FUNC: u32 = 4;
 #[repr(C)]
-struct F { kind: u32, no: u32, outside: u32, pad: u32 }
+struct F { kind: u32, no: u32, outside: u32, pad: u32 }   // `outside`: 1 where it is the caller's, and `no` the caller's number for it
 type Body = Box<dyn Fn(&[V]) -> V>;
 static mut MADE: Vec<Body> = Vec::new();
 
@@ -16,16 +16,15 @@ pub fn new(f: Body) -> V {
     unsafe { *at::<F>(a) = F { kind: FUNC, no: MADE.len() as u32, outside: 0, pad: 0 }; MADE.push(f); }
     V::heap(T_MORE, a)
 }
-/// A function of the caller's, by the number the wire gave it.
+/// A function of the caller's, by the number the caller gave it.
 pub fn outside(no: u32) -> V { let a = alloc(16); unsafe { *at::<F>(a) = F { kind: FUNC, no, outside: 1, pad: 0 }; } V::heap(T_MORE, a) }
 pub fn is(x: V) -> bool { x.kind() == FUNC }
-pub fn outside_no(x: V) -> Option<u32> { let f = unsafe { &*at::<F>(x.addr()) }; if f.outside == 1 { Some(f.no) } else { None } }
 /// `f(a, b)`
 #[inline(never)]
 pub fn call(f: V, args: &[V]) -> V {
     if !is(f) { ops::fail_type(&[&ops::said(ops::type_of(f)), " is not a function"]); }
     let h = unsafe { &*at::<F>(f.addr()) };
-    if h.outside == 1 { return wire::call_out(h.no, args); }
+    if h.outside == 1 { return hold::call_out(h.no, args); }
     let body: *const Body = unsafe { &MADE[h.no as usize] };
     unsafe { (*body)(args) }
 }

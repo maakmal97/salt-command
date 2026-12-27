@@ -3,7 +3,6 @@
 //! length the walk began with, as the language reads them.
 
 use super::heap::{alloc, at as ptr, barrier, pin, Addr};
-use super::objects::CHANGED;
 use super::*;
 use crate::v8sort;
 
@@ -61,7 +60,7 @@ fn grow(x: V, want: u32) {
     a.data = data;
     a.cap = cap;
 }
-#[inline(always)] fn touched(x: V) { let a = arr(x); if a.no != 0 { a.no |= CHANGED; } }
+#[inline(always)] fn touched(x: V) { let a = arr(x); if a.no != 0 { hold::touched(&mut a.no, x); } }
 #[inline(never)]
 pub fn push(x: V, v: V) {
     let n = len(x);

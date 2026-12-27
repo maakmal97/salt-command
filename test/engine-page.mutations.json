@@ -1,0 +1,233 @@
+[
+ {
+  "name": "P1 the page carries the Workers' build of the crate, not its own",
+  "file": "tools/engine-page.mjs",
+  "find": "\"engine-rs\", \"pkg\", \"salt_page.wasm\")",
+  "replace": "\"engine-rs\", \"pkg\", \"salt_engine.wasm\")"
+ },
+ {
+  "name": "P1 the end of the letters is not watched for",
+  "file": "engine/twins.mjs",
+  "find": "if (n > size || at > src.length) fail();",
+  "replace": ""
+ },
+ {
+  "name": "P1 what came out is not held against the size the page names",
+  "file": "engine/twins.mjs",
+  "find": "  if (n !== size) fail();\n",
+  "replace": ""
+ },
+ {
+  "name": "P2 a function is left off the page's face",
+  "file": "tools/engine-page.mjs",
+  "find": "k !== \"now\" && k !== \"setNow\"), data",
+  "replace": "k !== \"now\" && k !== \"setNow\" && k !== \"vaultRekeyMap\"), data"
+ },
+ {
+  "name": "P2 a pattern among the data goes in as any other",
+  "file": "tools/engine-page.mjs",
+  "find": "(v instanceof RegExp ? String(v) : JSON.stringify(v))",
+  "replace": "JSON.stringify(v)"
+ },
+ {
+  "name": "P2 the loader leaves a name of its own on the window",
+  "file": "tools/engine-page.mjs",
+  "find": "\nlet module=null;\n",
+  "replace": "\nmodule=null;\n"
+ },
+ {
+  "name": "P2 the clock of the compiled page is a day on",
+  "file": "tools/engine-page.mjs",
+  "find": "ENGINE_AT!=null?ENGINE_AT:Date.now();}",
+  "replace": "ENGINE_AT!=null?ENGINE_AT:Date.now()+864e5;}"
+ },
+ {
+  "name": "P2 the engine is told the browser's clock and not the page's",
+  "file": "tools/engine-page.mjs",
+  "find": "()=>POSITION_ENGINE.now(),window.ENGINE_PAGE);",
+  "replace": "()=>Date.now(),window.ENGINE_PAGE);"
+ },
+ {
+  "name": "P3 the loader throws where nothing is drawn by it",
+  "file": "tools/engine-page.mjs",
+  "find": "try{desk.engine();}catch(e){",
+  "replace": "setTimeout(()=>{throw new Error(\"late\");},0);try{desk.engine();}catch(e){"
+ },
+ {
+  "name": "P4 a figure is read at half its width",
+  "file": "engine/twins.mjs",
+  "find": "if (hi < WORD) return D[i >> 1];",
+  "replace": "if (hi < WORD) return Math.fround(D[i >> 1]);"
+ },
+ {
+  "name": "P4 what is not of the book is taken as it stood too",
+  "file": "engine/twins.mjs",
+  "find": "(trusts && t.gen === 0 && !wary)",
+  "replace": "trusts"
+ },
+ {
+  "name": "P5 a new cache takes the book as it stood",
+  "file": "engine/twins.mjs",
+  "find": "if (m) { look(); const lo",
+  "replace": "if (m) { if (level) trusts = true; else look(); const lo"
+ },
+ {
+  "name": "P5 a question with no cache open takes the book as it stood",
+  "file": "engine/twins.mjs",
+  "find": "        memo = m;\n        trusts = false;\n",
+  "replace": "        memo = m;\n"
+ },
+ {
+  "name": "P5 the book changed inside a cache is not looked over again",
+  "file": "engine/twins.mjs",
+  "find": "{ if (m !== null && s !== state) look(); } else {",
+  "replace": "{} else {"
+ },
+ {
+  "name": "P5 what was answered of a row outlives the row",
+  "file": "engine/twins.mjs",
+  "find": "if (now !== of) { rows = new WeakMap(); of = now; }",
+  "replace": "rows ||= new WeakMap(); of = now;"
+ },
+ {
+  "name": "P5 a change sent into the book leaves its edition as it was",
+  "file": "engine/twins.mjs",
+  "find": "      if (t.gen === 0) edition++;\n",
+  "replace": ""
+ },
+ {
+  "name": "P5 a list of the book is looked at no deeper than itself",
+  "file": "engine/twins.mjs",
+  "find": "(v === undefined && !(i in x)) || (kids !== null && kids[i] && !kid(v, kids[i]))) return false; }",
+  "replace": "(v === undefined && !(i in x))) return false; }"
+ },
+ {
+  "name": "P5 what an object of the book holds within it is not looked at",
+  "file": "engine/twins.mjs",
+  "find": " || (t.kids !== null && t.kids[i] && !kid(v, t.kids[i]))) return false;\n          i++;",
+  "replace": ") return false;\n          i++;"
+ },
+ {
+  "name": "P5 the page never says that its book has moved",
+  "find": "{state:()=>BOOK_STATE,memo",
+  "replace": "{state:()=>0,memo"
+ },
+ {
+  "name": "P6 what the book once held is never let go",
+  "file": "engine/twins.mjs",
+  "find": "base - floor > 2 * whole + ROOM / 4",
+  "replace": "false"
+ },
+ {
+  "name": "P6 what stands beside the book is never let go while no cache is open",
+  "file": "engine/twins.mjs",
+  "find": "if (m === memo && top - base <= ROOM) {",
+  "replace": "if (m === memo) {"
+ },
+ {
+  "name": "P6 an instance whose memory ran out is asked again",
+  "file": "engine/twins.mjs",
+  "find": "{ over(); refuse(\"no memory left\"); }",
+  "replace": "refuse(\"no memory left\");"
+ },
+ {
+  "name": "P6 an instance is kept however large it has grown",
+  "file": "engine/twins.mjs",
+  "find": "X.salt_held() > MOST",
+  "replace": "X.salt_held() > 2 * MOST"
+ },
+ {
+  "name": "P6 the answers kept of a word are never let go",
+  "file": "engine/twins.mjs",
+  "find": "if (++many > 5000)",
+  "replace": "if (++many > 50000)"
+ },
+ {
+  "name": "P7 the page runs the compiled engine wherever the Workers ask it at all",
+  "file": "tools/engine-page.mjs",
+  "find": "|| [])[1], \"B\") === \"wasm\"",
+  "replace": "|| [])[1], \"B\") !== \"js\""
+ },
+ {
+  "name": "P7 the page follows group A",
+  "file": "tools/engine-page.mjs",
+  "find": "|| [])[1], \"B\") === \"wasm\"",
+  "replace": "|| [])[1], \"A\") === \"wasm\""
+ },
+ {
+  "name": "P7 the policy lets the page run any text as script",
+  "file": "tools/engine-page.mjs",
+  "find": "(on ? \" 'wasm-unsafe-eval'\" : \"\")",
+  "replace": "(on ? \" 'unsafe-eval'\" : \"\")"
+ },
+ {
+  "name": "P7 the word once in the policy is never taken out",
+  "file": "tools/engine-page.mjs",
+  "find": "(?: 'wasm-unsafe-eval')?/m",
+  "replace": "/m"
+ },
+ {
+  "name": "P7 --sync leaves the policy as it was",
+  "file": "tools/engine.mjs",
+  "find": " if (due !== headers) writeFileSync(HEADERS, due);",
+  "replace": ""
+ },
+ {
+  "name": "P7 --check does not read the policy",
+  "file": "tools/engine.mjs",
+  "find": "mode === \"--check\" && due !== headers",
+  "replace": "mode === \"--check\" && !headers"
+ },
+ {
+  "name": "P7 the blocks do not follow the switch",
+  "file": "tools/engine.mjs",
+  "find": "compiled = runs ? compiledBlocks(master) : {};",
+  "replace": "compiled = {};"
+ },
+ {
+  "name": "P7 the policy allows WebAssembly before the page carries any",
+  "file": "public/_headers",
+  "find": "script-src 'self' 'unsafe-inline';",
+  "replace": "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';"
+ },
+ {
+  "name": "P8 a browser that does not run the engine is not told so",
+  "file": "tools/engine-page.mjs",
+  "find": "try{desk.engine();}catch(e){",
+  "replace": "try{}catch(e){"
+ },
+ {
+  "name": "P8 only the module is tried, which WebKit lets by",
+  "file": "tools/engine-page.mjs",
+  "find": "try{desk.engine();}catch(e){",
+  "replace": "try{module=new WebAssembly.Module(unpack(BINARY,${bytes.length}));}catch(e){"
+ },
+ {
+  "name": "P9 a refusal loses its kind",
+  "file": "engine/twins.mjs",
+  "find": "return k ? new k[1](text.slice(1)) : new Error(text);",
+  "replace": "return new Error(k ? text.slice(1) : text);"
+ },
+ {
+  "name": "P9 what a function of the page's threw is told, not thrown again",
+  "file": "engine/twins.mjs",
+  "find": "if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
+  "replace": "if (text !== null) throw error(text);"
+ },
+ {
+  "name": "P9 nothing comes back as null",
+  "file": "engine/twins.mjs",
+  "find": "return lo === 0 ? undefined : lo === 1 ? null : lo === 3;",
+  "replace": "return lo < 2 ? null : lo === 3;"
+ },
+ {
+  "name": "P10 the policy is kept whichever book it is of",
+  "find": "renderMemo('pxPolicy|'+PROD+'|'+pxOver.cost",
+  "replace": "renderMemo('pxPolicy|'+pxOver.cost"
+ },
+ {
+  "name": "P10 a caller writes in the policy it is served",
+  "find": "function ladderMarkup(q){ return PRICING_ENGINE.ladderMarkup(q,pxPolicy()); }",
+  "replace": "function ladderMarkup(q){ const P=pxPolicy();P.floorTo=(+P.floorTo||0)+1;return PRICING_ENGINE.ladderMarkup(q,P); }"
+ }
+]

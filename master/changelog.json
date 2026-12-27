@@ -1,5 +1,27 @@
 [
  {
+  "v": "v1749",
+  "app": "v4.3.3",
+  "d": "27 Dec 2026",
+  "t": "A SETTLED LOAN READS REPAID ON A VENDOR'S PAGE",
+  "n": [
+   "<b>Two loans on a vendor's page said units were still left, and both were repaid in full.</b> They were settled before the book kept each repayment on a line of its own, so the page counted no repayment at all. A settled loan now reads Repaid, and no longer opens the Repayment form.",
+   "<b>No figure in the book moved.</b> The loans were already settled there, and stock never counted them as owed."
+  ]
+ },
+ {
+  "v": "v1748",
+  "app": "v4.3.2",
+  "d": "27 Dec 2026",
+  "t": "THE TWO ENGINES NOW SHARE ONE BOOK, AS THEY WILL WHEN THE RUST ANSWERS ALONE",
+  "n": [
+   "<b>The two engines now share one book.</b> Until this version each question was written out as text, sent across to the Rust and read back. Now every row stands on both sides and a question names it, which is how the Rust will work when it answers alone.",
+   "<b>Nothing changes on any screen.</b> The JavaScript still answers everything, and the Rust works out the same answer beside it on the server.",
+   "<b>The count of seven real orders starts again here,</b> because this is the road that goes live. Three orders booked this evening on the one before it showed no difference.",
+   "<b>The Desk's page is ready to run on the Rust.</b> It was compared with today's place by place, to the letter, and goes over with the rest once the seven orders are in."
+  ]
+ },
+ {
   "v": "v1747",
   "app": "v4.3.1",
   "d": "27 Dec 2026",

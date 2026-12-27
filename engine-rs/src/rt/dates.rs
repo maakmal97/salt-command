@@ -5,6 +5,7 @@ use super::*;
 use crate::jsdate;
 
 pub const DATE: u32 = 3;
+pub const HEAD: u32 = 16;
 #[repr(C)]
 struct D { kind: u32, pad: u32, time: f64 }
 

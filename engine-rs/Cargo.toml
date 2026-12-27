@@ -16,6 +16,8 @@ path = "src/lib.rs"
 pad = []
 # For finding a fault only (cargo build --features loud): one of the port's own says where it stands. Never shipped.
 loud = []
+# The Desk's page carries the engine itself, so its build answers for the three modules the page asks and no more (tools/wasm.mjs).
+page = []
 
 [profile.release]
 opt-level = "s"
@@ -24,3 +26,8 @@ codegen-units = 1
 panic = "abort"
 strip = true
 debug = false
+
+# Built for speed. Built small it is a third lighter and the page opens later: what it saves in the download it loses in every row it walks.
+[profile.page]
+inherits = "release"
+opt-level = 3

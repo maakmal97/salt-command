@@ -16,7 +16,7 @@ import RULES_MOD from "../engine/rules.mjs";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const round = (s) => JSON.stringify(s, (k, v) => typeof v === "number" ? Math.round(v * 1e8) / 1e8 : v);
 const FUNCS = ["posInputs", "replCost", "pxQuoteRate", "pxFreightRate", "pxLeakCharge", "pxReplRate", "pxShrinkRate", "priceLockState", "latestLot",
-  "meanLotQty", "delShare", "avgDelivery", "pxInputs", "pxPolicy", "fiveTiersNow", "ladderFor", "hiddenFor", "setPricesFor", "sizesFor", "shownSizes",
+  "meanLotQty", "delShare", "avgDelivery", "pxInputs", "fiveTiersNow", "ladderFor", "hiddenFor", "setPricesFor", "sizesFor", "shownSizes",
   "shSizes", "countedFor"];
 const ARROWS = ["openingFor", "pSales", "pPurch"];
 const GONE = ["pxWindowLots", "pxSampleUnits"];
@@ -71,6 +71,10 @@ export async function run({ ok }) {
     ok(defs.length === 1 && new RegExp("\\nfunction " + f + "\\([^)]*\\)\\{return SNAPSHOT_ENGINE\\.\\w+\\(snapCtx\\(\\)[^\\n{}]*\\);?\\}[^\\n]*\\n").test(outside),
       `S1c-ii: the master's ${f} is one definition and a one-line delegation`);
   }
+  /* asked as often as the cost stack, so held for the render as that is, by the book and the two overrides (R7, 27 Dec 2026) */
+  ok((outside.match(/\bfunction\s+pxPolicy\s*\(/g) || []).length === 1
+    && outside.includes("\nfunction pxPolicy(){return renderMemo('pxPolicy|'+PROD+'|'+pxOver.cost+'|'+pxOver.shrink,()=>SNAPSHOT_ENGINE.policy(snapCtx(),PROD));}\n"),
+    "S1c-ii: the master's pxPolicy is one definition, the engine's own policy, held for the render");
   for (const f of ARROWS) {
     ok((outside.match(new RegExp("\\bconst " + f + "=", "g")) || []).length === 1 && new RegExp("\\nconst " + f + "=p=>SNAPSHOT_ENGINE\\.\\w+\\(snapCtx\\(\\)[^\\n{}]*\\);\\n").test(outside),
       `S1c-ii: the master's ${f} is one definition and a one-line delegation`);

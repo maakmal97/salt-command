@@ -55,7 +55,7 @@ import POSITION_ENGINE from "../engine/position.mjs";   /* CONTACT_KINDS, the on
 import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
-import { engineFrom, comparing } from "../engine/wasm.mjs";
+import { engineFrom, comparing, holding } from "../engine/wasm.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
 import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
@@ -209,8 +209,9 @@ const fxCodes = (fx) => [...((fx && fx.roster) || []).filter((r) => r.register).
 /* ONE ENTRY BOOKED INTO `book` IN PLACE, by the engine's own plan and applyEntry. `forced` is the rids a first booking minted, in the order it minted them; with none the rids
    are minted on the book as it stands and returned. A refusal leaves the book as it was (the plan is pure); a throw mid-apply is the caller's to contain (a tap books on a clone, the view starts again with a copy an entry).
    With the Rust engine at `both` (engine/wasm.mjs) a first booking is always booked both ways and compared, and one replayed is not: it was when it was first booked, and a
-   view replays every open entry, each of which would carry the whole book across. */
-export const bookEntry = (book, item, ctx, forced) => comparing(Array.isArray(forced) ? "never" : "always", () => bookOne(book, item, ctx, forced), item && item.id);
+   view replays every open entry, each of which would carry the whole book across. At `wasm` the book is held for the length of it (`holding`): NOTHING IN bookOne WRITES INTO
+   THE BOOK BUT THE ENGINE'S OWN CALLS, and a line added there that does is thrown out by the suite. */
+export const bookEntry = (book, item, ctx, forced) => comparing(Array.isArray(forced) ? "never" : "always", () => holding([book, ctx.pricing, ctx.reward], () => bookOne(book, item, ctx, forced)), item && item.id);
 function bookOne(book, item, ctx, forced) {
   /* a replay forces the rids the first booking minted; if the base now holds one of them under another row (a stranger's row, minted by the fold), this entry cannot stand */
   if (Array.isArray(forced)) for (const rid of forced) if (["sales", "purchases", "loans"].some((c) => (book[c] || []).some((x) => x && x.rid === rid))) return { ok: false, why: "its rid " + rid + " is held by another row" };
@@ -733,14 +734,18 @@ export class Book {
   replay(evs, copies) {
     const { book: base, derived } = this.baseBook(), booked = [], stuck = [];
     let book = base;
-    for (const e of evs) {
-      const on = copies ? structuredClone(book) : book;
-      let r;
-      try { r = bookEntry(on, JSON.parse(e.item), lawCtx(derived, e.day), JSON.parse(e.rids)); } catch (err) { if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; }
-      if (r.ok) { book = on; booked.push(e.draft_id); } else stuck.push({ id: e.draft_id, why: r.why });
-    }
-    if (booked.length) sortBook(book);
-    return { book, derived, booked, stuck };
+    const all = () => {
+      for (const e of evs) {
+        const on = copies ? structuredClone(book) : book;
+        let r;
+        try { r = bookEntry(on, JSON.parse(e.item), lawCtx(derived, e.day), JSON.parse(e.rids)); } catch (err) { if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; }
+        if (r.ok) { book = on; booked.push(e.draft_id); } else stuck.push({ id: e.draft_id, why: r.why });
+      }
+      if (booked.length) sortBook(book);
+      return { book, derived, booked, stuck };
+    };
+    /* the one book is held for all of them: nothing here writes into it but the engine */
+    return copies ? all() : holding([base, derived.PRICING, derived.REWARD, derived.TERMS], all);
   }
 
   /* the view's `/read` text, or null with no open entry; memoised on the load's moment and the open entries' seqs */

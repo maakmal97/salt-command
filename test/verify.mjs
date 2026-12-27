@@ -25435,7 +25435,8 @@ await (async () => {
     verifier: await C7.makeVerifier(pwHave), wrap: await C7.wrapKey(pwHave, ckHave),
     wrapMaster: await C7.wrapKey(MASTER7, ckHave), env: await C7.encryptWith(ckHave, "{}") }), "utf8");
   writeFileSync(join(root7, "_secrets.json"), JSON.stringify({ key: KEY7 }), "utf8");
-  writeFileSync(join(root7, "_users.json"), JSON.stringify({ "CS6-BS": uHave, "CF5-WM": "27a4-gkgw" }), "utf8");
+  /* the supplier's username is written here too: one made at random sorts ahead of 27a4 once in some hundreds of runs, and the check on what sorts first then fails for nothing */
+  writeFileSync(join(root7, "_users.json"), JSON.stringify({ "CS6-BS": uHave, "CF5-WM": "27a4-gkgw", "SA5-BTR": "z4yj-7hdk" }), "utf8");
   writeFileSync(join(dir7, "_passwords.json"), JSON.stringify({ "CS6-BS": pwHave }), "utf8");
 
   const before7 = process.env.STMT_MASTER;
@@ -52269,6 +52270,18 @@ await (async () => {
 section("Rust R4: the fuzz drives every export under the switch on changed books at both, strict, and npm run test:both runs the suite that way");
 await (async () => {
   await (await import("./engine-wasm.mjs")).runR4({ ok });
+})();
+
+section("Rust R8: a booking and a replay hold their book: the compiled engine looks it over once, no other hand writes there meanwhile, and what the JavaScript answers in its place is seen");
+await (async () => {
+  /* its mutations: ./engine-hold.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-hold.mjs")).run({ ok });
+})();
+
+section("R7: the Desk's page on the compiled engine: drawn the same to the letter, no figure an old one, what it keeps bounded, one switch for the page and its policy, and a browser that will not run it told so");
+await (async () => {
+  /* its mutations: ./engine-page.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-page.mjs")).run({ ok });
 })();
 
 section("S2's counter: the book's state is one number, raised by every writer of the book and by a walk outside a render that reads otherwise, and left by walks that change nothing");

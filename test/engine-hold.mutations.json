@@ -1,0 +1,98 @@
+[
+ {
+  "name": "H1 a book held is let go of the engine's own writing",
+  "file": "engine/twins.mjs",
+  "find": "        at.get(x).vals = null;\n        edition++;\n        return [x, fill(blank(lo, hi), lo, hi)];",
+  "replace": "        at.get(x).vals = null;\n        edition++;\n        return [x, trusts ? parts(x) && x : fill(blank(lo, hi), lo, hi)];"
+ },
+ {
+  "name": "H2 what is held is looked at at every call all the same",
+  "file": "engine/twins.mjs",
+  "find": "      trusts = held;",
+  "replace": "      trusts = false;"
+ },
+ {
+  "name": "H2 a replay holds nothing",
+  "file": "src/book.js",
+  "find": "return copies ? all() : holding([base, derived.PRICING, derived.REWARD, derived.TERMS], all);",
+  "replace": "return all();"
+ },
+ {
+  "name": "H2 a booking holds nothing",
+  "file": "src/book.js",
+  "find": "() => holding([book, ctx.pricing, ctx.reward], () => bookOne(book, item, ctx, forced))",
+  "replace": "() => bookOne(book, item, ctx, forced)"
+ },
+ {
+  "name": "H2 what was held is trusted after its stretch",
+  "file": "engine/twins.mjs",
+  "find": "      try { return f(); } finally { trusts = wary = false; }",
+  "replace": "      return f();"
+ },
+ {
+  "name": "H3 the guard looks and says nothing",
+  "file": "engine/twins.mjs",
+  "find": "if (same(x, t)) return t; if (under) mine(x, t); return send(x, t);",
+  "replace": "if (same(x, t)) return t; return send(x, t);"
+ },
+ {
+  "name": "H3 what the guard finds is taken for what cannot cross, and the JavaScript answers",
+  "file": "engine/twins.mjs",
+  "find": "if (page !== null || e instanceof NotCarried || e instanceof Strayed) throw e;",
+  "replace": "if (page !== null || e instanceof NotCarried) throw e;"
+ },
+ {
+  "name": "H3 the guard knows only what was held at the start, not a row the engine has put there",
+  "file": "engine/twins.mjs",
+  "find": "      if (wary && t.gen === 0) under = true;",
+  "replace": "      under = wary && t.gen === 0;"
+ },
+ {
+  "name": "H3 the guard counts what an object holds and does not read it",
+  "file": "engine/twins.mjs",
+  "find": "      if (a.length !== b.length || !a.every((v, i) => Object.is(v, b[i]) ||",
+  "replace": "      if (a.length !== b.length || !a.every((v, i) => true || Object.is(v, b[i]) ||"
+ },
+ {
+  "name": "H3 a line of the booking's own writes into the book",
+  "file": "src/book.js",
+  "find": "  if (p.refused.length) return { ok: false, why: p.refused.map((x) => x.why).join(\"; \") };\n  const minted = []",
+  "replace": "  if (p.refused.length) return { ok: false, why: p.refused.map((x) => x.why).join(\"; \") };\n  book.sales[0].tapped = 1;\n  const minted = []"
+ },
+ {
+  "name": "H4 what is held is trusted after the JavaScript has answered",
+  "file": "engine/wasm.mjs",
+  "find": "tally(name + \" answered by the JavaScript\"); whole.loose(); return e.given",
+  "replace": "tally(name + \" answered by the JavaScript\"); return e.given"
+ },
+ {
+  "name": "H5 a book is held while group A writes into it as JavaScript",
+  "file": "engine/wasm.mjs",
+  "find": "  if (inside || modeOf(\"A\") !== \"wasm\" || modeOf(\"B\")",
+  "replace": "  if (inside || modeOf(\"B\")"
+ },
+ {
+  "name": "H5 a book is held while group B is compared",
+  "file": "engine/wasm.mjs",
+  "find": " || modeOf(\"B\") !== \"wasm\" || modeOf(\"C\") !== \"wasm\") return f();",
+  "replace": " || modeOf(\"C\") !== \"wasm\") return f();"
+ },
+ {
+  "name": "H5 a book is held while group C writes into it as JavaScript",
+  "file": "engine/wasm.mjs",
+  "find": " || modeOf(\"B\") !== \"wasm\" || modeOf(\"C\") !== \"wasm\") return f();",
+  "replace": " || modeOf(\"B\") !== \"wasm\") return f();"
+ },
+ {
+  "name": "H6 a book that cannot cross stops the stretch",
+  "file": "engine/twins.mjs",
+  "find": "catch (e) { if (!(e instanceof NotCarried)) throw e; held = false; } finally",
+  "replace": "finally"
+ },
+ {
+  "name": "H6 a stretch of a book that cannot cross runs as if inside a question",
+  "file": "engine/twins.mjs",
+  "find": "throw e; held = false; } finally { booking = false; deep--; }\n      trusts = held;",
+  "replace": "throw e; held = false; } finally { booking = false; if (held) deep--; }\n      trusts = held;"
+ }
+]

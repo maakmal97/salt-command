@@ -2,8 +2,8 @@
  {
   "name": "W1 the switch unset reads both",
   "file": "engine/wasm.mjs",
-  "find": "env().SALT_ENGINE) || \"js\").trim()",
-  "replace": "env().SALT_ENGINE) || \"both\").trim()"
+  "find": "const raw = String(setting || \"js\").trim();",
+  "replace": "const raw = String(setting || \"both\").trim();"
  },
  {
   "name": "W1 the js position makes the compiled engine anyway",
@@ -38,7 +38,7 @@
  {
   "name": "W3 both never compares",
   "file": "engine/wasm.mjs",
-  "find": ": compared(name, body, this, args, law);",
+  "find": ": compared(name, export_, body, this, args, law);",
   "replace": ": body.apply(this, args);"
  },
  {
@@ -50,26 +50,26 @@
  {
   "name": "W3 what the JavaScript alone changed is not looked for",
   "file": "engine/wasm.mjs",
-  "find": "for (let i = 1; i < was.length; i++) if (!seen.has(i)) {",
-  "replace": "for (let i = 1; i < 0; i++) if (!seen.has(i)) {"
+  "find": "if (all) for (let i = 1; i < lent.met; i++) {",
+  "replace": "if (all) for (let i = 1; i < 0; i++) {"
  },
  {
   "name": "W3 what the Rust alone changed is not looked at",
   "file": "engine/wasm.mjs",
-  "find": "if (js2 !== r && JSON.stringify(JSON.parse(js2)) !== r) return",
-  "replace": "if (js2 === null) return"
+  "find": "for (const [x, now] of out.left) {",
+  "replace": "for (const [x, now] of []) {"
  },
  {
   "name": "W3 the comparison sorts keys",
   "file": "engine/wasm.mjs",
-  "find": "  const met = out.startsWith(js, 2)",
-  "replace": "  { const o = (t) => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === \"object\" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)); if (js[0] === \"{\" && o(\"[\" + js + \"]\") === o(out.slice(1))) return null; }\n  const met = out.startsWith(js, 2)"
+  "find": "for (const k of Object.keys(x)) { s += (any",
+  "replace": "for (const k of Object.keys(x).sort()) { s += (any"
  },
  {
   "name": "W3 what cannot cross is thrown at the caller",
   "file": "engine/wasm.mjs",
-  "find": "  } catch (e) { lost(e); return body.apply(self, args); }\n  if (deep.call)",
-  "replace": "  } catch (e) { lost(e); throw e; }\n  if (deep.call)"
+  "find": "if (road) road.end(); lost(e); return body.apply(self, args); }",
+  "replace": "if (road) road.end(); lost(e); throw e; }"
  },
  {
   "name": "W3 a call the compiled engine cannot run is a difference",
@@ -116,8 +116,8 @@
  {
   "name": "W6 the suite spends the live shadow's allowance",
   "file": "engine/wasm.mjs",
-  "find": "    if (!strict()) left -= CALL + text.length;\n",
-  "replace": "    left -= CALL + text.length;\n"
+  "find": "    if (!strict()) left -= CALL + LOOK * lent.met",
+  "replace": "    left -= CALL + LOOK * lent.met"
  },
  {
   "name": "W6 a difference does not say its entry",
