@@ -20,7 +20,7 @@
  * No backslash and no backtick anywhere in this file: the statements site ships it inside its own script. */
 const LINK_ENGINE=(function(){
 function client(){
-  var COST=24, WHOLE=1000, SHOWN=24, DOTS=String.fromCharCode(8230);
+  var COST=24, WHOLE=1000, SHOWN=24, REL=['noopener','noreferrer'].join(' '), DOTS=String.fromCharCode(8230);
   /* every space the book folds to one, and the marks that turn or hide words */
   function gap(c){ return c<=32||c===160||c===5760||(c>=8192&&c<=8207)||c===8232||c===8233||c===8239||c===8287||c===12288||c===65279||(c>=8234&&c<=8238)||(c>=8294&&c<=8297); }
   /* the last whole character at or before n: never half of a pair */
@@ -95,7 +95,7 @@ function client(){
   function draw(t,text,word){
     var D=t.ownerDocument, map=null, any=false;
     function put(n,cls,s){ var e=D.createElement('span'); if(cls) e.className=cls; e.textContent=s; n.appendChild(e); }
-    function link(cls,href){ var a=D.createElement('a'); a.className=cls; a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
+    function link(cls,href){ var a=D.createElement('a'); a.className=cls; a.href=href; a.target='_blank'; a.rel=REL; return a; }
     parts(text).forEach(function(p){
       if(!p.href){ t.appendChild(D.createTextNode(p.text)); return; }
       var a=link('amb-msg__url',p.href), c=card(p.href); a.title=p.href; put(a,'',p.say); t.appendChild(a); any=true;
@@ -148,7 +148,7 @@ function client(){
     if(h==='maps.apple.com'||h==='maps.apple') return {site:'Apple Maps', place:q('name')||q('q')||q('address')};
     return null;
   }
-  return {parts:parts, has:has, plain:plain, clip:clip, fits:fits, size:size, card:card, draw:draw, hold:hold, WHOLE:WHOLE};
+  return {parts:parts, has:has, plain:plain, clip:clip, fits:fits, size:size, card:card, draw:draw, hold:hold, WHOLE:WHOLE, REL:REL};
 }
 var made=client();
 return {client:client, parts:made.parts, has:made.has, plain:made.plain, clip:made.clip, fits:made.fits, size:made.size, card:made.card, WHOLE:made.WHOLE};

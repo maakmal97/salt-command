@@ -3806,7 +3806,7 @@ const CLIENT_JS = `
     if(!href) return null;
     var th=el('span','amb-thumb amb-thumb--sm'); th.setAttribute('aria-hidden','true'); th.appendChild(ambIcon('pin'));
     var a=hRow({tag:'a', attrs:{href:href, id:'spMap'}, thumb:th, title:c&&c.place||label||tw('msg.place'), sub:c?tw('sp.openIn',{map:c.site}):tw('sp.openMap')});
-    if(href.slice(0,6)==='https:'){ a.target='_blank'; a.rel='noopener noreferrer'; }
+    if(href.slice(0,6)==='https:'){ a.target='_blank'; a.rel=LINKS.REL; }
     var mk=ambIcon('chevron'); mk.classList.add('amb-row__more'); a.appendChild(mk);
     var w=el('div','amb-list'); w.appendChild(a); return w;
   }

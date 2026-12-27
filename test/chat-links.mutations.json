@@ -20,7 +20,7 @@
  {"name": "A6 the banner says the whole address", "file": "src/orders.js", "find": "LINKS.clip(LINKS.plain(m.text.trim()), LINE_MAX)", "replace": "m.text.trim().slice(0, LINE_MAX)"},
  {"name": "B7 the link is said whole", "file": "stmt/links.js", "find": "a.title=p.href; put(a,'',p.say);", "replace": "a.title=p.href; put(a,'',p.text);"},
  {"name": "B7 the link opens in the app's own tab", "file": "stmt/links.js", "find": "a.href=href; a.target='_blank';", "replace": "a.href=href;"},
- {"name": "B7 the site opened is told where from", "file": "stmt/links.js", "find": "a.rel='noopener noreferrer'; return a;", "replace": "a.rel='noopener'; return a;"},
+ {"name": "B7 the site opened is told where from", "file": "stmt/links.js", "find": "a.rel=REL; return a;", "replace": "a.rel='noopener'; return a;"},
  {"name": "B7 no button opens the acts", "file": "stmt/owner.js", "find": "      if(url){ op.setAttribute('aria-label'", "replace": "      if(false){ op.setAttribute('aria-label'"},
  {"name": "B7 the opener has no name", "file": "stmt/owner.js", "find": "op.setAttribute('aria-label','What this message can do'); ", "replace": ""},
  {"name": "B7 the words stay a button", "file": "stmt/owner.js", "find": "url=!vo&&!line.pic&&!line.pics&&LINKS.has(line.text), t=", "replace": "url=false, t="},
