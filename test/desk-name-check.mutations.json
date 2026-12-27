@@ -232,19 +232,19 @@
   {
     "name": "N6 the service worker keeps a read of /desk",
     "file": "public/sw.js",
-    "find": "if (req.mode !== \"navigate\" && /^\\/desk(\\.html)?$/.test(url.pathname)) return;",
-    "replace": ""
+    "find": "assets\\/[\\w.-]+)$/;",
+    "replace": "assets\\/[\\w.-]+|desk)$/;"
   },
   {
     "name": "N6 opening /desk loses its offline shell",
     "file": "public/sw.js",
-    "find": "if (req.mode !== \"navigate\" && /^\\/desk(\\.html)?$/.test(url.pathname)) return;",
-    "replace": "if (/^\\/desk(\\.html)?$/.test(url.pathname)) return;"
+    "find": "  if (req.mode === \"navigate\") {",
+    "replace": "  if (req.mode === \"navigate\" && url.pathname !== \"/desk\") {"
   },
   {
     "name": "N6 a read of /desk.html is kept",
     "file": "public/sw.js",
-    "find": "if (req.mode !== \"navigate\" && /^\\/desk(\\.html)?$/.test(url.pathname)) return;",
-    "replace": "if (req.mode !== \"navigate\" && /^\\/desk$/.test(url.pathname)) return;"
+    "find": "assets\\/[\\w.-]+)$/;",
+    "replace": "assets\\/[\\w.-]+|desk\\.html)$/;"
   }
 ]

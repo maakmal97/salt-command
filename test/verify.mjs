@@ -1548,21 +1548,19 @@ await (async () => {
 
   /* the service worker must never cache it */
   const sw = readFileSync(join(REPO, "public", "sw.js"), "utf8");
-  const apiLine = (sw.match(/const API = (\/.*\/);/) || [])[1];
-  ok(!!apiLine, "sw.js has an API pattern");
-  if (apiLine) {
-    const rx = new RegExp(apiLine.slice(1, apiLine.lastIndexOf("/")));
-    ok(rx.test("/rev"), "sw.js never caches /rev");
-    ok(rx.test("/rev.json"), "sw.js never caches /rev.json");
-    /* THESE TWO LIVED IN THE APP'S SECTION AND ARE NOT ABOUT THE APP. A cached draft
+  {
+    /* THESE LIVED IN THE APP'S SECTION AND ARE NOT ABOUT THE APP. A cached draft
        list shows a row that has already been approved, and tapping it again is refused as a
        409 with no way to know why; worse, an approved row keeps asking to be approved while
        the one actually waiting stays invisible. The desk's Approve part reads the same
        endpoints through the same service worker, so the rule outlived the surface that
-       happened to test it. */
-    ok(rx.test("/drafts"), "sw.js never caches /drafts");
-    ok(rx.test("/drafts/abc/approve"), "sw.js never caches a decision");
-    ok(rx.test("/bulletin") && rx.test("/bulletin/"), "sw.js never caches /bulletin");
+       happened to test it. The worker is run as it ships (test/desk-live-reads.mjs), each road asked twice. */
+    const { keeps } = await import("./desk-live-reads.mjs");
+    ok(!(await keeps("/rev")), "sw.js never caches /rev");
+    ok(!(await keeps("/rev.json")), "sw.js never caches /rev.json");
+    ok(!(await keeps("/drafts")), "sw.js never caches /drafts");
+    ok(!(await keeps("/drafts/abc/approve")), "sw.js never caches a decision");
+    ok(!(await keeps("/bulletin")) && !(await keeps("/bulletin/")), "sw.js never caches /bulletin");
   }
 
   /* THE HANDLER ITSELF, not only its pattern. public/sw.js run as it ships, with caches stubbed:
@@ -12019,9 +12017,9 @@ await (async () => {
     /* a count due woke him every day and sat on every banner,
        so neither the morning cron nor /push/summary reads COUNT_ON any more. */
     ok(!/COUNT_ON|klDay|countDue/.test(wsrc), "the Worker raises no count notification: nothing in it reads COUNT_ON or a count due");
-    const swA = readFileSync(join(REPO, "public", "sw.js"), "utf8"); const apiA = (swA.match(/const API = (\/.*\/);/) || [])[1];
-    const rxA = new RegExp(apiA.slice(1, apiA.lastIndexOf("/")));
-    ok(["/orders", "/orders/u/abc", "/stmt-users", "/draft-now"].every((p) => rxA.test(p)) && +((/salt-shell-v(\d+)/.exec(swA) || [])[1] || 0) >= 5, "the service worker never caches /orders, /stmt-users or /draft-now, and the shell cache name moved");
+    const swA = readFileSync(join(REPO, "public", "sw.js"), "utf8"); const { keeps: keepsA } = await import("./desk-live-reads.mjs"), keptA = [];
+    for (const p of ["/orders", "/orders/u/abc", "/stmt-users", "/draft-now"]) if (await keepsA(p)) keptA.push(p);
+    ok(keptA.length === 0 && +((/salt-shell-v(\d+)/.exec(swA) || [])[1] || 0) >= 5, "the service worker never caches /orders, /stmt-users or /draft-now, and the shell cache name moved");
     const dsrc = readFileSync(join(REPO, "src", "drafter.js"), "utf8");
     ok(/id LIKE 'fold:%'/.test(dsrc) && /seen_at<\?1/.test(dsrc), "a fold's own failure notice on the phone retires once a later draft has been committed");
   }
@@ -52234,6 +52232,12 @@ section("The live desk is looked through for names on his phone, once Show names
 await (async () => {
   /* its mutations: ./desk-name-check.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-name-check.mjs")).run({ ok });
+})();
+
+section("The Desk's service worker keeps its own files alone, and every road of the Worker is read live");
+await (async () => {
+  /* its mutations: ./desk-live-reads.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./desk-live-reads.mjs")).run({ ok });
 })();
 
 section("A script shipped inside a template literal carries no lone backslash, which the literal would eat");
