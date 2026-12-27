@@ -85,8 +85,9 @@ measurement of the desk.
   `public/desk.html` and `public/rev.json`: `git checkout -- public/desk.html public/rev.json`,
   then pop. A worktree is better.
 - **When Actions is refused** (billing: the run ends in seconds with no steps; `gh run view <id>`
-  shows the annotation), Workers Builds still ships the desk, but nothing re-seeds D1, marks rows,
-  publishes or runs the suite. By hand from a checkout at the pushed tip: `node tools/ledger.mjs &&
+  shows the annotation), nothing ships the desk since Workers Builds was disconnected (27 Dec 2026), and
+  nothing re-seeds D1, marks rows, publishes or runs the suite. By hand from a checkout at the pushed
+  tip: `node tools/gate.mjs && npx wrangler deploy`; `node tools/ledger.mjs &&
   node tools/d1.mjs --seed`; `STMT_KEY=<the key in statements/_secrets.json, read into the
   environment and never printed> node tools/stmt-publish.mjs --no-retire`; a `stmt/` change also
   needs `npx wrangler deploy -c wrangler.stmt.jsonc`. Once it clears: `drafts.mjs --approved`, then

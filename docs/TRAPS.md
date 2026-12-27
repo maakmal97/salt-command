@@ -72,7 +72,7 @@ One line each: the job or symptom, what works, what fails, the date. `grep -n -i
 
 ## Actions and CI
 
-- A new Durable Object migration tag races its two deployers (Workers Builds applied `book-v1` a second before the Actions `chain` Deploy, which failed with "Actor migration tag precondition failed, got tag '' when expected tag is 'book-v1'" while the Worker was live on the new build): `gh run rerun <id> --failed` and the second Deploy finds the tag applied (18 Oct 2026, #193).
+- A new Durable Object migration tag raced its two deployers, while Workers Builds was still connected (it applied `book-v1` a second before the Actions `chain` Deploy, which failed with "Actor migration tag precondition failed, got tag '' when expected tag is 'book-v1'" while the Worker was live on the new build): `gh run rerun <id> --failed` and the second Deploy finds the tag applied (18 Oct 2026, #193).
 - Cloud commit's "Deploy the statements site" can fail on a Cloudflare API `504 Gateway Timeout` ("Received a malformed response from the API", an HTML page), transient on any call: every chain step is safe to repeat, so `gh run rerun <id> --failed` spaced about ten minutes apart, checking cloudflarestatus.com's `api/v2/summary.json` between (12 Oct 2026).
 
 

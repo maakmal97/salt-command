@@ -74,15 +74,15 @@ sign-ins, chats and orders are private, and no write is harmless.
    git. After committing, verify `git rev-list --count origin/master..HEAD` and that no lock file remains (`node tools/update.mjs` does both). To clean up:
    `Get-ChildItem .git -Recurse -Include *.lock,tmp_obj_* -Force | Remove-Item -Force`.
 
-8. **Three deployers, and only the Actions job does the whole job.** In full: `docs/DESK.md`, "The three deployers in full".
+8. **Two deployers, and only the Actions job does the whole job.** In full: `docs/DESK.md`, "The deployers in full".
    - **`cloud-commit.yml`** gates, deploys the Desk, proves the phone serves the build, marks the folded rows committed, re-seeds the D1 mirror, publishes
      the statements and deploys the Counter. It runs only on a push touching `public/rev.json` or the statements paths, or on a dispatch. The deploy never
      waits for the suite, and the statements publish stands down when none of its inputs has moved (`levelCheck`).
    - **Every desk deploy deploys the Counter.** A change to the master, `src/*.js`, a `stmt/` file the order book imports, `engine/*.mjs`,
      `engine-rs/pkg/salt_engine.wasm` or `stmt/place.js` moves `rev.json`'s id, so it carries the rebuilt `public/`, or the gate refuses it.
-   - **Cloudflare Workers Builds deploys the tip of master and stops**: it never folds, marks or writes D1 or KV, and its failure is SILENT. Read its config
-     back through the Cloudflare API, never the dashboard.
-   - **`tools/update.mjs`** is the laptop half and publishes no statements. Never point anything at `salt_sync.ps1`: a fourth deployer.
+   - **Cloudflare Workers Builds is disconnected** (his word of 27 Dec 2026) and stays so. A push that moves neither `rev.json`'s id nor a statements path
+     (`wrangler.jsonc` or `public/_headers` alone) deploys nothing, and a dispatch alone does not ship it: it rides the next version.
+   - **`tools/update.mjs`** is the laptop half and publishes no statements. Never point anything at `salt_sync.ps1`: a third deployer.
    - **A change to `cloud-commit.yml` never tests itself**: dispatch a run by hand and read the step list, since a skipped step is green too. After any push
      read the run's annotation: a billing refusal looks like an ordinary red run.
 
