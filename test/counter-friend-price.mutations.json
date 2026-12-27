@@ -32,7 +32,7 @@
  {
   "name": "the sheet names the decision in words",
   "file": "stmt/page.js",
-  "find": "    B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));\n  }\n  /* the sheet opened from the basket",
+  "find": "    if(!(actMsg&&actMsg.direct)) B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));\n  }\n  /* the sheet opened from the basket",
   "replace": "    B.appendChild(el('p','amb-field__hint',ff0()?'At the Median Price':tw('sh.unitsOn')));\n  }\n  function ff0(){ return ffNow(); }\n  /* the sheet opened from the basket"
  },
  {

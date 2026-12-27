@@ -1094,8 +1094,8 @@
   {
     "name": "C16 no Edit",
     "file": "stmt/owner.js",
-    "find": ".concat(fresh?[['edit','Edit','chat.line-edit']]:[])",
-    "replace": ".concat([])"
+    "find": ",fresh?[['edit','Edit','chat.line-edit']]:[])",
+    "replace": ",[])"
   },
   {
     "name": "C16 no Delete",

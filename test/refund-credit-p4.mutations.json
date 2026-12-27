@@ -38,8 +38,8 @@
   {
     "name": "the check says no credit",
     "file": "stmt/page.js",
-    "find": "    if(cco.any){ checkRow(tw('sh.credit')",
-    "replace": "    if(false){ checkRow(tw('sh.credit')"
+    "find": "    if(cco.any){ checkRow(tw(act?'sh.actCredit':'sh.credit')",
+    "replace": "    if(false){ checkRow(tw(act?'sh.actCredit':'sh.credit')"
   },
   {
     "name": "an unsealed order's credit is not taken off",

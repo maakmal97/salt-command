@@ -1299,6 +1299,7 @@ const CLIENT_JS = `
      actWant before it opens their account by the master; Prices, the basket, Home's starts, Order again and the order sheet then work as
      theirs do, Place going through his own route (stmt/owner.js actPlace), and their hold does not stop him. Everything else stays read
      only: no Pay, claim, Cancel, thread, device or passkey. ro() is the read-only test the ordering guards read. */
+  var actMsg=null;   /* the customer's message he is making into an order (stmt/owner.js msgOpen): whose, its words, its moment, the order it was said on and where the chat stood */
   var act=false, actWant=false, actBuyers=null;   /* plan version 4: their customers' codes, read once on his first A friend */
   function ro(){ return view&&!act; }
   var roster=document.getElementById('roster'), rq=document.getElementById('rq'),
@@ -3120,7 +3121,7 @@ const CLIENT_JS = `
     var L=hList(qs.map(function(x){ return hRow({tag:'div', thumb:markThumb(x.p.product,'md'), title:bookTitle(x.p.product,x.q,x.p.unit), amount:x.over?'':rm(x.total)}); }));
     L.setAttribute('data-sheet-lines','');
     B.appendChild(L);
-    B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));
+    if(!(actMsg&&actMsg.direct)) B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));
   }
   /* the sheet opened from the basket writes what changes in it back, so the two never differ; a tally that no longer adds up is dropped */
   function bsFromPick(){
@@ -3377,10 +3378,11 @@ const CLIENT_JS = `
   function sheetClose(){
     if(!osh) return;
     dropPlaced(false);
-    var s=osh; osh=null; draft.step=''; draft.check=null; draft.amend=''; draft.pool=''; draft.src='';
+    var s=osh, sent=draft.step==='sent'; osh=null; draft.step=''; draft.check=null; draft.amend=''; draft.pool=''; draft.src='';
     draft.forFriend=null;   /* who it was for is asked afresh by the next sheet, never carried past this one */
     s.wrap.parentNode.removeChild(s.wrap);
     behind();
+    if(actMsg&&(actMsg.direct||sent)){ lockEl.click(); return; }   /* a message's order ends where it began, in the chat (stmt/owner.js); one still choosing its units stays on Shop */
     bkDrop('o');
     wayDraw(); bsPatch();
     /* the basket's Continue is drawn again by bsPatch: focus goes back to the one standing now */
@@ -3930,8 +3932,9 @@ const CLIENT_JS = `
     return tw(draft.placeWas&&String(draft.place||'').trim()===draft.placeWas?'sh.whereSame':'sh.where');
   }
   function drawForm(){
-    sheetHead(tw(draft.pool?'hp.h':draft.amend?'ord.amend':'sh.new'));
+    sheetHead(tw(draft.pool?'hp.h':draft.amend?'ord.amend':actMsg?'sh.msgH':'sh.new'));
     var ff=ffNow(), S=soldFor(ff), B=osh.body;
+    if(actMsg) msgHead(B);
     if(draft.amend){ var original=oFind(draft.amend); S=S.filter(function(p){ return original&&p.product===original.product; }); }
     /* a list that came back with nothing priced (a 409, then Change) leaves nothing to pick: the Order tab's own line */
     if(!S.length){ B.appendChild(el('p','lead',noOrderLine())); return; }
@@ -3942,7 +3945,7 @@ const CLIENT_JS = `
     if(draft.amend&&S.length===1&&!picked()) draft.pick[S[0].product]=String(S[0].sizes[0].q);
     /* AN ASSOCIATE IS ASKED WHO IT IS FOR, FIRST (a last field is easy to pass). Nothing is
      chosen for them: Review waits for the answer, and every order asks again. Nobody else is asked. */
-    if(assoc) B.appendChild(oChoice(tw('sh.whoFor'),[['me',tw('sh.me')],['friend',tw('sh.friend')]],draft.forFriend==null?'':(draft.forFriend?'friend':'me'),'for',
+    if(assoc) B.appendChild(oChoice(tw('sh.whoFor'),[['me',tw(act?'sh.actMe':'sh.me')],['friend',tw('sh.friend')]],draft.forFriend==null?'':(draft.forFriend?'friend':'me'),'for',
       function(v){ draft.forFriend=(v==='friend'); sheetDraw(); },draft.forFriend==null));
     /* plan version 4, part 3e: ON ORDER AS THEM, WHICH OF THEIR CUSTOMERS, by code off the Desk's roster (Record's own list, stmt/owner.js actParties),
        or Not named; never on their own page, which knows no code */
@@ -3961,7 +3964,7 @@ const CLIENT_JS = `
     /* V4b: EVERY PRODUCT ON THEIR LIST, EACH WITH ITS SIZES, a size of each they want. A
        product is its mark in the legend (named by its shape); a chosen size tapped again comes off the sheet */
     var U=oUsual();
-    if(!draft.amend) sheetLines(B);
+    if(!draft.amend){ sheetLines(B); if(actMsg&&actMsg.direct){ var mu=el('button','amb-pill amb-pill--quiet amb-pill--block',tw('sh.msgUnits')); mu.type='button'; mu.id='oMsgUnits'; mu.setAttribute('data-k','msgunits'); mu.addEventListener('click',msgShop); B.appendChild(mu); } }
     else S.forEach(function(P,i){
       var fs=el('fieldset','amb-options'), lg=el('legend','amb-field__label'), cur=draft.pick[P.product];
       lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(shapeName(P.product,'pmark__name'));
@@ -3984,7 +3987,7 @@ const CLIENT_JS = `
     });
     /* V5b2: the sheet picked so far, one verdict, said once under the sizes */
     var qsNow=quotes(); if(advanceLikely(qsNow.map(function(x){ return x.total; }))){ B.appendChild(pNote(tw('sh.prepay',{c:rm(ceilingRM())}),'advLikely')); }
-    B.appendChild(oChoice(tw('sh.reach'),[['collect',tw('sh.collect')],['deliver',tw('sh.deliver')]],draft.mode,'mode',
+    B.appendChild(oChoice(tw(act?'sh.actHow':'sh.reach'),[['collect',tw(act?'sh.actToMe':'sh.collect')],['deliver',tw(act?'sh.actToThem':'sh.deliver')]],draft.mode,'mode',
       function(v){ draft.mode=v; sheetDraw(); },!draft.mode));
     /* plan version 3: HANDED OVER AND PAID NOW, his alone on Order as them, for a collected order: a settings row with its switch, as This device's */
     if(act&&draft.mode==='collect'&&!draft.amend&&!draft.pool){
@@ -4032,12 +4035,12 @@ const CLIENT_JS = `
         &&Date.parse(winDay(own.slot)+'T00:00:00Z')+(+own.slot.slice(11,13)-4)*3600000>Date.now()) WO.unshift(own);
       if(draft.slot&&!WO.some(function(n){ return n.slot===draft.slot; })) draft.slot='';
       WO.forEach(function(n){ var w=+n.slot.slice(11,13); opts.push([n.slot,tw('sh.winAt',{d:ymdDay(winDay(n.slot)), a:winHm(w), b:winHm(w+4)})]); });
-      B.appendChild(oChoice(tw('sh.when'),opts,draft.slot||'','win',function(v){ draft.slot=v; sheetDraw(); }));
+      B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),opts,draft.slot||'','win',function(v){ draft.slot=v; sheetDraw(); }));
       var cho=WO.filter(function(n){ return n.slot===draft.slot; })[0];
       B.appendChild(el('p','amb-field__hint',cho?tw('sh.winSpan',{a:winPart(cho.span,0), b:winPart(cho.span,1), d:ymdDay(winDay(cho.slot))}):tw('sh.winHint')));
     } else
     /* when they want it, as soon as it can come unless they pick a day */
-    B.appendChild(oChoice(tw('sh.when'),[['soon',tw('sh.soon')],['day',tw('sh.onDay')]],draft.when==='day'?'day':'soon','when',
+    B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['day',tw('sh.onDay')]],draft.when==='day'?'day':'soon','when',
       function(v){ draft.when=v; sheetDraw(); }));
     if(draft.mode!=='deliver'&&draft.when==='day'){
       var di=el('input','amb-input'); di.id='oWant'; di.type='date'; di.min=klPlus(1); di.max=klPlus(WANT_DAYS); di.value=draft.wantBy||'';
@@ -4225,7 +4228,8 @@ const CLIENT_JS = `
     var c=draft.check, B=osh.body, one=c.lines.length===1, a=c.lines[0];
     /* V5b2: one forecast for the sheet, every line still on the list counted at its goods */
     var lk=advanceLikely(c.lines.filter(function(l){ return !l.gone; }).map(function(l){ return l.total; }));
-    sheetHead(tw(c.pool?'hp.h':c.amend?'ord.amendReview':'sh.check'),c.pool&&!assoc?sheetDismiss:toForm);
+    sheetHead(tw(c.pool?'hp.h':c.amend?'ord.amendReview':actMsg?'sh.msgH':'sh.check'),c.pool&&!assoc?sheetDismiss:toForm);
+    if(actMsg) msgHead(B);
     if(c.amend) B.appendChild(pNote(tw('ord.amendAsk')));
     if(c.pool) B.appendChild(pNote(tw('hp.ask',{q:unitsOf(a.q,a.unit)})));
     if(c.amend&&(hoursError||counterHours&&!counterHours.open))
@@ -4234,7 +4238,7 @@ const CLIENT_JS = `
      placed says so, a price in advance says so, and a basket's line can come off */
     var rmOk=!one&&draft.src==='basket'&&!c.amend&&!c.pool&&!draft.busy&&!c.lines.some(function(l){ return l.placed; });
     var LR=hUl(c.lines.map(function(l){
-      var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookTitle(l.product,l.q,l.unit), sub:one?'':l.placed?tw('sh.lineSent'):lk?tw('sh.inAdvance'):'', amount:one?'':rm(l.total)});
+      var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookTitle(l.product,l.q,l.unit), sub:one?(actMsg&&msgIs(l)?tw('sh.msgRead'):''):l.placed?tw('sh.lineSent'):lk?tw('sh.inAdvance'):'', amount:one?'':rm(l.total)});
       if(rmOk){ var tr=r.querySelector('.amb-row__trail')||r.appendChild(el('span','amb-row__trail'));
         var rb=el('button','amb-pill amb-pill--quiet amb-pill--sm bkrm',tw('bk.remove')); rb.type='button'; rb.setAttribute('data-k','rm:'+c.lines.indexOf(l));
         rb.appendChild(el('span','amb-vh',' '+pshape(l.product)+' '+unitsOf(l.q,l.unit)));
@@ -4250,15 +4254,15 @@ const CLIENT_JS = `
       if(typeof v==='string') val.textContent=v; else val.appendChild(v);
       if(flag) val.appendChild(el('span','ofl',flag));
       r.appendChild(val); li.appendChild(r); SL.appendChild(li); }
-    if(assoc) checkRow(tw('sh.for'),tw(c.forFriend?'sh.friend':'sh.me'));
+    if(assoc) checkRow(tw('sh.for'),tw(c.forFriend?'sh.friend':act?'sh.actMe':'sh.me'));
     if(c.buyer) checkRow(tw('sh.buyer'),c.buyer);   /* plan version 4: his alone */
     if(c.on) checkRow(tw('sh.actOn'),ymdDay(c.on));
     if(one) checkRow(tw('sh.price'),a.over?tw('sh.askOnly'):rm(a.total),a.over?'':tw('sh.perUnit',{rm:rm(a.rate)}));
     else checkRow(tw('sh.total'),rm(sheetSum(c)));
     /* the goods, then their credit, then what they pay, never under 0; a delivery set at confirmation comes off it too */
     var cco=c.pool?{any:false}:creditOff(sheetSum(c));
-    if(cco.any){ checkRow(tw('sh.credit'),'- '+rm(cco.c)); checkRow(tw('sh.youPay'),rm(cco.pay),c.mode==='deliver'?tw('sh.youPayDeliv'):''); }
-    checkRow(tw('sh.how'),c.mode==='deliver'?tw('sh.deliveredTo',{p:c.place}):tw('sh.youCollect'));
+    if(cco.any){ checkRow(tw(act?'sh.actCredit':'sh.credit'),'- '+rm(cco.c)); checkRow(tw(act?'sh.actPays':'sh.youPay'),rm(cco.pay),c.mode==='deliver'?tw('sh.youPayDeliv'):''); }
+    checkRow(tw(act?'sh.actHow':'sh.how'),c.mode==='deliver'?tw('sh.deliveredTo',{p:c.place}):tw(!act?'sh.youCollect':actMsg&&actMsg.way==='last'?'sh.msgLast':'sh.actCollect'));
     if(c.mode==='deliver'&&(c.pin||c.pinKept)) checkRow(tw(c.pin&&c.pin.src==='addr'?'sp.addrRow':c.pin&&c.pin.src==='unit'?'od.sealed':'sh.pinRow'),tw('sh.pinShared'));
     if(c.mode==='deliver') checkRow(tw('sh.delivery'),tw('sh.setOnConfirm'));
     if(!c.pool&&c.mode==='deliver') checkRow(tw('sh.winRow'),c.slot&&c.span?tw('sh.winCheck',{d:ymdDay(winDay(c.slot)), a:winPart(c.span,0), b:winPart(c.span,1)}):tw('sh.soon'));
@@ -4266,6 +4270,7 @@ const CLIENT_JS = `
     if(one&&lk) checkRow(tw('sh.pay'),tw('sh.inAdvance'));
     if(c.say) checkRow(tw('sh.note'),c.say);
     var SG=el('div','amb-settings'); SG.appendChild(SL); B.appendChild(SG);
+    if(actMsg) B.appendChild(el('p','amb-field__hint',tw('sh.msgFoot')));
     /* S4 4.4: a list re-struck since it was opened is said here, before anything is placed, and Place names the new figure;
        V4b: a line at a time, its mark leading when there are several */
     c.lines.forEach(function(l){
@@ -4287,7 +4292,7 @@ const CLIENT_JS = `
     if(c.lines.some(function(l){ return l.over; })&&!canAsk) B.appendChild(pNote(tw('sh.askOne'),'',true));
     var F=osh.foot, was=c.lines.some(function(l){ return l.was!=null; }), gone=c.lines.some(function(l){ return l.gone; });
     var over=c.lines.some(function(l){ return l.over; });
-    var pl=el('button','amb-pill amb-pill--block',c.pool?tw('hp.join'):c.amend?tw('ord.amendConfirm'):was?tw('sh.placeAt',{rm:rm(sheetSum(c))}):tw('sh.place')); pl.type='button'; pl.id='oPlace';
+    var pl=el('button','amb-pill amb-pill--block',c.pool?tw('hp.join'):c.amend?tw('ord.amendConfirm'):was?tw('sh.placeAt',{rm:rm(sheetSum(c))}):actMsg?tw('sh.msgPlace',{rm:rm(cco.any?cco.pay:sheetSum(c))}):tw('sh.place')); pl.type='button'; pl.id='oPlace';
     pl.disabled=!!draft.busy||gone||!!c.shut||over; pl.setAttribute('data-k','place');
     pl.addEventListener('click',function(){ oPlaceIt(false); }); if(!over) F.appendChild(pl);
     if(canAsk){ var ng=el('button','amb-pill amb-pill--block'+(over?'':' amb-pill--quiet'),tw('sh.ask')); ng.type='button'; ng.id='oAskGo';
@@ -4409,9 +4414,10 @@ const CLIENT_JS = `
     var B=osh.body, top=el('div','osent');
     top.appendChild(ambIcon('check','otick'));
     var h=el('h2','amb-sheet__title',tw('sh.sent')); h.id='oshT'; top.appendChild(h);
-    top.appendChild(el('p','amb-muted',tw(draft.asked?'sh.askedP':'sh.sentP')));
+    top.appendChild(el('p','amb-muted',tw(act?'sh.actSentP':draft.asked?'sh.askedP':'sh.sentP')));
     if(act&&draft.actSaid) top.appendChild(pNote(draft.actSaid,'oActSaid'));
     B.appendChild(top);
+    if(actMsg){ var mb=el('button','amb-pill amb-pill--block',tw('sh.msgBack')); mb.type='button'; mb.id='oMsgBack'; mb.setAttribute('data-k','msgback'); mb.addEventListener('click',sheetClose); B.appendChild(mb); return; }
     /* Step 1b: Sent's ask retired; the bell in the saved app's header asks, on every view, until notifications are on */
     var see=el('button','amb-pill amb-pill--block',tw('sh.see')); see.type='button'; see.id='oSee'; see.setAttribute('data-k','see');
     /* stage 5's own screen for it; an order the list has not brought back yet opens on the next draw that has it */
@@ -5891,7 +5897,8 @@ const CLIENT_JS = `
     var got=nowOf().filter(function(x){ return lateNow(x.p); }).reduce(function(t,x){ return t+x.back; },0);
     return Math.max(0,+(od-got).toFixed(2)); }
   /* S7 7.1: the places keep their names over the line; Home leads with what to pay, and Orders is the pay screen */
-  function setHold(){ hold=odLeft()>0.004&&!(sentWaiting()>0.004); var st=stageNow(), was=hidePrices; hidePrices=st>=2; locked=st>=3;
+  function holdDue(){ return odLeft()>0.004&&!(sentWaiting()>0.004); }
+  function setHold(){ hold=holdDue(); var st=stageNow(), was=hidePrices; hidePrices=st>=2; locked=st>=3;
     if(act){ hold=false; hidePrices=false; locked=false; }   /* their hold does not stop his order for them */
     if(was!==hidePrices&&(hidePrices||prices)) drawPrices();
     if(assoc&&rewardsEl) grey(rewardsEl,locked); }
@@ -7856,7 +7863,7 @@ const CLIENT_JS = `
     ev.preventDefault();
     var u=norm(un.value), pass=OWNER?pw.value.trim():canonPass(pw.value);
     /* Order for them's wish is taken by this open alone, so one refused leaves nothing for the next at the door */
-    var acting=actWant; actWant=false;
+    var acting=actWant, said=actMsg; actWant=false; actMsg=null;
     var bad=function(f,t){ say(t,'bad'); f.setAttribute('aria-invalid','true'); var box=f.closest('.amb-field'); if(box) box.classList.add('is-error'); try{ f.focus(); }catch(e){} };
     if(!OWNER&&unfit(un.value,8,'username')){ bad(un,unfit(un.value,8,'username')); return; }
     if(!u){ bad(un,tw('door.needUn')); return; }
@@ -7910,9 +7917,10 @@ const CLIENT_JS = `
     done();
     /* used, so it goes: a phone that lapses later opens the signed-out Sheet with the username, never the password */
     pw.value=''; eyeShut(pw);
-    actWant=acting;
+    actWant=acting; actMsg=said;
     enter(u, body, b, x, ck, awayLocked||!!(outSheet&&!outSheet.hidden));
     if(!(await follow(stale))) return;
+    if(act&&actMsg) msgOpen();
     if(keep) await remember(u, ck);
     await pkAttach(u, ck);   /* Step 6: the password once, after Open with a passkey found nothing on this device */
     /* the lock is offered (his door offers it on its own way to /all, adminGo) */

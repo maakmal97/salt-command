@@ -3012,6 +3012,20 @@ its own draft, queued (`queued.ack`) or waiting under Approve after his yes (a l
 dated (its payload's date, so a row offered again keeps its first); a twin whose pending draft was rejected has no row and stands aside. `findOrder` hands over every order on the site, so the account is matched. Before, it drafted and
 stalled the fold as a replay.
 
+**A message becomes an order** (27 Dec 2026, his yes to the picture; `test/msg-order.mjs`). In Salt Admin's chat a line of theirs that is words alone
+offers **Make an order** (`chat.line-order`), first in its menu, wherever Order for them is offered. It opens their page as Order for them does
+(`openAcct(a, true, msg)`, the message in `actMsg`), then `msgOpen` (`stmt/owner.js`) reads the line into the order sheet; nothing is kept, sent or placed
+before Place, which is Order for them's own. **It reads and never guesses** (`msgRead`): a figure is a size only before a unit word (a unit with its figure after
+it is an address), beside a shape's name, or as the whole line, with a variant's own name (which can hold a figure) and any link taken out first; a product is a shape they named, the one book their list
+sells, or last time's; last time (their newest order before the message, never cancelled, a friend's, a group's or one of several placed together)
+counts only when they say it (same as last time, as usual, macam biasa); and a question mark, a refusal, a second figure, a second shape or a
+figure that begins at its point (.5) reads as nothing. A word that may speak of an order they already have (my, the, have) is not known, so it opens the form.
+A line read whole, with collect said or as last time, opens at the check; one with a word it does not know, or no way, opens at the form with the way
+unchosen (a delivery is never chosen for them, and an associate is always asked who it is for); one with no size opens their Shop, the words in the bar.
+Over the form and the check (`msgHead`) stand what they wrote and, where so, that it was said on an order still open, that an order was placed since, and
+that they are overdue, which Order as them does not otherwise stop. Closing the sheet, Sent's button and the bar all go back to the chat at that line; a sheet
+opened from Shop closes to Shop. The words stay on his page: none of them travels with the order.
+
 **The day of the sale and their customer** (plan version 4, parts 3c and 3e, Fable's F2). With Handed over and paid now on, his sheet asks
 **Day of the sale** (`#oOn`: today by default, back 30 days and to 21 Oct 2026 at most); a day other than today rides Place as `on`, refused by
 his route without `now`. The order book keeps `on` only from his road (`decidePlace`, by `desk`; a customer's Place naming one is refused) and
@@ -3525,6 +3539,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `chat.find` | Customers > Messages, the search over the list (18 Dec 2026) | Narrows the list to the customers whose code, order reference or words hold what is typed; a row then shows the line that matched. Reads nothing. |
 | `chat.line` | Open chat, a line's words (key: the line's id, `c:` or `d:` and its moment, or `unsent` for his unsent reply; 19 Dec 2026, chat step 2a) | Opens the line's menu over the thread (Ambient 0.7.68, since 21 Dec 2026: under the line, or over it where the room under it is short; nothing under it moves), shutting any other open line; a second tap, or Escape, shuts it. Kept open across the read every 2 seconds. On a line holding a link it is the button last in the words (27 Dec 2026). Sends nothing. |
 | `chat.line-copy` | Open chat, an open line (key: the line's id) | Copies the line's words to this device and says Copied. Sends nothing. |
+| `chat.line-order` | Open chat, an open line of theirs that is words alone (key: the line's id; 27 Dec 2026) | Make an order, first of its rows after the reactions (and after Go to quote): opens their own page as Order for them does, with what the line says read into the order sheet and the line over it. Not drawn where Order for them is not offered. Sends nothing itself; Place is Order for them's. |
 | `chat.line-quote` | Open chat, an open line whose quote answers a line drawn above it in the same conversation (key: the line's id; 20 Dec 2026, chat step 5) | Go to quote, first of its rows after the reactions: takes him to the line the quote answers, scrolled into view and marked for a moment (Ambient 0.7.65, `data-amb-to`), and shuts the open line; a tap on the quote itself does the same. Sends nothing. |
 | `chat.line-reply` | Open chat, an open line (key: the line's id) | Makes the box answer that line: the box moves to the line's conversation first (their messages or the order), his words kept, and the line stands over the box. Send carries the line's id as `re`, and the book quotes the line from its own copy. While an unsent reply is kept on this device it says so and does nothing. |
 | `chat.line-react` | Open chat, an open line's row of six reactions (key: the line's id, `#`, and the reaction's place, 1 to 6; 19 Dec 2026, chat step 2c) | Sets his one reaction on the line, or takes it back when it is the one already pressed; their line he reacts to counts as answered, as No reply needed does. Goes to the book through the Desk's lock, on the order's road or the account thread's. The line's Edit and Delete, on his own line within 15 minutes, are not drawn on the harness's busiest day, so they stand only in the chat's own section of the suite. |
@@ -4382,7 +4397,7 @@ it.
   type is refused for its form** (the one place field plan, his yes of 17 Nov 2026): the name comes filled as Home (D2), a
   link no reader takes is kept whole as the address, up to 1,000 characters (D1), and Salt Admin's card places an address with no point once (Place it,
   D3), which measures that order's distance and may be filed as their place. **Every
-  new order asks collect or deliver**, never preset from an earlier order (his answer of 11 Nov 2026); Order again is the answer. The point is filed as their place only on his tap: on Salt Admin's order card since 20 Dec 2026 (the Desk's card, or its File all
+  new order asks collect or deliver**, never preset from an earlier order (his answer of 11 Nov 2026); Order again is the answer, and so is a message he makes into an order that says collect, or that it is to be as last time where last time was collected (27 Dec 2026). The point is filed as their place only on his tap: on Salt Admin's order card since 20 Dec 2026 (the Desk's card, or its File all
   for every customer with no point, his choice of 13 Oct 2026, until then); never filed without one.
 - **The confirm time is measured, never promised** (Counter Batch C, his answer of 20 Oct 2026): the median of his last 30 Accepts made in
   Counter hours, the time counted in open minutes only (his answer of 20 Oct 2026, `openMinutes`), up to the quarter hour (`stmt/confirm.js`, KV `confirm:within` filed hourly), said on a placed order only while open and

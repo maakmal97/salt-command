@@ -86,8 +86,8 @@
  {
   "name": "a refused open leaves the wish for the door",
   "file": "stmt/page.js",
-  "find": "    var acting=actWant; actWant=false;\n",
-  "replace": "    var acting=actWant;\n"
+  "find": "    var acting=actWant, said=actMsg; actWant=false; actMsg=null;\n",
+  "replace": "    var acting=actWant, said=actMsg; actMsg=null;\n"
  },
  {
   "name": "Sent says nothing of the Accept",

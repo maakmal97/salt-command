@@ -1143,13 +1143,15 @@ export const OWNER_JS = `
      A tap fills the customer's own form with his username and the master, and submits it. Nothing
      below the door knows the difference: the Worker answers byMaster, the page unwraps wrapMaster,
      and the statement, the prices and the lock are the customer's own. */
-  function openAcct(a, acting){
+  function openAcct(a, acting, msg){
     if(!OWNER) return;
     if(sheet&&sheet[a.username]&&sheet[a.username].account===false){ say(waitLine(),'bad'); return; }
     if(!OWNER.master){ say('This page cannot open accounts yet.','bad'); return; }
     if(busy) return;
     un.value=a.username; pw.value=OWNER.master; actWant=!!acting;   /* Order as them opens it with ordering live, View as them read only */
-    if(whoacct) whoacct.textContent=(a.code||a.username)+' \\u00b7 ';
+    actMsg=msg||null; document.getElementById('lock').textContent=msg?'Back to the chat':'Back to accounts';
+    if(whoacct) whoacct.textContent=(a.code||a.username)+(msg?tw('sh.msgWrote'):' \\u00b7 ');
+    cd.textContent=msg?LINKS.plain(msg.text):''; cd.closest('.amb-notice').toggleAttribute('data-said',!!msg); document.getElementById('vas').hidden=!!msg;   /* a message being made into an order stands in the bar, for the units chosen on Shop */
     document.getElementById('vasU').textContent=a.username;
     var f=document.getElementById('f');
     if(f.requestSubmit) f.requestSubmit();
@@ -1157,12 +1159,95 @@ export const OWNER_JS = `
   }
   /* S9 9.5: BACK TO ACCOUNTS. The bar's one control on his page runs the page's own Log out first, which puts
      his page back (lock); this then shows Accounts, where the account he was viewing is still open. */
-  document.getElementById('lock').addEventListener('click', function(){ showPlace('customers','accounts',{fresh:true,push:true}); });
+  document.getElementById('lock').addEventListener('click', function(){
+    var m=actMsg; actMsg=null;
+    if(!m){ showPlace('customers','accounts',{fresh:true,push:true}); return; }
+    /* a message's order goes back to the chat it was made from, its box where it stood, at the line itself */
+    chatLineOpen=null; showPlace('customers','messages',{fresh:true,push:true}); openMakerThread(m.u,m.to);
+    var li=document.getElementById(m.dom), t=li&&li.querySelector('[data-line]');
+    if(t) try{ t.focus({preventScroll:true}); t.scrollIntoView({block:'center'}); }catch(e){}
+  });
   /* M22: AN ACCOUNT HE OPENS IS READ ONLY, and it draws what their own page draws. It
      has no session, the owner does not order, so the orders and an associate's own links come from
      /all/orders/<u>, behind the prefix's one Access check. The page calls this when view is set. */
   /* the page's Place and its slip key read, through his own route behind /all's two locks, answered in the page's
      own api() shape so the sheet reads a refusal, a moved list (409 with the list) and an order exactly as on their road */
+  /* A MESSAGE BECOMES AN ORDER (his yes of 27 Dec 2026, drawn as he saw it): their line, read into the order sheet on their own page, at their own
+     price, with what they wrote over it. READ, NEVER GUESSED (Fable's review of the plan): a figure is a size only before a unit word, beside a
+     shape's name, or alone; a word that speaks of an order they already have (my, the, have) opens the form and never the check; their last order speaks only when they say the same; a question, a refusal, a second figure or a second shape fills in nothing; and any word not
+     known opens the form in place of the check. Nothing is kept, sent or placed before Place. */
+  var MSG_UNIT=' unit units ', MSG_NO=' not no none never dont cancel stop instead change less minus tak tidak bukan jangan batal tukar xnak taknak takmau xmau xjadi takde kurang ',
+      MSG_COLLECT=' collect collecting pickup ambil ', MSG_DELIVER=' deliver delivery delivered send hantar ',
+      MSG_KIND=' please pls plz thanks thankyou thx tq ty terima kasih hi hello hey good morning afternoon evening boss bro sis sir ok okay yes ya can could may boleh i id ill im we me saya want need would like nak mahu tolong get take order to a of just and again self lah la ',
+      MSG_SAME=/ (same|sama)( as| like| macam)?( the| my)? (last time|last order|before|usual|always|biasa|selalu|dulu)(?= )| (as|like|macam)( the| my)? (last time|last order|before|usual|always|biasa|selalu|dulu)(?= )/,
+      MSG_BARE=/ (same|sama|(the |my )?usual)(?= )/;
+  function msgRead(text,books,shapes,last){
+    var none={product:'',q:null,way:'',sure:false}, has=function(list,w){ return list.indexOf(' '+w+' ')>=0; };
+    /* a link is one word nobody has read: its own marks and figures say nothing of the order */
+    var raw=LINKS.parts(text).map(function(p){ return p.href||p.big?' link ':p.text; }).join('');
+    /* a figure that begins at its point (.5) would read as ten times as much, so it is not read at all */
+    if(/(^|[^0-9])[.][0-9]/.test(raw)) return none;
+    /* a mark of number they type (order #5) is a word not known; the variant's own mark below is written in after it */
+    var S=' '+(raw.toLowerCase().replace(/#/g,' hash ').replace(/['\\u2019]/g,'').replace(/[\\u0000-\\u0020]+/g,' ').match(/[0-9]+([.][0-9]+)?|[a-z]+|[^a-z0-9 .,!;:()"-]+/g)||[]).join(' ')+' ';
+    S=S.replace(' pick up ',' pickup ').replace(' thank you ',' thankyou ').replace(/ (can|could|may) (i|we) have (?!my |the )/,' $1 $2 get ');
+    /* a variant's own name first, whole then by its word, since it can hold a figure that is no size */
+    var named=[];
+    books.forEach(function(b){ if(!b.v) return; [b.v,b.v.split(' ')[0]].some(function(v){ if(!has(S,v)) return false; named.push(b.p); S=S.replace(' '+v+' ',' # '); return true; }); });
+    var full=MSG_SAME.test(S), T; if(full) S=S.replace(MSG_SAME,'');
+    var bare=!full&&MSG_BARE.test(S), R=bare?S.replace(MSG_BARE,''):S;
+    T=R.split(' ').filter(Boolean);
+    var shapeOf=function(w){ return shapes.filter(function(s){ return w===s||w===s+'s'; })[0]||''; }, figs=[], seen=[], said=[], unread=0, no=false;
+    T.forEach(function(w,i){
+      var sh=shapeOf(w), by=function(x){ return !!x&&(!!shapeOf(x)||x==='#'); };
+      /* an x with no figure beside it is the short no (x nak); beside one it is times, a word not known */
+      if(has(MSG_NO,w)||w==='x'&&!/^[0-9]/.test(T[i-1]||'')&&!/^[0-9]/.test(T[i+1]||'')) no=true;
+      if(/^[0-9]/.test(w)){ figs.push(w); if(by(T[i+1])||has(MSG_UNIT,T[i+1])||by(T[i-1])||T.length===1) said.push(+w); else unread++; }
+      else if(sh){ if(seen.indexOf(sh)<0) seen.push(sh); }
+      else if(w!=='#'&&!has(MSG_UNIT,w)&&!has(MSG_KIND,w)&&!has(MSG_COLLECT,w)&&!has(MSG_DELIVER,w)) unread++;
+    });
+    if(no||R.indexOf('?')>=0||figs.length>1||seen.length>1||named.length>1) return none;
+    var same=!!last&&(full||bare&&!unread), of=named.length?books.filter(function(b){ return b.p===named[0]; }):seen.length?books.filter(function(b){ return b.s===seen[0]; }):[];
+    if(named.length&&seen.length&&of.length&&of[0].s!==seen[0]) return none;
+    var product=of.length===1?of[0].p:named.length||seen.length?'':same?last.product:books.length===1?books[0].p:'';
+    var q=said.length?said[0]:!figs.length&&same&&product===last.product?last.q:null;
+    var gets=T.some(function(w){ return has(MSG_DELIVER,w); }), way=gets?'':T.some(function(w){ return has(MSG_COLLECT,w); })?'said':same&&last.mode==='collect'?'last':'';
+    return {product:product, q:q, way:way, sure:!!product&&q>0&&!!way&&!unread};
+  }
+  /* the order they mean by last time: their newest before the message, never a cancelled, declined or group one; one of several placed together is
+     not one order to repeat, so it answers nothing */
+  function msgLast(at){
+    var o=orders.filter(function(x){ return x.status!=='cancelled'&&x.status!=='declined'&&!x.pool&&!x.forFriend&&String(x.at)<String(at); })
+      .sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); })[0];
+    if(!o||o.sheet&&orders.filter(function(x){ return x.sheet===o.sheet; }).length>1) return null;
+    return {product:o.product, q:+o.qty, mode:o.mode==='deliver'?'deliver':'collect'};
+  }
+  /* their page is open under him with ordering live: the sheet opens on what was read, at the check when all of it was, else at what is missing.
+     The way is never chosen for a delivery, and an associate is always asked who it is for */
+  function msgOpen(){
+    var m=actMsg, shapes=Object.keys(PSHAPE).map(function(k){ return PSHAPE[k].toLowerCase(); });
+    var r=msgRead(m.text, sold().map(function(P){ return {p:P.product, s:shapeWord(P.product).toLowerCase(), v:pvar(P.product).toLowerCase()}; }), shapes, msgLast(m.at));
+    m.way=r.way; draft.mode=r.way?'collect':null; draft.when='soon';
+    /* no size to stand on: Shop, where units are chosen, at the shape they named; the words stand in the bar and over the sheet his Continue opens */
+    if(!r.product||!(r.q>0)||!oSoldHas(r.product,r.q,false)){ m.read=null; m.direct=false; goOrder(r.product); return; }
+    m.read={product:r.product,q:r.q}; m.direct=true;
+    sheetOpen(r.product,r.q);
+    if(draft.step!=='form') return;
+    if(r.sure&&!formWhy()) reviewSheet(); else formShow();
+  }
+  /* Change the units: Shop, with the size read on its stepper */
+  function msgShop(){ var r=actMsg.read; actMsg.direct=false; sheetClose(); goOrder(r&&r.product,r&&r.q); }
+  /* the line on the check is what was read, so it says so; changed on the form, it is his */
+  function msgIs(l){ var x=actMsg&&actMsg.read; return !!x&&x.product===l.product&&Math.abs(x.q-(+l.q))<1e-6; }
+  /* over the form and the check: who wrote it and its words, then what he should know before another order is made of it */
+  function msgHead(B){
+    var m=actMsg, p=el('p'), on=m.on?oFind(m.on):null, after=orders.filter(function(o){ return o.status!=='cancelled'&&o.status!=='declined'&&String(o.at)>String(m.at); })
+      .sort(function(a,b){ return String(a.at).localeCompare(String(b.at)); })[0], say=[];
+    p.id='oMsg'; p.appendChild(whoTag(el('span',null,m.who),codeOfUser(m.u))); p.appendChild(document.createTextNode(tw('sh.msgWrote')+LINKS.plain(m.text))); B.appendChild(p);
+    if(on&&OPEN_ST.indexOf(on.status)>=0) say.push(tw('sh.msgOn',{r:orderRef(on.id)}));
+    if(after) say.push(tw('sh.msgAfter',{r:orderRef(after.id)}));
+    if(holdDue()) say.push(tw('sh.msgOd',{rm:rm(odLeft())}));
+    if(say.length) B.appendChild(pNote(say.join(' '),'oMsgSay',true));
+  }
   async function actPlace(u,body){
     try{ return {status:200, body:await refs('/all/maker/customers/'+encodeURIComponent(u)+'/orders', body)}; }
     catch(e){ return {status:e.status||0, body:Object.assign({ok:false, error:e.raw||e.message}, e.detail||{})}; }
@@ -3891,6 +3976,13 @@ export const OWNER_JS = `
      second tap, asked for CHAT_DEL_MS */
   var CHAT_RX=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F64F]].map(function(c){ return String.fromCodePoint.apply(String,c); });
   var CHAT_RX_NAMES=['Thumbs up','Love','Laughing','Surprised','Sad','Thank you'], CHAT_EDIT_MS=15*60*1000, CHAT_DEL_MS=4000, chatDelArm=null;
+  /* Make an order, on a line of theirs: offered where Order for them is, and nowhere else */
+  function msgCan(u){ return !!OWNER.master&&!!msgAcct(u)&&!(sheet&&sheet[u]&&sheet[u].account===false); }
+  function msgAcct(u){ return OWNER.accounts.filter(function(x){ return x.username===u; })[0]||null; }
+  function msgMake(user,line){
+    var a=msgAcct(user); if(!a) return;
+    openAcct(a,true,{u:user, who:chatWho({u:user, test:!!a.test}), text:String(line.text||''), at:String(line.at||''), on:line.kind==='order'?line.key:'', to:chatOrder||null, dom:chatLineDom(chatConvOf(line),lidOf(line))});
+  }
   function chatFresh(line){ return !!line&&line.by==='desk'&&Date.now()-Date.parse(line.at)<CHAT_EDIT_MS; }
   /* A PHOTO FROM A CUSTOMER. Their phone sealed it to the slip key, the site keeps the ciphertext
      30 days (stmt/photo.js) and the line names it by id. Sealed while the vault is shut ("Photo. Unlock to see it.", with Unlock); once it is open the
@@ -4393,12 +4485,12 @@ export const OWNER_JS = `
       acts.appendChild(row);
       if(qto){ var gq=actOn(menuRowOf('up','Go to quote'),'chat.line-quote',lid); gq.setAttribute('data-amb-to',qto); gq.setAttribute('data-line-act','goto'); acts.appendChild(gq); }
       /* chat step 3: a photo's line has no Copy (its words are only Photo); View once it is open, Unlock while sealed, Open again where it failed */
-      var pa=line.pic&&!chatIsFile(line)&&!vo?chatPicAct(line,theirs):null, gl={reply:'reply',copy:'copy',edit:'edit',view:'image',unlock:'lock',again:'image',open:'doc'};
+      var pa=line.pic&&!chatIsFile(line)&&!vo?chatPicAct(line,theirs):null, gl={order:'doc',reply:'reply',copy:'copy',edit:'edit',view:'image',unlock:'lock',again:'image',open:'doc'};
       /* chat step 5: an album's line, as a photo's: Reply, then View (every open photo in one sheet), Unlock while sealed, Open again where one failed */
       /* chat step 5 (files both ways): a PDF's line, Open first, then Reply, then Unlock while sealed */
       /* chat step 5 (voice notes): a voice note's line, Reply, then Unlock while sealed; never Copy, never Edit */
       var fa=chatIsFile(line)?chatFileActs(line,theirs):null, pas=line.pics?chatAlbumActs(line,theirs):vo?chatVoiceActs(line):pa?[pa]:[];
-      (fa?fa.lead.concat([['reply','Reply','chat.line-reply']],fa.tail):line.pic||line.pics?[['reply','Reply','chat.line-reply']].concat(pas):[['reply','Reply','chat.line-reply'],['copy','Copy','chat.line-copy']].concat(fresh?[['edit','Edit','chat.line-edit']]:[])).forEach(function(x){
+      (fa?fa.lead.concat([['reply','Reply','chat.line-reply']],fa.tail):line.pic||line.pics?[['reply','Reply','chat.line-reply']].concat(pas):(!mine&&msgCan(makerThreadUser)?[['order','Make an order','chat.line-order']]:[]).concat([['reply','Reply','chat.line-reply'],['copy','Copy','chat.line-copy']],fresh?[['edit','Edit','chat.line-edit']]:[])).forEach(function(x){
         var p=actOn(menuRowOf(gl[x[0]],x[1]),x[2],lid); p.setAttribute('data-line-act',x[0]);
         p.addEventListener('click',function(){ if(x[3]) x[3](p); else if(chatLineDo) chatLineDo(x[0],line); }); acts.appendChild(p);
       });
@@ -4875,6 +4967,7 @@ export const OWNER_JS = `
     recStop.onclick=function(){ chatRecEnd(true); };
     /* Reply on a line: the box answers the line's own conversation, moving there first with his words kept; a reply kept sealed on this phone holds the box */
     chatLineDo=function(act,line,arg){
+      if(act==='order'){ msgMake(user,line); return; }
       if(act==='copy'){
         var said=function(w){ draft.note=w; draft.redraw(); };
         try{ navigator.clipboard.writeText(String(line.text||'')).then(function(){ said('Copied.'); },function(){ said('Copy failed.'); }); }catch(e){ said('Copy failed.'); }

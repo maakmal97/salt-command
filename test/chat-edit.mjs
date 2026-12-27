@@ -618,8 +618,8 @@ export async function run({ ok, pageWork }) {
       const goneQ = lineOf("Good, two then") && q(lineOf("Good, two then"), ".amb-msg__quote");
       const delA = lineOf("We open at eight") && q(lineOf("We open at eight"), '[data-act="chat.line-delete"]');
       const rowA = lineOf("Good, two then") && q(lineOf("Good, two then"), ".amb-react");
-      ok(J(acts16) === J([ROW.concat(["chat.line-reply", "chat.line-copy", "chat.line-edit", "chat.line-delete"]), ROW.concat(["chat.line-reply", "chat.line-copy"]), ROW.concat(["chat.line-reply", "chat.line-copy"]),
-        ROW.concat(["chat.line-reply", "chat.line-copy", "chat.line-edit", "chat.line-delete"]), ROW.concat(["chat.line-reply", "chat.line-copy"])])
+      ok(J(acts16) === J([ROW.concat(["chat.line-reply", "chat.line-copy", "chat.line-edit", "chat.line-delete"]), ROW.concat(["chat.line-reply", "chat.line-copy"]), ROW.concat(["chat.line-order", "chat.line-reply", "chat.line-copy"]),
+        ROW.concat(["chat.line-reply", "chat.line-copy", "chat.line-edit", "chat.line-delete"]), ROW.concat(["chat.line-order", "chat.line-reply", "chat.line-copy"])])
         && !!metaEdited && metaEdited.length === 4 && metaEdited[0] === "span:You" && metaEdited[1] === "span:Edited" && /^time:/.test(metaEdited[2]) && metaEdited[3] === "span:Seen"
         && !q(lineOf("Yes, the same"), ".amb-msg__meta").textContent.includes("Edited")
         && !!goneQ && t(goneQ.querySelector(".amb-msg__quote-text")) === "Message deleted" && t(goneQ.querySelector(".amb-msg__quote-who")) === "You"
@@ -627,7 +627,7 @@ export async function run({ ok, pageWork }) {
         && !!rowA && rowA.getAttribute("role") === "group" && rowA.getAttribute("aria-label") === "React" && J([...rowA.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))) === J(["Thumbs up", "Love", "Laughing", "Surprised", "Sad", "Thank you"])
         && J([...rowA.querySelectorAll("button")].map((b) => b.getAttribute("data-key"))) === J([1, 2, 3, 4, 5, 6].map((n) => "c:" + TQ + "#" + n))
         && !!delA && delA.classList.contains("amb-menu__item--danger") && delA === delA.parentNode.lastElementChild && t(delA) === "Delete",
-        "C16 a line of his in its fifteen minutes carries Edit and Delete (last, danger), an older one and theirs only the reactions, Reply and Copy; Edited stands before the time, "
+        "C16 a line of his in its fifteen minutes carries Edit and Delete (last, danger), an older one only the reactions, Reply and Copy, and theirs those after Make an order; Edited stands before the time, "
         + "a gone quote says Message deleted, and the reactions are theirs then his, his pressed, each of the six keyed by the line and its place: " + J([acts16, metaEdited, t(goneQ), chipsOf(lineOf("Good, two then"))]));
       /* 17 */
       p.posts.length = 0;
