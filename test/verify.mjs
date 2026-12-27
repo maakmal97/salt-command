@@ -10838,6 +10838,11 @@ await (async () => {
     fold: await prove((w) => { w[`repos/${R}/commits/${C}/pulls?per_page=100`] = []; }),
     noSha: await prove(null, "not-a-sha"),
   };
+  /* ci.yml's own ask adds job door: a run that passed the suite and not door proves nothing to it, and cloud-commit's asks never read door */
+  const doorAt = async (door, also) => { const w = base(); if (door) w[`repos/${R}/actions/runs/101/jobs?per_page=100`].jobs.push({ name: "door", conclusion: door }); return proveTree({ repo: R, sha: C, get: getOf(w), also }); };
+  const withDoor = [await doorAt("success", ["door"]), await doorAt("failure", ["door"]), await doorAt("skipped", ["door"]), await doorAt("", ["door"]), await doorAt("failure")];
+  ok(JSON.stringify(withDoor.map((x) => x.proved)) === "[true,false,false,false,true]" && /all three test parts and door on /.test(withDoor[0].text) && /did not pass door$/.test(withDoor[1].text) && !/door/.test(withDoor[4].text),
+    "asked with door, only a run that passed door too proves the tree, and asked without it door is never read: " + JSON.stringify(withDoor.map((x) => x.text.slice(0, 70))));
   const pushOn = (stood) => prove((w) => {
     w[`repos/${R}/commits/${C}/pulls?per_page=100`] = [];
     w[runsOf(C)] = { workflow_runs: [{ id: 202, head_sha: C, status: "completed", conclusion: "success", event: "push", head_branch: "master", pull_requests: [] }] };
@@ -10894,6 +10899,12 @@ await (async () => {
        && earlyYes.code === 0 && earlyYes.out === "proved=101\n" && /; job suite-early stands down\n/.test(earlyYes.text) && earlyYes.sum.startsWith("### Job suite-early stood down: CI already ran the suite\n")
        && earlyDown.code === 0 && earlyDown.out === "" && /\); job suite-early runs\n/.test(earlyDown.text) && !/job suite (runs|stands)/.test(earlyYes.text + earlyDown.text),
       "the CLI names the job it answers for: suite-early when tip asks, job suite in chain's own words otherwise: " + JSON.stringify([yes.text.trim().slice(-60), earlyYes.text.trim().slice(-60), earlyDown.text.trim().slice(-60)]));
+    /* asked by ci.yml: --with door reads job door, and a --with that names nothing proves nothing */
+    const noDoor = await cli("no-door", ["--job", "tests and door", "--with", "door"]), noName = await cli("no-name", ["--with"]);
+    world[`repos/${R}/actions/runs/101/jobs?per_page=100`].jobs.push({ name: "door", conclusion: "success" });
+    const door = await cli("door", ["--job", "tests and door", "--with", "door"]);
+    ok(noDoor.code === 0 && noDoor.out === "" && noDoor.sum === "" && noName.code === 0 && noName.out === "" && door.code === 0 && door.out === "proved=101\n" && /and door on /.test(door.sum),
+      "the CLI's --with door writes proved only for a run that passed door too: " + JSON.stringify([noDoor.text.trim().slice(-70), noName.text.trim().slice(-70), door.out]));
   } finally {
     srv.close();
     try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* best effort */ }
@@ -11112,9 +11123,9 @@ await (async () => {
      "and the guard decides " + corpus.length + " paths as GitHub decides them for cloud-commit" + (disagree.length ? "; it differs on " + disagree.join(", ") : ""));
   const testsJob = ci.slice(Math.max(0, ci.search(/^  tests:$/m)));
   ok(/^    outputs:\n      covered: \$\{\{ steps\.chain\.outputs\.covered \}\}$/m.test(ci.slice(0, ci.search(/^  tests:$/m)))
-     && /^  tests:\n    needs: verify\n    if: "!cancelled\(\) && needs\.verify\.outputs\.covered != '1' && needs\.verify\.outputs\.notes != '1'"$/m.test(testsJob)
+     && /^  tests:\n    needs: verify\n    if: "!cancelled\(\) && needs\.verify\.outputs\.covered != '1' && needs\.verify\.outputs\.proved == '' && needs\.verify\.outputs\.notes != '1'"$/m.test(testsJob)
      && /^      - name: Tests\n        run: npm test -- --part \$\{\{ matrix\.part \}\}\/3 --jobs 2$/m.test(testsJob) && (ci.match(/needs\.verify\.outputs\.covered/g) || []).length === 1,
-     "CI's tests, three parts in their own job, stand down only when the guard says cloud-commit is testing the push or the change touches only Notes (01 Dec 2026), and run after a red check");
+     "CI's tests, three parts in their own job, stand down only when the guard says cloud-commit is testing the push, the pull request passed it all on this tree or the change touches only Notes, and run after a red check");
   ok(/^- name: Is cloud-commit testing this push\?\n\s+id: chain\n\s+if: github\.event_name == 'push'\n/.test(guard)
      && guard.includes("GH_TOKEN: ${{ github.token }}") && /\n\s+covered=0\n/.test(guard)
      && guard.includes("zero=$(printf '%040d' 0)") && guard.includes('[ "$BEFORE" != "$zero" ]')
@@ -11129,6 +11140,15 @@ await (async () => {
   ok(/^      - name: Does this change touch only Notes\?\n        id: notes\n        if: github\.event_name == 'push' \|\| github\.event_name == 'pull_request'\n/.test(nStep)
      && /^    outputs:\n      covered: \$\{\{ steps\.chain\.outputs\.covered \}\}\n      notes: \$\{\{ steps\.notes\.outputs\.notes \}\}$/m.test(ci),
     "the Notes step asks on a push or a pull request, and verify hands on its answer");
+  /* A MERGE IS NOT TESTED A SECOND TIME: verify asks suite-proved of the pushed commit, with door, read only and never failing for it;
+     its answer alone, and an empty one is no proof, stands jobs tests and door down (test/ci-once.mutations.json) */
+  const pAt = ci.indexOf("      - name: Did the pull request already pass all of this on the same tree?\n"), pStep = pAt < 0 ? "" : ci.slice(pAt, ci.indexOf("\n\n", pAt));
+  ok(/^      - name: [^\n]+\n        id: proved\n        if: github\.event_name == 'push'\n        continue-on-error: true\n        timeout-minutes: 2\n/.test(pStep)
+     && pStep.includes("GH_TOKEN: ${{ github.token }}") && pStep.includes("REPO: ${{ github.repository }}")
+     && pStep.endsWith('\n          node tools/suite-proved.mjs --sha "${{ github.sha }}" --job "tests and door" --with door')
+     && /^    permissions:\n      contents: read\n      actions: read\n      pull-requests: read\n      issues: read\n    outputs:\n(?:      \w+: [^\n]+\n)*      proved: \$\{\{ steps\.proved\.outputs\.proved \}\}$/m.test(ci)
+     && (ci.match(/needs\.verify\.outputs\.proved/g) || []).length === 2,
+    "verify asks, on a push alone and with read access, whether a pull request's run passed the suite and door on this tree, may fail without failing, and hands on proved: " + (pStep.split("\n")[0] || "no step").trim());
   /* the step's shell, as GitHub runs a step with no shell: key, bash -e without pipefail: gh a shell function that logs its
      arguments and prints the paths, and when the API is down prints what it got before failing, as a paginated read cut short
      does, so a step that kept a partial list would read it */
@@ -11168,6 +11188,11 @@ await (async () => {
   const ciBody = ci.slice(Math.max(0, ci.search(/^jobs:[ \t]*$/m)));
   const ciJob = (name) => { const heads = [...ciBody.matchAll(/^  ([A-Za-z0-9_-]+):[^\n]*$/gm)], k = heads.findIndex((h) => h[1] === name); return k < 0 ? "" : ciBody.slice(heads[k].index, k + 1 < heads.length ? heads[k + 1].index : undefined); };
   const ciIf = (name) => ((/^    if: ([^\n]+)$/m.exec(ciJob(name)) || [])[1] || "").trim().replace(/^"(.*)"$/, "$1");
+  const once = (o) => ["tests", "door", "notes"].filter((j) => ghIf(ciIf(j), { status: "success", cancelled: false, "needs.verify.outputs.covered": "0", "needs.verify.outputs.notes": "0", ...o })).join();
+  const onceTable = { proved: once({ "needs.verify.outputs.proved": "101" }), notProved: once({ "needs.verify.outputs.proved": "" }), noAnswer: once({}),
+    redVerify: once({ status: "failure" }), coveredOnly: once({ "needs.verify.outputs.covered": "1" }), provedAndCovered: once({ "needs.verify.outputs.covered": "1", "needs.verify.outputs.proved": "101" }) };
+  ok(JSON.stringify(onceTable) === JSON.stringify({ proved: "", notProved: "tests,door", noAnswer: "tests,door", redVerify: "tests,door", coveredOnly: "door", provedAndCovered: "" }),
+    "a merge whose pull request passed it all runs neither tests nor door again, and any other push runs both: " + JSON.stringify(onceTable));
   const after = (covered, notes, more = {}) => Object.fromEntries(["tests", "notes"].map((j) => [j, ghIf(ciIf(j), { status: "success", cancelled: false, "needs.verify.outputs.covered": covered, "needs.verify.outputs.notes": notes, ...more })]));
   const jobsTable = { notes: after("0", "1"), code: after("0", "0"), dispatch: after("", ""), covered: after("1", "0"), redVerify: after("0", "0", { status: "failure" }),
     redNotes: after("0", "1", { status: "failure" }), cancelled: after("0", "1", { cancelled: true }) };

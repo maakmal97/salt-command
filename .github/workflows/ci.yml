@@ -36,9 +36,16 @@ jobs:
     # the longest run seen took 8.1 min, and 18.8 with the
     # suite in this job; GitHub's default is six hours. The suite is job tests's.
     timeout-minutes: 20
+    # read only: the tree, the paths a change touched, and the CI runs suite-proved asks about
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
     outputs:
       covered: ${{ steps.chain.outputs.covered }}
       notes: ${{ steps.notes.outputs.notes }}
+      proved: ${{ steps.proved.outputs.proved }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1      # v7.0.1
 
@@ -163,6 +170,23 @@ jobs:
           echo "covered=$covered" >> "$GITHUB_OUTPUT"
           echo "cloud-commit tests this push: $covered"
 
+      # A MERGE IS NOT TESTED A SECOND TIME. A pull request merges level with master, so the squash commit's tree
+      # is its head's, and the pull request's own run has just passed everything here on it. tools/suite-proved.mjs, which stands
+      # cloud-commit's suite down on the same proof, asks for a ci.yml run that passed verify, all three test parts AND door on that
+      # tree, on a commit holding every parent of this one. Found, `proved` names it and jobs tests and door stand down; the run's
+      # summary names it too. Anything else runs them as before: a merge master moved under, a commit pushed with no pull request, and
+      # any API error or doubt, since the tool writes the output only when proved and this step may fail without failing verify.
+      - name: Did the pull request already pass all of this on the same tree?
+        id: proved
+        if: github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node tools/suite-proved.mjs --sha "${{ github.sha }}" --job "tests and door" --with door
+
       # NOTES ALONE RUN THE NOTES SECTIONS, NOT THE SUITE (fix 6). A push or a
       # pull request touching only CLAUDE.md, MEMORY.md, README.md or docs/*.md is the Notes kind of salt-command's
       # CLAUDE.md ("Which check a push needs"): job tests stands down and job notes runs those sections on one runner.
@@ -229,10 +253,10 @@ jobs:
   # repo's runners have two cores, so three shards in one job run as two
   # fighting over them (up to 11.3 min). Three runners each run a third, cut the same way by
   # tools/suite-split.mjs --part and packed by test/suite-costs.json. It stands down only when the
-  # guard in verify says cloud-commit is testing this push, or the change touches only Notes (job notes); a red check in verify still runs it. It runs the whole suite, never a tier.
+  # guard in verify says cloud-commit is testing this push, a pull request's run already passed it all on this tree (`proved`), or the change touches only Notes (job notes); a red check in verify still runs it. It runs the whole suite, never a tier.
   tests:
     needs: verify
-    if: "!cancelled() && needs.verify.outputs.covered != '1' && needs.verify.outputs.notes != '1'"
+    if: "!cancelled() && needs.verify.outputs.covered != '1' && needs.verify.outputs.proved == '' && needs.verify.outputs.notes != '1'"
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -253,11 +277,11 @@ jobs:
   # THE ORDER TESTS A SECOND TIME, THROUGH THE DESK'S DOOR: every section that drives the Counter's order
   # book through test/orderbook-harness.mjs runs again against the Desk's Book behind OrdersDoor (test/door-register.mjs), the harness
   # unchanged, and passes but for the checks test/door-differs.json names with their reasons (tools/door-run.mjs). It runs beside job
-  # tests on every change but Notes alone, and stands down for no cloud-commit run, whose suite does not run it; it is no part of what
-  # tools/suite-proved.mjs reads.
+  # tests on every change but Notes alone, and stands down for no cloud-commit run, whose suite does not run it, but for a run of this
+  # workflow that passed it on the same tree (`proved`, which asks for it by name; cloud-commit's own two asks do not).
   door:
     needs: verify
-    if: "needs.verify.outputs.notes != '1' && !cancelled()"
+    if: "needs.verify.outputs.notes != '1' && needs.verify.outputs.proved == '' && !cancelled()"
     runs-on: ubuntu-latest
     # BOUNDED: a checkout, npm ci and about two hundred sections, 86 s on three shards in the cloud container and about two minutes on two; 15 is a hang guard.
     timeout-minutes: 15

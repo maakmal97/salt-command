@@ -14,6 +14,9 @@
  * a run's own `pull_requests` comes back empty here, so the branch's every pull request must be into master and
  * this one never retargeted (a `base_ref_changed` event), or the run is not counted.
  *
+ * THREE ASK. cloud-commit.yml's chain and tip, of its suite, and ci.yml's verify on a push to master, of its own jobs tests
+ * and door: that one adds `--with door`, so the run must have passed job door as well, which cloud-commit's suite never runs.
+ *
  * FAIL CLOSED. Any answer the API does not give, any field missing, any doubt: not proved, and the suite runs.
  * The CLI exits 0 either way and writes `proved=<run id>` to GITHUB_OUTPUT only when proved, so a crash
  * leaves the output empty, which is "run the suite".
@@ -24,9 +27,10 @@ import { pathToFileURL } from "node:url";
 export const CI_JOBS = ["verify", "tests (1)", "tests (2)", "tests (3)"];
 const SHA = /^[0-9a-f]{40}$/;
 
-/** `get(path)` answers the parsed JSON of a GitHub REST path or throws. Resolves to
+/** `get(path)` answers the parsed JSON of a GitHub REST path or throws; `also` names jobs the run must have passed beside
+ *  CI_JOBS. Resolves to
  *  { proved: true, run, url, head, event, text } or { proved: false, text }. Never throws. */
-export async function proveTree({ repo, sha, get }) {
+export async function proveTree({ repo, sha, get, also = [] }) {
   const no = (text) => ({ proved: false, text });
   try {
     if (!/^[\w.-]+\/[\w.-]+$/.test(String(repo || "")) || !SHA.test(String(sha || ""))) return no("no repository or commit to ask about");
@@ -69,11 +73,11 @@ export async function proveTree({ repo, sha, get }) {
         } else if (r.event !== "push" && r.event !== "workflow_dispatch") continue;
         const jobs = await get(`repos/${repo}/actions/runs/${r.id}/jobs?per_page=100`);
         if (!Array.isArray(jobs?.jobs)) return no("the jobs of CI run " + r.id + " could not be read");
-        const short = CI_JOBS.filter((n) => !jobs.jobs.some((j) => j?.name === n && j?.conclusion === "success"));
+        const short = [...CI_JOBS, ...also].filter((n) => !jobs.jobs.some((j) => j?.name === n && j?.conclusion === "success"));
         if (short.length) { why.push("CI run " + r.id + " did not pass " + short.join(", ")); continue; }
         return {
           proved: true, run: r.id, url: r.html_url || "", head: h, event: r.event,
-          text: "CI run " + r.id + " (" + r.event + ") passed verify and all three test parts on " + h + ", whose tree " + tree + " is the tree of " + sha,
+          text: "CI run " + r.id + " (" + r.event + ") passed verify and all three test parts" + also.map((n) => " and " + n).join("") + " on " + h + ", whose tree " + tree + " is the tree of " + sha,
         };
       }
       if (!runs.workflow_runs.length) why.push("no green CI run on " + h.slice(0, 8));
@@ -96,13 +100,15 @@ export function githubGet(token, base = "https://api.github.com", fetchImpl = fe
   };
 }
 
-/* --job names the job the answer stands down or starts: job suite when chain asks (the default, its words unchanged),
+/* --with adds one job the run must have passed (door, when ci.yml asks); a --with naming nothing proves nothing.
+   --job names the job the answer stands down or starts: job suite when chain asks (the default, its words unchanged),
    suite-early when job tip asks, so neither log names the other's job */
 async function main() {
   const at = process.argv.indexOf("--sha"), sha = at > 0 ? process.argv[at + 1] : "";
   const ja = process.argv.indexOf("--job"), job = ja > 0 && process.argv[ja + 1] ? process.argv[ja + 1] : "suite";
+  const wa = process.argv.indexOf("--with"), also = wa > 0 ? [process.argv[wa + 1] || "no job named"] : [];
   const token = process.env.GH_TOKEN || "", repo = process.env.REPO || process.env.GITHUB_REPOSITORY || "";
-  const v = token ? await proveTree({ repo, sha, get: githubGet(token, process.env.GITHUB_API_URL || undefined) }) : { proved: false, text: "no token" };
+  const v = token ? await proveTree({ repo, sha, also, get: githubGet(token, process.env.GITHUB_API_URL || undefined) }) : { proved: false, text: "no token" };
   if (v.proved) {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "proved=" + v.run + "\n");
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,

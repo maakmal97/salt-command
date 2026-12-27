@@ -1062,7 +1062,8 @@ mirror, publishes the statements and deploys the Counter in job `chain`, which h
   passed it on that tree**: a ci.yml run whose `verify` and three `tests` parts each passed, on a
   commit with that tree holding every parent of it (`tools/suite-proved.mjs`, chain's last step), so
   a merge level with master stands it down and a fold, a merge master moved under, or any doubt runs
-  it; the run's summary names the CI run that proved it. **Where chain makes no commit the suite starts beside
+  it; the run's summary names the CI run that proved it. `ci.yml` asks the same of a push to master, with job `door` as well,
+  and runs neither its tests nor `door` again on a merge its pull request already passed (27 Dec 2026). **Where chain makes no commit the suite starts beside
   it** (a push, or a dispatch asking for no `stage_only`, `probe_key`, `export`, `fix_book`, `open_book` or
   `mint_pool`, since only a day's export commits): job `tip` reads master's tip and asks `tools/suite-proved.mjs` of
   it, and job `suite-early` tests that sha in three parts while chain deploys; job `suite` then runs only on a sha
