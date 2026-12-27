@@ -1,4 +1,5 @@
 import POSITION_ENGINE from "../engine/position.mjs";
+import LINKS from "../engine/links.mjs";
 import { siteWords, needsYes, slotOf } from "./orders.js";
 
 /* a line's id, as stmt/orders.js LID_RE writes it: who said it, then its moment (chat step 2a) */
@@ -59,7 +60,7 @@ export function makerCommunicationFault(kind, body) {
       return "A quote names one line of their messages, beside a reply.";
     if (body.noReply === true && body.message === undefined) return "";
     if (body.noReply !== undefined || typeof body.message !== "string"
-      || !body.message.trim() || body.message.length > 200)
+      || !body.message.trim() || !LINKS.fits(body.message, 200))
       return "Send one nonempty message of at most 200 characters, or noReply.";
     return "";
   }
@@ -230,7 +231,7 @@ export function makerOrderFault(action, body) {
     if (body.status === "ready" && body.mode === "collect" && body.point === undefined) return "Ready to collect names its collection point.";
     if (body.status !== undefined && !["ready", "declined", "cancelled"].includes(body.status))
       return "Choose Ready, Decline or Cancel.";
-    if (body.message !== undefined && (typeof body.message !== "string" || !body.message.trim() || body.message.length > 200))
+    if (body.message !== undefined && (typeof body.message !== "string" || !body.message.trim() || !LINKS.fits(body.message, 200)))
       return "A reply is 1 to 200 characters.";
     if (body.why !== undefined && (!["declined", "cancelled"].includes(body.status) || !["place", "price", "stock", "own"].includes(body.why)))
       return "A reason's key goes only with Decline or Cancel: place, price, stock or own.";

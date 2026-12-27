@@ -28,8 +28,9 @@
  * The same act is filed at stfl:<newest first> once the Desk took it, for ninety days, codes and figures alone: what his Shop reads (staffLog).
  */
 import { MAKER_BY, STAFF_COOKIE, ADMIN_KEY_RE, ADMIN_CODE_RE, adminTier, cookieOf, withinDay, keepFor, staffGone } from "./admins.js";
-import { DOC_OPEN, SITE_STYLE, BODY_OPEN, ambScript, markThumbHtml, pvarOf, famOf, PSHAPE } from "./page.js";
+import { DOC_OPEN, SITE_STYLE, BODY_OPEN, ambScript, markThumbHtml, LINKS_JS, pvarOf, famOf, PSHAPE } from "./page.js";
 import { ST } from "./words.js";
+import LINKS from "./links.js";
 import { AT_VERSION } from "./version.js";
 import { OPEN_STATES, allOrders, allThreads, awaitingAnswer, lineView, deskSeen, MOVED_SAYS } from "./orders.js";
 import { accountRecord, isTest } from "./testfix.js";
@@ -218,7 +219,7 @@ async function orderAct(env, who, id, action, b) {
 }
 async function chatAct(env, who, code, b) {
   const text = b && typeof b.message === "string" ? b.message.trim() : "", none = !!b && b.noReply === true && typeof b.at === "string" && only(b, ["rid", "noReply", "at"]);
-  if (!b || !RID_RE.test(String(b.rid || "")) || !(none || only(b, ["rid", "message"]) && text && text.length <= 200)) return no("bad", 400);
+  if (!b || !RID_RE.test(String(b.rid || "")) || !(none || only(b, ["rid", "message"]) && text && LINKS.fits(text, 200))) return no("bad", 400);
   const { orders, threads, who: people } = await book(env), u = people.userOf[code] || "";
   if (!u) return no("gone", 404);
   const list = talks(orders, threads, people.codeOf)[u] || [];
@@ -310,6 +311,7 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": 
    the one markup it takes is an order's mark, which the Worker drew from the product */
 const STAFF_JS = `
 (function(){
+  /*__LINKS__*/
   var W=__WORDS__, KEEP=__KEEP__, POLL=__POLL__, ARM=__ARM__;
   var root=document.getElementById('stfMain'), note=document.getElementById('stfSay'), tabs=document.getElementById('stfTabs');
   var data=null, view='orders', open=null, drawn='', typed={}, sent={}, busy=false, armed=null, seq=0, HELD='stf-held-'+document.getElementById('stfCode').textContent;
@@ -477,7 +479,7 @@ const STAFF_JS = `
     var ul=el('div','amb-list amb-list--card');
     data.chats.forEach(function(c){
       var l=c.lines[c.lines.length-1], today=day(c.at)===day(new Date().toISOString());
-      ul.appendChild(row('',c.code,(l.us?w('us')+': ':'')+words(l),today?clock(c.at):day(c.at),c.waits?w('waits'):'',function(){ go({chat:c.code}); }));
+      ul.appendChild(row('',c.code,(l.us?w('us')+': ':'')+LINKS.plain(words(l)),today?clock(c.at):day(c.at),c.waits?w('waits'):'',function(){ go({chat:c.code}); }));
     });
     root.appendChild(ul);
   }
@@ -489,12 +491,12 @@ const STAFF_JS = `
       var li=el('li','amb-msg'+(l.us?' amb-msg--mine':''));
       var p=el('p','amb-msg__text');
       if(l.re){ p.appendChild(put(el('span','amb-msg__quote'),el('b','amb-msg__quote-who',l.re.us?w('us'):code),el('span','amb-msg__quote-text',l.re.text))); }
-      p.appendChild(document.createTextNode(words(l)));
+      if(l.what) p.appendChild(document.createTextNode(words(l))); else LINKS.draw(p,l.text,w('location'));
       ol.appendChild(put(li,p,put(el('p','amb-msg__meta'),el('span','',l.us?w('us'):code),l.edited?el('span','',w('edited')):null,el('time','',clock(l.at)))));
     });
     root.appendChild(c?ol:el('p','amb-empty',w('noLines')));
     var key='say'+code, box=el('div','amb-compose'), t=el('textarea','amb-input'), b=el('button','amb-circle amb-circle--lg');
-    t.id='stf-'+key; t.rows=1; t.maxLength=200; t.setAttribute('aria-label',w('reply')); t.placeholder=w('reply'); t.value=typed[key]||''; t.disabled=busy;
+    t.id='stf-'+key; t.rows=1; t.setAttribute('aria-label',w('reply')); t.placeholder=w('reply'); t.value=typed[key]||''; t.disabled=busy; LINKS.hold(t,200);
     t.addEventListener('input',function(){ typed[key]=t.value; });
     b.type='button'; b.setAttribute('aria-label',w('send')); b.disabled=busy; b.appendChild(icon('send'));
     b.addEventListener('click',function(){ var m=t.value.trim(); if(!m) return; send(key,'/staff/chat/'+code,{message:m},function(){ delete typed[key]; said(w('sent')); }); });
@@ -543,7 +545,7 @@ export function staffPage(nonce, code) {
     + '<div class="amb-stack stf-main" id="stfMain"></div>'
     + '<button type="button" class="amb-pill amb-pill--quiet amb-pill--block" id="stfLeave">' + w("leave") + "</button></div>"
     + "</main></div>" + ambScript(nonce)
-    + '<script nonce="' + nonce + '">' + STAFF_JS.replace("__WORDS__", () => JSON.stringify(ST).replace(/</g, "\\u003c"))
+    + '<script nonce="' + nonce + '">' + STAFF_JS.replace("/*__LINKS__*/", () => LINKS_JS).replace("__WORDS__", () => JSON.stringify(ST).replace(/</g, "\\u003c"))
       .replace("__KEEP__", String(STAFF_KEEP_MS)).replace("__POLL__", String(STAFF_POLL_MS)).replace("__ARM__", String(STAFF_ARM_MS))
     + "</script></body></html>";
 }

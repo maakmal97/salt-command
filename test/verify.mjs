@@ -23363,14 +23363,14 @@ await (async () => {
   const own = lits(js.replace(/^\s*var (WORDS|PAY|GL|GLS|BULL)=.*$/gm, ""));
   const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
   const classes = new Set([...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]).concat([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(" "))));
-  /* the rails' own names, which no table words, and the Worker's English for a moved list, which the page
+  /* the rails' own names and the maps', which no table words, and the Worker's English for a moved list, which the page
      matches on an answer carrying no code */
-  const NAMES = new Set(["DuitNow Transfer", "DuitNow QR", "Touch 'n Go Business", "", "prices moved"].concat(Object.values(P.PVAR)));   /* a variant's name (Black 200, Jelly 100) is the book's, served as data beside PSHAPE */
+  const NAMES = new Set(["DuitNow Transfer", "DuitNow QR", "Touch 'n Go Business", "Google Maps", "Apple Maps", "", "prices moved"].concat(Object.values(P.PVAR)));   /* a variant's name (Black 200, Jelly 100) is the book's, served as data beside PSHAPE */
   const left = [...new Set(own)].filter((s) => / /.test(s) && /[A-Za-z]{2,}/.test(s) && !/^[.(<]|[=<>{}[\]]/.test(s) && !NAMES.has(s)
     && !/^[MLHVCAZ][\dMLHVCAZ. -]*$/.test(s) && !/^translate\(0 $|^\) scale\(1 -1\)$/.test(s)   /* a drawn shape's path data and a chart's transform are not words */
     && !(s.trim().split(/ +/).every((t) => /^[a-z][\w-]*$/.test(t)) && s.trim().split(/ +/).some((t) => /[-_]/.test(t) || classes.has(t))));
   ok(own.length > 1500 && js.includes("var WORDS=") && !left.length,
-    "no sentence is written in the page's script: every word it draws is a key's, the rails' names apart: " + JSON.stringify(left));
+    "no sentence is written in the page's script: every word it draws is a key's, the rails' and the maps' names apart: " + JSON.stringify(left));
   /* the markup: every word on the page as served stands in a keyed element, and every label and placeholder has its key */
   const D = new JSDOM(html).window.document, bare = [], unlabelled = [];
   const walk = (x) => { for (const c of x.childNodes) {
@@ -27782,7 +27782,7 @@ await (async () => {
   /* S3. The door's one way in named its opener unseal, which stmt/owner.js already declared: spliced in
      after it, the owner's declaration won everywhere on his page, and Review opened no account at all. Found by the
      suite (S1 1.21), whose shard died on the unhandled throw. */
-  const { landingPage: lpF } = await import("../stmt/page.js");
+  const { landingPage: lpF, LINKS_JS: linksJsF } = await import("../stmt/page.js");
   const all = lpF("", "nF", { master: "x", accounts: [] });
   /* Ambient's script is carried whole as one IIFE (AMB_JS), so nothing it declares can meet the
      owner's or the Counter's names; 0.7.37's StatusEnd fit declares a full() of its own inside it. Read the page with it cut out,
@@ -27790,7 +27790,10 @@ await (async () => {
   const { AMB_JS: ambJsF } = await import("../stmt/statement-css.js");
   ok(all.split(ambJsF).length === 2 && /^\/\*[\s\S]*?\*\/\s*\(function \(\) \{/.test(ambJsF) && /\}\)\(\);\s*$/.test(ambJsF),
     "Ambient's script is on his page once, whole, as one IIFE");
-  const js = all.slice(all.indexOf("<script")).split(ambJsF).join("");
+  /* the reading of a link (stmt/links.js) is one IIFE too, its names its own, and is cut out the same way */
+  ok(all.split(linksJsF).length === 2 && /^var LINKS=\(function\(\)\{/.test(linksJsF) && /\}\)\(\);$/.test(linksJsF),
+    "the reading of a link is on his page once, whole, as one IIFE, and gives the page LINKS alone");
+  const js = all.slice(all.indexOf("<script")).split(ambJsF).join("").split(linksJsF).join("");
   const names = [...js.matchAll(/(?:^|[^.\w])(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map((x) => x[1]);
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
   ok(names.length > 100 && names.includes("openBeside") && names.includes("loadView") && twice.length === 0,
@@ -50019,6 +50022,11 @@ await (async () => {
 section("Chat step 2a, a day over its lines, a reply that quotes the line it answers, and Reply and Copy on a line, both apps");
 await (async () => {
   await (await import("./chat-quote.mjs")).run({ ok, pageWork });
+})();
+
+section("Links in messages and locations: said short, whole behind, a map as a card, never cut, on both apps");
+await (async () => {
+  await (await import("./chat-links.mjs")).run({ ok, pageWork });
 })();
 
 section("Chat step 2b, a line Seen once the other side has had it on screen, and a chat he pins first, both apps");

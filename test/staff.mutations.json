@@ -338,7 +338,7 @@
  {
   "name": "T14 a line of any length",
   "file": "stmt/staff.js",
-  "find": " && text && text.length <= 200)",
+  "find": " && text && LINKS.fits(text, 200))",
   "replace": " && text)"
  },
  {

@@ -110,7 +110,7 @@
  {
   "name": "a typed address not drawn",
   "file": "stmt/owner.js",
-  "find": "if(addr) bodyRow(aLine('Address',addr));",
+  "find": "if(addr) bodyRow(aLine('Address',LINKS.plain(addr)));",
   "replace": ""
  },
  {
@@ -124,6 +124,11 @@
  {"replace":"var draft=await makerPairPrepare(makerVaultBase(),function(maps){ maps.places[code]=Object.assign({},filed,{addr:null}); },null);","find":"var draft=await makerPairPrepare(makerVaultBase(),function(maps){ maps.places[code]=filed; },null);","name":"10 their words are not filed with the point","file":"stmt/owner.js"},
  {"replace":"var body={at:new Date().toISOString(),places:{}}; body.places[code]=[+p.lat,+p.lng,label];","find":"var body={at:new Date().toISOString(),places:{}}; body.places[code]=coords;","name":"10 the exact point goes in the clear","file":"stmt/owner.js"},
  {"replace":"if(false){","find":"if(hasPt&&fileable&&!same&&!rough&&!(held&&held.filed)){","name":"10 File as their place is not drawn","file":"stmt/owner.js"},
- {"replace":"var their=null, q=el('a','amb-action adspot__maps');","find":"var their=/https:[/][/][^ ]+/.exec(addr), q=el('a','amb-action adspot__maps');","name":"11 their link is searched as words","file":"stmt/owner.js"},
- {"name":"12 a friend's spot is offered for filing","file":"stmt/owner.js","find":"fileable=!!code&&!order.forFriend&&!/-R$/.test(code)","replace":"fileable=!!code&&!/-R$/.test(code)"}
+ {"replace":"var their=null,","find":"var their=LINKS.parts(addr).filter(function(x){ return x.href; })[0],","name":"11 their link is searched as words","file":"stmt/owner.js"},
+ {"name":"12 a friend's spot is offered for filing","file":"stmt/owner.js","find":"fileable=!!code&&!order.forFriend&&!/-R$/.test(code)","replace":"fileable=!!code&&!/-R$/.test(code)"},
+ {"name": "13 the place their link names is not said", "file": "stmt/owner.js", "find": "if(gc&&gc.place) bodyRow(aLine('Place',gc.place));", "replace": ""},
+ {"name": "13 their link is not offered", "file": "stmt/owner.js", "find": "      if(gc){ var gl=el('a'", "replace": "      if(false){ var gl=el('a'"},
+ {"name": "13 the address says the whole link", "file": "stmt/owner.js", "find": "bodyRow(aLine('Address',LINKS.plain(addr)));", "replace": "bodyRow(aLine('Address',addr));"},
+ {"name": "13 a pasted link draws no card", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "card.textContent=''; card.hidden=!c; return;"},
+ {"name": "13 the card stays when the words are no link", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "if(!c) return; card.textContent=''; card.hidden=false;"}
 ]
