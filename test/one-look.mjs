@@ -33,7 +33,6 @@ const sheetsOf = (html) => new JSDOM("<!doctype html><html><head>" + [...html.ma
   { virtualConsole: new VirtualConsole() }).window.document.styleSheets;
 
 export async function run({ ok }) {
-  const Q = "(min-width:1080px)", U = "(max-width:1079.98px)";
   /* O3, O4, O5: the Desk */
   const { w } = await openMaster();
   try {

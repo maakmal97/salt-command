@@ -7,7 +7,8 @@
  },
  {
   "name": "the same lift figure changes inside the master's inlined copy (the snapshot leaves the fixture, and the page leaves the module)",
-  "file": "master/salt_command.html",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "d:hand!=null?hand:0,sig:sig",
   "replace": "d:hand!=null?hand:0.01,sig:sig"
  },
@@ -30,5 +31,5 @@
   "replace": "o[id]={pct:g.pct,why:''};"
  },
  {"name":"S1c-3 suppliers left off the cards","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"},
- {"name":"S1c-3 suppliers left off the master's inlined cards","file":"master/salt_command.html","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"}
+ {"name":"S1c-3 suppliers left off the master's inlined cards","file": "engine/snapshot.mjs","page": true,"find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"}
 ]

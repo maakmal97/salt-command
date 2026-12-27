@@ -1,13 +1,12 @@
-/* test/counter-page-css.mjs: THE PAGE'S OWN CSS WEARS THE SYSTEM'S RECIPES AND RESTATES NONE, ON BOTH THEMES.
+/* test/counter-page-css.mjs: THE PAGE'S OWN CSS IS PLACEMENT OVER AMBIENT'S PARTS, ON BOTH THEMES.
  *
- * PAGE_CSS (stmt/page.js) is what the customer's page and Salt Admin add to Ambient's parts. Rule 6 is that a recipe is used and never restated: the
- * markup carries the system's class beside the page's own, and what the page's CSS keeps is placement. This module reads the CSS the page is served and the owner page's
- * markup, so a deleted restatement cannot come back, a control cannot go under 44px, a text colour cannot fall under 4.5:1 on either theme's ground, and type cannot go
- * under the system's 11px. Every assertion observes the generated stylesheet or a window, and each was proved red by its own mutation (test/counter-page-css.mutations.json,
+ * The page is served Ambient (its tokens and parts), then the site's layer (design/site.css), then PAGE_CSS (stmt/page.js). Rule 6 is that a part is used and never
+ * restated: the markup carries Ambient's class beside the page's own, and what the page's CSS keeps is placement. This module reads the CSS the page is served and the
+ * owner page's markup, so a deleted restatement cannot come back, a control cannot go under 44px, a text colour cannot leave Ambient's tokens and type cannot go under
+ * Ambient's 12px floor. Every assertion observes the served stylesheet or a window, and each was proved red by its own mutation (test/counter-page-css.mutations.json,
  * run with tools/section.mjs). Every code, name and amount here is invented.
- * AMBIENT: the page is served Ambient (its tokens and parts, then the site's layer) and then PAGE_CSS; no salt-ds recipe,
- * face or statement stylesheet is served. The page's own layer is cut after Ambient's;
- * there is Ambient's mesh, a hero's, and no Aurora; and the head of each place is that hero, with no Desk bar, rail or customer's header.
+ * No salt-ds class or token is served. The page's own layer is the end pass of the site's; there is Ambient's mesh, a hero's, and no Aurora; and the head of each
+ * place is that hero, with no Desk bar, rail or customer's header.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +14,6 @@ import { byAct, richOwnerPage, drawEverything, wakeForms } from "./maker-act.mjs
 
 const REPO = join(import.meta.dirname, "..");
 const strip = (c) => c.replace(/\/\*[\s\S]*?\*\//g, "");
-const squash = (c) => strip(c).replace(/\s+/g, " ").trim();
 
 /* a stylesheet as [selector, body, media] triples, descending into @media */
 function rulesOf(css, media = "") {
@@ -46,12 +44,12 @@ export async function run({ ok, pageWork }) {
   /* PAGE_CSS is empty, so nothing is served after Ambient's tokens and parts and the site's layer, and the page's own layer is the end pass of
      design/site.css (what the older layer left that something still draws), cut from SITE_CSS by its head; every rule of the site's layer is read where a check says the site's layer */
   const END = SITE_CSS.indexOf("/* ---- The end pass"), pageCss = END >= 0 ? SITE_CSS.slice(END) : "", R = rulesOf(pageCss), SITE_ALL = rulesOf(SITE_CSS);
-  ok(END > 0 && R.length >= 60 && pageCss.includes(".adm .rnone") && allCss === SITE_STYLE && !/--salt-/.test(allCss),
-    `the page's own layer is the end pass of the site's (${R.length} rules), nothing is served after the site's layer, and no salt-ds recipe or statement stylesheet is served before it`);
+  ok(END > 0 && R.length >= 60 && pageCss.includes(".adm .rnone") && allCss === SITE_STYLE && !/salt-/.test(allCss),
+    `the page's own layer is the end pass of the site's (${R.length} rules), nothing is served after the site's layer, and no salt-ds class or token is served`);
 
   /* the typed tag is Ambient's chip now, so neither script names the older tag */
   ok(!/salt-producttag/.test(PAGE_SRC.replace(/\/\*[\s\S]*?\*\//g, "")) && !/salt-producttag/.test(OWNER_SRC.replace(/\/\*[\s\S]*?\*\//g, "")),
-    "and the Product tag is Ambient's chip: neither script draws the older tag, and a customer's page still shows a mark and never a word");
+    "the Product tag is Ambient's chip: neither script draws the older tag, and a customer's page still shows a mark and never a word");
 
   /* ---- 1b. THE LIGHT. The light is the mood's mesh, each place's hero's: no Aurora drawn and no light of the page's own ---- */
   {

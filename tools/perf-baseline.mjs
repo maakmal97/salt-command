@@ -155,7 +155,7 @@ async function deskSurface() {
 
 async function counterSurface() {
   const R = (p) => import(pathToFileURL(join(REPO, p)).href);
-  const MS = await R("tools/make_statements.mjs"), { landingPage } = await R("stmt/page.js"), { FONTS } = await R("stmt/fonts.js");
+  const MS = await R("tools/make_statements.mjs"), { landingPage } = await R("stmt/page.js");
   const CS = await R("tools/stmt-crypto.mjs");
   const users = JSON.parse(readFileSync(join(REPO, "statements", "_users.json"), "utf8"));
   const codes = Object.keys(users.users || users).filter((c) => !c.startsWith("_"));
@@ -175,7 +175,6 @@ async function counterSurface() {
   const html = landingPage(u, "n0", null, null);
   const s = await serveDir(join(REPO, "test", "_perf", "_none"), (p, req) => {   /* every path is answered below: no file of the repo is served */
     if (req.method === "GET" && (p === "/" || p === "/app")) return { type: "text/html", body: html };
-    if (p.startsWith("/fonts/") && Object.prototype.hasOwnProperty.call(FONTS, p.slice(7))) return { type: "font/woff2", body: Buffer.from(FONTS[p.slice(7)], "base64"), headers: { "cache-control": "max-age=31536000" } };
     if (p.startsWith("/open")) return { body: JSON.stringify(open) };
     if (p === "/orders") return { body: JSON.stringify({ ok: true, orders: [], claims: [] }) };
     if (p === "/account") return { body: JSON.stringify({ ok: true, devices: [] }) };

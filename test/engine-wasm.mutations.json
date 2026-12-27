@@ -1,6 +1,6 @@
 [
  {
-  "name": "W1 the switch unset reads both",
+  "name": "W1 a switch set to nothing reads both",
   "file": "engine/wasm.mjs",
   "find": "const raw = String(setting || \"js\").trim();",
   "replace": "const raw = String(setting || \"both\").trim();"
@@ -22,6 +22,18 @@
   "file": "engine/wasm.mjs",
   "find": "if (!raw.includes(\"=\")) return [\"js\", \"both\", \"wasm\"].includes(raw) ? raw : \"js\";",
   "replace": "if (!raw.includes(\"=\")) return raw;"
+ },
+ {
+  "name": "W1 Node runs the JavaScript whatever answers in the live Worker",
+  "file": "engine/wasm.mjs",
+  "find": "?? env().SALT_ENGINE ?? own, group);",
+  "replace": "?? env().SALT_ENGINE, group);"
+ },
+ {
+  "name": "W1 Node compares where the Worker does, with nothing said",
+  "file": "engine/wasm-binary.node.mjs",
+  "find": ".replace(/\\bboth\\b/g, \"js\")",
+  "replace": ""
  },
  {
   "name": "W2 the crate takes a code under a pinned one at the wrong separator",
@@ -80,8 +92,8 @@
  {
   "name": "W3 a call that cannot cross is not counted",
   "file": "engine/wasm.mjs",
-  "find": "lost = (e) => { tally(name + \" not compared\");",
-  "replace": "lost = (e) => {"
+  "find": "const n = tally(name + \" not compared\");",
+  "replace": "const n = 0;"
  },
  {
   "name": "W3 the same refusal in other words is a difference",
@@ -134,8 +146,86 @@
  {
   "name": "W6 the shadow does not say how much it compared",
   "file": "engine/wasm.mjs",
-  "find": "if (/^10*$/.test(String(compares))) {",
+  "find": "if (compares % 1000 === 0 || /^10{0,2}$/.test(String(compares))) {",
   "replace": "if (false) {"
+ },
+ {
+  "name": "W7 what the JavaScript had to answer is not said",
+  "file": "engine/wasm.mjs",
+  "find": "if (!strict() && due(n)) tell(\"warn\", `engine: ",
+  "replace": "if (false) tell(\"warn\", `engine: "
+ },
+ {
+  "name": "W7 every call the JavaScript answers is a line",
+  "file": "engine/wasm.mjs",
+  "find": "if (!strict() && due(n)) tell(\"warn\", `engine: ",
+  "replace": "if (!strict()) tell(\"warn\", `engine: "
+ },
+ {
+  "name": "W7 the line says what was asked about",
+  "file": "engine/wasm.mjs",
+  "find": ".split(/: | '| \\(/)[0];",
+  "replace": ";"
+ },
+ {
+  "name": "W7 a booking by the Rust is not said",
+  "file": "engine/wasm.mjs",
+  "find": "else if (how === \"always\" && modeOf(\"C\") === \"wasm\")",
+  "replace": "else if (how === \"\")"
+ },
+ {
+  "name": "W7 a replay says it was booked",
+  "file": "engine/wasm.mjs",
+  "find": "else if (how === \"always\" && modeOf(\"C\") === \"wasm\")",
+  "replace": "else if (modeOf(\"C\") === \"wasm\")"
+ },
+ {
+  "name": "W7 a booking's line leaves out what the JavaScript answered",
+  "file": "engine/wasm.mjs",
+  "find": "${fallen() - given} of its calls",
+  "replace": "${0} of its calls"
+ },
+ {
+  "name": "W7 what the JavaScript answered is counted as a difference",
+  "file": "engine/wasm.mjs",
+  "find": "[...counts].filter(([k]) => !k.endsWith(BACK))",
+  "replace": "[...counts]"
+ },
+ {
+  "name": "W8 what a Worker's start would say is said there, where nothing is kept",
+  "file": "engine/wasm.mjs",
+  "find": "if (clock()) console[how](line); else early.push([how, line]);",
+  "replace": "console[how](line);"
+ },
+ {
+  "name": "W8 the first request never says it",
+  "file": "engine/wasm.mjs",
+  "find": "for (const [how, line] of early.splice(0)) console[how](line);",
+  "replace": "early.splice(0);"
+ },
+ {
+  "name": "W8 every request says it again",
+  "file": "engine/wasm.mjs",
+  "find": "of early.splice(0)) console[how](line);",
+  "replace": "of early) console[how](line);"
+ },
+ {
+  "name": "W8 a call not compared is counted and never said",
+  "file": "engine/wasm.mjs",
+  "find": " else if (due(n)) tell(\"warn\", `engine both: ${name} not compared: ${kind(e)} (${n} in this isolate)`);",
+  "replace": ""
+ },
+ {
+  "name": "W8 one of its sort is said the first time alone",
+  "file": "engine/wasm.mjs",
+  "find": "const due = (n) => n === 1 || n % 100 === 0;",
+  "replace": "const due = (n) => n === 1;"
+ },
+ {
+  "name": "W8 how many were compared is not said at a thousandth",
+  "file": "engine/wasm.mjs",
+  "find": "if (compares % 1000 === 0 || /^10{0,2}$/.test(String(compares)))",
+  "replace": "if (/^10{0,2}$/.test(String(compares)))"
  },
  {
   "name": "W4 the lock names another compiler",

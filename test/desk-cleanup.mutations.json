@@ -442,6 +442,8 @@
  },
  {
   "name": "C2.1b a customer on one of the five is suggested a %",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "if(!R||!R.drift||(driftOf(C,p,code)||{}).tier)return null;",
   "replace": "if(!R||!R.drift)return null;"
  },

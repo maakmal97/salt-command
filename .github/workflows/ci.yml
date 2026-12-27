@@ -99,10 +99,10 @@ jobs:
       - name: The design in the master is design/ambient/ and design/desk/
         run: node tools/designsync.mjs --check
 
-      # THE STYLESHEET THE SITE SERVES IS THE ONE THE GENERATOR WRITES. The site's pages are
-      # served by the statements Worker, which has no filesystem, so it cannot read
-      # design/ambient/ and design/site.css the way tools/stmt-style.mjs does; stmt/statement-css.js
-      # is those files baked flat. Same rule as the four checks above: the copy is proved, never
+      # THE STATEMENT STYLESHEET THE SITE SERVES IS THE ONE THE GENERATOR WRITES. The landing
+      # page is served by the statements Worker, which has no filesystem, so it cannot read
+      # design/ the way tools/stmt-style.mjs does; stmt/statement-css.js is that
+      # stylesheet baked flat. Same rule as the four checks above: the copy is proved, never
       # trusted, so a retune of the design system cannot leave a customer's page behind.
       - name: The statement stylesheet the Worker serves is the one the generator writes
         run: node tools/stmt-style.mjs --check
@@ -140,11 +140,6 @@ jobs:
       # above that write some of them; a copy that drifted, is missing or is no longer imported fails here.
       - name: The order code in src/ob is stmt's
         run: node tools/ordersync.mjs --check
-
-      # AND THE BRAND FACES THE SITE SERVES ARE THE DESIGN SYSTEM'S FILES. The Worker serves no
-      # files, so the two woff2 in design/fonts/ ride in stmt/fonts.js as bytes.
-      - name: The site's fonts are design/fonts, as bytes
-        run: node tools/stmt-fonts.mjs --check
 
       # ONE SUITE RUN PER LAPTOP PUSH. cloud-commit.yml runs the same `npm test` on the
       # same runner image after the phone is live, on every push touching its paths, so on such a

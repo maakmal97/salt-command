@@ -42,12 +42,11 @@ export async function run({ ok }) {
   /* the rule with the dynamic Median from `since` (the ship day stands in the rule; a check moves it to the day it reads) */
   /* the limit (the rule's dynamic.limit, test/median-limit.mjs) is taken out, so D1 to D17 hold the unlimited rule whatever day the limit starts */
   const rulesAt = (since) => { const R = JSON.parse(J(RULES)); R.TIER_RULE.salt.dynamic.since = since; delete R.TIER_RULE.salt.dynamic.limit; return R; };
-  /* a context as the snapshot builds one, its memo counting the calls and the computations by the key's first word (R2 (d): the memo is an object
-     the engine reads and writes by key, so a read of a key is a call and a key written is a computation) */
+  /* a context as the snapshot builds one, its memo counting the computations by the key's first word (R2 (d): the memo is an object the engine
+     reads and writes by key, so a key written is a computation; the compiled engine reads it whole, so what is only read is not counted) */
   const ctxOf = (book, day, R, tally) => {
     const B = inputsFromBook(book), word = (k) => String(k).split("|")[0];
     const memo = new Proxy(Object.create(null), {
-      has: (t, k) => { if (tally) tally.calls[word(k)] = (tally.calls[word(k)] || 0) + 1; return k in t; },
       set: (t, k, v) => { if (tally) tally.runs[word(k)] = (tally.runs[word(k)] || 0) + 1; t[k] = v; return true; } });
     const C0 = { B, R, today: new Date(day + "T00:00:00Z"), over: null, memo, W: { buyUnits: 0, selfUse: 0, wavgBuy: 0, stockCost: null } };
     return Object.assign({}, C0, { W: P.walk(S.posInputs(C0, "salt")) });
@@ -136,20 +135,18 @@ export async function run({ ok }) {
     "13 Dec reads 139.64 and 14 Dec 133.92 (base 123.88, demand 6.71, stock 3.33), 5.72 apart with no step between: " + J({ d14: [d14.base, d14.demand, d14.stock, d14.one] }));
 
   /* D11. WHAT A DAY COSTS */
-  const tl = { calls: {}, runs: {} }, Ct = ctxOf(FX, "2026-12-13", R13, tl);
+  const tl = { runs: {} }, Ct = ctxOf(FX, "2026-12-13", R13, tl), ran = (k) => tl.runs[k] || 0;
   S.dynamicOf(Ct, "salt", "2026-12-13");
-  const first = { calls: tl.calls.cover || 0, runs: tl.runs.cover || 0 };
+  const first = [ran("cover"), ran("dyn")];
   S.dynamicOf(Ct, "salt", "2026-12-14");
-  const second = tl.runs.cover - first.runs;
-  const callsBefore = tl.calls.cover;for (let i = 0; i < 50; i++) S.policy(Ct, "salt");
-  const policies = tl.calls.cover - callsBefore;
+  const second = [ran("cover"), ran("dyn")];
+  for (let i = 0; i < 50; i++) S.policy(Ct, "salt");
+  const policies = [ran("cover"), ran("dyn")];
   const anchors = [{ q: 0.5, x: 2.4, price: 72, from: "2026-12-05", at: "2026-12-05T01:00:00Z" }, { q: 1, x: 2.6, price: 130, from: "2026-12-01", at: "2026-12-01T01:00:00Z" },
     { q: 0.5, x: 2.333333, price: 70, from: "2026-11-28", at: "2026-11-28T01:00:00Z" }];
-  const handed = [], wp = E.withPoints;
-  E.withPoints = (r, pts) => { handed.push(pts); return wp(r, pts); };
-  let rf;try { rf = S.ruleFor(ctxOf(bk([], [], { MARKET: { salt: { anchors } } }), "2026-12-13", R13), "salt"); } finally { E.withPoints = wp; }
-  ok(first.calls === 57 && first.runs === 57 && second === 1 && policies === 0 && handed.length === 1 && J(handed[0]) === "[[0.5,2.4,72],[1,2.6,130]]" && J(rf.points.filter((x) => x[0] <= 1)) === "[[0.5,2.4,72],[1,2.6,130]]",
-    "a day's reading reads 57 covers, the next day one more, 50 policies none; withPoints is handed one point a size, the newest (72 at half a unit over his older 70): " + J({ first, second, policies, handed }));
+  const rf = S.ruleFor(ctxOf(bk([], [], { MARKET: { salt: { anchors } } }), "2026-12-13", R13), "salt"), points = rf.points.filter((x) => x[0] <= 1);
+  ok(J(first) === "[57,1]" && J(second) === "[58,2]" && J(policies) === "[58,2]" && J(points) === "[[0.5,2.4,72],[1,2.6,130]]",
+    "a day's reading works 57 covers out, the next day one more, 50 policies none; the rule has one point a size, the newest (72 at half a unit over his older 70): " + J({ first, second, policies, points }));
 
   /* D12. THE STAMPED MEDIAN */
   const pr = S.pricing(inputsFromBook(FX), R13, new Date("2026-12-13T00:00:00Z"));
@@ -195,4 +192,8 @@ export async function run({ ok }) {
   const heat = (book, day) => S.marketHeat(ctxOf(book, day, R13), "salt");
   ok(heat(FX, "2026-12-13") === "tight" && heat(offBook, "2026-12-13") === "neutral" && heat(far, "2026-12-20") === "soft" && heat(FX, "2026-12-12") === "tight",
     "the heat reads off the supply steps on a dynamic day as on a walked one: tight at 0.2 days of cover, neutral switched off, soft past the forecast: " + J([heat(FX, "2026-12-13"), heat(offBook, "2026-12-13"), heat(far, "2026-12-20"), heat(FX, "2026-12-12")]));
+  /* the Desk asks it of salt while another book is in view, so a cost it struck would stand in the render's cache as salt's own, on the other book's walk */
+  const kept = {}, said = S.marketHeat(Object.assign(ctxOf(FX, "2026-12-13", R13), { memo: kept }), "salt"), left = Object.keys(kept).map((k) => k.split("|")[0]);
+  ok(said === "tight" && left.includes("cover") && !left.includes("pxCost") && !left.includes("market") && S.marketOf(ctxOf(FX, "2026-12-13", R13), "salt").supply > 0,
+    "and it strikes no cost to say so, though the day's entry carries the same step: what it leaves in the render's cache is the day's cover: " + J([said, [...new Set(left)]]));
 }

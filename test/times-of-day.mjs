@@ -11,9 +11,9 @@ export const CLOCK_FILE = "salt-time.js";
 export async function run({ ok, REPO, FROZEN_MASTER }) {
   const m = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   ok(!THEME.test(m), `the master carries no theme machinery of the clock: no clock script, no data-time rule, no picker of times (read ${(m.match(THEME) || ["none"])[0]})`);
-  /* design/desk.css left with salt-ds; the Desk's own CSS is design/desk/*.css */
-  const files = ["salt-ds.css", ...readdirSync(join(REPO, "design", "desk")).filter((f) => f.endsWith(".css")).map((f) => "desk/" + f)];
+  /* the layers over Ambient: the site's, and the Desk's own design/desk/*.css */
+  const files = ["site.css", ...readdirSync(join(REPO, "design", "desk")).filter((f) => f.endsWith(".css")).map((f) => "desk/" + f)];
   const css = files.map((f) => readFileSync(join(REPO, "design", f), "utf8"));
-  ok(!css.some((t) => THEME.test(t)), "nor do design/salt-ds.css and the Desk's layer files, design/desk/*.css");
+  ok(!css.some((t) => THEME.test(t)), "nor do design/site.css and the Desk's layer files, design/desk/*.css");
   ok(!existsSync(join(REPO, "design", CLOCK_FILE)), "and design/" + CLOCK_FILE + " is gone");
 }

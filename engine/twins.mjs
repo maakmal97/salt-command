@@ -7,10 +7,11 @@
  * in two places is one object in both.
  *
  * WHAT A TWIN IS TRUSTED FOR. Nothing, but in two places named below: at each call every object handed over is looked at, down to the last,
- * and what has changed since is sent into the twin that stands. In a Worker and in Node what stands is let go of when the stretch of work it
- * was handed over in ends, so no twin outlives a wait. There a stretch in which nothing but the engine writes into a book may name it
- * (`hold`): it is looked over once and taken as it stands to the stretch's end, and the suite, which looks all the same, throws where another
- * hand has written. A page names its book (`page.book()`). That is looked over whole, and what
+ * and what has changed since is sent into the twin that stands. So one may stand over a wait, whatever is written meanwhile: a pass over every
+ * order, with an answer awaited between two of them, sends the book once and not once an order. In a Worker and in Node what stands when a
+ * stretch of work ends is let go of only where it has come to more than KEEP. There a stretch in which nothing but the engine writes into a book may name it
+ * (`hold`): it is looked over once and taken as it stands to the stretch's end. The suite compares it with what the engine holds, at each call and at the
+ * end, and throws where the two have parted: another hand has written there, or a write of the engine's own has not come over. A page names its book (`page.book()`). That is looked over whole, and what
  * has changed in it sent, when the render's cache (`page.memo()`) is a new one and when `page.state()` moves, which the page raises wherever it
  * changes the book; between those looks, inside the render, a book object is taken as it stands. A question asked with no cache open trusts
  * nothing, as in a Worker. So no render, no recompute() and no bare question reads an older book than the page's, whatever a writer forgot. What
@@ -28,7 +29,9 @@
  * then stand where the call has changed any. It answers: what it writes on an object of the call's own is not seen. */
 
 const WORD = 0xfff9, ATOM = 0xfffa, TEXT = 0xfffb, LIST = 0xfffc, THING = 0xfffd, MORE = 0xfffe;   /* the kinds of a value: rt/mod.rs */
-const ARGS = 16, ROOM = 12 << 20, MOST = 48 << 20, SHORT = 40;   /* the most a call is handed; bytes that stand beside a book; bytes an instance may have grown to; the most letters of a short text */
+const BOTH = 1 << 29;   /* in an object's own number: the caller holds it too, and is told what a call changes in it (rt/hold.rs, TWIN) */
+/* the most a call is handed; bytes that stand beside a book, and over a wait (a book is two millions); bytes an instance may have grown to; the most letters of a short text */
+const ARGS = 16, ROOM = 12 << 20, KEEP = 6 << 20, MOST = 48 << 20, SHORT = 40;
 export class NotCarried extends Error { given = null; getter = false; }
 export const refuse = (why) => { throw new NotCarried("not carried: " + why); };
 /* what the suite throws of a book that is held: no fault of what was handed over, so nothing answers in its place */
@@ -91,6 +94,14 @@ export function restore(to, from) {
   if (!was.every((k, i) => now[i] === k)) for (const k of was) delete to[k];
   for (const k of now) put(k);
 }
+
+/* whether all of it can be written: an object may be frozen, or hold a key that will not go, is only read, or answers by a getter */
+const takes = (x) => {
+  if (!Object.isExtensible(x)) return false;
+  const own = Object.getOwnPropertyDescriptors(x);
+  for (const k in own) if (!(own[k].writable && own[k].configurable) && !(k === "length" && Array.isArray(x))) return false;
+  return true;
+};
 
 /* ---- the binary as a page carries it: deflated (RFC 1951), six bits a letter ---- */
 
@@ -166,10 +177,14 @@ export const unpack = (text, size) => {
 /** The engine behind whatever asks it. `module()` answers the compiled module, `now()` the clock it is told, and `page`, where a page asks, what
  *  the note above says. */
 export function held(module, now, page = null) {
-  let numbers = null, cur = null, due = false, timed = false;   /* the exports by name; the instance that answers; whether it is to be cleared at the stretch's end; whether a call has read the clock or the zone */
+  let numbers = null, cur = null, due = false, timed = false;   /* the exports by name; the instance that answers; whether what stands is to be weighed at the stretch's end; whether a call has read the clock or the zone */
   let edition = 1;                                                  /* the book as it stands, by a number that moves with any change in it */
-  const road = () => (cur === null ? (cur = world()) : cur);
-  const clear = () => { due = false; if (cur !== null) cur.clear(); };
+  /* an instance that cannot be opened, for want of memory say, is a call that cannot be carried */
+  const road = () => {
+    if (cur === null) try { cur = world(); } catch (e) { refuse(String((e && e.message) || e)); }
+    return cur;
+  };
+  const rest = () => { due = false; if (cur !== null) cur.rest(); };
 
   /* ONE INSTANCE, AND ALL THAT STANDS IN IT. A fault, or a memory grown too large, is its last: whoever is still inside keeps it to the end of
      its own call, and the next call opens another */
@@ -180,7 +195,8 @@ export function held(module, now, page = null) {
     let texts, labels, extra, names, lasting;                       /* a text's atom or address; a key's atom; those not the book's; an atom's text, and how many of those last */
     let fns;                                                        /* the caller's functions, by the number the engine asks for them by */
     let gen = 1, turn = 0, deep = 0, booking = false, trusts = false;   /* booking: the book itself is being sent or looked over; trusts: a book object is taken as it stands */
-    let wary = false, under = false;                                /* the suite's, while a book is held: it is looked at all the same; what is looked at now is of the book */
+    let era = 0;                                                    /* the last look over the book, by number: what it met is of the book, and what stood there before is not */
+    let wary = null;                                                /* the suite's, while a book is held: the things held, compared all the same with what stands of them here */
     let top = 0, base = 0, level = 0, whole = 0, mixed = false;     /* the end of all that stands, and of the book; 1 once a book stands; its size as first sent; some of it above what may go */
     let met = 0, sent = 0, spent = 0;                               /* of one call: the objects met, those sent, and the characters its new words came to */
     let objs = null, heard = null, lent = 0;                        /* of a call made beside the JavaScript: the caller's objects and functions in the order they were met, and how many of the first are its arguments' */
@@ -242,7 +258,8 @@ export function held(module, now, page = null) {
     const lay = (i, v, t) => {
       const j = seat + 2 * i;
       switch (typeof v) {
-        case "number": D[j >> 1] = v; return;
+        /* what is no figure is said word by word: some of its bits are the engine's other values */
+        case "number": if (v === v) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;
         case "string": { const n = word(v, 0); U[j] = n < 0 ? -n : n; U[j + 1] = (n < 0 ? TEXT : ATOM) << 16; return; }
         case "undefined": case "boolean": U[j] = v === undefined ? 0 : v ? 3 : 2; U[j + 1] = WORD << 16; return;
         default: if (v === null) { U[j] = 1; U[j + 1] = WORD << 16; } else { U[j] = t.lo; U[j + 1] = t.tag << 16; }
@@ -258,22 +275,44 @@ export function held(module, now, page = null) {
     const meet = (x, t) => { t.turn = turn; t.num = ++met; if (objs !== null) objs.push(x); };
     const seen = (x, t) => {
       if (t.path === deep + 1) refuse("a cycle");
-      if (t.turn === turn || (trusts && t.gen === 0 && !wary)) return t;
+      if (booking) t.era = era;
+      if (t.turn === turn) return t;
+      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }
       if (t.keys === "function") { t.turn = turn; if (heard !== null) heard.push(x); return t; }
       if (t.keys === "date") { t.turn = turn; return Object.is(+x, t.vals) && Reflect.ownKeys(x).length === 0 ? t : send(x, t); }
       meet(x, t);
       if (t.own) return t;
-      const was = t.path, up = under;
+      const was = t.path;
       t.path = deep + 1;
-      if (wary && t.gen === 0) under = true;
-      try { if (same(x, t)) return t; if (under) mine(x, t); return send(x, t); } finally { t.path = was; under = up; }
+      try { return same(x, t) ? t : send(x, t); } finally { t.path = was; }
     };
-    /* of a book held, what is not as it was sent is as the engine left it, or another hand has written there */
-    const parts = (y) => (Array.isArray(y) ? y : y instanceof Set ? [...y] : (y instanceof Map ? [...y] : Object.entries(y)).flat(1));
-    const mine = (x, t) => {
-      const a = parts(x), b = parts(fill(blank(t.lo, t.tag), t.lo, t.tag));
-      if (a.length !== b.length || !a.every((v, i) => Object.is(v, b[i]) || (isDate(v) && isDate(b[i]) && Object.is(+v, +b[i])))) throw new Strayed("engine: what was held for a stretch has been written to by another hand than the engine's");
+    /* THE SUITE'S LOOK AT WHAT IS HELD. Nothing is sent, so what is asked is asked of the very twins a Worker would ask; and down to the last object what the
+       caller has is what stands here, or another hand has written there, or the engine has and the caller was not told */
+    const watch = (x, t) => {
+      if (t.turn === turn) return;
+      t.turn = turn;
+      const { lo, tag } = t, p = lo >> 2;
+      const is = (v, i) => {
+        if (typeof v !== "object" || v === null) return Object.is(v, value(i));
+        const k = at.get(v);
+        if (k === undefined || k.lo !== U[i] || k.tag !== U[i + 1] >>> 16) return false;
+        watch(v, k);
+        return true;
+      };
+      let ok = true;
+      if (tag === LIST) { const from = U[p] >> 2; ok = x.length === U[p + 1] && Object.keys(x).length === x.length && x.every((v, i) => is(v, from + 2 * i)); }
+      else if (tag === THING) { const k = U[p + 2] >> 2, from = k + U[p + 4], keys = Object.keys(x); ok = keys.length === U[p + 3] && keys.every((s, i) => name(U[k + i]) === s && is(x[s], from + 2 * i)); }
+      else if (isDate(x)) ok = Object.is(+x, D[(lo >> 3) + 1]);
+      else if (isSet(x) || isMap(x)) {
+        const mine = isSet(x) ? [...x] : [...x].flat(1);
+        let n = 0;
+        for (let j = U[p + 1] >> 2, end = j + 4 * U[p + 2]; j < end && ok; j += 4) if (U[j + 1] >>> 16 !== WORD || U[j] !== 9) ok = isSet(x) ? is(mine[n++], j) : is(mine[n++], j) && is(mine[n++], j + 2);
+        ok &&= n === mine.length;
+      }
+      if (!ok) throw new Strayed("engine: what is held for a stretch is not what the engine holds of it: another hand has written there, or a write of the engine's has not come over");
     };
+    /* all that is still held, where the engine that held it still answers */
+    const watched = () => { turn++; for (const x of wary) { const t = cur === me && typeof x === "object" && x !== null ? at.get(x) : undefined; if (t !== undefined && t.era === era) watch(x, t); } };
     /* whether the twin of what an object holds is still where it was */
     const kid = (v, k) => { const lo = k.lo; return (k.gen === gen || k.gen === 0 ? seen(v, k) : twin(v)).lo === lo; };
     /* whether an object holds what was last sent of it. Each object in it is looked at the same way, and sent into its own twin where it has changed */
@@ -282,7 +321,8 @@ export function held(module, now, page = null) {
       if (vals === null || t.tag === MORE) return false;
       if (t.tag === LIST) {
         const n = vals.length;
-        if (x.length !== n) return false;
+        /* one that has been given a name of its own, as a row that is a list is by whoever takes it for a row, cannot cross any more: `send` says so */
+        if (x.length !== n || Object.keys(x).length !== n) return false;
         for (let i = 0; i < n; i++) { const v = x[i]; if (!Object.is(v, vals[i]) || (v === undefined && !(i in x)) || (kids !== null && kids[i] && !kid(v, kids[i]))) return false; }
         return true;
       }
@@ -303,7 +343,7 @@ export function held(module, now, page = null) {
     const bare = (x, own) => { if (Reflect.ownKeys(x).length !== own) refuse("a list with a hole, or a key of its own on what has none"); };
     const send = (x, t) => {
       const fresh = t === null;
-      if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
+      if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, era: booking ? era : -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
       let keys = null, vals, a, n;
       sent++;
       if (t.gen === 0) edition++;
@@ -359,7 +399,7 @@ export function held(module, now, page = null) {
         a = t.tag === THING ? X.salt_hold_object(n) : t.tag === LIST ? X.salt_hold_list(n) : X.salt_hold_pairs(n, keys === "map" ? 1 : 0);
       }
       if (!U.length) see();
-      if (t.lo > floor) X.salt_become(t.tag, t.lo, a); else { t.lo = a; (booking ? book : near).set(a, x); }
+      if (t.lo >= floor) X.salt_become(t.tag, t.lo, a); else { t.lo = a; (booking ? book : near).set(a, x); }
       t.keys = keys;
       t.vals = vals;
       t.kids = kids;
@@ -371,6 +411,7 @@ export function held(module, now, page = null) {
     /* the whole book looked over, and what has changed in it sent. Where nothing stands beside it, the book as it now is becomes what is kept */
     const look = () => {
       const was = sent;
+      era++;
       booking = true;
       trusts = false;
       try { for (const x of page.book()) if (x) twin(x); } finally { booking = false; trusts = true; }
@@ -400,16 +441,25 @@ export function held(module, now, page = null) {
       met = 1;
       if (page === null) {
         if (top - base > ROOM) drop();
-        if (!due) { due = true; queueMicrotask(clear); }
+        if (!due) { due = true; queueMicrotask(rest); }
         return;
       }
       const s = page.state(), m = page.memo();
-      if (m === memo && top - base <= ROOM) { if (m !== null && s !== state) look(); } else {
-        back();
-        memo = m;
+      try {
+        if (m === memo && top - base <= ROOM) { if (m !== null && s !== state) look(); } else {
+          back();
+          memo = m;
+          trusts = false;
+          /* what the page keeps in it is its own affair: the engine begins on an empty one */
+          if (m) { look(); const lo = X.salt_hold_object(0); if (!U.length) see(); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, era: -1, turn: 0, num: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
+        }
+      } catch (e) {
+        /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */
+        memo = null;
         trusts = false;
-        /* what the page keeps in it is its own affair: the engine begins on an empty one */
-        if (m) { look(); const lo = X.salt_hold_object(0); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, turn: 0, num: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
+        if (e instanceof WebAssembly.RuntimeError) { over(); refuse("no memory left"); }
+        drop();
+        throw e;
       }
       state = s;
     };
@@ -444,7 +494,12 @@ export function held(module, now, page = null) {
       const kind = hi === MORE ? U[lo >> 2] : 0;
       if (kind === 4) { if (U[(lo >> 2) + 2] === 1) return fns[U[(lo >> 2) + 1]]; refuse("a function cannot cross"); }
       const x = hi === LIST ? [] : hi === THING ? {} : kind === 3 ? new Date(D[(lo >> 3) + 1]) : kind === 1 ? new Set() : new Map();
-      if (lo < top && !copying && lent === 0) { near.set(lo, x); at.set(x, { lo, tag: hi, gen, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null }); } else (news ||= new Map()).set(lo, x);
+      if (lo < top && !copying && lent === 0) {
+        near.set(lo, x);
+        at.set(x, { lo, tag: hi, gen, era: -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
+        /* a later call may change it, in a book it is not looked at in again before that book is let go of */
+        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;
+      } else (news ||= new Map()).set(lo, x);
       if (kind !== 3) fill(x, lo, hi);
       return x;
     };
@@ -453,7 +508,11 @@ export function held(module, now, page = null) {
     const fill = (x, lo, hi) => {
       const p = lo >> 2;
       if (hi === LIST) { const from = U[p] >> 2, n = U[p + 1]; for (let i = 0; i < n; i++) x.push(value(from + 2 * i)); }
-      else if (hi === THING) { const k = U[p + 2] >> 2, from = k + U[p + 4], n = U[p + 3]; for (let i = 0; i < n; i++) x[name(U[k + i])] = value(from + 2 * i); }
+      else if (hi === THING) {
+        const k = U[p + 2] >> 2, from = k + U[p + 4], n = U[p + 3];
+        /* written plainly, `__proto__` is what an object inherits from; read out of JSON it is a key like another */
+        for (let i = 0; i < n; i++) { const s = name(U[k + i]), v = value(from + 2 * i); if (s === "__proto__") Object.defineProperty(x, s, { value: v, writable: true, enumerable: true, configurable: true }); else x[s] = v; }
+      }
       else for (let j = U[p + 1] >> 2, end = j + 4 * U[p + 2]; j < end; j += 4) {
         if (U[j + 1] >>> 16 === WORD && U[j] === 9) continue;   /* a place whose key was deleted */
         if (U[p] === 2) x.set(value(j), value(j + 2)); else x.add(value(j));
@@ -463,8 +522,7 @@ export function held(module, now, page = null) {
     /* the caller's objects the call changed, each with what it now holds. Whatever comes of that, its twin is no longer what was sent */
     const left = () => {
       const n = X.salt_changed(), all = [];
-      if (!U.length) see();
-      seats = 0;
+      seats = 0;   /* they are laid on the desk, which may now be another */
       need(4 * ARGS);
       for (let i = 0; i < n; i++) all.push([U[seat + 2 * i], U[seat + 2 * i + 1] >>> 16]);
       return all.map(([lo, hi]) => {
@@ -522,19 +580,20 @@ export function held(module, now, page = null) {
     };
     /** `f` in a stretch of a Worker's work in which nothing but the engine writes into `things`: they are looked over whole here, what has changed in them is
      *  sent, and until `f` ends they are taken as they stand, for what the engine changes in them is in its twins already. What cannot cross is
-     *  held of nothing, and each call then says so for itself. `guard`: they are looked at all the same, and what another hand has written throws. */
+     *  held of nothing, and each call then says so for itself. `guard`: at each call and at the end they are compared with what stands here (`watch`). */
     const hold = (things, f, guard) => {
       if (trusts || deep > 0) return f();
       begin();
+      era++;
       deep++;
       booking = true;
       let held = true;
       try { hand(things, things.length); } catch (e) { if (!(e instanceof NotCarried)) throw e; held = false; } finally { booking = false; deep--; }
       trusts = held;
-      wary = held && guard;
-      try { return f(); } finally { trusts = wary = false; }
+      wary = held && guard ? things : null;
+      try { const r = f(); if (wary !== null) watched(); return r; } finally { loose(); }
     };
-    const loose = () => { trusts = wary = false; };
+    const loose = () => { trusts = false; wary = null; };
     const words = () => { const p = X.salt_answer(); return spoken(B.subarray(p, p + X.salt_answer_len())); };
     /* an instance grown too large answers no more than the call it is in */
     const closed = () => { if (--deep === 0 && X.salt_held() > MOST) over(); };
@@ -552,13 +611,18 @@ export function held(module, now, page = null) {
              what will not be written to is known before anything is: the JavaScript body then meets it in its own place and its own words */
           if (page === null) {
             if (text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse("the language's own refusal: " + text.slice(1));
-            if (all !== null) for (const [x] of all) if (!Object.isExtensible(x)) refuse("a frozen object is changed");
+            if (all !== null) for (const [x] of all) if (!takes(x)) refuse("an object that will not be written in is changed");
           }
           if (all !== null) { for (const [x, now] of all) restore(x, now); U[seat] = lo; U[seat + 1] = hi; }
           if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);
           return value(seat);
         } finally { news = null; if (how === 1) X.salt_asked(); }
-      } catch (e) { if (asks !== null && e instanceof NotCarried) e.given = asks; throw e; } finally { asks = was; oops = threw; closed(); }
+      } catch (e) { if (asks !== null && e instanceof NotCarried) e.given = asks; throw e; } finally {
+        asks = was;
+        oops = threw;
+        closed();
+        if (deep > 0) turn++;   /* what this question looked at is looked at again by the one it was asked in: its asker may have written there since */
+      }
     };
 
     /* ---- BESIDE THE JAVASCRIPT (engine/wasm.mjs, at `both`): the same call, nothing of it written into the caller's own ---- */
@@ -603,8 +667,11 @@ export function held(module, now, page = null) {
       },
     };
     /* the edition a question would be answered of, where the book would be taken as it stands, and `x`, if any is named, is the book's; or 0 */
-    const stands = (x) => (trusts && page.memo() === memo && page.state() === state && (x === undefined || at.get(x).gen === 0) ? edition : 0);
-    const me = { ask, hold, loose, clear: drop, beside, exports: X, stands };
+    const stands = (x) => {
+      const t = x === undefined ? null : at.get(x);
+      return trusts && page.memo() === memo && page.state() === state && (t === null || (t !== undefined && t.era === era)) ? edition : 0;
+    };
+    const me = { ask, hold, loose, rest: () => { if (top - base > KEEP) drop(); }, beside, exports: X, stands };
     return me;
   };
 
@@ -646,5 +713,6 @@ export function held(module, now, page = null) {
     return own;
   };
   /** `loose()`: the JavaScript has answered in the engine's place, and may have written where a book is held: from here it is looked at again. */
-  return { ask, face, exports, hold: (things, f, guard) => road().hold(things, f, guard), loose: () => { if (cur !== null) cur.loose(); }, beside: () => road().beside, engine: () => road().exports, made: () => cur !== null };
+  const hold = (things, f, guard) => { let r = null; try { r = road(); } catch { /* each call then says so for itself */ } return r === null ? f() : r.hold(things, f, guard); };
+  return { ask, face, exports, hold, loose: () => { if (cur !== null) cur.loose(); }, beside: () => road().beside, engine: () => road().exports, made: () => cur !== null };
 }

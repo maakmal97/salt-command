@@ -56,10 +56,12 @@ fn room(n: usize) -> &'static mut [u8] { unsafe { ROOM.clear(); ROOM.resize(n, 0
 pub extern "C" fn salt_room(n: usize) -> *mut u8 { room(n).as_mut_ptr() }
 pub fn answer(n: usize) -> &'static [u8] { unsafe { &ROOM[..n] } }
 
-#[inline(always)] pub fn pow(x: f64, y: f64) -> f64 { unsafe { out::pow(x, y) } }
-#[inline(always)] pub fn log(x: f64) -> f64 { unsafe { out::log(x) } }
+/* a figure of the runtime's own making: what is no figure there may carry any bits, and some of them are other values here */
+#[inline(always)] pub fn figure(x: f64) -> f64 { if x.to_bits() << 1 > 0xFFE0_0000_0000_0000 { f64::from_bits(super::NOT_A_NUMBER.0) } else { x } }
+#[inline(always)] pub fn pow(x: f64, y: f64) -> f64 { figure(unsafe { out::pow(x, y) }) }
+#[inline(always)] pub fn log(x: f64) -> f64 { figure(unsafe { out::log(x) }) }
 pub fn now() -> f64 { unsafe { out::now() } }
-pub fn date_parse(v: V) -> f64 { let b = text::bytes(v); unsafe { out::date(b.as_ptr(), b.len()) } }
+pub fn date_parse(v: V) -> f64 { let b = text::bytes(v); figure(unsafe { out::date(b.as_ptr(), b.len()) }) }
 pub fn text(what: u32, v: V) -> V { let b = text::bytes(v); let n = unsafe { out::text(what, b.as_ptr(), b.len()) }; text::new(answer(n)) }
 pub fn date_said(t: f64) -> V { let n = unsafe { out::said(t) }; text::new(answer(n)) }
 pub fn outside(no: u32, args: &[u8]) -> &'static [u8] { let n = unsafe { out::outside(no, args.as_ptr(), args.len()) }; answer(n) }

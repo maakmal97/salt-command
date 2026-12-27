@@ -230,10 +230,9 @@ own position under the list does not move with the filter.
 the system's Table (16 Nov 2026, the move to Ambient: `table.amb-table.amb-table--stack`, every `td` named by its
 `data-label`, a row `tr` carrying the `data-m`, `data-d`, `data-g`, `data-dv` and `data-b` the Counter reads; the mark is the system's
 thumb, `markThumbHtml` in `stmt/page.js`; the state is a chip; the foot and Still to collect are groups of settings), "units"
-above one; an issue is a standalone file and keeps its table. A sealed issue that still carries `.salt-lines` or `.salt-settings`
-reads through a small layer in `design/site.css`; nothing draws those classes now. **The account is the live
-document or nothing** (C15 and C13, his yes of 29 Sep 2026): the sealed issues are off the Counter and out of every published record (15 Oct 2026), kept on disk and on
-his own page, where they sit at the foot by date; a live document that will not open says so with Try again, one the
+above one; an issue is a standalone file and keeps its table. **The account is the live
+document or nothing** (C15 and C13, his yes of 29 Sep 2026): the sealed issues are off the Counter and out of every published record (15 Oct 2026), kept on disk
+alone; a live document that will not open says so with Try again, one the
 publish wrote none of says the account shows after the next update, and neither is ever an issue drawn in its place.
 A re-read that meets either keeps the hold where it last stood; a first open has no last state, so the gate is open
 until the document reads. A failed read of orders says so on Orders and Home with Try again (C14), and a fault's own
@@ -667,8 +666,8 @@ the limit: its scrim sat under that sheet's body until it had a number of its ow
   lost (`yn.orderLost`) and the money: `yn.orderNone` where nothing is paid, or `yn.orderPaid` with the refund where something is.
 - **A link**: the day it was made, its state (Open, Waiting) and what it has done (Opened 2 times, last 19 Sep 2026), then what is lost
   (`yn.linkLost`). Its address is never repeated.
-- **Two answers.** One danger action, the system's danger ghost with its ember tone (`.ynsheet .salt-ghost--danger`, a token of the system),
-  first; a ghost that keeps below it. Both are full width and 44 px; the close orb is the system's.
+- **Two answers.** One danger action, Ambient's danger pill (`amb-pill--danger`; the accent's where the step can be taken back),
+  first; a quiet pill that keeps below it. Both are full width and 44 px; the close orb is the system's.
 
 **The Sheet only replaces the yes or no in front of the call.** The danger action closes the Sheet and runs the call the confirm let through,
 with the same path, the same body (an order's cancel sends the id alone, `ridFor(id:cancel)`, the same on every retry and dropped once recorded;
@@ -2440,11 +2439,10 @@ conversation moved into Customers > Messages: an order's thread opens there from
   refusal, naming it; a trip is still one request. A move left after a partial approval reads from the approved one and says Half approved. Needs you holds the
   same one card an order. The drafter, the fold, the preapproval (D6) and what one approval does are unchanged.
 - **The rows to approve wear the approve card, the queue folds away, and no native confirm is left** (Phase 2c, 12 Oct 2026, his decision 4 of 11 Oct;
-  `test/admin-approve-queue.mjs`, its mutations in `test/admin-approve-queue.mutations.json`). **A Desk row to approve is the system's Approve recipe**
-  (`salt-approve`, which Ambient's parts have since replaced, restated nowhere: the page's own rules naming it only take its empty answer line away and leave it out of
-  the glass card's padding, which the suite reads). The head is the row's code and the entry as typed; the figures that decide it follow, **read off the draft
+  `test/admin-approve-queue.mjs`, its mutations in `test/admin-approve-queue.mutations.json`). **A Desk row to approve is Ambient's task**
+  (`amb-task`, restated nowhere). The head is the row's code and the entry as typed; the figures that decide it follow, **read off the draft
   and computed nowhere** (the row's total, its cost and margin); then the flags the row was drafted with as chips (they freeze at drafting), the drafter's
-  reasoning and the row itself, folded. Approve is the one filled pill, first, and Reject the danger ghost, in the recipe's actions; a trip's rows stand in
+  reasoning and the row itself, folded. Approve is the one filled pill, first, and Reject the danger action, in the card's actions; a trip's rows stand in
   one card with one Approve and one Reject, as they did. What Approve approves, **the row as drafted, never recomputed**, and its route, empty body and single
   flight (`makerBusy`) are as they were; a decided row still answers 409. **The queue is the system's Plan fold, shut** (`#makerQueue`, its summary
   `record.queue-toggle`): titled Server-held queue and counted (the entries the server holds, drawn with them), opened by a tap and left as he set it by a
@@ -2461,20 +2459,14 @@ conversation moved into Customers > Messages: an order's thread opens there from
   a gift, the trade's own); Cancel retained input, beside a form's button and on Record's retained input; Cancel reply retry on a chat; and the vault
   conflict. Every request, body and request id is as it was. `ended()` now takes a Sheet left open down with the page, as `lapsed()` and `lock()` do. A test that
   once stubbed `window.confirm` has each Sheet answered as it comes up (`answerSheets` in `test/maker-act.mjs`).
-- **The page wears the recipes and restates none, and every colour is a token** (Phase 5, 12 Oct 2026; `test/counter-page-css.mjs`, its mutations in
-  `test/counter-page-css.mutations.json`). The recipes named here were salt-ds's, and Ambient's parts have since replaced them. **What `PAGE_CSS` keeps is placement**: a form's label is the system's Field label (`salt-field__label`, or `salt-options__legend--label` on a
-  legend) beside `lbl`; the weekly hours are the Table (`salt-table`, the day's cell its `salt-table__label`); a pane, a guest link and the report card are the Glass
-  card at its medium radius; the report card's figures, an approve card's cost and margin and an order's goods, delivery and paid are the Metric row, a label
-  over its figure, with a space between the two so the words read as they did; a guest link's moves are ghosts, Withdraw and Decline the danger ghost, whose
-  rest in the alarm is the system's own recipe (the sheet's copy of it and the desk's are gone); Rewards' months are the Tab strip; and a book named on a row
-  of his page (a row to approve, a group order) wears the **Product tag**, the book's mark in it (no word, his word of 12 Oct 2026) and the book's accent its hue, which is the
-  system's `--salt-product-<book>` token that `PRODUCTS.accent` names. The tag is drawn by this page's script alone: a customer's page draws no tag and no word for a book.
-  What stays by design: `select.fld` (the system's select rule carries a `url(`, which the sync strips, so the chevron is drawn from two gradients), `.msg`
-  and `.maker-say` (no recipe draws a sentence line), `.maker-facts` (a meta line) and the customer's invoice lines (Phase 7). **No colour is a literal** in the
-  statement layer, its print block or `PAGE_CSS`: the print block is the system's `--salt-paper*` inks and the look swatches its `--salt-swatch-*` tokens
-  (`docs/DESIGN.md`). The suite reads `PAGE_CSS` for a restated recipe, for every text colour at 4.5:1 on obsidian, slate and a card's glass on both themes,
-  for a font under 11px and for a control under 44px, and draws Salt Admin on its busiest day to read every label, link, card, table and tag. No route, body,
-  request id or send changed.
+- **The page wears Ambient's parts and restates none, and every colour is a token** (`test/counter-page-css.mjs`, its mutations in
+  `test/counter-page-css.mutations.json`; Phase 5 of 12 Oct 2026 held the same rule on salt-ds's recipes). `PAGE_CSS` is empty, and the site's layer,
+  `design/site.css`, lays out on `--amb-*` tokens; `tools/stmt-style.mjs` refuses a colour literal in it. A form's label is Ambient's Field label
+  (`amb-field__label`, on a field's span and a legend alike); the weekly hours are the week of spans (`amb-week`); the report card is Ambient's stacking
+  table; an approve card's cost and margin are Ambient's stats; and a book named on a row of his page (a row to approve, a group order) wears Ambient's
+  chip, its name in ink and its kind's hue on the dot. A customer's page draws a book's mark and never its word. The suite reads the served stylesheet
+  for a restated part, for every text colour being an Ambient token, for a font under 12px and for a control under 44px, and draws Salt Admin on its
+  busiest day to read every label, chip, table and figure.
 - **Record is retired, and each of its forms is a sheet opened from its home** (the Vendors plan, Part 8, 06 Dec 2026, `test/record-retired.mjs`). Record was a place of
   three parts (Entry, Customers, Pricing), each a menu of forms with one form open beside it (Phase 1c, 11 Oct 2026, and the pane of Phase 4a), and the + orb opened it until 22 Nov 2026. None of that stands: no place, strip, part,
   menu, grid, way back or act of it (`part.record.*`, `record.form` are gone from the table), and the rail draws five places. **The forms are one copy each**, drawn once by the functions that always drew them

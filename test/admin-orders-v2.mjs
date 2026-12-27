@@ -16,6 +16,8 @@
  *   O12 the Waiting column is 184px so the longest chip fits at 1180, and the code link in a table row is a 44px target
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { landingPage } from "../stmt/page.js";
+import { JSDOM } from "jsdom";
 
 const NOW = Date.now(), ago = (h) => new Date(NOW - h * 3600000).toISOString();
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -34,6 +36,15 @@ const ROW = { rid: "s182", party: "CX2-ZED", product: "oil", date: "2026-10-06",
 const owedLate = { party: "CX1-ZED", rm: 100, since: "2026-10-01", due: ago(72), rows: [{ rid: "s1", key: "k1", product: "salt" }] };
 const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!el; };
 /* a width of 1100px: the table is drawn, an open order fills the page */
+/* the owner page's own stylesheet read as rules, by selector (jsdom does no layout and answers width queries only for a fixed 1024x768 window, so a width is proved as the rule that sets it) */
+function pageRules() {
+  const html = landingPage("", "ord2-nonce", { master: "fixture-master", accounts: [] });
+  const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ""])[1];
+  const sheet = new JSDOM("<style>" + css + "</style>").window.document.styleSheets[0], out = [];
+  const walk = (rules) => { for (const r of rules) { if (r.selectorText) out.push([r.selectorText, r.style]); if (r.cssRules) walk(r.cssRules); } };
+  walk(sheet.cssRules);
+  return out;
+}
 const wideAt = (w) => { w.matchMedia = (q) => ({ matches: /min-width:\s*(860|1080)px/.test(q) && !/max-width/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }); };
 
 export async function run({ ok, pageWork }) {

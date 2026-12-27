@@ -45,7 +45,7 @@ export async function run({ ok }) {
     const body = html.slice(html.indexOf("</head>") + 7);
     ok(body.startsWith('<body class="amb">' + A.AMB_ICONS),
       name + ": the body is Ambient's, its icon sprite the first thing in it");
-    ok(!/@font-face|\/fonts\/|salt-aurora|saltLook|salt-look/.test(html) && !/--salt-/.test(style),
+    ok(!/@font-face|\/fonts\/|salt-aurora|saltLook|salt-look/.test(html),
       name + ": no face is loaded, no Aurora drawn, and nothing reads or writes a look");
     const amb = html.indexOf('<script nonce="' + nonce + '">' + A.AMB_JS + "</script>"), scripts = [...html.matchAll(/<script(?![^>]*application\/json)[^>]*>/g)].map((m) => m.index);
     const own = name === "Salt Counter" || name === "Salt Admin", put = [...html.slice(0, html.indexOf("</head>")).matchAll(/<script(?![^>]*application\/json)[^>]*>/g)].length;

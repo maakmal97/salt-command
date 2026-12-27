@@ -29,11 +29,11 @@
  * with an account still on it. The password opens it again as often as they like. The lock also
  * forgets the session, so nothing can be ordered from a page that has locked.
  */
-/* The GENERATED stylesheet, not tools/stmt-style.mjs. That module reads design/salt-ds.css
+/* The GENERATED stylesheet, not tools/stmt-style.mjs. That module reads design/
    with node:fs, and a Worker has no filesystem. `node tools/stmt-style.mjs --sync` writes
    this file and CI runs --check, so there is still one source. */
 /* the page wears Ambient whole (its tokens, ambient.css, ambient.js and the icon sprite) and the site's own
-   layer, design/site.css; the salt-ds stylesheet, its recipes and the faces are no longer served on any page of the site */
+   layer, design/site.css; no page of the site carries a face */
 import { AMB_TOKENS, AMB_CSS, AMB_JS, AMB_ICONS, AMB_THEME, SITE_CSS } from "./statement-css.js";
 import { PAY_ACCOUNTS } from "./pay.js";
 import { OWNER_JS } from "./owner.js";

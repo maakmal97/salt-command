@@ -11,10 +11,11 @@
 //!   salt_ask         one call on the values in the desk, the answer left there. salt_asked closes it where the answer lies in what it made
 //!
 //! WHAT THE ENGINE WRITES. A twin the call changed is named to the caller (`salt_changed`), who writes it into its own. Where something that
-//! stands was made to point at what the call made, nothing the call made is given back: it stands too, until the caller lets go. So it is
+//! stands was made to point at what the call made, nothing the call made is given back: it stands too, until the caller lets go. Where it was made
+//! to name no more than a word the call met (a key with a figure beside it), the words stand and the rest goes. All of it stands
 //! where a function of the caller's, asked by a call, hands something over in its turn: what it hands over lies above what the call has made.
 
-use super::heap::{self, Addr};
+use super::heap::{self, Addr, ALL, NAMES};
 use super::objects::CHANGED;
 use super::*;
 
@@ -41,7 +42,11 @@ static mut LOWEST: Addr = Addr::MAX;
 pub fn wrote(holder: Addr) { unsafe { if holder < LOWEST { LOWEST = holder; } } }
 /* the atoms that stand, by how many they are: one above them is the call's own */
 static mut ATOMS: usize = 0;
-fn keep() { host::keep(); unsafe { ATOMS = atoms::atoms().len(); } }
+fn keep() { host::keep(); names(); }
+fn names() { unsafe { ATOMS = atoms::atoms().len(); } }
+/// Whether an atom is the call's own.
+#[inline(always)]
+pub fn met(atom: u32) -> bool { unsafe { atom as usize >= ATOMS } }
 /// What stands now is a level: its number. The first is the engine's own constants, 0; the second the book, 1, which a later one takes the place of.
 #[no_mangle]
 pub extern "C" fn salt_level() -> usize {
@@ -75,7 +80,7 @@ pub extern "C" fn salt_desk(n: usize) -> *const V { unsafe { if DESK.len() < n {
 fn desk(from: usize, n: usize) -> &'static [V] { unsafe { &DESK[from..from + n] } }
 /* what has just been handed over stands. Handed over while a call is running it lies above what that call has made, so none of that is given back
    before the caller lets go: not by a function's end, not by the call's */
-fn stays() { if unsafe { !RUNNING.is_empty() } { heap::stays(UNDEF); heap::set_stands(true); } keep(); }
+fn stays() { if unsafe { !RUNNING.is_empty() } { heap::stays(UNDEF); heap::set_stands(ALL); } keep(); }
 fn stand(x: V) -> Addr { if let Some(n) = no_of(x) { *n = TWIN; } objects::ready(x); stays(); x.addr() }
 /// The text whose bytes lie in `salt_room`: an atom where it is short or a key, which has the top bit of its answer set, else its address.
 #[no_mangle]
@@ -98,7 +103,7 @@ pub extern "C" fn salt_hold_pairs(n: usize, map: u32) -> Addr {
     stand(if map != 0 { let v = sets::new_map(); for p in desk(ARGS, n).chunks_exact(2) { sets::map_set(v, p[0], p[1]); } v } else { let v = sets::new_set(); for x in desk(ARGS, n) { sets::add(v, *x); } v })
 }
 #[no_mangle]
-pub extern "C" fn salt_hold_date(t: f64) -> Addr { stand(dates::new(t)) }
+pub extern "C" fn salt_hold_date(t: f64) -> Addr { stand(dates::new(host::figure(t))) }
 /// A function of the caller's, by the caller's own number for it.
 #[no_mangle]
 pub extern "C" fn salt_hold_outside(no: u32) -> Addr { stand(funcs::outside(no)) }
@@ -116,13 +121,13 @@ pub extern "C" fn salt_own(tag: u32, a: Addr) { if let Some(n) = no_of(V::heap(t
 /* ---- a call ---- */
 
 /* the calls now running, the innermost last. One asked by a function that another call is asking leaves that other call's own as it was: its
-   tables, its hidden keys, the turns it has left, the twins it has changed, and whether what it made must stand */
-struct Frame { heap: heap::Mark, atoms: atoms::Mark, funcs: usize, own: crate::port::Own, hidden: Vec<(u32, V)>, turns: u32, touched: Vec<V>, stands: bool }
+   tables, its hidden keys, the turns it has left, the twins it has changed, and what of its making must stand */
+struct Frame { heap: heap::Mark, atoms: atoms::Mark, funcs: usize, own: crate::port::Own, hidden: Vec<(u32, V)>, turns: u32, touched: Vec<V>, stands: u32 }
 static mut RUNNING: Vec<Frame> = Vec::new();
 fn begin() {
     let f = Frame { heap: heap::mark(), atoms: atoms::mark(), funcs: funcs::count(), own: crate::port::own(None), hidden: objects::hidden_all(vec![]), turns: host::turns(host::TURNS),
         touched: unsafe { std::mem::take(&mut *std::ptr::addr_of_mut!(TOUCHED)) }, stands: heap::stands() };
-    heap::set_stands(false);
+    heap::set_stands(0);
     unsafe { RUNNING.push(f); }
 }
 /// How far what stands goes, left in the second place of the desk: the first address above it, and the number of atoms.
@@ -137,7 +142,7 @@ pub unsafe extern "C" fn salt_ask(no: u32, n: usize) -> u32 {
     let args: [V; ARGS] = std::array::from_fn(|i| if i < n { DESK[i] } else { UNDEF });
     let mut v = UNDEF;
     let end = host::tried(|| v = (crate::port::EXPORTS[no as usize].2)(&args[..n]));
-    if heap::stands() { keep(); }
+    kept();
     LEFT = std::mem::take(&mut *std::ptr::addr_of_mut!(TOUCHED));
     DESK[0] = v;
     DESK[2] = V((*std::ptr::addr_of!(LEFT)).len() as u64);
@@ -153,7 +158,9 @@ pub unsafe extern "C" fn salt_ask(no: u32, n: usize) -> u32 {
     salt_asked();
     0
 }
-/// The call is over: what it made is given back, unless something that stands points at it.
+/* what outlasts the call now running stands from here on */
+fn kept() { match heap::stands() { ALL => keep(), NAMES => names(), _ => {} } }
+/// The call is over: what it made is given back, unless something that stands points at it, and so are its words, unless something that stands names one.
 #[no_mangle]
 pub unsafe extern "C" fn salt_asked() {
     let Some(f) = RUNNING.pop() else { return };
@@ -162,11 +169,11 @@ pub unsafe extern "C" fn salt_asked() {
     host::turns(f.turns);
     TOUCHED = f.touched;
     let stands = heap::stands();
-    heap::set_stands(stands || f.stands);
-    if stands { return; }
+    heap::set_stands(stands.max(f.stands));
+    if stands == ALL { return; }
     heap::reset(f.heap);
-    atoms::reset(f.atoms);
     funcs::truncate(f.funcs);
+    if stands != NAMES { atoms::reset(f.atoms); }
 }
 /// The twins the last call changed, left in the desk: how many they are.
 #[no_mangle]
@@ -221,4 +228,42 @@ pub fn alone(body: &mut dyn FnMut() -> Option<V>) -> i32 {
     heap::reset(heap_was);
     atoms::reset(atoms_were);
     n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn word(s: &str) -> V { V::atom(atoms::intern(s.as_bytes())) }
+    fn held(v: V) -> V { stand(v); v }
+    /* one call of the caller's, by its body */
+    fn call(body: impl FnOnce()) { begin(); body(); kept(); unsafe { salt_asked(); } }
+    fn said(v: V) -> String { String::from_utf8(text::bytes(v).to_vec()).unwrap() }
+
+    /* What stands may name a word a call met for the first time, as a key with nothing but a figure or null beside it, as a value, or as one of a Set. The
+       word is then not given back with the call: the next new word would take its number, and what stands would say that one in its place */
+    #[test]
+    fn a_word_that_something_standing_names_outlasts_the_call_that_met_it() {
+        salt_level();
+        let (o, l, s) = (held(objects::new(6)), held(arrays::of(&[NULL, NULL])), held(sets::new_set()));
+        sets::add(s, V::num(1.0));
+        salt_level();
+        let top = heap::top();
+        call(|| { let k = word("a key nobody had said"); objects::set(o, K(k.addr()), NULL); arrays::new(400); });
+        assert_eq!(heap::top(), top, "nothing but the word stays of a call that wrote a null");
+        call(|| { let k = word("and another"); objects::set(o, K(k.addr()), V::num(7.0)); });
+        call(|| arrays::set(l, 1, word("a value nobody had said")));
+        call(|| { sets::add(s, text::new(b"one of a Set nobody had said")); });
+        call(|| { for i in 0..9 { word(&format!("word {i} of a later call")); } });
+        let keys: Vec<String> = (0..objects::len(o)).map(|i| said(V::atom(objects::key_at(o, i).0))).collect();
+        assert_eq!(keys, ["a key nobody had said", "and another"]);
+        assert_eq!(said(arrays::at(l, 1)), "a value nobody had said");
+        assert!(sets::has(s, text::new(b"one of a Set nobody had said")) && !sets::has(s, text::new(b"word 0 of a later call")));
+        /* and where nothing that stands names one, it goes */
+        let n = atoms::atoms().len();
+        call(|| { word("said and forgotten"); objects::set(objects::new(2), K(word("said of what goes").addr()), NULL); });
+        assert_eq!(atoms::atoms().len(), n);
+        /* below it is a level that cannot be gone back to: the object there names what lies above */
+        assert_eq!(salt_let_go(1), 0);
+        assert_eq!(salt_let_go(0), 1);
+    }
 }

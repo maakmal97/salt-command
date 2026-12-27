@@ -26,9 +26,8 @@ export async function run({ ok }) {
     "gas writes nothing in its mark, and a mark asked for PrEP is the bare Ring");
   const R = await import("../engine/rules.mjs"), D = R.default || R;
   const TR = R.TIER_RULE || D.TIER_RULE, PE = R.PRICE_ENGINE || D.PRICE_ENGINE, LB = R.LADDER_BY || D.LADDER_BY;
-  const css = readFileSync(new URL("../design/salt-ds.css", import.meta.url), "utf8");
-  ok(!("prep" in TR) && !(PE && PE.sizesBy && "prep" in PE.sizesBy) && !(LB && "prep" in LB) && !/salt-product-prep|--prep\b/.test(css),
-    "no pricing rule, size list or ladder names PrEP, and the design carries no PrEP hue or class: " + JSON.stringify({ tier: "prep" in TR, sizes: !!(PE && PE.sizesBy && "prep" in PE.sizesBy), ladder: !!(LB && "prep" in LB) }));
+  ok(!("prep" in TR) && !(PE && PE.sizesBy && "prep" in PE.sizesBy) && !(LB && "prep" in LB),
+    "no pricing rule, size list or ladder names PrEP: " + JSON.stringify({ tier: "prep" in TR, sizes: !!(PE && PE.sizesBy && "prep" in PE.sizesBy), ladder: !!(LB && "prep" in LB) }));
   /* the order grid: `multiples` (made for PrEP) still takes 12N or 30N and nothing else on a grid that carries it */
   const pg = { min: 12, step: 6, max: 120, multiples: [12, 30] };
   const SO = await import("../stmt/orders.js");

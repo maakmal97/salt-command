@@ -224,14 +224,14 @@
  {
   "name": "R5 NaN is handed over as nought",
   "file": "engine/twins.mjs",
-  "find": "case \"number\": D[j >> 1] = v; return;",
-  "replace": "case \"number\": D[j >> 1] = v || 0; return;"
+  "find": "case \"number\": if (v === v) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;",
+  "replace": "case \"number\": if (v === v) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0; } return;"
  },
  {
   "name": "R5 Infinity is handed over as NaN",
   "file": "engine/twins.mjs",
-  "find": "case \"number\": D[j >> 1] = v; return;",
-  "replace": "case \"number\": D[j >> 1] = v === Infinity ? NaN : v; return;"
+  "find": "case \"number\": if (v === v) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;",
+  "replace": "case \"number\": if (v === v && v !== Infinity) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;"
  },
  {
   "name": "R5 an undefined is handed over as null",
@@ -242,8 +242,8 @@
  {
   "name": "R5 -0 is handed over as 0",
   "file": "engine/twins.mjs",
-  "find": "case \"number\": D[j >> 1] = v; return;",
-  "replace": "case \"number\": D[j >> 1] = v + 0; return;"
+  "find": "case \"number\": if (v === v) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;",
+  "replace": "case \"number\": if (v === v) D[j >> 1] = v + 0; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;"
  },
  {
   "name": "R5 the JavaScript reads an undefined back as null",
@@ -254,8 +254,8 @@
  {
   "name": "R5 a key left undefined is not read back",
   "file": "engine/twins.mjs",
-  "find": "for (let i = 0; i < n; i++) x[name(U[k + i])] = value(from + 2 * i); }",
-  "replace": "for (let i = 0; i < n; i++) { const y = value(from + 2 * i); if (y !== undefined) x[name(U[k + i])] = y; } }"
+  "find": "else x[s] = v; }",
+  "replace": "else if (v !== undefined) x[s] = v; }"
  },
  {
   "name": "R5 the comparison says an undefined as null",
@@ -290,20 +290,20 @@
  {
   "name": "R5 at wasm a call not carried throws",
   "file": "engine/wasm.mjs",
-  "find": "if (e instanceof NotCarried) { tally(name + \" answered by the JavaScript\");",
-  "replace": "if (false) { tally(name + \" answered by the JavaScript\");"
+  "find": "if (e instanceof NotCarried) { fell(name, e);",
+  "replace": "if (false) { fell(name, e);"
  },
  {
   "name": "R5 engineFrom overrides a setting already made",
   "file": "engine/wasm.mjs",
-  "find": "if (globalThis.SALT_ENGINE == null && env && typeof env.SALT_ENGINE",
-  "replace": "if (env && typeof env.SALT_ENGINE"
+  "find": "if (word && (globalThis.SALT_ENGINE == null || globalThis.SALT_ENGINE === mine))",
+  "replace": "if (word)"
  },
  {
   "name": "R5 the Worker's setting leaves group C out",
   "file": "wrangler.jsonc",
-  "find": "\"SALT_ENGINE\": \"both\",",
-  "replace": "\"SALT_ENGINE\": \"A=both,B=both\","
+  "find": "\"SALT_ENGINE\": \"",
+  "replace": "\"SALT_ENGINE\": \"C=js,A="
  },
  {
   "name": "R5 fetch does not read the setting",
@@ -346,5 +346,11 @@
   "file": "engine/twins.mjs",
   "find": "  if (!s.includes(\"\\ufffd\")) return s;\n",
   "replace": "  if (s) return s;\n"
+ },
+ {
+  "name": "R5 a setting that moves is not followed",
+  "file": "engine/wasm.mjs",
+  "find": "if (word && (globalThis.SALT_ENGINE == null || globalThis.SALT_ENGINE === mine))",
+  "replace": "if (word && globalThis.SALT_ENGINE == null)"
  }
 ]

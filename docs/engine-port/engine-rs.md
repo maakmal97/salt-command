@@ -29,6 +29,10 @@ Edit `engine/<module>.mjs` as before, then in this order, each a second or two b
 
 The gate and CI refuse a step left out, by name.
 
+A needle of `test/*.mutations.json` stays on the JavaScript's own line, and `tools/section.mjs` runs it on the JavaScript whatever the switch says. One that the
+Desk's page must notice says `"page": true`: its section reads a page whose engine is the changed module, beside one whose engine is the module as it stands. A needle in
+the crate is compiled into the Workers' binary, or with `"page": true` into the page's.
+
 ## What it is, and what it is not
 
 The Rust is the JavaScript's own meaning in the JavaScript's own terms: every value is one of the language's values, and only what can be proved to be a
@@ -50,20 +54,30 @@ as text but a word met for the first time. An object handed in and handed back i
 and one held in two places is one object in both. The road is the same for the Workers, for Node and for the page, so what is compared on real orders is what the
 page will run (27 Dec 2026; until v1747 a call crossed as text).
 
-**In a Worker and in Node nothing is trusted.** Every object handed over is looked at, down to the last, at every call, and what has changed since is sent. What stands is
-let go of when the stretch of work it was handed over in ends, so nothing outlives a wait.
+**In a Worker and in Node nothing is trusted.** Every object handed over is looked at, down to the last, at every call, and what has changed since is sent. What was sent
+stands on for the next question. It is weighed when a stretch of work ends, and let go of where it has come to more than six megabytes; the live book takes two. A
+question asked from inside another, by a function or a getter of the caller's, leaves the outer one to look again at whatever the two share.
+
+**An order's question hands over what it reads.** The way back and Salt Admin's lists ask five things of the index of a whole book for each order: they hand over the few
+places of that index the order's own keys name (the laws on the last lines of `engine/stages.mjs`), or a tap would send the whole index again for each.
 
 **But a booking holds its book.** One booking asks the engine a handful of questions of the whole book, and the view of the open entries asks them for each entry. Nothing
 in it writes into the book but the engine's own calls, so at `wasm` the Book names it (`holding`, `engine/wasm.mjs`): it is looked over once and taken as it stands to the
-end of that booking or that replay. With any group of the switch off the compiled engine nothing is held, and a call the JavaScript has to answer ends the trust there and
-then. The suite looks all the same, at every call, and throws where another hand has written.
+end of that booking or that replay. Salt Admin's catalogue and its offsets, which only read, name theirs the same way. With any group of the switch off the compiled engine
+nothing is held, and a call the JavaScript has to answer ends the trust there and then. The suite takes the book as it stands too, and looks at it before every question
+beside that: it throws where another hand has written.
 
 **On the page the book is trusted, inside a render and nowhere else.** It is looked over whole when a render's cache opens and whenever `bookDirty()` has moved the book's
 state. Between those looks a row of the book is taken as it stands, and what was asked of one row is not asked twice. A question asked with no render open trusts nothing.
 So a writer that forgets `bookDirty()` costs no more than it does today: the next render reads the row as it is.
 
-What it costs, in Node (27 Dec 2026): the live book of 4,262 objects takes 14.5 ms to send and 1.2 ms to look over; a small call takes 0.04 to 0.10
-microseconds in JavaScript, 0.19 to 0.41 at `wasm` and 1.5 to 2.4 at `both`.
+A render's cache is the page's, and the engine keeps its own beside it under the same words. One word was written by both, a book's cost (`pxCost|`), so the page asks
+the engine for it: a cost reads the walk of the book in view, and whoever asks first must be the same on both. So nothing asked of a book that is not in view may strike
+a cost: the status asks salt's heat under every book, and `marketHeat` reads the day's cover alone. A new word stays one side's own.
+
+What it costs, in Node (27 Dec 2026): the live book of 4,262 objects takes 9 to 14 ms to send and half a millisecond to look over; a small call on a row of it takes under
+a tenth of a microsecond in JavaScript, 0.8 at `wasm` and 1.9 at `both`. A view of twenty open entries takes 9 ms in JavaScript and 70 at `both` or at `wasm`, a booking
+3, 31 and 16, each working out what the next section says.
 
 ## On the page
 
@@ -74,15 +88,23 @@ compares every place of the Desk with today's, to the letter.
 
 A browser that runs no WebAssembly (an iPhone in Lockdown Mode) is told so in a sentence, in place of a page with nothing on it.
 
-## At `both`
+## The switch, and `both`
 
-`SALT_ENGINE` in `wrangler.jsonc` is `js`, `both` or `wasm`, for every group or for each (`A=both,B=js`). At `both` the JavaScript answers on the caller's own
-arguments, the Rust runs on them as they stood before the call, and the two answers are compared to the letter with what each left of the arguments. The
-caller's own functions are called by the JavaScript alone, so a mint is never asked twice.
+`SALT_ENGINE` in `wrangler.jsonc` is `js`, `both` or `wasm`, for every group or for each (`A=both,B=js`). Node reads that same word where none is set for it, so the
+tools, a fold, the suite and CI ask the engine that answers in the Worker; `both` is the Worker's alone, and Node reads it as `js`. A Worker's isolate that outlives a
+deploy follows the word where it moves. The suite is strict in every shard: two engines that differ throw, and so does another hand's writing into a book that is held.
+
+At `both` the JavaScript answers on the caller's own arguments, the Rust runs on them as they stood before the call, and the two answers are compared to the letter with
+what each left of the arguments. The caller's own functions are called by the JavaScript alone, so a mint is never asked twice.
 
 In the Worker the comparison is kept within bounds. An isolate may spend sixty thousandths of a second at a stretch, reckoned from what a call was handed, and earns
-forty millionths back each thousandth; what is passed over is counted. A first booking is always compared whole, whatever has been spent. A replay of an entry
-already booked never is.
+forty millionths back each thousandth; what is passed over is counted. A first booking is always compared whole, whatever has been spent. The calls of a replay are not
+compared one by one.
+
+**What goes on the record is worked out by both, whole, until R9** (`twice`, `engine/wasm.mjs`). A call compared by itself says nothing of the Rust answering many of
+them in a row with a book held between, which is how it works once it answers alone. So a booking, and the Book's view of its open entries, are each worked out a second
+time, on a copy of their own, and the two outcomes compared to the letter: at `both` the second time is the Rust's alone, and at `wasm` the JavaScript's. Where they
+differ the JavaScript's is given, in either place, and the log says so. A tool's fold is not worked out twice: the Book is the source.
 
 The Worker's log says:
 
@@ -91,18 +113,27 @@ The Worker's log says:
 | `engine both: entry <id>: N compared, D differ, X not compared` | each first booking, by its entry's id: **this is what counts a real order** |
 | `engine both: <export> differs at entry <id> (n in this isolate)` | a difference found in a booking |
 | `engine both: <export> differs (n in this isolate)` | a difference found elsewhere, the first and each hundredth |
-| `engine both: N compared, D differ, X not compared, P passed over (this isolate)` | at 1, 10, 100 and so on |
+| `engine both: <export> not compared: <kind> (n in this isolate)` | a call that could not be handed over, the first of each export and each hundredth |
+| `engine both: a booking by the Rust alone: the same, N of its calls by the JavaScript` | each first booking worked out a second time, by the Rust alone; the same for `a view of N open`. **A real order counts with both of its lines** |
+| `engine both: a booking by the Rust alone: differs (n in this isolate)` | an error: the two outcomes are not the same, and the JavaScript's was given |
+| `engine both: N compared, D differ, X not compared, P passed over (this isolate)` | at 1, 10, 100 and each thousandth |
+| `engine wasm: entry <id>: booked by the Rust, N of its calls by the JavaScript` | at `wasm`, each first booking |
+| `engine wasm: a booking by the JavaScript as well: the same (n in this isolate)` | at `wasm`, the first and each hundredth; the same for `a view of N open`; `differs from the JavaScript's, which is given` is an error |
+| `engine: <export> answered by the JavaScript: <kind> (n in this isolate)` | at `wasm`, a call the Rust gave back and the kind of thing that could not be handed over, the first of each export and each hundredth. **None of these for fourteen days is what R9 waits for** |
 
-A difference never says a value. **The wait is seven real orders with no difference** (his word of 27 Dec 2026: "No need for 7 days. 7 orders is enough"): seven
-entries of the kind `sales` first booked after the version went live, each with its own line at nought, and no other line that says `differs`.
+A Worker asks the engine some two thousand things while it starts, where its log keeps nothing: those lines are said by its first request.
+
+No line ever says a value. **The wait is seven real orders with no difference** (his word of 27 Dec 2026: "No need for 7 days. 7 orders is enough"): seven
+entries of the kind `sales` first booked after v1750 went live, the version whose engine is the one that takes over, each with both of its lines and nought in the
+first, and no other line that says `differs`.
 
 ## What is not carried
 
 Some things cannot cross, or are not held by this engine: a list with a hole or a key of its own, an object of a class or with a hidden key, a symbol, a cycle, a
-getter that throws, a frozen object that would be changed, a name that every object inherits (`constructor`), a loop past its last turn, a memory past its line, and the
-runtime's own refusals, whose words quote the JavaScript's source. Nothing has been written back by then, so in a Worker the JavaScript body answers, at `both` and at
-`wasm` alike, and the call is counted (`differences()`). At `both` in the suite it is a failure, so no test makes one unnamed. The page has no JavaScript body
-behind it: there such a call is an error like another.
+getter that throws, an object that would be changed and will not be written in, a name that every object inherits (`constructor`), a loop past its last turn, a memory
+past its line or one the runtime will not give, and the runtime's own refusals, whose words quote the JavaScript's source. Nothing has been written back by then, so in a
+Worker the JavaScript body answers, at `both` and at `wasm` alike, and the call is counted (`differences()`). At `both` in the suite it is a failure, so no test makes one
+unnamed. The page has no JavaScript body behind it: there such a call is an error like another. A getter is read once, as its object is handed over.
 
 Three belts hold the live Worker: the engine's memory stops at 72 MB of the 128 a Worker has, an instance that has grown past 48 answers no more calls and another is
 opened, and a call's loops stop at seventeen million turns between them. Pricing the whole live book takes 15 MB and 323,000.
@@ -113,11 +144,13 @@ opened, and a call's loops stop at seventeen million turns between them. Pricing
 |---|---|
 | `node tools/section.mjs "R7: the Desk's page"` | the compiled page against today's, place by place and call by call; that no figure is older than the book; the switch, the block and the policy in step |
 | `node tools/section.mjs "Rust R8: a booking and a replay hold"` | a book held for a stretch: the JavaScript's own book to the letter, looked at once, and any other hand's writing caught |
+| `node tools/section.mjs "Rust R7 and R8: the road"` | the crossing at its edges: a memory that moves at every call, that ends or cannot be had, a book that cannot cross, a word that outlasts its call, figures and keys of an odd kind |
 | `node tools/section.mjs "Rust R6 to R8"` | the frozen book priced again and again on one instance, days of booking made up at random, every edge a review found, the two belts, and what the translator refuses |
 | `node tools/engine-fuzz.mjs` | every export, on books changed at random and on recorded calls |
-| `node tools/engine-days.mjs` | whole days of booking by the law itself, both ways, from a seed |
+| `node tools/engine-days.mjs` | whole days of booking by the law itself, both ways, from a seed; with `--held 25`, that many entries one after another on a book held for all of them |
 | `node tools/engine-workerd.mjs` | the recorded calls again, inside Cloudflare's own runtime, by the modules and the binary the Worker imports (in the suite too) |
 | `npm run test:both` | the whole suite with every call of the engine compared, by hand before a cut-over |
 | `node tools/rustgen.mjs --check`, `node tools/wasm.mjs --check` | the Rust is the JavaScript's, and the binaries are the Rust's (the gate) |
 
-Each break of `test/engine-twin.mutations.json`, `engine-r3`, `engine-r4`, `engine-r5`, `engine-wasm`, `engine-hold` and `engine-page` turns its section red, with the crate rebuilt where the line is Rust.
+Each break of `test/engine-twin.mutations.json`, `engine-r3`, `engine-r4`, `engine-r5`, `engine-wasm`, `engine-hold`, `engine-road` and `engine-page` turns its section
+red, with the crate rebuilt where the line is Rust.

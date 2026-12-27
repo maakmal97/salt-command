@@ -3,7 +3,7 @@
   "name": "H1 a book held is let go of the engine's own writing",
   "file": "engine/twins.mjs",
   "find": "        at.get(x).vals = null;\n        edition++;\n        return [x, fill(blank(lo, hi), lo, hi)];",
-  "replace": "        at.get(x).vals = null;\n        edition++;\n        return [x, trusts ? parts(x) && x : fill(blank(lo, hi), lo, hi)];"
+  "replace": "        at.get(x).vals = null;\n        edition++;\n        return [x, trusts ? x : fill(blank(lo, hi), lo, hi)];"
  },
  {
   "name": "H2 what is held is looked at at every call all the same",
@@ -26,14 +26,14 @@
  {
   "name": "H2 what was held is trusted after its stretch",
   "file": "engine/twins.mjs",
-  "find": "      try { return f(); } finally { trusts = wary = false; }",
-  "replace": "      return f();"
+  "find": "if (wary !== null) watched(); return r; } finally { loose(); }",
+  "replace": "if (wary !== null) watched(); return r; } finally { wary = null; }"
  },
  {
   "name": "H3 the guard looks and says nothing",
   "file": "engine/twins.mjs",
-  "find": "if (same(x, t)) return t; if (under) mine(x, t); return send(x, t);",
-  "replace": "if (same(x, t)) return t; return send(x, t);"
+  "find": "      if (!ok) throw new Strayed(",
+  "replace": "      if (false) throw new Strayed("
  },
  {
   "name": "H3 what the guard finds is taken for what cannot cross, and the JavaScript answers",
@@ -42,16 +42,34 @@
   "replace": "if (page !== null || e instanceof NotCarried) throw e;"
  },
  {
-  "name": "H3 the guard knows only what was held at the start, not a row the engine has put there",
+  "name": "H3 the guard takes a row the engine has put there as it stands",
   "file": "engine/twins.mjs",
-  "find": "      if (wary && t.gen === 0) under = true;",
-  "replace": "      under = wary && t.gen === 0;"
+  "find": "        if (k === undefined || k.lo !== U[i] || k.tag !== U[i + 1] >>> 16) return false;\n        watch(v, k);",
+  "replace": "        if (k === undefined || k.lo !== U[i] || k.tag !== U[i + 1] >>> 16) return false;\n        if (k.keys !== null) watch(v, k);"
  },
  {
   "name": "H3 the guard counts what an object holds and does not read it",
   "file": "engine/twins.mjs",
-  "find": "      if (a.length !== b.length || !a.every((v, i) => Object.is(v, b[i]) ||",
-  "replace": "      if (a.length !== b.length || !a.every((v, i) => true || Object.is(v, b[i]) ||"
+  "find": "keys.every((s, i) => name(U[k + i]) === s && is(x[s], from + 2 * i)); }",
+  "replace": "keys.length > 0 || true; }"
+ },
+ {
+  "name": "H3 the guard does not read a thing's keys in their order",
+  "file": "engine/twins.mjs",
+  "find": "keys.every((s, i) => name(U[k + i]) === s && is(x[s], from + 2 * i)); }",
+  "replace": "keys.every((s, i) => is(x[s], from + 2 * i)); }"
+ },
+ {
+  "name": "H3 the guard does not count a list",
+  "file": "engine/twins.mjs",
+  "find": "ok = x.length === U[p + 1] && Object.keys(x).length === x.length && x.every(",
+  "replace": "ok = x.every("
+ },
+ {
+  "name": "H3 what is written after the last question is not looked for",
+  "file": "engine/twins.mjs",
+  "find": "const r = f(); if (wary !== null) watched(); return r; }",
+  "replace": "const r = f(); return r; }"
  },
  {
   "name": "H3 a line of the booking's own writes into the book",
@@ -62,8 +80,8 @@
  {
   "name": "H4 what is held is trusted after the JavaScript has answered",
   "file": "engine/wasm.mjs",
-  "find": "tally(name + \" answered by the JavaScript\"); whole.loose(); return e.given",
-  "replace": "tally(name + \" answered by the JavaScript\"); return e.given"
+  "find": "fell(name, e); whole.loose(); return e.given",
+  "replace": "fell(name, e); return e.given"
  },
  {
   "name": "H5 a book is held while group A writes into it as JavaScript",
@@ -94,5 +112,83 @@
   "file": "engine/twins.mjs",
   "find": "throw e; held = false; } finally { booking = false; deep--; }\n      trusts = held;",
   "replace": "throw e; held = false; } finally { booking = false; if (held) deep--; }\n      trusts = held;"
+ },
+ {
+  "name": "H7 what an earlier stretch held is taken as it stood in the next",
+  "file": "engine/twins.mjs",
+  "find": "      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }",
+  "replace": "      if (trusts && t.gen === 0) { if (wary !== null && t.era === era) watch(x, t); return t; }"
+ },
+ {
+  "name": "H7 the guard throws of what an earlier stretch held",
+  "file": "engine/twins.mjs",
+  "find": "      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }",
+  "replace": "      if (wary !== null && t.gen === 0) watch(x, t);\n      if (trusts && t.era === era) return t;"
+ },
+ {
+  "name": "H8 a row the engine makes in a stretch is nobody's: what a later entry changes in it stays there",
+  "file": "engine/twins.mjs",
+  "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;\n",
+  "replace": ""
+ },
+ {
+  "name": "H8 the row the engine makes in a stretch is marked in another word of its head",
+  "file": "engine/twins.mjs",
+  "find": "(hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;",
+  "replace": "(hi === LIST ? 3 : hi === THING ? 7 : 7)] = BOTH;"
+ },
+ {
+  "name": "H9 what goes on the record is worked out once",
+  "file": "engine/wasm.mjs",
+  "find": "  if (inside || doubled || mode === \"js\" ||",
+  "replace": "  if (mode || inside || doubled || mode === \"js\" ||"
+ },
+ {
+  "name": "H9 the second working out is by the same engine",
+  "file": "engine/wasm.mjs",
+  "find": "second = by(mode === \"both\" ? \"wasm\" : \"js\");",
+  "replace": "second = by(null);"
+ },
+ {
+  "name": "H9 with the groups apart it is worked out twice",
+  "file": "engine/wasm.mjs",
+  "find": " || !all.every((m) => m === mode)) return f();\n  const by",
+  "replace": ") return f();\n  const by"
+ },
+ {
+  "name": "H9 at wasm the Rust's is given where the two part",
+  "file": "engine/wasm.mjs",
+  "find": "  const given = why ? js : first;",
+  "replace": "  const given = first;"
+ },
+ {
+  "name": "H9 a difference is not said",
+  "file": "engine/wasm.mjs",
+  "find": "    if (why) tell(\"error\", mode === \"both\" ?",
+  "replace": "    if (why) mine; else if (why) tell(\"error\", mode === \"both\" ?"
+ },
+ {
+  "name": "H9 the suite is not told",
+  "file": "engine/wasm.mjs",
+  "find": "  if (why && strict()) differs(what + more, why);\n",
+  "replace": ""
+ },
+ {
+  "name": "H9 one that threw beside one that answered is the same",
+  "file": "engine/wasm.mjs",
+  "find": "    if (!js.e !== !rust.e) why =",
+  "replace": "    if (!js.e !== !rust.e) why = null; else if (false) why ="
+ },
+ {
+  "name": "H9 the clock goes on between the two",
+  "file": "engine/wasm.mjs",
+  "find": "  const still = present ? present.setNow(present.now()) : null;\n  let first",
+  "replace": "  const still = null;\n  let first"
+ },
+ {
+  "name": "H9 one inside another is worked out again",
+  "file": "engine/wasm.mjs",
+  "find": "  if (inside || doubled || mode === \"js\" ||",
+  "replace": "  if (inside || mode === \"js\" ||"
  }
 ]

@@ -94,8 +94,9 @@ rather than typed, so declaring a product is the whole of the work; changing it 
 ## 4. Product-specific: the Counter
 
 `PSYM` maps a product id to an SVG path, and `PSHAPE` maps it to a shape word used for the
-reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/marks.js`. No mark carries a letter (F8), and none is drawn
-under 20 px. In a card the mark is a button with its size under it
+reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/page.js`. `PLET` gives a book the letter drawn inside its mark wherever it is
+drawn (F8), no mark under 20 px, every letter at `PLET_AT`, one size on one line; `PLET_ROOM` redraws a mark
+only where a line of it would cross its letter. In a card the mark is a button with its size under it
 (`mtileSvg`, the page's `mtile`). Every mark in `PSYM` stands 2.6 to 21.4 about the centre (his redraw
 of 28 Sep 2026), and the suite measures each one; a book with no letter draws its plain mark there. **A product with no mark gets the Ring**, deliberately,
 because a blank reads as a fault rather than as an omission. Everything else under `stmt/` is
@@ -107,8 +108,9 @@ desk's `tieredBooks()`), so a new book reaches them at once, and its reward only
 hard-coded list of two anywhere in `stmt/page.js`, `stmt/orders.js`, `stmt/refs.js` or
 `stmt/send.js`.
 
-No live surface declares a hue for a book: its colour is Ambient's kind by its place among the families (section 7, step 8). Only a
-statement made as a page of its own reads `--salt-product-<id>`, off `design/salt-ds.css`, frozen with the six families' tokens.
+No CSS names a book. Its hue is Ambient's kind (`amb-kind-1` to `6`), by its family's place in `PROD_ORDER` on the Desk
+and in the order of the marks on the Counter and Salt Admin, which the suite holds together. `PRODUCTS.accent` stays a
+field in `ledger/book.json` that nothing draws.
 
 ## 5. Product-agnostic: what a new product never touches
 
@@ -180,12 +182,13 @@ but a purchase defaults to null.
 
 **The look:**
 
-8. Nothing for its colour. A book wears Ambient's kind by its place among the families (`prodKind` in the master, `markThumbHtml`
-   in `stmt/marks.js`), and there are six, all taken since flour (17 Dec 2026): a seventh family is drawn plain on every surface
-   until ambient-ds measures another kind. `PRODUCTS.<id>.accent` is written by the tool and read by no page.
+8. No hue to add: a new family takes the next of Ambient's six kinds by its place in `PROD_ORDER`, and a seventh draws in
+   the plain ink (`tools/product.mjs` says so).
 9. A `PSYM` path standing 2.6 to 21.4 about the centre like the others (the suite measures it) and a
-   `PSHAPE` word, or accept the Ring. No mark carries a letter. The F8 section holds each book's words and
-   goes red until the new book's are added there.
+   `PSHAPE` word, or accept the Ring. A `PLET`
+   letter only if he gives one, with a `PLET_ROOM` drawing if a line of the mark crosses it: never the book's
+   initial in English. The F8 section holds each book's words and
+   goes red until the new book's are added there, lettered or not. The Ring carries no letter.
 10. Its name in `PRODUCT_WORDS` (`src/orders.js`).
     The suite fails until both carry the book's name, and holds the desk to every word on the
     list.
@@ -286,7 +289,7 @@ The fifth book, `spare`, opened on 22 Sep 2026 to prove that adding a book is a 
 word of 27 Oct 2026: `node tools/product.mjs --rename spare gas` (it held no row, so the tool allowed it), then `--add prep --name PrEP`.
 Both are live and empty, so the fold refuses a first sale until a lot is entered by hand. **Gas** (named Aroma on 27 Oct 2026 and Gas again on 28 Oct, the id kept) is a twelve-point starburst lettered P (POP until his word of 25 Nov 2026), his choice of an explosion over a diffuser flask; **PrEP** is a
 heart-shaped pill lettered PrEP, the one word in a mark: `pletSize` in `stmt/page.js` sets a longer letter so its width stays inside
-the heart. Their hues are salt-ds 1.20.0's `--salt-product-gas` (flame) and `--salt-product-prep` (magenta), which replaced the spare hue.
+the heart. Gas's hue is its place in `PROD_ORDER`, as every book's is.
 Their names join `PRODUCT_WORDS`, the position engine's word list and the Admin's book-name pattern. The suite section is
 `test/gas-prep-books.mjs`.
 
@@ -312,7 +315,7 @@ a rate).
 
 - **The Desk** names each in full, the family's word and the variant (`Rice Black 200`, `Rice Jelly 100`), in the family's hue: `prodKind`
   counts families only (`prodFam`), so a variant never moves a later book's hue (gas stays kind 5, flour kind 6).
-- **The Counter** draws a variant as its family's mark, letter and hue (`PFAM` in `stmt/page.js`) and writes the variant's name beside the
+- **The Counter** draws a variant as its family's mark, letter and hue (`PFAM` in `stmt/marks.js`) and writes the variant's name beside the
   mark in a sentence (`markHtml`, `markLead`). In a row's title, a heading or a legend the shape's word leads (27 Dec 2026, `bookTitle`, `shapeName`) and the variant is drawn in its coin
   alone, told to a reader after the shape. The family's word stays the
   mark: no product word is drawn. A reader hears the shape and the name. The statement names it under the size (outside `.stm-size`,

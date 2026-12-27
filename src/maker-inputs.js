@@ -7,6 +7,7 @@ import { rowFigures, moveRow } from "./approve-figures.js";
 import { AGREED_ON_SITE } from "../engine/stages.mjs";
 import { heldWords } from "../engine/oneoff.mjs";
 import MEASURE_ENGINE from "../engine/measure.mjs";
+import { holding } from "../engine/wasm.mjs";
 
 /* note and settle are free prose a row carries about itself, so they stay on the Desk */
 const DESK_ONLY_FIELDS = ["note", "settle"];
@@ -929,7 +930,11 @@ function loanSalesView(book, rid, pending) {
   return { times: ls.times, from: ls.from, margin: ls.margin, earned: ls.earned, taken: ls.taken, credit: ls.untaken, free: r2(Math.max(0, ls.untaken - held)),
     left: ls.left, need: ls.need, cleared: ls.cleared, rows: ls.rows.length, uncosted: ls.uncosted.length };
 }
-export function makerInputCatalog(book, hush = {}, pending = [], registrations = [], today = mytDay(new Date().toISOString())) {
+/* THE TWO THAT ASK THE ENGINE ABOUT EVERY ROW, MANY TIMES OVER. The compiled engine takes the book as it stands until they end (`holding` in engine/wasm.mjs)
+   and does not look every row over at every question: a tenth of a second, where it was half of one. Neither writes into the book, and the suite throws out a line that does. */
+export const makerInputCatalog = (book, ...rest) => holding([book], () => inputCatalog(book, ...rest));
+export const makerOffsetOffers = (book, held) => holding([book], () => offsetOffers(book, held));
+function inputCatalog(book, hush = {}, pending = [], registrations = [], today = mytDay(new Date().toISOString())) {
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };
   const bookRoster = (book.state.roster || []).filter((value) => code(value, book.state.roster || []));
   const verified = registrations.filter((item) => item && code(item.code, [item.code])
@@ -1063,7 +1068,7 @@ function associateCodes(book) {
     (rewardAccount refuses them), so nothing here offsets them. `held` is the three lists the Desk's own `offered` reads, the same
     way: `queued` (a Correction naming the rid), `pending` (a Correction naming the rid or the row's key) and `refused` (any entry
     naming the rid, whatever it was). */
-export function makerOffsetOffers(book, held = {}) {
+function offsetOffers(book, held = {}) {
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };
   const pay = (entry) => entry && entry.payload || {};
   const offered = (sale) => (held.queued || []).some((e) => pay(e).mode === "amend" && pay(e).kind === "Correction" && pay(e).rid === sale.rid)

@@ -17,12 +17,14 @@
  *   P6  what is kept is bounded: renders on a book read anew each time, a long stretch of questions with no cache open, and more words than the
  *       kept answers hold
  *   P7  one switch: the blocks of the master and the policy of public/_headers follow SALT_ENGINE, --check refuses either out of step, and back
- *       at both the files are the first ones to the byte. This checkout is in step now
+ *       at both the files are the first ones to the byte. This checkout is in step now. The tools that read the page's text read it alike
  *   P8  a browser that runs no WebAssembly, that refuses the module or that refuses the instance shows the sentence and nothing else
  *   P9  a refusal reads alike: the engine's own in the same words, a function of the page's own that throws heard as it threw, and every function
  *       asked with the wrong things answering alike or refusing in the same kind
  *   P10 the policy a render's cache serves (pxPolicy) is the one made afresh, on every book, under every override and with the Replay open, and
  *       nobody writes in it
+ *   P11 a book's cost, worked out while it is in view, is the one its engine then prices it at with another in view, in the same cache; and with
+ *       a book sold out, whose floor is nothing at all, one cache still answers each question with its own answer
  * Every one is red under its own mutation (test/engine-page.mutations.json). Invented codes only. */
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -248,6 +250,18 @@ export async function run({ ok }) {
         `P10 on ${page} the policy a render's cache serves is the one made afresh and is as it was at every service after, boardHeadroom's walk and the open Replay among them: ` + J(r[i]));
     }
 
+    /* ---- P11 ---- */
+    {
+      /* a book's cost reads the walk of the book in view, so it is right where it was worked out with that book in view, and the engine must find it there */
+      const costs = both(`JSON.stringify((()=>{const P=PROD,all=liveBooks(),of=()=>all.map(p=>SNAPSHOT_ENGINE.cost(snapCtx(),p).floorEx),out=[];
+        try{for(const v of all){PROD=v;recompute();out.push(taskMemo(()=>{const own=eachBook(()=>pxCost().floorEx);return [all.map(p=>own[p]),of()];}));}}finally{PROD=P;recompute();}return out;})())`), at = JSON.parse(costs[1]);
+      ok(costs[0] === costs[1] && at.length === books.length && at.every(([own, engine]) => J(own) === J(engine)) && new Set(at[0][0]).size > 2, "P11 whichever book is in view, the engine prices each at the cost its own walk came to: " + part(...costs) + " " + J(at[0]));
+      /* every book sold out in its turn, each on the rule that asks what of it is unsold: for all but salt a word the engine first meets in these questions (no recompute() before them), and with nothing left its answer is nothing at all */
+      const gone = both(`JSON.stringify((()=>{const P=PROD,was=BOOK_STATED,U=PRICING_RULES.RULES.unsoldFloor,q=[()=>pxPolicy(),()=>pxInputs(),()=>pxCost(),()=>friendQuote(3),()=>pxMarket(),()=>SNAPSHOT_ENGINE.fiveTiers(snapCtx(),PROD)],say=f=>{try{return f();}catch(e){return 'threw '+e.message;}},out=[];
+        BOOK_STATED=0;try{for(const p of liveBooks()){const had=U[p],O=PROD_OPENING[p],left=O.stated;U[p]=true;O.stated=0;PROD=p;bookDirty();for(let i=0;i<q.length;i++)out.push(taskMemo(()=>[...q.slice(i),...q.slice(0,i),()=>p,()=>'unsold' in pxInputs()].map(say)));O.stated=left;if(had===undefined)delete U[p];}}finally{BOOK_STATED=was;PROD=P;bookDirty();recompute();}return out;})())`), none = gone[0].startsWith("threw") ? [] : JSON.parse(gone[0]);
+      ok(gone[0] === gone[1] && none.length === 6 * books.length && none.every((r) => r[7] === false) && !/threw/.test(gone[0]), "P11 and with a book sold out one cache answers each question with its own answer, whichever is asked first: " + part(...gone) + ", " + J([...new Set(none.map((r) => r.slice(6).join(" ")))]));
+    }
+
     /* ---- P9 ---- */
     {
       both(SAY);
@@ -333,6 +347,12 @@ export async function run({ ok }) {
       ok(thrown.code === 1 && thrown.bad.length === 4 && THREE.every((m) => thrown.bad.some((l) => l.includes(m + ":"))) && thrown.bad.some((l) => l.includes("public/_headers")), "P7 the switch thrown, --check refuses the three blocks and the policy: " + J(thrown.bad));
       ok(sync.code === 0 && again.code === 0 && on.master === compiledPage(first.master) && on.master.split("const BINARY=").length === 2 && modulePage(on.master) === first.master, "P7 --sync writes the page this section opens, and --check then passes it: " + J([sync.bad, again.bad]));
       ok(J(evals(on.headers)) === J(["script-src " + WORD]) && on.headers.replace(" " + WORD, "") === first.headers, "P7 the policy then lets WebAssembly run by its one word, in script-src alone, allows no eval and is otherwise as it was: " + J(evals(on.headers)));
+      /* two tools take what they need out of the page's own text, and the engine's is no longer in it */
+      const { makerGeoText, placeLinkText } = await import("../tools/maker-geosync.mjs"), geo = (m) => { try { return makerGeoText(m) + placeLinkText(m); } catch (e) { return String(e); } };
+      const extract = (file) => { const r = spawnSync(process.execPath, [join(REPO, "tools", "ledger.mjs"), "--check"], { cwd: REPO, env: { ...process.env, SALT_MASTER: file }, encoding: "utf8" }); return [r.status, (r.stdout + r.stderr).replace(/\(\d+ top-level consts scanned\)|^.*Trace-deprecation.*$/gim, "")]; };
+      writeFileSync(join(box, "first.html"), first.master); const extracts = [join(box, "first.html"), join(box, "master", "salt_command.html")].map(extract);
+      ok(geo(on.master) === geo(first.master) && geo(first.master).length > 1e5 && extracts[0][0] === 0 && J(extracts[1]) === J(extracts[0]), "P7 the tools that read the page's own text read the compiled one alike: the extract accounts for all it declares, and Salt Admin's geography is the same: "
+        + J([geo(on.master).slice(0, 90), extracts.map((x) => x[0]), part(extracts[0][1], extracts[1][1])]));
       set("A=js,B=wasm"); const alone = run("--check");
       set("A=wasm,B=both"); const other = run("--check");
       ok(alone.code === 0 && other.code === 1 && other.bad.length === 4, "P7 with group B alone thrown the same page passes, and with it alone at both it is refused: " + J([alone.bad, other.bad.length]));

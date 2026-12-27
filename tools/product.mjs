@@ -16,9 +16,9 @@
  * Every one writes ledger/book.json and then runs booksync --sync, because the master's BOOK
  * block is generated and a book edited without a sync fails CI until somebody notices.
  *
- * WHAT IT DOES NOT DO. It does not give a product a mark: that is a drawing, and it lives in stmt/marks.js.
- * Its colour is Ambient's kind by its place among the families, one of six, and nobody adds one here.
- * A product with neither still works; it draws in the fallback and says so. It does not price
+ * WHAT IT DOES NOT DO. It does not give a product a mark: that is a design decision and it lives in
+ * stmt/marks.js, where a drawing belongs. A product without one still works; it draws in the fallback and
+ * says so. Its hue is Ambient's kind, by its family's place in PROD_ORDER, 1 to 6; a seventh family has none. It does not price
  * anything: a new book has no cost, so the fold refuses its first sale and asks for the first
  * lot by hand, which is the bootstrap rule and not a gap.
  *
@@ -86,7 +86,7 @@ function list(b) {
 /* HIS WORD (rice: "Black 200" and "Jelly 100", each its own cost and selling price): A VARIANT IS A BOOK IN A FAMILY.
    Everything a book has (lots, cost, the board, stock, counts, the ledger, every Desk figure) is the variant's own, so a variant is a
    book like any other; what it shares with its family is how it is drawn: the family's mark, letter and hue on the Counter and
-   Salt Admin, its own name tiny in the coin's corners (stmt/page.js PFAM and PVAR), and its accent on the Desk. Three fields on PRODUCTS say so:
+   Salt Admin, its own name tiny in the coin's corners (stmt/marks.js PFAM and PVAR), and the family's hue on the Desk. Three fields on PRODUCTS say so:
    `family`, the id of the family's first book (the root names itself), `variant`, the name a customer reads ("Black 200"), and
    `name`, the family's word and the variant, which is what the Desk, the switch and every sentence of it read ("Rice Black 200").
    --label names the first variant of a family on a book that already trades (no row moves: its id and keys stay); --add with --of
@@ -166,18 +166,17 @@ function add(b, id, name, note, since, of, variant) {
   /* a book COST_MIN does not name prices off its latest lot alone, so say so */
   if (!(+((PRICING_RULES.COST_MIN || {})[id]) > 0))
     console.log(`  NO SMALL-LOT MINIMUM: COST_MIN in engine/rules.mjs does not name ${id}, so this book prices off its latest lot alone until a version names it there.`);
-  /* Say what is actually missing, not what usually is: a hue and a mark may already have been
+  /* Say what is actually missing, not what usually is: a mark may already have been
      drawn before the book was opened, and a reminder that is wrong is worse than none. */
   const has = (f, needle) => { try { return readFileSync(resolve(REPO, f), "utf8").includes(needle); } catch (e) { return false; } };
   if (of) {
-    console.log(`  a variant of ${of}: drawn with ${of}'s hue (${root.accent}), mark and letter.`);
+    console.log(`  a variant of ${of}: drawn with ${of}'s hue and mark.`);
     if (!has("stmt/marks.js", `${id}: "${of}"`)) console.log(`  NO FAMILY ON THE COUNTER: add ${id}: "${of}" to PFAM and ${id}: "${variant}" to PVAR in stmt/marks.js (and "${familyWord(root)}" beside ${of} where PVAR names its first variant), or the Counter draws it as the Ring with no name.`);
     return;
   }
-  /* the colour is Ambient's kind by place among the families, one of six (prodKind in the master, markThumbHtml in stmt/marks.js) */
-  const place = b.PROD_ORDER.filter((p) => (b.PRODUCTS[p].family || p) === p).indexOf(id) + 1;
-  console.log(place <= 6 ? `  its colour is Ambient's kind ${place}, by its place: nothing to add.`
-    : `  NO COLOUR LEFT: Ambient has six kinds and ${id} is family ${place}, so every surface draws it plain until ambient-ds measures another kind.`);
+  /* a family's hue is its place in PROD_ORDER, and Ambient has six kinds */
+  if (new Set(b.PROD_ORDER.map((p) => (b.PRODUCTS[p] || {}).family || p)).size > 6)
+    console.log(`  NO HUE: ${id} is past Ambient's six kinds, so it draws in the plain ink on every surface.`);
   if (!has("stmt/marks.js", `${id}: '`))
     console.log(`  no mark: add PSYM.${id} and PSHAPE.${id} in stmt/marks.js, or the Counter draws it as the Ring.`);
 }

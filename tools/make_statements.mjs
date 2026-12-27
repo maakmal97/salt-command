@@ -441,24 +441,20 @@ export async function makeStatements(outDir, issue, opts) {
        Both now call the same function. */
     const css = statementCss();
     const bodyOf = h => { const m = h.match(/<body>([\s\S]*?)<\/body>/); return m ? m[1] : ''; };
-    /* the word for an account is reviewFlag, stated once above and read here, on the
-       master account's Review, and by the publish */
-    const flag = reviewFlag;
     const rowsIdx = sheets.map(x => {
-      const f = flag(x.t);
-      return '<tr class="f-' + f + '"><td class="l"><a href="#s-' + esc(x.who) + '">' + esc(x.who) + '</a></td>'
+      return '<tr><td class="l"><a href="#s-' + esc(x.who) + '">' + esc(x.who) + '</a></td>'
         + (archive ? '' : '<td class="l pw">' + esc(x.user) + '</td>')
         + '<td>' + x.t.n + '</td><td>' + n2(x.t.qty) + '</td><td>' + m2(x.t.total) + '</td>'
         + (archive ? '' : '<td>' + m2(x.t.delivery) + '</td>') + '<td>' + m2(x.t.paid) + '</td>'
         + '<td class="r">' + (x.t.owed > 0.009 ? '<b class="owe">' + m2(x.t.owed) + '</b>' : x.t.refund > 0.009 ? '<b class="rf">' + m2(x.t.refund) + ' to them</b>' : '&mdash;') + '</td>'
         + '<td class="r">' + (x.t.toGet > 0.009 ? '<b class="gd">' + n2(x.t.toGet) + ' unit</b>' : '&mdash;') + '</td>'
-        + '<td class="r">' + (x.t.pend > 0.009 ? '<b class="pd">' + m2(x.t.pend) + '</b>' : '&mdash;') + '</td></tr>';
+        + '<td class="r">' + (x.t.pend > 0.009 ? '<b>' + m2(x.t.pend) + '</b>' : '&mdash;') + '</td></tr>';
     }).join('');
     const owe = sheets.filter(x => x.t.owed > 0.009), gds = sheets.filter(x => x.t.toGet > 0.009);
     const pnd = sheets.filter(x => x.t.pend > 0.009);
     const sumT = k => sheets.reduce((a, x) => a + x.t[k], 0);
-    const review = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
-      + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    const review = '<!DOCTYPE html>\n<html lang="en" class="amb" data-mood="slate"><head><meta charset="utf-8">'
+      + '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">'
       + '<title>Statements to review · ' + esc(issue) + '</title><style>' + css
       + REVIEW_CSS
       + '</style></head><body>'
@@ -487,7 +483,7 @@ export async function makeStatements(outDir, issue, opts) {
       + (pnd.length ? ' <b>' + pnd.length + '</b> hold' + (pnd.length === 1 ? 's' : '') + ' an order agreed but not yet '
         + 'collected or paid, which is money to chase rather than money owed.' : '')
       + '</p>'
-      + '<table class="idx"><thead><tr><th class="l">Account</th>' + (archive ? '' : '<th class="l">Username</th>')
+      + '<div class="idxw"><table class="idx"><thead><tr><th class="l">Account</th>' + (archive ? '' : '<th class="l">Username</th>')
       + '<th>Orders</th><th>Quantity</th>'
       + '<th>Ordered</th>' + (archive ? '' : '<th>Delivery</th>') + '<th>Paid</th><th class="r">Outstanding</th><th class="r">Owed goods</th>'
       + '<th class="r">Not actioned</th></tr></thead>'
@@ -496,7 +492,7 @@ export async function makeStatements(outDir, issue, opts) {
       + '<td>' + m2(sumT('total')) + '</td>' + (archive ? '' : '<td>' + m2(sumT('delivery')) + '</td>') + '<td>' + m2(sumT('paid')) + '</td>'
       + '<td class="r"><b class="owe">' + m2(sumT('owed')) + '</b></td>'
       + '<td class="r"><b class="gd">' + n2(sumT('toGet')) + ' unit</b></td>'
-      + '<td class="r"><b class="pd">' + m2(sumT('pend')) + '</b></td></tr></tfoot></table></div>'
+      + '<td class="r"><b>' + m2(sumT('pend')) + '</b></td></tr></tfoot></table></div></div>'
       + sheets.map(x => '<p class="slab" id="s-' + esc(x.who) + '">' + esc(x.who) + '</p><hr class="cut">'
         + '<div class="sheet">' + bodyOf(x.html) + '</div>').join('')
       + '</body></html>';

@@ -304,5 +304,17 @@
     "file": "engine/snapshot.mjs",
     "find": "const point=scaled&&best!=null?Math.max(5,Math.round(best/5)*5):best;",
     "replace": "if(scaled&&best!=null)best=Math.round(best/5)*5;const point=best;"
+  },
+  {
+    "name": "D13 the heat strikes a cost to say one word",
+    "file": "engine/snapshot.mjs",
+    "find": "const s=!d?0:!dynamicOn(C,p,d)?+(marketOf(C,p)||{}).supply||0:",
+    "replace": "const s=!d?0:marketOf(C,p)?+(marketOf(C,p)||{}).supply||0:"
+  },
+  {
+    "name": "D13 the heat on a dynamic day with the switch unread",
+    "file": "engine/snapshot.mjs",
+    "find": ".supply||0:switchOn(C,p,d)?supplyPts(coverOn(C,p,d),M):0;",
+    "replace": ".supply||0:supplyPts(coverOn(C,p,d),M);"
   }
 ]

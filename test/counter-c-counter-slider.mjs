@@ -8,7 +8,8 @@
  * (test/counter-c-counter-slider.mutations.json, tools/section.mjs).
  *   2  the customer's Look row is a slider of two, Night chosen and marked, the thumb at it, Tide greyed and inert
  *   3  the Orders tabs are the system's four counted tabs, in the head, sliding and never wrapping, and a tap presses the chosen one and lets the others go
- *   4 Salt Admin's Record and Customers strips are Ambient's Segment, the part entered the option pressed, a hidden option never the one pressed\n *   5  the strips that do not fit stay pills: the stages' arrows, Orders' second strip, the months; the kinds, Shop's and Orders' parts are Ambient's Segments, counted where they carry a count\n *   6  no rule of the page lowers a slider's option under 44px */
+ *   4 Salt Admin's Record and Customers strips are Ambient's Segment, the part entered the option pressed, a hidden option never the one pressed
+ *   5  the strips that do not fit stay pills: the stages' arrows, Orders' second strip, the months; the kinds, Shop's and Orders' parts are Ambient's Segments, counted where they carry a count\n *   6  no rule of the page lowers a slider's option under 44px */
 import { JSDOM, VirtualConsole } from "jsdom";
 import { webcrypto } from "node:crypto";
 import { open, ord, ago } from "./counter-b-kit.mjs";

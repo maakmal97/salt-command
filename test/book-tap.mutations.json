@@ -242,8 +242,8 @@
  {
   "name": "the view copies the book for every entry again",
   "file": "src/book.js",
-  "find": "return this.replay(evs, false) || this.replay(evs, true);",
-  "replace": "return this.replay(evs, true);"
+  "find": "const view = () => this.replay(evs, false) || this.replay(evs, true);",
+  "replace": "const view = () => this.replay(evs, true);"
  },
  {
   "name": "a throw half way keeps what it wrote",
@@ -298,5 +298,29 @@
   "file": "engine/apply.mjs",
   "find": "        const pf = E.payFault(simOf(hits[0]), entry.pay.cash, dir !== \"BUY\", entry.pay.drafted);",
   "replace": "        hits[0].seen = true;\n        const pf = E.payFault(simOf(hits[0]), entry.pay.cash, dir !== \"BUY\", entry.pay.drafted);"
+ },
+ {
+  "name": "the view is worked out by one engine alone",
+  "file": "src/book.js",
+  "find": "return evs.length ? twice(\"a view\", view, ` of ${evs.length} open`) : view(); }",
+  "replace": "return view(); }"
+ },
+ {
+  "name": "a booking is worked out by one engine alone",
+  "file": "src/book.js",
+  "find": "({ next, own, r } = twice(\"a booking\", on));",
+  "replace": "({ next, own, r } = on());"
+ },
+ {
+  "name": "the plan writes on the item handed in",
+  "file": "src/book.js",
+  "find": "const next = structuredClone(book), own = structuredClone(it);",
+  "replace": "const next = structuredClone(book), own = it;"
+ },
+ {
+  "name": "what goes on file is the entry as it was handed in",
+  "file": "src/book.js",
+  "find": "planned.push({ it: own,",
+  "replace": "planned.push({ it,"
  }
 ]
