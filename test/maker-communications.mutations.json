@@ -2,8 +2,8 @@
   {
     "name": "the unsent line draws none of its words",
     "file": "stmt/owner.js",
-    "find": "var words=draft.storageError?'An unsent reply that cannot be opened':sealed?'Your reply, sealed on this phone':quietOne?'No reply needed':String(draft.pending.message||'');",
-    "replace": "var words='';"
+    "find": "shown=LINKS.plain(words);",
+    "replace": "shown='';"
   },
   {
     "name": "the unsent line offers its menu while it is sending",

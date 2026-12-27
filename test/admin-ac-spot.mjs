@@ -12,6 +12,8 @@
  *   10 File as their place sends the locality worked out from the point, the point and their words sealed, and says it waits for Approve
  *   11 a link the reader does not know opens as their own link, with Place it beside it
  *   12 a friend's order shows their spot and never offers to file it as the associate's place; their own order does
+ *  13 (27 Dec 2026) a map link sealed with the point is drawn as the place it names and which map it opens, beside Maps; the link shared short says its
+ *     map too; an address holding a link says it short; and a map link pasted in Place it is a card that opens it
  * The real ECDH, HKDF and AES-GCM run in the page (the harness's webcrypto). Drawn by the maker harness (test/maker-act.mjs). */
 import { webcrypto } from "node:crypto";
 import { richOwnerPage, byAct, slipFixture } from "./maker-act.mjs";
@@ -20,7 +22,7 @@ import { readPin } from "../stmt/pin.js";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const b64 = (v) => Buffer.from(v).toString("base64");
-const IDF = "8".repeat(32), U = "abcd-efgh", IDP = "a".repeat(32), IDU = "b".repeat(32), IDX = "c".repeat(32), IDL = "d".repeat(32), IDM = "e".repeat(32), IDA = "f".repeat(32), IDW = "9".repeat(32);
+const IDF = "8".repeat(32), U = "abcd-efgh", IDP = "a".repeat(32), IDU = "b".repeat(32), IDX = "c".repeat(32), IDL = "d".repeat(32), IDM = "e".repeat(32), IDA = "f".repeat(32), IDW = "9".repeat(32), IDK = "7".repeat(32);
 /* a spot sealed as their phone seals it (stmt/page.js pinSeal): an ephemeral pair, ECDH with his public half, HKDF under 'salt-pin v1', AES-GCM */
 async function pinSeal(pubJwk, value) {
   const S = webcrypto.subtle, E = { name: "ECDH", namedCurve: "P-256" };
@@ -49,10 +51,11 @@ export async function run({ ok, pageWork }) {
     [IDM]: await pinSeal(fix.pub, { link: "https://maps.apple/p/ZzYy99", src: "link" }),
     [IDA]: await pinSeal(fix.pub, { addr: "12 Jalan Lirau, Block B", src: "addr", label: "Home" }),
     [IDW]: await pinSeal(fix.pub, { addr: "Gate https://share.invented.test/p/QwErTy", src: "addr", label: "Gate" }),
+    [IDK]: await pinSeal(fix.pub, { lat: 3.139, lng: 101.6869, src: "link", label: "Cafe", url: "https://www.google.com/maps/place/Kedai+Veloria/@3.139,101.6869,17z" }),
     [IDF]: await pinSeal(fix.pub, { lat: 3.2, lng: 101.6, label: "Their friend's gate" }) };
   const base = { u: U, product: "salt", delivery: 10, msgs: [], history: [], payments: [], paid: 0, mode: "deliver", place: "Lirau", qty: 1, total: 50, status: "acknowledged", at: "2026-10-10T02:00:00.000Z" };
   const orders = [{ ...base, id: "ord-sp", pin: IDP }, { ...base, id: "ord-su", pin: IDU }, { ...base, id: "ord-sx", pin: IDX, test: true }, { ...base, id: "ord-sl", pin: IDL },
-    { ...base, id: "ord-sm", pin: IDM }, { ...base, id: "ord-sa", pin: IDA }, { ...base, id: "ord-sw", pin: IDW }, { ...base, id: "ord-sf", pin: IDF, forFriend: true }];
+    { ...base, id: "ord-sm", pin: IDM }, { ...base, id: "ord-sa", pin: IDA }, { ...base, id: "ord-sw", pin: IDW }, { ...base, id: "ord-sk", pin: IDK }, { ...base, id: "ord-sf", pin: IDF, forFriend: true }];
   let geoFail = false;
   const p = await richOwnerPage({ pageWork, slip: true, review: (j) => ({ ...j, orders: (j.orders || []).concat(orders) }),
     extra: (route) => { if (route === "/all/maker/geo/open") return geoFail ? { ok: false, error: "The link did not lead to a point." } : { ok: true, location: "https://www.google.com/maps/place/Gate/@3.0738,101.7255,17z" };
@@ -105,8 +108,25 @@ export async function run({ ok, pageWork }) {
     C = await open("ord-sm");
     const SM = C && C.querySelector("[data-pin-gate]:has([data-maker-pin])"), firstGeo = geoN();
     await click(byAct(d, "order.open", "ord-sm")); await click(byAct(d, "order.open", "ord-sm"));
-    ok(!!SM && /could not be opened to a point just now/.test(t(SM)) && !SM.querySelector("a[data-spot-maps]") && firstGeo === 2 && geoN() === 2,
-      "7 a link that will not open says so with no Maps, and a redraw does not open it again: " + t(SM) + " geo " + firstGeo + "/" + geoN());
+    ok(!!SM && /could not be opened to a point just now/.test(t(SM)) && !SM.querySelector("a[data-spot-maps]") && firstGeo === 2 && geoN() === 2 && t(SM.querySelector("a[data-spot-link]")) === "Their link, in Apple Maps" && SM.querySelector("a[data-spot-link]").getAttribute("href") === "https://maps.apple/p/ZzYy99",
+      "7 a link that will not open says so with no Maps, still offers their own link, and a redraw does not open it again: " + t(SM) + " geo " + firstGeo + "/" + geoN());
+    /* 13 */
+    C = await open("ord-sk");
+    const SK = C && C.querySelector("[data-pin-gate] [data-maker-pin]"), skL = SK && SK.querySelector("a[data-spot-link]"), skM = SK && SK.querySelector("a[data-spot-maps]");
+    C = await open("ord-sl");
+    const SL2 = C && C.querySelector("[data-pin-gate] [data-maker-pin] a[data-spot-link]");
+    C = await open("ord-sw");
+    const SW2 = C && C.querySelector("[data-pin-gate] [data-maker-pin]"), field = byAct(gateOf("ord-sw"), "spot.place", "ord-sw");
+    const paste = (v) => { if (field) { field.value = v; field.dispatchEvent(new p.w.Event("input", { bubbles: true })); } };
+    paste("https://waze.com/ul?q=Orlen%20Gate");
+    const cardRow = field && byAct(gateOf("ord-sw"), "spot.place.map"), cardSaid = cardRow && [t(cardRow), cardRow.getAttribute("href"), cardRow.target, cardRow.rel];
+    paste("Kelvar");
+    const cardGone = !byAct(gateOf("ord-sw"), "spot.place.map");
+    ok(!!skL && /Place\s*Kedai Veloria/.test(t(SK)) && t(skL) === "Their link, in Google Maps" && skL.getAttribute("href").startsWith("https://www.google.com/maps/place/Kedai+Veloria") && skL.target === "_blank" && !!skM && /3\.139,101\.6869/.test(skM.getAttribute("href"))
+      && !!SL2 && t(SL2) === "Their link, in Google Maps" && SL2.getAttribute("href") === "https://maps.app.goo.gl/AbCdEf123" && /Address\s*Gate share\.invented\.test\/p\/Q\u2026/.test(t(SW2)) && !/https/.test(t(SW2)),
+      "13a a map link sealed with the point is drawn as the place it names and the map it opens, beside Maps, and an address says its link short: " + JSON.stringify([t(SK), SL2 && t(SL2), t(SW2)]));
+    ok(JSON.stringify(cardSaid) === JSON.stringify(["Orlen GateOpens in Waze", "https://waze.com/ul?q=Orlen%20Gate", "_blank", "noopener noreferrer"]) && cardGone,
+      "13b a map link pasted in Place it is a card that opens it, gone when the words are no link: " + JSON.stringify([cardSaid, cardGone]));
     /* 8 (a name and an address or a point) */
     C = await open("ord-sa");
     const SA = C && C.querySelector("[data-pin-gate] [data-maker-pin]"), saMaps = SA && SA.querySelector("a[data-spot-maps]");

@@ -50021,6 +50021,11 @@ await (async () => {
   await (await import("./chat-quote.mjs")).run({ ok, pageWork });
 })();
 
+section("Links in messages and locations: said short, whole behind, a map as a card, never cut, on both apps");
+await (async () => {
+  await (await import("./chat-links.mjs")).run({ ok, pageWork });
+})();
+
 section("Chat step 2b, a line Seen once the other side has had it on screen, and a chat he pins first, both apps");
 await (async () => {
   await (await import("./chat-seen.mjs")).run({ ok, pageWork });

@@ -42,6 +42,7 @@ import { slipPub } from "./slip.js";
 import { wakeCustomer } from "./push.js";
 import { mapsOpen, placeSearch } from "./place.js";
 import { codeOf, MAKER_BY } from "./admins.js";
+import LINKS from "./links.js";
 
 const OWNER_EMAIL = "maakmal97@icloud.com";
 const HEADERS = {
@@ -111,7 +112,7 @@ export function orderMoveFault(action, body) {
     return "A collection point goes only with Ready to collect, or alone.";
   if (body.status === "ready" && body.mode === "collect" && body.point === undefined) return "Ready to collect names its collection point.";
   if (body.status !== undefined && !["ready", "declined", "cancelled"].includes(body.status)) return "Choose Ready, Decline or Cancel.";
-  if (body.message !== undefined && (typeof body.message !== "string" || !body.message.trim() || body.message.length > 200))
+  if (body.message !== undefined && (typeof body.message !== "string" || !body.message.trim() || !LINKS.fits(body.message, 200)))
     return "A reply is 1 to 200 characters.";
   if (body.noReply !== undefined && body.noReply !== true) return "No reply needed is true or absent.";
   if (body.seen !== undefined && body.seen !== true) return "Seen is true or absent.";   /* chat step 2b: he has seen their lines on the order */
@@ -817,7 +818,7 @@ async function testMaker(request, env, op) {
        limits answer it in the fixture */
     const an = b && b.ann !== undefined ? b.ann === true && typeof b.message === "string" && b.re === undefined && b.edit === undefined : true;
     if (!sp && !dr && (!ed || !an || Object.keys(b).some((k) => !["rid", "message", "noReply", "re", "edit", "ann"].includes(k)) || !RID_RE.test(String(b.rid || ""))
-      || (b.noReply === true) === (typeof b.message === "string") || typeof b.message === "string" && (!b.message.trim() || b.message.length > 200)
+      || (b.noReply === true) === (typeof b.message === "string") || typeof b.message === "string" && (!b.message.trim() || !LINKS.fits(b.message, 200))
       || b.re !== undefined && (typeof b.message !== "string" || typeof b.re !== "string" || !LID_RE.test(b.re))))
       return json({ ok: false, error: "A reply needs its fixed request id and one message of 1 to 200 characters (with the line it answers, if any), or No reply needed." }, 400);
     if (typeof b.message === "string") await fixtureCheck(env, { total: 0, qty: 1, mode: "collect" }, { texts: [b.message] });

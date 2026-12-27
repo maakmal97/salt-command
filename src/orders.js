@@ -21,6 +21,7 @@
  * means on this book.
  */
 import { sendPush } from "./push.js";
+import LINKS from "../engine/links.mjs";
 import { boundOf, onItsWay, landedBy } from "./way.js";
 import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
 import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, priceFor, partnerResale, bandFor, leastFor, quotedFloor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
@@ -3253,7 +3254,7 @@ export async function deskUnimport(env, b) {
 /** How many customer orders are waiting on him: placed, and acknowledged but not yet ready; and of
  *  those, how many are still to be acknowledged, which is all his banner may ask him to acknowledge.
  *  `lines` are the customer's own lines newer than `since` (an ISO moment; none given, the last ten minutes),
- *  at most three, the newest three shown oldest first, each cut to 200 characters. Read off the orders this
+ *  at most three, the newest three shown oldest first, each cut to 200 characters, its links said short. Read off the orders this
  *  already reads (`msgs[]` rides on every order the site lists) and stored nowhere. */
 export const LINE_MAX = 200, LINES_MAX = 3, LINE_FRESH_MS = 10 * 60 * 1000;
 export async function ordersWaiting(env, since) {
@@ -3264,7 +3265,7 @@ export async function ordersWaiting(env, since) {
   /* Step 7: and their lines on the account threads, read beside the orders; a thread that cannot be read adds none */
   const th = await listThreads(env);
   for (const o of r.orders.concat(th.ok ? th.threads : [])) for (const m of (o && o.msgs) || []) {
-    if (m && m.by === "customer" && typeof m.text === "string" && m.text.trim() && Date.parse(m.at) > from) lines.push({ at: String(m.at), t: m.text.trim().slice(0, LINE_MAX) });
+    if (m && m.by === "customer" && typeof m.text === "string" && m.text.trim() && Date.parse(m.at) > from) lines.push({ at: String(m.at), t: LINKS.clip(LINKS.plain(m.text.trim()), LINE_MAX) });
   }
   lines.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   return { ok: true, waiting: r.orders.filter((o) => o.status === "placed" || o.status === "acknowledged").length,

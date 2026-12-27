@@ -200,7 +200,7 @@
   {
     "name": "A1 a quote takes the whole edit",
     "file": "stmt/orders.js",
-    "find": "text: clip(ev.text, QUOTE_MAX) } }) : x);",
+    "find": "text: quoteText(ev.text) } }) : x);",
     "replace": "text: ev.text } }) : x);"
   },
   {

@@ -64,6 +64,7 @@ import { wakeCustomer } from "./push.js";
 import { idOf, liveProof, sessKey } from "./signin.js";
 import { sessionToken } from "./wire.js";
 import { refusal, clip } from "./words.js";
+import LINKS from "./links.js";
 import { SLIP_ID_RE } from "./slip.js";
 import { accountRecord } from "./testfix.js";
 import { slotTake, SLOT_RE, SPAN_RE } from "./window.js";
@@ -112,7 +113,7 @@ export const LAST_THEIRS = "last-theirs";
  * entries the desk queues are built from fixed words and figures, and the suite asserts that nothing
  * a customer wrote reaches one.
  *
- * A HUNDRED AN ORDER, TWO HUNDRED CHARACTERS EACH, and the count is of THEIR OWN lines, so an answer
+ * A HUNDRED AN ORDER, TWO HUNDRED CHARACTERS EACH (a link counting as a few, however long), and the count is of THEIR OWN lines, so an answer
  * never uses up their allowance. It was twenty until 27 Dec 2026, on the thought that an order is not a
  * channel; it is one, and a customer in the middle of talking was refused twenty-four times over (his yes
  * that day to fixing it). A hundred bounds what one account can file on one order and is met by nobody
@@ -123,8 +124,11 @@ export const MSG_CAP = 100;
 export const NOTE_MAX = 140;
 export const LAST_SAID = "last-said";
 /* one reader for both: collapsed to single spaces, trimmed, cut to length. Whitespace is where a
-   long silent block hides, and a line drawn on the page has to be one line. */
-export const cleanMsg = (s, max) => clip(String(s == null ? "" : s).replace(/\s+/g, " ").trim(), max);
+   long silent block hides, and a line drawn on the page has to be one line. A link counts as a few letters and is never cut: it goes
+   whole or not at all (engine/links.mjs clip), so a map's own link, longer than a message, arrives and opens. */
+export const cleanMsg = (s, max) => LINKS.clip(String(s == null ? "" : s).replace(/\s+/g, " ").trim(), max);
+/* a message as a quote keeps it: its links said short, then its first letters, never half of a pair */
+const quoteText = (s) => LINKS.clip(LINKS.plain(s), QUOTE_MAX);
 /* ONE ID FOR A LINE, AND A QUOTE. A line has no id of its own; it is named by who said it and
    its moment, "c:" and the moment for theirs, "d:" and the moment for his (the moment is the book's, one a request, so two
    lines of one side in one conversation never share it; the first match wins if they ever did). A reply may quote one line
@@ -151,7 +155,7 @@ export const quoteOf = (msgs, re) => {
   const i = lineAt(msgs, re);
   if (i < 0) return false;
   const m = msgs[i];
-  return { id: re, by: m.by === "desk" ? "desk" : "customer", text: clip(String(m.text || ""), QUOTE_MAX) };
+  return { id: re, by: m.by === "desk" ? "desk" : "customer", text: quoteText(m.text) };
 };
 /* A PHOTO LINE. A line of theirs may carry, in place of its words, the id of a
    photo sealed on their phone to his slip key (`pic`: the first 16 bytes of the ciphertext's SHA-256 in hex; the Worker files the ciphertext,
@@ -269,7 +273,7 @@ export function foldLine(doc, ev) {
   const m = msgs[i];
   if (ev.kind === "sayedit" || ev.kind === "tedit") {
     doc.msgs = msgs.map((x, j) => j === i ? Object.assign({}, x, { text: ev.text, edited: ev.at })
-      : x && x.re && x.re.id === ev.line && x.re.gone !== true ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, text: clip(ev.text, QUOTE_MAX) } }) : x);
+      : x && x.re && x.re.id === ev.line && x.re.gone !== true ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, text: quoteText(ev.text) } }) : x);
     /* their edit of a line he had let stand (his No reply needed, or his reaction) waits on him again: the words are new to him */
     if (ev.by === "customer" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;
   } else if (ev.kind === "saycut" || ev.kind === "tcut") {

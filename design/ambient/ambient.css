@@ -1269,15 +1269,19 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-prose > ul, .amb-prose > ol { padding-left: 1.3em; }
 .amb-prose li + li { margin-top: .35em; }
 .amb-prose strong { font-weight: 700; }
-/* 0.7.86: a link inside a sentence. Its tap is 44px high by padding that moves no line (12px above and under its words, as a link in a
-   thread), so in a paragraph the taps of two links on lines that follow each other overlap and the later one takes the shared strip */
-.amb-link { position: relative; z-index: 1; padding-block: 13px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+/* 0.7.86: a link inside a sentence. Its tap is 44px high by padding that moves no line, so in a paragraph the taps of two links on lines that
+   follow each other overlap. 0.7.89: a link's words stand in one bare <span>, a layer over every link's padding, so a tap on the words opens
+   that link and only the strip between two lines is shared (the later link has it; before, the lower link took half the upper one's words).
+   For that the link itself carries no z-index: one would keep its words inside its own layer. 13px, since a face of short lines (Arial's)
+   leaves 12px a pixel under 44. The builder writes the span; an app that draws a link writes it itself */
+.amb-link { position: relative; padding-block: 13px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
 @media (hover: hover) { .amb-link:hover { text-decoration-thickness: 2px; } }
+.amb-link > span, .amb-msg__url > span { position: relative; z-index: 1; }
 /* the ring stands on the words, not on the tap */
 .amb-link:focus-visible { outline-offset: -8px; }
 /* 0.7.86: a footnote's call, a small figure over the line whose tap is 44px each way by padding and takes no room in the sentence (in the line's own text, so it never falls on the next line alone); on a sheet of paper it
    is a plain <sup>, since nothing there is pressed. Its notes stand last in the document, numbered by the list, each with a way back */
-/* over a link's tap on the next line, being the smaller of the two */
+/* over a link's tap and its words on the next line, being the smaller of the two */
 .amb-call { position: relative; z-index: 2; top: -.4em; margin-inline: -18px; padding: 15px 19px; font-size: var(--amb-text-caption); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-accent); text-decoration: none; }
 sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: inherit; }
 .amb-call:focus-visible { outline-offset: -10px; }
@@ -2039,20 +2043,24 @@ button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var
 /* 0.7.81 (the owner's word of 26 Dec 2026: "Make sure links send in Messages, becomes a tappable link. Better yet, include preview"). A
    line whose words hold a link keeps them a paragraph, since a link cannot stand in a button: each link is an <a> of its own, underlined,
    the accent in their line and the accent's ink in mine, its tap 44px high by padding that moves nothing. Where the line has acts, one
-   button last in the words opens them (.amb-msg__open): it lies over the whole bubble, under the links and the card, and its glyph stands
+   button last in the words opens them (.amb-msg__open): it lies behind the whole bubble, under the links and the card, and its glyph stands
    in a gutter of its own at the bubble's end, so a line that is a link and nothing else still has a tap that opens its menu. A link's card
    is the page behind it in brief, last of what is read: a picture where it has one, its title, a line of what it is and its site, on the
    surface whatever the bubble, one tap that opens the link too. The page draws it when the app has read it; without it the link stands */
 /* a tap and the bubble's own two edges tall at the least: a line of one row is 45px in an engine that lays lines on whole pixels (WebKit), and
    the button inside its edges was 43 */
+.amb-msg__text:has(.amb-msg__url) { isolation: isolate; }
 .amb-msg__text:has(> .amb-msg__open) { position: relative; isolation: isolate; min-height: calc(var(--amb-tap) + 2px); padding-inline-end: var(--amb-tap); }
-.amb-msg__url { position: relative; z-index: 1; padding-block: 12px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* 0.7.89: the button stands under the links' layers (see .amb-link), so the plain words over it let a tap through */
+.amb-msg__text:has(> .amb-msg__open) { pointer-events: none; }
+.amb-msg__text > :is(.amb-msg__open, .amb-msg__card, .amb-msg__quote[data-amb-to]), .amb-msg__text .amb-msg__url { pointer-events: auto; }
+.amb-msg__url { position: relative; padding-block: 13px; color: var(--amb-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .amb-msg--mine:not(.is-error) .amb-msg__url { color: inherit; }
 /* the ring stands on the words, not on the tap, which reaches the bubble's edge */
 .amb-msg__url:focus-visible { outline-offset: -8px; }
 .amb-msg--mine:not(.is-error) :is(.amb-msg__url, .amb-msg__card):focus-visible { outline-color: var(--amb-on-accent); }
 :where(button.amb-msg__open) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
-button.amb-msg__open { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--amb-ink-2); }
+button.amb-msg__open { position: absolute; z-index: -1; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--amb-ink-2); }
 .amb-msg--mine:not(.is-error) .amb-msg__open { color: inherit; }
 .amb-msg__open > .amb-icon { position: absolute; top: 11px; inset-inline-end: 11px; width: 20px; height: 20px; }
 .amb-msg__text:has(> .amb-msg__open) > .amb-msg__quote[data-amb-to] { position: relative; z-index: 1; cursor: pointer; }

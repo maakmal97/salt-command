@@ -3349,7 +3349,10 @@ export const OWNER_JS = `
       body.setAttribute('data-maker-pin','');
       /* a spot is a name and its typed address, or a point; one filed before carried a floor or unit */
       if(label) bodyRow(aLine('Name',label));
-      if(addr) bodyRow(aLine('Address',addr));
+      if(addr) bodyRow(aLine('Address',LINKS.plain(addr)));
+      /* the link they gave, the place it names and which map it is (their own choice of place, beside the point read from it) */
+      var gave=typeof p.url==='string'?p.url:typeof p.link==='string'?p.link:'', gl0=gave?LINKS.parts(gave)[0]:null, gc=gl0&&gl0.href?LINKS.card(gl0.href):null;
+      if(gc&&gc.place) bodyRow(aLine('Place',gc.place));
       if(unit) bodyRow(aLine('Floor or unit',unit));
       if(hasPt){
         var a=el('a','amb-action adspot__maps'); a.href=spotHref(+p.lat,+p.lng); a.setAttribute('data-spot-maps','');
@@ -3357,10 +3360,12 @@ export const OWNER_JS = `
         a.appendChild(document.createTextNode('Maps')); bodyRow(a);
       }else if(p.src==='addr'&&addr){
         /* what the app could not read reaches him whole; a link of theirs opens as it is */
-        var their=/https:[/][/][^ ]+/.exec(addr), q=el('a','amb-action adspot__maps');
-        q.href=their?their[0].split(String.fromCharCode(10))[0]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr); q.target='_blank'; q.rel='noopener'; q.setAttribute('data-spot-maps','');
-        q.appendChild(document.createTextNode(their?'Open their link':'Maps')); bodyRow(q);
+        var their=LINKS.parts(addr).filter(function(x){ return x.href; })[0], tc=their?LINKS.card(their.href):null, q=el('a','amb-action adspot__maps');
+        q.href=their?their.href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr); q.target='_blank'; q.rel='noopener'; q.setAttribute('data-spot-maps','');
+        q.appendChild(document.createTextNode(their?'Open their link'+(tc?' in '+tc.site:''):'Maps')); bodyRow(q);
       }else if(p.src!=='unit') mark='Their link could not be opened to a point just now.';
+      /* their own link opens whether or not a point was read from it */
+      if(gc){ var gl=el('a','amb-action adspot__link','Their link, in '+gc.site); gl.href=gl0.href; gl.target='_blank'; gl.rel='noopener noreferrer'; gl.setAttribute('data-spot-link',''); bodyRow(gl); }
       /* a spot their phone placed only roughly says so here as in Charge by distance, and is not filed as
          their place, where every later order would measure to it as their door */
       var rough=hasPt?spotFarOf(p):'';
@@ -3592,7 +3597,7 @@ export const OWNER_JS = `
     bookF.appendChild(el('span','amb-field__label','Book')); bookF.appendChild(bookSeg); body.appendChild(bookF);
     var pickBox=el('div','amb-settings tellpick'), pickUl=el('ul','amb-settings__list'); pickBox.appendChild(pickUl); body.appendChild(pickBox);
     var msgF=el('div','amb-field'), msgL=el('label','amb-field__label','Message'), msg=el('textarea','amb-input tellmsg'), msgH=el('p','amb-field__hint');
-    msg.id='tellMsg'; msgL.setAttribute('for','tellMsg'); msg.maxLength=TELL_MAX; msg.rows=3; actOn(msg,'chat.tell-message');
+    msg.id='tellMsg'; msgL.setAttribute('for','tellMsg'); LINKS.hold(msg,TELL_MAX); msg.rows=3; actOn(msg,'chat.tell-message');
     msgH.id='tellMsgH'; msg.setAttribute('aria-describedby','tellMsgH');
     msgF.appendChild(msgL); msgF.appendChild(msg); msgF.appendChild(msgH); body.appendChild(msgF);
     var count=el('p','amb-field__hint tellcount'); count.setAttribute('role','status'); body.appendChild(count);
@@ -3620,7 +3625,7 @@ export const OWNER_JS = `
       bookF.hidden=who!=='book'; pickBox.hidden=who!=='pick';
       if(who==='book'&&!books.length) bookF.hidden=true;
       var text=msg.value.replace(/[ ]+/g,' ').trim(), p=plan(), busy=!!(tellRun&&tellRun.busy);
-      msgH.textContent=msg.value.length+' of '+TELL_MAX;
+      msgH.textContent=LINKS.size(msg.value)+' of '+TELL_MAX;
       count.textContent=(who==='book'&&!book?'Choose a book. ':'')+p.to.length+(p.to.length===1?' customer.':' customers.')+(p.skips.length?' Skipped: '+tellSkips(p.skips)+'.':'');
       send.textContent=busy?'Sending':armed?'Tap again to send to '+p.to.length:'Send to '+p.to.length;
       send.setAttribute('aria-disabled',busy||!text||!p.to.length?'true':'false');
@@ -4349,7 +4354,9 @@ export const OWNER_JS = `
       var lid=lidOf(line), conv=chatConvOf(line), open=!!chatLineOpen&&chatLineOpen.conv===conv&&chatLineOpen.lid===lid, aid='cacts-'+i;
       var k=dayKey(line.at); if(k&&k!==last){ root.appendChild(chatDayLi(line.at)); last=k; }
       /* chat step 5 (voice notes): a voice note's words are a paragraph, its play circle a control of its own, and its bar is what opens the line's acts (Ambient 0.7.73) */
-      var vo=chatIsVoice(line), t=vo?el('p','amb-msg__text'):actOn(el('button','amb-msg__text maker-row'),'chat.line',lid), op=vo?actOn(chatVoiceWords(t,line,lid),'chat.line',lid):t;
+      /* a line holding a link is a paragraph, since a link cannot be tapped inside a button, and a button last in it opens its acts (Ambient 0.7.81) */
+      var vo=chatIsVoice(line), url=!vo&&!line.pic&&!line.pics&&LINKS.has(line.text), t=vo?el('p','amb-msg__text'):url?el('p','amb-msg__text maker-row'):actOn(el('button','amb-msg__text maker-row'),'chat.line',lid),
+        op=vo?actOn(chatVoiceWords(t,line,lid),'chat.line',lid):url?actOn(el('button','amb-msg__open'),'chat.line',lid):t;
       op.type='button'; op.setAttribute('aria-expanded',open?'true':'false'); op.setAttribute('aria-controls',aid); op.setAttribute('data-line',lid); op.setAttribute('data-conv',conv);
       /* the quote names who said the line it answers as the meta names them, never data-who */
       /* chat step 2c: a quote of a line since deleted says so */
@@ -4357,7 +4364,8 @@ export const OWNER_JS = `
       var qto=chatQuoteTo(msgs,i,conv); b.id=chatLineDom(conv,lid);
       if(!vo&&line.re&&(line.re.text||line.re.gone)){ var q=el('span','amb-msg__quote'); q.appendChild(el('b','amb-msg__quote-who',line.re.by==='desk'?'You':theirs)); q.appendChild(el('span','amb-msg__quote-text',line.re.gone?'Message deleted':line.re.text)); if(qto) q.setAttribute('data-amb-to',qto); t.appendChild(q); }
       /* chat step 3: a photo's line is its picture, or what stands in for it */
-      if(vo){ /* drawn above, with its bar */ } else if(chatIsFile(line)) chatFileWords(t,line); else if(line.pic) chatPicWords(t,line,theirs); else if(line.pics) chatAlbumWords(t,line,theirs); else t.appendChild(document.createTextNode(line.text));   /* chat step 5: or an album, or a PDF */
+      if(vo){ /* drawn above, with its bar */ } else if(chatIsFile(line)) chatFileWords(t,line); else if(line.pic) chatPicWords(t,line,theirs); else if(line.pics) chatAlbumWords(t,line,theirs); else lineWords(t,line.text);   /* chat step 5: or an album, or a PDF */
+      if(url){ op.setAttribute('aria-label','What this message can do'); op.appendChild(ambIcon('more')); t.appendChild(op); }
       b.appendChild(t);
       meta.appendChild(el('span','maker-facts',mine?'You':theirs));
       if(line.kind==='order'){ meta.appendChild(el('span','chattag','Order '+orderRef(line.key))); b.setAttribute('data-order',line.key); }
@@ -4507,7 +4515,7 @@ export const OWNER_JS = `
     /* chat step 5: Typing while they write, straight after the lines (Ambient 0.7.65) */
     var typing=el('p','amb-thread__typing');typing.id='makerChatTyping';typing.setAttribute('role','status');root.appendChild(typing);chatTypingDraw();
     var status=el('p','amb-field__hint msg');
-    var text=el('textarea','amb-input');text.rows=1;text.maxLength=200;text.value=draft.text;text.placeholder='Answer them';text.setAttribute('aria-label','Answer them');
+    var text=el('textarea','amb-input');text.rows=1;text.value=draft.text;LINKS.hold(text,200);text.placeholder='Answer them';text.setAttribute('aria-label','Answer them');
     text.setAttribute('data-thread-reply',user);if(chatOrder) actOn(text,'order.reply-text',chatOrder); else actOn(text,'chat.reply');text.oninput=function(){draft.text=text.value;if(text.value.trim()) chatTypingTell(user);};
     status.setAttribute('role','status');
     var send=el('button','amb-circle amb-circle--lg');
@@ -4803,7 +4811,7 @@ export const OWNER_JS = `
         if(body.rid!==draft.saved.rid||Object.keys(body).some(function(key){return ['rid','message','noReply','re'].indexOf(key)<0;})
           ||!(/^[A-Za-z0-9_-]{16,64}$/).test(body.rid)
           ||body.re!==undefined&&(body.message===undefined||typeof body.re!=='string'||!(/^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,12}Z$/).test(body.re))
-          ||!(body.noReply===true&&body.message===undefined||body.noReply===undefined&&typeof body.message==='string'&&body.message.trim()&&body.message.length<=200))
+          ||!(body.noReply===true&&body.message===undefined||body.noReply===undefined&&typeof body.message==='string'&&body.message.trim()&&LINKS.fits(body.message,200)))
           throw new Error('This unsent reply cannot be sent. Delete it.');
         draft.pending=body;draft.text=body.message||'';
         draft.note='Your reply is open. Send again sends it as it was; Delete removes only the unsent copy on this phone.';
@@ -4824,12 +4832,12 @@ export const OWNER_JS = `
       var quietOne=!!draft.pending&&draft.pending.noReply===true;
       if(!(draft.storageError||draft.saved||draft.pending)||(quietOne&&draft.busy)) return null;
       var sending=!!draft.busy&&!!draft.pending, sealed=!draft.pending&&!draft.storageError, at=(draft.saved&&draft.saved.at)||'';
-      var words=draft.storageError?'An unsent reply that cannot be opened':sealed?'Your reply, sealed on this phone':quietOne?'No reply needed':String(draft.pending.message||'');
+      var words=draft.storageError?'An unsent reply that cannot be opened':sealed?'Your reply, sealed on this phone':quietOne?'No reply needed':String(draft.pending.message||''), shown=LINKS.plain(words);
       return {sig:[sending,sealed,words,at].join('|'), at:at, draw:function(open){
         var b=el('li','amb-msg amb-msg--mine'+(sending?'':' is-error')), meta=el('p','amb-msg__meta'), aid='cacts-unsent', t;
         b.setAttribute('data-unsent','');
-        if(sending) t=el('p','amb-msg__text',words);
-        else { t=actOn(el('button','amb-msg__text maker-row',words),'chat.line','unsent'); t.type='button'; t.setAttribute('aria-expanded',open?'true':'false'); t.setAttribute('aria-controls',aid); t.setAttribute('data-line','unsent'); t.setAttribute('data-conv','unsent'); }
+        if(sending){ t=el('p','amb-msg__text'); lineWords(t,words); }
+        else { t=actOn(el('button','amb-msg__text maker-row',shown),'chat.line','unsent'); t.type='button'; t.setAttribute('aria-expanded',open?'true':'false'); t.setAttribute('aria-controls',aid); t.setAttribute('data-line','unsent'); t.setAttribute('data-conv','unsent'); }
         b.appendChild(t);
         meta.appendChild(el('span','maker-facts','You'));
         if(at){ var tm=el('time',null,clock(at)), d=new Date(at); if(!isNaN(d)) tm.setAttribute('datetime',d.toISOString()); meta.appendChild(tm); }
@@ -11111,6 +11119,17 @@ export const OWNER_JS = `
     found.after(here);
     var picked=el('p','amb-field__hint apoints-picked'); picked.setAttribute('role','status');
     if(!o.keep) here.after(picked);
+    /* a pasted map link as a card under the field: the place it names and which map it opens, read from the address alone */
+    var card=el('div','amb-list apoints-card'); card.hidden=true; here.after(card);
+    var cardShow=function(){
+      var u=LINKS.parts(where.value).filter(function(x){ return x.href&&LINKS.card(x.href); })[0], c=u?LINKS.card(u.href):null;
+      card.textContent=''; card.hidden=!c; if(!c) return;
+      var a=actOn(el('a','amb-row'),o.act+'.map'), tx=el('span','amb-row__text'), th=el('span','amb-thumb amb-thumb--sm'), mk=ambIcon('chevron');
+      th.setAttribute('aria-hidden','true'); th.appendChild(ambIcon('pin')); mk.classList.add('amb-row__more');
+      tx.appendChild(el('span','amb-row__title',c.place||'Location')); tx.appendChild(el('span','amb-row__sub','Opens in '+c.site));
+      a.href=u.href; a.target='_blank'; a.rel='noopener noreferrer'; a.appendChild(th); a.appendChild(tx); a.appendChild(mk); card.appendChild(a);
+    };
+    where.addEventListener('input',cardShow); where.addEventListener('change',cardShow); cardShow();
     var seq=0, timer=null, hits=[], at=-1, again=null, shown='';
     /* shutting the list also lets go of every answer and asking again still on its way (seq), so nothing reopens it */
     var shut=function(){ ++seq; clearTimeout(timer); clearTimeout(again); shown=''; found.textContent=''; hits=[]; at=-1; where.setAttribute('aria-expanded','false'); where.removeAttribute('aria-activedescendant'); };
@@ -11362,7 +11381,7 @@ export const OWNER_JS = `
   }
   /* an id that is a moment (a Desk row's is) is its age; any other id is not */
   function isoAt(s){ return /^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(String(s||''))?String(s):''; }
-  function cut(s){ s=String(s||'').replace(/[ ]+/g,' ').trim(); return s.length>70?s.slice(0,69)+'…':s; }
+  function cut(s){ s=LINKS.plain(s||'').replace(/[ ]+/g,' ').trim(); return s.length>70?s.slice(0,69)+'…':s; }
   function goPlace(place, part){ return function(){ showPlace(place, part, {fresh:true, push:true}); }; }
   /* a card before it is drawn: where it ranks (sev, then age), the chip it answers to (kind), and how it is built. n is the order it was found
      in, which settles a tie. counts false is a card on screen that no longer waits on him. */
