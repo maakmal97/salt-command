@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1749",
+  "app": "v4.3.3",
+  "d": "27 Dec 2026",
+  "t": "A SETTLED LOAN READS REPAID ON A VENDOR'S PAGE",
+  "n": [
+   "<b>Two loans on a vendor's page said units were still left, and both were repaid in full.</b> They were settled before the book kept each repayment on a line of its own, so the page counted no repayment at all. A settled loan now reads Repaid, and no longer opens the Repayment form.",
+   "<b>No figure in the book moved.</b> The loans were already settled there, and stock never counted them as owed."
+  ]
+ },
+ {
   "v": "v1748",
   "app": "v4.3.2",
   "d": "27 Dec 2026",
