@@ -5964,7 +5964,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.2.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.2.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16522,7 +16522,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1743","app":"v4.2.0","d":"27 Dec 2026","t":"SIGNING IN IS FASTER, AND A TAP COPIES A CODE","n":["<b>FASTER SIGN-IN.</b> Every way in to Salt Counter (a password, a kept device, Face ID or a fingerprint, a link and a code) now saves everything it has to save at the same time, not one after another. It waits on its store four or five times, where it waited up to fifteen.","Nobody is signed out, and a link or code already sent works as before.","<b>TAP TO COPY.</b> A one-time code is copied by a tap on it, and the screen says Code copied: on Salt Counter under Sign in another device and in the Home Screen guide, and on Salt Admin's Show a code, which also has a Copy the code button."]}];
+const evolution=[{"v":"v1744","app":"v4.2.1","d":"27 Dec 2026","t":"THE CARDS ON SALT COUNTER STAND APART","n":["<b>The Viewing as line no longer touches the card under it.</b> On Salt Counter the line over a page (Viewing as, or a session that has lapsed) now stands the same 14 clear of the first card as every other card does. With no line showing, nothing moves. Measured on Home, Shop, Orders and Account at 390, 1180, 1440 and 1920, light and dark."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16690,7 +16690,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 18:34 KL';
+const LAST_UPDATED='27 Dec 2026, 19:11 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

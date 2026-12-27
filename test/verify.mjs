@@ -21868,6 +21868,18 @@ await (async () => {
       "the lapse line is a warning notice in a stack under the place's head, in the screen that scrolls, no sticky bar of the page's own");
     ok(/viewport-fit=cover/.test(served) && D.getElementById("lapseGo").classList.contains("amb-pill") && D.getElementById("lapseGo").classList.contains("amb-pill--quiet"),
       "and its one control, Continue, is Ambient's quiet pill, 44px by its own measure, on a page drawn under the status bar");
+    /* 27 Dec 2026, his screenshot: a line over a place touched the first card of the place, which stands in another box, so Ambient's gap never saw the two
+       (its mutations: ./bar-gap.mutations.json). jsdom reads no container query, so the one over Orders' panes is read as it is served */
+    const under = (w, line) => { w.document.getElementById("barw").hidden = false; if (line) line.hidden = false; return w.getComputedStyle(w.document.getElementById("barw")).marginBottom || "0px"; };
+    const lapse = D.getElementById("lapse"), gap = W.getComputedStyle(barw.parentElement).getPropertyValue("--amb-pane-gap").trim();
+    const bare = under(W), told = under(W, lapse);
+    const his = new JDF(lpF("", "nH", { master: "m", accounts: [] }), { url: "https://site.test/all", pretendToBeVisual: true });
+    try {
+      ok(gap === "14px" && bare === "0px" && told === gap && under(his.window) === gap,
+        "a line that shows over a place, a lapsed session's or his Viewing as, stands one gap clear of it, and with none showing the empty stack adds no room: " + JSON.stringify({ gap, bare, told, his: under(his.window) }));
+    } finally { his.window.close(); }
+    ok(/@container amb \(min-width: ?960px\) ?\{\s*@media \(min-height: ?640px\) ?\{\s*#barw:has\(> \.amb-notice:not\(\[hidden\]\)\):has\(~ \.amb-place:not\(\[hidden\]\) > \.amb-split--panes\) ?\{ ?margin-bottom: ?0;? ?\}/.test(served),
+      "and over Orders' panes, which keep a room of their own at the top from 960px, it adds none");
   } finally { try { dom.window.close(); } catch (e) { /* best effort */ } }
 })();
 section("S1 1.39: no em-dash reaches the served page");

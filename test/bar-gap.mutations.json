@@ -1,0 +1,26 @@
+[
+ {
+  "name": "the line over a place touches it again",
+  "file": "stmt/statement-css.js",
+  "find": "#barw:has(> .amb-notice:not([hidden])) { margin-bottom: var(--amb-pane-gap); }",
+  "replace": ""
+ },
+ {
+  "name": "the empty stack takes the room too",
+  "file": "stmt/statement-css.js",
+  "find": "#barw:has(> .amb-notice:not([hidden])) { margin-bottom: var(--amb-pane-gap); }",
+  "replace": "#barw { margin-bottom: var(--amb-pane-gap); }"
+ },
+ {
+  "name": "only a warning keeps the room, so his Viewing as touches again",
+  "file": "stmt/statement-css.js",
+  "find": "#barw:has(> .amb-notice:not([hidden])) { margin-bottom: var(--amb-pane-gap); }",
+  "replace": "#barw:has(> .amb-notice--warn:not([hidden])) { margin-bottom: var(--amb-pane-gap); }"
+ },
+ {
+  "name": "Orders' panes take the room twice",
+  "file": "stmt/statement-css.js",
+  "find": "#barw:has(> .amb-notice:not([hidden])):has(~ .amb-place:not([hidden]) > .amb-split--panes) { margin-bottom: 0; }",
+  "replace": ""
+ }
+]
