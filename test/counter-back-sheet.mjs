@@ -15,7 +15,7 @@
  *   6  an entry left behind (a reload with a Sheet open keeps its mark; Forward onto an entry whose Sheet has gone) never makes a second Back: the mark is
  *      cleared on load and a Forward onto a stale entry is stepped off
  *   7  NO ADDRESS WITH A KEY OR A TOKEN IS EVER PUSHED: the page at /app#<key>, /app#qr.<key> and /app#code, signed in at the door, opens a Sheet and
- *      pushes nothing, and closes it without taking an entry that was never pushed; the page at /s/<token> pushes nothing until the link is spent, and then pushes
+ *      pushes nothing, and closes it without taking an entry that was never pushed; the page at /s#<token> pushes nothing until the link is spent, and then pushes
  *      the clean address
  *   8  Salt Admin is unchanged: its question Sheet pushes nothing and Escape closes it as before; the guest board carries no script to push with
  * Every assertion observes a signed-in page's window in jsdom. Every code, name, key, token and password is invented. */
@@ -331,7 +331,7 @@ export async function run({ ok, pageWork }) {
     /* ---- 7: no address with a key or a token is pushed */
     /* the last is not a road the page's own controls reach (a link's page has Continue and no door); its form is submitted by hand to ask the address alone */
     const keyRoads = [["/app#<key>", "https://site.test/app#" + KEY, KEY], ["/app#qr.<key>", "https://site.test/app#qr." + KEY, KEY], ["/app#code", "https://site.test/app#code", "#code"],
-      ["/s/<token>", "https://site.test/s/" + TOK, TOK]];
+      ["/s#<token>", "https://site.test/s#" + TOK, TOK], ["/s/<token>", "https://site.test/s/" + TOK, TOK]];
     /* the Sheet asked is Sign in another device, tapped where it stands: going to its place first would write the place over the address */
     const devBtn = (pg) => [...pg.d.querySelectorAll("#devRows button")].find((b) => /^Sign in another device/.test(b.textContent.trim()));
     const keyRes = [];
@@ -350,13 +350,13 @@ export async function run({ ok, pageWork }) {
       keyRes.push([name, up, K.push.length === 0 && K.go.length === 0, lenUp === K.len0 && K.w.history.length === K.len0, stateIs(K, 0), addr.includes(needle), !shown(K, "devSheet")]);
     }
     ok(keyRes.every((r) => r.slice(1).every(Boolean)), "signed in at the door on an address carrying a key or a token (still in the address), a Sheet opens and nothing is pushed, and its close takes no entry that was never pushed: " + JSON.stringify(keyRes));
-    const Lk = await open({ url: "https://site.test/s/" + TOK, look: false, door: false });
+    const Lk = await open({ url: "https://site.test/s#" + TOK, look: false, door: false });
     await until(() => !Lk.d.getElementById("link").hidden && !Lk.d.getElementById("linkGo").disabled);
     const before = Lk.push.length;
     Lk.d.getElementById("linkGo").click();
     await until(() => !Lk.d.getElementById("tabs").hidden); await until(() => !!devBtn(Lk)); devBtn(Lk).click(); await until(() => shown(Lk, "devSheet"));
     ok(before === 0 && Lk.w.location.pathname === "/" && Lk.push.length === 1 && Lk.push[0].at === "https://site.test/" && !JSON.stringify(Lk.push).includes(TOK) && stateIs(Lk, 1),
-      "the page at /s/<token> pushes nothing while the link is waiting, and once it is spent the Sheet pushes the clean address, with no token in any entry: " + JSON.stringify(Lk.push) + " at " + Lk.w.location.href);
+      "the page at /s#<token> pushes nothing while the link is waiting, and once it is spent the Sheet pushes the clean address, with no token in any entry: " + JSON.stringify(Lk.push) + " at " + Lk.w.location.href);
 
     /* ---- 8: Salt Admin is unchanged, and the guest board has no script. His page is served at /all, an address the customer's rule would refuse anyway; it is read at / as
        well, where only his own page's refusal stands between the Sheet and a push */

@@ -2059,7 +2059,8 @@ const worker = {
         const b = await readJson(request);
         const tok = b && typeof b.token === "string" ? b.token : "";
         if (!(await mintSignin(env, u, tok, b && b.wrap))) return json({ ok: false, error: "send the token and the wrap" }, 400);
-        const link = url.origin + "/s/" + tok;
+        /* the token goes AFTER THE #, as a hand-over's key does: a browser never sends that part, so no log holds it */
+        const link = url.origin + "/s#" + tok;
         const issue = await env.STMT.get("issue");
         return json({ ok: true, url: link, msg: signInMessage({ url: link, user: u }),
           qr: QR.qrMatrix(link) });
@@ -2310,10 +2311,12 @@ const worker = {
        its own address and posts it; an expired or invented one lands the reader on the door rather
        than a 404, so nobody is stranded and the page is not a probe for which tokens exist. The
        difference is kept to the JSON route's one refusal.
-       IT IS THE SHAPE THAT OPENS THE ROUTE, NOT THE TOKEN: `SIGNIN_RE` and nothing else, so the
-       site's rule that an unknown path is a 404 still holds for every path that could never have
-       been a link. The shape is no secret, being minted by the page this route serves. */
-    const sLink = p.startsWith("/s/") && SIGNIN_RE.test(p.slice(3));
+       A LINK IS /s#<token>: what follows the # is never sent, so this Worker is asked for /s alone, whoever's link it
+       is, and the log of the request holds no token.
+       /s/<token> IS HOW A LINK WAS WRITTEN UNTIL 27 Dec 2026, and one already sent still opens, its token in the log of
+       that one request. None lives past three days; the route stays so a dead one lands on the door. There it is the
+       shape that opens the route, not the token: `SIGNIN_RE` and nothing else, so an unknown path is still a 404. */
+    const sLink = p === "/s" || (p.startsWith("/s/") && SIGNIN_RE.test(p.slice(3)));
     if (sLink) {
       if (m !== "GET" && m !== "HEAD") return json({ ok: false, error: "method not allowed" }, 405);
       return pageResponse("", null);

@@ -8668,7 +8668,7 @@ await (async () => {
     && (r.headers.get("cache-control") || "").includes("no-store"), "it is not indexed and not cached");
   ok((await (await stmtWorker.fetch(sreq("/?u=nobody"), senv)).text()).includes('value=""'),
     "a username that does not parse is simply not filled in");
-  /* /s/ is gated on the token's SHAPE rather than on anything one segment deep: a code is not
+  /* a link is /s, its token after the #; the old /s/<token> is gated on the token's SHAPE: a code is not
      a token, so /s/<CODE> is a 404, and so is every other path that could never have been a link. */
   ok((await stmtWorker.fetch(sreq("/s/CX0-AA"), senv)).status === 404
     && (await stmtWorker.fetch(sreq("/desk"), senv)).status === 404
@@ -17178,7 +17178,7 @@ await (async () => {
     pill().click();
     ok(await until(() => /Not copied/.test(note())), "with no share sheet and a clipboard that refuses, it says Not copied: " + note());
     clip.ok = true; pill().click();
-    ok(await until(() => /^Copied[.]/.test(note())) && await work.quiet() && clip.got.some((t) => t.includes("/s/")) && (await kv.list({ prefix: "ot:" })).keys.length === 1,
+    ok(await until(() => /^Copied[.]/.test(note())) && await work.quiet() && clip.got.some((t) => t.includes("/s#")) && (await kv.list({ prefix: "ot:" })).keys.length === 1,
       "and with one that takes it, Copied, with that same link on the clipboard: " + JSON.stringify({ note: note(), copied: clip.got.length }));
     /* the Links tab is retired, so its Copy link is gone; the sign-in link above is what stays */
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
@@ -17473,7 +17473,7 @@ await (async () => {
     ok(await until(() => sl.getAttribute("aria-label") === "Share the link" && sl.textContent === "Share") && shared.length === 0 && (await kv.list({ prefix: "ot:" })).keys.length === 1,
       "the first tap makes the link and shares nothing: " + JSON.stringify({ label: sl.textContent, shared: shared.length }));
     sl.click();
-    ok(await until(() => shared.length === 1) && /[/]s[/]/.test(shared[0]) && /Sent/.test(kc.textContent),
+    ok(await until(() => shared.length === 1) && /[/]s#[A-Za-z0-9_-]{20}/.test(shared[0]) && /Sent/.test(kc.textContent),
       "the second tap shares it, and the card says it went: " + JSON.stringify(shared));
     /* and stage 3's Show a code, in person: its Sheet mints a hand-over for this account and shows the code */
     const hc = btn(needFull(D, "k:" + uL), "Show a code");
@@ -17744,7 +17744,7 @@ await (async () => {
       "the first turn opens with its link already made and nothing shared: " + JSON.stringify({ text: card().textContent.slice(0, 120), minted: await minted() }));
     ok(btn("Share").classList.contains("amb-pill") && !btn("Share").classList.contains("amb-pill--quiet") && card().querySelectorAll(".amb-pill:not(.amb-pill--quiet)").length === 1, "Share is the one filled control");
     btn("Share").click();
-    ok(await until(async () => (await ticked(us[0])) && /^2 of 3/.test(needText(card()))) && shared.length === 1 && /[/]s[/]/.test(shared[0]),
+    ok(await until(async () => (await ticked(us[0])) && /^2 of 3/.test(needText(card()))) && shared.length === 1 && /[/]s#[A-Za-z0-9_-]{20}/.test(shared[0]),
       "Share hands over their sign-in link and ticks them sent before the next turn opens");
     ok([...card().querySelectorAll(".amb-chip")].some((x) => x.textContent === "CX0-A1, sent"), "and the card shows them ticked");
     await until(() => btn("Share") && !btn("Share").disabled);
@@ -18221,7 +18221,7 @@ await (async () => {
     btn("Send sign-in links one by one").click();
     ok(await until(() => btn("Share") && !btn("Share").disabled), "the first turn opens with its link made");
     btn("Share").click();
-    ok(await until(() => btn("Sent it") && !btn("Sent it").disabled) && copied.length === 1 && /[/]s[/]/.test(copied[0])
+    ok(await until(() => btn("Sent it") && !btn("Sent it").disabled) && copied.length === 1 && /[/]s#[A-Za-z0-9_-]{20}/.test(copied[0])
       && !(await ticked(us[0])) && /^1 of 2/.test(needText(card())) && /CX0-A1: their message is copied[.]/.test(needText(card()))
       && /then tap Sent it/.test(card().querySelector(".nnote").textContent),
       "Share copies the message, ticks nothing and keeps the turn, offering Sent it: " + card().textContent.slice(0, 160));
@@ -18774,7 +18774,7 @@ await (async () => {
     const before = hits.length;
     pill().click();
     inTap = shared.length;
-    ok(inTap === 1 && /[/]s[/]/.test(shared[0]) && hits.length === before,
+    ok(inTap === 1 && /[/]s#[A-Za-z0-9_-]{20}/.test(shared[0]) && hits.length === before,
       "the second tap shares the link as its first act, with no fetch before it: " + JSON.stringify({ inTap, fetched: hits.slice(before) }));
     ok(await until(() => hits.includes("POST /all/sent/" + u))
       && await until(() => /Sent[.] It signs them in once/.test(card().textContent) && !!card().querySelector('.astand [data-line="Marked sent"]')
@@ -19148,7 +19148,7 @@ await (async () => {
   };
   /* ten wrong passwords at one address put the second account on Needs you, with its own Send a sign-in link */
   for (let i = 0; i < 10; i++) await site("/open", { method: "POST", headers: { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.71" }, body: JSON.stringify({ u: uL, password: "zzzz-zzzz-zzzz-zzzz" }) });
-  const opens = async (msg) => (await site("/open-link", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: String(msg).split("/s/")[1].split(/\s/)[0] }) })).status;
+  const opens = async (msg) => (await site("/open-link", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: String(msg).split("/s#")[1].split(/\s/)[0] }) })).status;
   const until = async (f) => { for (let i = 0; i < 400 && !(await f()); i++) await new Promise((r) => setTimeout(r, 25)); return !!(await f()); };
   const clip = [];
   let win = null;
@@ -19187,7 +19187,7 @@ await (async () => {
     pill(u).click();
     ok(await until(() => pill(u).textContent === "Share the link") && clip.length === 1, "which that tap makes and copies nothing");
     pill(u).click();
-    ok(await until(() => clip.length === 2) && clip[1].split("/s/")[1] !== clip[0].split("/s/")[1],
+    ok(await until(() => clip.length === 2) && clip[1].split("/s#")[1] !== clip[0].split("/s#")[1],
       "the next Send copies a new link, never the one already copied");
     ok(await signOutAll(u) && await opens(clip[0]) === 401 && await opens(clip[1]) === 401,
       "Sign out everywhere ends both copied links, where it spared the one the page still held");
@@ -19272,7 +19272,7 @@ await (async () => {
     ok(await until(() => pill().textContent === "Share the link" && !pill().disabled && note() === ""),
       "once made, it is Share the link and the error has gone: " + JSON.stringify([pill().textContent, note()]));
     pill().click();
-    ok(await until(() => shared.length === 1 && /[/]s[/]/.test(shared[0])), "and the next tap sends it");
+    ok(await until(() => shared.length === 1 && /[/]s#[A-Za-z0-9_-]{20}/.test(shared[0])), "and the next tap sends it");
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S9 fix S9R-3: signing one device out by its own row stops its alerts, a remembered phone's however often it has reopened");
@@ -19480,7 +19480,7 @@ await (async () => {
     ok(await p1.until(() => p1.shared.length === 1 && !p1.pill().disabled) && await p1.quiet() && await live() === 1,
       "and shares it on the next, which makes no link for the one after: " + await live());
     ok(await p1.make() && await live() === 2, "a tap after makes a fresh one");
-    const ptr = async () => JSON.parse((await kv.get("dev:" + u + ":" + (await S.idOf("ot:" + (await S.idOf(p1.shared[0].split("/s/")[1].split(/\s/)[0])))))) || "{}");
+    const ptr = async () => JSON.parse((await kv.get("dev:" + u + ":" + (await S.idOf("ot:" + (await S.idOf(p1.shared[0].split("/s#")[1].split(/\s/)[0])))))) || "{}");
     ok(await p1.until(async () => (await ptr()).out === true), "and marks the one it shared as sent: " + JSON.stringify(await ptr()));
     const said1 = await p1.signOutAll();
     ok(said1 === "Signed out: 1 link or code not yet used.", "Sign out everywhere counts the link it shared, and not the fresh one it holds: " + said1);
@@ -21466,7 +21466,7 @@ await (async () => {
     errs.length = 0;
     const stored = road === "remembered" ? JSON.stringify({ t: "r".repeat(32), k: Buffer.from(devA).toString("base64"), u: uA }) : null;
     const dom = new JDA(lpA(road === "password" ? uA : "", "nA", null), {
-      url: road === "link" ? "https://site.test/s/" + tokA : "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true,
+      url: road === "link" ? "https://site.test/s#" + tokA : "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true,
       beforeParse(win) {
         try { Object.defineProperty(win, "crypto", { value: wcA, configurable: true }); } catch (e) { win.crypto = wcA; }
         const store = new Map(stored ? [["salt-stmt-remember", stored]] : []);
@@ -21514,7 +21514,7 @@ await (async () => {
      stays signed in", on a route that never shows the tick. Nothing here says "once" either. */
   const { landingPage: lpB } = await import("../stmt/page.js");
   const SB = await import("../stmt/send.js");
-  const row = { url: "https://site.test/s/" + "t".repeat(32), user: "27a4-gkgw" };
+  const row = { url: "https://site.test/s#" + "t".repeat(32), user: "27a4-gkgw" };
   const door = lpB("", "nB", null), sign = SB.signInMessage(row), link = SB.linkMessage(row);
   /* S3 3.10: the steps left the door for the signed-in page, which carries the sign-in across with a code (Step 1b: the
      keep page, the whole page in a tab); it says to paste the code into the saved app, and never that a link signs the
@@ -21611,7 +21611,7 @@ await (async () => {
   const drive = (stored, st) => {
     const html = lpD("", "nD", null).replace("var POLL_MS=10000", "var POLL_MS=40");
     let work = null;
-    const dom = new JDD(html, { url: stored ? "https://site.test/" : "https://site.test/s/" + tokD, runScripts: "dangerously", pretendToBeVisual: true,
+    const dom = new JDD(html, { url: stored ? "https://site.test/" : "https://site.test/s#" + tokD, runScripts: "dangerously", pretendToBeVisual: true,
       beforeParse(win) {
         try { Object.defineProperty(win, "crypto", { value: wcD, configurable: true }); } catch (e) { win.crypto = wcD; }
         const store = new Map(stored ? [["salt-stmt-remember", stored]] : []);
@@ -23640,7 +23640,7 @@ await (async () => {
       && !Object.keys(WD.EN).some((k) => /^lang[.]/.test(k)) && Object.keys(O).every((k) => !/^LEVEL_\w*_MS$/.test(k)) && !O.LEVEL_WORDS.includes("emas")
       && !O.PRODUCT_WORDS.some((w) => /^(garam|minyak|gula|gula-gula|beras)$/.test(w)),
     "English is the only table, with no language keys and no Malay list exported: " + Object.keys(WD.WORDS).join());
-  const row = { url: "https://site.test/s/" + "Ab3_x".repeat(6) + "Zq", user: "abcd-efgh", pw: "2345-6789-abcd-efgh" };
+  const row = { url: "https://site.test/s#" + "Ab3_x".repeat(6) + "Zq", user: "abcd-efgh", pw: "2345-6789-abcd-efgh" };
   const m = S.signInMessage(row);
   ok(m.startsWith("I've set up a place for you to order.") && !/Akaun|pautan|kata laluan/i.test(m) && m.split("\n\n").length === 2 && S.signInMessage(row, { langs: ["en", "ms"] }) === m,
     "the sign-in message is the English alone, whatever a caller hands in: " + JSON.stringify(m.slice(-80)));
@@ -23660,7 +23660,7 @@ await (async () => {
   const get = async (p) => (await W.fetch(new Request("https://k7m3p2.example" + p), env)).text();
   /* the guest board is retired with the links; a link to one answers the shut page */
   const pages = [["the door", await get("/")], ["the door with a username", await get("/?u=abcd-efgh")],
-    ["a sign-in link", await get("/s/" + "a".repeat(24))], ["a shut link", await get("/g/zzzz-zzzz")], ["Salt Admin", P.landingPage("", "n131", { master: "m131", accounts: [] })]];
+    ["a sign-in link", await get("/s")], ["a sign-in link of the old form", await get("/s/" + "a".repeat(24))], ["a shut link", await get("/g/zzzz-zzzz")], ["Salt Admin", P.landingPage("", "n131", { master: "m131", accounts: [] })]];
   /* no theme on the root, the device choosing light or dark */
   const root = /^<!DOCTYPE html>\n<html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">/;
   const off = pages.filter(([, h]) => !root.test(h)).map(([w, h]) => w + ": " + h.slice(0, 80));
@@ -25617,10 +25617,10 @@ await (async () => {
   const { JSDOM: JD33 } = await import("jsdom");
   const drive = async (ua, failFirst) => {
     const t = await mint();
-    const html = await (await W33.fetch(new Request("https://k7m3p2.example/s/" + t), env33)).text();
+    const html = await (await W33.fetch(new Request("https://k7m3p2.example/s"), env33)).text();
     const posts = [];
     let failed = false;
-    const dom = new JD33(html, { url: "https://site.test/s/" + t, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
+    const dom = new JD33(html, { url: "https://site.test/s#" + t, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
       try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
       if (ua) Object.defineProperty(win.navigator, "userAgent", { value: ua, configurable: true });
       win.fetch = async (path, init) => {
@@ -25654,7 +25654,7 @@ await (async () => {
       && /Each order/.test(plain.D.getElementById("link").textContent),
       "and says what is inside");
     ok(plain.posts.length === 1 && plain.posts[0].peek === true && !(await kv33.get("ot:" + (await S33.idOf(plain.t))).then(JSON.parse)).spent
-      && plain.W.location.pathname === "/s/" + plain.t,
+      && plain.W.location.pathname + plain.W.location.hash === "/s#" + plain.t,
       "and has spent nothing: one question asked, the record whole, the address still the link's");
     /* Continue is the one solid pill of the system */
     ok(plain.D.getElementById("linkInapp").hidden && /(^|\s)amb-pill(\s|$)/.test(plain.D.getElementById("linkGo").className) && !/amb-pill--quiet/.test(plain.D.getElementById("linkGo").className)
@@ -25686,7 +25686,7 @@ await (async () => {
   try {
     await tapGo(lost);
     ok(/Tap Continue again/.test(lost.D.getElementById("linkMsg").textContent) && !signedIn(lost)
-      && lost.W.location.pathname === "/s/" + lost.t && !lost.D.getElementById("linkGo").disabled,
+      && lost.W.location.pathname + lost.W.location.hash === "/s#" + lost.t && !lost.D.getElementById("linkGo").disabled,
       "an answer lost after the Worker spent the link says so beside Continue and keeps the address");
     await tapGo(lost);
     const spends = lost.posts.filter((p) => p.path === "/open-link" && !p.peek);
@@ -25741,7 +25741,7 @@ await (async () => {
     } }));
   };
   const until = async (f) => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 30)); };
-  const one = await page("https://site.test/s/" + t34);
+  const one = await page("https://site.test/s#" + t34);
   try {
     const D = one.window.document;
     await until(() => !D.getElementById("linkGo").disabled);
@@ -25781,10 +25781,10 @@ await (async () => {
   } finally { await new Promise((r) => setTimeout(r, 300)); two.window.close(); }
 
   /* ---- the words ---- */
-  const msg = SEND34.signInMessage({ url: "https://site.test/s/" + t34, user: u34 });
+  const msg = SEND34.signInMessage({ url: "https://site.test/s#" + t34, user: u34 });
   /* HIS WORD: "It must be short, instil confidence and security, and private. Don't have to use these words just be
      subtle and simple", then "Warmer please". Held whole, since the words are his; and what it claims is what the code keeps. */
-  ok(msg === "I've set up a place for you to order. This link is just for you:\nhttps://site.test/s/" + t34
+  ok(msg === "I've set up a place for you to order. This link is just for you:\nhttps://site.test/s#" + t34
     + "\n\nUsername: " + u34 + "\nIt opens once, within three days. If it runs out, just ask me for a new one.",
     "the message is his warm one, whole: the link, the username, once, three days and a way to ask again: " + JSON.stringify(msg));
   ok(!/private|secur/i.test(msg) && /within three days/.test(msg) && S34.SIGNIN_TTL === 3 * 86400,
@@ -26169,10 +26169,10 @@ await (async () => {
   const d2 = await drive("/", oldA, "door", false);
   ok(d2.done && d2.q.shown && d2.kept && d2.kept.u === uA && !d2.posts.some((x) => x.path === "/remember" || x.path === "/logout"),
     "Keep opens the new account for this visit and leaves the phone's own remembered, untouched");
-  const l1 = await drive("/s/" + tokL, oldA, "link", true);
+  const l1 = await drive("/s#" + tokL, oldA, "link", true);
   ok(l1.done && l1.q.shown && l1.q.beside === "linkGo" && /Replace aaaa-kkkk on this phone/.test(l1.q.text) && l1.kept && l1.kept.u === uB,
     "a sign-in link over another remembered account asks the same, beside Continue, and Replace keeps it");
-  const same = await drive("/s/" + tokL, JSON.stringify({ t: "c".repeat(32), k: "x", u: uB }), "link", true);
+  const same = await drive("/s#" + tokL, JSON.stringify({ t: "c".repeat(32), k: "x", u: uB }), "link", true);
   ok(same.done && !same.q.shown && same.kept && same.kept.u === uB, "the same account is not asked about");
 })();
 section("S3 3.10: Safari can use the account and the optional This device guide carries a hand-over to a Home Screen app");
@@ -26601,7 +26601,7 @@ await (async () => {
     let work = null;
     const store = new Map([["salt-stmt-remember", rec || recOf(uA, devA)]]);
     const html = lpK("", "nK", null);
-    const dom = new JDK(fast ? html.replace("var POLL_MS=10000", "var POLL_MS=40") : html, { url: "https://site.test" + (path || "/s/" + tokL), runScripts: "dangerously", pretendToBeVisual: true,
+    const dom = new JDK(fast ? html.replace("var POLL_MS=10000", "var POLL_MS=40") : html, { url: "https://site.test" + (path || "/s#" + tokL), runScripts: "dangerously", pretendToBeVisual: true,
       beforeParse(win) {
         try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
         Object.defineProperty(win, "localStorage", { configurable: true, value: {
@@ -26778,7 +26778,7 @@ await (async () => {
     return { st, kept, onScreen, seen };
   };
 
-  const v = await drive("/s/" + tokL, recOf(uA, devA), "askNo");
+  const v = await drive("/s#" + tokL, recOf(uA, devA), "askNo");
   ok(v.onScreen === "B" && v.kept === recOf(uA, devA),
     "Log out of B, opened for a visit with Keep " + uA + ", leaves " + uA + " remembered on this phone: " + JSON.stringify(v.kept && JSON.parse(v.kept).u));
   ok(!!v.st.posted && v.st.posted.body.token === null && v.st.posted.s === "sessVB" + "0".repeat(23),
@@ -26820,9 +26820,9 @@ await (async () => {
   /* the page: the answer is lost after the burn, then the tab is reloaded at the same address */
   const { JSDOM: JDN } = await import("jsdom");
   const open = async (tok, nonce, loseSpend) => {
-    const html = await (await WN.fetch(new Request("https://k7m3p2.example/s/" + tok), env)).text();
+    const html = await (await WN.fetch(new Request("https://k7m3p2.example/s"), env)).text();
     const st = { posts: [], lost: false };
-    const dom = new JDN(html, { url: "https://site.test/s/" + tok, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
+    const dom = new JDN(html, { url: "https://site.test/s#" + tok, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
       try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
       if (nonce) win.sessionStorage.setItem("salt-link-nonce", nonce);
       win.fetch = async (path, init) => {
@@ -26857,7 +26857,7 @@ await (async () => {
   } finally { first.W.close(); }
   const reload = await open(t2, kept, false);
   try {
-    ok(!reload.D.getElementById("link").hidden && !reload.D.getElementById("linkGo").disabled && reload.W.location.pathname === "/s/" + t2
+    ok(!reload.D.getElementById("link").hidden && !reload.D.getElementById("linkGo").disabled && reload.W.location.pathname + reload.W.location.hash === "/s#" + t2
       && !/used already/.test(reload.D.getElementById("msg").textContent),
       "the same tab reloaded inside two minutes still offers Continue at the link's address, never 'used already': "
         + JSON.stringify({ path: reload.W.location.pathname, msg: reload.D.getElementById("msg").textContent }));
@@ -27418,7 +27418,7 @@ await (async () => {
   try {
     const un = D.getElementById("un"), pw = D.getElementById("pw");
     const msgs = {
-      signIn: SU.signInMessage({ url: "https://k7m3p2.example/s/" + "Ab3_x".repeat(6) + "Zq", user }),
+      signIn: SU.signInMessage({ url: "https://k7m3p2.example/s#" + "Ab3_x".repeat(6) + "Zq", user }),
       link: SU.linkMessage({ url: "https://k7m3p2.example/?u=" + user, user }),
       password: SU.passwordMessage({ pw: pass })
     };
@@ -27879,7 +27879,7 @@ await (async () => {
     const tokA = S10.newSignin();
     const wrapA = await C10.wrapKey(tokA, ck10);
     const okMint = await mintAt(u10, { token: tokA, wrap: wrapA });
-    ok(okMint.ok && okMint.url.endsWith("/s/" + tokA) && /opens once/.test(okMint.msg) && Array.isArray(okMint.qr),
+    ok(okMint.ok && okMint.url === "https://k7m3p2.example/s#" + tokA && /opens once/.test(okMint.msg) && Array.isArray(okMint.qr),
       "his route builds the finished link, the words and the code, so the one copy of the message holds");
     ok(!okMint.msg.includes(pw10) && !("token" in okMint && okMint.token !== tokA),
       "and the message it hands back carries no password");
@@ -27910,12 +27910,15 @@ await (async () => {
     "a spent link and one that never existed serve the same page, to the character bar the nonce, so the door is not a probe for which tokens are live");
   ok(/<title>Salt Counter<\/title>/.test(t1) && !t1.includes(tok10),
     "and it is the ordinary door, carrying no token of its own");
-  ok((await doorOf("/s/")).status === 404 && (await doorOf("/s/a/b")).status === 404
+  const bareS = await doorOf("/s");
+  ok(bareS.status === 200 && noNonce(await bareS.text()) === noNonce(t1),
+    "and /s, all the site is ever asked for by a link whose token follows the #, serves that same page");
+  ok((await doorOf("/s/a/b")).status === 404
     && (await doorOf("/s/CX0-AA")).status === 404 && (await doorOf("/s/favicon.ico")).status === 404,
     "anything not SHAPED like a token is the site's usual 404, the old /s/<CODE> address included");
 
   /* ---- the words: one copy, and no password in them ---- */
-  const msg10 = SEND10.signInMessage({ url: "https://k7m3p2.example/s/" + tok10, user: u10 }, "September 2026");
+  const msg10 = SEND10.signInMessage({ url: "https://k7m3p2.example/s#" + tok10, user: u10 }, "September 2026");
   ok(!/password/i.test(msg10.replace(/username and password/i, "")) && !msg10.includes(pw10),
     "the message carries no password at all, which is the whole of why the link exists");
   ok(/just for you/.test(msg10) && /opens once, within three days/.test(msg10),
@@ -27937,9 +27940,9 @@ await (async () => {
   const { JSDOM: JD10 } = await import("jsdom");
   const liveTok = S10.newSignin();
   await S10.mintSignin(env10, u10, liveTok, await C10.wrapKey(liveTok, ck10));
-  const opened10 = await (await stmtW10.fetch(new Request("https://k7m3p2.example/s/" + liveTok), env10)).text();
+  const opened10 = await (await stmtW10.fetch(new Request("https://k7m3p2.example/s"), env10)).text();
   const posts10 = [];
-  const dom10 = new JD10(opened10, { url: "https://site.test/s/" + liveTok, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
+  const dom10 = new JD10(opened10, { url: "https://site.test/s#" + liveTok, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
     try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
     if (!win.TextEncoder) win.TextEncoder = TextEncoder;
     if (!win.TextDecoder) win.TextDecoder = TextDecoder;
@@ -37627,7 +37630,7 @@ await (async () => {
      the orders, beside the prices and the order form. */
   const S69 = await import("../stmt/send.js");
   const { siteWords } = await import("../src/orders.js");
-  const row69 = { url: "https://site.test/s/" + "t".repeat(32), user: "27a4-gkgw", pw: "never-in-here" };
+  const row69 = { url: "https://site.test/s#" + "t".repeat(32), user: "27a4-gkgw", pw: "never-in-here" };
   const sign = S69.signInMessage(row69), link = S69.linkMessage(row69);
 
   /* ---- WHAT IT NO LONGER SAYS ---- */
@@ -41831,7 +41834,7 @@ await (async () => {
      address, is fetched back through the Worker. */
   const env = { STMT: new KV() };
   /* the guest board is retired with the links; a link to one answers the shut page */
-  const pages = ["/s/" + "a".repeat(24), "/"];
+  const pages = ["/s/" + "a".repeat(24), "/s", "/"];
   const bad = [];
   let fetched = 0;
   for (const path of pages) {
@@ -51958,6 +51961,11 @@ await (async () => {
 section("No secret under a header Cloudflare's logs show: the names, the two slots of the desk key, the live socket's word, and the key replaced with nothing refused");
 await (async () => {
   await (await import("./logs-hide-secrets.mjs")).run({ ok });
+})();
+
+section("A sign-in link keeps its token out of every address the site is asked for: after the # of /s, an old link still opening");
+await (async () => {
+  await (await import("./signin-link-address.mjs")).run({ ok });
 })();
 
 section("A statement sealed as it is read: one set of rules, the keys, the road, a tap on it at once, never a wrong none, the old road for anything else, the poll, the comparison and the switch");

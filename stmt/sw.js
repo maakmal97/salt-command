@@ -110,7 +110,7 @@ self.addEventListener('notificationclick', function(e){
       var c = list[i], path = '';
       try { path = new URL(c.url).pathname; } catch (x) { path = ''; }
       /* S5 5.6: only the Counter's own page can open an order; a guest board or his own page in another tab cannot */
-      if (c.url.indexOf(self.registration.scope) === 0 && (path === '/' || path.indexOf('/s/') === 0) && 'focus' in c) {
+      if (c.url.indexOf(self.registration.scope) === 0 && (path === '/' || path === '/s' || path.indexOf('/s/') === 0) && 'focus' in c) {
         try { c.postMessage({ salt: 'news', order: d.order || '', at: d.at || '', thread: !!d.thread, again: !!d.again }); } catch (x) {}
         return c.focus();
       }

@@ -88,13 +88,13 @@ export async function run({ ok, pageWork }) {
     const tok = "L".repeat(32);
 
     /* ---- 3 ---- */
-    const door = {}; for (const p of ["/", "/app", "/admin", "/s/" + tok]) door[p] = await wcall(wenv, p, { accept: "text/html" });
+    const door = {}; for (const p of ["/", "/app", "/admin", "/s", "/s/" + tok]) door[p] = await wcall(wenv, p, { accept: "text/html" });
     const dbody = await door["/"].text();
     const noticeOn = (h) => /<div id="doorMaint"[^>]*role="status">/.test(h) && !/<div id="doorMaint"[^>]*hidden/.test(h) && h.includes("Under maintenance") && (h.includes("Back at " + at) || h.includes(" at " + at + "<"));
     const others = await Promise.all(["/g/abcdefghij", "/sw.js", "/manifest.webmanifest", "/icon.png", "/hours"].map((p) => wcall(wenv, p, { accept: "text/html" })));
     const guestOff = (await (async () => { const s2 = { STMT: new Store() }; return wcall(s2, "/g/abcdefghij", { accept: "text/html" }); })()).status;
     ok(Object.values(door).every((r) => r.status === 200) && noticeOn(dbody) && noticeOn(await door["/admin"].text()) && noticeOn(await door["/app"].text())
-      && noticeOn(await door["/s/" + tok].text()) && others.every((r) => r.status !== 503) && others[0].status === guestOff && others[1].status === 200 && others[2].status === 200 && others[3].status === 200,
+      && noticeOn(await door["/s"].text()) && noticeOn(await door["/s/" + tok].text()) && others.every((r) => r.status !== 503) && others[0].status === guestOff && others[1].status === 200 && others[2].status === 200 && others[3].status === 200,
       "under the switch the Worker is no block: the door pages are served with the notice and its time, guest links, the service worker, manifest and icons as usual: "
       + JSON.stringify([Object.values(door).map((r) => r.status), others.map((r) => r.status), guestOff]));
     reads.length = 0;

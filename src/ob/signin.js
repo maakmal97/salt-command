@@ -19,6 +19,10 @@
  * page derives the content key from the token it already has in its own address bar. From there it
  * is an ordinary session and nothing downstream knows the difference.
  *
+ * WHERE THE TOKEN SITS: /s#<token>, after the #, which a browser keeps to itself. The site is asked for
+ * /s, so the log of a request holds no token, and it comes back in the body of the post alone. Until
+ * 27 Dec 2026 it was the path, /s/<token>; one sent so still opens, its token in the log of that request.
+ *
  * WHY NOT LET THEM CHOOSE A PASSWORD. One live password a month and it cannot be changed, and every
  * issue re-wraps the content key under a fresh one minted on the laptop. A password a customer chose
  * would stop working at the next publish, silently. That is a standing rule, not a preference.

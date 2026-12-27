@@ -469,9 +469,9 @@ export const OWNER_JS = `
   }
   /* a link named by its token's hash, as the site files it */
   async function tokHash(j){
-    var t=j?String(j.url||'').split('/s/')[1]||'':'';
+    var t=/[/]s#([A-Za-z0-9_-]{20,64})$/.exec(String((j&&j.url)||''));   /* the token is what follows the # */
     if(!t) return '';
-    var h=new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+    var h=new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t[1])));
     return [].map.call(h, function(x){ return (x<16?'0':'')+x.toString(16); }).join('');
   }
   /* the link his own page made as the account opened, which Sign out everywhere spares */
