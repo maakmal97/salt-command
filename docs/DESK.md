@@ -1026,36 +1026,31 @@
   `PLACED`, which `placeOf` reads before a code's tail. On 14 Sep 2026 it found 33 of the
   directory's 42 recorded places.
 
-## Deploying: the Workers Builds config (hard rule 8)
+## Workers Builds, disconnected (hard rule 8)
 
-- A build lands in about a minute against the Actions job's checkout and `npm ci`, so it
-  usually wins that race; the `Already serving?` guard holds back only Gate and Deploy, so
-  winning no longer skips the mirror re-seed and the suite. Its worst case, the wrong build
-  in front of the phone, is caught within a day by `ship-check.yml`, which does not care who
-  deployed. Its build token is its own credential.
-- Gate BEFORE build: `buildMatches()` rebuilds `public/` itself and fails if the committed id
-  differs, so a build in front of it makes that check vacuous, and the gate leaves a verified
-  `public/` for wrangler to ship.
-- **The API, not the dashboard:** `GET /accounts/{account}/builds/workers/{script_tag}` with
-  the `.../triggers` beside it, `script_tag` being `e85618c353ad4fd6b009cf57e05f0842`; builds
-  at `.../builds/workers/{script_tag}/builds`, logs at `.../builds/builds/{uuid}/logs`, and the
-  logs are the only place that shows what the build actually ran. The MCP builds tool reports
-  zero where the API reports 280.
-- The `master` trigger deploys; the other excludes master and uploads a version rather than
-  deploying, still on the ungated `npm run build`. It is live, whatever `previews_enabled` once
-  read: the version list on 3 Oct 2026 held uploads aliased to two work branches, and each PR
-  shows its non-required `Workers Builds` check. From `preview_urls: false` (3 Oct 2026) such a
-  version still uploads but serves no preview address.
-- **Watch paths (set 26 Sep 2026, read back through the API):** the `master` trigger
-  (`1ea7ed86-00d5-4e4e-8967-8074061264b4`) keeps `path_includes: ["*"]` and has `path_excludes:
-  ["master/_to_fold.json", "master/_folded.json", "docs/*", "test/*", "statements/*"]`, so a stage,
-  clear, docs, test or statements commit builds nothing; a commit touching any other path still
-  builds, and a push of 20 or more commits builds regardless. The Actions job deploys every
-  `rev.json` push anyway, and `ship-check.yml` proves live against the repo daily.
+- **Cloudflare's own build and deploy of `master` is gone since 27 Dec 2026** (his word: "Yes, disconnect Cloudflare's
+  automatic updates for the Desk"). Its last build was on 24 Dec 2026 at 09:34 UTC: its link named the repository's old id,
+  so no later push reached it, and nothing said so. The trigger and its repository connection were deleted through the API,
+  and the Worker's bindings, secrets and crons read back unchanged. The Counter never had one.
+- **What that leaves.** `cloud-commit.yml` is the one road from a push to the live Desk. A push touching only files outside
+  the build id (`public/_headers`, `wrangler.jsonc`, most tools) deploys nothing, and a dispatch alone does not ship it:
+  `Already serving?` finds the id live and stands the Deploy down. Such a change rides the next version. When Actions is
+  refused nothing ships by itself (`docs/WORKING.md`, "When Actions is refused").
+- **GitHub still opens an empty check suite for the Cloudflare app on each commit**, at "queued" with no check in it (read on
+  a commit made after the removal). It asks for nothing and holds nothing back; it goes only if that app's access to this repository does.
+- **Comments that still speak of it**, for whoever next changes the file: `.github/workflows/cloud-commit.yml`,
+  `wrangler.jsonc`, `tools/book.mjs`, `build.mjs`, `gate.mjs`, `preflight.mjs`, `wasm.mjs`, `test/verify.mjs`. Nothing there reads it.
+- **To connect it again**, on his word only: branch `master`; build `npm ci && node tools/gate.mjs`; deploy
+  `npx wrangler deploy`; root `/`; no build cache and no variables; `path_includes: ["*"]` and `path_excludes:
+  ["master/_to_fold.json", "master/_folded.json", "docs/*", "test/*", "statements/*"]`. Name the repository by its id of the
+  day (`gh api repos/maakmal97/salt-command --jq .id`), and read it back through the API, never the dashboard:
+  `/accounts/{account}/builds/workers/{script_tag}/triggers`, `script_tag` being `e85618c353ad4fd6b009cf57e05f0842`.
+- **Gate BEFORE build** there: `buildMatches()` rebuilds `public/` itself and fails if the committed id differs, so a build
+  in front of it makes that check vacuous, and the gate leaves a verified `public/` for wrangler to ship.
 
-## The three deployers in full (hard rule 8)
+## The deployers in full (hard rule 8)
 
-**Three deployers, and only the Actions job does the whole job.** `cloud-commit.yml` gates,
+**Two deployers, and only the Actions job does the whole job.** `cloud-commit.yml` gates,
 deploys, proves the phone serves the build, marks the folded rows committed, re-seeds the D1
 mirror, publishes the statements and deploys the Counter in job `chain`, which holds the lock.
 - **The suite.** Job `suite` runs the suite on the sha chain proved, outside the lock, **unless CI already
@@ -1078,15 +1073,12 @@ mirror, publishes the statements and deploys the Counter in job `chain`, which h
   minutes apart at most, as it does once each Kuala Lumpur day between 00:05 and 03:00 MYT; GitHub's schedule, four a
   day, is the net. A dispatch names its `reason`, the run's name and nothing else.
 - `tools/update.mjs` is the laptop half and publishes no statements. **Every desk deploy deploys the Counter.**
-- **Cloudflare Workers Builds deploys the tip of master and stops**: it never folds, marks or writes D1 or KV,
-  and its failure is SILENT. Its build command is `npm ci && node tools/gate.mjs`, then `npx wrangler deploy`.
-  Actions runs only on a push touching `public/rev.json` or the statements paths. A change to `src/*.js`, the master,
+- **What a push starts.** Actions runs only on a push touching `public/rev.json` or the statements paths. A change to `src/*.js`, the master,
   any `stmt/` file the order book imports (carried in `src/ob/`), any `engine/*.mjs`, the wasm binary
   `engine-rs/pkg/salt_engine.wasm` or `stmt/place.js` moves `rev.json`'s id and the gate refuses it unbuilt, so it
   carries the rebuilt `public/` and runs Actions too; only a push touching none of these (docs, tests,
-  most tools, `public/_headers`, `wrangler.jsonc`) ships through Workers Builds alone. **Read its config back through
-  the Cloudflare API**, never the dashboard or the MCP builds tool (`docs/DESK.md`). Never point anything on the
-  laptop at `salt_sync.ps1`: a fourth deployer.
+  most tools, `public/_headers`, `wrangler.jsonc`) ships nothing, and rides the next version ("Workers Builds, disconnected",
+  above). Never point anything on the laptop at `salt_sync.ps1`: a third deployer.
 
 ## Files, beyond the ones `CLAUDE.md` names
 
@@ -1198,7 +1190,7 @@ check; customer routes outside `/all` remain on their existing sign-in paths.
 - **Wrangler tools** (`drafts.mjs`, `drain.mjs`, `stmt-publish.mjs`, `seed-vault --slip-key`) and the
   service bindings (`/stmt/rev`, `/_internal/maker/*`) do not pass the edge and are unaffected.
 - **The Desk's Worker was renamed in place** (27 Dec 2026, his word), so its address says nothing. Its id, secrets, stores, crons and
-  Workers Builds link stayed; the Counter's bindings followed. The name stands in `wrangler.jsonc`, the three services in
+  Workers Builds link stayed (the link was removed later that day); the Counter's bindings followed. The name stands in `wrangler.jsonc`, the three services in
   `wrangler.stmt.jsonc`, the two workflows and the tools, and the suite holds them to one name. Renaming again: add the new address to the
   Access application first, rename through the API (`PATCH /accounts/{a}/workers/workers/{id}`), then merge the change at once, since a
   deploy under the other name makes a second Worker with the same crons. The old address answers nothing, and its Access destination stays,
@@ -1206,8 +1198,8 @@ check; customer routes outside `/all` remain on their existing sign-in paths.
 - **`wrangler.jsonc`**: `ACCESS_CI_CLIENT_ID` is the client id of the service token `salt-desk-ci` (set 4 Oct 2026,
   on his go), public by design. `preview_urls` is `false`, because a version's own
   preview address would sit outside the app. Nothing used one (checked 3 Oct 2026: no reference in
-  the repo or the workflows; the work-branch uploads Workers Builds makes were never read, and its
-  PR check reports the upload, which still succeeds). Both ride the next desk deploy; a change here alone deploys by hand.
+  the repo or the workflows; the work-branch uploads Workers Builds made, until it was disconnected,
+  were never read). Both ride the next desk deploy; a change here alone deploys by hand.
 
 ## Provisioning a sale (V5a, his answers of 29 Sep 2026)
 
