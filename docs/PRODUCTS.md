@@ -94,7 +94,7 @@ rather than typed, so declaring a product is the whole of the work; changing it 
 ## 4. Product-specific: the Counter
 
 `PSYM` maps a product id to an SVG path, and `PSHAPE` maps it to a shape word used for the
-reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/page.js`. `PLET` gives a book the letter drawn inside its mark wherever it is
+reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/marks.js`. `PLET` gives a book the letter drawn inside its mark wherever it is
 drawn (F8), no mark under 20 px, every letter at `PLET_AT`, one size on one line; `PLET_ROOM` redraws a mark
 only where a line of it would cross its letter. In a card the mark is a button with its size under it
 (`mtileSvg`, the page's `mtile`). Every mark in `PSYM` stands 2.6 to 21.4 about the centre (his redraw
@@ -108,8 +108,7 @@ desk's `tieredBooks()`), so a new book reaches them at once, and its reward only
 hard-coded list of two anywhere in `stmt/page.js`, `stmt/orders.js`, `stmt/refs.js` or
 `stmt/send.js`.
 
-The one hard-coded pair is the CSS: `stmt/statement-css.js` declares exactly two product
-hues, and it is generated, so a new hue is added upstream and synced.
+No hue is declared for a book: its colour is Ambient's kind by its place among the families (section 7, step 8).
 
 ## 5. Product-agnostic: what a new product never touches
 
@@ -181,10 +180,9 @@ but a purchase defaults to null.
 
 **The look:**
 
-8. A hue upstream in the design system, then `designsync --pull` and `--sync`, plus its
-   `.salt-product--<id>` and `.salt-producttag--<id>` pairs, and the generated
-   `stmt/statement-css.js`. Miss that last one and the product's statement rows silently lose
-   their accent, because an undefined `var()` with no fallback resolves to nothing.
+8. Nothing for its colour. A book wears Ambient's kind by its place among the families (`prodKind` in the master, `markThumbHtml`
+   in `stmt/marks.js`), and there are six, all taken since flour (17 Dec 2026): a seventh family is drawn plain on every surface
+   until ambient-ds measures another kind. `PRODUCTS.<id>.accent` is written by the tool and read by no page.
 9. A `PSYM` path standing 2.6 to 21.4 about the centre like the others (the suite measures it) and a
    `PSHAPE` word, or accept the Ring. A `PLET`
    letter only if he gives one, with a `PLET_ROOM` drawing if a line of the mark crosses it: never the book's
@@ -232,12 +230,6 @@ the case was anticipated.
   gave NaN while the desk returned clean zeros; and a page check that expected every switch to
   list every book, when Sourcing skips an empty one by design. A fixture wider than production
   hides this class; only a real third book finds it.
-- **`--salt-product-salt` is used as a generic pale hue**, not as salt's product colour, by
-  about a dozen ordinary selectors in `design/desk.css` (`.mono`, `.sell`, `.breg`, `.apchip`
-  and others). Renaming that token to free it up would recolour half the desk. Oil's hue has
-  no such leakage. Note also that `--salt-product-oil` and `--salt-brass` are the same value,
-  so oil's product colour is already indistinguishable from ordinary furniture, and that
-  `--salt-salt` is the brand ink, one character from `--salt-product-salt`.
 - **A new book inherits salt's limits, and the desk now says so.** `creditCapFor` falls back to
   `RULES[...][DEFAULT_PROD]` when a product has no entry of its own (`reorderFor` does so only for a
   book with no demand; any book with a priced sale gets its own measured point from `restockFor`), which is what keeps the breach arithmetic working on a book nobody has set a policy for.
@@ -331,7 +323,7 @@ a rate).
   `Jelly 100` (`noVariant`) before the family's word is taken out.
 - **Opening one**: `node tools/product.mjs --label <family> "<name>"` names the family's first book once, then `node tools/product.mjs --add
   <id> --of <family> --variant "<name>"` opens the next one after it, named and coloured from its family; it refuses a name the family
-  already has, a family never labelled, and removing a family's first book while it has a variant. Then PFAM and PVAR in `stmt/page.js`
+  already has, a family never labelled, and removing a family's first book while it has a variant. Then PFAM and PVAR in `stmt/marks.js`
   (the suite holds them to the registry both ways), the book's pricing rules, its quote, and `open_book: <id>` on the day the version
   lands: `tools/book-open.mjs` carries the family's names (`KIN_KEYS`: name, family, variant) with the new book, since the label renamed
   a book the Book already holds. The id joins `QUOTE_BOOKS` and the position engine's word list; `PRODUCT_WORDS` keeps the family's word

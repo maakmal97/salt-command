@@ -6,9 +6,8 @@ node_modules/
 
 # public/desk.html IS committed on purpose: the ledger data is meant to live in this repo.
 # It is a BUILD OUTPUT of master/salt_command.html, so never hand-edit it; `npm run build`
-# regenerates it and every version rebuilds and commits it. This repo is both private and
-# public: private while Pro's Actions minutes last, public when they run out. Treat
-# everything committed here as public.
+# regenerates it and every version rebuilds and commits it. This repo has been private
+# since 27 Dec 2026 and was public before it: treat everything committed here as public.
 
 # Never commit real names. The desk ships codes only; the plaintext directory and the
 # encrypted vault live on the laptop, never here. These are a safety net.

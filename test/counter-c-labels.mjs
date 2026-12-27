@@ -52,11 +52,6 @@ export async function run({ ok }) {
   const lg = rule(ds, ".salt-options__legend--label");
   ok(lg["font-weight"] === "600", "the vendored legend set as a label is 600: " + JSON.stringify(lg));
 
-  const { SITE_RECIPES } = await import(pathToFileURL(join(REPO, "stmt/statement-css.js")).href + "?" + Date.now());
-  const ce = rule(SITE_RECIPES, ".salt-eyebrow"), cf = rule(SITE_RECIPES, "label.salt-field__label");
-  ok(ce["font-weight"] === "600" && cf["font-weight"] === "600" && em(cf["letter-spacing"]) === 0.18,
-    "the Counter carries the eyebrow and the field label at 600: " + JSON.stringify([ce["font-weight"], cf["font-weight"], cf["letter-spacing"]]));
-
   const desk = read("design/desk/base.css");
   const h2 = rules(desk, "h2");
   ok(h2["font-weight"] === "700" && h2["font-size"] === "var(--amb-text-title3)", "the Desk's section name (h2) is a heading, Ambient's title size at 700: " + JSON.stringify(h2));

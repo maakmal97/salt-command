@@ -9746,9 +9746,9 @@ await (async () => {
 
   /* and the generated stylesheet is the one the module produces, or a design retune silently
      leaves the page a customer opens on the old material */
-  const genCss = (await import("../stmt/statement-css.js")).STATEMENT_CSS;
-  ok(genCss === statementCss(),
-    "stmt/statement-css.js is what tools/stmt-style.mjs produces (run --sync if this fails)");
+  const genCss = await import("../stmt/statement-css.js");
+  ok(!["STATEMENT_CSS", "SITE_RECIPES", "FONT_FACE_CSS"].some((k) => k in genCss) && !/--salt-|@font-face/.test(Object.values(genCss).map((x) => typeof x === "string" ? x.replace(/\/\*[\s\S]*?\*\//g, "") : "").join("\n")),
+    "stmt/statement-css.js carries Ambient and the site's layer alone: no Salt stylesheet, recipe or face (27 Dec 2026)");
 
   /* THE SITE, THE USERNAME AND THE HISTORY. An August archive
      and a September issue are made side by side, the way the real folders sit, and the
@@ -38209,7 +38209,8 @@ await (async () => {
   const run = (args) => spawnSync(process.execPath, [join(REPO, "tools", "product.mjs"), ...args], { env, encoding: "utf8" });
   const MAPS6 = ["PRODUCTS", "PROD_OPENING", "COUNT_ON", "PRICE_SET", "COST_RULE", "QUOTES"];
 
-  ok(run(["--add", "zz", "--name", "Zed"]).status === 0, "tools/product.mjs --add opens a book");
+  const added = run(["--add", "zz", "--name", "Zed"]);
+  ok(added.status === 0, "tools/product.mjs --add opens a book");
   const b1 = JSON.parse(readFileSync(bk, "utf8"));
   ok(MAPS6.every((k) => b1[k] && "zz" in b1[k]) && b1.PROD_ORDER.includes("zz"),
     "and writes every per-product map and the order, so none of the six is left to be remembered");
@@ -38243,6 +38244,11 @@ await (async () => {
     "leaving the old id nowhere in the book");
   ok(b2.PRODUCTS.yy.id === "yy" && b2.PRODUCTS.yy.accent === "var(--salt-product-yy)",
     "and carrying the id and the accent with it");
+  /* what is still to be drawn is read where it is drawn: the marks in stmt/marks.js, the colour off Ambient's six kinds by place */
+  const seventh = run(["--add", "flour", "--name", "Flour"]);
+  ok(/its colour is Ambient's kind 6, by its place: nothing to add/.test(added.stdout) && /no mark: add PSYM\.zz and PSHAPE\.zz in stmt\/marks\.js/.test(added.stdout)
+    && seventh.status === 0 && /NO COLOUR LEFT: Ambient has six kinds and flour is family 7/.test(seventh.stdout) && !/no mark/.test(seventh.stdout) && !/salt-product|designsync/.test(added.stdout + seventh.stdout),
+    "a new book is told Ambient's kind for its place, a seventh that none is left, one whose mark is drawn is asked for none, and neither is sent to salt-ds: " + JSON.stringify([added.stdout, seventh.stdout].map((x) => x.split("\n").filter((l) => /colour|COLOUR|mark/.test(l)))));
 
   rmSync(dir, { recursive: true, force: true });
 })();
@@ -38257,7 +38263,7 @@ await (async () => {
      customer and one put only in the vendored copy is reverted by the next --pull. These
      assertions are what make all three of those loud instead of quiet. */
   const ds = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  const css = readFileSync(join(REPO, "stmt", "statement-css.js"), "utf8");
+  const css = (await import("../tools/stmt-style.mjs")).statementCss();
   const book = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
   const ids = Object.keys(book.PRODUCTS || {});
 
@@ -39188,7 +39194,7 @@ await (async () => {
      with two books and a cancelled row, Account's totals line widened a 320px page to 322. Read through the cascade of the
      live statement's own stylesheet, over the line the generator writes. */
   const { stmtDoc } = await import("../tools/make_statements.mjs");
-  const { STATEMENT_CSS } = await import("../stmt/statement-css.js");
+  const STATEMENT_CSS = (await import("../tools/stmt-style.mjs")).statementCss();
   const { JSDOM } = await import("jsdom");
   const row = (x) => Object.assign({ gift: false, resale: false, date: "2026-09-10", qty: 1, total: 110, unit: 110, paidCash: 110, inKind: 0, got: 1, inKindUnits: 0,
     owed: 0, pendingOrder: false, cancelled: false, cancelledOn: null, agreedOn: null, credit: 0, deliverable: 0, toGet: 0, paidOn: "2026-09-10",
@@ -41975,7 +41981,7 @@ await (async () => {
     "every table on " + docs + " live statements (" + tables + " tables: " + [...kinds].join(", ") + ") opens inside div.tblw"
     + (bare.length ? "; bare: " + bare.slice(0, 4).join(", ") : ""));
   if (!kinds.has("mini")) skipData("no live statement carries a reconciliation, so its box went unchecked");
-  const SCSS = (await import("../stmt/statement-css.js")).STATEMENT_CSS;
+  const SCSS = (await import("../tools/stmt-style.mjs")).statementCss();
   ok(/\.tblw\{overflow-x:auto/.test(SCSS),
     "and the box scrolls sideways inside itself, in the stylesheet the page carries");
   /* UX1: the box is the net, not the answer. Held at 340px inside a phone's column of 280 to 335, the
@@ -42225,15 +42231,6 @@ await (async () => {
      through tools/stmt-style.mjs; it restated every recipe by hand. Now the five it uses are sliced
      out of the vendored stylesheet into SITE_RECIPES, the page carries them, and its own layer keeps
      geometry only. Each assertion was proved red by mutation, one at a time. */
-  const { siteRecipes: srY } = await import("../tools/stmt-style.mjs");
-  const genY = await import("../stmt/statement-css.js");
-  ok(typeof genY.SITE_RECIPES === "string" && genY.SITE_RECIPES === srY(),
-    "the site's recipes are generated from the vendored stylesheet, and the shipped copy is what the tool produces");
-  ok(/\.salt-pill \{/.test(genY.SITE_RECIPES) && /\.salt-ghost \{/.test(genY.SITE_RECIPES) && /\.salt-field__input \{/.test(genY.SITE_RECIPES)
-    && /\.salt-tabs__pill\[aria-selected="true"\]/.test(genY.SITE_RECIPES) && /\.salt-status--verdigris/.test(genY.SITE_RECIPES),
-    "and they are the pill, the ghost, the field, the tab strip and the state chip");
-  ok(!/url\(/.test(genY.SITE_RECIPES) && !/salt-field__input\.salt-field__select/.test(genY.SITE_RECIPES) && /\.salt-field__select option \{/.test(genY.SITE_RECIPES),
-    "and none of them loads anything: the select's data: chevron stays out, the page draws its own from gradients, while its open list is the system's slate (18 Oct 2026)");
   const pgY = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
   /* both pages carry Ambient (SITE_STYLE: its tokens and parts and the site's layer) before the page's own layer, and no recipe */
   /* PAGE_CSS is empty and the coin's layer is gone, so each page's one style is SITE_STYLE (the second page adds the empty PAGE_CSS) */
@@ -42291,41 +42288,6 @@ await (async () => {
   const AMBCSS = (await import("../stmt/statement-css.js")).AMB_CSS;
   ok(/\.amb-table \{[^}]*font-variant-numeric: tabular-nums/.test(AMBCSS), "the shipped Counter CSS carries the system's tabular figures for the table, pulled and never restated (C3)");
 })();
-section("S2 2.11: the Counter carries the recipes it will use, whole, in the system's order, and none of the system's notes");
-await (async () => {
-  /* The salt-ds recipes for the Counter are sliced into SITE_RECIPES before any markup uses them. The comments
-     are stripped: the Inbox row's note names Salt Admin, which is kept off a customer's page. */
-  const R = (await import("../stmt/statement-css.js")).SITE_RECIPES;
-  const rule = (c) => new RegExp("(^|\\n)" + c.replace(/\./g, "\\.") + "[\\s,{:.\\[]").test(R);
-  const missing = [".salt-sheet", ".salt-appbar", ".salt-inbox-row", ".salt-option__face", ".salt-field__input--code", ".salt-lines",
-    ".salt-ledger--plain", ".salt-steps", ".salt-bubble", ".salt-composer", ".salt-glass-card", ".salt-eyebrow", ".salt-kpi",
-    ".salt-action", ".salt-approve", ".salt-insight", ".salt-meter", ".salt-ledger", ".salt-queue", ".salt-qr", ".salt-rail",
-    ".salt-plan", ".salt-orb"].filter((c) => !rule(c));
-  ok(!missing.length, "the site carries the nine new recipes and fold 2.11's (missing: " + (missing.join(", ") || "none") + ")");
-  const at = (s) => R.indexOf("\n" + s);
-  ok(at(".salt-ledger {") >= 0 && at(".salt-ledger {") < at(".salt-ledger--plain") && at(".salt-field__input {") >= 0 && at(".salt-field__input {") < at(".salt-field__input--code"),
-    "in the system's own order, so the plain ledger list and the code field come after the rules they modify");
-  ok(!/\/\*|\*\//.test(R) && !/Salt Admin|Salt Desk|Salt Admin|Salt Command/.test(R), "and with no comment, so no note of the system's reaches a customer's page");
-  /* WHOLE, read against the vendored stylesheet and not the tool that made R (S2-CODE-4): each carried
-     section is sliced here by its own head, its comments and the select's two rules (the page loads no data: image) are
-     taken out, and what is left must stand in R rule for rule, whitespace aside. A section cut short at a rule boundary
-     kept every earlier assertion green. */
-  const { RECIPE_HEADS: headsW } = await import("../tools/stmt-style.mjs");
-  const cssW = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8"), flat = (s) => s.replace(/\s+/g, " ").trim(), flatR = flat(R);
-  const shortW = headsW.filter((h) => {
-    const i = cssW.indexOf(h), j = cssW.indexOf("\n/* ---- ", i + h.length);
-    const sec = cssW.slice(i, j < 0 ? cssW.length : j).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\.salt-field__input\.salt-field__select \{[^}]*\}/g, "");
-    return i < 0 || !flatR.includes(flat(sec));
-  });
-  ok(headsW.length > 25 && !shortW.length, "and each of its " + headsW.length + " sections whole, every rule the system states in it (short: " + (shortW.join(" ") || "none") + ")");
-  /* each proved red by mutation on its own */
-  /* plan version 9: the stepper's typed field is the one px size, 16px so a phone never zooms into it (salt-ds 1.23); every other recipe stays in rem */
-  ok(!/font-size: [0-9.]+px/.test(R.replace(/\n\.salt-stepper__input \{[^}]*\}/, "")) && /\.salt-pill--md \{[^}]*font-size: 0\.875rem/.test(R),
-    "every recipe it carries sets its type in rem, so the pill, the field and the tabs grow with the prose beside them (S2R-2, U5)");
-  ok(/\n\.salt-field__input:focus-visible \{[^}]*outline: 2px solid var\(--salt-brass\);[^}]*outline-offset: 2px;/.test(R) && !/--salt-focus-ring/.test(R),
-    "and a focused field wears a 2px brass ring clear of its edge, a change of 3:1 (U1)");
-})();
-
 section("The brand faces reach every surface, self-hosted");
 await (async () => {
   /* HIS YES to fetching the fonts (the faces Newsreader and Geist Mono since his choice). Fraunces and JetBrains Mono were designed into the
@@ -42370,12 +42332,9 @@ await (async () => {
     "a request for a face answers the file with a year of cache");
   const r404 = await stmtWF.fetch(new Request("https://site.test/fonts/nothing.woff2"), { STMT: new KV() });
   ok(r404.status === 404, "and a face that is not there is the site's usual 404");
-  const genF = await import("../stmt/statement-css.js");
   const pgF = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
-  /* the vendored file's comment is left out of what a customer is served; the rules are the file's to the character */
-  /* the faces stay generated for the sealed statements, and no page of the site carries them (the device's own face) */
-  ok(genF.FONT_FACE_CSS === fcss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s+/, "").split("url(fonts/").join("url(/fonts/") && !/FONT_FACE_CSS/.test(pgF.replace(/\/\*[\s\S]*?\*\//g, "")),
-    "the faces are generated as the vendored file holds them, and no page of the site carries them");
+  /* no page of the site carries the faces (the device's own face) */
+  ok(!/FONT_FACE_CSS|@font-face/.test(pgF.replace(/\/\*[\s\S]*?\*\//g, "")), "and no page of the site carries them");
 })();
 
 section("C5: the Counter decodes each face and icon once per isolate, never at import");
@@ -43057,6 +43016,9 @@ await (async () => {
   const railChip = (cssAp.match(/\.aprail \.apchip\{([^}]*)\}/) || [])[1] || "";
   ok(/(^|;)min-height:var\(--amb-tap\)(;|$)/.test(railChip) && /(^|;)min-width:var\(--amb-tap\)(;|$)/.test(railChip) && /(^|;)display:inline-flex(;|$)/.test(railChip) && /(^|;)align-items:center(;|$)/.test(railChip),
     "an Approach chip in the rail is a tap target, 44px in both dimensions by Ambient's token, its words centred: " + railChip);
+  /* the calendar's own chip was 39.6px high in Chromium at the same widths; a day's column is wider than 44 wherever the grid is drawn */
+  const dayChip = (cssAp.match(/\.apday \.apchip\{([^}]*)\}/) || [])[1] || "";
+  ok(/(^|;)min-height:var\(--amb-tap\)(;|$)/.test(dayChip), "a chip on the Approach calendar is 44px high by Ambient's token: " + dayChip);
   function probe() {
     const ago = (n) => new Date(TODAY.getTime() - n * 864e5).toISOString().slice(0, 10);
     const row = (rid, customer, n, paid) => ({ rid, customer, qty: 1, total: 100, cost: 50, cash: paid === false ? 0 : 100, deliveredQty: 1, deliveredOn: ago(n), date: ago(n) });
@@ -50552,7 +50514,6 @@ await (async () => {
 
 section("Maintenance guard on both Workers");
 await (async () => {
-  const TEXT = "The store is currently under maintenance. We are open for business again at 00:01 midnight of October 5.";
   const deskM = (await import("../src/worker.js")).default, stmtM = (await import("../stmt/worker.js")).default;
   const future = new Date(Date.now() + 3600e3).toISOString(), past = new Date(Date.now() - 3600e3).toISOString();
   const req = (p, h) => new Request("https://k7m3p2.example" + p, { headers: h || {} });
@@ -50565,8 +50526,8 @@ await (async () => {
     ok(page.status === 503 && page.headers.get("retry-after") > 0 && page.headers.get("cache-control") === "no-store"
       && /^text\/html/.test(page.headers.get("content-type")), name + ": a page request before the window ends answers 503 with Retry-After and no-store");
     /* the Counter's sentence is the hero's sub line, a p with amb-hero__sub */
-    /* the desk's page keeps its sentence; the Counter's says when it is back, read from the time in Kuala Lumpur (test/counter-maintenance.mjs) */
-    ok((name === "desk" ? body.includes("<p>" + TEXT + "</p>") : /<p class="amb-hero__sub">Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)<\/p>/.test(body)) && body.includes("<title>Maintenance</title>") && body.includes('lang="en-GB"')
+    /* both say when they are back, read from the time in Kuala Lumpur (test/counter-maintenance.mjs) */
+    ok((name === "desk" ? /<p>Under maintenance\. Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)\.<\/p>/.test(body) : /<p class="amb-hero__sub">Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)<\/p>/.test(body)) && body.includes("<title>Maintenance</title>") && body.includes('lang="en-GB"')
       && !/<script|https?:\/\//.test(body), name + ": the page carries its words, a title and language, no script and no external load");
     ok(page.headers.get("content-security-policy") === "default-src 'none'; style-src 'unsafe-inline'", name + ": the page's CSP is the closed one");
     const js = await get("/queue", { accept: "application/json" });
@@ -50589,8 +50550,16 @@ await (async () => {
   {
     const words = { MAINTENANCE_UNTIL: future, MAINTENANCE_TEXT: "  Back by 6:00 a.m. <b>&</b> 'soon'  " };
     const r = await stmtM.fetch(req("/", { accept: "text/html" }), words, {}), b = await r.text();
-    ok(r.status === 503 && b.includes('<p class="amb-hero__sub">Back by 6:00 a.m. &#60;b&#62;&#38;&#60;/b&#62; &#39;soon&#39;</p>') && !b.includes(TEXT),
+    ok(r.status === 503 && b.includes('<p class="amb-hero__sub">Back by 6:00 a.m. &#60;b&#62;&#38;&#60;/b&#62; &#39;soon&#39;</p>') && !/Back (at|on) \d/.test(b),
       "counter: MAINTENANCE_TEXT replaces the words, trimmed and escaped");
+  }
+  {
+    /* the Desk's own reading of the time against the Counter's: today, tomorrow, past midnight by a second, the turn of the year, a single-figure day */
+    const deskB = (await import("../src/maintenance.js")).backWords, stmtB = (await import("../stmt/maintenance.js")).backWords;
+    const said = [["2026-10-12T06:30:00Z", "2026-10-12T01:00:00Z"], ["2026-10-12T16:01:00Z", "2026-10-12T15:00:00Z"], ["2026-10-12T15:59:01Z", "2026-10-12T15:00:00Z"],
+      ["2026-12-31T16:00:00Z", "2026-12-31T10:00:00Z"], ["2027-03-04T22:05:30Z", "2027-02-28T10:00:00Z"]].map((x) => x.map(Date.parse)).map(([u, n]) => [deskB(u, n), stmtB(u, n)]);
+    ok(said.every(([d, s]) => d === s) && said[0][0] === "Back at 14:30" && said[1][0] === "Back on 13 Oct 2026 at 00:01" && said[3][0] === "Back on 01 Jan 2027 at 00:00",
+      "desk: the page says when it is back in the Counter's own words: " + JSON.stringify(said));
   }
   ok(/^\s*"MAINTENANCE_UNTIL": "",/m.test(readFileSync(join(REPO, "wrangler.jsonc"), "utf8")), "wrangler.jsonc carries MAINTENANCE_UNTIL empty (guard off)");
   ok(/^\s*"MAINTENANCE_UNTIL": "(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)?",/m.test(readFileSync(join(REPO, "wrangler.stmt.jsonc"), "utf8")),

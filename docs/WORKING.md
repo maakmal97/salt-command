@@ -431,8 +431,8 @@ Each of these stayed green, or read clean, through a real fault.
   turn the queue changes.
 - **One build at a time**; wholly independent builds may run at once, each in its own worktree. Fable plans each lane once
   and reviews each version's whole diff only where it touches money, payment data, the Worker's routes or the Desk master,
-  security and Ambient page designs as the root says; Opus at max reviews each part (root `CLAUDE.md`, Fable plans, Fable
-  reviews).
+  security and Ambient page designs (his word of 01 Dec 2026); a fresh Opus reviews each part, at max only on a money, data,
+  security, audit or legal one (his yes of 09 Dec 2026).
 - **Re-merge only on overlap**: before merging, compare `git diff --name-only` of base..origin/master with
   base..head; no shared file and no version bump merges as built (`--match-head-commit`), a shared file or a bump re-merges once,
   when the moderator calls it. Phone folds touch only `ledger/*`, `master/*`, `public/desk.html` and `public/rev.json`.

@@ -1,11 +1,5 @@
 [
  {
-  "name": "the recipe not carried",
-  "file": "stmt/statement-css.js",
-  "find": ".salt-segment {\\n  --n: 2;",
-  "replace": ".salt-segmentx {\\n  --n: 2;"
- },
- {
   "name": "a Look row comes back",
   "file": "stmt/page.js",
   "find": "'<div class=\"amb-settings devlist\"><ul class=\"amb-settings__list\" id=\"devRows\">'",

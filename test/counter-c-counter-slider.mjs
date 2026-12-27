@@ -21,15 +21,8 @@ const seg = (g) => g && { cls: g.className, n: g.style.getPropertyValue("--n"), 
 
 export async function run({ ok, pageWork }) {
   const P = await import("../stmt/page.js?" + Date.now());
-  const { SITE_RECIPES } = await import("../stmt/statement-css.js?" + Date.now());
   const wins = [];
   try {
-    /* ---- 1 ---- */
-    const R = SITE_RECIPES.replace(/\/\*[\s\S]*?\*\//g, "");
-    ok(/\.salt-segment \{[^}]*grid-template-columns: repeat\(var\(--n\)/.test(R) && /\.salt-segment__opt \{[^}]*min-height: 44px/.test(R)
-      && /@media \(prefers-reduced-motion: reduce\) \{\s*\.salt-segment::before \{ transition: none; \}/.test(R) && /\.salt-segment__opt:disabled[^{]*\{[^}]*opacity/.test(R),
-      "the Counter carries the slider: equal columns, 44px options, still under reduced motion, a greyed option");
-
     /* ---- 2 and 3: the customer's page ---- */
     const A = await open({ pageWork, orders: [ord("c1", "done", ago(300), { paid: 100, moved: 1 }), ord("c2", "placed", ago(100)), ord("c3", "acknowledged", ago(50))] });
     wins.push(A);

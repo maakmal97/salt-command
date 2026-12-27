@@ -1,0 +1,5 @@
+[
+ {"name":"a new book is sent to salt-ds for a hue again","file":"tools/product.mjs","find":"`  its colour is Ambient's kind ${place}, by its place: nothing to add.`","replace":"`  NO HUE: add --salt-product-${id} upstream, then designsync --pull`"},
+ {"name":"a seventh book is told a kind Ambient does not have","file":"tools/product.mjs","find":"console.log(place <= 6 ?","replace":"console.log(place <= 9 ?"},
+ {"name":"the mark is looked for where it is no longer drawn","file":"tools/product.mjs","find":"if (!has(\"stmt/marks.js\", `${id}: '`))","replace":"if (!has(\"stmt/page.js\", `${id}: '`))"}
+]

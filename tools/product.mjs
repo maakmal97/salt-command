@@ -16,8 +16,8 @@
  * Every one writes ledger/book.json and then runs booksync --sync, because the master's BOOK
  * block is generated and a book edited without a sync fails CI until somebody notices.
  *
- * WHAT IT DOES NOT DO. It does not give a product a hue or a mark: those are design decisions
- * and they live in design/salt-ds.css and stmt/page.js, where a colour and a drawing belong.
+ * WHAT IT DOES NOT DO. It does not give a product a mark: that is a drawing, and it lives in stmt/marks.js.
+ * Its colour is Ambient's kind by its place among the families, one of six, and nobody adds one here.
  * A product with neither still works; it draws in the fallback and says so. It does not price
  * anything: a new book has no cost, so the fold refuses its first sale and asks for the first
  * lot by hand, which is the bootstrap rule and not a gap.
@@ -33,8 +33,8 @@
  * on it, and the book's own lines in NOTES. A book with money on it (a sale, a lot or a loan) is always refused: that is
  * revenue, cost and cash in every consolidated total, and its history is the owner's to decide. A book whose only rows are stock
  * records (a count, self use, lost demand) is refused too unless --with-rows says the owner chose to delete them with it. A note
- * naming this book and another is refused rather than cut, so no other book's record is touched. The hue and the mark are
- * design and leave by their own roads (salt-ds, stmt/page.js PSYM, PSHAPE, PLET). */
+ * naming this book and another is refused rather than cut, so no other book's record is touched. The mark is
+ * design and leaves by its own road (stmt/marks.js PSYM, PSHAPE). */
 import { readFileSync, writeFileSync } from "node:fs";
 import PRICING_RULES from "../engine/rules.mjs";
 import { execFileSync } from "node:child_process";
@@ -171,13 +171,15 @@ function add(b, id, name, note, since, of, variant) {
   const has = (f, needle) => { try { return readFileSync(resolve(REPO, f), "utf8").includes(needle); } catch (e) { return false; } };
   if (of) {
     console.log(`  a variant of ${of}: drawn with ${of}'s hue (${root.accent}), mark and letter.`);
-    if (!has("stmt/page.js", `${id}: "${of}"`)) console.log(`  NO FAMILY ON THE COUNTER: add ${id}: "${of}" to PFAM and ${id}: "${variant}" to PVAR in stmt/page.js (and "${familyWord(root)}" beside ${of} where PVAR names its first variant), or the Counter draws it as the Ring with no name.`);
+    if (!has("stmt/marks.js", `${id}: "${of}"`)) console.log(`  NO FAMILY ON THE COUNTER: add ${id}: "${of}" to PFAM and ${id}: "${variant}" to PVAR in stmt/marks.js (and "${familyWord(root)}" beside ${of} where PVAR names its first variant), or the Counter draws it as the Ring with no name.`);
     return;
   }
-  if (!has("design/salt-ds.css", `--salt-product-${id}:`))
-    console.log(`  NO HUE: add --salt-product-${id} upstream in the design system, then designsync --pull --sync and stmt-style --sync. An undefined var() resolves to nothing, so the accent would go missing in silence.`);
-  if (!has("stmt/page.js", `${id}: '`))
-    console.log(`  no mark: add PSYM.${id} and PSHAPE.${id} in stmt/page.js, or the Counter draws it as the Ring.`);
+  /* the colour is Ambient's kind by place among the families, one of six (prodKind in the master, markThumbHtml in stmt/marks.js) */
+  const place = b.PROD_ORDER.filter((p) => (b.PRODUCTS[p].family || p) === p).indexOf(id) + 1;
+  console.log(place <= 6 ? `  its colour is Ambient's kind ${place}, by its place: nothing to add.`
+    : `  NO COLOUR LEFT: Ambient has six kinds and ${id} is family ${place}, so every surface draws it plain until ambient-ds measures another kind.`);
+  if (!has("stmt/marks.js", `${id}: '`))
+    console.log(`  no mark: add PSYM.${id} and PSHAPE.${id} in stmt/marks.js, or the Counter draws it as the Ring.`);
 }
 
 function rename(b, from, to, done) {

@@ -13,5 +13,10 @@
   "name": "the rail's chip is an inline block again",
   "find": ".aprail .apchip{display:inline-flex;align-items:center;",
   "replace": ".aprail .apchip{display:inline-block;"
+ },
+ {
+  "name": "the calendar's chip loses its height",
+  "find": ".apday .apchip{min-height:var(--amb-tap);}",
+  "replace": ".apday .apchip{min-height:0;}"
  }
 ]

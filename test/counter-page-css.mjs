@@ -36,44 +36,22 @@ const subjects = (sel) => sel.split(",").map((s) => s.trim()).filter(Boolean).ma
 
 export async function run({ ok, pageWork }) {
   const { landingPage } = await import("../stmt/page.js");
-  const { STATEMENT_CSS, SITE_RECIPES, AMB_CSS } = await import("../stmt/statement-css.js");
+  const { AMB_CSS } = await import("../stmt/statement-css.js");
   const { SITE_STYLE, AMB_STYLE } = await import("../stmt/page.js");
   const { SITE_CSS } = await import("../stmt/statement-css.js");
-  const { RECIPE_HEADS } = await import("../tools/stmt-style.mjs");
   const OWNER_SRC = readFileSync(join(REPO, "stmt", "owner.js"), "utf8"), PAGE_SRC = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
-  const ds = strip(readFileSync(join(REPO, "design", "salt-ds.css"), "utf8"));
 
   /* ---- the page's own layer, cut from the style it is served in: Ambient's tokens and parts, the site's layer, then PAGE_CSS ---- */
   const allCss = (landingPage("abcd-efgh", "nct", null).match(/<style[^>]*>([\s\S]*?)<\/style>/) || ["", ""])[1];
   /* PAGE_CSS is empty, so nothing is served after Ambient's tokens and parts and the site's layer, and the page's own layer is the end pass of
      design/site.css (what the older layer left that something still draws), cut from SITE_CSS by its head; every rule of the site's layer is read where a check says the site's layer */
   const END = SITE_CSS.indexOf("/* ---- The end pass"), pageCss = END >= 0 ? SITE_CSS.slice(END) : "", R = rulesOf(pageCss), SITE_ALL = rulesOf(SITE_CSS);
-  ok(END > 0 && R.length >= 60 && pageCss.includes(".adm .rnone") && allCss === SITE_STYLE && !allCss.includes(SITE_RECIPES.slice(0, 300)) && !allCss.includes(STATEMENT_CSS.slice(0, 300)),
+  ok(END > 0 && R.length >= 60 && pageCss.includes(".adm .rnone") && allCss === SITE_STYLE && !/--salt-/.test(allCss),
     `the page's own layer is the end pass of the site's (${R.length} rules), nothing is served after the site's layer, and no salt-ds recipe or statement stylesheet is served before it`);
 
-  /* ---- 1. the three recipes Salt Admin was drawing by hand are carried whole, every rule of them as the system holds it ---- */
-  const heads = ["/* ---- Metric row ---- */", "/* ---- Table (synced to the desk", "/* ---- Product tag:"];
-  const carried = squash(SITE_RECIPES), wanted = rulesOf(ds).filter(([sel]) => /\.salt-(metrics|table|producttag)\b/.test(sel));
-  const missing = wanted.filter(([sel, body, media]) => !carried.includes(squash(media ? "" : sel + " {" + body + "}"))).map((r) => r[0]);
-  ok(heads.every((h) => RECIPE_HEADS.includes(h)) && new Set(RECIPE_HEADS).size === RECIPE_HEADS.length && wanted.length >= 18 && missing.length === 0 && !SITE_RECIPES.includes("/*"),
-    `Table, Product tag and Metric row are in the recipes the page carries, ${wanted.length} rules whole and in the system's words, with none of its notes (missing: ${missing.join(" ") || "none"})`);
   /* the typed tag is Ambient's chip now, so neither script names the older tag */
   ok(!/salt-producttag/.test(PAGE_SRC.replace(/\/\*[\s\S]*?\*\//g, "")) && !/salt-producttag/.test(OWNER_SRC.replace(/\/\*[\s\S]*?\*\//g, "")),
     "and the Product tag is Ambient's chip: neither script draws the older tag, and a customer's page still shows a mark and never a word");
-
-  /* ---- 1a. Counter Batch A's recipes (salt-ds 1.7.0): each new head is carried once, every rule of it whole as the system holds it, @media
-     ones included, so the batch's markup wears them and the page restates none ---- */
-  {
-    const key = ([sel, body, media]) => squash(media) + "|" + squash(sel) + "{" + squash(body) + "}", have = new Set(rulesOf(SITE_RECIPES).map(key));
-    const batch = ["/* ---- Root ---- */", "/* ---- Brand title ---- */", "/* ---- Status glyph:", "/* ---- Steps, marked:", "/* ---- Notice:", "/* ---- Ledger list, receipt:",
-      "/* ---- Band:", "/* ---- Empty state:", "/* ---- Glass card, link:", "/* ---- Pin:", "/* ---- Glance:"];
-    const once = batch.filter((h) => RECIPE_HEADS.filter((x) => x === h).length === 1);
-    const want = rulesOf(ds).filter(([sel]) => /\.salt-(status__glyph|steps--marks|steps__mark|steps__time|steps__step--next|notice|ledger__sub|ledger__row--due|band|empty|glass-card--link|pin|glance)(?![a-z])/.test(sel));
-    const lost = want.filter((r) => !have.has(key(r))).map((r) => (r[2] ? r[2] + " " : "") + r[0]);
-    const restated = R.filter(([sel]) => /\.salt-(status__glyph|steps__mark|notice|band|empty|pin|glance)(?![a-z])/.test(sel) && !/^\.[\w-]+ \.salt-/.test(sel)).map((r) => r[0]);
-    ok(once.length === batch.length && want.length >= 60 && want.filter((r) => r[2]).length >= 8 && lost.length === 0 && restated.length === 0,
-      `Batch A's ${batch.length} heads are carried once each (${once.length}), ${want.length} rules whole (${want.filter((r) => r[2]).length} under @media or @container), the reduced-motion and container ones among them (missing: ${lost.slice(0, 4).join(", ") || "none"}), and the page restates none (${restated.join(" ") || "none"})`);
-  }
 
   /* ---- 1b. THE LIGHT. The light is the mood's mesh, each place's hero's: no Aurora drawn and no light of the page's own ---- */
   {

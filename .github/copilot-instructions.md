@@ -26,9 +26,9 @@ project, and the owner's word in the conversation wins over both.
 - Stage explicit paths; never `git add -A`.
 
 ## Approval
-- Push on green: a build level with origin master, full suite green, gate OK and no approved row waiting to fold may be pushed or
-  merged without asking again (the owner's standing yes of 16 Oct 2026). Anything red, or a conflict in money code not re-tested,
-  goes to the owner.
+- Push on green: a build level with origin master, its checks green, gate OK and no approved row waiting to fold is pushed, merged and
+  deployed without asking (the owner's words: "yes, PRs merge when green always", 24 Dec 2026; "Merge when green always for all session" and
+  "Auto merge, auto push auto deply", 27 Dec 2026). Anything red, or a conflict in money code not re-tested, goes to the owner.
 - Ask the owner first, in one line (action, target, reversible or not): any message, anything public other than that green
   deploy, a new repo or scheduled job, a new Cloudflare resource (an R2 bucket, a D1 migration on the live database), and
   sending his data to any service other than Anthropic, Google, GitHub and Cloudflare.

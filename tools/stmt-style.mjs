@@ -26,9 +26,10 @@
  *
  * THE WORKER CANNOT READ A FILE, AND THIS FILE DOES. So the Worker must never import this module:
  * the bundle would pull in node:fs, node:path and node:url, the Cloudflare build fails, and even
- * bundled, readFileSync would throw on every request. The stylesheet is GENERATED into
- * stmt/statement-css.js by `node tools/stmt-style.mjs --sync`, the statements Worker imports that
- * plain constant, and `--check` proves the generated copy is what this file produces. It is the
+ * bundled, readFileSync would throw on every request. What the site's pages wear, Ambient's four files and the
+ * site's own layer, is GENERATED into stmt/statement-css.js by `node tools/stmt-style.mjs --sync`, the
+ * statements Worker imports those plain constants, and `--check` proves the generated copy is what this file
+ * produces. The statement's own stylesheet is not among them: no page of the site wears it. It is the
  * same arrangement the engines, the book and the geography use: one source, a generated copy where
  * the source cannot reach, and CI holding the two together.
  *
@@ -53,105 +54,6 @@ export function saltTokens() {
   if (!m) throw new Error("stmt-style: no :root block in design/salt-ds.css");
   if (!t) throw new Error("stmt-style: no :root[data-theme=\"tide\"] block in design/salt-ds.css");
   return m[0] + "\n\n" + t[0];
-}
-
-/** The brand faces' @font-face rules, vendored as design/fonts.css: the page carries
-    them first and the Worker serves the files they name from stmt/fonts.js.
-    THE ADDRESS IS MADE ABSOLUTE HERE. The vendored
-    rules say url(fonts/...), which is right beside the desk and wrong on this site: the page is also
-    served at /s/<token> and /g/<id>, where a relative url asks /s/fonts/ and /g/fonts/, and the Worker
-    serves the faces at /fonts/ alone. The desk's copy is untouched. */
-export function fontFaceCss() {
-  /* the vendored file's own note names the other sites that inline these rules, and a customer is served this
-     constant. The rules are the file's, to the character. */
-  const css = readFileSync(join(REPO, "design", "fonts.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s+/, "").split("url(fonts/").join("url(/fonts/");
-  if (/url\((?!\/fonts\/)/.test(css)) throw new Error("stmt-style: a face in design/fonts.css is not under fonts/, so the site would not serve it");
-  return css;
-}
-
-/* THE SYSTEM'S RECIPES THE SITE USES, VERBATIM (his instruction that the Counter use
-   the design system rather than restate it): the one filled button, the quiet one, the field, the
-   tab strip and the state chip, sliced by their headers out of the same vendored stylesheet as the
-   tokens. The page carries them beside the tokens, so a recipe changed upstream reaches the
-   customer at the next sync, and the page's own layer decides only geometry. */
-export const RECIPE_HEADS = [
-  "/* ---- Pill button ---- */", "/* ---- Fields ---- */", "/* ---- Tab strip ---- */",
-  "/* ---- Status chip:", "/* ---- Ghost button:", "/* ---- Status chip, the added tones ---- */",
-  /* the nine recipes the system gained for it, and those the Counter will use from stage 3 on.
-     Carried before the page uses them, so a stage 3 fold changes markup and never this list. The
-     Sheet's close control is the Orb, carried from its own section.
-     FOR STAGE 3, WHAT IS CARRIED BUT NEEDS THE PAGE'S SCRIPT: Steps reads --salt-steps-n (4 unless set)
-     and the Meter its fill and marker from --salt-fill and --salt-mark (0 unless set), which the
-     components write in a style attribute. This page's style-src is a nonce and refuses a style
-     attribute, so either one written in markup draws four steps or an empty bar: set them from the
-     nonce'd script through el.style.setProperty, which the policy allows, and leave the Meter off the
-     guest board, where no script runs. And the Code field is held to its width only inside its
-     wrapper, .salt-code, the container it measures. */
-  "/* ---- Sheet:", "/* ---- Orb:", "/* ---- App bar:", "/* ---- Inbox row:", "/* ---- Option ---- */",
-  "/* ---- Code field ---- */", "/* ---- Statement lines ---- */", "/* ---- Ledger list, plain ---- */",
-  "/* ---- Steps:", "/* ---- Bubble and thread:",
-  "/* ---- Glass card ---- */", "/* ---- Eyebrow ---- */", "/* ---- KPI tile:", "/* ---- Action:",
-  "/* ---- Approve card:", "/* ---- Insight:", "/* ---- Meter:", "/* ---- Ledger list ---- */",
-  "/* ---- Queue chip:", "/* ---- QR panel.", "/* ---- Desk rail", "/* ---- Plan:",
-  /* HIS WORD ("like Mail or Messages on a Mac"): his page's frame from 1080px, the bar and the rail fixed and the column
-     the one scroll box, and the pane a record opens in, its one main action pinned at its foot (salt-ds 1.28.0) */
-  "/* ---- Frame and pane",
-  /* PHASE 5 OF THE SALT ADMIN REDESIGN: the three recipes his page was drawing by hand. Metric row, a label over a
-     figure, which the approve card's figures were drawn on maker-facts lines for lack of and the report card's three
-     cells restated; Table, the hours grid; Product tag, the book's name on a row of his page, its hue the book's own accent
-     (PRODUCTS.accent in ledger/book.json, reached as the system's --salt-product-* token). Product tag is his page's alone:
-     no customer's page draws one, and the site's rule that a product is a mark and never a word stands. */
-  "/* ---- Metric row ---- */", "/* ---- Table (synced to the desk", "/* ---- Product tag:",
-  /* HIS WORD: THE LIGHT IS THE SYSTEM'S, as the Desk draws it. The ground was two radial gradients restated here at a fraction of the
-     orbs' strength, so the glass rail and cards read flat black on the Counter and warm on the Desk. Aurora is carried whole and both pages draw
-     .salt-aurora--page --fixed first in the body; the layer below only lays it under the content. The system's last section comes with it: no Aurora under
-     reduced transparency or on paper, and the pane fill where a renderer cannot frost the glass. */
-  "/* ---- Aurora ---- */", "/* ---- Where the frost cannot be drawn ----",
-  /* and the Desk bar, which heads Salt Admin as it heads the Desk */
-  "/* ---- Desk bar (synced to the desk",
-  /* the root and the brand title, which head the wide rail as Salt Counter, and the nine recipes the
-     batch drew: the state chip's glyph, the marked steps, the turning notice, the receipt, the band, the empty state, the card that is a link, the pin
-     and the glance. Carried before the page uses them, so each part of the batch changes markup and never this list. */
-  "/* ---- Root ---- */", "/* ---- Brand title ---- */", "/* ---- Status glyph:", "/* ---- Steps, marked:", "/* ---- Notice:",
-  "/* ---- Ledger list, receipt:", "/* ---- Band:", "/* ---- Empty state:", "/* ---- Glass card, link:", "/* ---- Pin:", "/* ---- Glance:",
-  /* the slider, his pick of three, for a choice of two to six that fits a phone */
-  "/* ---- Segment (",
-  /* one thing on or off, and the plain list of settings that holds it */
-  "/* ---- Switch (",
-  "/* ---- Settings (",
-  /* the kinds are a text tab row on the system's Nav bar, so its link is carried */
-  "/* ---- Nav bar ---- */",
-  /* a book's units chosen on Order, a step at a time */
-  "/* ---- Stepper (",
-  /* a book's mark as a coin, and the restock light as a dot and its word beside it */
-  "/* ---- Coin (",
-  /* HIS WORD (salt-ds 1.30.0): no scrollbar drawn on any surface, so a page that scrolls and one that does not are the same width */
-  "/* ---- No scrollbars (",
-];
-export function siteRecipes() {
-  const css = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  /* IN THE SYSTEM'S OWN ORDER, whatever the order of the list: a modifier (the plain ledger list, the
-     code field) wins over its base only by coming after it, as it does upstream. */
-  const out = RECIPE_HEADS.map((h) => {
-    const i = css.indexOf(h);
-    if (i < 0) throw new Error("stmt-style: no recipe headed " + h + " in design/salt-ds.css");
-    if (css.indexOf(h, i + 1) >= 0) throw new Error("stmt-style: two recipes headed " + h + " in design/salt-ds.css");
-    const j = css.indexOf("\n/* ---- ", i + h.length);
-    return [i, css.slice(i, j < 0 ? css.length : j)];
-  }).sort((a, b) => a[0] - b[0]).map((s) => s[1]).join("\n")
-    /* NOT THE SELECT. The recipe draws its chevron with a data: image, and this site's page loads
-       NOTHING, a data: URL included (asserted): its own select.fld draws the chevron
-       out of two gradients and keeps it. Stripped here, and a url( anywhere else in a recipe
-       stops the generation rather than the suite. */
-    .replace(/\n\.salt-field__input\.salt-field__select \{[^}]*\}/, "")
-    /* NOT THE COMMENTS. The system's notes name its other surfaces (the Inbox row's
-       names Salt Admin, which S1 1.10 keeps off the customer's page) and are a fifth of the bytes;
-       the rules are carried whole, the prose stays upstream. No recipe holds a string with a comment
-       mark in it; one that did would unbalance the braces, which stops the generation. */
-    .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n{3,}/g, "\n\n");
-  if (/url\(/.test(out)) throw new Error("stmt-style: a site recipe carries a url(), which the page may not load");
-  if (out.split("{").length !== out.split("}").length) throw new Error("stmt-style: the site recipes' braces do not balance");
-  return out;
 }
 
 /* The statement's own layer. Class names are the ones stmtDoc already emits: this is a
@@ -433,21 +335,17 @@ b.rf{color:var(--salt-ember)}
 
 /* ---- the generated copy, for the one consumer that cannot read a file ----------------
    stmt/statement-css.js is written from here and committed. The statements Worker imports
-   it; nothing else should. `--check` is what stops it drifting from design/salt-ds.css, and it
+   it; nothing else should. `--check` is what stops it drifting from design/ambient/ and design/site.css, and it
    belongs in CI beside the engine, book and geography checks for exactly the same reason. */
 const GENERATED = resolve(REPO, "stmt", "statement-css.js");
 
 function moduleText() {
   return "/* GENERATED by `node tools/stmt-style.mjs --sync`. Do not edit.\n"
     + " *\n"
-    + " * The statement stylesheet, baked flat so the statements Worker can serve its page\n"
-    + " * without reading a file: a Worker has no filesystem, and tools/stmt-style.mjs reads\n"
-    + " * design/salt-ds.css for its tokens. Edit that module or the design system, then sync.\n"
-    + " * CI runs `--check` and fails if this file is not what the module produces.\n"
+    + " * Ambient, as pulled into design/ambient/, and the site's own layer, design/site.css, baked flat so the\n"
+    + " * statements Worker can serve its pages without reading a file: a Worker has no filesystem. Edit Ambient or\n"
+    + " * the layer, then sync. CI runs `--check` and fails if this file is not what the module produces.\n"
     + " */\n"
-    + "export const STATEMENT_CSS = " + JSON.stringify(statementCss()) + ";\n"
-    + "export const SITE_RECIPES = " + JSON.stringify(siteRecipes()) + ";\n"
-    + "export const FONT_FACE_CSS = " + JSON.stringify(fontFaceCss()) + ";\n"
     + ambientModule();
 }
 function ambientModule() {
