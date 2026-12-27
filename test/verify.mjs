@@ -4654,8 +4654,9 @@ await (async () => {
   ok(/--amb-tap: 44px;/.test(m) && (m.match(/--amb-tap:/g) || []).length === 1 && !/--(salt-)?tap:/.test(m), "the tap token is 44px, and there is only one of it");
   ok(!/\bfabtn\b/.test(m.slice(m.indexOf("</style>"))) && !/\.fabtn\{/.test(m),
     "the two bar controls left with the old bar, and no rule for them stays behind");
-  /* the older rail's rules left with salt-ds; the way between views is Ambient's dock, whose tab reads the token both ways */
-  ok(!/\.rail button\{/.test(m) && /\.amb-tab \{[^}]*min-width: var\(--amb-tap\);\s*min-height: var\(--amb-tap\);/.test(m) && /<button type="button" class="amb-tab" data-s="/.test(m),
+  /* the older rail's rules left with salt-ds; the way between views is Ambient's dock, whose tab reads the token both ways, a sixth of the bar
+     where that is less: six places are 47px each at 320px wide. Mutations: ./glass-height.mutations.json */
+  ok(!/\.rail button\{/.test(m) && /\.amb-tab \{[^}]*min-width: min\(var\(--amb-tap\), 100% \/ 6\);\s*min-height: var\(--amb-tap\);/.test(m) && (m.match(/<button type="button" class="amb-tab" data-s="/g) || []).length <= 6 && /<button type="button" class="amb-tab" data-s="/.test(m),
     "and the dock's tabs read it both ways, which are the only way between views");
 
   /* iOS ZOOMS INTO ANY FIELD UNDER 16px AND DOES NOT ZOOM BACK OUT. */
@@ -4668,7 +4669,7 @@ await (async () => {
      "100vh" and tripped on the changelog entry that explains why 100vh was wrong, which is
      prose and not a rule. A CSS use is always "…:100vh" or "…:calc(100vh". */
   ok(!/:\s*(calc\()?100vh/.test(m), "nothing on the desk measures itself against 100vh");
-  ok(/100dvh/.test(m), "they use dvh, which is the height that is actually there");
+  ok(/\.amb-shell \{[^}]*height: var\(--amb-h\);/.test(m) && /--amb-h: 100dvh;/.test(m), "the shell is as tall as the glass a person sees, by Ambient's own token");
 })();
 
 section("Enter — the tap contract on the one view you type into");

@@ -20,8 +20,14 @@
  {
   "name": "the page sizes the dock",
   "file": "stmt/statement-css.js",
-  "find": "body.amb { min-height: 100dvh; }",
-  "replace": "body.amb { min-height: 100dvh; } .amb-dock { bottom: 16px; }"
+  "find": "body.amb { min-height: var(--amb-h); }",
+  "replace": "body.amb { min-height: var(--amb-h); } .amb-dock { bottom: 16px; }"
+ },
+ {
+  "name": "the page is as tall as 100dvh again",
+  "file": "stmt/statement-css.js",
+  "find": "body.amb { min-height: var(--amb-h); }",
+  "replace": "body.amb { min-height: 100dvh; }"
  },
  {
   "name": "the page pads the body again",

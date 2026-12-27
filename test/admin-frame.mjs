@@ -49,7 +49,7 @@ export async function run({ ok, pageWork }) {
   {
     const amb = AMB_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = (sel) => (new RegExp("(^|[}\\s])" + sel.replace(/[.*+?^${}()|[\]\\>]/g, "\\$&") + " \\{([^}]*)\\}").exec(amb) || [, , ""])[2];
-    ok(/height: 100dvh;/.test(rule(".amb-shell")) && /overflow: hidden;/.test(rule(".amb-shell")),
+    ok(/height: var\(--amb-h\);/.test(rule(".amb-shell")) && /overflow: hidden;/.test(rule(".amb-shell")),
       "F1.1 his shell is the screen's height and never scrolls: " + rule(".amb-shell").replace(/\s+/g, " "));
     ok(/position: absolute;/.test(rule(".amb-screen")) && /overflow-y: auto;/.test(rule(".amb-screen")) && /position: absolute;/.test(rule(".amb-dock")),
       "F1.2 its screen is the one box that scrolls, and the dock (the rail from 960px) stands still over it");

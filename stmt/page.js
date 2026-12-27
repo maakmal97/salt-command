@@ -516,7 +516,7 @@ export const DEVICE_JS = deviceJs(true), DEVICE_JS_BARE = deviceJs(false);
 /* THE MOVE TO AMBIENT (light and dark follow each device). ONE HEAD FOR EVERY PAGE THE SITE SERVES:
    no theme on the root as it is served, so Ambient follows the device until a person's own is put on (lookScript); the page says it is drawn for both schemes, and the browser bar takes Lagoon's
    base in each (AMB_THEME, read out of the carried tokens by tools/stmt-style.mjs, never typed). The Night and Tide head script, its store
-   (salt-look), the iPhone saved app's height script and the Aurora are gone: Ambient's shell is the screen's height by itself (100dvh).
+   (salt-look), the iPhone saved app's height script and the Aurora are gone: Ambient's shell is the screen's height by itself (--amb-h).
    DOC_OPEN is the head's first half; SITE_STYLE the stylesheet every page carries under its nonce (Ambient's tokens and parts, the site's
    layer, then the page's own older layer, which shrinks as each place is redrawn); BODY_OPEN the body with the icon sprite first. A page
    that runs script carries AMB_JS under its nonce before its own script; a guest page runs none. */
