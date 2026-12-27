@@ -141,9 +141,17 @@ pub fn turns(n: u32) -> u32 { unsafe { std::mem::replace(&mut LEFT, n) } }
 
 /* ---- what stands between calls ---- */
 
+static mut FIXED: Addr = 0;
 static mut KEPT: Addr = 0;
-/// Everything made up to now stays: the modules' own constants, a book the caller loaded.
+/// Everything made up to now stays, and is never written to: the modules' own constants.
+pub fn fix() { unsafe { FIXED = heap::top(); KEPT = FIXED; } }
+/// Everything made up to now stands until it is let go of: what the caller holds here (rt/hold.rs).
 pub fn keep() { unsafe { KEPT = heap::top(); } }
 /// Whether what is at `a` outlives the call. Its text never remembers an atom's number, which the call's end may give to another.
 #[inline(always)]
 pub fn kept(a: Addr) -> bool { unsafe { a < KEPT } }
+/// The first address above what stands.
+pub fn kept_to() -> Addr { unsafe { KEPT } }
+/// Whether it is one of the engine's own constants.
+#[inline(always)]
+pub fn fixed(a: Addr) -> bool { unsafe { a < FIXED } }

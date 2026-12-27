@@ -8,9 +8,10 @@ pub const SET: u32 = 1;
 pub const MAP: u32 = 2;
 
 /* `used` counts the places taken, a deleted one included: its key is GONE and the walk steps over it. `no` is what a list's and an object's is:
-   the caller's own, by number, and whether the call has changed it */
+   whether it is the caller's own, and whether the call has changed it */
 #[repr(C)]
 struct Tab { kind: u32, rows: Addr, used: u32, cap: u32, live: u32, index: Addr, size: u32, no: u32 }
+pub const HEAD: u32 = 32;
 const GONE: V = V((T_WORD as u64) << 48 | 9);
 
 fn tab(x: V) -> &'static mut Tab { unsafe { &mut *ptr::<Tab>(x.addr()) } }
@@ -20,9 +21,9 @@ fn make(kind: u32) -> V {
     unsafe { *ptr::<Tab>(a) = Tab { kind, rows: 0, used: 0, cap: 0, live: 0, index: 0, size: 0, no: 0 }; }
     V::heap(T_MORE, a)
 }
-/// A Set's or a Map's number in the wire's own book-keeping.
+/// Where hold.rs keeps whose it is.
 pub fn no(x: V) -> &'static mut u32 { &mut tab(x).no }
-fn touched(x: V) { let t = tab(x); if t.no != 0 { t.no |= objects::CHANGED; } }
+fn touched(x: V) { let t = tab(x); if t.no != 0 { hold::touched(&mut t.no, x); } }
 pub fn new_set() -> V { make(SET) }
 pub fn new_map() -> V { make(MAP) }
 /// `new Set(list)`

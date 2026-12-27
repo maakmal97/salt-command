@@ -1,24 +1,16 @@
-//! JSON.parse and JSON.stringify, and the same two with the wire's marks in them (wire.rs).
+//! JSON.parse and JSON.stringify.
 
 use super::atoms::NOT;
 use super::*;
 
 /* ---- reading ---- */
 
-/// What the reader does with a text that begins "\u{0}": the wire's marks, or nothing in particular.
-pub type Marked<'a> = &'a dyn Fn(&[u8]) -> V;
-pub struct Reader<'a> {
-    b: &'a [u8], i: usize, marked: Option<Marked<'a>>,
-    vals: Vec<V>, keys: Vec<K>, scratch: Vec<u8>,
-    /// every object and list in the order each opens, for the wire: an argument's own number is its place here and one more
-    pub met: bool,
-    pub share: Option<&'a std::cell::RefCell<Vec<V>>>,
-}
+struct Reader<'a> { b: &'a [u8], i: usize, vals: Vec<V>, keys: Vec<K>, scratch: Vec<u8> }
 type R = Option<V>;
 impl<'a> Reader<'a> {
-    pub fn new(b: &'a [u8], marked: Option<Marked<'a>>) -> Self { Reader { b, i: 0, marked, vals: vec![], keys: vec![], scratch: vec![], met: false, share: None } }
+    fn new(b: &'a [u8]) -> Self { Reader { b, i: 0, vals: vec![], keys: vec![], scratch: vec![] } }
     /// The one value of the text, or None where it is not JSON.
-    pub fn whole(&mut self) -> R { self.ws(); let v = self.value()?; self.ws(); if self.i == self.b.len() { Some(v) } else { None } }
+    fn whole(&mut self) -> R { self.ws(); let v = self.value()?; self.ws(); if self.i == self.b.len() { Some(v) } else { None } }
     #[inline(always)] fn peek(&self) -> u8 { if self.i < self.b.len() { self.b[self.i] } else { 0 } }
     #[inline(always)] fn ws(&mut self) { while matches!(self.peek(), b' ' | b'\n' | b'\r' | b'\t') { self.i += 1; } }
     fn lit(&mut self, w: &[u8], v: V) -> R { if self.b[self.i..].starts_with(w) { self.i += w.len(); Some(v) } else { None } }
@@ -101,7 +93,6 @@ impl<'a> Reader<'a> {
     fn string(&mut self) -> R {
         let got = self.chars()?;
         let b = match got { Ok((a, z)) => &self.b[a..z], Err(()) => &self.scratch[..] };
-        if b.first() == Some(&0) { if let Some(f) = self.marked { return Some(f(b)); } }
         /* a short text is met again and again (a code, a day, a word), so it is one atom and compares as a number */
         Some(if b.len() <= 24 { V::atom(atoms::intern(b)) } else { text::new(b) })
     }
@@ -111,11 +102,7 @@ impl<'a> Reader<'a> {
         let b = match got { Ok((a, z)) => &self.b[a..z], Err(()) => &self.scratch[..] };
         Some(K(atoms::intern(b)))
     }
-    /* the number of the object now opening, 0 where nobody counts */
-    fn open(&mut self) -> usize { match self.share { Some(m) => { let mut m = m.borrow_mut(); m.push(UNDEF); m.len() } None => 0 } }
-    fn close(&mut self, no: usize, v: V) { if let Some(m) = self.share { m.borrow_mut()[no - 1] = v; } }
     fn array(&mut self) -> R {
-        let no = self.open();
         self.i += 1;
         let base = self.vals.len();
         self.ws();
@@ -128,17 +115,11 @@ impl<'a> Reader<'a> {
                 match self.peek() { b',' => self.i += 1, b']' => { self.i += 1; break; } _ => return None }
             }
         }
-        let v = match self.vals.get(base) {
-            Some(m) if *m == wire::SETS => { let v = sets::set_of(arrays::of(&self.vals[base + 1..])); if self.met { *sets::no(v) = no as u32; } v }
-            Some(m) if *m == wire::MAPS => { let v = sets::new_map(); for p in self.vals[base + 1..].chunks_exact(2) { sets::map_set(v, p[0], p[1]); } if self.met { *sets::no(v) = no as u32; } v }
-            _ => { let v = arrays::of(&self.vals[base..]); if self.met { arrays::arr(v).no = no as u32; } v }
-        };
+        let v = arrays::of(&self.vals[base..]);
         self.vals.truncate(base);
-        if no > 0 { self.close(no, v); }
         Some(v)
     }
     fn object(&mut self) -> R {
-        let no = self.open();
         self.i += 1;
         let (base, kbase) = (self.vals.len(), self.keys.len());
         let (mut mask, mut odd) = (0u64, false);
@@ -166,8 +147,6 @@ impl<'a> Reader<'a> {
         let v = if odd { let v = objects::new(ks.len() as u32); for (key, x) in ks.iter().zip(vs) { objects::define(v, *key, *x); } v } else { objects::lit(ks, vs) };
         self.keys.truncate(kbase);
         self.vals.truncate(base);
-        if self.met { objects::obj(v).no = no as u32; }
-        if no > 0 { self.close(no, v); }
         Some(v)
     }
 }
@@ -177,7 +156,7 @@ pub fn parse(s: V) -> V {
     /* the reader's text must not move while atoms are made: a text of the arena never does, an atom's own is copied */
     let held: Vec<u8>;
     let b = if s.tag() == T_ATOM { held = text::bytes(s).to_vec(); &held[..] } else { text::bytes(s) };
-    match Reader::new(b, None).whole() { Some(v) => v, None => host::fail("\u{3}Unexpected token in JSON") }
+    match Reader::new(b).whole() { Some(v) => v, None => host::fail("\u{3}Unexpected token in JSON") }
 }
 
 /* ---- writing ---- */

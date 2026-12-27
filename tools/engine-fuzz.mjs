@@ -193,6 +193,12 @@ const load = async (m) => import(pathToFileURL(resolve(REPO, "engine", m + ".mjs
 export const LAW = { "apply.planBatch": 3, "apply.applyBatch": 3, "apply.applyEntry": 2, "apply.applyInto": 4 }, TAKES = { "apply.movesOf": 2 };
 /* what stands for a function a caller handed in, by the key it stood under */
 export const FUNCTIONS = { nextRid: (rows, prefix) => (n) => prefix + String(900 + n), sortBook: (b) => b, room: () => true, rowKey: (r) => (r && r.rid) || null, pinnedInMaster: (c) => /^CJ4/.test(String(c)) };
+/** A call's arguments as the text a recorded call is kept as: JSON, and what JSON cannot say as engine/wasm.mjs says it, an object met again by
+ *  its number in the order the brackets open, the list of arguments being 1. */
+export function take(args, teller) {
+  const met = new Map(), fns = [];
+  return teller({ own: (x) => { const n = met.get(x) || 0; if (!n) met.set(x, met.size + 1); return n; }, fn: (f) => { const i = fns.indexOf(f); return i < 0 ? fns.push(f) - 1 : i; } }).say(args);
+}
 /* a recorded call's text as values again; `named` gives what stands in it by name */
 export function values(text, named) {
   const made = [];
@@ -285,7 +291,6 @@ export async function fuzz({ rounds = 200, seed = 20261215, bookFile = resolve(R
   let calls = 0, again = 0;
   applied = 0;
   /* a call changes what it is handed, so the call as it was made is written down first, and only where it is to be shown */
-  const { opened, take } = show ? await import(pathToFileURL(resolve(REPO, "engine", "wire.mjs")).href) : {};
   /* the JavaScript body of a damaged call, under a time */
   const timed = (f) => {
     let r;
@@ -294,7 +299,7 @@ export async function fuzz({ rounds = 200, seed = 20261215, bookFile = resolve(R
   };
   const one = (round, f, args, name) => {
     let text = "";
-    if (show) try { text = " CALLED WITH " + take(args, opened()); } catch { /* not carried: there is no text of it */ }
+    if (show) try { text = " CALLED WITH " + take(args, W.teller); } catch { /* not carried: there is no text of it */ }
     calls++;
     try { f(...args); } catch (e) {
       const why = String(e && e.message);
@@ -339,7 +344,6 @@ export async function choose(folders, { each = 5, room = 5000 } = {}) {
     for (const line of readFileSync(resolve(d, "seeds", f), "utf8").split("\n")) if (line) mine.add(line);
   }
   const rules = JSON.stringify((await load("rules")).default);
-  const { opened, take } = await import(pathToFileURL(resolve(REPO, "engine", "wire.mjs")).href);
   const short = (x) => {
     const long = (v) => { try { return JSON.stringify(v).length > 4000; } catch { return false; } };
     if (!plain(x) || !long(x)) return x;
@@ -350,8 +354,8 @@ export async function choose(folders, { each = 5, room = 5000 } = {}) {
     if (plain(x.B) && plain(x.W)) return "@@C";
     return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, short(v)]));
   };
-  /* written again by the wire, so an object that stands in two places is numbered as it now stands */
-  const said = (line) => { try { return take(values(line, named).map(short), opened()).replace(/"@@(\w+)"/g, '"\\u0000=$1"'); } catch { return null; } };
+  /* written again, so an object that stands in two places is numbered as it now stands */
+  const said = (line) => { try { return take(values(line, named).map(short), W.teller).replace(/"@@(\w+)"/g, '"\\u0000=$1"'); } catch { return null; } };
   const book = JSON.parse(readFileSync(resolve(REPO, "test", "fixtures", "book-frozen.json"), "utf8")), named = await roundOf(book), out = {};
   globalThis.SALT_ENGINE = "js";
   for (const [name, { fn }] of [...W.registered].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {

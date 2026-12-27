@@ -81,8 +81,8 @@ export async function run({ ok }) {
   const placeLines = readFileSync(join(REPO, "engine", "position.mjs"), "utf8").split("\n").map((l, i) => [i + 1, l])
     .filter(([, l]) => /^function place(Key|Shape)\(/.test(l)).map(([i]) => i);
   const rest = left.filter(([w]) => !(placeOnly.includes(w) && placeLines.some((n) => { const at = +w.split(":")[1]; return at > n && at <= n + 4; })));
-  /* and the host's half of those two, which the compiled engine asks for by number: one line of engine/wire.mjs, its `text` */
-  const host = rest.filter(([w, l]) => w.startsWith("wire.mjs:") && /^\s*text: \(what, p, n\) => \{/.test(l)), other = rest.filter((x) => !host.includes(x));
+  /* and the host's half of those two, which the compiled engine asks for by number: one line of engine/twins.mjs, its `text` */
+  const host = rest.filter(([w, l]) => w.startsWith("twins.mjs:") && /^\s*text: \(what, p, n\) => \{/.test(l)), other = rest.filter((x) => !host.includes(x));
   ok(other.length === 0 && host.length === 1 && placeOnly.length === 2, "L3: no localeCompare, toLocale*, Intl or normalize call is left under engine/ but the two place readers' and the host's half of them: " + J({ rest: other.map(([w]) => w), host: host.map(([w]) => w), placeOnly }));
 
   /* L4 */

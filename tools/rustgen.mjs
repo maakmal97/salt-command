@@ -651,7 +651,7 @@ const bare = (c) => {
   }
   return c;
 };
-/* what the wire and the switch keep in JavaScript, and the few functions written by hand in Rust */
+/* what the loader and the switch keep in JavaScript, and the few functions written by hand in Rust */
 const HAND = { "position.now": ["js::host::now()", "N"] };
 const SKIP = new Set(["position.setNow"]);
 /* what is called inside the engine and never from outside it: the clock is the host's, and a function cannot cross back as an answer */
@@ -660,6 +660,10 @@ const WITHIN = new Set(["position.now", "rid.nextRid", "rid.nextRidReserving"]);
 const BY_HAND = { "apply.movesOf": "moves_of", "apply.planBatch": "plan_batch", "apply.applyBatch": "apply_batch", "apply.applyEntry": "apply_entry", "apply.applyInto": "apply_into" };
 /* the text of each word, so that every one the Rust names is in words.rs */
 const OWN_WORDS = ["undefined", "null", "false", "true", ",", "[object Object]", "[object Set]", "[object Map]", "function", "object", "boolean", "string", "number", "_of", "engine"];
+/* the fields of a row of the book, and what the code asks a row for: 64, and the first of the names (see where the words are written) */
+const ROW = ("date qty rid total customer cash road cost note deliveredQty deliveredOn amend paidOn handover mod delivery listQty listRM product trip medQty medRM rev cancelled cancelledOn "
+  + "settledRM settledKg rebate rebateKg goodwill oneOff auto rewardOf ref refKg given rwdRate rwdStep rwdLoyal defaulted defaultedOn agreedOn coverRM coverUnits settle credit paidSplit "
+  + "downstream orderCode loyal status supplier receivedOn receivedQty freight expectedOn inTransit pending undone unpriced waived advanceUnits kind kg").split(" ");
 /* what every object of the language answers to without holding it: the first words of all, so that asking whether a key is one is a comparison (rt/objects.rs) */
 const INBORN = ["__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__", "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf"];
 const OWN_KEYS = ["answer", "by", "length", "size", "push", "pop", "shift", "forEach", "map", "filter", "some", "every", "find", "findIndex", "reduce", "sort", "reverse", "join", "slice", "concat", "indexOf", "includes", "splice", "flatMap", "add",
@@ -669,7 +673,7 @@ const OWN_KEYS = ["answer", "by", "length", "size", "push", "pop", "shift", "for
 class Rust {
   constructor(W) {
     this.W = W; this.T = new Types(W);
-    this.words = new Set(OWN_WORDS); this.keys = new Set(OWN_KEYS);
+    this.words = new Set(OWN_WORDS); this.keys = new Set([...OWN_KEYS, ...ROW]);
     this.temp = 0; this.fnStack = []; this.refused = [];
     for (const M of W.mods.values()) this.settle(M);
   }
@@ -1591,13 +1595,16 @@ Object.assign(Rust.prototype, {
   },
   /* the functions the JavaScript may ask for, by name */
   exported() {
-    const out = [];
+    /* beside its name, how many arguments an export reads: a page hands over no more (rt/hold.rs). MOST where it reads what it is given */
+    /* the modules the Desk's page asks: its own build answers for these alone (engine-rs/Cargo.toml, feature page) */
+    const out = [], MOST = 16, PAGE = ["pricing", "position", "snapshot"];
     for (const name of MODULES) {
       const M = this.W.mods.get(name);
       for (const [w, e] of M.exports) {
         const t = this.W.follow(e), f = t.sym ? t.sym.fnInfo : isFn(t.node || {}) ? t.node.fnInfo : null;
         if (!f || SKIP.has(`${name}.${w}`) || WITHIN.has(`${name}.${w}`) || f.mod !== M) continue;
-        if (BY_HAND[`${name}.${w}`]) { out.push(`    ("${name}.${w}", crate::hand::${BY_HAND[`${name}.${w}`]}),`); continue; }
+        const at = PAGE.includes(name) ? "    " : `    #[cfg(not(feature = "page"))] `;
+        if (BY_HAND[`${name}.${w}`]) { out.push(`${at}("${name}.${w}", ${MOST}, crate::hand::${BY_HAND[`${name}.${w}`]}),`); continue; }
         this.M = { consts: new Set() };
         const args = f.params.map((q, i) => {
           if (q.rest) return `js::arrays::of(a.get(${i}..).unwrap_or(&[]))`;
@@ -1606,7 +1613,7 @@ Object.assign(Rust.prototype, {
           return q.callable.optional ? `if js::funcs::is(js::arg(a, ${i})) { Some(${c}) } else { None }` : c;
         });
         const r = this.retOf(f), call = `${M.rust}::${raw(f.sym ? f.sym.name : f.name)}(${args.join(", ")})`;
-        out.push(`    ("${name}.${w}", |a| ${r === "U" ? `{ ${call}; UNDEF }` : bare(this.to(call, r, "V"))}),`);
+        out.push(`${at}("${name}.${w}", ${f.params.some((q) => q.rest) ? MOST : f.params.length}, |a| ${r === "U" ? `{ ${call}; UNDEF }` : bare(this.to(call, r, "V"))}),`);
       }
     }
     return out;
@@ -1627,9 +1634,10 @@ Object.assign(Rust.prototype, {
       "/// made by a function of the caller's that another call is asking.",
       `pub type Own = (${own.map(([, n]) => `[V; ${n}],`).join(" ")});`,
       `pub fn own(v: Option<Own>) -> Own { let v = v.unwrap_or((${own.map(([, n]) => `[UNDEF; ${n}],`).join(" ")})); (${own.map(([m], i) => `${m}::own(v.${i}),`).join(" ")}) }`, "",
-      "pub static EXPORTS: &[(&str, fn(&[V]) -> V)] = &[", ...exps, "];", ""].join("\n"));
-    /* the words: the keys first, in the order of how often each is read, so the commonest are the smallest numbers */
-    const keys = [...this.keys].filter((w) => !INBORN.includes(w)).sort(), rest = [...this.words].filter((w) => !this.keys.has(w) && w !== "" && !INBORN.includes(w)).sort();
+      "pub static EXPORTS: &[(&str, u32, fn(&[V]) -> V)] = &[", ...exps, "];", ""].join("\n"));
+    /* the words: the fields of a row first, then the other keys, then the rest. An object says which keys it has not by a mask of 64 bits, a key's bit
+       being its number's last six (rt/objects.rs), so no two of a row's fields share one and what a row has not is never looked for */
+    const keys = [...ROW, ...[...this.keys].filter((w) => !INBORN.includes(w) && !ROW.includes(w)).sort()], rest = [...this.words].filter((w) => !this.keys.has(w) && w !== "" && !INBORN.includes(w)).sort();
     const all = ["", ...INBORN, ...keys, ...rest], order = all.map((w, i) => [Buffer.from(w), i]).sort((a, b) => Buffer.compare(a[0], b[0])).map((x) => x[1]);
     const lines = (xs, n) => { const out = []; for (let i = 0; i < xs.length; i += n) out.push("    " + xs.slice(i, i + n).join(", ") + ","); return out; };
     files.set("engine-rs/src/rt/words.rs", ["//! Every key and word the engine's code names, written by tools/rustgen.mjs: a word's place here is its atom's number.", "",

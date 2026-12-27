@@ -86,8 +86,8 @@ export async function run({ ok }) {
     ...[...t.matchAll(/Date\.now\(/g)].map(() => f + ": Date.now("), ...[...t.matchAll(/new Date\(\s*\)|(^|[^.\w])Date\(\s*\)|performance\.now\(/g)].map((m) => f + ": " + m[0].trim())]; });
   const sw = code(join(REPO, "engine", "wasm.mjs"));
   ok(eng.length >= 10 && J(reads) === J(["position.mjs: Date.now(", "wasm.mjs: Date.now(", "wasm.mjs: Date.now("]) && /function now\(\)\{return NOW_AT!=null\?NOW_AT:Date\.now\(\);\}/.test(code(join(REPO, "engine", "position.mjs")))
-    && sw.includes("link(binary, () => (present ? present.now() : Date.now()))") && /function afford\(\) \{\s*const t = Date\.now\(\);/.test(sw),
-    "C4: the engine reads the wall clock once, in now(), and the switch twice, where no figure does: " + J({ files: eng.length, reads }));
+    && sw.includes("const clock = () => (present ? present.now() : Date.now());") && [...sw.matchAll(/\bheld\(/g)].length === [...sw.matchAll(/\bheld\(binary, clock\)/g)].length && /function afford\(\) \{\s*const t = Date\.now\(\);/.test(sw),
+    "C4: the engine reads the wall clock once, in now(), and the loader twice and no more: the clock an engine is told where none is set, and the shadow's allowance: " + J({ files: eng.length, reads }));
   const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === "node_modules" ? [] : walk(p)) : /\.(m?js)$/.test(n) ? [p] : []; });
   const setters = ["src", "stmt", "tools"].flatMap((d) => walk(join(REPO, d))).filter((f) => /setNow\(/.test(code(f))).map((f) => f.slice(REPO.length + 1));
   const master = readFileSync(join(REPO, "master", "salt_command.html"), "utf8").replace(/\/\* ==== ENGINE (\w+):[\s\S]*?\/\* ==== END ENGINE \1 ==== \*\//g, "");

@@ -12,6 +12,7 @@ use super::words::WORDS;
 #[repr(transparent)]
 pub struct K(pub u32);
 
+#[repr(C)]
 pub struct Atom { pub ptr: *const u8, pub len8: u32, pub len16: u32, hash: u32, next: u32, /* the array index this text writes ("0", "12"), or NOT */ pub index: u32 }
 pub const NOT: u32 = u32::MAX;
 const BUCKETS: usize = 8192;

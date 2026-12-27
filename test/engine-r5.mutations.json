@@ -186,130 +186,106 @@
   "replace": ""
  },
  {
-  "name": "R5 the JavaScript sends Infinity as JSON's null",
-  "file": "engine/wire.mjs",
+  "name": "R5 the comparison says Infinity as JSON's null",
+  "file": "engine/wasm.mjs",
   "find": "v > 0 ? '\"\\\\u0000I\"'",
-  "replace": "v > 0 ? 'null'"
+  "replace": "v > 0 ? \"null\""
  },
  {
-  "name": "R5 the JavaScript sends NaN as JSON's null",
-  "file": "engine/wire.mjs",
+  "name": "R5 the comparison says NaN as JSON's null",
+  "file": "engine/wasm.mjs",
   "find": "v !== v ? '\"\\\\u0000N\"'",
-  "replace": "v !== v ? 'null'"
+  "replace": "v !== v ? \"null\""
  },
  {
-  "name": "R5 the JavaScript says -0 as 0",
-  "file": "engine/wire.mjs",
+  "name": "R5 the comparison says -0 as 0",
+  "file": "engine/wasm.mjs",
   "find": "(1 / v < 0 ? '\"\\\\u0000Z\"' : \"0\")",
   "replace": "\"0\""
  },
  {
   "name": "R5 the JavaScript reads no NaN back",
-  "file": "engine/wire.mjs",
-  "find": "case \"N\": return NaN;",
-  "replace": "case \"N\": return null;"
+  "file": "engine/twins.mjs",
+  "find": "      if (hi < WORD) return D[i >> 1];",
+  "replace": "      if (hi < WORD) return D[i >> 1] === D[i >> 1] ? D[i >> 1] : null;"
  },
  {
   "name": "R5 the JavaScript reads Infinity back as NaN",
-  "file": "engine/wire.mjs",
-  "find": "case \"I\": return Infinity;",
-  "replace": "case \"I\": return NaN;"
+  "file": "engine/twins.mjs",
+  "find": "      if (hi < WORD) return D[i >> 1];",
+  "replace": "      if (hi < WORD) return D[i >> 1] === Infinity ? NaN : D[i >> 1];"
  },
  {
   "name": "R5 the JavaScript reads -0 back as 0",
-  "file": "engine/wire.mjs",
-  "find": "case \"Z\": return -0;",
-  "replace": "case \"Z\": return 0;"
+  "file": "engine/twins.mjs",
+  "find": "      if (hi < WORD) return D[i >> 1];",
+  "replace": "      if (hi < WORD) return D[i >> 1] + 0;"
  },
  {
-  "name": "R5 the JavaScript reads a day back as its figure",
-  "file": "engine/wire.mjs",
-  "find": "case \"d\": return new Date(+rest);",
-  "replace": "case \"d\": return +rest;"
+  "name": "R5 NaN is handed over as nought",
+  "file": "engine/twins.mjs",
+  "find": "case \"number\": D[j >> 1] = v; return;",
+  "replace": "case \"number\": D[j >> 1] = v || 0; return;"
  },
  {
-  "name": "R5 Rust reads NaN as nought",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "Some(b'N') => NOT_A_NUMBER,",
-  "replace": "Some(b'N') => V::num(0.0),"
+  "name": "R5 Infinity is handed over as NaN",
+  "file": "engine/twins.mjs",
+  "find": "case \"number\": D[j >> 1] = v; return;",
+  "replace": "case \"number\": D[j >> 1] = v === Infinity ? NaN : v; return;"
  },
  {
-  "name": "R5 Rust reads Infinity as NaN",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "Some(b'I') => V::num(f64::INFINITY),",
-  "replace": "Some(b'I') => NOT_A_NUMBER,"
+  "name": "R5 an undefined is handed over as null",
+  "file": "engine/twins.mjs",
+  "find": "U[j] = v === undefined ? 0 : v ? 3 : 2;",
+  "replace": "U[j] = v === undefined ? 1 : v ? 3 : 2;"
  },
  {
-  "name": "R5 Rust reads an undefined as null",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "Some(b'u') => UNDEF,",
-  "replace": "Some(b'u') => NULL,"
+  "name": "R5 -0 is handed over as 0",
+  "file": "engine/twins.mjs",
+  "find": "case \"number\": D[j >> 1] = v; return;",
+  "replace": "case \"number\": D[j >> 1] = v + 0; return;"
  },
  {
-  "name": "R5 Rust writes -0 as 0",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "if x == 0.0 && x.is_sign_negative() { self.mark(b'Z', None) }\n                else if",
-  "replace": "if"
+  "name": "R5 the JavaScript reads an undefined back as null",
+  "file": "engine/twins.mjs",
+  "find": "return lo === 0 ? undefined : lo === 1 ? null : lo === 3;",
+  "replace": "return lo < 2 ? null : lo === 3;"
  },
  {
-  "name": "R5 Rust writes NaN as Infinity",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "self.mark(if x != x { b'N' } else if x > 0.0",
-  "replace": "self.mark(if x != x { b'I' } else if x > 0.0"
- },
- {
-  "name": "R5 Rust writes an undefined as null",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "if v.is_undef() { self.mark(b'u', None) } else",
-  "replace": "if v.is_undef() { self.out.extend_from_slice(b\"null\") } else"
- },
- {
-  "name": "R5 Rust writes a text that begins as a mark bare",
-  "file": "engine-rs/src/rt/wire.rs",
-  "find": "let mut t = vec![0, b's']; t.extend_from_slice(b);",
-  "replace": "let mut t = vec![]; t.extend_from_slice(b);"
- },
- {
-  "name": "R5 Rust writes half a character raw",
-  "file": "engine-rs/src/rt/json.rs",
-  "find": "let half = c == 0xED && i + 2 < b.len() && b[i + 1] >= 0xA0;",
-  "replace": "let half = false;"
- },
- {
-  "name": "R5 the JavaScript sends a key's undefined as null",
-  "file": "engine/wire.mjs",
-  "find": "case \"undefined\": return '\"\\\\u0000u\"';\n      case \"function\": { let i",
-  "replace": "case \"undefined\": return 'null';\n      case \"function\": { let i"
+  "name": "R5 a key left undefined is not read back",
+  "file": "engine/twins.mjs",
+  "find": "for (let i = 0; i < n; i++) x[name(U[k + i])] = value(from + 2 * i); }",
+  "replace": "for (let i = 0; i < n; i++) { const y = value(from + 2 * i); if (y !== undefined) x[name(U[k + i])] = y; } }"
  },
  {
   "name": "R5 the comparison says an undefined as null",
-  "file": "engine/wire.mjs",
-  "find": "case \"undefined\": return '\"\\\\u0000u\"';\n      case \"function\": { const i",
-  "replace": "case \"undefined\": return 'null';\n      case \"function\": { const i"
+  "file": "engine/wasm.mjs",
+  "find": "case \"undefined\": return '\"\\\\u0000u\"';",
+  "replace": "case \"undefined\": return \"null\";"
  },
  {
-  "name": "R5 a text that begins as a mark is sent bare",
-  "file": "engine/wire.mjs",
-  "find": "v.charCodeAt(0) === 0 ? \"\\u0000s\" + v : v",
-  "replace": "v"
+  "name": "R5 the comparison says a text that begins as a mark bare",
+  "file": "engine/wasm.mjs",
+  "find": "x.charCodeAt(0) === 0 ? \"\\u0000s\" + x : x",
+  "replace": "x"
  },
  {
-  "name": "R5 a Set is sent as a Map",
-  "file": "engine/wire.mjs",
-  "find": "let s = '[\"\\\\u0000S\"'; for (const y of x)",
-  "replace": "let s = '[\"\\\\u0000M\"'; for (const y of x)"
+  "name": "R5 a Set is handed over as a Map",
+  "file": "engine/twins.mjs",
+  "find": "X.salt_hold_pairs(n, keys === \"map\" ? 1 : 0)",
+  "replace": "X.salt_hold_pairs(n, 1)"
  },
  {
-  "name": "R5 a cycle is sent",
-  "file": "engine/wire.mjs",
-  "find": "if (upto[met] === 0) refuse(\"a cycle\"); return false;",
-  "replace": "return false;"
+  "name": "R5 a cycle is handed over",
+  "file": "engine/twins.mjs",
+  "find": "      if (t.path === deep + 1) refuse(\"a cycle\");\n",
+  "replace": ""
  },
  {
   "name": "R5 the Rust sort hands back copies of the rows",
-  "file": "engine/wire.mjs",
-  "find": "case \"r\": return call.objs[+rest - 1];",
-  "replace": "case \"r\": return structuredClone(call.objs[+rest - 1]);"
+  "file": "engine/twins.mjs",
+  "find": "(lent === 0 || at.get(own).num <= lent)) return own;",
+  "replace": "(lent === 0 || at.get(own).num <= lent)) return structuredClone(own);"
  },
  {
   "name": "R5 at wasm a call not carried throws",
@@ -346,5 +322,29 @@
   "file": "src/book.js",
   "find": "    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), in each Book object */\n",
   "replace": ""
+ },
+ {
+  "name": "R5 a short word is sent as the low half of each letter",
+  "file": "engine/twins.mjs",
+  "find": "if (c > 127) l = SHORT + 1; B[p + i] = c; }",
+  "replace": "B[p + i] = c; }"
+ },
+ {
+  "name": "R5 a short word is read back byte by byte",
+  "file": "engine/twins.mjs",
+  "find": "if (c > 127) return spoken(B.subarray(p, p + n)); s += ",
+  "replace": "s += "
+ },
+ {
+  "name": "R5 half a character is sent as the platform writes one",
+  "file": "engine/twins.mjs",
+  "find": "  if (!LONE.test(s)) return enc.encode(s);\n",
+  "replace": "  if (s) return enc.encode(s);\n"
+ },
+ {
+  "name": "R5 half a character is read back as the platform reads one",
+  "file": "engine/twins.mjs",
+  "find": "  if (!s.includes(\"\\ufffd\")) return s;\n",
+  "replace": "  if (s) return s;\n"
  }
 ]

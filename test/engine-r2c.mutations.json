@@ -104,7 +104,25 @@
  {
   "name": "C5: a tool sets the engine's clock",
   "file": "tools/engine.mjs",
-  "find": "/* engine.mjs \u2014 keep the engine inlined in the master equal to the engine module.",
-  "replace": "const holdClock = (E) => E.setNow(0);\n/* engine.mjs \u2014 keep the engine inlined in the master equal to the engine module."
+  "find": "/* engine.mjs: keep the engine inlined in the master equal to the engine module.",
+  "replace": "const holdClock = (E) => E.setNow(0);\n/* engine.mjs: keep the engine inlined in the master equal to the engine module."
+ },
+ {
+  "name": "C4: the switch reads the wall clock a third time",
+  "file": "engine/wasm.mjs",
+  "find": "let left = WHOLE, at = 0, passed = 0;",
+  "replace": "let left = WHOLE, at = Date.now(), passed = 0;"
+ },
+ {
+  "name": "C4: the compiled engine is told the wall clock whatever clock is set",
+  "file": "engine/wasm.mjs",
+  "find": "const clock = () => (present ? present.now() : Date.now());",
+  "replace": "const clock = () => Date.now();"
+ },
+ {
+  "name": "C4: an engine is opened on a clock of its own",
+  "file": "engine/wasm.mjs",
+  "find": "(roads[level - 1] ||= held(binary, clock)).beside()",
+  "replace": "(roads[level - 1] ||= held(binary, () => 0)).beside()"
  }
 ]
