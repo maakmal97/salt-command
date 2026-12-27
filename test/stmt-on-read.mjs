@@ -207,9 +207,14 @@ export async function run({ ok }) {
     deskAnswer = async (r) => { if (r.headers.get("X-Stmt-Auth-User") && !r.headers.get("X-Stmt-Head")) throw new Error("slow"); return Response.json({ ok: true, id: nowId, ...(r.headers.get("X-Stmt-Head") ? { road: "cloud", day } : {}) }); };
     const slowNow = (await hushed(() => get("bbbb-3333")))[0]; await kvCopy(new Date(Date.now() - 864e5).toISOString()); const slowOld = (await hushed(() => get("bbbb-3333")))[0]; await kvCopy(new Date().toISOString());
     ok(served(slowNow) === "the copy" && !!slowNow.seen && slowOld.liveStatus === "updating" && !slowOld.live, "R6 a Desk too slow for the document still says the day, and yesterday's copy is not level: " + J([slowNow.liveStatus, slowOld.liveStatus]));
-    deskAnswer = null; const roads = [];
+    /* the brake counts by the clock's minute, for the whole process: another section opening the same account in that minute, or the minute turning
+       under the loop, moved the thirty. The two loops run in one still minute of their own, two away and inside the same day */
+    const wall6 = Date.now, t6 = wall6(), still6 = t6 + (stmtDay(new Date(t6 + 120000)) === stmtDay(new Date(t6)) ? 120000 : -120000);
+    let braked; deskAnswer = null; const roads = [], late = s.store.values.get("u:bbbb-3333");
+    try { Date.now = () => still6;
     await hushed(async () => { for (let i = 0; i < 34; i++) { asked = []; await get("aaaa-2222"); roads.push(asked[0]["x-stmt-auth-user"] ? (asked[0]["x-stmt-head"] ? "stamp" : "document") : "nobody"); } });
-    const late = s.store.values.get("u:bbbb-3333"); await kvCopy(new Date(Date.now() - 864e5).toISOString()); let braked; await hushed(async () => { for (let i = 0; i < 34; i++) braked = await get("bbbb-3333"); }); s.store.values.set("u:bbbb-3333", late);
+    await kvCopy(new Date(Date.now() - 864e5).toISOString()); await hushed(async () => { for (let i = 0; i < 34; i++) braked = await get("bbbb-3333"); }); s.store.values.set("u:bbbb-3333", late);
+    } finally { Date.now = wall6; }
     ok(roads.filter((x) => x === "document").length === 30 && roads.slice(-4).every((x) => x === "stamp") && braked.liveStatus === "updating" && !braked.live, "R6 thirty documents a minute an account, then the stamp alone, and a copy of yesterday is not level there either: " + J([roads.filter((x) => x === "document").length, braked.liveStatus]));
     road("kv"); const same6 = async (can) => { const r = (await hushed(() => get("cccc-4444", "/account", can)))[0]; delete r.text; return J(r); }, sameSt = async (can) => { const r = (await hushed(() => get("bbbb-3333", "/account/stamp", can)))[0]; delete r.text; return J(r); };
     ok(await same6("3") === await same6("") && await sameSt("3") === await sameSt("") && !(await same6("3")).includes("seen"), "R6 on the old road a page that can is answered what one that cannot is, to the letter"); road("cloud");

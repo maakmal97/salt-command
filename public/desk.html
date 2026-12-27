@@ -266,7 +266,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="bde8761dfd94427b";
+var SALT_BUILD_ID="26e6f12932fe960f";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5765,7 +5765,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      (renderNow). The mood is the market's heat (deskMood): Dusk while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
      live. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.4.2">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.4.3">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16349,7 +16349,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1730","app":"v3.4.2","d":"27 Dec 2026","t":"PRIVATE KEYS KEPT OUT OF THE LOGS, SECOND HALF","n":["<b>The key Salt Counter and the Desk share, and customers' sign-in tokens, now travel under names Cloudflare hides in its logs.</b>","The live connection that keeps an open page up to date carries a fingerprint of the sign-in token in place of the token, so a copy of it signs nobody in.","A page open since before keeps working. Nobody is signed out."]}];
+const evolution=[{"v":"v1731","app":"v3.4.3","d":"27 Dec 2026","t":"SIGN-IN LINKS KEPT OUT OF THE LOGS","n":["<b>A one-time sign-in link now carries its secret part after a #, which a browser never sends, so no log holds it.</b>","A link already sent still opens, once and within its three days.","A link that arrives cut short now says part of it is missing, where it was a page not found."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16517,7 +16517,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 06:37 KL';
+const LAST_UPDATED='27 Dec 2026, 09:07 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

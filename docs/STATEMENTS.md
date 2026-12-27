@@ -694,7 +694,7 @@ own close, so the draft stays and the focus goes back to the opener by `focusBac
 the entry over (the question opened twice, the signed-out Sheet a lapse draws after the order sheet it shuts), and Sheets that come down together go back once. After any open
 and close the page is at the entry it was at and one Back leaves as it would have without the Sheet; the entry that was left is a forward entry (the history's length is one
 more until the next push), and a Forward onto it is stepped off at once. A page that loads on an entry still marked (a reload with a Sheet open) clears the mark. **NOTHING IS
-PUSHED AT AN ADDRESS THAT CARRIES A KEY OR A TOKEN** (`bkClean`): the path must be `/` or `/app` and the hash empty, a place, `#thread` or an order (`#o=<id>`, or `#o=<id>/<part>` since 11 Dec 2026), so `/s/<token>`,
+PUSHED AT AN ADDRESS THAT CARRIES A KEY OR A TOKEN** (`bkClean`): the path must be `/` or `/app` and the hash empty, a place, `#thread` or an order (`#o=<id>`, or `#o=<id>/<part>` since 11 Dec 2026), so `/s#<token>`,
 `/app#<key>`, `/app#qr.<key>`, `/app#code` and anything else the hand-over or link road reads push nothing, and a Sheet there closes by its own controls alone (no entry was
 pushed, so none is given back). Every Sheet the customer's page draws has a way out of its own (the orb, the scrim, Escape or a button), so none is left that Back cannot
 close; the signed-out Sheet a lapse draws closes on Back too, and the page keeps its Continue line on the bar. The one Sheet whose own controls refuse is the order sheet while
@@ -876,7 +876,7 @@ on sends `{until}` to `/all/maker/maintenance`, which files `{until}` (rounded u
 `maintSet` in `stmt/maintenance.js`) on Counter KV `maint`, lapsing a day after; turned off it sends `{off: true}` and the key goes. No deploy and no
 Desk hop: the Worker reads `maint` (`switchOf`) for every request but `/all`, the machine routes and the test surface's own roads. **IT IS A NOTICE AND A
 SIGN-IN STOP, NOT A BLOCK** (his word of 18 Nov 2026: "they cannot sign in and notice is put outside, rather than complete block of the worker"); only
-`MAINTENANCE_UNTIL`, set by a deploy, is the complete block, and it ignores the switch. Under the switch: (1) the door pages (`/`, `/app`, `/admin`, `/s/<token>`) are served
+`MAINTENANCE_UNTIL`, set by a deploy, is the complete block, and it ignores the switch. Under the switch: (1) the door pages (`/`, `/app`, `/admin`, `/s`, `/s/<token>`) are served
 as ever and the door and the link page carry the notice, Under maintenance with the maintenance page's "Back at ..." (`landingPage`'s `maint`); (2) no customer
 signs in: `/open` (said only to a right password), `/remember/open`, `/passkey/open`, `/open-link` (the link is not spent, read by peek), `/handover/open` (the code
 or key is read, not spent, `burnHandover`'s `keep`) and `POST /handover` answer the refusal `maint` (503, `e.maint`, `vars.back`), which the page shows as the notice
@@ -1893,7 +1893,7 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
 **17 Dec 2026, his word "Remove all links function. That is removed completely"**: the guest links, the associates' links, the join
 links, the guest board (`/g/`), the join page (`/j/`), Salt Admin's Links part and every control that made, approved, copied or withdrew
 a link are gone. A handed-out `/g/` or `/j/` address answers the shut page (404). The stored records (KV `g:`, `j:` and `guestboard`) were
-left in place, since deleting live records waits on his yes. The sign-in links (`/s/`, the one-time sign-in and the hand-over code) are not
+left in place, since deleting live records waits on his yes. The sign-in links (`/s`, the one-time sign-in and the hand-over code) are not
 these links and stay. What this section says below about guest links, joins and printed boards is history. In the same version every
 conversation moved into Customers > Messages: an order's thread opens there from the order card's Messages row, which holds no box of its own.
 
@@ -4273,8 +4273,14 @@ it.
   from its last use; Log out keeps it; Remove, Sign out everywhere and his own Sign out end it. Detail: `docs/STATEMENTS.md`.
 - **The shared link signs them in, once, and keeps the phone signed in** (his D1: the door's split key,
   three days to use, the message naming the username): the password is never in it. A link
-  inside its window is a bearer credential, and single use is best effort (KV). The `/s/` route is
-  gated on the token's SHAPE, so a spent link and an invented one serve the same door. **It is spent
+  inside its window is a bearer credential, and single use is best effort (KV). **The link is `/s#<token>`**
+  (27 Dec 2026): what follows the `#` stays in the browser, so the site is asked for `/s` alone and no log of an
+  address holds a token; the page posts it to `/open-link` in the body. A link sent before that is `/s/<token>`,
+  still opens, and is rewritten to the new form as the page opens; that route is gated on the token's SHAPE.
+  No old link lives past three days; the route stays so a dead one lands on the door and not a 404. `/s` with
+  no whole token lands on the door, which says part of the link is missing. A Worker rolled back to a version
+  before this answers `/s` with a 404, so the links made since would open nothing: make them again. A spent
+  link and an invented one serve the same door. **It is spent
   only on Continue** (asking which account spends nothing), and a spent record answers the page that
   spent it, by its nonce, for two minutes; an app's own browser is sent to Safari or Chrome first.
 - **The hand-over** (his decision D2): a signed-in page, or Salt Admin's Show a code, hands the sign-in to

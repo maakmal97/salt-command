@@ -3392,7 +3392,7 @@ const CLIENT_JS = `
      for Back too, and the entry is put back. A Sheet that comes down by its own controls hands its entry back (bkDrop): one move back in
      the history for all that are owed, made once the current work is done, so a lapse that shuts several goes back once and a Sheet opened
      straight after a close takes the entry over. An entry left behind (a reload, a Forward onto it) is stepped off at once. NOTHING IS
-     PUSHED while the address carries a key or a token: a sign-in link (/s/<token>), a hand-over key (/app#<key>, /app#qr.<key>, /app#code),
+     PUSHED while the address carries a key or a token: a sign-in link (/s#<token>), a hand-over key (/app#<key>, /app#qr.<key>, /app#code),
      or anything the page reads off its address but a place, #thread or an order (#o=<id>); that Sheet closes by its own controls alone.
      The owner's page pushes none of this. */
   var bkStack=[], bkOwe=0, bkTick=false;
@@ -8477,10 +8477,16 @@ const CLIENT_JS = `
       linkMsg=document.getElementById('linkMsg');
   var INAPP=/WhatsApp|Instagram|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Line[/]|MicroMessenger/.test(UA);
   function lsay(t,cls){ if(linkMsg){ linkMsg.textContent=t||''; linkMsg.className='msg'+(cls?' '+cls:''); } }
+  /* THE TOKEN IS WHAT FOLLOWS THE # OF /s, which a browser never sends, so no log of the site holds it. A link
+     written before that carries it in the path (/s/<token>): it still opens, and its address is rewritten to the new
+     form at once, so a reload, or the address copied into Safari, does not send it a second time.
+     [/] rather than an escaped slash: this script lives in a template literal, where a backslash before a slash is
+     eaten and the regex would end at the first one. */
+  function signinPage(){ return /^[/]s([/]|$)/.test(location.pathname||''); }
   function signinToken(){
-    /* [/] rather than an escaped slash: this script lives in a template literal, where a
-       backslash before a slash is eaten and the regex would end at the first one. */
-    var m=/^[/]s[/]([A-Za-z0-9_-]{20,64})$/.exec(location.pathname||'');
+    var old=/^[/]s[/]([A-Za-z0-9_-]{20,64})$/.exec(location.pathname||'');
+    if(old){ try{ history.replaceState(history.state,'','/s#'+old[1]); }catch(e){} return old[1]; }
+    var m=signinPage()?/^#([A-Za-z0-9_-]{20,64})$/.exec(location.hash||''):null;
     return m?m[1]:null;
   }
   /* one a tab, kept for a reload of the same tab; minted afresh where the storage will not hold it */
@@ -8493,14 +8499,15 @@ const CLIENT_JS = `
     try{ sessionStorage.setItem('salt-link-nonce', n); }catch(e){}
     return n;
   }
-  function linkSpent(){
+  function linkSpent(cut){
     try{ history.replaceState(history.state,'','/'); }catch(e){}
     linkBox.hidden=true; gate.hidden=false;
-    say(tw('link.spent'),'bad');
+    say(tw(cut?'link.cut':'link.spent'),'bad');
   }
   async function showLink(){
+    if(OWNER||!linkBox||!signinPage()) return false;
     var tok=signinToken();
-    if(!tok||OWNER||!linkBox) return false;
+    if(!tok){ linkSpent(true); return false; }   /* the link came through cut short: the door says so */
     gate.hidden=true; linkBox.hidden=false;
     if(INAPP){
       document.getElementById('linkInapp').hidden=false;
@@ -8523,6 +8530,8 @@ const CLIENT_JS = `
     return true;
   }
   if(linkBox){
+    /* a second link opened over the first in the same tab changes only what follows the #, which loads nothing by itself */
+    window.addEventListener('hashchange', function(){ if(signinPage()) location.reload(); });
     document.getElementById('linkCopy').addEventListener('click', async function(){
       try{ await navigator.clipboard.writeText(location.href); lsay(tw('link.copied')); }
       catch(e){ lsay(tw('link.copyFail'),'bad'); }

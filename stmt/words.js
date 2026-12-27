@@ -1368,6 +1368,7 @@ export const EN = {
   "link.copied": "Copied. Paste it into Safari or Chrome.",
   "link.copyFail": "Copy failed. Press and hold the address instead.",
   "link.lost": "Not opened: the answer did not arrive. Tap Continue again. For two minutes this page can still open it.",
+  "link.cut": "Part of that link is missing. Open it again from your message, or ask us for a new sign-in link.",
   "link.spent": "That link has been used already, or it has expired. Sign in with your username and password, or ask us for a new sign-in link.",
   /* ---- THE BANNER (stmt/sw.js), his sentences: news.<kind> is the title, news.<kind>.b its
      body, news.<kind>.<case> the body for one case of it (owed, waiting on his Received, paid). His own words on an

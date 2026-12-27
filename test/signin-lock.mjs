@@ -249,7 +249,7 @@ export async function run({ ok, pageWork }) {
       && e6.has("/logout").some((x) => x.body && x.body.token === REM_T) && !e6.sheet(),
       "E: a passkey this phone had nothing for, followed by the password once, files this phone's wrap and locks it, the remembered key gone, nothing offered: " + JSON.stringify(e6.st.posts.map((x) => x.p)));
 
-    const e4 = await page({ at: "/s/" + LINK });
+    const e4 = await page({ at: "/s#" + LINK });
     await until(() => !e4.$("linkGo").disabled);
     e4.$("linkGo").click();
     await until(() => !e4.$("tabs").hidden); await e4.quiet();
