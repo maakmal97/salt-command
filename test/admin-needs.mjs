@@ -187,6 +187,8 @@ export async function run({ ok, pageWork }) {
     const wc = p.card("f:ord-p4");
     ok(!!wc && !!byAct(wc, "need.ask-yes", "f:ord-p4") && !!byAct(wc, "need.ask-no", "f:ord-p4") && !!wc.querySelector("p.nask") && wc.classList.contains("need--grow") && p.posts.length === 0,
       "Withdraw asks once on the card (Yes and Cancel, the card grown) and sends nothing: " + p.posts.length);
+    ok(/110/.test((wc.querySelector(".amb-task__figures .nfig") || {}).textContent || "") && !wc.querySelector(":scope > .amb-task__text"),
+      "the card that asks keeps its figure and says no why line: " + t(wc));
     await p.tap("need.ask-no", "f:ord-p4");
     ok(p.posts.length === 0 && !p.card("f:ord-p4").querySelector("p.nask") && !p.card("f:ord-p4").classList.contains("need--grow"), "and Cancel puts the card back, sending nothing");
 

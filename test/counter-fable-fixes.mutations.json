@@ -196,5 +196,11 @@
   "file": "stmt/statement-css.js",
   "find": ".amb-mini[data-live] { cursor: pointer; }",
   "replace": ".amb-mini[data-live] { cursor: pointer; } .amb-shell { --amb-bleed: 0px; }"
- }
+ },
+  {
+    "name": "the sizes on Prices are no Ambient list",
+    "file": "stmt/page.js",
+    "find": "function hList(rows){ var ul=el('ul','amb-list amb-list--ruled');",
+    "replace": "function hList(rows){ var ul=el('ul','amb-lst amb-list--ruled');"
+  }
 ]

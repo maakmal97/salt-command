@@ -74,8 +74,8 @@
   {
     "name": "C6 the test never stops",
     "file": "engine/snapshot.mjs",
-    "find": "if(w>=T.weeks)return null;",
-    "replace": ""
+    "find": "if(d<T.from||d>=testEnd(C,p))return null;\n  const w=Math.floor((dayAt(d)-dayAt(T.from))/(7*864e5));if(w>=T.weeks)return null;",
+    "replace": "if(d<T.from)return null;\n  const w=Math.floor((dayAt(d)-dayAt(T.from))/(7*864e5));"
   },
   {
     "name": "C6 the test runs with the switch off",

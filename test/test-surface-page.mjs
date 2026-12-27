@@ -65,7 +65,9 @@ export async function run({ ok, pageWork }) {
         if (!p.startsWith("/all/test/c/")) return { ok: false, status: 599, json: async () => ({ ok: false }) };
         const q = p.slice("/all/test/c".length);
         const j = q === "/open" || q === "/account" ? opened : q === "/orders" && m === "GET" ? { ok: true, orders: [{ id: "20261019010000-exaa9", status: "placed", at, product: "salt", qty: 1, unit: "unit", total: 10, delivery: 0, paid: 0, moved: 0,
-          mode: "collect", history: [{ at, status: "placed", by: "customer" }], msgs: [], payments: [] }], claims: [] } : q === "/hours" ? { ok: true } : null;
+          mode: "collect", history: [{ at, status: "placed", by: "customer" }], msgs: [], payments: [] },
+          { id: "20261018010000-exaa8", status: "declined", at, product: "salt", qty: 1, unit: "unit", total: 10, delivery: 0, paid: 0, moved: 0, mode: "collect", history: [{ at, status: "placed", by: "customer" }],
+            msgs: [{ by: "desk", at, text: "An invented reply" }], payments: [] }], claims: [] } : q === "/hours" ? { ok: true } : null;
         return { ok: !!j, status: j ? 200 : 404, json: async () => j || { ok: false } };
       };
       work = pageWork(win);
@@ -102,8 +104,8 @@ export async function run({ ok, pageWork }) {
     /* the look's switch is gone (light and dark follow the device), so there is no look to tap here */
     B.d.getElementById("lock").click(); B.d.getElementById("lock").click();
     await until(() => !B.d.getElementById("gate").hidden, 40);
-    /* the look tap no longer writes (Tide is off), so the writes are the sign-out's removals alone */
-    ok(B.seen.writes.length > 0 && B.seen.writes.every((k) => k.indexOf("salt-test:") === 0) && B.w.localStorage.getItem("salt-stmt-seen") === "real-phone" && B.w.localStorage.getItem("salt-look") === "tide",
+    /* a closed order with a reply starts this device's seen marks, which is the write; the sign-out's removals are the rest */
+    ok(B.seen.sets.length > 0 && B.seen.writes.every((k) => k.indexOf("salt-test:") === 0) && B.w.localStorage.getItem("salt-stmt-seen") === "real-phone" && B.w.localStorage.getItem("salt-look") === "tide",
       "No localStorage key is written or removed but under salt-test:, and a real phone's keys are left as they were: " + JSON.stringify(B.seen.writes));
 
     /* ---- 7 and 8: Salt Admin */
@@ -140,7 +142,7 @@ export async function run({ ok, pageWork }) {
       && !parts.some((x) => /approve|group|ledger|accounts|links|associates|record\.|shop\./.test(x)) && !parts.includes("orders.payments") && !ad.querySelector(".amore__list") && !!ad.querySelector('.amb-tabbar .place[data-m="orders"][data-p="payments"]') && parts.includes("customers.messages")
       && JSON.stringify(onRecord) === JSON.stringify(["Needs you"]),
       "Salt Admin in test draws Needs you, Orders, Payments and Chat, no Record, Shop, Approve, account list, links or + orb, and #record lands on Needs you: " + JSON.stringify([places, parts, onRecord]));
-    ad.querySelector('.amb-tabbar .place[data-p="payments"]').click(); await tick();
+    const payTab = ad.querySelector('.amb-tabbar .place[data-p="payments"]'); if (payTab) payTab.click(); await tick();
     const onPay = ["payments"].filter((k) => { const sec = ad.querySelector('[data-in="orders.' + k + '"]'); return !!sec && !sec.hidden; });
     ad.querySelector('.amb-tabbar .place[data-p="messages"]').click(); await tick();
     ad.querySelector('.amb-tabbar .place[data-m="orders"]:not([data-p])').click(); await tick();

@@ -64,9 +64,8 @@
 },
 {
 "section": "Every device",
-"build": true,
 "name": "the Desk's manifest fetched without its cookie",
-"file": "tools/build.mjs",
+"file": "public/desk.html",
 "find": "<link rel=\"manifest\" href=\"manifest.webmanifest\" crossorigin=\"use-credentials\">",
 "replace": "<link rel=\"manifest\" href=\"manifest.webmanifest\">"
 },

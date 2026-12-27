@@ -249,8 +249,8 @@ export const CONTROLS = 'button, input:not([type="hidden"]), select, textarea, s
 /* the forms' sheet (Record's forms, each opened from its home) is audited with the rest */
 /* This device's Backup check Sheet is audited with the rest */
 export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet, .amb-sheet.msheet, #backupSheet, #chatPicSheet";
-/* Approve's cards are article.amb-task, a link or join row li.amb-row.glrow, a Sheet dialog.amb-sheet; the salt-era names stay beside */
-const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, .ovendor, [data-need], .glink, .salt-sheet, .amb-sheet, article.amb-task, li.amb-row.glrow, li.glpanel, nav, #afil";
+/* Approve's cards are article.amb-task, a Sheet dialog.amb-sheet; the salt-era names stay beside */
+const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, .ovendor, [data-need], .salt-sheet, .amb-sheet, article.amb-task, nav, #afil";
 const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oShop, #oAccts, #oCards, #aEnded, #lock";
 const where = (c) => {
   const at = c.closest(CARDS) || c.closest(PANELS);

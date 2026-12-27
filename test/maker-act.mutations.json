@@ -36,10 +36,10 @@
   "replace": "+amb.glyph('plus')+'</button>')));"
  },
  {
-  "name": "W2: the audit's CARDS forgets the link panel, so every link card's Copy shares one group",
+  "name": "W2: the audit's CARDS forgets the open card on Needs you, so its Sign-in link shares one group with the row's",
   "file": "test/maker-act.mjs",
-  "find": "li.amb-row.glrow, li.glpanel, nav",
-  "replace": "li.amb-row.glrow, nav"
+  "find": ".ovendor, [data-need], .salt-sheet",
+  "replace": ".ovendor, .salt-sheet"
  },
  {
   "name": "W3: Needs you's open card for the hours loses Change",

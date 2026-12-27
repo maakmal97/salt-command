@@ -158,7 +158,7 @@ export async function run({ ok }) {
     tab(narrow, "prices"); await until(() => narrow.d.querySelector("#pPrices .sfold"));
     const sf = narrow.d.querySelector("#pPrices .pane > details.sfold");
     ok(!!sf && sf.matches("details.amb-disclose.amb-disclose--fold") && !!sf.querySelector(":scope > summary.amb-disclose__head > h3.amb-disclose__title") && !!sf.querySelector(":scope > summary > svg.amb-disclose__mark")
-      && sf.querySelectorAll(":scope > .amb-disclose__body > ul.amb-list--ruled.amb-list--full > li > button.amb-row[data-q]").length >= 1 && !sf.closest(".amb-settings") && !narrow.d.querySelector("#pPrices .amb-more"),
+      && sf.querySelectorAll(":scope > .amb-disclose__body > ul.amb-list.amb-list--ruled.amb-list--full > li > button.amb-row[data-q]").length >= 1 && !sf.closest(".amb-settings") && !narrow.d.querySelector("#pPrices .amb-more"),
       "Prices by size is Ambient's fold, its body a ruled list of the sizes to tap, and no More stand-in stands in Shop");
 
     /* ---- 19: no text of the site's own layer is set under 12px */

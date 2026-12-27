@@ -203,8 +203,8 @@ export async function run({ ok, okOff, pageWork, KV }) {
   const wins = [];
   /* a customer's page signed in on an invented account owing three parts, 303 in all; `numbers` is what GET /pay/accounts answers, `down`
      a Worker that cannot be reached for it. `calls` is every request the page made, `copied` every string put on the clipboard. */
-  const openPage = async ({ numbers = {}, down = false, live = null, canvas = false, share = null, noBlob = false } = {}) => {
-    const pass = "fixture-pass-7b", ck = await CR.contentKey("test-secret", UN), list = [part(0), part(1), part(2)], sum = 303;
+  const openPage = async ({ numbers = {}, down = false, live = null, canvas = false, share = null, noBlob = false, more = 0 } = {}) => {
+    const pass = "fixture-pass-7b", ck = await CR.contentKey("test-secret", UN), first = part(0), list = [{ ...first, rm: first.rm + more, whole: first.whole + more, goods: first.goods + more, rate: first.rate + more }, part(1), part(2)], sum = 303 + more;
     const pay = { term: 1, hide: 3, lock: 4, window: 60, now: { rm: sum, due: list[0].due, parts: list }, overdue: { rm: 0, parts: [] }, coming: { rm: 0, parts: [] } };
     const stamped = { at: new Date(Date.now() - 3600e3).toISOString(), body: "<p>Live</p>", owed: sum, pay, buildId: BUILD };
     const body = { ok: true, wrap: await CR.wrapKey(pass, ck), session: "sess-7b", liveStatus: "current",
@@ -304,6 +304,13 @@ export async function run({ ok, okOff, pageWork, KV }) {
     ok(afterNo.join() === NUMBER && !/\s/.test(afterNo[0] || " ") && A.copied.join() === [NUMBER, "303.00", UN].join() && copyNo.getAttribute("aria-label") === "Copy the account number"
       && copyAmt.getAttribute("aria-label") === "Copy the amount" && tx(A.d.querySelector("#payBody .payref + .msg")) === "Copied.",
       "Copy puts the digits alone, the figure to 2 places and the username on the clipboard, and the sheet says Copied: " + JSON.stringify(A.copied).replace(/[0-9]{9,}/g, "#"));
+    /* a phone that refuses the clipboard: the sheet says so where it said Copied, or they leave for the bank with nothing to paste */
+    const clip = A.w.navigator.clipboard, write = clip.writeText, said = () => tx(A.d.querySelector("#payBody .payref + .msg"));
+    clip.writeText = async () => { throw new Error("refused"); };
+    if (copyRef) copyRef.click();
+    await until(() => said() !== "Copied.", 40);
+    ok(said() === "Copy failed. Press and hold the reference instead." && A.copied.length === 3, "a copy the phone refuses is said on the sheet, with what to do instead: " + said());
+    clip.writeText = write;
     ok(A.d.querySelectorAll("#paySheet a[href], #paySheet [target]").length === 0, "nothing on the sheet is a link: no anchor with an address and nothing that opens another window");
 
     /* a tap is 44px both ways: the tiles, Copy, the pill, Save and the fold's summary hold the design system's tap size */
@@ -360,6 +367,11 @@ export async function run({ ok, okOff, pageWork, KV }) {
     await until(() => A.posts().length === 2);
     ok(partRow === "40.00" && A.copied.join() === "40.00" && partQ === "Did you send 40.00?" && A.posts()[1].b.amount === 40,
       "Part of it: the amount row reads and copies the part typed, and the question and the claim ask for it: " + JSON.stringify([partRow, A.copied, partQ, A.posts()[1] && A.posts()[1].b.amount]));
+
+    /* a figure of a thousand or more is read with its comma and copied without one, so a bank's app takes it */
+    const BIG = await openPage({ numbers: BASE, more: 1000 }); BIG.open(); BIG.pick("maybank");
+    const bigRow = tx(BIG.d.querySelector("#payAmtRow .amb-plate__value")); BIG.d.querySelector("#payAmtRow").click(); await until(() => BIG.copied.length >= 1, 40);
+    ok(bigRow === "1,303.00" && BIG.copied.join() === "1303.00", "a figure over a thousand is shown with its comma and copied without it: " + JSON.stringify([bigRow, BIG.copied])); BIG.w.close();
 
     /* Show again keeps a part: the part typed is the figure on the sheet again, in the box and in the amount row */
     A.open(); A.pick("maybank");

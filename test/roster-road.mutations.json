@@ -3,7 +3,7 @@
   "name": "the list forgets a code the master quotes",
   "file": "engine/pinned.mjs",
   "find": "[\"CJ4-OKR\", \"SA5-BTR\", \"SP7-PUD\", \"CM6-HCM\"]",
-  "replace": "[\"CJ4-OKR\", \"SA5-BTR\", \"SP7-PUD\"]"
+  "replace": "[\"SA5-BTR\", \"SP7-PUD\", \"CM6-HCM\"]"
  },
  {
   "name": "a non-string is looked up",

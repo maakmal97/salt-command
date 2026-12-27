@@ -3075,6 +3075,10 @@ await (async () => {
   ok(checkText(frozen, JSON.parse(readFileSync(FROZEN_BOOK, "utf8"))) === null, "and its block is the fixture book, byte for byte");
   ok(process.env.SALT_BOOK === FROZEN_BOOK && /^[0-9a-f]{40}$/.test(readFileSync(FROZEN_BOOK.replace(/.json$/, ".sha"), "utf8").trim()), "SALT_BOOK is the fixture, and the sha it was copied at is on record beside it");
   ok(liveEnv().SALT_BOOK === undefined && liveEnv().SALT_MASTER === undefined && liveEnv({ SALT_BOOK: "x" }).SALT_BOOK === "x", "liveEnv() drops both overrides for a child that must see the live files");
+  /* a runner makes the frozen copy itself and hands it down, so a fault in test/frozen.mjs never shows above: here a process of its own makes one afresh */
+  const fresh = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `import { readFileSync } from "node:fs"; const F = await import(${JSON.stringify(new URL("./frozen.mjs", import.meta.url).href)});
+    console.log(JSON.stringify({ book: process.env.SALT_BOOK === F.FROZEN_BOOK, master: readFileSync(F.FROZEN_MASTER, "utf8") }));`], { env: liveEnv(), encoding: "utf8", maxBuffer: 1 << 28 }));
+  ok(fresh.book === true && fresh.master === frozen, "made afresh by a process with neither override, the book is the fixture and the master is this one, byte for byte: " + JSON.stringify([fresh.book, fresh.master.length, frozen.length]));
 })();
 
 /* ---- no test reads the live book (S0, the guard) ---- */
@@ -8320,7 +8324,7 @@ await (async () => {
     m = /^#([0-9a-f]{3})$/.exec(c); if (m) return m[1].split("").map((x) => parseInt(x + x, 16)).join(",");
     m = /^rgba?\((\d+),(\d+),(\d+)/.exec(c); return m ? [m[1], m[2], m[3]].join(",") : c; };
   const PARTS = ["today", "forward", "receivables", "financials", "inventory", "sourcing", "pricing", "concentration", "network", "ledger", "analysis"];
-  const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* the frozen book's day; on the real clock this would age out from 20 Jan 2027 */
+  const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* the frozen book's day, so every run draws the one set of charts */
   const pinDay = (win) => { const D = win.Date; win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FROZEN_DAY); } static now() { return FROZEN_DAY; } }; };
   const { w } = await omD(MD, { before: pinDay });
   /* the library is a recording stub; its defaults are the shape chartTheme writes into */
@@ -8330,6 +8334,9 @@ await (async () => {
       if(typeof o==='function')return;if(Array.isArray(o)){o.forEach(function(x){window.__walk(x,out,d+1);});return;}
       if(typeof o==='object')Object.keys(o).forEach(function(k){if(k==='labels'&&typeof o.generateLabels==='function'){try{window.__walk(o.generateLabels(),out,d+1);}catch(e){}}window.__walk(o[k],out,d+1);});};
     window.__ink=function(){var o=[];window.__cfgs.forEach(function(c){window.__walk(c.data,o,0);window.__walk(c.options,o,0);});return o;};`);
+  /* a step whose name is no token draws no colour at all, which a search for literals cannot see */
+  const steps = JSON.parse(w.eval("JSON.stringify(MAPC.map(function(k){return tcol(k);}))"));
+  ok(steps.length === 5 && steps.every((c) => /^(#|rgb)/.test(c)) && new Set(steps.map(norm)).size === 5, "each of the map's five steps has a colour of its own, none missing: " + JSON.stringify(steps));
   const drawAll = () => {
     const seen = [];
     for (const pr of ["salt", "oil"]) for (const p of PARTS) {
@@ -11508,6 +11515,11 @@ await (async () => {
       && readFileSync(target, "utf8") === "needle\n" && seen.length > 0 && seen.every((t) => t === "needle\n"),
     "a checkout mutation runs on a lane's copy while a shard file says a run is live here, and the checkout's file is never edited: "
     + JSON.stringify({ out: onCopy.out.trim().slice(0, 300), seen: [...new Set(seen)] }));
+
+  /* a break in the suite's own text is run as the lane holds it; read from this checkout it was never made, and every such break went unnoticed */
+  writeFileSync(join(dir, "suite.json"), JSON.stringify([{ name: "suite", file: "test/verify.mjs", find: "odd[0].verdict === " + '"unknown"', replace: 'odd[0].verdict === "read"' }]));
+  const own = await tool([V532, "--mutations", join(dir, "suite.json")]);
+  ok(own.code === 0 && /^red +suite: /m.test(own.out), "a break in the suite's own text turns its section red: " + JSON.stringify(own.out.trim().slice(0, 400)));
 
   writeFileSync(join(dir, "red.json"), JSON.stringify([{ name: "unknown", find: "c.verdict='unknown'", replace: "c.verdict='unread'" }]));
   writeFileSync(join(dir, "quiet.json"), JSON.stringify([{ name: "stamp", find: "const LAST_UPDATED='", replace: "const LAST_UPDATED_PROBE=1;const LAST_UPDATED='" }]));
@@ -39304,8 +39316,8 @@ await (async () => {
   const wide = [1080, 1280].map(shape), narrow = [1079, 390, 320].map(shape);
   /* the device comes last in the reading order (26 Dec 2026), the glance, the statement, Help, This device, and the grid still puts Messages and the statement in the first column and This device in the second */
   /* the glance's Messages row is Account's one way to the thread, so the thread row of its own (#aThread) is gone from the grid */
-  ok(wide.every((s) => s.display === "grid" && s.tracks === 2 && s.kids === "div#aGlance div.acct__main section#aHelp section#thisDevice" && /^\S+ \/ \S+\/0 1\/0 \S+\/0 2\/0$/.test(s.placed)),
-    "from 1080px Account is a grid of two columns, the glance across both, Messages and the statement placed in the first and This device placed by the grid into the second, beside them: " + JSON.stringify(wide));
+  ok(wide.every((s) => s.display === "grid" && s.tracks === 2 && s.kids === "div#aGlance div.acct__main section#aHelp section#thisDevice" && /^\S+ \/ \S+\/0 1\/0 2\/0 2\/0$/.test(s.placed)),
+    "from 1080px Account is a grid of two columns, the glance across both, the statement placed in the first and Help and This device placed by the grid into the second, beside it: " + JSON.stringify(wide));
   ok(narrow.every((s) => s.display === "grid" && s.tracks === 1 && s.kids === "div#aGlance div.acct__main section#aHelp section#thisDevice"),
     "below 1080px it is one column in reading order, the glance, the statement, Help, then This device: " + JSON.stringify(narrow));
 })();
@@ -48587,7 +48599,7 @@ await (async () => {
     ok(!!figs && /^Cost\s?56(\.00)?$/.test(figs.firstElementChild.textContent.replace(/\s+/g, " ").trim()), "and the figure row's Cost reads 56 from the draft's own cost");
     const det = cards[1].querySelector(".apdet");
     ok(!!det && !!cellOf(det, "Cost"), "the Details panel lists the row's cost under its own word, Cost");
-    ok(!!det && /Cost\s?56(\.00)?/.test(det.textContent.replace(/\s+/g, " ")) && /Cost\s?56(\.00)?/.test(cards[1].textContent), "and the figure, 56, beside it");
+    ok(!!det && /Cost\s?56\.00/.test(det.textContent.replace(/\s+/g, " ")), "and the figure, 56.00, beside it, to two places as money is");
     const o0 = { u: "abcd-efgh", product: "salt", qty: 1, total: 100 };
     extraReviewOrders.push({ ...o0, id: "20260929120000-ca01", status: "acknowledged" }, { ...o0, id: "20260929120000-ca02", status: "acknowledged", paid: 20 },
       { ...o0, id: "20260929120000-ca03", status: "ready", closed: { qty: 1 } }, { ...o0, id: "20260929120000-ca04", status: "acknowledged", claimed: 30 },

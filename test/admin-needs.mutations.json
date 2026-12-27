@@ -721,10 +721,10 @@
   "replace": "title.appendChild(tp); c.appendChild(title); c.appendChild(el('p','amb-task__text',o.why||'why'));"
  },
  {
-  "name": "a resting card carries every way of its row",
+  "name": "a resting row carries every way it has",
   "file": "stmt/owner.js",
-  "find": "var grown=c.classList.contains('need--grow');\n      if(go.children.length&&!grown) return;\n      var filled",
-  "replace": "var grown=c.classList.contains('need--grow');\n      var filled"
+  "find": "if(o.sev==='watch'||tr.firstChild) return;",
+  "replace": "if(o.sev==='watch') return;"
  },
  {
   "name": "Withdraw sends without asking",
@@ -763,10 +763,10 @@
   "replace": "if(none){ b.disabled=true; } else"
  },
  {
-  "name": "a Watch card carries a control",
+  "name": "a Watch row carries a control",
   "file": "stmt/owner.js",
-  "find": "      if(o.sev==='watch') return;   /* Ambient 0.7.5:",
-  "replace": "      if(false) return;   /* Ambient 0.7.5:"
+  "find": "if(o.sev==='watch'||tr.firstChild) return;",
+  "replace": "if(tr.firstChild) return;"
  },
  {
   "name": "Record opens the money block that is no longer there",

@@ -324,6 +324,11 @@ export async function run({ ok }) {
         "the shell is used for npx and npm on Windows alone, never for git, gh or node");
       const said = F.realIo({}).sh("node", ["-e", "process.stdout.write(JSON.stringify(process.argv.slice(1)))", "The flip: the roster export's watermark", "--", "x"]);
       ok(said.code === 0 && said.out === JSON.stringify(["The flip: the roster export's watermark", "--", "x"]), "an argument with spaces and an apostrophe reaches the program whole, as the commit message must: " + said.out.slice(0, 160));
+      /* the same call made as on Windows, where a shell would split the words: the flip's own runner takes none for node */
+      const plat = Object.getOwnPropertyDescriptor(process, "platform"); let win;
+      Object.defineProperty(process, "platform", { ...plat, value: "win32" });
+      try { win = F.realIo({}).sh(process.execPath, ["-e", "process.stdout.write(JSON.stringify(process.argv.slice(1)))", "two words"]); } finally { Object.defineProperty(process, "platform", plat); }
+      ok(win.code === 0 && win.out === JSON.stringify(["two words"]), "and on Windows the flip's own runner still hands it over whole, with no shell between: " + JSON.stringify(win).slice(0, 160));
     }
   }
 }

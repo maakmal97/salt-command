@@ -135,7 +135,7 @@
   "name": "a row's refund Insight runs past twenty words (one sentence)",
   "file": "stmt/owner.js",
   "find": "rm(r.refund)+' refund here is their credit, spent at your next Accept or repaid by hand on the Desk.'",
-  "replace": "rm(r.refund)+' refund here is their credit, spent at your next Accept, or else paid back by hand on the Desk.'"
+  "replace": "rm(r.refund)+' refund here is their credit, spent at your next Accept, or else it is paid back by hand on the Desk.'"
  },
  {
   "name": "an order's refund Insight is two sentences again",

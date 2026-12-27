@@ -11,7 +11,7 @@
  {"name":"P5: an associates' report that did not read is not named","file":"tools/stmt-publish.mjs","find":"} catch (e) { unread.push(\"the associates' report\"); console.log(","replace":"} catch (e) { console.log("},
  {"name":"P5: associate cards that did not read are not named","file":"tools/stmt-publish.mjs","find":"} catch (e) { unread.push(\"the associate cards\"); console.log(","replace":"} catch (e) { console.log("},
  {"name":"P5: customer cards that did not read are not named","file":"tools/stmt-publish.mjs","find":"} catch (e) { unread.push(\"the customer cards\"); console.log(","replace":"} catch (e) { console.log("},
- {"name":"P6: the guest board is not read back","file":"tools/stmt-publish.mjs","find":"besides: plan.puts.filter((record) => !String(record.key || \"\").startsWith(\"u:\")) });","replace":"besides: plan.puts.filter((record) => !String(record.key || \"\").startsWith(\"u:\") && record.key !== \"guestboard\") });"},
+ {"name":"P6: the issue key is not read back","file":"tools/stmt-publish.mjs","find":"besides: plan.puts.filter((record) => !String(record.key || \"\").startsWith(\"u:\")) });","replace":"besides: plan.puts.filter((record) => !String(record.key || \"\").startsWith(\"u:\") && record.key !== \"issue\") });"},
  {"name":"P7: no card for one with an open loan the report names not","file":"tools/stmt-publish.mjs","find":"      for (const code of loanCardParties(rb.w)) {","replace":"      for (const code of []) {"},
  {"name":"P7: loans that did not read are not named","file":"tools/stmt-publish.mjs","find":"} catch (e) { unread.push(\"the loan cards\"); console.log(","replace":"} catch (e) { console.log("}
 ]
