@@ -73,12 +73,12 @@ export async function spendChallenge(env, ch) {
   return mine ? c.rec : null;
 }
 /** The same in two steps, for an open that reads the account beside the question: { rec, spend(later) }, or null. NOTHING IS OPENED UNTIL spend ANSWERS TRUE.
- *  An open leaves KV's copy to lapse in its five minutes: it decides nothing, and an open by passkey has six writes already, all that go at once. */
+ *  On this road KV's copy is all that says it was spent, so an open drops it as well, a seventh write that waits its turn. */
 export async function readChallenge(env, ch) {
   if (typeof ch !== "string" || !PKT_RE.test(ch)) return null;
   const k = await chKey(ch), rec = await env.STMT.get(k, "json");
   if (rec) changedOver(env, rec, CH_TTL * 1000);
-  return rec && { rec, drop: () => env.STMT.delete(k), spend: (later, copies) => spendOnce(env, k, later, copies) };
+  return rec && { rec, drop: () => env.STMT.delete(k), spend: (later, copies = [() => env.STMT.delete(k)]) => spendOnce(env, k, later, copies) };
 }
 
 /** The client data, read and held to this ceremony: its type, the challenge minted for it, and this address. */

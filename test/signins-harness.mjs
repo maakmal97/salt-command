@@ -8,8 +8,9 @@ import { SignIns } from "../stmt/signins.js";
 
 const ofStore = new WeakMap();
 /** A namespace of its own; given a store, `kv`, the one that goes with it, whichever env carries the two */
-export function signIns(kv) {
-  if (kv) { if (!ofStore.has(kv)) ofStore.set(kv, signIns()); return ofStore.get(kv); }
+export function signIns(kv, fresh = false) {
+  if (kv && !fresh) { if (!ofStore.has(kv)) ofStore.set(kv, signIns(kv, true)); return ofStore.get(kv); }
+  const kvOf = kv;
   const made = new Map(), asked = [];
   const at = (name) => { if (!made.has(name)) { const state = objectState(); made.set(name, { state, object: new SignIns(state) }); } return made.get(name); };
   return {
@@ -19,8 +20,8 @@ export function signIns(kv) {
     restart() { for (const m of made.values()) m.object = new SignIns(m.state); },
     /** every row of a table across the objects, for a test to read */
     rows: (table) => [...made.values()].flatMap((m) => m.state.db.prepare("SELECT * FROM " + table).all()),
-    /** the wrong tries counted against a key now */
-    tries(id) { const r = this.rows("tries").find((x) => x.id === id && x.until > Date.now()); return r ? r.n : 0; },
+    /** the wrong tries counted against a key now: on this road, KV's own count */
+    tries(id) { const box = kvOf && (kvOf.m || kvOf.values || kvOf.now); return parseInt((box && box.get(id)) || "0", 10) || 0; },
     /** a count put there by hand, on whichever object the key's address names */
     async set(who, id, n) { const { beginTry } = await import("../stmt/once.js"); for (let i = 0; i < n; i++) { const t = await beginTry({ SIGNINS: this }, who, [[id, 1e6]]); await t.settle({ miss: [id] }); } }
   };

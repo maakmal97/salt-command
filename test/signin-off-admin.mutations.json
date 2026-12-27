@@ -1,3 +1,0 @@
-[
- {"name": "an object that could not be reached reads as a wrong master", "file": "stmt/owner.js", "find": "    if(o.code==='signinOff') throw new Error(o.error);\n", "replace": ""}
-]

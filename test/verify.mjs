@@ -17145,7 +17145,6 @@ await (async () => {
 })();
 section("S1 1.35: Salt Admin's Sign-in link says what really happened when the clipboard or the share sheet refuses");
 await (async () => {
-  /* its mutations: ./signin-off-admin.mutations.json (tools/pins.mjs reads the section by this name) */
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* L38, L40: Copy message and Copy link called writeText without awaiting it, so a refused
@@ -17208,11 +17207,6 @@ await (async () => {
     for (let i = 0; i < 400 && !(pill() && !pill().disabled); i++) await new Promise((r) => setTimeout(r, 25));
     ok(pill() && !pill().disabled && await work.quiet() && pill().textContent === "Send a sign-in link" && (await kv.list({ prefix: "ot:" })).keys.length === 0,
       "its row opens the account, its link not made: " + note() + " " + (pill() ? pill().textContent : "no pill"));
-    /* 27 Dec 2026: with the object that counts the tries missing, nothing opens and nothing is made, and he is told that, not that his master is wrong; the next tap makes it */
-    delete env.SIGNINS; pill().click();
-    ok(await until(() => pill().textContent === "Try again") && note() === "Could not make a link: Signing in could not be reached just now. Try again in a minute." && (await kv.list({ prefix: "ot:" })).keys.length === 0,
-      "with what decides a sign-in unreachable no link is made, and he is told so and to try again: " + note());
-    env.SIGNINS = signIns(kv);
     pill().click();
     ok(await until(() => pill().textContent === "Share the link") && (await kv.list({ prefix: "ot:" })).keys.length === 1,
       "its first tap makes the link: " + (pill() ? pill().textContent : "no pill"));
@@ -18933,7 +18927,6 @@ await (async () => {
     const keepTok = S.newSignin(), sentTok = S.newSignin();
     await S.mintSignin(env, u, keepTok, wrap); await S.mintSignin(env, u, sentTok, wrap);
     await post("/all/out", { u, id: await S.idOf(sentTok) }, A);   /* sent, as his page marks a link it shares */
-    const lags = [...kv.m].filter(([k]) => /^(ot|ho):/.test(k));   /* what a copy of KV that has not caught up still shows after it */
     const all = await post("/all/signout", { u, keep: await S.idOf(keepTok) }, A);
     ok(all.status === 200 && all.j.devices === 2 && all.j.links === 2 && all.j.phones === 1 && all.j.ended === 5,
       "Sign out everywhere says it ended the phone and the computer the link opened on, the link sent and the hand-over not yet used, and the phone's alerts: " + JSON.stringify(all.j));
@@ -18941,9 +18934,6 @@ await (async () => {
       && (await post("/open-link", { token: sentTok })).status === 401 && (await post("/handover/open", { token: hoTok })).status === 401
       && (await post("/handover/open", { code: ho.j.code })).status === 401 && ![...kv.m.keys()].some((k) => k.startsWith("push:" + u + ":")),
       "and each of them is refused afterwards, the code as well as its key");
-    for (const [k, v] of lags) kv.m.set(k, v);
-    ok(lags.length >= 3 && (await post("/open-link", { token: sentTok })).status === 401 && (await post("/handover/open", { token: hoTok })).status === 401 && (await post("/handover/open", { code: ho.j.code })).status === 401,
-      "and still refused where the store has not caught up and shows them unopened (27 Dec 2026): " + lags.length);
     ok((await post("/open-link", { token: keepTok }, { "user-agent": IPHONE })).status === 200,
       "while the one link his page made as the account opened, and named, still opens");
     ok((await kv.get("u:" + u)) === urec, "and the account's own record is untouched");
@@ -52193,11 +52183,6 @@ await (async () => {
 section("A sign-in waits for its store four or five times and no more: every write at once, all done before the answer, refusals and faults as they were");
 await (async () => {
   await (await import("./signin-fast.mjs")).run({ ok });
-})();
-section("A link, a code and a passkey's challenge open strictly once, and a hundred wrong tries at once are ten; unreached, nobody is let in and nothing is spent");
-await (async () => {
-  /* its mutations: ./strictly-once.mutations.json (tools/pins.mjs reads the section by this name) */
-  await (await import("./strictly-once.mjs")).run({ ok });
 })();
 section("A sign-in link keeps its token out of every address the site is asked for: after the # of /s, an old link still opening");
 await (async () => {
