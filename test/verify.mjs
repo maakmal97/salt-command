@@ -23553,8 +23553,9 @@ await (async () => {
     point-moved, a collection point changed, the twenty-second, its one body the thirty-second; placed,
     an order he placed for them, the twenty-third, its one body the thirty-third; remind, the reminder
     to a late regular, the twenty-fourth, its one body the thirty-fourth; changed and discount, a change
-    of his to the order, the twenty-fifth and twenty-sixth, one body each, the thirty-fifth and thirty-sixth */
-  ok(!own.length && kinds.length === 26 && seen.length === 36 && seen.every(([, s, w]) => s && JSON.stringify(s) === JSON.stringify(w))
+    of his to the order, the twenty-fifth and twenty-sixth, one body each, the thirty-fifth and thirty-sixth;
+    test, the banner this phone asked for by Send a test, the twenty-seventh, its one body the thirty-seventh */
+  ok(!own.length && kinds.length === 27 && seen.length === 37 && seen.every(([, s, w]) => s && JSON.stringify(s) === JSON.stringify(w))
     && bare && bare[0] === WD.EN["news.order"] && bare[1] === WD.EN["news.update"],
     "the banner writes no words of its own and shows each kind's title and each case's body, and the fixed words, from the table: "
     + JSON.stringify({ own, seen: seen.filter(([, s, w]) => JSON.stringify(s) !== JSON.stringify(w)) }));
