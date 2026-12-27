@@ -1,0 +1,11 @@
+[
+ {"name": "a tap on the Counter's code copies nothing", "file": "stmt/page.js", "find": "inp.setAttribute('data-amb-copy',c); } else", "replace": "} else"},
+ {"name": "the Counter's code is copied with its space", "file": "stmt/page.js", "find": "inp.setAttribute('data-amb-copy',c); } else", "replace": "inp.setAttribute('data-amb-copy',inp.value); } else"},
+ {"name": "a code that is gone can still be copied", "file": "stmt/page.js", "find": "} else inp.removeAttribute('data-amb-copy');", "replace": "}"},
+ {"name": "the word says Value, not Code", "file": "stmt/page.js", "find": "if(c){ inp.setAttribute('data-amb-label',tw('code.name')); ", "replace": "if(c){ "},
+ {"name": "Copy the code copies the space too", "file": "stmt/page.js", "find": "done=navigator.clipboard.writeText(devHo);", "replace": "done=navigator.clipboard.writeText(devCode.value);"},
+ {"name": "a tap on Salt Admin's code copies nothing", "file": "stmt/owner.js", "find": "if(j.code) [inp,cp].forEach(", "replace": "if(j.code) [cp].forEach("},
+ {"name": "Salt Admin's Copy the code copies nothing", "file": "stmt/owner.js", "find": "if(j.code) [inp,cp].forEach(", "replace": "if(j.code) [inp].forEach("},
+ {"name": "Salt Admin copies the code with its hyphen", "file": "stmt/owner.js", "find": "x.setAttribute('data-amb-copy',String(j.code).replace('-','')); ", "replace": "x.setAttribute('data-amb-copy',String(j.code)); "},
+ {"name": "the hint does not say to tap", "file": "stmt/words.js", "find": "\"code.once\": \"Tap the code to copy it. It works once,", "replace": "\"code.once\": \"It works once,"}
+]

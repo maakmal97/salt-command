@@ -312,7 +312,7 @@
  "S3 3.2: every remember and every open leaves a pointer under the username, listable by prefix, and Log out takes its own": 230,
  "S3 3.6: Keep me signed in runs thirty days from the last open, not from the tick": 10,
  "S3 3.9: the hand-over: a key and an eight-symbol code minted on a session, filed under a keyed hash with the wrap sealed, one use in fifteen minutes, braked per address and site-wide": 320,
- "S3 3.13: Salt Admin shows a customer at the counter a QR and the eight symbols, minted as the sheet opens and never copied or shared": 1350,
+ "S3 3.13: Salt Admin shows a customer at the counter a QR and the eight symbols, minted as the sheet opens, copied only by a tap and never shared": 1350,
  "The door says Log in, remembers a device without keeping a password, and Log out ends it": 860,
  "The site can be kept as an app, and notifications are asked from a tap, never on the way in (S4)": 1210,
  "An order reaches the ledger in stages, and money and goods move apart": 100,

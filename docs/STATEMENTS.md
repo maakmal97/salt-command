@@ -600,11 +600,17 @@ remembered one, answering each device's name, `at`, `last`, `kept` and `here`, n
 says Sign in again on the card and leaves the reopen to the next tap, and drawn again once
 the phone is kept; **Sign out other devices** on a second tap (`POST /devices/signout {token, endpoint}`, sparing this
 one, its sessions and its alerts); and **Sign in another device**, a Sheet that mints the hand-over as it opens, Copy
-the code a tap of its own, and a QR of `<site>/app#code` for the other device's camera, which opens on the code screen in a browser's own words on any device; closing the Sheet reads the list again. **The QR never carries the key**: a
+the code a tap of its own (a tap on the code copies it too, below), and a QR of `<site>/app#code` for the other device's camera, which opens on the code screen in a browser's own words on any device; closing the Sheet reads the list again. **The QR never carries the key**: a
 key in an address signs a browser tab in only when his counter minted it (S3), so an address one customer sends
 another never signs the other in; the other device opens Salt Counter from the QR and the code is typed there. **The account works in a browser or the saved app**: installation is optional. A signed-in browser opens the
 account normally; Account > This device keeps the optional install steps and, on an iPhone, a hand-over code for a separately
 stored Home Screen app. A browser can continue using the account without installing.
+
+**A one-time code is copied by a tap on it** (27 Dec 2026, his "the one time code tap to copy"). The three fields that show one, Sign in another
+device (`#devCode`), the Home Screen guide (`#keepCode`) and Salt Admin's Show a code (`#hoC`), carry Ambient's own copy part (`data-amb-copy`): a
+tap puts the eight symbols alone on the clipboard, no space and no other word, and says Code copied. With no code drawn the field carries nothing to
+copy (`codeShow`). Copy the code beside each is the same copy for a keyboard, but for the Home Screen guide's, which copies the key the saved app
+takes and leaves it in the address, as before; the saved app's Paste takes either.
 
 ### A yes or no is a Sheet (Phase 7d part 1, 11 Oct 2026, his decision 4)
 
@@ -3610,7 +3616,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `claim.slip` | Same card, once the slip is drawn | The thumbnail of the slip, which a tap enlarges in place and the next shrinks. |
 | `claim.view-slip` | Same card, while its slip is being opened or could not be | Opens the sealed slip again with the slip key the page holds, on this device only. |
 | `code.close` | Code sheet | Closes the sheet. |
-| `code.value` | Code sheet | The eight-symbol code, read only. |
+| `code.copy` | Code sheet | Copies the eight symbols alone and says so. |
+| `code.value` | Code sheet | The eight-symbol code, read only; a tap on it copies its eight symbols alone and says so. |
 | `alerts.off` | Shop, This device, Notifications, once on | Tells the site to stop ringing this phone (`POST /all/push/subscribe`'s counterpart, `/all/push/unsubscribe`) and drops the phone's own subscription. |
 | `alerts.on` | Shop, This device, Notifications | Asks the browser for notifications, registers Salt Admin's own worker (`/all/sw.js`, scope `/all`) and files the subscription at `opush:` through `/all/push/subscribe`. |
 | `approve.to-payment` | Desk row card of a customer's claim (key: the draft id) | Opens that claim's payment card on Orders > Payments; sends nothing. The row's own Approve stays shut. |
