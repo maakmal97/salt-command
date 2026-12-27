@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1743",
+  "app": "v4.2.0",
+  "d": "27 Dec 2026",
+  "t": "SIGNING IN IS FASTER, AND A TAP COPIES A CODE",
+  "n": [
+   "<b>FASTER SIGN-IN.</b> Every way in to Salt Counter (a password, a kept device, Face ID or a fingerprint, a link and a code) now saves everything it has to save at the same time, not one after another. It waits on its store four or five times, where it waited up to fifteen.",
+   "Nobody is signed out, and a link or code already sent works as before.",
+   "<b>TAP TO COPY.</b> A one-time code is copied by a tap on it, and the screen says Code copied: on Salt Counter under Sign in another device and in the Home Screen guide, and on Salt Admin's Show a code, which also has a Copy the code button."
+  ]
+ },
+ {
   "v": "v1742",
   "app": "v4.1.1",
   "d": "27 Dec 2026",
