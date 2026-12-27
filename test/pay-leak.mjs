@@ -13,11 +13,11 @@ import { readFileSync, existsSync } from "node:fs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIG = (...p) => p.join("");
-/* the names a customer must never meet: Salt QR's two names, a Worker address, the binding, the old link and its words, and the Worker's own name, read from
+/* the names a customer must never meet: Salt QR's names (Money QR since 27 Dec 2026), a Worker address, the binding, the old link and its words, and the Worker's own name, read from
    the binding's config here so this file holds no copy of it */
 const cfg = readFileSync(join(REPO, "wrangler.stmt.jsonc"), "utf8");
 const live = (/"binding"\s*:\s*"QRCMD"\s*,\s*"service"\s*:\s*"([^"]+)"/.exec(cfg) || [])[1] || "";
-const NAMES = new RegExp(["QR Command", "Salt QR", "workers[.]dev", "payment page", "qr-command", "QRCMD", "payHref", "PAY_SITE"].concat(live ? [live] : []).join("|"), "i");
+const NAMES = new RegExp(["QR Command", "Salt QR", "Money QR", "workers[.]dev", "payment page", "qr-command", "QRCMD", "payHref", "PAY_SITE"].concat(live ? [live] : []).join("|"), "i");
 
 export async function run({ ok, KV }) {
   const P = await import("../stmt/page.js");

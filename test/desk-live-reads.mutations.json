@@ -56,8 +56,8 @@
  {
   "name": "L4 the cache keeps its old name",
   "file": "public/sw.js",
-  "find": "const CACHE = \"salt-shell-v15\";",
-  "replace": "const CACHE = \"salt-shell-v14\";"
+  "find": "const CACHE = \"salt-shell-v16\";",
+  "replace": "const CACHE = \"salt-shell-v15\";"
  },
  {
   "name": "L4 an older cache is left standing",

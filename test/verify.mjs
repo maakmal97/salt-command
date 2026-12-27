@@ -1158,16 +1158,16 @@ await (async () => {
     ok(browserIcon[24] === 8 && browserIcon[25] === 6, "the tab icon is 8-bit truecolour with an alpha channel (colour type 6)");
     ok([[0, 0], [127, 0], [0, 127], [127, 127]].every(([x, y]) => tabPx(x, y)[3] === 0),
       "the tab icon has a clear ground: every corner is fully transparent, the tile cut round inside them");
-    /* the cube in white on Dusk's mesh, the tile's corners round and clear */
+    /* the cube in white on Flare's mesh, the tile's corners round and clear */
     ok(tabAll.some((q) => q[3] === 255) && tabAll.some((q) => q[3] > 0 && q[3] < 255) && tabAll.filter((q) => q[3] === 255 && q[0] >= 235 && q[1] >= 235 && q[2] >= 235).length > 1000,
       "and inside them the tile is solid, soft only at its rounded corners, with the white cube drawn across it");
     /* the tab icon is the gold cube the rail and the home-screen plates draw: every covered pixel is gold
        (red over green over blue, warm), and the shell cache is past v9, since sw.js serves the icons cache first */
-    /* the ground is Dusk's violet (blue over red over green where the mark is not), and the shell cache moved past v11 with it */
+    /* the ground is Flare's, the three Salt apps' one colour (red over green and over blue where the mark is not), and the shell cache moved past v15 with it */
     const tabGround = tabAll.filter((q) => q[3] === 255 && !(q[0] >= 235 && q[1] >= 235 && q[2] >= 235));
-    ok(tabGround.length > 1000 && tabGround.filter((q) => q[2] > q[0] && q[0] > q[1]).length > tabGround.length * 0.7
-      && +((/const CACHE = "salt-shell-v(\d+)";/.exec(readFileSync(join(REPO, "public", "sw.js"), "utf8")) || [])[1] || 0) >= 12,
-      "the tab icon is the cube on Dusk's mesh, its ground violet, and the shell cache moved with it (v1612)");
+    ok(tabGround.length > 1000 && tabGround.filter((q) => q[0] > q[1] && q[0] > q[2]).length > tabGround.length * 0.9
+      && +((/const CACHE = "salt-shell-v(\d+)";/.exec(readFileSync(join(REPO, "public", "sw.js"), "utf8")) || [])[1] || 0) >= 16,
+      "the tab icon is the cube on Flare's mesh, its ground red and warm, and the shell cache moved with it");
     /* SALT DESK: the desk installs as Salt Desk, the head's name for an iPhone and the manifest's
        name and short_name, while its tab keeps Salt Command, the anchor the head block is put after. The manifest is served
        cache first and sits outside the build id, so the shell cache moved with it, or no installed desk would read it */
@@ -17844,16 +17844,16 @@ await (async () => {
     const kr = await site("/icon-key.png"), cr = await site("/icon.png");
     ok(kr.status === 200 && /image[/]png/.test(kr.headers.get("content-type")), "Salt Admin's icon is served as a PNG, with no Access needed, as a home screen fetches it");
     const K = png(Buffer.from(await kr.arrayBuffer())), P = png(Buffer.from(await cr.arrayBuffer()));
-    /* each mark is white on a disc of Ambient's glass, the Counter's over Flare's mesh and
-       his over Slate's. A point is white when every channel is 235 or more */
+    /* each mark is white on a disc of Ambient's glass, both over Flare's mesh,
+       since the three Salt apps are one group. A point is white when every channel is 235 or more */
     const S = K.w, mid = (S - 1) / 2, rgb = (s) => s.split(",").map(Number), white = (s) => rgb(s).every((v) => v >= 235);
     const stem = [Math.round(mid), Math.round(mid + S * 0.09)], ring = [Math.round(mid + S * 0.197), Math.round(mid)], corner = [8, 8];
     ok(K.w === 512 && K.h === 512 && K.depth === 8 && K.kind === 2 && K.flat && P.w === 512 && P.kind === 2 && P.flat, "a 512px truecolour tile, as the Counter's is");
     ok(white(K.at(...stem)) && !white(P.at(...stem)),
       "with a keyhole's stem below the centre where the Counter's has only its dot: " + JSON.stringify([K.at(...stem), P.at(...stem)]));
     const [keyR, keyG, keyB] = rgb(K.at(...corner)), [ctrR, ctrG, ctrB] = rgb(P.at(...corner));
-    ok(white(K.at(...ring)) && white(P.at(...ring)) && Math.max(keyR, keyG, keyB) - Math.min(keyR, keyG, keyB) < 40 && ctrR > ctrG + 40 && ctrR > ctrB + 40,
-      "both carry the white ring, his on Slate's grey and the Counter's on Flare's warm mesh: " + JSON.stringify([K.at(...ring), P.at(...ring), K.at(...corner), P.at(...corner)]));
+    ok(white(K.at(...ring)) && white(P.at(...ring)) && keyR > keyG + 40 && keyR > keyB + 40 && ctrR > ctrG + 40 && ctrR > ctrB + 40,
+      "both carry the white ring on Flare's warm mesh, the one colour of the Salt apps: " + JSON.stringify([K.at(...ring), P.at(...ring), K.at(...corner), P.at(...corner)]));
     const mf = await (await site("/all/manifest.webmanifest", acc)).json();
     ok(mf.name === "Salt Admin" && mf.icons.length === 1 && mf.icons[0].src === "/icon-key.png", "his manifest names it: " + JSON.stringify(mf.icons));
     /* Salt Admin is whole under the icon, which an iPhone shows up to twelve characters */
@@ -40482,7 +40482,7 @@ await (async () => {
       + JSON.stringify({ qIn, part, over }));
     const text = live + " " + t(sh());
     /* products as whole words, over the sheet spaced at every tag */
-    ok(!/QR Command|Salt QR|payment page/i.test(text) && !/\b(salt|oil)\b/i.test(live + " " + sh().innerHTML.replace(/<[^>]*>/g, " ")),
+    ok(!/QR Command|(Salt|Money) QR|payment page/i.test(text) && !/\b(salt|oil)\b/i.test(live + " " + sh().innerHTML.replace(/<[^>]*>/g, " ")),
       "the sheet names no other site and no product word: " + text.slice(0, 120));
     d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     const closed = sh().hidden;

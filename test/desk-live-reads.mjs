@@ -64,9 +64,9 @@ export async function run({ ok }) {
   for (const f of files) if (await keeps(f)) { if (LIVE.includes(f)) stuck.push(f); } else if (!LIVE.includes(f)) lost.push(f);
   ok(files.length > 8 && files.includes("/assets/chart.umd.js") && lost.length === 0 && stuck.length === 0, "L3 every file the Desk ships is kept for a phone with no signal but the four that must be live: " + J([lost, stuck]));
   /* ---- L4 ---- */
-  const old = new Map([["salt-shell-v14", new Map([["/hush", { n: "stale" }], ["/", { n: "old" }]])]]), S = desksw(old);
+  const old = new Map([["salt-shell-v15", new Map([["/hush", { n: "stale" }], ["/", { n: "old" }]])]]), S = desksw(old);
   await S.fire("install"); await S.fire("activate");
-  ok(old.size === 1 && !old.has("salt-shell-v14") && !(await S.ask("/hush")) && [...old.values()][0].has("/"), "L4 taking over, it drops the cache that holds the stale answers and keeps its own shell: " + J([...old.keys()]));
+  ok(old.size === 1 && !old.has("salt-shell-v15") && !(await S.ask("/hush")) && [...old.values()][0].has("/"), "L4 taking over, it drops the cache that holds the stale answers and keeps its own shell: " + J([...old.keys()]));
   /* ---- L5 ---- */
   const { openMaster } = await import("../tools/payload.mjs");
   const turn = async (read) => {

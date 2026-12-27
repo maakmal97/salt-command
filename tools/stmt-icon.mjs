@@ -1,9 +1,9 @@
 /* tools/stmt-icon.mjs: THE STATEMENTS SITE'S OWN ICONS AS BYTES (drawn on Ambient).
  *
  * WHAT THEY ARE. Salt Counter's icon is its ring and dot on a disc of
- * Ambient's glass over Flare's mesh, and Salt Admin's is the ring with a keyhole over Slate's.
- * Neither names the business (CLAUDE.md, no brand on the customer's page). tools/app-icons.mjs draws them, by hand, in a
- * real browser, into design/icons/; this file only carries those bytes into the Worker.
+ * Ambient's glass over Flare's mesh, and Salt Admin's is the ring with a keyhole over the same, one colour for the Salt apps.
+ * Neither names the business (CLAUDE.md, no brand on the customer's page). tools/app-icons.mjs asks Ambient for them, by hand,
+ * into design/icons/; this file only carries those bytes into the Worker.
  *
  * WHY A MODULE AND NOT A FILE. The site serves no assets: `stmt/` is code only, and a Worker has no filesystem. The icons
  * therefore live as base64 inside a module, `stmt/icons.js`, and this writes it.
@@ -29,7 +29,7 @@ export function moduleText() {
     + "   puts on a home screen may name the business. */\n"
     + "export const ICON_PNG_B64 = \"" + iconPng().toString("base64") + "\";\n"
     + "export const ICON_SIZE = " + SIZE + ";\n"
-    + "/* Salt Admin's own (S9 9.7): the ring with a keyhole, over Slate */\n"
+    + "/* Salt Admin's own (S9 9.7): the ring with a keyhole, over Flare as the Counter's is */\n"
     + "export const ADMIN_ICON_PNG_B64 = \"" + iconPng(true).toString("base64") + "\";\n"
     + "/* the browser tab's two: " + TAB_SIZE + " px RGBA, the mark larger on its mood, the corners round and clear */\n"
     + "export const TAB_ICON_SIZE = " + TAB_SIZE + ";\n"
