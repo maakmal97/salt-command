@@ -441,9 +441,6 @@ export async function makeStatements(outDir, issue, opts) {
        Both now call the same function. */
     const css = statementCss();
     const bodyOf = h => { const m = h.match(/<body>([\s\S]*?)<\/body>/); return m ? m[1] : ''; };
-    /* the word for an account is reviewFlag, stated once above and read here, on the
-       master account's Review, and by the publish */
-    const flag = reviewFlag;
     const rowsIdx = sheets.map(x => {
       return '<tr><td class="l"><a href="#s-' + esc(x.who) + '">' + esc(x.who) + '</a></td>'
         + (archive ? '' : '<td class="l pw">' + esc(x.user) + '</td>')
@@ -495,7 +492,7 @@ export async function makeStatements(outDir, issue, opts) {
       + '<td>' + m2(sumT('total')) + '</td>' + (archive ? '' : '<td>' + m2(sumT('delivery')) + '</td>') + '<td>' + m2(sumT('paid')) + '</td>'
       + '<td class="r"><b class="owe">' + m2(sumT('owed')) + '</b></td>'
       + '<td class="r"><b class="gd">' + n2(sumT('toGet')) + ' unit</b></td>'
-      + '<td class="r"><b class="pd">' + m2(sumT('pend')) + '</b></td></tr></tfoot></table></div></div>'
+      + '<td class="r"><b>' + m2(sumT('pend')) + '</b></td></tr></tfoot></table></div></div>'
       + sheets.map(x => '<p class="slab" id="s-' + esc(x.who) + '">' + esc(x.who) + '</p><hr class="cut">'
         + '<div class="sheet">' + bodyOf(x.html) + '</div>').join('')
       + '</body></html>';

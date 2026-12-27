@@ -7220,9 +7220,9 @@ await (async () => {
   ok(txt4.indexOf("450.00 paid, see Refunds") >= 0, "and the struck row points at it");
   ok(strip4(other4).indexOf("Owed to you") < 0, "a customer owed no refund has no Owed to you line");
   const at4 = rev4.indexOf("#s-" + who4 + "\"");
-  const cls4 = at4 < 0 ? null : (rev4.slice(Math.max(0, at4 - 80), at4).match(/class="f-([a-z]+)"/) || [])[1];
-  ok(cls4 === "refund" || cls4 === "owes" || cls4 === "goods", `the review sheet flags the account rather than calling it clear (${cls4})`);
-  ok(rev4.indexOf("450.00 to them") >= 0 || cls4 === "owes", "and its index shows the money owed to them");
+  const cls4 = at4 < 0 ? null : (rev4.slice(at4, rev4.indexOf("</tr>", at4)).match(/<b class="(owe|gd|rf)">/) || [])[1];
+  ok(cls4 === "rf" || cls4 === "owe" || cls4 === "gd", `the review sheet flags the account rather than calling it clear (${cls4})`);
+  ok(rev4.indexOf("450.00 to them") >= 0 || cls4 === "owe", "and its index shows the money owed to them");
 })();
 
 
@@ -38152,6 +38152,9 @@ await (async () => {
 
   /* what --add says is missing: Ambient has six kinds, and a mark is read where the marks are (stmt/marks.js) */
   const bs = join(dir, "six.json"), six = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
+  /* a family whose first book names itself, as the live book's does, is one family and not none */
+  six.PRODUCTS.rice.family = "rice"; six.PRODUCTS.ricejelly = { id: "ricejelly", name: "Rice Jelly", family: "rice" };
+  if (!six.PROD_ORDER.includes("ricejelly")) six.PROD_ORDER.push("ricejelly");
   const fams6 = () => new Set(six.PROD_ORDER.map((p) => (six.PRODUCTS[p] || {}).family || p));
   const drawn = ["flour", "gas"].find((p) => !six.PRODUCTS[p]);
   for (let i = 0; fams6().size < 5; i++) { six.PRODUCTS["pad" + i] = { id: "pad" + i, name: "Pad " + i }; six.PROD_ORDER.push("pad" + i); }

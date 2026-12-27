@@ -86,7 +86,7 @@ function list(b) {
 /* HIS WORD (rice: "Black 200" and "Jelly 100", each its own cost and selling price): A VARIANT IS A BOOK IN A FAMILY.
    Everything a book has (lots, cost, the board, stock, counts, the ledger, every Desk figure) is the variant's own, so a variant is a
    book like any other; what it shares with its family is how it is drawn: the family's mark, letter and hue on the Counter and
-   Salt Admin, its own name tiny in the coin's corners (stmt/page.js PFAM and PVAR), and the family's hue on the Desk. Three fields on PRODUCTS say so:
+   Salt Admin, its own name tiny in the coin's corners (stmt/marks.js PFAM and PVAR), and the family's hue on the Desk. Three fields on PRODUCTS say so:
    `family`, the id of the family's first book (the root names itself), `variant`, the name a customer reads ("Black 200"), and
    `name`, the family's word and the variant, which is what the Desk, the switch and every sentence of it read ("Rice Black 200").
    --label names the first variant of a family on a book that already trades (no row moves: its id and keys stay); --add with --of
