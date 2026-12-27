@@ -530,8 +530,9 @@ export const BODY_OPEN = '<body class="amb">' + AMB_ICONS;
 /* THE THEME A PERSON CHOSE IS PUT ON <html> BEFORE ANYTHING IS DRAWN (his word of 27 Dec 2026): Ambient's mood by name, and light, dark or the device's own, read off
    this device's copy under key by the one engine the Desk runs too (stmt/look.js), carried as its own source and left as SaltLook for the page's script. It stands in
    the head, after the stylesheet, so the browser's bar takes the ground it reads. The pages at rest (the shut page, the 404, a guest's) carry none of it. */
-const lookScript = (nonce, key) => '<script nonce="' + nonce + '">(function(){var __name=function(f){return f;};window.SaltLook=(' + String(LOOK_ENGINE.client)
-  + ')();SaltLook.start(document,function(){return window.localStorage;},' + JSON.stringify(key) + ");})();</script>";
+/* still: the test surface, which wears the theme kept on this device, has no control of it and neither reads nor asks; a real page is given nothing of it */
+const lookScript = (nonce, key, still) => '<script nonce="' + nonce + '">(function(){var __name=function(f){return f;};window.SaltLook=(' + String(LOOK_ENGINE.client)
+  + ')();SaltLook.start(document,function(){return window.localStorage;},' + JSON.stringify(key) + ");" + (still ? "SaltLook.still=true;" : "") + "})();</script>";
 export const ambScript = (nonce) => '<script nonce="' + nonce + '">' + AMB_JS + "</script>";
 function guestPage(mood, hero, inner, nonce, title) {
   /* every page a guest or a stranger sees is one shell of the system, its hero first; none carries the
@@ -703,7 +704,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     + "<title>" + (owner ? "Salt Admin" : "Salt Counter") + "</title>"
     + '<style nonce="' + nonce + '">' + SITE_STYLE + PAGE_CSS + "</style>"
     /* the test surface wears his own theme and keeps none */
-    + lookScript(nonce, owner || test ? "salt-admin-theme" : "salt-theme") + "</head>" + BODY_OPEN
+    + lookScript(nonce, owner || test ? "salt-admin-theme" : "salt-theme", !!test) + "</head>" + BODY_OPEN
     + (owner
       /* THE OWNER'S PAGE IS ONE AMBIENT SHELL, with no app bar (the place
        head: Record is one tap in the dock); the screen holds each place, each opening with its title alone, then its
@@ -2661,9 +2662,10 @@ const CLIENT_JS = `
   }
 
   /* ---- THE THEME (his word of 27 Dec 2026) ------------------------------------------------------------
-     Lagoon, Flare, Dusk or Slate, and Light, Dark or System: asked once a person is in and nothing says which they chose, then changed from Theme under This device
-     (Salt Admin's, from Settings). SaltLook is the one engine, put on the page in its head: the sheet, the ask and the two copies, this device's and the
-     account's (/account/look). His page sends its own road and says its own line (stmt/owner.js). The test surface has none: it wears his and asks for nothing.
+     Lagoon, Flare, Dusk or Slate, and Light, Dark or System: asked once a person is in and nothing says which they chose, then changed from
+     Theme under This device. SaltLook is the one engine, put on the page in its head: the sheet, the ask and the two copies, this device's and the
+     account's (/account/look). His page sends its own road and says its own line (stmt/owner.js).
+     A page told to keep still (lookScript) wears what is kept, with no control of it, and asks for nothing.
      Night, Tide and their store stay gone. */
   var themeLead='', themeRoad=function(v){ return api('/account/look',v).then(function(r){ return r.body; }); }, themeMay=function(){ return !!session&&!view&&lapse.hidden; }, themeDrawn=function(){ drawDevice(); };
   function themeWords(){
@@ -2671,7 +2673,7 @@ const CLIENT_JS = `
     SaltLook.MOODS.concat(SaltLook.MODES).forEach(function(k){ w[k]=tw('theme.'+k); });
     return w;
   }
-  var THEME=typeof TCFG!=='undefined'?null:SaltLook.begin({doc:document, store:function(){ return localStorage; }, key:SaltLook.key, words:themeWords,
+  var THEME=SaltLook.still?null:SaltLook.begin({doc:document, store:function(){ return localStorage; }, key:SaltLook.key, words:themeWords,
     glyph:function(id,cls){ return '<svg class="amb-icon'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#amb-'+id+'"/></svg>'; },
     read:function(){ return themeRoad(); }, send:function(v){ return themeRoad(v); }, may:function(){ return themeMay(); },
     show:function(d,shut){ sheetShow(d,shut); bkOpen('theme',shut); behind(); try{ d.focus({preventScroll:true}); }catch(e){} },

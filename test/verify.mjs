@@ -22304,7 +22304,8 @@ await (async () => {
     ok(mQ.status === 200 && (await mQ.json()).url === "https://k7m3p2.example/app#qr." + kQ && (await post("/handover/open", { token: kQ, tab: true })).status === 200,
       "his mint answers the QR's own form, /app#qr.<key>, and the browser tab a camera opens on it spends it");
 
-    /* the page: Accounts, the account's card, Show a code */
+    /* the page: Accounts, the account's card, Show a code. The theme is chosen already, so the sheet that asks for it (test/theme.mjs) is not one of the opens counted here */
+    await kv.put("look-admin:", JSON.stringify({ mood: "lagoon", mode: "system", at: "2026-12-27T03:00:00.000Z" }));
     const html = await (await site("/all", { headers: { "cf-access-jwt-assertion": jwt } })).text();
     const seen = { handover: null, copied: 0, shared: 0, modal: 0 };
     win = new JSDOM(html, { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
