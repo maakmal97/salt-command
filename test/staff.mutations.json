@@ -910,5 +910,17 @@
   "file": "src/orders.js",
   "find": "if (!(now && now.status === \"void\" && !now.entry_at)) return",
   "replace": "if (now) return"
+ },
+ {
+  "name": "T9 the door reads the address with its slash again",
+  "file": "stmt/staff.js",
+  "find": "p = get && url.pathname === \"/staff/\" ? \"/staff\" : url.pathname;",
+  "replace": "p = url.pathname;"
+ },
+ {
+  "name": "T9 a POST to the page with a slash is taken as the page",
+  "file": "stmt/staff.js",
+  "find": "p = get && url.pathname === \"/staff/\" ? \"/staff\" : url.pathname;",
+  "replace": "p = url.pathname === \"/staff/\" ? \"/staff\" : url.pathname;"
  }
 ]

@@ -220,6 +220,10 @@ export async function run({ ok, skip, pageWork }) {
     const gets = []; for (const p of ["/staff/order/" + id0 + "/cash", "/staff/chat/CN4-NA", "/staff/keep", "/staff/leave"]) gets.push((await call(senv, p, { cookie: C })).status);
     const plain = [(await call(senv, "/staff/chat/CN4-NA", { method: "POST", cookie: C, type: "text/plain", body: J({ rid: rid(), message: "Hello" }) })).status, (await call(senv, "/staff/leave", { method: "POST", cookie: C, type: "text/plain", body: "{}" })).status,
       (await call(senv, "/staff/chat/CN4-NA", { method: "POST", cookie: C, body: "not json" })).status, (await call(senv, "/staff/chat/CN4-NA", { method: "POST", cookie: C, body: { rid: rid(), message: "x".repeat(5000) } })).status];
+    /* the page's own address with a slash after it is the page: the Worker strips the slash to route, and the door read the address again
+       and missed itself (401 signed out, 404 signed in). A GET alone: POST /staff/ stays not found, above. */
+    const slash = [(await call(senv, "/staff/", { cookie: C })).status, (await call(senv, "/staff", { cookie: C })).status, (await call(senv, "/staff/", {})).status, (await call(senv, "/staff", {})).status];
+    ok(J(slash) === "[200,200,302,302]", "T9 /staff/ with its slash opens as /staff does, signed in and signed out: " + J(slash));
     ok(odd.every((x) => x === 404) && gets.every((x) => x === 405) && plain.every((x) => x === 400) && await opens(C) === 200 && asked.length === 0,
       "T9 any other address under /staff is not found, each act is a POST, and a body that is not JSON, or not sent as JSON, or too long is refused with nothing asked of the Desk: " + J([odd, gets, plain, asked]));
 

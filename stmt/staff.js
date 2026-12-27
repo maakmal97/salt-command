@@ -275,7 +275,8 @@ async function readBody(request) {
 /** Every address under /staff. `keys`: {file, live} as staffDoor's, `drop(env, k, u)` ends a key, `nonce()` a page's nonce. null: not found. */
 export async function handleStaff(request, env, url, keys) {
   if (!env.STMT) return say({ ok: false, error: "no KV binding" }, 500);
-  const p = url.pathname, m = request.method, get = m === "GET" || m === "HEAD";
+  /* the page's address with a slash after it is the page, on a GET alone: the Worker strips the slash to route, and this read the address again */
+  const m = request.method, get = m === "GET" || m === "HEAD", p = get && url.pathname === "/staff/" ? "/staff" : url.pathname;
   const who = await staffDoor(request, env, keys);
   if (p === "/staff") {
     if (!get) return noMethod();
