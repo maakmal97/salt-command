@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1752",
+  "app": "v4.3.6",
+  "d": "28 Dec 2026",
+  "t": "THE BAR WEARS ITS THEME, AND SMALL REPAIRS",
+  "n": [
+   "<b>THE BAR OF PLACES.</b> In dark, the bar takes the colour of the theme's cards on Salt Admin, Salt Counter and the Desk, in all four themes (Ambient 0.7.92).",
+   "<b>THE SALE FORM ON SALT ADMIN.</b> The plus and minus do nothing on a sale that is shut, and the minus beside Handed over is no longer left dimmed on the next row.",
+   "<b>THE APPROACH CALENDAR.</b> A name on a day is 44px high on a wide screen, so it is easier to tap.",
+   "<b>THE DESK UNDER MAINTENANCE.</b> The page says when the Desk is back, in Kuala Lumpur time and in the Counter's words; it named 5 October before.",
+   "<b>UNDER THE HOOD.</b> The notes say that a green change is merged and deployed without asking, on his word of 27 Dec 2026, and what was lost with the computer. No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1751",
   "app": "v4.3.5",
   "d": "28 Dec 2026",
