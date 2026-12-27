@@ -61,6 +61,8 @@ const CONTACTS = [
 ];
 const LOANS = [
   { rid: "l001", party: "SX1-AAA", date: "2026-10-01", direction: "in", form: "salt", valueKg: 5, valueRM: null, status: "open", product: "salt", note: "an invented loan note", repaid: [{ kg: 2, date: "2026-10-20" }] },
+  /* settled before repayments were kept a line each: nothing is left of it, though it carries no repaid */
+  { party: "SX1-AAA", date: "2026-09-08", direction: "in", valueKg: 5.5, valueRM: null, status: "settled", settledOn: "2026-09-11", product: "salt" },
   { rid: "l002", party: "CQ5-EEE", date: "2026-10-02", form: "cash", valueRM: 80, status: "open", product: "salt", repaid: [] }
 ];
 const SALES = [{ rid: "s1", customer: "SZ3-CCC", product: "salt", date: "2026-11-01", qty: 1, total: 60 }, { rid: "s2", customer: "CQ5-EEE", product: "salt", date: "2026-11-02", qty: 1, total: 60 }];
@@ -209,8 +211,9 @@ export async function run({ ok }) {
   ok(J(sx.notes.map((n) => [n.how, n.at])) === J([["delivery", "2026-11-25T08:00:00.000Z"], ["delivery", "2026-11-14T09:00:00.000Z"], ["note", "2026-11-02T10:00:00.000Z"]]) && sx.notes[1].lot === "a2" && sx.notes[1].short === 2 && sx.notes[1].quality === 4
     && sy.notes.length === 1 && !J(sx.notes).includes("said hello") && !("party" in sx.notes[0]) && !("outcome" in sx.notes[0]),
     "R9: notes are this code's contacts of how note or delivery, newest first, with the Desk's own messages left out and only the note's own fields kept: " + J(sx.notes.map((n) => [n.how, n.at])));
-  ok(J(sx.loans) === J([{ rid: "l001", party: "SX1-AAA", date: "2026-10-01", product: "salt", form: "salt", value: 5, repaid: 2, remaining: 3, direction: "in", settled: false, settledOn: null }]) && sy.loans.length === 0 && !J(sx.loans).includes("invented loan note"),
-    "R9: loans are this code's loans as the catalogue reads them (value, repaid, remaining, and no prose): " + J(sx.loans));
+  ok(J(sx.loans) === J([{ rid: "l001", party: "SX1-AAA", date: "2026-10-01", product: "salt", form: "salt", value: 5, repaid: 2, remaining: 3, direction: "in", settled: false, settledOn: null },
+    { rid: null, party: "SX1-AAA", date: "2026-09-08", product: "salt", form: "salt", value: 5.5, repaid: 0, remaining: 0, direction: "in", settled: true, settledOn: "2026-09-11" }]) && sy.loans.length === 0 && !J(sx.loans).includes("invented loan note"),
+    "R9: loans are this code's loans as the catalogue reads them (value, repaid, remaining, and no prose), and a settled loan has nothing left, whether or not it carries its repayments: " + J(sx.loans));
 
   /* R10: Compare */
   const cmpSalt = L.compare.salt;

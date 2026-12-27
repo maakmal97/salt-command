@@ -523,7 +523,7 @@ export function vendorReading(book, code, today) {
   const loans = (book.state.loans || []).filter((l) => object(l) && typeof l.party === "string" && E.ownerCode(l.party) === code).map((l) => {
     const cash = l.form === "cash", paid = (l.repaid || []).reduce((s, part) => s + (+((cash ? part.rm : part.kg)) || 0), 0), value = +(cash ? +l.valueRM : +l.valueKg) || 0;
     return { rid: l.rid || null, party: l.party, date: l.date || null, product: l.product || "salt", form: cash ? "cash" : "salt", value: r2(value), repaid: r2(paid),
-      remaining: r2(Math.max(0, value - paid)), direction: l.direction || null, settled: l.status === "settled", settledOn: l.settledOn || null };
+      remaining: l.status === "settled" ? 0 : r2(Math.max(0, value - paid)), direction: l.direction || null, settled: l.status === "settled", settledOn: l.settledOn || null };
   });
   const pick = (k, word) => (stands[k].rm > 0 ? { key: k, word, rm: stands[k].rm } : null);
   const figure = pick("toPay", "To pay") || pick("onWay", "On the way") || pick("onOrder", "On order") || pick("owedBack", "Owed back");
