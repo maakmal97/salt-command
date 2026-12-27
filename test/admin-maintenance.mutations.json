@@ -18,7 +18,7 @@
  {"name":"a customer's link opens under the switch","file":"stmt/worker.js","find":"if (MAINT_SW.get(request) && tok) {","replace":"if (false && tok) {"},
  {"name":"a refused link is spent","file":"stmt/worker.js","find":"const pk = await peekSignin(env, tok, b && b.nonce);","replace":"const pk = await burnSignin(env, tok, b && b.nonce);"},
  {"name":"a hand-over opens under the switch","file":"stmt/worker.js","find":"const onSwitch = !!MAINT_SW.get(request);\n  let rec","replace":"const onSwitch = false;\n  let rec"},
- {"name":"a refused hand-over is spent","file":"stmt/worker.js","find":"let rec = await burnHandover(env, b, onSwitch);","replace":"let rec = await burnHandover(env, b);"},
+ {"name":"a refused hand-over is spent","file":"stmt/worker.js","find":"let rec = await burnHandover(env, b, onSwitch, later);","replace":"let rec = await burnHandover(env, b, false, later);"},
  {"name":"a remembered phone opens under the switch","file":"stmt/worker.js","find":"an admin account is */\n  const heldAt = maintHeld(request, acct);","replace":"an admin account is */\n  const heldAt = 0;"},
  {"name":"a customer's write goes through under the switch","file":"stmt/worker.js","find":"if (onSwitch && m !== \"GET\" && m !== \"HEAD\" && maintHeld(request, gate))","replace":"if (false)"},
  {"name":"Log out is refused under the switch","file":"stmt/worker.js","find":"  if (p === \"/logout\") return logOut(request, env, m, u);\n","replace":""},

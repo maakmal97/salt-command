@@ -52140,6 +52140,10 @@ await (async () => {
   await (await import("./logs-hide-secrets.mjs")).run({ ok });
 })();
 
+section("A sign-in waits for its store four or five times and no more: every write at once, all done before the answer, refusals and faults as they were");
+await (async () => {
+  await (await import("./signin-fast.mjs")).run({ ok });
+})();
 section("A sign-in link keeps its token out of every address the site is asked for: after the # of /s, an old link still opening");
 await (async () => {
   await (await import("./signin-link-address.mjs")).run({ ok });

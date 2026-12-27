@@ -78,7 +78,7 @@ import { readPoints, resolvePoint } from "./points.js";
 import { booksOff } from "./books.js";
 import { sendReminders } from "./remind.js";
 import { deskHeaders, deskKeyOk as deskOk, sessionToken } from "./wire.js";
-import { mintSession, dropSession, sessionUser, sessionOfToken, sessionOfSocket, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, orderParity, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
+import { mintSession, newSessionToken, dropSession, sessionUser, sessionOfToken, sessionOfSocket, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, orderParity, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
   threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell, turnedOrders, doorPing } from "./orders.js";
 
 const UKEY = (u) => "u:" + u;
@@ -233,9 +233,11 @@ const signinAgain = (code) => json(Object.assign({ ok: false }, refusal(code), {
    device it was used on, called from the browser's description at that moment (deviceOf) and never an address. A
    remembered phone coming back is not a way in: it is on the account's list of phones and computers, with its last use. */
 const LOG_MAX = 10;
-async function markSeen(env, u, rec, how, request) {
+async function markSeen(env, u, rec, how, request, was = seenOf(env, u)) {
   try {
-    const seen = await env.STMT.get(SKEY(u), "json");
+    const got = await was;
+    if (!got) return;   /* the count did not read, so it is not written over */
+    const seen = got.v;
     const now = new Date().toISOString();
     const log = Array.isArray(seen && seen.log) ? seen.log : [];
     const d = deviceOf(request && request.headers.get("user-agent"));
@@ -252,12 +254,37 @@ async function markSeen(env, u, rec, how, request) {
    out everywhere reaches a session minted a minute ago as well as a remembered phone. Best effort, as markSeen is:
    a pointer that cannot be written never fails an open, and the session lapses on its own in fifteen minutes. */
 /* S9 9.4: and the pointer names the device in the site's own words (deviceOf), for the account's phones and computers */
-async function openSession(env, u, how, request) {
-  const session = await mintSession(env, u, how);
+async function openSession(env, u, how, request, session = newSessionToken()) {
   const now = new Date().toISOString(), d = deviceOf(request && request.headers.get("user-agent"));
-  try { await pointAt(env, u, await sessKey(session), { how, at: now, last: now, label: d.label, kind: d.kind }, SESSION_TTL); } catch (e) { /* it lapses on its own */ }
+  const point = async () => { try { await pointAt(env, u, await sessKey(session), { how, at: now, last: now, label: d.label, kind: d.kind }, SESSION_TTL); } catch (e) { /* it lapses on its own */ } };
+  await Promise.all([mintSession(env, u, how, session), point()]);
   return session;
 }
+/* A READ THAT MAY FAIL, begun before it is needed: { v } once it answers, or null when it did not */
+const soft = async (read) => { try { return { v: await read() }; } catch (e) { return null; } };
+/* THE OPEN ITSELF, for every way in. A SIGN-IN WAITED FOR ITS STORE seven to fifteen times, one call after another and a write about a third of a second:
+   3 s for a remembered phone, 3.9 s for a passkey (a week of opens, read 27 Dec 2026). None of them reads what another writes, so they go at once,
+   beside the question to the Desk, and ALL OF THEM ARE DONE BEFORE THE ANSWER, as they always were: the page's next request finds its session, and
+   Sign out everywhere finds the phone. The session's token is minted first, so what is written beside it can name it. `beside(session)` is what one
+   way in writes of its own, each its own best effort. SIX AT A TIME is all Cloudflare lets wait, and a seventh stands in line, so what an open
+   only reads is read with the account, before (`ahead`), and no way in writes more than six. */
+async function letIn(env, u, acct, how, request, ahead = aheadOf(env, u), beside) {
+  const session = newSessionToken();
+  const [live] = await Promise.all([customerLive(env, u, acct, request, false, ahead.off), openSession(env, u, how, request, session),
+    ...(beside ? beside(session) : []), markSeen(env, u, acct, how, request, ahead.seen)]);
+  return { session, live };
+}
+/* what an open reads before it writes, begun as soon as the username is known: the count, the books he has turned off, and for a phone its own pointer */
+const seenOf = (env, u) => soft(() => env.STMT.get(SKEY(u), "json"));
+const aheadOf = (env, u, key) => ({ seen: seenOf(env, u), off: booksOff(env), phone: key ? soft(async () => env.STMT.get(devPrefix(u) + (await idOf(key)), "json")) : null });
+/* WHAT A WAY IN SPENDS (a link, a code, a challenge) IS GONE BEFORE ANY ANSWER, a refusal and a fault included, while what the open does next is not held up by it:
+   `go` puts each write under way in the list, and the answer waits here for them all */
+async function spending(go) {
+  const later = [];
+  try { return await go(later); } finally { await Promise.all(later); }
+}
+/* the sessions a phone opened before this one, four at most, off its own pointer as it stood */
+const wasOpen = (old) => [old && old.sess].concat((old && old.was) || []).filter((x) => typeof x === "string").slice(0, 4);
 
 const ADMIN_LABEL = { 1: "Salt Admin", 2: "Staff" };   /* a stopped account (tier 3) has no door, so its page is told of none */
 const adminFields = (rec) => { const t = adminTier(rec); return ADMIN_LABEL[t] ? { admin: t, adminLabel: ADMIN_LABEL[t] } : { admin: 0 }; };
@@ -415,12 +442,8 @@ async function handleOpen(request, env) {
   const heldAt = byMaster ? 0 : maintHeld(request, rec);
   if (heldAt) return maintNo(heldAt);
 
-  if (uFails) await env.STMT.delete(uKey);
-  if (mFails && byMaster) await env.STMT.delete(mKey);
-
-  /* Recorded so he can tell whether a statement was ever opened, which is the question he
-     actually asks after sending thirty-seven of them. It gates nothing. */
-  if (!byMaster) await markSeen(env, u, rec, "password", request);
+  /* the wrong tries forgotten first, and only where there were some: a count that will not go fails the open before it has written anything */
+  if (uFails || (mFails && byMaster)) await Promise.all([uFails ? env.STMT.delete(uKey) : null, mFails && byMaster ? env.STMT.delete(mKey) : null]);
 
   /* ONLY THE WRAP THAT MATCHED TRAVELS BACK, and returning BOTH wraps
      to everyone is the worst leak here. wrapMaster is the customer's content key sealed
@@ -435,9 +458,10 @@ async function handleOpen(request, env) {
      the live document are his own account, and both are ciphertext he now has the key for. */
   /* a token the order routes take in place of the password, minted here
      because this is the one place the password has just been proved. Fifteen minutes in the store;
-     the page forgets it the moment it locks. The override gets none: the owner does not order. */
-  const session = byMaster ? null : await openSession(env, u, "password", request);
-  const live = await customerLive(env, u, rec, request);
+     the page forgets it the moment it locks. The override gets none: the owner does not order.
+     The open is recorded beside it (markSeen), so he can tell whether a statement was ever opened, which is the question he
+     actually asks after sending thirty-seven of them. It gates nothing, and his own open is not one. */
+  const { session, live } = byMaster ? { session: null, live: await customerLive(env, u, rec, request) } : await letIn(env, u, rec, "password", request);
   return new Response(JSON.stringify({
     ok: true, byMaster, issued: rec.issued || null,
     wrap: byMaster ? null : (rec.wrap || null),
@@ -833,12 +857,12 @@ async function handleRemember(request, env) {
   const tok = b && typeof b.token === "string" && REM_RE.test(b.token) ? b.token : null;
   const { key, rec, raw } = tok ? await readRem(env, tok) : {};
   if (!rec || !rec.u) return refused();
-  const acct = await accountRecord(env, rec.u);
+  /* what the open reads next, read at once; the phone's own pointer and the count are written over below, so neither is if it did not read */
+  const ahead = aheadOf(env, rec.u, key), acct = await accountRecord(env, rec.u);
   if (!acct) { await env.STMT.delete(key); if (raw) await env.STMT.delete(raw); await unpoint(env, rec.u, key); return refused(); }
   /* a remembered phone is not opened under his switch (its record is kept, so it opens again once the switch lifts); an admin account is */
   const heldAt = maintHeld(request, acct);
   if (heldAt) return maintNo(heldAt);
-  await markSeen(env, rec.u, acct, "remembered", request);
   /* S3 3.6, HIS DECISION D1: KEEP ME SIGNED IN RUNS THIRTY DAYS FROM THE LAST OPEN, not from the tick,
      so a customer who uses the page is never signed out by a calendar. Every open files the record again for thirty
      days, which is also the put that moves a record filed the old way under its hash (3.1). Best effort: a put that
@@ -852,23 +876,23 @@ async function handleRemember(request, env) {
   if (raw && !rec.end) rec.end = new Date(Date.parse(rec.at || now) + REM_TTL * 1000).toISOString();
   const left = rec.end ? Math.floor((Date.parse(rec.end) - Date.now()) / 1000) : REM_TTL;
   if (!(left > 0)) { await env.STMT.delete(key); if (raw) await env.STMT.delete(raw); await unpoint(env, rec.u, key); return refused(); }
-  const ttl = Math.max(60, left);
-  try {
-    await env.STMT.put(key, JSON.stringify(rec), { expirationTtl: ttl });
-    if (raw) await env.STMT.delete(raw);
-  } catch (e) { /* it opens either way, and slides on the next */ }
-  /* S9 9.4: the session first, so the phone's pointer names it (`sess`): the account's list shows the phone once, and
-     signing the phone out ends the session it opened */
-  const session = await openSession(env, rec.u, "remembered", request);
-  const live = await customerLive(env, rec.u, acct, request);
-  const d = deviceOf(request.headers.get("user-agent"));
-  try {
-    /* and the sessions it opened before (`was`, four at most), which may still be live in another tab on the same phone:
-       they are this phone too, so they are not listed as other devices, and signing the phone out ends them */
-    const old = await env.STMT.get(devPrefix(rec.u) + (await idOf(key)), "json");
-    const was = [old && old.sess].concat((old && old.was) || []).filter((x) => typeof x === "string").slice(0, 4);
-    await pointAt(env, rec.u, key, { how: "remember", at: rec.at || now, last: now, label: d.label, kind: d.kind, sess: await sessKey(session), was }, ttl);
-  } catch (e) { /* the next open writes it */ }
+  const ttl = Math.max(60, left), d = deviceOf(request.headers.get("user-agent"));
+  const slide = async () => {
+    try {
+      await env.STMT.put(key, JSON.stringify(rec), { expirationTtl: ttl });
+      if (raw) await env.STMT.delete(raw);   /* after the put, so the phone is never filed nowhere */
+    } catch (e) { /* it opens either way, and slides on the next */ }
+  };
+  /* S9 9.4: the phone's pointer names the session it opens (`sess`): the account's list shows the phone once, and
+     signing the phone out ends the session it opened; and the sessions it opened before (`was`, four at most), which may still be
+     live in another tab on the same phone: they are this phone too, so they are not listed as other devices, and signing the phone out ends them */
+  const point = async (session) => {
+    try {
+      const old = await ahead.phone;
+      if (old) await pointAt(env, rec.u, key, { how: "remember", at: rec.at || now, last: now, label: d.label, kind: d.kind, sess: await sessKey(session), was: wasOpen(old.v) }, ttl);
+    } catch (e) { /* the next open writes it */ }
+  };
+  const { session, live } = await letIn(env, rec.u, acct, "remembered", request, ahead, (s) => [slide(), point(s)]);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap,
     issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct), card: acct.card || null,
@@ -964,41 +988,41 @@ async function handlePasskeyChallenge(request, env) {
    neither, the answer is `once`: this device signs in by password once, and the page files its wrap after. A session is
    minted only when there is something to open, as a remembered phone's is, and the refusal is the door's one refusal. */
 async function handlePasskeyOpen(request, env) {
+  return spending((later) => passkeyOpen(request, env, later));
+}
+async function passkeyOpen(request, env, later) {
   if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
   const b = await readJson(request);
   if (!b) return refused();
-  const ch = await spendChallenge(env, b.challenge);
+  /* the challenge spent and the signature checked, neither waiting for the other; a passkey opens nothing without both */
+  const url = new URL(request.url), proof = passkeyAssert(env, b, url);
+  proof.catch(() => {});   /* a store that refuses it is met below, once the challenge is being spent */
+  const ch = await spendChallenge(env, b.challenge, later), got = await proof;
   if (!ch || ch.use !== "open") return refused();
-  const url = new URL(request.url), got = await passkeyAssert(env, b, url);
   if (!got) return refused();
-  const u = got.rec.u, acct = await accountRecord(env, u);
+  const u = got.rec.u, ahead = aheadOf(env, u, got.key);
+  const dkeyOf = typeof b.t === "string" && PKT_RE.test(b.t) ? await pkdKey(got.key, b.t) : null;
+  const [acct, dev] = await Promise.all([accountRecord(env, u), dkeyOf ? env.STMT.get(dkeyOf, "json") : null]);
   if (!acct) return refused();
   /* a passkey opens nothing under his switch, an admin account's excepted */
   const heldAt = maintHeld(request, acct);
   if (heldAt) return maintNo(heldAt);
-  let wrap = null, dkey = null;
-  if (typeof b.t === "string" && PKT_RE.test(b.t)) {
-    dkey = await pkdKey(got.key, b.t);
-    const d = await env.STMT.get(dkey, "json");
-    if (d && d.u === u && d.wrap) wrap = d.wrap; else dkey = null;
-  }
+  const wrap = dev && dev.u === u && dev.wrap ? dev.wrap : null, dkey = wrap ? dkeyOf : null;
   const prfWrap = b.prf === true ? got.rec.prfWrap || null : null;
   if (!wrap && !prfWrap) return json({ ok: true, once: true, u, share: got.rec.share });
-  await markSeen(env, u, acct, "passkey", request);
+  await Promise.all(later);   /* the challenge is gone before anything is written for the open: one that cannot be spent leaves no session behind */
   const now = new Date().toISOString();
   /* a year from the last use, the passkey and this device's wrap both; best effort, as a remembered phone's */
-  try {
-    await env.STMT.put(got.key, JSON.stringify(Object.assign(got.rec, { last: now })), { expirationTtl: PK_TTL });
-    if (dkey) await env.STMT.put(dkey, JSON.stringify({ u, wrap, at: now }), { expirationTtl: PK_TTL });
-  } catch (e) { /* it opens either way */ }
-  const session = await openSession(env, u, "passkey", request);
-  const live = await customerLive(env, u, acct, request);
-  try {
-    const old = await env.STMT.get(devPrefix(u) + (await idOf(got.key)), "json");
-    const was = [old && old.sess].concat((old && old.was) || []).filter((x) => typeof x === "string").slice(0, 4);
-    await pointAt(env, u, got.key, Object.assign({}, old || {}, { key: got.key, how: "passkey", cid: got.id, at: (old && old.at) || now, last: now,
-      sess: await sessKey(session), was }), PK_TTL);
-  } catch (e) { /* the next open writes it */ }
+  const keep = async (k, v) => { try { await env.STMT.put(k, JSON.stringify(v), { expirationTtl: PK_TTL }); } catch (e) { /* it opens either way */ } };
+  const point = async (session) => {
+    try {
+      const old = await ahead.phone;
+      if (old) await pointAt(env, u, got.key, Object.assign({}, old.v || {}, { key: got.key, how: "passkey", cid: got.id, at: (old.v && old.v.at) || now, last: now,
+        sess: await sessKey(session), was: wasOpen(old.v) }), PK_TTL);
+    } catch (e) { /* the next open writes it */ }
+  };
+  const { session, live } = await letIn(env, u, acct, "passkey", request, ahead,
+    (s) => [keep(got.key, Object.assign(got.rec, { last: now })), dkey ? keep(dkey, { u, wrap, at: now }) : null, point(s)]);
   return json({
     ok: true, u, passkey: true, share: got.rec.share, wrap, prfWrap,
     issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct), card: acct.card || null,
@@ -1016,6 +1040,9 @@ async function handlePasskeyOpen(request, env) {
  * opened reads exactly as a link that never existed, and the space cannot be walked.
  */
 async function handleSignin(request, env) {
+  return spending((later) => signinOpen(request, env, later));
+}
+async function signinOpen(request, env, later) {
   if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
   const b = await readJson(request);
   const tok = b && typeof b.token === "string" && SIGNIN_RE.test(b.token) ? b.token : null;
@@ -1032,13 +1059,11 @@ async function handleSignin(request, env) {
     const heldAt = pk ? maintHeld(request, await accountRecord(env, pk.u)) : 0;
     if (heldAt) return maintNo(heldAt);
   }
-  const rec = tok ? await burnSignin(env, tok, b && b.nonce) : null;
+  const rec = tok ? await burnSignin(env, tok, b && b.nonce, later) : null;
   if (!rec) return refused();
-  const acct = await accountRecord(env, rec.u);
+  const ahead = aheadOf(env, rec.u), acct = await accountRecord(env, rec.u);
   if (!acct) return refused();
-  await markSeen(env, rec.u, acct, "link", request);
-  const session = await openSession(env, rec.u, "link", request);
-  const live = await customerLive(env, rec.u, acct, request);
+  const { session, live } = await letIn(env, rec.u, acct, "link", request, ahead);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap,
     issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct), card: acct.card || null,
@@ -1072,6 +1097,9 @@ function netOf(ip) {
 const MAX_HO_FAILS = 10, MAX_HO_SITE = 100;
 const noHandover = () => json(Object.assign({ ok: false }, refusal("codeOff")), 503);
 async function handleHandover(request, env, p, m) {
+  return spending((later) => handoverRoad(request, env, p, m, later));
+}
+async function handoverRoad(request, env, p, m, later) {
   if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
   if (!env.STMT_HANDOVER_KEY) return noHandover();
   if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
@@ -1091,16 +1119,16 @@ async function handleHandover(request, env, p, m) {
   const byKey = typeof b.token === "string" && SIGNIN_RE.test(b.token);
   const who = netOf(String(request.headers.get("CF-Connecting-IP") || "local"));
   const readN = async (k) => parseInt(await env.STMT.get(k) || "0", 10) || 0;
-  const ipN = byKey ? 0 : await readN(HO_FAIL(who)), siteN = byKey ? 0 : await readN(HO_SITE);
+  const [ipN, siteN] = byKey ? [0, 0] : await Promise.all([readN(HO_FAIL(who)), readN(HO_SITE)]);
   if (ipN >= MAX_HO_FAILS || siteN >= MAX_HO_SITE) return tooManyNow();
   /* under his switch a customer's code or key is read and NOT spent, then refused; an admin account's is spent as ever */
   const onSwitch = !!MAINT_SW.get(request);
-  let rec = await burnHandover(env, b, onSwitch);
-  const acct = rec ? await accountRecord(env, rec.u) : null;
+  let rec = await burnHandover(env, b, onSwitch, later);
+  const ahead = rec ? aheadOf(env, rec.u) : null, acct = rec ? await accountRecord(env, rec.u) : null;
   if (acct && onSwitch) {
     const heldAt = maintHeld(request, acct);
     if (heldAt) return maintNo(heldAt);
-    rec = await burnHandover(env, b);
+    rec = await burnHandover(env, b, false, later);
   }
   if (!acct && byKey) return refused();
   if (!acct) {
@@ -1110,9 +1138,7 @@ async function handleHandover(request, env, p, m) {
     try { await env.STMT.put(HO_SITE, String(siteN + 1), { expirationTtl: FAIL_TTL }); } catch (e) { /* the next miss counts */ }
     return refused();
   }
-  await markSeen(env, rec.u, acct, rec.by, request);
-  const session = await openSession(env, rec.u, rec.by, request);
-  const live = await customerLive(env, rec.u, acct, request);
+  const { session, live } = await letIn(env, rec.u, acct, rec.by, request, ahead);
   return json({
     ok: true, u: rec.u, remembered: true, wrap: rec.wrap, token: rec.token,
     issued: acct.issued || null, assoc: !!acct.assoc, ...adminFields(acct), card: acct.card || null,
@@ -1128,8 +1154,8 @@ const BUILD_ID_RE = /^[0-9a-f]{16}(?:\.\d+)?$/;   /* S5f-4: the Desk's build id,
 export const OWNER_WAKE_MS_MAX = 60000;   /* One Object M3: the longest deadline a ring over the binding may name (below, /desk/owner-wake) */
 /* every answer that opens or re-reads an account spreads this, so the books he has turned off travel with the live
    verdict, `off`; left out where the store cannot be read, and the page keeps the last it was told */
-async function customerLive(env, u, acct, request, head = false) {
-  const [verdict, off] = await Promise.all([liveVerdict(env, u, acct, request, head), booksOff(env)]);
+async function customerLive(env, u, acct, request, head = false, read = booksOff(env)) {
+  const [verdict, off] = await Promise.all([liveVerdict(env, u, acct, request, head), read]);
   return off ? Object.assign(verdict, { off }) : verdict;
 }
 /* THE STATEMENT AS IT IS READ (docs/plan-statement-on-read.md). For a page that can open one (X-Stmt-Can, which this version's page and every
