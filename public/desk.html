@@ -546,7 +546,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="af727c8963e46253";
+var SALT_BUILD_ID="25efb4474fcc5018";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6154,7 +6154,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.7.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.8.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -16712,7 +16712,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1738","app":"v3.7.0","d":"27 Dec 2026","t":"THE DESK HAS A NEW ADDRESS","n":["<b>THE ADDRESS.</b> The Desk moves to an address that says nothing about what it is, as Salt Counter's does. The old one answers nothing. The sign-in, the write key and everything saved on the server are the same.","<b>ON EACH DEVICE.</b> Open the new address, sign in, enter the write key, choose the theme again, add the Desk to the home screen and turn its alerts on. What was saved only on a device at the old address stays there."]}];
+const evolution=[{"v":"v1739","app":"v3.8.0","d":"27 Dec 2026","t":"LINKS IN MESSAGES AND LOCATIONS","n":["<b>A link in a message is tappable and short.</b> On Salt Counter, Salt Admin and the staff page it shows its site and the start of its address, and a tap opens the whole of it in a new tab. Copy and Edit still give the full message.","<b>A map link shows a card.</b> The place it names and whether it opens in Google Maps, Waze or Apple Maps, read from the link itself, so nothing is fetched from the map.","<b>A long map link is no longer cut.</b> A message still holds 200 letters, and a link counts as 24 of them however long it is.","<b>A location can be a map link.</b> Pasted into Add a spot it becomes a row that opens it, and it travels sealed with the exact spot. After Unlock, Salt Admin shows the place and Their link beside Maps.","<b>Checked.</b> One review, all twelve points fixed; every new check proved by breaking the line it guards."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16880,7 +16880,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 14:52 KL';
+const LAST_UPDATED='27 Dec 2026, 15:57 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
