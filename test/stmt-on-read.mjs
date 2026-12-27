@@ -15,6 +15,8 @@
  *   R8  the comparison: every account the same; a figure moved, a missing account, a key that does not open and a Book ahead are each told apart;
  *       a difference on the cloud road puts the old road back and wakes him, and the tally starts again
  *   R9  the switch: refused without his words, before the gate and to a name that is no account; back needs nothing; each write is read back
+ *   R10 the copy the publish left is the answer while it is level: the Desk is told what the Counter holds and reads the Book only for another
+ *       revision, day or build, and says so on the cloud road alone; it is believed only where the copy is in truth level
  * Every check is red under its own mutation (test/stmt-on-read.mutations.json). */
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -95,7 +97,7 @@ export async function run({ ok }) {
 
     /* the Book, the Desk and the Counter, as live */
     const bk = new Book(objectState(), {}); let t = 0; bk.clock = () => "2026-10-28T10:00:" + String(10 + (t++ % 50)).padStart(2, "0") + ".000Z";
-    const ns = { idFromName: (n) => n, get: () => ({ fetch: (r) => bk.fetch(r) }) };
+    const ns = { idFromName: (n) => n, get: () => ({ fetch: (r) => { paths.push(new URL(r.url).pathname); return bk.fetch(r); } }) }, paths = [];
     const pricing = { v: V, floors: { salt: { 1: 60 } }, sizes: [1] }, derived = { OPEN: { v: V, at: "2026-10-28T01:00:00.000Z", count: 0, byKey: {} }, TERMS: { creditDays: 7 }, REWARD: { stated: {} }, STOCK: { today: "2026-10-28", books: {} } };
     const load = (b) => bk.fetch(new Request("https://book/load", { method: "POST", body: J({ rev: "r", book: b, pricing, derived, v: V, stamped: "28 Oct 2026, 10:00 KL" }) })).then((r) => r.json());
     await load(book0());
@@ -136,17 +138,17 @@ export async function run({ ok }) {
     /* the Counter's records, sealed at the Book's revision as it stands */
     const publish = async (at = new Date()) => { const b = book0(); const p = await P.planPublish(root, KEY, at, [], null, null, null, { buildId: BUILD + "." + await rev() }); for (const x of p.puts) if (x.key.startsWith("u:")) await s.store.put(x.key, x.value); return b; };
     await publish();
-    for (const u of Object.keys(USERS)) { const r = JSON.parse(s.store.values.get("u:" + u)); if (USERS[u] === B) { r.live = Object.assign({ at: new Date().toISOString(), buildId: id1 }, await C.encryptWith(cks[u], J({ at: "x", body: "<p>the publish's copy</p>", owed: 60, buildId: id1 }))); delete r.liveNone; } s.store.values.set("u:" + u, J(r)); }
+    for (const u of Object.keys(USERS)) { const r = JSON.parse(s.store.values.get("u:" + u)); if (USERS[u] === B) { r.live = Object.assign({ at: new Date(Date.now() - 864e5).toISOString(), buildId: id1 }, await C.encryptWith(cks[u], J({ at: "x", body: "<p>the publish's copy</p>", owed: 60, buildId: id1 }))); delete r.liveNone; } s.store.values.set("u:" + u, J(r)); }
     const tok = {}; for (const u of Object.keys(USERS)) tok[u] = await mintSession(s.env, u);
     const get = async (u, path = "/account", can = "3") => { const r = await s.counter.fetch(new Request("https://counter.fixture.test" + path, { headers: { "X-Stmt-Session": tok[u], ...(can ? { "X-Stmt-Can": can } : {}) } }), s.env); const text = await r.text(); return { text, ...JSON.parse(text) }; };
     const openPage = async (u, live) => (live.v === 3 ? JSON.parse(await STMT_SEAL.open(JSON.parse(await C.decryptWith(cks[u], live.k)), live)) : JSON.parse(await C.decryptWith(cks[u], live)));
 
     /* R4 */
     road("cloud");
-    const [r4a] = await hushed(() => get("bbbb-3333")), o4a = await openPage("bbbb-3333", r4a.live);
+    const [r4a] = await hushed(() => get("bbbb-3333")), o4a = r4a.live ? await openPage("bbbb-3333", r4a.live) : {};
     const tap = await bk.fetch(new Request("https://book/tap", { method: "POST", body: J({ day, v: V, items: [{ id: "2031-01-02T01:00:00.000Z", status: "approved", collection: "sales", row: { customer: B, date: day, qty: 2, total: 200, cash: 0, deliveredQty: 2, product: "salt" } }] }) })).then((r) => r.json());
     const [r4b] = await hushed(() => get("bbbb-3333")), o4b = r4b.live ? await openPage("bbbb-3333", r4b.live) : {}, old4 = (await hushed(() => get("bbbb-3333", "/account", "")))[0];
-    ok(tap.ok && r4a.liveStatus === "current" && o4a.owed === 60 && r4b.liveStatus === "current" && o4b.owed === 260 && o4b.buildId === BUILD + "." + await rev() && r4b.live.buildId === o4b.buildId && old4.liveStatus === "updating" && old4.live === null,
+    ok(tap.ok && r4a.liveStatus === "current" && r4a.live?.v === 3 && r4b.live?.v === 3 && o4a.owed === 60 && r4b.liveStatus === "current" && o4b.owed === 260 && o4b.buildId === BUILD + "." + await rev() && r4b.live.buildId === o4b.buildId && old4.liveStatus === "updating" && old4.live === null,
       "R4 the row is on their statement the moment it books, under the new stamp, where the old road reads updating: " + J([o4a.owed, o4b.owed, o4b.buildId, old4.liveStatus]));
 
     /* R5 */
@@ -219,12 +221,41 @@ export async function run({ ok }) {
     road("kv"); const same6 = async (can) => { const r = (await hushed(() => get("cccc-4444", "/account", can)))[0]; delete r.text; return J(r); }, sameSt = async (can) => { const r = (await hushed(() => get("bbbb-3333", "/account/stamp", can)))[0]; delete r.text; return J(r); };
     ok(await same6("3") === await same6("") && await sameSt("3") === await sameSt("") && !(await same6("3")).includes("seen"), "R6 on the old road a page that can is answered what one that cannot is, to the letter"); road("cloud");
 
+    /* R10: the copy the publish left is the answer while it is level, and the Desk builds only once something has moved */
+    {
+    const build = () => paths.filter((p) => p === "/read").length;
+    const lvl = async (u, before) => { if (before) await before(); asked = []; paths.length = 0; const [r, said] = await hushed(() => get(u)); return { st: r.liveStatus, from: served(r), seen: !!r.seen, built: build(), have: asked[0]["x-stmt-have"] || "", asks: asked.length, said: said.join(" ") }; };
+    const now11 = BUILD + "." + await rev(), today = () => new Date().toISOString(), putNone = async (id) => { const r = JSON.parse(s.store.values.get("u:cccc-4444")); r.live = null; r.liveNone = id; s.store.values.set("u:cccc-4444", J(r)); };
+    const a11 = await lvl("bbbb-3333", () => kvCopy(today(), now11));
+    ok(a11.st === "current" && a11.from === "the copy" && a11.seen && a11.built === 0 && a11.have === now11 + "|" + day && a11.asks === 1 && !/sealed no statement/.test(a11.said) && /stmt live: level/.test(a11.said),
+      "R10 a copy of today's at the Book's revision is served after one question, with no read of the Book: " + J([a11.st, a11.from, a11.built, a11.asks]));
+    const b11 = [await lvl("bbbb-3333", () => kvCopy(today(), BUILD + ".1")), await lvl("bbbb-3333", () => kvCopy(new Date(Date.now() - 864e5).toISOString(), now11)), await lvl("bbbb-3333", () => kvCopy("no date", now11)), await lvl("bbbb-3333", () => kvCopy(today(), "f".repeat(16) + now11.slice(16)))];
+    ok(b11.every((x) => x.st === "current" && x.from === "the Desk's" && x.built === 1) && b11[2].have === "", "R10 one of an older revision, of yesterday, with no day to read or of another build is not, and the Desk builds: " + J(b11.map((x) => [x.st, x.from, x.built])));
+    const c11 = [await lvl("cccc-4444", () => putNone(now11)), await lvl("cccc-4444", () => putNone(BUILD + ".1"))];
+    ok(c11.every((x) => x.st === "none" && x.seen && x.built === 1 && x.have === ""), "R10 an account the publish proved has none is asked in full, since midnight can give it one and its record keeps no day: " + J(c11.map((x) => [x.st, x.built])));
+    /* the Desk answers level on the cloud road alone, and to nobody it is kept from */
+    const with11 = { "X-Stmt-Auth-User": "bbbb-3333", "X-Stmt-Have": now11 + "|" + day }, plain11 = J({ status: 200, ok: true, id: now11 }), off11 = [];
+    for (const [m, only] of [["kv", ""], ["shadow", ""], ["cloud", "aaaa-2222"]]) { road(m, only); off11.push((await hushed(() => askDesk(with11)))[0]); } road("cloud");
+    const on11 = (await hushed(() => askDesk(with11)))[0], bare11 = (await hushed(() => askDesk({ "X-Stmt-Have": now11 + "|" + day })))[0];
+    ok(off11.every((x) => J(x) === plain11) && J(bare11) === plain11 && J(on11) === J({ status: 200, ok: true, id: now11, road: "cloud", day, level: true }), "R10 level is said on the cloud road alone, to an account named and served there: " + J([off11, bare11, on11]));
+    /* a build that fails while the Book moves: the copy is held to the Book as it stands after */
+    await kvCopy(today(), BUILD + ".1"); let moved11 = false; const read11 = queue.get.bind(queue); queue.get = async (k, t) => { if (k !== "stmt-seal") return read11(k, t); if (!moved11) { moved11 = true; await kvCopy(today(), BUILD + "." + await rev());
+      await bk.fetch(new Request("https://book/tap", { method: "POST", body: J({ day, v: V, items: [{ id: "2031-01-02T01:30:00.000Z", status: "approved", collection: "sales", row: { customer: A, date: day, qty: 1, total: 70, cash: 0, deliveredQty: 1, product: "salt" } }] }) })); } throw new Error("no store"); };
+    const f11 = (await hushed(() => askDesk({ ...with11, "X-Stmt-Have": BUILD + ".1|" + day })))[0]; queue.get = read11;
+    ok(moved11 && f11.refuse === "fault" && f11.id === BUILD + "." + await rev() && f11.id !== now11, "R10 a build that failed while the Book moved answers with the Book's revision after it, not before: " + J([f11.refuse, f11.id !== now11]));
+    await kvCopy(today(), BUILD + ".1"); deskAnswer = async () => Response.json({ ok: true, id: now11, road: "cloud", day, level: true }); const [lie, lieSaid] = await hushed(() => get("bbbb-3333")); deskAnswer = null;
+    ok(lie.liveStatus === "updating" && !lie.live && !lie.seen && /a copy called level that is not/.test(lieSaid.join(" ")), "R10 a Desk that calls level a copy that is not is not believed, and the log says so: " + J([lie.liveStatus, lieSaid.length]));
+    asked = []; await hushed(() => get("bbbb-3333", "/account/stamp")); const poll = asked[0]["x-stmt-have"]; road("shadow"); later.length = 0; const sha = await lvl("bbbb-3333", async () => kvCopy(today(), BUILD + "." + await rev())); const [, saidL] = await hushed(() => Promise.all(later)); road("cloud"); await kvCopy(today(), BUILD + ".1");
+    ok(poll === undefined && sha.st === "current" && sha.from === "the copy" && !sha.seen && sha.built === 1 && /stmt live, shadow: level, sealed, \d+ ms/.test(sha.said + saidL.join(" ")), "R10 a poll says nothing of what is held, and in shadow it is built all the same and the log says it was level: " + J([poll || null, sha.st, sha.built, saidL]));
+    }
+
     /* R7 */
+    const id7 = BUILD + "." + await rev();
     const [p1, st1, p2] = (await hushed(async () => [await get("bbbb-3333"), await get("bbbb-3333", "/account/stamp"), await get("bbbb-3333")]))[0];
     await bk.fetch(new Request("https://book/tap", { method: "POST", body: J({ day, v: V, items: [{ id: "2031-01-02T02:00:00.000Z", status: "approved", collection: "sales", row: { customer: A, date: day, qty: 1, total: 90, cash: 0, deliveredQty: 1, product: "salt" } }] }) }));
     const st2 = (await hushed(() => get("bbbb-3333", "/account/stamp")))[0], oldSt = await get("bbbb-3333", "/account/stamp", "");
     deskAnswer = async () => Response.json({ ok: true, id: st2.seen.split("|")[0], road: "cloud", day: "2031-01-01" }); const turned = await get("bbbb-3333", "/account/stamp"); deskAnswer = null;
-    ok(!!p1.seen && p1.seen === nowId + "|" + day && st1.seen === p1.seen && p2.seen === p1.seen && st2.seen !== p1.seen && !oldSt.seen && turned.seen === st2.seen.split("|")[0] + "|2031-01-01", "R7 an open and a poll give one stamp, which another moment leaves and a tap or the day's turn moves; an older page is given none: " + J([p1.seen, st1.seen, st2.seen, oldSt.seen || null]));
+    ok(!!p1.seen && p1.seen === id7 + "|" + day && st1.seen === p1.seen && p2.seen === p1.seen && st2.seen !== p1.seen && !oldSt.seen && turned.seen === st2.seen.split("|")[0] + "|2031-01-01", "R7 an open and a poll give one stamp, which another moment leaves and a tap or the day's turn moves; an older page is given none: " + J([p1.seen, st1.seen, st2.seen, oldSt.seen || null]));
     ok(!/"(ct|epk|k|kid|seal)"/.test(st1.text) && st1.live === null && !/"seal"/.test(p1.text), "R7 the stamp carries no key and no ciphertext, and the record's seal goes nowhere but beside the document: " + st1.text);
 
     /* R8 */

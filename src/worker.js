@@ -182,7 +182,10 @@ const STMT_USER_RE = /^[23456789abcdefghjkmnpqrstvwxyz]{4}-[23456789abcdefghjkmn
  * and it accepts only the shared STMT_DESK_KEY.
  * ASKED FOR AN ACCOUNT (stmt/wire.js ACCOUNT), it says which road that account's statement takes and, on the cloud road, answers the statement itself,
  * built from the Book as it is read and sealed to that account's public key (src/stmt-live.js): `live`, `none`, or `refuse` and a word, and the
- * Counter then does what it always did. With X-Stmt-Head it answers the stamp and the road alone, for an open page's poll. */
+ * Counter then does what it always did. With X-Stmt-Head it answers the stamp and the road alone, for an open page's poll.
+ * TOLD WHAT THE COUNTER HOLDS (X-Stmt-Have, the stamp and the day of the publish's copy), on the cloud road it builds nothing while that is level:
+ * the stamp and the day are the answer, and the copy is served as quickly as it always was. A build costs the customer a read of the whole Book
+ * (1.8 s on the first real open), so it is made only when something has moved. */
 async function handleStmtRev(request, env, url, m, ctx) {
   if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
   if (!deskKeyOk(request, env)) return json({ ok: false, error: "desk key required" }, 401);
@@ -197,21 +200,27 @@ async function handleStmtRev(request, env, url, m, ctx) {
     let id = rev.id;
     if (env.SALT_LEDGER && await sourceMode(env.SALT_LEDGER) === "book") {
       const u = carried(request, ACCOUNT), asked = STMT_USER_RE.test(u), now = new Date();
+      /* the Book's revision is asked for beside the road: it is the stamp of every answer below but a statement built here, which carries its own read's */
+      let stamp = versionToken(env.SALT_LEDGER).catch(() => null);
       const road = asked ? await stmtRoad(env.SALT_LEDGER) : null, served = !!road && servedLive(road, u), head = request.headers.get("X-Stmt-Head") === "1";
+      const have = asked && !head ? request.headers.get("X-Stmt-Have") : null, at = have ? await stamp : null;
+      const level = !!at && BOOK_TOKEN.test(at) && have === rev.id + "." + at.slice(5) + "|" + stmtDay(now);
+      if (served && level) { console.log("stmt live: level"); return json({ ok: true, id: rev.id + "." + at.slice(5), road: "cloud", day: stmtDay(now), level: true }); }
       if (served && !head) {
         const t0 = Date.now(), a = await liveOf(env, (path) => fromBook(env.SALT_LEDGER, path), u, rev.id, now).catch((e) => { console.log("stmt live FAILED: " + faultWord(e)); return null; });
         if (a) {
           console.log("stmt live: " + (a.live ? "sealed" : a.none ? "none" : "refused, " + a.refuse) + ", " + (Date.now() - t0) + " ms");
           return json({ ok: true, id: rev.id + "." + a.rev, road: "cloud", day: stmtDay(now), ...(a.live ? { live: a.live } : a.none ? { none: true } : { refuse: a.refuse }) });
         }
+        stamp = versionToken(env.SALT_LEDGER).catch(() => null);   /* the Book may have moved while the build was failing, and the copy is held to this */
       }
       if (asked && !head && road.mode === "shadow" && ctx && ctx.waitUntil) {
         const t0 = Date.now();
         ctx.waitUntil(liveOf(env, (path) => fromBook(env.SALT_LEDGER, path), u, rev.id, now)
-          .then((a) => console.log("stmt live, shadow: " + (a.live ? "sealed" : a.none ? "none" : "refused, " + a.refuse) + ", " + (Date.now() - t0) + " ms"))
+          .then((a) => console.log("stmt live, shadow: " + (level ? "level, " : "") + (a.live ? "sealed" : a.none ? "none" : "refused, " + a.refuse) + ", " + (Date.now() - t0) + " ms"))
           .catch((e) => console.log("stmt live, shadow, FAILED: " + faultWord(e))));
       }
-      const token = await versionToken(env.SALT_LEDGER).catch(() => null);
+      const token = await stamp;
       if (!token || !BOOK_TOKEN.test(token)) return json({ ok: false, error: "the Book did not say its revision" }, 503);
       id = rev.id + "." + token.slice(5);
       if (served) return json({ ok: true, id, road: "cloud", day: stmtDay(now), ...(head ? {} : { refuse: "fault" }) });

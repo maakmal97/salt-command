@@ -1148,7 +1148,11 @@ function askRoom(u, now = Date.now()) {
   return ++a.n <= LIVE_ASKS;
 }
 const klDayOf = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? new Date(t + 8 * 3600000).toISOString().slice(0, 10) : ""; };
-async function askDesk(env, u, head) {
+/* what this Worker holds for the account, for the Desk to say whether it is level: the publish's copy, by its stamp and its Kuala Lumpur day.
+   Level, the Desk builds nothing and the copy is served below. An account the publish proved to have no statement offers nothing, so the Desk is
+   asked in full: its record keeps no day, and a row dated tomorrow makes it a statement at midnight */
+const heldOf = (acct) => (acct.live && klDayOf(acct.live.at) ? acct.live.buildId + "|" + klDayOf(acct.live.at) : "");
+async function askDesk(env, u, head, have) {
   const ask = async (headers, ms) => {
     const response = await env.DESK.fetch(new Request("https://salt-command/stmt/rev", Object.assign({ headers },
       ms ? { signal: AbortSignal.timeout(ms) } : {})));
@@ -1161,7 +1165,7 @@ async function askDesk(env, u, head) {
   };
   /* the document, then the stamp and the day alone (what the publish's copy is held to on the cloud road), then the build id as any page's */
   if (u) for (const [stamp, ms] of head ? [[true, LIVE_ASK_MS]] : [[false, LIVE_ASK_MS], [true, HEAD_ASK_MS]]) {
-    try { return await ask(Object.assign(deskHeaders(env, u), stamp ? { "X-Stmt-Head": "1" } : {}), ms); }
+    try { return await ask(Object.assign(deskHeaders(env, u), stamp ? { "X-Stmt-Head": "1" } : have ? { "X-Stmt-Have": have } : {}), ms); }
     catch (e) { console.error("The Desk did not answer for the account; asking for less."); }
   }
   return ask(deskHeaders(env), 0);
@@ -1175,7 +1179,7 @@ async function liveVerdict(env, u, acct, request, head) {
   }
   try {
     const seal = acct && acct.seal, can = !!request && request.headers.get("X-Stmt-Can") === "3" && !!seal && typeof seal.kid === "string";
-    const revision = await askDesk(env, can ? u : "", head || (can && !askRoom(u)));
+    const revision = await askDesk(env, can ? u : "", head || (can && !askRoom(u)), can ? heldOf(acct) : "");
     const cloud = can && revision.road === "cloud" && typeof revision.day === "string", seen = cloud ? { seen: revision.id + "|" + revision.day } : {};
     if (cloud) {
       if (head) return { live: null, liveStatus: "current", ...seen };
@@ -1183,7 +1187,8 @@ async function liveVerdict(env, u, acct, request, head) {
       if (revision.none === true || adminTier(acct)) return { live: null, liveStatus: "none", ...seen };
       const d = revision.live;
       if (d && d.v === 3 && d.kid === seal.kid && d.buildId === revision.id) return { live: Object.assign({}, d, { k: { iv: seal.iv, ct: seal.ct } }), liveStatus: "current", ...seen };
-      console.error("The Desk sealed no statement for an account (" + String(revision.refuse || (d ? "a key that is not this record's" : "asked too often")).slice(0, 40) + "); the publish's copy stands in for it.");
+      if (!(revision.level === true && live && live.buildId === revision.id && klDayOf(live.at) === revision.day)) console.error("The Desk sealed no statement for an account ("
+        + String(revision.refuse || (d ? "a key that is not this record's" : revision.level ? "a copy called level that is not" : "asked too often")).slice(0, 40) + "); the publish's copy stands in for it.");
     }
     /* AN ACCOUNT THE PUBLISH PROVED HAS NO STATEMENT IS NONE, NOT UPDATING. An account with no row and no
        refund (a new customer before the first order folds, and an admin code, which is no party of the book) has no live document, and was
