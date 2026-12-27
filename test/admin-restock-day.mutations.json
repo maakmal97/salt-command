@@ -1,0 +1,254 @@
+[
+ {
+  "name": "R1 the Counter answers without calling the Desk",
+  "file": "stmt/maker.js",
+  "find": "return json(await deskCall(env, \"/_internal/maker/expected\", \"POST\", { product: parsed.body.product, on: parsed.body.on }));",
+  "replace": "return json({ ok: true, expected: { [parsed.body.product]: parsed.body.on } });"
+ },
+ {
+  "name": "R1 the bridge does not allow the route",
+  "file": "stmt/maker.js",
+  "find": "    || path === \"/_internal/maker/expected\" && method === \"POST\"\n",
+  "replace": ""
+ },
+ {
+  "name": "R1 the Desk's list leaves the route out",
+  "file": "src/worker.js",
+  "find": " && p !== \"/_internal/maker/expected\"\n",
+  "replace": "\n"
+ },
+ {
+  "name": "R2 a set asks for no publish",
+  "file": "src/worker.js",
+  "find": "  if (r.ok) await wantPublish(env, \"restock date\");\n  return { status: r.ok",
+  "replace": "  return { status: r.ok"
+ },
+ {
+  "name": "R5 a refused set asks for a publish too",
+  "file": "src/worker.js",
+  "find": "  if (r.ok) await wantPublish(env, \"restock date\");\n  return { status: r.ok",
+  "replace": "  await wantPublish(env, \"restock date\");\n  return { status: r.ok"
+ },
+ {
+  "name": "R3 the book is not checked against the mirror",
+  "file": "src/worker.js",
+  "find": "if (!b || typeof b.product !== \"string\" || !ids.includes(b.product)) return { status: 400,",
+  "replace": "if (!b || typeof b.product !== \"string\") return { status: 400,"
+ },
+ {
+  "name": "R3 an unread mirror is not said",
+  "file": "src/worker.js",
+  "find": "if (!ids || !ids.length) return { status: 503,",
+  "replace": "if (!ids) ids = [\"salt\", \"oil\", \"rice\"];\n  if (!ids.length) return { status: 503,"
+ },
+ {
+  "name": "R4 null to clear goes as no day",
+  "file": "stmt/maker.js",
+  "find": "{ product: parsed.body.product, on: parsed.body.on }));",
+  "replace": "{ product: parsed.body.product, on: parsed.body.on === null ? undefined : parsed.body.on }));"
+ },
+ {
+  "name": "R5 the Counter's status is not passed on",
+  "file": "src/worker.js",
+  "find": "return { status: r.ok ? 200 : (r.status || 502), body: r };",
+  "replace": "return { status: 200, body: r };"
+ },
+ {
+  "name": "R6 the Counter takes any keys",
+  "file": "stmt/maker.js",
+  "find": "return k.length === 2 && k.includes(\"product\") && k.includes(\"on\") ? null",
+  "replace": "return k.includes(\"product\") ? null"
+ },
+ {
+  "name": "R6 the Counter takes a GET",
+  "file": "stmt/maker.js",
+  "find": "if (op.kind === \"expected\") {\n      if (method !== \"POST\") return json({ ok: false, error: \"method not allowed\" }, 405);",
+  "replace": "if (op.kind === \"expected\") {\n      if (method === \"PUT\") return json({ ok: false, error: \"method not allowed\" }, 405);"
+ },
+ {
+  "name": "R6 the Desk takes any keys",
+  "file": "src/worker.js",
+  "find": "if (keys.length !== 2 || !keys.includes(\"product\") || !keys.includes(\"on\")) return json(",
+  "replace": "if (!keys.includes(\"product\")) return json("
+ },
+ {
+  "name": "R7 the route answers before the maker key is checked",
+  "file": "src/worker.js",
+  "find": "  if (!env.COUNTER_MAKER_KEY) return json({ ok: false, error: \"Counter maker bridge is not configured\" }, 503);\n",
+  "replace": "  if (p === \"/_internal/maker/expected\" && m === \"POST\") { const r = await setExpected(env, await request.json()); return json(r.body, r.status); }\n  if (!env.COUNTER_MAKER_KEY) return json({ ok: false, error: \"Counter maker bridge is not configured\" }, 503);\n"
+ },
+ {
+  "name": "R8 a Desk without the route reads as the Counter's own failure",
+  "file": "stmt/maker.js",
+  "find": "|stock$|expected$)/.test(path))",
+  "replace": "|stock$)/.test(path))"
+ },
+ {
+  "name": "R10 the practice page has no restock day",
+  "file": "stmt/maker.js",
+  "find": "stock: [\"GET\"], expected: [\"POST\"], place: [\"POST\"]",
+  "replace": "stock: [\"GET\"], place: [\"POST\"]"
+ },
+ {
+  "name": "R10 the practice page takes any book",
+  "file": "stmt/maker.js",
+  "find": "if (!Object.hasOwn(EXAMPLE_STOCK.books, parsed.body.product)) return json(",
+  "replace": "if (false) return json("
+ },
+ {
+  "name": "R10 the practice page answers without the Counter's rules",
+  "file": "stmt/maker.js",
+  "find": "const r = expectedSet({ salt: EXAMPLE_DAY() }, parsed.body.product, parsed.body.on, new Date().toISOString());",
+  "replace": "const r = { expected: { [parsed.body.product]: parsed.body.on } };"
+ },
+ {
+  "name": "R9 no row under Stock by book",
+  "file": "stmt/owner.js",
+  "find": "rb.addEventListener('click', function(){ restockSheet(rb); }); cg.add(rb);",
+  "replace": "rb.addEventListener('click', function(){ restockSheet(rb); });"
+ },
+ {
+  "name": "R9 the sheet keeps the read order, not the worst first",
+  "file": "stmt/owner.js",
+  "find": "var books=glanceStock&&glanceStock.books, ids=stockIds(), today=tripToday(), body=sh.body, typed={};",
+  "replace": "var books=glanceStock&&glanceStock.books, ids=Object.keys(books||{}), today=tripToday(), body=sh.body, typed={};"
+ },
+ {
+  "name": "R9 a green book is told it asks for a day",
+  "file": "stmt/owner.js",
+  "find": "light==='green'?'No day needed while green.':'No day needed while selling fast.';",
+  "replace": "light==='green'?'No day set. Customers see the light alone.':'No day needed while selling fast.';"
+ },
+ {
+  "name": "R9 a green book with no day is offered the day",
+  "file": "stmt/owner.js",
+  "find": "if(light!=='green'||d){",
+  "replace": "if(true){"
+ },
+ {
+  "name": "R9 Clear is offered with no day held",
+  "file": "stmt/owner.js",
+  "find": "clr=d?aPill(busy==='clear'?'Sending.':'Clear','need.restock-clear',p,true,true):null;",
+  "replace": "clr=aPill(busy==='clear'?'Sending.':'Clear','need.restock-clear',p,true,true);"
+ },
+ {
+  "name": "R9 Set sends the day held, not the day typed",
+  "file": "stmt/owner.js",
+  "find": "restockSend(sh,p,light,f.value);",
+  "replace": "restockSend(sh,p,light,d||f.value);"
+ },
+ {
+  "name": "R9 the buttons do not wait while the call is out",
+  "file": "stmt/owner.js",
+  "find": "set.disabled=!!busy;",
+  "replace": "set.disabled=false;"
+ },
+ {
+  "name": "R9 Stock by book is not told the new day",
+  "file": "stmt/owner.js",
+  "find": "if(glanceStock){ glanceStock.by=glanceStock.by||{}; glanceStock.by[p]=v; }",
+  "replace": ""
+ },
+ {
+  "name": "R9 Clear sends no null",
+  "file": "stmt/owner.js",
+  "find": "restockSend(sh,p,light,null); });",
+  "replace": "restockSend(sh,p,light,''); });"
+ },
+ {
+  "name": "R9 a refusal is not said on its line",
+  "file": "stmt/owner.js",
+  "find": "if(said&&said.error) refusal(note,said.error); else note.textContent=",
+  "replace": "if(false) refusal(note,said.error); else note.textContent="
+ },
+ {
+  "name": "R9 a refusal loses the day typed",
+  "file": "stmt/owner.js",
+  "find": "'date',keep?typed[p]:d);",
+  "replace": "'date',d);"
+ },
+ {
+  "name": "R9 a passed day's refusal falls to the general sentence",
+  "file": "stmt/owner.js",
+  "find": "    'that day has passed':'That day has passed. Choose today or a later day.',\n",
+  "replace": ""
+ },
+ {
+  "name": "R9 no day typed is sent anyway",
+  "file": "stmt/owner.js",
+  "find": "if(on!==null&&!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(on)){",
+  "replace": "if(on!==null&&on!==''&&!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(on)){"
+ },
+ {
+  "name": "R9 the answer repaints only the sheet it was sent from",
+  "file": "stmt/owner.js",
+  "find": "    if(vSh&&vSh.restock) restockPaint(vSh);\n",
+  "replace": "    if(vSh===sh) restockPaint(sh);\n"
+ },
+ {
+  "name": "R9 the restock sheet is not marked",
+  "file": "stmt/owner.js",
+  "find": "var sh=vSheetOpen('Restock day',from,false); sh.restock=true;",
+  "replace": "var sh=vSheetOpen('Restock day',from,false); sh.restock=false;"
+ },
+ {
+  "name": "R9 a day typed for another book is lost (the keep before the review)",
+  "file": "stmt/owner.js",
+  "find": "Object.prototype.hasOwnProperty.call(typed,p)&&!restockDone[p], f=",
+  "replace": "Object.prototype.hasOwnProperty.call(typed,p)&&(busy||said&&said.error), f="
+ },
+ {
+  "name": "R9 a book just answered keeps its typed day",
+  "file": "stmt/owner.js",
+  "find": "      restockHeld[p]={v:v,at:Date.now()}; restockDone[p]=true;\n",
+  "replace": "      restockHeld[p]={v:v,at:Date.now()};\n"
+ },
+ {
+  "name": "R9 a green book's answer reads Set. Set for",
+  "file": "stmt/owner.js",
+  "find": "restockSaid[p]={t:(light==='green'&&v?'':v?'Set. ':'Cleared. ')+restockNote(light,v)};",
+  "replace": "restockSaid[p]={t:(v?'Set. ':'Cleared. ')+restockNote(light,v)};"
+ },
+ {
+  "name": "R9 Close after a Set gives the focus to a row no longer drawn",
+  "file": "stmt/owner.js",
+  "find": "      var nb=document.querySelector('#nStock [data-act=\"need.restock\"]'); if(nb&&vSh&&vSh.restock) vSh.from=nb;",
+  "replace": "      var nb=null;"
+ },
+ {
+  "name": "R9 the poll's stock read puts the old day back",
+  "file": "stmt/owner.js",
+  "find": "jobs.push(refs('/all/maker/stock').then(function(j){ glanceStock=stockKept(j);",
+  "replace": "jobs.push(refs('/all/maker/stock').then(function(j){ glanceStock=j;"
+ },
+ {
+  "name": "R9 the day set is held for no time",
+  "file": "stmt/owner.js",
+  "find": "if(now-h.at>15000){ delete restockHeld[p]; return; }",
+  "replace": "if(now-h.at>-1){ delete restockHeld[p]; return; }"
+ },
+ {
+  "name": "R9 Clear takes a second tap while out",
+  "file": "stmt/owner.js",
+  "find": "if(clr){ clr.disabled=!!busy;",
+  "replace": "if(clr){ clr.disabled=false;"
+ },
+ {
+  "name": "R9 a refusal leaves the book's buttons waiting",
+  "file": "stmt/owner.js",
+  "find": "    }catch(error){ restockSaid[p]={error:error}; }\n    delete restockBusy[p];\n",
+  "replace": "    }catch(error){ restockSaid[p]={error:error}; restockPaint(sh); return; }\n    delete restockBusy[p];\n"
+ },
+ {
+  "name": "R6 the Desk's route takes a GET with the key",
+  "file": "src/worker.js",
+  "find": "  if (p === \"/_internal/maker/expected\") {\n    if (m !== \"POST\") return json({ ok: false, error: \"method not allowed\" }, 405);\n",
+  "replace": "  if (p === \"/_internal/maker/expected\") {\n"
+ },
+ {
+  "name": "R6 a caller who is not the owner reaches the Desk",
+  "file": "stmt/maker.js",
+  "find": "  if (!allowedOwner(verifiedIdentity)) return json({ ok: false, error: \"Admin access required\" }, 403);\n  if (!pathname.startsWith(\"/all/maker/\"))",
+  "replace": "  if (!pathname.startsWith(\"/all/maker/\"))"
+ }
+]

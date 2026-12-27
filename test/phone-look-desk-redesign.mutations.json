@@ -1,0 +1,26 @@
+[
+ {
+  "name": "the card keeps Ambient's margin",
+  "file": "master/salt_command.html",
+  "find": ".desk .acts.amb-list--card { margin-inline: 0; gap: 0; }",
+  "replace": ".desk .acts.amb-list--card { margin-inline: 4px; gap: 0; }"
+ },
+ {
+  "name": "a row cannot wrap",
+  "file": "master/salt_command.html",
+  "find": ".desk .acts > .amb-row { flex-wrap: wrap; }",
+  "replace": ".desk .acts > .amb-row { flex-wrap: nowrap; }"
+ },
+ {
+  "name": "what a row opens takes half the row",
+  "file": "master/salt_command.html",
+  "find": ".desk .acts .actmore { flex: 1 0 100%;",
+  "replace": ".desk .acts .actmore { flex: 1 0 50%;"
+ },
+ {
+  "name": "a long title is cut at two lines",
+  "file": "master/salt_command.html",
+  "find": ".desk .acts .amb-row__title { display: block; }",
+  "replace": ".desk .acts .amb-row__title { display: -webkit-box; }"
+ }
+]

@@ -1,0 +1,11844 @@
+{
+ "what": "Locations to choose from at Add ID and Amend ID: his map of Kuala Lumpur's neighbourhoods, his list of Selangor's sub-districts, and the towns of every other state's districts, each placed from GeoNames, else OpenStreetMap, inside the district it was listed under.",
+ "sources": [
+  "His map of Kuala Lumpur, shared 17 Sep 2026",
+  "His list of Selangor's sub-districts, 17 Sep 2026",
+  "The towns of Perak's and Melaka's districts, 13 Dec 2026, and of every other state's, 22 Dec 2026",
+  "GeoNames, CC BY 4.0, MY.zip fetched 22 Dec 2026",
+  "OpenStreetMap contributors, ODbL, by Overture Maps 2026-12-16.0, for a name GeoNames lacks"
+ ],
+ "names": [
+  {
+   "n": "Jinjang",
+   "p": [
+    3.21,
+    101.66
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Wahyu",
+   "p": [
+    3.21,
+    101.67
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Melati",
+   "p": [
+    3.22,
+    101.72
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Setapak",
+   "p": [
+    3.21,
+    101.73
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Semarak",
+   "p": [
+    3.2,
+    101.71
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Sentul",
+   "p": [
+    3.18,
+    101.68
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Mont Kiara",
+   "p": [
+    3.17,
+    101.65
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Duta",
+   "p": [
+    3.17,
+    101.67
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bukit Tunku",
+   "p": [
+    3.17,
+    101.68
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Sungai Penchala",
+   "p": [
+    3.16,
+    101.63
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bukit Damansara",
+   "p": [
+    3.15,
+    101.65
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "TTDI",
+   "p": [
+    3.15,
+    101.63
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Chow Kit",
+   "p": [
+    3.16,
+    101.7
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Kampung Baru",
+   "p": [
+    3.17,
+    101.7
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Datuk Keramat",
+   "p": [
+    3.17,
+    101.73
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Ampang Hilir",
+   "p": [
+    3.16,
+    101.74
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Pudu",
+   "p": [
+    3.13,
+    101.72
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Maluri",
+   "p": [
+    3.13,
+    101.73
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bangsar",
+   "p": [
+    3.13,
+    101.67
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Brickfields",
+   "p": [
+    3.13,
+    101.68
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Desa",
+   "p": [
+    3.11,
+    101.69
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Kuchai",
+   "p": [
+    3.08,
+    101.69
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Midah",
+   "p": [
+    3.1,
+    101.73
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Sungai Besi",
+   "p": [
+    3.05,
+    101.7
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Alam Damai",
+   "p": [
+    3.06,
+    101.74
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman OUG",
+   "p": [
+    3.07,
+    101.68
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Sri Petaling",
+   "p": [
+    3.07,
+    101.69
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bukit Jalil",
+   "p": [
+    3.05,
+    101.68
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Ulu Klang",
+   "p": [
+    3.18,
+    101.77
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Ampang",
+   "p": [
+    3.15,
+    101.77
+   ]
+  },
+  {
+   "n": "Batu Caves",
+   "p": [
+    3.24,
+    101.68
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Selayang",
+   "p": [
+    3.25,
+    101.67
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Rawang",
+   "p": [
+    3.32,
+    101.58
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Taman Templer",
+   "p": [
+    3.29,
+    101.64
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Sungai Buloh",
+   "p": [
+    3.21,
+    101.56
+   ]
+  },
+  {
+   "n": "Kundang",
+   "p": [
+    3.28,
+    101.51
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Kampung Sungai Pusu",
+   "p": [
+    3.25,
+    101.73
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Kajang",
+   "p": [
+    2.99,
+    101.79
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Beranang",
+   "p": [
+    2.87,
+    101.87
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Cheras",
+   "p": [
+    3.05,
+    101.77
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Hulu Langat",
+   "p": [
+    3.11,
+    101.81
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Kelanang",
+   "p": [
+    2.8,
+    101.44
+   ]
+  },
+  {
+   "n": "Sungai Makau",
+   "p": [
+    3.12,
+    101.83
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Sri Nanding",
+   "p": [
+    3.1,
+    101.81
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Simpang Balak",
+   "p": [
+    3.01,
+    101.77
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Rumah Murah Sungai Lui",
+   "p": [
+    3.16,
+    101.89
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Kampung Sungai Tangkas",
+   "p": [
+    2.93,
+    101.78
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Batu 23",
+   "p": [
+    3.6,
+    101.07
+   ]
+  },
+  {
+   "n": "Kuala Kubu Bharu",
+   "p": [
+    3.56,
+    101.66
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Ulu Yam",
+   "p": [
+    3.45,
+    101.64
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Kerling",
+   "p": [
+    3.59,
+    101.6
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Serendah",
+   "p": [
+    3.36,
+    101.6
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Peretak",
+   "p": [
+    3.58,
+    101.73
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Sungai Choh",
+   "p": [
+    3.35,
+    101.59
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Bukit Beruntung",
+   "p": [
+    3.42,
+    101.56
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Bukit Sentosa",
+   "p": [
+    3.4,
+    101.56
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Klang",
+   "p": [
+    3.04,
+    101.44
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Kapar",
+   "p": [
+    3.13,
+    101.38
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bukit Raja",
+   "p": [
+    3.09,
+    101.43
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Port Klang",
+   "p": [
+    3,
+    101.39
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Pandamaran",
+   "p": [
+    3.01,
+    101.42
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Taman Sri Muda",
+   "p": [
+    3.03,
+    101.53
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Kota Kemuning",
+   "p": [
+    3,
+    101.54
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bukit Kemuning",
+   "p": [
+    3.02,
+    101.53
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bandar Saujana Putra",
+   "p": [
+    2.95,
+    101.58
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Jenjarom",
+   "p": [
+    2.87,
+    101.49
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Kanchong Darat",
+   "p": [
+    2.78,
+    101.48
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Sijangkang",
+   "p": [
+    2.94,
+    101.46
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Tongkah",
+   "p": [
+    2.76,
+    101.45
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Teluk Datok",
+   "p": [
+    2.82,
+    101.52
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Telok",
+   "p": [
+    2.82,
+    101.52
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Sungai Raba",
+   "p": [
+    2.82,
+    101.45
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Morib",
+   "p": [
+    2.75,
+    101.44
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Permatang Pasir",
+   "p": [
+    2.84,
+    101.43
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Chodoi",
+   "p": [
+    2.83,
+    101.45
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Bukit Changgang",
+   "p": [
+    2.83,
+    101.63
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Batu",
+   "p": [
+    2.69,
+    101.54
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Jugra",
+   "p": [
+    2.83,
+    101.42
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Kuala Selangor",
+   "p": [
+    3.35,
+    101.25
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Ijok",
+   "p": [
+    3.32,
+    101.4
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Kampung Kuantan",
+   "p": [
+    3.36,
+    101.3
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Kuala Sungai Buloh",
+   "p": [
+    3.26,
+    101.31
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Sungai Sembilang",
+   "p": [
+    3.2,
+    101.32
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Pasir Penambang",
+   "p": [
+    3.35,
+    101.25
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Bukit Talang",
+   "p": [
+    3.4,
+    101.32
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Bukit Belimbing",
+   "p": [
+    3.38,
+    101.27
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Petaling Jaya",
+   "p": [
+    3.11,
+    101.61
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Subang Jaya",
+   "p": [
+    3.04,
+    101.58
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Shah Alam",
+   "p": [
+    3.09,
+    101.53
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Damansara",
+   "p": [
+    3.07,
+    101.55
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bandar Sri Damansara",
+   "p": [
+    3.19,
+    101.61
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Puchong",
+   "p": [
+    3,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Puchong Jaya",
+   "p": [
+    3.05,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Puchong Perdana",
+   "p": [
+    3.01,
+    101.6
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Batu Tiga",
+   "p": [
+    3.08,
+    101.55
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Serdang",
+   "p": [
+    3.03,
+    101.72
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Glenmarie",
+   "p": [
+    3.08,
+    101.58
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Merbau Sempak",
+   "p": [
+    3.22,
+    101.52
+   ]
+  },
+  {
+   "n": "Sabak",
+   "p": [
+    3.77,
+    100.99
+   ],
+   "d": "sabak-bernam"
+  },
+  {
+   "n": "Sungai Besar",
+   "p": [
+    3.67,
+    100.99
+   ],
+   "d": "sabak-bernam"
+  },
+  {
+   "n": "Sekinchan",
+   "p": [
+    3.51,
+    101.1
+   ],
+   "d": "sabak-bernam"
+  },
+  {
+   "n": "16 Sierra",
+   "p": [
+    2.97,
+    101.65
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Taman Putra Prima",
+   "p": [
+    2.98,
+    101.59
+   ]
+  },
+  {
+   "n": "Taman Putra Perdana",
+   "p": [
+    2.94,
+    101.62
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Cyberjaya",
+   "p": [
+    2.92,
+    101.66
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Dengkil",
+   "p": [
+    2.86,
+    101.68
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Salak Tinggi",
+   "p": [
+    2.81,
+    101.74
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Ipoh",
+   "p": [
+    4.58,
+    101.08
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Batu Gajah",
+   "p": [
+    4.47,
+    101.04
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Chemor",
+   "p": [
+    4.72,
+    101.12
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Tanjung Rambutan",
+   "p": [
+    4.67,
+    101.15
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Menglembu",
+   "p": [
+    4.56,
+    101.05
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Bercham",
+   "p": [
+    4.64,
+    101.14
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Tambun",
+   "p": [
+    4.61,
+    101.14
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Simpang Pulai",
+   "p": [
+    4.53,
+    101.13
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Pasir Puteh",
+   "p": [
+    4.56,
+    101.08
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Gunung Rapat",
+   "p": [
+    4.56,
+    101.12
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Falim",
+   "p": [
+    4.58,
+    101.06
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Lahat",
+   "p": [
+    4.54,
+    101.04
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Pusing",
+   "p": [
+    4.49,
+    101.01
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Tronoh",
+   "p": [
+    4.42,
+    100.99
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Jelapang",
+   "p": [
+    4.64,
+    101.06
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Buntong",
+   "p": [
+    4.6,
+    101.06
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Silibin",
+   "p": [
+    4.61,
+    101.06
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Kampar",
+   "p": [
+    4.3,
+    101.15
+   ],
+   "d": "kampar"
+  },
+  {
+   "n": "Gopeng",
+   "p": [
+    4.47,
+    101.17
+   ],
+   "d": "kampar"
+  },
+  {
+   "n": "Malim Nawar",
+   "p": [
+    4.35,
+    101.12
+   ],
+   "d": "kampar"
+  },
+  {
+   "n": "Mambang Diawan",
+   "p": [
+    4.27,
+    101.15
+   ],
+   "d": "kampar"
+  },
+  {
+   "n": "Tanjung Tualang",
+   "p": [
+    4.32,
+    101.07
+   ]
+  },
+  {
+   "n": "Tapah",
+   "p": [
+    4.18,
+    101.27
+   ],
+   "d": "batang-padang"
+  },
+  {
+   "n": "Bidor",
+   "p": [
+    4.12,
+    101.28
+   ],
+   "d": "batang-padang"
+  },
+  {
+   "n": "Sungkai",
+   "p": [
+    4,
+    101.32
+   ],
+   "d": "batang-padang"
+  },
+  {
+   "n": "Temoh",
+   "p": [
+    4.23,
+    101.18
+   ],
+   "d": "batang-padang"
+  },
+  {
+   "n": "Chenderiang",
+   "p": [
+    4.27,
+    101.23
+   ],
+   "d": "batang-padang"
+  },
+  {
+   "n": "Tapah Road",
+   "p": [
+    4.17,
+    101.2
+   ],
+   "d": "batang-padang"
+  },
+  {
+   "n": "Slim River",
+   "p": [
+    3.83,
+    101.4
+   ],
+   "d": "muallim"
+  },
+  {
+   "n": "Behrang",
+   "p": [
+    3.74,
+    101.45
+   ],
+   "d": "muallim"
+  },
+  {
+   "n": "Trolak",
+   "p": [
+    3.88,
+    101.38
+   ]
+  },
+  {
+   "n": "Teluk Intan",
+   "p": [
+    4.02,
+    101.02
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Langkap",
+   "p": [
+    4.06,
+    101.14
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Changkat Jong",
+   "p": [
+    3.99,
+    101.12
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Chikus",
+   "p": [
+    4.07,
+    101.12
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Batak Rabit",
+   "p": [
+    3.99,
+    101
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Bagan Datuk",
+   "p": [
+    3.99,
+    100.78
+   ],
+   "d": "bagan-datuk"
+  },
+  {
+   "n": "Hutan Melintang",
+   "p": [
+    3.88,
+    100.93
+   ],
+   "d": "bagan-datuk"
+  },
+  {
+   "n": "Sungai Sumun",
+   "p": [
+    3.89,
+    100.85
+   ],
+   "d": "bagan-datuk"
+  },
+  {
+   "n": "Rungkup",
+   "p": [
+    3.95,
+    100.71
+   ],
+   "d": "bagan-datuk"
+  },
+  {
+   "n": "Seri Iskandar",
+   "p": [
+    4.36,
+    100.98
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Parit",
+   "p": [
+    4.48,
+    100.92
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Bota",
+   "p": [
+    4.35,
+    100.87
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Lambor",
+   "p": [
+    4.26,
+    100.9
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Kampung Gajah",
+   "p": [
+    4.19,
+    100.94
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Pasir Salak",
+   "p": [
+    4.17,
+    100.95
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Sitiawan",
+   "p": [
+    4.22,
+    100.7
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Lumut",
+   "p": [
+    4.23,
+    100.63
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Seri Manjung",
+   "p": [
+    4.2,
+    100.67
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Ayer Tawar",
+   "p": [
+    4.31,
+    100.76
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Pantai Remis",
+   "p": [
+    4.46,
+    100.63
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Beruas",
+   "p": [
+    4.5,
+    100.78
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Pangkor",
+   "p": [
+    4.21,
+    100.57
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Segari",
+   "p": [
+    4.35,
+    100.63
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Taiping",
+   "p": [
+    4.85,
+    100.73
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Kamunting",
+   "p": [
+    4.88,
+    100.73
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Matang",
+   "p": [
+    4.82,
+    100.68
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Kuala Sepetang",
+   "p": [
+    4.84,
+    100.63
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Changkat Jering",
+   "p": [
+    4.78,
+    100.72
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Trong",
+   "p": [
+    4.72,
+    100.73
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Batu Kurau",
+   "p": [
+    4.97,
+    100.8
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Simpang",
+   "p": [
+    4.82,
+    100.7
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Parit Buntar",
+   "p": [
+    5.13,
+    100.49
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Bagan Serai",
+   "p": [
+    5.01,
+    100.54
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Kuala Kurau",
+   "p": [
+    5.02,
+    100.43
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Tanjung Piandang",
+   "p": [
+    5.07,
+    100.38
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Alor Pongsu",
+   "p": [
+    5.03,
+    100.58
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Semanggol",
+   "p": [
+    4.95,
+    100.63
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Selama",
+   "p": [
+    5.22,
+    100.69
+   ],
+   "d": "selama"
+  },
+  {
+   "n": "Rantau Panjang",
+   "p": [
+    5.24,
+    100.73
+   ],
+   "d": "selama"
+  },
+  {
+   "n": "Kuala Kangsar",
+   "p": [
+    4.77,
+    100.93
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Sungai Siput",
+   "p": [
+    4.82,
+    101.08
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Manong",
+   "p": [
+    4.6,
+    100.88
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Padang Rengas",
+   "p": [
+    4.77,
+    100.85
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Sauk",
+   "p": [
+    4.93,
+    100.92
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Gerik",
+   "p": [
+    5.42,
+    101.13
+   ],
+   "d": "hulu-perak"
+  },
+  {
+   "n": "Lenggong",
+   "p": [
+    5.11,
+    100.97
+   ],
+   "d": "hulu-perak"
+  },
+  {
+   "n": "Pengkalan Hulu",
+   "p": [
+    5.72,
+    101
+   ],
+   "d": "hulu-perak"
+  },
+  {
+   "n": "Melaka",
+   "p": [
+    2.2,
+    102.24
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Ayer Keroh",
+   "p": [
+    2.27,
+    102.28
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Bukit Baru",
+   "p": [
+    2.21,
+    102.29
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Batu Berendam",
+   "p": [
+    2.25,
+    102.25
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Bukit Katil",
+   "p": [
+    2.22,
+    102.3
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Bachang",
+   "p": [
+    2.24,
+    102.24
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Ujong Pasir",
+   "p": [
+    2.19,
+    102.27
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Bukit Rambai",
+   "p": [
+    2.26,
+    102.18
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Tanjung Kling",
+   "p": [
+    2.23,
+    102.17
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Bukit Beruang",
+   "p": [
+    2.24,
+    102.28
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Cheng",
+   "p": [
+    2.26,
+    102.22
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Krubong",
+   "p": [
+    2.3,
+    102.25
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Tangga Batu",
+   "p": [
+    2.26,
+    102.15
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Alor Gajah",
+   "p": [
+    2.38,
+    102.21
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Masjid Tanah",
+   "p": [
+    2.35,
+    102.12
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Durian Tunggal",
+   "p": [
+    2.31,
+    102.28
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Lubok China",
+   "p": [
+    2.45,
+    102.07
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Pulau Sebang",
+   "p": [
+    2.46,
+    102.23
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Kuala Sungai Baru",
+   "p": [
+    2.36,
+    102.04
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Simpang Ampat",
+   "p": [
+    2.44,
+    102.19
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Lendu",
+   "p": [
+    2.36,
+    102.17
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Rembia",
+   "p": [
+    2.33,
+    102.21
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Kuala Linggi",
+   "p": [
+    2.39,
+    101.97
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Jasin",
+   "p": [
+    2.31,
+    102.43
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Merlimau",
+   "p": [
+    2.14,
+    102.43
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Bemban",
+   "p": [
+    2.27,
+    102.37
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Selandar",
+   "p": [
+    2.39,
+    102.38
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Asahan",
+   "p": [
+    2.39,
+    102.54
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Nyalas",
+   "p": [
+    2.43,
+    102.47
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Umbai",
+   "p": [
+    2.16,
+    102.35
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Serkam",
+   "p": [
+    2.14,
+    102.38
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Sungai Rambai",
+   "p": [
+    2.12,
+    102.5
+   ],
+   "d": "jasin"
+  },
+  {
+   "n": "Bukit Bintang",
+   "p": [
+    3.15,
+    101.71
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Seputeh",
+   "p": [
+    3.12,
+    101.69
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Kepong",
+   "p": [
+    3.21,
+    101.64
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Desa ParkCity",
+   "p": [
+    3.19,
+    101.63
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Connaught",
+   "p": [
+    3.08,
+    101.74
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Kuchai Lama",
+   "p": [
+    3.09,
+    101.68
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bandar Menjalara",
+   "p": [
+    3.19,
+    101.63
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Tun Dr Ismail",
+   "p": [
+    3.15,
+    101.62
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Pantai Dalam",
+   "p": [
+    3.1,
+    101.67
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bandar Sri Permaisuri",
+   "p": [
+    3.1,
+    101.71
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Pandan Perdana",
+   "p": [
+    3.11,
+    101.74
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Kampung Pandan",
+   "p": [
+    3.14,
+    101.73
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Setiawangsa",
+   "p": [
+    3.18,
+    101.75
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Wangsa Maju",
+   "p": [
+    3.2,
+    101.74
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Taman Duta",
+   "p": [
+    3.16,
+    101.67
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Segambut",
+   "p": [
+    3.19,
+    101.66
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Salak Selatan",
+   "p": [
+    3.09,
+    101.7
+   ],
+   "d": "kuala-lumpur"
+  },
+  {
+   "n": "Bandar Sunway",
+   "p": [
+    3.07,
+    101.61
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Kota Damansara",
+   "p": [
+    3.15,
+    101.59
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bandar Utama",
+   "p": [
+    3.14,
+    101.61
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Ara Damansara",
+   "p": [
+    3.11,
+    101.58
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Putra Heights",
+   "p": [
+    2.99,
+    101.57
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Setia Alam",
+   "p": [
+    3.11,
+    101.46
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Elmina",
+   "p": [
+    3.18,
+    101.52
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Denai Alam",
+   "p": [
+    3.16,
+    101.51
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Damansara Damai",
+   "p": [
+    3.19,
+    101.59
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Damansara Jaya",
+   "p": [
+    3.13,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Damansara Utama",
+   "p": [
+    3.14,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Mutiara Damansara",
+   "p": [
+    3.16,
+    101.61
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bandar Kinrara",
+   "p": [
+    3.05,
+    101.65
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bukit Rahman Putra",
+   "p": [
+    3.22,
+    101.56
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Kelana Jaya",
+   "p": [
+    3.1,
+    101.6
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Seri Kembangan",
+   "p": [
+    3.03,
+    101.71
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bukit Jelutong",
+   "p": [
+    3.1,
+    101.54
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Paya Jaras",
+   "p": [
+    3.2,
+    101.55
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Subang Bestari",
+   "p": [
+    3.17,
+    101.54
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bandar Puchong Jaya",
+   "p": [
+    3.05,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bandar Puteri Puchong",
+   "p": [
+    3.02,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Sungai Way",
+   "p": [
+    3.09,
+    101.61
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Tropicana Indah",
+   "p": [
+    3.14,
+    101.59
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "UEP Subang Jaya",
+   "p": [
+    3.05,
+    101.59
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "SS2",
+   "p": [
+    3.12,
+    101.62
+   ],
+   "d": "petaling"
+  },
+  {
+   "n": "Bangi",
+   "p": [
+    2.9,
+    101.78
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bandar Baru Bangi",
+   "p": [
+    2.96,
+    101.76
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Semenyih",
+   "p": [
+    2.95,
+    101.85
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bandar Mahkota Cheras",
+   "p": [
+    3.06,
+    101.79
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bandar Tun Hussein Onn",
+   "p": [
+    3.05,
+    101.76
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bandar Sungai Long",
+   "p": [
+    3.04,
+    101.8
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Balakong",
+   "p": [
+    3.03,
+    101.75
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Pandan Indah",
+   "p": [
+    3.13,
+    101.75
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Ampang Jaya",
+   "p": [
+    3.13,
+    101.75
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bandar Seri Putra",
+   "p": [
+    2.89,
+    101.78
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bandar Damai Perdana",
+   "p": [
+    3.05,
+    101.74
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Bangi Lama",
+   "p": [
+    2.9,
+    101.78
+   ],
+   "d": "ulu-langat"
+  },
+  {
+   "n": "Sepang",
+   "p": [
+    2.69,
+    101.75
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Sungai Pelek",
+   "p": [
+    2.64,
+    101.72
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Kota Warisan",
+   "p": [
+    2.82,
+    101.7
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Bandar Baru Salak Tinggi",
+   "p": [
+    2.81,
+    101.74
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Bandar Bukit Puchong",
+   "p": [
+    2.98,
+    101.63
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Sunsuria City",
+   "p": [
+    2.83,
+    101.7
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "IOI Resort City",
+   "p": [
+    2.97,
+    101.72
+   ],
+   "d": "sepang"
+  },
+  {
+   "n": "Meru",
+   "p": [
+    3.14,
+    101.44
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bandar Botanic",
+   "p": [
+    2.99,
+    101.44
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bandar Parklands",
+   "p": [
+    2.97,
+    101.46
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bandar Bukit Raja",
+   "p": [
+    3.09,
+    101.44
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bandar Bukit Tinggi",
+   "p": [
+    3.01,
+    101.44
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bandar Sultan Suleiman",
+   "p": [
+    3.03,
+    101.38
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Teluk Pulai",
+   "p": [
+    3.04,
+    101.43
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Bagan Pulau Ketam",
+   "p": [
+    3.02,
+    101.25
+   ],
+   "d": "klang"
+  },
+  {
+   "n": "Teluk Panglima Garang",
+   "p": [
+    2.91,
+    101.47
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Tanjung Sepat",
+   "p": [
+    2.66,
+    101.56
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Bandar Rimbayu",
+   "p": [
+    2.93,
+    101.54
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Tropicana Aman",
+   "p": [
+    2.94,
+    101.53
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Eco Sanctuary",
+   "p": [
+    2.94,
+    101.53
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Olak Lempit",
+   "p": [
+    2.84,
+    101.59
+   ],
+   "d": "kuala-langat"
+  },
+  {
+   "n": "Bestari Jaya",
+   "p": [
+    3.38,
+    101.41
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Tanjung Karang",
+   "p": [
+    3.42,
+    101.18
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Bandar Puncak Alam",
+   "p": [
+    3.24,
+    101.43
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Bandar Saujana Utama",
+   "p": [
+    3.21,
+    101.48
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Assam Jawa",
+   "p": [
+    3.3,
+    101.29
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Eco Grandeur",
+   "p": [
+    3.22,
+    101.47
+   ],
+   "d": "kuala-selangor"
+  },
+  {
+   "n": "Kuang",
+   "p": [
+    3.26,
+    101.55
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Batu Arang",
+   "p": [
+    3.32,
+    101.47
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Taman Melawati",
+   "p": [
+    3.21,
+    101.75
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Bandar Country Homes",
+   "p": [
+    3.33,
+    101.53
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Bandar Tasik Puteri",
+   "p": [
+    3.29,
+    101.47
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Kota Puteri",
+   "p": [
+    3.31,
+    101.44
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Kota Emerald",
+   "p": [
+    3.32,
+    101.55
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Hulu Kelang",
+   "p": [
+    3.21,
+    101.76
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Bukit Antarabangsa",
+   "p": [
+    3.19,
+    101.77
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Taman Greenwood",
+   "p": [
+    3.23,
+    101.7
+   ],
+   "d": "gombak"
+  },
+  {
+   "n": "Batang Kali",
+   "p": [
+    3.46,
+    101.66
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Rasa",
+   "p": [
+    3.5,
+    101.63
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Gedangsa",
+   "p": [
+    3.73,
+    101.4
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Lembah Beringin",
+   "p": [
+    3.58,
+    101.53
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Bernam Jaya",
+   "p": [
+    3.65,
+    101.54
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Antara Gapi",
+   "p": [
+    3.42,
+    101.63
+   ],
+   "d": "ulu-selangor"
+  },
+  {
+   "n": "Sabak Bernam",
+   "p": [
+    3.76,
+    100.98
+   ],
+   "d": "sabak-bernam"
+  },
+  {
+   "n": "Tanjong Malim",
+   "p": [
+    3.69,
+    101.52
+   ],
+   "d": "muallim"
+  },
+  {
+   "n": "Proton City",
+   "p": [
+    3.74,
+    101.53
+   ],
+   "d": "muallim"
+  },
+  {
+   "n": "Ulu Kinta",
+   "p": [
+    4.67,
+    101.22
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Manjoi",
+   "p": [
+    4.62,
+    101.07
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Meru Raya",
+   "p": [
+    4.67,
+    101.08
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Medan Ipoh",
+   "p": [
+    4.62,
+    101.12
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Bandar Seri Botani",
+   "p": [
+    4.53,
+    101.11
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Bukit Merah",
+   "p": [
+    4.55,
+    101.04
+   ],
+   "d": "kinta"
+  },
+  {
+   "n": "Pulau Pangkor",
+   "p": [
+    4.23,
+    100.56
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Changkat Keruing",
+   "p": [
+    4.38,
+    100.69
+   ],
+   "d": "manjung"
+  },
+  {
+   "n": "Bota Kiri",
+   "p": [
+    4.36,
+    100.87
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Bota Kanan",
+   "p": [
+    4.35,
+    100.88
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Titi Gantung",
+   "p": [
+    4.36,
+    100.84
+   ],
+   "d": "perak-tengah"
+  },
+  {
+   "n": "Enggor",
+   "p": [
+    4.83,
+    100.97
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Kati",
+   "p": [
+    4.88,
+    100.91
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Talang",
+   "p": [
+    4.77,
+    100.92
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Bukit Chandan",
+   "p": [
+    4.76,
+    100.95
+   ],
+   "d": "kuala-kangsar"
+  },
+  {
+   "n": "Chenderong Balai",
+   "p": [
+    4.12,
+    101.08
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Sungai Durian",
+   "p": [
+    4.01,
+    100.96
+   ],
+   "d": "hilir-perak"
+  },
+  {
+   "n": "Bagan Tiang",
+   "p": [
+    5.11,
+    100.4
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Simpang Lima",
+   "p": [
+    5.09,
+    100.49
+   ],
+   "d": "kerian"
+  },
+  {
+   "n": "Aulong",
+   "p": [
+    4.85,
+    100.71
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Pokok Assam",
+   "p": [
+    4.83,
+    100.74
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Asam Kumbang",
+   "p": [
+    4.86,
+    100.73
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Bukit Gantang",
+   "p": [
+    4.78,
+    100.77
+   ],
+   "d": "larut-dan-matang"
+  },
+  {
+   "n": "Teluk Bharu",
+   "p": [
+    3.96,
+    100.94
+   ],
+   "d": "bagan-datuk"
+  },
+  {
+   "n": "Redang Panjang",
+   "p": [
+    5.11,
+    100.78
+   ],
+   "d": "selama"
+  },
+  {
+   "n": "Ayer Molek",
+   "p": [
+    2.21,
+    102.32
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Teluk Mas",
+   "p": [
+    2.17,
+    102.32
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Tanjung Minyak",
+   "p": [
+    2.26,
+    102.2
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Sungai Udang",
+   "p": [
+    2.28,
+    102.13
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Bukit Baharu",
+   "p": [
+    2.22,
+    102.29
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Klebang Besar",
+   "p": [
+    2.22,
+    102.2
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Malim Jaya",
+   "p": [
+    2.24,
+    102.23
+   ],
+   "d": "melaka-tengah"
+  },
+  {
+   "n": "Tebong",
+   "p": [
+    2.46,
+    102.34
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Machap Baru",
+   "p": [
+    2.38,
+    102.33
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Pantai Belimbing",
+   "p": [
+    2.34,
+    102.25
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Ramuan China Kechil",
+   "p": [
+    2.42,
+    102.09
+   ],
+   "d": "alor-gajah"
+  },
+  {
+   "n": "Johor Bahru",
+   "p": [
+    1.46,
+    103.76
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Skudai",
+   "p": [
+    1.54,
+    103.66
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Tampoi",
+   "p": [
+    1.5,
+    103.7
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Larkin",
+   "p": [
+    1.5,
+    103.74
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Pasir Gudang",
+   "p": [
+    1.5,
+    103.92
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Masai",
+   "p": [
+    1.49,
+    103.89
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Permas Jaya",
+   "p": [
+    1.5,
+    103.82
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Plentong",
+   "p": [
+    1.52,
+    103.82
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Ulu Tiram",
+   "p": [
+    1.6,
+    103.82
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Tebrau",
+   "p": [
+    1.54,
+    103.76
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Gelang Patah",
+   "p": [
+    1.45,
+    103.59
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Iskandar Puteri",
+   "p": [
+    1.45,
+    103.61
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Nusajaya",
+   "p": [
+    1.39,
+    103.62
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Kempas",
+   "p": [
+    1.53,
+    103.71
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Pasir Pelangi",
+   "p": [
+    1.48,
+    103.78
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Bukit Indah",
+   "p": [
+    1.48,
+    103.66
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Molek",
+   "p": [
+    1.53,
+    103.79
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Johor Jaya",
+   "p": [
+    1.54,
+    103.8
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Universiti",
+   "p": [
+    1.54,
+    103.63
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Mutiara Rini",
+   "p": [
+    1.51,
+    103.63
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Perling",
+   "p": [
+    1.48,
+    103.68
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Danga Bay",
+   "p": [
+    1.48,
+    103.72
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Daya",
+   "p": [
+    1.56,
+    103.76
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Mount Austin",
+   "p": [
+    1.55,
+    103.79
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Bandar Seri Alam",
+   "p": [
+    1.51,
+    103.88
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Setia Tropika",
+   "p": [
+    1.55,
+    103.72
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Horizon Hills",
+   "p": [
+    1.46,
+    103.65
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Forest City",
+   "p": [
+    1.33,
+    103.59
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Scientex",
+   "p": [
+    1.51,
+    103.92
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Kota Masai",
+   "p": [
+    1.48,
+    103.95
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Rinting",
+   "p": [
+    1.49,
+    103.87
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Bandar Baru Uda",
+   "p": [
+    1.5,
+    103.72
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Bandar Dato Onn",
+   "p": [
+    1.56,
+    103.74
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Impian Emas",
+   "p": [
+    1.55,
+    103.67
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Sutera Utama",
+   "p": [
+    1.52,
+    103.67
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Taman Ungku Tun Aminah",
+   "p": [
+    1.52,
+    103.66
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Bandar Selesa Jaya",
+   "p": [
+    1.49,
+    103.64
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Leisure Farm",
+   "p": [
+    1.4,
+    103.61
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Sunway Iskandar",
+   "p": [
+    1.4,
+    103.63
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Medini",
+   "p": [
+    1.41,
+    103.63
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Puteri Harbour",
+   "p": [
+    1.42,
+    103.66
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Teluk Danga",
+   "p": [
+    1.48,
+    103.72
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Tasek Utara",
+   "p": [
+    1.48,
+    103.74
+   ],
+   "d": "johor-bahru"
+  },
+  {
+   "n": "Kulai",
+   "p": [
+    1.66,
+    103.61
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Senai",
+   "p": [
+    1.6,
+    103.64
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Kelapa Sawit",
+   "p": [
+    1.68,
+    103.53
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Bandar Putra",
+   "p": [
+    1.66,
+    103.64
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Sedenak",
+   "p": [
+    1.71,
+    103.53
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Ayer Bemban",
+   "p": [
+    1.7,
+    103.49
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Saleng",
+   "p": [
+    1.63,
+    103.63
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Seelong",
+   "p": [
+    1.63,
+    103.7
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Taib Andak",
+   "p": [
+    1.73,
+    103.65
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Kangkar Pulai",
+   "p": [
+    1.56,
+    103.59
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Bandar Indahpura",
+   "p": [
+    1.64,
+    103.6
+   ],
+   "d": "kulai"
+  },
+  {
+   "n": "Kota Tinggi",
+   "p": [
+    1.73,
+    103.9
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Bandar Penawar",
+   "p": [
+    1.55,
+    104.23
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Bandar Tenggara",
+   "p": [
+    1.86,
+    103.62
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Pengerang",
+   "p": [
+    1.39,
+    104.22
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Sungai Rengit",
+   "p": [
+    1.35,
+    104.22
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Desaru",
+   "p": [
+    1.54,
+    104.26
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Mawai",
+   "p": [
+    1.85,
+    103.96
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Sedili Besar",
+   "p": [
+    1.93,
+    104.12
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Sedili Kechil",
+   "p": [
+    1.75,
+    104.15
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Tanjung Surat",
+   "p": [
+    1.46,
+    104.09
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Teluk Ramunia",
+   "p": [
+    1.37,
+    104.25
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Penyabong",
+   "p": [
+    1.63,
+    104.15
+   ],
+   "d": "kota-tinggi"
+  },
+  {
+   "n": "Pontian Kechil",
+   "p": [
+    1.49,
+    103.39
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Pontian Besar",
+   "p": [
+    1.5,
+    103.38
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Pekan Nenas",
+   "p": [
+    1.51,
+    103.51
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Kukup",
+   "p": [
+    1.33,
+    103.44
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Benut",
+   "p": [
+    1.65,
+    103.26
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Ayer Baloi",
+   "p": [
+    1.59,
+    103.33
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Permas",
+   "p": [
+    1.34,
+    103.46
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Rambah",
+   "p": [
+    1.44,
+    103.41
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Serkat",
+   "p": [
+    1.3,
+    103.49
+   ],
+   "d": "pontian"
+  },
+  {
+   "n": "Batu Pahat",
+   "p": [
+    1.85,
+    102.93
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Yong Peng",
+   "p": [
+    2.01,
+    103.06
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Ayer Hitam",
+   "p": [
+    1.92,
+    103.18
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Parit Raja",
+   "p": [
+    1.86,
+    103.11
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Rengit",
+   "p": [
+    1.68,
+    103.15
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Senggarang",
+   "p": [
+    1.75,
+    103.05
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Semerah",
+   "p": [
+    1.88,
+    102.78
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Parit Sulong",
+   "p": [
+    1.98,
+    102.88
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Sri Medan",
+   "p": [
+    1.98,
+    102.96
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Sri Gading",
+   "p": [
+    1.85,
+    103.03
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Tongkang Pechah",
+   "p": [
+    1.92,
+    102.95
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Minyak Beku",
+   "p": [
+    1.8,
+    102.9
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Chaah Bahru",
+   "p": [
+    2.1,
+    103.02
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Peserai",
+   "p": [
+    1.86,
+    102.9
+   ],
+   "d": "batu-pahat"
+  },
+  {
+   "n": "Muar",
+   "p": [
+    2.04,
+    102.57
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Bandar Maharani",
+   "p": [
+    2.04,
+    102.57
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Pagoh",
+   "p": [
+    2.15,
+    102.77
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Parit Jawa",
+   "p": [
+    1.96,
+    102.64
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Bukit Pasir",
+   "p": [
+    2.1,
+    102.64
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Bakri",
+   "p": [
+    2.04,
+    102.65
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Lenga",
+   "p": [
+    2.27,
+    102.82
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Sungai Balang",
+   "p": [
+    1.9,
+    102.75
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Bukit Naning",
+   "p": [
+    2.03,
+    102.77
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Parit Bakar",
+   "p": [
+    2,
+    102.61
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Bukit Kepong",
+   "p": [
+    2.35,
+    102.83
+   ]
+  },
+  {
+   "n": "Maokil",
+   "p": [
+    2.3,
+    102.97
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Bukit Bakri",
+   "p": [
+    2.04,
+    102.65
+   ],
+   "d": "muar"
+  },
+  {
+   "n": "Tangkak",
+   "p": [
+    2.27,
+    102.54
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Serom",
+   "p": [
+    2.17,
+    102.59
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Bukit Gambir",
+   "p": [
+    2.21,
+    102.65
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Sungai Mati",
+   "p": [
+    2.15,
+    102.56
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Sagil",
+   "p": [
+    2.31,
+    102.61
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Gerisek",
+   "p": [
+    2.21,
+    102.71
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Bukit Serampang",
+   "p": [
+    2.36,
+    102.78
+   ],
+   "d": "tangkak"
+  },
+  {
+   "n": "Segamat",
+   "p": [
+    2.51,
+    102.81
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Labis",
+   "p": [
+    2.39,
+    103.02
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Jementah",
+   "p": [
+    2.44,
+    102.69
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Batu Anam",
+   "p": [
+    2.58,
+    102.71
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Buloh Kasap",
+   "p": [
+    2.55,
+    102.77
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Bekok",
+   "p": [
+    2.3,
+    103.13
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Chaah",
+   "p": [
+    2.25,
+    103.04
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Gemas Baharu",
+   "p": [
+    2.58,
+    102.63
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Pogoh",
+   "p": [
+    2.47,
+    102.8
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Bandar IOI Segamat",
+   "p": [
+    2.5,
+    102.86
+   ],
+   "d": "segamat"
+  },
+  {
+   "n": "Kluang",
+   "p": [
+    2.03,
+    103.32
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Simpang Renggam",
+   "p": [
+    1.83,
+    103.31
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Renggam",
+   "p": [
+    1.88,
+    103.4
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Paloh",
+   "p": [
+    2.19,
+    103.19
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Kahang",
+   "p": [
+    2.22,
+    103.54
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Layang-Layang",
+   "p": [
+    1.81,
+    103.48
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Machap",
+   "p": [
+    1.88,
+    103.26
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Niyor",
+   "p": [
+    2.09,
+    103.28
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Bandar Seri Impian",
+   "p": [
+    2,
+    103.37
+   ],
+   "d": "kluang"
+  },
+  {
+   "n": "Mersing",
+   "p": [
+    2.43,
+    103.84
+   ],
+   "d": "mersing"
+  },
+  {
+   "n": "Endau",
+   "p": [
+    2.65,
+    103.62
+   ],
+   "d": "mersing"
+  },
+  {
+   "n": "Jemaluang",
+   "p": [
+    2.28,
+    103.86
+   ],
+   "d": "mersing"
+  },
+  {
+   "n": "Padang Endau",
+   "p": [
+    2.65,
+    103.63
+   ],
+   "d": "mersing"
+  },
+  {
+   "n": "Air Papan",
+   "p": [
+    2.52,
+    103.83
+   ],
+   "d": "mersing"
+  },
+  {
+   "n": "Alor Setar",
+   "p": [
+    6.12,
+    100.37
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Anak Bukit",
+   "p": [
+    6.18,
+    100.37
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Kuala Kedah",
+   "p": [
+    6.11,
+    100.29
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Langgar",
+   "p": [
+    6.15,
+    100.43
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Kepala Batas",
+   "p": [
+    6.2,
+    100.41
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Simpang Empat",
+   "p": [
+    6.02,
+    100.38
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Simpang Kuala",
+   "p": [
+    6.1,
+    100.36
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Kota Sarang Semut",
+   "p": [
+    5.98,
+    100.4
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Bukit Pinang",
+   "p": [
+    6.2,
+    100.43
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Alor Merah",
+   "p": [
+    6.16,
+    100.37
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Mergong",
+   "p": [
+    6.12,
+    100.35
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Tandop",
+   "p": [
+    6.08,
+    100.36
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Gunong",
+   "p": [
+    6.19,
+    100.34
+   ],
+   "d": "kota-setar"
+  },
+  {
+   "n": "Sungai Petani",
+   "p": [
+    5.64,
+    100.49
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Bedong",
+   "p": [
+    5.73,
+    100.51
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Gurun",
+   "p": [
+    5.82,
+    100.48
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Merbok",
+   "p": [
+    5.72,
+    100.41
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Tikam Batu",
+   "p": [
+    5.59,
+    100.44
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Tanjung Dawai",
+   "p": [
+    5.68,
+    100.37
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Kota Kuala Muda",
+   "p": [
+    5.59,
+    100.37
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Bukit Selambau",
+   "p": [
+    5.68,
+    100.63
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Semeling",
+   "p": [
+    5.7,
+    100.47
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Jeniang",
+   "p": [
+    5.82,
+    100.63
+   ]
+  },
+  {
+   "n": "Sungai Lalang",
+   "p": [
+    5.7,
+    100.52
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Padang Tembusu",
+   "p": [
+    5.61,
+    100.47
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Bandar Laguna Merbok",
+   "p": [
+    5.69,
+    100.5
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Lagenda Heights",
+   "p": [
+    5.66,
+    100.5
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Sungai Layar",
+   "p": [
+    5.66,
+    100.48
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Bandar Perdana",
+   "p": [
+    5.61,
+    100.51
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Bandar Mutiara",
+   "p": [
+    5.63,
+    100.54
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Bandar Puteri Jaya",
+   "p": [
+    5.6,
+    100.54
+   ],
+   "d": "kuala-muda"
+  },
+  {
+   "n": "Kulim",
+   "p": [
+    5.37,
+    100.55
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Lunas",
+   "p": [
+    5.43,
+    100.53
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Padang Serai",
+   "p": [
+    5.51,
+    100.55
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Karangan",
+   "p": [
+    5.42,
+    100.67
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Mahang",
+   "p": [
+    5.32,
+    100.75
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Junjung",
+   "p": [
+    5.3,
+    100.54
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Sungai Karangan",
+   "p": [
+    5.52,
+    100.61
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Labu Besar",
+   "p": [
+    5.51,
+    100.68
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Sungai Kob",
+   "p": [
+    5.43,
+    100.64
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Padang Cina",
+   "p": [
+    5.44,
+    100.58
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Naga Lilit",
+   "p": [
+    5.48,
+    100.56
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Kelang Lama",
+   "p": [
+    5.39,
+    100.57
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Keladi",
+   "p": [
+    5.39,
+    100.55
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Sungai Ular",
+   "p": [
+    5.38,
+    100.58
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Sidam",
+   "p": [
+    5.53,
+    100.57
+   ],
+   "d": "kulim"
+  },
+  {
+   "n": "Jitra",
+   "p": [
+    6.27,
+    100.42
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Changlun",
+   "p": [
+    6.43,
+    100.43
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Bukit Kayu Hitam",
+   "p": [
+    6.51,
+    100.42
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Ayer Hitam",
+   "p": [
+    6.24,
+    100.25
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Kodiang",
+   "p": [
+    6.39,
+    100.3
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Tunjang",
+   "p": [
+    6.29,
+    100.38
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Sintok",
+   "p": [
+    6.45,
+    100.48
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Napoh",
+   "p": [
+    6.36,
+    100.42
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Kerpan",
+   "p": [
+    6.26,
+    100.24
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Megat Dewa",
+   "p": [
+    6.33,
+    100.34
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Sanglang",
+   "p": [
+    6.28,
+    100.22
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Pekan Sungai Korok",
+   "p": [
+    6.24,
+    100.32
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Bandar Darul Aman",
+   "p": [
+    6.25,
+    100.45
+   ],
+   "d": "kubang-pasu"
+  },
+  {
+   "n": "Baling",
+   "p": [
+    5.67,
+    100.92
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Kupang",
+   "p": [
+    5.64,
+    100.84
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Kuala Ketil",
+   "p": [
+    5.61,
+    100.64
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Kuala Pegang",
+   "p": [
+    5.64,
+    100.81
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Tawar",
+   "p": [
+    5.6,
+    100.77
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Parit Panjang",
+   "p": [
+    5.71,
+    100.75
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Pulai",
+   "p": [
+    5.66,
+    100.89
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Malau",
+   "p": [
+    5.51,
+    100.73
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Siong",
+   "p": [
+    5.79,
+    100.89
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Bongor",
+   "p": [
+    5.7,
+    100.91
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Teloi Kanan",
+   "p": [
+    5.72,
+    100.66
+   ],
+   "d": "baling"
+  },
+  {
+   "n": "Yan",
+   "p": [
+    5.8,
+    100.37
+   ],
+   "d": "yan"
+  },
+  {
+   "n": "Guar Chempedak",
+   "p": [
+    5.86,
+    100.46
+   ],
+   "d": "yan"
+  },
+  {
+   "n": "Sungai Limau",
+   "p": [
+    5.9,
+    100.38
+   ],
+   "d": "yan"
+  },
+  {
+   "n": "Singkir",
+   "p": [
+    5.73,
+    100.36
+   ],
+   "d": "yan"
+  },
+  {
+   "n": "Yan Kechil",
+   "p": [
+    5.83,
+    100.39
+   ],
+   "d": "yan"
+  },
+  {
+   "n": "Pendang",
+   "p": [
+    5.99,
+    100.48
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Tanah Merah",
+   "p": [
+    6.03,
+    100.48
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Kobah",
+   "p": [
+    5.97,
+    100.43
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Sungai Tiang",
+   "p": [
+    5.99,
+    100.6
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Tokai",
+   "p": [
+    6.03,
+    100.41
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Ayer Puteh",
+   "p": [
+    5.95,
+    100.48
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Kubur Panjang",
+   "p": [
+    6.09,
+    100.55
+   ],
+   "d": "pendang"
+  },
+  {
+   "n": "Sik",
+   "p": [
+    5.82,
+    100.74
+   ],
+   "d": "sik"
+  },
+  {
+   "n": "Jeneri",
+   "p": [
+    5.89,
+    100.64
+   ],
+   "d": "sik"
+  },
+  {
+   "n": "Gulau",
+   "p": [
+    6.02,
+    100.82
+   ],
+   "d": "sik"
+  },
+  {
+   "n": "Batu Lima",
+   "p": [
+    5.79,
+    100.69
+   ],
+   "d": "sik"
+  },
+  {
+   "n": "Belantik",
+   "p": [
+    6.06,
+    100.83
+   ],
+   "d": "sik"
+  },
+  {
+   "n": "Sok",
+   "p": [
+    5.77,
+    100.73
+   ],
+   "d": "sik"
+  },
+  {
+   "n": "Kuala Nerang",
+   "p": [
+    6.26,
+    100.61
+   ],
+   "d": "padang-terap"
+  },
+  {
+   "n": "Naka",
+   "p": [
+    6.14,
+    100.67
+   ],
+   "d": "padang-terap"
+  },
+  {
+   "n": "Padang Sanai",
+   "p": [
+    6.34,
+    100.69
+   ],
+   "d": "padang-terap"
+  },
+  {
+   "n": "Pedu",
+   "p": [
+    6.22,
+    100.72
+   ],
+   "d": "padang-terap"
+  },
+  {
+   "n": "Lubok Merbau",
+   "p": [
+    6.02,
+    100.73
+   ],
+   "d": "padang-terap"
+  },
+  {
+   "n": "Durian Burung",
+   "p": [
+    6.47,
+    100.71
+   ],
+   "d": "padang-terap"
+  },
+  {
+   "n": "Pokok Sena",
+   "p": [
+    6.17,
+    100.52
+   ],
+   "d": "pokok-sena"
+  },
+  {
+   "n": "Jabi",
+   "p": [
+    6.16,
+    100.47
+   ],
+   "d": "pokok-sena"
+  },
+  {
+   "n": "Derang",
+   "p": [
+    6.21,
+    100.47
+   ],
+   "d": "pokok-sena"
+  },
+  {
+   "n": "Bandar Baharu",
+   "p": [
+    5.13,
+    100.5
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Serdang",
+   "p": [
+    5.21,
+    100.61
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Selama",
+   "p": [
+    5.24,
+    100.68
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Sungai Kecil Hilir",
+   "p": [
+    5.17,
+    100.55
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Lubuk Buntar",
+   "p": [
+    5.14,
+    100.59
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Relau",
+   "p": [
+    5.23,
+    100.56
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Bagan Samak",
+   "p": [
+    5.09,
+    100.56
+   ],
+   "d": "bandar-baharu"
+  },
+  {
+   "n": "Kuah",
+   "p": [
+    6.32,
+    99.85
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Padang Matsirat",
+   "p": [
+    6.35,
+    99.73
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Pantai Cenang",
+   "p": [
+    6.29,
+    99.73
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Pantai Tengah",
+   "p": [
+    6.28,
+    99.73
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Ayer Hangat",
+   "p": [
+    6.42,
+    99.82
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Ulu Melaka",
+   "p": [
+    6.35,
+    99.79
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Kedawang",
+   "p": [
+    6.32,
+    99.74
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Pulau Tuba",
+   "p": [
+    6.24,
+    99.84
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Kuala Teriang",
+   "p": [
+    6.36,
+    99.72
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Tanjung Rhu",
+   "p": [
+    6.46,
+    99.82
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Kilim",
+   "p": [
+    6.41,
+    99.85
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Kok",
+   "p": [
+    6.37,
+    99.68
+   ],
+   "d": "langkawi"
+  },
+  {
+   "n": "Kangar",
+   "p": [
+    6.44,
+    100.19
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Arau",
+   "p": [
+    6.43,
+    100.27
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Kuala Perlis",
+   "p": [
+    6.4,
+    100.13
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Padang Besar",
+   "p": [
+    6.66,
+    100.32
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Kaki Bukit",
+   "p": [
+    6.64,
+    100.21
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Beseri",
+   "p": [
+    6.53,
+    100.23
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Simpang Empat",
+   "p": [
+    6.34,
+    100.19
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Chuping",
+   "p": [
+    6.54,
+    100.3
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Mata Ayer",
+   "p": [
+    6.48,
+    100.26
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Wang Kelian",
+   "p": [
+    6.68,
+    100.19
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Santan",
+   "p": [
+    6.47,
+    100.23
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Titi Tinggi",
+   "p": [
+    6.64,
+    100.26
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Abi",
+   "p": [
+    6.48,
+    100.2
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Seriab",
+   "p": [
+    6.41,
+    100.18
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Jejawi",
+   "p": [
+    6.44,
+    100.23
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "Pauh",
+   "p": [
+    6.44,
+    100.3
+   ],
+   "d": "perlis"
+  },
+  {
+   "n": "George Town",
+   "p": [
+    5.41,
+    100.33
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Ayer Itam",
+   "p": [
+    5.4,
+    100.28
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Gelugor",
+   "p": [
+    5.37,
+    100.31
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Jelutong",
+   "p": [
+    5.39,
+    100.31
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Tanjung Bungah",
+   "p": [
+    5.46,
+    100.28
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Batu Ferringhi",
+   "p": [
+    5.47,
+    100.25
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Tanjung Tokong",
+   "p": [
+    5.46,
+    100.31
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Pulau Tikus",
+   "p": [
+    5.43,
+    100.31
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Paya Terubong",
+   "p": [
+    5.38,
+    100.27
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Bukit Bendera",
+   "p": [
+    5.42,
+    100.27
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Bukit Jambul",
+   "p": [
+    5.34,
+    100.28
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Farlim",
+   "p": [
+    5.39,
+    100.29
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Batu Uban",
+   "p": [
+    5.35,
+    100.31
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Batu Lanchang",
+   "p": [
+    5.39,
+    100.31
+   ],
+   "d": "timur-laut"
+  },
+  {
+   "n": "Balik Pulau",
+   "p": [
+    5.35,
+    100.23
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Bayan Lepas",
+   "p": [
+    5.29,
+    100.26
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Bayan Baru",
+   "p": [
+    5.32,
+    100.29
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Batu Maung",
+   "p": [
+    5.29,
+    100.28
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Teluk Kumbar",
+   "p": [
+    5.29,
+    100.23
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Sungai Ara",
+   "p": [
+    5.32,
+    100.27
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Relau",
+   "p": [
+    5.33,
+    100.28
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Teluk Bahang",
+   "p": [
+    5.46,
+    100.21
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Permatang Damar Laut",
+   "p": [
+    5.28,
+    100.27
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Gertak Sanggul",
+   "p": [
+    5.29,
+    100.19
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Pulau Betong",
+   "p": [
+    5.32,
+    100.2
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Sungai Nibong",
+   "p": [
+    5.34,
+    100.3
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Sungai Pinang",
+   "p": [
+    5.4,
+    100.21
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Pantai Aceh",
+   "p": [
+    5.42,
+    100.2
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Batu Hitam",
+   "p": [
+    5.37,
+    100.23
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Pondok Upih",
+   "p": [
+    5.33,
+    100.23
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Sungai Tiram",
+   "p": [
+    5.3,
+    100.27
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Bukit Gemuruh",
+   "p": [
+    5.3,
+    100.22
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Titi Teras",
+   "p": [
+    5.36,
+    100.22
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Sungai Burung",
+   "p": [
+    5.34,
+    100.21
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Sungai Rusa",
+   "p": [
+    5.39,
+    100.21
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Telaga Batu",
+   "p": [
+    5.47,
+    100.23
+   ],
+   "d": "barat-daya"
+  },
+  {
+   "n": "Butterworth",
+   "p": [
+    5.41,
+    100.37
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Kepala Batas",
+   "p": [
+    5.52,
+    100.43
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Penaga",
+   "p": [
+    5.53,
+    100.38
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Tasek Gelugor",
+   "p": [
+    5.48,
+    100.49
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Bagan Ajam",
+   "p": [
+    5.44,
+    100.38
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Mak Mandin",
+   "p": [
+    5.43,
+    100.39
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Pongsu Seribu",
+   "p": [
+    5.5,
+    100.44
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Pinang Tunggal",
+   "p": [
+    5.55,
+    100.5
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Bertam",
+   "p": [
+    5.52,
+    100.44
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Sungai Dua",
+   "p": [
+    5.44,
+    100.43
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Teluk Air Tawar",
+   "p": [
+    5.48,
+    100.38
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Bagan Dalam",
+   "p": [
+    5.39,
+    100.37
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Kuala Muda",
+   "p": [
+    5.57,
+    100.34
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Ara Kuda",
+   "p": [
+    5.44,
+    100.51
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Bagan Jermal",
+   "p": [
+    5.43,
+    100.38
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Sungai Puyu",
+   "p": [
+    5.45,
+    100.4
+   ],
+   "d": "seberang-perai-utara"
+  },
+  {
+   "n": "Bukit Mertajam",
+   "p": [
+    5.36,
+    100.46
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Perai",
+   "p": [
+    5.39,
+    100.38
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Seberang Jaya",
+   "p": [
+    5.4,
+    100.4
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Permatang Pauh",
+   "p": [
+    5.41,
+    100.41
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Alma",
+   "p": [
+    5.33,
+    100.48
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Juru",
+   "p": [
+    5.34,
+    100.44
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Kubang Semang",
+   "p": [
+    5.4,
+    100.46
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Machang Bubok",
+   "p": [
+    5.34,
+    100.51
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Penanti",
+   "p": [
+    5.41,
+    100.46
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Bukit Minyak",
+   "p": [
+    5.3,
+    100.45
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Berapit",
+   "p": [
+    5.38,
+    100.48
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Bukit Tengah",
+   "p": [
+    5.37,
+    100.42
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Bandar Perda",
+   "p": [
+    5.37,
+    100.44
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Permatang Tinggi",
+   "p": [
+    5.3,
+    100.48
+   ],
+   "d": "seberang-perai-tengah"
+  },
+  {
+   "n": "Nibong Tebal",
+   "p": [
+    5.17,
+    100.48
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Simpang Ampat",
+   "p": [
+    5.28,
+    100.48
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Sungai Bakap",
+   "p": [
+    5.22,
+    100.5
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Sungai Jawi",
+   "p": [
+    5.2,
+    100.49
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Batu Kawan",
+   "p": [
+    5.26,
+    100.43
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Bukit Tambun",
+   "p": [
+    5.27,
+    100.46
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Valdor",
+   "p": [
+    5.24,
+    100.49
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Tasek",
+   "p": [
+    5.28,
+    100.52
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Jawi",
+   "p": [
+    5.22,
+    100.49
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Sungai Acheh",
+   "p": [
+    5.15,
+    100.42
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Sungai Udang Besar",
+   "p": [
+    5.16,
+    100.43
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Bandar Cassia",
+   "p": [
+    5.24,
+    100.44
+   ],
+   "d": "seberang-perai-selatan"
+  },
+  {
+   "n": "Kota Bharu",
+   "p": [
+    6.12,
+    102.24
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Kubang Kerian",
+   "p": [
+    6.09,
+    102.28
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Pengkalan Chepa",
+   "p": [
+    6.17,
+    102.29
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Ketereh",
+   "p": [
+    5.96,
+    102.25
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Melor",
+   "p": [
+    5.97,
+    102.29
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Kadok",
+   "p": [
+    5.99,
+    102.25
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Wakaf Che Yeh",
+   "p": [
+    6.08,
+    102.24
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Peringat",
+   "p": [
+    6.02,
+    102.29
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Kok Lanas",
+   "p": [
+    5.92,
+    102.24
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Pasir Tumboh",
+   "p": [
+    6.06,
+    102.28
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Kedai Mulong",
+   "p": [
+    6.04,
+    102.24
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Bunut Payong",
+   "p": [
+    6.1,
+    102.24
+   ],
+   "d": "kota-bharu"
+  },
+  {
+   "n": "Bachok",
+   "p": [
+    6.06,
+    102.4
+   ],
+   "d": "bachok"
+  },
+  {
+   "n": "Jelawat",
+   "p": [
+    6.01,
+    102.38
+   ],
+   "d": "bachok"
+  },
+  {
+   "n": "Tawang",
+   "p": [
+    6.12,
+    102.36
+   ],
+   "d": "bachok"
+  },
+  {
+   "n": "Bekelam",
+   "p": [
+    6.05,
+    102.36
+   ],
+   "d": "bachok"
+  },
+  {
+   "n": "Telong",
+   "p": [
+    5.96,
+    102.44
+   ],
+   "d": "bachok"
+  },
+  {
+   "n": "Melawi",
+   "p": [
+    6.02,
+    102.42
+   ],
+   "d": "bachok"
+  },
+  {
+   "n": "Pasir Mas",
+   "p": [
+    6.04,
+    102.14
+   ],
+   "d": "pasir-mas"
+  },
+  {
+   "n": "Rantau Panjang",
+   "p": [
+    6.02,
+    101.97
+   ],
+   "d": "pasir-mas"
+  },
+  {
+   "n": "Gual Periok",
+   "p": [
+    6.03,
+    102.03
+   ],
+   "d": "pasir-mas"
+  },
+  {
+   "n": "Bunut Susu",
+   "p": [
+    6.1,
+    102.18
+   ],
+   "d": "pasir-mas"
+  },
+  {
+   "n": "Lemal",
+   "p": [
+    6.03,
+    102.14
+   ],
+   "d": "pasir-mas"
+  },
+  {
+   "n": "To' Uban",
+   "p": [
+    5.97,
+    102.15
+   ],
+   "d": "pasir-mas"
+  },
+  {
+   "n": "Tumpat",
+   "p": [
+    6.2,
+    102.17
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Wakaf Bharu",
+   "p": [
+    6.12,
+    102.2
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Pengkalan Kubor",
+   "p": [
+    6.23,
+    102.09
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Palekbang",
+   "p": [
+    6.15,
+    102.23
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Geting",
+   "p": [
+    6.22,
+    102.12
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Chabang Empat",
+   "p": [
+    6.15,
+    102.16
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Pasir Pekan",
+   "p": [
+    6.12,
+    102.22
+   ],
+   "d": "tumpat"
+  },
+  {
+   "n": "Pasir Puteh",
+   "p": [
+    5.84,
+    102.41
+   ],
+   "d": "pasir-puteh"
+  },
+  {
+   "n": "Selising",
+   "p": [
+    5.89,
+    102.33
+   ],
+   "d": "pasir-puteh"
+  },
+  {
+   "n": "Cherang Ruku",
+   "p": [
+    5.87,
+    102.49
+   ],
+   "d": "pasir-puteh"
+  },
+  {
+   "n": "Jeram",
+   "p": [
+    5.8,
+    102.37
+   ],
+   "d": "pasir-puteh"
+  },
+  {
+   "n": "Tok Bali",
+   "p": [
+    5.9,
+    102.48
+   ],
+   "d": "pasir-puteh"
+  },
+  {
+   "n": "Tanah Merah",
+   "p": [
+    5.81,
+    102.15
+   ],
+   "d": "tanah-merah"
+  },
+  {
+   "n": "Gual Ipoh",
+   "p": [
+    5.75,
+    102.05
+   ],
+   "d": "tanah-merah"
+  },
+  {
+   "n": "Batu Gajah",
+   "p": [
+    5.81,
+    101.98
+   ],
+   "d": "tanah-merah"
+  },
+  {
+   "n": "Kusial",
+   "p": [
+    5.77,
+    102.14
+   ],
+   "d": "tanah-merah"
+  },
+  {
+   "n": "Bukit Bunga",
+   "p": [
+    5.83,
+    101.9
+   ],
+   "d": "tanah-merah"
+  },
+  {
+   "n": "Machang",
+   "p": [
+    5.76,
+    102.21
+   ],
+   "d": "machang"
+  },
+  {
+   "n": "Pulai Chondong",
+   "p": [
+    5.87,
+    102.23
+   ],
+   "d": "machang"
+  },
+  {
+   "n": "Temangan",
+   "p": [
+    5.72,
+    102.15
+   ],
+   "d": "machang"
+  },
+  {
+   "n": "Kuala Krai",
+   "p": [
+    5.53,
+    102.2
+   ],
+   "d": "kuala-krai"
+  },
+  {
+   "n": "Manek Urai",
+   "p": [
+    5.39,
+    102.23
+   ],
+   "d": "kuala-krai"
+  },
+  {
+   "n": "Dabong",
+   "p": [
+    5.38,
+    102.01
+   ],
+   "d": "kuala-krai"
+  },
+  {
+   "n": "Kuala Gris",
+   "p": [
+    5.39,
+    102.06
+   ],
+   "d": "kuala-krai"
+  },
+  {
+   "n": "Jeli",
+   "p": [
+    5.7,
+    101.84
+   ],
+   "d": "jeli"
+  },
+  {
+   "n": "Ayer Lanas",
+   "p": [
+    5.78,
+    101.89
+   ],
+   "d": "jeli"
+  },
+  {
+   "n": "Kuala Balah",
+   "p": [
+    5.44,
+    101.91
+   ],
+   "d": "jeli"
+  },
+  {
+   "n": "Batu Melintang",
+   "p": [
+    5.71,
+    101.73
+   ],
+   "d": "jeli"
+  },
+  {
+   "n": "Lubok Bongor",
+   "p": [
+    5.57,
+    101.88
+   ],
+   "d": "jeli"
+  },
+  {
+   "n": "Bukit Jering",
+   "p": [
+    5.48,
+    101.91
+   ],
+   "d": "jeli"
+  },
+  {
+   "n": "Gua Musang",
+   "p": [
+    4.88,
+    101.97
+   ],
+   "d": "gua-musang"
+  },
+  {
+   "n": "Bertam",
+   "p": [
+    5.15,
+    102.05
+   ],
+   "d": "gua-musang"
+  },
+  {
+   "n": "Limau Kasturi",
+   "p": [
+    5.08,
+    102.07
+   ],
+   "d": "gua-musang"
+  },
+  {
+   "n": "Lojing",
+   "p": [
+    4.77,
+    101.59
+   ],
+   "d": "kecil-lojing"
+  },
+  {
+   "n": "Kuala Betis",
+   "p": [
+    4.9,
+    101.79
+   ],
+   "d": "kecil-lojing"
+  },
+  {
+   "n": "Hendrop",
+   "p": [
+    4.72,
+    101.55
+   ],
+   "d": "kecil-lojing"
+  },
+  {
+   "n": "Kuala Terengganu",
+   "p": [
+    5.33,
+    103.14
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Batu Buruk",
+   "p": [
+    5.32,
+    103.15
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Cabang Tiga",
+   "p": [
+    5.31,
+    103.12
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Manir",
+   "p": [
+    5.31,
+    103.08
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Chendering",
+   "p": [
+    5.26,
+    103.18
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Bukit Besar",
+   "p": [
+    5.31,
+    103.14
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Tok Jamal",
+   "p": [
+    5.28,
+    103.12
+   ],
+   "d": "kuala-terengganu"
+  },
+  {
+   "n": "Seberang Takir",
+   "p": [
+    5.35,
+    103.13
+   ],
+   "d": "kuala-nerus"
+  },
+  {
+   "n": "Gong Badak",
+   "p": [
+    5.4,
+    103.08
+   ],
+   "d": "kuala-nerus"
+  },
+  {
+   "n": "Batu Rakit",
+   "p": [
+    5.46,
+    103.03
+   ],
+   "d": "kuala-nerus"
+  },
+  {
+   "n": "Tepoh",
+   "p": [
+    5.36,
+    103.06
+   ],
+   "d": "kuala-nerus"
+  },
+  {
+   "n": "Pulau Redang",
+   "p": [
+    5.78,
+    103.01
+   ],
+   "d": "kuala-nerus"
+  },
+  {
+   "n": "Marang",
+   "p": [
+    5.21,
+    103.21
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Bukit Payong",
+   "p": [
+    5.23,
+    103.1
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Wakaf Tapai",
+   "p": [
+    5.14,
+    103.09
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Pulau Kerengga",
+   "p": [
+    5.13,
+    103.25
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Rusila",
+   "p": [
+    5.24,
+    103.19
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Merchang",
+   "p": [
+    5.04,
+    103.3
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Rhu Muda",
+   "p": [
+    5.19,
+    103.22
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Alor Limbat",
+   "p": [
+    5.19,
+    103.07
+   ],
+   "d": "marang"
+  },
+  {
+   "n": "Dungun",
+   "p": [
+    4.76,
+    103.42
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Kuala Dungun",
+   "p": [
+    4.78,
+    103.42
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Paka",
+   "p": [
+    4.64,
+    103.44
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Bukit Besi",
+   "p": [
+    4.77,
+    103.2
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Rantau Abang",
+   "p": [
+    4.87,
+    103.39
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Sura",
+   "p": [
+    4.72,
+    103.44
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Al Muktafi Billah Shah",
+   "p": [
+    4.61,
+    103.21
+   ],
+   "d": "dungun"
+  },
+  {
+   "n": "Chukai",
+   "p": [
+    4.22,
+    103.42
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Kerteh",
+   "p": [
+    4.51,
+    103.44
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Kijal",
+   "p": [
+    4.34,
+    103.48
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Kemasek",
+   "p": [
+    4.43,
+    103.45
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Cheneh",
+   "p": [
+    4.15,
+    103.24
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Air Jernih",
+   "p": [
+    4.41,
+    103.4
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Binjai",
+   "p": [
+    4.22,
+    103.37
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Bandi",
+   "p": [
+    4.17,
+    103.18
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Kuala Kemaman",
+   "p": [
+    4.23,
+    103.45
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Neram Satu",
+   "p": [
+    4.01,
+    103.28
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Kemaman",
+   "p": [
+    4.23,
+    103.42
+   ],
+   "d": "kemaman"
+  },
+  {
+   "n": "Kampung Raja",
+   "p": [
+    5.79,
+    102.57
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Jerteh",
+   "p": [
+    5.74,
+    102.5
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Kuala Besut",
+   "p": [
+    5.83,
+    102.56
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Pasir Akar",
+   "p": [
+    5.64,
+    102.5
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Jabi",
+   "p": [
+    5.68,
+    102.57
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Gong Kedak",
+   "p": [
+    5.82,
+    102.52
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Alor Lintang",
+   "p": [
+    5.76,
+    102.53
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Kerandang",
+   "p": [
+    5.73,
+    102.57
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Telaga Papan",
+   "p": [
+    5.76,
+    102.64
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Kota Putera",
+   "p": [
+    5.8,
+    102.56
+   ],
+   "d": "besut"
+  },
+  {
+   "n": "Bandar Permaisuri",
+   "p": [
+    5.52,
+    102.75
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Sungai Tong",
+   "p": [
+    5.36,
+    102.89
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Chalok",
+   "p": [
+    5.43,
+    102.83
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Penarik",
+   "p": [
+    5.61,
+    102.82
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Rhu Tapai",
+   "p": [
+    5.52,
+    102.98
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Langkap",
+   "p": [
+    5.37,
+    102.82
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Merang",
+   "p": [
+    5.52,
+    102.95
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Guntung",
+   "p": [
+    5.61,
+    102.73
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Permaisuri",
+   "p": [
+    5.52,
+    102.75
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Rhu Sepuluh",
+   "p": [
+    5.59,
+    102.83
+   ],
+   "d": "setiu"
+  },
+  {
+   "n": "Kuala Berang",
+   "p": [
+    5.07,
+    103.02
+   ],
+   "d": "hulu-terengganu"
+  },
+  {
+   "n": "Ajil",
+   "p": [
+    5.08,
+    103.09
+   ],
+   "d": "hulu-terengganu"
+  },
+  {
+   "n": "Jenagor",
+   "p": [
+    5.05,
+    102.93
+   ],
+   "d": "hulu-terengganu"
+  },
+  {
+   "n": "Kuala Telemong",
+   "p": [
+    5.22,
+    103.03
+   ],
+   "d": "hulu-terengganu"
+  },
+  {
+   "n": "Kuala Por",
+   "p": [
+    5.06,
+    102.98
+   ],
+   "d": "hulu-terengganu"
+  },
+  {
+   "n": "Menerong",
+   "p": [
+    4.94,
+    103.06
+   ],
+   "d": "hulu-terengganu"
+  },
+  {
+   "n": "Kuantan",
+   "p": [
+    3.8,
+    103.32
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Gambang",
+   "p": [
+    3.71,
+    103.1
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Beserah",
+   "p": [
+    3.86,
+    103.36
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Balok",
+   "p": [
+    3.93,
+    103.37
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Sungai Lembing",
+   "p": [
+    3.92,
+    103.03
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Indera Mahkota",
+   "p": [
+    3.84,
+    103.28
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Bukit Goh",
+   "p": [
+    3.91,
+    103.26
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Jaya Gading",
+   "p": [
+    3.75,
+    103.22
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Cherating",
+   "p": [
+    4.13,
+    103.39
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Teluk Cempedak",
+   "p": [
+    3.81,
+    103.37
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Tanjung Lumpur",
+   "p": [
+    3.8,
+    103.34
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Penor",
+   "p": [
+    3.66,
+    103.35
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Kubang Buaya",
+   "p": [
+    3.82,
+    103.35
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Sungai Pancing Timur",
+   "p": [
+    3.82,
+    103.2
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Sungai Karang",
+   "p": [
+    3.93,
+    103.37
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Bandar Damansara Kuantan",
+   "p": [
+    3.9,
+    103.34
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Indera Sempurna",
+   "p": [
+    3.73,
+    103.26
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Bukit Setongkol",
+   "p": [
+    3.81,
+    103.3
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Kota Sultan Ahmad Shah",
+   "p": [
+    3.87,
+    103.28
+   ],
+   "d": "kuantan"
+  },
+  {
+   "n": "Pekan",
+   "p": [
+    3.49,
+    103.39
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Nenasi",
+   "p": [
+    3.15,
+    103.44
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Peramu",
+   "p": [
+    3.52,
+    103.39
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Chini",
+   "p": [
+    3.37,
+    102.94
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Paloh Hinai",
+   "p": [
+    3.48,
+    103.1
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Kuala Pahang",
+   "p": [
+    3.53,
+    103.46
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Lepar",
+   "p": [
+    3.56,
+    103.1
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Ganchong",
+   "p": [
+    3.55,
+    103.28
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Pulau Rusa",
+   "p": [
+    3.56,
+    103.32
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Belimbing",
+   "p": [
+    3.46,
+    102.89
+   ],
+   "d": "pekan"
+  },
+  {
+   "n": "Kuala Rompin",
+   "p": [
+    2.81,
+    103.49
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Muadzam Shah",
+   "p": [
+    3.06,
+    103.08
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Tioman",
+   "p": [
+    2.81,
+    104.17
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Endau",
+   "p": [
+    2.66,
+    103.62
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Bukit Ibam",
+   "p": [
+    3.16,
+    102.97
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Tekek",
+   "p": [
+    2.81,
+    104.16
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Leban Chondong",
+   "p": [
+    2.88,
+    103.44
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Rompin",
+   "p": [
+    2.8,
+    103.44
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Juara",
+   "p": [
+    2.8,
+    104.2
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Tanjung Gemok",
+   "p": [
+    2.66,
+    103.62
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Bandar Tun Abdul Razak",
+   "p": [
+    2.9,
+    102.89
+   ],
+   "d": "rompin"
+  },
+  {
+   "n": "Maran",
+   "p": [
+    3.58,
+    102.77
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Bandar Pusat Jengka",
+   "p": [
+    3.77,
+    102.55
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Chenor",
+   "p": [
+    3.48,
+    102.59
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Luit",
+   "p": [
+    3.6,
+    102.82
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Sri Jaya",
+   "p": [
+    3.67,
+    102.87
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Kuala Sentul",
+   "p": [
+    3.66,
+    102.69
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Kertau",
+   "p": [
+    3.44,
+    102.61
+   ],
+   "d": "maran"
+  },
+  {
+   "n": "Temerloh",
+   "p": [
+    3.45,
+    102.42
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Mentakab",
+   "p": [
+    3.49,
+    102.35
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Lanchang",
+   "p": [
+    3.5,
+    102.19
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Kuala Krau",
+   "p": [
+    3.71,
+    102.37
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Kerdau",
+   "p": [
+    3.58,
+    102.37
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Sanggang",
+   "p": [
+    3.52,
+    102.43
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Bangau",
+   "p": [
+    3.47,
+    102.44
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Paya Pulai",
+   "p": [
+    3.46,
+    102.46
+   ],
+   "d": "temerloh"
+  },
+  {
+   "n": "Triang",
+   "p": [
+    3.25,
+    102.42
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Bandar Bera",
+   "p": [
+    3.27,
+    102.45
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Mengkarak",
+   "p": [
+    3.33,
+    102.42
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Kemayan",
+   "p": [
+    3.14,
+    102.37
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Mengkuang",
+   "p": [
+    3.19,
+    102.4
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Durian Tawar",
+   "p": [
+    3.35,
+    102.44
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Tembangau",
+   "p": [
+    3.03,
+    102.52
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Tementi",
+   "p": [
+    3.27,
+    102.61
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Rentam",
+   "p": [
+    3.27,
+    102.62
+   ],
+   "d": "bera"
+  },
+  {
+   "n": "Bentong",
+   "p": [
+    3.52,
+    101.91
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Karak",
+   "p": [
+    3.41,
+    102.03
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Genting Highlands",
+   "p": [
+    3.42,
+    101.79
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Bukit Tinggi",
+   "p": [
+    3.35,
+    101.82
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Janda Baik",
+   "p": [
+    3.32,
+    101.87
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Telemong",
+   "p": [
+    3.29,
+    102.09
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Manchis",
+   "p": [
+    3.2,
+    102.16
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Lurah Bilut",
+   "p": [
+    3.66,
+    101.89
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Ketari",
+   "p": [
+    3.5,
+    101.92
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Pelangai",
+   "p": [
+    3.19,
+    102.25
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Sabai",
+   "p": [
+    3.44,
+    102.05
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Kemansul",
+   "p": [
+    3.29,
+    102.23
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Gohtong Jaya",
+   "p": [
+    3.4,
+    101.77
+   ],
+   "d": "bentong"
+  },
+  {
+   "n": "Raub",
+   "p": [
+    3.8,
+    101.86
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Dong",
+   "p": [
+    3.89,
+    101.9
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Sungai Ruan",
+   "p": [
+    3.81,
+    101.94
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Bukit Fraser",
+   "p": [
+    3.71,
+    101.74
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Tras",
+   "p": [
+    3.74,
+    101.81
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Batu Talam",
+   "p": [
+    3.97,
+    101.79
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Cheroh",
+   "p": [
+    3.9,
+    101.81
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Sang Lee",
+   "p": [
+    3.65,
+    101.85
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Gali",
+   "p": [
+    3.85,
+    101.89
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Sempalit",
+   "p": [
+    3.8,
+    101.87
+   ],
+   "d": "raub"
+  },
+  {
+   "n": "Kuala Lipis",
+   "p": [
+    4.19,
+    102.05
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Benta",
+   "p": [
+    4.01,
+    101.97
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Padang Tengku",
+   "p": [
+    4.24,
+    101.99
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Sungai Koyan",
+   "p": [
+    4.22,
+    101.8
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Merapoh",
+   "p": [
+    4.69,
+    102
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Mela",
+   "p": [
+    4.07,
+    102.27
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Kuala Medang",
+   "p": [
+    4.29,
+    101.8
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Jerkoh",
+   "p": [
+    4.03,
+    101.95
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Bukit Betong",
+   "p": [
+    4.26,
+    101.92
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Budu",
+   "p": [
+    3.99,
+    101.99
+   ],
+   "d": "lipis"
+  },
+  {
+   "n": "Jerantut",
+   "p": [
+    3.94,
+    102.37
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Damak",
+   "p": [
+    3.95,
+    102.22
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Kuala Tahan",
+   "p": [
+    4.38,
+    102.4
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Kuala Tembeling",
+   "p": [
+    4.07,
+    102.32
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Pulau Tawar",
+   "p": [
+    3.89,
+    102.43
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Sungai Tekam",
+   "p": [
+    3.87,
+    102.53
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Tebing Tinggi",
+   "p": [
+    3.83,
+    102.41
+   ],
+   "d": "jerantut"
+  },
+  {
+   "n": "Tanah Rata",
+   "p": [
+    4.47,
+    101.38
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Brinchang",
+   "p": [
+    4.49,
+    101.39
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Ringlet",
+   "p": [
+    4.41,
+    101.38
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Kampung Raja",
+   "p": [
+    4.57,
+    101.41
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Kea Farm",
+   "p": [
+    4.5,
+    101.41
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Tringkap",
+   "p": [
+    4.52,
+    101.43
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Kuala Terla",
+   "p": [
+    4.55,
+    101.41
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Bertam Valley",
+   "p": [
+    4.42,
+    101.4
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Lembah Bertam",
+   "p": [
+    4.42,
+    101.4
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Blue Valley",
+   "p": [
+    4.58,
+    101.41
+   ],
+   "d": "cameron-highlands"
+  },
+  {
+   "n": "Seremban",
+   "p": [
+    2.72,
+    101.94
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Seremban 2",
+   "p": [
+    2.7,
+    101.91
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Nilai",
+   "p": [
+    2.8,
+    101.8
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Mantin",
+   "p": [
+    2.83,
+    101.89
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Senawang",
+   "p": [
+    2.69,
+    101.98
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Labu",
+   "p": [
+    2.75,
+    101.83
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Rasah",
+   "p": [
+    2.71,
+    101.94
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Ampangan",
+   "p": [
+    2.73,
+    101.97
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Paroi",
+   "p": [
+    2.73,
+    101.98
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Sikamat",
+   "p": [
+    2.75,
+    101.97
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Mambau",
+   "p": [
+    2.67,
+    101.92
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Rantau",
+   "p": [
+    2.59,
+    101.96
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Pajam",
+   "p": [
+    2.84,
+    101.85
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Bandar Baru Nilai",
+   "p": [
+    2.82,
+    101.79
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Bandar Seri Sendayan",
+   "p": [
+    2.68,
+    101.87
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Lenggeng",
+   "p": [
+    2.86,
+    101.94
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Pantai",
+   "p": [
+    2.78,
+    101.99
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Bandar Enstek",
+   "p": [
+    2.76,
+    101.77
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Temiang",
+   "p": [
+    2.74,
+    101.94
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Rahang",
+   "p": [
+    2.71,
+    101.96
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Tiroi",
+   "p": [
+    2.74,
+    101.87
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Seremban 3",
+   "p": [
+    2.67,
+    101.94
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Seremban Jaya",
+   "p": [
+    2.68,
+    101.97
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Bandar Baru Enstek",
+   "p": [
+    2.75,
+    101.77
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Sungai Gadut",
+   "p": [
+    2.66,
+    102
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Lobak",
+   "p": [
+    2.73,
+    101.93
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Bandar Ainsdale",
+   "p": [
+    2.73,
+    101.89
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Bandar Tasik Senangin",
+   "p": [
+    2.88,
+    101.91
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Kota Seriemas",
+   "p": [
+    2.78,
+    101.78
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Nilai Impian",
+   "p": [
+    2.84,
+    101.81
+   ],
+   "d": "seremban"
+  },
+  {
+   "n": "Port Dickson",
+   "p": [
+    2.53,
+    101.81
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Lukut",
+   "p": [
+    2.57,
+    101.83
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Teluk Kemang",
+   "p": [
+    2.46,
+    101.85
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Si Rusa",
+   "p": [
+    2.5,
+    101.84
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Linggi",
+   "p": [
+    2.49,
+    102.01
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Pasir Panjang",
+   "p": [
+    2.43,
+    101.93
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Chuah",
+   "p": [
+    2.6,
+    101.77
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Bukit Pelandok",
+   "p": [
+    2.64,
+    101.76
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Pengkalan Kempas",
+   "p": [
+    2.45,
+    102.02
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Springhill",
+   "p": [
+    2.6,
+    101.86
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Bagan Pinang",
+   "p": [
+    2.51,
+    101.83
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Bandar Springhill",
+   "p": [
+    2.6,
+    101.86
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Teluk Pelanduk",
+   "p": [
+    2.42,
+    101.89
+   ],
+   "d": "port-dickson"
+  },
+  {
+   "n": "Rembau",
+   "p": [
+    2.59,
+    102.09
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Kota",
+   "p": [
+    2.52,
+    102.16
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Chembong",
+   "p": [
+    2.6,
+    102.07
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Pedas",
+   "p": [
+    2.62,
+    102.06
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Chengkau",
+   "p": [
+    2.56,
+    102.12
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Batu Hampar",
+   "p": [
+    2.58,
+    102.1
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Astana Raja",
+   "p": [
+    2.51,
+    102.12
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Lubok China",
+   "p": [
+    2.46,
+    102.07
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Titian Bintangor",
+   "p": [
+    2.46,
+    102.1
+   ],
+   "d": "rembau"
+  },
+  {
+   "n": "Tampin",
+   "p": [
+    2.47,
+    102.23
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Gemas",
+   "p": [
+    2.58,
+    102.61
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Gemencheh",
+   "p": [
+    2.53,
+    102.4
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Ayer Kuning",
+   "p": [
+    2.51,
+    102.48
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Repah",
+   "p": [
+    2.52,
+    102.24
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Air Kuning Selatan",
+   "p": [
+    2.51,
+    102.48
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Keru",
+   "p": [
+    2.46,
+    102.28
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Batang Melaka",
+   "p": [
+    2.48,
+    102.42
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Pasir Besar",
+   "p": [
+    2.65,
+    102.53
+   ],
+   "d": "tampin"
+  },
+  {
+   "n": "Kuala Pilah",
+   "p": [
+    2.74,
+    102.25
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Juasseh",
+   "p": [
+    2.79,
+    102.3
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Johol",
+   "p": [
+    2.6,
+    102.26
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Senaling",
+   "p": [
+    2.71,
+    102.25
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Seri Menanti",
+   "p": [
+    2.7,
+    102.16
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Tanjung Ipoh",
+   "p": [
+    2.74,
+    102.18
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Terachi",
+   "p": [
+    2.74,
+    102.15
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Parit Tinggi",
+   "p": [
+    2.79,
+    102.22
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Dangi",
+   "p": [
+    2.65,
+    102.32
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Inas",
+   "p": [
+    2.62,
+    102.25
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Ulu Bendul",
+   "p": [
+    2.73,
+    102.09
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Ampang Tinggi",
+   "p": [
+    2.74,
+    102.21
+   ],
+   "d": "kuala-pilah"
+  },
+  {
+   "n": "Bahau",
+   "p": [
+    2.81,
+    102.4
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Bandar Seri Jempol",
+   "p": [
+    2.9,
+    102.41
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Batu Kikir",
+   "p": [
+    2.83,
+    102.32
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Rompin",
+   "p": [
+    2.7,
+    102.5
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Kuala Jempol",
+   "p": [
+    2.8,
+    102.36
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Mahsan",
+   "p": [
+    2.83,
+    102.41
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Ayer Hitam",
+   "p": [
+    2.94,
+    102.4
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Jelai",
+   "p": [
+    2.76,
+    102.4
+   ],
+   "d": "jempol"
+  },
+  {
+   "n": "Kuala Klawang",
+   "p": [
+    2.94,
+    102.07
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Titi",
+   "p": [
+    3,
+    102.08
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Simpang Durian",
+   "p": [
+    3.1,
+    102.22
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Simpang Pertang",
+   "p": [
+    2.95,
+    102.26
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Petaling",
+   "p": [
+    2.95,
+    102.06
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Pertang",
+   "p": [
+    2.96,
+    102.22
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Peradong",
+   "p": [
+    2.97,
+    102.13
+   ],
+   "d": "jelebu"
+  },
+  {
+   "n": "Kota Kinabalu",
+   "p": [
+    5.98,
+    116.07
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Likas",
+   "p": [
+    5.99,
+    116.1
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Inanam",
+   "p": [
+    5.99,
+    116.14
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Tanjung Aru",
+   "p": [
+    5.95,
+    116.06
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Luyang",
+   "p": [
+    5.96,
+    116.09
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Menggatal",
+   "p": [
+    6.03,
+    116.16
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Kolombong",
+   "p": [
+    5.98,
+    116.12
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Karamunsing",
+   "p": [
+    5.97,
+    116.07
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Pulau Gaya",
+   "p": [
+    6.02,
+    116.03
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Damai",
+   "p": [
+    5.97,
+    116.09
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Bukit Padang",
+   "p": [
+    5.95,
+    116.11
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Sembulan",
+   "p": [
+    5.96,
+    116.07
+   ],
+   "d": "kota-kinabalu"
+  },
+  {
+   "n": "Donggongon",
+   "p": [
+    5.91,
+    116.09
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Penampang",
+   "p": [
+    5.91,
+    116.11
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Kepayan",
+   "p": [
+    5.92,
+    116.07
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Moyog",
+   "p": [
+    5.88,
+    116.23
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Kasigui",
+   "p": [
+    5.92,
+    116.11
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Terawi",
+   "p": [
+    5.9,
+    116.07
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Sugud",
+   "p": [
+    5.88,
+    116.1
+   ],
+   "d": "penampang"
+  },
+  {
+   "n": "Putatan",
+   "p": [
+    5.88,
+    116.05
+   ],
+   "d": "putatan"
+  },
+  {
+   "n": "Petagas",
+   "p": [
+    5.91,
+    116.05
+   ],
+   "d": "putatan"
+  },
+  {
+   "n": "Lok Kawi",
+   "p": [
+    5.85,
+    116.04
+   ]
+  },
+  {
+   "n": "Meruntum",
+   "p": [
+    5.87,
+    116.05
+   ],
+   "d": "putatan"
+  },
+  {
+   "n": "Papar",
+   "p": [
+    5.73,
+    115.93
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Kinarut",
+   "p": [
+    5.82,
+    116.04
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Bongawan",
+   "p": [
+    5.54,
+    115.86
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Kimanis",
+   "p": [
+    5.61,
+    115.9
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Benoni",
+   "p": [
+    5.69,
+    115.92
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Pengalat",
+   "p": [
+    5.77,
+    115.95
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Kawang",
+   "p": [
+    5.78,
+    116.02
+   ],
+   "d": "papar"
+  },
+  {
+   "n": "Tuaran",
+   "p": [
+    6.18,
+    116.23
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Tamparuli",
+   "p": [
+    6.14,
+    116.27
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Tenghilan",
+   "p": [
+    6.26,
+    116.34
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Kiulu",
+   "p": [
+    6.07,
+    116.28
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Mengkabong",
+   "p": [
+    6.14,
+    116.2
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Topokon",
+   "p": [
+    6.18,
+    116.3
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Berungis",
+   "p": [
+    6.15,
+    116.23
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Karambunai",
+   "p": [
+    6.11,
+    116.14
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Indai",
+   "p": [
+    6.22,
+    116.23
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Telipok",
+   "p": [
+    6.09,
+    116.2
+   ],
+   "d": "tuaran"
+  },
+  {
+   "n": "Kota Belud",
+   "p": [
+    6.35,
+    116.43
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Tempasuk",
+   "p": [
+    6.37,
+    116.46
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Kelawat",
+   "p": [
+    6.3,
+    116.36
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Taginambur",
+   "p": [
+    6.23,
+    116.45
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Rampayan",
+   "p": [
+    6.52,
+    116.51
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Pandasan",
+   "p": [
+    6.47,
+    116.53
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Pekan Nabalu",
+   "p": [
+    6.03,
+    116.46
+   ],
+   "d": "kota-belud"
+  },
+  {
+   "n": "Ranau",
+   "p": [
+    5.95,
+    116.67
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Kundasang",
+   "p": [
+    5.99,
+    116.57
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Poring",
+   "p": [
+    6.04,
+    116.71
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Bundu Tuhan",
+   "p": [
+    5.98,
+    116.53
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Nalapak",
+   "p": [
+    5.94,
+    116.78
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Matupang",
+   "p": [
+    5.8,
+    116.82
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Randagong",
+   "p": [
+    5.88,
+    116.58
+   ],
+   "d": "ranau"
+  },
+  {
+   "n": "Kudat",
+   "p": [
+    6.88,
+    116.85
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Sikuati",
+   "p": [
+    6.89,
+    116.71
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Matunggong",
+   "p": [
+    6.72,
+    116.72
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Karakit",
+   "p": [
+    7.11,
+    117.08
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Limau-Limauan",
+   "p": [
+    6.82,
+    116.86
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Tinangol",
+   "p": [
+    6.78,
+    116.7
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Pinawantai",
+   "p": [
+    6.75,
+    116.73
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Tiga Papan",
+   "p": [
+    7,
+    116.75
+   ],
+   "d": "kudat"
+  },
+  {
+   "n": "Kota Marudu",
+   "p": [
+    6.5,
+    116.76
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Langkon",
+   "p": [
+    6.53,
+    116.7
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Tandek",
+   "p": [
+    6.53,
+    116.85
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Bandau",
+   "p": [
+    6.52,
+    116.75
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Goshen",
+   "p": [
+    6.48,
+    116.76
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Masolog",
+   "p": [
+    6.48,
+    116.84
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Ongkilan",
+   "p": [
+    6.52,
+    116.82
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Tagarah",
+   "p": [
+    6.49,
+    116.71
+   ],
+   "d": "kota-marudu"
+  },
+  {
+   "n": "Pitas",
+   "p": [
+    6.73,
+    117.05
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Pinggan-Pinggan",
+   "p": [
+    6.67,
+    116.94
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Kanibongan",
+   "p": [
+    6.66,
+    117.21
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Rosob",
+   "p": [
+    6.7,
+    116.98
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Telaga",
+   "p": [
+    6.84,
+    117.07
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Dandon",
+   "p": [
+    6.64,
+    117.02
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Malubang",
+   "p": [
+    6.96,
+    117.06
+   ],
+   "d": "pitas"
+  },
+  {
+   "n": "Sandakan",
+   "p": [
+    5.84,
+    118.12
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Batu Sapi",
+   "p": [
+    5.8,
+    118.04
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Sepilok",
+   "p": [
+    5.88,
+    117.95
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Elopura",
+   "p": [
+    5.84,
+    118.12
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Pulau Berhala",
+   "p": [
+    5.87,
+    118.14
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Bandar Sibuga Jaya",
+   "p": [
+    5.88,
+    118.03
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Buli Sim Sim",
+   "p": [
+    5.85,
+    118.13
+   ],
+   "d": "sandakan"
+  },
+  {
+   "n": "Beluran",
+   "p": [
+    5.9,
+    117.56
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Pamol",
+   "p": [
+    5.97,
+    117.4
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Paitan",
+   "p": [
+    6.41,
+    117.4
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Sungai Sungai",
+   "p": [
+    6.25,
+    117.37
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Klagan",
+   "p": [
+    5.97,
+    117.45
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Lingkabau",
+   "p": [
+    6.17,
+    117.2
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Trusan",
+   "p": [
+    6.42,
+    117.7
+   ],
+   "d": "beluran"
+  },
+  {
+   "n": "Telupid",
+   "p": [
+    5.63,
+    117.13
+   ],
+   "d": "telupid"
+  },
+  {
+   "n": "Kiabau",
+   "p": [
+    5.81,
+    117.22
+   ],
+   "d": "telupid"
+  },
+  {
+   "n": "Kinabatangan",
+   "p": [
+    5.59,
+    117.85
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Sukau",
+   "p": [
+    5.51,
+    118.29
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Bukit Garam",
+   "p": [
+    5.49,
+    117.83
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Batu Puteh",
+   "p": [
+    5.42,
+    117.94
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Bilit",
+   "p": [
+    5.5,
+    118.21
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Lamag",
+   "p": [
+    5.48,
+    117.82
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Abai",
+   "p": [
+    5.69,
+    118.38
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Deramakot",
+   "p": [
+    5.28,
+    117.55
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Kuamut",
+   "p": [
+    5.22,
+    117.49
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Tomanggong",
+   "p": [
+    5.4,
+    118.66
+   ],
+   "d": "kinabatangan"
+  },
+  {
+   "n": "Tongod",
+   "p": [
+    5.27,
+    116.97
+   ],
+   "d": "tongod"
+  },
+  {
+   "n": "Entilibon",
+   "p": [
+    5.54,
+    117.05
+   ],
+   "d": "tongod"
+  },
+  {
+   "n": "Pinangah",
+   "p": [
+    5.21,
+    116.84
+   ],
+   "d": "tongod"
+  },
+  {
+   "n": "Lahad Datu",
+   "p": [
+    5.02,
+    118.33
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Silam",
+   "p": [
+    4.97,
+    118.22
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Tungku",
+   "p": [
+    5.02,
+    118.89
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Segama",
+   "p": [
+    5.08,
+    118.29
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Silabukan",
+   "p": [
+    5,
+    118.54
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Bakapit",
+   "p": [
+    4.96,
+    118.58
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Bandar Sahabat",
+   "p": [
+    5.08,
+    119.07
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Tambisan",
+   "p": [
+    5.45,
+    119.14
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Tanjung Labian",
+   "p": [
+    5.14,
+    119.21
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Bandar Cendrawasih",
+   "p": [
+    5.15,
+    119
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Bandar Fajar Harapan",
+   "p": [
+    5.23,
+    119.21
+   ],
+   "d": "lahad-datu"
+  },
+  {
+   "n": "Kunak",
+   "p": [
+    4.68,
+    118.25
+   ],
+   "d": "kunak"
+  },
+  {
+   "n": "Mostyn",
+   "p": [
+    4.66,
+    118.2
+   ],
+   "d": "kunak"
+  },
+  {
+   "n": "Pangi",
+   "p": [
+    4.66,
+    118.29
+   ],
+   "d": "kunak"
+  },
+  {
+   "n": "Semporna",
+   "p": [
+    4.48,
+    118.61
+   ],
+   "d": "semporna"
+  },
+  {
+   "n": "Bum-Bum",
+   "p": [
+    4.46,
+    118.73
+   ],
+   "d": "semporna"
+  },
+  {
+   "n": "Kabogan",
+   "p": [
+    4.42,
+    118.62
+   ],
+   "d": "semporna"
+  },
+  {
+   "n": "Balimbang",
+   "p": [
+    4.47,
+    118.63
+   ],
+   "d": "semporna"
+  },
+  {
+   "n": "Kobang",
+   "p": [
+    4.44,
+    118.69
+   ],
+   "d": "semporna"
+  },
+  {
+   "n": "Tawau",
+   "p": [
+    4.24,
+    117.89
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Apas",
+   "p": [
+    4.26,
+    118.06
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Merotai",
+   "p": [
+    4.42,
+    117.77
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Kinabutan",
+   "p": [
+    4.25,
+    117.96
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Tanjung Batu",
+   "p": [
+    4.28,
+    117.87
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Batu Payung",
+   "p": [
+    4.23,
+    117.99
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Tiger",
+   "p": [
+    4.41,
+    117.82
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Taman Seri Balung",
+   "p": [
+    4.36,
+    118.1
+   ],
+   "d": "tawau"
+  },
+  {
+   "n": "Kalabakan",
+   "p": [
+    4.41,
+    117.49
+   ],
+   "d": "kalabakan"
+  },
+  {
+   "n": "Wallace Bay",
+   "p": [
+    4.24,
+    117.66
+   ],
+   "d": "kalabakan"
+  },
+  {
+   "n": "Serudong",
+   "p": [
+    4.25,
+    117.44
+   ],
+   "d": "kalabakan"
+  },
+  {
+   "n": "Luasong",
+   "p": [
+    4.63,
+    117.4
+   ],
+   "d": "kalabakan"
+  },
+  {
+   "n": "Umas Umas",
+   "p": [
+    4.47,
+    117.72
+   ],
+   "d": "kalabakan"
+  },
+  {
+   "n": "Keningau",
+   "p": [
+    5.33,
+    116.15
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Bingkor",
+   "p": [
+    5.4,
+    116.2
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Apin-Apin",
+   "p": [
+    5.47,
+    116.27
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Liawan",
+   "p": [
+    5.37,
+    116.15
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Sook",
+   "p": [
+    5.14,
+    116.29
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Dalit",
+   "p": [
+    5.01,
+    116.11
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Tulid",
+   "p": [
+    5.32,
+    116.42
+   ],
+   "d": "keningau"
+  },
+  {
+   "n": "Tambunan",
+   "p": [
+    5.67,
+    116.37
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Tobo",
+   "p": [
+    5.7,
+    116.4
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Sunsuron",
+   "p": [
+    5.73,
+    116.37
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Kirokot",
+   "p": [
+    5.82,
+    116.49
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Monsok",
+   "p": [
+    5.58,
+    116.32
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Rompon",
+   "p": [
+    5.52,
+    116.32
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Kuala Monsok",
+   "p": [
+    5.59,
+    116.32
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Tikolod",
+   "p": [
+    5.62,
+    116.3
+   ],
+   "d": "tambunan"
+  },
+  {
+   "n": "Tenom",
+   "p": [
+    5.12,
+    115.94
+   ],
+   "d": "tenom"
+  },
+  {
+   "n": "Kemabong",
+   "p": [
+    4.91,
+    115.92
+   ],
+   "d": "tenom"
+  },
+  {
+   "n": "Melalap",
+   "p": [
+    5.25,
+    116
+   ],
+   "d": "tenom"
+  },
+  {
+   "n": "Lagud",
+   "p": [
+    5.2,
+    115.95
+   ],
+   "d": "tenom"
+  },
+  {
+   "n": "Tomani",
+   "p": [
+    4.85,
+    115.89
+   ],
+   "d": "tenom"
+  },
+  {
+   "n": "Nabawan",
+   "p": [
+    5.04,
+    116.43
+   ],
+   "d": "nabawan"
+  },
+  {
+   "n": "Pensiangan",
+   "p": [
+    4.54,
+    116.31
+   ],
+   "d": "nabawan"
+  },
+  {
+   "n": "Sapulut",
+   "p": [
+    4.71,
+    116.48
+   ],
+   "d": "nabawan"
+  },
+  {
+   "n": "Salung",
+   "p": [
+    4.58,
+    116.45
+   ],
+   "d": "nabawan"
+  },
+  {
+   "n": "Pagalungan",
+   "p": [
+    4.5,
+    116.42
+   ],
+   "d": "nabawan"
+  },
+  {
+   "n": "Tetagas",
+   "p": [
+    5,
+    116.47
+   ],
+   "d": "nabawan"
+  },
+  {
+   "n": "Beaufort",
+   "p": [
+    5.35,
+    115.74
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Membakut",
+   "p": [
+    5.48,
+    115.8
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Weston",
+   "p": [
+    5.21,
+    115.61
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Lumadan",
+   "p": [
+    5.27,
+    115.68
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Halogilat",
+   "p": [
+    5.26,
+    115.83
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Kota Klias",
+   "p": [
+    5.45,
+    115.63
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Saliwangan",
+   "p": [
+    5.27,
+    115.8
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Lumat",
+   "p": [
+    5.4,
+    115.74
+   ],
+   "d": "beaufort"
+  },
+  {
+   "n": "Kuala Penyu",
+   "p": [
+    5.57,
+    115.6
+   ],
+   "d": "kuala-penyu"
+  },
+  {
+   "n": "Menumbok",
+   "p": [
+    5.3,
+    115.37
+   ],
+   "d": "kuala-penyu"
+  },
+  {
+   "n": "Kilugus",
+   "p": [
+    5.42,
+    115.45
+   ],
+   "d": "kuala-penyu"
+  },
+  {
+   "n": "Mansud",
+   "p": [
+    5.48,
+    115.48
+   ],
+   "d": "kuala-penyu"
+  },
+  {
+   "n": "Tempurong",
+   "p": [
+    5.54,
+    115.55
+   ],
+   "d": "kuala-penyu"
+  },
+  {
+   "n": "Bundu",
+   "p": [
+    5.52,
+    115.57
+   ],
+   "d": "kuala-penyu"
+  },
+  {
+   "n": "Sipitang",
+   "p": [
+    5.08,
+    115.55
+   ],
+   "d": "sipitang"
+  },
+  {
+   "n": "Mesapol",
+   "p": [
+    5.13,
+    115.58
+   ],
+   "d": "sipitang"
+  },
+  {
+   "n": "Long Pasia",
+   "p": [
+    4.41,
+    115.73
+   ],
+   "d": "sipitang"
+  },
+  {
+   "n": "Mendulong",
+   "p": [
+    4.92,
+    115.77
+   ],
+   "d": "sipitang"
+  },
+  {
+   "n": "Long Miau",
+   "p": [
+    4.42,
+    115.75
+   ],
+   "d": "sipitang"
+  },
+  {
+   "n": "Lubok",
+   "p": [
+    5.15,
+    115.6
+   ],
+   "d": "sipitang"
+  },
+  {
+   "n": "Victoria",
+   "p": [
+    5.28,
+    115.24
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Labuan",
+   "p": [
+    5.28,
+    115.25
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Layang-Layangan",
+   "p": [
+    5.33,
+    115.2
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Rancha-Rancha",
+   "p": [
+    5.26,
+    115.24
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Kiamsam",
+   "p": [
+    5.27,
+    115.17
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Sungai Lada",
+   "p": [
+    5.3,
+    115.18
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Bukit Kalam",
+   "p": [
+    5.32,
+    115.2
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Pohon Batu",
+   "p": [
+    5.37,
+    115.22
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Ganggarak",
+   "p": [
+    5.37,
+    115.23
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Gersik",
+   "p": [
+    5.28,
+    115.25
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Sungai Bedaun",
+   "p": [
+    5.3,
+    115.2
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Lajau",
+   "p": [
+    5.35,
+    115.22
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Merinding",
+   "p": [
+    5.35,
+    115.22
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Nagalang",
+   "p": [
+    5.32,
+    115.25
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Pantai",
+   "p": [
+    5.32,
+    115.23
+   ],
+   "d": "labuan"
+  },
+  {
+   "n": "Kuching",
+   "p": [
+    1.56,
+    110.35
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Petra Jaya",
+   "p": [
+    1.57,
+    110.35
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Batu Kawa",
+   "p": [
+    1.51,
+    110.27
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Santubong",
+   "p": [
+    1.72,
+    110.32
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Matang",
+   "p": [
+    1.58,
+    110.23
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Pending",
+   "p": [
+    1.55,
+    110.38
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Stutong",
+   "p": [
+    1.51,
+    110.38
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Bako",
+   "p": [
+    1.66,
+    110.43
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Siburan",
+   "p": [
+    1.36,
+    110.4
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Padawan",
+   "p": [
+    1.16,
+    110.26
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Kota Sentosa",
+   "p": [
+    1.47,
+    110.33
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Buntal",
+   "p": [
+    1.7,
+    110.37
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Sejingkat",
+   "p": [
+    1.6,
+    110.43
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Bintawa",
+   "p": [
+    1.58,
+    110.37
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Muara Tebas",
+   "p": [
+    1.65,
+    110.48
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Batu Kitang",
+   "p": [
+    1.45,
+    110.28
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Semariang",
+   "p": [
+    1.63,
+    110.34
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Annah Rais",
+   "p": [
+    1.16,
+    110.27
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Bengoh",
+   "p": [
+    1.25,
+    110.26
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Teng Bukap",
+   "p": [
+    1.21,
+    110.37
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Beratok",
+   "p": [
+    1.31,
+    110.41
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Demak Laut",
+   "p": [
+    1.59,
+    110.42
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Muara Tabuan",
+   "p": [
+    1.52,
+    110.4
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Stampin Baru",
+   "p": [
+    1.5,
+    110.38
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Stutong Baru",
+   "p": [
+    1.5,
+    110.37
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Tabuan Tranquility",
+   "p": [
+    1.52,
+    110.39
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Beliong",
+   "p": [
+    1.57,
+    110.5
+   ],
+   "d": "kuching"
+  },
+  {
+   "n": "Bau",
+   "p": [
+    1.42,
+    110.16
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Siniawan",
+   "p": [
+    1.45,
+    110.22
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Krokong",
+   "p": [
+    1.37,
+    110.12
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Serikin",
+   "p": [
+    1.33,
+    110
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Buso",
+   "p": [
+    1.45,
+    110.18
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Tondong",
+   "p": [
+    1.46,
+    110.16
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Stass",
+   "p": [
+    1.39,
+    109.98
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Musi",
+   "p": [
+    1.47,
+    110.19
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Taiton",
+   "p": [
+    1.4,
+    110.13
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Jambusan",
+   "p": [
+    1.41,
+    110.18
+   ],
+   "d": "bau"
+  },
+  {
+   "n": "Lundu",
+   "p": [
+    1.67,
+    109.85
+   ],
+   "d": "lundu"
+  },
+  {
+   "n": "Sematan",
+   "p": [
+    1.81,
+    109.78
+   ],
+   "d": "lundu"
+  },
+  {
+   "n": "Biawak",
+   "p": [
+    1.62,
+    109.68
+   ],
+   "d": "lundu"
+  },
+  {
+   "n": "Pueh",
+   "p": [
+    1.83,
+    109.7
+   ],
+   "d": "lundu"
+  },
+  {
+   "n": "Teluk Melano",
+   "p": [
+    2.01,
+    109.65
+   ],
+   "d": "lundu"
+  },
+  {
+   "n": "Kota Samarahan",
+   "p": [
+    1.46,
+    110.49
+   ],
+   "d": "samarahan"
+  },
+  {
+   "n": "Muara Tuang",
+   "p": [
+    1.46,
+    110.5
+   ],
+   "d": "samarahan"
+  },
+  {
+   "n": "Melayu",
+   "p": [
+    1.42,
+    110.52
+   ],
+   "d": "samarahan"
+  },
+  {
+   "n": "Kota Padawan",
+   "p": [
+    1.43,
+    110.33
+   ],
+   "d": "samarahan"
+  },
+  {
+   "n": "Asajaya",
+   "p": [
+    1.54,
+    110.61
+   ],
+   "d": "asajaya"
+  },
+  {
+   "n": "Sadong Jaya",
+   "p": [
+    1.52,
+    110.74
+   ],
+   "d": "asajaya"
+  },
+  {
+   "n": "Semera",
+   "p": [
+    1.55,
+    110.67
+   ],
+   "d": "asajaya"
+  },
+  {
+   "n": "Sambir",
+   "p": [
+    1.57,
+    110.55
+   ],
+   "d": "asajaya"
+  },
+  {
+   "n": "Simunjan",
+   "p": [
+    1.39,
+    110.75
+   ],
+   "d": "simunjan"
+  },
+  {
+   "n": "Gedong",
+   "p": [
+    1.24,
+    110.69
+   ],
+   "d": "gedong"
+  },
+  {
+   "n": "Sebuyau",
+   "p": [
+    1.52,
+    110.94
+   ],
+   "d": "sebuyau"
+  },
+  {
+   "n": "Sebangan",
+   "p": [
+    1.56,
+    110.77
+   ],
+   "d": "sebuyau"
+  },
+  {
+   "n": "Entangor",
+   "p": [
+    1.45,
+    110.87
+   ],
+   "d": "sebuyau"
+  },
+  {
+   "n": "Serian",
+   "p": [
+    1.17,
+    110.57
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Balai Ringin",
+   "p": [
+    1.05,
+    110.76
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Tarat",
+   "p": [
+    1.21,
+    110.53
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Ampungan",
+   "p": [
+    1.17,
+    110.6
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Sungai Pinang",
+   "p": [
+    1.08,
+    110.87
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Baki Baru",
+   "p": [
+    1.22,
+    110.51
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Pekan Batu 29",
+   "p": [
+    1.25,
+    110.48
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Tebakang",
+   "p": [
+    1.1,
+    110.51
+   ],
+   "d": "serian"
+  },
+  {
+   "n": "Tebedu",
+   "p": [
+    1.02,
+    110.35
+   ],
+   "d": "tebedu"
+  },
+  {
+   "n": "Mongkos",
+   "p": [
+    0.89,
+    110.59
+   ],
+   "d": "tebedu"
+  },
+  {
+   "n": "Kujang",
+   "p": [
+    0.97,
+    110.42
+   ],
+   "d": "tebedu"
+  },
+  {
+   "n": "Sri Aman",
+   "p": [
+    1.25,
+    111.45
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Simanggang",
+   "p": [
+    1.24,
+    111.46
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Klauh",
+   "p": [
+    1.04,
+    111.43
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Temudok",
+   "p": [
+    1.16,
+    111.47
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Melugu",
+   "p": [
+    1.1,
+    111.42
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Bakong",
+   "p": [
+    1.05,
+    111.63
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Batu Lintang",
+   "p": [
+    1.02,
+    111.55
+   ],
+   "d": "sri-aman"
+  },
+  {
+   "n": "Lingga",
+   "p": [
+    1.35,
+    111.17
+   ],
+   "d": "lingga"
+  },
+  {
+   "n": "Banting",
+   "p": [
+    1.28,
+    111.21
+   ],
+   "d": "lingga"
+  },
+  {
+   "n": "Stumbin",
+   "p": [
+    1.3,
+    111.39
+   ],
+   "d": "lingga"
+  },
+  {
+   "n": "Bijat",
+   "p": [
+    1.32,
+    111.4
+   ],
+   "d": "lingga"
+  },
+  {
+   "n": "Pantu",
+   "p": [
+    1.14,
+    111.12
+   ],
+   "d": "pantu"
+  },
+  {
+   "n": "Selanjan",
+   "p": [
+    1.19,
+    111.28
+   ],
+   "d": "pantu"
+  },
+  {
+   "n": "Pasar Lachau",
+   "p": [
+    1.08,
+    111.18
+   ],
+   "d": "pantu"
+  },
+  {
+   "n": "Lubok Antu",
+   "p": [
+    1.04,
+    111.83
+   ],
+   "d": "lubok-antu"
+  },
+  {
+   "n": "Engkilili",
+   "p": [
+    1.14,
+    111.67
+   ],
+   "d": "lubok-antu"
+  },
+  {
+   "n": "Merindun",
+   "p": [
+    1.18,
+    111.75
+   ],
+   "d": "lubok-antu"
+  },
+  {
+   "n": "Jelukong",
+   "p": [
+    1.17,
+    111.66
+   ],
+   "d": "lubok-antu"
+  },
+  {
+   "n": "Betong",
+   "p": [
+    1.41,
+    111.53
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Spaoh",
+   "p": [
+    1.45,
+    111.48
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Debak",
+   "p": [
+    1.56,
+    111.42
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Layar",
+   "p": [
+    1.46,
+    111.57
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Rimbas",
+   "p": [
+    1.6,
+    111.45
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Penom",
+   "p": [
+    1.62,
+    111.59
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Empaong",
+   "p": [
+    1.42,
+    111.53
+   ],
+   "d": "betong"
+  },
+  {
+   "n": "Pusa",
+   "p": [
+    1.62,
+    111.29
+   ],
+   "d": "pusa"
+  },
+  {
+   "n": "Beladin",
+   "p": [
+    1.64,
+    111.21
+   ],
+   "d": "pusa"
+  },
+  {
+   "n": "Maludam",
+   "p": [
+    1.66,
+    111.04
+   ],
+   "d": "pusa"
+  },
+  {
+   "n": "Serabang",
+   "p": [
+    1.57,
+    111.34
+   ],
+   "d": "pusa"
+  },
+  {
+   "n": "Saratok",
+   "p": [
+    1.74,
+    111.34
+   ],
+   "d": "saratok"
+  },
+  {
+   "n": "Kaki Wong",
+   "p": [
+    1.72,
+    111.43
+   ],
+   "d": "saratok"
+  },
+  {
+   "n": "Budu",
+   "p": [
+    1.77,
+    111.5
+   ],
+   "d": "saratok"
+  },
+  {
+   "n": "Kabong",
+   "p": [
+    1.8,
+    111.12
+   ],
+   "d": "kabong"
+  },
+  {
+   "n": "Roban",
+   "p": [
+    1.89,
+    111.3
+   ],
+   "d": "kabong"
+  },
+  {
+   "n": "Nyabor",
+   "p": [
+    1.95,
+    111.2
+   ],
+   "d": "kabong"
+  },
+  {
+   "n": "Gerigat",
+   "p": [
+    2.03,
+    111.2
+   ],
+   "d": "kabong"
+  },
+  {
+   "n": "Alit",
+   "p": [
+    1.93,
+    111.17
+   ],
+   "d": "kabong"
+  },
+  {
+   "n": "Perpat",
+   "p": [
+    1.75,
+    111.15
+   ],
+   "d": "kabong"
+  },
+  {
+   "n": "Sarikei",
+   "p": [
+    2.13,
+    111.52
+   ],
+   "d": "sarikei"
+  },
+  {
+   "n": "Bulat",
+   "p": [
+    2.02,
+    111.52
+   ],
+   "d": "sarikei"
+  },
+  {
+   "n": "Selalang",
+   "p": [
+    2.02,
+    111.32
+   ],
+   "d": "sarikei"
+  },
+  {
+   "n": "Jakar",
+   "p": [
+    2.04,
+    111.49
+   ],
+   "d": "sarikei"
+  },
+  {
+   "n": "Bintangor",
+   "p": [
+    2.17,
+    111.64
+   ],
+   "d": "meradong"
+  },
+  {
+   "n": "Binatang",
+   "p": [
+    2.17,
+    111.63
+   ],
+   "d": "meradong"
+  },
+  {
+   "n": "Kelupu",
+   "p": [
+    2.12,
+    111.68
+   ],
+   "d": "meradong"
+  },
+  {
+   "n": "Julau",
+   "p": [
+    2.02,
+    111.92
+   ],
+   "d": "julau"
+  },
+  {
+   "n": "Meluan",
+   "p": [
+    1.88,
+    111.93
+   ],
+   "d": "julau"
+  },
+  {
+   "n": "Pakan",
+   "p": [
+    1.89,
+    111.68
+   ],
+   "d": "pakan"
+  },
+  {
+   "n": "Wuak",
+   "p": [
+    1.83,
+    111.62
+   ],
+   "d": "pakan"
+  },
+  {
+   "n": "Sibu",
+   "p": [
+    2.29,
+    111.83
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Sungai Merah",
+   "p": [
+    2.33,
+    111.83
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Rantau Panjang",
+   "p": [
+    2.42,
+    111.83
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Durin",
+   "p": [
+    2.13,
+    111.97
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Bawang Assan",
+   "p": [
+    2.31,
+    111.68
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Salim",
+   "p": [
+    2.21,
+    111.91
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Sibu Jaya",
+   "p": [
+    2.24,
+    111.97
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Teku",
+   "p": [
+    2.35,
+    111.87
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Permai Jaya",
+   "p": [
+    2.3,
+    111.89
+   ],
+   "d": "sibu"
+  },
+  {
+   "n": "Kanowit",
+   "p": [
+    2.1,
+    112.16
+   ],
+   "d": "kanowit"
+  },
+  {
+   "n": "Machan",
+   "p": [
+    2.02,
+    112.02
+   ],
+   "d": "kanowit"
+  },
+  {
+   "n": "Ngemah",
+   "p": [
+    2.02,
+    112.4
+   ]
+  },
+  {
+   "n": "Dap",
+   "p": [
+    2.05,
+    112.33
+   ],
+   "d": "kanowit"
+  },
+  {
+   "n": "Nanga Dap",
+   "p": [
+    2.06,
+    112.32
+   ],
+   "d": "kanowit"
+  },
+  {
+   "n": "Selangau",
+   "p": [
+    2.52,
+    112.33
+   ],
+   "d": "selangau"
+  },
+  {
+   "n": "Stapang",
+   "p": [
+    2.4,
+    112.14
+   ],
+   "d": "selangau"
+  },
+  {
+   "n": "Tamin",
+   "p": [
+    2.42,
+    112.21
+   ],
+   "d": "selangau"
+  },
+  {
+   "n": "Mukah",
+   "p": [
+    2.89,
+    112.09
+   ],
+   "d": "mukah"
+  },
+  {
+   "n": "Balingian",
+   "p": [
+    2.93,
+    112.54
+   ],
+   "d": "mukah"
+  },
+  {
+   "n": "Penipah",
+   "p": [
+    2.95,
+    112.22
+   ],
+   "d": "mukah"
+  },
+  {
+   "n": "Judan",
+   "p": [
+    2.89,
+    112
+   ],
+   "d": "mukah"
+  },
+  {
+   "n": "Jebungan",
+   "p": [
+    2.89,
+    112.14
+   ],
+   "d": "mukah"
+  },
+  {
+   "n": "Petanak",
+   "p": [
+    2.9,
+    112.07
+   ],
+   "d": "mukah"
+  },
+  {
+   "n": "Dalat",
+   "p": [
+    2.74,
+    111.94
+   ],
+   "d": "dalat"
+  },
+  {
+   "n": "Oya",
+   "p": [
+    2.86,
+    111.87
+   ],
+   "d": "dalat"
+  },
+  {
+   "n": "Medong",
+   "p": [
+    2.68,
+    111.93
+   ],
+   "d": "dalat"
+  },
+  {
+   "n": "Narub",
+   "p": [
+    2.65,
+    112.05
+   ],
+   "d": "dalat"
+  },
+  {
+   "n": "Balan",
+   "p": [
+    2.8,
+    111.91
+   ],
+   "d": "dalat"
+  },
+  {
+   "n": "Kakan",
+   "p": [
+    2.71,
+    111.92
+   ],
+   "d": "dalat"
+  },
+  {
+   "n": "Matu",
+   "p": [
+    2.67,
+    111.53
+   ],
+   "d": "matu"
+  },
+  {
+   "n": "Igan",
+   "p": [
+    2.82,
+    111.71
+   ],
+   "d": "matu"
+  },
+  {
+   "n": "Jemoreng",
+   "p": [
+    2.67,
+    111.55
+   ],
+   "d": "matu"
+  },
+  {
+   "n": "Tian",
+   "p": [
+    2.63,
+    111.5
+   ],
+   "d": "matu"
+  },
+  {
+   "n": "Daro",
+   "p": [
+    2.51,
+    111.43
+   ],
+   "d": "daro"
+  },
+  {
+   "n": "Pulau Bruit",
+   "p": [
+    2.58,
+    111.33
+   ],
+   "d": "daro"
+  },
+  {
+   "n": "Semop",
+   "p": [
+    2.42,
+    111.4
+   ],
+   "d": "daro"
+  },
+  {
+   "n": "Bruit",
+   "p": [
+    2.7,
+    111.37
+   ],
+   "d": "daro"
+  },
+  {
+   "n": "Tekajong",
+   "p": [
+    2.73,
+    111.3
+   ],
+   "d": "daro"
+  },
+  {
+   "n": "Penyuai",
+   "p": [
+    2.6,
+    111.3
+   ],
+   "d": "daro"
+  },
+  {
+   "n": "Tanjung Manis",
+   "p": [
+    2.13,
+    111.34
+   ],
+   "d": "tanjung-manis"
+  },
+  {
+   "n": "Belawai",
+   "p": [
+    2.23,
+    111.22
+   ],
+   "d": "tanjung-manis"
+  },
+  {
+   "n": "Jerijeh",
+   "p": [
+    2.15,
+    111.18
+   ],
+   "d": "tanjung-manis"
+  },
+  {
+   "n": "Rajang",
+   "p": [
+    2.15,
+    111.25
+   ],
+   "d": "tanjung-manis"
+  },
+  {
+   "n": "Paloh",
+   "p": [
+    2.42,
+    111.25
+   ],
+   "d": "tanjung-manis"
+  },
+  {
+   "n": "Serdeng",
+   "p": [
+    2.33,
+    111.45
+   ],
+   "d": "tanjung-manis"
+  },
+  {
+   "n": "Kapit",
+   "p": [
+    2.01,
+    112.94
+   ],
+   "d": "kapit"
+  },
+  {
+   "n": "Nanga Merit",
+   "p": [
+    2.28,
+    113.13
+   ],
+   "d": "kapit"
+  },
+  {
+   "n": "Song",
+   "p": [
+    2.01,
+    112.55
+   ],
+   "d": "song"
+  },
+  {
+   "n": "Katibas",
+   "p": [
+    1.72,
+    112.55
+   ],
+   "d": "song"
+  },
+  {
+   "n": "Nanga Ngemah",
+   "p": [
+    2.02,
+    112.4
+   ],
+   "d": "song"
+  },
+  {
+   "n": "Belaga",
+   "p": [
+    2.71,
+    113.78
+   ],
+   "d": "belaga"
+  },
+  {
+   "n": "Long Murum",
+   "p": [
+    2.75,
+    114.07
+   ],
+   "d": "belaga"
+  },
+  {
+   "n": "Putai",
+   "p": [
+    1.81,
+    113.76
+   ],
+   "d": "bukit-mabong"
+  },
+  {
+   "n": "Long Singut",
+   "p": [
+    1.57,
+    114.42
+   ],
+   "d": "bukit-mabong"
+  },
+  {
+   "n": "Rumah Jagong",
+   "p": [
+    2.1,
+    113.43
+   ],
+   "d": "bukit-mabong"
+  },
+  {
+   "n": "Bintulu",
+   "p": [
+    3.19,
+    113.05
+   ],
+   "d": "bintulu"
+  },
+  {
+   "n": "Tanjung Kidurong",
+   "p": [
+    3.24,
+    113.1
+   ],
+   "d": "bintulu"
+  },
+  {
+   "n": "Sebauh",
+   "p": [
+    3.11,
+    113.27
+   ],
+   "d": "sebauh"
+  },
+  {
+   "n": "Pandan",
+   "p": [
+    3.15,
+    113.37
+   ],
+   "d": "sebauh"
+  },
+  {
+   "n": "Tubau",
+   "p": [
+    3.16,
+    113.71
+   ],
+   "d": "sebauh"
+  },
+  {
+   "n": "Labang",
+   "p": [
+    3.25,
+    113.48
+   ],
+   "d": "sebauh"
+  },
+  {
+   "n": "Tatau",
+   "p": [
+    2.88,
+    112.85
+   ],
+   "d": "tatau"
+  },
+  {
+   "n": "Kuala Tatau",
+   "p": [
+    3.08,
+    112.81
+   ],
+   "d": "tatau"
+  },
+  {
+   "n": "Sangan",
+   "p": [
+    2.77,
+    112.97
+   ],
+   "d": "tatau"
+  },
+  {
+   "n": "Miri",
+   "p": [
+    4.39,
+    113.99
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Lutong",
+   "p": [
+    4.47,
+    114.01
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Permyjaya",
+   "p": [
+    4.46,
+    114.04
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Pujut",
+   "p": [
+    4.44,
+    114.02
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Piasau",
+   "p": [
+    4.43,
+    114.01
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Tudan",
+   "p": [
+    4.47,
+    114.03
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Senadin",
+   "p": [
+    4.5,
+    114.02
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Riam",
+   "p": [
+    4.35,
+    113.99
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Kuala Baram",
+   "p": [
+    4.58,
+    113.99
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Lambir",
+   "p": [
+    4.25,
+    114.04
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Krokop",
+   "p": [
+    4.41,
+    114
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Taman Tunku",
+   "p": [
+    4.31,
+    113.99
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Lopeng",
+   "p": [
+    4.38,
+    113.99
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Bakam",
+   "p": [
+    4.25,
+    113.93
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Luak",
+   "p": [
+    4.34,
+    113.97
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Piasau Utara",
+   "p": [
+    4.45,
+    114.01
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Marina ParkCity",
+   "p": [
+    4.39,
+    113.98
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Tanjung Lobang",
+   "p": [
+    4.36,
+    113.96
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Holiday Park",
+   "p": [
+    4.32,
+    113.97
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Lutong Baru",
+   "p": [
+    4.48,
+    114.02
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Vista Perdana",
+   "p": [
+    4.43,
+    114.05
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Bario",
+   "p": [
+    3.75,
+    115.46
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Long Banga",
+   "p": [
+    3.2,
+    115.39
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Long Lellang",
+   "p": [
+    3.42,
+    115.15
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Long Seridan",
+   "p": [
+    3.98,
+    115.07
+   ],
+   "d": "miri"
+  },
+  {
+   "n": "Bekenu",
+   "p": [
+    4.06,
+    113.85
+   ],
+   "d": "subis"
+  },
+  {
+   "n": "Batu Niah",
+   "p": [
+    3.8,
+    113.76
+   ],
+   "d": "subis"
+  },
+  {
+   "n": "Niah",
+   "p": [
+    3.86,
+    113.72
+   ],
+   "d": "subis"
+  },
+  {
+   "n": "Sibuti",
+   "p": [
+    4.04,
+    113.81
+   ],
+   "d": "subis"
+  },
+  {
+   "n": "Suai",
+   "p": [
+    3.8,
+    113.63
+   ],
+   "d": "subis"
+  },
+  {
+   "n": "Kuala Niah",
+   "p": [
+    3.95,
+    113.69
+   ],
+   "d": "subis"
+  },
+  {
+   "n": "Marudi",
+   "p": [
+    4.18,
+    114.32
+   ],
+   "d": "marudi"
+  },
+  {
+   "n": "Mulu",
+   "p": [
+    4.04,
+    114.81
+   ],
+   "d": "marudi"
+  },
+  {
+   "n": "Linei",
+   "p": [
+    4.02,
+    114.47
+   ],
+   "d": "marudi"
+  },
+  {
+   "n": "Long Ikang",
+   "p": [
+    4.02,
+    114.39
+   ],
+   "d": "marudi"
+  },
+  {
+   "n": "Beluru",
+   "p": [
+    3.98,
+    114.1
+   ],
+   "d": "beluru"
+  },
+  {
+   "n": "Lapok",
+   "p": [
+    3.71,
+    114.19
+   ],
+   "d": "beluru"
+  },
+  {
+   "n": "Long Jegan",
+   "p": [
+    3.59,
+    114.12
+   ],
+   "d": "beluru"
+  },
+  {
+   "n": "Long Teran Kanan",
+   "p": [
+    3.62,
+    114.15
+   ],
+   "d": "beluru"
+  },
+  {
+   "n": "Long Teru",
+   "p": [
+    3.87,
+    114.25
+   ],
+   "d": "beluru"
+  },
+  {
+   "n": "Long Lama",
+   "p": [
+    3.76,
+    114.41
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long San",
+   "p": [
+    3.3,
+    114.78
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long Akah",
+   "p": [
+    3.32,
+    114.78
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Lio Matoh",
+   "p": [
+    3.17,
+    115.22
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long Bemang",
+   "p": [
+    3.85,
+    114.6
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long Moh",
+   "p": [
+    3.06,
+    115.08
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long Bedian",
+   "p": [
+    3.8,
+    114.73
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long Miri",
+   "p": [
+    3.59,
+    114.43
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Long Laput",
+   "p": [
+    3.73,
+    114.43
+   ],
+   "d": "telang-usan"
+  },
+  {
+   "n": "Limbang",
+   "p": [
+    4.75,
+    115.01
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Nanga Medamit",
+   "p": [
+    4.49,
+    114.91
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Pandaruan",
+   "p": [
+    4.71,
+    115.01
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Kubong",
+   "p": [
+    4.63,
+    115.04
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Ukong",
+   "p": [
+    4.55,
+    114.86
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Batu Danau",
+   "p": [
+    4.67,
+    114.81
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Berawan",
+   "p": [
+    4.68,
+    114.98
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Ranggau",
+   "p": [
+    4.8,
+    115
+   ],
+   "d": "limbang"
+  },
+  {
+   "n": "Lawas",
+   "p": [
+    4.86,
+    115.41
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Sundar",
+   "p": [
+    4.89,
+    115.21
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Trusan",
+   "p": [
+    4.78,
+    115.27
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Merapok",
+   "p": [
+    4.96,
+    115.51
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Long Semadoh",
+   "p": [
+    4.24,
+    115.59
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Ba'kelalan",
+   "p": [
+    3.98,
+    115.62
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Punang",
+   "p": [
+    4.89,
+    115.35
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Awat-Awat",
+   "p": [
+    4.94,
+    115.24
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Long Sukang",
+   "p": [
+    4.55,
+    115.49
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Long Tuma",
+   "p": [
+    4.8,
+    115.41
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Kuala Lawas",
+   "p": [
+    4.95,
+    115.44
+   ],
+   "d": "lawas"
+  },
+  {
+   "n": "Mengkalap",
+   "p": [
+    4.79,
+    115.24
+   ],
+   "d": "lawas"
+  }
+ ],
+ "unresolved": [
+  "Kepong Baru (Kuala Lumpur)",
+  "Batu Muda (Kuala Lumpur)",
+  "Danau Kota (Kuala Lumpur)",
+  "Sri Rampai (Kuala Lumpur)",
+  "Ayer Panas (Kuala Lumpur)",
+  "Kentonmen (Kuala Lumpur)",
+  "Manjalara (Kuala Lumpur)",
+  "KLCC (Kuala Lumpur)",
+  "Pandan (Kuala Lumpur)",
+  "Shamelin (Kuala Lumpur)",
+  "Bandar Malaysia (Kuala Lumpur)",
+  "Salak (Kuala Lumpur)",
+  "Sri Permaisuri (Kuala Lumpur)",
+  "Connaught (Kuala Lumpur)",
+  "Batu 20 (Gombak)",
+  "Hulu Semenyih (Ulu Langat)",
+  "Tanjong 12 (Ulu Langat)",
+  "Tarun (Ulu Langat)",
+  "Sungai Lui (Ulu Langat, more than one)",
+  "Sungai Kembong Beranang (Ulu Langat)",
+  "Kacau (Ulu Langat)",
+  "Kampung Pasir Batu 14 Semenyih (Ulu Langat)",
+  "Desa Raya (Ulu Langat)",
+  "Sungai Raya (Ulu Langat)",
+  "Batu 26 (Ulu Langat)",
+  "Sungai Chick (Ulu Selangor)",
+  "Ulu Yam Baru (Ulu Selangor)",
+  "Kuala Kalumpang (Ulu Selangor)",
+  "Sungai Gumut (Ulu Selangor, more than one)",
+  "Telok Menegun (Klang)",
+  "Batu 4 (Klang)",
+  "Kelanang Batu 6 (Kuala Langat)",
+  "Kanchong (Kuala Langat)",
+  "Api-api (Kuala Selangor)",
+  "Bukit Melawati (Kuala Selangor)",
+  "Pasangan (Kuala Selangor)",
+  "Ulu Tinggi (Kuala Selangor)",
+  "Ujong Permatang (Kuala Selangor)",
+  "Tambak Jawa (Kuala Selangor)",
+  "Taman PKNS (Kuala Selangor)",
+  "Simpang 3 Ijok (Kuala Selangor)",
+  "Simpang 3 (Kuala Selangor)",
+  "Parit Mahang (Kuala Selangor)",
+  "Kampung Baru Hulu Tiram Buruk (Kuala Selangor)",
+  "Country Heights (Petaling)",
+  "Penaga (Petaling)",
+  "Kayu Ara (Petaling)",
+  "Desa Puchong (Petaling)",
+  "Bukit Puchong 2 (Sepang)",
+  "Taman Mas (Sepang)",
+  "Taman Meranti Jaya (Sepang)",
+  "Pulau Meranti (Sepang)",
+  "Tanjung Malim (Muallim)",
+  "Klebang (Melaka Tengah)",
+  "Semabok (Melaka Tengah)",
+  "Sedim (Kulim)",
+  "Sungai Yan (Yan)",
+  "Dulang (Yan)",
+  "Bukit Lada (Pokok Sena)",
+  "Teluk Datai (Langkawi)",
+  "Panji (Kota Bharu)",
+  "Kemumin (Kota Bharu)",
+  "Badang (Kota Bharu)",
+  "Pantai Irama (Bachok)",
+  "Perupok (Bachok)",
+  "Jal Besar (Tumpat)",
+  "Semerak (Pasir Puteh)",
+  "Bukit Jawa (Pasir Puteh)",
+  "Limbongan (Pasir Puteh)",
+  "Labok (Machang)",
+  "Pangkal Meleret (Machang)",
+  "Batu Mengkebang (Kuala Krai)",
+  "Kuala Paka (Dungun)",
+  "Tembila (Besut)",
+  "Bera (Bera)",
+  "Usukan (Kota Belud)",
+  "Sungai Sibuga (Sandakan)",
+  "Tawai (Telupid)",
+  "Tagasan (Semporna)",
+  "Larapan (Semporna)",
+  "Quoin Hill (Tawau)",
+  "Bombalai (Tawau)",
+  "Sungai Labu (Labuan)",
+  "Batang Ai (Lubok Antu)",
+  "Meradong (Meradong)",
+  "Baleh (Kapit)",
+  "Sungai Asap (Belaga)",
+  "Kuala Nyalau (Bintulu)",
+  "Sungai Tujoh (Miri)",
+  "Kuala Suai (Subis)"
+ ]
+}

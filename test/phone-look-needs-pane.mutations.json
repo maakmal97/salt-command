@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the glance's head is no quiet head",
+  "file": "stmt/page.js",
+  "find": "amb-section amb-section--quiet\">At a glance",
+  "replace": "amb-section\">At a glance"
+ }
+]

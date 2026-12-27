@@ -1,0 +1,62 @@
+[
+ {
+  "name": "the select's first line preset to 0",
+  "file": "stmt/owner.js",
+  "find": "[['','Choose'],['0','0'],['10','10'],['15','15'],['other','Other']]",
+  "replace": "[['0','0'],['','Choose'],['10','10'],['15','15'],['other','Other']]"
+ },
+ {
+  "name": "no charge chosen is read as nothing",
+  "file": "stmt/owner.js",
+  "find": "dsel.value=chip.value;\n",
+  "replace": "dsel.value='0';\n"
+ },
+ {
+  "name": "no sync on choosing",
+  "file": "stmt/owner.js",
+  "find": "chip.value=dsel.value; delete chip.dist;",
+  "replace": "delete chip.dist;"
+ },
+ {
+  "name": "Other never opens its field",
+  "file": "stmt/owner.js",
+  "find": "if(otherField) otherField.closest('label').hidden=chip.value!=='other';\n            makerPlacedInvalidate(); makerPlacedRead();",
+  "replace": "makerPlacedInvalidate(); makerPlacedRead();"
+ },
+ {
+  "name": "Other's field open from the start",
+  "file": "stmt/owner.js",
+  "find": "otherField.closest('label').hidden=chip.value!=='other';\n          otherField.addEventListener",
+  "replace": "otherField.closest('label').hidden=false;\n          otherField.addEventListener"
+ },
+ {
+  "name": "the select without its act",
+  "file": "stmt/owner.js",
+  "find": "actOn(dsel,'order.fee');",
+  "replace": ""
+ },
+ {
+  "name": "the select's label changed",
+  "file": "stmt/owner.js",
+  "find": "'Delivery',dsel",
+  "replace": "'Delivery fee',dsel"
+ },
+ {
+  "name": "the select outside Agree's list",
+  "file": "stmt/owner.js",
+  "find": "feeWrap=makerRow(form,'Delivery',dsel); feeWrap.classList.add('oagree__fee'); feeSel=dsel;",
+  "replace": "feeWrap=makerRow(card,'Delivery',dsel); feeWrap.classList.add('oagree__fee'); feeSel=dsel;"
+ },
+ {
+  "name": "the select drawn bare",
+  "file": "stmt/owner.js",
+  "find": "select.classList.add('amb-input'); var w=el('span','amb-select');",
+  "replace": "var w=el('span','amb-select');"
+ },
+ {
+  "name": "the row's width rule gone",
+  "file": "stmt/owner.js",
+  "find": "if(control) wrap.appendChild(control.tagName==='SELECT'?sSelect(control):control);",
+  "replace": "if(control) wrap.appendChild(control);"
+ }
+]

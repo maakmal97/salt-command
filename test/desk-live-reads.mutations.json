@@ -1,0 +1,88 @@
+[
+ {
+  "name": "L1 the restock dates are kept",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|expected)$/;"
+ },
+ {
+  "name": "L1 the hushed tips are kept",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|hush)$/;"
+ },
+ {
+  "name": "L1 the calendar is kept",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|calendar)$/;"
+ },
+ {
+  "name": "L1 the quotes are kept",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|quotes)$/;"
+ },
+ {
+  "name": "L1 a slip is kept",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|slips\\/.*)$/;"
+ },
+ {
+  "name": "L2 whatever is asked is kept again",
+  "file": "public/sw.js",
+  "find": "  if (!KEPT.test(url.pathname)) return;",
+  "replace": "  if (false) return;"
+ },
+ {
+  "name": "L2 a kept file's name opens a road under it",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+)/;"
+ },
+ {
+  "name": "L3 the chart library is not kept",
+  "file": "public/sw.js",
+  "find": "|assets\\/[\\w.-]+)$/;",
+  "replace": ")$/;"
+ },
+ {
+  "name": "L3 the build id's file is kept",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|rev\\.json)$/;"
+ },
+ {
+  "name": "L4 the cache keeps its old name",
+  "file": "public/sw.js",
+  "find": "const CACHE = \"salt-shell-v15\";",
+  "replace": "const CACHE = \"salt-shell-v14\";"
+ },
+ {
+  "name": "L4 an older cache is left standing",
+  "file": "public/sw.js",
+  "find": "keys.filter((k) => k !== CACHE)",
+  "replace": "keys.filter((k) => false)"
+ },
+ {
+  "name": "L5 nothing is read again as a new worker takes over",
+  "find": "navigator.serviceWorker.addEventListener('controllerchange',()=>{\n  if(!cloudMode()",
+  "replace": "navigator.serviceWorker.addEventListener('controllerchanged',()=>{\n  if(!cloudMode()"
+ },
+ {
+  "name": "L5 the calendar read before stands",
+  "find": "if(CK_CAL_TRIED){CK_CAL=null;CK_CAL_TRIED=false;ckCalLoad();}",
+  "replace": "if(CK_CAL_TRIED){CK_CAL_TRIED=false;ckCalLoad();}"
+ },
+ {
+  "name": "L5 the quotes are not read again",
+  "find": "if(MK_QUOTES_TRIED){MK_QUOTES_TRIED=false;mkQuotesLoad();}",
+  "replace": ""
+ },
+ {
+  "name": "L5 what was never read is read",
+  "find": "  if(CK_CAL_TRIED){CK_CAL=null;",
+  "replace": "  {CK_CAL=null;"
+ }
+]

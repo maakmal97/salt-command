@@ -1,0 +1,47 @@
+[
+ {
+  "name": "a lot's second line is the Desk's own div again",
+  "find": "<th scope=\"row\" class=\"l\">${r.date||'not dated'}<span class=\"amb-table__sub\">${ID(r.sup)} &middot; ${fmt(r.rate)}/unit</span></th>",
+  "replace": "<th scope=\"row\" class=\"l\">${r.date||'not dated'}<div class=\"dsm amb-muted\">${ID(r.sup)} &middot; ${fmt(r.rate)}/unit</div></th>"
+ },
+ {
+  "name": "a supplier's name is a plain cell again",
+  "find": "<tr><th scope=\"row\" class=\"l mono\">${ID(s.id)}<span class=\"amb-table__sub${quietAlarm?' amb-neg':''}\">bought ${s.quiet}d ago</span></th>",
+  "replace": "<tr><td class=\"l mono\">${ID(s.id)}<span class=\"amb-table__sub${quietAlarm?' amb-neg':''}\">bought ${s.quiet}d ago</span></td>"
+ },
+ {
+  "name": "a head explains itself by a title again",
+  "find": "${exTh('xhPcDay','A day','Shipped a day over the last fortnight.')}",
+  "replace": "<th title=\"shipped a day over the last fortnight\">A day</th>"
+ },
+ {
+  "name": "the explained head loses its button",
+  "find": "return '<th scope=\"col\"><span class=\"amb-explain\"><button type=\"button\" class=\"amb-explain__btn\" aria-expanded=\"false\" aria-controls=\"'+id+'\" aria-describedby=\"'+id+'\">'+label",
+  "replace": "return '<th scope=\"col\"><span class=\"amb-explain\"><span class=\"amb-explain__btn\" aria-controls=\"'+id+'\" aria-describedby=\"'+id+'\">'+label"
+ },
+ {
+  "name": "a column of controls has an empty head again",
+  "find": "<th>A month</th><th scope=\"col\"><span class=\"amb-vh\">Actions</span></th>",
+  "replace": "<th>A month</th><th></th>"
+ },
+ {
+  "name": "the arrow keys no longer press Ambient's step",
+  "find": "  e.preventDefault();\n  st.click();",
+  "replace": "  e.preventDefault();\n  st.focus();"
+ },
+ {
+  "name": "Right presses a day earlier",
+  "find": "querySelector('.amb-date__step[data-amb-day=\"'+(e.key==='ArrowRight'?1:-1)+'\"]')",
+  "replace": "querySelector('.amb-date__step[data-amb-day=\"'+(e.key==='ArrowRight'?-1:1)+'\"]')"
+ },
+ {
+  "name": "the heads no longer stand over the sticky first column (the master's DESIGN copy of base.css)",
+  "find": "thead th{position:sticky;top:0;z-index:2;}",
+  "replace": "thead th{position:sticky;top:0;}"
+ },
+ {
+  "name": "a lot's name is a plain cell again",
+  "find": "<th scope=\"row\" class=\"l\">${r.date||'not dated'}<span class=\"amb-table__sub\">${ID(r.sup)} &middot; ${fmt(r.rate)}/unit</span></th>",
+  "replace": "<td class=\"l\">${r.date||'not dated'}<span class=\"amb-table__sub\">${ID(r.sup)} &middot; ${fmt(r.rate)}/unit</span></td>"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "name": "an item is no Ambient row",
+  "file": "master/salt_command.html",
+  "find": "<li class=\"act amb-row\" data-sev",
+  "replace": "<li class=\"act\" data-sev"
+ },
+ {
+  "name": "the state's word has no tone",
+  "file": "master/salt_command.html",
+  "find": "<span class=\"actst${S[1]?' amb-'+S[1]:''}\">",
+  "replace": "<span class=\"actst\">"
+ },
+ {
+  "name": "the row's title has lost Ambient's class",
+  "file": "master/salt_command.html",
+  "find": "<span class=\"amb-row__title actt\">",
+  "replace": "<span class=\"actt\">"
+ }
+]

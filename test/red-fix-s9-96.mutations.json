@@ -1,0 +1,8 @@
+[
+ {
+  "name": "Share is a quiet pill (the red fix)",
+  "file": "stmt/owner.js",
+  "find": "var sh=pill(['','need.turn-share']);",
+  "replace": "var sh=ambBtn(pill(['','need.turn-share']),true);"
+ }
+]

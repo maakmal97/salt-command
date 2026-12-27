@@ -1,0 +1,632 @@
+[
+  {
+    "name": "L1 the sum never held",
+    "file": "engine/pricing.mjs",
+    "find": "one:Math.min(hi,Math.max(lo,near))",
+    "replace": "one:near"
+  },
+  {
+    "name": "L1 the top end not held",
+    "file": "engine/pricing.mjs",
+    "find": "one:Math.min(hi,Math.max(lo,near))",
+    "replace": "one:Math.max(lo,near)"
+  },
+  {
+    "name": "L1 the bottom end not held",
+    "file": "engine/pricing.mjs",
+    "find": "one:Math.min(hi,Math.max(lo,near))",
+    "replace": "one:Math.min(hi,near)"
+  },
+  {
+    "name": "L1 the sum cut down to its 5",
+    "file": "engine/pricing.mjs",
+    "find": "Math.round(raw/to+1e-9)*to",
+    "replace": "Math.floor(raw/to+1e-9)*to"
+  },
+  {
+    "name": "L1 a half goes down",
+    "file": "engine/pricing.mjs",
+    "find": "Math.round(raw/to+1e-9)*to",
+    "replace": "Math.round(raw/to-1e-9)*to"
+  },
+  {
+    "name": "L1 held said where the sum rounds onto the top",
+    "file": "engine/pricing.mjs",
+    "find": "held:near>hi+1e-9?'top'",
+    "replace": "held:near>=hi-1e-9?'top'"
+  },
+  {
+    "name": "L1 held said where the sum rounds onto the bottom",
+    "file": "engine/pricing.mjs",
+    "find": "near<lo-1e-9?'bottom'",
+    "replace": "near<=lo+1e-9?'bottom'"
+  },
+  {
+    "name": "L1 the step never read from the rule",
+    "file": "engine/pricing.mjs",
+    "find": "to=+L.round>0?+L.round:5",
+    "replace": "to=5"
+  },
+  {
+    "name": "L1 the ends never read from the rule",
+    "file": "engine/pricing.mjs",
+    "find": "const rm=+L.rm,",
+    "replace": "const rm=20,"
+  },
+  {
+    "name": "L1 the limit starts a day sooner than it shipped",
+    "file": "engine/rules.mjs",
+    "find": "limit:{from:\"2026-12-21\",",
+    "replace": "limit:{from:\"2026-12-20\","
+  },
+  {
+    "name": "L4 a sum inside the limit taken up to the next 5",
+    "file": "engine/pricing.mjs",
+    "find": "Math.round(raw/to+1e-9)*to",
+    "replace": "Math.ceil(raw/to-1e-9)*to"
+  },
+  {
+    "name": "L1 the rule's limit 25 either way",
+    "file": "engine/rules.mjs",
+    "find": "rm:20, round:5,",
+    "replace": "rm:25, round:5,"
+  },
+  {
+    "name": "L1 the rule's steps 10",
+    "file": "engine/rules.mjs",
+    "find": "rm:20, round:5,",
+    "replace": "rm:20, round:10,"
+  },
+  {
+    "name": "L7 his point at 1 unit held whatever the scale",
+    "file": "engine/pricing.mjs",
+    "find": "by[q.toFixed(4)]=[q,pr/q/s0]",
+    "replace": "by[q.toFixed(4)]=[q,pr/q/s]"
+  },
+  {
+    "name": "L6 any size's point is the rule's centre",
+    "file": "engine/pricing.mjs",
+    "find": "filter(x=>(+x[0]).toFixed(4)==='1.0000'&&+x[2]>0",
+    "replace": "filter(x=>+x[2]>0"
+  },
+  {
+    "name": "L6 a point with no price is the rule's centre",
+    "file": "engine/pricing.mjs",
+    "find": "&&+x[2]>0&&isFinite(+x[2]))[0]",
+    "replace": ")[0]"
+  },
+  {
+    "name": "L6 with no point the rule's centre is 120",
+    "file": "engine/pricing.mjs",
+    "find": "return pt?+pt[2]:one;",
+    "replace": "return pt?+pt[2]:120;"
+  },
+  {
+    "name": "L5 the limit starts a day late",
+    "file": "engine/snapshot.mjs",
+    "find": "&&String(t)>=String(L.from)?L:null;",
+    "replace": "&&String(t)>String(L.from)?L:null;"
+  },
+  {
+    "name": "L5 the limit on every day of the rule",
+    "file": "engine/snapshot.mjs",
+    "find": "&&dynamicOn(C,p,t)&&String(t)>=String(L.from)?L:null;",
+    "replace": "&&dynamicOn(C,p,t)?L:null;"
+  },
+  {
+    "name": "L5 the limit before the rule's own first day",
+    "file": "engine/snapshot.mjs",
+    "find": "&&dynamicOn(C,p,t)&&String(t)>=String(L.from)?L:null;",
+    "replace": "&&String(t)>=String(L.from)?L:null;"
+  },
+  {
+    "name": "L5 a limit of 0 limits",
+    "file": "engine/snapshot.mjs",
+    "find": "L&&L.from&&+L.rm>0&&dynamicOn(C,p,t)",
+    "replace": "L&&L.from&&dynamicOn(C,p,t)"
+  },
+  {
+    "name": "L5 a limit with no day limits",
+    "file": "engine/snapshot.mjs",
+    "find": "L&&L.from&&+L.rm>0&&dynamicOn(C,p,t)",
+    "replace": "L&&+L.rm>0&&dynamicOn(C,p,t)"
+  },
+  {
+    "name": "L15 a past day read on today's centre",
+    "file": "engine/snapshot.mjs",
+    "find": "one=L?dynamicCentre(C,p,t):+D.one||125;",
+    "replace": "one=L?dynamicCentre(C,p,todayISO(C)):+D.one||125;"
+  },
+  {
+    "name": "L15 a past day's band read at today's scale",
+    "file": "engine/snapshot.mjs",
+    "find": "function policyOnDay(C,p,P,t){return dynamicOn(C,p,t)?Object.assign({},P,{dynamic:{f:dynamicOf(C,p,t).f}}):P;}",
+    "replace": "function policyOnDay(C,p,P,t){return dynamicOn(C,p,t)?Object.assign({},P,{dynamic:{f:dynamicOf(C,p,todayISO(C)).f}}):P;}"
+  },
+  {
+    "name": "L10 the replay quotes every day at scale 1",
+    "file": "engine/snapshot.mjs",
+    "find": "const x=PRICING_ENGINE.driftAt(q,K,Object.assign({},P0,{dynamic:{f:d.f}}),0);memo[key]",
+    "replace": "const x=PRICING_ENGINE.driftAt(q,K,P0,0);memo[key]"
+  },
+  {
+    "name": "L2 the centre always 125",
+    "file": "engine/snapshot.mjs",
+    "find": "one=L?dynamicCentre(C,p,t):+D.one||125;",
+    "replace": "one=+D.one||125;"
+  },
+  {
+    "name": "L2 the sum not limited",
+    "file": "engine/snapshot.mjs",
+    "find": "const lim=L?PRICING_ENGINE.dayLimit(L,one,v):null;",
+    "replace": "const lim=null;"
+  },
+  {
+    "name": "L3 the base limited and the adders left out",
+    "file": "engine/snapshot.mjs",
+    "find": "const lim=L?PRICING_ENGINE.dayLimit(L,one,v):null;",
+    "replace": "const lim=L?PRICING_ENGINE.dayLimit(L,one,+base.toFixed(2)):null;"
+  },
+  {
+    "name": "L2 the scale struck on 125",
+    "file": "engine/snapshot.mjs",
+    "find": "f:+(lim.one/one).toFixed(6)",
+    "replace": "f:+(lim.one/125).toFixed(6)"
+  },
+  {
+    "name": "L3 the scale to three places, so 100 would quote 95",
+    "file": "engine/snapshot.mjs",
+    "find": "f:+(lim.one/one).toFixed(6)",
+    "replace": "f:+(lim.one/one).toFixed(3)"
+  },
+  {
+    "name": "L2 the scale struck on the sum",
+    "file": "engine/snapshot.mjs",
+    "find": "f:+(lim.one/one).toFixed(6)",
+    "replace": "f:+(v/one).toFixed(6)"
+  },
+  {
+    "name": "L2 the sum carried as the limited price",
+    "file": "engine/snapshot.mjs",
+    "find": "raw:v,centre:one,",
+    "replace": "raw:lim.one,centre:one,"
+  },
+  {
+    "name": "L2 the centre carried as 125",
+    "file": "engine/snapshot.mjs",
+    "find": "raw:v,centre:one,",
+    "replace": "raw:v,centre:+D.one||125,"
+  },
+  {
+    "name": "L6 a point from a later day read early",
+    "file": "engine/snapshot.mjs",
+    "find": "||(a.from&&String(a.from)>String(t)))return;",
+    "replace": ")return;"
+  },
+  {
+    "name": "L6 the first of two with one stamp",
+    "file": "engine/snapshot.mjs",
+    "find": "k[1]>=best.k[1]",
+    "replace": "k[1]>best.k[1]"
+  },
+  {
+    "name": "L6 the earlier stamp of two on a day",
+    "file": "engine/snapshot.mjs",
+    "find": "k[1]>=best.k[1]",
+    "replace": "k[1]<=best.k[1]"
+  },
+  {
+    "name": "L6 an earlier day's point over a later",
+    "file": "engine/snapshot.mjs",
+    "find": "k[0]>best.k[0]||",
+    "replace": "k[0]<best.k[0]||"
+  },
+  {
+    "name": "L6 a half-unit point as the centre",
+    "file": "engine/snapshot.mjs",
+    "find": "(+a.q).toFixed(4)!=='1.0000'||",
+    "replace": ""
+  },
+  {
+    "name": "L6 a point with no multiple is the centre",
+    "file": "engine/snapshot.mjs",
+    "find": "||!(+a.x>0)||!isFinite(+a.x)",
+    "replace": ""
+  },
+  {
+    "name": "L6 with no priced point the centre is 120",
+    "file": "engine/snapshot.mjs",
+    "find": "+best.a.price:+D.one||125;",
+    "replace": "+best.a.price:120;"
+  },
+  {
+    "name": "L2 the policy carries no sum and no ends",
+    "file": "engine/snapshot.mjs",
+    "find": "d.lo!=null?{raw:d.raw,centre:d.centre,lo:d.lo,hi:d.hi,held:d.held,step:d.step}:{});}",
+    "replace": "{});}"
+  },
+  {
+    "name": "L13 what is said of the day leaves the limit out",
+    "file": "engine/snapshot.mjs",
+    "find": "d.lo!=null?{centre:d.centre,lo:d.lo,hi:d.hi}:{});}",
+    "replace": "{});}"
+  },
+  {
+    "name": "L13 the snapshot's market says the 1 unit and the scale alone",
+    "file": "engine/snapshot.mjs",
+    "find": "m.dynamic?{dynamic:dynamicSaid(m.dynamic)}:{})}:{})(marketOf(C,p))",
+    "replace": "m.dynamic?{dynamic:{one:m.dynamic.one,f:m.dynamic.f}}:{})}:{})(marketOf(C,p))"
+  },
+  {
+    "name": "L9 an end that held the sum not said",
+    "file": "engine/snapshot.mjs",
+    "find": "d.lo==null?'':d.held?",
+    "replace": "d.lo==null?'':false?"
+  },
+  {
+    "name": "L9 held with adders leaves the sum out",
+    "file": "engine/snapshot.mjs",
+    "find": "(n?two(d.raw)+' in all, held':'Held')",
+    "replace": "('Held')"
+  },
+  {
+    "name": "L9 held with no adder says the base twice",
+    "file": "engine/snapshot.mjs",
+    "find": "(n?two(d.raw)+' in all, held':'Held')",
+    "replace": "('RM '+two(d.raw)+' in all, held')"
+  },
+  {
+    "name": "L9 the held price said as the sum",
+    "file": "engine/snapshot.mjs",
+    "find": "' at the limit of '+grp(d.one)+'.'",
+    "replace": "' at the limit of '+grp(d.raw)+'.'"
+  },
+  {
+    "name": "L9 the nearest 5 said where the sum is the price",
+    "file": "engine/snapshot.mjs",
+    "find": ":Math.abs(d.raw-d.one)>0.004?",
+    "replace": ":true?"
+  },
+  {
+    "name": "L9 the nearest 5 never said",
+    "file": "engine/snapshot.mjs",
+    "find": ":Math.abs(d.raw-d.one)>0.004?",
+    "replace": ":false?"
+  },
+  {
+    "name": "L9 rounded with adders leaves the sum out",
+    "file": "engine/snapshot.mjs",
+    "find": "(n?two(d.raw)+' in all, ':'')",
+    "replace": "('')"
+  },
+  {
+    "name": "L9 rounded with no adder says the base twice",
+    "file": "engine/snapshot.mjs",
+    "find": "(n?two(d.raw)+' in all, ':'')",
+    "replace": "('RM '+two(d.raw)+' in all, ')"
+  },
+  {
+    "name": "L9 the step always said as 5",
+    "file": "engine/snapshot.mjs",
+    "find": "' to the nearest '+(+d.step||5)+'.'",
+    "replace": "' to the nearest 5.'"
+  },
+  {
+    "name": "L8 switched off says nothing of the limit",
+    "file": "engine/snapshot.mjs",
+    "find": "' at 1 unit, '+base+'.'+lim(false);",
+    "replace": "' at 1 unit, '+base+'.';"
+  },
+  {
+    "name": "L9 the reason says nothing of the limit",
+    "file": "engine/snapshot.mjs",
+    "find": "+lim(parts.length>1);",
+    "replace": ";"
+  },
+  {
+    "name": "L11.1 the Desk's scale line leaves the limit out",
+    "file": "master/salt_command.html",
+    "find": "(dy.lo!=null?', the limit '+fmt(dy.lo)+' to '+fmt(dy.hi):' before rounding')",
+    "replace": "(' before rounding')"
+  },
+  {
+    "name": "L11.1 the Desk's two ends turned about",
+    "file": "master/salt_command.html",
+    "find": "', the limit '+fmt(dy.lo)+' to '+fmt(dy.hi)",
+    "replace": "', the limit '+fmt(dy.hi)+' to '+fmt(dy.lo)"
+  },
+  {
+    "name": "L11.2 a day before the limit drawn as a day of it",
+    "file": "master/salt_command.html",
+    "find": "(dy.lo!=null?', the limit '",
+    "replace": "(dy.one!=null?', the limit '"
+  },
+  {
+    "name": "L11.1 a limit day's row shows its 1 unit alone",
+    "file": "master/salt_command.html",
+    "find": "(e.lo!=null?fmt(e.raw)+' <span class=\"iref\">'+(e.held?'held at ':'')+fmt(e.one)+'</span>':fmt(e.one))",
+    "replace": "(fmt(e.one))"
+  },
+  {
+    "name": "L11.1 the row of a day before the limit drawn as a day of it",
+    "file": "master/salt_command.html",
+    "find": "(e.lo!=null?fmt(e.raw)",
+    "replace": "(e.one!=null?fmt(e.raw)"
+  },
+  {
+    "name": "L11.1 held at never said in a row",
+    "file": "master/salt_command.html",
+    "find": "(e.held?'held at ':'')",
+    "replace": "('')"
+  },
+  {
+    "name": "L11.1 held at said on every day of the limit",
+    "file": "master/salt_command.html",
+    "find": "(e.held?'held at ':'')",
+    "replace": "('held at ')"
+  },
+  {
+    "name": "L11.1 a row's sum is its limited price",
+    "file": "master/salt_command.html",
+    "find": "fmt(e.raw)+' <span class=\"iref\">'",
+    "replace": "fmt(e.one)+' <span class=\"iref\">'"
+  },
+  {
+    "name": "L11.1 the Desk's reason leaves the limit out",
+    "file": "master/salt_command.html",
+    "find": "+lim(parts.length>1);",
+    "replace": ";"
+  },
+  {
+    "name": "L12.1 Salt Admin never reads the limit",
+    "file": "stmt/owner.js",
+    "find": "var lim=!!(dy&&+dy.lo>0&&+dy.hi>0&&+dy.centre>0);",
+    "replace": "var lim=false;"
+  },
+  {
+    "name": "L12.1 Salt Admin's two ends turned about",
+    "file": "stmt/owner.js",
+    "find": "', the limit '+rmShort(+dy.lo)+' to '+rmShort(+dy.hi)+'. Every size x '",
+    "replace": "', the limit '+rmShort(+dy.hi)+' to '+rmShort(+dy.lo)+'. Every size x '"
+  },
+  {
+    "name": "L12.1 the foot leaves the limit out",
+    "file": "stmt/owner.js",
+    "find": "(lim?' 1 unit stays within '+rmShort(+dy.lo)+' to '+rmShort(+dy.hi)+'.':'')",
+    "replace": "('')"
+  },
+  {
+    "name": "L12.1 the hint's centre still 125",
+    "file": "stmt/owner.js",
+    "find": "when 1 unit is '+rmShort(+dy.centre)+'.",
+    "replace": "when 1 unit is '+rmShort(125)+'."
+  },
+  {
+    "name": "L12.1 the hint does not say his point is the centre",
+    "file": "stmt/owner.js",
+    "find": " Your point at 1 unit is the centre of the limit.",
+    "replace": ""
+  },
+  {
+    "name": "L12.2 with no limit carried the scale line says one",
+    "file": "stmt/owner.js",
+    "find": "sc.appendChild(el('span','amb-setting__name',lim?'1 unit '",
+    "replace": "sc.appendChild(el('span','amb-setting__name',dy?'1 unit '"
+  },
+  {
+    "name": "L12.2 with no limit carried the hint says a centre",
+    "file": "stmt/owner.js",
+    "find": "var hint=sFoot(lim?'A point",
+    "replace": "var hint=sFoot(dy?'A point"
+  },
+  {
+    "name": "L13.1 the catalogue drops the centre and the ends",
+    "file": "src/maker-inputs.js",
+    "find": "...(+m.dynamic.centre > 0 && +m.dynamic.lo > 0 && +m.dynamic.hi > 0 ? {",
+    "replace": "...(false ? {"
+  },
+  {
+    "name": "L13.2 the laptop's extract says the 1 unit and the scale alone",
+    "file": "tools/book.mjs",
+    "find": "m.dynamic?{dynamic:SNAPSHOT_ENGINE.dynamicSaid(m.dynamic)}:{}):null;",
+    "replace": "m.dynamic?{dynamic:{one:m.dynamic.one,f:m.dynamic.f}}:{}):null;"
+  },
+  {
+    "name": "L14.1 the limit's first day read a day late",
+    "file": "src/drafter.js",
+    "find": "from >= String(R.dynamic.limit.from) ? R.dynamic.limit : null;",
+    "replace": "from > String(R.dynamic.limit.from) ? R.dynamic.limit : null;"
+  },
+  {
+    "name": "L14.4 the day before the limit read as a day of it",
+    "file": "src/drafter.js",
+    "find": " && from >= String(R.dynamic.limit.from) ? R.dynamic.limit : null;",
+    "replace": " ? R.dynamic.limit : null;"
+  },
+  {
+    "name": "L14.1 the ends struck around the old centre",
+    "file": "src/drafter.js",
+    "find": "ends = { lo: +(price - +L.rm).toFixed(2), hi: +(price + +L.rm).toFixed(2), known: false };",
+    "replace": "ends = { lo: +(c1 - +L.rm).toFixed(2), hi: +(c1 + +L.rm).toFixed(2), known: false };"
+  },
+  {
+    "name": "L14.1 today read at scale 1, not struck again",
+    "file": "src/drafter.js",
+    "find": "f = +(lim.one / price).toFixed(6); ends.known = true;",
+    "replace": "f = 1; ends.known = true;"
+  },
+  {
+    "name": "L14.1 today read on the old centre's scale",
+    "file": "src/drafter.js",
+    "find": "if (ends) P.dynamic = { f };",
+    "replace": "if (false) P.dynamic = { f };"
+  },
+  {
+    "name": "L14.1 today's limit and base struck on the old centre",
+    "file": "src/drafter.js",
+    "find": "PRICING_ENGINE.dayLimitOn(R, price, dy, on)",
+    "replace": "PRICING_ENGINE.dayLimitOn(R, c1, dy, on)"
+  },
+  {
+    "name": "L14.2 today's base struck on 125",
+    "file": "engine/pricing.mjs",
+    "find": "return dayLimit(L,centre,+(dayBase(centre,dy.blend,anchor)",
+    "replace": "return dayLimit(L,centre,+(dayBase(125,dy.blend,anchor)"
+  },
+  {
+    "name": "L14.1 today's demand and stock left out",
+    "file": "engine/pricing.mjs",
+    "find": "dayBase(centre,dy.blend,anchor)+dy.demand+dy.stock).toFixed(2));",
+    "replace": "dayBase(centre,dy.blend,anchor)).toFixed(2));"
+  },
+  {
+    "name": "L14.2 a snapshot with no parts read as a quiet day",
+    "file": "engine/pricing.mjs",
+    "find": "||typeof dy.demand!=='number'||typeof dy.stock!=='number'||!('blend' in dy))return null;",
+    "replace": ")return null;"
+  },
+  {
+    "name": "L14.5 no lot in the window reads a base of nought",
+    "file": "engine/pricing.mjs",
+    "find": "return blend!=null?centre*blend/anchor:centre;",
+    "replace": "return blend!=null?centre*blend/anchor:0;"
+  },
+  {
+    "name": "L14.5 the walk's hold never said",
+    "file": "src/drafter.js",
+    "find": ".${Math.abs(now.set - price) > 0.009 ? ` The walk holds 1 unit off",
+    "replace": ".${false ? ` The walk holds 1 unit off"
+  },
+  {
+    "name": "L14.5 the walk's hold said on every card",
+    "file": "src/drafter.js",
+    "find": ".${Math.abs(now.set - price) > 0.009 ? ` The walk holds 1 unit off",
+    "replace": ".${true ? ` The walk holds 1 unit off"
+  },
+  {
+    "name": "L14.3 another size's centre still 125",
+    "file": "src/drafter.js",
+    "find": "c1 = L ? PRICING_ENGINE.dynCentre(R) : 125;",
+    "replace": "c1 = 125;"
+  },
+  {
+    "name": "L14.4 the day before the limit says his point as the centre",
+    "file": "src/drafter.js",
+    "find": "c1 = L ? PRICING_ENGINE.dynCentre(R) : 125;",
+    "replace": "c1 = PRICING_ENGINE.dynCentre(R);"
+  },
+  {
+    "name": "L14.1 a point at 1 unit also says the scale's words",
+    "file": "src/drafter.js",
+    "find": "if (td && !ends) flags[0] +=",
+    "replace": "if (td) flags[0] +="
+  },
+  {
+    "name": "L14.1 the card leaves the limit out",
+    "file": "src/drafter.js",
+    "find": "if (ends) flags[0] += ",
+    "replace": "if (false) flags[0] += "
+  },
+  {
+    "name": "L14.2 the ends alone still say today's quote",
+    "file": "src/drafter.js",
+    "find": "${ends.known ? ",
+    "replace": "${true ? "
+  },
+  {
+    "name": "L14.1 today's quote read at scale 1",
+    "file": "src/drafter.js",
+    "find": "${td ? td.set : now.set}",
+    "replace": "${now.set}"
+  },
+  {
+    "name": "L14.1 the reason leaves the limit out",
+    "file": "src/drafter.js",
+    "find": "${price} at scale 1,${ends ? ",
+    "replace": "${price} at scale 1,${false ? "
+  },
+  {
+    "name": "L14.3 another size read as the centre",
+    "file": "src/drafter.js",
+    "find": "if (L && Math.abs(q - 1) < 1e-9) {",
+    "replace": "if (L) {"
+  },
+  {
+    "name": "L16.1 the 10 left at 15",
+    "file": "engine/rules.mjs",
+    "find": "then:[{from:\"2026-12-22\", rm:10}]",
+    "replace": "then:[{from:\"2026-12-22\", rm:15}]"
+  },
+  {
+    "name": "L16.1 the 10 dated a day sooner",
+    "file": "engine/rules.mjs",
+    "find": "then:[{from:\"2026-12-22\", rm:10}]",
+    "replace": "then:[{from:\"2026-12-21\", rm:10}]"
+  },
+  {
+    "name": "L16.1 the 10 dated a day late",
+    "file": "engine/rules.mjs",
+    "find": "then:[{from:\"2026-12-22\", rm:10}]",
+    "replace": "then:[{from:\"2026-12-23\", rm:10}]"
+  },
+  {
+    "name": "L16.1 a line starts the day after its own",
+    "file": "engine/pricing.mjs",
+    "find": "String(t)>=String(s.from)&&",
+    "replace": "String(t)>String(s.from)&&"
+  },
+  {
+    "name": "L16.1 a line on every day",
+    "file": "engine/pricing.mjs",
+    "find": "String(t)>=String(s.from)&&",
+    "replace": ""
+  },
+  {
+    "name": "L16.1 the last line written wins",
+    "file": "engine/pricing.mjs",
+    "find": "&&String(s.from)>=String(b.from))b=",
+    "replace": ")b="
+  },
+  {
+    "name": "L16.1 a line loses the step it does not name",
+    "file": "engine/pricing.mjs",
+    "find": "b=Object.assign({},b,s)",
+    "replace": "b=s"
+  },
+  {
+    "name": "L16.2 the snapshot reads the first limit on every day",
+    "file": "engine/snapshot.mjs",
+    "find": "L=D&&PRICING_ENGINE.limitOn(D.limit,t);",
+    "replace": "L=D&&D.limit;"
+  },
+  {
+    "name": "L16.2 the snapshot reads today's limit on a past day",
+    "file": "engine/snapshot.mjs",
+    "find": "L=D&&PRICING_ENGINE.limitOn(D.limit,t);",
+    "replace": "L=D&&PRICING_ENGINE.limitOn(D.limit,'2099-01-01');"
+  },
+  {
+    "name": "L16.4 the drafter's ends read the first limit",
+    "file": "src/drafter.js",
+    "find": "L = L0 && PRICING_ENGINE.limitOn(L0, on);",
+    "replace": "L = L0;"
+  },
+  {
+    "name": "L16.4 the drafter's quote held by the first limit",
+    "file": "engine/pricing.mjs",
+    "find": "const L=limitOn(R&&R.dynamic&&R.dynamic.limit,t);",
+    "replace": "const L=R&&R.dynamic&&R.dynamic.limit;"
+  },
+  {
+    "name": "L16.4 the drafter reads the limit of the day he asked",
+    "file": "src/drafter.js",
+    "find": "dy.day > from ? dy.day : from",
+    "replace": "dy.day > from ? from : from"
+  },
+  {
+    "name": "L16.4 the drafter reads the limit of the snapshot's day alone",
+    "file": "src/drafter.js",
+    "find": "dy.day > from ? dy.day : from",
+    "replace": "dy.day > from ? dy.day : dy ? dy.day : from"
+  }
+]

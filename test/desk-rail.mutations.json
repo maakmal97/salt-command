@@ -1,0 +1,22 @@
+[
+ {
+  "name": "the Coverage map is drawn for the window, not the page column",
+  "find": "return (m&&m.clientWidth)||(((typeof window",
+  "replace": "return (((typeof window"
+ },
+ {
+  "name": "V2 a heading never wraps from 860px (K12, the orb and its menu left in K2, their rules with salt-ds)",
+  "find": "h2 .sub{flex:1 0 100%;",
+  "replace": "h2{white-space:nowrap;}\nh2 .sub{flex:1 0 100%;"
+ },
+ {
+  "name": "V3 the week no longer scrolls in its own box (K12, the orb and its menu left in K2, their rules with salt-ds)",
+  "find": ".apcal{overflow-x:auto;}",
+  "replace": ".apcal{overflow-x:visible;}"
+ },
+ {
+  "name": "V4 the calendar's panels may not shrink (K12, the orb and its menu left in K2, their rules with salt-ds)",
+  "find": ".apwrap,.apside,.apcal{min-width:0;}",
+  "replace": ".apwrap,.apside,.apcal{min-width:auto;}"
+ }
+]

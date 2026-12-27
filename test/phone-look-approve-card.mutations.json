@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a glance row's figure is no row amount",
+  "file": "stmt/owner.js",
+  "find": "el('span','amb-row__amount',t[3])",
+  "replace": "el('span','amb-row__amt',t[3])"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "name": "Account's two columns come at 1100px (the red fix)",
+  "file": "stmt/statement-css.js",
+  "find": "@media (min-width: 1080px) {\\n  .acct {",
+  "replace": "@media (min-width: 1100px) {\\n  .acct {"
+ },
+ {
+  "name": "Account is no stack (the red fix)",
+  "file": "stmt/page.js",
+  "find": "<div id=\"acct\" class=\"acct amb-stack\">",
+  "replace": "<div id=\"acct\" class=\"acct\">"
+ },
+ {
+  "name": "the glance spans one column, not both (jsdom 31)",
+  "file": "stmt/statement-css.js",
+  "find": "#aGlance { grid-column: 1 / -1; }",
+  "replace": "#aGlance { grid-column: 1; }"
+ },
+ {
+  "name": "Messages is placed in the first column, by grid-area (jsdom 31)",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-area: auto / 1; }"
+ }
+]

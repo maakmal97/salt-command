@@ -1,0 +1,4 @@
+[
+  { "name": "the dossier drops the drafter's flags", "file": "tools/foldcall.mjs", "find": "drafterFlags: src.flags || [],", "replace": "drafterFlags: []," },
+  { "name": "a fake reply with a dash folds", "file": "tools/foldcall.mjs", "find": "if (/[\u2014\u2013]/.test(text)) bad.push(", "replace": "if (false) bad.push(" }
+]

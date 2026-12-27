@@ -1,0 +1,14 @@
+[
+ {
+  "name": "Payments' place on the test surface's bar opens no part (the More list is gone)",
+  "file": "stmt/page.js",
+  "find": "[\"orders\", \"Payments\", \"payments\"]",
+  "replace": "[\"orders\", \"Payments\"]"
+ },
+ {
+  "name": "Payments is a stage of the test surface's strip (the More list is gone)",
+  "file": "stmt/page.js",
+  "find": "const ADMIN_ORDER_STAGES = [\"todo\", \"open\", \"done\", \"ended\"];",
+  "replace": "const ADMIN_ORDER_STAGES = [\"todo\", \"open\", \"done\", \"ended\", \"payments\"];"
+ }
+]

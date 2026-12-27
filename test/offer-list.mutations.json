@@ -1,0 +1,44 @@
+[
+ {
+  "name": "T1 the row his offer shows drafted on the order at his figure as its own total",
+  "file": "src/orders.js",
+  "find": "const next = Object.assign({}, o, { qty, mode, total: resized ? goods : o.total, delivery });",
+  "replace": "const next = Object.assign({}, o, { qty, mode, total: goods, delivery });"
+ },
+ {
+  "name": "T1 the take drafts the order at his offer as its own total",
+  "file": "src/orders.js",
+  "find": "const terms = takenTerms(o, off, off.delivery || 0);",
+  "replace": "const terms = Object.assign(takenTerms(o, off, off.delivery || 0), { total: off.total });"
+ },
+ {
+  "name": "T4 a take with no yes on file drafts the order at his offer as its own total",
+  "file": "src/orders.js",
+  "find": "const terms = takenTerms(o, offer, delivery);",
+  "replace": "const terms = Object.assign(takenTerms(o, offer, delivery), { total: offer.total });"
+ },
+ {
+  "name": "T3 a new size keeps the total they placed the old size at",
+  "file": "src/orders.js",
+  "find": "total: resized ? off.total : o.total, delivery, slot: off.slot || null",
+  "replace": "total: o.total, delivery, slot: off.slot || null"
+ },
+ {
+  "name": "T1 every taken offer read as a new size",
+  "file": "src/orders.js",
+  "find": "resized = Math.abs(+qty - (+o.qty || 0)) > 0.0004, mode = off.mode || o.mode;",
+  "replace": "resized = true, mode = off.mode || o.mode;"
+ },
+ {
+  "name": "T5 an order past the list says it was placed at 0",
+  "file": "engine/stages.mjs",
+  "find": "typeof order.asked === \"number\" && order.asked > 0.004 && Math.abs(order.asked - goods) > 0.004",
+  "replace": "typeof order.asked === \"number\" && Math.abs(order.asked - goods) > 0.004"
+ },
+ {
+  "name": "T6 a collection's row at their yes names the day wanted",
+  "file": "src/orders.js",
+  "find": "mode === \"collect\" ? { wantBy: \"\" } : {});",
+  "replace": "{});"
+ }
+]

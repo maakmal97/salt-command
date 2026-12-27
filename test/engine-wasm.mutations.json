@@ -1,0 +1,62 @@
+[
+ {
+  "name": "W2 the crate takes a code under a pinned one at the wrong separator",
+  "file": "engine-rs/src/pinned.rs",
+  "find": "code.as_bytes()[p.len()] == b'-'",
+  "replace": "code.as_bytes()[p.len()] == b'_'"
+ },
+ {
+  "name": "W2 the crate's list loses a code",
+  "file": "engine-rs/src/pinned.rs",
+  "find": "\"SP7-PUD\", \"CM6-HCM\"]",
+  "replace": "\"SP7-PUD\", \"CM6-HCX\"]"
+ },
+ {
+  "name": "W1 the switch unset reads both",
+  "file": "engine/wasm.mjs",
+  "find": "env().SALT_ENGINE) || \"js\").trim()",
+  "replace": "env().SALT_ENGINE) || \"both\").trim()"
+ },
+ {
+  "name": "W1 the js position makes the compiled engine anyway",
+  "file": "engine/wasm.mjs",
+  "find": "if (mode === \"js\") return jsBody.apply(this, args);",
+  "replace": "if (mode === \"js\") { engine(); return jsBody.apply(this, args); }"
+ },
+ {
+  "name": "W3 both never compares",
+  "file": "engine/wasm.mjs",
+  "find": "if (a !== b) {",
+  "replace": "if (false) {"
+ },
+ {
+  "name": "W3 the Rust body runs on the caller's own arguments",
+  "file": "engine/wasm.mjs",
+  "find": "    try { mine = leaves ? args : args.map(copy); } catch (e) {",
+  "replace": "    try { mine = args; } catch (e) {"
+ },
+ {
+  "name": "W3 the comparison sorts keys",
+  "file": "engine/wasm.mjs",
+  "find": "const show = (v) => { try { return v === undefined ? \"undefined\" : JSON.stringify(v, toShow); }",
+  "replace": "const show = (v) => { try { return v === undefined ? \"undefined\" : JSON.stringify(v && typeof v === \"object\" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v, toShow); }"
+ },
+ {
+  "name": "W5 the Workers' condition is misnamed",
+  "file": "package.json",
+  "find": "\"workerd\": \"./engine/wasm-binary.worker.mjs\"",
+  "replace": "\"worker\": \"./engine/wasm-binary.worker.mjs\""
+ },
+ {
+  "name": "W4 the lock names another compiler",
+  "file": "tools/wasm.lock.json",
+  "find": "\"toolchain\": \"1.97.0\"",
+  "replace": "\"toolchain\": \"1.96.0\""
+ },
+ {
+  "name": "W3 a clone failure is thrown at the caller",
+  "file": "engine/wasm.mjs",
+  "find": "      counts.set(name + \" not compared\",",
+  "replace": "      throw e; counts.set(name + \" not compared\","
+ }
+]

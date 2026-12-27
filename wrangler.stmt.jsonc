@@ -1,0 +1,125 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// a second Worker, on its own address, holding nothing but
+	// ciphertext. See stmt/worker.js for why it is not a route on salt-command. Deploy and address
+	// it with `-c wrangler.stmt.jsonc` on every wrangler command; the default config is the desk's.
+	//
+	// THE NAME IS THE ADDRESS, and it is cryptic on purpose (his instruction): a customer scans a
+	// code that opens https://<name>.<account>.workers.dev, and nothing in that name says salt,
+	// statement or ledger. Change it here and rebuild the statements, because the QR carries it
+	// (SALT_BASE_URL in tools/make_statements.mjs must agree). A custom domain on this Worker is
+	// the stronger version of the same idea, and goes in a "routes" block here when there is one.
+	"name": "k7m3p2",
+	"main": "stmt/worker.js",
+	// NO PREVIEW URLS (as the desk). A version's own workers.dev address sits
+	// outside the Access application, which lists this Worker's /all by hostname, so /all there skips
+	// the first lock. Nothing uses one (no reference in the repo or the workflows).
+	"preview_urls": false,
+	// COMPATIBILITY DATE. It was the newest date the installed workerd (1.20260921.1) supported,
+	// so local dev and the edge agreed. rev.json's id does not cover this file, so a change here is
+	// deployed BY HAND.
+	"compatibility_date": "2026-09-21",
+	// ITS OWN STORE. One key per username (u:<username>) holding that customer's envelope and
+	// verifier, plus the attempt counters (fail:) and the opened marks (seen:). Nothing from the
+	// desk's namespace is bound here, so this Worker cannot read the queue or the vault even by
+	// a bug.
+	"kv_namespaces":
+	[
+		{
+			"binding": "STMT",
+			"id": "d193671c174545c29dbef5604b1d9502",
+			"remote": true
+		}
+	],
+	// THE DESK'S BUILD ID, READ ONLY: live account documents are served only
+	// when their publish stamp matches this keyed read over the shared STMT_DESK_KEY.
+	"services": [
+		{
+			"binding": "DESK",
+			"service": "salt-command"
+		},
+		// Separate maker capability; never reuse the read-only revision credential.
+		{ "binding": "DESK_MAKER", "service": "salt-command" },
+		// QR COMMAND, READ ONLY: its public /state.json, which accounts are under maintenance now,
+		// so the pay sheet never offers one (stmt/paystate.js). Unbound or unreachable, the baked flags stand.
+		{ "binding": "QRCMD", "service": "jb3zkzyqguu5" },
+		// THE ORDERS' DOOR IN THE DESK, its named entrypoint OrdersDoor (src/door.js),
+		// the one way the Counter reaches the orders once ORDER_HOME below is "book". Nothing but an order operation, the ping and a customer's
+		// socket passes it; no dump, restore or hash (D4). The Desk deploys first, so the entrypoint is there before this binding is.
+		{ "binding": "ORDERS_DOOR", "service": "salt-command", "entrypoint": "OrdersDoor" }
+	],
+	// THE ORDER BOOK: ONE Durable Object for the whole site's
+	// orders, stmt/orderbook.js, SQLite-backed by choice; the account is on Workers Paid (FACTS.md §4). The migration makes the
+	// class on the first deploy of this file; a deploy is how it reaches production, and the push job
+	// deploys this site on every run that deploys. Never rename the class or re-tag the migration: a
+	// tag already applied is a record, and a new class is a new tag after it.
+	"durable_objects": {
+		"bindings": [
+			{ "name": "ORDERBOOK", "class_name": "OrderBook" }
+		]
+	},
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["OrderBook"] }
+	],
+	// The owner's override lives in the STMT_MASTER secret:
+	//   npx wrangler secret put STMT_MASTER -c wrangler.stmt.jsonc
+	// Unset, the override is simply off and every open needs the customer's own password.
+	//
+	// TWO MORE SECRETS, both set by `node tools/stmt-setup.mjs`:
+	//   STMT_DESK_KEY           the shared key the desk's Worker sends on /desk/orders; unset,
+	//                           those routes refuse everything
+	//   STMT_VAPID_PRIVATE_JWK  the site's own Web Push signing key, for waking a customer's
+	//                           phone when his order moves; the public half is the var below
+	// AND ONE MORE, set by hand, any long random string:
+	//   npx wrangler secret put STMT_HANDOVER_KEY -c wrangler.stmt.jsonc
+	//   STMT_HANDOVER_KEY       keys the hash each hand-over code and key is filed under, and seals
+	//                           the wrap beside it (stmt/signin.js); unset, /handover, /handover/open
+	//                           and /all/handover answer 503 and nothing else changes
+	// CODE GATE FOR THE OWNER'S ROUTE, /all. These name the
+	// team and audience stmt/access.js verifies against; they are not secrets. With either empty,
+	// /all answers 401 and hands over nothing. After JWT verification, stmt/worker.js also requires
+	// the email maakmal97@icloud.com. The Access policy must allow that identity only; customers
+	// continue to use routes outside /all.
+	//   ACCESS_TEAM  the team name in <team>.cloudflareaccess.com, "maakmal"
+	//   ACCESS_AUD   the application's Application Audience tag, from the Access application on
+	//                <this worker>.workers.dev/all. Paste it here and deploy; there is no secret
+	//                to set. The QR Command admin application is the working example of the shape.
+	"vars": {
+		// Maintenance guard (stmt/maintenance.js): an ISO UTC time here turns it on and it lifts itself; empty is off.
+		"MAINTENANCE_UNTIL": "",
+		// The words the guard shows while it is on; empty keeps the default.
+		"MAINTENANCE_TEXT": "",
+		// application "Salt statements owner", 67280e0b-7a34-4789-ad63-697e292b7844,
+		// self-hosted, one-time PIN, one Allow
+		// policy on the owner's address, a week's session (168h). Deleting it does not open /all: with this
+		// value present and the application gone, no token verifies and the route is 401.
+		"ACCESS_TEAM": "maakmal",
+		"ACCESS_AUD": "14a921e2b5c1ba14ca75026b930208093644ef349993a4fc66015f689060fecf",
+		// "1" makes /all ask for the owner's Counter account's sign-in (the key /admin/enter sets) as
+		// well as Access; empty is Access alone. Empty by the owner's decision. "1" turns it on; the code stays ready.
+		"ADMIN_DOOR": "",
+		"STMT_VAPID_PUBLIC_KEY": "BDIvD4Y6s-Ucr6twgOkmcYPZiUhGLaXMNzAqFrBKhdNCNy-Iyr9xYl7iWLTEAfL1rtQOJJg7g-m8ZeokZqM493c",
+		"STMT_VAPID_SUBJECT": "mailto:maakmal97@icloud.com",
+		// where the orders are (stmt/orders.js home): "site" this Worker's own object, "shadow" the same while the
+		// Desk copies it into its Book each night and compares (M5), "book" the Desk's Book through ORDERS_DOOR (M6, on his typed go alone).
+		// Any other value is read as "site". "shadow" since M5: this Worker's own object still serves every order.
+		"ORDER_HOME": "shadow"
+		// S10 (D10): the site's orders live in the one Durable Object above, the binding alone (stmt/orders.js, onBook).
+		// The switch that once chose between it and KV is retired with the KV road (M1b).
+	},
+	// THE CHASE (tapered).
+	// The cron stays on the hour, every hour, and stmt/worker.js's scheduled()
+	// decides: it chases every hour from 08:00 to 22:00 in Kuala Lumpur for the first three days from
+	// the oldest unpaid handover, then at 10:00, 14:00 and 18:00 (chaseSlot, chaseDue), one wake a
+	// slot per customer through the chased:<username> mark, so a tick that fires twice cannot chase twice.
+	//
+	// A CRON HERE REACHES PRODUCTION ONLY THROUGH A DEPLOY OF THIS CONFIG, and public/rev.json's id
+	// does not cover this file, so tools/update.mjs will report the phone current and deploy nothing.
+	// Deploy it by hand: npx wrangler deploy -c wrangler.stmt.jsonc
+	"triggers": {
+		"crons": ["0 * * * *"]
+	},
+	"observability": {
+		"enabled": true
+	}
+}

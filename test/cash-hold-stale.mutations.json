@@ -1,0 +1,356 @@
+[
+ {
+  "name": "an open order's hold is stale (the refusal he asked for)",
+  "file": "engine/stages.mjs",
+  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };",
+  "replace": "  if (false) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };"
+ },
+ {
+  "name": "the money on its way to the row is not read",
+  "file": "engine/stages.mjs",
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
+  "replace": "  if (claim || ctx.live || ctx.named) return"
+ },
+ {
+  "name": "a claim of theirs waiting is ignored",
+  "file": "engine/stages.mjs",
+  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;\n  if ((r && r.on > 0.004)",
+  "replace": "  const claim = false;\n  if ((r && r.on > 0.004)"
+ },
+ {
+  "name": "a live yes of his is ignored",
+  "file": "engine/stages.mjs",
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
+  "replace": "  if ((r && r.on > 0.004) || claim || ctx.named) return"
+ },
+ {
+  "name": "the hold's own request mid-record is ignored",
+  "file": "engine/stages.mjs",
+  "find": "  if (ctx.request && ctx.request.response == null) return { status: 409, code: \"recording\"",
+  "replace": "  if (false) return { status: 409, code: \"recording\""
+ },
+ {
+  "name": "the bridge without hold",
+  "file": "stmt/maker.js",
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
+ },
+ {
+  "name": "the Desk's gate without hold",
+  "file": "src/worker.js",
+  "find": "|lower|take|hold)$/.test(p))",
+  "replace": "|lower|take)$/.test(p))"
+ },
+ {
+  "name": "Salt Admin's order road without hold",
+  "file": "stmt/maker.js",
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|hold)$/.exec(path)",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again)$/.exec(path)"
+ },
+ {
+  "name": "the Desk reads no yes waiting at cash",
+  "file": "src/orders.js",
+  "find": "AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1",
+  "replace": "AND stage IN ('pay') AND status IN ('waiting','differs') LIMIT 1"
+ },
+ {
+  "name": "the Desk reads the request record by another id",
+  "file": "src/orders.js",
+  "find": "FROM maker_request WHERE id=?1\").bind(orderRequestId(body.rid)).first();",
+  "replace": "FROM maker_request WHERE id=?1\").bind(body.rid).first();"
+ },
+ {
+  "name": "a book that will not answer reads as an empty one",
+  "file": "src/orders.js",
+  "find": "    mirror = mirror || bookOnce(db);\n    const book = await mirror();\n",
+  "replace": "    mirror = mirror || bookOnce(db);\n    const book = await mirror().catch(() => ({ version: 0 }));\n"
+ },
+ {
+  "name": "the room is read with no rid",
+  "file": "engine/stages.mjs",
+  "find": "  const r = ctx.room(ledgerKeyOf(o), ridOwn(o));",
+  "replace": "  const r = ctx.room(ledgerKeyOf(o), null);"
+ },
+ {
+  "name": "no book read is stale",
+  "file": "engine/stages.mjs",
+  "find": "  if (!ctx.room) return { status: 503, code: \"unread\", error: \"the book could not be read, so the cash hold stands: try again in a minute\" };",
+  "replace": "  if (!ctx.room) return { stale: true, recorded: false };"
+ },
+ {
+  "name": "recorded ignores the request's answer",
+  "file": "engine/stages.mjs",
+  "find": "  return { stale: true, recorded: !!ctx.request };",
+  "replace": "  return { stale: true, recorded: false };"
+ },
+ {
+  "name": "the hold takes any field",
+  "file": "src/maker.js",
+  "find": "    hold: [\"rid\"]\n  };",
+  "replace": "    hold: [\"rid\", \"amount\"]\n  };"
+ },
+ {
+  "name": "the hold needs no request id",
+  "file": "src/maker.js",
+  "find": "\"withdraw\", \"lower\", \"hold\"].includes(action)",
+  "replace": "\"withdraw\", \"lower\"].includes(action)"
+ },
+ {
+  "name": "a practice order's hold is stale while it is open",
+  "file": "stmt/maker.js",
+  "find": "    if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return json({ ok: false, code: \"open\"",
+  "replace": "    if (false) return json({ ok: false, code: \"open\""
+ },
+ {
+  "name": "a practice order's hold always reads recorded",
+  "file": "stmt/maker.js",
+  "find": "    return json({ ok: true, stale: true, recorded: landed, test: true });",
+  "replace": "    return json({ ok: true, stale: true, recorded: true, test: true });"
+ },
+ {
+  "name": "makerOrderOnce keeps its record under another id",
+  "file": "src/maker-request.js",
+  "find": "  const id = orderRequestId(rid), operation = orderOperation(action);",
+  "replace": "  const id = \"order/\" + rid, operation = orderOperation(action);"
+ },
+ {
+  "name": "makerOrderOnce keeps its record under another operation",
+  "file": "src/maker-request.js",
+  "find": "  const id = orderRequestId(rid), operation = orderOperation(action);",
+  "replace": "  const id = orderRequestId(rid), operation = \"order:\" + action;"
+ },
+ {
+  "name": "the Desk takes any record under the hold's id as the cash's",
+  "file": "src/orders.js",
+  "find": "request: rec && [orderOperation(\"cash\"), orderOperation(\"handpaid\")].includes(rec.operation) ? rec : null",
+  "replace": "request: rec || null"
+ },
+ {
+  "name": "the claim read from the claimed figure alone",
+  "file": "engine/stages.mjs",
+  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;",
+  "replace": "  const claim = (+o.claimed || 0) > 0.004;"
+ },
+ {
+  "name": "the claim read from waiting payments alone",
+  "file": "engine/stages.mjs",
+  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;",
+  "replace": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\");"
+ },
+ {
+  "name": "the Desk reads no yes waiting at pay",
+  "file": "src/orders.js",
+  "find": "AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1",
+  "replace": "AND stage IN ('cash') AND status IN ('waiting','differs') LIMIT 1"
+ },
+ {
+  "name": "a yes of his that differs is not live",
+  "file": "src/orders.js",
+  "find": "AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1",
+  "replace": "AND stage IN ('pay','cash') AND status IN ('waiting') LIMIT 1"
+ },
+ {
+  "name": "written off read only as true",
+  "file": "engine/stages.mjs",
+  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\"",
+  "replace": "  if (!(o.writtenOff === true || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\""
+ },
+ {
+  "name": "a write beside the reads",
+  "file": "src/orders.js",
+  "find": ".bind(orderRequestId(body.rid)).first();\n",
+  "replace": ".bind(orderRequestId(body.rid)).first();\n    await db.prepare(\"UPDATE maker_request SET entry=entry WHERE id=?1\").bind(orderRequestId(body.rid)).run();\n"
+ },
+ {
+  "name": "the bridge drops the hold's code",
+  "file": "stmt/maker.js",
+  "find": "code: /\\/hold$/.test(path) && result && typeof result.code === \"string\" ? result.code\n",
+  "replace": "code: false ? result.code\n"
+ },
+ {
+  "name": "the Counter's answer drops the code",
+  "file": "stmt/maker.js",
+  "find": "      ...(typeof error.code === \"string\" ? { code: error.code } : {}),   /* a cash hold's refusal, its code kept by deskCall */\n",
+  "replace": ""
+ },
+ {
+  "name": "every Desk code crosses the bridge",
+  "file": "stmt/maker.js",
+  "find": "code: /\\/hold$/.test(path) && result && typeof result.code",
+  "replace": "code: result && typeof result.code"
+ },
+ {
+  "name": "a declined order's hold is refused as an open one's, not closed",
+  "file": "engine/stages.mjs",
+  "find": " || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\"",
+  "replace": " || o.status === \"cancelled\")) return { status: 409, code: \"open\""
+ },
+ {
+  "name": "a declined order's hold is stale whatever is on its way",
+  "file": "engine/stages.mjs",
+  "find": "  if (!ctx.room) return { status: 503, code: \"unread\"",
+  "replace": "  if (o.status === \"declined\") return { stale: true, recorded: !!ctx.request };\n  if (!ctx.room) return { status: 503, code: \"unread\""
+ },
+ {
+  "name": "a practice order declined is refused as an open one",
+  "file": "stmt/maker.js",
+  "find": " || o.status === \"cancelled\" || o.status === \"declined\")) return json({ ok: false, code: \"open\"",
+  "replace": " || o.status === \"cancelled\")) return json({ ok: false, code: \"open\""
+ },
+ {
+  "name": "a practice order's hold reads any 409 of the order book's as recorded",
+  "file": "stmt/maker.js",
+  "find": "const landed = !kept.ok && kept.status === 409 && kept.error === \"That request id already names different content.\";",
+  "replace": "const landed = !kept.ok && kept.status === 409;"
+ },
+ {
+  "name": "a practice order's other refusal keeps its 409",
+  "file": "stmt/maker.js",
+  "find": "kept.status === 409 ? 503 : kept.status || 503);",
+  "replace": "kept.status || 503);"
+ },
+ {
+  "name": "Discard hold: the key is removed before the Desk's answer",
+  "file": "stmt/owner.js",
+  "find": "    held.busy=true;drawMaker();\n    try{\n      var result=await refs('/all/maker/orders/'",
+  "replace": "    held.busy=true;localStorage.removeItem(MAKER_CASH_PREFIX+id);drawMaker();\n    try{\n      var result=await refs('/all/maker/orders/'"
+ },
+ {
+  "name": "Discard hold: the key is removed on a refusal",
+  "file": "stmt/owner.js",
+  "find": "    }catch(error){\n      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)",
+  "replace": "    }catch(error){\n      localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];\n      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)"
+ },
+ {
+  "name": "Discard hold leaves Retry cash and itself shut after a refusal",
+  "file": "stmt/owner.js",
+  "find": "      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}",
+  "replace": "      makerCashSaid[id]=error.message;\n    }finally{drawMaker();if(held.done)makerSay(id,held.done);}"
+ },
+ {
+  "name": "Retry cash is drawn shut, Discard hold left live",
+  "file": "stmt/owner.js",
+  "find": "retry.disabled=held.busy;retry.setAttribute('data-maker-cash-retry','');",
+  "replace": "retry.disabled=true;retry.setAttribute('data-maker-cash-retry','');"
+ },
+ {
+  "name": "Discard hold is drawn shut once a refusal is said, Retry cash left live",
+  "file": "stmt/owner.js",
+  "find": "drop.disabled=held.busy;drop.setAttribute('data-maker-cash-discard','');",
+  "replace": "drop.disabled=held.busy||/Hold kept|could not|Not sent|sign-in/.test(makerCashSaid[order.id]||'');drop.setAttribute('data-maker-cash-discard','');"
+ },
+ {
+  "name": "Discard hold: the hold is forgotten on an answer that is not stale",
+  "file": "stmt/owner.js",
+  "find": "      if(result.stale!==true) throw new Error(REFUSAL_GENERAL);\n",
+  "replace": ""
+ },
+ {
+  "name": "Discard hold is drawn on an open order",
+  "file": "stmt/owner.js",
+  "find": "        if(order.writtenOff||order.status==='done'||order.status==='cancelled'||order.status==='declined'){\n          var drop=",
+  "replace": "        if(true){\n          var drop="
+ },
+ {
+  "name": "Discard hold is not drawn on a declined order",
+  "file": "stmt/owner.js",
+  "find": "||order.status==='cancelled'||order.status==='declined'){",
+  "replace": "||order.status==='cancelled'){"
+ },
+ {
+  "name": "the shut card leaves Discard hold no exemption",
+  "file": "stmt/owner.js",
+  "find": "&&!n.hasAttribute('data-maker-cash-discard')) n.disabled=true;",
+  "replace": ") n.disabled=true;"
+ },
+ {
+  "name": "Discard hold sends at once, asking nothing",
+  "file": "stmt/owner.js",
+  "find": "function(b){ makerCashDiscardAsk(order,b); }",
+  "replace": "function(){ makerCashDiscard(order.id); }"
+ },
+ {
+  "name": "the hold's entry stays in memory on the Desk's stale",
+  "file": "stmt/owner.js",
+  "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];\n      /* the Desk's record of the cash ",
+  "replace": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashSaid[id];\n      /* the Desk's record of the cash "
+ },
+ {
+  "name": "the recorded words swapped",
+  "file": "stmt/owner.js",
+  "find": "held.done=result.recorded===true?",
+  "replace": "held.done=result.recorded!==true?"
+ },
+ {
+  "name": "a refusal of the hold falls to the general sentence",
+  "file": "stmt/owner.js",
+  "find": "    'money is on its way to this order, so its cash hold stands':'Hold kept: money is on its way to this order.',\n",
+  "replace": ""
+ },
+ {
+  "name": "Discard hold sends the cash's whole body",
+  "file": "stmt/owner.js",
+  "find": "{rid:rid});\n      if(result.stale!==true)",
+  "replace": "JSON.parse(held.body));\n      if(result.stale!==true)"
+ },
+ {
+  "name": "the Sheet calls a confirmed hold not confirmed",
+  "file": "stmt/owner.js",
+  "find": "(held.confirmed?'recorded.':'not confirmed.')",
+  "replace": "'not confirmed.'"
+ },
+ {
+  "name": "a payment on its way that names the order is not read",
+  "file": "engine/stages.mjs",
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
+  "replace": "  if ((r && r.on > 0.004) || claim || ctx.live) return"
+ },
+ {
+  "name": "the Desk names no payment on its way to the order",
+  "file": "src/orders.js",
+  "find": "named: way.some((e) => e && e.orderId === id)",
+  "replace": "named: false"
+ },
+ {
+  "name": "a mirror with no snapshot is read as a book",
+  "file": "src/orders.js",
+  "find": "    if (book.version == null) return unread;\n",
+  "replace": ""
+ },
+ {
+  "name": "the card says not recorded where the order as read is paid to the hold's figure",
+  "file": "stmt/owner.js",
+  "find": ":lastRead&&Number(lastRead.paid||0)+0.004>=held.beforePaid+held.amount?\"Discarded here. Check the order's paid figure.\"",
+  "replace": ":false?\"Discarded here. Check the order's paid figure.\""
+ },
+ {
+  "name": "H8 a hold away from Ready draws no control (the line before)",
+  "file": "stmt/owner.js",
+  "find": "var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=",
+  "replace": "var holdAway=false&&!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere="
+ },
+ {
+  "name": "H8 the figures' read starts under a hold, drawing Agree live on a placed card",
+  "file": "stmt/owner.js",
+  "find": "      if(cashed&&makerCashHeld[order.id]) quoteStart=null;",
+  "replace": "      if(false&&cashed&&makerCashHeld[order.id]) quoteStart=null;"
+ },
+ {
+  "name": "H8 a hold away from Ready draws its controls but leaves the card's others live",
+  "file": "stmt/owner.js",
+  "find": "      if(cashed&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){",
+  "replace": "      if(cashed&&order.status==='ready'&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){"
+ },
+ {
+  "name": "H8 the line a landed Retry leaves is not drawn away from Ready",
+  "file": "stmt/owner.js",
+  "find": "var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=",
+  "replace": "var holdAway=!lot&&!!(makerCashHeld[order.id]), cashHere="
+ },
+ {
+  "name": "H8 a hold under Agree again draws no control",
+  "file": "stmt/owner.js",
+  "find": "var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=",
+  "replace": "var holdAway=!lot&&!againAck&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere="
+ }
+]

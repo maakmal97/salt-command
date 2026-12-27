@@ -1,0 +1,42 @@
+[
+ {
+  "name": "Item 4 step E1: the held-name Discard does not ask",
+  "find": "  if(!await deskAsk('Discard the name change held on this device?\\n\\nIt was never confirmed. If Salt Admin does not show the name, file it again there.'))return false;\n",
+  "replace": ""
+ },
+ {
+  "name": "Item 4 step E1: the held-name Discard drops nothing",
+  "find": "  try{localStorage.removeItem('saltVaultPending');}catch(e){}\n  try{render();}catch(e){}",
+  "replace": "  try{render();}catch(e){}"
+ },
+ {
+  "name": "Item 4 step E1: the held-name Discard posts a withdrawal",
+  "find": "  try{localStorage.removeItem('saltVaultPending');}catch(e){}\n  try{render();}catch(e){}",
+  "replace": "  try{localStorage.removeItem('saltVaultPending');}catch(e){}\n  try{await fetch('vault/pair',{method:'POST',headers:qHeaders(),body:'{}'});}catch(e){}\n  try{render();}catch(e){}"
+ },
+ {
+  "name": "Item 4 step E1: the held-name notice links nowhere",
+  "find": "'+adminLink('needs','Open Salt Admin')+'<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"wbVaultDiscard()\">",
+  "replace": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"wbVaultDiscard()\">"
+ },
+ {
+  "name": "Item 4 step E1: the held-name notice offers Retry",
+  "find": "onclick=\"wbVaultDiscard()\">Discard</button>",
+  "replace": "onclick=\"wbVaultDiscard()\">Discard</button><button type=\"button\" class=\"amb-pill amb-pill--sm\">Retry</button>"
+ },
+ {
+  "name": "Item 4 step E1: the held-name notice shows with nothing held",
+  "find": "  return held?'<div class=\"amb-notice amb-notice--warn wbretain\">",
+  "replace": "  return true?'<div class=\"amb-notice amb-notice--warn wbretain\">"
+ },
+ {
+  "name": "unlock opens names from the envelope in hand, not the pair read now",
+  "find": "      NAME_VAULT=paired.names;vaultPairVersion=paired.revision;",
+  "replace": "      vaultPairVersion=paired.revision;"
+ },
+ {
+  "name": "Item 4 step E1, review L2: the held-name notice says to file again before looking",
+  "find": "Look on Salt Admin first: if the name is not there, file it again there, then discard it.",
+  "replace": "File it again on Salt Admin, then discard it."
+ }
+]

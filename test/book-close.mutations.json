@@ -1,0 +1,16 @@
+[
+ {"name":"an open loan goes with the book","file":"tools/book-close.mjs","find":"l.status === \"settled\" && ","replace":""},
+ {"name":"a loan with money on it goes","file":"tools/book-close.mjs","find":" && !(+l.valueRM)","replace":""},
+ {"name":"a loan repaid in money goes","file":"tools/book-close.mjs","find":" && !(l.repaid || []).some((r) => +r.rm)","replace":""},
+ {"name":"a loan not wholly returned goes","file":"tools/book-close.mjs","find":" && Math.abs(back - l.valueKg) < 1e-6","replace":""},
+ {"name":"the loans that went are not said","file":"tools/book-close.mjs","find":"loans: its.map((x) => x.rid) };","replace":"loans: [] };"},
+ {"name":"the book handed in is written","file":"tools/book-close.mjs","find":"const out = JSON.parse(JSON.stringify(book)), its","replace":"const out = book, its"},
+ {"name":"what is left behind passes","file":"tools/book-close.mjs","find":"  if (l.length) throw new Error(id + \" still stands","replace":"  if (false) throw new Error(id + \" still stands"},
+ {"name":"a row with no book passes","file":"tools/book-close.mjs","find":"    if (l.length) throw new Error(id + \" is not a product","replace":"    if (false) throw new Error(id + \" is not a product"},
+ {"name":"stock rows go unasked","file":"tools/book-close.mjs","find":"remove(out, id, false);","replace":"remove(out, id, true);"},
+ {"name":"a dry run writes","file":"tools/book-close.mjs","find":"console.log(\"would close \" + said); process.exit(0); }","replace":"console.log(\"would close \" + said); }"},
+ {"name":"salt may be closed","file":"tools/book-close.mjs","find":"  if (id === \"salt\") throw","replace":"  if (id === \"salt\") return { held: true }; if (false) throw"},
+ {"name":"the chain imports before the gate","file":".github/workflows/cloud-commit.yml","find":"          node tools/book-close.mjs --apply \"$CLOSE_BOOK\"\n","replace":"          node tools/book-close.mjs --apply \"$CLOSE_BOOK\"\n          node tools/book-load.mjs --import\n"},
+ {"name":"the export is committed before the close","file":".github/workflows/cloud-commit.yml","find":"          if [ -n \"${CLOSE_BOOK:-}\" ]; then echo \"The export is committed without the closed book, after the import.\"; exit 0; fi\n","replace":""},
+ {"name":"the early suite starts for a close","file":".github/workflows/cloud-commit.yml","find":"!inputs.close_book && !inputs.export","replace":"!inputs.export"}
+]

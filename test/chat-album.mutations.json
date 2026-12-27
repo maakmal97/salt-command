@@ -1,0 +1,566 @@
+[
+  {
+    "name": "A1 an album's words do not say how many",
+    "file": "stmt/orders.js",
+    "find": "export const picsWords = (n) => n + \" photos\";",
+    "replace": "export const picsWords = (n) => \"Photos\";"
+  },
+  {
+    "name": "A1 an album of one is taken",
+    "file": "stmt/orders.js",
+    "find": "const picsOk = (a) => Array.isArray(a) && a.length >= 2 &&",
+    "replace": "const picsOk = (a) => Array.isArray(a) && a.length >= 1 &&"
+  },
+  {
+    "name": "A1 an album of eleven is taken",
+    "file": "stmt/orders.js",
+    "find": "&& a.length <= PICS_MAX && a.every((id) => typeof id === \"string\" && SLIP_ID_RE.test(id)) && new Set(a).size === a.length;",
+    "replace": "&& a.length <= 11 && a.every((id) => typeof id === \"string\" && SLIP_ID_RE.test(id)) && new Set(a).size === a.length;"
+  },
+  {
+    "name": "A1 a photo twice in an album is taken",
+    "file": "stmt/orders.js",
+    "find": "SLIP_ID_RE.test(id)) && new Set(a).size === a.length;",
+    "replace": "SLIP_ID_RE.test(id));"
+  },
+  {
+    "name": "A1 an id of another shape in an album is taken",
+    "file": "stmt/orders.js",
+    "find": "&& a.every((id) => typeof id === \"string\" && SLIP_ID_RE.test(id)) && new Set(a).size",
+    "replace": "&& a.every((id) => typeof id === \"string\") && new Set(a).size"
+  },
+  {
+    "name": "A1 a photo beside an album is taken",
+    "file": "stmt/orders.js",
+    "find": "body.pics !== undefined ? body.pic !== undefined || !picsOk(body.pics)",
+    "replace": "body.pics !== undefined ? !picsOk(body.pics)"
+  },
+  {
+    "name": "A1 an album line's words say Photo",
+    "file": "stmt/orders.js",
+    "find": "const picText = (p) => p.ids ? picsWords(p.ids.length) : p.doc ? FILE_WORDS : p.aud ? VOICE_WORDS : PIC_WORDS;",
+    "replace": "const picText = (p) => p.doc ? FILE_WORDS : p.aud ? VOICE_WORDS : PIC_WORDS;"
+  },
+  {
+    "name": "A1 his album beside words is taken on an order",
+    "file": "stmt/orders.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\")) return PIC_ALONE;",
+    "replace": "if (Object.keys(body).some((k) => k !== \"pic\" && k !== \"pics\" && k !== \"doc\" && k !== \"aud\" && k !== \"message\")) return PIC_ALONE;"
+  },
+  {
+    "name": "A1 a seen beside an album is taken",
+    "file": "stmt/orders.js",
+    "find": "\"emoji\", \"pic\", \"pics\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\"",
+    "replace": "\"emoji\", \"pic\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\""
+  },
+  {
+    "name": "A2 their page is handed an album of any shape",
+    "file": "stmt/orders.js",
+    "find": "if (m && picsOk(m.pics)) v.pics = m.pics.slice();",
+    "replace": "if (m && Array.isArray(m.pics)) v.pics = m.pics.slice();"
+  },
+  {
+    "name": "A2 an album line is edited",
+    "file": "stmt/orders.js",
+    "find": "if (own.m.pic !== undefined || own.m.pics !== undefined) return Object.assign(refusal(\"picEdit\")",
+    "replace": "if (own.m.pic !== undefined) return Object.assign(refusal(\"picEdit\")"
+  },
+  {
+    "name": "A2 an album line's delete names no photo",
+    "file": "stmt/orders.js",
+    "find": ", Array.isArray(own.m.pics) ? { pics: own.m.pics.slice() } : {}) };",
+    "replace": ") };"
+  },
+  {
+    "name": "A4 an order's album line keeps no ids",
+    "file": "stmt/orders.js",
+    "find": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {})]);",
+    "replace": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, ev.re ? { re: ev.re } : {})]);"
+  },
+  {
+    "name": "A4 a thread's album line keeps no ids",
+    "file": "stmt/orders.js",
+    "find": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {}, typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);",
+    "replace": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, ev.re ? { re: ev.re } : {}, typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);"
+  },
+  {
+    "name": "A4 their order's album deleted names back none",
+    "file": "stmt/orders.js",
+    "find": "return Object.assign({ order: r.order }, r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "return Object.assign({ order: r.order }, r.unpic ? { unpic: r.unpic } : {});"
+  },
+  {
+    "name": "A4 their thread's album deleted names back none",
+    "file": "stmt/orders.js",
+    "find": "return r.error ? r : Object.assign({ thread: r.order }, r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "return r.error ? r : Object.assign({ thread: r.order }, r.unpic ? { unpic: r.unpic } : {});"
+  },
+  {
+    "name": "A5 his thread's album deleted names back none",
+    "file": "stmt/orders.js",
+    "find": "push: r.wake ? await wakeCustomer(env, u, r.wake) : null }, r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "push: r.wake ? await wakeCustomer(env, u, r.wake) : null }, r.unpic ? { unpic: r.unpic } : {});"
+  },
+  {
+    "name": "A5 his order's album deleted names back none",
+    "file": "stmt/orders.js",
+    "find": "const unpic = Object.assign(r.unpic ? { unpic: r.unpic } : {}, r.unpics ? { unpics: r.unpics } : {});",
+    "replace": "const unpic = Object.assign(r.unpic ? { unpic: r.unpic } : {});"
+  },
+  {
+    "name": "A4 a photo an album still names goes with its own line",
+    "file": "stmt/orderbook.js",
+    "find": "named = (id) => left.some((m) => m && (m.pic === id || (Array.isArray(m.pics) && m.pics.includes(id))));",
+    "replace": "named = (id) => left.some((m) => m && m.pic === id);"
+  },
+  {
+    "name": "A4 an album deleted takes a photo another line names",
+    "file": "stmt/orderbook.js",
+    "find": "const gone = Array.isArray(ev.pics) ? ev.pics.filter((id) => typeof id === \"string\" && !named(id)) : [];",
+    "replace": "const gone = Array.isArray(ev.pics) ? ev.pics.slice() : [];"
+  },
+  {
+    "name": "A3 their album of one is taken",
+    "file": "stmt/photo.js",
+    "find": "  if (!Array.isArray(list) || list.length < 2 || list.length > PICS_MAX) return Object.assign(refusal(\"photoBad\"), { status: 400 });",
+    "replace": "  if (!Array.isArray(list) || list.length > PICS_MAX) return Object.assign(refusal(\"photoBad\"), { status: 400 });"
+  },
+  {
+    "name": "A3 their album of eleven is taken",
+    "file": "stmt/photo.js",
+    "find": "  if (!Array.isArray(list) || list.length < 2 || list.length > PICS_MAX) return Object.assign(refusal(\"photoBad\"), { status: 400 });",
+    "replace": "  if (!Array.isArray(list) || list.length < 2 || list.length > 11) return Object.assign(refusal(\"photoBad\"), { status: 400 });"
+  },
+  {
+    "name": "A3 a photo beside their album is taken",
+    "file": "stmt/photo.js",
+    "find": "  if (\"photo\" in b) return Object.assign(refusal(\"photoBad\"), { status: 400 });\n  if (list == null) return { body: b };",
+    "replace": "  if (list == null) return { body: b };"
+  },
+  {
+    "name": "A3 a photo beside an empty album rides to the book",
+    "file": "stmt/photo.js",
+    "find": "  if (\"photo\" in b) return Object.assign(refusal(\"photoBad\"), { status: 400 });\n  if (list == null) return { body: b };",
+    "replace": "  if (list == null) return { body: b };\n  if (\"photo\" in b) return Object.assign(refusal(\"photoBad\"), { status: 400 });"
+  },
+  {
+    "name": "A3 a photo of their album over its bound is taken",
+    "file": "stmt/photo.js",
+    "find": "if (list.some((s) => s && typeof s === \"object\" && typeof s.ct === \"string\" && s.ct.length > ALBUM_PIC_MAX)) return Object.assign(refusal(\"photoBig\"), { status: 413 });\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 words beside their album are taken",
+    "file": "stmt/photo.js",
+    "find": "  if (wordsBeside(b)) return Object.assign(refusal(\"photoAlone\"), { status: 400 });\n  const ids = await Promise.all(list.map((s) => slipId(s.ct)));",
+    "replace": "  const ids = await Promise.all(list.map((s) => slipId(s.ct)));"
+  },
+  {
+    "name": "A3 a photo twice in their album is taken",
+    "file": "stmt/photo.js",
+    "find": "  if (new Set(ids).size !== ids.length) return Object.assign(refusal(\"photoBad\"), { status: 400 });\n  b.pics = ids;",
+    "replace": "  b.pics = ids;"
+  },
+  {
+    "name": "A3 a body naming an album's ids is taken",
+    "file": "stmt/photo.js",
+    "find": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return Object.assign(refusal(\"photoBad\"), { status: 400 });",
+    "replace": "if (\"pic\" in body || \"doc\" in body || \"aud\" in body) return Object.assign(refusal(\"photoBad\"), { status: 400 });"
+  },
+  {
+    "name": "A3 an album is filed by a line naming its photos in any order",
+    "file": "stmt/photo.js",
+    "find": "&& m.pics.every((id, i) => id === photos[i].id));",
+    "replace": "&& m.pics.every((id) => photos.some((p) => p.id === id)));"
+  },
+  {
+    "name": "A3 an album is filed with no line naming it",
+    "file": "stmt/photo.js",
+    "find": "  if (!ph || !picsNamed(doc, ph.photos)) return false;\n  return (await Promise.all(ph.photos.map((p) => keepPhoto(env, u, p, p.id)))).every(Boolean);",
+    "replace": "  if (!ph) return false;\n  return (await Promise.all(ph.photos.map((p) => keepPhoto(env, u, p, p.id)))).every(Boolean);"
+  },
+  {
+    "name": "A3 their album deleted keeps its photos",
+    "file": "stmt/photo.js",
+    "find": "const ids = [].concat(r && typeof r.unpic === \"string\" ? [r.unpic] : [], r && Array.isArray(r.unpics) ? r.unpics : []);\n  return (await Promise.all(ids.map((id) => dropPhoto(env, u, id)))).every(Boolean);",
+    "replace": "const ids = [].concat(r && typeof r.unpic === \"string\" ? [r.unpic] : []);\n  return (await Promise.all(ids.map((id) => dropPhoto(env, u, id)))).every(Boolean);"
+  },
+  {
+    "name": "A3 a body of ten photos is refused by its size",
+    "file": "stmt/photo.js",
+    "find": "export const PHOTO_BODY_MAX = Math.max(SLIP_BODY_MAX, PICS_MAX * ALBUM_PIC_MAX + 65536, FILE_MAX + 65536, VOICE_MAX + 65536);",
+    "replace": "export const PHOTO_BODY_MAX = SLIP_BODY_MAX;"
+  },
+  {
+    "name": "A3 words beside his album are taken",
+    "file": "stmt/photo.js",
+    "find": "if (Object.keys(body).some((k) => k !== \"photos\" && k !== \"rid\")) return { error: \"photos go on their own; send the words next\", status: 400 };\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 his album of one is taken",
+    "file": "stmt/photo.js",
+    "find": "if (!Array.isArray(list) || list.length < 2 || list.length > PICS_MAX) return { error: \"two to \"",
+    "replace": "if (!Array.isArray(list) || list.length > PICS_MAX) return { error: \"two to \""
+  },
+  {
+    "name": "A3 his album of eleven is taken",
+    "file": "stmt/photo.js",
+    "find": "if (!Array.isArray(list) || list.length < 2 || list.length > PICS_MAX) return { error: \"two to \"",
+    "replace": "if (!Array.isArray(list) || list.length < 2 || list.length > 11) return { error: \"two to \""
+  },
+  {
+    "name": "A3 a photo of his album over its bound is taken",
+    "file": "stmt/photo.js",
+    "find": "if (list.some((s) => s && typeof s === \"object\" && typeof s.ct === \"string\" && s.ct.length > ALBUM_PIC_MAX)) return { error: \"a photo is too large\", status: 413 };\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 their seal in his album is taken",
+    "file": "stmt/photo.js",
+    "find": "if (!list.every(photoOutShape)) return { error: \"a photo could not be read; add them again\", status: 400 };",
+    "replace": "if (!list.every((s) => !!s && typeof s.ct === \"string\")) return { error: \"a photo could not be read; add them again\", status: 400 };"
+  },
+  {
+    "name": "A3 a photo twice in his album is taken",
+    "file": "stmt/photo.js",
+    "find": "  if (new Set(ids).size !== ids.length) return { error: \"a photo could not be read; add them again\", status: 400 };\n  return { body: Object.assign({ pics: ids }",
+    "replace": "  return { body: Object.assign({ pics: ids }"
+  },
+  {
+    "name": "A3 a body naming his album's ids is taken",
+    "file": "stmt/photo.js",
+    "find": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return { error: \"a photo is sent sealed, never by its id\", status: 400 };",
+    "replace": "if (\"pic\" in body || \"doc\" in body || \"aud\" in body) return { error: \"a photo is sent sealed, never by its id\", status: 400 };"
+  },
+  {
+    "name": "A3 his album the store refused part of reads as filed",
+    "file": "stmt/photo.js",
+    "find": "return got.some((x) => x === null) ? null : got.every(Boolean);",
+    "replace": "return got.every(Boolean);"
+  },
+  {
+    "name": "A3 his album deleted keeps his photos",
+    "file": "stmt/photo.js",
+    "find": "const ids = [].concat(r && typeof r.unpic === \"string\" ? [r.unpic] : [], r && Array.isArray(r.unpics) ? r.unpics : []);\n  return (await Promise.all(ids.map((id) => dropPhotoOut(env, u, id)))).every(Boolean);",
+    "replace": "const ids = [].concat(r && typeof r.unpic === \"string\" ? [r.unpic] : []);\n  return (await Promise.all(ids.map((id) => dropPhotoOut(env, u, id)))).every(Boolean);"
+  },
+  {
+    "name": "A5 his album on their chat is not taken off",
+    "file": "stmt/maker.js",
+    "find": "if (op.kind === \"thread\" && [\"photo\", \"pic\", \"photos\", \"pics\", \"file\", \"doc\", \"voice\", \"aud\"].some((k) => k in parsed.body)) {",
+    "replace": "if (op.kind === \"thread\" && [\"photo\", \"pic\", \"file\", \"doc\", \"voice\", \"aud\"].some((k) => k in parsed.body)) {"
+  },
+  {
+    "name": "A5 his album on an order is not taken off",
+    "file": "stmt/maker.js",
+    "find": "      if ([\"photo\", \"pic\", \"photos\", \"pics\", \"file\", \"doc\", \"voice\", \"aud\"].some((k) => k in body)) {",
+    "replace": "      if ([\"photo\", \"pic\", \"file\", \"doc\", \"voice\", \"aud\"].some((k) => k in body)) {"
+  },
+  {
+    "name": "A5 his album in another order is the same move",
+    "file": "stmt/maker.js",
+    "find": "&& kept.pics.every((id, i) => id === body.pics[i]) && Object.keys(kept).length === 1",
+    "replace": "&& Object.keys(kept).length === 1"
+  },
+  {
+    "name": "A5 the Desk drops his album's ids on their chat",
+    "file": "src/orders.js",
+    "find": "body: JSON.stringify(Object.assign(one ? { pic: body.pic } : { pics: ids.slice() }, doc !== undefined ? { doc } : {}, aud !== undefined ? { aud } : {}, body.rid !== undefined ? { rid: body.rid } : {}))",
+    "replace": "body: JSON.stringify(Object.assign({ pic: body.pic }, doc !== undefined ? { doc } : {}, aud !== undefined ? { aud } : {}, body.rid !== undefined ? { rid: body.rid } : {}))"
+  },
+  {
+    "name": "A4 their album on their messages is never filed",
+    "file": "stmt/worker.js",
+    "find": "    if (!isTest(u) && (ph.photo || ph.photos)) await keepPhotos(env, u, ph, r.thread);",
+    "replace": "    if (!isTest(u) && ph.photo) await keepPhotos(env, u, ph, r.thread);"
+  },
+  {
+    "name": "A4 their album deleted on their messages keeps its photos",
+    "file": "stmt/worker.js",
+    "find": "    if (!isTest(u) && (r.unpic || r.unpics)) await dropPhotos(env, u, r);\n    return json({ ok: true, thread: threadView(r.thread) });",
+    "replace": "    if (!isTest(u) && r.unpic) await dropPhotos(env, u, r);\n    return json({ ok: true, thread: threadView(r.thread) });"
+  },
+  {
+    "name": "A4 their album on an order is never filed",
+    "file": "stmt/worker.js",
+    "find": "  if (!isTest(u) && (ph.photo || ph.photos)) await keepPhotos(env, u, ph, r.order);",
+    "replace": "  if (!isTest(u) && ph.photo) await keepPhotos(env, u, ph, r.order);"
+  },
+  {
+    "name": "A4 their album deleted on an order keeps its photos",
+    "file": "stmt/worker.js",
+    "find": "  if (!isTest(u) && (r.unpic || r.unpics)) await dropPhotos(env, u, r);\n  return json({ ok: true, order: customerView(r.order) });",
+    "replace": "  if (!isTest(u) && r.unpic) await dropPhotos(env, u, r);\n  return json({ ok: true, order: customerView(r.order) });"
+  },
+  {
+    "name": "A5 his album deleted on their chat keeps his photos",
+    "file": "stmt/worker.js",
+    "find": "    if (!isTest(u) && (r.unpic || r.unpics)) await dropPhotosOut(env, u, r);   /* chat step 5: or each of his album's */",
+    "replace": "    if (!isTest(u) && r.unpic) await dropPhotosOut(env, u, r);   /* chat step 5: or each of his album's */"
+  },
+  {
+    "name": "A5 his album deleted on an order keeps his photos",
+    "file": "stmt/worker.js",
+    "find": "  if (!r.error && (r.unpic || r.unpics)) await dropPhotosOut(env, u, r);   /* chat step 4:",
+    "replace": "  if (!r.error && r.unpic) await dropPhotosOut(env, u, r);   /* chat step 4:"
+  },
+  {
+    "name": "B6 the picker takes one photo",
+    "file": "stmt/page.js",
+    "find": "inp.type='file'; inp.accept='image/*'; inp.multiple=true; inp.hidden=true;",
+    "replace": "inp.type='file'; inp.accept='image/*'; inp.hidden=true;"
+  },
+  {
+    "name": "B6 their messages' picker takes one photo",
+    "file": "stmt/page.js",
+    "find": "id=\"thPicIn\" accept=\"image/*\" multiple hidden",
+    "replace": "id=\"thPicIn\" accept=\"image/*\" hidden"
+  },
+  {
+    "name": "B6 more than ten stand ready",
+    "file": "stmt/page.js",
+    "find": "over=list.length>PICS_MAX; if(over) list=list.slice(0,PICS_MAX);",
+    "replace": "over=list.length>PICS_MAX;"
+  },
+  {
+    "name": "B6 more than ten are not said",
+    "file": "stmt/page.js",
+    "find": "lineSaid(conv,over?tw('msg.picsTen',{n:PICS_MAX}):''); }",
+    "replace": "lineSaid(conv,''); }"
+  },
+  {
+    "name": "B6 a photo ready in a row is not named",
+    "file": "stmt/page.js",
+    "find": "im.alt=tw('msg.picsOf',{i:i+1,n:n}); im.width=c.w;",
+    "replace": "im.alt=''; im.width=c.w;"
+  },
+  {
+    "name": "B6 an album ready says Photo",
+    "file": "stmt/page.js",
+    "find": "p&&p.album?tw('msg.picsB',{n:p.album.length}):tw('msg.picB'); }",
+    "replace": "tw('msg.picB'); }"
+  },
+  {
+    "name": "B7 an album goes as its first photo",
+    "file": "stmt/page.js",
+    "find": "x.pic.album?{photos:x.pic.album.map(function(p){ return p.sealed; }),rid:x.rid}:{photo:x.pic.sealed,rid:x.rid}; }",
+    "replace": "x.pic.album?{photo:x.pic.album[0].sealed,rid:x.rid}:{photo:x.pic.sealed,rid:x.rid}; }"
+  },
+  {
+    "name": "B7 an album's photos are not kept for its line",
+    "file": "stmt/page.js",
+    "find": "function picKeep(p){ if(p&&p.album){ p.album.forEach(picKeep); return; }",
+    "replace": "function picKeep(p){"
+  },
+  {
+    "name": "B7 an album line offers Copy and Edit",
+    "file": "stmt/page.js",
+    "find": "var isPic=!!(ln.m.pic||ln.m.pics);",
+    "replace": "var isPic=!!ln.m.pic;"
+  },
+  {
+    "name": "B7 a line's album is not read",
+    "file": "stmt/page.js",
+    "find": "    else if(m&&Array.isArray(m.pics)){ var grp={n:0}; ln.pic={album:",
+    "replace": "    else if(false){ var grp={n:0}; ln.pic={album:"
+  },
+  {
+    "name": "B8 his album redraws as each photo opens",
+    "file": "stmt/page.js",
+    "find": "hp[id]=v; if(!grp) hisPicDraw(conv); } };",
+    "replace": "hp[id]=v; hisPicDraw(conv); } };"
+  },
+  {
+    "name": "B8 his album never draws once its photos open",
+    "file": "stmt/page.js",
+    "find": "    finally{ if(grp&&!--grp.n&&mine===ticket&&d===draft) hisPicDraw(conv); }\n",
+    "replace": "\n"
+  },
+  {
+    "name": "B8 his album draws before its last photo opens",
+    "file": "stmt/page.js",
+    "find": "    if(grp) grp.n++;\n    await 0;",
+    "replace": "    await 0;"
+  },
+  {
+    "name": "B6 photos ready on the Counter say it",
+    "file": "stmt/page.js",
+    "find": "tw(p&&p.album?'msg.picsReady':'msg.picReady')",
+    "replace": "tw('msg.picReady')"
+  },
+  {
+    "name": "B7 each photo of an album says the same which",
+    "file": "stmt/page.js",
+    "find": "im.alt=tw(p.his?'msg.picsUs':'msg.picsYou',{i:i+1,n:n,t:Dd(clock,at)}); if(c.w&&c.h){ im.width=c.w; im.height=c.h; } g.appendChild(im); return; }",
+    "replace": "im.alt=tw(p.his?'msg.picsUs':'msg.picsYou',{i:1,n:n,t:Dd(clock,at)}); if(c.w&&c.h){ im.width=c.w; im.height=c.h; } g.appendChild(im); return; }"
+  },
+  {
+    "name": "B7 an album seen large is not named as its line",
+    "file": "stmt/page.js",
+    "find": "im.alt=tw(p.his?'msg.picsUs':'msg.picsYou',{i:i+1,n:n,t:Dd(clock,at)}); if(c.w&&c.h){ im.width=c.w; im.height=c.h; } body.appendChild(im); });",
+    "replace": "im.alt=''; if(c.w&&c.h){ im.width=c.w; im.height=c.h; } body.appendChild(im); });"
+  },
+  {
+    "name": "B7 an album offers no View",
+    "file": "stmt/page.js",
+    "find": "if(p.album.some(picCellOpen)) out.push(['view'",
+    "replace": "if(false) out.push(['view'"
+  },
+  {
+    "name": "B7 an album this visit did not send says gone",
+    "file": "stmt/page.js",
+    "find": "k=!p.his?'msg.picsSent'",
+    "replace": "k=!p.his?'msg.picsGone'"
+  },
+  {
+    "name": "B8 his album seen large is titled as theirs",
+    "file": "stmt/page.js",
+    "find": "p.his?tw('msg.picsFromUs',{n:n}):tw('msg.picsYours')",
+    "replace": "tw('msg.picsYours')"
+  },
+  {
+    "name": "B8 his album seen large holds a photo not opened",
+    "file": "stmt/page.js",
+    "find": "p.album.forEach(function(c,i){ if(!picCellOpen(c)) return; var im=el('img','amb-sheet__pic');",
+    "replace": "p.album.forEach(function(c,i){ var im=el('img','amb-sheet__pic');"
+  },
+  {
+    "name": "B8 his album sealed to another phone says gone",
+    "file": "stmt/page.js",
+    "find": "ss.every(function(x){ return x==='other'; })?'msg.picsOther'",
+    "replace": "false?'msg.picsOther'"
+  },
+  {
+    "name": "B8 a cell of his album gone says Failed",
+    "file": "stmt/page.js",
+    "find": "{opening:'msg.cellOpening', other:'msg.cellOther', gone:'msg.cellGone'}[s]||'msg.cellBad'",
+    "replace": "'msg.cellBad'"
+  },
+  {
+    "name": "B8 a cell of his album does not say which",
+    "file": "stmt/page.js",
+    "find": "z.appendChild(el('span','amb-vh',tw('msg.picsOf',{i:i+1,n:n})+', '));",
+    "replace": ""
+  },
+  {
+    "name": "B8 his album offers no Open again",
+    "file": "stmt/page.js",
+    "find": "if(again.length) out.push(['again'",
+    "replace": "if(false) out.push(['again'"
+  },
+  {
+    "name": "B8 their messages' album ready is removed as a photo",
+    "file": "stmt/page.js",
+    "find": "ph?(ph.voice?'msg.voiceDrop':ph.file?'msg.fileDrop':ph.album?'msg.picsDrop':'msg.picDrop'):'msg.reCancel'",
+    "replace": "ph?(ph.voice?'msg.voiceDrop':ph.file?'msg.fileDrop':'msg.picDrop'):'msg.reCancel'"
+  },
+  {
+    "name": "B8 their messages take the first photo chosen",
+    "file": "stmt/page.js",
+    "find": "thPicIn.addEventListener('change', function(){ picPick('thread',thPicIn.files); });",
+    "replace": "thPicIn.addEventListener('change', function(){ picPick('thread',thPicIn.files&&thPicIn.files[0]); });"
+  },
+  {
+    "name": "C9 a line's album is not read",
+    "file": "stmt/owner.js",
+    "find": "pics:chatPicsOk(m.pics)?m.pics.slice():null,",
+    "replace": "pics:null,"
+  },
+  {
+    "name": "C9 a sealed album says it",
+    "file": "stmt/owner.js",
+    "find": "sealed:' photos. Unlock to see them.'",
+    "replace": "sealed:' photos. Unlock to see it.'"
+  },
+  {
+    "name": "C9 each photo of their album says the same",
+    "file": "stmt/owner.js",
+    "find": "(line.by==='desk'?'Your photo '+(i+1)+' of '+n:'Photo '+(i+1)+' of '+n+' from '+theirs)",
+    "replace": "(line.by==='desk'?'Your photo '+(i+1)+' of '+n:'Photo from '+theirs)"
+  },
+  {
+    "name": "C9 a cell of an album gone says Failed",
+    "file": "stmt/owner.js",
+    "find": "CHAT_CELL_WORDS={busy:'Opening', gone:'Gone', bad:'Failed'}",
+    "replace": "CHAT_CELL_WORDS={busy:'Opening', gone:'Failed', bad:'Failed'}"
+  },
+  {
+    "name": "C9 an album offers no View",
+    "file": "stmt/owner.js",
+    "find": "if(ss.indexOf('open')>=0) out.push(['view','View','chat.photo-view'",
+    "replace": "if(false) out.push(['view','View','chat.photo-view'"
+  },
+  {
+    "name": "C9 a sealed album offers no Unlock",
+    "file": "stmt/owner.js",
+    "find": "if(ss[0]==='sealed') out.push(['unlock'",
+    "replace": "if(false) out.push(['unlock'"
+  },
+  {
+    "name": "C9 their album seen large is titled as his",
+    "file": "stmt/owner.js",
+    "find": "ttl=el('h2','amb-sheet__title',line.by==='desk'?'Your photos':'Photos from '+theirs)",
+    "replace": "ttl=el('h2','amb-sheet__title','Your photos')"
+  },
+  {
+    "name": "C9 an album's photos all read as its first",
+    "file": "stmt/owner.js",
+    "find": "    var p=chatPics[pid||line.pic];",
+    "replace": "    var p=chatPics[line.pic||(line.pics&&line.pics[0])];"
+  },
+  {
+    "name": "C10 the picker takes one photo",
+    "file": "stmt/owner.js",
+    "find": "addFile.accept='image/*'; addFile.multiple=true; addFile.hidden=true;",
+    "replace": "addFile.accept='image/*'; addFile.hidden=true;"
+  },
+  {
+    "name": "C10 a photo ready in a row is not named",
+    "file": "stmt/owner.js",
+    "find": "ri.alt='Photo '+(i+1)+' of '+alb.album.length;",
+    "replace": "ri.alt='';"
+  },
+  {
+    "name": "C10 an album ready does not say how many",
+    "file": "stmt/owner.js",
+    "find": "refT.appendChild(el('b',null,alb.album.length+' photos ready to send'));",
+    "replace": "refT.appendChild(el('b',null,'Photos ready to send'));"
+  },
+  {
+    "name": "C10 an album ready is removed as a photo",
+    "file": "stmt/owner.js",
+    "find": "refX.setAttribute('aria-label','Remove the photos');",
+    "replace": "refX.setAttribute('aria-label','Remove the photo');"
+  },
+  {
+    "name": "C10 several chosen are one photo",
+    "file": "stmt/owner.js",
+    "find": "var p=many?await chatAlbumMake(fl,keys,his):await chatPhotoMake(f,keys,his);",
+    "replace": "var p=await chatPhotoMake(f,keys,his);"
+  },
+  {
+    "name": "C10 his album goes as its first photo",
+    "file": "stmt/owner.js",
+    "find": "p.album?{rid:p.rid, photos:p.album.map(function(c){ return c.sealed; })}:{rid:p.rid, photo:p.sealed}",
+    "replace": "p.album?{rid:p.rid, photo:p.album[0].sealed}:{rid:p.rid, photo:p.sealed}"
+  },
+  {
+    "name": "C10 his album refused says the photo is kept",
+    "file": "stmt/owner.js",
+    "find": "p.album?' The photos are kept; send them again.':' The photo is kept; send it again.')",
+    "replace": "' The photo is kept; send it again.')"
+  },
+  {
+    "name": "C10 more than ten stand ready",
+    "file": "stmt/owner.js",
+    "find": "over=fl.length>CHAT_PICS_MAX; if(over) fl=fl.slice(0,CHAT_PICS_MAX);",
+    "replace": "over=fl.length>CHAT_PICS_MAX;"
+  },
+  {
+    "name": "C10 more than ten are not said",
+    "file": "stmt/owner.js",
+    "find": "draft.note=over?'Up to '+CHAT_PICS_MAX+' photos go at once: the first '+CHAT_PICS_MAX+' are ready.':'';",
+    "replace": "draft.note='';"
+  }
+]

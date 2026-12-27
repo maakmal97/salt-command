@@ -1,0 +1,128 @@
+[
+ {
+  "name": "the dump reads a hard-coded list of tables",
+  "file": "stmt/orderbook.js",
+  "find": "const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();",
+  "replace": "const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray().filter((t) => [\"acl\", \"behind\", \"ev\", \"fixture_account\", \"fixture_thread\", \"meta\", \"ord\", \"pool\", \"thr\"].includes(t.name));"
+ },
+ {
+  "name": "the dump carries the platform's table",
+  "file": "stmt/orderbook.js",
+  "find": " AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();",
+  "replace": " AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();"
+ },
+ {
+  "name": "rows come in the order they were written",
+  "file": "stmt/orderbook.js",
+  "find": "\" ORDER BY \" + (keys.length ? keys.join(\", \") : \"rowid\")",
+  "replace": "\" ORDER BY rowid\""
+ },
+ {
+  "name": "the dump carries no CREATE TABLE of its own",
+  "file": "stmt/orderbook.js",
+  "find": "return { name: t.name, sql: t.sql, cols, rows };",
+  "replace": "return { name: t.name, sql: \"CREATE TABLE \" + t.name, cols, rows };"
+ },
+ {
+  "name": "the dump leaves the indexes out",
+  "file": "stmt/orderbook.js",
+  "find": "WHERE type IN ('index', 'trigger', 'view')",
+  "replace": "WHERE type IN ('view')"
+ },
+ {
+  "name": "an await between two tables' reads",
+  "file": "stmt/orderbook.js",
+  "find": "  dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const only = this.ties.tables, tables = list.filter((t) => !only || only.includes(t.name)).map((t) => dumpTable(sql, t));",
+  "replace": "  async dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const only = this.ties.tables, tables = []; for (const t of list.filter((t) => !only || only.includes(t.name))) { tables.push(dumpTable(sql, t)); await null; }"
+ },
+ {
+  "name": "the dump marks meta",
+  "file": "stmt/orderbook.js",
+  "find": "return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: false, tables, schema });",
+  "replace": "this.setMeta(\"dump:at\", at); return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: false, tables, schema });"
+ },
+ {
+  "name": "the dump carries bytes as they come",
+  "file": "stmt/orderbook.js",
+  "find": "      throw new Error(\"the table \" + t.name + \" holds a value the dump cannot carry exactly\");",
+  "replace": "      return v;"
+ },
+ {
+  "name": "the relay drops the key",
+  "file": "stmt/worker.js",
+  "find": "  if (!deskOk(request, env)) return json({ ok: false, error: \"desk key required\" }, 401);\n",
+  "replace": ""
+ },
+ {
+  "name": "the relay answers any host",
+  "file": "stmt/worker.js",
+  "find": "if (new URL(request.url).hostname !== \"stmt\") return json({ ok: false, error: \"the dump answers the Desk's binding alone\" }, 403);",
+  "replace": "if (false) return json({ ok: false, error: \"the dump answers the Desk's binding alone\" }, 403);"
+ },
+ {
+  "name": "the relay answers a GET",
+  "file": "stmt/worker.js",
+  "find": "\"the dump answers the Desk's binding alone\" }, 403);\n    if (m !== \"POST\") return json({ ok: false, error: \"method not allowed\" }, 405);\n",
+  "replace": "\"the dump answers the Desk's binding alone\" }, 403);\n"
+ },
+ {
+  "name": "the relay answers with no order book bound",
+  "file": "stmt/worker.js",
+  "find": "    if (!onBook(env)) return json({ ok: false, error: \"no order book\" }, 503);\n    let r;\n    try { r = await orderDump(env); }",
+  "replace": "    let r;\n    try { r = await orderDump(env); }"
+ },
+ {
+  "name": "the relay lets the answer be cached",
+  "file": "stmt/worker.js",
+  "find": "if (r.status !== 200) console.log(\"desk dump: the order book answered http \" + r.status);\n    return new Response(r.body, { status: r.status, headers: Object.assign({ \"content-type\": \"application/json; charset=utf-8\" }, HEADERS) });",
+  "replace": "if (r.status !== 200) console.log(\"desk dump: the order book answered http \" + r.status);\n    return new Response(r.body, { status: r.status, headers: { \"content-type\": \"application/json; charset=utf-8\", \"cache-control\": \"max-age=3600\" } });"
+ },
+ {
+  "name": "the relay answers a body of its own",
+  "file": "stmt/worker.js",
+  "find": "console.log(\"desk dump: the order book answered http \" + r.status);\n    return new Response(r.body, { status: r.status,",
+  "replace": "console.log(\"desk dump: the order book answered http \" + r.status);\n    return new Response(\"{\\\"ok\\\":true}\", { status: r.status,"
+ },
+ {
+  "name": "the relay logs what the object threw",
+  "file": "stmt/worker.js",
+  "find": "console.log(\"desk dump: the order book did not answer\");",
+  "replace": "console.log(\"desk dump: the order book did not answer: \" + e.message);"
+ },
+ {
+  "name": "the relay logs every dump",
+  "file": "stmt/worker.js",
+  "find": "if (r.status !== 200) console.log(\"desk dump: the order book answered http \" + r.status);",
+  "replace": "console.log(\"desk dump: the order book answered http \" + r.status);"
+ },
+ {
+  "name": "a second road names the op",
+  "file": "stmt/orders.js",
+  "find": "export const OWNER_TELL_KINDS = [\"approve\"];",
+  "replace": "export const OWNER_TELL_KINDS = [\"approve\", \"dump\"];"
+ },
+ {
+  "name": "a whole number past 2^53 is carried",
+  "file": "stmt/orderbook.js",
+  "find": "Number.isFinite(v) && (!Number.isInteger(v) || Number.isSafeInteger(v))",
+  "replace": "Number.isFinite(v)"
+ },
+ {
+  "name": "M1b review: the dump reads KV",
+  "file": "stmt/orderbook.js",
+  "find": "if (op === \"dump\") return this.dumpAnswer();",
+  "replace": "if (op === \"dump\") { if (this.env && this.env.STMT) await this.env.STMT.get(\"dump\"); return this.dumpAnswer(); }"
+ },
+ {
+  "name": "M1b review: the dump sets an alarm",
+  "file": "stmt/orderbook.js",
+  "find": "if (op === \"dump\") return this.dumpAnswer();",
+  "replace": "if (op === \"dump\") { await this.state.storage.setAlarm(Date.now() + 60000); return this.dumpAnswer(); }"
+ },
+ {
+  "name": "M1b review: the dump says frozen",
+  "file": "stmt/orderbook.js",
+  "find": "at, frozen: false, tables, schema });",
+  "replace": "at, frozen: true, tables, schema });"
+ }
+]

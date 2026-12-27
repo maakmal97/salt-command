@@ -1,0 +1,864 @@
+[
+  {
+    "name": "W3 a rid is let through",
+    "file": "engine/position.mjs",
+    "find": "if(Object.keys(p).includes('rid'))return word+' never carries a rid; a mark names its lot as lot.';",
+    "replace": "if(false)return word+' never carries a rid; a mark names its lot as lot.';"
+  },
+  {
+    "name": "W2 money keys let through",
+    "file": "engine/position.mjs",
+    "find": "if(keys.some(k=>CONTACT_MONEY.test(k)))return word+' carries no cash, units, total or price.';",
+    "replace": "if(false)return word+' carries no cash, units, total or price.';"
+  },
+  {
+    "name": "W2 price is not a money key",
+    "file": "engine/position.mjs",
+    "find": "|total|price|rate|",
+    "replace": "|total|rate|"
+  },
+  {
+    "name": "W4 a field with no place is let through",
+    "file": "engine/position.mjs",
+    "find": "if(keys.some(k=>!own.includes(k)))return",
+    "replace": "if(false)return"
+  },
+  {
+    "name": "W6 a party off the roster",
+    "file": "engine/position.mjs",
+    "find": "||!roster.includes(p.party)||isBucket(p.party))return",
+    "replace": "||isBucket(p.party))return"
+  },
+  {
+    "name": "W6 a resale account as the party",
+    "file": "engine/position.mjs",
+    "find": "!roster.includes(p.party)||isBucket(p.party))return",
+    "replace": "!roster.includes(p.party))return"
+  },
+  {
+    "name": "W5 301 characters stand",
+    "file": "engine/position.mjs",
+    "find": "p.note.length>CONTACT_WORDS))return",
+    "replace": "p.note.length>CONTACT_WORDS+1))return"
+  },
+  {
+    "name": "W5 words that are not text",
+    "file": "engine/position.mjs",
+    "find": "(typeof p.note!=='string'||p.note.length>CONTACT_WORDS)",
+    "replace": "(p.note.length>CONTACT_WORDS)"
+  },
+  {
+    "name": "W5 a note with no words",
+    "file": "engine/position.mjs",
+    "find": "if(!words.trim())return 'A note needs its words.';",
+    "replace": "if(false)return 'A note needs its words.';"
+  },
+  {
+    "name": "W7 a day that is not a day (ruary)",
+    "file": "engine/position.mjs",
+    "find": "&&new Date(p.next+'T00:00:00Z').toISOString().slice(0,10)===p.next))return",
+    "replace": "))return"
+  },
+  {
+    "name": "W8 any lot will do",
+    "file": "engine/position.mjs",
+    "find": "lots.find(x=>x&&x.rid===p.lot)",
+    "replace": "lots.find(x=>x)"
+  },
+  {
+    "name": "W9 the lot's vendor read as written, not by owner code",
+    "file": "engine/position.mjs",
+    "find": "if(ownerCode(lot.supplier)!==p.party)return",
+    "replace": "if(lot.supplier!==p.party)return"
+  },
+  {
+    "name": "W9 the lot's vendor not asked",
+    "file": "engine/position.mjs",
+    "find": "if(ownerCode(lot.supplier)!==p.party)return \"That lot was bought from another vendor. Mark it from that vendor's page.\";",
+    "replace": "if(false)return \"That lot was bought from another vendor. Mark it from that vendor's page.\";"
+  },
+  {
+    "name": "W12 on time of any kind",
+    "file": "engine/position.mjs",
+    "find": "if(given(p.onTime)&&typeof p.onTime!=='boolean')return",
+    "replace": "if(false)return"
+  },
+  {
+    "name": "W10 a quality of 6",
+    "file": "engine/position.mjs",
+    "find": "p.quality>=1&&p.quality<=5))return",
+    "replace": "p.quality>=1&&p.quality<=6))return"
+  },
+  {
+    "name": "W10 a quality not whole",
+    "file": "engine/position.mjs",
+    "find": "typeof p.quality==='number'&&Number.isInteger(p.quality)&&",
+    "replace": "typeof p.quality==='number'&&"
+  },
+  {
+    "name": "W11 units short below nought",
+    "file": "engine/position.mjs",
+    "find": "p.short>=0&&p.short<=(+lot.qty||0)",
+    "replace": "p.short>=-1&&p.short<=(+lot.qty||0)"
+  },
+  {
+    "name": "W11 units short over the lot",
+    "file": "engine/position.mjs",
+    "find": "p.short>=0&&p.short<=(+lot.qty||0)",
+    "replace": "p.short>=0"
+  },
+  {
+    "name": "W13 a mark that says nothing",
+    "file": "engine/position.mjs",
+    "find": "if(!given(p.onTime)&&!given(p.quality)&&!given(p.short)&&!words.trim())return",
+    "replace": "if(false)return"
+  },
+  {
+    "name": "F1 a mark short dropped from the row",
+    "file": "engine/position.mjs",
+    "find": "if(p.short!=null)row.short=p.short;",
+    "replace": "if(false)row.short=p.short;"
+  },
+  {
+    "name": "D1 the row's day is the UTC day",
+    "file": "engine/position.mjs",
+    "find": "date=klDayOf(at);",
+    "replace": "date=String(at).slice(0,10);"
+  },
+  {
+    "name": "D1 the draft row carries no kind",
+    "file": "engine/position.mjs",
+    "find": "function contactDraftRow(at,p){return Object.assign({kind:p.kind},contactRow(p,at));}",
+    "replace": "function contactDraftRow(at,p){return contactRow(p,at);}"
+  },
+  {
+    "name": "W1 a mark names its lot as rid",
+    "file": "engine/position.mjs",
+    "find": "mark&&given(lot)?{lot}:{}",
+    "replace": "mark&&given(lot)?{rid:lot}:{}"
+  },
+  {
+    "name": "F7 the plan does not run the check",
+    "file": "engine/apply.mjs",
+    "find": ": E.contactFault(said, { roster: book.roster || [], purchases: book.purchases || [] });",
+    "replace": ": \"\";"
+  },
+  {
+    "name": "F7 the plan does not ask the row's kind",
+    "file": "engine/apply.mjs",
+    "find": "how !== (r.kind === \"lotMark\" ? \"delivery\" : \"note\")",
+    "replace": "false"
+  },
+  {
+    "name": "F1 the plan files the draft row whole",
+    "file": "engine/apply.mjs",
+    "find": "entry.contact = E.contactRow(said, at);",
+    "replace": "entry.contact = { ...r };"
+  },
+  {
+    "name": "F6 a replay is filed again",
+    "file": "engine/apply.mjs",
+    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
+    "replace": "book.contacts.push({ ...cr });"
+  },
+  {
+    "name": "F8 the contact log is not compared when an edit folds",
+    "file": "src/book.js",
+    "find": "const EDIT_PURE = [\"customerRefunds\", \"MARKET\", \"contacts\"];",
+    "replace": "const EDIT_PURE = [\"customerRefunds\", \"MARKET\"];"
+  },
+  {
+    "name": "F9 a contact edit excuses a row lost elsewhere",
+    "file": "src/book.js",
+    "find": "&& !POSITION_ENGINE.CONTACT_KINDS.includes((it.row || {}).kind)",
+    "replace": "&& true"
+  },
+  {
+    "name": "W1 a note or a mark goes the refund edit's road",
+    "file": "src/maker-inputs.js",
+    "find": "if (object(body) && POSITION_ENGINE.CONTACT_KINDS.includes(body.kind)) return makerContact(body, book);",
+    "replace": "if (false) return makerContact(body, book);"
+  },
+  {
+    "name": "W14 a note with no moment",
+    "file": "src/maker-inputs.js",
+    "find": "if (!timestamp(body.at)) return { error: \"A note or a mark needs its canonical request timestamp.\" };",
+    "replace": ""
+  },
+  {
+    "name": "D1 the drafter does not know a note",
+    "file": "src/drafter.js",
+    "find": "if (pay.mode === \"edit\" && POSITION_ENGINE.CONTACT_KINDS.includes(pay.kind)) return contactEditRow(entry, pay, book);",
+    "replace": "/* mutated */"
+  },
+  {
+    "name": "D3 a read with no lots checks against none",
+    "file": "src/drafter.js",
+    "find": "purchases: Array.isArray(book.purchases) ? book.purchases : null",
+    "replace": "purchases: book.purchases || []"
+  },
+  {
+    "name": "M1 a row with no outcome is a no-reply follow-up",
+    "find": "k.outcome==='noreply'&&k.date&&dbet(k.date)>=3",
+    "replace": "k.date&&dbet(k.date)>=3"
+  },
+  {
+    "name": "N1 a shut vault reads every note as clean",
+    "file": "stmt/owner.js",
+    "find": "if(!makerVault) return 'shut';",
+    "replace": "if(!makerVault) return 'ok';"
+  },
+  {
+    "name": "N3 a name matched on any word, short ones too",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if(have[w]) hit=true;"
+  },
+  {
+    "name": "N3 a name matched on words of four letters or more",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((r.length>=4||w.length>=4||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 the words not case folded",
+    "file": "stmt/owner.js",
+    "find": ".toLowerCase().split(/[^",
+    "replace": ".split(/[^"
+  },
+  {
+    "name": "N3 a place matched on any one of its words",
+    "file": "stmt/owner.js",
+    "find": "return t.length>0&&flat.indexOf(' '+t.join(' ')+' ')>=0; }",
+    "replace": "return t.some(function(w){ return have[w]; }); }"
+  },
+  {
+    "name": "N2 a locality not read",
+    "file": "stmt/owner.js",
+    "find": "if(where.toLowerCase()!=='to be confirmed'&&phrase(where)) hit=true;",
+    "replace": "if(false) hit=true;"
+  },
+  {
+    "name": "N3 an address not read at all",
+    "file": "stmt/owner.js",
+    "find": "var e=places[code]; if(!e||typeof e.addr!=='string') return;",
+    "replace": "return;"
+  },
+  {
+    "name": "N2 the check says nothing",
+    "file": "stmt/owner.js",
+    "find": "return a==='hit'?NOTE_NAME_SAID:b==='hit'?REASON_NAME_SAID:a==='shut'||b==='shut'?NOTE_SHUT_SAID:'';",
+    "replace": "return '';"
+  },
+  {
+    "name": "N2 sendEdit does not check",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held) return held;",
+    "replace": "var held=''; if(held) return held;"
+  },
+  {
+    "name": "N4 sendEdit throws the Desk's refusal away",
+    "file": "stmt/owner.js",
+    "find": "catch(error){ return error.message; }",
+    "replace": "catch(error){ return ''; }"
+  },
+  {
+    "name": "N4 the refund card does not check its edit",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held){ answer.textContent=held; return; }",
+    "replace": "var held=''; if(held){ answer.textContent=held; return; }"
+  },
+  {
+    "name": "N5 Approve decides with the vault shut",
+    "file": "stmt/owner.js",
+    "find": "if(said.indexOf('shut')>=0){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "N5 Approve books a note holding a name",
+    "file": "stmt/owner.js",
+    "find": "if(said[i]!=='hit') return true;",
+    "replace": "return true;"
+  },
+  {
+    "name": "N5 a note and a mark are both Edit",
+    "file": "stmt/owner.js",
+    "find": "var CONTACT_WORD={partyNote:'Note', lotMark:'Delivery'};",
+    "replace": "var CONTACT_WORD={partyNote:'Edit', lotMark:'Edit'};"
+  },
+  {
+    "name": "N5 a note's follow-up day is not said",
+    "file": "stmt/owner.js",
+    "find": "else if(r.next) out.push('Follow up on '+fmtWhen(r.next));",
+    "replace": "else if(false) out.push('Follow up on '+fmtWhen(r.next));"
+  },
+  {
+    "name": "N5 a mark's quality is not said",
+    "file": "stmt/owner.js",
+    "find": "r.quality!=null?'quality '+r.quality+' of 5':'', ",
+    "replace": ""
+  },
+  {
+    "name": "N6 a refusal with no plain words",
+    "file": "stmt/owner.js",
+    "find": "'On time is yes or no.':'Choose on time or late.',",
+    "replace": ""
+  },
+  {
+    "name": "N6 a refusal that names the retired word",
+    "file": "stmt/owner.js",
+    "find": "'Quality is a whole number from 1 to 5.':'Choose a quality from 1 to 5.',",
+    "replace": "'Quality is a whole number from 1 to 5.':'Ask the supplier for a quality from 1 to 5.',"
+  },
+  {
+    "name": "N5 Approve's Details name the kind, the how and the order date",
+    "file": "stmt/owner.js",
+    "find": "delete c.kind; delete c.how; delete c.date;",
+    "replace": ""
+  },
+  {
+    "name": "N5 Approve's Details say Next and Short",
+    "file": "stmt/owner.js",
+    "find": "if(c.next){ c.followUp=c.next; } delete c.next;",
+    "replace": ""
+  },
+  {
+    "name": "F10 the plan keeps the tap's bookkeeping in the row",
+    "file": "engine/apply.mjs",
+    "find": "const { how, date, at, rids, booked_seq, tap_fallback, ...said } = r;",
+    "replace": "const { how, date, at, ...said } = r;"
+  },
+  {
+    "name": "N3 accents not folded",
+    "file": "stmt/owner.js",
+    "find": ".normalize('NFKD').replace(/\\\\p{M}/gu,'')",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address read whole only",
+    "file": "stmt/owner.js",
+    "find": "e.addr.split(',').forEach(function(part){ var all=noteTokens(part), house=all[0]==='no'||all[0]==='lot'||all[0]==='unit', t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; if(house&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true; if(house&&t.length>=3&&against.indexOf(' '+t.slice(1).join(' ')+' ')>=0) hit=true; });",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address read by its parts only",
+    "file": "stmt/owner.js",
+    "find": "if(phrase(e.addr)) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address part of one word is read",
+    "file": "stmt/owner.js",
+    "find": "if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true;",
+    "replace": "if(t.length>=1&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true;"
+  },
+  {
+    "name": "N5 Approve reads no note's words",
+    "file": "stmt/owner.js",
+    "find": "if(r&&typeof r.note==='string') out.push({text:r.note, field:'note'});",
+    "replace": ""
+  },
+  {
+    "name": "N5 Approve reads no market reason",
+    "file": "stmt/owner.js",
+    "find": "if(r&&r.outside&&typeof r.outside.why==='string') out.push({text:r.outside.why, field:'reason'});",
+    "replace": ""
+  },
+  {
+    "name": "N7 the market send does not check its reason",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held){ mktSaid=''; answer.textContent=held; return; }",
+    "replace": "var held=''; if(held){ mktSaid=''; answer.textContent=held; return; }"
+  },
+  {
+    "name": "N7 the check reads no reason",
+    "file": "stmt/owner.js",
+    "find": "b=noteVerdict(body&&body.why);",
+    "replace": "b='ok';"
+  },
+  {
+    "name": "N2 sendEdit mints a new moment every call",
+    "file": "stmt/owner.js",
+    "find": "if(!sent.at) sent.at=new Date().toISOString();",
+    "replace": "sent.at=new Date().toISOString();"
+  },
+  {
+    "name": "M1 a pricing reader nets a delivery mark's units short off the units received",
+    "find": "function poRecvUnits(p){\n  /* A CANCELLED LOT IS NOT A LOT.",
+    "replace": "function poRecvUnits(p){var s=lotShort(p,contacts);return s>0?Math.max(0,poRecvUnits0(p)-s):poRecvUnits0(p);}\nfunction poRecvUnits0(p){\n  /* A CANCELLED LOT IS NOT A LOT."
+  },
+  {
+    "name": "F2 a note also writes a loan",
+    "file": "engine/apply.mjs",
+    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
+    "replace": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr }); book.loans = (book.loans || []).concat([{ date: cr.date, party: cr.party, direction: \"in\", form: \"cash\", valueKg: null, valueRM: 1, status: \"open\", product: null, note: null }]);"
+  },
+  {
+    "name": "F2 a note also moves a state document",
+    "file": "engine/apply.mjs",
+    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
+    "replace": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr }); book.STATED_STOCK = (+book.STATED_STOCK || 0) + 1;"
+  },
+  {
+    "name": "N5 the refusal says what matched",
+    "file": "stmt/owner.js",
+    "find": "g.drafts.forEach(function(d){ apRefused[d.id]=Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note); });",
+    "replace": "g.drafts.forEach(function(d){ apRefused[d.id]=Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note); apRefused[d.id].why+=' '+draftWords(d).map(function(w){ return w.text; }).join(' '); });"
+  },
+  {
+    "name": "N5 a refused reason is called a note on Approve",
+    "file": "stmt/owner.js",
+    "find": "Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note)",
+    "replace": "Object.assign({},AP_NAMED.note)"
+  },
+  {
+    "name": "N5 a reason's fix says send the note again",
+    "file": "stmt/owner.js",
+    "find": "fix:'Reject it, then give the reason again without the name or place.'",
+    "replace": "fix:'Reject it, then send the note again without the name or place.'"
+  },
+  {
+    "name": "N7 a refused reason is called a note",
+    "file": "stmt/owner.js",
+    "find": "b==='hit'?REASON_NAME_SAID:",
+    "replace": "b==='hit'?NOTE_NAME_SAID:"
+  },
+  {
+    "name": "N3 the figures kept in an address part",
+    "file": "stmt/owner.js",
+    "find": "return !/\\\\p{N}/u.test(w)&&!/^[a-z]$/.test(w);",
+    "replace": "return !/^[a-z]$/.test(w);"
+  },
+  {
+    "name": "N3 only the Latin accents dropped",
+    "file": "stmt/owner.js",
+    "find": ".replace(/\\\\p{M}/gu,'')",
+    "replace": ".replace(/[\\\\u0300-\\\\u036f]/g,'')"
+  },
+  {
+    "name": "N3 an address part matched against the note with its figures in",
+    "file": "stmt/owner.js",
+    "find": "against=t.length<all.length?flatN:flat;",
+    "replace": "against=flat;"
+  },
+  {
+    "name": "N3 only a word of figures alone left out of an address part",
+    "file": "stmt/owner.js",
+    "find": "!/\\\\p{N}/u.test(w)",
+    "replace": "!/^\\\\p{N}+$/u.test(w)"
+  },
+  {
+    "name": "N3 a lone letter kept in an address part",
+    "file": "stmt/owner.js",
+    "find": "&&!/^[a-z]$/.test(w)",
+    "replace": ""
+  },
+  {
+    "name": "N3 a name's letters counted once its marks are dropped",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 a name's letters counted only before its marks are dropped",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((r.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 an address part matched against the note's bare words though it dropped none",
+    "file": "stmt/owner.js",
+    "find": "against=t.length<all.length?flatN:flat;",
+    "replace": "against=flatN;"
+  },
+  {
+    "name": "N3 an address part of three words or more not read whole",
+    "file": "stmt/owner.js",
+    "find": "if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address part read whole only at four words or more",
+    "file": "stmt/owner.js",
+    "find": "if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true;",
+    "replace": "if(all.length>=4&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true;"
+  },
+  {
+    "name": "F3 a filed mark carries its lot as a rid",
+    "file": "engine/apply.mjs",
+    "find": "book.contacts.push({ ...cr });",
+    "replace": "book.contacts.push(cr.lot ? { ...cr, rid: cr.lot } : { ...cr });"
+  },
+  {
+    "name": "N7 a reason never goes once the vault opens",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held){ mktSaid=''; answer.textContent=held; return; }",
+    "replace": "var held=editWords(body)||(body.why?NOTE_SHUT_SAID:''); if(held){ mktSaid=''; answer.textContent=held; return; }"
+  },
+  {
+    "name": "N8 reasonWords says nothing",
+    "file": "stmt/owner.js",
+    "find": "function reasonWords(text){ if(reasonOwn(text)) return ''; var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }",
+    "replace": "function reasonWords(text){ return ''; }"
+  },
+  {
+    "name": "N8 reasonWords never waits for the vault",
+    "file": "stmt/owner.js",
+    "find": "return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:'';",
+    "replace": "return v==='hit'?REASON_NAME_SAID:'';"
+  },
+  {
+    "name": "N8 reasonWords calls a reason a note",
+    "file": "stmt/owner.js",
+    "find": "v==='hit'?REASON_NAME_SAID:'';",
+    "replace": "v==='hit'?NOTE_NAME_SAID:'';"
+  },
+  {
+    "name": "N8 reasonWords holds a clean reason",
+    "file": "stmt/owner.js",
+    "find": "v==='hit'?REASON_NAME_SAID:'';",
+    "replace": "v==='hit'?REASON_NAME_SAID:REASON_NAME_SAID;"
+  },
+  {
+    "name": "N8 Let it stand on a placed order does not read its reason",
+    "file": "stmt/owner.js",
+    "find": "var held=reasonWords(why.value); heldSay.textContent=held; heldSay.hidden=!held; if(held) return;",
+    "replace": ""
+  },
+  {
+    "name": "N8 the held words stand nowhere on a placed order",
+    "file": "stmt/owner.js",
+    "find": "host.appendChild(heldSay);",
+    "replace": ""
+  },
+  {
+    "name": "N8 a take-back does not read its reason",
+    "file": "stmt/owner.js",
+    "find": "var lowHeld=lowering?reasonWords(lw.value):''; if(lowHeld){ makerSay",
+    "replace": "var lowHeld=''; if(lowHeld){ makerSay"
+  },
+  {
+    "name": "N8 an amendment's reason is not read",
+    "file": "stmt/owner.js",
+    "find": "var held=reasonWords(input.value); if(held){ makerSay(order.id,held+' Nothing was sent.'); return; }",
+    "replace": ""
+  },
+  {
+    "name": "N9 Approve reads no one-off reason",
+    "file": "stmt/owner.js",
+    "find": "if(pay&&pay.oneOff&&typeof pay.oneOff.why==='string') out.push({text:pay.oneOff.why, field:'reason'});",
+    "replace": ""
+  },
+  {
+    "name": "N9 Approve reads no take-back reason",
+    "file": "stmt/owner.js",
+    "find": "if(cut>=0){ var why=pay.note.slice(cut+TAKEN_WHY.length), bare=why.charAt(why.length-1)==='.'?why.slice(0,-1):why; if(!reasonOwn(bare)) out.push({text:why, field:'reason'}); }",
+    "replace": ""
+  },
+  {
+    "name": "N3 A06 a part that opens with a house word is not read whole without it",
+    "file": "stmt/owner.js",
+    "find": "if(house&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 A06 a part read whole without its house word at two words after it",
+    "file": "stmt/owner.js",
+    "find": "if(house&&all.length>=4&&",
+    "replace": "if(house&&all.length>=3&&"
+  },
+  {
+    "name": "N3 A07 a name's word of two Han characters not counted",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 A07 a name's word of one Han character counted",
+    "file": "stmt/owner.js",
+    "find": "/^\\\\p{sc=Han}{2,}$/u",
+    "replace": "/^\\\\p{sc=Han}{1,}$/u"
+  },
+  {
+    "name": "N3 A06 swept: No the only house word",
+    "file": "stmt/owner.js",
+    "find": "house=all[0]==='no'||all[0]==='lot'||all[0]==='unit'",
+    "replace": "house=all[0]==='no'"
+  },
+  {
+    "name": "N3 A06 swept: Lot no house word",
+    "file": "stmt/owner.js",
+    "find": "||all[0]==='lot'",
+    "replace": ""
+  },
+  {
+    "name": "N3 A06 swept: Unit no house word",
+    "file": "stmt/owner.js",
+    "find": "||all[0]==='unit'",
+    "replace": ""
+  },
+  {
+    "name": "N3 A06 swept: Block a house word",
+    "file": "stmt/owner.js",
+    "find": "house=all[0]==='no'||all[0]==='lot'||all[0]==='unit'",
+    "replace": "house=all[0]==='no'||all[0]==='lot'||all[0]==='unit'||all[0]==='block'"
+  },
+  {
+    "name": "N3 a street after its house word not read",
+    "file": "stmt/owner.js",
+    "find": "if(house&&t.length>=3&&against.indexOf(' '+t.slice(1).join(' ')+' ')>=0) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 a street of one bare word after its house word read",
+    "file": "stmt/owner.js",
+    "find": "if(house&&t.length>=3&&",
+    "replace": "if(house&&t.length>=2&&"
+  },
+  {
+    "name": "N10 the gate is never shown",
+    "file": "stmt/owner.js",
+    "find": "&&!reasonOwn(lw.value); wGate.hidden=!wait;",
+    "replace": "&&!reasonOwn(lw.value); wGate.hidden=true;"
+  },
+  {
+    "name": "N10 the gate stands after the reason",
+    "file": "stmt/owner.js",
+    "find": "lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.push(lwWrap);",
+    "replace": "lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.splice(sofar.length-1,0,lwWrap);"
+  },
+  {
+    "name": "N10 the gate holds with the vault open",
+    "file": "stmt/owner.js",
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens",
+    "replace": "var wait=(lowerPaid()||lowerMoved())&&noteTokens"
+  },
+  {
+    "name": "N10 a Sheet with nothing taken back holds for the vault",
+    "file": "stmt/owner.js",
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens",
+    "replace": "var wait=!makerVault&&noteTokens"
+  },
+  {
+    "name": "N10 the lock is not told to the gates",
+    "file": "stmt/owner.js",
+    "find": "[].forEach.call(document.querySelectorAll('[data-words-gate]'),function(g){ try{ if(g._draw) g._draw(); }catch(x){} });",
+    "replace": ""
+  },
+  {
+    "name": "N10 the gates are told only while the vault is shut",
+    "file": "stmt/owner.js",
+    "find": "try{ if(g._draw) g._draw(); }catch(x){}",
+    "replace": "try{ if(g._draw&&!makerVault) g._draw(); }catch(x){}"
+  },
+  {
+    "name": "N10 the gates are told only while the vault is open",
+    "file": "stmt/owner.js",
+    "find": "try{ if(g._draw) g._draw(); }catch(x){}",
+    "replace": "try{ if(g._draw&&makerVault) g._draw(); }catch(x){}"
+  },
+  {
+    "name": "N10 the vault's Sheet is never over the Change sheet",
+    "file": "stmt/owner.js",
+    "find": "sheetOver=function(){ return !vaultSheetEl.hidden; };",
+    "replace": "sheetOver=function(){ return false; };"
+  },
+  {
+    "name": "K2 the vault's Sheet does not answer Escape",
+    "file": "stmt/owner.js",
+    "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
+    "replace": ""
+  },
+  {
+    "name": "W1 the gate is left out of the Reason's Sheet",
+    "file": "stmt/owner.js",
+    "find": "extra:[wGate,wrap],",
+    "replace": "extra:[wrap],"
+  },
+  {
+    "name": "W1 the gate stays with the vault open",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!!makerVault; go.disabled",
+    "replace": "wGate.hidden=false; go.disabled"
+  },
+  {
+    "name": "N10 the focus does not go back to the field",
+    "file": "stmt/owner.js",
+    "find": "vaultAsk(back||open);",
+    "replace": "vaultAsk(open);"
+  },
+  {
+    "name": "N10 a key inside the Sheet over the vault's Sheet is left to the vault's Sheet",
+    "file": "stmt/page.js",
+    "find": "if(sheetOver&&sheetOver()&&!yn.box.contains(ev.target)) return;",
+    "replace": "if(sheetOver&&sheetOver()) return;"
+  },
+  {
+    "name": "N10 the vault's Sheet is not put down before it is raised again",
+    "file": "stmt/owner.js",
+    "find": "if(!vaultSheetEl.hidden) sheetDown(vaultSheetEl);",
+    "replace": ""
+  },
+  {
+    "name": "K3 the vault's Sheet answers Escape while it is shut",
+    "file": "stmt/owner.js",
+    "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
+    "replace": "if(ev.key==='Escape') ev.preventDefault(); "
+  },
+  {
+    "name": "N11 the one-off gate stands after its reason",
+    "file": "stmt/owner.js",
+    "find": "host.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);",
+    "replace": "host.appendChild(fieldGate('oneoff:'+order.id,why));"
+  },
+  {
+    "name": "N11 a field gate holds with the vault open",
+    "file": "stmt/owner.js",
+    "find": "gate._draw=function(){ gate.hidden=!!makerVault||!noteTokens(field.value).length; };",
+    "replace": "gate._draw=function(){ gate.hidden=!noteTokens(field.value).length; };"
+  },
+  {
+    "name": "N11 a field gate shows over an empty field",
+    "file": "stmt/owner.js",
+    "find": "gate._draw=function(){ gate.hidden=!!makerVault||!noteTokens(field.value).length; };",
+    "replace": "gate._draw=function(){ gate.hidden=!!makerVault; };"
+  },
+  {
+    "name": "N11 a field gate does not follow what is typed",
+    "file": "stmt/owner.js",
+    "find": "field.addEventListener('input',gate._draw); gate._draw(); return gate;",
+    "replace": "gate._draw(); return gate;"
+  },
+  {
+    "name": "N11 the Market reason has no gate",
+    "file": "stmt/owner.js",
+    "find": "out.appendChild(fieldGate('market',why));",
+    "replace": ""
+  },
+  {
+    "name": "N11 Approve's shut notice has no pill",
+    "file": "stmt/owner.js",
+    "find": "if(apDone.shut) apShutGate(dn);",
+    "replace": ""
+  },
+  {
+    "name": "N11 Approve's shut notice stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "note._draw=function(){ if(makerVault){ if(apDone&&apDone.shut) apDone=null; note.remove(); } };",
+    "replace": "note._draw=function(){};"
+  },
+  {
+    "name": "N11 Approve's shut notice drops the picks when the vault opens",
+    "file": "stmt/owner.js",
+    "find": "if(apDone&&apDone.shut) apDone=null; note.remove(); } };",
+    "replace": "apPick={}; if(apDone&&apDone.shut) apDone=null; note.remove(); } };"
+  },
+  {
+    "name": "N11 Approve draws a shut notice with the vault open",
+    "file": "stmt/owner.js",
+    "find": "if(apDone&&apDone.shut&&makerVault) apDone=null;",
+    "replace": ""
+  },
+  {
+    "name": "N11 a negative handed-over figure is a take-back",
+    "file": "stmt/owner.js",
+    "find": "Number(hq.value)>=0&&Number(hq.value)<out-0.0004",
+    "replace": "Number(hq.value)<out-0.0004"
+  },
+  {
+    "name": "N11 a negative paid figure is a take-back",
+    "file": "stmt/owner.js",
+    "find": "Number(lp.value)>=0&&Number(lp.value)<paidNow-0.004",
+    "replace": "Number(lp.value)<paidNow-0.004"
+  },
+  {
+    "name": "N5 Approve reads a take-back tile's own words against the vault",
+    "file": "stmt/owner.js",
+    "find": "if(!reasonOwn(bare)) out.push({text:why, field:'reason'});",
+    "replace": "out.push({text:why, field:'reason'});"
+  },
+  {
+    "name": "N12 Send does not ask for the vault",
+    "file": "stmt/owner.js",
+    "find": "if(lowHeld===NOTE_SHUT_SAID) return sendAsksVault(); ",
+    "replace": ""
+  },
+  {
+    "name": "N12 Let it stand does not ask for the vault",
+    "file": "stmt/owner.js",
+    "find": "return held===NOTE_SHUT_SAID?sendAsksVault():held?held+' Nothing was sent.':'';",
+    "replace": "return held?held+' Nothing was sent.':'';"
+  },
+  {
+    "name": "N12 the foot line stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "if(makerVault&&sn&&sn.textContent===VAULT_FOOT) ynClear();",
+    "replace": ""
+  },
+  {
+    "name": "N12 the vault's Sheet does not say what to do",
+    "file": "stmt/owner.js",
+    "find": "vaultSay.textContent=line; else bioAskLine=line;",
+    "replace": "vaultSay.textContent=''; else bioAskLine=line;"
+  },
+  {
+    "name": "N12 the Change sheet's Send is held while the vault is shut",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!wait; };",
+    "replace": "wGate.hidden=!wait; var g0=document.getElementById('ynGo'); if(g0) g0.disabled=wait; };"
+  },
+  {
+    "name": "N12 Let it stand waits for the vault",
+    "file": "stmt/owner.js",
+    "find": "go.disabled=!oneOffOk(input.value);",
+    "replace": "go.disabled=!oneOffOk(input.value)||!makerVault;"
+  },
+  {
+    "name": "N12 the vault's Sheet gives the focus to nothing",
+    "file": "stmt/owner.js",
+    "find": "vaultAsk(document.getElementById('ynGo'));",
+    "replace": "vaultAsk(null);"
+  },
+  {
+    "name": "N13 the hold lets a negative figure by",
+    "file": "stmt/owner.js",
+    "find": "if(negFigure()) return NEG_SAID;",
+    "replace": ""
+  },
+  {
+    "name": "N13 Send lets a negative figure by",
+    "file": "stmt/owner.js",
+    "find": "if(negFigure()){ makerSay(order.id,NEG_SAID); return; }",
+    "replace": ""
+  },
+  {
+    "name": "N13 Approve's pill opens the vault from itself",
+    "file": "stmt/owner.js",
+    "find": "vaultAsk(document.querySelector('#apBar [data-act=\"approve.confirm\"]')||open);",
+    "replace": "vaultAsk(open);"
+  },
+  {
+    "name": "N13 Approve's pill opens nothing",
+    "file": "stmt/owner.js",
+    "find": "open.addEventListener('click', function(){ vaultAsk(document.querySelector('#apBar [data-act=\"approve.confirm\"]')||open); });",
+    "replace": ""
+  },
+  {
+    "name": "N13 the one-off's old line stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "'[data-one-off-held],#makerMarket .aanswer'",
+    "replace": "'#makerMarket .aanswer'"
+  },
+  {
+    "name": "N13 the Market's old line stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "'[data-one-off-held],#makerMarket .aanswer'",
+    "replace": "'[data-one-off-held]'"
+  },
+  {
+    "name": "N13 the old line is cleared with the vault shut",
+    "file": "stmt/owner.js",
+    "find": "try{ if(makerVault) [].forEach.call(document.querySelectorAll('[data-one-off-held]",
+    "replace": "try{ if(!makerVault) [].forEach.call(document.querySelectorAll('[data-one-off-held]"
+  }
+]

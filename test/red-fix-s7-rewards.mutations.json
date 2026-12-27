@@ -1,0 +1,26 @@
+[
+ {
+  "name": "Rewards' lines do not stack (the red fix)",
+  "file": "stmt/page.js",
+  "find": "var t=el('table','amb-table amb-table--stack amb-table--even amb-table--brief'), th=el('thead'), tr=el('tr');",
+  "replace": "var t=el('table','amb-table amb-table--even amb-table--brief'), th=el('thead'), tr=el('tr');"
+ },
+ {
+  "name": "the size is not a figure, so the amount after it has no 16px",
+  "file": "stmt/page.js",
+  "find": "unitsOf(l.qty,p.unit),'is-num amb-table__bare']",
+  "replace": "unitsOf(l.qty,p.unit),'amb-table__bare']"
+ },
+ {
+  "name": "the size's head is not a figure, so the amount's head has no 16px",
+  "file": "stmt/page.js",
+  "find": "[tw('sh.size'),'is-num'],['Amount','is-num']].forEach",
+  "replace": "[tw('sh.size'),''],['Amount','is-num']].forEach"
+ },
+ {
+  "name": "the 16px after a figure is restated as a literal 16px, not Ambient's --amb-space-4 (jsdom 31 review)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `#pCard .amb-table .is-num + :is(th, td){padding-left:16px}`;"
+ }
+]

@@ -1,0 +1,320 @@
+[
+  {
+    "name": "G1 the door's account is not read",
+    "file": "stmt/admins.js",
+    "find": "if (door) { const r = admins.find((x) => x.username === door.u); return r ? r.code : null; }",
+    "replace": "if (false) { const r = admins.find((x) => x.username === door.u); return r ? r.code : null; }"
+  },
+  {
+    "name": "G1 any admin's code acts with the door off",
+    "file": "stmt/admins.js",
+    "find": "for (const r of admins) if (await tierOf(r.username) === ADMIN_TIERS.owner) return r.code;",
+    "replace": "for (const r of admins) if (await tierOf(r.username)) return r.code;"
+  },
+  {
+    "name": "G1 a customer code on the roster may act",
+    "file": "stmt/admins.js",
+    "find": " && ADMIN_CODE_RE.test(String(r.code || \"\")));",
+    "replace": ");"
+  },
+  {
+    "name": "G1 codeOf takes any words",
+    "file": "stmt/admins.js",
+    "find": "return ADMIN_CODE_RE.test(s) ? s : null; };",
+    "replace": "return s || null; };"
+  },
+  {
+    "name": "G2 the Desk files any words the call names",
+    "file": "src/acting.js",
+    "find": "codeOf(request && request.headers && request.headers.get(MAKER_BY)) || ADMIN_BY;",
+    "replace": "(request && request.headers && request.headers.get(MAKER_BY)) || ADMIN_BY;"
+  },
+  {
+    "name": "G2 the Desk names anything on to the site",
+    "file": "src/acting.js",
+    "find": "const c = codeOf(by); return c ? { [DESK_BY]: c } : {}; };",
+    "replace": "return by ? { [DESK_BY]: by } : {}; };"
+  },
+  {
+    "name": "G2 his own yes's words take any words",
+    "file": "src/own-yes.js",
+    "find": "\"preapproved by \" + (codeOf(tapped) || ADMIN_BY);",
+    "replace": "\"preapproved by \" + (tapped || ADMIN_BY);"
+  },
+  {
+    "name": "G3 a read names the code too",
+    "file": "stmt/worker.js",
+    "find": "who, writes ? { by: await makerCode(env, door) } : {});",
+    "replace": "who, { by: await makerCode(env, door) });"
+  },
+  {
+    "name": "G3 the Counter names no code",
+    "file": "stmt/worker.js",
+    "find": "try { return await actingCode(await env.STMT.get(\"roster\", \"json\"), door, async (u) => adminTier(await accountRecord(env, u))); }",
+    "replace": "try { return null; }"
+  },
+  {
+    "name": "G3 the code is not held for the request",
+    "file": "stmt/maker.js",
+    "find": "  if (codeOf(opts.by)) env = Object.create(env, { MAKER_BY: { value: codeOf(opts.by) } });\n",
+    "replace": ""
+  },
+  {
+    "name": "G3 the Desk call names no code",
+    "file": "stmt/maker.js",
+    "find": "      ...(codeOf(env.MAKER_BY) ? { [MAKER_BY]: codeOf(env.MAKER_BY) } : {}),\n",
+    "replace": ""
+  },
+  {
+    "name": "G4 the Desk files Counter Admin whatever the call names",
+    "file": "src/worker.js",
+    "find": "const actor = makerBy(request);",
+    "replace": "const actor = \"Counter Admin\";"
+  },
+  {
+    "name": "G4 Approve and Reject file Counter Admin",
+    "file": "src/worker.js",
+    "find": "body: JSON.stringify({ by: actor })",
+    "replace": "body: JSON.stringify({ by: \"Counter Admin\" })"
+  },
+  {
+    "name": "G5 Approve all files Counter Admin",
+    "file": "src/worker.js",
+    "find": "return json(await decideMany(env, ctx, body, actor));",
+    "replace": "return json(await decideMany(env, ctx, body));"
+  },
+  {
+    "name": "G6 his own yes is filed with no code",
+    "file": "src/worker.js",
+    "find": "entries, fingerprint, ownHash, new Date().toISOString(), actor);",
+    "replace": "entries, fingerprint, ownHash, new Date().toISOString());"
+  },
+  {
+    "name": "G6 his own yes is filed as Counter Admin",
+    "file": "src/own-yes.js",
+    "find": ".bind(e.at, request, hash, at, codeOf(by) || ADMIN_BY)));",
+    "replace": ".bind(e.at, request, hash, at, ADMIN_BY)));"
+  },
+  {
+    "name": "G6 the spend ignores the code its yes was filed under",
+    "file": "src/worker.js",
+    "find": "const by = ownBy(yeses[0].tapped_by);",
+    "replace": "const by = ownBy(null);"
+  },
+  {
+    "name": "G7 his line names no code to the site",
+    "file": "src/orders.js",
+    "find": "{ \"content-type\": \"application/json\" }, byHead(by)),\n    body: JSON.stringify(Object.assign(noReply ?",
+    "replace": "{ \"content-type\": \"application/json\" }),\n    body: JSON.stringify(Object.assign(noReply ?"
+  },
+  {
+    "name": "G7 his reply on an order names no code to the site",
+    "file": "src/orders.js",
+    "find": "{ \"content-type\": \"application/json\" }, byHead(by)), body: JSON.stringify(body || {})\n  });\n  if (!r) return { ok: false, status: 503, unsent: true,",
+    "replace": "{ \"content-type\": \"application/json\" }), body: JSON.stringify(body || {})\n  });\n  if (!r) return { ok: false, status: 503, unsent: true,"
+  },
+  {
+    "name": "G7 the Desk relays his line without the code",
+    "file": "src/worker.js",
+    "find": "threadRelay(env, thread[1], body, actor)",
+    "replace": "threadRelay(env, thread[1], body)"
+  },
+  {
+    "name": "G7 the Desk relays his reply without the code",
+    "file": "src/worker.js",
+    "find": "body.status ? { ...body, maker: true } : body, actor);",
+    "replace": "body.status ? { ...body, maker: true } : body);"
+  },
+  {
+    "name": "G7 the site reads no code on his line",
+    "file": "stmt/worker.js",
+    "find": "await deskThread(env, u, body, request.headers.get(DESK_BY))",
+    "replace": "await deskThread(env, u, body)"
+  },
+  {
+    "name": "G7 the site reads no code on his reply",
+    "file": "stmt/worker.js",
+    "find": "const r = await deskMove(env, u, mm[2], moveBody, pointAt, request.headers.get(DESK_BY));",
+    "replace": "const r = await deskMove(env, u, mm[2], moveBody, pointAt);"
+  },
+  {
+    "name": "G7 the book is handed no code for his line",
+    "file": "stmt/orders.js",
+    "find": "bookMove(env, \"tdesk\", Object.assign({ u, body, rid: ridOf(body) }, actedBy(admin)));",
+    "replace": "bookMove(env, \"tdesk\", { u, body, rid: ridOf(body) });"
+  },
+  {
+    "name": "G7 the book is handed no code for his reply",
+    "file": "stmt/orders.js",
+    "find": "pointAt !== undefined ? { pointAt } : {}, actedBy(admin)));",
+    "replace": "pointAt !== undefined ? { pointAt } : {}));"
+  },
+  {
+    "name": "G7 the book files no code on his line",
+    "file": "stmt/orderbook.js",
+    "find": "      if (op === \"tdesk\" && a.admin) d.ev.admin = a.admin;\n",
+    "replace": ""
+  },
+  {
+    "name": "G7 the book files no code on his reply",
+    "file": "stmt/orderbook.js",
+    "find": "      if (a.admin) d.ev.admin = a.admin;\n      return this.append(d.ev.kind === \"fix\" ? fx : rd, u, id, d.ev, order);",
+    "replace": "      return this.append(d.ev.kind === \"fix\" ? fx : rd, u, id, d.ev, order);"
+  },
+  {
+    "name": "G8 the code is kept on their thread",
+    "file": "stmt/orders.js",
+    "find": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic",
+    "replace": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.admin ? { admin: ev.admin } : {}, ev.pic"
+  },
+  {
+    "name": "G8 the code is kept on their order",
+    "file": "stmt/orders.js",
+    "find": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic",
+    "replace": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.admin ? { admin: ev.admin } : {}, ev.pic"
+  },
+  {
+    "name": "G9 the site files any words it is handed",
+    "file": "stmt/orders.js",
+    "find": "const actedBy = (v) => { const c = codeOf(v); return c ? { admin: c } : {}; };",
+    "replace": "const actedBy = (v) => (v ? { admin: v } : {});"
+  },
+  {
+    "name": "G10 the code is part of the request a retry is held to",
+    "file": "stmt/orderbook.js",
+    "find": "request = op === \"tdesk\" && a.rid ? JSON.stringify(a.body) : null",
+    "replace": "request = op === \"tdesk\" && a.rid ? JSON.stringify([a.body, a.admin || null]) : null"
+  },
+  {
+    "name": "G11 a claim's Received is filed as Counter Admin",
+    "file": "src/worker.js",
+    "find": "result = await claimReceived(env, claim[2], body, actor);",
+    "replace": "result = await claimReceived(env, claim[2], body, \"Counter Admin\");"
+  },
+  {
+    "name": "G11 his Received names no code to the site",
+    "file": "src/orders.js",
+    "find": "{ \"content-type\": \"application/json\" }, byHead(by)), body: JSON.stringify(body || {}) });",
+    "replace": "{ \"content-type\": \"application/json\" }), body: JSON.stringify(body || {}) });"
+  },
+  {
+    "name": "G11 his Received is told to the site without the code",
+    "file": "src/orders.js",
+    "find": "\n  const r = await moveClaim(env, pv.claim.u, id, { verdict: { kind: \"received\", amount: pv.claim.amount } }, by);",
+    "replace": "\n  const r = await moveClaim(env, pv.claim.u, id, { verdict: { kind: \"received\", amount: pv.claim.amount } });"
+  },
+  {
+    "name": "G11 the site reads no code on his Received",
+    "file": "stmt/worker.js",
+    "find": "deskClaim(env, u, cm[2], await readJson(request), request.headers.get(DESK_BY))",
+    "replace": "deskClaim(env, u, cm[2], await readJson(request))"
+  },
+  {
+    "name": "G11 the book is handed no code for his Received",
+    "file": "stmt/orders.js",
+    "find": "bookMove(env, \"adesk\", Object.assign({ u, id, body }, actedBy(admin)));",
+    "replace": "bookMove(env, \"adesk\", { u, id, body });"
+  },
+  {
+    "name": "G11 the book files no code on his Received",
+    "file": "stmt/orderbook.js",
+    "find": "      if (a.admin) d.ev.admin = a.admin;   /* idea 6a: the admin code that acted, on the event alone (stmt/orders.js actedBy) */\n",
+    "replace": ""
+  },
+  {
+    "name": "G12 the book files no code on a move of several events",
+    "file": "stmt/orderbook.js",
+    "find": "            if (a.admin) ev.admin = a.admin;\n",
+    "replace": ""
+  },
+  {
+    "name": "G13 a reply sent again under another code is held to a request that names its code",
+    "file": "stmt/orderbook.js",
+    "find": "const request = rid ? JSON.stringify(body) : null;",
+    "replace": "const request = rid ? JSON.stringify([body, a.admin || null]) : null;"
+  },
+  {
+    "name": "G13 his offer is filed as Counter Admin",
+    "file": "src/worker.js",
+    "find": "else if (action === \"offer\") result = await offerOrder(env, id, body, actor);",
+    "replace": "else if (action === \"offer\") result = await offerOrder(env, id, body, \"Counter Admin\");"
+  },
+  {
+    "name": "G13 his Withdraw is filed as Counter Admin",
+    "file": "src/worker.js",
+    "find": "else if (action === \"withdraw\") result = await withdrawOffer(env, id, body, actor);",
+    "replace": "else if (action === \"withdraw\") result = await withdrawOffer(env, id, body, \"Counter Admin\");"
+  },
+  {
+    "name": "G13 his Accept is filed as Counter Admin",
+    "file": "src/worker.js",
+    "find": "result = await acceptOrder(env, id, body, actor);",
+    "replace": "result = await acceptOrder(env, id, body, \"Counter Admin\");"
+  },
+  {
+    "name": "G13 Not found on an order is filed as Counter Admin",
+    "file": "src/worker.js",
+    "find": "notFoundOrder(env, id, body, undefined, undefined, actor)",
+    "replace": "notFoundOrder(env, id, body, undefined, undefined, \"Counter Admin\")"
+  },
+  {
+    "name": "G13 Not found on a claim is filed as Counter Admin",
+    "file": "src/worker.js",
+    "find": "notFoundClaim(env, claim[2], body, actor)",
+    "replace": "notFoundClaim(env, claim[2], body, \"Counter Admin\")"
+  },
+  {
+    "name": "G13 his offer is told to the site without the code",
+    "file": "src/orders.js",
+    "find": "(queueOffer) */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);",
+    "replace": "(queueOffer) */\n  const r = await moveOrder(env, o.u, id, { offer, rid });"
+  },
+  {
+    "name": "G13 his yes to an offer is filed as Counter Admin",
+    "file": "src/orders.js",
+    "find": "(queueOffer) */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);\n  if (!r.ok) return r;\n  await recordPre(db, { order_id: id, u: o.u, stage: \"ack\", hash, entry: null, at: at.toISOString(), by,",
+    "replace": "(queueOffer) */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);\n  if (!r.ok) return r;\n  await recordPre(db, { order_id: id, u: o.u, stage: \"ack\", hash, entry: null, at: at.toISOString(), by: \"Counter Admin\","
+  },
+  {
+    "name": "G13 his Withdraw is told to the site without the code",
+    "file": "src/orders.js",
+    "find": "Object.assign({ withdraw: true }, rid ? { rid } : {}), by);",
+    "replace": "Object.assign({ withdraw: true }, rid ? { rid } : {}));"
+  },
+  {
+    "name": "G13 his Accept's yes is filed as Counter Admin",
+    "file": "src/orders.js",
+    "find": "entry, at: at.toISOString(), by, alone: true,",
+    "replace": "entry, at: at.toISOString(), by: \"Counter Admin\", alone: true,"
+  },
+  {
+    "name": "G13 Not found on an order is told to the site without the code",
+    "file": "src/orders.js",
+    "find": "{ rid: body.rid } : {}), by);",
+    "replace": "{ rid: body.rid } : {}));"
+  },
+  {
+    "name": "G13 Not found on a claim is told to the site without the code",
+    "file": "src/orders.js",
+    "find": "{ verdict: { kind: \"notfound\", amount: c.amount } }, by);",
+    "replace": "{ verdict: { kind: \"notfound\", amount: c.amount } });"
+  },
+  {
+    "name": "G14 the Desk's phone routes take an admin code from the body",
+    "file": "src/acting.js",
+    "find": "export const phoneBy = (w) => (codeOf(w) ? \"phone\" : w);",
+    "replace": "export const phoneBy = (w) => (w);"
+  },
+  {
+    "name": "G14 Received on a claim from the Desk's page reads its word raw",
+    "file": "src/worker.js",
+    "find": "try { b = await request.json(); } catch { b = {}; }\n      const by = phoneBy((b && typeof b.by === \"string\" && b.by.trim().slice(0, 40)) || \"phone\");",
+    "replace": "try { b = await request.json(); } catch { b = {}; }\n      const by = (b && typeof b.by === \"string\" && b.by.trim().slice(0, 40)) || \"phone\";"
+  },
+  {
+    "name": "G14 an order tap from the Desk's page reads its word raw",
+    "file": "src/worker.js",
+    "find": "let r;\n      const by = phoneBy((b && typeof b.by === \"string\" && b.by.trim().slice(0, 40)) || \"phone\");",
+    "replace": "let r;\n      const by = (b && typeof b.by === \"string\" && b.by.trim().slice(0, 40)) || \"phone\";"
+  }
+]

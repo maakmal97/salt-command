@@ -1,0 +1,88 @@
+[
+  {
+    "name": "M1 the card gives no reason",
+    "find": "esc(SNAPSHOT_ENGINE.marketWhy(m))+'</div>'\n    +'<div class=\"dsc\">Median at 1 unit: '",
+    "replace": "''+'</div>'\n    +'<div class=\"dsc\">Median at 1 unit: '"
+  },
+  {
+    "name": "M1 the log keeps two days, not fourteen",
+    "find": ".slice(-14).reverse()",
+    "replace": ".slice(-2).reverse()"
+  },
+  {
+    "name": "M2.1 the card always offers Switch on",
+    "find": "' today.</div>'\n    +'<div class=\"dmt2\">'+(sw?adminLink('market/off','Switch off'):adminLink('market/on','Switch on'))",
+    "replace": "' today.</div>'\n    +'<div class=\"dmt2\">'+adminLink('market/on','Switch on')"
+  },
+  {
+    "name": "M2.2 the card always offers Switch off",
+    "find": "' today.</div>'\n    +'<div class=\"dmt2\">'+(sw?adminLink('market/off','Switch off'):adminLink('market/on','Switch on'))",
+    "replace": "' today.</div>'\n    +'<div class=\"dmt2\">'+adminLink('market/off','Switch off')"
+  },
+  {
+    "name": "M3.1 every size gets a Use link",
+    "find": "(r.suggest?(x=>adminLink(",
+    "replace": "(true?(x=>adminLink("
+  },
+  {
+    "name": "M3.1 the Use link carries the Median, not the profit-best",
+    "find": "(r.point!=null?r.point:r.best):'')",
+    "replace": "(r.median):'')"
+  },
+  {
+    "name": "M3.2 the tap line is gone",
+    "find": "It is your tap, never automatic.",
+    "replace": "It is made for him."
+  },
+  {
+    "name": "M4 an outside point is not marked",
+    "find": "(a.outside?'. <b>Outside the band: '",
+    "replace": "(false?'. <b>Outside the band: '"
+  },
+  {
+    "name": "M5.1 the Quotes column is always drawn",
+    "find": "(Q?'<th>Quotes</th>':'')",
+    "replace": "'<th>Quotes</th>'"
+  },
+  {
+    "name": "M5.2 an answer that is not ok is taken",
+    "find": "if(j&&j.ok===true&&j.books&&",
+    "replace": "if(j&&j.books&&"
+  },
+  {
+    "name": "M5.3 shown and placed swapped",
+    "find": "qq.shown+' shown, '+qq.placed+' placed'",
+    "replace": "qq.placed+' shown, '+qq.shown+' placed'"
+  },
+  {
+    "name": "M6 new buyers renamed",
+    "find": "<td class=\"l\">New buyers</td>",
+    "replace": "<td class=\"l\">Buyers</td>"
+  },
+  {
+    "name": "M6 the move's effect is not called an estimate",
+    "find": "<span class=\"iref\">estimate</span>",
+    "replace": ""
+  },
+  {
+    "name": "M7.1 the replay body is drawn while shut",
+    "find": "(mkRepOpen?mkRepBody():'')+'</div></details>'",
+    "replace": "mkRepBody()+'</div></details>'"
+  },
+  {
+    "name": "M7.2 the replay lacks its quote column",
+    "find": "<th>Quote at 1 unit</th>",
+    "replace": "<th>Quote</th>"
+  },
+  {
+    "name": "M7.3 the panels are drawn for any book",
+    "find": "if(!MR||!MR.band||!MR.market)return '';",
+    "replace": ""
+  },
+  {
+    "name": "the market part reads a clock after the frozen book, so its windows are empty",
+    "file": "test/desk-market.mjs",
+    "find": "{ before: pinClock }",
+    "replace": "{ before: (win) => { win.Date.now = () => Date.parse(\"2027-06-01T04:00:00Z\"); } }"
+  }
+]

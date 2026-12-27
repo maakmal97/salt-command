@@ -1,0 +1,3178 @@
+/* Salt Commodities design system
+   Built to the Business Identity of 29 Aug 2026: obsidian ground, brass and
+   copper light, liquid glass surfaces, Newsreader display over Geist Mono (18 Oct 2026; Fraunces over JetBrains Mono before). */
+
+:root {
+  /* The six colours of the identity */
+  --salt-obsidian: #05080a;   /* the ground; every surface sits on it */
+  --salt-slate: #0b1215;      /* deep panels, and the QR ink */
+  --salt-slate-light: #16211f; /* the lit slate: a chosen option, a menu row under the pointer */
+  --salt-brass: #c5a059;      /* the leading accent */
+  --salt-copper: #b87333;     /* the closing accent; gradients end on it */
+  --salt-salt: #f2f4f5;       /* text, and the field behind the QR */
+  --salt-mist: #7a8690;       /* muted labels and captions */
+  --salt-mist-light: #a6afb5; /* mist for running prose at 13px, where mist itself is too dark */
+  --salt-mist-bright: #b4bcc2; /* prose on a figure surface, one step under salt: a tile's note, a finding's body */
+  /* Running prose, the sentences a person reads under a figure or a field (24 Sep 2026). Mist was
+     3.6:1 on a pane over the aurora at its brightest; mist-light is 6.0:1 there, 8.2:1 on the
+     panel and 9.0:1 on obsidian. A recipe's prose reads this and never mist. */
+  --salt-prose: var(--salt-mist-light);
+  /* THE EDGE OF A FIELD AND A GHOST (24 Sep 2026): brass at three quarters, so the hairline keeps the
+     identity's hue and still meets 3:1 (WCAG 1.4.11). The faint line it replaces was 1.1:1, so no box
+     was visible until it had focus. Measured: 3.2:1 on a pane over the aurora at its brightest (the
+     worst ground), 3.8:1 against the well it borders there, 4.4:1 on the panel, 4.8:1 on obsidian.
+     A state that lifts a control (hover, on, lit, focus) goes to full brass, above it. */
+  --salt-edge-field: #947843;
+
+  /* The desk's semantic colours, added 02 Sep 2026. Direction and risk need hues the six
+     brand colours do not carry, and each sits in the identity's temperature: verdigris is
+     copper's patina, ember is copper under heat, steel is slate lit. Copper stays the one
+     accent that marks the exception, so attention is copper and never a fourth hue. */
+  --salt-verdigris: #6fae97;  /* settled, owed to you, in cover */
+  --salt-ember: #d4694c;      /* owed by you, defaulted, breached */
+  --salt-steel: #8ea2b6;      /* pending, neutral, the cool second series */
+  --salt-brass-soft: #d8c79c; /* pale brass for a second tier */
+  /* THE FOURTH WORD, lifted from the desk on 22 Sep 2026 (it lived in salt-command's own layer from
+     v557, his instruction of 09 Sep 2026). Ember is copper under heat and sits dE 20.7 from it, so a
+     warning drawn in ember read as one more heading. This is a true alarm: breached, refused, a
+     figure that must not be missed. dE 32.5 from ember, 52.6 from copper, 5.6:1 on obsidian. */
+  --salt-alarm: #fa3c5a;
+  /* THE WARNING, added 05 Oct 2026 for the Counter's restock light (yellow, between verdigris and ember). Brass is the
+     mark's own colour and the focus colour, so it cannot say "watch this"; amber is a bright yellow, 12.0:1 on obsidian and
+     11.3:1 on the panel, far more saturated than brass and clear of ember and alarm. */
+  --salt-amber: #f2c230;
+  /* THE LOW-STOCK LIGHT, added 04 Nov 2026 when the restock light took a fourth step (green, yellow, amber, red): an orange between
+     amber and ember, dE 30.8 from amber, 36.6 from ember, 28.1 from the gas book's hue and 29.3 from copper, so it reads as its own step
+     beside any coin. Shared with Tide, as amber is. */
+  --salt-orange: #f28c18;
+
+  /* The books. Each is its own hue, and none of them is a SEMANTIC one: ember, verdigris,
+     steel and copper each mean something on the desk, so a product dot drawn in one would
+     read as a status rather than as a book. The violet and cyan families were retired at
+     v472 and are not used. Salt is the pale one and oil the golden one; oil is the same
+     value as --salt-brass, which is why its dot is hard to tell from ordinary chrome. */
+  --salt-product-salt: #e4e9ec;   /* near-white */
+  --salt-product-oil: #c5a059;    /* brass */
+  --salt-product-candy: #cf8fb4;  /* rose, hue 330 */
+  --salt-product-rice: #7b86cc;   /* indigo, hue 235 */
+  --salt-product-gas: #e8794d;    /* flame, hue 30 */
+  --salt-product-flour: #a3c25a;  /* lime, hue 80: 31.5 from Tide's verdigris and 32.9 from oil, the nearest two (17 Dec 2026) */
+
+  /* Materials */
+  --salt-glass: rgba(255, 255, 255, 0.03);
+  --salt-glass-faint: rgba(255, 255, 255, 0.02);
+  --salt-line: rgba(197, 160, 89, 0.22);
+  --salt-line-faint: rgba(255, 255, 255, 0.06);
+  --salt-line-strong: rgba(197, 160, 89, 0.45); /* the hairline lifted: a chip's edge, a held or hovered control */
+  --salt-glass-hover: rgba(255, 255, 255, 0.06); /* a ghost, a row or a tab under the pointer */
+  --salt-highlight: rgba(255, 255, 255, 0.08);
+  --salt-shadow: 0 32px 64px rgba(0, 0, 0, 0.55);
+  --salt-shadow-desk: 0 18px 40px rgba(0, 0, 0, 0.42); /* lighter, for a page of many panes */
+  --salt-well: rgba(0, 0, 0, 0.28);      /* inset: fields and meter tracks */
+  --salt-well-hover: rgba(0, 0, 0, 0.36); /* a well under the pointer */
+  --salt-veil: rgba(5, 8, 10, 0.86);     /* sticky and floating surfaces over content */
+  --salt-scrim: rgba(5, 8, 10, 0.55);    /* the page behind an open drawer */
+  --salt-pane: rgba(11, 18, 21, 0.66);   /* the glass fill when there is no backdrop to blur */
+  --salt-panel: rgb(28, 20, 13);         /* OPAQUE and warm: a sticky table head or label column inside a card.
+                                             A veil at .86 passes 14% of whatever scrolls under it, and the
+                                             only fill that cannot ghost is 1 (the desk's v567; here 22 Sep 2026) */
+  --salt-tap: 44px;                      /* the least a control may measure, either way */
+  --salt-bar-h: 4rem;                    /* the phone's bar of places, above the safe area: 64px at the
+                                            default text size, and in rem so it grows with the words in it */
+  --salt-page-max: 1376px;               /* 1.32.0, his word of 15 Nov 2026: the widest a page stands, its gutters outside
+                                            it; every surface's frame reads it, so each is the same width at every
+                                            screen (1.32.1: the comment names no surface, as a served page must not) */
+  --salt-sheet-radius: var(--salt-radius-lg); /* the top corners of a sheet, the inner corners of a drawer */
+
+  /* Gradients. Brass to copper for marks and fills; white to copper for titles. */
+  --salt-gradient: linear-gradient(135deg, var(--salt-brass), var(--salt-copper));
+  --salt-gradient-title: linear-gradient(135deg, #ffffff 30%, var(--salt-copper) 100%);
+  /* the desk bar's material: a sheen over a near-opaque fill, and the fill alone where glass is not drawn */
+  --salt-deskbar-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  --salt-deskbar-fill: rgba(13, 11, 9, 0.9);
+  --salt-deskbar-solid: rgb(18, 15, 12);
+
+  /* Semantic aliases */
+  --salt-surface: var(--salt-obsidian);
+  --salt-text: var(--salt-salt);
+  --salt-text-muted: var(--salt-mist);
+  --salt-text-label: var(--salt-copper);
+
+  /* Typography */
+  --salt-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --salt-font-mono: 'Geist Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* The type scale in rem since 24 Sep 2026: at the default 16px each is the pixel size it was
+     (11, 13, 15, 17, 24, 34, 48, 64, 88), and a browser's own default text size (a desktop browser's
+     setting) now reaches them. A PHONE'S DOES NOT, YET: an iPhone's Text Size reaches a page only through
+     the system font keywords (font: -apple-system-body, 17px at its default), and Android's only where
+     the page opts in (meta name="text-scale"). Nothing sets either: that is a decision still open.
+     Every screen recipe sets its type in rem the same day, a token where the size is one and its
+     exact rem where not (11.5px is 0.71875rem), so a control grows with the prose beside it. A slide,
+     the document page and the footnote keep px: they are frames of a fixed size. */
+  --salt-text-xs: 0.6875rem;
+  --salt-text-sm: 0.8125rem;
+  --salt-text-md: 0.9375rem;
+  --salt-text-lg: 1.0625rem;
+  --salt-text-xl: 1.5rem;
+  --salt-text-2xl: 2.125rem;
+  --salt-text-3xl: 3rem;
+  --salt-text-4xl: 4rem;
+  --salt-text-5xl: 5.5rem;
+
+  /* Space, radius */
+  --salt-space-1: 4px;
+  --salt-space-2: 8px;
+  --salt-space-3: 12px;
+  --salt-space-4: 16px;
+  --salt-space-5: 24px;
+  --salt-space-6: 32px;
+  --salt-space-7: 48px;
+
+  --salt-radius-sm: 12px;
+  --salt-radius-md: 16px;
+  --salt-radius-lg: 24px;
+  --salt-radius-xl: 36px;
+  --salt-radius-pill: 100px;
+
+  /* Two themes (11 Oct 2026): Night is this :root as drawn, obsidian ground and salt text; Tide is
+     :root[data-theme="tide"] below, chosen per device by the page (Tide until chosen). The four times of day,
+     the cross-fade and the clock's picker stay retired. Three tokens name a fixed use: the ink on a filled control
+     (dark on the brass pill) and the QR's field and ink, light and dark so a code always scans. */
+  --salt-ink-on-accent: var(--salt-obsidian);
+  --salt-qr-field: #f2f4f5;
+  --salt-qr-ink: #0b1215;
+
+  /* THE LOOK SWATCHES (12 Oct 2026, the Counter's choice Sheet). A tile that offers a theme must show THAT theme's ground and
+     accent while the other is on, which no token that follows the theme can: so each is its own token, the same under both
+     themes (Tide does not restate them). They repeat obsidian and brass at Night and at Tide, and are held equal to them. */
+  --salt-swatch-night-ground: #05080a;
+  --salt-swatch-night-accent: #c5a059;
+  --salt-swatch-tide-ground: #03141a;
+  --salt-swatch-tide-accent: #7fd1c0;
+
+  /* PAPER (12 Oct 2026). A statement is printed and photographed as often as it is read, and a dark page prints as a black
+     rectangle, so its print block is drawn in ink on paper. These are those inks: the same in both themes (a sheet of paper
+     is not a theme, so Tide does not restate them), each text ink holding 4.5:1 on the paper and the panels on it
+     (npm run contrast). The three hues are the desk's words as ink: copper the label, verdigris what is settled or owed to
+     the customer, ember what they owe, steel what is pending. */
+  --salt-paper: #ffffff;           /* the sheet */
+  --salt-paper-card: #fbfaf7;      /* a figure panel on it */
+  --salt-paper-warn: #fdf4f1;      /* a warning panel on it */
+  --salt-paper-ink: #111111;       /* text, and the figures */
+  --salt-paper-ink-soft: #333333;  /* running lines */
+  --salt-paper-ink-muted: #555555; /* captions and notes */
+  --salt-paper-copper: #8a5a20;
+  --salt-paper-verdigris: #1d6b52;
+  --salt-paper-ember: #a8442c;
+  --salt-paper-steel: #41586e;
+  --salt-paper-rule: #dddddd;      /* a table's hairline */
+  --salt-paper-brass: #c9ad74;     /* the brass rule */
+  --salt-paper-edge: #d8c79c;      /* a panel's edge */
+  --salt-paper-edge-ember: #e0a894; /* a warning panel's edge */
+  color-scheme: dark;
+}
+
+/* ---- Tide: the second theme ----
+   Added 11 Oct 2026, chosen per device. It is set as data-theme="tide" on <html>; Night is :root above, needs
+   no attribute, and data-theme="night" gives it too, since nothing here overrides it. No clock, no cross-fade:
+   the attribute is the whole mechanism (the four times of day were retired on 09 Oct 2026 and stay retired).
+   Tide restates the colour tokens and nothing else, so every recipe and every consumer that reads a token
+   follows it. What it does not restate is shared with Night, by design: the amber warning, the five product
+   hues, the black shadows and wells, the desk bar's white sheen, and the QR's field and ink (a code always
+   scans). Every text token holds 4.5:1 on the ground, the glass, the slate, the pane, the panel and the desk bar, which
+   scripts/contrast.mjs measures for both themes. The attribute sits on <html>: the aliases declared in :root
+   (the prose, the text and the title gradient) resolve there. ---- */
+:root[data-theme="tide"] {
+  --salt-obsidian: #03141a;
+  --salt-slate: #082028;
+  --salt-slate-light: #0c2730;
+  --salt-brass: #7fd1c0;
+  --salt-copper: #62b6cc;
+  --salt-salt: #eaf6f6;
+  --salt-mist: #7f969c;
+  --salt-mist-light: #a4bbbf;
+  --salt-mist-bright: #b8cbce;
+  --salt-edge-field: #4f9c90;
+  --salt-verdigris: #8ee0a8;
+  --salt-ember: #ff8a65;
+  --salt-steel: #9ab8d8;
+  --salt-brass-soft: #b9e8e0;
+  --salt-alarm: #ff5a6e;
+
+  --salt-glass: rgba(255, 255, 255, 0.045);
+  --salt-glass-faint: rgba(255, 255, 255, 0.03);
+  --salt-line: rgba(127, 209, 192, 0.22);
+  --salt-line-faint: rgba(255, 255, 255, 0.07);
+  --salt-line-strong: rgba(127, 209, 192, 0.46);
+  --salt-glass-hover: rgba(255, 255, 255, 0.08);
+  --salt-highlight: rgba(255, 255, 255, 0.1);
+  --salt-veil: rgba(3, 20, 26, 0.86);
+  --salt-scrim: rgba(3, 20, 26, 0.55);
+  --salt-pane: rgba(6, 32, 38, 0.74);
+  --salt-panel: rgb(11, 38, 46);
+
+  --salt-gradient: linear-gradient(135deg, #8be0cc, #5a9fd6);
+  --salt-gradient-title: linear-gradient(135deg, var(--salt-salt) 30%, var(--salt-brass) 100%);
+  --salt-deskbar-fill: rgba(3, 18, 24, 0.58);
+  --salt-deskbar-solid: rgb(5, 26, 33);
+  --salt-ink-on-accent: #03161b;
+
+  /* Tokens Night does not define. A rule that drew a literal brass, copper or tint reads one of these with Night's own
+     value as the fallback, so Night is unchanged and Tide's pill glow, table total and orb glow follow its accent. */
+  --salt-brass-rgb: 127, 209, 192;
+  --salt-copper-rgb: 98, 182, 204;
+  --salt-tint: rgba(127, 209, 192, 0.1);
+  /* The aurora: teal upper left, blue lower right, at half strength. */
+  --salt-aurora-1: #1d8c86;
+  --salt-aurora-2: #3a64ad;
+  --salt-aurora-opacity: 0.5;
+}
+
+/* ---- Root ---- */
+
+.salt-root {
+  position: relative;
+  /* No overflow: hidden here. It clipped the aurora, which .salt-aurora already clips for itself,
+     and it made the root the scroll ancestor of every sticky element inside it, so DeskBar and
+     DeskRail never stuck to the viewport (measured 22 Sep 2026: after a 1200px scroll the bar sat
+     at -1200; with overflow visible it held at 0). */
+  background: var(--salt-obsidian);
+  color: var(--salt-text);
+  font-family: var(--salt-font-display);
+  font-weight: 340;
+  font-size: var(--salt-text-lg);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.salt-root *,
+.salt-root *::before,
+.salt-root *::after {
+  box-sizing: border-box;
+}
+.salt-root--padded {
+  padding: var(--salt-space-6);
+}
+.salt-root__content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- No scrollbars (1.30.0) ---- */
+/* His word of 09 Nov 2026: no scrollbar is drawn anywhere, on the page itself or on any box inside it (a frame's column, a pane, a sheet,
+   a table that slides at 390). A classic scrollbar (Windows) takes about 15px of the width, so a page that scrolled read narrower than one
+   that did not; with none drawn every page is the same width. Only the bar goes: touch, the wheel, a trackpad and the keyboard still
+   scroll. Every element and !important, so no surface draws its own thin bar back; a surface never restates this. */
+* { scrollbar-width: none !important; }
+::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* ---- Aurora ---- */
+
+.salt-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.salt-aurora__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.32;
+}
+.salt-aurora__blob--copper { background: var(--salt-copper); }
+.salt-aurora__blob--brass { background: var(--salt-brass); }
+.salt-aurora--page .salt-aurora__blob--copper { width: 55vw; height: 55vw; min-width: 380px; min-height: 380px; top: -22%; left: -18%; }
+.salt-aurora--page .salt-aurora__blob--brass { width: 45vw; height: 45vw; min-width: 320px; min-height: 320px; bottom: -18%; right: -12%; }
+.salt-aurora--card .salt-aurora__blob--copper { width: 60%; height: 60%; top: -25%; left: -20%; filter: blur(80px); opacity: 0.35; }
+.salt-aurora--card .salt-aurora__blob--brass { width: 55%; height: 55%; bottom: -20%; right: -15%; filter: blur(80px); opacity: 0.35; }
+.salt-aurora--header .salt-aurora__blob--copper { width: 55%; height: 160%; top: -60%; left: 5%; filter: blur(110px); opacity: 0.35; }
+.salt-aurora--header .salt-aurora__blob--brass { width: 40%; height: 120%; bottom: -40%; right: 12%; filter: blur(95px); opacity: 0.35; }
+/* Pinned to the viewport for a page that scrolls, as the desk's is; the blobs then need no
+   positioned ancestor and the page keeps its own overflow. */
+.salt-aurora--fixed { position: fixed; }
+/* Tide's aurora is teal and blue and brighter than Night's; the blur stays each variant's own. The three tokens
+   are Tide's alone (an unset Night keeps the copper and brass blobs above), and the selector out-weighs every variant. */
+:root[data-theme="tide"] .salt-aurora__blob { opacity: var(--salt-aurora-opacity); }
+:root[data-theme="tide"] .salt-aurora__blob--copper { background: var(--salt-aurora-1); }
+:root[data-theme="tide"] .salt-aurora__blob--brass { background: var(--salt-aurora-2); }
+
+/* ---- Glass card ---- */
+
+.salt-glass-card {
+  position: relative;
+  z-index: 1;
+  background: var(--salt-glass);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--salt-line);
+  /* 1.34.0, his word of 16 Nov 2026 ("you can still see the shadow"): a card casts no drop shadow, its hairline and highlight alone */
+  box-shadow: inset 0 1px 0 var(--salt-highlight);
+}
+/* 1.33.0: a card inside a card casts no drop shadow, its highlight alone; a shadow seen through the glass of the card around it reads as a black stain */
+.salt-glass-card .salt-glass-card { box-shadow: inset 0 1px 0 var(--salt-highlight); }
+.salt-glass-card--radius-md { border-radius: var(--salt-radius-md); }
+.salt-glass-card--radius-lg { border-radius: var(--salt-radius-lg); }
+.salt-glass-card--radius-xl { border-radius: var(--salt-radius-xl); }
+.salt-glass-card--radius-round { border-radius: 50%; }
+.salt-glass-card--pad-none { padding: 0; }
+.salt-glass-card--pad-sm { padding: var(--salt-space-4); }
+.salt-glass-card--pad-md { padding: var(--salt-space-6); }
+.salt-glass-card--pad-lg { padding: var(--salt-space-7) 52px; }
+@media (max-width: 720px) {
+  .salt-glass-card--pad-lg { padding: var(--salt-space-6) var(--salt-space-5); }
+}
+
+/* ---- Brand title ---- */
+
+.salt-title {
+  font-family: var(--salt-font-display);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  margin: 0;
+  background: var(--salt-gradient-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-wrap: balance;
+}
+.salt-title--sm { font-size: var(--salt-text-2xl); }
+.salt-title--md { font-size: var(--salt-text-3xl); }
+.salt-title--lg { font-size: var(--salt-text-4xl); }
+.salt-title--xl { font-size: var(--salt-text-5xl); }
+
+/* ---- Wordmark ---- */
+
+.salt-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--salt-space-2);
+  text-align: center;
+}
+.salt-wordmark--left { align-items: flex-start; text-align: left; }
+.salt-wordmark__subtitle {
+  font-family: var(--salt-font-mono);
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--salt-brass);
+  margin: 0;
+}
+.salt-wordmark--sm .salt-wordmark__subtitle { font-size: var(--salt-text-xs); }
+.salt-wordmark--md .salt-wordmark__subtitle { font-size: 0.75rem; }
+.salt-wordmark--lg .salt-wordmark__subtitle { font-size: 0.875rem; letter-spacing: 0.28em; }
+
+/* ---- Eyebrow ---- */
+
+.salt-eyebrow {
+  font-family: var(--salt-font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;   /* 500 until 20 Oct 2026: a section's name reads as a heading */
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.salt-eyebrow--copper { color: var(--salt-copper); }
+.salt-eyebrow--brass { color: var(--salt-brass); }
+.salt-eyebrow--mist { color: var(--salt-mist); }
+
+/* ---- Metric row ---- */
+
+.salt-metrics {
+  display: flex;
+  gap: var(--salt-space-7);
+  flex-wrap: wrap;
+  font-family: var(--salt-font-mono);
+  /* 1.29.1: a token, never a literal; the typed grey was mist-light less 6 a channel, and stayed Night's grey on Tide */
+  color: var(--salt-mist-light);
+  font-variant-numeric: tabular-nums;
+}
+.salt-metrics--sm { font-size: var(--salt-text-sm); gap: var(--salt-space-6); }
+.salt-metrics__label {
+  display: block;
+  color: var(--salt-copper);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 var(--salt-space-1);
+}
+.salt-metrics--sm .salt-metrics__label { font-size: var(--salt-text-xs); }
+.salt-metrics__value { color: var(--salt-salt); font-weight: 500; }
+
+/* ---- Volume ladder ---- */
+
+.salt-ladder {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.salt-ladder__bar {
+  background: linear-gradient(to top, var(--salt-copper), var(--salt-brass));
+  border-radius: 4px;
+  opacity: 0.82;
+}
+
+/* ---- Rung table ---- */
+
+.salt-rungs {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.salt-rungs--2col {
+  columns: 2;
+  column-gap: 28px;
+}
+@media (max-width: 480px) {
+  .salt-rungs--2col { columns: 1; }
+}
+.salt-rungs__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--salt-space-4);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--salt-line-faint);
+  break-inside: avoid;
+}
+.salt-rungs__label { color: var(--salt-mist); letter-spacing: 0.08em; text-transform: uppercase; }
+.salt-rungs__value { color: var(--salt-salt); font-weight: 500; }
+
+/* ---- QR panel. The one white surface in the identity: slate ink on white,
+   never recoloured, never on glass. ---- */
+
+.salt-qr {
+  background: #ffffff;
+  border-radius: var(--salt-radius-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+.salt-qr__code { width: 100%; }
+.salt-qr__code svg,
+.salt-qr__code img {
+  width: 100%;
+  height: auto;
+  display: block;
+  shape-rendering: crispEdges;
+}
+.salt-qr__placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--salt-salt);
+  border: 2px dashed rgba(122, 134, 144, 0.45);
+  border-radius: var(--salt-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--salt-font-mono);
+  font-size: 0.75rem;
+  color: var(--salt-mist);
+}
+.salt-qr__meta { text-align: center; }
+.salt-qr__title {
+  font-family: var(--salt-font-display);
+  font-weight: 600;
+  font-size: var(--salt-text-xl);
+  color: var(--salt-slate);
+  margin: 0;
+}
+.salt-qr__caption {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+}
+
+/* ---- Pill button ---- */
+
+.salt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--salt-tap);
+  text-decoration: none;
+  text-align: center;
+  background: var(--salt-gradient);
+  color: var(--salt-ink-on-accent);
+  border: none;
+  border-radius: var(--salt-radius-pill);
+  font-family: var(--salt-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(var(--salt-copper-rgb, 184, 115, 51), 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.salt-pill--md { padding: 16px 40px; font-size: 0.875rem; }
+.salt-pill--sm { padding: 10px 20px; font-size: 0.71875rem; }
+/* 1.17.0 (canvas Salt Admin Orders, 25 Oct 2026): THE DANGER PILL, a refusal chosen and filled, as a ticked Reject beside a ticked Approve: the ember
+   under the ink on accent, so the two decided states carry one weight; the danger ghost stays the refusal at rest (npm run contrast measures the ink) */
+.salt-pill--danger { background: var(--salt-ember); box-shadow: 0 8px 24px color-mix(in srgb, var(--salt-ember) 30%, transparent); }
+.salt-pill--danger:hover { box-shadow: 0 12px 32px color-mix(in srgb, var(--salt-ember) 40%, transparent); }
+.salt-pill:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(var(--salt-copper-rgb, 184, 115, 51), 0.4); }
+.salt-pill:active { transform: translateY(0); box-shadow: 0 8px 24px rgba(var(--salt-copper-rgb, 184, 115, 51), 0.3); }
+.salt-pill:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 3px; }
+.salt-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .salt-pill { transition: none; }
+  .salt-pill:hover { transform: none; }
+}
+
+/* ---- Sheet: a task laid over the page (an order, a payment). Opaque slate, rounded at the top, with a
+   grabber; the body scrolls and the foot stays in reach of the thumb, holding the one filled action.
+   From 1080px it is a drawer on the right, full height. The scrim behind it is the page behind a
+   drawer. Moving focus in and closing on Escape are the component's; this is the look (24 Sep 2026). ---- */
+
+.salt-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--salt-scrim);
+  animation: salt-sheet-fade 0.2s ease-out;
+}
+.salt-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 71;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - var(--salt-space-6) - env(safe-area-inset-top));
+  background: var(--salt-slate);
+  color: var(--salt-salt);
+  border-top: 1px solid var(--salt-line);
+  border-radius: var(--salt-sheet-radius) var(--salt-sheet-radius) 0 0;
+  box-shadow: var(--salt-shadow), inset 0 1px 0 var(--salt-highlight);
+  font-family: var(--salt-font-display);
+  animation: salt-sheet-rise 0.24s ease-out;
+}
+.salt-sheet:focus { outline: none; } /* the dialog takes focus as it opens; its controls carry the ring */
+.salt-sheet__grab {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 4px;
+  margin: var(--salt-space-2) auto 0;
+  border-radius: 2px;
+  background: var(--salt-line-strong);
+}
+.salt-sheet__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--salt-space-3);
+  padding: var(--salt-space-2) var(--salt-space-4) var(--salt-space-3);
+}
+.salt-sheet__title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-xl);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--salt-salt);
+}
+.salt-sheet__close { flex: 0 0 auto; }
+.salt-sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--salt-space-1) var(--salt-space-4) var(--salt-space-4);
+  font-size: var(--salt-text-md);
+  line-height: 1.55;
+  color: var(--salt-prose);
+}
+.salt-sheet__foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--salt-space-3);
+  padding: var(--salt-space-3) var(--salt-space-4) calc(var(--salt-space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--salt-line-faint);
+}
+@media (min-width: 1080px) {
+  .salt-sheet {
+    top: 0;
+    left: auto;
+    width: min(460px, 100%);
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--salt-line);
+    border-radius: var(--salt-sheet-radius) 0 0 var(--salt-sheet-radius);
+    animation-name: salt-sheet-slide;
+  }
+  .salt-sheet__grab { display: none; }
+  .salt-sheet__head { padding-top: var(--salt-space-5); }
+}
+@keyframes salt-sheet-fade { from { opacity: 0; } }
+@keyframes salt-sheet-rise { from { transform: translateY(100%); } }
+@keyframes salt-sheet-slide { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .salt-sheet, .salt-sheet-scrim { animation: none; }
+}
+
+/* ---- App bar: the phone's places under the thumb. Opaque slate with one brass hairline, an icon and a
+   word for each place; the open one is read from aria-current and marked by a brass tick on the hairline;
+   a count is a copper numeral, never a filled badge. The bar is --salt-bar-h tall above the safe area,
+   which is what the page keeps clear at its foot. From 1080px the bar gives way to the Desk rail, which
+   the component draws from the same places, so the rail's recipe is used and not restated. Each place is
+   its own container, and its word and count are sized no larger than a fifth of it: a mono word of seven
+   letters then always fits its column, so five places never overprint each other however large the text
+   (measured 24 Sep 2026: Account and Rewards overlapped by 13px at 320 and 150%). The count is pulled
+   back inside its place when the place is too narrow for it beside the icon. ---- */
+
+.salt-appbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0 var(--salt-space-2) env(safe-area-inset-bottom);
+  background: var(--salt-slate);
+  border-top: 1px solid var(--salt-line);
+}
+.salt-appbar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salt-space-1);
+  min-width: var(--salt-tap);
+  min-height: calc(var(--salt-bar-h) - 1px);
+  padding: var(--salt-space-1) 2px;
+  background: none;
+  border: 0;
+  border-radius: var(--salt-radius-sm);
+  color: var(--salt-mist-light);
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  container-type: inline-size;
+}
+.salt-appbar__label, .salt-appbar__count { font-size: min(var(--salt-text-xs), 20cqi); }
+.salt-appbar__label { max-width: 100%; overflow-wrap: anywhere; } /* a word longer than seven letters breaks rather than spill */
+.salt-appbar__icon { display: flex; width: 24px; height: 24px; }
+.salt-appbar__icon svg { width: 100%; height: 100%; }
+.salt-appbar__item:hover, .salt-appbar__item[aria-current="page"] { color: var(--salt-salt); }
+.salt-appbar__item[aria-current="page"]::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 30%;
+  right: 30%;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--salt-brass);
+}
+.salt-appbar__count {
+  position: absolute;
+  /* at the icon's upper right whatever the bar's height: the place centres an icon (24px), a 4px gap and one line
+     of its word, and 1em here is that word's size, so this is 4px at the default as it was */
+  top: calc(50% - 21px - 0.6em);
+  left: calc(50% + 12px);
+  translate: min(0px, calc(50cqi - 12px - 100%)) 0; /* back inside the place's right edge, never further left than it must */
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--salt-copper);
+}
+.salt-appbar__item:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: -2px; }
+/* the place as the rail draws it: the same icon, beside the word */
+.salt-appbar__place { display: inline-flex; align-items: center; gap: 10px; }
+.salt-appbar__place .salt-appbar__icon { width: 20px; height: 20px; flex: 0 0 auto; }
+@media (min-width: 1080px) {
+  .salt-appbar { display: none; }
+}
+@media (max-width: 1079.98px) {
+  .salt-rail.salt-appbar__rail { display: none; } /* two classes, so the rail's own display, later in the file, cannot outrank it */
+}
+
+/* ---- Inbox row: one waiting thing in a list beside its card (the desk's Waiting on you, Salt Account's
+   Needs you). Who it concerns and its kind as a chip, what it is in one sentence, how long it has waited,
+   and the one action it leads to in brass. The whole row is one tap that opens its card; the row whose
+   card is open is read from aria-current and takes the brass rule down its left edge. The sentence keeps
+   10rem at least: where the row cannot give it that beside the age and the action (a narrow column, a
+   larger text size), those two go under it at the right, rather than the sentence falling to a letter a
+   line (measured 24 Sep 2026: 20px wide at 320 and 200%). ---- */
+
+.salt-inbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--salt-space-1) var(--salt-space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  text-align: left;
+  background: var(--salt-glass-faint);
+  border: 1px solid var(--salt-line);
+  border-radius: var(--salt-radius-md);
+  color: var(--salt-salt);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s;
+}
+.salt-inbox-row:hover { background: var(--salt-glass-hover); border-color: var(--salt-line-strong); }
+.salt-inbox-row[aria-current="true"] {
+  background: var(--salt-glass);
+  border-color: var(--salt-line-strong);
+  box-shadow: inset 2px 0 0 var(--salt-brass);
+}
+.salt-inbox-row:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-inbox-row__main { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.salt-inbox-row__side { flex: 0 0 auto; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.salt-inbox-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--salt-space-2);
+  min-width: 0;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-md);
+  font-weight: 500;
+  color: var(--salt-salt);
+}
+.salt-inbox-row__what {
+  min-width: 0;
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-sm);
+  line-height: 1.45;
+  color: var(--salt-prose);
+  overflow-wrap: anywhere;
+}
+.salt-inbox-row__age {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--salt-prose);
+  white-space: nowrap;
+}
+.salt-inbox-row__action {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-brass);
+  white-space: nowrap;
+}
+.salt-inbox-row__action svg { width: 16px; height: 16px; flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) {
+  .salt-inbox-row { transition: none; }
+}
+
+/* ---- Voice line ---- */
+
+.salt-voice {
+  display: inline-block;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--salt-brass);
+  border: 1px solid var(--salt-line-faint);
+  border-radius: var(--salt-radius-sm);
+  padding: var(--salt-space-3) 18px;
+  max-width: 100%;
+}
+
+/* ---- Swatch ---- */
+
+.salt-swatch {
+  border: 1px solid var(--salt-line-faint);
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(5, 8, 10, 0.5);
+}
+.salt-swatch__chip { height: 84px; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-swatch__meta { padding: var(--salt-space-3) 14px 14px; }
+.salt-swatch__name {
+  font-family: var(--salt-font-mono);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-salt);
+  display: block;
+}
+.salt-swatch__hex {
+  font-family: var(--salt-font-mono);
+  font-size: 0.75rem;
+  color: var(--salt-mist);
+}
+.salt-swatch__role {
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-sm);
+  color: var(--salt-prose);
+  display: block;
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+/* ---- Section header ---- */
+
+.salt-section-head { display: flex; flex-direction: column; gap: var(--salt-space-3); }
+.salt-section-head__lede { margin: 0; color: var(--salt-prose); max-width: 62ch; font-size: var(--salt-text-lg); }
+
+/* ---- Ledger list ---- */
+
+.salt-ledger {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.salt-ledger__row { padding: 10px 0; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-ledger__line { display: flex; justify-content: space-between; gap: var(--salt-space-4); }
+.salt-ledger__label { color: var(--salt-mist); letter-spacing: 0.08em; text-transform: uppercase; }
+.salt-ledger__value { color: var(--salt-salt); font-weight: 500; }
+.salt-ledger__flag {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  opacity: 0.8;
+}
+
+/* ---- Status chip: a mono word in its colour with a hairline, never a fill. The tone is ONE
+   variable, --salt-status-tone, which the modifiers set and a consumer's own state class may set
+   too (the desk binds .tag.paid to it), and the hairline is the word's own colour. Sized to the
+   desk's ledger row (22 Sep 2026): 11px, .12em, 2px 9px. ---- */
+
+.salt-status {
+  --salt-status-tone: var(--salt-brass);
+  display: inline-block;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-status-tone);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--salt-radius-pill);
+  padding: 2px 9px;
+}
+.salt-status--brass { --salt-status-tone: var(--salt-brass); }
+.salt-status--copper { --salt-status-tone: var(--salt-copper); }
+.salt-status--mist { --salt-status-tone: var(--salt-mist); }
+.salt-status--salt { --salt-status-tone: var(--salt-salt); }
+
+/* ---- Rule ---- */
+
+.salt-rule { border: none; border-top: 1px solid var(--salt-line); margin: 0; }
+.salt-rule--labelled { display: flex; align-items: center; gap: var(--salt-space-4); border-top: none; }
+.salt-rule__line { flex: 1; border-top: 1px solid var(--salt-line); }
+.salt-rule__label {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+}
+
+/* ---- Fields ---- */
+
+.salt-field { display: flex; flex-direction: column; gap: var(--salt-space-2); }
+/* stated twice, so a page's own ".x label" rule cannot outrank it */
+.salt-field__label,
+label.salt-field__label {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 600;       /* 500 and 0.14em until 20 Oct 2026 */
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--salt-copper);
+}
+.salt-field__input {
+  /* a well, not glass (principle 4), never under 16px so a phone never zooms on focus, and 44px
+     tall (principle 7); the recipe said 15px on glass until 22 Sep 2026 */
+  background: var(--salt-well);
+  border: 1px solid var(--salt-edge-field);
+  border-radius: var(--salt-radius-sm);
+  padding: 12px 16px;
+  min-height: var(--salt-tap);
+  color: var(--salt-salt);
+  font-family: var(--salt-font-display);
+  font-size: max(16px, 1rem);
+  line-height: 1.4;
+  color-scheme: dark;
+  width: 100%;
+}
+/* a placeholder in mist at full strength, 5.3:1 in the well (24 Sep 2026): at 0.7 it was 3.1:1, and on the
+   thread's composer it is the only line saying what the field is for */
+.salt-field__input::placeholder { color: var(--salt-mist); opacity: 1; }
+/* FOCUS IS ITS OWN CHANGE OF 3:1 (24 Sep 2026): a 2px brass ring clear of the edge, as every other control in the
+   system has. Brass on the resting edge is 1.70:1 and the old 0.18 ring 1.29:1, so once the edge became
+   visible a focused field read as a resting one; the edge still lifts to brass beside the ring. */
+.salt-field__input:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; border-color: var(--salt-brass); }
+.salt-field__input--mono { font-family: var(--salt-font-mono); font-variant-numeric: tabular-nums; }
+/* a refused value DOUBLES the edge as well as recolouring it (24 Sep 2026): copper on the resting edge is 1.10:1,
+   so a hue alone told it from a valid field */
+.salt-field__input--error { border-color: var(--salt-copper); box-shadow: inset 0 0 0 1px var(--salt-copper); }
+.salt-field__input.salt-field__select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--salt-font-mono);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23C5A059' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+}
+.salt-field__select option { background: var(--salt-slate); color: var(--salt-salt); }
+.salt-field__hint { font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); color: var(--salt-prose); }
+.salt-field__error { font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); color: var(--salt-copper); }
+
+/* ---- Option ---- */
+/* A choice that carries its figure: a size and its price, a way to pay (24 Sep 2026, the Counter's
+   redesign). It is a real radio, so the group is one tab stop, the arrows move the choice and a form
+   posts it with no script. The radio lies over its whole tile unseen, so the tile is the hit area
+   and never under 44px either way, and the face is the sibling after it, so the chosen state needs
+   no :has(). Glass faint on the field's own edge, 3:1; chosen, it is pressed with a brass edge twice
+   the hairline, and never filled: the one filled control on a screen is the pill that acts on the
+   choice. The legend is the customer's sentence case, not the desk's eyebrow. A tile a row by
+   default, two for sizes; a modifier, because the Counter's policy refuses a style attribute. */
+
+.salt-options { margin: 0; padding: 0; border: 0; min-width: 0; }
+.salt-options__legend {
+  padding: 0;
+  margin: 0 0 var(--salt-space-2);
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-md);
+  font-weight: 500;
+  color: var(--salt-prose);
+}
+/* a legend set as a field's label (12 Oct 2026): a form whose other fields are labelled in the eyebrow's mono caps (the field
+   label above, Salt Account's forms) puts its group of tiles under the same word, so a legend and a label read alike. Stated
+   after the legend, so it wins on weight of order alone. */
+.salt-options__legend--label {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--salt-copper);
+}
+.salt-options__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--salt-space-2); }
+.salt-options__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.salt-option { position: relative; display: flex; min-width: 0; }
+.salt-option__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.salt-option__face {
+  display: flex;
+  align-items: center;
+  gap: var(--salt-space-3);
+  width: 100%;
+  min-height: var(--salt-tap);
+  padding: var(--salt-space-3) var(--salt-space-4);
+  background: var(--salt-glass-faint);
+  border: 1px solid var(--salt-edge-field);
+  border-radius: var(--salt-radius-sm);
+  color: var(--salt-salt);
+  transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+}
+.salt-option__lead { flex: 0 0 auto; display: inline-flex; color: var(--salt-brass); }
+.salt-option__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.salt-option__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--salt-space-1) var(--salt-space-2);
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-md);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.salt-option__figure { font-family: var(--salt-font-mono); font-size: var(--salt-text-md); font-variant-numeric: tabular-nums; line-height: 1.35; }
+.salt-option__detail { font-family: var(--salt-font-display); font-size: var(--salt-text-sm); line-height: 1.45; color: var(--salt-prose); }
+.salt-option__input:checked + .salt-option__face {
+  background: var(--salt-glass);
+  border-color: var(--salt-brass);
+  box-shadow: inset 0 0 0 1px var(--salt-brass);
+}
+.salt-option__input:focus-visible + .salt-option__face { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+/* not on offer: a dashed edge and the label stepped down to prose, never faded, so the line saying why
+   stays readable (a faded disabled control read 1.5:1 on the Counter, measured 23 Sep 2026) */
+.salt-option__input:disabled { cursor: not-allowed; }
+.salt-option__input:disabled + .salt-option__face { background: transparent; border-style: dashed; }
+.salt-option__input:disabled + .salt-option__face .salt-option__label,
+.salt-option__input:disabled + .salt-option__face .salt-option__figure { color: var(--salt-prose); font-weight: 400; }
+@media (hover: hover) {
+  .salt-option__input:not(:checked):not(:disabled):hover + .salt-option__face { background: var(--salt-glass-hover); }
+}
+/* a face that is itself the tap (25 Sep 2026, the Counter's Order again): a button wearing the face, with no radio, for a
+   tile that opens what it names rather than choosing it. It lies in the same grid, takes the radio's focus ring and its
+   hover, and is never pressed: nothing is chosen until the task it opens is done. */
+.salt-option__face--tap { font: inherit; text-align: left; cursor: pointer; }
+.salt-option__face--tap:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+@media (hover: hover) {
+  .salt-option__face--tap:hover { background: var(--salt-glass-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .salt-option__face { transition: none; }
+}
+
+/* ---- Code field ---- */
+/* An eight-symbol one-time code (24 Sep 2026, the Counter's redesign): a modifier on the field, so it
+   keeps the well, the 44px floor and the brass focus of the Fields recipe, which it needs beside it.
+   Large mono, grouped four and four by a real space the component writes, and centred: the tracking
+   after the last symbol is given back by the indent, or the code sits left of the centre. The size is
+   a multiple of a rem token, so a larger text size reaches it, and it is 30px at the default,
+   far above the 16px under which a phone zooms. It is also held to the field's width: the wrapper,
+   .salt-code, is a container, and eight symbols, their space, tracking and indent are 7.4em, so the size
+   never passes the width inside the padding over 7.5 and the last symbol is never cut (measured
+   24 Sep 2026: at 320 and 125% it was). The label, the hint and the refusal are the
+   customer's sentence case in the display face, never the desk's caps, and a refusal is alarm. */
+
+.salt-code { container-type: inline-size; }
+.salt-field__input--code {
+  min-height: 4rem;
+  border-color: var(--salt-edge-field);
+  font-family: var(--salt-font-mono);
+  font-size: max(16px, min(calc(var(--salt-text-xl) * 1.25), calc((100cqi - 2 * 16px - 2px) / 7.5)));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-align: center;
+}
+.salt-field__input--code[aria-invalid="true"] { border-color: var(--salt-alarm); box-shadow: inset 0 0 0 1px var(--salt-alarm); }
+.salt-code__label { font-family: var(--salt-font-display); font-size: var(--salt-text-md); font-weight: 500; color: var(--salt-prose); }
+.salt-code__hint,
+.salt-code__error { font-family: var(--salt-font-display); font-size: var(--salt-text-sm); line-height: 1.45; color: var(--salt-prose); }
+.salt-code__error { color: var(--salt-alarm); }
+
+/* ---- Statement lines ---- */
+/* A statement row that stacks on a phone (24 Sep 2026, the Counter's redesign; the statement's table
+   was 340px at least and put the whole page sideways at 360). Stacked, the date and the state share a
+   line and the mark with its quantity and the amount share the next, in two equal halves, so a long
+   state wraps inside its half and a long note never widens the other side. From 37.5rem of the LIST'S
+   OWN width (a container query, so a narrow column on a desk still stacks, and a larger text size
+   stacks sooner) the same cells take one row of a table under heads that were until then read aloud
+   and not drawn. Mono with tabular figures; the state wraps and is never cut, clipped or ellipsed. A
+   cancelled line is struck through in prose rather than faded, which read 2:1 on the Counter. The
+   mark is brass and sized in em, so it follows the text. Its role is a table at every width. */
+
+.salt-lines { container: salt-lines / inline-size; font-family: var(--salt-font-mono); font-variant-numeric: tabular-nums; }
+.salt-lines__head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.salt-lines__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "date state" "what amount";
+  gap: var(--salt-space-1) var(--salt-space-4);
+  align-items: baseline;
+  padding: var(--salt-space-3) 0;
+  border-bottom: 1px solid var(--salt-line-faint);
+}
+.salt-lines__date { grid-area: date; font-size: var(--salt-text-sm); color: var(--salt-prose); }
+.salt-lines__what { grid-area: what; font-size: var(--salt-text-md); color: var(--salt-salt); }
+.salt-lines__amount { grid-area: amount; font-size: var(--salt-text-md); font-weight: 500; color: var(--salt-salt); text-align: right; }
+.salt-lines__state {
+  grid-area: state;
+  font-size: var(--salt-text-sm);
+  font-weight: 500;
+  color: var(--salt-prose);
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.salt-lines__state--verdigris { color: var(--salt-verdigris); }
+.salt-lines__state--ember { color: var(--salt-ember); }
+.salt-lines__state--steel { color: var(--salt-steel); }
+.salt-lines__state--alarm { color: var(--salt-alarm); }
+.salt-lines__mark { display: inline-flex; vertical-align: -0.2em; margin-right: var(--salt-space-2); color: var(--salt-brass); }
+.salt-lines__mark svg { width: 1.2em; height: 1.2em; }
+.salt-lines__sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-sm);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--salt-prose);
+}
+/* A second line that is a date or a figure (a delivery charge, a sum paid) takes the figures' face, so a cell never mixes two
+   faces for one kind of thing. */
+.salt-lines__sub--figure { font-family: var(--salt-font-mono); font-variant-numeric: tabular-nums; }
+.salt-lines__row--cancelled .salt-lines__what,
+.salt-lines__row--cancelled .salt-lines__amount {
+  color: var(--salt-prose);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+/* Lines as a list (1.21.0, 28 Oct 2026, his word on the Counter's statement: "like settings on an iPhone"): the same cells on glass in the
+   settings list's frame, 56px rows with a hairline between, the date in the display face at the list's reading size like a row's name.
+   The stacked and table layouts, the container query and the cancelled strike are the recipe's own. */
+.salt-lines--list {
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: var(--salt-radius-lg);
+  background: var(--salt-glass);
+  border: 1px solid var(--salt-line-faint);
+}
+.salt-lines--list .salt-lines__row { min-height: 56px; padding: 10px 0; border-bottom: 0; border-top: 1px solid var(--salt-line-faint); }
+.salt-lines--list .salt-lines__row:first-child,
+.salt-lines--list .salt-lines__head + .salt-lines__row { border-top: 0; }
+.salt-lines--list .salt-lines__date { font-family: var(--salt-font-display); font-size: var(--salt-text-lg); color: var(--salt-salt); }
+@container salt-lines (min-width: 37.5rem) {
+  .salt-lines__head,
+  .salt-lines__row {
+    grid-template-columns: 7.5rem minmax(0, 1fr) 8rem minmax(0, 1fr);
+    grid-template-areas: "date what amount state";
+    column-gap: var(--salt-space-4);
+  }
+  .salt-lines__head {
+    position: static;
+    display: grid;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: 0 0 var(--salt-space-2);
+    border-bottom: 1px solid var(--salt-line);
+  }
+  .salt-lines__head > * {
+    font-family: var(--salt-font-display);
+    font-size: var(--salt-text-sm);
+    font-weight: 500;
+    color: var(--salt-prose);
+  }
+}
+
+/* ---- Ledger list, plain ---- */
+/* The customer's reading of the ledger list (24 Sep 2026, the Counter's redesign), a modifier that needs
+   the Ledger list recipe beside it. Letter-spaced capitals at 11 to 13px are the desk's and are hard on
+   older eyes, so the label is a sentence-case word in the display face at the reading size, in prose,
+   and the flag under a row is a quiet sentence rather than a caps line faded to .8. The value stays mono,
+   a step up to the reading size, set right, and lays out a mark or a Copy ghost beside its figure. */
+
+.salt-ledger--plain { font-size: var(--salt-text-md); }
+.salt-ledger--plain .salt-ledger__row { padding: var(--salt-space-3) 0; }
+/* centred, not on the baseline: a value that opens with a drawn mark takes its baseline from the mark's
+   foot, which set the label low (measured 24 Sep 2026), and a Copy ghost is 44px tall */
+.salt-ledger--plain .salt-ledger__line { align-items: center; }
+.salt-ledger--plain .salt-ledger__label {
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-md);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--salt-prose);
+}
+.salt-ledger--plain .salt-ledger__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--salt-space-2);
+  font-size: var(--salt-text-md);
+  text-align: right;
+}
+.salt-ledger--plain .salt-ledger__flag {
+  margin-top: var(--salt-space-1);
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-sm);
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--salt-prose);
+  opacity: 1;
+}
+
+/* ---- The material of a native control inside a scope (22 Sep 2026). A page that draws its own
+   forms, with its own geometry and its figures in mono (the desk), puts .salt-fields on its body,
+   and every input, select and textarea takes the well, the hairline, the ink, the focus ring and
+   the option colours, and nothing else: size, face and padding stay the page's. ---- */
+/* 23 Nov 2026: a field drawn with Ambient's part (.amb-input, its select's field too) is Ambient's alone, while a Salt surface moves to Ambient a place at a time */
+.salt-fields :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.amb-input) {
+  background-color: var(--salt-well);
+  border: 1px solid var(--salt-edge-field);
+  border-radius: var(--salt-radius-sm);
+  color: var(--salt-salt);
+  font-weight: 400;
+}
+.salt-fields :is(input, select, textarea):not(.amb-input):focus { border-color: var(--salt-brass); outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-fields input:not(.amb-input)::placeholder { color: var(--salt-mist); opacity: 1; }
+.salt-fields select:not(.amb-input):hover { background-color: var(--salt-well-hover); }
+.salt-fields option, .salt-fields optgroup { background-color: var(--salt-slate); color: var(--salt-salt); }
+.salt-fields option:checked { background-color: var(--salt-slate-light); }
+
+/* ---- Table (synced to the desk 22 Sep 2026): figures right and tabular, the label column left; the
+   head and the label column are sticky in the page's own layer. 1.34.0, his word of 16 Nov 2026 ("the brown shade really does not
+   belong there"): no cell is painted, so the card's one glass shows through the head, the label column and the total row alike;
+   a page whose table scrolls sideways backs the label column only while something has scrolled under it (salt-table--scrolled). ---- */
+
+.salt-table-wrap { overflow-x: auto; }
+.salt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.salt-table th, .salt-table td { padding: 8px 10px; text-align: right; white-space: nowrap; }
+.salt-table thead th {
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  border-bottom: 1px solid var(--salt-line);
+}
+.salt-table .salt-table__label { text-align: left; color: var(--salt-mist-light); font-weight: 500; white-space: normal; overflow-wrap: break-word; }
+.salt-table tbody td { color: var(--salt-salt); font-weight: 400; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-table tr.tot td { font-weight: 500; border-top: 1px solid var(--salt-line); }
+.salt-table tbody tr:hover td { background: var(--salt-glass); }
+/* the label column over figures scrolled under it: the ground itself, never a warm panel */
+.salt-table--scrolled .salt-table__label, .salt-table--scrolled tbody tr:hover .salt-table__label { background: var(--salt-obsidian); }
+/* a phone: the gutters close up, as the desk draws them (7px 8px) */
+@media (max-width: 560px) { .salt-table th, .salt-table td { padding: 7px 8px; } }
+/* 1.13.0 (his word of 22 Oct 2026, "table design has always been an issue, across everywhere"): THE PLAIN TABLE, for every table that does
+   not scroll under a sticky head. The head and the label column take no opaque panel, so the card's one glass shows through every cell;
+   the columns are fixed (the page's colgroup sets their shares), rows are 52px and centred, headers stand over their own column, hairlines
+   between rows, and no cell wraps: a long value ends in an ellipsis. __left sets a column of words to the left. */
+.salt-table--plain { table-layout: fixed; width: 100%; min-width: 0; }
+.salt-table--plain thead th, .salt-table--plain .salt-table__label { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.salt-table--plain th, .salt-table--plain td { height: 52px; padding: 0 10px; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.salt-table--plain thead th { height: 40px; border-bottom: 1px solid var(--salt-line); }
+.salt-table--plain tbody th { color: var(--salt-salt); font-weight: 400; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-table--plain tbody tr:last-child th, .salt-table--plain tbody tr:last-child td { border-bottom: 0; }
+.salt-table--plain tbody tr:hover td, .salt-table--plain tbody tr:hover th { background: var(--salt-glass); }
+.salt-table--plain .salt-table__left { text-align: left; }
+/* 1.22.0 (his words of 31 Oct and 2 Nov 2026, "beautiful and thoughtfully designed and consistent"): THE TABLE ON SHOP'S GRID, for a
+   list a phone draws as settings rows. Body rows are 56px like a settings row, the outer cells sit on the 16px text line, a row that
+   opens takes the pointer and a brass ring when its link has focus, and a group's head stands in its own row, drawn as a settings head.
+   A cell's control (a ghost) sits at the cell's right edge; a cell of tags lays them in one line. */
+.salt-table--rows tbody th, .salt-table--rows tbody td { height: 56px; }
+.salt-table--rows tr > :first-child { padding-left: 16px; }
+.salt-table--rows tr > :last-child { padding-right: 16px; }
+.salt-table--rows tbody th a, .salt-table--rows tbody td a { color: inherit; text-decoration: none; }
+.salt-table--rows tbody tr:focus-within > * { background: var(--salt-glass); }
+.salt-table--rows tbody a:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; border-radius: 4px; }
+.salt-table--rows tr.salt-table__group > th { height: 40px; padding-top: 16px; padding-bottom: 6px; vertical-align: bottom; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-table--rows tbody tr.salt-table__group:hover > th { background: transparent; }
+.salt-table--rows tr.salt-table__group:first-child > th { padding-top: 6px; }
+.salt-table--rows tr.salt-table__group .salt-settings__head { display: block; margin: 0; }
+.salt-table--rows .salt-table__tags { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.salt-table--rows .salt-table__act { display: flex; justify-content: flex-end; align-items: center; }
+
+/* ---- Logo ---- */
+
+.salt-logo { display: inline-flex; align-items: center; justify-content: center; }
+.salt-logo--stacked { flex-direction: column; gap: var(--salt-space-4); }
+.salt-logo--horizontal { flex-direction: row; gap: var(--salt-space-4); }
+/* Single-element lockups and the size steps carry their styling on their
+   children; the classes exist as stable hooks for consumers. */
+.salt-logo--crystal, .salt-logo--wordmark { flex-direction: row; }
+.salt-logo--sm, .salt-logo--md, .salt-logo--lg { line-height: 1; }
+
+/* Reversed lockups. The identity's ground is obsidian, so these exist only
+   for white grounds and one-colour print, and they change nothing else. */
+.salt-logo--light .salt-title,
+.salt-logo--ink .salt-title {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: initial;
+  color: var(--salt-slate);
+}
+.salt-logo--light .salt-wordmark__subtitle { color: var(--salt-copper); }
+.salt-logo--ink .salt-wordmark__subtitle { color: var(--salt-slate); }
+
+/* ---- Nav bar ---- */
+
+.salt-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--salt-space-6);
+  padding: var(--salt-space-4) 0;
+  border-bottom: 1px solid var(--salt-line-faint);
+}
+.salt-nav__links { display: flex; gap: var(--salt-space-5); flex: 1; flex-wrap: wrap; }
+.salt-nav__link {
+  font-family: var(--salt-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  text-decoration: none;
+}
+.salt-nav__link:hover { color: var(--salt-brass); }
+.salt-nav__link--active { color: var(--salt-salt); }
+.salt-nav__link--active:hover { color: var(--salt-salt); }
+.salt-nav__action { flex-shrink: 0; }
+
+/* ---- Site footer ---- */
+
+.salt-footer { display: flex; flex-direction: column; gap: var(--salt-space-6); }
+.salt-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--salt-space-6);
+}
+.salt-footer__column { display: flex; flex-direction: column; gap: var(--salt-space-2); }
+.salt-footer__title {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--salt-copper);
+  margin-bottom: var(--salt-space-1);
+}
+.salt-footer__link {
+  font-family: var(--salt-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  text-decoration: none;
+}
+.salt-footer__link:hover { color: var(--salt-brass); }
+.salt-footer__line {
+  font-family: var(--salt-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  text-align: center;
+  margin: 0;
+}
+
+/* ---- Tab strip ---- */
+
+.salt-tabs { display: flex; gap: var(--salt-space-2); flex-wrap: wrap; }
+.salt-tabs__pill {
+  font-family: var(--salt-font-mono);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  background: transparent;
+  border: 1px solid var(--salt-edge-field); /* a ghost's edge, 3:1, since 24 Sep 2026: the faint line was 1.1:1 */
+  border-radius: var(--salt-radius-pill);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.salt-tabs__pill:hover { color: var(--salt-brass); border-color: var(--salt-brass); }
+/* The active pill is also read from ARIA, so a strip carrying role="tab" needs no second class and
+   a consumer's older rule on its own state class cannot outrank it. */
+.salt-tabs__pill--active, .salt-tabs__pill[aria-selected="true"] { color: var(--salt-salt); background: var(--salt-glass); border-color: var(--salt-brass); }
+.salt-tabs__pill--active:hover, .salt-tabs__pill[aria-selected="true"]:hover { color: var(--salt-salt); }
+.salt-tabs__pill:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-tabs__count { color: var(--salt-copper); margin-left: 8px; }
+/* Arrows (18 Oct 2026): a strip of stages in the order a thing moves, each tab an arrowhead pointing at the
+   next and the first flat at its tail. The edge and fill are two clipped layers behind the label, so the
+   button stays a rectangle: its tap target, its hit test and its focus ring are the pill's own. */
+.salt-tabs--arrows { gap: 2px; }
+.salt-tabs--arrows .salt-tabs__pill { position: relative; isolation: isolate; border: 0; border-radius: 0; padding-inline: 24px 22px; }
+.salt-tabs--arrows .salt-tabs__pill, .salt-tabs--arrows .salt-tabs__pill[aria-selected="true"], .salt-tabs--arrows .salt-tabs__pill--active { background: transparent; }
+.salt-tabs--arrows .salt-tabs__pill::before, .salt-tabs--arrows .salt-tabs__pill::after {
+  content: ""; position: absolute; z-index: -1;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%);
+}
+.salt-tabs--arrows .salt-tabs__pill::before { inset: 0; background: var(--salt-edge-field); }
+.salt-tabs--arrows .salt-tabs__pill::after { inset: 1px; background: var(--salt-obsidian); }
+.salt-tabs--arrows .salt-tabs__pill:first-child { padding-inline-start: 16px; }
+.salt-tabs--arrows .salt-tabs__pill:first-child::before, .salt-tabs--arrows .salt-tabs__pill:first-child::after {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+.salt-tabs--arrows .salt-tabs__pill:hover::before, .salt-tabs--arrows .salt-tabs__pill[aria-selected="true"]::before,
+.salt-tabs--arrows .salt-tabs__pill--active::before { background: var(--salt-brass); }
+.salt-tabs--arrows .salt-tabs__pill[aria-selected="true"]::after, .salt-tabs--arrows .salt-tabs__pill--active::after {
+  background: linear-gradient(var(--salt-glass), var(--salt-glass)), var(--salt-obsidian);
+}
+
+/* ---- Segment (20 Oct 2026, his pick of three): one choice of two to six, a slider in place of a strip of pills. One
+   track holds the options as equal columns (--n), and a brass-edged thumb sits behind the chosen one (--i, from 0),
+   sliding 0.25s, not at all under reduced motion. The chosen option is read from ARIA (aria-selected for a tab,
+   aria-checked for a radio) or its class, as the Tab strip's is; the page sets --i in the same handler. Longer
+   choices (a dozen months) and the stage arrows stay strips. Each option is 44px tall. ---- */
+
+.salt-segment {
+  --n: 2;
+  --i: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  background: var(--salt-panel);
+  border: 1px solid var(--salt-edge-field);
+  border-radius: var(--salt-radius-pill);
+  padding: 2px;
+}
+.salt-segment::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--n));
+  box-sizing: border-box;
+  border: 1px solid var(--salt-brass);
+  border-radius: var(--salt-radius-pill);
+  background: linear-gradient(var(--salt-glass), var(--salt-glass)), var(--salt-panel);
+  transform: translateX(calc(100% * var(--i)));
+  transition: transform 0.25s ease;
+}
+.salt-segment__opt {
+  font-family: var(--salt-font-mono);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  background: transparent;
+  border: 0;
+  border-radius: var(--salt-radius-pill);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;   /* 10px until 1.9.2: "Next 30 days" in three columns at a phone's 358px wants 6 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.salt-segment__opt:hover { color: var(--salt-brass); }
+.salt-segment__opt--active, .salt-segment__opt[aria-selected="true"], .salt-segment__opt[aria-checked="true"],
+.salt-segment__opt--active:hover, .salt-segment__opt[aria-selected="true"]:hover, .salt-segment__opt[aria-checked="true"]:hover { color: var(--salt-salt); }
+.salt-segment__opt:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: -2px; }
+/* an option that cannot be chosen now (Tide while it is off) greys as a ghost does, and takes no hover */
+.salt-segment__opt:disabled, .salt-segment__opt:disabled:hover { color: var(--salt-mist); opacity: 0.45; cursor: not-allowed; }
+.salt-segment__count { color: var(--salt-brass); margin-left: 6px; }   /* copper is 4.47:1 on Night's thumb */
+/* The tight slider (1.16.0, Salt Admin Customers, 25 Oct 2026): four places whose longest word is ten letters fit whole at 390px, the tracking
+   halved and the option's own padding thinned; nothing else about the recipe moves. */
+.salt-segment--tight .salt-segment__opt { letter-spacing: 0.06em; padding: 0 2px; }
+
+/* ---- Stepper (1.24.0, 03 Nov 2026, the one order stream's version 9: the units are chosen on the page): how many, a step at a time.
+   A role="group" named for what it counts, on the panel with the field's 3:1 edge, holds two orbs, minus and plus, 44px, either side of
+   the value: an <output> where the steps are a short list, or a <button> where any size may be typed, its figure on a dashed edge, which a
+   tap turns into salt-stepper__input (16px, so the page never zooms). The walk is the consumer's, never the recipe's; an end greys its orb.
+   A refusal under it is salt-stepper__why, one sentence in ember. ---- */
+.salt-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--salt-edge-field);
+  border-radius: var(--salt-radius-pill);
+  background: var(--salt-panel);
+}
+.salt-stepper .salt-orb { width: 44px; height: 44px; }
+.salt-stepper .salt-orb:disabled, .salt-stepper .salt-orb:disabled:hover { opacity: 0.38; border-color: var(--salt-edge-field); background: transparent; cursor: not-allowed; }
+.salt-stepper__value {
+  min-height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  border-radius: var(--salt-radius-pill);
+  color: var(--salt-salt);
+  font-family: var(--salt-font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+button.salt-stepper__value { cursor: text; }
+button.salt-stepper__value .salt-stepper__q { border-bottom: 1px dashed var(--salt-edge-field); padding-bottom: 1px; }
+button.salt-stepper__value:hover .salt-stepper__q { border-bottom-color: var(--salt-brass); }
+button.salt-stepper__value:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: -2px; }
+.salt-stepper__input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  text-align: center;
+  background: var(--salt-well);
+  border: 1px solid var(--salt-brass);
+  border-radius: var(--salt-radius-pill);
+  color: var(--salt-salt);
+  color-scheme: dark;
+  font-family: var(--salt-font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.salt-stepper__input:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-stepper__why { margin: 6px 0 0; font-family: var(--salt-font-display); font-size: 0.875rem; line-height: 1.4; color: var(--salt-ember); }
+
+/* ---- Switch (1.18.0, 26 Oct 2026, his word on Salt Admin's This device: "like settings on an iPhone"): one thing on or off.
+   A <button role="switch" aria-checked>, 52 by 44 for the tap, drawing a 48 by 28 track and a 22px knob. Off is the well
+   with a mist knob and no colour; on, the track fills verdigris and the knob, salt, slides right, 0.2s, not at all under
+   reduced motion. Disabled greys as a ghost does. A choice of three or more is a select (salt-field__select), never this. ---- */
+.salt-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  min-height: var(--salt-tap);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.salt-switch::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--salt-radius-pill);
+  background: var(--salt-well);
+  border: 1px solid var(--salt-edge-field);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.salt-switch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--salt-mist-light);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.salt-switch[aria-checked="true"]::before { background: var(--salt-verdigris); border-color: var(--salt-verdigris); }
+.salt-switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--salt-salt); }
+.salt-switch:focus-visible { outline: none; }
+.salt-switch:focus-visible::before { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .salt-switch::before, .salt-switch::after { transition: none; }
+}
+
+/* ---- Settings (1.18.0, 26 Oct 2026, the same word): a plain list of settings, one row each, the name at the left and
+   its control at the right (a Switch, a select, a short field and its pill), 56px rows on glass with hairlines between.
+   Few words: the name, and a value only where the control does not say it. ---- */
+.salt-settings {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: var(--salt-radius-lg);
+  background: var(--salt-glass);
+  border: 1px solid var(--salt-line-faint);
+}
+.salt-settings__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  border-top: 1px solid var(--salt-line-faint);
+}
+.salt-settings__row:first-child { border-top: 0; }
+/* a list may hold its rows in a box of their own (display: contents); while that box is empty, the next row is the first */
+.salt-settings > :empty:first-child + .salt-settings__row { border-top: 0; }
+.salt-settings__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-lg);
+  color: var(--salt-salt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.salt-settings__value {
+  flex: none;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  color: var(--salt-mist-bright);
+  white-space: nowrap;
+}
+.salt-settings__row > .salt-field__input { flex: 0 1 200px; min-width: 0; box-sizing: border-box; }
+/* 1.28.0: a control at a row's right keeps its own size, so a long name or second line ends in its ellipsis and never squeezes the
+   control under its tap (a lit ghost was drawn 42px wide beside a long last line, 5 Nov 2026) */
+.salt-settings__row > .salt-ghost, .salt-settings__row > .salt-switch, .salt-settings__row > .salt-orb, .salt-settings__row > .salt-status { flex: none; }
+/* 1.19.0 (26 Oct 2026, the same word, for every part of his settings): a group's heading above the list and its one grey line under it,
+   as a phone's settings have them; a row that does something (opens, copies) with its mark at the right; a row that ends something, in
+   ember; a row of words alone (a notice's line), which may run to a second line; and a cell that is a whole field (a box to write in). */
+.salt-settings__head {
+  margin: 0 16px 6px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-mist-bright);
+}
+.salt-settings__foot {
+  margin: 6px 16px 0;
+  font-size: var(--salt-text-sm);
+  line-height: 1.45;
+  color: var(--salt-mist-bright);
+}
+.salt-settings__foot:empty { display: none; }
+.salt-settings + .salt-settings__foot + .salt-settings__head,
+.salt-settings + .salt-settings__head { margin-top: 24px; }
+.salt-settings__row--action {
+  width: 100%;
+  margin: 0;
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--salt-brass);
+}
+.salt-settings__row--action:first-child { border-top: 0; }
+.salt-settings__row--action .salt-settings__label { color: inherit; }
+.salt-settings__row--action:hover .salt-settings__label, .salt-settings__row--action:focus-visible .salt-settings__label { color: var(--salt-salt); }
+.salt-settings__row--action:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: -2px; }
+.salt-settings__row--danger { color: var(--salt-ember); }
+.salt-settings__row--danger:hover .salt-settings__label, .salt-settings__row--danger:focus-visible .salt-settings__label { color: var(--salt-ember); }
+.salt-settings__row--action:disabled { opacity: 0.45; cursor: not-allowed; }
+.salt-settings__mark { flex: none; display: inline-flex; color: var(--salt-mist-bright); }
+.salt-settings__row--text .salt-settings__label { white-space: normal; overflow-wrap: anywhere; font-size: var(--salt-text-md); line-height: 1.45; }
+.salt-settings__row--muted .salt-settings__label { color: var(--salt-mist-bright); }
+/* 1.22.0: a row's name over a second line (an order: its tag and code, then what it is and how long it has waited), as Mail lays out a
+   message; the whole text is the row's link. The second line is mist, copper when it says why the row waits on him, ember when late. */
+.salt-settings__text { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: inherit; text-decoration: none; }
+.salt-settings__text .salt-settings__label { display: flex; align-items: center; gap: 8px; }
+.salt-settings__text:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; border-radius: 4px; }
+.salt-settings__sub { min-width: 0; font-family: var(--salt-font-display); font-size: var(--salt-text-sm); color: var(--salt-mist-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.salt-settings__sub--why { color: var(--salt-copper); }
+.salt-settings__sub--late { color: var(--salt-ember); }
+.salt-settings__value--lg { font-size: var(--salt-text-md); color: var(--salt-salt); }
+/* 1.23.0 (his Orders canvas, page 2, "The open order, both sides", 31 Oct and 2 Nov 2026): A BILL IS A SETTINGS LIST. What is still owed is the
+   row's figure in ember and bold, said beside its name (never colour alone); the total's name in the heavier weight. An action or danger row may
+   hold its words bare, without a __label, and they are drawn as a row's name. */
+.salt-settings__value--due { color: var(--salt-ember); font-weight: 700; }
+.salt-settings__row--total .salt-settings__label { font-weight: 600; }
+.salt-settings__row--action { font-family: var(--salt-font-display); font-size: var(--salt-text-lg); white-space: nowrap; }
+.salt-settings__cell { padding: 12px 0; border-top: 1px solid var(--salt-line-faint); }
+.salt-settings__cell:first-child { border-top: 0; }
+.salt-settings__cell > .salt-field__input { display: block; width: 100%; box-sizing: border-box; background: transparent; border: 0; padding: 0; min-height: 96px; resize: vertical; }
+.salt-settings__cell > .salt-field__input:focus-visible { outline: none; }
+.salt-settings:focus-within:has(.salt-settings__cell > .salt-field__input:focus-visible) { border-color: var(--salt-brass); }
+@media (prefers-reduced-motion: reduce) {
+  .salt-segment::before { transition: none; }
+}
+
+/* Track (1.11.0, 21 Oct 2026, Salt Admin's Needs you, canvas V56): the pills on ONE recessed row that slides
+   sideways and never wraps, a fixed Jump to beside it opening a menu of every pill with its count. The track
+   is a well, 4px pad and gap; a pill is a 44px tap at 0.8125rem, weight 500, mist-bright, the chosen one on
+   glass with the strong line in salt; its count brass. The right edge fades, so a row that runs on says so. */
+.salt-tabs-row { display: flex; align-items: center; gap: var(--salt-space-2); min-width: 0; }
+.salt-tabs--track {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--salt-well);
+  border-radius: var(--salt-radius-pill);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+.salt-tabs--track::-webkit-scrollbar { display: none; }
+.salt-tabs--track .salt-tabs__pill {
+  flex: none;
+  scroll-snap-align: start;
+  min-height: var(--salt-tap);
+  padding: 0 15px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--salt-mist-bright);
+  border-color: transparent;
+}
+.salt-tabs--track .salt-tabs__pill:hover { color: var(--salt-salt); border-color: transparent; background: var(--salt-glass-hover); }
+.salt-tabs--track .salt-tabs__pill[aria-selected="true"], .salt-tabs--track .salt-tabs__pill--active {
+  color: var(--salt-salt); background: var(--salt-glass); border-color: var(--salt-line-strong);
+}
+.salt-tabs--track .salt-tabs__count, .salt-jump__count { font-family: var(--salt-font-mono); color: var(--salt-brass); margin-left: 6px; }
+.salt-tabs--track .salt-tabs__pill:focus-visible { outline-offset: -2px; }
+.salt-jump { position: relative; flex: none; }
+.salt-jump__btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--salt-tap); min-width: var(--salt-tap); padding: 0 14px;
+  font-family: var(--salt-font-mono); font-size: 0.8125rem; font-weight: 500; color: var(--salt-mist-bright);
+  background: var(--salt-slate); border: 1px solid var(--salt-line); border-radius: var(--salt-radius-pill); cursor: pointer;
+}
+.salt-jump__btn:hover, .salt-jump__btn[aria-expanded="true"] { color: var(--salt-salt); border-color: var(--salt-line-strong); }
+.salt-jump__btn:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-jump__btn::after { content: ""; width: 7px; height: 7px; border: solid var(--salt-brass); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.salt-jump__menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 220px; padding: 6px; margin: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--salt-pane); border: 1px solid var(--salt-line); border-radius: 14px; box-shadow: var(--salt-shadow-desk);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.salt-jump__menu[hidden] { display: none; }
+.salt-jump__item {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--salt-tap); padding: 0 12px;
+  font-family: var(--salt-font-mono); font-size: 0.8125rem; font-weight: 500; color: var(--salt-mist-bright);
+  background: transparent; border: 0; border-radius: 10px; cursor: pointer; text-align: left;
+}
+.salt-jump__item:hover, .salt-jump__item:focus-visible { color: var(--salt-salt); background: var(--salt-glass-hover); outline: none; }
+.salt-jump__item[aria-current="true"] { color: var(--salt-salt); background: var(--salt-glass); }
+.salt-jump__item--none .salt-jump__count { color: var(--salt-mist); }
+.salt-jump__item[hidden] { display: none; }
+
+/* ---- Steps: where an order's GOODS are, and nothing else: Sent, Confirmed, Ready, then Collected or
+   Delivered. A bar a step: done in verdigris, now in brass, ahead a well with the field's edge. The step
+   now is read from aria-current="step" as well as its class. Money has its own lines and never rides
+   this track, so Paid can never run ahead of the goods. The names are words in sentence case, and the
+   track is its own container: where four names of nine letters no longer fit side by side (24em at the
+   names' own size, so a larger text size moves the break with it), the steps stack, each bar
+   standing to the left of its name. ---- */
+
+.salt-steps {
+  container: salt-steps / inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--salt-steps-n, 4), minmax(0, 1fr));
+  gap: 0 0.75em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.salt-steps__step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+  color: var(--salt-mist-light);
+  overflow-wrap: anywhere;
+}
+.salt-steps__step::before {
+  content: '';
+  flex: none;
+  height: 4px;
+  border-radius: var(--salt-radius-pill);
+  background: var(--salt-well);
+  box-shadow: inset 0 0 0 1px var(--salt-edge-field);
+}
+.salt-steps__step--done::before { background: var(--salt-verdigris); box-shadow: none; }
+.salt-steps__step--now, .salt-steps__step[aria-current="step"] { color: var(--salt-salt); font-weight: 700; }
+.salt-steps__step--now::before, .salt-steps__step[aria-current="step"]::before { background: var(--salt-brass); box-shadow: none; }
+@container salt-steps (max-width: 24em) {
+  .salt-steps__step { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 0.75em; padding: 0.2em 0; }
+  .salt-steps__step::before { width: 4px; height: auto; align-self: stretch; margin: calc(1px - 0.2em) 0; }
+}
+
+/* ---- Bubble and thread: an order's thread, one line a bubble, and the composer under it. Mine stand
+   right on the lit slate, theirs left on glass with the brass hairline, so whoever reads the thread (the
+   customer on their page, he on the desk) reads their own lines as mine. Under a line of mine is where it
+   is, in words and a drawn mark: Sending, Sent (stored, never read: there are no read receipts), or Not
+   sent in alarm, with Tap to try again as a lit 44px ghost. A line of theirs not yet seen carries New, a
+   copper dot and the word. The composer is one row at the foot, the field and Send side by side and the
+   same height, Send at the thumb's end; it is a form, so Return sends. The sending mark turns, and stands
+   still under reduced motion. ---- */
+
+.salt-thread { display: flex; flex-direction: column; gap: var(--salt-space-3); min-width: 0; }
+.salt-thread__lines { display: flex; flex-direction: column; gap: var(--salt-space-2); }
+.salt-bubble {
+  max-width: 84%;
+  padding: 9px 13px 8px;
+  border: 1px solid var(--salt-line-faint);
+  border-radius: var(--salt-radius-md);
+  font-family: var(--salt-font-display);
+  font-size: var(--salt-text-md);
+  line-height: 1.45;
+  color: var(--salt-salt);
+  overflow-wrap: anywhere;
+}
+.salt-bubble--mine { align-self: flex-end; background: var(--salt-slate-light); border-bottom-right-radius: 4px; }
+.salt-bubble--theirs { align-self: flex-start; background: var(--salt-glass); border-color: var(--salt-line); border-bottom-left-radius: 4px; }
+.salt-bubble--failed { border-color: var(--salt-alarm); }
+.salt-bubble__text { margin: 0; }
+.salt-bubble__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 3px 0 0;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--salt-mist-light);
+}
+.salt-bubble__state { display: inline-flex; align-items: center; gap: 5px; }
+.salt-bubble__state::before { content: ''; flex: none; box-sizing: border-box; }
+.salt-bubble__state--sent::before {
+  width: 0.4em;
+  height: 0.75em;
+  margin: 0 0.2em 0.2em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.salt-bubble__state--sending::before {
+  width: 1em;
+  height: 1em;
+  border: 1.5px dotted currentColor;
+  border-radius: 50%;
+  animation: salt-bubble-turn 2.4s linear infinite;
+}
+.salt-bubble__state--failed { color: var(--salt-alarm); font-weight: 700; }
+.salt-bubble__state--failed::before {
+  width: 1.1em;
+  height: 1.1em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 26% / 1.5px 36% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 76% / 1.5px 1.5px no-repeat;
+}
+.salt-bubble__new { display: inline-flex; align-items: center; gap: 6px; color: var(--salt-salt); letter-spacing: 0.14em; text-transform: uppercase; }
+.salt-bubble__new::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--salt-copper); box-shadow: 0 0 6px var(--salt-copper); }
+.salt-bubble__retry { margin-top: var(--salt-space-2); }
+.salt-composer { display: flex; align-items: stretch; gap: var(--salt-space-2); margin: 0; }
+.salt-composer__field { flex: 1 1 0; min-width: 0; }
+.salt-composer__send { flex: none; }
+@keyframes salt-bubble-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .salt-bubble__state--sending::before { animation: none; }
+}
+
+/* ---- Slides ---- */
+
+.salt-slide {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--salt-obsidian);
+  border: 1px solid var(--salt-line-faint);
+  border-radius: var(--salt-radius-md);
+}
+.salt-slide__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 64px;
+  box-sizing: border-box;
+}
+.salt-slide__content--cover {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--salt-space-5);
+}
+.salt-slide__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-space-1);
+  font-family: var(--salt-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+}
+.salt-slide__head { display: flex; flex-direction: column; gap: var(--salt-space-2); margin-bottom: var(--salt-space-5); }
+.salt-slide__body { flex: 1; min-height: 0; overflow: hidden; }
+@media (max-width: 720px) {
+  .salt-slide__content { padding: 28px 32px; }
+}
+.salt-slide__foot {
+  display: flex;
+  justify-content: flex-end;
+  font-family: var(--salt-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  border-top: 1px solid var(--salt-line-faint);
+  padding-top: var(--salt-space-3);
+  margin-top: var(--salt-space-4);
+}
+.salt-slide--break .salt-slide__content { justify-content: center; }
+/* The cover's styling lives on __content--cover; the class is a stable hook. */
+.salt-slide--cover { border-color: var(--salt-line); }
+
+/* ---- Document page ---- */
+
+.salt-page {
+  position: relative;
+  background: var(--salt-obsidian);
+  border: 1px solid var(--salt-line-faint);
+  border-radius: var(--salt-radius-sm);
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-space-6);
+  width: 100%;
+  box-sizing: border-box;
+}
+.salt-page--paper { aspect-ratio: 210 / 297; overflow: hidden; }
+.salt-page__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--salt-space-4);
+  border-bottom: 1px solid var(--salt-line);
+  padding-bottom: var(--salt-space-4);
+}
+.salt-page__title {
+  font-family: var(--salt-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+}
+.salt-page__body { flex: 1; min-height: 0; }
+.salt-page__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--salt-space-4);
+  font-family: var(--salt-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  border-top: 1px solid var(--salt-line-faint);
+  padding-top: var(--salt-space-3);
+}
+
+/* ---- Footnote ---- */
+
+.salt-footnote {
+  font-family: var(--salt-font-display);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--salt-prose);
+  margin: 0;
+  max-width: 62ch;
+}
+.salt-footnote__marker {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  color: var(--salt-copper);
+  margin-right: 8px;
+}
+
+/* ---- Layout glue ---- */
+
+.salt-stack { display: flex; flex-direction: column; gap: var(--salt-space-4); }
+.salt-stack--tight { gap: var(--salt-space-2); }
+.salt-row { display: flex; gap: var(--salt-space-2); align-items: center; flex-wrap: wrap; }
+.salt-grid { display: grid; gap: var(--salt-space-4); }
+.salt-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.salt-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.salt-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 720px) {
+  .salt-grid--3, .salt-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .salt-grid--2, .salt-grid--3, .salt-grid--4 { grid-template-columns: 1fr; }
+}
+
+/* ======================================================================================
+   THE DESK SET, ROUND TWO (02 Sep 2026). Recipes for the instruments the Salt Command desk
+   is made of: a figure tile, an action, a product band, a meter, an ageing ladder, a draft
+   awaiting approval, an insight, a queue state, a tier, a plan, a journal entry, the rail
+   and the bar. Every figure is mono; every sentence is the display face; tone is carried
+   by one hairline or one word, never by a filled box. Copper marks the exception, once.
+   ====================================================================================== */
+
+/* ---- Ghost button: the quiet control. The pill books or produces; this navigates, filters
+   and dismisses. Its colour is one variable a consumer may bind; lit, it is brass on a lifted
+   hairline (the desk's Update); tight, it keeps its 44px height and drops the width and padding
+   for a table cell; on, it is read from aria-pressed as well as its own class. ---- */
+
+.salt-ghost {
+  --salt-ghost-tone: var(--salt-mist);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--salt-tap);
+  min-width: var(--salt-tap);
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--salt-edge-field);
+  border-radius: var(--salt-radius-pill);
+  color: var(--salt-ghost-tone);
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.salt-ghost:hover { color: var(--salt-brass); border-color: var(--salt-brass); background: transparent; transform: none; }
+.salt-ghost--on, .salt-ghost[aria-pressed="true"] { color: var(--salt-salt); background: var(--salt-glass); border-color: var(--salt-brass); }
+.salt-ghost--lit { --salt-ghost-tone: var(--salt-brass); border-color: var(--salt-brass); }
+.salt-ghost--tight { min-width: 0; padding: 3px 9px; }
+.salt-ghost--sm { min-height: 32px; padding: 4px 12px; font-size: var(--salt-text-xs); }
+/* THE DANGER GHOST AT REST (12 Oct 2026). Decline, Cancel and Reject are the control that refuses, at the far end of a
+   card's foot, and a phone has no pointer to warm it, so it rests in the alarm, the system's word for refused. The desk
+   has bound this tone in its own layer since UX6 and the Counter restated it per sheet; it lives here now, on the same
+   edge as every ghost. The alarm holds 4.5:1 on every ground in both themes (npm run contrast). */
+.salt-ghost--danger { --salt-ghost-tone: var(--salt-alarm); }
+/* the danger ghost under a pointer lifts to full ember, above the resting edge as every lift is (24 Sep 2026: its
+   0.55 ember ring had come to 2.39:1, under the 4.81:1 edge it rose from) */
+.salt-ghost--danger:hover { color: var(--salt-ember); border-color: var(--salt-ember); }
+.salt-ghost:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---- KPI tile: one figure, its label above, one quiet line beneath. The tone rides a
+   2px rule on the left and nowhere else. ---- */
+
+.salt-kpi {
+  position: relative;
+  background: var(--salt-glass);
+  border: 1px solid var(--salt-line);
+  border-radius: var(--salt-radius-md);
+  padding: 14px 16px 13px 18px;
+  box-shadow: inset 0 1px 0 var(--salt-highlight);
+  overflow: hidden;
+  min-width: 0;
+}
+.salt-kpi::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--salt-kpi-tone, var(--salt-brass));
+  opacity: 0.85;
+}
+.salt-kpi--brass { --salt-kpi-tone: var(--salt-brass); }
+.salt-kpi--copper { --salt-kpi-tone: var(--salt-copper); }
+.salt-kpi--verdigris { --salt-kpi-tone: var(--salt-verdigris); }
+.salt-kpi--ember { --salt-kpi-tone: var(--salt-ember); }
+.salt-kpi--steel { --salt-kpi-tone: var(--salt-steel); }
+.salt-kpi--mist { --salt-kpi-tone: rgba(122, 134, 144, 0.6); }
+.salt-kpi--alarm { --salt-kpi-tone: var(--salt-alarm); }
+.salt-kpi__label {
+  display: block;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-copper);
+}
+.salt-kpi__value {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xl);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: var(--salt-salt);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .salt-kpi__value { font-size: 1.25rem; }
+}
+.salt-kpi__note {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--salt-font-display);
+  font-size: 0.84375rem;
+  line-height: 1.45;
+  color: var(--salt-mist-bright);
+}
+/* 1.14.0 (his word of 22 Oct 2026 on Salt Admin's glance, "some of these cards are using unnecessary space"): THE ONE-LINE TILE. The label at the
+   left and the figure at the right on one centred line, no note and no top margin, 44px tall and 56px from 860px; nothing wraps, a long figure ends
+   in an ellipsis. A meter may stand between them (the page gives it the room). */
+.salt-kpi--line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--salt-tap); padding: 6px 14px 6px 16px; }
+.salt-kpi--line .salt-kpi__label, .salt-kpi--line .salt-kpi__value { margin: 0; line-height: 1; white-space: nowrap; }
+.salt-kpi--line .salt-kpi__value { font-size: 1.25rem; overflow: hidden; text-overflow: ellipsis; }
+.salt-kpi--line .salt-kpi__note { display: none; }
+/* 1.23.0: a tile on Shop's grid, its label, figure and note on the 16px text line (the 2px rule stands in the first two) */
+.salt-kpi--grid { padding: 12px 16px 12px 14px; }
+@media (min-width: 860px) { .salt-kpi--line { min-height: 56px; padding: 8px 16px 8px 18px; } }
+
+/* ---- Action: something to do, with the money at stake. Kind, title, why, money, the way there (__go),
+   and its share of the money as a bar. Severity is one variable, --salt-sev, which the modifiers set
+   and a consumer may bind (the desk sets --salt-sev on the row). Synced to the desk 22 Sep 2026 and
+   again 09 Oct 2026 (the radius, the why's gap, the bar, __go and the narrow layout, which is the
+   desk's own at 860 and 560). ---- */
+
+.salt-action {
+  --salt-sev: var(--salt-brass);
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: start;
+  background: var(--salt-glass);
+  border: 1px solid var(--salt-line);
+  border-left: 2px solid var(--salt-sev);
+  border-radius: var(--salt-radius-sm);
+  padding: 13px 16px;
+  box-shadow: inset 0 1px 0 var(--salt-highlight);
+}
+.salt-action--now { --salt-sev: var(--salt-copper); }
+.salt-action--soon { --salt-sev: var(--salt-brass); }
+.salt-action--watch { --salt-sev: var(--salt-steel); }
+.salt-action--breach { --salt-sev: var(--salt-ember); }
+.salt-action--done { --salt-sev: var(--salt-verdigris); }
+.salt-action__kind {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-sev);
+  padding-top: 3px;
+}
+.salt-action__title { font-family: var(--salt-font-display); font-size: 1rem; font-weight: 400; line-height: 1.4; color: var(--salt-salt); }
+.salt-action__why { font-family: var(--salt-font-display); font-size: 0.84375rem; line-height: 1.55; color: var(--salt-mist-bright); margin-top: 5px; }
+.salt-action__why b { color: var(--salt-salt); font-weight: 500; }
+.salt-action__money {
+  font-family: var(--salt-font-mono);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--salt-salt);
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+.salt-action__money--nil { color: var(--salt-mist); font-weight: 400; font-size: var(--salt-text-sm); }
+/* 1.14.0 (his canvas of 22 Oct 2026, Salt Admin's cards): the figure large in its column, from 860px where the card is wide */
+@media (min-width: 860px) { .salt-action__money--lg { font-size: 1.25rem; } }
+.salt-action__body { min-width: 0; }
+.salt-action__go { align-self: center; }
+.salt-action__chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; grid-column: 2 / 3; }
+.salt-action__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--salt-well);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.salt-action__bar i { display: block; height: 100%; border-radius: 99px; background: var(--salt-sev); opacity: 0.6; box-shadow: none; }
+@media (max-width: 860px) {
+  .salt-action { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .salt-action__kind { grid-column: 1 / 2; padding-top: 0; }
+  .salt-action__money { grid-column: 2 / 3; grid-row: 1; }
+  .salt-action__body { grid-column: 1 / 3; }
+  .salt-action__go { grid-column: 1 / 3; justify-self: start; margin-top: 4px; }
+  .salt-action__chips { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .salt-action { gap: 8px 10px; }
+  .salt-action__kind { grid-column: 1 / -1; }
+}
+
+/* ---- Status chip, the added tones ---- */
+
+.salt-status--verdigris { --salt-status-tone: var(--salt-verdigris); }
+.salt-status--ember { --salt-status-tone: var(--salt-ember); }
+/* the restock light's two warning steps as chips (04 Nov 2026): amber selling fast, orange low on stock */
+.salt-status--amber { --salt-status-tone: var(--salt-amber); }
+.salt-status--orange { --salt-status-tone: var(--salt-orange); }
+.salt-status--steel { --salt-status-tone: var(--salt-steel); }
+.salt-status--alarm { --salt-status-tone: var(--salt-alarm); }
+.salt-status--dashed { border-style: dashed; }
+.salt-status--dotted { border-style: dotted; }
+
+/* ---- Product band: the heading that says which book a block draws. A dot in the product's hue,
+   the name in mono caps, a quiet sub, a rule running out. ---- */
+
+.salt-product {
+  --salt-hue: var(--salt-product-salt);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  font-family: var(--salt-font-mono);
+  font-size: 0.78125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-salt);
+}
+.salt-product--salt { --salt-hue: var(--salt-product-salt); }
+.salt-product--oil { --salt-hue: var(--salt-product-oil); }
+.salt-product--candy { --salt-hue: var(--salt-product-candy); }
+.salt-product--rice { --salt-hue: var(--salt-product-rice); }
+.salt-product--gas { --salt-hue: var(--salt-product-gas); }
+.salt-product--flour { --salt-hue: var(--salt-product-flour); }
+.salt-product__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--salt-hue); flex: 0 0 auto; }
+.salt-product__sub { font-family: var(--salt-font-display); font-size: 0.71875rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--salt-mist); }
+.salt-product__rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--salt-line), transparent); }
+
+/* ---- Product tag: the stamp on a row. The dot is an element and not a pseudo, because the desk
+   already draws one; its hue is --salt-hue (the modifier's, or set on the tag by a page whose book
+   carries its own accent), and the name takes it too. Synced to the desk's measured stamp: 3px 9px. ---- */
+
+.salt-producttag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--salt-hue, var(--salt-salt));
+  background: transparent;
+  border: 1px solid var(--salt-line-faint);
+  border-radius: 6px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  vertical-align: middle;
+  box-shadow: none;
+  text-shadow: none;
+}
+.salt-producttag--salt { --salt-hue: var(--salt-product-salt); }
+.salt-producttag--oil { --salt-hue: var(--salt-product-oil); }
+.salt-producttag--candy { --salt-hue: var(--salt-product-candy); }
+.salt-producttag--rice { --salt-hue: var(--salt-product-rice); }
+.salt-producttag--gas { --salt-hue: var(--salt-product-gas); }
+.salt-producttag--flour { --salt-hue: var(--salt-product-flour); }
+/* 1.22.0: the books past the first, folded to a count (+2) beside the first tag; the row's name reads every book out */
+.salt-producttag--more { color: var(--salt-mist-bright); letter-spacing: 0.04em; }
+.salt-producttag__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--salt-hue, currentColor); box-shadow: 0 0 6px -1px currentColor; flex: 0 0 auto; }
+
+/* ---- Coin (1.25.0, 03 Nov 2026, the one order stream's version 10: the marks as coins). A book's mark on a 48 grid: the ring in the
+   book's hue (salt-coin__ring, a circle r 22.5 about 24, 24), the shape inside in brass (salt-coin__shape, the 24-grid mark scaled 0.85
+   about 24, 16.5), the letter under the shape in salt (salt-coin__let, mono, baseline 39.5, 13 for a letter, 12 for three, 11 for four).
+   The drawing is the consumer's, the material is here. Three sizes: lg 72 (a start tile), md 56 (a book's head, the default), sm 44 (a
+   row, a check, a light); never under 44, and a mark inside a line of text keeps the plain shape. The element names the shape
+   (role="img"), never the product. ---- */
+.salt-coin { --salt-hue: var(--salt-brass); display: inline-block; flex: 0 0 auto; width: 56px; height: 56px; color: var(--salt-brass); line-height: 0; }
+.salt-coin--sm { width: 44px; height: 44px; }
+.salt-coin--md { width: 56px; height: 56px; }
+.salt-coin--lg { width: 72px; height: 72px; }
+.salt-coin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.salt-coin__ring { fill: var(--salt-well); stroke: var(--salt-hue); stroke-width: 2; }
+.salt-coin__shape { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.salt-coin__let { font-family: var(--salt-font-mono); font-weight: 600; fill: var(--salt-salt); }
+.salt-coin--salt { --salt-hue: var(--salt-product-salt); }
+.salt-coin--oil { --salt-hue: var(--salt-product-oil); }
+.salt-coin--candy { --salt-hue: var(--salt-product-candy); }
+.salt-coin--rice { --salt-hue: var(--salt-product-rice); }
+.salt-coin--gas { --salt-hue: var(--salt-product-gas); }
+.salt-coin--flour { --salt-hue: var(--salt-product-flour); }
+/* the restock light beside a coin: a dot and its word, never the coin's border; mono caps in mist-bright, the dot verdigris, amber (selling fast), orange (low on stock) or ember (04 Nov 2026) */
+.salt-light { display: inline-flex; align-items: center; gap: 8px; font-family: var(--salt-font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--salt-mist-bright); }
+.salt-light::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--salt-verdigris); }
+.salt-light--yellow::before { background: var(--salt-amber); }
+.salt-light--amber::before { background: var(--salt-orange); }
+.salt-light--red::before { background: var(--salt-ember); }
+
+/* ---- Meter: a bar is a figure. A well-inset track, a lit fill, an optional marker
+   for a threshold. The fill is set as --salt-fill on the element, 0 to 100. ---- */
+
+.salt-meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.salt-meter__line { display: flex; justify-content: space-between; gap: 12px; font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--salt-mist); }
+.salt-meter__line b { color: var(--salt-salt); font-weight: 500; }
+.salt-meter__track {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--salt-well);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.salt-meter__fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: calc(var(--salt-fill, 0) * 1%);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--salt-copper), var(--salt-brass));
+}
+.salt-meter--verdigris .salt-meter__fill { background: var(--salt-verdigris); }
+.salt-meter--ember .salt-meter__fill { background: var(--salt-ember); }
+.salt-meter--steel .salt-meter__fill { background: var(--salt-steel); }
+.salt-meter__mark {
+  position: absolute; top: -2px; bottom: -2px;
+  left: calc(var(--salt-mark, 0) * 1%);
+  width: 2px;
+  background: var(--salt-salt);
+  opacity: 0.8;
+}
+
+/* ---- Ageing ladder: the book's debts by age, as segments whose width is their share.
+   Each segment carries its band and its sum; the oldest band is ember, the newest salt. ---- */
+
+.salt-ageing { display: flex; flex-direction: column; gap: 8px; }
+.salt-ageing__bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--salt-well); gap: 2px; }
+.salt-ageing__seg { flex: var(--salt-share, 1) 1 0; min-width: 2px; }
+.salt-ageing__seg--0 { background: var(--salt-product-salt); }
+.salt-ageing__seg--1 { background: var(--salt-brass); }
+.salt-ageing__seg--2 { background: var(--salt-copper); }
+.salt-ageing__seg--3 { background: var(--salt-ember); }
+.salt-ageing__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--salt-mist); font-variant-numeric: tabular-nums; }
+.salt-ageing__legend > span { display: inline-flex; align-items: center; gap: 7px; }
+.salt-ageing__legend b { color: var(--salt-salt); font-weight: 500; }
+.salt-ageing__swatch { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ---- Approve card: a drafted row, put in front of a person. The figures that decide it
+   (cost, margin, price) lead; the entry as typed sits beneath; the flags are chips; two
+   controls, and the pill is Approve because approving books a row. ---- */
+
+.salt-approve {
+  background: var(--salt-glass);
+  border: 1px solid var(--salt-line);
+  border-radius: var(--salt-radius-lg);
+  padding: 18px 20px;
+  box-shadow: inset 0 1px 0 var(--salt-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.salt-approve__head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.salt-approve__party { font-family: var(--salt-font-mono); font-size: var(--salt-text-md); font-weight: 500; color: var(--salt-salt); }
+.salt-approve__entry { font-family: var(--salt-font-mono); font-size: 0.75rem; color: var(--salt-mist); font-variant-numeric: tabular-nums; }
+.salt-approve__flags { display: flex; flex-wrap: wrap; gap: 6px; }
+.salt-approve__reason { font-family: var(--salt-font-display); font-size: var(--salt-text-sm); line-height: 1.5; color: var(--salt-prose); margin: 0; }
+.salt-approve__actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.salt-approve--decided { opacity: 0.6; }
+
+/* ---- Insight: the one-sentence finding beside the figures it explains ---- */
+
+.salt-insight {
+  font-family: var(--salt-font-display);
+  font-size: 0.90625rem;
+  line-height: 1.6;
+  color: var(--salt-salt);
+  /* not a box: the material is stated in full, so an older rule underneath cannot give it one */
+  background: none;
+  border: 0;
+  border-left: 2px solid var(--salt-brass);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 0 4px 14px;
+  margin: 12px 0;
+}
+.salt-insight b { color: var(--salt-brass); font-weight: 500; }
+.salt-insight--copper { border-left-color: var(--salt-copper); }
+.salt-insight--copper b { color: var(--salt-copper); }
+.salt-insight--ember { border-left-color: var(--salt-ember); }
+.salt-insight--ember b { color: var(--salt-ember); }
+.salt-insight--alarm { border-left-color: var(--salt-alarm); }
+.salt-insight--alarm b { color: var(--salt-alarm); }
+
+/* ---- Queue chip: where a phone entry is. A dot and a word. ---- */
+
+.salt-queue {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  border: 1px solid var(--salt-line-faint);
+  border-radius: var(--salt-radius-pill);
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.salt-queue::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--salt-mist); }
+.salt-queue--pushed::before { background: var(--salt-verdigris); box-shadow: 0 0 6px var(--salt-verdigris); }
+.salt-queue--held::before { background: var(--salt-copper); box-shadow: 0 0 6px var(--salt-copper); }
+.salt-queue--syncing::before { background: var(--salt-brass); }
+.salt-queue--offline::before { background: var(--salt-ember); }
+
+/* ---- Tier pill: a word with a dot in its colour, a hairline and a faint tint of that colour, the brightest first
+   because that is the order they earn (synced to the desk 22 Sep 2026; the tint is the one the desk draws; the desk sets its own face at 10.5px, under the system's floor) ---- */
+
+.salt-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: var(--salt-radius-pill);
+  border: 1px solid currentColor;
+  background: transparent;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.salt-tier__dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.salt-tier--1 { color: var(--salt-salt); background: color-mix(in srgb, var(--salt-salt) 10%, transparent); box-shadow: 0 0 10px -2px color-mix(in srgb, var(--salt-salt) 55%, transparent); }
+.salt-tier--2 { color: var(--salt-brass-soft); background: color-mix(in srgb, var(--salt-brass-soft) 9%, transparent); box-shadow: none; }
+.salt-tier--3 { color: var(--salt-brass); background: color-mix(in srgb, var(--salt-brass) 7%, transparent); opacity: 0.85; box-shadow: none; }
+
+/* ---- Plan: a headline with the reasoning behind it, folded ---- */
+
+.salt-plan {
+  border: 1px solid var(--salt-line-faint);
+  border-radius: var(--salt-radius-sm);
+  background: var(--salt-glass-faint);
+  margin-bottom: 7px;
+}
+.salt-plan > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: var(--salt-tap);
+  padding: 9px 14px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: baseline;
+}
+.salt-plan > summary::-webkit-details-marker { display: none; }
+.salt-plan > summary::marker { content: ''; }
+.salt-plan[open] > summary { border-bottom: 1px solid var(--salt-line-faint); }
+.salt-plan__id { font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); letter-spacing: 0.12em; color: var(--salt-mist); }
+.salt-plan__title { font-family: var(--salt-font-display); font-size: 0.875rem; color: var(--salt-salt); }
+.salt-plan__money { grid-column: 3; font-family: var(--salt-font-mono); font-size: 0.75rem; color: var(--salt-mist-light); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.salt-plan__state { grid-column: 4; font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--salt-mist); white-space: nowrap; }
+.salt-plan--late { border-color: var(--salt-line-strong); }
+.salt-plan--late .salt-plan__state { color: var(--salt-brass); }
+.salt-plan--done { opacity: 0.55; }
+.salt-plan__body { padding: 10px 14px 12px; font-family: var(--salt-font-display); font-size: var(--salt-text-sm); line-height: 1.55; color: var(--salt-prose); }
+@media (max-width: 720px) { .salt-plan > summary { grid-template-columns: 40px minmax(0, 1fr); row-gap: 3px; } }
+
+/* ---- Journal entry: a dated note, linked to its row (synced to the desk 22 Sep 2026) ---- */
+
+.salt-journal { padding: 9px 2px; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-journal__meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-family: var(--salt-font-mono); font-size: 0.71875rem; letter-spacing: 0.06em; color: var(--salt-mist); margin-bottom: 3px; }
+.salt-journal__date { font-variant-numeric: tabular-nums; min-width: 78px; }
+.salt-journal__ref { color: var(--salt-brass); text-decoration: none; }
+a.salt-journal__ref:hover { text-decoration: underline; text-underline-offset: 2px; }
+.salt-journal__kind { margin-left: auto; text-transform: uppercase; letter-spacing: 0.14em; font-size: var(--salt-text-xs); font-weight: 500; }
+.salt-journal__text { font-family: var(--salt-font-display); font-size: 0.90625rem; line-height: 1.6; color: var(--salt-mist-bright); overflow-wrap: anywhere; }
+.salt-journal__text b { color: var(--salt-salt); font-weight: 500; }
+
+/* ---- Desk rail (synced to the desk 22 Sep 2026): the way between views. It stands beside the page
+   at 861px and up or on any fine pointer, and on a touch screen below that it is the page's own
+   drawer, floated out of a button, so the width and the stickiness are scoped to where it stands
+   and the drawer's geometry is the page's. A destination is NAMED, in sentence case, never shouted
+   (v622); the open one is the head of a block whose body lists its pages, one border, one glass
+   (v529), read from aria-current as well as its own class. ---- */
+
+.salt-rail {
+  align-self: flex-start; /* a flex row would stretch it to the page and leave it nowhere to stick */
+  background: var(--salt-glass);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--salt-line);
+  border-radius: var(--salt-radius-lg);
+  padding: 18px 12px 14px;
+  box-shadow: inset 0 1px 0 var(--salt-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Where it stands it runs to the foot of the screen, not of the page, and stops a margin short of it, the same 24px
+   as its top (his word of 20 Oct 2026, canvas V66): sized to the screen in dvh, never vh, which iOS Safari measures
+   under its toolbar, and scrolling inside itself when its parts outrun it. */
+@media (min-width: 861px), not all and (pointer: coarse) {
+  .salt-rail { width: 212px; flex: 0 0 212px; position: sticky; top: 24px; height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 860px) and (pointer: coarse) {
+  .salt-rail { background: var(--salt-pane); }
+}
+.salt-rail__brand { display: flex; align-items: center; gap: 11px; margin: 0; padding: 0 4px 14px; border-bottom: 1px solid var(--salt-line-faint); }
+.salt-rail__brand .salt-title { font-size: 1.375rem; letter-spacing: 0.04em; line-height: 1; }
+.salt-rail__brand .salt-wordmark__subtitle { font-size: var(--salt-text-xs); letter-spacing: 0.24em; margin-top: 4px; }
+.salt-rail__group { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.salt-rail__label {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--salt-mist);
+  padding: 0 10px;
+  margin-bottom: 4px;
+}
+.salt-rail__tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--salt-tap);
+  text-align: left;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--salt-radius-sm);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--salt-mist-light);
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.salt-rail__tab:hover { background: var(--salt-glass-hover); color: var(--salt-salt); }
+.salt-rail__tab--on, .salt-rail__tab[aria-current="page"] {
+  color: var(--salt-salt);
+  background: var(--salt-glass);
+  border-color: var(--salt-line);
+  border-radius: var(--salt-radius-sm) var(--salt-radius-sm) 0 0;
+  border-bottom-color: transparent;
+  margin-bottom: 0;
+  font-weight: 500;
+  box-shadow: none;
+}
+/* a destination with one page has no body, so its open tab is the whole block */
+.salt-rail__tab--solo.salt-rail__tab--on, .salt-rail__tab--solo[aria-current="page"] {
+  border-radius: var(--salt-radius-sm);
+  border-bottom-color: var(--salt-line);
+  margin-bottom: 2px;
+}
+.salt-rail__tab:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-rail__count { font-size: var(--salt-text-xs); font-weight: 500; color: var(--salt-copper); background: none; padding: 0; font-variant-numeric: tabular-nums; }
+.salt-rail__parts {
+  margin: 0 0 8px;
+  padding: 2px 6px 6px;
+  border: 1px solid var(--salt-line);
+  border-top: 0;
+  border-radius: 0 0 var(--salt-radius-sm) var(--salt-radius-sm);
+  background: var(--salt-glass);
+}
+/* D4 (29 Sep 2026, the desk's fault list): a part is a tap like any other, 44px tall; it was 32, measured 172 by 32 at 1280 */
+.salt-rail__part {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  min-height: var(--salt-tap);
+  padding: 6px 10px 6px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--salt-mist);
+  font-family: var(--salt-font-mono);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  cursor: pointer;
+}
+.salt-rail__part::before { content: ''; position: absolute; left: 8px; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: transparent; }
+.salt-rail__part:hover { color: var(--salt-salt); background: transparent; }
+.salt-rail__part--on, .salt-rail__part[aria-current="page"] { color: var(--salt-salt); background: rgba(255, 255, 255, 0.035); }
+.salt-rail__part--on::before, .salt-rail__part[aria-current="page"]::before { background: var(--salt-brass); }
+.salt-rail__foot { border-top: 1px solid var(--salt-line-faint); padding-top: 10px; font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--salt-mist); }
+@media (max-width: 560px) { .salt-rail__tab { font-size: 0.84375rem; } }
+
+/* ---- Frame and pane (1.28.0, his word of 5 Nov 2026, "like Mail or Messages on a Mac").
+   From 1080px a surface with a rail is a FRAME: its bar (__bar) and its rail never move, and the column right of the rail (__main)
+   is the one box that scrolls, so the page itself never does. A list there scrolls with that column; with nothing open it alone
+   scrolls. A record opened beside it (a thread, an order, an account, a form) is a PANE, the inline sibling of the Sheet: in the
+   frame it holds to the column's top and scrolls inside itself, up to the height the page gives it (--salt-pane-h, the room left
+   in the column under the pane's own top), its head (__head) held at its top and its foot (__foot) at its foot. The foot holds the
+   record's ONE main action, a box and Send, Record, Save or Set, the stage's pill, so it is in view without scrolling; what ends or
+   removes (Decline, Cancel, Sign out everywhere) is never the foot and stays last in the scroll. On a page that scrolls (a phone,
+   a tablet) the foot rides the screen's foot, --salt-pane-foot-at above it (the phone's bar of places). The head is veiled glass, so
+   what scrolls under it never reads through; the foot is seamless, the pill alone (1.28.1). A surface whose bar sits right of
+   the rail, over the column alone (the Desk), is salt-frame--side, its bar and __main inside __col (1.29.0). ---- */
+.salt-pane { display: flex; flex-direction: column; min-width: 0; }
+.salt-pane__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--salt-veil);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.salt-pane__foot {
+  position: sticky;
+  bottom: var(--salt-pane-foot-at, 0px);
+  z-index: 2;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-space-3);
+  padding: var(--salt-space-3) 0;
+  /* 1.28.1, his word of 5 Nov 2026 ("seamless, not with the black square behind the main action"): the foot draws nothing of its own, no fill,
+     no frost and no hairline; the pill floats at the foot over what scrolls under it */
+  background: none;
+  border: 0;
+}
+.salt-pane__foot > .salt-pill { width: 100%; margin: 0; }
+@media (min-width: 1080px) {
+  .salt-frame {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: var(--salt-frame-h, 100dvh);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .salt-frame__bar { grid-column: 1 / -1; }
+  /* 1.29.0: the frame holds the bar, so it never sticks: the frame is a scroll container (overflow hidden), and a sticky bar's top would count
+     from the frame's own top and push the bar down over what is under it */
+  .salt-frame .salt-frame__bar { position: relative; top: auto; }
+  .salt-frame > .salt-rail { grid-column: 1; position: static; align-self: stretch; height: auto; min-height: 0; }
+  .salt-frame__main { grid-column: 2; align-self: stretch; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .salt-frame__main .salt-pane { position: sticky; top: 0; max-height: var(--salt-pane-h, 100%); overflow-y: auto; overscroll-behavior: contain; }
+  /* 1.29.0, the Desk (5 Nov 2026): --side keeps the rail the frame's full height and sets the bar over the column alone, right of the rail (his
+     word of 21 Oct 2026); the column (__col) is the bar and under it __main, the one box that scrolls. The bar stays the column's child, so under
+     1080px, where the page scrolls, it is sticky in the column as before */
+  .salt-frame--side { grid-template-rows: minmax(0, 1fr); }
+  .salt-frame--side > .salt-rail { grid-row: 1; margin-bottom: var(--salt-frame-foot, 24px); }
+  .salt-frame__col { grid-column: 2; grid-row: 1; align-self: stretch; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  /* 1.33.0, his word of 16 Nov 2026 ("slide under the bar", one way on every Salt surface): the bar and __main share the column's one cell,
+     the bar laid over __main's top, so what scrolls slides under the bar as a page slides under the Counter's sticky bar, never cut at a line
+     below it. __main opens one bar (--salt-frame-bar-h, which the surface keeps to its bar's height) and a gap (--salt-frame-gap) down, and
+     reaches --salt-frame-room past the column at each side, so a pane's shadow is never cut flat at the column's edge; a pane holds under the
+     bar. The surface sets the frame to the screen's foot (--salt-frame-h, the screen less the page's top), so what scrolls runs off the foot as
+     a page does; the rail stands --salt-frame-foot above it and the column's last line clears it by as much */
+  .salt-frame__col > .salt-frame__bar { grid-area: 1 / 1; align-self: start; z-index: 3; }
+  .salt-frame__col > .salt-frame__main {
+    grid-area: 1 / 1;
+    margin: 0 calc(-1 * var(--salt-frame-room, 20px));
+    padding: calc(var(--salt-frame-bar-h, 64px) + var(--salt-frame-gap, 20px)) var(--salt-frame-room, 20px) calc(var(--salt-frame-room, 20px) + var(--salt-frame-foot, 24px));
+    scroll-padding-top: calc(var(--salt-frame-bar-h, 64px) + var(--salt-frame-gap, 20px));
+    /* what slides under the bar is drawn only from the bar's middle down, so nothing shows at its rounded corners */
+    clip-path: inset(calc(var(--salt-frame-bar-h, 64px) / 2) 0 0 0);
+  }
+  .salt-frame__col > .salt-frame__main .salt-pane { top: calc(var(--salt-frame-bar-h, 64px) + var(--salt-frame-gap, 20px)); }
+}
+
+/* ---- Desk bar (synced to the desk 22 Sep 2026; complete since 21 Oct 2026, his word: "very sharp and complete, and
+   persists in all views, to the right of the navigation pane", in the rail's own material, which he kept over a solid
+   bar the same day): one frame across the top of the page column, glass with the hairline at the rail's offset, so the
+   two read as one. The wordmark and one quiet mono line, then what is live (__live): one chip a count (__chips, __chip)
+   and the one action (__act, with its badge), then the version and the controls at the right. Where you are (__where,
+   __view, __page) left the recipe in 1.15.0, his word of 23 Oct 2026: neither the Desk nor Salt Admin says it, the rail
+   does. Where it sits is the page's: --salt-bar-top, which the desk binds to its safe area. In a bar under 820px wide
+   what is live takes a row of its own, the chips two by two (1.13.0, his word of 22 Oct 2026: "not scrollable"), four equal 44px boxes, the label at the left and every count in
+   one 24px slot at the right, so nothing slides out of reach. ---- */
+
+.salt-deskbar {
+  position: sticky;
+  top: var(--salt-bar-top, 0px);
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 0 0 18px;
+  padding: 9px 8px 9px 16px;
+  background: var(--salt-deskbar-sheen), var(--salt-deskbar-fill);
+  border: 1px solid var(--salt-line);
+  border-radius: var(--salt-radius-md);
+  box-shadow: inset 0 1px 0 var(--salt-highlight);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+  backdrop-filter: blur(24px) saturate(1.25);
+  container: salt-deskbar / inline-size;
+}
+/* the brand takes what is left, from nothing, so what is live stays on the bar's one row and the quiet line ends in an ellipsis */
+.salt-deskbar__brand { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 150px; }
+.salt-deskbar__name {
+  align-self: flex-start;
+  font-family: var(--salt-font-display);
+  font-weight: 300;
+  font-size: 1.3125rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: none;
+  background: var(--salt-gradient-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+/* 22 Oct 2026, his review ("UP" left of "updated 09:04"): an ellipsis never reaches a flex row's parts, so a part that does not fit was
+   cut mid-word. The quiet line now wraps onto a second line its own height hides: a part shows whole or not at all, from the end. */
+.salt-deskbar__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  height: 1.2em;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--salt-mist);
+}
+.salt-deskbar__meta > * { flex: none; }
+.salt-deskbar__live { display: flex; align-items: center; gap: 14px; flex: none; min-width: 0; }
+.salt-deskbar__chips { display: flex; align-items: center; gap: 6px; flex: none; }
+.salt-deskbar__chip {
+  --salt-status-tone: var(--salt-mist);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--salt-mist);
+  background: transparent;
+  border: 1px solid var(--salt-line);
+  border-radius: var(--salt-radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+.salt-deskbar__chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--salt-status-tone);
+  flex: none;
+}
+.salt-deskbar__n { color: var(--salt-salt); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.salt-deskbar__chip:hover, .salt-deskbar__chip:focus-visible { border-color: var(--salt-line-strong); color: var(--salt-salt); }
+.salt-deskbar__chip--now { --salt-status-tone: var(--salt-alarm); }
+.salt-deskbar__chip--wait { --salt-status-tone: var(--salt-brass); }
+.salt-deskbar__chip--on { --salt-status-tone: var(--salt-verdigris); }
+.salt-deskbar__chip--off { --salt-status-tone: var(--salt-ember); }
+.salt-deskbar__chip.is-zero { --salt-status-tone: var(--salt-line-strong); }
+.salt-deskbar__chip.is-zero .salt-deskbar__n { color: var(--salt-mist); }
+.salt-deskbar__act {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px 0 14px;
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--salt-brass);
+  background: transparent;
+  border: 1px solid var(--salt-brass);
+  border-radius: var(--salt-radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+.salt-deskbar__act:hover, .salt-deskbar__act:focus-visible { background: var(--salt-brass); color: var(--salt-ink-on-accent); }
+.salt-deskbar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--salt-ink-on-accent);
+  background: var(--salt-brass);
+}
+.salt-deskbar__act:hover .salt-deskbar__badge, .salt-deskbar__act:focus-visible .salt-deskbar__badge { color: var(--salt-brass); background: var(--salt-ink-on-accent); }
+.salt-deskbar__act.is-zero { color: var(--salt-mist); border-color: var(--salt-line); padding-right: 14px; }
+.salt-deskbar__act.is-zero .salt-deskbar__badge { display: none; }
+.salt-deskbar__tools { display: flex; align-items: center; gap: 4px; flex: none; }
+@media (max-width: 1440px) { .salt-deskbar__chip { padding: 0 8px; letter-spacing: 0.08em; } }
+/* by the bar's own width, so a bar in a narrow column (Salt Admin's 600px) stacks as a phone's does */
+@container salt-deskbar (max-width: 820px) {
+  .salt-deskbar__live {
+    order: 4;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: none;
+    margin: 0 -8px 0 -16px;
+    padding: 8px 8px 0 16px;
+    border-top: 1px solid var(--salt-line);
+  }
+  .salt-deskbar__chips { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+  .salt-deskbar__chip, .salt-deskbar__act { justify-content: flex-start; gap: 8px; min-width: 0; margin: 0; padding: 0 12px; overflow: hidden; }
+  .salt-deskbar__n, .salt-deskbar__badge {
+    margin-left: auto;
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+  }
+  .salt-deskbar__act.is-zero { padding-right: 12px; }
+}
+@media (max-width: 560px) {
+  .salt-deskbar__meta { letter-spacing: 0.1em; }
+  .salt-deskbar__live { margin-left: -6px; padding-left: 12px; }
+}
+.salt-deskbar .salt-orb { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .salt-deskbar { background: var(--salt-deskbar-solid); } }
+@media (prefers-reduced-transparency: reduce) { .salt-deskbar { background: var(--salt-deskbar-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.salt-version {
+  font-family: var(--salt-font-mono);
+  font-size: var(--salt-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--salt-brass);
+  /* bare since the desk's header was redrawn (12 Sep 2026): a word beside the name, not a pill */
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 8px 0 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+/* ---- Orb: a 44px disc holding one glyph, the desk bar's tools and the Sheet's close. Bare, as in the bar, it
+   is a hairline on nothing; raised, it floats over the page on the pane fill; lit, it is glass with a brass
+   glow (back to top); on, its ring is brass. Its own section since 24 Sep 2026, so a surface that carries
+   the Sheet carries its close without the Desk bar. ---- */
+
+.salt-orb {
+  /* never less than 44px in a row it shares: a Sheet head whose title wrapped at 320px squeezed a back orb to 40 wide
+     (25 Sep 2026); the Sheet's close held only because it said so itself */
+  flex: 0 0 auto;
+  width: var(--salt-tap);
+  height: var(--salt-tap);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--salt-edge-field); /* a ghost's edge, 3:1, since 24 Sep 2026: the faint line was 1.1:1 */
+  color: var(--salt-brass);
+  cursor: pointer;
+}
+.salt-orb:hover { background: var(--salt-glass-hover); border-color: var(--salt-brass); }
+.salt-orb:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 3px; }
+.salt-orb--on { border-color: var(--salt-brass); box-shadow: 0 0 12px -4px var(--salt-brass); }
+.salt-orb--raised {
+  background: var(--salt-pane);
+  border-color: var(--salt-line);
+  box-shadow: inset 0 1px 0 var(--salt-highlight), 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+}
+.salt-orb--raised:hover { border-color: rgba(var(--salt-brass-rgb, 197, 160, 89), 0.55); background: var(--salt-pane); }
+.salt-orb--lit {
+  background: var(--salt-glass);
+  border-color: var(--salt-line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 0 18px -4px rgba(var(--salt-brass-rgb, 197, 160, 89), 0.4), 0 10px 30px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--salt-highlight);
+}
+.salt-orb--lit:hover {
+  background: var(--salt-glass-hover);
+  border-color: rgba(var(--salt-brass-rgb, 197, 160, 89), 0.6);
+  box-shadow: 0 0 26px -2px rgba(var(--salt-brass-rgb, 197, 160, 89), 0.5), 0 12px 34px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 var(--salt-highlight);
+}
+
+/* ---- Status glyph: a drawn mark before a state chip's word (18 Oct 2026, Counter Batch A). A dot for a stage
+   still open, a tick for one agreed, a double tick for goods handed over and a cross for one that ended; the word
+   is unchanged and the mark is aria-hidden, so the chip reads the same aloud. It takes the chip's tone. ---- */
+
+.salt-status__glyph {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.55em;
+  vertical-align: -0.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Steps, marked: the order's track as drawn marks with their times (18 Oct 2026, Counter Batch A). Each step
+   is a 44px disc holding its glyph (__mark), its name under it and the time it happened (__time), the way between
+   them a two-pixel line. Done is verdigris, now is brass with a ring of its tint, next (the step to come) and any
+   after it a dashed field edge; the names keep Steps' own colours. Nothing animates. Where the track no longer
+   fits side by side, the marks stand in a column, the name and time beside each, and the lines are not drawn. ---- */
+
+.salt-steps--marks { gap: 0 4px; font-size: var(--salt-text-xs); }
+.salt-steps--marks .salt-steps__step { position: relative; align-items: center; text-align: center; gap: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+.salt-steps--marks .salt-steps__step::before { display: none; }
+.salt-steps--marks .salt-steps__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: calc(50% + 22px);
+  width: calc(100% + 4px - 44px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--salt-well);
+  box-shadow: inset 0 0 0 1px var(--salt-edge-field);
+}
+.salt-steps--marks .salt-steps__step--done:not(:last-child)::after { background: var(--salt-verdigris); box-shadow: none; }
+.salt-steps__mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--salt-slate);
+  border: 1.5px dashed var(--salt-edge-field);
+  color: var(--salt-mist);
+}
+.salt-steps__mark svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.salt-steps__step--done .salt-steps__mark { border: 1.5px solid var(--salt-verdigris); color: var(--salt-verdigris); }
+.salt-steps__step--now .salt-steps__mark, .salt-steps__step[aria-current="step"] .salt-steps__mark {
+  border: 2px solid var(--salt-brass);
+  color: var(--salt-brass);
+  box-shadow: 0 0 0 4px var(--salt-tint, rgba(197, 160, 89, 0.12));
+}
+.salt-steps__time { font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; color: var(--salt-mist-bright); white-space: nowrap; }
+.salt-steps__step--now .salt-steps__time, .salt-steps__step[aria-current="step"] .salt-steps__time { color: var(--salt-salt); }
+.salt-steps__step--next .salt-steps__time { color: var(--salt-mist-light); }
+@container salt-steps (max-width: 24em) {
+  .salt-steps--marks .salt-steps__step { flex-direction: row; text-align: left; padding: 0.2em 0; }
+  .salt-steps--marks .salt-steps__step:not(:last-child)::after { display: none; }
+  .salt-steps--marks .salt-steps__time { margin-left: auto; }
+}
+
+/* ---- Notice: the lines he posts, one at a time (18 Oct 2026, Counter Batch A; it reverses the still card of D14).
+   The lines share one cell of a grid (__lines), so the card keeps the height of the longest and nothing below it
+   moves; the page's script moves --on from line to line and dot to dot, and Pause (__pause, 44px, named) holds it.
+   The card is not a live region: a line that changes is never read out unasked. Under reduced motion every line
+   stands, one under another, and neither the dots nor Pause are drawn, since nothing turns. ---- */
+
+.salt-notice { display: flex; flex-direction: column; gap: var(--salt-space-1); min-width: 0; }
+.salt-notice__head { display: flex; justify-content: space-between; align-items: center; gap: var(--salt-space-3); min-height: var(--salt-tap); }
+.salt-notice__tools { display: flex; align-items: center; gap: var(--salt-space-2); }
+.salt-notice__dots { display: flex; gap: 6px; }
+.salt-notice__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--salt-line-strong); }
+.salt-notice__dot--on { background: var(--salt-brass); }
+.salt-notice__lines { display: grid; }
+.salt-notice__line {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: var(--salt-text-md);
+  line-height: 1.5;
+  color: var(--salt-prose);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+.salt-notice__line--on { opacity: 1; visibility: visible; transition: opacity 0.4s ease, visibility 0s; }
+.salt-notice__pause {
+  width: var(--salt-tap);
+  height: var(--salt-tap);
+  margin-right: -12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--salt-mist-light);
+  cursor: pointer;
+}
+.salt-notice__pause:hover { color: var(--salt-brass); }
+.salt-notice__pause:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: -4px; }
+.salt-notice__pause svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .salt-notice__lines { display: flex; flex-direction: column; gap: var(--salt-space-2); }
+  .salt-notice__line { opacity: 1; visibility: visible; transition: none; }
+  .salt-notice__dots, .salt-notice__pause { display: none; }
+}
+
+/* ---- Ledger list, receipt: a money block read like a receipt (18 Oct 2026, Counter Batch A). A line may carry a
+   quieter line under its label (__sub: how and when it was paid), and the last row, what is still owed, stands
+   apart on a hairline with its figure in ember and a size up. ---- */
+
+.salt-ledger__sub { display: block; margin-top: 2px; font-family: var(--salt-font-display); font-size: var(--salt-text-sm); letter-spacing: 0; text-transform: none; color: var(--salt-mist-bright); }
+.salt-ledger__row--due { border-bottom: 0; border-top: 1px solid var(--salt-line-faint); padding-top: var(--salt-space-3); }
+.salt-ledger__row--due .salt-ledger__label { color: var(--salt-salt); font-weight: 600; }
+.salt-ledger__row--due .salt-ledger__value { color: var(--salt-ember); font-weight: 700; font-size: 1.125rem; }
+
+/* ---- Band: the head of one record, lit (18 Oct 2026, Counter Batch A). A tinted card, never frosted, with the
+   record's short reference at its top right (__ref, mono brass), its state as the heading, one sentence of when,
+   and a foot under a hairline (__foot) holding what it is and where. ---- */
+
+.salt-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-space-3);
+  padding: var(--salt-space-5);
+  border-radius: var(--salt-radius-lg);
+  background: var(--salt-tint, rgba(197, 160, 89, 0.07));
+  border: 1px solid var(--salt-line-strong);
+  min-width: 0;
+}
+.salt-band__head { display: flex; justify-content: space-between; align-items: center; gap: var(--salt-space-3); }
+.salt-band__ref { font-family: var(--salt-font-mono); font-size: 1rem; font-weight: 600; letter-spacing: 0.08em; color: var(--salt-brass); white-space: nowrap; }
+.salt-band__when { margin: 0; font-size: 1rem; color: var(--salt-prose); }
+.salt-band__foot { display: flex; align-items: center; gap: var(--salt-space-3); padding-top: var(--salt-space-3); border-top: 1px solid var(--salt-line); min-width: 0; }
+/* 1.23.0: the band on Shop's grid, its words on the 16px text line as a list's are */
+.salt-band--grid { padding: var(--salt-space-4); }
+
+/* ---- Empty state: a mark and one way on (18 Oct 2026, Counter Batch A). A dashed disc holding the place's own
+   glyph, a heading, one sentence, and the one action, a lit ghost. ---- */
+
+.salt-empty { display: flex; flex-direction: column; align-items: center; gap: var(--salt-space-3); padding: var(--salt-space-6) var(--salt-space-5); text-align: center; }
+.salt-empty__mark {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--salt-tint, rgba(197, 160, 89, 0.07));
+  border: 1px dashed var(--salt-line-strong);
+  color: var(--salt-brass);
+}
+.salt-empty__mark svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.salt-empty__title { margin: 0; font-size: 1.375rem; font-weight: 400; color: var(--salt-salt); }
+.salt-empty__text { margin: 0; max-width: 26ch; font-size: var(--salt-text-md); color: var(--salt-prose); }
+
+/* ---- Glass card, link: a whole card that is one way somewhere (18 Oct 2026, Counter Batch A). It keeps the card's
+   colours, takes the brass ring on focus, and lifts a pixel under the pointer, which it does not under reduced
+   motion. ---- */
+
+.salt-glass-card--link { display: block; text-decoration: none; color: var(--salt-salt); cursor: pointer; transition: border-color 0.2s ease, transform 0.2s ease; }
+.salt-glass-card--link:hover { border-color: var(--salt-line-strong); transform: translateY(-1px); }
+.salt-glass-card--link:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .salt-glass-card--link { transition: none; }
+  .salt-glass-card--link:hover { transform: none; }
+}
+
+/* ---- Pin: a 44px disc that opens the maps app at a point (18 Oct 2026, Counter Batch A). A link, tinted, with the
+   strong hairline and a brass glyph; it carries its own name, since it holds only a mark. ---- */
+
+.salt-pin {
+  flex: none;
+  width: var(--salt-tap);
+  height: var(--salt-tap);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--salt-tint, rgba(197, 160, 89, 0.07));
+  border: 1px solid var(--salt-line-strong);
+  color: var(--salt-brass);
+  text-decoration: none;
+}
+.salt-pin:hover { border-color: var(--salt-brass); }
+.salt-pin:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-pin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Glance: an account at a glance, a few rows that each go somewhere (18 Oct 2026, Counter Batch A). A row is
+   44px at least, its label in copper caps over its figure, a note beside it; a row owed is in ember. The rows sit
+   side by side where they fit and stack where they do not. ---- */
+
+.salt-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--salt-space-3); min-width: 0; }
+.salt-glance__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--salt-tap);
+  min-width: 0;
+  padding: var(--salt-space-4) var(--salt-space-5);
+  border-radius: var(--salt-radius-lg);
+  background: var(--salt-glass);
+  border: 1px solid var(--salt-line);
+  color: var(--salt-salt);
+  text-decoration: none;
+}
+a.salt-glance__item:hover { border-color: var(--salt-line-strong); }
+a.salt-glance__item:focus-visible { outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-glance__label { font-family: var(--salt-font-mono); font-size: var(--salt-text-xs); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--salt-copper); }
+.salt-glance__value { font-family: var(--salt-font-mono); font-size: var(--salt-text-lg); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--salt-salt); }
+.salt-glance__note { font-size: var(--salt-text-sm); color: var(--salt-prose); }
+.salt-glance__item--due .salt-glance__value { color: var(--salt-ember); }
+
+/* ---- Where the frost cannot be drawn ----
+   A backdrop blur needs a renderer that has one and a reader who accepts transparency; where either
+   is missing the pane fill stands in, and under reduced transparency the aurora is not drawn at all.
+   Last in the file so it wins over every recipe above. ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .salt-glass-card, .salt-rail, .salt-kpi, .salt-action, .salt-approve, .salt-glance__item { background: var(--salt-pane); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .salt-aurora { display: none; }
+  .salt-glass-card, .salt-rail, .salt-kpi, .salt-action, .salt-approve, .salt-orb--lit {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--salt-pane);
+  }
+}
+@media print {
+  .salt-aurora { display: none; }
+}

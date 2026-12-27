@@ -1,0 +1,8 @@
+[
+ {
+  "name": "something stands before the kinds in the queue's pane",
+  "file": "stmt/page.js",
+  "find": "<div class=\"amb-stack\" id=\"nqueue\">'\n",
+  "replace": "<div class=\"amb-stack\" id=\"nqueue\"><div class=\"nglancebox\" id=\"nGlanceBoxX\"></div>'\n"
+ }
+]

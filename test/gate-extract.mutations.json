@@ -1,0 +1,44 @@
+[
+ {
+  "name": "E1 a value that reads otherwise in the extract is passed",
+  "file": "tools/gate.mjs",
+  "find": "k !== \"NOTES\" && JSON.stringify(led[k]) !== JSON.stringify(book[k]));",
+  "replace": "k !== \"NOTES\" && !(k in led));"
+ },
+ {
+  "name": "E1 a key the extract lacks is passed",
+  "file": "tools/gate.mjs",
+  "find": "k !== \"NOTES\" && JSON.stringify(led[k]) !== JSON.stringify(book[k]));",
+  "replace": "k !== \"NOTES\" && k in led && JSON.stringify(led[k]) !== JSON.stringify(book[k]));"
+ },
+ {
+  "name": "E2 NOTES is compared",
+  "file": "tools/gate.mjs",
+  "find": "k !== \"NOTES\" && JSON.stringify(led[k]) !== JSON.stringify(book[k]));",
+  "replace": "JSON.stringify(led[k]) !== JSON.stringify(book[k]));"
+ },
+ {
+  "name": "E3 the gate's read refuses the live files",
+  "file": "tools/gate.mjs",
+  "find": "  if (differ.length) throw new Error(`ledger/ledger.json is not the extract of ledger/book.json (${differ.join(\", \")}). Run: node tools/booksync.mjs --sync, then node tools/ledger.mjs`);",
+  "replace": "  throw new Error(`ledger/ledger.json is not the extract of ledger/book.json (${differ.join(\", \")}). Run: node tools/booksync.mjs --sync, then node tools/ledger.mjs`);"
+ },
+ {
+  "name": "E4 the gate never reads the extract on disk",
+  "file": "tools/gate.mjs",
+  "find": "    try { console.log(`  ok    ledger/ledger.json is the extract of ledger/book.json (${extractCheck()} keys)`); } catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }",
+  "replace": ""
+ },
+ {
+  "name": "E4 a stale extract is said and the gate goes on",
+  "file": "tools/gate.mjs",
+  "find": "    try { console.log(`  ok    ledger/ledger.json is the extract of ledger/book.json (${extractCheck()} keys)`); } catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }",
+  "replace": "    try { console.log(`  ok    ledger/ledger.json is the extract of ledger/book.json (${extractCheck()} keys)`); } catch (e) { console.log(`  FAIL  ${e.message}`); }"
+ },
+ {
+  "name": "E4 a stale extract throws nothing",
+  "file": "tools/gate.mjs",
+  "find": "  if (differ.length) throw new Error(`ledger/ledger.json is not the extract of ledger/book.json (${differ.join(\", \")}). Run: node tools/booksync.mjs --sync, then node tools/ledger.mjs`);",
+  "replace": ""
+ }
+]

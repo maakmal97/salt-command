@@ -1,0 +1,44 @@
+[
+ {
+  "name": "a to-do's row is no Ambient row",
+  "file": "stmt/owner.js",
+  "find": "var li=el('li','amb-row nrow')",
+  "replace": "var li=el('li','nrow')"
+ },
+ {
+  "name": "the state's word has no tone",
+  "file": "stmt/owner.js",
+  "find": "el('span','nstate'+(st[0]?' amb-'+st[0]:''),st[1])",
+  "replace": "el('span','nstate',st[1])"
+ },
+ {
+  "name": "a Watch row ends in no mark that it opens",
+  "file": "stmt/owner.js",
+  "find": "if(tap&&o.sev==='watch'){ var more",
+  "replace": "if(false){ var more"
+ },
+ {
+  "name": "a row's way is a filled pill",
+  "file": "stmt/owner.js",
+  "find": "ambBtn(b,true); tr.appendChild(b); li.insertBefore(tr, body);",
+  "replace": "ambBtn(b,false); tr.appendChild(b); li.insertBefore(tr, body);"
+ },
+ {
+  "name": "the row's main part is no button",
+  "file": "stmt/owner.js",
+  "find": "r=el(tap?'button':'span','amb-row__main need-title'",
+  "replace": "r=el(tap?'a':'span','amb-row__main need-title'"
+ },
+ {
+  "name": "the figure is not on the second line",
+  "file": "stmt/owner.js",
+  "find": "sub.appendChild(el('b','nfig',amt)); }",
+  "replace": "tx.appendChild(el('b','nfig',amt)); }"
+ },
+ {
+  "name": "the group's rows stand on no card",
+  "file": "stmt/owner.js",
+  "find": "rows=el('ul','amb-list amb-list--card nrows'); box.appendChild(rows);",
+  "replace": "rows=el('ul','amb-list nrows'); box.appendChild(rows);"
+ }
+]

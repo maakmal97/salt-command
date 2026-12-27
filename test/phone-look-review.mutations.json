@@ -1,0 +1,8 @@
+[
+ {
+  "name": "Receivables' second line drops the word paid",
+  "file": "stmt/owner.js",
+  "find": "'amb-row__sub',t[6]+' paid of '",
+  "replace": "'amb-row__sub',t[6]+' of '"
+ }
+]

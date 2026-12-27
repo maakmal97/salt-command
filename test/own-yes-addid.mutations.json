@@ -1,0 +1,176 @@
+[
+  {
+    "name": "N1 a new customer is no op his Send may book",
+    "file": "src/own-yes.js",
+    "find": "\"trip-pay\", \"ledger-amend\", \"add-id\"];",
+    "replace": "\"trip-pay\", \"ledger-amend\"];"
+  },
+  {
+    "name": "N2 a new customer's reading route is not the Desk's",
+    "file": "src/own-yes.js",
+    "find": "trip-pay|ledger-amend|add-id)\\/reading$/;",
+    "replace": "trip-pay|ledger-amend)\\/reading$/;"
+  },
+  {
+    "name": "N3 every role is in the scope",
+    "file": "src/own-yes.js",
+    "find": "  if (operation === \"add-id\") return !!body && body.kind === \"customer\" && body.introducer == null && body.parent == null;",
+    "replace": "  if (operation === \"add-id\") return true;"
+  },
+  {
+    "name": "N4 a customer an associate's link brought is in the scope",
+    "file": "src/own-yes.js",
+    "find": "body.kind === \"customer\" && body.introducer == null && body.parent",
+    "replace": "body.kind === \"customer\" && body.parent"
+  },
+  {
+    "name": "N5 any yes owns a new customer's row",
+    "file": "src/own-yes.js",
+    "find": "  return !!receipt && receipt.operation === \"add-id\" && typeof request === \"string\" && receipt.request_fingerprint === request;",
+    "replace": "  return true;"
+  },
+  {
+    "name": "N6 no yes owns a new customer's row",
+    "file": "src/own-yes.js",
+    "find": "  if (!entry.payload || entry.payload.mode !== \"addid\") return false;",
+    "replace": "  return false;"
+  },
+  {
+    "name": "N7 a reading runs the vault's Send",
+    "file": "src/worker.js",
+    "find": "return handleVaultInput(env, operation, body, { reading, ctx, actor });",
+    "replace": "return handleVaultInput(env, operation, body, { ctx, actor });"
+  },
+  {
+    "name": "N8 a vendor is read for a yes",
+    "file": "src/worker.js",
+    "find": "  if (reading && !ownYesScope(operation, body)) return json({ ok: true, off: true });\n  if (reading && !await ownYesOn",
+    "replace": "  if (reading && !await ownYesOn"
+  },
+  {
+    "name": "N9 a reading ignores the switch",
+    "file": "src/worker.js",
+    "find": "  if (reading && !await ownYesOn(env.SALT_LEDGER)) return json({ ok: true, off: true, switched: \"off\" });\n  const inScope = !reading",
+    "replace": "  const inScope = !reading"
+  },
+  {
+    "name": "N10 the yes stays on the body",
+    "file": "src/worker.js",
+    "find": "  if (inScope) delete body.yes;\n  const { pair, ...input } = body;",
+    "replace": "  const { pair, ...input } = body;"
+  },
+  {
+    "name": "N11 a reading of a sent request replays it",
+    "file": "src/worker.js",
+    "find": "    if (reading) return json({ ok: true, off: true });   /* already sent: the page sends it as it stands */\n",
+    "replace": ""
+  },
+  {
+    "name": "N12 a resend never spends a yes left unspent",
+    "file": "src/worker.js",
+    "find": "    if (outbox) try { await spendOwnYes(env, ctx, fingerprint); }",
+    "replace": "    if (false) try { await spendOwnYes(env, ctx, fingerprint); }"
+  },
+  {
+    "name": "N13 a moved yes books",
+    "file": "src/worker.js",
+    "find": "    else if (r.hash !== yes) return json({ ok: false, differs: true,",
+    "replace": "    else if (false) return json({ ok: false, differs: true,"
+  },
+  {
+    "name": "N14 his yes is never filed",
+    "file": "src/worker.js",
+    "find": "  if (ownHash) await fileOwnYes(env.SALT_LEDGER, [entry], fingerprint, ownHash, new Date().toISOString(), actor);\n",
+    "replace": ""
+  },
+  {
+    "name": "N15 recovery names no row it drafted",
+    "file": "src/worker.js",
+    "find": "      held.push(entry.at);\n",
+    "replace": ""
+  },
+  {
+    "name": "N16 recovery spends nothing",
+    "file": "src/worker.js",
+    "find": "    if (drafted.length) await spendOwnFor(env, ctx, drafted);\n",
+    "replace": ""
+  },
+  {
+    "name": "N17 recovery's spend has no context",
+    "file": "src/worker.js",
+    "find": "    if (drafted.length) await spendOwnFor(env, ctx, drafted);",
+    "replace": "    if (drafted.length) await spendOwnFor(env, null, drafted);"
+  },
+  {
+    "name": "N18 the answer never says what his yes did",
+    "file": "src/worker.js",
+    "find": "  if (!own) return {};\n  const draft = await db.prepare(\"SELECT status FROM draft WHERE id=?1\").bind(id).first();",
+    "replace": "  return {};\n  const draft = await db.prepare(\"SELECT status FROM draft WHERE id=?1\").bind(id).first();"
+  },
+  {
+    "name": "N19 a booked answer still says why",
+    "file": "src/worker.js",
+    "find": "...(own.status !== \"applied\" ? { own: { status: own.status, why: own.why || null } } : {}) };",
+    "replace": "...{ own: { status: own.status, why: own.why || null } } };"
+  },
+  {
+    "name": "N20 the Counter refuses a new customer's reading to the Desk",
+    "file": "stmt/maker.js",
+    "find": "trip-pay|ledger-amend|add-id)\\/reading$/.test(path) && method === \"POST\"",
+    "replace": "trip-pay|ledger-amend)\\/reading$/.test(path) && method === \"POST\""
+  },
+  {
+    "name": "N21 the Counter knows no new customer's reading",
+    "file": "stmt/maker.js",
+    "find": "const own = /^\\/all\\/maker\\/inputs\\/(purchase|stock-count|loan|repay|gift|nonrev|redeem|offset|trip-pay|ledger-amend|add-id)\\/reading$/.exec(path);",
+    "replace": "const own = /^\\/all\\/maker\\/inputs\\/(purchase|stock-count|loan|repay|gift|nonrev|redeem|offset|trip-pay|ledger-amend)\\/reading$/.exec(path);"
+  },
+  {
+    "name": "N22 Salt Admin sends a new customer at once",
+    "file": "stmt/owner.js",
+    "find": "'trip-pay','ledger-amend','add-id'], ownSwitch=false;",
+    "replace": "'trip-pay','ledger-amend'], ownSwitch=false;"
+  },
+  {
+    "name": "N23 Salt Admin reads a vendor for a yes",
+    "file": "stmt/owner.js",
+    "find": "    if(op==='add-id') return !!body&&body.kind==='customer'&&body.introducer==null&&body.parent==null;",
+    "replace": "    if(op==='add-id') return true;"
+  },
+  {
+    "name": "N24 the New customer line is the vault gate's",
+    "file": "stmt/owner.js",
+    "find": "    },true,null,idStatus);   /* the form's own line, never",
+    "replace": "    },true);   /* the form's own line, never"
+  },
+  {
+    "name": "N25 a new customer's yes is filed with no code",
+    "file": "src/worker.js",
+    "find": "[entry], fingerprint, ownHash, new Date().toISOString(), actor);",
+    "replace": "[entry], fingerprint, ownHash, new Date().toISOString());"
+  },
+  {
+    "name": "N26 the vault road is called with no code",
+    "file": "src/worker.js",
+    "find": "return handleVaultInput(env, operation, body, { reading, ctx, actor });",
+    "replace": "return handleVaultInput(env, operation, body, { reading, ctx });"
+  },
+  {
+    "name": "N27 a customer with a parent is in the scope",
+    "file": "src/own-yes.js",
+    "find": "body.introducer == null && body.parent == null;",
+    "replace": "body.introducer == null;"
+  },
+  {
+    "name": "N28 off the pair store a new customer is read for a yes",
+    "file": "src/worker.js",
+    "find": "    if (reading && operation === \"add-id\") return json({ ok: true, off: true });\n",
+    "replace": ""
+  },
+  {
+    "name": "N29 the Send spends nothing after its recovery",
+    "file": "src/worker.js",
+    "find": "  if (ownHash) try { await spendOwnYes(env, ctx, fingerprint); } catch (e) { console.log(\"own yes: \" + String((e && e.message) || e)); }   /* the pass above spent it if it made the row;",
+    "replace": "  if (false) try { await spendOwnYes(env, ctx, fingerprint); } catch (e) { console.log(\"own yes: \" + String((e && e.message) || e)); }   /* the pass above spent it if it made the row;"
+  }
+]

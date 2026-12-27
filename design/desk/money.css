@@ -1,0 +1,15 @@
+/* design/desk/money.css: THE DESK'S LAYER OVER AMBIENT, MONEY.
+   Receivables and Financials are Ambient's panes, tables, chips and tiles; the book switch is Ambient's wrapping segment, each book its
+   kind chip and its figure. Tokens only, no colour named. */
+
+/* the switch: a book's chip, then its figure in the option's own ink */
+.desk .prodsw { margin: var(--amb-space-3) 0; }
+.desk .prodsw { width: fit-content; max-width: 100%; }
+.desk .prodsw > .amb-segment__opt { gap: var(--amb-space-2); }
+.desk .prodsw .pv { font-variant-numeric: tabular-nums; font-weight: 600; }
+/* a book's heading and the every-book heading stand on the page's column, which carries the gutter */
+.desk .prodhd.amb-section { justify-content: flex-start; padding-inline: 0; }
+.desk .prodhd.amb-section > .amb-section__note { margin-inline-start: auto; }
+.desk .prodhd.amb-section { padding-top: var(--amb-space-3); }
+/* a pane in a place's column holds a table edge to edge */
+.desk .sec .amb-pane { margin-top: var(--amb-space-3); }

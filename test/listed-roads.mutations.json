@@ -1,0 +1,92 @@
+[
+ {
+  "name": "a new size is listed at the figure he typed",
+  "file": "src/orders.js",
+  "find": "    listed = sizeCard(await (mirror ? mirror() : readBook(env.SALT_LEDGER)), o, qty, at);",
+  "replace": "    listed = pr.price != null ? pr.price : sizeCard(await (mirror ? mirror() : readBook(env.SALT_LEDGER)), o, qty, at);"
+ },
+ {
+  "name": "his yes for their yes keeps no listed figure",
+  "file": "src/orders.js",
+  "find": "/* the site first, his yes second, as for Negotiate */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);\n  if (!r.ok) return r;\n  await recordPre(db, { order_id: id, u: o.u, stage: \"ack\", hash, entry: null, at: at.toISOString(), by,\n    shown: { from: \"placed\", offer, terms: { qty: terms.qty, mode: terms.mode, delivery: terms.delivery, slot: terms.order.slot, slotSpan: terms.order.slotSpan || null },\n      row: pv.row, flags: pv.flags, prepay: !!entry.prepay, listed: terms.listed } });",
+  "replace": "/* the site first, his yes second, as for Negotiate */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);\n  if (!r.ok) return r;\n  await recordPre(db, { order_id: id, u: o.u, stage: \"ack\", hash, entry: null, at: at.toISOString(), by,\n    shown: { from: \"placed\", offer, terms: { qty: terms.qty, mode: terms.mode, delivery: terms.delivery, slot: terms.order.slot, slotSpan: terms.order.slotSpan || null },\n      row: pv.row, flags: pv.flags, prepay: !!entry.prepay } });"
+ },
+ {
+  "name": "the take ignores the figure his yes kept",
+  "file": "src/orders.js",
+  "find": "listed: shown.listed !== undefined ? shown.listed : +terms.total }, off.total, mirror, shownWhy(shown));",
+  "replace": "listed: +terms.total }, off.total, mirror, shownWhy(shown));"
+ },
+ {
+  "name": "a take with no yes on file names no listed figure",
+  "file": "src/orders.js",
+  "find": "{ orders: f.orders, unasked: true, listed }, +offer.total",
+  "replace": "{ orders: f.orders, unasked: true }, +offer.total"
+ },
+ {
+  "name": "the preview of a row offered again reads the order's own total",
+  "file": "src/orders.js",
+  "find": "{ orders: f.orders, again, listed: again ? keptListed(rej) : terms.listed }, typedOf(terms), undefined, ro.why);",
+  "replace": "{ orders: f.orders, again, listed: terms.listed }, typedOf(terms), undefined, ro.why);"
+ },
+ {
+  "name": "Accept again reads the order's own total",
+  "file": "src/orders.js",
+  "find": "{ orders: f.orders, again, listed: again ? keptListed(rej) : terms.listed }, typedOf(terms), mirror, ro.why);",
+  "replace": "{ orders: f.orders, again, listed: terms.listed }, typedOf(terms), mirror, ro.why);"
+ },
+ {
+  "name": "a row offered again keeps no first figure",
+  "file": "src/orders.js",
+  "find": "return typeof v === \"number\" && v > 0 ? +v.toFixed(2) : null; };",
+  "replace": "return null; };"
+ },
+ {
+  "name": "a first draft with no figure falls back to his agreed figure",
+  "file": "src/orders.js",
+  "find": "return typeof v === \"number\" && v > 0 ? +v.toFixed(2) : null; };",
+  "replace": "return typeof v === \"number\" && v > 0 ? +v.toFixed(2) : +d.entry.payload.total; };"
+ },
+ {
+  "name": "previewAck ignores the figure the caller names",
+  "file": "src/orders.js",
+  "find": "const listed = product === \"salt\" && ctx && +ctx.listed > 0 ? +(+ctx.listed).toFixed(2) : null;",
+  "replace": "const listed = product === \"salt\" && +o.total > 0 ? +(+o.total).toFixed(2) : null;"
+ },
+ {
+  "name": "Negotiate's offer names no figure",
+  "file": "src/orders.js",
+  "find": "before anything is told */\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, listed: terms.listed },",
+  "replace": "before anything is told */\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders },"
+ },
+ {
+  "name": "his yes on Negotiate keeps no figure",
+  "file": "src/orders.js",
+  "find": "queued to wait under Approve (queueOffer) */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);\n  if (!r.ok) return r;\n  await recordPre(db, { order_id: id, u: o.u, stage: \"ack\", hash, entry: null, at: at.toISOString(), by,\n    shown: { from: \"placed\", offer, terms: { qty: terms.qty, mode: terms.mode, delivery: terms.delivery, slot: terms.order.slot, slotSpan: terms.order.slotSpan || null },\n      row: pv.row, flags: pv.flags, prepay: !!entry.prepay, listed: terms.listed } });",
+  "replace": "queued to wait under Approve (queueOffer) */\n  const r = await moveOrder(env, o.u, id, { offer, rid }, by);\n  if (!r.ok) return r;\n  await recordPre(db, { order_id: id, u: o.u, stage: \"ack\", hash, entry: null, at: at.toISOString(), by,\n    shown: { from: \"placed\", offer, terms: { qty: terms.qty, mode: terms.mode, delivery: terms.delivery, slot: terms.order.slot, slotSpan: terms.order.slotSpan || null },\n      row: pv.row, flags: pv.flags, prepay: !!entry.prepay } });"
+ },
+ {
+  "name": "the preview of a plain Accept names no figure",
+  "file": "src/orders.js",
+  "find": "again ? keptListed(rej) : terms.listed }, typedOf(terms), undefined, ro.why);",
+  "replace": "again ? keptListed(rej) : undefined }, typedOf(terms), undefined, ro.why);"
+ },
+ {
+  "name": "a plain Accept names no figure",
+  "file": "src/orders.js",
+  "find": "again ? keptListed(rej) : terms.listed }, typedOf(terms), mirror, ro.why);",
+  "replace": "again ? keptListed(rej) : undefined }, typedOf(terms), mirror, ro.why);"
+ },
+ {
+  "name": "a yes filed before then is taken at no figure",
+  "file": "src/orders.js",
+  "find": "shown.listed !== undefined ? shown.listed : +terms.total }",
+  "replace": "shown.listed !== undefined ? shown.listed : null }"
+ },
+ {
+  "name": "a take with no yes on file at the size they placed names no figure",
+  "file": "src/orders.js",
+  "find": ": placedOf(o);\n  const pv = await previewAck(env, terms, o.code, delivery",
+  "replace": ": null;\n  const pv = await previewAck(env, terms, o.code, delivery"
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "name": "the Desk row's card is not marked as a maker card",
+  "file": "stmt/owner.js",
+  "find": "card.setAttribute('data-maker-card','draft:'+draft.id); draftRoot.appendChild(card);",
+  "replace": "draftRoot.appendChild(card);"
+ },
+ {
+  "name": "Order for them takes View as them's act (Vendors part 9, the action is a row of the Orders group's acts now)",
+  "file": "stmt/owner.js",
+  "find": "['Order for them','acct.order-for',function(){ makerForAccount(a); }",
+  "replace": "['Order for them','acct.view-as',function(){ makerForAccount(a); }"
+ },
+ {
+  "name": "an account row opens through no act (Vendors part 5a, the line moved with the lift, review round 1, the replacement is a clean act and the section checks the row before it clicks it, where it had been a stray quote that stopped the page's script)",
+  "file": "stmt/owner.js",
+  "find": "way:acctWay, act:'acct.open',",
+  "replace": "way:acctWay, act:'acct.opn',"
+ },
+ {
+  "name": "the card's figure row labels its cost something else",
+  "file": "stmt/owner.js",
+  "find": "figs.push(['Cost',rm(typeof reading.cost",
+  "replace": "figs.push(['Zost',rm(typeof reading.cost"
+ },
+ {
+  "name": "the card's figure row drops the cost",
+  "file": "stmt/owner.js",
+  "find": "if(reading.cost!=null) figs.push(['Cost'",
+  "replace": "if(false) figs.push(['Cost'"
+ },
+ {
+  "name": "the card's figure row reads the cost from nowhere (nought)",
+  "file": "stmt/owner.js",
+  "find": "figs.push(['Cost',rm(typeof reading.cost==='object'?reading.cost.total:reading.cost)]);",
+  "replace": "figs.push(['Cost',rm(0)]);"
+ },
+ {
+  "name": "the Details panel's row names cost in another word",
+  "file": "stmt/owner.js",
+  "find": "receivedQty:'Units received', cost:'Cost',",
+  "replace": "receivedQty:'Units received', cost:'Zost',"
+ },
+ {
+  "name": "the Details panel's row gives the cost as a bare number",
+  "file": "stmt/owner.js",
+  "find": "|delivery|freight|cost|settledRM|coverRM)$/.test(k)?rm(v)",
+  "replace": "|delivery|freight|settledRM|coverRM)$/.test(k)?rm(v)"
+ },
+ {
+  "name": "the Details panel lists no row",
+  "file": "stmt/owner.js",
+  "find": "panel.appendChild(apPairs(rowPairs(d.row,d.id).concat(",
+  "replace": "panel.appendChild(apPairs([].concat("
+ },
+ {
+  "name": "a correction's cash refusal names Record again (Fable's whole-diff review of the Vendors version)",
+  "file": "src/maker-inputs.js",
+  "find": "Paid, settled and handed over figures change on the order's Change sheet or Change a row:",
+  "replace": "Paid, settled and handed over figures change on Record:"
+ }
+]

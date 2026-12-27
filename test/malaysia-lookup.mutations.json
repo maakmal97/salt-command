@@ -1,0 +1,14 @@
+[
+ {"name":"another state's places are dropped","file":"tools/gazfetch.mjs","find":"\"01\": \"Johor\", ","replace":""},
+ {"name":"a row filed across the sea is kept","file":"tools/gazfetch.mjs","find":"if (+c[5] > 106 !== EAST.has(c[10])) {","replace":"if (false) {"},
+ {"name":"a village's other spellings are kept outside the six states","file":"tools/gazfetch.mjs","find":"(c[3] && (town || SPELLINGS.has(c[10]))","replace":"(c[3] && (true)"},
+ {"name":"a district's seat loses its other spellings","file":"tools/gazfetch.mjs","find":" || /^PPL[AC]/.test(c[7])","replace":""},
+ {"name":"the east's longitude is read from the peninsula's west","file":"master/salt_command.html","find":"(parseInt(p.slice(2),36)+west)/100","replace":"(parseInt(p.slice(2),36)+9900)/100"},
+ {"name":"the states his customers are in do not come first","file":"master/salt_command.html","find":"if(home.length)at=home;","replace":""},
+ {"name":"a state typed does not confine the search","file":"master/salt_command.html","find":"w.state===(d?d.state:x.state));});","replace":"true);});"},
+ {"name":"a district typed does not confine the search","file":"master/salt_command.html","find":"w.district?(x.point?!!d&&d.id===w.district:x.state===stateOf(w.district)):","replace":"w.district?true:"},
+ {"name":"Johore is not Johor","file":"master/salt_command.html","find":"johore:'johor',","replace":""},
+ {"name":"Pulau Pinang is not Penang","file":"master/salt_command.html","find":"'pulau pinang':'penang',","replace":""},
+ {"name":"two places far apart read as the first","file":"master/salt_command.html","find":"Math.hypot(x.point[0]-a[0],x.point[1]-a[1])<=0.03)?a:0;","replace":"true)?a:0;"},
+ {"name":"the hash is written in digits, which can read as a telephone number","file":"tools/gazfetch.mjs","find":"return lettered(h) + (pt ?","replace":"return h + (pt ?"}
+]

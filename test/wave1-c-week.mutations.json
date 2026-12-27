@@ -1,0 +1,254 @@
+[
+  {
+    "name": "C1 the week starts on Sunday",
+    "file": "engine/measure.mjs",
+    "find": "const wd=(new Date(dayMs(d)).getUTCDay()+6)%7;",
+    "replace": "const wd=new Date(dayMs(d)).getUTCDay();"
+  },
+  {
+    "name": "C1 a moment read on UTC's day",
+    "file": "engine/measure.mjs",
+    "find": "const d=isDay(day)?String(day):klDayOf(day);",
+    "replace": "const d=isDay(day)?String(day):String(day||'').slice(0,10);"
+  },
+  {
+    "name": "C2 the delivery charge counted as revenue",
+    "file": "engine/measure.mjs",
+    "find": "const r=at(p,s.date),a=atAll(s.date),g=E.txGoods(s),cost=s.cost;",
+    "replace": "const r=at(p,s.date),a=atAll(s.date),g=E.txGoods(s)+(+s.delivery||0),cost=s.cost;"
+  },
+  {
+    "name": "C2 a cancelled order counted",
+    "file": "engine/measure.mjs",
+    "find": "    if(!s.cancelled&&!isGift(s)){",
+    "replace": "    if(!isGift(s)){"
+  },
+  {
+    "name": "C2 a reward counted as revenue",
+    "file": "engine/measure.mjs",
+    "find": "const isGift=s=>!!(s.goodwill||s.rewardOf||s.loyal);",
+    "replace": "const isGift=s=>!!(s.goodwill||s.loyal);"
+  },
+  {
+    "name": "C3 an order with no cost counted at nought",
+    "file": "engine/measure.mjs",
+    "find": "if(typeof cost==='number'&&Number.isFinite(cost))t.margin=r2(t.margin+g-cost);else t.noCost++;",
+    "replace": "t.margin=r2(t.margin+g-(+cost||0));"
+  },
+  {
+    "name": "C4 paidOn read in place of the step's day",
+    "file": "engine/measure.mjs",
+    "find": "const dated=isDay(a.date),d=dated?a.date:s.date;",
+    "replace": "const dated=isDay(a.date),d=s.paidOn||s.date;"
+  },
+  {
+    "name": "C4 an undone step counted",
+    "file": "engine/measure.mjs",
+    "find": "filter(a=>a&&!a.undone&&a.kind!=='Rewarded'&&+a.cash>0.0001)",
+    "replace": "filter(a=>a&&a.kind!=='Rewarded'&&+a.cash>0.0001)"
+  },
+  {
+    "name": "C4 a refund not taken off",
+    "file": "engine/measure.mjs",
+    "find": "if(t)t.cashIn=r2(t.cashIn-(+f.amount||0));",
+    "replace": ""
+  },
+  {
+    "name": "C4 the undated pay not counted",
+    "file": "engine/measure.mjs",
+    "find": "t.cashIn=r2(t.cashIn+rest);if(!s.paidOn)t.undatedPays++;",
+    "replace": "t.cashIn=r2(t.cashIn+rest);"
+  },
+  {
+    "name": "C4b the steps not held to the row's cash",
+    "file": "engine/measure.mjs",
+    "find": "const c=r2(Math.min(+a.cash,room));",
+    "replace": "const c=r2(+a.cash);"
+  },
+  {
+    "name": "C4b a reward's settlement counted as cash",
+    "file": "engine/measure.mjs",
+    "find": "!a.undone&&a.kind!=='Rewarded'&&",
+    "replace": "!a.undone&&"
+  },
+  {
+    "name": "C4b a refund on the row not added back",
+    "file": "engine/measure.mjs",
+    "find": "let room=r2((+s.cash||0)+back),",
+    "replace": "let room=r2(+s.cash||0),"
+  },
+  {
+    "name": "C4b the steps not taken earliest first",
+    "file": "engine/measure.mjs",
+    "find": ".slice().sort((x,y)=>String(x.date||'')<String(y.date||'')?-1:String(x.date||'')>String(y.date||'')?1:0);",
+    "replace": ";"
+  },
+  {
+    "name": "C5 units by the order's day",
+    "file": "engine/measure.mjs",
+    "find": "const hand=s.deliveredOn||s.date,",
+    "replace": "const hand=s.date,"
+  },
+  {
+    "name": "C5 units summed in all",
+    "file": "engine/measure.mjs",
+    "find": "if(c&&mv>0)c.units=r3(c.units+mv);",
+    "replace": "if(c&&mv>0)c.units=r3(c.units+mv);{const a0=atAll(hand);if(a0&&mv>0)a0.units=r3((a0.units||0)+mv);}"
+  },
+  {
+    "name": "C6 customer in place of ownerCode",
+    "file": "engine/measure.mjs",
+    "find": "const codeOf=s=>E.ownerCode(s.customer),",
+    "replace": "const codeOf=s=>s.customer,"
+  },
+  {
+    "name": "C7 45 to 44",
+    "file": "engine/measure.mjs",
+    "find": "const LAPSE_DAYS=45;",
+    "replace": "const LAPSE_DAYS=44;"
+  },
+  {
+    "name": "C7 a one-order code lapses",
+    "file": "engine/measure.mjs",
+    "find": "const ds=by[k];if(ds.length<2)return;",
+    "replace": "const ds=by[k];"
+  },
+  {
+    "name": "C7 a lapse ahead of today counted",
+    "file": "engine/measure.mjs",
+    "find": "return w&&w>=oldest&&day<=today?all[w]||null:null;};",
+    "replace": "return w&&w>=oldest?all[w]||null:null;};"
+  },
+  {
+    "name": "C8 a target of 0 divides",
+    "file": "engine/measure.mjs",
+    "find": "Number.isFinite(+t.marginRM)&&+t.marginRM>0?+t.marginRM:null;",
+    "replace": "Number.isFinite(+t.marginRM)?+t.marginRM:null;"
+  },
+  {
+    "name": "C8 week on week reads the week part-way",
+    "file": "engine/measure.mjs",
+    "find": "Math.round((list[1].margin-list[2].margin)/Math.abs(list[2].margin)*100)",
+    "replace": "Math.round((list[0].margin-list[1].margin)/Math.abs(list[1].margin)*100)"
+  },
+  {
+    "name": "C9 the bounds check removed",
+    "file": "src/maker-inputs.js",
+    "find": "value < 0 || value > 1_000_000) return",
+    "replace": "false) return"
+  },
+  {
+    "name": "C9 an unknown book taken",
+    "file": "src/maker-inputs.js",
+    "find": "if (body.book !== \"all\" && !books.includes(body.book)) return",
+    "replace": "if (false) return"
+  },
+  {
+    "name": "C9 the hundredths not checked",
+    "file": "src/maker-inputs.js",
+    "find": "  if (Math.abs(value * 100 - Math.round(value * 100)) > 1e-6) return \"A target is kept to 2 places.\";",
+    "replace": "  if (false) return \"A target is kept to 2 places.\";"
+  },
+  {
+    "name": "C9 null clears nothing",
+    "file": "src/maker-inputs.js",
+    "find": "else if (marginRM === null) delete books[which]; else books[which] = { marginRM };",
+    "replace": "else books[which] = { marginRM };"
+  },
+  {
+    "name": "C10 cover not taken",
+    "file": "src/maker-inputs.js",
+    "find": "if (object(v) && Number.isFinite(v.coverDays)) cover[p] = v.coverDays;",
+    "replace": "continue;"
+  },
+  {
+    "name": "C10 a stale cover taken",
+    "file": "src/maker-inputs.js",
+    "find": "if (object(S) && S.today === today) for",
+    "replace": "if (object(S)) for"
+  },
+  {
+    "name": "C11 the part-way words lost",
+    "file": "stmt/owner.js",
+    "find": "now.partial?'to date, '+(+w.days||0)+' d':'whole week'",
+    "replace": "'whole week'"
+  },
+  {
+    "name": "C11 last week under target not warned",
+    "file": "stmt/owner.js",
+    "find": "mTone=ag&&ag.lastPct!=null&&ag.lastPct<100?'amb-warn':null;",
+    "replace": "mTone=ag&&ag.pct<100&&!now.partial?'amb-warn':null;"
+  },
+  {
+    "name": "C11 the codes drawn",
+    "file": "stmt/owner.js",
+    "find": "'New '+now.fresh+' \\\\u00b7 lapsed '+now.lapsed,null,'turned'",
+    "replace": "'New '+now.freshCodes.join(' ')+' \\\\u00b7 lapsed '+now.lapsed,null,'turned'"
+  },
+  {
+    "name": "C11 the book line drops its target",
+    "file": "stmt/owner.js",
+    "find": "(w.against&&w.against[p]?', '+w.against[p].pct+'% of target':'')",
+    "replace": "''"
+  },
+  {
+    "name": "C11 the week not drawn",
+    "file": "stmt/owner.js",
+    "find": "    drawTurned(s);\n    drawWeek(s);\n",
+    "replace": "    drawTurned(s);\n"
+  },
+  {
+    "name": "C11 last week's share not drawn",
+    "file": "stmt/owner.js",
+    "find": "+(ag.lastPct!=null?', last week '+ag.lastPct+'%':'')",
+    "replace": ""
+  },
+  {
+    "name": "C12 blank sent as 0",
+    "file": "stmt/owner.js",
+    "find": "var v=String(fig.value||'').trim(), n=v===''?null:Number(v);",
+    "replace": "var v=String(fig.value||'').trim(), n=Number(v);"
+  },
+  {
+    "name": "C12 the figure for the book not shown",
+    "file": "stmt/owner.js",
+    "find": "    pick.onchange=cur; cur();\n",
+    "replace": "    cur();\n"
+  },
+  {
+    "name": "C13 the practice surface lacks the week",
+    "file": "stmt/maker.js",
+    "find": "  turned: [\"GET\"], week: [\"GET\"], cash: [\"GET\"], audience: [\"GET\"], threads: [\"GET\"],",
+    "replace": "  turned: [\"GET\"], cash: [\"GET\"], audience: [\"GET\"], threads: [\"GET\"],"
+  },
+  {
+    "name": "C14 a target kept with any book",
+    "file": "engine/position.mjs",
+    "find": "&&(record.body.book==='all'||enumWords.includes(record.body.book)&&/^[a-z]+$/.test(record.body.book))",
+    "replace": "&&typeof record.body.book==='string'"
+  },
+  {
+    "name": "C14 a target kept with a field more",
+    "file": "engine/position.mjs",
+    "find": "&&Object.keys(record.body).length===3&&",
+    "replace": "&&"
+  },
+  {
+    "name": "C14 a target kept as a figure in words",
+    "file": "engine/position.mjs",
+    "find": "typeof record.body.marginRM==='number'&&Number.isFinite(record.body.marginRM));",
+    "replace": "Number.isFinite(+record.body.marginRM));"
+  },
+  {
+    "name": "C14 the route says the Counter was read",
+    "file": "src/worker.js",
+    "find": "    if (!listed.ok) reading.turnedUnread = true;\n",
+    "replace": ""
+  },
+  {
+    "name": "C14 the target not written",
+    "file": "src/worker.js",
+    "find": "      const targets = await targetsPut(env.SALT_QUEUE, made.book, made.marginRM, made.at);",
+    "replace": "      const targets = await targetsGet(env.SALT_QUEUE);"
+  }
+]

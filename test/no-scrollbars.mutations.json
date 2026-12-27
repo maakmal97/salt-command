@@ -1,0 +1,86 @@
+[
+ {
+  "name": "B1.1 the Desk keeps the bar width, not important",
+  "file": "master/salt_command.html",
+  "find": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { scrollbar-width: none !important; }",
+  "replace": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { scrollbar-width: none; }"
+ },
+ {
+  "name": "B1.1 the Desk has no rule on every element",
+  "file": "master/salt_command.html",
+  "find": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { scrollbar-width: none !important; }",
+  "replace": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { }"
+ },
+ {
+  "name": "B1.2 the Desk draws the WebKit bar",
+  "file": "master/salt_command.html",
+  "find": "* { scrollbar-width: none !important; }\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }\n/* ==== Colour ====",
+  "replace": "* { scrollbar-width: none !important; }\n::-webkit-scrollbar { width: 0; }\n/* ==== Colour ===="
+ },
+ {
+  "name": "B2.1 the Counter carries no width rule",
+  "file": "stmt/statement-css.js",
+  "find": "he keyboard still scroll. */\\n* { scrollbar-width: none !important; }\\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }",
+  "replace": "he keyboard still scroll. */\\n* { }\\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }"
+ },
+ {
+  "name": "B2.1 the Counter keeps the width, not important",
+  "file": "stmt/statement-css.js",
+  "find": "he keyboard still scroll. */\\n* { scrollbar-width: none !important; }\\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }",
+  "replace": "he keyboard still scroll. */\\n* { scrollbar-width: none; }\\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }"
+ },
+ {
+  "name": "B2.2 the Counter draws the WebKit bar",
+  "file": "stmt/statement-css.js",
+  "find": "he keyboard still scroll. */\\n* { scrollbar-width: none !important; }\\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }",
+  "replace": "he keyboard still scroll. */\\n* { scrollbar-width: none !important; }\\n::-webkit-scrollbar { width: 0; }"
+ },
+ {
+  "name": "B3.1 the Desk's chart box draws a thin bar (K12, the rail's rules left)",
+  "file": "master/salt_command.html",
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{scrollbar-width:thin;max-width:100%;overflow-x:auto;}"
+ },
+ {
+  "name": "B5 the Desk's chart box puts the bar back by an important initial width (K12)",
+  "file": "master/salt_command.html",
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{scrollbar-width:initial !important;max-width:100%;overflow-x:auto;}"
+ },
+ {
+  "name": "B3.1 the Desk's chart box draws a WebKit bar (K10, the table wrap retired)",
+  "file": "master/salt_command.html",
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{max-width:100%;overflow-x:auto;}\n.chartbox::-webkit-scrollbar{height:6px;}"
+ },
+ {
+  "name": "B3.2 the Counter colours a bar (the second red fix)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `html{scrollbar-color:red transparent}`;"
+ },
+ {
+  "name": "B3.2 Salt Admin draws its column a bar",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-column: 2; } .adm .amb-screen{scrollbar-width:auto}"
+ },
+ {
+  "name": "B4.1 a rail rule returns to the Desk (K12)",
+  "file": "master/salt_command.html",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.rail{overflow-y:auto;}"
+ },
+ {
+  "name": "B4.1 the Desk's tables slide again (K10)",
+  "file": "master/salt_command.html",
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{max-width:100%;overflow-x:auto;}\n.tscroll{overflow-x:auto;}"
+ },
+ {
+  "name": "B4.2 Salt Admin's screen no longer scrolls",
+  "file": "stmt/statement-css.js",
+  "find": ".amb-screen {\\n  --amb-inset-l: var(--amb-safe-left);\\n  --amb-inset-r: var(--amb-safe-right);\\n  position: absolute;\\n  inset: 0;\\n  overflow-x: hidden;\\n  overflow-y: auto;\\n  overscroll-behavior: contain;",
+  "replace": ".amb-screen {\\n  --amb-inset-l: var(--amb-safe-left);\\n  --amb-inset-r: var(--amb-safe-right);\\n  position: absolute;\\n  inset: 0;\\n  overflow-x: hidden;\\n  overscroll-behavior: contain;"
+ }
+]

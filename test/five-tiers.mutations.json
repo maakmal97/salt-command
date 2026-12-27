@@ -1,0 +1,266 @@
+[
+ {
+  "name": "T1 the gap at 4",
+  "file": "engine/rules.mjs",
+  "find": "tiers:{lot:60, gap:5,",
+  "replace": "tiers:{lot:60, gap:4,"
+ },
+ {
+  "name": "T1 a % off its own 1 unit",
+  "file": "engine/rules.mjs",
+  "find": "who:\"One-Time\", pct:0.6",
+  "replace": "who:\"One-Time\", pct:0.4"
+ },
+ {
+  "name": "T1 his name for a tier",
+  "file": "engine/rules.mjs",
+  "find": "who:\"Expat\"",
+  "replace": "who:\"Foreigner\""
+ },
+ {
+  "name": "T2 the size card at 5 units",
+  "file": "engine/rules.mjs",
+  "find": "[5,485]",
+  "replace": "[5,480]"
+ },
+ {
+  "name": "T2 no line between the card's sizes",
+  "file": "engine/pricing.mjs",
+  "find": "return S[i-1][1]+(S[i][1]-S[i-1][1])*(q-S[i-1][0])/(S[i][0]-S[i-1][0]);",
+  "replace": "return S[i][1];"
+ },
+ {
+  "name": "T2 to the whole number, not his 5",
+  "file": "engine/pricing.mjs",
+  "find": "-(T.lot-lot)*q)/to+1e-9)*to;",
+  "replace": "-(T.lot-lot)*q)+1e-9);"
+ },
+ {
+  "name": "T3 no guard at all",
+  "file": "engine/pricing.mjs",
+  "find": "if(tr)return tierGuard(partnerTotal(q,C,P),R.tiers.list.filter(t=>t.over<=tr.over).sort((a,b)=>a.over-b.over).map(t=>heldTotal(q,P,t,R.tiers.lot)),+R.tiers.gap||0);",
+  "replace": "if(tr)return heldTotal(q,P,tr,R.tiers.lot);"
+ },
+ {
+  "name": "T4 the gap added whether or not it is needed",
+  "file": "engine/pricing.mjs",
+  "find": "p=Math.max(v,p+gap);}",
+  "replace": "p=v+gap;}"
+ },
+ {
+  "name": "T5 the grid on the tier's %",
+  "file": "engine/pricing.mjs",
+  "find": "else if(tierAt(R,d))ps=qs.map(q=>quoteAt(q,C,P,d));",
+  "replace": "else if(tierAt(R,d))ps=qs.map(q=>quoteAt(q,C,P,tierAt(R,d).pct));"
+ },
+ {
+  "name": "T6 an unpriced rung passed over",
+  "file": "engine/pricing.mjs",
+  "find": "for(const v of own){if(p==null||!isFinite(p)||v==null||!isFinite(v))return null;",
+  "replace": "for(const v of own){if(p==null||!isFinite(p))return null;"
+ },
+ {
+  "name": "T6 a lift not carried up",
+  "file": "engine/pricing.mjs",
+  "find": "p=Math.max(v,p+gap);}",
+  "replace": "p=Math.max(v,partner+gap);}"
+ },
+ {
+  "name": "T7 a tier on a board with no band",
+  "file": "engine/pricing.mjs",
+  "find": "const T=R&&R.band&&R.tiers;",
+  "replace": "const T=R&&R.tiers||(R?{card:1,list:[{k:\"rm100\",over:1,pct:0}]}:null);"
+ },
+ {
+  "name": "T7 a word that is none taken",
+  "file": "engine/pricing.mjs",
+  "find": "function markOk(v,R){return driftOk(v,R)||!!tierAt(R,v);}",
+  "replace": "function markOk(v,R){return driftOk(v,R)||typeof v===\"string\";}"
+ },
+ {
+  "name": "T8 the card struck on the bare %",
+  "file": "engine/snapshot.mjs",
+  "find": "function markOf(dr){return dr?dr.tier||dr.d:0;}",
+  "replace": "function markOf(dr){return dr?dr.d:0;}"
+ },
+ {
+  "name": "T8 Align reads one on a tier",
+  "file": "engine/snapshot.mjs",
+  "find": "if(isPartner(C,who)||(driftOf(C,p,who)||{}).tier)return null;",
+  "replace": "if(isPartner(C,who))return null;"
+ },
+ {
+  "name": "T8 the tier not named beside the %",
+  "file": "engine/snapshot.mjs",
+  "find": "tier?{tier:tier.k}:{});",
+  "replace": "{});"
+ },
+ {
+  "name": "T8 the grid beside the card without the tier",
+  "file": "engine/pricing.mjs",
+  "find": "held=typeof mk===\"number\"||tierAt(R,mk)?mk:null;",
+  "replace": "held=typeof mk===\"number\"?mk:null;"
+ },
+ {
+  "name": "T9 the sealed list with no grid for a tier",
+  "file": "tools/pricelist.mjs",
+  "find": " || PRICING_ENGINE.tierAt(P.tierRule, dr) ? ",
+  "replace": " ? "
+ },
+ {
+  "name": "T9 the win-back reads the Median for a tier",
+  "file": "src/orders.js",
+  "find": "lift = tier ? tier.pct : typeof mark === \"number\" ? mark : 0;",
+  "replace": "lift = typeof mark === \"number\" ? mark : 0;"
+ },
+ {
+  "name": "T9 the win-back's price now off the bare %",
+  "file": "src/orders.js",
+  "find": "I.policy, tier ? tier.k : lift);",
+  "replace": "I.policy, lift);"
+ },
+ {
+  "name": "T9 the win-back on the tier's %",
+  "file": "src/orders.js",
+  "find": "I.policy, under ? under.k : to);",
+  "replace": "I.policy, to);"
+ },
+ {
+  "name": "T9 the win-back two tiers under",
+  "file": "src/orders.js",
+  "find": ".sort((a, b) => b.over - a.over)[0] || null : null;",
+  "replace": ".sort((a, b) => a.over - b.over)[0] || null : null;"
+ },
+ {
+  "name": "T9 a win-back under the lowest",
+  "file": "src/orders.js",
+  "find": "  if (tier && !under) return null;\n",
+  "replace": "  if (tier && !under) return { from: tier.pct, to: tier.pct, price: 0, now: 0 };\n"
+ },
+ {
+  "name": "T9 the win-back not said ",
+  "file": "src/orders.js",
+  "find": "...(tier ? { rm: +(pay - price).toFixed(2) } : {}) };",
+  "replace": "};"
+ },
+ {
+  "name": "T10 the card says no tier",
+  "file": "src/maker-inputs.js",
+  "find": "...(tier ? { tier: tier.k } : {}), current",
+  "replace": "current"
+ },
+ {
+  "name": "T10 the card's % the key itself",
+  "file": "src/maker-inputs.js",
+  "find": "value: set ? PRICING_ENGINE.markPct(held[id][product], rule) : null",
+  "replace": "value: set ? held[id][product] : null"
+ },
+ {
+  "name": "T10 the preview prices now at the bare %",
+  "file": "src/maker-inputs.js",
+  "find": "now = PRICING_ENGINE.quoteAt(q, K, I.policy, mark); at",
+  "replace": "now = PRICING_ENGINE.quoteAt(q, K, I.policy, held); at"
+ },
+ {
+  "name": "T11 the fold refuses a tier",
+  "file": "engine/apply.mjs",
+  "find": "PRICING_ENGINE.markOk(v, ruleOf(p));",
+  "replace": "PRICING_ENGINE.driftOk(v, ruleOf(p));"
+ },
+ {
+  "name": "T11 the drafter refuses a tier",
+  "file": "src/drafter.js",
+  "find": "if (t !== null && !(driftB(p) && PRICING_ENGINE.markOk(t, ruleB(p))))",
+  "replace": "if (t !== null && !(driftB(p) && PRICING_ENGINE.driftOk(t, ruleB(p))))"
+ },
+ {
+  "name": "T11 Add ID refuses a tier",
+  "file": "src/drafter.js",
+  "find": "if (!(driftB(p) && PRICING_ENGINE.markOk(pay.tiers[p], ruleB(p))))",
+  "replace": "if (!(driftB(p) && PRICING_ENGINE.driftOk(pay.tiers[p], ruleB(p))))"
+ },
+ {
+  "name": "T12 a tier moves with the day",
+  "file": "engine/pricing.mjs",
+  "find": "map(t=>heldTotal(q,P,t,R.tiers.lot))",
+  "replace": "map(t=>heldTotal(q,P,t,R.tiers.lot)*((P.dynamic||{}).f||1))"
+ },
+ {
+  "name": "T12 a tier follows the lot",
+  "file": "engine/pricing.mjs",
+  "find": "map(t=>heldTotal(q,P,t,R.tiers.lot))",
+  "replace": "map(t=>heldTotal(q,P,t,Math.min(R.tiers.lot,tierLot(C))))"
+ },
+ {
+  "name": "T13 a cheaper lot comes off once, not a unit at a time",
+  "file": "engine/pricing.mjs",
+  "find": "-(T.lot-lot)*q)/to",
+  "replace": "-(T.lot-lot))/to"
+ },
+ {
+  "name": "T13 over the price held",
+  "file": "engine/pricing.mjs",
+  "find": "Math.min(held,Math.max(",
+  "replace": "Math.max(0,Math.max("
+ },
+ {
+  "name": "T13 under the Floor",
+  "file": "engine/pricing.mjs",
+  "find": "Math.max(heldTotal(q,P,t,lot),Math.ceil(floorTotal(q,C,P)/to-1e-9)*to)",
+  "replace": "heldTotal(q,P,t,lot)"
+ },
+ {
+  "name": "T13 the latest lot read, not the unsold ones",
+  "file": "engine/pricing.mjs",
+  "find": "return C.floorCost?+C.floorCost.rate:+C.landed;",
+  "replace": "return +C.landed;"
+ },
+ {
+  "name": "T14 a half goes down",
+  "file": "engine/pricing.mjs",
+  "find": "<=Math.abs(at(m)-level)+1e-9?t:m",
+  "replace": "<Math.abs(at(m)-level)-1e-9?t:m"
+ },
+ {
+  "name": "T14 the order read a unit, not on the size card",
+  "file": "engine/pricing.mjs",
+  "find": "return goods/tierCard(R,q)*R.tiers.card.at;",
+  "replace": "return goods/q;"
+ },
+ {
+  "name": "T15 the Ceiling under their own price",
+  "file": "engine/held.mjs",
+  "find": "Math.max(w.ceiling, isNum(own) ? own : 0)",
+  "replace": "w.ceiling"
+ },
+ {
+  "name": "T12 sold under what the goods cost",
+  "file": "engine/pricing.mjs",
+  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
+  "replace": "return +up(r*q).toFixed(2);"
+ },
+ {
+  "name": "T13 the COGS alone read, not the Floor",
+  "file": "engine/pricing.mjs",
+  "find": "Math.ceil(floorTotal(q,C,P)/to-1e-9)*to)).toFixed(2)",
+  "replace": "Math.ceil(costTotal(q,C,P)/to-1e-9)*to)).toFixed(2)"
+ },
+ {
+  "name": "T15 a -R account read on its own",
+  "file": "engine/held.mjs",
+  "find": "const who = typeof code === \"string\" ? POSITION_ENGINE.ownerCode(code) : null;",
+  "replace": "const who = typeof code === \"string\" ? code : null;"
+ },
+ {
+  "name": "T16 the scale counted on a tier",
+  "file": "engine/snapshot.mjs",
+  "find": "const pc=markOf(driftOf(C,p,s.customer));",
+  "replace": "const pc=(driftOf(C,p,s.customer)||{d:0}).d;"
+ },
+ {
+  "name": "T16 the size warning struck on a tier's %",
+  "file": "engine/snapshot.mjs",
+  "find": "const d=driftOf(C,p,h.code),pc=markOf(d);",
+  "replace": "const d=driftOf(C,p,h.code),pc=d?d.d:0;"
+ }
+]

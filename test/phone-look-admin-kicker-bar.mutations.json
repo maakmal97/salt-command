@@ -1,0 +1,14 @@
+[
+ {
+  "name": "K2 the kicker's state leaves out when it changes",
+  "file": "stmt/owner.js",
+  "find": "if(kb.textContent!==txt+when){ kb.textContent=txt+when;",
+  "replace": "if(kb.textContent!==txt){ kb.textContent=txt;"
+ },
+ {
+  "name": "the kicker's live word never says Offline",
+  "file": "stmt/owner.js",
+  "find": "var w=on?'Live':'Offline'; if(kl.textContent!==w) kl.textContent=w;",
+  "replace": "var w=on?'Live':'Offline'; if(kl.textContent!==w) kl.textContent='Live';"
+ }
+]

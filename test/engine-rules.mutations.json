@@ -1,0 +1,50 @@
+[
+ {
+  "name": "a RULES number changes in the engine module",
+  "file": "engine/rules.mjs",
+  "find": "creditCeilingRM:250,",
+  "replace": "creditCeilingRM:251,"
+ },
+ {
+   "name": "salt's set-multiple changes inside the master's inlined block (the snapshot moves, and the page leaves the module)",
+   "file": "master/salt_command.html",
+   "find": "median:{rates:[[0.5,140],",
+   "replace": "median:{rates:[[0.5,145],"
+ },
+ {
+  "name": "a table is defined a second time in the master's own script (in a block, so the page still loads)",
+  "file": "master/salt_command.html",
+  "find": "/* PROFILE_RULE lives in engine/rules.mjs (inlined in the ENGINE block above) */",
+  "replace": "{\nconst PROFILE_RULE={};\n}"
+ },
+ {
+  "name": "PRICE's retail cut-off changes in the engine module",
+  "file": "engine/rules.mjs",
+  "find": "retailTo:6.25,",
+  "replace": "retailTo:6.26,"
+ },
+ {
+  "name": "LADDER's floor changes inside the master's inlined block",
+  "file": "master/salt_command.html",
+  "find": "floor:0.33,",
+  "replace": "floor:0.34,"
+ },
+ {
+  "name": "PRICE_LOCK_ON is switched on in the engine module",
+  "file": "engine/rules.mjs",
+  "find": "const PRICE_LOCK_ON=false;",
+  "replace": "const PRICE_LOCK_ON=true;"
+ },
+ {
+  "name": "LADDER is defined a second time in the master's own script (in a block)",
+  "file": "master/salt_command.html",
+  "find": "/* LADDER lives in engine/rules.mjs (inlined in the ENGINE block above) */",
+  "replace": "{\nconst LADDER={floor:0.33};\n}"
+ },
+ {
+  "name": "PRICE_LOCK_ON is defined a second time in the master's own script (in a block)",
+  "file": "master/salt_command.html",
+  "find": "/* PRICE_LOCK_ON lives in engine/rules.mjs (inlined in the ENGINE block above) */",
+  "replace": "{\nconst PRICE_LOCK_ON=true;\n}"
+ }
+]

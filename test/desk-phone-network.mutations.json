@@ -1,0 +1,172 @@
+[
+ {
+  "name": "N1.1 what they bought leads",
+  "find": "m=T['Margin brought in']||{fig:NIL,s:''},card=",
+  "replace": "m=T['Bought from you']||{fig:NIL,s:''},card="
+ },
+ {
+  "name": "N1.2 the associates stand in the page's order",
+  "find": ".map(phAssoc).sort((a,b)=>b.made-a.made),st=",
+  "replace": ".map(phAssoc),st="
+ },
+ {
+  "name": "N1.3 their first orders are read as a thing earned",
+  "find": "bits.slice(1).filter(b=>!/^R3 /.test(b)).join(', ')",
+  "replace": "bits.slice(1).join(', ')"
+ },
+ {
+  "name": "N1.4 what was sold for him goes unsaid",
+  "find": "card('Bought from you'),card('Sold for you')",
+  "replace": "card('Bought from you')"
+ },
+ {
+  "name": "N2.1 their standing goes unsaid",
+  "find": "esc([d.role,d.next].filter(Boolean).join('. '))",
+  "replace": "esc(d.next)"
+ },
+ {
+  "name": "N2.2 a block of their card is dropped",
+  "find": "[...d.d.children].filter(x=>x.tagName!=='SUMMARY').map(phSay).join('')+(phStandWay(id)",
+  "replace": "[...d.d.children].filter(x=>x.tagName!=='SUMMARY').slice(0,-1).map(phSay).join('')+(phStandWay(id)"
+ },
+ {
+  "name": "N2.3 no way to where they stand",
+  "find": "map(phSay).join('')+(phStandWay(id)?",
+  "replace": "map(phSay).join('')+(false?"
+ },
+ {
+  "name": "N3.1 one who left is not said to have",
+  "find": "s:t.slice(1).some(x=>/DEPARTED/.test(x))?'departed':''",
+  "replace": "s:''"
+ },
+ {
+  "name": "N3.2 what stands open goes unsaid",
+  "find": "h:(st?`<div class=\"phwhy\">${esc(st)}</div>`:'')+phLines('Each deals",
+  "replace": "h:phLines('Each deals"
+ },
+ {
+  "name": "N3.3 what counts has no row",
+  "find": "C.filter(x=>!/^(at-a-glance|overall|associates|what-each-associate)/.test(x.k))",
+  "replace": "C.filter(x=>!/^(at-a-glance|overall|associates|what-)/.test(x.k))"
+ },
+ {
+  "name": "N3.4 no picture of what each is made of",
+  "find": "phPicsRow('network','','What each is made of','bought, sold for you, brought you')",
+  "replace": "''"
+ },
+ {
+  "name": "M1.1 the deepest is not named",
+  "find": "phLede('Deepest, '+d.fig,m[1]||NIL,",
+  "replace": "phLede('Deepest',m[1]||NIL,"
+ },
+ {
+  "name": "M1.2 nothing is under one in a hundred",
+  "find": "v[3]==='0%'?'under 1%':esc(v[3])",
+  "replace": "esc(v[3])"
+ },
+ {
+  "name": "M1.2 a district says no parties",
+  "find": "s:v[1]+(v[1]==='1'?' party':' parties'),fig:esc(v[2])",
+  "replace": "s:'',fig:esc(v[2])"
+ },
+ {
+  "name": "M2.1 the attribution goes",
+  "find": "'.mapperiod,.mapnetbtn,.mapnetnote,.mapmetric').forEach(x=>x.remove());return {t:`The map",
+  "replace": "'.mapperiod,.mapnetbtn,.mapnetnote,.mapmetric,.mapsrc,.dsc,.note').forEach(x=>x.remove());[...c.querySelectorAll('*')].filter(x=>/geoBoundaries/.test(x.textContent)&&!x.querySelector('svg')).forEach(x=>x.remove());return {t:`The map"
+ },
+ {
+  "name": "M2.2 what stays on the laptop comes too",
+  "find": "c.querySelectorAll('.mapperiod,.mapnetbtn,.mapnetnote,.mapmetric').forEach(x=>x.remove());",
+  "replace": ""
+ },
+ {
+  "name": "M2.3 the map is drawn to the page",
+  "find": "phMapW=Math.min(colWidth(),480)-14;try{c=",
+  "replace": "try{c="
+ },
+ {
+  "name": "M2.3 its names are drawn small",
+  "find": "const fz=phMapW?12:dist?10.5:11.5,",
+  "replace": "const fz=dist?10.5:11.5,"
+ },
+ {
+  "name": "M3.1 a district's areas go unsaid",
+  "find": "t=at?null:F.querySelector('details table');c.querySelector('.cardh').remove()",
+  "replace": "t=null;c.querySelector('.cardh').remove()"
+ },
+ {
+  "name": "M3.2 a district opened stays open on the map",
+  "find": "}finally{MAP_VIEW=v;MAP_PICK=p;}",
+  "replace": "}finally{MAP_PICK=p;}"
+ },
+ {
+  "name": "M3.3 its months come too",
+  "find": "[...c.children].filter(x=>/^Month by month/.test(phTxt(x))).forEach(x=>x.remove());",
+  "replace": ""
+ },
+ {
+  "name": "M3.4 opened, the first table is read for the areas",
+  "find": "t=[...F.querySelectorAll('table')].find(x=>x.tHead&&/Share/.test(phTxt(x.tHead))),off=",
+  "replace": "t=F.querySelector('table'),off="
+ },
+ {
+  "name": "M3.5 an area opens as a district",
+  "find": "if(at&&id!==v)MAP_PICK=id;else{",
+  "replace": "if(false)MAP_PICK=id;else{"
+ },
+ {
+  "name": "M3.6 no way back to the districts",
+  "find": "${at?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" onclick=\"mapZoom(null)\">",
+  "replace": "${false?`<div class=\"phacts\"><button type=\"button\" class=\"amb-pill amb-pill--quiet\" onclick=\"mapZoom(null)\">"
+ },
+ {
+  "name": "M3.7 the district opened has no row of its own",
+  "find": "${here?phList('The district',",
+  "replace": "${false?phList('The district',"
+ },
+ {
+  "name": "M4.1 the measure in view is not marked",
+  "find": "aria-pressed=\"${m===MAP_METRIC}\"",
+  "replace": "aria-pressed=\"false\""
+ },
+ {
+  "name": "M4.2 a measure chosen changes nothing",
+  "find": "onclick=\"phShut();mapMetric('${m}')\"",
+  "replace": "onclick=\"phShut()\""
+ },
+ {
+  "name": "M4.3 what is not on the map opens the map",
+  "find": "phRow({go:phGo('cut:map||not-on-the-map'),t:'Not on the map'",
+  "replace": "phRow({go:phGo('map'),t:'Not on the map'"
+ },
+ {
+  "name": "M4.4 the spots have no place",
+  "find": "  <div id=\"pinBox\"></div>\n  ${phCut('map','')",
+  "replace": "  ${phCut('map','')"
+ },
+ {
+  "name": "M5.1 a column of every table is dropped",
+  "find": "v=c.slice(1).filter(x=>phTxt(x)&&phTxt(x)!==NIL),num=",
+  "replace": "v=c.slice(1,-1).filter(x=>phTxt(x)&&phTxt(x)!==NIL),num="
+ },
+ {
+  "name": "M5.2 the laptop draws the phone's Coverage",
+  "find": "map:tabMap,overview:tabOverview,",
+  "replace": "map:()=>tabMap()+phCover(),overview:tabOverview,"
+ },
+ {
+  "name": "M5.3 with everything sited a row still opens",
+  "find": "${phCut('map','').some(x=>x.k==='not-on-the-map')?phList(",
+  "replace": "${true?phList("
+ },
+ {
+  "name": "W1 a friend's code opens nothing",
+  "find": "own=ownerOf(who)||who,stand=phStand(own);",
+  "replace": "own=who,stand=phStand(own);"
+ },
+ {
+  "name": "W2 a way that says nothing still leaves a Back",
+  "find": "if(!phFill(b.dataset.ph)){e.preventDefault();e.stopPropagation();return;}\n  if(deep)",
+  "replace": "phFill(b.dataset.ph);\n  if(deep)"
+ }
+]

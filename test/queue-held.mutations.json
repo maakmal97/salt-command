@@ -1,0 +1,87 @@
+[
+ {
+  "name": "Item 4 step E1: a save posts the queue again",
+  "find": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}",
+  "replace": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}try{fetch('queue',{method:'POST',body:JSON.stringify(queue)});}catch(e){}}"
+ },
+ {
+  "name": "Item 4 step E1: a save writes nothing on this device",
+  "find": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}",
+  "replace": "function saveQueue(){}"
+ },
+ {
+  "name": "Item 4 step E1: a save marks the queue sent",
+  "find": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}",
+  "replace": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}if(queue.length){qSentThrough=queue[queue.length-1].at;try{localStorage.setItem('saltQueueSent',qSentThrough);}catch(e){}}}"
+ },
+ {
+  "name": "Item 4 step E1: the load drops a folded entry never acknowledged",
+  "find": "return q.at>mark||!covered;",
+  "replace": "return q.at>mark;"
+ },
+ {
+  "name": "Item 4 step E1: the load keeps what the last post covered",
+  "find": "return q.at>mark||!covered;",
+  "replace": "return true;"
+ },
+ {
+  "name": "Item 4 step E1: the owed mark comes back",
+  "find": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}",
+  "replace": "let qDirty=false;function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}"
+ },
+ {
+  "name": "Item 4 step E1, review M2: the held list says it waits on the Worker",
+  "find": "function qLabel(){return 'held on this device; what reached the Worker is under Approve on Salt Admin';}",
+  "replace": "function qLabel(){return qSyncState==='server'?'queued with the Worker':'held on this device until the Worker answers';}"
+ },
+ {
+  "name": "Item 4 step E2: a held row the Worker confirmed has no Discard",
+  "find": "        +`<button type=\"button\" class=\"ubtn amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"qRecDiscard('${esc(q.at)}')\">Discard</button></span></li>`;}).join('')+'</ul>';}",
+  "replace": "        +`</span></li>`;}).join('')+'</ul>';}"
+ },
+ {
+  "name": "Item 4 step E2: a confirmed entry is asked about as an unsent one",
+  "find": "const unsent=qIsUnsent(q),what=q.raw||q.type||'entry';",
+  "replace": "const unsent=true,what=q.raw||q.type||'entry';"
+ },
+ {
+  "name": "Item 4 step E2: a confirmed entry is taken off with no ask",
+  "find": "  if(!await deskAsk(unsent?'Discard this unsent entry?",
+  "replace": "  if(false&&await deskAsk(unsent?'Discard this unsent entry?"
+ },
+ {
+  "name": "Item 4 step E2: taking a confirmed entry off says so in the unsent panel",
+  "find": "else qHeldMsg='Taken off this device: '+what+'.';",
+  "replace": "else qRecMsg='Taken off this device: '+what+'.';"
+ },
+ {
+  "name": "Item 4 step E2: the emptied held list drops its last word",
+  "find": "  if(!txq.length){b.innerHTML=rec+said+cleared+stuck;return;}",
+  "replace": "  if(!txq.length){b.innerHTML=rec+cleared+stuck;return;}"
+ },
+ {
+  "name": "Item 4 step E2: taking an entry off posts it",
+  "find": "  undoEntry(at);return true;}",
+  "replace": "  try{fetch('queue',{method:'POST',body:'[]'});}catch(e){}undoEntry(at);return true;}"
+ },
+ {
+  "name": "Item 4 step E2: the unsent panel leaves a plan out again",
+  "find": "  const un=queue.filter(qIsUnsent);",
+  "replace": "  const un=qTx().filter(qIsUnsent);"
+ },
+ {
+  "name": "Item 4 step E2: the posting code's flags are kept on load",
+  "find": "try{localStorage.removeItem('saltQueueDirty');localStorage.removeItem('saltDevice');}catch(e){}\n",
+  "replace": ""
+ },
+ {
+  "name": "Item 4 step E2: the page's own sealer comes back",
+  "find": "/* the page seals nothing, so its own vaultEncrypt is gone;",
+  "replace": "async function vaultEncrypt(){}\n/* the page seals nothing, so its own vaultEncrypt is gone;"
+ },
+ {
+  "name": "Item 4 step E2, the re-check: the ask no longer says what became of it or that this Desk stops counting it",
+  "find": "The Worker took it, and Salt Admin shows what became of it: under Approve, in the book, refused or rejected. Only the copy held here goes, and this Desk stops counting it.",
+  "replace": "The Worker has it, so it stays under Approve on Salt Admin. Only the copy held here goes."
+ }
+]

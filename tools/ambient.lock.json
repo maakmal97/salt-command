@@ -1,0 +1,10 @@
+{
+  "version": "0.7.88",
+  "commit": "608c625b5e47518cef2b5732dca30ac715b8c630",
+  "tokens": "5ec45caae72b2b2b2ac96618b841ee3bfae7a2b15604285e0dd33e30385f3bed",
+  "files": {
+    "ambient.css": "592ab0f19210c6bc7737aed96d5c434f8ee97c0080f5e01b4c76dff9615348f3",
+    "ambient.js": "eb9dfcb96c6578c587fd0a403f98f8f69cbeac83711ea9ca539a9aa8759f0e02",
+    "icons.svg": "cfbd377ff2a206ce28f0cb2f984e75545c3cca7e05e6c5928931219a8d031687"
+  }
+}

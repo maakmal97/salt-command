@@ -1,0 +1,179 @@
+[
+ {
+  "name": "the guard is dropped: COGS no longer holds a partner up",
+  "file": "engine/pricing.mjs",
+  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
+  "replace": "return +up(r*q).toFixed(2);"
+ },
+ {
+  "name": "the guard reads the Floor, not COGS",
+  "file": "engine/pricing.mjs",
+  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
+  "replace": "return +Math.max(up(r*q),up(floorTotal(q,C,P))).toFixed(2);"
+ },
+ {
+  "name": "the schedule rounds to the nearest step, not up (5 units 365, 2 units 155)",
+  "file": "engine/pricing.mjs",
+  "find": "const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max(",
+  "replace": "const to=P.LADDER.round.to, up=v=>Math.round(v/to)*to;\n  return +Math.max("
+ },
+ {
+  "name": "a partner is rounded to the Floor's 5 on every book, not the book's own grid",
+  "file": "engine/pricing.mjs",
+  "find": "const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max(",
+  "replace": "const to=P.floorTo, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max("
+ },
+ {
+  "name": "salt's line is drawn in the log of size (2.5 units 185)",
+  "file": "engine/pricing.mjs",
+  "find": "return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);",
+  "replace": "return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);"
+ },
+ {
+  "name": "the line runs on under 1 unit instead of holding flat (half a unit 45)",
+  "file": "engine/pricing.mjs",
+  "find": "  if(q<=pts[0][0])return pts[0][1];\n",
+  "replace": ""
+ },
+ {
+  "name": "the line runs on past 12.5 units instead of holding flat (25 units 1,250, held up by COGS, not 1,500)",
+  "file": "engine/pricing.mjs",
+  "find": "  return pts[pts.length-1][1];\n}\n/* what a partner pays for q",
+  "replace": "  if(pts.length>1){const a=pts[pts.length-2],b=pts[pts.length-1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}\n  return pts[pts.length-1][1];\n}\n/* what a partner pays for q"
+ },
+ {
+  "name": "salt's 80 at 1 unit becomes 85",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,80],[12.5,60]]}",
+  "replace": "partner:{rates:[[1,85],[12.5,60]]}"
+ },
+ {
+  "name": "salt's 60 at 12.5 becomes 65",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,80],[12.5,60]]}",
+  "replace": "partner:{rates:[[1,80],[12.5,65]]}"
+ },
+ {
+  "name": "oil's 8 a unit becomes 9",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[10,8]]}",
+  "replace": "partner:{rates:[[10,9]]}"
+ },
+ {
+  "name": "candy's 45 a unit becomes 50",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,45]]}",
+  "replace": "partner:{rates:[[1,50]]}"
+ },
+ {
+  "name": "rice's 5 a unit becomes 6",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,5]]}",
+  "replace": "partner:{rates:[[1,6]]}"
+ },
+ {
+  "name": "gas's 70 a unit becomes 75",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,70]]}",
+  "replace": "partner:{rates:[[1,75]]}"
+ },
+ {
+  "name": "gas names no schedule",
+  "file": "engine/rules.mjs",
+  "find": "  gas:{pct:true, partner:{rates:[[1,70]]}, shares:",
+  "replace": "  gas:{pct:true, shares:"
+ },
+ {
+  "name": "a rule with no schedule quotes COGS on its grid, not the Floor",
+  "file": "engine/pricing.mjs",
+  "find": "if(r==null)return +priceFloor(q,C,P).toFixed(2);",
+  "replace": "if(r==null)return +(Math.ceil(costTotal(q,C,P)/P.LADDER.round.to-1e-9)*P.LADDER.round.to).toFixed(2);"
+ },
+ {
+  "name": "a broken schedule is read as one",
+  "file": "engine/pricing.mjs",
+  "find": "  if(pts.some(x=>!(x[0]>0&&isFinite(x[0]))||!(x[1]>0&&isFinite(x[1]))))return null;\n",
+  "replace": ""
+ },
+ {
+  "name": "quoteAt quotes a partner the Floor again",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
+ },
+ {
+  "name": "quoteGrid's partner branch quotes the Floor",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));",
+  "replace": "if(d==='partner')ps=qs.map(q=>floorTotal(q,C,P));"
+ },
+ {
+  "name": "the desk's own engine quotes a partner the Floor",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
+ },
+ {
+  "name": "the sealed list quotes a partner the Floor",
+  "file": "tools/pricelist.mjs",
+  "find": "if (partner) return { q, price: PRICING_ENGINE.quoteAt(q, C, P, \"partner\") };",
+  "replace": "if (partner) return { q, price: PRICING_ENGINE.floorTotal(q, C, P) };"
+ },
+ {
+  "name": "cardAt's off-board quote takes a partner for a customer",
+  "file": "engine/pricing.mjs",
+  "find": "const d=(snap.partners||[]).includes(code)?\"partner\":R&&R.drift?held:R&&R.pct&&held!=null?held:0;",
+  "replace": "const d=R&&R.drift?held:R&&R.pct&&held!=null?held:0;"
+ },
+ {
+  "name": "the Desk's policy carries no partner schedule",
+  "find": "    tierRule:ruleFor(C,p),",
+  "replace": "    tierRule:(r=>r&&Object.assign({},r,{partner:undefined}))(ruleFor(C,p)),"
+ },
+ {
+  "name": "Salt Admin's % refusal says a partner pays the Floor again",
+  "file": "src/maker-inputs.js",
+  "find": "return { error: \"A partner pays their partner price and has no %.\" };",
+  "replace": "return { error: \"A partner pays the Floor and has no %.\" };"
+ },
+ {
+  "name": "the Desk's Pricing words say a partner pays the Floor again",
+  "find": "a discount may go under it, and a partner pays their own schedule, never under COGS.",
+  "replace": "a discount may go under it, and a partner pays the Floor."
+ },
+ {
+  "name": "Salt Admin's % refusal says the partner price again, not theirs",
+  "file": "src/maker-inputs.js",
+  "find": "return { error: \"A partner pays their partner price and has no %.\" };",
+  "replace": "return { error: \"A partner pays the partner price and has no %.\" };"
+ },
+ {
+  "name": "Salt Admin's page says a partner pays the Floor again",
+  "file": "stmt/owner.js",
+  "find": "pl.add(aLine('Pays their partner price'));",
+  "replace": "pl.add(aLine('Pays the Floor'));"
+ },
+ {
+  "name": "the drafter's comment says the engine quotes a partner at the floor again",
+  "file": "src/drafter.js",
+  "find": "whom the\n     engine quotes their own schedule, never under COGS. No name travels",
+  "replace": "which the\n     engine quotes at the floor. No name travels"
+ },
+ {
+  "name": "the words guard reads line by line again",
+  "file": "test/partner.mjs",
+  "find": "    t = t.replace(/\\n[ \\t]*\\*(?!\\/)[ \\t]?/g, \"\\n\").replace(/\\s+/g, \" \");",
+  "replace": "    t = t;"
+ },
+ {
+  "name": "the words guard reads the master's BOOK block",
+  "file": "test/partner.mjs",
+  "find": "return a >= 0 && b > a ? t.slice(0, a) + t.slice(b) : t;",
+  "replace": "return t;"
+ },
+ {
+  "name": "the words guard misses the master's BOOK marker",
+  "file": "test/partner.mjs",
+  "find": "t.indexOf(\"/* ==== BOOK: generated from\")",
+  "replace": "t.indexOf(\"/* ==== BOOKS: generated from\")"
+ }
+]

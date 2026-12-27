@@ -1,0 +1,72 @@
+[
+ {
+  "name": "Item 4 step D: the panel offers Send again",
+  "find": "<span class=\"amb-row__trail\"><button type=\"button\" class=\"ubtn amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"qRecDiscard('${a}')\">Discard</button>",
+  "replace": "<span class=\"amb-row__trail\"><button type=\"button\" class=\"ubtn amb-pill amb-pill--sm\" onclick=\"qRecSend('${a}')\">Send</button><button type=\"button\" class=\"ubtn amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"qRecDiscard('${a}')\">Discard</button>"
+ },
+ {
+  "name": "Item 4 step D: the notice links nowhere",
+  "find": "${adminLink('needs','Open Salt Admin')}",
+  "replace": ""
+ },
+ {
+  "name": "Item 4 step D: the notice does not say where the entry is recorded again",
+  "find": "counted in no figure'}: check Salt Admin, record it again if missing, then discard it.`",
+  "replace": "counted in no figure'}.`"
+ },
+ {
+  "name": "Discard does not ask",
+  "find": "  if(!await deskAsk(unsent?'Discard this unsent entry?",
+  "replace": "  if(false&&!await deskAsk(unsent?'Discard this unsent entry?"
+ },
+ {
+  "name": "the overlay switch off still folds unsent entries",
+  "find": "if(!OVERLAY_UNSENT&&qIsUnsent(q))return;",
+  "replace": "if(false)return;"
+ },
+ {
+  "name": "a figure fed by an unsent entry is not counted as unsent",
+  "find": "if(qIsUnsent(q)){provUnsent++;unsentAts.add(q.at);}",
+  "replace": ""
+ },
+ {
+  "name": "the bar does not say how many are unsent",
+  "find": "(provUnsent?' <b>'+provUnsent+'</b> '+(provUnsent===1?'is':'are')+' <b>unsent</b>, held on this device only.':'')",
+  "replace": "''"
+ },
+ {
+  "name": "Review L2: Discard acts on the answer it read before the sheet",
+  "find": "  const now=queue.find(x=>x&&x.at===at);if(!now||qIsUnsent(now)!==unsent){try{render();}catch(e){}return false;}\n",
+  "replace": ""
+ },
+ {
+  "name": "Item 4 step E1: a Discard posts the queue again",
+  "find": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}",
+  "replace": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}try{fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});}catch(e){}}"
+ },
+ {
+  "name": "Item 4 step E1: the open posts the queue",
+  "find": "renderQueue();renderRole();await vaultLoad();}",
+  "replace": "renderQueue();renderRole();await vaultLoad();try{fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});}catch(e){}}"
+ },
+ {
+  "name": "Item 4 step E1: the Book's trim posts the shortened queue",
+  "find": "  queueCleared+=before-queue.length;queueStuck=qStuckCount(queue,refusedAts);\n",
+  "replace": "  queueCleared+=before-queue.length;queueStuck=qStuckCount(queue,refusedAts);\n  try{fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});}catch(e){}\n"
+ },
+ {
+  "name": "Item 4 step E1: the boot posts after a load that cleared an entry",
+  "find": "try{qInit().then(()=>{   // ask the Worker whether it answers; nothing is posted (item 4 step E1)",
+  "replace": "try{qInit().then(()=>{if(queueCleared&&qSyncState==='server')try{fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});}catch(e){}"
+ },
+ {
+  "name": "Item 4 step E1: a Discard drops nothing",
+  "find": "  if(unsent)qRecMsg='Discarded: '+what+'.';else qHeldMsg='Taken off this device: '+what+'.';\n  undoEntry(at);return true;}",
+  "replace": "  if(unsent)qRecMsg='Discarded: '+what+'.';else qHeldMsg='Taken off this device: '+what+'.';\n  return true;}"
+ },
+ {
+  "name": "Item 4 step E1: a Discard with no signal marks the queue sent",
+  "find": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}}",
+  "replace": "function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}const n=queue.reduce((m,q)=>(q&&q.at&&q.at>m)?q.at:m,'');if(n){qSentThrough=n;try{localStorage.setItem('saltQueueSent',n);}catch(e){}}}"
+ }
+]

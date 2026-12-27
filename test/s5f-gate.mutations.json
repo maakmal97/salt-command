@@ -1,0 +1,578 @@
+[
+ {
+  "name": "a readcheck needs no agreement",
+  "file": "tools/flip-gate.mjs",
+  "find": "ok: /agree over/.test(l) && !/DIFFER",
+  "replace": "ok: !/DIFFER"
+ },
+ {
+  "name": "a load with no tap line anywhere is clean",
+  "file": "tools/flip-gate.mjs",
+  "find": "!badLoads.length && withTap.length >= 1,",
+  "replace": "!badLoads.length,"
+ },
+ {
+  "name": "the gate opens before",
+  "file": "tools/flip-gate.mjs",
+  "find": "ev.now ? ev.now.slice(0, 10) >= cfg.earliest : null",
+  "replace": "true"
+ },
+ {
+  "name": "any number of taps is enough",
+  "file": "tools/flip-gate.mjs",
+  "find": "closed >= cfg.minTaps && k.newIds >= cfg.minNewIds",
+  "replace": "k.newIds >= cfg.minNewIds"
+ },
+ {
+  "name": "no new IDs are needed",
+  "file": "tools/flip-gate.mjs",
+  "find": "k.newIds >= cfg.minNewIds && k.trips >= 1",
+  "replace": "k.trips >= 1"
+ },
+ {
+  "name": "no trip is needed",
+  "file": "tools/flip-gate.mjs",
+  "find": "k.trips >= 1 && k.purchases >= 1 && k.received >= 1",
+  "replace": "k.purchases >= 1 && k.received >= 1"
+ },
+ {
+  "name": "no purchase lot is needed",
+  "file": "tools/flip-gate.mjs",
+  "find": "k.purchases >= 1 && k.received >= 1",
+  "replace": "k.received >= 1"
+ },
+ {
+  "name": "no Received is needed",
+  "file": "tools/flip-gate.mjs",
+  "find": "k.purchases >= 1 && k.received >= 1",
+  "replace": "k.purchases >= 1"
+ },
+ {
+  "name": "the net's left may be anything",
+  "file": "tools/flip-gate.mjs",
+  "find": "d.left === 0 && d.voidedNotRejected === 0",
+  "replace": "d.voidedNotRejected === 0"
+ },
+ {
+  "name": "a fallback is allowed",
+  "file": "tools/flip-gate.mjs",
+  "find": "!d ? null : counted > 0 ? false :",
+  "replace": "!d ? null : false ? false :"
+ },
+ {
+  "name": "a pricing difference is allowed",
+  "file": "tools/flip-gate.mjs",
+  "find": "!par.length ? null : !badPar.length,",
+  "replace": "!par.length ? null : true,"
+ },
+ {
+  "name": "an unattested backup is accepted",
+  "file": "tools/flip-gate.mjs",
+  "find": "!srcs.length || !ev.backupOpened ? null : !badSrc.length && !badExp.length",
+  "replace": "!srcs.length ? null : !badSrc.length && !badExp.length"
+ },
+ {
+  "name": "a hand approval is allowed",
+  "file": "tools/flip-gate.mjs",
+  "find": "d.laptopApprovals === 0 && d.foldedUnbooked === 0",
+  "replace": "d.foldedUnbooked === 0"
+ },
+ {
+  "name": "a fold handoff in HEAD is allowed",
+  "file": "tools/flip-gate.mjs",
+  "find": "p.markBeforeLoad === true && !p.handoff, p",
+  "replace": "p.markBeforeLoad === true, p"
+ },
+ {
+  "name": "an unverified line passes the gate",
+  "file": "tools/flip-gate.mjs",
+  "find": "ok: L.every((x) => x.ok === true)",
+  "replace": "ok: L.every((x) => x.ok !== false)"
+ },
+ {
+  "name": "the net is given no time",
+  "file": "tools/flip-gate.mjs",
+  "find": "'-10 minutes'",
+  "replace": "'-0 minutes'"
+ },
+ {
+  "name": "a run in progress is read",
+  "file": "tools/flip-gate.mjs",
+  "find": "x.status === \"completed\"",
+  "replace": "true"
+ },
+ {
+  "name": "a dry run writes",
+  "file": "tools/flip.mjs",
+  "find": "if (!opts.go) { out.ok = pre.ok; return out; }",
+  "replace": "if (!opts.go) { out.ok = pre.ok; }"
+ },
+ {
+  "name": "a bare flag is his go",
+  "file": "tools/flip.mjs",
+  "find": "opts.go.trim().length < 8) return { ...out,",
+  "replace": "opts.go.trim().length < 0) return { ...out,"
+ },
+ {
+  "name": "a precondition does not stop the flip",
+  "file": "tools/flip.mjs",
+  "find": "if (!pre.ok) return { ...out, error: \"a precondition",
+  "replace": "if (false) return { ...out, error: \"a precondition"
+ },
+ {
+  "name": "the way back is not written",
+  "file": "tools/flip.mjs",
+  "find": "try { io.writeFile(WAY_BACK, JSON.stringify(way, null, 1)); } catch (e) {",
+  "replace": "try { void 0; } catch (e) {"
+ },
+ {
+  "name": "the roster flag is set the wrong way",
+  "file": "tools/flip.mjs",
+  "find": "setFlag(io, \"book_roster\", \"on\")",
+  "replace": "setFlag(io, \"book_roster\", \"off\")"
+ },
+ {
+  "name": "an unset source flag is not noticed",
+  "file": "tools/flip.mjs",
+  "find": "if (r5.code !== 0 || flagOf(io, \"book_source\") !== \"book\") return stop(\"5\"",
+  "replace": "if (r5.code !== 0) return stop(\"5\""
+ },
+ {
+  "name": "a refused compaction is not noticed",
+  "file": "tools/flip.mjs",
+  "find": "if (r6.status !== 200 || !r6.body.ok) return stop(\"6\"",
+  "replace": "if (false) return stop(\"6\""
+ },
+ {
+  "name": "the way back moves flags before the export",
+  "file": "tools/flip.mjs",
+  "find": "if (!opts.exported && !opts.noExport) {",
+  "replace": "if (false) {"
+ },
+ {
+  "name": "the way back does not return the source",
+  "file": "tools/flip.mjs",
+  "find": "const s = setFlag(io, \"book_source\", \"d1\");",
+  "replace": "const s = setFlag(io, \"book_source\", \"book\");"
+ },
+ {
+  "name": "verify takes any readcheck",
+  "file": "tools/flip.mjs",
+  "find": "add(\"readcheck\", rc.status === 200 && rc.body.source === \"book\"",
+  "replace": "add(\"readcheck\", true || rc.status === 200 && rc.body.source === \"book\""
+ },
+ {
+  "name": "a fallback record shorter than seven days passes",
+  "file": "tools/flip-gate.mjs",
+  "find": "recorded !== null && recorded >= cfg.fallbackDays ? true : null",
+  "replace": "true"
+ },
+ {
+  "name": "an unread voided count passes",
+  "file": "tools/flip-gate.mjs",
+  "find": "!d || d.voidedNotRejected === null || d.voidedNotRejected === undefined ? null :",
+  "replace": "!d ? null :"
+ },
+ {
+  "name": "a new row is an Add ID",
+  "file": "tools/flip-gate.mjs",
+  "find": "SUM(collection IN ('sales','purchases','loan') AND amends IS NULL) AS newIds",
+  "replace": "SUM(collection='roster' AND amends IS NULL) AS newIds"
+ },
+ {
+  "name": "a roster row the fold booked is a hand approval",
+  "file": "tools/flip-gate.mjs",
+  "find": "AND collection NOT IN ('roster','rename') AND json_extract",
+  "replace": "AND json_extract"
+ },
+ {
+  "name": "the readcheck count is read from a bad answer",
+  "file": "tools/flip-gate.mjs",
+  "find": "r.status === 200 && Number.isInteger(r.body.voidedUnrejected)",
+  "replace": "Number.isInteger(r.body.voidedUnrejected)"
+ },
+ {
+  "name": "the watermark is not pushed",
+  "file": "tools/flip.mjs",
+  "find": "if (w1.code !== 0 || w2.code !== 0 || w3.code !== 0) return stop(\"4\"",
+  "replace": "if (false) return stop(\"4\""
+ },
+ {
+  "name": "the way back seeds without pulling",
+  "file": "tools/flip.mjs",
+  "find": "const pu = io.sh(\"git\", [\"pull\", \"--ff-only\"]);",
+  "replace": "const pu = { code: 0, out: \"\" };"
+ },
+ {
+  "name": "the way back with no export still pulls",
+  "file": "tools/flip.mjs",
+  "find": "if (!opts.noExport) { const pu",
+  "replace": "if (true) { const pu"
+ },
+ {
+  "name": "the roster export needs SALT_BASE",
+  "file": "tools/roster-export.mjs",
+  "find": "const base = process.env.SALT_BASE || \"https://salt-command.qyts8mh72kyg.workers.dev\";",
+  "replace": "const base = process.env.SALT_BASE; if (!base) { console.log(\"  FAIL  SALT_BASE is not set\"); process.exit(1); }"
+ },
+ {
+  "name": "the gate's command line imports flip.mjs back (the cycle that exited 13)",
+  "file": "tools/flip-gate.mjs",
+  "find": "  const r = judge(await collect({ since: val(\"--since\"), backupOpened: val(\"--backup-opened\"), get: realGet() }));",
+  "replace": "  const { realGet: rg } = await import(\"./flip.mjs\");\n  const r = judge(await collect({ since: val(\"--since\"), backupOpened: val(\"--backup-opened\"), get: rg() }));"
+ },
+ {
+  "name": "the gate's command line exits 0 whatever it read",
+  "file": "tools/flip-gate.mjs",
+  "find": "  process.exit(r.ok ? 0 : 1);",
+  "replace": "  process.exit(0);"
+ },
+ {
+  "name": "flip.mjs no longer exports realGet",
+  "file": "tools/flip.mjs",
+  "find": "export { realGet } from \"./flip-gate.mjs\";",
+  "replace": ""
+ },
+ {
+  "name": "an open entry needs no count from D1",
+  "file": "tools/flip-gate.mjs",
+  "find": "return o.length === l.open && o.every(",
+  "replace": "return o.every("
+ },
+ {
+  "name": "an open entry approved before its run began is clean",
+  "file": "tools/flip-gate.mjs",
+  "find": "t(b.decided_at) >= from && b.committed_at",
+  "replace": "b.committed_at"
+ },
+ {
+  "name": "an open entry never folded is clean",
+  "file": "tools/flip-gate.mjs",
+  "find": " && b.committed_at && t(b.committed_at) > t(l.at));",
+  "replace": ");"
+ },
+ {
+  "name": "an open entry with nothing in D1 is clean",
+  "file": "tools/flip-gate.mjs",
+  "find": "if (!booked || !l.at || !l.runAt) return false;",
+  "replace": "if (!booked || !l.at || !l.runAt) return true;"
+ },
+ {
+  "name": "open loads are judged with D1 unread",
+  "file": "tools/flip-gate.mjs",
+  "find": "!loads.length || (opened.length && !booked) ? null",
+  "replace": "!loads.length ? null"
+ },
+ {
+  "name": "any entry open at a load is clean",
+  "file": "tools/flip-gate.mjs",
+  "find": "(l.open !== null && l.open !== 0 && !explained(l))",
+  "replace": "false"
+ },
+ {
+  "name": "no entry open at a load is ever explained",
+  "file": "tools/flip-gate.mjs",
+  "find": "(l.open !== null && l.open !== 0 && !explained(l))",
+  "replace": "(l.open !== null && l.open !== 0)"
+ },
+ {
+  "name": "a load's own time is not read",
+  "file": "tools/flip-gate.mjs",
+  "find": "at: stamp ? stamp[0] : null, ok:",
+  "replace": "at: null, ok:"
+ },
+ {
+  "name": "a Book behind always counts",
+  "file": "tools/flip-gate.mjs",
+  "find": "const counts = (f) => !(BEHIND.test",
+  "replace": "const counts = (f) => true || !(BEHIND.test"
+ },
+ {
+  "name": "a Book behind never counts, after the fix too",
+  "file": "tools/flip-gate.mjs",
+  "find": " && f.at && cfg.behindFrom && t(f.at) < t(cfg.behindFrom))",
+  "replace": ")"
+ },
+ {
+  "name": "any reason reads as a Book behind",
+  "file": "tools/flip-gate.mjs",
+  "find": "export const BEHIND = /^the Book is at v\\d+, behind v\\d+$/;",
+  "replace": "export const BEHIND = /./;"
+ },
+ {
+  "name": "a Book behind with no time is let off",
+  "file": "tools/flip-gate.mjs",
+  "find": "f.at && cfg.behindFrom && t(f.at) < t(cfg.behindFrom)",
+  "replace": "cfg.behindFrom && !(t(f.at) >= t(cfg.behindFrom))"
+ },
+ {
+  "name": "G5 ignores the list of reasons",
+  "file": "tools/flip-gate.mjs",
+  "find": ": fbl ? fbl.filter(counts).length : d.fallbacks;",
+  "replace": ": 0;"
+ },
+ {
+  "name": "the fallbacks' reasons are not read",
+  "file": "tools/flip-gate.mjs",
+  "find": "fallbackList: fbList.map(",
+  "replace": "fallbackList: null && fbList.map("
+ },
+ {
+  "name": "the booked drafts are not read",
+  "file": "tools/flip-gate.mjs",
+  "find": "booked: booked.map(",
+  "replace": "booked: null && booked.map("
+ },
+ {
+  "name": "a D1 that will not list the booked drafts answers anyway",
+  "file": "tools/flip-gate.mjs",
+  "find": " || !fbList || !booked) return null;",
+  "replace": " || !fbList) return null; if (!booked) return { kinds: { booked: 0, newIds: 0, trips: 0, purchases: 0, received: 0 }, left: 0, fallbacks: 0, fallbackList: [], booked: [] };"
+ },
+ {
+  "name": "G9 does not ask the step order",
+  "file": "tools/flip-gate.mjs",
+  "find": " && p.markBeforeLoad === true && ",
+  "replace": " && "
+ },
+ {
+  "name": "a chain that loads before it marks passes",
+  "file": "tools/flip-gate.mjs",
+  "find": "return mark >= 0 && load > mark;",
+  "replace": "return mark >= 0;"
+ },
+ {
+  "name": "a chain that marks nothing passes",
+  "file": "tools/flip-gate.mjs",
+  "find": "return mark >= 0 && load > mark;",
+  "replace": "return load > mark;"
+ },
+ {
+  "name": "the gate does not read the order off the chain",
+  "file": "tools/flip-gate.mjs",
+  "find": "markBeforeLoad: yml.code === 0 && markBeforeLoad(yml.out) };",
+  "replace": "markBeforeLoad: true };"
+ },
+ {
+  "name": "a failed D1 read is not tried again",
+  "file": "tools/flip-gate.mjs",
+  "find": "for (let i = 0; i < tries; i++) {\n    if (i && pause)",
+  "replace": "for (let i = 0; i < 1; i++) {\n    if (i && pause)"
+ },
+ {
+  "name": "a failed D1 read is tried past three",
+  "file": "tools/flip-gate.mjs",
+  "find": "for (let i = 0; i < tries; i++) {\n    if (i && pause)",
+  "replace": "for (let i = 0; i < tries + 2; i++) {\n    if (i && pause)"
+ },
+ {
+  "name": "the first failure answers the read",
+  "file": "tools/flip-gate.mjs",
+  "find": "    if (!r.error) return r.rows;\n  }\n  return null;",
+  "replace": "    return r.error ? null : r.rows;\n  }\n  return null;"
+ },
+ {
+  "name": "a clean read is asked three times",
+  "file": "tools/flip-gate.mjs",
+  "find": "    if (!r.error) return r.rows;\n  }\n  return null;",
+  "replace": "    if (!r.error && i === tries - 1) return r.rows;\n  }\n  return null;"
+ },
+ {
+  "name": "three failures read as no rows",
+  "file": "tools/flip-gate.mjs",
+  "find": "    if (!r.error) return r.rows;\n  }\n  return null;",
+  "replace": "    if (!r.error) return r.rows;\n  }\n  return [{}];"
+ },
+ {
+  "name": "a retried read is not judged",
+  "file": "tools/flip-gate.mjs",
+  "find": "    if (!r.error) return r.rows;\n  }\n  return null;",
+  "replace": "    if (!r.error || i === tries - 1) return r.rows || [{}];\n  }\n  return null;"
+ },
+ {
+  "name": "the owner's login is not sent",
+  "file": "tools/flip-gate.mjs",
+  "find": "  return { ...bookKeyHeaders(env), ...deskAccess(String(env.SALT_ACCESS_JWT || \"\").trim()) };",
+  "replace": "  return bookKeyHeaders(env);"
+ },
+ {
+  "name": "the owner's login is sent untrimmed",
+  "file": "tools/flip-gate.mjs",
+  "find": "deskAccess(String(env.SALT_ACCESS_JWT || \"\").trim())",
+  "replace": "deskAccess(String(env.SALT_ACCESS_JWT || \"\"))"
+ },
+ {
+  "name": "the service token is dropped",
+  "file": "tools/worker-http.mjs",
+  "find": "? { \"CF-Access-Client-Id\": env.CF_ACCESS_CLIENT_ID, \"CF-Access-Client-Secret\": env.CF_ACCESS_CLIENT_SECRET } : {};",
+  "replace": "? {} : {};"
+ },
+ {
+  "name": "the gate's read sends no headers",
+  "file": "tools/flip-gate.mjs",
+  "find": "const r = await bookFetch(base + path, { headers: bookHeaders(env) }); return { status: r.status, body: await r.json().catch(() => ({})) };\n  };",
+  "replace": "const r = await bookFetch(base + path, {}); return { status: r.status, body: await r.json().catch(() => ({})) };\n  };"
+ },
+ {
+  "name": "the flip's compaction sends only its content type",
+  "file": "tools/flip.mjs",
+  "find": "const h = { \"content-type\": \"application/json\", ...bookHeaders(env) };",
+  "replace": "const h = { \"content-type\": \"application/json\" };"
+ },
+ {
+  "name": "the flip's read sends no headers",
+  "file": "tools/flip.mjs",
+  "find": "const r = await bookFetch(base + path, { headers: bookHeaders(env) });",
+  "replace": "const r = await bookFetch(base + path, {});"
+ },
+ {
+  "name": "a stand-down is never read",
+  "file": "tools/flip-gate.mjs",
+  "find": "nothing new is staged on this run\\./.test(l)) out.stoodDown = true;",
+  "replace": "nothing new is staged on this run\\./.test(l)) out.stoodDown = false;"
+ },
+ {
+  "name": "the echoed script counts as a stand-down",
+  "file": "tools/flip-gate.mjs",
+  "find": "if (/^##\\[notice\\]master\\/_folded\\.json is in HEAD: ",
+  "replace": "if (/master\\/_folded\\.json is in HEAD: "
+ },
+ {
+  "name": "a run's stand-down does not reach its loads",
+  "file": "tools/flip-gate.mjs",
+  "find": "stoodDown: r.log.stoodDown === true }",
+  "replace": "stoodDown: false }"
+ },
+ {
+  "name": "every load counts as stood down",
+  "file": "tools/flip-gate.mjs",
+  "find": "stoodDown: r.log.stoodDown === true }",
+  "replace": "stoodDown: true }"
+ },
+ {
+  "name": "a stand-down lets an unfolded entry stand",
+  "file": "tools/flip-gate.mjs",
+  "find": "o.every((b) => t(b.decided_at) >= from && b.committed_at && t(b.committed_at) > t(l.at))",
+  "replace": "o.every((b) => (l.stoodDown || (t(b.decided_at) >= from && b.committed_at && t(b.committed_at) > t(l.at))))"
+ },
+ {
+  "name": "a stand-down skips the count",
+  "file": "tools/flip-gate.mjs",
+  "find": "return o.length === l.open && o.every(",
+  "replace": "return (l.stoodDown || o.length === l.open) && o.every("
+ },
+ {
+  "name": "the waiver reaches back without a bound",
+  "file": "tools/flip-gate.mjs",
+  "find": "return before.length ? Math.max(...before) : NaN; };",
+  "replace": "return -Infinity; };"
+ },
+ {
+  "name": "with no earlier staging run the waiver is open",
+  "file": "tools/flip-gate.mjs",
+  "find": "return before.length ? Math.max(...before) : NaN; };",
+  "replace": "return before.length ? Math.max(...before) : -Infinity; };"
+ },
+ {
+  "name": "a stood-down run counts as the bound",
+  "file": "tools/flip-gate.mjs",
+  "find": "const stagedAt = runs.filter((r) => r.log.stoodDown !== true).map(",
+  "replace": "const stagedAt = runs.map("
+ },
+ {
+  "name": "the bound is the oldest earlier run",
+  "file": "tools/flip-gate.mjs",
+  "find": "return before.length ? Math.max(...before) : NaN; };",
+  "replace": "return before.length ? Math.min(...before) : NaN; };"
+ },
+ {
+  "name": "a dropped Book call is never tried again",
+  "file": "tools/flip-gate.mjs",
+  "find": "export async function bookFetch(url, opts, tries = 3) {",
+  "replace": "export async function bookFetch(url, opts, tries = 1) {"
+ },
+ {
+  "name": "a Book call is tried once more than three times",
+  "file": "tools/flip-gate.mjs",
+  "find": "catch (e) { if (i >= tries) throw e;",
+  "replace": "catch (e) { if (i >= tries + 1) throw e;"
+ },
+ {
+  "name": "a refusal is tried again as if the connection dropped",
+  "file": "tools/flip-gate.mjs",
+  "find": "    try { return await fetch(url, opts); }",
+  "replace": "    try { const x = await fetch(url, opts); if (i < tries && x.status >= 500) throw new Error(\"retry\"); return x; }"
+ },
+ {
+  "name": "the flip's read goes back to a bare fetch",
+  "file": "tools/flip.mjs",
+  "find": "const r = await bookFetch(base + path, { headers: bookHeaders(env) });",
+  "replace": "const r = await fetch(base + path, { headers: bookHeaders(env) });"
+ },
+ {
+  "name": "the flip's compaction goes back to a bare fetch",
+  "file": "tools/flip.mjs",
+  "find": "const r = await bookFetch(base + path, { method: \"POST\"",
+  "replace": "const r = await fetch(base + path, { method: \"POST\""
+ },
+ {
+  "name": "the flip's command line lets a throw out as a stack",
+  "file": "tools/flip.mjs",
+  "find": "  catch (e) { r = { ok: false, crashed:",
+  "replace": "  catch (e) { throw e; r = { ok: false, crashed:"
+ },
+ {
+  "name": "git starts through the shell again",
+  "file": "tools/flip-gate.mjs",
+  "find": "platform === \"win32\" && (cmd === \"npx\" || cmd === \"npm\");",
+  "replace": "platform === \"win32\";"
+ },
+ {
+  "name": "the flip's own spawns go back to the shell on Windows",
+  "file": "tools/flip.mjs",
+  "find": "encoding: \"utf8\", shell: shellFor(cmd), maxBuffer: 64",
+  "replace": "encoding: \"utf8\", shell: process.platform === \"win32\", maxBuffer: 64"
+ },
+ {
+  "name": "npx starts with no shell",
+  "file": "tools/flip-gate.mjs",
+  "find": "platform === \"win32\" && (cmd === \"npx\" || cmd === \"npm\");",
+  "replace": "platform === \"win32\" && cmd === \"npm\";"
+ },
+ {
+  "name": "the verify wants the frozen mirror equal again",
+  "file": "tools/flip.mjs",
+  "find": "(rc.body.ok === true || differ.length > 0) && !sick.length",
+  "replace": "rc.body.ok === true && !sick.length"
+ },
+ {
+  "name": "the verify passes an entry under a draft not approved",
+  "file": "tools/flip.mjs",
+  "find": "/^entry |^compaction|did not answer/",
+  "replace": "/^compaction|did not answer/"
+ },
+ {
+  "name": "the verify passes a compaction refused",
+  "file": "tools/flip.mjs",
+  "find": "/^entry |^compaction|did not answer/",
+  "replace": "/^entry |did not answer/"
+ },
+ {
+  "name": "the verify passes a readcheck on d1",
+  "file": "tools/flip.mjs",
+  "find": "rc.status === 200 && rc.body.source === \"book\" && !rc.body.error",
+  "replace": "rc.status === 200 && !rc.body.error"
+ },
+ {
+  "name": "the verify passes a not-ok that names nothing",
+  "file": "tools/flip.mjs",
+  "find": "(rc.body.ok === true || differ.length > 0) && !sick.length",
+  "replace": "!sick.length"
+ },
+ {
+  "name": "the verify passes an error",
+  "file": "tools/flip.mjs",
+  "find": "rc.body.source === \"book\" && !rc.body.error &&",
+  "replace": "rc.body.source === \"book\" &&"
+ }
+]

@@ -1,0 +1,24 @@
+A tap back to a place as it was, before and after step S1 of the Desk speed plan (docs/plan-desk-speed.html).
+node tools/perf-baseline.mjs --runs 1 --only desk, one run each, headless Chromium in a cloud container, 25 Dec 2026.
+Each figure is ms from the tap to the painted frame; two taps a place, after a first that left every place at its lead page.
+
+phone profile (390 px, processor slowed four times, network slowed)
+             before        after
+  Today      448, 376      72, 64
+  Money      240, 256      64, 88
+  Stock      240, 240      48, 48
+  Pricing    888, 824      72, 72
+  Network    824, 864      72, 72
+  Record     352, 264     112, 152
+
+laptop profile (1440 px)
+             before        after
+  Today      136, 120      40, 40
+  Money      104, 80       32, 48
+  Stock       96, 96       40, 40
+  Pricing    232, 248      40, 40
+  Network    200, 224      48, 48
+  Record     128, 136      56, 56
+
+Not measured: a real phone, WebKit, Firefox.
+The parts inside a place are drawn on each visit, as before: a place keeps the part last shown in it.

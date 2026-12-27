@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the clock is never painted",
+  "file": "master/salt_command.html",
+  "find": "if(clock){tick();document",
+  "replace": "if(clock){document"
+ },
+ {
+  "name": "the clock is not painted again on return",
+  "file": "master/salt_command.html",
+  "find": "document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint();});}",
+  "replace": "}"
+ },
+ {
+  "name": "the Desk's clock is painted in UTC",
+  "file": "master/salt_command.html",
+  "find": "timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});clock.textContent",
+  "replace": "timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});clock.textContent"
+ }
+]

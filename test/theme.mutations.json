@@ -1,0 +1,246 @@
+[
+ {
+  "name": "T1.1 a newer choice in the account is let lie",
+  "file": "engine/look.mjs",
+  "find": "if(theirs) return same&&!(theirs.at>mine.at)?'rest':'take';",
+  "replace": "if(theirs) return same?'rest':'take';"
+ },
+ {
+  "name": "T1.1 another person's choice on the device stands for this one",
+  "file": "engine/look.mjs",
+  "find": "var same=!!mine&&mine.who===who;",
+  "replace": "var same=!!mine;"
+ },
+ {
+  "name": "T1.2 any word is a colour",
+  "file": "engine/look.mjs",
+  "find": "MOODS.indexOf(v.mood)<0||MODES.indexOf(v.mode)<0) return null;",
+  "replace": "MODES.indexOf(v.mode)<0) return null;"
+ },
+ {
+  "name": "T2.1 the road keeps whatever it is sent",
+  "file": "engine/look.mjs",
+  "find": "||Object.keys(b).some(function(k){ return k!=='mood'&&k!=='mode'; })",
+  "replace": ""
+ },
+ {
+  "name": "T2.1 a store that fails says none is kept",
+  "file": "engine/look.mjs",
+  "find": "}catch(e){ return no(503,'The theme could not be kept just now.'); }",
+  "replace": "}catch(e){ return {status:200, body:{ok:true, look:null, who:who||''}}; }"
+ },
+ {
+  "name": "T2.2 the moment is not kept",
+  "file": "engine/look.mjs",
+  "find": "at:String(at)};\n    await kv.put",
+  "replace": "at:''};\n    await kv.put"
+ },
+ {
+  "name": "T3.1 nobody is asked",
+  "file": "stmt/look.js",
+  "find": "else if(to==='ask'){ want=true; ask(); }",
+  "replace": "else if(to==='ask'){ want=true; }"
+ },
+ {
+  "name": "T3.1 Slate is left out of the sheet",
+  "file": "stmt/look.js",
+  "find": "+MOODS.map(function(k){",
+  "replace": "+MOODS.slice(0,3).map(function(k){"
+ },
+ {
+  "name": "T3.2 a theme only tried stays on",
+  "file": "stmt/look.js",
+  "find": "      lookPaint(o.doc,mine());   /* what was only tried",
+  "replace": "      /* what was only tried"
+ },
+ {
+  "name": "T3.2 a tap shows nothing until Done",
+  "file": "stmt/look.js",
+  "find": "var tried=function(){ lookPaint(o.doc,pick); drawn(); };",
+  "replace": "var tried=function(){};"
+ },
+ {
+  "name": "T3.3 Account has no Theme",
+  "file": "stmt/page.js",
+  "find": "var own=THEME?[themeRow()]:[];",
+  "replace": "var own=[];"
+ },
+ {
+  "name": "T3.4 Done never reaches the account",
+  "file": "stmt/look.js",
+  "find": "        shut(); up();",
+  "replace": "        shut();"
+ },
+ {
+  "name": "T3.4 the device's copy names nobody",
+  "file": "stmt/look.js",
+  "find": "hold({mood:pick.mood, mode:pick.mode, at:'', who:who, due:true});",
+  "replace": "hold({mood:pick.mood, mode:pick.mode, at:'', who:'', due:true});"
+ },
+ {
+  "name": "T3.5 the page is drawn before the theme is put on",
+  "file": "stmt/look.js",
+  "find": "    if(l) lookPaint(doc,l);\n    try{\n      var mq",
+  "replace": "    try{\n      var mq"
+ },
+ {
+  "name": "T3.6 the account's theme is not taken on another device",
+  "file": "stmt/look.js",
+  "find": "theirs.who=who; theirs.due=false; hold(theirs); if(!box){ lookPaint(o.doc,theirs); drawn(); }",
+  "replace": "theirs.who=who; theirs.due=false; hold(theirs);"
+ },
+ {
+  "name": "T3.7 System is written as a theme of its own",
+  "file": "stmt/look.js",
+  "find": "lookPut(h,'data-theme',v.mode==='system'?null:v.mode);",
+  "replace": "lookPut(h,'data-theme',v.mode);"
+ },
+ {
+  "name": "T3.8 a read that fails asks",
+  "file": "stmt/look.js",
+  "find": "if(t!==turnN||!a||!a.ok||!('look' in a)) return;",
+  "replace": "if(t!==turnN) return; a=a&&a.ok?a:{look:null};"
+ },
+ {
+  "name": "T3.9 a browser with no sheet is asked",
+  "file": "stmt/look.js",
+  "find": "if(typeof o.doc.createElement('dialog').showModal!=='function'||o.doc",
+  "replace": "if(o.doc"
+ },
+ {
+  "name": "T3.10 the ask comes over another sheet",
+  "file": "stmt/look.js",
+  "find": "||o.doc.querySelector('dialog[open]')||o.may",
+  "replace": "||o.may"
+ },
+ {
+  "name": "T3.10 the ask never comes back",
+  "file": "stmt/look.js",
+  "find": "    o.doc.addEventListener('close',function(){ setTimeout(ask,0); },true);\n",
+  "replace": ""
+ },
+ {
+  "name": "T3.11 Log out leaves their name on the colours",
+  "file": "stmt/page.js",
+  "find": "    if(THEME&&!OWNER) THEME.leave();",
+  "replace": "    if(false) THEME.leave();"
+ },
+ {
+  "name": "T4.1 Salt Admin asks nothing",
+  "file": "stmt/owner.js",
+  "find": "    if(!doorGoing) THEME.settle();\n",
+  "replace": ""
+ },
+ {
+  "name": "T4.1 Salt Admin sends the Counter's road",
+  "file": "stmt/owner.js",
+  "find": "    themeRoad=function(v){ return refs('/all/look',v); };\n",
+  "replace": ""
+ },
+ {
+  "name": "T4.2 Settings' row says nothing",
+  "file": "stmt/owner.js",
+  "find": "    if(THEME) set('theme',THEME.say());\n",
+  "replace": ""
+ },
+ {
+  "name": "T4.2 Settings' row opens nothing",
+  "file": "stmt/owner.js",
+  "find": "function(){ THEME.open(themeBtn); }",
+  "replace": "function(){}"
+ },
+ {
+  "name": "T4.3 the two apps share one choice",
+  "file": "stmt/page.js",
+  "find": "owner || test ? \"salt-admin-theme\" : \"salt-theme\"",
+  "replace": "\"salt-theme\""
+ },
+ {
+  "name": "T4.4 the test surface asks",
+  "file": "stmt/page.js",
+  "find": "var THEME=SaltLook.still?null:SaltLook.begin(",
+  "replace": "var THEME=SaltLook.begin("
+ },
+ {
+  "name": "T4.5 the owner's door asks",
+  "file": "stmt/page.js",
+  "find": "    if(THEME&&!ADMIN) THEME.settle(user);",
+  "replace": "    if(THEME) THEME.settle(user);"
+ },
+ {
+  "name": "T5.1 the Desk asks before it is live",
+  "find": "  if(!cloudMode())return;\n  THEME.settle('');",
+  "replace": "  THEME.settle('');\n  if(!cloudMode())return;"
+ },
+ {
+  "name": "T5.1 the Desk does not stand on Slate",
+  "find": "data-tod=\"register\" data-mood=\"slate\">",
+  "replace": "data-tod=\"register\">"
+ },
+ {
+  "name": "T5.2 the charts keep to the device's light or dark",
+  "find": "function deskScheme(){const t=document.documentElement.getAttribute('data-theme');if(t)return t;",
+  "replace": "function deskScheme(){"
+ },
+ {
+  "name": "T5.2 the write key is not sent",
+  "find": "Object.assign({'content-type':'application/json'},qHeaders()),body:JSON.stringify(b)}:{cache:'no-store',headers:qHeaders()}",
+  "replace": "{'content-type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store',headers:{}}"
+ },
+ {
+  "name": "T5.3 the status's Theme goes to Today",
+  "find": "b.onclick=k==='theme'?()=>THEME.open(b):",
+  "replace": "b.onclick="
+ },
+ {
+  "name": "T5.4 a device with no write key is not asked",
+  "find": "if(!saltWriteKey())return b?null:{ok:true,look:null,who:''};",
+  "replace": "if(!saltWriteKey())return null;"
+ },
+ {
+  "name": "T5.5 More's Theme does nothing",
+  "find": "      if(k==='theme'){THEME.open(b);return;}\n",
+  "replace": ""
+ },
+ {
+  "name": "T5.6 the Desk is drawn before the theme is put on",
+  "find": "LOOK_ENGINE.start(document,()=>localStorage,'salt-desk-theme');\n",
+  "replace": ""
+ },
+ {
+  "name": "T6.1 the Desk's theme is read and written with no key",
+  "file": "src/worker.js",
+  "find": "|| p === \"/hush\" || p === \"/look\" ",
+  "replace": "|| p === \"/hush\" "
+ },
+ {
+  "name": "T6.2 every account shares one theme",
+  "file": "stmt/worker.js",
+  "find": "const LOOKKEY = (u) => \"look:\" + u,",
+  "replace": "const LOOKKEY = () => \"look:\","
+ },
+ {
+  "name": "T7.1 the service worker keeps the theme's answer",
+  "file": "public/sw.js",
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|look)$/;"
+ },
+ {
+  "name": "T2.2 the engine reads a clock of its own",
+  "file": "engine/look.mjs",
+  "find": "at:String(at)};\n    await kv.put",
+  "replace": "at:new Date().toISOString()};\n    await kv.put"
+ },
+ {
+  "name": "T6.1 the Desk's Worker hands in no moment",
+  "file": "src/worker.js",
+  "find": "() => request.json().catch(() => null), \"\", new Date().toISOString());",
+  "replace": "() => request.json().catch(() => null), \"\");"
+ },
+ {
+  "name": "T6.2 the Counter's Worker hands in no moment",
+  "file": "stmt/worker.js",
+  "find": "LOOKKEY(u), m, () => readJson(request), u, new Date().toISOString());",
+  "replace": "LOOKKEY(u), m, () => readJson(request), u);"
+ }
+]

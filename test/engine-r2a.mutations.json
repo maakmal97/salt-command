@@ -1,0 +1,74 @@
+[
+ {
+  "name": "A1: the fold takes the vault check from src/ again",
+  "file": "engine/apply.mjs",
+  "find": "import { verifiedVaultRegistration } from \"./vault-check.mjs\";",
+  "replace": "import { verifiedVaultRegistration } from \"../src/vault-pair.js\";"
+ },
+ {
+  "name": "A1: the stages take withPending, heldFor and bandFor from the drafter again",
+  "file": "engine/stages.mjs",
+  "find": "import { withPending, heldFor, bandFor } from \"./held.mjs\";",
+  "replace": "import { withPending, heldFor, bandFor } from \"../src/drafter.js\";"
+ },
+ {
+  "name": "A1: held.mjs reaches its sibling by a path that leaves engine/",
+  "file": "engine/held.mjs",
+  "find": "import PRICING_ENGINE from \"./pricing.mjs\";",
+  "replace": "import PRICING_ENGINE from \"../engine/pricing.mjs\";"
+ },
+ {
+  "name": "A1: a bare import of a src/ file for its side effect",
+  "file": "engine/vault-check.mjs",
+  "find": "import POSITION_ENGINE from \"./position.mjs\";",
+  "replace": "import POSITION_ENGINE from \"./position.mjs\";\nimport \"../src/way.js\";"
+ },
+ {
+  "name": "A1: a dynamic import of a src/ file",
+  "file": "engine/held.mjs",
+  "find": "const isNum = (v) => typeof v === \"number\" && Number.isFinite(v);",
+  "replace": "const isNum = (v) => typeof v === \"number\" && Number.isFinite(v);\nexport const later = () => import(\"../src/way.js\");"
+ },
+ {
+  "name": "A1: a dynamic import by a template string, which the scan cannot follow",
+  "file": "engine/held.mjs",
+  "find": "const isNum = (v) => typeof v === \"number\" && Number.isFinite(v);",
+  "replace": "const isNum = (v) => typeof v === \"number\" && Number.isFinite(v);\nexport const later = (n) => import(`./${n}.mjs`);"
+ },
+ {
+  "name": "A3: a second heldFor in another engine file",
+  "file": "engine/oneoff.mjs",
+  "find": "function outsideBand(",
+  "replace": "export function heldFor() { return null; }\nfunction outsideBand("
+ },
+ {
+  "name": "A2 and A3: the drafter wraps withPending in a copy of its own",
+  "file": "src/drafter.js",
+  "find": "import { floorFor, bandFor, leastFor, quotedFloor, klToday, heldFor, partnerResale, withPending } from \"../engine/held.mjs\";",
+  "replace": "import { floorFor, bandFor, leastFor, quotedFloor, klToday, heldFor, partnerResale, withPending as wp } from \"../engine/held.mjs\"; const withPending = (b, r) => wp(b, r);"
+ },
+ {
+  "name": "A2 and A3: vault-pair wraps the check in a copy of its own",
+  "file": "src/vault-pair.js",
+  "find": "import { verifiedVaultRegistration } from \"../engine/vault-check.mjs\";",
+  "replace": "import { verifiedVaultRegistration as vv } from \"../engine/vault-check.mjs\"; const verifiedVaultRegistration = (...a) => vv(...a);"
+ },
+ {
+  "name": "A4: klToday reads the wall clock",
+  "file": "engine/held.mjs",
+  "find": "export const klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);",
+  "replace": "export const klToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);"
+ },
+ {
+  "name": "A4: klToday forgets Kuala Lumpur's eight hours",
+  "file": "engine/held.mjs",
+  "find": "export const klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);",
+  "replace": "export const klToday = () => new Date(POSITION_ENGINE.now()).toISOString().slice(0, 10);"
+ },
+ {
+  "name": "A4: heldFor ignores the day when none is named",
+  "file": "engine/held.mjs",
+  "find": "on = day === undefined ? klToday() : day;",
+  "replace": "on = day === undefined ? \"2026-11-20\" : day;"
+ }
+]

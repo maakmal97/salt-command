@@ -1,0 +1,14 @@
+[
+ {
+  "name": "T1 a data table is no Ambient table (K12, salt-ds's table recipe left the Desk for Ambient's)",
+  "file": "master/salt_command.html",
+  "find": "<table class=\"amb-table fintab istmt\" id=\"mkLog\"><thead><tr><th class=\"l\">Day</th><th>Move</th>",
+  "replace": "<table class=\"fintab istmt\" id=\"mkLog\"><thead><tr><th class=\"l\">Day</th><th>Move</th>"
+ },
+ {
+  "name": "T2 the layer restates a bare cell's material (K12, salt-ds's table recipe left the Desk for Ambient's)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\nth{text-align:left;}"
+ }
+]

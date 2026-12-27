@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the figure is not on the second line",
+  "file": "stmt/owner.js",
+  "find": "sub.appendChild(el('b','nfig',amt)); }",
+  "replace": "tx.appendChild(el('b','nfig',amt)); }"
+ }
+]

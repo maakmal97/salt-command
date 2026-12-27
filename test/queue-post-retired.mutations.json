@@ -1,0 +1,8 @@
+[
+  {
+    "name": "the Desk's queue post is let through as the old route answered it",
+    "file": "src/worker.js",
+    "find": "if (m === \"POST\") return json({ ok: false, error: \"An entry is recorded on Salt Admin.\", code: \"desk-read-only\" }, 410);",
+    "replace": "if (m === \"POST\") return json({ ok: true });"
+  }
+]
