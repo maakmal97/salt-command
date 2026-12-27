@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1742",
+  "app": "v4.1.1",
+  "d": "27 Dec 2026",
+  "t": "TAP TARGETS AND TOOL REPAIRS",
+  "n": [
+   "<b>An Approach chip in the rail is a full tap target.</b> On the Desk's Clients page each chip under Chase first and Tried once was 27 high; it is now 44 in both dimensions, measured in Chromium at 1180, 1440 and 1920.",
+   "<b>The staff page opens with a slash after its address.</b> A GET of the page's address ending in a slash was refused; it now opens the page. Its five acts are unchanged.",
+   "<b>Tool repairs.</b> The closing table keeps the first letter of the first changed file and exits 1 when it cannot reach origin; the by-hand deploy script passes the gate first; the browser rig finds Playwright on a cloud session; the Ambient pull no longer takes a main with no origin as landed.",
+   "<b>Notes.</b> The deploy workflow's schedule, the escape the template check allows, the skills that are not in the repository, the one rule kept from the owner's tooling file, and Money QR's name."
+  ]
+ },
+ {
   "v": "v1741",
   "app": "v4.1.0",
   "d": "27 Dec 2026",
