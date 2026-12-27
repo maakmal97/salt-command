@@ -805,7 +805,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   color: var(--amb-ink);
 }
 .amb-card__issuer { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-subhead); font-weight: 700; }
-.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: min(1.125rem, 6.2cqi); font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: max(12px, min(1.125rem, 6.2cqi)); font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amb-card__meta { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-caption); font-weight: 500; }
 .amb-card__meta strong { display: block; font-size: var(--amb-text-footnote); font-weight: 600; }
 .amb-card__network { font-size: var(--amb-text-callout); font-weight: 800; font-style: italic; }
@@ -961,7 +961,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--even :is(th, td):not(.is-num, .is-day) { overflow-wrap: anywhere; }
 /* a reference that opens its record (an order's number, an account's code) in a line of a table: the accent's words, never a pill, since a
    pill on every line is noise; its box is 44px each way for a thumb, its words level with the other words of the line */
-.amb-ref { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: var(--amb-accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
+.amb-ref { -webkit-appearance: none; appearance: none; position: relative; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: var(--amb-accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
 @media (hover: hover) { .amb-ref:hover { text-decoration: underline; text-underline-offset: 3px; } }
 /* 0.7.49: a line of a table holding a reference is 44px or more. The reference's margin keeps its box out of the line's height, so a bare line (one
    line in each cell) was 10 + 21 + 10px and the box ran past it into the lines above and below. Every cell of such a line takes half of 44px less a
@@ -3135,6 +3135,13 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-switch::after { background: CanvasText; }
   .amb-switch:checked::before { background: Highlight; }
   .amb-switch:checked::after { background: HighlightText; }
+  .amb-eq > i, .amb-mini .amb-eq > i { background: CanvasText; }
+  .amb-skeleton { outline: 1px solid GrayText; outline-offset: -1px; }
+  .amb-slider__input::-webkit-slider-runnable-track { background: CanvasText; }
+  .amb-slider__input::-moz-range-track { background: CanvasText; }
+  .amb-slider__input::-moz-range-progress { background: Highlight; }
+  .amb-slider__input::-webkit-slider-thumb { background: Highlight; }
+  .amb-slider__input::-moz-range-thumb { background: Highlight; }
   .amb-meter { border-color: CanvasText; }
   /* a chart's marks: the text colour, so each stands off the canvas; the make of a line and the size of a mark still tell them apart */
   .amb-series-1, .amb-series-2, .amb-series-3, .amb-series-4 { color: CanvasText; }

@@ -9,6 +9,7 @@
  *   e  a cancelled row loads with its fields shut, its pill Reopen this sale, and posts the Reopen Correction
  *   f  a Ledger row's reference and amendFor open the sale form on that row; Record's menu has no Fixing group, and Correct a row is reached from Other fields
  *   g  when the Correction's post fails, the next tap posts the Correction again and then the Fulfilment
+ *   i  on a shut sale the steppers step nothing; the minus dimmed at 0 on one row is not dimmed on the next
  *   h  the Desk's reading of a sale with no total is only its price (direction, book, units, card), and the card is the engine's cardAt figure for that customer and size
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct, enter, tileGroup, wakeForms } from "./maker-act.mjs";
@@ -131,6 +132,21 @@ export async function run({ ok, pageWork }) {
     ok(shut.every(Boolean) && reopenPill === "Reopen this sale" && reopened.length === 1 && reopened[0].kind === "Correction" && reopened[0].rid === "row-3"
       && J(reopened[0].fields) === J({ cancelled: false, cancelledOn: null }),
       "a cancelled row loads with its fields shut, its pill Reopen this sale, and posts the Reopen Correction: " + J([shut, reopenPill, reopened]));
+
+    /* i: the row is still loaded and its fields shut: a tap on a stepper changes nothing; on the next row both work, and an end's mark is not carried over */
+    const steps = (a) => [...A(a).closest(".amb-stepper").querySelectorAll("[data-amb-step]")], figs = () => [A("record.trade.units").value, A("record.trade.moved").value];
+    await choose("row-3");
+    const held0 = figs(); for (const b of [...steps("record.trade.units"), ...steps("record.trade.moved")]) b.click();
+    await quiet();
+    const held1 = figs();
+    await choose("row-1");
+    const movedAt = A("record.trade.moved"), marks = () => steps("record.trade.moved").map((b) => b.getAttribute("aria-disabled") === "true");
+    put("record.trade.moved", "0"); const atEnd = marks();
+    await choose("row-4"); const onNext = marks(), was = movedAt.value;
+    steps("record.trade.moved")[0].click(); await quiet();
+    ok(J(held0) === J(held1) && held0[0] === "1", "a stepper on a sale that is shut steps nothing: " + J([held0, held1]));
+    ok(J(atEnd) === J([true, false]) && J(onNext) === J([false, false]) && was === "0.3" && movedAt.value === "0.25",
+      "the minus dimmed at 0 is not still dimmed on the next row, where it works: " + J([atEnd, onNext, was, movedAt.value]));
 
     /* f */
     await choose("row-1");

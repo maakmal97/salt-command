@@ -27,5 +27,7 @@
  {"name":"h: a sale without a total is refused","file":"src/maker-inputs.js","find":"const priceOnly = body.direction === \"sale\" && body.total === undefined;","replace":"const priceOnly = false;"},
  {"name":"h: the price-only reading drops the card","file":"src/maker-inputs.js","find":"if (priceOnly) return { direction: \"sale\", product: body.product, qty, card };","replace":"if (priceOnly) return { direction: \"sale\", product: body.product, qty };"},
  {"name":"h: the card is not the engine's figure","file":"src/maker-inputs.js","find":"{ rm: +theirs.card, note: theirs.cardNote }","replace":"{ rm: +theirs.card + 1, note: theirs.cardNote }"},
- {"name":"h: the full reading loses the card","file":"src/maker-inputs.js","find":"margin: null, floor: null, history: null, card };","replace":"margin: null, floor: null, history: null };"}
+ {"name":"h: the full reading loses the card","file":"src/maker-inputs.js","find":"margin: null, floor: null, history: null, card };","replace":"margin: null, floor: null, history: null };"},
+ {"name":"i: the minus dimmed on one row is dimmed on the next","file":"stmt/owner.js","find":"if(st&&!s.disabled) [].forEach","replace":"if(false) [].forEach"},
+ {"name":"i: Ambient steps a shut field again","file":"stmt/statement-css.js","find":"var at = field.disabled || (","replace":"var at = ("}
 ]

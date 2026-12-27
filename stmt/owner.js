@@ -5815,6 +5815,8 @@ export const OWNER_JS = `
     var t=v===''||v==null||!(+v>=0)?'':String(+v);
     if(t){ var list=String(s.getAttribute('data-amb-values')||'').split(' ').filter(Boolean); if(list.indexOf(t)<0){ list.push(t); list.sort(function(a,b){ return +a-+b; }); s.setAttribute('data-amb-values',list.join(' ')); s.max=String(Math.max(+s.max||0,+t)); } }
     s.value=t;
+    /* a figure set by the page is not an event, so an end's mark left by the figure before it goes; on a shut field Ambient's two marks stand */
+    var st=s.closest('.amb-stepper'); if(st&&!s.disabled) [].forEach.call(st.querySelectorAll('[data-amb-step]'),function(b){ b.removeAttribute('aria-disabled'); });
   }
   function makerHoverStep(ctl,step){
     ctl.addEventListener('wheel',function(e){
@@ -9333,7 +9335,8 @@ export const OWNER_JS = `
     });
   }
   function lotAmend(o,kind,more,day,button){ return lotPost('/all/maker/inputs/ledger-amend',Object.assign({rid:o.rid, kind:kind, date:day||tripToday()},more||{}),button); }
-  /* WHAT A SEND HAS SENT IS SHUT, the field and its stepper's two buttons (Ambient's stepper steps a shut field), so a sheet
+  /* WHAT A SEND HAS SENT IS SHUT, the field and its stepper's two buttons (Ambient's stepper holds still on a shut field
+     since 0.7.92; the buttons are shut with it, so neither takes the focus), so a sheet
      left open after part of its Send was refused shows only what went, and a Send again sends the rest alone */
   function lotShut(c){ c.disabled=true; var st=c.closest('.amb-stepper'); if(st) [].forEach.call(st.querySelectorAll('button'),function(b){ b.disabled=true; }); }
   /* a send that landed: the sheet shuts, and the answer stands on the card once the orders are read again */
