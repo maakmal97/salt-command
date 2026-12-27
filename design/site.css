@@ -157,6 +157,13 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 #makerMenu > [data-in]:empty { display: none; }
 
 /* the site's own lists of panes stand Ambient's --amb-pane-gap apart, 14px; it writes no shadow and no scroll state */
+/* ---- Counter: the lines over a place ---- */
+/* his Viewing as line and a lapsed session's stand in a stack of their own (#barw), and the place under them is another box, so Ambient's
+   gap between one block and the next never sees the two: it is said here, only while a line shows, so the empty stack moves nothing.
+   Over Orders' panes, which keep a room of their own at the top, none is added */
+#barw:has(> .amb-notice:not([hidden])) { margin-bottom: var(--amb-pane-gap); }
+@container amb (min-width: 960px) { @media (min-height: 640px) { #barw:has(> .amb-notice:not([hidden])):has(~ .amb-place:not([hidden]) > .amb-split--panes) { margin-bottom: 0; } } }
+
 /* ---- Counter: Home, Today and Rewards ---- */
 /* a part of Home and of the reward card takes no place of its own: its heading, its list and its notes stand in the stack, so
    Ambient's gaps and insets are the only ones. The boxes stay because each is drawn afresh and put on the page only where it reads differently. */
