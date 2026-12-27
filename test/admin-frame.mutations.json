@@ -2,8 +2,8 @@
  {
   "name": "F1.1 the shell scrolls as a page",
   "file": "stmt/statement-css.js",
-  "find": ".amb-shell {\\n  position: relative;\\n  height: 100%;\\n  height: 100dvh;\\n  overflow: hidden;",
-  "replace": ".amb-shell {\\n  position: relative;\\n  height: 100%;\\n  min-height: 100dvh;\\n  overflow: visible;"
+  "find": ".amb-shell {\\n  position: relative;\\n  height: 100%;\\n  height: var(--amb-h);\\n  overflow: hidden;",
+  "replace": ".amb-shell {\\n  position: relative;\\n  height: 100%;\\n  min-height: var(--amb-h);\\n  overflow: visible;"
  },
  {
   "name": "F1.2 the screen does not scroll",
@@ -14,8 +14,8 @@
  {
   "name": "F1.3 a pane scrolls with the screen",
   "file": "stmt/statement-css.js",
-  "find": ".amb-split--panes > .amb-stack { align-content: start; min-height: 0; overflow-x: hidden; overflow-y: auto;",
-  "replace": ".amb-split--panes > .amb-stack { align-content: start; min-height: 0; overflow-x: hidden; overflow-y: visible;"
+  "find": ".amb-split--panes > .amb-stack { align-content: start; grid-auto-rows: max-content; min-height: 0; overflow-x: hidden; overflow-y: auto;",
+  "replace": ".amb-split--panes > .amb-stack { align-content: start; grid-auto-rows: max-content; min-height: 0; overflow-x: hidden; overflow-y: visible;"
  },
  {
   "name": "F1.4 a box stands behind the pill",

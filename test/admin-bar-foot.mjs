@@ -1,13 +1,13 @@
 /* test/admin-bar-foot.mjs: THE PLACES STAND ON THE SCREEN'S FOOT.
  *
- * Both faces are one Ambient shell, which is the screen's height by itself (100dvh) and never
+ * Both faces are one Ambient shell, which is the screen's height by itself (--amb-h) and never
  * scrolls; its screen scrolls inside it and its dock floats over the screen's foot, the tab bar standing up as the rail from 960px. So no head
  * script or rule sets a height, and what the suite holds is that the page leaves the shell to Ambient. Each check red under its own mutation
  * (test/admin-bar-foot.mutations.json, run with tools/section.mjs):
  *   1  his places are one dock, the shell's last child, holding the tab bar of his places, and nothing else of his page is a bar of places
  *   2  nothing re-frames or re-sizes the shell: no rule of the page's own layer (PAGE_CSS, the site's layer) touches the shell, its screen,
  *      its dock, the body or the root, past the site layer's body ground
- *   3  Ambient holds the shell to the screen's height (100dvh) and the screen scrolls inside it
+ *   3  Ambient holds the shell to the screen's height (--amb-h) and the screen scrolls inside it
  *   4  no head script marks the root or sets a height, on his page or the customer's, which stand in the same shell */
 import { richOwnerPage } from "./maker-act.mjs";
 import { landingPage, SITE_STYLE, AMB_STYLE } from "../stmt/page.js";
@@ -37,9 +37,11 @@ export async function run({ ok, pageWork }) {
     ok(own.length > 1000 && hits.length === 0, "nothing of the page's own layer re-frames or re-sizes the shell, its screen, its dock, the body or the root: " + JSON.stringify(hits.slice(0, 6)));
     /* 3 */
     const amb = strip(AMB_CSS);
-    ok(/\.amb-shell \{[^}]*height: 100dvh;[^}]*overflow: hidden;/.test(amb) && /\.amb-screen \{[^}]*position: absolute;[^}]*overflow-y: auto;/.test(amb)
+    ok(/\.amb-shell \{[^}]*height: var\(--amb-h\);[^}]*overflow: hidden;/.test(amb) && /\.amb-screen \{[^}]*position: absolute;[^}]*overflow-y: auto;/.test(amb)
       && roster.classList.contains("amb-shell") && roster.querySelector(":scope > main.amb-screen"),
       "Ambient holds his shell to the screen's height, and its screen scrolls inside it");
+    /* a height of the window's is Ambient's --amb-h, never 100dvh: an app installed from Chrome on Android can count 56px of toolbar nobody sees */
+    ok(/body\.amb \{ min-height: var\(--amb-h\); \}/.test(strip(SITE_CSS)) && !/100d?vh/.test(own + strip(SITE_CSS)), "the site's own layer takes the window's height from Ambient, never 100dvh");
     /* 4 */
     const cust = landingPage("abcd-efgh", "nfootc", null);
     ok([html, cust].every((h) => !/data-app(?![a-z-])|--app-h|navigator\.standalone===true\)\{var r=document\.documentElement/.test(h)) && (cust.match(/<div id="tabs" class="amb-shell/g) || []).length === 1,

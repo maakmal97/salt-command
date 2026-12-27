@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1753",
+  "app": "v4.3.7",
+  "d": "28 Dec 2026",
+  "t": "THE BAR STANDS WHOLE ON AN ANDROID PHONE",
+  "n": [
+   "<b>THE BAR AT THE FOOT.</b> On some Android phones the installed app was told the screen is 56px taller than it is, which could put the bar under the foot of the glass. Salt Admin, Salt Counter and the Desk now take the height a person sees, and so does every sheet that rises from the foot (Ambient 0.7.93).",
+   "<b>LARGER TEXT.</b> At a larger text size words and figures keep clear of each other and of the round buttons at the top.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1752",
   "app": "v4.3.6",
   "d": "28 Dec 2026",

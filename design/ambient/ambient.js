@@ -67,7 +67,7 @@
  *                           sorts by its ISO date), else its words by locale (A3 before A12). A key written as a number is
  *                           compared as one (-3 before -2 before 9 before 30); a figure's k or m multiplies it (MYR 1.4m);
  *                           a cell with no key, or words with no letter or digit (a dash), sorts last
- *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
+ *   .amb-segment--slide     keeps its pressed part in view, and the one the keyboard is on, and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
  *     data-amb-move="-1|1"  click on anything that carries this. The app does the moving.
@@ -1018,19 +1018,24 @@
   document.addEventListener("close", function (e) { var d = e.target; if (d && d.nodeName === "DIALOG") shutMsgs(d); }, true);
 
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
-     page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style ---- */
+     page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style. 0.7.93: and the part the keyboard
+     takes the focus to, which a browser leaves cut where a sliver of it shows. Never a press's focus: that comes as the pointer goes
+     down, and a part that slid from under it would lose the press. A browser may then snap to the part beside it, which cut either
+     by as much as 15px again: a part that is not clear after that goes to the middle, its own snapping point ---- */
   function slideCut(seg) {
     var max = seg.scrollWidth - seg.clientWidth, at = Math.abs(seg.scrollLeft);
     var cut = max <= 1 ? "" : at <= 1 ? "end" : at >= max - 1 ? "start" : "both";
     if (cut) { if (seg.getAttribute("data-amb-cut") !== cut) seg.setAttribute("data-amb-cut", cut); }
     else if (seg.hasAttribute("data-amb-cut")) seg.removeAttribute("data-amb-cut");
   }
-  function slideShow(seg) {
-    var on = seg.querySelector('.amb-segment__opt[aria-pressed="true"]');
+  function slideShow(seg, to) {
+    var on = to || seg.querySelector('.amb-segment__opt[aria-pressed="true"]');
     if (on && seg.scrollWidth > seg.clientWidth + 1) {
       var r = on.getBoundingClientRect(), s = seg.getBoundingClientRect(), pad = 24;
       if (r.width && r.left < s.left + pad) seg.scrollLeft += r.left - s.left - pad;
       else if (r.width && r.right > s.right - pad) seg.scrollLeft += r.right - s.right + pad;
+      r = on.getBoundingClientRect();
+      if (r.width && (r.left < s.left + pad - 4 || r.right > s.right - pad + 4)) seg.scrollLeft += (r.left + r.right - s.left - s.right) / 2;
     }
     slideCut(seg);
   }
@@ -1038,6 +1043,11 @@
     var s = e.target;
     if (s && s.classList && s.classList.contains("amb-segment--slide")) slideCut(s);
   }, true);
+  document.addEventListener("focusin", function (e) {
+    var t = e.target, seg = t && t.closest && t.closest(".amb-segment--slide > .amb-segment__opt") ? t.closest(".amb-segment--slide") : null, key = false;
+    if (seg) try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
+    if (key) slideShow(seg, t);
+  });
   var sized = typeof ResizeObserver === "function" ? new ResizeObserver(function (list) {
     for (var i = 0; i < list.length; i++) slideShow(list[i].target);
   }) : null;

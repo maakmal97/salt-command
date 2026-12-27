@@ -57,7 +57,7 @@ export async function run({ ok }) {
   /* W3 */
   const sized = (rules, sels) => WIDTHS.map((w) => sels.map((sel) => ["max-width", "width", "height", "margin-inline", "margin-left", "margin-right"].map((p) => at(rules, sel, p, w)).join("")).join("")).filter(Boolean);
   const aGate = sized(adminOwn, ["#roster", ".adm", ".gate.adm", ".amb-shell", ".amb-screen", "#roster > .amb-screen"]);
-  ok(aGate.length === 0 && admin.some((r) => r.sel === ".amb-shell" && /100dvh/.test(r.style.getPropertyValue("height"))),
+  ok(aGate.length === 0 && admin.some((r) => r.sel === ".amb-shell" && /var\(--amb-h\)/.test(r.style.getPropertyValue("height"))),
     "W3 Salt Admin's shell is Ambient's, the screen's height, and the page's layer sizes it at none of " + J(WIDTHS) + ": " + J(aGate));
   /* W4 */
   const cShell = sized(counterOwn, ["#tabs", ".cshell", ".amb-shell", ".amb-screen"]);

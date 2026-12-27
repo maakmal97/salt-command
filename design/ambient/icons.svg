@@ -48,4 +48,10 @@
 <symbol id="amb-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
 <symbol id="amb-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.25" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.25" fill="currentColor" stroke="none"/></symbol>
 <symbol id="amb-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="amb-bed" viewBox="0 0 24 24"><path d="M3 5v14M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="amb-map" viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></symbol>
+<symbol id="amb-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="amb-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.25 9.25a2.75 2.75 0 1 1 4 2.45c-.85.45-1.25.95-1.25 1.8M12 17v.01"/></symbol>
+<symbol id="amb-locate" viewBox="0 0 24 24"><path d="M20 4L4 10.5l6.75 2.75L13.5 20z"/></symbol>
+<symbol id="amb-settings" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></symbol>
 </svg>

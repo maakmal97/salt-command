@@ -5,7 +5,7 @@
 
 /* ---- The kit: the head and the shell ---- */
 /* the shell is the screen: the body holds one shell at a time (the door, Salt Admin's roster, the customer's places, the ended page) */
-body.amb { min-height: 100dvh; }
+body.amb { min-height: var(--amb-h); }
 
 /* ---- Admin: Needs you, Approve and the unsent bar (place F) ---- */
 /* the head's tiles sit in a stack, which already carries the gutter; a tile that is a link stays plain */
@@ -594,7 +594,7 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 /* the test surface: the account, its moves and the two views, which stand side by side from 1080px and as two tabs under it */
 .ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); }
 .ts-say:empty { display: none; }
-.ts-views iframe { display: block; width: 100%; height: calc(100dvh - 190px); min-height: 520px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-lg); background: var(--amb-base); }
+.ts-views iframe { display: block; width: 100%; height: calc(var(--amb-h) - 190px); min-height: 520px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-lg); background: var(--amb-base); }
 @media (min-width: 1080px) {
   .amb-segment.ts-tabs { display: none; }
   .ts-views { grid-template-columns: 1fr 1fr; gap: var(--amb-space-4); }
