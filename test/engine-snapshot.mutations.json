@@ -7,7 +7,8 @@
  },
  {
   "name": "the same figure changes inside the master's inlined copy (the snapshot leaves the fixture, and the page leaves the module)",
-  "file": "master/salt_command.html",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "total:L.total,rate:",
   "replace": "total:L.total+1,rate:"
  },

@@ -623,7 +623,7 @@ pub fn marketWalk(C: V, p: V, day: V, from: V) -> V { js::tidy(|| -> V {
 
 /* the day's move for a book, null off a band book or before the rule's since; marketK the number the walk reads */
 /* from dynamic.since the day's entry is the day's reading, not the walk. It keeps the walk's shape (day, k nought, on,
-   since) so every reader stands; `supply` is the old step off the day's cover, read by marketHeat alone; `dynamic` is dynamicOf's reading and `quote`
+   since) so every reader stands; `supply` is the old step off the day's cover, which marketHeat reads for itself; `dynamic` is dynamicOf's reading and `quote`
    the Median at 1 unit as quoted on the day's policy. */
 pub fn marketOf(C: V, p: V) -> V {
     if !(marketRule(C, p).t()) || !(C.get(k::today).t()) { return NULL; }
@@ -811,9 +811,12 @@ pub fn dynamicOf(C: V, p: V, t: V) -> V {
    a lot that lands. Tight while supply's step is up (7 days of cover or under), soft while it is down (past 14 days), neutral between. A day
    switched off, a day before the rule's since and a book with no market carry no supply step, and no demand measured is a step of nought:
    each reads neutral. A reading only: nothing prices from it. */
+/* the day's supply step as one word. It strikes no cost: the Desk asks salt's while another book is in view, and a cost struck there is on that book's walk, and the
+   render's cache kept it for whoever asked salt's own after it. So a dynamic day reads its switch and its cover alone */
 pub fn marketHeat(C: V, p: V) -> V {
-    let m: V = marketOf(C, p);
-    let s: f64 = if m.t() && m.get(k::supply).is_num() { m.get(k::supply).n() } else { 0.0 };
+    let M: V = marketRule(C, p);
+    let d: V = if M.t() && C.get(k::today).t() { todayISO(C) } else { NULL };
+    let s: f64 = if !d.t() { 0.0 } else { if !dynamicOn(C, p, d) { js::or0(js::or(marketOf(C, p), || js::objects::new(0)).get(k::supply).n()) } else { if switchOn(C, p, d) { supplyPts(coverOn(C, p, d), M) } else { 0.0 } } };
     return if s > 1e-9 { s!("tight") } else { if s < (-(1e-9)) { s!("soft") } else { s!("neutral") } };
 }
 

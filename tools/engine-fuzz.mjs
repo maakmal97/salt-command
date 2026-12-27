@@ -41,7 +41,9 @@ export function typesSeen(census) {
   return out;
 }
 
-const NUMS = [0, -0, 1, -1, 0.5, 2.5, 0.005, 1.005, 12.5, 6.25, 99.995, 1e21, 1e-7, NaN, Infinity, 1234567.891, 0.1 + 0.2];
+/* what is no figure, by bits a runtime does make (`undefined - 1`, `+undefined`): no road may read them as anything else */
+const NO = [[0xfffeffff, 0xfff6ffff], [0xfff6ffff, 0xfff6ffff], [0xfffb0000, 16], [0xffffffff, 0xffffffff]].map(([hi, lo]) => new Float64Array(new Uint32Array([lo, hi]).buffer)[0]);
+const NUMS = [0, -0, 1, -1, 0.5, 2.5, 0.005, 1.005, 12.5, 6.25, 99.995, 1e21, 1e-7, NaN, ...NO, Infinity, 1234567.891, 0.1 + 0.2];
 const TEXT = ["", " ", "0", "12.5", "abc", "CJ4-OKR", "CJ4-OKR-R", "SA5-BTR-2-XYZ", "2026-12-15", "2026-12-15T10:00:00.000Z", "é", "\u{1F600}", "null"];
 /* one change to one value, to a type the census saw that key hold, or one of the two it never may (the edge) */
 function change(r, v, seen) {

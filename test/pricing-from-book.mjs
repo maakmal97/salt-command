@@ -75,7 +75,9 @@ export async function run({ ok }) {
   /* R2 (d): the cache is data, so it is counted as data: a read of a key is an ask, a key written is the work done */
   const counted = inputsFromBook(book); let asks = 0, ran = 0;
   counted.memo = new Proxy(counted.memo, { has: (t, k) => { asks++; return k in t; }, set: (t, k, v) => { ran++; t[k] = v; return true; } });
-  const viaCache = SNAPSHOT_ENGINE.pricing(counted, RULES, klToday(FIXTURE_NOW), null);
+  /* counted where the JavaScript answers: the compiled engine is handed the cache's keys and values and never asks this object a thing */
+  const word = globalThis.SALT_ENGINE; globalThis.SALT_ENGINE = "js"; let viaCache;
+  try { viaCache = SNAPSHOT_ENGINE.pricing(counted, RULES, klToday(FIXTURE_NOW), null); } finally { if (word === undefined) delete globalThis.SALT_ENGINE; else globalThis.SALT_ENGINE = word; }
   const noCache = SNAPSHOT_ENGINE.pricing({ ...inputsFromBook(book), memo: undefined }, RULES, klToday(FIXTURE_NOW), null);
   ok(asks > 100 && ran < asks && r8(viaCache) === r8(noCache), "the engine asks the supplied cache by key (" + asks + " asks, " + (asks - ran) + " answered from it, the work done " + ran + " times) and the figures are the same with and without it");
 

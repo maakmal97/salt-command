@@ -12,7 +12,7 @@
   "replace": "} = twin(\"B\", \"vault-check\", {"
  },
  {
-  "name": "T1 an unset switch makes the compiled engine",
+  "name": "T1 the switch at js makes the compiled engine",
   "file": "engine/wasm.mjs",
   "find": "      if (mode !== \"wasm\") return body.apply(this, args);",
   "replace": "      if (mode !== \"wasm\") { whole.engine(); return body.apply(this, args); }"
@@ -32,8 +32,8 @@
  {
   "name": "T2 the memory of a call is not given back",
   "file": "engine-rs/src/rt/hold.rs",
-  "find": "    heap::reset(f.heap);\n    atoms::reset(f.atoms);",
-  "replace": "    let _ = f.heap;\n    atoms::reset(f.atoms);"
+  "find": "    heap::reset(f.heap);\n    funcs::truncate(f.funcs);\n",
+  "replace": "    let _ = f.heap;\n    funcs::truncate(f.funcs);\n"
  },
  {
   "name": "T2 a constant keeps the number one call gave its text",
@@ -52,6 +52,12 @@
   "file": "engine-rs/src/port/apply.rs",
   "find": "            js::objects::set(book, k::STATED_STOCK, V::num(to));",
   "replace": "            js::objects::set(book, k::STATED_STOCK, V::num(to + 1.0));"
+ },
+ {
+  "name": "T3 a row that an entry makes on a held book is nobody's",
+  "file": "engine/twins.mjs",
+  "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;\n",
+  "replace": ""
  },
  {
   "name": "T4 a call inside a call empties the law's own side state",
@@ -140,7 +146,7 @@
  {
   "name": "T5 a frozen row is written to",
   "file": "engine/twins.mjs",
-  "find": "            if (all !== null) for (const [x] of all) if (!Object.isExtensible(x)) refuse(\"a frozen object is changed\");\n",
+  "find": "            if (all !== null) for (const [x] of all) if (!takes(x)) refuse(\"an object that will not be written in is changed\");\n",
   "replace": ""
  },
  {
@@ -186,16 +192,16 @@
   "replace": "for (const f of back) f(); };"
  },
  {
-  "name": "T6 an object of the arguments a function gives back is another one to the engine",
+  "name": "T6 an object of the arguments a function gives back reaches the engine as a copy of it",
   "file": "engine/twins.mjs",
   "find": "try { const t = ready(r); lay(0, r, t); return \"p\"; }",
-  "replace": "try { const t = r !== null && typeof r === \"object\" ? send(r, null) : ready(r); lay(0, r, t); return \"p\"; }"
+  "replace": "try { if (r !== null && typeof r === \"object\") r = structuredClone(r); const t = ready(r); lay(0, r, t); return \"p\"; }"
  },
  {
   "name": "T6 a getter that throws is a fault of the comparison's",
   "file": "engine/wasm.mjs",
-  "find": "if (strict() && !(e && e.getter)) differs(",
-  "replace": "if (strict()) differs("
+  "find": "if (strict()) { if (!(e && e.getter)) differs(",
+  "replace": "if (strict()) { differs("
  },
  {
   "name": "T7 a loop may turn for ever",
@@ -212,8 +218,8 @@
  {
   "name": "T7 an instance that ran out of room is kept",
   "file": "engine/twins.mjs",
-  "find": "if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }",
-  "replace": "if (e instanceof WebAssembly.RuntimeError) refuse(\"no memory left\");"
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        /* nothing here throws of itself",
+  "replace": "        if (e instanceof WebAssembly.RuntimeError) refuse(\"no memory left\");\n        /* nothing here throws of itself"
  },
  {
   "name": "T8 a function held as a value is handed on",
@@ -248,7 +254,7 @@
  {
   "name": "T9 the crate takes a logarithm of its own",
   "file": "engine-rs/src/rt/host.rs",
-  "find": "pub fn log(x: f64) -> f64 { unsafe { out::log(x) } }",
+  "find": "pub fn log(x: f64) -> f64 { figure(unsafe { out::log(x) }) }",
   "replace": "pub fn log(x: f64) -> f64 { x.ln() }"
  },
  {
@@ -272,13 +278,13 @@
  {
   "name": "T4 what a function hands over while it is asked goes with the call around it",
   "file": "engine-rs/src/rt/hold.rs",
-  "find": "fn stays() { if unsafe { !RUNNING.is_empty() } { heap::stays(UNDEF); heap::set_stands(true); } keep(); }",
+  "find": "fn stays() { if unsafe { !RUNNING.is_empty() } { heap::stays(UNDEF); heap::set_stands(ALL); } keep(); }",
   "replace": "fn stays() { keep(); }"
  },
  {
   "name": "T4 a call asked meanwhile forgets that what stands lies above the call around it",
   "file": "engine-rs/src/rt/hold.rs",
-  "find": "    heap::set_stands(stands || f.stands);",
+  "find": "    heap::set_stands(stands.max(f.stands));",
   "replace": "    heap::set_stands(stands);"
  },
  {
@@ -320,8 +326,8 @@
  {
   "name": "T10 a page's book is trusted with no cache open",
   "file": "engine/twins.mjs",
-  "find": "        memo = m;\n        trusts = false;\n",
-  "replace": "        memo = m;\n"
+  "find": "          memo = m;\n          trusts = false;\n",
+  "replace": "          memo = m;\n"
  },
  {
   "name": "T10 a render's cache opens and the book is not looked over",
@@ -344,14 +350,14 @@
  {
   "name": "T10 the book is looked at again at every question",
   "file": "engine/twins.mjs",
-  "find": "if (t.turn === turn || (trusts && t.gen === 0 && !wary)) return t;",
-  "replace": "if (t.turn === turn) return t;"
+  "find": "      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }\n",
+  "replace": ""
  },
  {
   "name": "T10 a row that is not the book's is taken as it stands",
   "file": "engine/twins.mjs",
-  "find": "(trusts && t.gen === 0 && !wary)",
-  "replace": "(trusts && !wary)"
+  "find": "      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }\n",
+  "replace": "      if (trusts) return t;\n"
  },
  {
   "name": "T10 only the first of the book's lists is looked over",
@@ -394,6 +400,12 @@
   "file": "engine/twins.mjs",
   "find": "if (!timed && (typeof r !== \"object\" || r === null) && typeof r !== \"function\") all.set(",
   "replace": "if (!timed) all.set("
+ },
+ {
+  "name": "T10 a thing the question never read is taken for one the engine has met",
+  "file": "engine/twins.mjs",
+  "find": "(t === null || (t !== undefined && t.era === era))",
+  "replace": "(t === null || t.era === era)"
  },
  {
   "name": "T10 an answer that comes of the clock is kept",
@@ -440,14 +452,14 @@
  {
   "name": "T10 a kept answer is given with no cache open",
   "file": "engine/twins.mjs",
-  "find": "(trusts && page.memo() === memo && page.state() === state && ",
-  "replace": "(trusts && page.state() === state && "
+  "find": "return trusts && page.memo() === memo && page.state() === state && ",
+  "replace": "return trusts && page.state() === state && "
  },
  {
   "name": "T10 a kept answer is given after the state has moved",
   "file": "engine/twins.mjs",
-  "find": "(trusts && page.memo() === memo && page.state() === state && ",
-  "replace": "(trusts && page.memo() === memo && "
+  "find": "return trusts && page.memo() === memo && page.state() === state && ",
+  "replace": "return trusts && page.memo() === memo && "
  },
  {
   "name": "T10 the words asked about are kept without end",
@@ -510,9 +522,9 @@
   "replace": ""
  },
  {
-  "name": "T10 what stands outlives the stretch it was handed over in",
+  "name": "T10 what stands is never weighed when a stretch of a Worker's work ends",
   "file": "engine/twins.mjs",
-  "find": "        if (!due) { due = true; queueMicrotask(clear); }\n",
+  "find": "        if (!due) { due = true; queueMicrotask(rest); }\n",
   "replace": ""
  },
  {
@@ -536,7 +548,7 @@
  {
   "name": "T11 a list grown longer is taken as it was",
   "file": "engine/twins.mjs",
-  "find": "        if (x.length !== n) return false;\n",
+  "find": "        if (x.length !== n || Object.keys(x).length !== n) return false;\n",
   "replace": ""
  },
  {
@@ -556,5 +568,65 @@
   "file": "engine/twins.mjs",
   "find": "return Object.is(+x, t.vals) && Reflect.ownKeys(x).length === 0 ? t : send(x, t); }",
   "replace": "return t; }"
+ },
+ {
+  "name": "T9 what a call's own preparation asks of the engine is compared as a call",
+  "file": "engine/wasm.mjs",
+  "find": "  const within = inside;\n  inside = true;\n  try { return law.into",
+  "replace": "  const within = inside;\n  try { return law.into"
+ },
+ {
+  "name": "T10 a row that has left the page's book is taken as it stood",
+  "file": "engine/twins.mjs",
+  "find": "      if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }\n",
+  "replace": "      if (trusts && t.gen === 0) return t;\n"
+ },
+ {
+  "name": "T10 what was answered of a row that has left the page's book is kept",
+  "file": "engine/twins.mjs",
+  "find": "(t === null || (t !== undefined && t.era === era)) ? edition : 0;",
+  "replace": "(t === null || (t !== undefined && t.gen === 0)) ? edition : 0;"
+ },
+ {
+  "name": "T10 what was sent is let go of at every wait",
+  "file": "engine/twins.mjs",
+  "find": "rest: () => { if (top - base > KEEP) drop(); }",
+  "replace": "rest: () => drop()"
+ },
+ {
+  "name": "T12 an order's question is handed the whole index",
+  "file": "engine/stages.mjs",
+  "find": "  return { byRid: at(idx.byRid, o && o.rid), byKey: at(idx.byKey, idx.byKey && ledgerKeyOf(o)) };\n",
+  "replace": "  return idx;\n"
+ },
+ {
+  "name": "T12 an order's question is handed no place by its key",
+  "file": "engine/stages.mjs",
+  "find": "byKey: at(idx.byKey, idx.byKey && ledgerKeyOf(o))",
+  "replace": "byKey: at(idx.byKey, null)"
+ },
+ {
+  "name": "T12 an order's question is handed no place by its rid",
+  "file": "engine/stages.mjs",
+  "find": "byRid: at(idx.byRid, o && o.rid)",
+  "replace": "byRid: at(idx.byRid, null)"
+ },
+ {
+  "name": "T12 an index kept in no Map is read as an empty one",
+  "file": "engine/stages.mjs",
+  "find": "(all instanceof Map ? new Map(k && all.has(k) ? [[k, all.get(k)]] : []) : all)",
+  "replace": "(all ? new Map(k && all.has && all.has(k) ? [[k, all.get(k)]] : []) : all)"
+ },
+ {
+  "name": "T12 a word that hangs on the whole walk is asked of the unit's own rows alone",
+  "file": "engine/stages.mjs",
+  "find": "(now === \"cross\" || !row ? book : {",
+  "replace": "(!row ? book : {"
+ },
+ {
+  "name": "T12 a sale's reward word is handed the whole book",
+  "file": "engine/stages.mjs",
+  "find": "(now === \"cross\" || !row ? book : {",
+  "replace": "(true ? book : {"
  }
 ]

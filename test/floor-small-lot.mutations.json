@@ -85,6 +85,8 @@
   },
   {
     "name": "the Desk binds the other rules table (the old rule, no error)",
+    "file": "engine/position.mjs",
+    "page": true,
     "find": "min=+((PRICING_RULES.COST_MIN||{})[book])||0;",
     "replace": "min=+((RULES.COST_MIN||{})[book])||0;"
   },

@@ -31,6 +31,8 @@
  },
  {
   "name": "D4: the Desk's inlined engine keeps nothing in the render's memo",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
   "replace": "const viaMemo=(C,k,f)=>f();"
  },
@@ -56,6 +58,8 @@
  },
  {
   "name": "D5: the board is struck on another book's cost",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,p),policy(C,p)):null;",
   "replace": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,C.B.defaultProd),policy(C,p)):null;"
  },
@@ -95,6 +99,8 @@
  },
  {
   "name": "D5: the Desk's inlined engine keys the cost stack without the override's cost",
+  "file": "engine/snapshot.mjs",
+  "page": true,
   "find": "return viaMemo(C,'pxCost|'+p+'|'+o.cost+'|'+o.shrink,",
   "replace": "return viaMemo(C,'pxCost|'+p+'|'+o.shrink,"
  }

@@ -1,0 +1,146 @@
+[
+ {
+  "name": "X1 a short text is written by an old sight of the memory",
+  "file": "engine/twins.mjs",
+  "find": "          const p = X.salt_room(l);\n          if (!U.length) see();\n",
+  "replace": "          const p = X.salt_room(l);\n"
+ },
+ {
+  "name": "X1 so is a long one",
+  "file": "engine/twins.mjs",
+  "find": "p = X.salt_room(l = b.length); if (!U.length) see(); B.set(b, p); }",
+  "replace": "p = X.salt_room(l = b.length); B.set(b, p); }"
+ },
+ {
+  "name": "X1 the desk is written by an old sight of it",
+  "file": "engine/twins.mjs",
+  "find": "seats = n; if (!U.length) see(); } };",
+  "replace": "seats = n; } };"
+ },
+ {
+  "name": "X1 what stands is read by an old sight of it",
+  "file": "engine/twins.mjs",
+  "find": "const stood = () => { X.salt_stood(); if (!U.length) see(); top = U[seat + 2]; };",
+  "replace": "const stood = () => { X.salt_stood(); top = U[seat + 2]; };"
+ },
+ {
+  "name": "X1 so is an answer",
+  "file": "engine/twins.mjs",
+  "find": "      if (!U.length) see();\n      top = U[seat + 2];\n      if (page === null) lasting",
+  "replace": "      top = U[seat + 2];\n      if (page === null) lasting"
+ },
+ {
+  "name": "X1 so is what a call changed",
+  "file": "engine/twins.mjs",
+  "find": "      seats = 0;   /* they are laid on the desk, which may now be another */\n",
+  "replace": ""
+ },
+ {
+  "name": "X1 so is what one of the caller's functions is asked",
+  "file": "engine/twins.mjs",
+  "find": "    const called = (no, n) => {\n      if (!U.length) see();\n",
+  "replace": "    const called = (no, n) => {\n"
+ },
+ {
+  "name": "X1 so are the engine's own constants, as it opens",
+  "file": "engine/twins.mjs",
+  "find": "const n = X.salt_exports(); if (!U.length) see(); numbers =",
+  "replace": "const n = X.salt_exports(); numbers ="
+ },
+ {
+  "name": "X2 a book sent in part, for want of memory, is let go of in the same memory",
+  "file": "engine/twins.mjs",
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        drop();\n",
+  "replace": "        drop();\n"
+ },
+ {
+  "name": "X3 a book sent in part stays as it is",
+  "file": "engine/twins.mjs",
+  "find": "        /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */\n        memo = null;\n        trusts = false;\n",
+  "replace": "        trusts = false;\n"
+ },
+ {
+  "name": "X3 a book sent in part is trusted",
+  "file": "engine/twins.mjs",
+  "find": "        memo = null;\n        trusts = false;\n        if (e instanceof",
+  "replace": "        if (e instanceof"
+ },
+ {
+  "name": "X3 what was sent of it stands",
+  "file": "engine/twins.mjs",
+  "find": "refuse(\"no memory left\"); }\n        drop();\n        throw e;\n      }\n      state = s;",
+  "replace": "refuse(\"no memory left\"); }\n        throw e;\n      }\n      state = s;"
+ },
+ {
+  "name": "X4 an engine that will not open is an error of the caller's",
+  "file": "engine/twins.mjs",
+  "find": "if (cur === null) try { cur = world(); } catch (e) { refuse(String((e && e.message) || e)); }",
+  "replace": "if (cur === null) cur = world();"
+ },
+ {
+  "name": "X4 a held stretch does not run without an engine",
+  "file": "engine/twins.mjs",
+  "find": "try { r = road(); } catch { /* each call then says so for itself */ } return r === null",
+  "replace": "r = road(); return r === null"
+ },
+ {
+  "name": "X5 a key met for the first time goes with its call, whatever holds it",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "    named(a, k.0);\n",
+  "replace": ""
+ },
+ {
+  "name": "X5 a word that something standing names is not seen to be",
+  "file": "engine-rs/src/rt/heap.rs",
+  "find": "if super::hold::met(atom) && super::host::kept(holder) { names(holder); }",
+  "replace": "if super::hold::met(atom) && super::host::fixed(holder) { names(holder); }"
+ },
+ {
+  "name": "X5 a word that is named stands no longer than its call",
+  "file": "engine-rs/src/rt/heap.rs",
+  "find": "    unsafe { STANDS = STANDS.max(NAMES); }\n",
+  "replace": ""
+ },
+ {
+  "name": "X6 a figure crosses by its own bits",
+  "file": "engine/twins.mjs",
+  "find": "case \"number\": if (v === v) D[j >> 1] = v; else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;",
+  "replace": "case \"number\": D[j >> 1] = v; return;"
+ },
+ {
+  "name": "X6 a power of the runtime's crosses by its own bits",
+  "file": "engine-rs/src/rt/host.rs",
+  "find": "pub fn pow(x: f64, y: f64) -> f64 { figure(unsafe { out::pow(x, y) }) }",
+  "replace": "pub fn pow(x: f64, y: f64) -> f64 { unsafe { out::pow(x, y) } }"
+ },
+ {
+  "name": "X6 a key named __proto__ is what the object inherits from",
+  "file": "engine/twins.mjs",
+  "find": "if (s === \"__proto__\") Object.defineProperty(x, s, { value: v, writable: true, enumerable: true, configurable: true }); else x[s] = v; }",
+  "replace": "x[s] = v; }"
+ },
+ {
+  "name": "X6 only what is frozen is known not to be written in",
+  "file": "engine/twins.mjs",
+  "find": "if (!takes(x)) refuse(\"an object that will not be written in is changed\");",
+  "replace": "if (Object.isFrozen(x)) refuse(\"an object that will not be written in is changed\");"
+ },
+ {
+  "name": "X7 a name of its own given to a list that stands is not seen",
+  "file": "engine/twins.mjs",
+  "find": "        if (x.length !== n || Object.keys(x).length !== n) return false;\n",
+  "replace": "        if (x.length !== n) return false;\n"
+ },
+ {
+  "name": "X8 the first object of all is moved, and not changed where it stands",
+  "file": "engine/twins.mjs",
+  "find": "if (t.lo >= floor) X.salt_become(",
+  "replace": "if (t.lo > floor) X.salt_become("
+ },
+ {
+  "name": "X9 what a question asked from inside another looked at stands for the other",
+  "file": "engine/twins.mjs",
+  "find": "        if (deep > 0) turn++;",
+  "replace": "        if (deep < 0) turn++;"
+ }
+]

@@ -2,10 +2,11 @@
  * from engine/*.mjs by tools/rustgen.mjs, function for function, and answers under the switch of engine/wasm.mjs. Group A's own cases are in
  * test/engine-r5.mjs, the switch's in test/engine-wasm.mjs; the calls nobody wrote by hand are tools/engine-fuzz.mjs's.
  *   T1  the Rust is what the JavaScript says today; every export of the thirteen modules but the four that stay JavaScript is under the switch,
- *       in its own group, and known to the compiled engine; with the switch unset no call of any of them makes it
+ *       in its own group, and known to the compiled engine; with the switch at js no call of any of them makes it
  *   T2  a whole book is priced alike, byte for byte, a small one alike again and again, all on one instance, which grows by nothing; what one
  *       call made is not taken for what another did
- *   T3  booking days at random: planned, applied, refused, sorted, by each road the Book and the fold have, both engines leaving the same book
+ *   T3  booking days at random: planned, applied, refused, sorted, by each road the Book and the fold have, and one entry after another on a book held
+ *       for all of them, both engines leaving the same book
  *   T4  a call inside a call: the engine's own isPinned asked by a rename, and a mint that asks the engine, spoil nothing of the call around them,
  *       nor does the call around them spoil what they were handed
  *   T5  what the language does at its edges the Rust does too, and what the crate does not hold the JavaScript answers, in its own words
@@ -16,6 +17,8 @@
  *   T9  inside Cloudflare's own runtime, which is not Node, every recorded call is answered alike by both engines
  *   T10 the road as a page asks for it: when its book is looked over and what is trusted between, which answers are kept, what goes with a render
  *   T11 what has changed in a thing since it was last handed over is seen, whatever changed in it
+ *   T12 a question put of every order there is hands over the few objects it reads of the index and of the book, answers as the whole of them would,
+ *       and a pass over them all, with a wait between two questions, sends each row and each order once
  * Every one is red under its own mutation (test/engine-twin.mutations.json), the crate's rebuilt in its lane. Invented codes only. */
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -72,10 +75,10 @@ export async function run({ ok }) {
       + ' const all = JSON.parse((await import("node:fs")).readFileSync("test/fixtures/engine-calls.json", "utf8")); let n = 0;'
       + ' for (const [name, texts] of Object.entries(all)) { const t = texts.find((x) => !x.includes("\\\\u0000")); if (t && W.registered.has(name)) { n++; try { W.registered.get(name).fn(...JSON.parse(t)); } catch { } } }'
       + ' console.log("T1 " + JSON.stringify({ n, made: W.made(), compared: W.shadowed().compared }));';
-    const env = { ...process.env }; delete env.SALT_ENGINE; delete env.SALT_ENGINE_STRICT;
+    const env = { ...process.env, SALT_ENGINE: "js" }; delete env.SALT_ENGINE_STRICT;
     const r1 = spawnSync(process.execPath, ["--input-type=module", "-e", calls], { cwd: REPO, env, encoding: "utf8", timeout: 60000 });
     let t1; try { t1 = JSON.parse(r1.stdout.split("\n").find((l) => l.startsWith("T1 ")).slice(3)); } catch { t1 = { failed: (r1.stderr || r1.stdout || "").slice(-300) }; }
-    ok(t1.n > 200 && t1.made === false && t1.compared === 0, "T1 with the switch unset, a call of every export leaves the compiled engine unmade: " + J(t1));
+    ok(t1.n > 200 && t1.made === false && t1.compared === 0, "T1 with the switch at js, a call of every export leaves the compiled engine unmade: " + J(t1));
     /* a test may load a module a second time under a query, and sections share a process: the second takes over neither the names nor the clock */
     const again1 = 'globalThis.SALT_ENGINE = "js"; const W = await import("./engine/wasm.mjs"), A = (await import("./engine/position.mjs")).default, B = (await import("./engine/position.mjs?again")).default;'
       + ' const { klDate } = await import("./engine/stages.mjs"); A.setNow(Date.UTC(2031, 0, 1)); globalThis.SALT_ENGINE = "wasm"; console.log("T1 " + JSON.stringify([A !== B, W.registered.get("position.txPaid").fn === A.txPaid, klDate(), W.made()]));';
@@ -115,9 +118,11 @@ export async function run({ ok }) {
     ok(who2.every((x) => x === J([null, null, "trip t261201 names more than one customer, and a trip is one customer's"])), "T2 nor is a long text of the caller's that one call had for a key: " + J(who2));
 
     /* ---- T3 ---- */
-    const { days } = await import("../tools/engine-days.mjs");
+    const { days, stretches } = await import("../tools/engine-days.mjs");
     const d3 = [{}, { odd: true }, { mix: true }].map((how) => days({ seed: 1215, count: 12, ...how }));
     ok(d3.every((d) => d.days === 12 && d.differ === 0 && d.booked > 20 && d.refused > 5), "T3 thirty-six booking days, plain, with odd rows and with the engines taking turns, leave the same book by either engine: " + J(d3.map((d) => [d.entries, d.booked, d.refused, d.differ, d.told.slice(0, 1).map((t) => t.slice(0, 300))])));
+    const h3 = [{}, { guard: true }, { odd: true }].map((how, i) => stretches({ seed: 1215 + i, count: 4, len: 40, ...how }));
+    ok(h3.every((d) => d.stretches === 4 && d.differ === 0 && d.booked > 80 && d.onNew > 1), "T3 and so do four hundred entries, forty to a book that is held for all of them, some on a row that an earlier one made, the suite's look at it taken and not: " + J(h3.map((d) => [d.entries, d.booked, d.onNew, d.differ, d.told.slice(0, 1).map((t) => t.slice(0, 300))])));
 
     /* ---- T4 ---- */
     const world = (over = {}) => ({ PRODUCTS: { salt: { id: "salt", name: "Salt", unit: "unit" } }, PROD_ORDER: ["salt"], roster: [WHO, "ZZ2-BBB"], associates: [], partners: [], purchases: [], loans: [], COUNTS: [], STATED_STOCK: 20, sales: [], NOTES: {}, ...over });
@@ -233,6 +238,10 @@ export async function run({ ok }) {
     /* eight texts of four million letters: the call is answered, and the instance has grown past what one may hold */
     const wide7 = Array.from({ length: 8 }, (_, i) => String(i).repeat(4 << 20)), n7b = left(), by7 = at("wasm", () => M.oneoff.markOf({ side: "under", by: 1, wide7 }, "w").by);
     ok(by7 === 1 && left() === n7b && was7.salt_held() > 48 * 2 ** 20 && stood7() !== was7, "T7 an instance grown too large by a call answers it, and is asked nothing more: " + J([by7, left() - n7b, was7.salt_held(), W.engine() !== was7]));
+    /* the room may end while a thing is being handed over, before the engine is asked anything: one text of eight million letters and nowhere to lay it */
+    const brim = stood7(), n7c = left(); brim.memory.grow(1152 - brim.memory.buffer.byteLength / 65536);
+    const o7 = at("wasm", () => M.oneoff.markOf({ side: "under", by: 1, wide7: "w".repeat(8 << 20) }, "w").by);
+    ok(o7 === 1 && left() === n7c + 1 && W.engine() !== brim, "T7 a call whose own arguments there is no room for is the JavaScript's, and that instance is asked nothing more: " + J([o7, left() - n7c, W.engine() !== brim]));
     stood7();
     const full = W.engine(), pages = () => full.memory.buffer.byteLength / 65536; let past = null;
     try { full.memory.grow(1153 - pages()); } catch (e) { past = e.constructor.name; full.memory.grow(1152 - pages()); }
@@ -283,10 +292,10 @@ export async function run({ ok }) {
 
     /* ---- T10 ---- */
     /* a page's road (the last argument of `held`): the book it names, the render's cache and the state it raises are this test's own. `asks` counts
-       what the compiled engine is asked, `made` its instances, `gone` how often what stands is let go of */
+       what the compiled engine is asked, `made` its instances, `gone` how often what stands is let go of, `laid` the objects and lists sent */
     const { held } = await import("../engine/twins.mjs"), { binary } = await import("#salt-engine-binary"), { inputsFromBook } = await import("../engine/book-inputs.mjs"), RULES = (await import("../engine/rules.mjs")).default;
-    const Instance = WebAssembly.Instance; let asks = 0, made = 0, gone = 0, now10 = Date.UTC(2031, 0, 1, 15, 59);
-    WebAssembly.Instance = function (m, i) { made++; const x = new Instance(m, i).exports; return { exports: { ...x, salt_ask: (no, n) => { asks++; return x.salt_ask(no, n); }, salt_let_go: (n) => { gone++; return x.salt_let_go(n); } } }; };
+    const Instance = WebAssembly.Instance; let asks = 0, made = 0, gone = 0, laid = 0, now10 = Date.UTC(2031, 0, 1, 15, 59);
+    WebAssembly.Instance = function (m, i) { made++; const x = new Instance(m, i).exports; return { exports: { ...x, salt_ask: (no, n) => { asks++; return x.salt_ask(no, n); }, salt_let_go: (n) => { gone++; return x.salt_let_go(n); }, salt_hold_object: (n) => { laid++; return x.salt_hold_object(n); }, salt_hold_list: (n) => { laid++; return x.salt_hold_list(n); } } }; };
     try {
       const row = (cash, over = {}) => ({ rid: "s1", customer: WHO, date: "2026-12-01", qty: 1, total: 100, cash, ...over }), lot10 = (cash) => ({ rid: "p1", supplier: "SQ1-SSS", date: "2026-11-01", qty: 5, total: 300, cash, receivedQty: 5 });
       const faces = (road, to = {}) => { for (const m of MODULES) to[m] = road.face(m, [...road.exports().keys()].filter((k) => k.startsWith(m + ".")).map((k) => k.slice(m.length + 1)), {}); return to; };
@@ -299,7 +308,7 @@ export async function run({ ok }) {
       /* a sale and a lot of the book and a row of nobody's, each now paid `n`: what is said of each, and again with an argument more, so that no answer is
          kept; and between them the units a step of the other sale handed over, a change deep in it alone */
       const a = page(), [s10, t10] = a.b.sales, [p10] = a.b.purchases, l10 = row(0);
-      const paid = (n) => { s10.cash = p10.cash = l10.cash = t10.amend[0].kg = n; return [a.position.txPaid(s10), a.position.txPaid(s10, 1), a.position.poCash(p10), a.position.poCash(p10, 1), a.position.txHandSteps(t10)[0].u, a.position.txPaid(l10), a.position.txPaid(l10, 1)].join(); };
+      const paid = (n) => { s10.cash = p10.cash = l10.cash = t10.amend[0].kg = n; return [a.position.txPaid(s10), a.position.txPaid(s10, 1), a.position.poCash(p10), a.position.poCash(p10, 1), (a.position.txHandSteps(t10)[0] || {}).u, a.position.txPaid(l10), a.position.txPaid(l10, 1)].join(); };
       const said10 = [[paid(1), paid(2)]];
       a.cache = {}; said10.push([paid(3), paid(4)]);
       a.at++; said10.push([paid(5), paid(6)]);
@@ -308,12 +317,18 @@ export async function run({ ok }) {
       const all7 = (n) => Array(7).fill(n).join(), stood = (n) => [n, n, n, n, n, n + 1, n + 1].join();
       ok(J(said10) === J([[all7(1), all7(2)], [all7(3), stood(3)], [all7(5), stood(5)], [all7(7), stood(7)], [all7(9), all7(10)]]),
         "T10 on a page the book is looked over when a render's cache opens and when the state moves, and taken as it stands between; a row that is not the book's, and a question with no cache open, trust nothing: " + J(said10));
+      /* a sale taken out of the book is nobody's from the next look on, whatever is written in it then: neither its twin nor what was answered of it */
+      const o10 = page(), out10 = o10.b.sales[0], of10 = () => [o10.position.txPaid(out10), o10.position.txPaid(out10, 1)];
+      o10.cache = {}; const left10 = [of10()]; o10.b.sales.shift(); o10.at++; left10.push(of10(), of10()); out10.cash = 4; left10.push(of10());
+      ok(J(left10) === "[[0,0],[0,0],[0,0],[4,4]]", "T10 a row that has left the page's book is looked at like any other: " + J(left10));
       /* what two askings of one thing cost */
       const k = page(), [s11, d11] = k.b.sales, l11 = row(5), cost = (f) => { const n = asks; f(); f(); return asks - n; }, P11 = k.position;
       k.cache = {};
       const once = [() => k.oneoff.heldWords("partner"), () => P11.ownsCode(WHO, WHO), () => P11.ownsCode(WHO, "ZZ2-BBB"), () => P11.ownsCode("ZZ2-BBB", WHO), () => P11.txPaid(s11), () => k.pricing.withPoints(null), () => k.pricing.withPoints(undefined)];
       const each10 = [() => P11.txHandSteps(s11), () => k.stages.klDate(null), () => P11.klDayOf(WHO), () => P11.ovKey(d11), () => P11.txPaid(l11)];
       const c10 = { once: once.map(cost), each: each10.map(cost), said: once.map((f) => f()) };
+      /* and a thing handed to a question that never reads it, which has then met nothing of the engine's */
+      c10.unread = got(() => k.held.klToday({})) === got(() => k.held.klToday());
       k.at++; c10.level = cost(once[4]);
       s11.cash = 7; k.at++; c10.moved = [cost(once[4]), once[4]()];
       c10.lists = P11.txHandSteps(s11) !== P11.txHandSteps(s11);
@@ -324,7 +339,7 @@ export async function run({ ok }) {
       k.cache = null; c10.closed = [cost(once[4]), cost(once[0])];
       for (let i = 0; i < 4000; i++) P11.ownsCode(WHO, "Q" + i);
       c10.words = [cost(() => P11.ownsCode(WHO, "Q1"))]; for (let i = 4000; i < 5001; i++) P11.ownsCode(WHO, "Q" + i); c10.words.push(cost(() => P11.ownsCode(WHO, "Q1")));
-      ok(J(c10) === J({ once: Array(7).fill(1), each: Array(5).fill(2), said: ["their partner price", true, false, false, 0, null, undefined], level: 1, moved: [2, 7], lists: true, day: ["2031-01-01", "2031-01-02"], loose: 6,
+      ok(J(c10) === J({ once: Array(7).fill(1), each: Array(5).fill(2), said: ["their partner price", true, false, false, 0, null, undefined], unread: true, level: 1, moved: [2, 7], lists: true, day: ["2031-01-01", "2031-01-02"], loose: 6,
         key: [WHO + "|2026-12-01|100", "ZZ1-NEW", "ZZ1-NEW|2026-12-01|100"], closed: [2, 0], words: [0, 1] }) && c10.said[5] === null && c10.said[6] === undefined,
         "T10 a page asks once what it asks of a word, of two, or of a row of the book as it stands; never an answer that is an object or comes of the clock or the zone, nor one of a row that has moved or is not the book's: " + J(c10));
       /* what stands beside the book goes with its render, and the words it brought with it: twenty-four rows of nobody's, each render in another order */
@@ -344,7 +359,11 @@ export async function run({ ok }) {
       const heavy = (f) => { const n = made; for (let i = 0; i < 36; i++) f({ side: "under", by: i, pad: String(i).padEnd(1 << 20, "x") }, "w"); return made - n; };
       const w10 = held(binary, () => now10); w10.engine();
       const room10 = [heavy(e.oneoff.markOf), heavy(w10.face("oneoff", ["markOf"], {}).markOf)], gone10 = gone; await null; room10.push(gone - gone10);
-      ok(J(room10) === "[0,0,1]", "T10 what stands is let go of before it has grown past an instance's room, and in a Worker when the stretch of work ends: " + J(room10));
+      ok(J(room10) === "[0,0,1]", "T10 what stands is let go of before it has grown past an instance's room, and in a Worker, where it has come to more than it may keep, when the stretch of work ends: " + J(room10));
+      /* fifty rows asked of on either side of a wait, then one of them written in meanwhile */
+      const { outOfOrder: late10 } = held(binary, () => now10).face("sort", ["outOfOrder"], {}), rows10 = Array.from({ length: 50 }, (_, i) => row(i)), wait10 = [];
+      for (const write of [() => {}, () => {}, () => { rows10[9].date = "2026-12-03"; }]) { write(); laid = 0; wait10.push(late10(rows10).length); wait10.push(laid); await null; await null; }
+      ok(J(wait10) === J([0, 51, 0, 0, 1, 1]), "T10 in a Worker what was sent stands over a wait, is not sent again, and what is written in it meanwhile is seen: " + J(wait10));
     } finally { WebAssembly.Instance = Instance; }
 
     /* ---- T11 ---- */
@@ -366,5 +385,48 @@ export async function run({ ok }) {
     const n11 = left(), t11 = CHANGED.map(([what, name, make, change]) => [what, each(() => { const args = make(), first = words(fn(name)(...args)); change(args); return J([first, words(fn(name)(...args)), words(args[0])]); })]);
     const off11 = t11.filter(([, x]) => x[1] !== x[0] || x[2] !== x[0] || /^threw/.test(x[0])), same11 = t11.filter(([, x]) => !/^threw/.test(x[0]) && JSON.parse(x[0])[0] === JSON.parse(x[0])[1]).map(([what]) => what);
     ok(off11.length === 0 && J(same11) === J(["a row the engine itself has written in"]) && left() === n11, `T11 what has changed in a thing handed over again is seen, ${CHANGED.length} ways: ` + J([off11.slice(0, 3), same11, left() - n11]));
+
+    /* ---- T12 ---- */
+    /* every ninth sale of the frozen book, and six orders that name it: by both roads, by its key, by its rid alone, by another's code, by nothing the book has, and a test */
+    const { frozenBook } = await import("./frozen.mjs"), { rowIndex } = await import("../src/orders.js"), P12 = M.position.default, b12 = frozenBook();
+    const few = b12.sales.filter((_, i) => i % 9 === 0), [ix12, orders12] = at("js", () => [rowIndex(b12.sales), few.flatMap((s, i) => {
+      const o = (over) => ({ id: "20261118135922-" + s.rid, code: P12.ownerCode(s.customer), product: s.product, status: ["acknowledged", "done", "placed"][i % 3], rid: s.rid, ledgerKey: P12.ovKey(s), history: [{ status: "placed" }], payments: [], ...over });
+      return [o(), o({ rid: undefined }), o({ ledgerKey: WHO + "|2026-11-18|1" }), o({ code: WHO }), o({ rid: "s9999", ledgerKey: null }), o({ rid: 5, test: true })];
+    }).concat([null, {}])]);
+    const whose = (r) => r && [r.rid, b12.sales.includes(r)], halves = [ix12, { byRid: ix12.byRid }, { byKey: ix12.byKey }, {}, null];
+    /* and a sale whose word hangs on the whole walk: a loyalty unit that is reached with it, and one whose unit has been handed over */
+    const r12 = (rid, q, date, over) => ({ rid, customer: WHO, product: "salt", date, qty: q, total: 100 * q, cost: 58 * q, listRM: 100 * q, listQty: q, deliveredQty: q, deliveredOn: date, cash: 100 * q, paidOn: date, ...over });
+    const open12 = r12("s302", 5, "2026-11-01", { deliveredQty: 0, deliveredOn: undefined, cash: 0, paidOn: undefined, rwdLoyal: true }), rows12 = [r12("s301", 15, "2026-10-22"), open12];
+    const walk = (sales) => ({ sales, purchases: [], state: { REWARD: { stated: { salt: { margin: 500, loyal: { every: 20, since: "2026-10-21" } } } }, TERMS: { holdDays: 1, lockDays: 4, lateResetRepeat: 3 }, associates: [], partners: [], INTRODUCTIONS: [], PEOPLE: { departed: [] }, PRODUCTS: { salt: {} } } });
+    const unit = (over) => ({ rid: "s306", customer: WHO, product: "salt", qty: 1, total: 0, cost: 58, cash: 0, goodwill: true, date: "2026-11-01", rewardOf: "s302", ...over });
+    const walks = [walk(rows12), walk([...rows12, unit({ deliveredQty: 1, deliveredOn: "2026-11-01" })]), walk([...rows12, unit({ deliveredQty: 0 })]), { ...walk(rows12), sales: b12.sales.concat(unit({ deliveredQty: 1 }), rows12) }];
+    const met12 = {}, objects = (x, seen = new Set()) => { if (x && typeof x === "object" && !seen.has(x)) { seen.add(x); for (const y of x instanceof Map ? [...x].flat() : Object.values(x)) objects(y, seen); } return seen.size; };
+    const n12 = left(), all12 = each(() => {
+      const tally = new Map(), said = [];
+      for (const o of orders12) for (const ix of o && o.rid === 5 ? halves : [ix12]) said.push([whose(M.stages.ridLive(o, ix)), ((f) => [f.k, f.by, whose(f.row)])(M.stages.rowFor(o, ix, tally, "a reader")), M.stages.rowKeyFor(o, ix)]);
+      for (const w of walks) for (const now of [undefined, "cross", "given"]) said.push(String(M.stages.rwdOf(w, open12, now, "2026-11-02")));
+      return J([said, [...tally].map(([k, v]) => [k, [...v]])]);
+    });
+    /* what crosses of it, heard at both: the most objects one question of each export hands over, a word that hangs on the whole walk apart */
+    W.deep.call = (name, args) => { if (args[2] !== "cross") met12[name] = Math.max(met12[name] || 0, objects(args)); };
+    try { at("both", () => { for (const o of orders12) for (const f of [M.stages.ridLive, M.stages.rowFor, M.stages.rowKeyFor]) f(o, ix12); for (const w of walks) M.stages.rwdOf(w, open12, "given", "2026-11-02"); }); } finally { W.deep.call = null; }
+    const words12 = JSON.parse(all12[0]), kinds12 = [words12[0].filter(([r]) => r && r[1]).length > 40, words12[0].filter(([, f]) => f && f[1] === "key" && f[2]).length > 40, words12[1].length === 1 && words12[1][0][1].length > 10, words12[0].slice(-12).join() === "undefined,undefined,undefined,given,given,undefined,undefined,undefined,undefined,given,given,undefined"];
+    ok(all12[1] === all12[0] && all12[2] === all12[0] && kinds12.every(Boolean) && left() === n12, `T12 ${orders12.length} orders read their rows and a sale its reward word alike by both engines, the rows the caller's own, handed two places of the index and the unit's own rows: ` + J([kinds12, all12.map((x) => x === all12[0] || x.slice(0, 200)), left() - n12]));
+    ok(objects(ix12) > 700 && Object.keys(met12).length === 4 && Object.values(met12).every((n) => n < 40), "T12 and one such question hands over a few objects, however large the index and the book: " + J([objects(ix12), met12]));
+    /* and an index whose places are kept in no Map is refused in the words the JavaScript refuses it in, never read as an empty one */
+    const ODD12 = { "a Set": () => new Set(["x"]), "a list": () => [1], "a word": () => "abc", "a figure": () => 5, "an object": () => ({ s001: 1 }) }, named12 = (over) => ({ id: "x", code: WHO, product: "salt", rid: "s001", ledgerKey: WHO + "|2026-11-18|1", ...over });
+    const odd12 = Object.entries(ODD12).flatMap(([what, make]) => ["ridLive", "rowFor", "rowKeyFor"].flatMap((f) => ["byRid", "byKey"].map((place) => [`${f}, ${what} at ${place}`, ask("stages." + f, () => [named12(), { [place]: make() }])])));
+    const off12 = odd12.filter(([, r]) => !r.same || r.found), refused12 = odd12.filter(([, r]) => /is not a function/.test(r.js)).length;
+    ok(off12.length === 0 && refused12 >= 20, `T12 an index kept in no Map is refused by both engines in the same words, ${refused12} of ${odd12.length} questions of five such: ` + J(off12.slice(0, 3).map(([what, r]) => what + ": " + cut(r))));
+    /* a pass over every order as the return leg makes one, in a process of its own whose engine is counted: a wait after each question */
+    const code12 = 'const Real = WebAssembly.Instance; let laid = 0; WebAssembly.Instance = function (m, i) { const x = new Real(m, i).exports, y = { ...x }; for (const k of ["object", "list", "pairs"]) y["salt_hold_" + k] = (...a) => { laid++; return x["salt_hold_" + k](...a); }; return { exports: y }; };'
+      + ' const { frozenBook } = await import("./test/frozen.mjs"), { rowIndex } = await import("./src/orders.js"), S = await import("./engine/stages.mjs"), P = (await import("./engine/position.mjs")).default, b = frozenBook();'
+      + ' const orders = b.sales.map((s) => ({ id: s.rid, code: P.ownerCode(s.customer), product: s.product, status: "done", rid: s.rid, ledgerKey: P.ovKey(s), history: [{ status: "placed" }], payments: [] }));'
+      + ' const count = (x) => (x && typeof x === "object" ? Object.values(x).reduce((n, y) => n + count(y), 1) : 0), own = count(b.sales) + count(orders); let found = 0; await null; laid = 0; const ix = rowIndex(b.sales);'
+      + ' for (const o of orders) for (const f of [() => S.ridLive(o, ix), () => S.rowFor(o, ix).row, () => S.rowKeyFor(o, ix), () => S.rwdOf(b, ix.byRid.get(o.rid)) === undefined]) { if (f()) found++; await null; }'
+      + ' console.log("T12 " + JSON.stringify({ found, asked: 4 * orders.length, own, laid }));';
+    const p12 = spawnSync(process.execPath, ["--input-type=module", "-e", code12], { cwd: REPO, env: { ...process.env, SALT_ENGINE: "wasm" }, encoding: "utf8", timeout: 60000 });
+    let e12; try { e12 = JSON.parse(p12.stdout.split("\n").find((l) => l.startsWith("T12 ")).slice(4)); } catch { e12 = { failed: (p12.stderr || p12.stdout || "").slice(-300) }; }
+    ok(e12.asked > 1000 && e12.found > 0.9 * e12.asked && e12.laid > 0 && e12.laid <= e12.own + 3 * e12.asked, "T12 a pass over every order, with a wait after each question, sends each row and each order once, and of the index three objects a question: " + J(e12));
   } finally { put(was.mode, was.strict); if (was.mode === undefined) delete globalThis.SALT_ENGINE; if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT; }
 }

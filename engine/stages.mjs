@@ -1240,6 +1240,17 @@ export function orderlessSales(book, orders, idx) {
   return out;
 }
 
+/* WHAT CROSSES OF A TABLE OF THE WHOLE BOOK. The return leg and the tie-out ask of every order there is, with the site's answer or a read between two of them, and what
+   stands on the other side is let go of there: so an order's question is handed the two places of the index it looks in, by its rid and by its key, and the reward
+   word the reward rows of its own row, not the book again for each. A word that hangs on the whole walk ("cross") has the whole book. */
+const placesOf = (o, idx) => {
+  if (!idx) return idx;
+  /* what is no Map goes as it is, and is refused there in the words it is refused in here */
+  const at = (all, k) => (all instanceof Map ? new Map(k && all.has(k) ? [[k, all.get(k)]] : []) : all);
+  return { byRid: at(idx.byRid, o && o.rid), byKey: at(idx.byKey, idx.byKey && ledgerKeyOf(o)) };
+};
+const rewardsOf = (book, row, now) => (now === "cross" || !row ? book : { sales: (book.sales || []).filter((s) => s && s.rewardOf && s.rewardOf === row.rid) });
+
 /* RUST (docs/plan-engine-rust.html, D7): every function above that this file exports goes through the switch, group C, from here on. */
 ({
   rm, chargeOf, priceOf, lateHistory, r3For, rewardReading, loyalReading, rewardCrossOf, rwdOf, advanceOf, pastRoom, claimOrderFlight, claimRows,
@@ -1255,4 +1266,9 @@ export function orderlessSales(book, orders, idx) {
   cancelEntry, stageAt, twinCandidates, siteTwins, acceptEntry, withCredit, rowPaidFor, floorRefusal, keyOnBook, redateWanted, ackRowWanted,
   stageAgainst, jobEntry, againEntry, keyGivenBack, handoverTap, receivedTap, againRoomOrder, cashTap, handPaidTap, holdStale, rowOut, rowWay,
   termsFromRow, settledFromRow, heldOpen, onTheBook, amendHolds, restateTap, lowerTap, importOf, importPlan, orderlessSales,
-}, ["claimOrderFlight", "rowFor", "withCredit"]));
+}, {
+  claimOrderFlight: { changes: true }, withCredit: { changes: true },
+  ridLive: { into: (o, idx) => [o, placesOf(o, idx)] }, rowKeyFor: { into: (o, idx) => [o, placesOf(o, idx)] },
+  rowFor: { into: (o, idx, ...rest) => [o, placesOf(o, idx), ...rest], changes: true },
+  rwdOf: { into: (book, row, now, today) => [rewardsOf(book, row, now), row, now, today] },
+}));
