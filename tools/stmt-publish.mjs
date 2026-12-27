@@ -143,7 +143,7 @@ export function readStockLights(run = execFileSync, unread = null) {
     return null;
   }
 }
-export const PUSH_URL = "https://salt-command.qyts8mh72kyg.workers.dev/push/send";
+export const PUSH_URL = "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev/push/send";
 export async function stockWake(prev, now, env = process.env, post = globalThis.fetch) {
   if (!stockTurned(prev, now)) return null;
   if (!env.PUSH_KEY) { console.log("a stock light turned; no PUSH_KEY here, so nothing is woken"); return null; }

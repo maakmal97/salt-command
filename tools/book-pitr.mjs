@@ -132,7 +132,7 @@ export function caller(base, env, fetchImpl = fetch) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+  const base = process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev";
   const i = process.argv.indexOf("--from"), from = i > 0 ? process.argv[i + 1] : null;
   let r;
   try {

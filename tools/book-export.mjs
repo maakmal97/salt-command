@@ -129,7 +129,7 @@ export function emitReport(r, env = process.env, log = console.log, append = app
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+  const base = process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev";
   const r = await exportBook({ base, env: process.env, day: process.argv.includes("--day") });
   emitReport(r);
   process.exit(r.ok ? 0 : 1);

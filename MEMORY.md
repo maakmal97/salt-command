@@ -10,7 +10,7 @@ Never store a real name, password, token, key or local user path in this file.
 
 | Surface | Config | Address | Lock |
 |---|---|---|---|
-| The Desk, `/desk` | `wrangler.jsonc` | `https://salt-command.qyts8mh72kyg.workers.dev` | Cloudflare Access, then the Worker's own check (`REQUIRE_ACCESS` `"1"`) |
+| The Desk, `/desk` | `wrangler.jsonc` | `https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev` | Cloudflare Access, then the Worker's own check (`REQUIRE_ACCESS` `"1"`) |
 | Salt Counter | `wrangler.stmt.jsonc` | the Worker that file names; never in the public desk | an account's own sign-in, or its one-time link |
 | Salt Admin, `/all` | `wrangler.stmt.jsonc` | the same Worker | the same Access application, the owner's exact email |
 | Staff, `/staff` | `wrangler.stmt.jsonc` | the same Worker | a staff key alone |

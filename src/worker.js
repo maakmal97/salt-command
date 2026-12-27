@@ -94,7 +94,7 @@ const LOCKED_HTML = '<!doctype html><html lang="en"><meta charset="utf-8">'
   + '<div style="max-width:26em;padding:2em;text-align:center">'
   + '<div style="font-size:2em">&#128274;</div>'
   + '<h1 style="font-size:1.1em;margin:.5em 0">Salt Command is locked</h1>'
-  + '<p style="color:#8b98a9;margin:0">This deployment expects Cloudflare Access in front of it, and this request arrived without it. Re-enable Access for salt-command in Zero Trust, then reload.</p>'
+  + '<p style="color:#8b98a9;margin:0">This deployment expects Cloudflare Access in front of it, and this request arrived without it. Re-enable Access for the Desk in Zero Trust, then reload.</p>'
   + '</div></body></html>';
 /* the bar's Approve: Salt Admin's Approve (Orders, then Approve), an https address only.
  * `?to=` names the Salt Admin place a Desk conclusion is acted on,
@@ -3872,7 +3872,7 @@ export default {
      * it would answer with the WHOLE PUBLIC LEDGER, at REQUIRE_ACCESS "0", with no sign-in.
      * Statements already in customers' hands print
      * "https://salt-command.qyts8mh72kyg.workers.dev/s/<CODE>" under "Scan to open this statement",
-     * so each of those QR codes would lead to every other customer's code and balance, every cost
+     * (the Worker's name until 27 Dec 2026, an address that answers nothing now), so each of those QR codes would lead to every other customer's code and balance, every cost
      * and margin, the P&L and the sourcing plan.
      *
      * The suite checks it with a fetch, not by reading this file's source; see "the retired route is

@@ -41,7 +41,7 @@ function put(name, value, cfg) {
 
 /* 1. the desk key, on both */
 const deskKey = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
-console.log("\nSetting STMT_DESK_KEY on the desk (salt-command) ...");
+console.log("\nSetting STMT_DESK_KEY on the desk ...");
 if (!(await put("STMT_DESK_KEY", deskKey, null))) { console.log("  FAILED on the desk; nothing else changed."); process.exit(1); }
 console.log("Setting the same STMT_DESK_KEY on the statements site ...");
 if (!(await put("STMT_DESK_KEY", deskKey, STMT_CFG))) { console.log("  FAILED on the site. The desk holds a key the site does not: run this again."); process.exit(1); }

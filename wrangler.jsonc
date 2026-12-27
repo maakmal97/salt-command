@@ -1,12 +1,12 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "salt-command",
+	"name": "rhecyfkwwn3j",
 	"main": "src/worker.js",
 	// COMPATIBILITY DATE. It was the newest date the installed workerd (1.20260921.1) supported,
 	// so local dev and the edge agreed. rev.json's id does not cover this file, so a change here is
 	// deployed BY HAND.
 	"compatibility_date": "2026-09-21",
-	// NO PREVIEW URLS. A version's own <version>-salt-command URL would sit outside the Access
+	// NO PREVIEW URLS. A version's own <version>-<name> URL would sit outside the Access
 	// application that covers the Desk, so it stays off. Nothing reads one: the desk, the
 	// workflows and the tools all use the workers.dev address; Workers Builds' branch uploads
 	// still upload, serving no preview address.

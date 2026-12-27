@@ -109,7 +109,7 @@ export async function seedLegacyEnvelope(envelope, kind, { base, writeKey, acces
   if (!response.ok || result.ok !== true) throw new Error(result.error || "The gated vault write was not confirmed.");
   return result;
 }
-const legacyClient = () => ({ base: process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev",
+const legacyClient = () => ({ base: process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev",
   writeKey: process.env.SALT_WRITE_KEY, accessToken: process.env.SALT_ACCESS_JWT });
 
 export async function seedVaultPair(pass, { client, baseline, map, kind, review = async () => false,
@@ -193,7 +193,7 @@ async function seedVersioned(pass, dry, transaction) {
   if (process.argv.includes("--force"))
     throw new Error("--force never bypasses the pair revision or conflict review.");
   const requestFile = join(DATA, "salt_vault_pair_request.json");
-  const client = pairClient({ base: process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev",
+  const client = pairClient({ base: process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev",
     writeKey: process.env.SALT_WRITE_KEY, accessToken: process.env.SALT_ACCESS_JWT });
   if (process.argv.includes("--rebase") && existsSync(requestFile)) {
     if (dry) throw new Error("A dry run never abandons a retained request.");
@@ -534,7 +534,7 @@ async function main(transaction) {
     process.exit(2);
   }
   if (process.argv.includes("--slip-key")) return seedSlipKey(pass, dry);   // F13: the slip key, not the names
-  const authority = await readVaultAuthority(process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev",
+  const authority = await readVaultAuthority(process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev",
     globalThis.fetch, process.env.SALT_ACCESS_JWT);
   if (authority.pair) return seedVersioned(pass, dry, transaction);
   if (process.argv.includes("--addr")) return seedAddr(pass, dry);   // F14: the places, not the names

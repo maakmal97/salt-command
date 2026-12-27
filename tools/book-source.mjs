@@ -89,7 +89,7 @@ export function line(f, r) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const argv = process.argv.slice(2), base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+  const argv = process.argv.slice(2), base = process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev";
   const outAt = argv.indexOf("--out"), out = outAt >= 0 ? argv[outAt + 1] : null;
   if (out && existsSync(out)) { console.error("REFUSED: " + out + " exists; this tool never overwrites."); process.exit(1); }
   const f = await fetchBookSource(base, process.env, { view: argv.includes("--view") });

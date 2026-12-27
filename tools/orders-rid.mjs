@@ -56,7 +56,7 @@ if (isMain) {
     const g = runGuards(outside());
     if (g.length) { console.error("Refused: " + g.join("; ") + "."); process.exit(1); }
   }
-  const c = client({ base: process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev", key, token: process.env.SALT_ACCESS_JWT });
+  const c = client({ base: process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev", key, token: process.env.SALT_ACCESS_JWT });
   const r = await drive(c, { run, say: (s) => console.log(s) });
   process.exit(r.ok ? 0 : 1);
 }

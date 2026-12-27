@@ -35,7 +35,7 @@ export { realGet } from "./flip-gate.mjs";
 /** the real io: wrangler for D1, gh for Actions, git, node for the repo's own tools, fetch for the Book's keyed routes. Replaced by the suite. */
 export function realIo(env = process.env) {
   const sh = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: REPO, encoding: "utf8", shell: shellFor(cmd), maxBuffer: 64 * 1024 * 1024 }); return { code: r.status === null ? 1 : r.status, out: (r.stdout || "") + (r.stderr || "") }; };
-  const base = (env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
+  const base = (env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
   return {
     sh,
     d1: (sql) => d1Rows(sh("npx", ["wrangler", "d1", "execute", "salt_ledger", "--remote", "--json", ...commandArgs(sql)])),
