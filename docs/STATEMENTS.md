@@ -533,6 +533,29 @@ place Salt Command appeared on a customer's page, is gone: `brand` is null for t
 and every new issue, and a statement with no brand carries no eyebrow rather than an empty one.
 Issues already sealed keep the letterhead they were issued with until they are re-issued.
 
+### A sign-in writes at once (27 Dec 2026, his "Yes, speed up sign-in")
+
+A week of opens, read from Workers Logs, took about 3.0 s for a remembered phone, 3.9 s for a passkey and 2.8 s for a code, and under 10 ms of any was
+work: each way in made seven to fifteen calls to the store one after another, a write about a third of a second. `letIn` (`stmt/worker.js`) is now the
+open itself for all five:
+
+- **What needs only the username is read beside the account** (`aheadOf`; a password's, beside its writes): the count of opens, the books turned off, a phone's own pointer. Six store
+  calls at a time is all Cloudflare lets wait, so no way in writes more than six.
+- **Every write goes at once, beside the question to the Desk, and all are done before the answer.** Nothing is left for after it. The writes begin
+  only when every check has passed: a refusal writes what it spent, or the wrong try it counts, and nothing else.
+- **What a way in spends** (a link, a code, a challenge) is under way as soon as it is read and is gone before any answer, a refusal or a fault
+  included (`spending`, `hold`).
+- **When the store refuses a write**: the session's own, a challenge's delete, or the forgetting of wrong tries before a right password, fails the open, and
+  the page is given no token. The last two leave nothing behind. A session that was not written may leave its own pointer, which lists a device that is not there
+  for fifteen minutes, and the phone's naming it until the phone next opens; neither opens anything. A link that would not burn keeps its pointer, so Sign out
+  everywhere still ends it. A remembered phone past its thirty days is no longer counted as an open before it is refused. Any other write is best effort, as it was, and a count or a
+  phone's pointer that did not read is not written over.
+- **What KV cannot promise is as it was.** The store has no lock: two requests that present the same link, code or challenge in the same instant are
+  both let in, and wrong tries made at once are counted as one, so the limits are not absolute. The way to make them so is to spend and to count in a
+  Durable Object, which does one thing at a time: the order book's, or one of its own. A sign-out that lands while a sign-in is under way can lose to it: in one or two of its waits, where it was six.
+
+A sign-in waits for the store four times, five for a code: the switch, the token, the account, the writes (`test/signin-fast.mjs`, F1).
+
 ### The hand-over: a key and an eight-symbol code (S3 3.9, his decision D2 of 24 Sep 2026)
 
 An iPhone's Home Screen app keeps its own storage, so what Safari remembers never reaches it. A page already
@@ -577,11 +600,17 @@ remembered one, answering each device's name, `at`, `last`, `kept` and `here`, n
 says Sign in again on the card and leaves the reopen to the next tap, and drawn again once
 the phone is kept; **Sign out other devices** on a second tap (`POST /devices/signout {token, endpoint}`, sparing this
 one, its sessions and its alerts); and **Sign in another device**, a Sheet that mints the hand-over as it opens, Copy
-the code a tap of its own, and a QR of `<site>/app#code` for the other device's camera, which opens on the code screen in a browser's own words on any device; closing the Sheet reads the list again. **The QR never carries the key**: a
+the code a tap of its own (a tap on the code copies it too, below), and a QR of `<site>/app#code` for the other device's camera, which opens on the code screen in a browser's own words on any device; closing the Sheet reads the list again. **The QR never carries the key**: a
 key in an address signs a browser tab in only when his counter minted it (S3), so an address one customer sends
 another never signs the other in; the other device opens Salt Counter from the QR and the code is typed there. **The account works in a browser or the saved app**: installation is optional. A signed-in browser opens the
 account normally; Account > This device keeps the optional install steps and, on an iPhone, a hand-over code for a separately
 stored Home Screen app. A browser can continue using the account without installing.
+
+**A one-time code is copied by a tap on it** (27 Dec 2026, his "the one time code tap to copy"). The three fields that show one, Sign in another
+device (`#devCode`), the Home Screen guide (`#keepCode`) and Salt Admin's Show a code (`#hoC`), carry Ambient's own copy part (`data-amb-copy`): a
+tap puts the eight symbols alone on the clipboard, no space and no other word, and says Code copied. With no code drawn the field carries nothing to
+copy (`codeShow`). Copy the code beside each is the same copy for a keyboard, but for the Home Screen guide's, which copies the key the saved app
+takes and leaves it in the address, as before; the saved app's Paste takes either.
 
 ### A yes or no is a Sheet (Phase 7d part 1, 11 Oct 2026, his decision 4)
 
@@ -2653,8 +2682,8 @@ conversation moved into Customers > Messages: an order's thread opens there from
 - **SHOW A CODE, IN PERSON** (S3 3.13, his decision D2). For a customer at his counter: the card's Show a code opens
   the system's Sheet and, as it opens, mints a hand-over through `POST /all/handover` (his page opens the account
   under the master and wraps as the Sign-in link does). It shows a QR of `<site>/app#qr.<key>`, drawn in rectangles,
-  and the eight symbols in the Code field with when they stop working. It copies and shares nothing, so no
-  clipboard waits on the derivation and the fetch. Closing it does not spend the code. The camera opens the QR in
+  and the eight symbols in the Code field with when they stop working. A tap on the code, once it is shown, copies it, and
+  nothing is shared, so no clipboard waits on the derivation and the fetch. Closing it does not spend the code. The camera opens the QR in
   a browser tab, which spends that form alone and marks it a tab's (`tab: true`), and the Worker opens a tab's key only
   where his route minted it, before the phone's memory, so Replace asks over another account. The plain `/app#<key>` a customer's own Keep Sheet writes is spent by the saved app alone,
   so an address one customer sends another signs nobody in (S3 fix). An app's own browser spends nothing.
@@ -3587,7 +3616,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `claim.slip` | Same card, once the slip is drawn | The thumbnail of the slip, which a tap enlarges in place and the next shrinks. |
 | `claim.view-slip` | Same card, while its slip is being opened or could not be | Opens the sealed slip again with the slip key the page holds, on this device only. |
 | `code.close` | Code sheet | Closes the sheet. |
-| `code.value` | Code sheet | The eight-symbol code, read only. |
+| `code.copy` | Code sheet | Copies the eight symbols alone and says so. |
+| `code.value` | Code sheet | The eight-symbol code, read only; a tap on it copies its eight symbols alone and says so. |
 | `alerts.off` | Shop, This device, Notifications, once on | Tells the site to stop ringing this phone (`POST /all/push/subscribe`'s counterpart, `/all/push/unsubscribe`) and drops the phone's own subscription. |
 | `alerts.on` | Shop, This device, Notifications | Asks the browser for notifications, registers Salt Admin's own worker (`/all/sw.js`, scope `/all`) and files the subscription at `opush:` through `/all/push/subscribe`. |
 | `approve.to-payment` | Desk row card of a customer's claim (key: the draft id) | Opens that claim's payment card on Orders > Payments; sends nothing. The row's own Approve stays shut. |

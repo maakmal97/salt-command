@@ -68,8 +68,8 @@
  {
   "name": "3 password method not recorded on the session",
   "file": "stmt/worker.js",
-  "find": "  const session = await mintSession(env, u, how);",
-  "replace": "  const session = await mintSession(env, u);"
+  "find": "mintSession(env, u, how, session)",
+  "replace": "mintSession(env, u, undefined, session)"
  },
  {
   "name": "3 the cookie readable by script",
@@ -326,8 +326,8 @@
  {
   "name": "4: the Counter's open takes a challenge minted for Salt Admin's names",
   "file": "stmt/worker.js",
-  "find": "  if (!ch || ch.use !== \"open\") return refused();\n  const url = new URL(request.url), got = await passkeyAssert(env, b, url);",
-  "replace": "  if (!ch) return refused();\n  const url = new URL(request.url), got = await passkeyAssert(env, b, url);"
+  "find": "  if (!ch || ch.use !== \"open\") return refused();\n  if (!got) return refused();",
+  "replace": "  if (!ch) return refused();\n  if (!got) return refused();"
  },
  {
   "name": "3 staff's cookie on every address",

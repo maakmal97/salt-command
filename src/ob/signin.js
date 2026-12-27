@@ -115,6 +115,13 @@ export function deviceOf(ua) {
 export const NONCE_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const RETRY_TTL = 120;
 
+/** Writes that must be done before the answer, and need not be waited for one by one: put in the caller's list, or waited for here when it gave none. */
+export function hold(work, later) {
+  if (!later) return work;
+  work.catch(() => {});   /* it is the caller's wait that fails, never a rejection nobody holds */
+  later.push(work);
+}
+
 async function readSignin(env, token) {
   if (!SIGNIN_RE.test(String(token || ""))) return null;
   const key = "ot:" + (await idOf(token));
@@ -135,17 +142,20 @@ export async function peekSignin(env, token, nonce) {
 }
 
 /** Spend it, keeping the answer two minutes for the page that spent it. Returns the record, or null
- *  for anything at all wrong, a second device included. */
-export async function burnSignin(env, token, nonce) {
+ *  for anything at all wrong, a second device included. Its writes are done when it returns; given a list, `later`,
+ *  they are put there under way, for a caller that waits for them all before it answers. */
+export async function burnSignin(env, token, nonce, later) {
   const r = await readSignin(env, token);
   if (!r) return null;
   const mine = NONCE_RE.test(String(nonce || "")) ? String(nonce) : null;
   if (r.rec.spent) return mine && r.rec.nonce === mine ? r.rec : null;
-  try {
-    await env.STMT.put(r.key, JSON.stringify({ u: r.rec.u, wrap: r.rec.wrap, spent: new Date().toISOString(), nonce: mine }),
-      { expirationTtl: RETRY_TTL });
-    await unpoint(env, r.rec.u, r.key);   /* S9 9.4: a spent link is no longer one to sign out */
-  } catch (e) { /* it expires on its own; the open still stands */ }
+  const spend = async () => {
+    try {
+      await env.STMT.put(r.key, JSON.stringify({ u: r.rec.u, wrap: r.rec.wrap, spent: new Date().toISOString(), nonce: mine }), { expirationTtl: RETRY_TTL });
+      await unpoint(env, r.rec.u, r.key);   /* S9 9.4: a spent link is no longer one to sign out, and one that would not burn still is */
+    } catch (e) { /* it expires on its own; the open still stands */ }
+  };
+  await hold(spend(), later);
   return r.rec;
 }
 
@@ -250,7 +260,7 @@ export async function dropHandover(env, token) {
  *  S3 FIX: A KEY A BROWSER TAB FOUND IN ITS ADDRESS ({ token, tab: true }) OPENS ONLY ONE HE MINTED, the QR
  *  at his counter, and anything else is refused unspent. Any customer can mint a key for their own account, and
  *  /app#<key> sent to somebody else signed that browser into the sender's account with no tap, and kept it. */
-export async function burnHandover(env, b, keep = false) {
+export async function burnHandover(env, b, keep = false, later) {
   const secret = String(env.STMT_HANDOVER_KEY || "");
   const token = b && typeof b.token === "string" && SIGNIN_RE.test(b.token) ? b.token : "";
   const code = token ? "" : normCode(b && b.code);
@@ -260,13 +270,14 @@ export async function burnHandover(env, b, keep = false) {
   try { rec = await env.STMT.get(id, "json"); } catch (e) { rec = null; }
   if (!rec || !rec.s || (b.tab === true && rec.admin !== true)) return null;
   /* `keep` (under his maintenance switch): READ it, spend nothing, so a customer's code or key survives a refused open */
-  if (!keep) { try { await env.STMT.delete(id); if (rec.pair) await env.STMT.delete(rec.pair); } catch (e) { /* each expires on its own */ } }
+  const soft = (work) => hold(work.catch(() => { /* each expires on its own */ }), later);
+  if (!keep) await soft(Promise.all([env.STMT.delete(id), rec.pair ? env.STMT.delete(rec.pair) : null]));
   if (!(Date.parse(rec.exp) > Date.now())) return null;
   try {
     const body = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(rec.s.iv) },
       await sealKey(secret), unb64(rec.s.ct))));
     if (!(body && body.u && body.token && body.wrap)) return null;
-    if (!keep) { try { await unpoint(env, body.u, token ? id : rec.pair); } catch (e) { /* the pointer lapses with it */ } }
+    if (!keep) await soft(unpoint(env, body.u, token ? id : rec.pair));
     return Object.assign(body, { by: token ? (rec.admin === true ? "qr" : "copy") : "code" });
   } catch (e) { return null; }
 }

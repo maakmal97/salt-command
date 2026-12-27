@@ -357,7 +357,6 @@ export async function ownerTell(env, k) {
   try { const r = await book(env, "otell", { k }); return { ok: true, told: !!(r && r.ok) }; } catch (e) { return { ok: true, told: false }; }
 }
 
-/** A fresh session for `u`: the token is the only thing the page holds after the password. */
 /* the session is dropped when a reader logs out, rather than left to expire. The page used
    to forget its token and the record sat in the store for the rest of its fifteen minutes. */
 export async function dropSession(env, token) {
@@ -366,8 +365,10 @@ export async function dropSession(env, token) {
   return true;
 }
 
-export async function mintSession(env, u, how) {
-  const tok = b64url(crypto.getRandomValues(new Uint8Array(24)));
+/** A fresh session for `u`: the token is the only thing the page holds after the password. Minted on its own, an open can
+ *  name the session in what it writes beside it. */
+export const newSessionToken = () => b64url(crypto.getRandomValues(new Uint8Array(24)));
+export async function mintSession(env, u, how, tok = newSessionToken()) {
   await env.STMT.put(await sessKey(tok), JSON.stringify({ u, how, at: new Date().toISOString(), live: await idOf(await liveProof(tok)) }), { expirationTtl: SESSION_TTL });
   return tok;
 }

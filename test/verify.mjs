@@ -1254,17 +1254,18 @@ await (async () => {
     ok(!/\bsrc\s*=\s*["']https?:\/\//i.test(html) && !/url\(\s*["']?https?:\/\//i.test(html), "no external resource loads");
 
     // every inline script must parse
-    mkdirSync(join(REPO, "test", "tmp"), { recursive: true });
+    /* a folder of its own: this took all of test/tmp away, under whatever another process had there (the monthly issue's section went red beside it, 27 Dec 2026) */
+    const dirS = join(REPO, "test", "tmp", "scripts-" + process.pid); mkdirSync(dirS, { recursive: true });
     const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi; let m, i = 0, bad = 0;
     while ((m = re.exec(html))) {
       if (/type\s*=\s*["']application\/json["']/i.test(m[1] || "")) continue;
       if (!m[2].trim()) continue;
-      const f = join(REPO, "test", "tmp", `s${i}.js`); writeFileSync(f, m[2]);
+      const f = join(dirS, `s${i}.js`); writeFileSync(f, m[2]);
       try { execFileSync("node", ["--check", f], { stdio: "pipe" }); } catch (e) { bad++; }
       i++;
     }
     ok(bad === 0, `all ${i} inline scripts parse`);
-    rmSync(join(REPO, "test", "tmp"), { recursive: true, force: true });
+    rmSync(dirS, { recursive: true, force: true });
 
     /* ---- 6. Freshness: the ten-second poll and its manifest --------------------- */
     section("Freshness — build id, manifest, poll");
@@ -19015,6 +19016,7 @@ await (async () => {
 })();
 section("S9 9.9: the customer's This device card lists their devices with this one marked, signs the others out, and signs in another device by a code made as its Sheet opens");
 await (async () => {
+  /* its mutations: ./code-tap.mutations.json (tools/pins.mjs reads the section by this name) */
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* HIS D2 AND THE PLAN'S 9.9: This device, at the foot of the statement until stage 7 moves it into Account. Driven on
@@ -19082,9 +19084,17 @@ await (async () => {
       "and its QR is the site's /app#code for the other device's camera, the address alone and never the key");
     const before = posts.length;
     copy.click();
-    ok(clip.length === 1 && clip[0] === code.value && posts.length === before, "Copy the code copies it as the tap's first act, fetching nothing: " + JSON.stringify(clip));
+    ok(clip.length === 1 && clip[0] === code.value.replace(" ", "") && posts.length === before, "Copy the code copies its eight symbols alone as the tap's first act, fetching nothing: " + JSON.stringify(clip));
+    /* 27 Dec 2026, his "the one time code tap to copy": a tap on the code itself copies it too, and says so */
+    const toasted = () => (D.querySelector("[data-amb-toast].is-on .amb-toast__text") || {}).textContent;
+    code.click();
+    ok(clip.length === 2 && clip[1] === clip[0] && posts.length === before && await until(() => toasted() === "Code copied")
+      && D.getElementById("devHint").textContent === "Tap the code to copy it. It works once, for 15 minutes.",
+      "a tap on the code copies the same eight symbols, fetching nothing, says Code copied, and its hint says to tap: " + JSON.stringify([clip, toasted()]));
     D.getElementById("devX").click();
     ok(sheet.hidden, "and the Sheet closes");
+    code.click();
+    ok(clip.length === 2 && !code.value, "with its code gone, a tap on the field copies nothing");
 
     /* ---- Sign out other devices, on a second tap: the iPhone goes, this computer stays ---- */
     btn("Sign out other devices").click();
@@ -22270,8 +22280,9 @@ await (async () => {
     "a hundred misses across the site shut code sign-in everywhere, a fresh address included");
   ok((await call("/open", { u, password: pw }, {}, env, "203.0.113.200")).status === 200, "and the password door is untouched by it");
 })();
-section("S3 3.13: Salt Admin shows a customer at the counter a QR and the eight symbols, minted as the sheet opens and never copied or shared");
+section("S3 3.13: Salt Admin shows a customer at the counter a QR and the eight symbols, minted as the sheet opens, copied only by a tap and never shared");
 await (async () => {
+  /* its mutations: ./code-tap-admin.mutations.json (tools/pins.mjs reads the section by this name) */
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* HIS DECISION D2. At the counter the customer's own phone signs in from his screen: a QR their
@@ -22319,12 +22330,12 @@ await (async () => {
     /* the page: Accounts, the account's card, Show a code. The theme is chosen already, so the sheet that asks for it (test/theme.mjs) is not one of the opens counted here */
     await kv.put("look-admin:", JSON.stringify({ mood: "lagoon", mode: "system", at: "2026-12-27T03:00:00.000Z" }));
     const html = await (await site("/all", { headers: { "cf-access-jwt-assertion": jwt } })).text();
-    const seen = { handover: null, copied: 0, shared: 0, modal: 0 };
+    const seen = { handover: null, copied: [], shared: 0, modal: 0 };
     win = new JSDOM(html, { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
       /* jsdom has no showModal, so a stand-in counts the page's modal opens */
       w.HTMLDialogElement.prototype.showModal = function () { seen.modal++; this.setAttribute("open", ""); };
       try { Object.defineProperty(w, "crypto", { value: webcrypto, configurable: true }); } catch (e) { w.crypto = webcrypto; }
-      Object.defineProperty(w.navigator, "clipboard", { configurable: true, value: { writeText: async () => { seen.copied++; } } });
+      Object.defineProperty(w.navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { seen.copied.push(t); } } });
       w.navigator.share = async () => { seen.shared++; };
       w.fetch = async (path, o) => {
         o = o || {};
@@ -22361,7 +22372,7 @@ await (async () => {
     ok(await until(() => !!D.getElementById("hoC")), "and the code is drawn once it is made");
     const inp = D.getElementById("hoC"), code = inp.value;
     ok(inp.readOnly && inp.classList.contains("amb-input--code") && inp.closest(".amb-field") && /^[a-z2-9]{4} [a-z2-9]{4}$/.test(code)
-      && seen.handover && code === seen.handover.code.replace("-", " ") && /Works once, until [0-9]{2}:[0-9]{2}[.]/.test(sheet().textContent),
+      && seen.handover && code === seen.handover.code.replace("-", " ") && /Tap the code to copy it[.] It works once, until [0-9]{2}:[0-9]{2}[.]/.test(sheet().textContent),
       "the eight symbols are shown in the Code field, grouped four and four, with when they stop working: " + code);
     /* the QR is rectangles drawing the matrix of <site>/app#<key>, the saved app's own page */
     const rects = [...sheet().querySelectorAll(".amb-codeframe svg.amb-codeframe__code rect")];
@@ -22375,7 +22386,14 @@ await (async () => {
     ok(/^https:[/][/]k7m3p2[.]example[/]app#qr[.][A-Za-z0-9_-]{32}$/.test(seen.handover.url) && rects.length > 20 && !off
       && JSON.stringify(drawn) === JSON.stringify(want),
       "the QR is drawn in rectangles, module for module the matrix of the saved app's page with the key after the #: " + rects.length + " runs");
-    ok(seen.copied === 0 && seen.shared === 0, "nothing was copied or shared: the sheet only shows");
+    ok(seen.copied.length === 0 && seen.shared === 0, "nothing is copied or shared until a tap: the sheet only shows");
+    /* 27 Dec 2026, his "the one time code tap to copy": the code itself copies, and so does the pill under it, for a keyboard */
+    const toasted = () => (D.querySelector("[data-amb-toast].is-on .amb-toast__text") || {}).textContent, pill = sheet().querySelector('button[data-act="code.copy"]');
+    inp.click();
+    const said = await until(() => toasted() === "Code copied");
+    if (pill) pill.click();
+    ok(said && !!pill && pill.textContent === "Copy the code" && JSON.stringify(seen.copied) === JSON.stringify([code.replace(" ", ""), code.replace(" ", "")]) && seen.shared === 0,
+      "a tap on the code copies its eight symbols alone and says Code copied, and Copy the code does the same: " + JSON.stringify(seen.copied));
     /* what he showed opens their account, once */
     const opened = await (await post("/handover/open", { code })).json();
     const ck2 = opened.wrap ? await C.unwrapKey(opened.token, opened.wrap).catch(() => null) : null;
@@ -26294,6 +26312,10 @@ await (async () => {
     await new Promise((r) => setTimeout(r, 40));
     ok(st.clip.length === 1 && st.clip[0].inTap && st.clip[0].t === ho.body.token && st.clip[0].posts === n && st.posts.length === n,
       "Copy puts the key on the clipboard inside the tap itself, with no fetch before it or after it");
+    D.getElementById("keepCode").click();
+    ok(st.clip.length === 2 && st.clip[1].t === "H4TN8XWC" && st.posts.length === n
+      && await until(() => (D.querySelector("[data-amb-toast].is-on .amb-toast__text") || {}).textContent === "Code copied"),
+      "a tap on the code copies its eight symbols alone, which the app's Paste takes too, and says Code copied: " + JSON.stringify(st.clip[1]));
     ok(g.W.location.pathname === "/app" && g.W.location.hash === "#" + ho.body.token,
       "and the same tap rewrites the address to /app#<key>, for a saved app that keeps it: " + g.W.location.pathname);
     ok(/Copied/.test(D.getElementById("keepMsg").textContent), "and says it copied, beside the button");
@@ -26989,6 +27011,7 @@ await (async () => {
 })();
 section("S3 fix: every opening of the keep page mints a fresh key and code, so a code the saved app spent is never shown or copied again");
 await (async () => {
+  /* its mutations: ./code-tap-keep.mutations.json (tools/pins.mjs reads the section by this name) */
   /* F4, S3R-5. The Sheet minted once and showed the same key and code on every opening until a minute
      before expiry, so a customer whose saved app had spent it (or burnt it and lost the answer) was handed the dead
      code again, while the app told them to make a new one. Step 1b: the Sheet became the keep page, the whole page in a
@@ -27030,6 +27053,8 @@ await (async () => {
     ok(!D.getElementById("keepCode").value && D.getElementById("keepCopy").disabled && !/Copied/.test(D.getElementById("keepMsg").textContent)
       && D.getElementById("keepCard").hidden,
       "signing out from This device forgets its code, and Copy has nothing to copy");
+    const had = st.clip.length; D.getElementById("keepCode").click();
+    ok(!D.getElementById("keepCode").hasAttribute("data-amb-copy") && st.clip.length === had, "and neither has a tap on the field the code stood in");
     D.getElementById("pw").value = passF;
     D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
     await until(() => D.getElementById("keepCode").value);
@@ -52140,6 +52165,10 @@ await (async () => {
   await (await import("./logs-hide-secrets.mjs")).run({ ok });
 })();
 
+section("A sign-in waits for its store four or five times and no more: every write at once, all done before the answer, refusals and faults as they were");
+await (async () => {
+  await (await import("./signin-fast.mjs")).run({ ok });
+})();
 section("A sign-in link keeps its token out of every address the site is asked for: after the # of /s, an old link still opening");
 await (async () => {
   await (await import("./signin-link-address.mjs")).run({ ok });

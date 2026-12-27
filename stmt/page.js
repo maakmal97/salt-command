@@ -1869,12 +1869,20 @@ const CLIENT_JS = `
   }
   window.addEventListener('beforeinstallprompt', function(ev){ ev.preventDefault(); bip=ev; drawKeep(); drawDevice(); });
   window.addEventListener('appinstalled', function(){ bip=null; keepDone=true; drawKeep(); drawDevice(); });
+  /* A CODE TO PASS ON IS COPIED BY A TAP ON IT (27 Dec 2026, his "the one time code tap to copy"): shown four and four, copied as its eight
+     symbols alone by Ambient's own copy part, which says so; with no code drawn there is nothing to copy. It answers the code as copied */
+  function codeShow(inp,code){
+    var c=String(code||'').toUpperCase().replace('-','');
+    inp.value=c?c.slice(0,4)+' '+c.slice(4):'';
+    if(c){ inp.setAttribute('data-amb-label',tw('code.name')); inp.setAttribute('data-amb-copy',c); } else inp.removeAttribute('data-amb-copy');
+    return c;
+  }
   function ksay(t,cls){ keepMsg.textContent=t||''; keepMsg.className='msg'+(cls?' '+cls:''); }
   async function mintKeep(){
     if(!curCk) return;
     var n=++keepN;
     keepMinting=true;
-    keepCopy.disabled=true; keepCode.value=''; ksay(tw('keep.making'),'wait');
+    keepCopy.disabled=true; codeShow(keepCode,''); ksay(tw('keep.making'),'wait');
     try{
       var tok=b64e(crypto.getRandomValues(new Uint8Array(24))).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');
       var wrap=await wrapUnder(new TextEncoder().encode(tok), curCk);
@@ -1883,7 +1891,7 @@ const CLIENT_JS = `
       if(r.status===503){ ksay(tw('keep.off'),'bad'); return; }
       if(!r.body.ok||!r.body.code){ ksay(r.status===401?wErr(r.body):tw('code.notMade'),'bad'); return; }
       keepTok=r.body.token||tok; keepMinted=keepMinted.concat(keepTok).slice(-10);
-      keepCode.value=String(r.body.code).toUpperCase().replace('-',' ');
+      codeShow(keepCode,r.body.code);
       keepCopy.disabled=false; ksay('');
     }catch(e){ if(n===keepN) ksay(tw('code.notMade'),'bad'); }
     finally{ if(n===keepN) keepMinting=false; }
@@ -1891,7 +1899,7 @@ const CLIENT_JS = `
   /* signing out forgets the code drawn (a copy already made still works in the app for its fifteen minutes) */
   function keepReset(){
     if(!keepCardEl) return;
-    keepN++; keepMinting=false; keepTok=''; keepCode.value=''; keepCopy.disabled=true; ksay('');
+    keepN++; keepMinting=false; keepTok=''; codeShow(keepCode,''); keepCopy.disabled=true; ksay('');
     keepCardEl.hidden=true;
   }
   /* the browser's own question, asked inside the tap; it can be asked once, so the event is spent here */
@@ -2016,7 +2024,7 @@ const CLIENT_JS = `
   function dsay(t,cls){ devMsg.textContent=t||''; devMsg.className='msg'+(cls?' '+cls:''); }
   async function mintDev(){
     var n=++devM;
-    devCopy.disabled=true; devCode.value=''; devQr.hidden=true; devHo=''; dsay(tw('dev.making'),'wait');
+    devCopy.disabled=true; devHo=codeShow(devCode,''); devQr.hidden=true; dsay(tw('dev.making'),'wait');
     try{
       var tok=b64e(crypto.getRandomValues(new Uint8Array(24))).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');
       var wrap=await wrapUnder(new TextEncoder().encode(tok), curCk);
@@ -2025,8 +2033,7 @@ const CLIENT_JS = `
       if(r.status===503){ dsay(tw('dev.off'),'bad'); return; }
       if(!r.body.ok||!r.body.code){ dsay(r.status===401?wErr(r.body):tw('code.notMade'),'bad'); return; }
       keepMinted=keepMinted.concat(r.body.token||tok).slice(-10);
-      devHo=String(r.body.code).toUpperCase().replace('-',' ');
-      devCode.value=devHo;
+      devHo=codeShow(devCode,r.body.code);
       if(r.body.qr){ document.getElementById('devQrImg').src=r.body.qr; devQr.hidden=false; }
       devCopy.disabled=false; dsay('');
     }catch(e){ if(n===devM) dsay(tw('code.notMade'),'bad'); }
@@ -2040,7 +2047,7 @@ const CLIENT_JS = `
   }
   function closeDevSheet(){
     if(!devSheetEl||devSheetEl.hidden) return;
-    sheetDown(devSheetEl); behind(); bkDrop('dev'); devM++; devHo=''; devCode.value=''; devCopy.disabled=true; dsay('');
+    sheetDown(devSheetEl); behind(); bkDrop('dev'); devM++; devHo=codeShow(devCode,''); devCopy.disabled=true; dsay('');
     focusBack(devFrom,backFind('dev:another'));
     drawDev();   /* S9 fix: the device the code signed in is on the list as the Sheet closes */
   }

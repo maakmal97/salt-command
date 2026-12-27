@@ -256,7 +256,7 @@ export const EN = {
   /* ---- OPTIONAL HOME SCREEN INSTALL ---- */
   "keep.h": "Save Salt Counter to your Home Screen",
   "keep.lead": "You can use Salt Counter in this browser. Add it to your Home Screen for quicker access; on an iPhone, copy this code into the app to carry your sign-in over.",
-  "keep.small": "The code works once, within 15 minutes. Open this page again for a new one.",
+  "keep.small": "Tap the code to copy it. It works once, within 15 minutes. Open this page again for a new one.",
   "keep.leadApp": "You can keep using this browser. Install Salt Counter if you want it on your Home Screen.",
   "keep.hNone": "Salt Counter works in this browser",
   "keep.hDone": "Salt Counter is installed",
@@ -273,7 +273,8 @@ export const EN = {
   "keep.s2": "Tap Add to Home Screen, then Add",
   "keep.s3": "Open the new Salt Counter icon and tap {paste} Paste the code",
   "keep.code": "Your code",
-  "code.once": "Works once, for 15 minutes.",
+  "code.once": "Tap the code to copy it. It works once, for 15 minutes.",
+  "code.name": "Code",
   "code.copy": "Copy the code",
   /* ---- ONE STEP TO FINISH: the saved app's first open, and a code from another device ---- */
   "code.h": "One step to finish",

@@ -28,7 +28,7 @@
  *
  * Nothing here imports anything but siblings, and nothing here holds a word a customer reads.
  */
-import { idOf } from "./signin.js";
+import { idOf, hold } from "./signin.js";
 
 export const PK_TTL = 365 * 86400;
 export const CH_TTL = 300;
@@ -65,11 +65,12 @@ export async function mintChallenge(env, fields) {
   await env.STMT.put(await chKey(ch), JSON.stringify(Object.assign({ at: new Date().toISOString() }, fields)), { expirationTtl: CH_TTL });
   return ch;
 }
-/** The challenge's record, spent: read and deleted, so it answers once (best effort, as KV is). */
-export async function spendChallenge(env, ch) {
+/** The challenge's record, spent: read and deleted, so it answers once (best effort, as KV is). Given a list, `later`, the
+ *  delete is put there under way, for a caller that waits for it before it answers. */
+export async function spendChallenge(env, ch, later) {
   if (typeof ch !== "string" || !PKT_RE.test(ch)) return null;
   const k = await chKey(ch), rec = await env.STMT.get(k, "json");
-  if (rec) await env.STMT.delete(k);
+  if (rec) await hold(env.STMT.delete(k), later);
   return rec;
 }
 

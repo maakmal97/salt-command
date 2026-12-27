@@ -283,8 +283,8 @@ export const OWNER_JS = `
   /* ---- SHOW A CODE, IN PERSON -------------------------------
      A customer at his counter signs in on their own phone without a message: a QR their camera opens, signed
      in, and eight symbols to type where Salt Counter asks for one (the saved iPhone app keeps its own storage,
-     so a camera's browser does not sign it in). MINTED AS THE SHEET OPENS and only shown: nothing here copies
-     or shares, so no clipboard or share sheet ever waits on the derivation and the fetch. One use, fifteen
+     so a camera's browser does not sign it in). MINTED AS THE SHEET OPENS; a tap on the code, once it is
+     shown, copies it (27 Dec 2026), so no clipboard ever waits on the derivation and the fetch. One use, fifteen
      minutes; closing the sheet does not spend it. The recipes are the system's: Sheet, Orb, QR panel and Code
      field. */
   var hoSheet=null;
@@ -343,9 +343,12 @@ export const OWNER_JS = `
       var inp=el('input','amb-input amb-input--code'); inp.id='hoC'; inp.readOnly=true; actOn(inp,'code.value');
       inp.setAttribute('autocomplete','off'); inp.setAttribute('spellcheck','false');
       inp.value=String(j.code||'').replace('-',' ');
+      /* a tap on the code copies its eight symbols alone, by Ambient's own copy part, which says so; the pill is the same copy for a keyboard */
+      var cp=el('button','amb-pill amb-pill--block','Copy the code'); cp.type='button'; actOn(cp,'code.copy');
+      if(j.code) [inp,cp].forEach(function(x){ x.setAttribute('data-amb-label','Code'); x.setAttribute('data-amb-copy',String(j.code).replace('-','')); });
       cf.appendChild(lab); cf.appendChild(inp);
-      cf.appendChild(el('span','amb-field__hint','Works once, until '+p.hour+':'+p.minute+'.'));
-      body.appendChild(cf);
+      cf.appendChild(el('span','amb-field__hint','Tap the code to copy it. It works once, until '+p.hour+':'+p.minute+'.'));
+      body.appendChild(cf); body.appendChild(cp);
     }catch(e){
       if(hoSheet!==me) return;
       wait.className='amb-field__error'; refusal(wait,e,'Could not make a code: ');
