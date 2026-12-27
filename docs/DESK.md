@@ -1109,7 +1109,8 @@ shown at all when a line was.
 | Path | Rule |
 |---|---|
 | `engine-rs/src/port/*.rs`, `engine-rs/src/rt/words.rs` | GENERATED from the engine's modules by `tools/rustgen.mjs --sync`, then built by `tools/wasm.mjs --build`; never edit them. The JavaScript is the source until R9 (`docs/engine-port/engine-rs.md`) |
-| `engine/wasm.mjs`, `engine/wire.mjs` | The ONE switch between the JavaScript engine and the Rust, and the ONE way a call crosses. A module of the engine hands its exports to `twin` on its last lines, once |
+| `engine/wasm.mjs`, `engine/twins.mjs` | The ONE switch between the JavaScript engine and the Rust, and the ONE way a call crosses, in a Worker, in Node and on the page. A module of the engine hands its exports to `twin` on its last lines, once |
+| `tools/engine-page.mjs` | The page's three modules as the compiled engine, written into the master by `tools/engine.mjs --sync` when group B is at `wasm`, with `'wasm-unsafe-eval'` in `public/_headers`; both follow the switch and neither is edited by hand |
 | `engine/qr.mjs` | The ONE QR encoder (byte mode, level M, versions 1 to 10), inlined into the master; `tools/qr.mjs` re-exports it; `qrRectSvg` draws RECTANGLES, a stroked symbol does not scan |
 | `stmt/qr.js` | GENERATED from `engine/qr.mjs` by `tools/qrsync.mjs --sync`; never edit it |
 | `engine/device.mjs` | The ONE reading of a device and browser and its way to notifications and to saving the app; inlined into the master, the Counter carries its own words for the same codes (`nfy.<code>` in `stmt/words.js`) |

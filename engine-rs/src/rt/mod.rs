@@ -18,7 +18,7 @@
 //!   regex    the engine's sixty-three patterns
 //!   json     JSON.parse and JSON.stringify
 //!   host     what only the runtime can answer: the clock, Math.pow and Math.log, a legacy date, Unicode's tables, and try/catch
-//!   wire     how a call's arguments come in and its answer goes out
+//!   hold     how a call crosses, and what its caller lets stand here between calls
 
 #![allow(clippy::missing_safety_doc, static_mut_refs)]
 
@@ -27,6 +27,7 @@ pub mod atoms;
 pub mod dates;
 pub mod funcs;
 pub mod heap;
+pub mod hold;
 pub mod host;
 pub mod json;
 pub mod names;
@@ -36,7 +37,6 @@ pub mod regex;
 pub mod sets;
 pub mod settle;
 pub mod text;
-pub mod wire;
 pub mod words;
 
 pub use atoms::K;
@@ -132,5 +132,5 @@ pub fn start() {
     std::panic::set_hook(Box::new(|i| { let t = host::thrown(); t.clear(); t.extend_from_slice(i.to_string().as_bytes()); }));
     atoms::start();
     crate::port::start();
-    host::keep();
+    host::fix();
 }

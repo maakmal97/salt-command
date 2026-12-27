@@ -109,12 +109,12 @@ export async function run({ ok }) {
     put("both", "1");
     const seen = [], kept = W.registered.get("oneoff.markOf");
     try {
-      for (const [name, js, rust] of [["nan", NaN, null], ["zero", -0, 0], ["inf", Infinity, null], ["undef", undefined, null], ["same", 7, 7]]) {
+      for (const [name, js, rust] of [["nan", NaN, null], ["zero", -0, 0], ["inf", Infinity, null], ["undef", undefined, null], ["mark", undefined, "\u0000u"], ["same", 7, 7]]) {
         const f = W.twin("A", "oneoff", { markOf: () => ({ why: "w", side: "under", by: js }) }).markOf;
         try { f({ side: "under", by: rust }, "w"); seen.push("alike"); } catch (e) { seen.push(/JavaScript gave/.test(e.message) ? "differs" : name + ": " + e.message); }
       }
     } finally { put("js"); W.registered.set("oneoff.markOf", kept); }
-    ok(J(seen) === J(["differs", "differs", "differs", "differs", "alike"]), "E6: the both comparison sees NaN against null, -0 against 0, Infinity against null and undefined against null as differences, and the same as the same: " + J(seen));
+    ok(J(seen) === J(["differs", "differs", "differs", "differs", "differs", "alike"]), "E6: the both comparison sees NaN against null, -0 against 0, Infinity against null, undefined against null and undefined against the text that marks one as differences, and the same as the same: " + J(seen));
 
     /* E7 */
     const at = (mode, f) => { put(mode, mode === "both" ? "1" : undefined); try { return f(); } catch (e) { return "throws " + e.message; } finally { put("js"); } };
@@ -125,6 +125,9 @@ export async function run({ ok }) {
       wireText: () => J(mods.oneoff.markOf({ side: "under", by: 1 }, "\u0000u")),
       wireKey: () => J(mods.oneoff.markOf({ side: "under", by: { "\u0000n": "\u0000I", s: "\u0000s\u0000r1", l: ["\u0000S", 1] } }, "w")),
       lowSurrogate: () => J(mods.oneoff.reasonOf({ oneOff: "abc\udc00def" })),
+      /* words about the length the desk writes letter by letter, with a letter of every kind at the front, in the middle and at the end */
+      words: () => { const off = []; for (const n of [1, 39, 40, 41, 42, 90]) for (const c of ["z", "\u007f", "\u0080", "\u00e9", "\u0142", "\u20ac", "\ufffd", "\ud83d\ude00", "\ud800", "\udc00", "\ufffd\ud800"]) for (const i of [0, n >> 1, n - 1]) {
+        const s = "a".repeat(i) + c + "b".repeat(n - 1 - i); if (mods.oneoff.markOf({ side: "under", by: 1 }, s).why !== s) off.push([n, c, i]); } return J(off); },
       keySurrogate: () => J(mods.oneoff.markOf({ side: "under", by: 1, ["k\ud800"]: 1 }, "w")),
       undefAnswer: () => { const m = mods.oneoff.markOf({ side: "under", by: 1 }, undefined); return J(Object.keys(m)) + ("why" in m); },
       undefNested: () => { const d = mods.sort.dateOf({ date: [undefined, 1] }); return J(d) + (0 in d) + d.length; },
@@ -145,7 +148,7 @@ export async function run({ ok }) {
     ok(Object.values(e7).every((x) => x.js === x.wasm && !/^throws/.test(x.js)) && /TypeError: Cannot read properties of undefined/.test(e7.undefElement.wasm)
       && e7.undefAnswer.js === '["why","side","by"]true' && e7.undefNested.js === "[null,1]true2" && /"TypeError: recs\.\w+ is not a function"/.test(e7.refuseLate.js) && /"2026-01-01","2026-01-02"/.test(e7.refuseLate.js)
       && e7.undefKey.js === J(["it names the row's figures in a shape the desk does not make", false]) && J(ident) === J({ rec: true, book: true, moved: [3, 0] })
-      && e7.wireText.js === '{"why":"\\u0000u","side":"under","by":1}' && J(refusedAt) === J(["hole", "cycle"]) && sent === 7,
+      && e7.words.js === "[]" && e7.wireText.js === '{"why":"\\u0000u","side":"under","by":1}' && J(refusedAt) === J(["hole", "cycle"]) && sent === 7,
       "E7: what JSON cannot say crosses, what cannot cross is the JavaScript's, and the Rust sort hands back the caller's own rows: " + J({ e7, ident, refusedAt, sent }));
 
     /* E8: a fresh process, so no earlier section's setting stands. A setting that is not the word the switch reads unset, so each is seen to be read */

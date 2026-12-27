@@ -20,7 +20,7 @@ pub fn settle(x: V, to: &dyn Fn(V) -> V, at: &dyn Fn(Addr) -> Addr) {
     o.index = 0;
     o.scans = 0;
 }
-/* bits of `no` above the argument's own number (wire.rs) */
+/* in `no`, which is 0 for an object the engine made: the call has changed it (hold.rs has the other bit) */
 pub const CHANGED: u32 = 1 << 31;
 
 /* `__proto__`: written, it is what the object inherits from and no key of its own */
@@ -85,16 +85,19 @@ fn build(a: Addr) {
     o.index = ix;
     for i in 0..o.len { enter(o, K(unsafe { *keys(o).add(i as usize) }), i); }
 }
-/* a constant is scanned however many its keys: an index built in a call would go with the call, and the next would read what lies there then */
+/* a constant is scanned however many its keys: an index built in a call would go with the call, and the next would read what lies there then.
+   What a caller holds here has its index from the start (`ready`) */
 #[inline(never)]
 fn find(a: Addr, k: K) -> Option<usize> {
     let o = unsafe { &mut *at::<Obj>(a) };
     if o.index != 0 { return probe(o, k); }
     let n = o.len as usize;
-    if n > FEW && !host::kept(a) { o.scans += n as u32; if o.scans > 512 { build(a); return probe(o, k); } }
+    if n > FEW && !host::fixed(a) { o.scans += n as u32; if o.scans > 512 { build(a); return probe(o, k); } }
     unsafe { let p = keys(o); let mut i = 0; while i < n { if *p.add(i) == k.0 { return Some(i); } i += 1; } }
     None
 }
+/// An object that is to stand: one of many keys is given its index now, so that no call that only reads it has to build one.
+pub fn ready(x: V) { if x.tag() == T_OBJ && obj(x).len as usize > FEW && obj(x).index == 0 { build(x.addr()); } }
 /// Where `k` stands in the object at `a`.
 #[inline(always)]
 fn place(a: Addr, k: K) -> Option<usize> {
@@ -166,7 +169,7 @@ pub fn set(x: V, k: K, v: V) {
     if x.tag() != T_OBJ { return set_other(x, k, v); }
     let a = x.addr();
     let o = obj(x);
-    if o.no != 0 { o.no |= CHANGED; }
+    if o.no != 0 { hold::touched(&mut o.no, x); }
     barrier(a, v);
     if let Some(i) = place(a, k) { unsafe { *vals(o).add(i) = v; } return; }
     if k == PROTO { language(x, k); }
@@ -210,7 +213,7 @@ pub fn remove(x: V, k: K) {
     let a = x.addr();
     let o = obj(x);
     let Some(i) = place(a, k) else { return };
-    if o.no != 0 { o.no |= CHANGED; }
+    if o.no != 0 { hold::touched(&mut o.no, x); }
     let n = o.len as usize;
     unsafe {
         std::ptr::copy(keys(o).add(i + 1), keys(o).add(i), n - i - 1);

@@ -1,4 +1,4 @@
-/* engine.mjs — keep the engine inlined in the master equal to the engine module.
+/* engine.mjs: keep the engine inlined in the master equal to the engine module.
  *
  * WHY A COPY EXISTS AT ALL. The desk is one self-contained page: it opens from disk, loads
  * nothing, and the build fails on any external script. So the desk cannot import
@@ -12,10 +12,15 @@
  * markers in the master is overwritten by the next --sync and fails --check in CI until then.
  * The transformation is the module's import lines and its final `export default`, dropped because the
  * desk's script is classic, not a module. Nothing else is rewritten, so what the tests import is byte
- * for byte what the desk runs. */
-import { readFileSync, writeFileSync } from "node:fs";
+ * for byte what the desk runs.
+ *
+ * ON THE COMPILED ENGINE. Where the Workers' switch has the page's group at wasm (SALT_ENGINE in wrangler.jsonc), pricing, position and
+ * snapshot go in as the engine built from engine-rs (tools/engine-page.mjs), and public/_headers lets the page compile WebAssembly. Both
+ * follow the switch: --sync writes them and --check refuses either out of step. */
+import { readFileSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FACES, OPENS, SHUTS, compiledBlocks, pageRuns, policy } from "./engine-page.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MASTER = resolve(REPO, "master", "salt_command.html");
@@ -45,7 +50,7 @@ const ENGINES = [
 ];
 
 const BEGIN = (n) => `/* ==== ENGINE ${n}: generated from engine/${n}.mjs by tools/engine.mjs. Edit the module, never this block. ==== */`;
-const END = (n) => `/* ==== END ENGINE ${n} ==== */`;
+const END = SHUTS, HEADERS = resolve(REPO, "public", "_headers");
 
 function blockFor(e) {
   const src = readFileSync(e.file, "utf8").replace(/\r\n/g, "\n");
@@ -59,51 +64,72 @@ function blockFor(e) {
 }
 
 function locate(master, e) {
-  const b = master.indexOf(BEGIN(e.name));
+  const b = master.indexOf(OPENS(e.name));
   const en = master.indexOf(END(e.name));
   if (b < 0 && en < 0) return null;
   if (b < 0 || en < b) throw new Error(`the ${e.name} engine markers in the master are damaged`);
-  if (master.indexOf(BEGIN(e.name), b + 1) >= 0) throw new Error(`the ${e.name} BEGIN marker appears twice`);
+  if (master.indexOf(OPENS(e.name), b + 1) >= 0) throw new Error(`the ${e.name} BEGIN marker appears twice`);
   return { start: b, end: en + END(e.name).length };
 }
 
-const mode = process.argv[2];
-let master = readFileSync(MASTER, "utf8");
-let problems = 0;
-for (const e of ENGINES) {
-  const want = blockFor(e);
-  const at = locate(master, e);
-  if (mode === "--sync") {
-    if (at) {
-      master = master.slice(0, at.start) + want + master.slice(at.end);
-    } else {
-      /* first time: straight after the desk's script opens, so the engine exists before
-         anything that could call it */
-      if (e.after) {
-        const pa = locate(master, ENGINES.find((x) => x.name === e.after));
-        if (!pa) throw new Error(`the ${e.after} engine must be in the master before ${e.name}`);
-        master = master.slice(0, pa.end) + "\n" + want + master.slice(pa.end);
-      } else {
-        const anchor = "\n<script>\n";
-        const i = master.indexOf(anchor);
-        if (i < 0) throw new Error("could not find the desk's <script> to insert the engine after");
-        master = master.slice(0, i + anchor.length) + want + "\n" + master.slice(i + anchor.length);
-      }
-    }
-    console.log(`  ok    ${e.name}: inlined ${want.split("\n").length} lines into the master`);
-  } else if (mode === "--check") {
-    if (!at) { console.log(`  FAIL  ${e.name}: the master carries no inlined engine. Run: node tools/engine.mjs --sync`); problems++; continue; }
-    const have = master.slice(at.start, at.end);
-    if (have !== want) {
-      console.log(`  FAIL  ${e.name}: the block in the master differs from engine/${e.name}.mjs. Run: node tools/engine.mjs --sync`);
-      problems++;
-    } else {
-      console.log(`  ok    ${e.name}: the master's inlined engine is the module, byte for byte`);
-    }
-  } else {
-    console.log("usage: node tools/engine.mjs --sync | --check");
-    process.exit(2);
+/** A master on either engine, made one on the modules: what the compiled page is held against (test/engine-page.mjs), the switch thrown or not. */
+export function modulePage(master) {
+  for (const [name] of FACES) {
+    const e = ENGINES.find((x) => x.name === name), at = locate(master, e);
+    if (!at) throw new Error(`the master carries no ${name} block`);
+    master = master.slice(0, at.start) + blockFor(e) + master.slice(at.end);
   }
+  return master;
 }
-if (mode === "--sync") writeFileSync(MASTER, master);
-if (problems) process.exit(1);
+
+function main() {
+  const mode = process.argv[2];
+  let master = readFileSync(MASTER, "utf8");
+  let problems = 0;
+  const runs = pageRuns(), compiled = runs ? compiledBlocks(master) : {};
+  if (runs && FACES.some(([n]) => !ENGINES.some((e) => e.name === n))) throw new Error("a module the page asks has no block in the master");
+  for (const e of ENGINES) {
+    const want = compiled[e.name] || blockFor(e), whose = compiled[e.name] ? "the engine built from engine-rs" : `engine/${e.name}.mjs`;
+    const at = locate(master, e);
+    if (mode === "--sync") {
+      if (at) {
+        master = master.slice(0, at.start) + want + master.slice(at.end);
+      } else {
+        /* first time: straight after the desk's script opens, so the engine exists before
+           anything that could call it */
+        if (e.after) {
+          const pa = locate(master, ENGINES.find((x) => x.name === e.after));
+          if (!pa) throw new Error(`the ${e.after} engine must be in the master before ${e.name}`);
+          master = master.slice(0, pa.end) + "\n" + want + master.slice(pa.end);
+        } else {
+          const anchor = "\n<script>\n";
+          const i = master.indexOf(anchor);
+          if (i < 0) throw new Error("could not find the desk's <script> to insert the engine after");
+          master = master.slice(0, i + anchor.length) + want + "\n" + master.slice(i + anchor.length);
+        }
+      }
+      console.log(`  ok    ${e.name}: inlined ${want.split("\n").length} lines into the master`);
+    } else if (mode === "--check") {
+      if (!at) { console.log(`  FAIL  ${e.name}: the master carries no inlined engine. Run: node tools/engine.mjs --sync`); problems++; continue; }
+      const have = master.slice(at.start, at.end);
+      if (have !== want) {
+        console.log(`  FAIL  ${e.name}: the block in the master differs from ${whose}. Run: node tools/engine.mjs --sync`);
+        problems++;
+      } else {
+        console.log(`  ok    ${e.name}: the master's inlined engine is ${compiled[e.name] ? whose : "the module"}, byte for byte`);
+      }
+    } else {
+      console.log("usage: node tools/engine.mjs --sync | --check");
+      process.exit(2);
+    }
+  }
+  /* the page's policy lets it compile WebAssembly exactly where it carries some */
+  const headers = readFileSync(HEADERS, "utf8"), due = policy(headers, runs);
+  if (!/^\s*Content-Security-Policy: [^\n]*script-src 'self' 'unsafe-inline'/m.test(headers)) { console.log("  FAIL  public/_headers: the page's policy is not where it was"); problems++; }
+  else if (mode === "--check" && due !== headers) { console.log(`  FAIL  public/_headers: the policy ${runs ? "does not let the page run the compiled engine it carries" : "allows WebAssembly and the page carries none"}. Run: node tools/engine.mjs --sync`); problems++; }
+  if (mode === "--sync") { writeFileSync(MASTER, master); if (due !== headers) writeFileSync(HEADERS, due); }
+  if (problems) process.exit(1);
+}
+
+const here = fileURLToPath(import.meta.url);
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(here)) main();

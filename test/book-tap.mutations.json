@@ -266,8 +266,8 @@
  {
   "name": "the view hands back documents the law wrote on",
   "file": "src/book.js",
-  "find": "    if (booked.length) sortBook(book);\n    return { book, derived, booked, stuck };\n",
-  "replace": "    if (booked.length) sortBook(book);\n    derived.REWARD.at = 1;\n    return { book, derived, booked, stuck };\n"
+  "find": "      if (booked.length) sortBook(book);\n      return { book, derived, booked, stuck };\n",
+  "replace": "      if (booked.length) sortBook(book);\n      derived.REWARD.at = 1;\n      return { book, derived, booked, stuck };\n"
  },
  {
   "name": "the first throw is taken for a refusal",

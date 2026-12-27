@@ -71,9 +71,11 @@ export async function run({ ok }) {
     /* what cannot cross, and what the compiled engine cannot run: the JavaScript's answer, counted, and named under strict */
     const loop = { side: "under", by: 1 }; loop.self = loop;
     const nc = (name, f) => { put("both", "0"); const a = n(name + " not compared"); let r; heard(() => { try { r = f(); } catch (e) { r = "threw " + e.message; } }); const b = n(name + " not compared"); put("both", "1"); return { r, by: b - a, loud: threw(f) }; };
-    const c1 = nc("oneoff.markOf", () => markOf(loop, "w").by), c2 = nc("nowhere.gone", () => probe("nowhere.gone", (x) => x + 1)(1));
-    ok(c1.r === 1 && c1.by === 1 && /engine oneoff\.markOf: not carried: a cycle/.test(c1.loud || "") && c2.r === 2 && c2.by === 1 && /engine nowhere\.gone: not carried: no such export/.test(c2.loud || ""),
-      "W3 a call that cannot cross, or that the compiled engine cannot run, gets the JavaScript's answer, counted as not compared, and strict names it: " + JSON.stringify([c1, c2]));
+    const c1 = nc("oneoff.markOf", () => markOf(loop, "w").by), c2 = nc("nowhere.gone", () => probe("nowhere.gone", (x) => x + 1)(1)),
+      c3 = nc("position.ovKey", () => probe("position.ovKey", () => "its own")({ customer: { valueOf: 1 }, date: "2026-12-01", total: 1 }));
+    ok(c1.r === 1 && c1.by === 1 && /engine oneoff\.markOf: not carried: a cycle/.test(c1.loud || "") && c2.r === 2 && c2.by === 1 && /engine nowhere\.gone: not carried: no such export/.test(c2.loud || "")
+      && c3.r === "its own" && c3.by === 1 && /engine position\.ovKey: not carried: an object's own word for itself/.test(c3.loud || ""),
+      "W3 a call that cannot cross, that the compiled engine does not know, or that it gives up on its way, gets the JavaScript's answer, counted as not compared, and strict names it: " + JSON.stringify([c1, c2, c3]));
     const t1 = threw(() => sortBook({ purchases: [], sales: 5 }));
     ok(/^recs\.\w+ is not a function$/.test(t1 || ""), "W3 the same refusal from both is no difference, and the JavaScript's is thrown: " + t1);
 
@@ -81,7 +83,7 @@ export async function run({ ok }) {
        over is counted and answered; time gives it back; a first booking is compared whatever has been spent, and a replay is not */
     put("both", "0");
     let now = T0() + 1e9; Date.now = () => now;
-    const big = { side: "under", by: 1, pad: "x".repeat(1e6) }, run6 = (k) => { const a = W.shadowed(); let r = 0; for (let i = 0; i < k; i++) r += markOf(big, "w").by; const b = W.shadowed(); return [b.compared - a.compared, b.passed - a.passed, r]; };
+    const big = () => ({ side: "under", by: 1, pad: Array.from({ length: 2500 }, (_, i) => ({ i })) }), run6 = (k) => { const a = W.shadowed(); let r = 0; for (let i = 0; i < k; i++) r += markOf(big(), "w").by; const b = W.shadowed(); return [b.compared - a.compared, b.passed - a.passed, r]; };
     let still, spent, later, always, never, beside;
     heard(() => {
       still = run6(20); spent = run6(5); now += 60000; later = run6(20);

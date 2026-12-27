@@ -6,7 +6,7 @@
  * (subnormals, the largest and smallest numbers, -0, NaN, the infinities), number text as unary plus reads it, the date forms and their
  * edges, and string order with characters above U+FFFF. Each is the very function the port runs (engine-rs/src/lib.rs). No difference is
  * allowed: one is printed with its input and the run fails. A power and a logarithm are the host's own, asked across the boundary
- * (engine/wire.mjs), so there is none of the crate's to hold: what the Workers' runtime says of them is tools/engine-workerd.mjs's to ask.
+ * (engine/twins.mjs), so there is none of the crate's to hold: what the Workers' runtime says of them is tools/engine-workerd.mjs's to ask.
  *
  *   node tools/jsnum-fuzz.mjs [--n 10000000] [--seed 20261215]
  *

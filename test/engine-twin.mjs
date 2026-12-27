@@ -3,14 +3,19 @@
  * test/engine-r5.mjs, the switch's in test/engine-wasm.mjs; the calls nobody wrote by hand are tools/engine-fuzz.mjs's.
  *   T1  the Rust is what the JavaScript says today; every export of the thirteen modules but the four that stay JavaScript is under the switch,
  *       in its own group, and known to the compiled engine; with the switch unset no call of any of them makes it
- *   T2  a whole book is priced alike, byte for byte, a small one alike again and again, all on one instance, which grows by nothing
+ *   T2  a whole book is priced alike, byte for byte, a small one alike again and again, all on one instance, which grows by nothing; what one
+ *       call made is not taken for what another did
  *   T3  booking days at random: planned, applied, refused, sorted, by each road the Book and the fold have, both engines leaving the same book
- *   T4  a call inside a call: the engine's own isPinned asked by a rename, and a mint that asks the engine, spoil nothing of the call around them
+ *   T4  a call inside a call: the engine's own isPinned asked by a rename, and a mint that asks the engine, spoil nothing of the call around them,
+ *       nor does the call around them spoil what they were handed
  *   T5  what the language does at its edges the Rust does too, and what the crate does not hold the JavaScript answers, in its own words
  *   T6  a function of the caller's is asked once, whatever becomes of the call, and is the caller's own again after it
- *   T7  a loop with no end and a memory with no room stop the compiled engine, not the Worker: the JavaScript answers
- *   T8  what the translator does not know it refuses by name, never a guess
+ *   T7  a loop with no end and a memory with no room stop the compiled engine, not the Worker: the JavaScript answers, and an instance that has
+ *       met either, or has grown too large, is asked nothing more
+ *   T8  what the translator does not know it refuses by name, never a guess; the fields a row is read by are told apart by the words' numbers
  *   T9  inside Cloudflare's own runtime, which is not Node, every recorded call is answered alike by both engines
+ *   T10 the road as a page asks for it: when its book is looked over and what is trusted between, which answers are kept, what goes with a render
+ *   T11 what has changed in a thing since it was last handed over is seen, whatever changed in it
  * Every one is red under its own mutation (test/engine-twin.mutations.json), the crate's rebuilt in its lane. Invented codes only. */
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -26,7 +31,7 @@ const STAY = ["position.now", "position.setNow", "rid.nextRid", "rid.nextRidRese
 const ID = (n) => `2026-12-20T0${n}:00:00.000Z`, WHO = "ZZ1-AAA";
 
 export async function run({ ok }) {
-  const W = await import("../engine/wasm.mjs"), wire = await import("../engine/wire.mjs"), M = {};
+  const W = await import("../engine/wasm.mjs"), M = {};
   for (const m of MODULES) M[m] = await import(`../engine/${m}.mjs`);
   const was = { mode: globalThis.SALT_ENGINE, strict: globalThis.SALT_ENGINE_STRICT };
   const put = (mode, strict) => { globalThis.SALT_ENGINE = mode; globalThis.SALT_ENGINE_STRICT = strict; };
@@ -36,7 +41,7 @@ export async function run({ ok }) {
   const each = (f, modes = ["js", "both", "wasm"]) => modes.map((m) => { try { return at(m, f); } catch (e) { return "threw " + String(e && e.message).slice(0, 400); } });
   /* how often the compiled engine has handed a call back to the JavaScript */
   const left = () => Object.entries(W.differences()).reduce((n, [k, v]) => n + (k.endsWith(" answered by the JavaScript") ? v : 0), 0);
-  const words = (x) => { try { return wire.teller(wire.opened()).say(x); } catch { return "no wire says it: " + J(x); } };
+  const words = (x) => { try { return W.teller({ own: () => 0, fn: () => -1 }).say(x); } catch { return "not carried: " + J(x); } };
   /* one question put to each engine alone, on arguments made afresh: what it gave or threw, what it left of them, which objects are one and the
      same, and whether the Rust answered it itself */
   const ask = (name, make) => {
@@ -56,7 +61,7 @@ export async function run({ ok }) {
     /* ---- T1 ---- */
     const synced = process.env.SALT_CRATE_LANE === "1" ? { status: 0 } : spawnSync(process.execPath, [join(REPO, "tools", "rustgen.mjs"), "--check"], { cwd: REPO, encoding: "utf8" });
     ok(synced.status === 0, "T1 engine-rs/src/port is what engine/ says today, written in Rust by tools/rustgen.mjs: " + ((synced.stderr || "") + (synced.stdout || "")).trim().slice(0, 300));
-    const off = [], known = new Set(W.compiled.names());
+    const off = [], known = new Set(W.compiled.exports().keys());
     for (const [group, ms] of Object.entries(GROUPS)) for (const m of ms) {
       const its = { ...(M[m].default && typeof M[m].default === "object" ? M[m].default : {}), ...M[m] };
       for (const [k, f] of Object.entries(its)) { const n = m + "." + k, r = W.registered.get(n); if (k !== "default" && typeof f === "function" && !(r && r.fn === f && r.group === group && known.has(n))) off.push(n); }
@@ -84,21 +89,30 @@ export async function run({ ok }) {
     const n2 = left(), whole2 = () => price(frozen, "2026-10-16T04:00:00Z"), said2 = at("js", whole2), big = [1, 2, 3].map(() => at("wasm", () => { const said = whole2(); return { same: said === said2, e: W.engine() }; }));
     ok(big.every((x) => x.same && x.e === big[0].e) && said2.length > 10000 && left() === n2, `T2 the whole pricing of the frozen book is the same ${said2.length} characters from the Rust alone`);
     /* asked of a fresh process, since an instance never gives room back to the machine and an earlier section may have asked more of this one */
-    const room2 = 'const W = await import("./engine/wasm.mjs"), { pricingFromBook } = await import("./engine/book-inputs.mjs"); const text = (await import("node:fs")).readFileSync(' + J(FROZEN_BOOK) + ', "utf8"), out = []; globalThis.SALT_ENGINE = "wasm"; let e = null;'
-      + ' for (let i = 0; i < 3; i++) { pricingFromBook(JSON.parse(text), new Date("2026-10-16T04:00:00Z")); out.push([e === null || e === W.engine(), W.engine().salt_held()]); e = W.engine(); } console.log("T2 " + JSON.stringify(out));';
-    const r2 = spawnSync(process.execPath, ["--input-type=module", "-e", room2], { cwd: REPO, env, encoding: "utf8", timeout: 60000 });
-    let t2; try { t2 = JSON.parse(r2.stdout.split("\n").find((l) => l.startsWith("T2 ")).slice(3)); } catch { t2 = (r2.stderr || r2.stdout || "").slice(-300); }
-    ok(Array.isArray(t2) && t2.length === 3 && t2.every((x) => x[0] && x[1] === t2[0][1]) && t2[0][1] < 24 * 2 ** 20, "T2 what a call used is given back: the instance holds no more after the third whole pricing than after the first: " + J(t2));
     const small = J({ PRODUCTS: { salt: { id: "salt", name: "Salt", unit: "unit" } }, PROD_ORDER: ["salt"], roster: [WHO], associates: [], partners: [], STATED_STOCK: 5, NOTES: {},
       purchases: [{ supplier: "SQ1-SSS", date: "2026-12-01", qty: 10, total: 700, cash: 700, receivedQty: 10, status: "paid" }], sales: [{ customer: WHO, date: "2026-12-10", qty: 1, total: 100, cost: 70, cash: 100, deliveredQty: 1 }] });
+    const room2 = 'const W = await import("./engine/wasm.mjs"), { pricingFromBook } = await import("./engine/book-inputs.mjs"); const text = (await import("node:fs")).readFileSync(' + J(FROZEN_BOOK) + ', "utf8"), out = []; globalThis.SALT_ENGINE_STRICT = "1"; let e = null;'
+      + ' const one = (mode, book, day) => { globalThis.SALT_ENGINE = mode; pricingFromBook(JSON.parse(book), new Date(day)); const was = e; e = W.engine(); return [was === null || was === e, e.salt_held()]; }; const beside = Array.from({ length: 20 }, () => one("both", ' + J(small) + ', "2026-12-20T04:00:00Z"));'
+      + ' for (let i = 0; i < 3; i++) out.push(one("wasm", text, "2026-10-16T04:00:00Z")); console.log("T2 " + JSON.stringify([...out, beside[0], beside[19], [beside.every((x) => x[0]), W.shadowed().compared]]));';
+    const r2 = spawnSync(process.execPath, ["--input-type=module", "-e", room2], { cwd: REPO, env, encoding: "utf8", timeout: 60000 });
+    let t2; try { t2 = JSON.parse(r2.stdout.split("\n").find((l) => l.startsWith("T2 ")).slice(3)); } catch { t2 = (r2.stderr || r2.stdout || "").slice(-300); }
+    ok(Array.isArray(t2) && t2.length === 6 && t2.every((x) => x[0]) && t2[1][1] === t2[0][1] && t2[2][1] === t2[0][1] && t2[0][1] < 24 * 2 ** 20, "T2 what a call used is given back: the instance holds no more after the third whole pricing than after the first: " + J(t2));
+    ok(Array.isArray(t2) && t2.length === 6 && t2[3][1] === t2[4][1] && t2[4][1] < t2[0][1] && t2[5][1] === 20, "T2 and at both: no more after the twentieth pricing of a small book than after the first: " + J(t2));
     const js2 = at("js", () => price(small, "2026-12-20T04:00:00Z")), again = [];
     for (let i = 0; i < 5; i++) again.push(at("wasm", () => price(small, "2026-12-20T04:00:00Z")) === js2);
     ok(again.every(Boolean) && W.engine() === big[0].e && left() === n2, "T2 a small book priced five times over on one instance is the same each time: " + J(again));
     /* a table of the engine's own that is read often gets an index of its keys: it must outlive the call that made it */
     const band = () => [{ PRODUCTS: { salt: { id: "salt", name: "Salt", unit: "unit", reward: true }, oil: { id: "oil", name: "Oil", unit: "unit" } }, PROD_ORDER: ["salt", "oil"], roster: [WHO], associates: [], purchases: [], sales: [], NOTES: {} },
       { approved: [{ id: ID(1), status: "approved", collection: "roster", row: { code: "ZZ9-QQQ", kind: "customer", tiers: { oil: 0.1 }, unit: "band" }, entry: { at: ID(1), payload: { mode: "addid", code: "ZZ9-QQQ", kind: "customer" } } }] }, null, { today: "2026-12-20", driftBooks: ["salt", "oil"] }];
-    const one2 = () => J(M.apply.planBatch(...band())), js3 = at("js", one2), odd2 = at("wasm", () => { let bad = 0; for (let i = 0; i < 300; i++) { M.pricing.default.markOk(0.1, { band: { ceiling: { x: 2 } }, drift: { min: -0.3, max: 0.3 } }); if (one2() !== js3) bad++; } return bad; });
-    ok(odd2 === 0 && /ZZ9-QQQ/.test(js3), "T2 one question asked three hundred times of one instance is answered the same three hundred times: " + odd2 + " otherwise");
+    const one2 = () => J(M.apply.planBatch(...band())), js3 = at("js", one2), own2 = left(), odd2 = at("wasm", () => { let bad = 0; for (let i = 0; i < 300; i++) { M.pricing.default.markOk(0.1, { band: { ceiling: { x: 2 } }, drift: { min: -0.3, max: 0.3 } }); if (one2() !== js3) bad++; } return bad; });
+    ok(odd2 === 0 && /ZZ9-QQQ/.test(js3) && left() === own2, "T2 one question asked three hundred times of one instance is answered the same three hundred times, by the Rust: " + odd2 + " otherwise, " + (left() - own2) + " by the JavaScript");
+    /* a key of the call's own making is known there by a number the next call's own takes */
+    const key2 = (total) => Object.keys(M.held.withPending({ sales: [], state: { OPEN: { byKey: {}, position: {} } } }, { rid: "s901", customer: WHO, date: "2026-11-05", qty: 1, total, cash: 0 }).state.OPEN.byKey).join(), keys2 = each(() => [120, 121, 122].map(key2).join());
+    ok(keys2.every((x) => x === [120, 121, 122].map((n) => WHO + "|2026-11-05|" + n).join()), "T2 a key that one call made is not taken for the next one's: " + J(keys2));
+    /* and two texts of the caller's, too long to go as numbers: each is a key in a call of its own, then both in one, and neither keeps the number a call gave it */
+    const long2 = ["a", "b"].map((c) => WHO + c.repeat(30)), trip2 = (...who) => fn("position.tripFault")(who.map((customer, i) => ({ trip: "t261201", customer, date: "2026-12-01", product: i ? "oil" : "salt" })));
+    const who2 = each(() => J([trip2(long2[0]), trip2(long2[1]), trip2(...long2)]));
+    ok(who2.every((x) => x === J([null, null, "trip t261201 names more than one customer, and a trip is one customer's"])), "T2 nor is a long text of the caller's that one call had for a key: " + J(who2));
 
     /* ---- T3 ---- */
     const { days } = await import("../tools/engine-days.mjs");
@@ -117,6 +131,19 @@ export async function run({ ok }) {
     const minter = () => { const held = new Set(); return { nextRid: (rows, prefix) => { const next = M.rid.nextRid(rows, prefix); return (k) => { let r = next(k); while (held.has(r)) r = next(++k); held.add(r); return r; }; } }; };
     const t4b = each(() => batch([sale(1), sale(2)], minter));
     ok(t4b.every((x) => x === t4b[0]) && /"rids":\["s\d+","s\d+"\]/.test(t4b[0]) && /"stock":17/.test(t4b[0]), "T4 a mint that asks the engine in the middle of a batch: " + J(t4b));
+    /* and as the Book books: into the caller's own book, where what the batch had changed before the mint asked must be written as well */
+    const ctx4 = (over) => ({ today: "2026-12-20", driftBooks: ["salt"], reward: null, pricing: null, ...over }), n4 = left();
+    const t4c = each(() => { const b = world(), staged = { approved: [sale(1), sale(2)] }, how = ctx4({ ...minter(), sortBook: M.sort.sortBook, pinnedInMaster: () => false }), r = M.apply.applyInto(b, M.apply.planBatch(b, staged, notes, how), staged, notes, how); return J([r.book === b, b.sales.map((s) => s.rid), b.STATED_STOCK, b.QUEUE_COMMITTED]); });
+    ok(t4c.every((x) => x === J([true, ["s001", "s002"], 17, ID(2)])) && left() === n4, "T4 what a batch had changed in the caller's own book before its mint asked the engine is written there too: " + J(t4c));
+    /* what a mint hands over stands beside the call it is asked by, and is asked about again after it */
+    const t4d = each(() => { const mine = { cash: 5, settledRM: 2, note: "a note of more than twenty-four letters" }, b = world(), staged = { approved: [sale(1)] }, p = M.apply.planBatch(b, staged, notes, ctx4()), said = [], paid = () => said.push(fn("position.txPaid")(mine));
+      M.apply.applyEntry(b, p.items[0], ctx4({ staged, notes, moves: M.apply.movesOf(p, p.items[0]), nextRid: (rows, prefix) => { paid(); return (n) => prefix + (900 + n); } }));
+      for (let i = 2; i < 5; i++) { M.apply.planBatch(world(), { approved: [sale(i)] }, notes, ctx4()); paid(); } return J([said, b.sales.map((s) => s.rid)]); });
+    ok(t4d.every((x) => x === J([[7, 7, 7, 7], ["s901"]])) && left() === n4, "T4 what a mint handed the engine while a call was running is still what it was after that call: " + J(t4d));
+    /* and where the call writes nothing after it asked: made twice, it would lay the second row where the first stands */
+    const t4e = each(() => { const rows = [{ cash: 5, settledRM: 2 }, { cash: 50, settledRM: 20 }], said = [], paid = (r) => { said.push(fn("position.txPaid")(r)); return null; }, o = { id: "o1", status: "done", customer: WHO, date: "2026-12-01", qty: 1, total: 100, rid: "s1" };
+      let one; const how = { room: () => paid(one) }, stale = rows.map((r) => { one = r; return M.stages.holdStale(o, how).stale; }); rows.forEach(paid); return J([said, stale]); });
+    ok(t4e.every((x) => x === J([[7, 70, 7, 70], [true, true]])) && left() === n4, "T4 and so is what a function handed it in a call that writes nothing after: " + J(t4e));
 
     /* ---- T5 ---- */
     const rows5 = () => [{ rid: "s1", date: "2026-12-02", customer: WHO }, { rid: "s2", date: "2026-12-01", customer: WHO }];
@@ -132,6 +159,8 @@ export async function run({ ok }) {
       [true, "a key one half raw and one half escaped", "stages.ackRowWanted", () => order5("K\ud83d\\ude00")],
       [true, "a day held in a list", "stages.klDate", () => [["2026-12-20"]]],
       [true, "an order corrected onto the trip of another book's", "apply.planBatch", () => [ordered(), correction({ trip }), null, { today: "2026-12-20" }]],
+      [true, "the words of a figure that holds half a character", "apply.planBatch", () => [world(), { approved: [{ id: ID(1), status: "approved", collection: "tierset", row: { tiers: { [WHO]: { salt: { x: "a\ud800b" } } } }, entry: { at: ID(1), payload: {} } }] }, null, { today: "2026-12-20", driftBooks: ["salt"] }]],
+      [true, "a Date the engine makes a copy of", "apply.applyBatch", () => [world({ sales: [{ rid: "s7", customer: WHO, date: "2026-12-19", qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, seen: new Date(5) }] }), { approved: [sale(1)] }, notes, { today: "2026-12-20", driftBooks: ["salt"], nextRid: M.rid.nextRid, sortBook: M.sort.sortBook, pinnedInMaster: () => false }]],
       /* the JavaScript answers these, in its own words */
       [false, "a place named as something every object has", "position.placeKey", () => ["Constructor Park"]],
       [false, "a pair that is none", "position.renameInBook", () => [{ roster: [WHO] }, [5]]],
@@ -145,6 +174,10 @@ export async function run({ ok }) {
       [false, "a row of a class", "sort.sortRecords", () => [[new (class Row { date = "2026-12-02"; day() { return this.date; } })(), { date: "2026-12-01" }]]],
     ];
     for (const [rust, what, name, make] of EDGES) { const r = ask(name, make); ok(r.same && r.own === rust && (!rust || !r.found), `T5 ${what}, ${name}, ${rust ? "by the Rust as by the JavaScript" : "is the JavaScript's to answer"}: ` + cut(r)); }
+    /* what the engine joins of two halves is one character where it lies, and so the same key as the whole one and equal to it: read off its own memory */
+    const whole5 = at("wasm", () => fn("position.placeShape")("kampung \u{1F33E}sawah")), X5 = W.engine(), u5 = new Uint32Array(X5.memory.buffer), a5 = u5[X5.salt_desk(16) >>> 2];
+    const raw5 = Buffer.from(X5.memory.buffer, a5 + 16, u5[a5 >>> 2]).toString("hex"), lies5 = Buffer.from(whole5).toString("hex");
+    ok(whole5 === "Kampung \u{1F33E}sawah" && raw5 === lies5, "T5 two halves of a character that the engine lays side by side are one from there on: " + J([whole5, raw5, lies5]));
     /* two texts read as days, where the clock is not at Greenwich's */
     const kl = 'globalThis.SALT_ENGINE = "js"; const W = await import("./engine/wasm.mjs"), P = (await import("./engine/position.mjs")).default;'
       + ' const say = (m) => { globalThis.SALT_ENGINE = m; return [["2026-12-27T00:00:00.000Z", "2026-12-18T00:00:00.000" + "1234567Z"], ["2026-01-02T04:00:00.000Z", "2026T10:00"], ["2026-01-02T04:00:00.000Z", "2026-01-01"]].map(([a, b]) => P.dayAge(new Date(a), b)); };'
@@ -183,15 +216,24 @@ export async function run({ ok }) {
     ok(J(held6) === "[true,true,true]", "T6 a function handed in and handed back is the caller's own: " + J(held6));
     const lot = (sup, total) => ({ rid: "p1", supplier: sup, product: "salt", date: "2026-10-01", qty: 10, total, cash: total, receivedQty: 10 }), list6 = [1];
     const g6 = ask("position.vendorStats", () => [[lot(list6, 500), lot(list6, 510)], "2026-10-10", { key: (p) => p.supplier }]);
-    ok(g6.same && !g6.own, "T6 a function that answers with an object of the arguments is the JavaScript's to ask: " + cut(g6));
+    ok(g6.same && g6.own && !g6.found, "T6 a function that answers with an object of the arguments answers the compiled engine with that same one: " + cut(g6));
     let read6 = 0; const h6 = each(() => { const b = { purchases: [], sales: rows5(), get roster() { read6++; throw new Error("the roster is not loaded"); } }; return J([M.sort.sortBook(b), b.sales.map((r) => r.rid)]); });
     ok(same3(h6) && read6 > 0, "T6 a getter that throws and is never read by the engine is no fault of the call's: " + J(h6));
 
     /* ---- T7 ---- */
     const sold = Array.from({ length: 28 }, (_, i) => ({ date: "2026-11-" + String(i + 1).padStart(2, "0"), qty: 1 }));
-    const l7 = ask("position.restockPlan", () => [{ today: "2026-11-29", rows: structuredClone(sold), free: 0, leadDays: 3, reviewDays: 14, tiers: [{ qty: 1e-6, total: 5e-5 }, { qty: 5, total: 260 }] }]);
-    ok(l7.same && !l7.own, "T7 a mix of lots that takes more turns than a call is allowed is the JavaScript's to finish: " + cut(l7));
-    at("wasm", () => M.pinned.isPinned(WHO));
+    const long7 = () => [{ today: "2026-11-29", rows: structuredClone(sold), free: 0, leadDays: 3, reviewDays: 14, tiers: [{ qty: 1e-6, total: 5e-5 }, { qty: 5, total: 260 }] }], stood7 = () => { at("wasm", () => M.pinned.isPinned(WHO)); return W.engine(); };
+    let was7 = stood7();
+    const l7 = ask("position.restockPlan", long7);
+    ok(l7.same && !l7.own && W.engine() !== was7, "T7 a mix of lots that takes more turns than a call is allowed is the JavaScript's to finish, and the instance that was asked it is asked nothing more: " + cut(l7));
+    /* the same asked by a mint: what the call around it had made lies in the instance that is done */
+    const n7 = left(), i7 = ["js", "wasm"].map((m) => tap((asked) => (rows, prefix) => { asked.push(J(fn("position.restockPlan")(...long7())).length); return (n) => prefix + (900 + n); })(m));
+    ok(same3(i7) && /"asked":\[\d{3,}\]/.test(i7[0]) && /"rids":\["s901"\]/.test(i7[0]) && left() === n7 + 2, "T7 and so is the call whose mint asked it: " + J([i7, left() - n7]));
+    was7 = stood7();
+    /* eight texts of four million letters: the call is answered, and the instance has grown past what one may hold */
+    const wide7 = Array.from({ length: 8 }, (_, i) => String(i).repeat(4 << 20)), n7b = left(), by7 = at("wasm", () => M.oneoff.markOf({ side: "under", by: 1, wide7 }, "w").by);
+    ok(by7 === 1 && left() === n7b && was7.salt_held() > 48 * 2 ** 20 && stood7() !== was7, "T7 an instance grown too large by a call answers it, and is asked nothing more: " + J([by7, left() - n7b, was7.salt_held(), W.engine() !== was7]));
+    stood7();
     const full = W.engine(), pages = () => full.memory.buffer.byteLength / 65536; let past = null;
     try { full.memory.grow(1153 - pages()); } catch (e) { past = e.constructor.name; full.memory.grow(1152 - pages()); }
     const m7 = ask("sort.sortBook", () => { const b = JSON.parse(frozen); [b.sales[0], b.sales[5]] = [b.sales[5], b.sales[0]]; return [b]; });
@@ -228,11 +270,101 @@ export async function run({ ok }) {
     ok(bad8.length === 0, `T8 the translator refuses ${FORMS.length} forms it does not know, each by its line and its reason: ` + J(bad8.slice(0, 3)));
     const seen8 = write("export function z(o, p) { return o.includes(p.z); }");
     ok(/js::on\(o, k::includes\)/.test(seen8), "T8 a method of what may be nothing is refused before what it is handed is worked out: " + ((/pub fn z\([\s\S]{0,160}/.exec(seen8) || [seen8.slice(0, 200)])[0]));
+    /* a row says which fields it holds by one bit each, the last six of the word's number: two that share one are both looked for where either stands */
+    const words8 = [...generate(src).get("engine-rs/src/rt/words.rs").split("= [")[1].split("\n];")[0].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]), book8 = JSON.parse(frozen);
+    const fields8 = [...new Set(book8.sales.concat(book8.purchases).flatMap(Object.keys))], bits8 = new Set(fields8.map((k) => words8.indexOf(k) & 63));
+    ok(fields8.length > 30 && fields8.every((k) => words8.indexOf(k) > 0) && bits8.size === fields8.length, "T8 the fields the book's rows carry have numbers no two of which share a bit: " + J([words8.length, fields8.length, bits8.size]));
 
     /* ---- T9 ---- */
     const live = await import("../tools/engine-workerd.mjs");
     let r9; try { r9 = await live.inWorkerd(live.calls(), JSON.parse(frozen)); } catch (e) { r9 = { failed: String(e && e.message).slice(0, 600), faults: [] }; }
     ok(r9.runtime === "Cloudflare-Workers" && r9.exports === W.registered.size && r9.calls > 5000 && r9.compared === r9.calls && r9.refused > 5 && r9.faults.length === 0,
       "T9 the recorded calls, and four thousand figures the language leaves to the runtime, are answered alike by both engines inside workerd: " + J({ ...r9, faults: r9.faults.length, first: r9.faults[0] }));
+
+    /* ---- T10 ---- */
+    /* a page's road (the last argument of `held`): the book it names, the render's cache and the state it raises are this test's own. `asks` counts
+       what the compiled engine is asked, `made` its instances, `gone` how often what stands is let go of */
+    const { held } = await import("../engine/twins.mjs"), { binary } = await import("#salt-engine-binary"), { inputsFromBook } = await import("../engine/book-inputs.mjs"), RULES = (await import("../engine/rules.mjs")).default;
+    const Instance = WebAssembly.Instance; let asks = 0, made = 0, gone = 0, now10 = Date.UTC(2031, 0, 1, 15, 59);
+    WebAssembly.Instance = function (m, i) { made++; const x = new Instance(m, i).exports; return { exports: { ...x, salt_ask: (no, n) => { asks++; return x.salt_ask(no, n); }, salt_let_go: (n) => { gone++; return x.salt_let_go(n); } } }; };
+    try {
+      const row = (cash, over = {}) => ({ rid: "s1", customer: WHO, date: "2026-12-01", qty: 1, total: 100, cash, ...over }), lot10 = (cash) => ({ rid: "p1", supplier: "SQ1-SSS", date: "2026-11-01", qty: 5, total: 300, cash, receivedQty: 5 });
+      const faces = (road, to = {}) => { for (const m of MODULES) to[m] = road.face(m, [...road.exports().keys()].filter((k) => k.startsWith(m + ".")).map((k) => k.slice(m.length + 1)), {}); return to; };
+      const page = () => {
+        const b = { PRODUCTS: { salt: { id: "salt", name: "Salt", unit: "unit" } }, PROD_ORDER: ["salt"], roster: [WHO], STATED_STOCK: 4, sales: [row(0), row(0, { rid: "s2", date: new Date(5), deliveredQty: 10, amend: [{ kind: "Fulfilment", date: "2026-12-02", kg: 0 }] })], purchases: [lot10(0)] };
+        const p = { b, at: 0, cache: null, state: () => p.at, memo: () => p.cache, book: () => [b.sales, null, b.purchases] };
+        return faces(p.road = held(binary, () => now10, p), p);
+      };
+      const got = (f) => { try { return f(); } catch (e) { return e === own10 ? "its own error" : e.constructor.name + ": " + e.message; } }, own10 = new Error("not loaded");
+      /* a sale and a lot of the book and a row of nobody's, each now paid `n`: what is said of each, and again with an argument more, so that no answer is
+         kept; and between them the units a step of the other sale handed over, a change deep in it alone */
+      const a = page(), [s10, t10] = a.b.sales, [p10] = a.b.purchases, l10 = row(0);
+      const paid = (n) => { s10.cash = p10.cash = l10.cash = t10.amend[0].kg = n; return [a.position.txPaid(s10), a.position.txPaid(s10, 1), a.position.poCash(p10), a.position.poCash(p10, 1), a.position.txHandSteps(t10)[0].u, a.position.txPaid(l10), a.position.txPaid(l10, 1)].join(); };
+      const said10 = [[paid(1), paid(2)]];
+      a.cache = {}; said10.push([paid(3), paid(4)]);
+      a.at++; said10.push([paid(5), paid(6)]);
+      a.cache = {}; said10.push([paid(7), paid(8)]);
+      a.cache = null; said10.push([paid(9), paid(10)]);
+      const all7 = (n) => Array(7).fill(n).join(), stood = (n) => [n, n, n, n, n, n + 1, n + 1].join();
+      ok(J(said10) === J([[all7(1), all7(2)], [all7(3), stood(3)], [all7(5), stood(5)], [all7(7), stood(7)], [all7(9), all7(10)]]),
+        "T10 on a page the book is looked over when a render's cache opens and when the state moves, and taken as it stands between; a row that is not the book's, and a question with no cache open, trust nothing: " + J(said10));
+      /* what two askings of one thing cost */
+      const k = page(), [s11, d11] = k.b.sales, l11 = row(5), cost = (f) => { const n = asks; f(); f(); return asks - n; }, P11 = k.position;
+      k.cache = {};
+      const once = [() => k.oneoff.heldWords("partner"), () => P11.ownsCode(WHO, WHO), () => P11.ownsCode(WHO, "ZZ2-BBB"), () => P11.ownsCode("ZZ2-BBB", WHO), () => P11.txPaid(s11), () => k.pricing.withPoints(null), () => k.pricing.withPoints(undefined)];
+      const each10 = [() => P11.txHandSteps(s11), () => k.stages.klDate(null), () => P11.klDayOf(WHO), () => P11.ovKey(d11), () => P11.txPaid(l11)];
+      const c10 = { once: once.map(cost), each: each10.map(cost), said: once.map((f) => f()) };
+      k.at++; c10.level = cost(once[4]);
+      s11.cash = 7; k.at++; c10.moved = [cost(once[4]), once[4]()];
+      c10.lists = P11.txHandSteps(s11) !== P11.txHandSteps(s11);
+      c10.day = [k.stages.klDate(null)]; now10 = Date.UTC(2031, 0, 1, 16, 1); c10.day.push(k.stages.klDate(null));
+      l11.cash = 6; c10.loose = P11.txPaid(l11);
+      /* the engine writes in the book itself: what was kept of its rows is of another one */
+      c10.key = [P11.ovKey(s11)]; P11.renameInBook(k.b, [[WHO, "ZZ1-NEW"]]); c10.key.push(s11.customer, P11.ovKey(s11));
+      k.cache = null; c10.closed = [cost(once[4]), cost(once[0])];
+      for (let i = 0; i < 4000; i++) P11.ownsCode(WHO, "Q" + i);
+      c10.words = [cost(() => P11.ownsCode(WHO, "Q1"))]; for (let i = 4000; i < 5001; i++) P11.ownsCode(WHO, "Q" + i); c10.words.push(cost(() => P11.ownsCode(WHO, "Q1")));
+      ok(J(c10) === J({ once: Array(7).fill(1), each: Array(5).fill(2), said: ["their partner price", true, false, false, 0, null, undefined], level: 1, moved: [2, 7], lists: true, day: ["2031-01-01", "2031-01-02"], loose: 6,
+        key: [WHO + "|2026-12-01|100", "ZZ1-NEW", "ZZ1-NEW|2026-12-01|100"], closed: [2, 0], words: [0, 1] }) && c10.said[5] === null && c10.said[6] === undefined,
+        "T10 a page asks once what it asks of a word, of two, or of a row of the book as it stands; never an answer that is an object or comes of the clock or the zone, nor one of a row that has moved or is not the book's: " + J(c10));
+      /* what stands beside the book goes with its render, and the words it brought with it: twenty-four rows of nobody's, each render in another order */
+      const g = page(), nobody = Array.from({ length: 24 }, (_, i) => row(i, { customer: "ZZ" + i + "-" + "QRSTUV"[i % 6].repeat(i % 3 ? 3 : 30) })), astray = [], one10 = made;
+      for (const step of [1, 5, 7, 11, 13]) { g.cache = {}; for (let i = 0; i < 24; i++) { const x = nobody[(i * step) % 24], y = g.position.ovKey(x, 1); if (y !== `${x.customer}|2026-12-01|100`) astray.push([step, x.customer, String(y).length]); } }
+      ok(astray.length === 0 && made === one10, "T10 what one render handed over beside the book is not taken for what the next one does: " + J(astray.slice(0, 3)));
+      /* the render's cache is the engine's to write in, and nothing of it is written in the page's own */
+      const c = page(), price10 = (snapshot, memo) => snapshot.cost({ B: { ...inputsFromBook(c.b), sales: c.b.sales, purchases: c.b.purchases }, R: RULES, today: new Date("2026-12-20T00:00:00Z"), over: null, W: { buyUnits: 0, selfUse: 0, wavgBuy: 0, stockCost: null }, memo }, "salt");
+      const js10 = () => J(at("js", () => price10(M.snapshot.default, {}))), costs = [];
+      for (const total of [300, 600]) { c.b.purchases[0].total = total; c.cache = {}; costs.push(J(price10(c.snapshot, c.cache)) === js10(), J(price10(c.snapshot, c.cache)) === js10(), Object.keys(c.cache).length, js10()); }
+      ok(costs.length === 8 && costs.filter((x) => x === true).length === 4 && costs[2] === 0 && costs[6] === 0 && costs[3] !== costs[7], "T10 what the engine keeps in a render's cache is its own, is right, and goes with the render: " + J(costs));
+      /* a getter that asks the engine about the row it stands in, a cycle, and what is thrown: on a page an error like another */
+      const e = page(), self10 = { customer: WHO, cash: 50, get total() { return 2 * e.position.txPaid(self10, 1); } }, loop10 = { side: "under", by: 1 }; loop10.self = loop10; e.cache = {};
+      const d10 = [() => e.position.txOwed(self10, 1), () => e.position.txOwed(self10, 1), () => e.oneoff.markOf(loop10, "w"), () => e.position.txOwed({ get total() { throw own10; } }), () => e.sort.sortBook({ purchases: [], sales: 5 }), () => e.position.txGoods(e.b.sales[0])].map(got);
+      ok(d10[0] === 100 && d10[1] === 100 && /a cycle$/.test(d10[2]) && d10[3] === "its own error" && /^TypeError: /.test(d10[4]) && d10[5] === 100, "T10 a getter may ask the engine about its own row; a cycle is refused, and what a getter or the engine throws is thrown: " + J(d10));
+      /* thirty-six texts of a million letters, in one render and in one stretch of a Worker's work, and what stands at the end of it */
+      const heavy = (f) => { const n = made; for (let i = 0; i < 36; i++) f({ side: "under", by: i, pad: String(i).padEnd(1 << 20, "x") }, "w"); return made - n; };
+      const w10 = held(binary, () => now10); w10.engine();
+      const room10 = [heavy(e.oneoff.markOf), heavy(w10.face("oneoff", ["markOf"], {}).markOf)], gone10 = gone; await null; room10.push(gone - gone10);
+      ok(J(room10) === "[0,0,1]", "T10 what stands is let go of before it has grown past an instance's room, and in a Worker when the stretch of work ends: " + J(room10));
+    } finally { WebAssembly.Instance = Instance; }
+
+    /* ---- T11 ---- */
+    /* one question put twice in one stretch of work, of the same thing changed in between: nothing of what it was may answer */
+    const CHANGED = [
+      ["a figure", "position.txPaid", () => [{ cash: 1 }], ([r]) => { r.cash = 2; }],
+      ["a key in the place of another, the figure the same", "position.txGoods", () => [{ total: 5 }], ([r]) => { delete r.total; r.delivery = 5; }],
+      ["a key put in", "position.txPaid", () => [{ cash: 1 }], ([r]) => { r.settledRM = 2; }],
+      ["the last key taken out", "position.txPaid", () => [{ total: 9, cash: 1 }], ([r]) => { delete r.cash; }],
+      ["the order of two keys", "apply.planBatch", () => [world(), { approved: [{ id: ID(1), status: "approved", collection: "tierset", row: { tiers: { [WHO]: { salt: 0.1 }, "ZZ2-BBB": { salt: 0.1 } } }, entry: { at: ID(1), payload: {} } }] }, null, ctx4()],
+        ([, { approved: [{ row: { tiers } }] }]) => { const x = tiers[WHO]; delete tiers[WHO]; tiers[WHO] = x; }],
+      ["a row pushed on a list", "sort.outOfOrder", () => [[{ date: "2026-12-02" }]], ([l]) => { l.push({ date: "2026-12-01" }); }],
+      ["a row taken off a list", "sort.outOfOrder", () => [[{ date: "2026-12-02" }, { date: "2026-12-01" }]], ([l]) => { l.pop(); }],
+      ["a row of a list", "sort.outOfOrder", () => [[{ date: "2026-12-01" }, { date: "2026-12-02" }]], ([l]) => { l[0].date = "2026-12-03"; }],
+      ["a step of a row", "position.txHandSteps", () => [{ deliveredQty: 9, amend: [{ kind: "Fulfilment", date: "2026-12-02", kg: 1 }] }], ([r]) => { r.amend[0].kg = 2; }],
+      ["a Date set to another day", "position.ovKey", () => [{ customer: WHO, date: new Date(5), total: 1 }], ([r]) => { r.date.setTime(864e5); }],
+      ["a row the engine itself has written in", "position.renameInBook", () => [{ sales: [{ customer: WHO }] }, [[WHO, "ZZ1-NEW"], ["ZZ1-NEW", "ZZ1-OLD"]]], () => {}],
+    ];
+    const n11 = left(), t11 = CHANGED.map(([what, name, make, change]) => [what, each(() => { const args = make(), first = words(fn(name)(...args)); change(args); return J([first, words(fn(name)(...args)), words(args[0])]); })]);
+    const off11 = t11.filter(([, x]) => x[1] !== x[0] || x[2] !== x[0] || /^threw/.test(x[0])), same11 = t11.filter(([, x]) => !/^threw/.test(x[0]) && JSON.parse(x[0])[0] === JSON.parse(x[0])[1]).map(([what]) => what);
+    ok(off11.length === 0 && J(same11) === J(["a row the engine itself has written in"]) && left() === n11, `T11 what has changed in a thing handed over again is seen, ${CHANGED.length} ways: ` + J([off11.slice(0, 3), same11, left() - n11]));
   } finally { put(was.mode, was.strict); if (was.mode === undefined) delete globalThis.SALT_ENGINE; if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT; }
 }

@@ -169,13 +169,19 @@ pub fn set_depth(n: usize) { unsafe { DEPTH = n; } }
 /// `v` is kept outside the arena until the call ends (a module's own table for one call): no region open now may give it back.
 pub fn stays(v: V) -> V { unsafe { for o in &mut (&mut *std::ptr::addr_of_mut!(OPEN))[..DEPTH.min(DEEP)] { o.pinned = true; } } v }
 
+/* whether what stands points at something the call now running made */
+static mut STANDS: bool = false;
+pub fn stands() -> bool { unsafe { STANDS } }
+pub fn set_stands(on: bool) { unsafe { STANDS = on; } }
+
 /// `holder` now points at `held`: every region opened after the one and at or before the other must keep what it made.
 #[inline(always)]
 pub fn barrier(holder: Addr, held: V) { if held.on_heap() && held.addr() > holder { pin(holder, held.addr()); } }
 #[inline(never)]
 pub fn pin(holder: Addr, held: Addr) {
-    /* what stands between calls may never point at what a call made: the call's end gives that back */
-    if super::host::kept(holder) { super::host::fail("\u{4}engine: a constant is written to"); }
+    /* a constant may never point at what a call made: the call's end gives that back. What a caller holds here may, and then nothing this
+       call made is given back until the caller lets go */
+    if super::host::kept(holder) { if super::host::fixed(holder) { super::host::fail("\u{4}engine: a constant is written to"); } unsafe { STANDS = true; } super::hold::wrote(holder); }
     unsafe {
         let mut i = DEPTH.min(DEEP);
         while i > 0 {
