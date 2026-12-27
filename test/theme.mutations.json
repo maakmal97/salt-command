@@ -32,7 +32,7 @@
  {
   "name": "T2.2 the moment is not kept",
   "file": "engine/look.mjs",
-  "find": "at:new Date().toISOString()};\n    await kv.put",
+  "find": "at:String(at)};\n    await kv.put",
   "replace": "at:''};\n    await kv.put"
  },
  {
@@ -50,13 +50,13 @@
  {
   "name": "T3.2 a theme only tried stays on",
   "file": "stmt/look.js",
-  "find": "      paint(o.doc,mine());   /* what was only tried",
+  "find": "      lookPaint(o.doc,mine());   /* what was only tried",
   "replace": "      /* what was only tried"
  },
  {
   "name": "T3.2 a tap shows nothing until Done",
   "file": "stmt/look.js",
-  "find": "var tried=function(){ paint(o.doc,pick); drawn(); };",
+  "find": "var tried=function(){ lookPaint(o.doc,pick); drawn(); };",
   "replace": "var tried=function(){};"
  },
  {
@@ -80,20 +80,20 @@
  {
   "name": "T3.5 the page is drawn before the theme is put on",
   "file": "stmt/look.js",
-  "find": "    if(l) paint(doc,l);\n    try{\n      var mq",
+  "find": "    if(l) lookPaint(doc,l);\n    try{\n      var mq",
   "replace": "    try{\n      var mq"
  },
  {
   "name": "T3.6 the account's theme is not taken on another device",
   "file": "stmt/look.js",
-  "find": "theirs.who=who; theirs.due=false; hold(theirs); if(!box){ paint(o.doc,theirs); drawn(); }",
+  "find": "theirs.who=who; theirs.due=false; hold(theirs); if(!box){ lookPaint(o.doc,theirs); drawn(); }",
   "replace": "theirs.who=who; theirs.due=false; hold(theirs);"
  },
  {
   "name": "T3.7 System is written as a theme of its own",
   "file": "stmt/look.js",
-  "find": "put(h,'data-theme',v.mode==='system'?null:v.mode);",
-  "replace": "put(h,'data-theme',v.mode);"
+  "find": "lookPut(h,'data-theme',v.mode==='system'?null:v.mode);",
+  "replace": "lookPut(h,'data-theme',v.mode);"
  },
  {
   "name": "T3.8 a read that fails asks",
@@ -224,5 +224,23 @@
   "file": "public/sw.js",
   "find": "|bulletin|look|slips|",
   "replace": "|bulletin|slips|"
+ },
+ {
+  "name": "T2.2 the engine reads a clock of its own",
+  "file": "engine/look.mjs",
+  "find": "at:String(at)};\n    await kv.put",
+  "replace": "at:new Date().toISOString()};\n    await kv.put"
+ },
+ {
+  "name": "T6.1 the Desk's Worker hands in no moment",
+  "file": "src/worker.js",
+  "find": "() => request.json().catch(() => null), \"\", new Date().toISOString());",
+  "replace": "() => request.json().catch(() => null), \"\");"
+ },
+ {
+  "name": "T6.2 the Counter's Worker hands in no moment",
+  "file": "stmt/worker.js",
+  "find": "LOOKKEY(u), m, () => readJson(request), u, new Date().toISOString());",
+  "replace": "LOOKKEY(u), m, () => readJson(request), u);"
  }
 ]

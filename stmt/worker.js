@@ -505,7 +505,7 @@ async function handleCustomer(request, env, p, m, ctx) {
   }
   /* the theme they chose, read as they come in and written as they choose; it holds a colour's name, light or dark, and the moment, and nothing of the account */
   if (p === "/account/look") {
-    const r = await LOOK_ENGINE.road(env.STMT, LOOKKEY(u), m, () => readJson(request), u);
+    const r = await LOOK_ENGINE.road(env.STMT, LOOKKEY(u), m, () => readJson(request), u, new Date().toISOString());
     return json(r.body, r.status);
   }
   /* R1: WHAT TELLS THAT THE ACCOUNT MOVED, and nothing else. An open page reads this on its poll and
@@ -1982,7 +1982,7 @@ const worker = {
       /* the theme chosen for Salt Admin, kept for the account the door let in, so two admins keep their own; one record where the door is off */
       if (p === "/all/look") {
         const by = door && door.u ? String(door.u) : "";
-        const r = await LOOK_ENGINE.road(env.STMT, ADMLOOKKEY(by), m, () => readJson(request), by);
+        const r = await LOOK_ENGINE.road(env.STMT, ADMLOOKKEY(by), m, () => readJson(request), by, new Date().toISOString());
         return json(r.body, r.status);
       }
       /* THE TEST SURFACE: his alone, inside this gate, so both locks hold every road under it. Counter

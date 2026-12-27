@@ -2677,11 +2677,11 @@ const CLIENT_JS = `
     glyph:function(id,cls){ return '<svg class="amb-icon'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#amb-'+id+'"/></svg>'; },
     read:function(){ return themeRoad(); }, send:function(v){ return themeRoad(v); }, may:function(){ return themeMay(); },
     show:function(d,shut){ sheetShow(d,shut); bkOpen('theme',shut); behind(); try{ d.focus({preventScroll:true}); }catch(e){} },
-    hide:function(d,from){ sheetDown(d); d.remove(); bkDrop('theme'); behind(); if(from) focusBack(from,function(){ return document.querySelector('[data-act="dev.theme"]'); }); },
+    hide:function(d,from){ sheetDown(d); d.remove(); bkDrop('theme'); behind(); if(from) focusBack(from,function(){ return document.querySelector('[data-act="account.theme"]'); }); },
     drawn:function(){ themeDrawn(); }});
   /* its row under This device: what it is set to now, opening the sheet */
   function themeRow(){
-    var li=el('li'), b=el('button','amb-setting'); b.type='button'; b.setAttribute('data-act','dev.theme');
+    var li=el('li'), b=el('button','amb-setting'); b.type='button'; b.setAttribute('data-act','account.theme');
     b.appendChild(el('span','amb-setting__name',tw('theme.row'))); b.appendChild(el('span','amb-setting__value',THEME.say())); b.appendChild(ambIcon('next','sm'));
     b.addEventListener('click',function(){ THEME.open(b); });
     li.appendChild(b); return li;

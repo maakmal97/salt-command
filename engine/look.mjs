@@ -43,31 +43,31 @@ function client(){
   /* the page as it was served, so a choice tried and not kept goes back to it; on, whether a choice stands on it now */
   var served=null, on=false;
   function bars(doc){ return [].slice.call(doc.querySelectorAll('meta[name="theme-color"]')); }
-  function barDraw(doc){
+  function groundDraw(doc){
     var c='';
     try{ c=doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--amb-base').trim(); }catch(e){}
     if(c) bars(doc).forEach(function(m){ m.setAttribute('content',c); });
   }
-  function put(h,name,v){ if(v==null) h.removeAttribute(name); else if(h.getAttribute(name)!==v) h.setAttribute(name,v); }
-  function paint(doc,l){
+  function lookPut(h,name,v){ if(v==null) h.removeAttribute(name); else if(h.getAttribute(name)!==v) h.setAttribute(name,v); }
+  function lookPaint(doc,l){
     var h=doc.documentElement, v=lookOf(l);
     if(!served) served={mood:h.getAttribute('data-mood'), theme:h.getAttribute('data-theme'), bars:bars(doc).map(function(m){ return m.getAttribute('content'); })};
     on=!!v;
     if(!v){
-      put(h,'data-mood',served.mood); put(h,'data-theme',served.theme);
+      lookPut(h,'data-mood',served.mood); lookPut(h,'data-theme',served.theme);
       bars(doc).forEach(function(m,i){ if(served.bars[i]!=null) m.setAttribute('content',served.bars[i]); });
       return;
     }
-    put(h,'data-mood',v.mood); put(h,'data-theme',v.mode==='system'?null:v.mode);
-    barDraw(doc);
+    lookPut(h,'data-mood',v.mood); lookPut(h,'data-theme',v.mode==='system'?null:v.mode);
+    groundDraw(doc);
   }
   /* before the first paint: this device's copy, and the bar again when the device itself turns light or dark */
   function start(doc,store,key){
     var l=kept(store,key);
     me.key=key;
-    if(l) paint(doc,l);
+    if(l) lookPaint(doc,l);
     try{
-      var mq=doc.defaultView.matchMedia('(prefers-color-scheme: dark)'), again=function(){ if(on) barDraw(doc); };
+      var mq=doc.defaultView.matchMedia('(prefers-color-scheme: dark)'), again=function(){ if(on) groundDraw(doc); };
       if(mq.addEventListener) mq.addEventListener('change',again); else if(mq.addListener) mq.addListener(again);
       doc.addEventListener('DOMContentLoaded',again);   /* a head whose stylesheet comes after this has no ground to read yet */
     }catch(e){}
@@ -79,7 +79,7 @@ function client(){
     d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','themeT');
     d.innerHTML='<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="themeT">'+w.title+'</h2><button type="button" class="amb-circle" id="themeX" data-act="theme.close" aria-label="'+w.close+'">'+glyph('close','')+'</button></div>'
       +'<div class="amb-sheet__body"><p>'+w.lead+'</p><fieldset class="amb-looks"><legend class="amb-field__label">'+w.mood+'</legend>'
-      +MOODS.map(function(k){ return '<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="themeMood" value="'+k+'" data-act="theme.mood.'+k+'"'+(k===now.mood?' checked':'')+'><span class="amb-look__face amb-mesh" data-mood="'+k+'">'
+      +MOODS.map(function(k){ return '<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="themeMood" value="'+k+'" data-act="theme.mood.'+k+'"'+(k===now.mood?' checked=""':'')+'><span class="amb-look__face amb-mesh" data-mood="'+k+'">'
         +w[k]+glyph('check','amb-icon--sm')+'</span></label>'; }).join('')
       +'</fieldset><div class="amb-field"><span class="amb-field__label" id="themeModeL">'+w.modes+'</span><div class="amb-segment" id="themeMode" role="group" aria-labelledby="themeModeL">'
       +MODES.map(function(k){ return '<button type="button" class="amb-segment__opt" value="'+k+'" data-act="theme.mode.'+k+'" aria-pressed="'+(k===now.mode)+'">'+w[k]+'</button>'; }).join('')
@@ -95,7 +95,7 @@ function client(){
     var mine=function(){ return kept(o.store,o.key)||loose; }, hold=function(l){ loose=keep(o.store,o.key,l)?null:l; }, drawn=function(){ if(o.drawn) o.drawn(); };
     /* what stands now: the kept choice, or the page as it was served */
     function now(){ var h=o.doc.documentElement; return mine()||{mood:h.getAttribute('data-mood')||'lagoon', mode:'system'}; }
-    function say(){ var n=now(), w=o.words(); return w[n.mood]+', '+w[n.mode]; }
+    function lookSay(){ var n=now(), w=o.words(); return w[n.mood]+', '+w[n.mode]; }
     async function up(){
       var l=mine();
       if(!l||!l.due) return;
@@ -108,15 +108,15 @@ function client(){
       var d=box, f=back;
       if(!d) return;
       box=null; back=null;
-      paint(o.doc,mine());   /* what was only tried goes back; a choice just kept is what is kept */
+      lookPaint(o.doc,mine());   /* what was only tried goes back; a choice just kept is what is kept */
       drawn(); o.hide(d,f);
     }
-    function open(opener){
+    function lookOpen(opener){
       if(box) return;
       want=false;
       var n=now(), pick={mood:n.mood, mode:n.mode}, d=sheet(o.doc,o.words(),o.glyph,n);
       box=d; back=opener||null;
-      var tried=function(){ paint(o.doc,pick); drawn(); };
+      var tried=function(){ lookPaint(o.doc,pick); drawn(); };
       d.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.name==='themeMood'&&t.checked){ pick.mood=t.value; tried(); } });
       d.addEventListener('amb:change',function(ev){ var v=ev.detail&&ev.detail.value; if(MODES.indexOf(v)>=0){ pick.mode=v; tried(); } });
       d.querySelector('#themeX').addEventListener('click',shut);
@@ -131,7 +131,7 @@ function client(){
     function ask(){
       if(!want||box) return;
       if(typeof o.doc.createElement('dialog').showModal!=='function'||o.doc.querySelector('dialog[open]')||o.may&&!o.may()) return;
-      open(null);
+      lookOpen(null);
     }
     o.doc.addEventListener('close',function(){ setTimeout(ask,0); },true);
     /* once a person is in: u is who the page says they are, and an answer that names one is believed over it */
@@ -143,27 +143,28 @@ function client(){
       if(typeof a.who==='string') who=a.who;
       var theirs=lookOf(a.look), to=turn(mine(),theirs,who);
       if(to==='send'){ l=mine(); l.due=true; hold(l); await up(); }
-      else if(to==='take'){ theirs.who=who; theirs.due=false; hold(theirs); if(!box){ paint(o.doc,theirs); drawn(); } }
+      else if(to==='take'){ theirs.who=who; theirs.due=false; hold(theirs); if(!box){ lookPaint(o.doc,theirs); drawn(); } }
       else if(to==='ask'){ want=true; ask(); }
     }
     /* Log out: the sheet goes with the account, the colours stay and no longer say whose they were */
     function leave(){ turnN++; want=false; shut(); who=''; var l=mine(); if(l){ l.who=null; l.due=false; hold(l); } }
-    return {settle:settle, open:open, shut:shut, leave:leave, say:say, isOpen:function(){ return !!box; }};
+    return {settle:settle, open:lookOpen, shut:shut, leave:leave, say:lookSay, isOpen:function(){ return !!box; }};
   }
-  var me={key:'', MOODS:MOODS, MODES:MODES, WORD:WORD, lookOf:lookOf, kept:kept, keep:keep, turn:turn, paint:paint, start:start, sheet:sheet, begin:begin};
+  var me={key:'', MOODS:MOODS, MODES:MODES, WORD:WORD, lookOf:lookOf, kept:kept, keep:keep, turn:turn, paint:lookPaint, start:start, sheet:sheet, begin:begin};
   return me;
 }
 var C=client();
-/* THE ACCOUNT'S COPY, one small record in the surface's own store: {mood, mode, at}, the moment the server's. read() is the request's body as JSON. The answer
+/* THE ACCOUNT'S COPY, one small record in the surface's own store: {mood, mode, at}, the moment the server's and handed in as at,
+   since the engine reads no clock of its own. read() is the request's body as JSON. The answer
    names whose it is, so a page that does not know who opened it can tell one person's copy on the device from another's */
-async function road(kv,key,method,read,who){
+async function road(kv,key,method,read,who,at){
   var no=function(status,error){ return {status:status, body:{ok:false, error:error}}; };
   if(method!=='GET'&&method!=='POST') return no(405,'method not allowed');
   try{
     if(method==='GET') return {status:200, body:{ok:true, look:C.lookOf(await kv.get(key,'json')), who:who||''}};
     var b=await read();
     if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(function(k){ return k!=='mood'&&k!=='mode'; })||!C.lookOf(b)) return no(400,'A theme is Lagoon, Flare, Dusk or Slate, and Light, Dark or System.');
-    var l={mood:b.mood, mode:b.mode, at:new Date().toISOString()};
+    var l={mood:b.mood, mode:b.mode, at:String(at)};
     await kv.put(key,JSON.stringify(l));
     return {status:200, body:{ok:true, look:l, who:who||''}};
   }catch(e){ return no(503,'The theme could not be kept just now.'); }

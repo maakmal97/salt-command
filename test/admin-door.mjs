@@ -358,7 +358,7 @@ export async function run({ ok, pageWork }) {
       const theme = { mood: "dusk", mode: "dark" }, road = async (env, o) => { const r = await call(env, "/all/look", o); return [r.status, r.status === 200 ? await r.json() : null]; };
       const [noKey, noAccess] = [await road(envOn, { method: "POST", access: true, body: theme }), await road(envOn, { method: "POST", cookie: B1.key, body: theme })], shutOut = [...store.values.keys()].some((k) => /^look-admin:/.test(k));
       const chose = await road(envOn, { method: "POST", access: true, cookie: B1.key, body: theme }), reads = await road(envOn, { access: true, cookie: B1.key }), doorOff = await road(envOff, { access: true });
-      ok(noKey[0] === 401 && noAccess[0] === 401 && !shutOut && chose[0] === 200 && reads[1].look.mood === "dusk" && reads[1].who === OWNER && store.values.has("look-admin:" + OWNER) && !store.values.has("look:" + OWNER)
+      ok(noKey[0] === 401 && noAccess[0] === 401 && !shutOut && chose[0] === 200 && reads[1].look.mood === "dusk" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(reads[1].look.at) && reads[1].who === OWNER && store.values.has("look-admin:" + OWNER) && !store.values.has("look:" + OWNER)
         && doorOff[0] === 200 && doorOff[1].look === null && doorOff[1].who === "",
         "Salt Admin's theme is read and written behind both locks alone, kept for the account the door let in and apart from its Counter theme: " + JSON.stringify([noKey, noAccess, shutOut, chose, reads, doorOff]));
       /* five minutes with no keep: the liveness is gone and the door is shut, though the twelve-hour record stands */

@@ -3507,7 +3507,7 @@ export default {
     /* the theme chosen for the Desk (his word of 27 Dec 2026), one record, his alone as the Desk is: engine/look.mjs reads and checks it */
     if (p === "/look") {
       if (!env.SALT_QUEUE) return json({ ok: false, error: "the Desk queue is required" }, 503);
-      const r = await LOOK_ENGINE.road(env.SALT_QUEUE, "look", m, () => request.json().catch(() => null), "");
+      const r = await LOOK_ENGINE.road(env.SALT_QUEUE, "look", m, () => request.json().catch(() => null), "", new Date().toISOString());
       return json(r.body, r.status);
     }
     /* Wave 1, item 4: his weekly targets, the store Salt Admin's Target writes, for the Desk's own Week */

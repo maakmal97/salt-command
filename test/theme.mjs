@@ -40,15 +40,15 @@ export async function run({ ok }) {
 
   /* ---- T2 ---- */
   const kv = { m: new Map(), get: async (k, ty) => (kv.m.has(k) ? (ty === "json" ? JSON.parse(kv.m.get(k)) : kv.m.get(k)) : null), put: async (k, v) => { kv.m.set(k, v); } };
-  const post = (b) => L.road(kv, "k", "POST", async () => b, "a");
+  const post = (b) => L.road(kv, "k", "POST", async () => b, "a", AT);
   const none = await L.road(kv, "k", "GET", null, "a"), no = [];
   for (const b of [null, [], { mood: "dusk" }, { mood: "red", mode: "dark" }, { mood: "dusk", mode: "dark", at: LATER }, { mood: "dusk", mode: "dark", name: "x" }]) no.push((await post(b)).status);
   const empty = kv.m.size, kept = await post({ mood: "dusk", mode: "dark" }), back = await L.road(kv, "k", "GET", null, "a"), put = await L.road(kv, "k", "PUT", null, "a");
   const broken = await L.road({ get: async () => { throw new Error("down"); } }, "k", "GET", null, "a");
   ok(none.status === 200 && none.body.ok && none.body.look === null && none.body.who === "a" && no.every((s) => s === 400) && empty === 0 && put.status === 405 && broken.status === 503 && broken.body.ok === false,
     "T2.1 with none kept the road says so by name; anything but a colour and a mode is refused and writes nothing; no other method; a store that fails is a 503, never none kept: " + J([none.body, no, empty, put.status, broken.status]));
-  ok(kept.status === 200 && kept.body.look.mood === "dusk" && kept.body.look.mode === "dark" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(kept.body.look.at) && J(back.body.look) === J(kept.body.look) && J(Object.keys(JSON.parse(kv.m.get("k"))).sort()) === J(["at", "mode", "mood"]),
-    "T2.2 a theme is kept with the moment it was, the server's own, and read back as it was kept: " + J(back.body));
+  ok(kept.status === 200 && kept.body.look.mood === "dusk" && kept.body.look.mode === "dark" && kept.body.look.at === AT && J(back.body.look) === J(kept.body.look) && J(Object.keys(JSON.parse(kv.m.get("k"))).sort()) === J(["at", "mode", "mood"]),
+    "T2.2 a theme is kept with the moment the Worker hands in, and read back as it was kept: " + J(back.body));
 
   /* ---- a page of the site: its storage and its account's copy live outside it, so it can be opened again ---- */
   const U = "ctab-cdef", V = "ctab-cdeg", PASS = "fixture-pass-th-1", ck = await C.contentKey("test-secret", U);
@@ -82,7 +82,7 @@ export async function run({ ok }) {
       signin: async (u = user) => { d.getElementById("un").value = u; d.getElementById("pw").value = PASS; d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await until(() => !d.getElementById("tabs").hidden); await tick(); await tick(); },
       pick: (mood, mode) => { const i = g.sheet().querySelector('[data-act="theme.mood.' + mood + '"]'); i.checked = true; i.dispatchEvent(new w.Event("change", { bubbles: true })); g.sheet().querySelector('[data-act="theme.mode.' + mode + '"]').click(); },
       act: (a) => { const b = d.querySelector('[data-act="' + a + '"]'); if (b) b.click(); return !!b; }, ls: (k) => JSON.parse(w.localStorage.getItem(k) || "null") };
-    if (wait && d.getElementById("un") && !at) await g.signin();
+    if (wait && d.getElementById("un") && !at) { await g.signin(); await until(() => asked.length > 0); await tick(); await tick(); }   /* a signed-in page always reads the theme: the event is waited for, never a length of time */
     return g;
   };
   try {
@@ -101,8 +101,8 @@ export async function run({ ok }) {
     ok(J(tried) === J(["flare", "dark"]) && kept0 === null && posts0 === 0 && J(A.on()) === J([null, null]) && !A.sheet() && A.ls("salt-theme") === null,
       "T3.2 a tap wears the theme at once and keeps nothing; shut without Done, the page goes back to what it was: " + J([tried, kept0, posts0, A.on()]));
     A.d.querySelector('button[data-t="stmt"]').click(); await tick();
-    const row = () => A.d.querySelector('#thisDevice [data-act="dev.theme"]'), say = () => row() && [...row().querySelectorAll("span")].map((x) => x.textContent).filter(Boolean).slice(0, 2).join(": ");
-    const before = say(); A.act("dev.theme"); await tick(); const byRow = !!A.sheet(); if (byRow) { A.pick("flare", "dark"); A.act("theme.done"); } await until(() => A.ls("salt-theme") && A.ls("salt-theme").due === false);
+    const row = () => A.d.querySelector('#thisDevice [data-act="account.theme"]'), say = () => row() && [...row().querySelectorAll("span")].map((x) => x.textContent).filter(Boolean).slice(0, 2).join(": ");
+    const before = say(); A.act("account.theme"); await tick(); const byRow = !!A.sheet(); if (byRow) { A.pick("flare", "dark"); A.act("theme.done"); } await until(() => A.ls("salt-theme") && A.ls("salt-theme").due === false);
     ok(before === "Theme: Lagoon, System" && byRow && say() === "Theme: Flare, Dark", "T3.3 Account's Theme says what is set and opens the sheet, and says the new one once it is Done: " + J([before, byRow, say()]));
     ok(J(A.on()) === J(["flare", "dark"]) && J(A.ls("salt-theme")) === J({ mood: "flare", mode: "dark", at: LATER, who: U, due: false }) && J(A.asked.filter((x) => x[0] === "POST")) === J([["POST", "/account/look", { mood: "flare", mode: "dark" }]]),
       "T3.4 Done keeps it on the device under their name and sends the account the colour and the mode, once: " + J([A.ls("salt-theme"), A.asked]));
@@ -110,10 +110,10 @@ export async function run({ ok }) {
     const B = await open({ html: page(), cloud, kept }), bAsk = !!B.sheet();
     ok(J(B.first) === J(["flare", "dark"]) && !bAsk && J(B.on()) === J(["flare", "dark"]) && B.asked.filter((x) => x[0] === "POST").length === 0,
       "T3.5 opened again it is worn before anything is drawn, and nobody is asked twice: " + J([B.first, bAsk]));
-    const D = await open({ html: page(), cloud });
+    const D = await open({ html: page(), cloud }); await until(() => D.on()[0] === "flare");
     ok(J(D.first) === J([null, null]) && !D.sheet() && J(D.on()) === J(["flare", "dark"]) && (D.ls("salt-theme") || {}).who === U, "T3.6 on another device their own theme comes with the account, unasked: " + J([D.first, D.on(), !!D.sheet()]));
     /* System takes the device's own: no theme on the root */
-    D.d.querySelector('button[data-t="stmt"]').click(); await tick(); D.act("dev.theme"); D.pick("slate", "system"); const sys = D.on(); D.act("theme.close");
+    D.d.querySelector('button[data-t="stmt"]').click(); await tick(); D.act("account.theme"); D.pick("slate", "system"); const sys = D.on(); D.act("theme.close");
     ok(J(sys) === J(["slate", null]) && J(D.on()) === J(["flare", "dark"]), "T3.7 System leaves light and dark to the device, and a theme let go is the kept one again: " + J([sys, D.on()]));
     const E = await open({ html: page(), fail: true });
     ok(!E.sheet() && E.asked.length > 0 && J(E.on()) === J([null, null]), "T3.8 a read that fails asks nothing and changes nothing: " + J([!!E.sheet(), E.asked.length]));
@@ -121,7 +121,7 @@ export async function run({ ok }) {
     ok(!F.sheet() && F.asked.length > 0, "T3.9 a browser that cannot hold a sheet open is never asked: " + J([!!F.sheet(), F.asked.length]));
     /* another sheet is up as the answer comes */
     const G = await open({ html: page(), before: (win) => { win.addEventListener("DOMContentLoaded", () => { const x = win.document.createElement("dialog"); x.id = "other"; x.setAttribute("open", ""); win.document.body.appendChild(x); }); } });
-    const held = !G.sheet() && G.asked.length > 0; G.d.getElementById("other").close(); await tick(); await tick();
+    const held = !G.sheet() && G.asked.length > 0; G.d.getElementById("other").close(); await until(() => G.sheet());
     ok(held && !!G.sheet(), "T3.10 the ask waits for a sheet already up, and comes as that one shuts: " + J([held, !!G.sheet()]));
     /* Log out, then somebody else on the same phone */
     const out = B.d.querySelector("#lock"); B.d.querySelector('button[data-t="stmt"]').click(); await tick(); if (out) { out.click(); await tick(); if (!B.d.getElementById("tabs").hidden) out.click(); } await until(() => B.d.getElementById("tabs").hidden); await tick();
@@ -139,11 +139,11 @@ export async function run({ ok }) {
       "T4.1 Salt Admin asks as it opens and keeps its own, apart from the Counter's: " + J([lead, N.on(), N.asked, N.errs.slice(0, 2)]));
     ok(!!rowN() && !rowN().hasAttribute("data-part") && /Lagoon, System/.test(nBefore) && /Dusk, Light/.test(rowN().textContent) && (rowN().click(), !!N.sheet()), "T4.2 its row in Settings says what is set and opens the sheet: " + J([nBefore, rowN() && rowN().textContent]));
     N.act("theme.close");
-    const O = await open({ html: admin(), at: "all", cloud: acloud, kept: { "salt-admin-theme": N.w.localStorage.getItem("salt-admin-theme"), "salt-theme": J({ mood: "flare", mode: "dark", at: AT, who: U, due: false }) } }); await tick(); await tick();
+    const O = await open({ html: admin(), at: "all", cloud: acloud, kept: { "salt-admin-theme": N.w.localStorage.getItem("salt-admin-theme"), "salt-theme": J({ mood: "flare", mode: "dark", at: AT, who: U, due: false }) } }); await until(() => O.asked.length > 0); await tick(); await tick();
     ok(J(O.first) === J(["dusk", "light"]) && !O.sheet() && J(O.on()) === J(["dusk", "light"]), "T4.3 opened again it wears its own theme, not the Counter's, and asks nothing: " + J([O.first, O.on()]));
     const P = await open({ html: landingPage(U, "ntt", null, undefined, { base: "/all/test/c", u: "" }), at: "all/test/c", wait: false, kept: { "salt-admin-theme": J({ mood: "slate", mode: "dark", at: AT, who: "", due: false }) } });
     await P.signin(); await tick(); const inP = !P.d.getElementById("tabs").hidden;
-    ok(inP && J(P.first) === J(["slate", "dark"]) && P.asked.length === 0 && !P.sheet() && !P.d.querySelector('[data-act="dev.theme"]') && !/SaltLook/.test(testShell("nts", {})), "T4.4 the test surface wears his theme, has no control of it, and neither reads nor asks: " + J([inP, P.first, P.asked, !!P.sheet()]));
+    ok(inP && J(P.first) === J(["slate", "dark"]) && P.asked.length === 0 && !P.sheet() && !P.d.querySelector('[data-act="account.theme"]') && !/SaltLook/.test(testShell("nts", {})), "T4.4 the test surface wears his theme, has no control of it, and neither reads nor asks: " + J([inP, P.first, P.asked, !!P.sheet()]));
     const Q = await open({ html: page(), at: "admin", wait: false }); await Q.signin().catch(() => {}); await tick();
     ok(!Q.sheet() && Q.asked.length === 0, "T4.5 the owner's door asks nothing on its way to Salt Admin: " + J([!!Q.sheet(), Q.asked]));
   } finally { for (const w of wins) try { w.close(); } catch (e) { /* shut already */ } }
@@ -165,7 +165,7 @@ export async function run({ ok }) {
       return { ok: true, status: 200, json: async () => ({ ok: true, look: cloud.look, who: "" }) };
     };
     if (phone) w.eval("PHONE_MQ.matches=true;render()");
-    w.eval("window.SALT_CLOUD=true;qSyncState='server';renderRole();THEME.settle('')"); await tick(); await tick();
+    w.eval("window.SALT_CLOUD=true;qSyncState='server';renderRole();THEME.settle('')"); if (key) await until(() => sent.length > 0); await tick(); await tick();
     return { w, d, first, early, sent, cloud, on: () => [d.documentElement.getAttribute("data-mood"), d.documentElement.getAttribute("data-theme")], sheet: () => d.getElementById("themeSheet"), ls: () => JSON.parse(w.localStorage.getItem("salt-desk-theme") || "null"),
       pick: (a, b) => { const i = d.querySelector('#themeSheet [value="' + a + '"]'); i.checked = true; i.dispatchEvent(new w.Event("change", { bubbles: true })); d.querySelector('[data-act="theme.mode.' + b + '"]').click(); }, done: () => d.getElementById("themeGo").click() };
   };
@@ -174,7 +174,7 @@ export async function run({ ok }) {
   try {
     const checked = X.sheet() && X.sheet().querySelector("[name=themeMood]:checked").value;
     ok(!X.early && J(X.first) === J(["slate", null]) && !!X.sheet() && checked === "slate" && /if\(!cloudMode\(\)\)return;\s*THEME\.settle\(''\);/.test(master), "T5.1 the Desk asks once it is live and never before, standing on Slate until then: " + J([X.early, X.first, checked]));
-    X.pick("flare", "dark"); X.done(); await tick(); await tick();
+    X.pick("flare", "dark"); X.done(); await until(() => X.ls() && X.ls().due === false);
     ok(J(X.on()) === J(["flare", "dark"]) && J(X.sent) === J([["GET", "k", null], ["POST", "k", { mood: "flare", mode: "dark" }]]) && J(X.ls()) === J({ mood: "flare", mode: "dark", at: LATER, who: "", due: false }) && X.w.eval("deskScheme()") === "dark",
       "T5.2 the choice is kept on the device and sent with the write key, and what the Desk draws in is the theme's own light or dark: " + J([X.on(), X.sent, X.ls()]));
     const b = X.d.querySelector('#deskEnd > [data-dl="theme"]'); if (b) b.click();
@@ -190,21 +190,22 @@ export async function run({ ok }) {
   const Z = await desk({ kept: { mood: "dusk", mode: "light", at: AT, who: "", due: false }, cloud: { look: { mood: "lagoon", mode: "dark", at: LATER } } });
   try { ok(J(Z.first) === J(["dusk", "light"]) && !Z.sheet() && J(Z.on()) === J(["lagoon", "dark"]), "T5.6 the device's theme is worn from the first, and a newer one from another device takes its place unasked: " + J([Z.first, Z.on()])); } finally { Z.w.close(); }
 
-  /* ---- T6 ---- */
+  /* ---- T6: each Worker hands the engine the moment, so what is kept carries it ---- */
+  const lately = (v) => /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) && Math.abs(Date.now() - Date.parse(v)) < 60000;
   const store = { m: new Map(), get: async (k, ty) => (store.m.has(k) ? (ty === "json" ? JSON.parse(store.m.get(k)) : store.m.get(k)) : null), put: async (k, v) => { store.m.set(k, String(v)); }, delete: async (k) => { store.m.delete(k); }, list: async () => ({ keys: [], list_complete: true }) };
   const deskW = (await import("../src/worker.js")).default, denv = { REQUIRE_ACCESS: "0", SALT_WRITE_KEY: "wk", SALT_QUEUE: store };
   const call = async (method, headers, body, e = denv) => { const r = await deskW.fetch(new Request("https://salt.test/look", { method, headers, ...(body ? { body: J(body) } : {}) }), e, { waitUntil() {} }); let b = null; try { b = await r.json(); } catch (x) { b = null; } return { status: r.status, b }; };
   const k0 = await call("GET", {}), k1 = await call("POST", {}, { mood: "dusk", mode: "dark" }), wrote0 = store.m.size, H = { "X-Salt-Key": "wk", "content-type": "application/json" };
   const k2 = await call("GET", H), k3 = await call("POST", H, { mood: "dusk", mode: "dark" }), k4 = await call("POST", H, { mood: "x", mode: "dark" }), k5 = await call("GET", H), k6 = await call("GET", H, null, { ...denv, SALT_QUEUE: undefined });
-  ok(k0.status === 401 && k1.status === 401 && wrote0 === 0 && k2.status === 200 && k2.b.look === null && k3.status === 200 && k4.status === 400 && k5.b.look.mood === "dusk" && k6.status === 503 && store.m.has("look"),
-    "T6.1 the Desk's /look needs the write key to read and to write, and keeps one record: " + J([k0.status, k1.status, wrote0, k2.status, k3.status, k4.status, k5.b, k6.status]));
+  ok(k0.status === 401 && k1.status === 401 && wrote0 === 0 && k2.status === 200 && k2.b.look === null && k3.status === 200 && k4.status === 400 && k5.b.look.mood === "dusk" && lately(k5.b.look.at) && k6.status === 503 && store.m.has("look"),
+    "T6.1 the Desk's /look needs the write key to read and to write, and keeps one record with the moment it was: " + J([k0.status, k1.status, wrote0, k2.status, k3.status, k4.status, k5.b, k6.status]));
   const stmtW = (await import("../stmt/worker.js")).default, { mintSession } = await import("../stmt/orders.js"), { orderBook } = await import("./orderbook-harness.mjs");
   const senv = { STMT: store, ORDERBOOK: orderBook({}).ns, STMT_MASTER: "theme-local-master", ADMIN_DOOR: "" };
   for (const u of [U, V]) await store.put("u:" + u, J({ u }));
   const [sU, sV] = [await mintSession(senv, U, "password"), await mintSession(senv, V, "password")];
   const acct = async (method, session, body) => { const r = await stmtW.fetch(new Request("https://counter.fixture.test/account/look", { method, headers: { "content-type": "application/json", ...(session ? { "X-Stmt-Session": session } : {}) }, ...(body ? { body: J(body) } : {}) }), senv, { waitUntil() {} }); let b = null; try { b = await r.json(); } catch (x) { b = null; } return { status: r.status, b }; };
   const c0 = await acct("GET", null), c1 = await acct("POST", null, { mood: "flare", mode: "dark" }), c2 = await acct("POST", sU, { mood: "flare", mode: "dark" }), c3 = await acct("GET", sU), c4 = await acct("GET", sV), c5 = await acct("POST", sV, { mood: "flare", mode: "dark", u: U });
-  ok(c0.status === 401 && c1.status === 401 && c2.status === 200 && c3.b.look.mood === "flare" && c3.b.who === U && c4.status === 200 && c4.b.look === null && c4.b.who === V && c5.status === 400 && store.m.has("look:" + U) && !store.m.has("look:" + V),
+  ok(c0.status === 401 && c1.status === 401 && c2.status === 200 && c3.b.look.mood === "flare" && lately(c3.b.look.at) && c3.b.who === U && c4.status === 200 && c4.b.look === null && c4.b.who === V && c5.status === 400 && store.m.has("look:" + U) && !store.m.has("look:" + V),
     "T6.2 the Counter's /account/look answers a signed-in account its own theme, and no one else's: " + J([c0.status, c1.status, c2.status, c3.b, c4.b, c5.status]));
 
   /* ---- T7 ---- */
