@@ -65,7 +65,7 @@ sign-ins, chats and orders are private, and no write is harmless.
      --check` refuses one. The one place the Desk names colours is the printed price board's own style in the master.
    - **THE PARTS ARE USED, NOT RESTATED.** A part Ambient lacks is added in `ambient-ds`, then pulled: `node tools/ambientsync.mjs --pull`, then
      `stmt-style.mjs`, `ordersync.mjs` and `designsync.mjs`, each `--sync`. **A design change he gives goes to Ambient, unasked**, then reaches every Salt
-     surface and QR Command in the same piece of work.
+     surface and Money QR (`qr-command`) in the same piece of work.
    - Charts and the map read Ambient's tokens (`tcol`); product hues are `PRODUCTS.accent` in `ledger/book.json`.
    - Text holds 4.5:1. **A tap target is 44px in both dimensions** (`--amb-tap`), settled by a hit test.
    - Night, Tide, the `salt-look` store, their choice sheet and the four times of day are retired and stay so: the suite fails if any returns.
@@ -76,8 +76,9 @@ sign-ins, chats and orders are private, and no write is harmless.
 
 8. **Two deployers, and only the Actions job does the whole job.** In full: `docs/DESK.md`, "The deployers in full".
    - **`cloud-commit.yml`** gates, deploys the Desk, proves the phone serves the build, marks the folded rows committed, re-seeds the D1 mirror, publishes
-     the statements and deploys the Counter. It runs only on a push touching `public/rev.json` or the statements paths, or on a dispatch. The deploy never
-     waits for the suite, and the statements publish stands down when none of its inputs has moved (`levelCheck`).
+     the statements and deploys the Counter. It runs only on a push touching `public/rev.json` or the statements paths, on a dispatch, or on its
+     own schedule, four a day. The deploy never waits for the suite, and the statements publish stands down when none of its inputs has moved
+     (`levelCheck`).
    - **Every desk deploy deploys the Counter.** A change to the master, `src/*.js`, a `stmt/` file the order book imports, `engine/*.mjs`,
      `engine-rs/pkg/salt_engine.wasm` or `stmt/place.js` moves `rev.json`'s id, so it carries the rebuilt `public/`, or the gate refuses it.
    - **Cloudflare Workers Builds is disconnected** (his word of 27 Dec 2026) and stays so. A push that moves neither `rev.json`'s id nor a statements path
@@ -116,8 +117,8 @@ Step by step, with what the Desk shows, names, and the two Access locks: `docs/D
 Mechanism: `docs/STATEMENTS.md`.
 
 - Nothing under `stmt/` imports from `src/`, `tools/` or a node builtin; the suite checks.
-- `stmt/page.js` `CLIENT_JS`, `stmt/owner.js` and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lone backslash, use `[+]` and
-  `[/]`, and no backtick, even in a comment.
+- `stmt/page.js` `CLIENT_JS`, `stmt/owner.js` and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lone backslash
+  (a pair, or a `\u` escape of four hex digits, is allowed: `test/template-escapes.mjs`), use `[+]` and `[/]`, and no backtick, even in a comment.
 - **A change to `stmt/orderbook.js` or any file it imports reaches `src/ob/`**: `node tools/ordersync.mjs --sync`, then `npm run build`.
 - **A change to the statements Worker covers Salt Counter and Salt Admin together**: every batch maps each item onto `stmt/owner.js` too, or says why it has
   none.

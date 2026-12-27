@@ -23,7 +23,7 @@ Never store a real name, password, token, key or local user path in this file.
   files. A hostname policy set outside the repo stands in front too: an unauthenticated `/rev` answers 302.
 - The CI service token `salt-desk-ci` reaches `CI_ROUTES` in `src/worker.js` and nothing else.
 - `ADMIN_DOOR` is empty: Salt Admin opens by Access alone. It is turned on only on his yes, once he has signed in at the door once.
-- The maintenance guard is in both Workers and QR Command: `MAINTENANCE_UNTIL`, `YYYY-MM-DDTHH:MM:SSZ`, empty is off. His own switch on Salt Admin holds
+- The maintenance guard is in both Workers and Money QR (`qr-command`): `MAINTENANCE_UNTIL`, `YYYY-MM-DDTHH:MM:SSZ`, empty is off. His own switch on Salt Admin holds
   the Counter alone, Counter KV `maint`; the later of the two holds.
 
 ## Fold and publish dispatch
@@ -70,7 +70,8 @@ Never store a real name, password, token, key or local user path in this file.
 ## The Book and its switches
 - The Book is the source of the ledger. Git's `ledger/book.json` is its daily export, D1's mirror stands still, and `drafts.mjs --approve`, `update.mjs` and
   `d1.mjs --seed` refuse (`tools/source-flag.mjs`, failing closed).
-- A load of the Book is an import only (`?import=1`, the `book-hand-edit` skill). `SALT_BOOK_KEY` is one value on the Worker and in GitHub, with no laptop
+- A load of the Book is an import only (`?import=1`, the `book-hand-edit` skill, which is his own and not in this repository: the tracked steps are
+  `docs/DESK.md`, "A load is an import"). `SALT_BOOK_KEY` is one value on the Worker and in GitHub, with no laptop
   copy: an import from the laptop sets a fresh one in both.
 
 | Switch | Where | Last recorded | Who moves it |
@@ -103,6 +104,9 @@ Never store a real name, password, token, key or local user path in this file.
 
 ## The one Salt board
 - The `moderator-board` skill's page, `System\Code\Artifacts\carrying-salt-lanes-board`: `docs/WORKING.md` 7, "Board updates ask nothing".
+- **`.claude/skills` holds `update-names-id` alone.** `book-hand-edit`, `moderator-board`, `landing-kit` and `counter-render`, named in notes and tool
+  headers, are his own skills and are not in this repository: a session without them follows the tracked steps (`docs/DESK.md`, "A load is an import";
+  `docs/WORKING.md` 7).
 
 ## Endpoints
 
