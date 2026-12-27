@@ -101,7 +101,7 @@
   57 restock plans on a cold call, which slowed the suite's frozen book tenfold until they were skipped); the base still follows lots. **His points**
   are his prices on a day at scale 1 (1 unit 125): `bandCurves` strikes a priced point on the typed scale alone, so it moves with the band; `ruleFor`
   reads the newest point at each size only. **Retired as a price**: the market walk (`marketOf` on a dynamic day is the day's reading in the walk's shape,
-  `k` nought, `supply` for `marketHeat` alone), its stand-down, and the price test, which ends on `since` (`testEnd`, read by `testOf`, `testReading` and
+  `k` nought, `supply`, which `marketHeat` reads off the day's cover itself, striking no cost), its stand-down, and the price test, which ends on `since` (`testEnd`, read by `testOf`, `testReading` and
   `suggestOf`). The policy carries `dynamic` in place of `market` and `test`; `policy(C, p, true)` carries none of the three. The snapshot's `market`
   carries `dynamic: {one, f}` beside the move's fields (and the laptop's `pricingSnapshot` the same). **The Desk**: Pricing's first card is Median today
   (the 1 unit quoted, the reason in his words from `dynamicWhy`, the scale line, Switch off or on, and a table a day back to `since`: 1 unit, base,

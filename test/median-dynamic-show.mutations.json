@@ -13,7 +13,8 @@
   },
   {
     "name": "S1.1 demand said as pace",
-    "file": "master/salt_command.html",
+    "file": "engine/snapshot.mjs",
+    "page": true,
     "find": "' (sales '+Math.round((d.pace-1)*100)+'% above usual)'",
     "replace": "' (pace '+Math.round((d.pace-1)*100)+'% above usual)'"
   },
@@ -43,7 +44,8 @@
   },
   {
     "name": "S2 off says nothing of demand and stock",
-    "file": "master/salt_command.html",
+    "file": "engine/snapshot.mjs",
+    "page": true,
     "find": "'Switched off: demand and stock add nothing. Median '",
     "replace": "'Switched off. Median '"
   },
@@ -55,7 +57,8 @@
   },
   {
     "name": "S3 no lot said as lots none",
-    "file": "master/salt_command.html",
+    "file": "engine/snapshot.mjs",
+    "page": true,
     "find": "' (no lot in '+d.days+' days)'",
     "replace": "' (lots none)'"
   },
@@ -205,13 +208,15 @@
   },
   {
     "name": "S1.1 the lots said without their size",
-    "file": "master/salt_command.html",
+    "file": "engine/snapshot.mjs",
+    "page": true,
     "find": "' (lots '+two(d.blend)+' for '+per+' units)'",
     "replace": "' (lots '+two(d.blend)+')'"
   },
   {
     "name": "S1.1 the usual cover without its days",
-    "file": "master/salt_command.html",
+    "file": "engine/snapshot.mjs",
+    "page": true,
     "find": "' days of cover, usual '+(+d.usual).toFixed(2)+' days)'",
     "replace": "' days of cover, usual '+(+d.usual).toFixed(2)+')'"
   },

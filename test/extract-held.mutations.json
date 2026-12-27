@@ -6,12 +6,12 @@
  {"name": "H1: the stock reads bare", "file": "tools/book.mjs", "find": "C=snapCtx();try{PROD_IDS.forEach(function(p){PROD=p;recompute();\" + HOLD + \"(function(){", "replace": "C=snapCtx();try{PROD_IDS.forEach(function(p){PROD=p;recompute();(function(f){f();})(function(){"},
  {"name": "H1: the supply reads bare", "file": "tools/book.mjs", "find": "recompute();\" + HOLD + \"(function(){var rs=restockFor(p),live=", "replace": "recompute();(function(f){f();})(function(){var rs=restockFor(p),live="},
  {"name": "H1: the forecast reads bare", "file": "tools/book.mjs", "find": "recompute();\" + HOLD + \"(function(){var rs=restockFor(p);\"", "replace": "recompute();(function(f){f();})(function(){var rs=restockFor(p);\""},
- {"name": "H1: the day falls out of the cover's key", "find": "viaMemo(C,'cover|'+p+'|'+t,()=>marketCover(C,p,t))", "replace": "viaMemo(C,'cover|'+p,()=>marketCover(C,p,t))"},
- {"name": "H2: the customer falls out of the lift's key", "find": "viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,", "replace": "viaMemo(C,'drift|'+p,"},
+ {"name": "H1: the day falls out of the cover's key", "file": "engine/snapshot.mjs", "page": true, "find": "viaMemo(C,'cover|'+p+'|'+t,()=>marketCover(C,p,t))", "replace": "viaMemo(C,'cover|'+p,()=>marketCover(C,p,t))"},
+ {"name": "H2: the customer falls out of the lift's key", "file": "engine/snapshot.mjs", "page": true, "find": "viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,", "replace": "viaMemo(C,'drift|'+p,"},
  {"name": "H3 and H4: the memo is held on past the read", "file": "tools/book.mjs", "find": "\"(typeof taskMemo==='function'?taskMemo:function(f){return f();})\"", "replace": "\"(function(f){if(!RENDER_MEMO)RENDER_MEMO={};return f();})\""},
  {"name": "H3: a read that throws leaves the memo", "file": "tools/book.mjs", "find": "\"(typeof taskMemo==='function'?taskMemo:function(f){return f();})\"", "replace": "\"(function(f){var m=RENDER_MEMO;RENDER_MEMO=m||{};var r=f();RENDER_MEMO=m;return r;})\""},
  {"name": "H4: one memo kept for every read", "file": "tools/book.mjs", "find": "\"(typeof taskMemo==='function'?taskMemo:function(f){return f();})\"", "replace": "\"(function(f){if(RENDER_MEMO)return f();RENDER_MEMO=window.__kept=window.__kept||{};try{return f();}finally{RENDER_MEMO=null;}})\""},
  {"name": "H5: every book reads salt's heat", "file": "tools/book.mjs", "find": "heat:SNAPSHOT_ENGINE.marketHeat(C,p)};", "replace": "heat:SNAPSHOT_ENGINE.marketHeat(C,'salt')};"},
  {"name": "H6: the forecast's key loses its book", "find": "renderMemo('forecast|'+PROD,()=>forecastNow())", "replace": "renderMemo('forecast',()=>forecastNow())"},
- {"name": "H6: the engine's lift is kept under no book", "find": "viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,", "replace": "viaMemo(C,'drift|'+(ownerOf(code)||code),"}
+ {"name": "H6: the engine's lift is kept under no book", "file": "engine/snapshot.mjs", "page": true, "find": "viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,", "replace": "viaMemo(C,'drift|'+(ownerOf(code)||code),"}
 ]

@@ -4,13 +4,18 @@
  * own tap and the fold do.
  *
  *   node tools/engine-days.mjs <seconds> <seed> [--odd] [--mix] [--day n] [--show n]      exits 1 where a day differs
+ *   node tools/engine-days.mjs <seconds> <seed> --held 25 [--guard] [--odd] [--day n]     so many entries on one book held for all of them
  *
  * A day is a batch of staged entries of every collection planBatch knows: some right, some wrong in one way, some with one value of an odd type
  * (--odd: most of them). It is made from the seed and its own number alone, so --day n makes that one again. The roads it is booked by: planBatch
  * then applyInto; applyBatch; entry by entry through src/book.js bookEntry; again with the rids that minted, as a replay does; and applyAmend,
  * applyRename and movesOf by themselves. --mix moves one group of the switch at a time, and has one engine apply what the other planned.
  * Compared: the book, the staged entries, the notes, the plan, the answer, what was minted and what was thrown, as one text that keeps key order,
- * undefined, NaN and -0 apart and says which objects are one object. A day that differs is cut to the entries it takes. Invented codes. */
+ * undefined, NaN and -0 apart and says which objects are one object. A day that differs is cut to the entries it takes. Invented codes.
+ *
+ * --held asks what a day cannot: a book HELD, as the Book holds one for the replay of its open entries, is looked at once, so the engine has to tell the
+ * caller of every write of its own, down to one in a row that it made itself an entry before. Each entry is made from the book as the JavaScript has it by
+ * then, so the later ones stand on what the earlier ones made. --guard has the suite's look taken as well. */
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import * as W from "../engine/wasm.mjs";
@@ -358,9 +363,50 @@ export function days({ seed = 1, from = 0, count = Infinity, seconds = 20, odd =
   return out;
 }
 
+/** Stretches of `len` entries on one held book, until `seconds` have gone or `count` are done: how many entries, how many of them were booked on a row an earlier one made, and each stretch that
+ *  answered or left the book otherwise than the JavaScript. */
+export function stretches({ seed = 1, from = 0, count = Infinity, seconds = 20, len = 25, odd = false, guard = false, show = 3 } = {}) {
+  const was = [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT], out = { stretches: 0, entries: 0, booked: 0, onNew: 0, differ: 0, told: [] }, t0 = performance.now(), back = () => Object.entries(W.differences()).reduce((n, [k, v]) => n + (/answered by the JavaScript$/.test(k) ? v : 0), 0), n0 = back();
+  SEED = seed; ODDER = odd;
+  const book = (b, it, ctx) => { try { const r = bookEntry(b, it, ctx, null); return { ok: r.ok, minted: r.minted, effects: r.effects, why: r.why }; } catch (e) { return threw(e); } };
+  try {
+    for (let n = from; out.stretches < count && performance.now() - t0 < seconds * 1000; n++) {
+      const d = theDay(n), ours = structuredClone(d.book), theirs = structuredClone(d.book), items = [], js = [], weight = Object.keys(make).concat(["sales", "sales", "amend", "amend", "amend", "amend", "amend", "repayment", "repayment", "edit", "edit", "purchases"]), minted = new Set();
+      globalThis.SALT_ENGINE = "js"; globalThis.SALT_ENGINE_STRICT = guard ? "1" : "0"; G.book = ours;
+      for (let i = 0; i < len; i++) {
+        const c = pick(weight); let it;
+        try { it = make[c](); if (chance(0.08)) (wrongs[c] ? pick(wrongs[c]) : pick(wrongs.any))(it); else if (chance(odd ? 0.4 : 0.03)) oddOne(chance(0.7) ? it.row : it); } catch (e) { continue; /* no row for it to stand on yet */ }
+        /* the freshest rows as often as not */
+        if (c === "amend" && chance(0.6)) { const l = it.entry && it.entry.payload && it.entry.payload.direction === "BUY" ? ours.purchases : ours.sales, x = Array.isArray(l) && l[l.length - 1 - int(0, 6)]; if (x && x.rid) it.amends = x.rid; }
+        /* nothing in it is an object of the JavaScript's own book, which the other book has not got */
+        items.push(it = structuredClone(it));
+        const r = book(ours, structuredClone(it), d.ctx); js.push(r);
+        if (r.ok) { out.booked++; if (minted.has(it.amends)) out.onNew++; }
+        for (const rid of r.minted || []) minted.add(rid);
+      }
+      globalThis.SALT_ENGINE = "wasm";
+      let rust = [], lost = null;
+      try { W.holding([theirs, d.ctx.pricing, d.ctx.reward, null], () => { for (const it of items) rust.push(book(theirs, structuredClone(it), d.ctx)); }); } catch (e) { lost = String((e && e.message) || e); }
+      out.stretches++; out.entries += items.length;
+      let [a, b] = [tell({ js, ours }), tell({ js: rust, ours: theirs })]; if (a !== b) [a, b] = level(a, b);
+      if ((lost || a !== b) && ++out.differ <= show) out.told.push(`stretch ${n} of seed ${seed} (the ${d.name} book, ${items.length} entries): ${lost || firstDiff(a, b)}`);
+    }
+  } finally { [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT] = was; }
+  out.back = back() - n0;
+  return out;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const argv = process.argv.slice(2), flag = (n) => argv.includes("--" + n), opt = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 ? +argv[i + 1] : d; };
-  const one = opt("day", null), r = days({ seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, odd: flag("odd"), mix: flag("mix"), show: opt("show", 3), ...(one == null ? {} : { from: one, count: 1 }) });
+  const one = opt("day", null), held = opt("held", 0);
+  if (held) {
+    const say = console.log; console.log = (t) => { if (!/^engine /.test(String(t))) say(t); }; console.warn = () => {};
+    const r = stretches({ seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, len: held, odd: flag("odd"), guard: flag("guard"), show: opt("show", 3), ...(one == null ? {} : { from: one, count: 1 }) });
+    for (const t of r.told) say("DIFFERS: " + t + "\n");
+    say(`${r.stretches} stretches of ${held}, ${r.entries} entries (${r.booked} booked, ${r.onNew} of them on a row the stretch made), ${r.differ} stretches differ, ${r.back} calls left to the JavaScript`);
+    process.exit(r.differ ? 1 : 0);
+  }
+  const r = days({ seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, odd: flag("odd"), mix: flag("mix"), show: opt("show", 3), ...(one == null ? {} : { from: one, count: 1 }) });
   for (const t of r.told) console.log("DIFFERS: " + t + "\n");
   console.log(`${r.days} days, ${r.entries} entries (${r.booked} booked, ${r.refused} refused), ${r.differ} days differ`);
   if (r.missed.length) console.log("left to the JavaScript: " + r.missed.map(([k, v]) => `${k} ${v}`).join(", "));

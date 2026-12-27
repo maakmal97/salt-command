@@ -14,5 +14,6 @@
  {"name":"the opening never says the priority","file":"tools/suite-split.mjs","find":"(low ? \", below normal\" : \"\")","replace":"\"\""},
  {"name":"the tool never lowers itself","file":"tools/suite-split.mjs","find":"const low = belowNormal();   /* first, before anything is started: every shard inherits it */","replace":"const low = false;"},
  {"name":"a shard keeps the 4 GB heap","file":"tools/suite-split.mjs","find":"export const HEAP_MB = 2048;","replace":"export const HEAP_MB = 4096;"},
+ {"name":"a shard is not strict","file":"tools/suite-split.mjs","find":"env: { SALT_ENGINE_STRICT: \"1\", ...process.env,","replace":"env: { ...process.env,"},
  {"name":"a shard is not handed the heap","file":"tools/suite-split.mjs","find":"[\"--max-old-space-size=\" + HEAP_MB, file]","replace":"[\"--max-old-space-size=4096\", file]"}
 ]

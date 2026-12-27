@@ -55,7 +55,7 @@ import POSITION_ENGINE from "../engine/position.mjs";   /* CONTACT_KINDS, the on
 import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
-import { engineFrom, comparing, holding } from "../engine/wasm.mjs";
+import { engineFrom, comparing, holding, twice } from "../engine/wasm.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
 import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
@@ -729,8 +729,9 @@ export class Book {
      or the apply throws) is left OUT of the view and of `booked` and named in `stuck`, so its draft counts as on its way once and the readcheck says so; the read never fails. */
   /* ONE BOOK, NOT A COPY AN ENTRY. Until then each entry was applied to its own structuredClone of the whole book, a copy for every entry since the last compaction, so Salt Admin
      slowed as a day's entries grew (the other part was the reward's opening, rewardFold in engine/apply.mjs). A refusal writes nothing, since the plan is pure, so the entries go onto the one book.
-     An apply that throws half way does write, so the first throw drops this replay and works the view again with a copy an entry, as before: once, however many throw. */
-  viewOf(evs) { return this.replay(evs, false) || this.replay(evs, true); }
+     An apply that throws half way does write, so the first throw drops this replay and works the view again with a copy an entry, as before: once, however many throw.
+     What it comes to is the record, so where the compiled engine is asked at all the whole of it is worked out by both and the two books are compared (`twice`, engine/wasm.mjs). */
+  viewOf(evs) { const view = () => this.replay(evs, false) || this.replay(evs, true); return evs.length ? twice("a view", view, ` of ${evs.length} open`) : view(); }
   replay(evs, copies) {
     const { book: base, derived } = this.baseBook(), booked = [], stuck = [];
     let book = base;
@@ -801,11 +802,12 @@ export class Book {
       for (const it of missing) {
         const gone = namedCodes(it).find((c) => retired.has(c) && !(book.roster || []).includes(c));
         if (gone) return { ok: false, status: 409, refused: [{ id: it.id, why: gone + " is now " + retired.get(gone) + ": a rename moved it, so this row names a code the book no longer holds" }] };
-        const next = structuredClone(book);
-        let r;
-        try { r = bookEntry(next, it, lawCtx(view.derived, day), null); } catch (err) { return { ok: false, status: 500, fallback: true, error: "the entry could not be booked: " + String((err && err.message) || err).slice(0, 200) }; }
+        /* on a copy of the book and of the entry, for the plan fills in what the entry leaves unsaid (a pending row's day), and what goes on file is the entry as it was booked */
+        const on = () => { const next = structuredClone(book), own = structuredClone(it); return { next, own, r: bookEntry(next, own, lawCtx(view.derived, day), null) }; };
+        let next, own, r;
+        try { ({ next, own, r } = twice("a booking", on)); } catch (err) { return { ok: false, status: 500, fallback: true, error: "the entry could not be booked: " + String((err && err.message) || err).slice(0, 200) }; }
         if (!r.ok) return { ok: false, status: 409, refused: [{ id: it.id, why: r.why }] };
-        book = next; planned.push({ it, rids: r.minted, effects: r.effects });
+        book = next; planned.push({ it: own, rids: r.minted, effects: r.effects });
         if (r.effects) for (const rn of r.effects.renames) for (const [f, t] of rn.pairs || []) retired.set(f, t);
       }
       const at = this.clock();

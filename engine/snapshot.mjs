@@ -412,7 +412,7 @@ function marketWalk(C,p,day,from){
 }
 /* the day's move for a book, null off a band book or before the rule's since; marketK the number the walk reads */
 /* from dynamic.since the day's entry is the day's reading, not the walk. It keeps the walk's shape (day, k nought, on,
-   since) so every reader stands; `supply` is the old step off the day's cover, read by marketHeat alone; `dynamic` is dynamicOf's reading and `quote`
+   since) so every reader stands; `supply` is the old step off the day's cover, which marketHeat reads for itself; `dynamic` is dynamicOf's reading and `quote`
    the Median at 1 unit as quoted on the day's policy. */
 function marketOf(C,p){if(!marketRule(C,p)||!C.today)return null;const d=todayISO(C);return viaMemo(C,'market|'+p+'|'+d,()=>{
   if(!dynamicOn(C,p,d))return marketWalk(C,p,d);
@@ -507,7 +507,12 @@ function dynamicOf(C,p,t){
    a lot that lands. Tight while supply's step is up (7 days of cover or under), soft while it is down (past 14 days), neutral between. A day
    switched off, a day before the rule's since and a book with no market carry no supply step, and no demand measured is a step of nought:
    each reads neutral. A reading only: nothing prices from it. */
-function marketHeat(C,p){const m=marketOf(C,p),s=m&&typeof m.supply==="number"?m.supply:0;return s>1e-9?"tight":s<-1e-9?"soft":"neutral";}
+/* the day's supply step as one word. It strikes no cost: the Desk asks salt's while another book is in view, and a cost struck there is on that book's walk, and the
+   render's cache kept it for whoever asked salt's own after it. So a dynamic day reads its switch and its cover alone */
+function marketHeat(C,p){
+  const M=marketRule(C,p),d=M&&C.today?todayISO(C):null;
+  const s=!d?0:!dynamicOn(C,p,d)?+(marketOf(C,p)||{}).supply||0:switchOn(C,p,d)?supplyPts(coverOn(C,p,d),M):0;
+  return s>1e-9?"tight":s<-1e-9?"soft":"neutral";}
 /* THE REASON, in his words, the one place they are made (the Desk's Pricing and Salt Admin both show it): "Median +5: 4.2 days of cover" */
 function marketWhy(e){
   if(!e)return '';

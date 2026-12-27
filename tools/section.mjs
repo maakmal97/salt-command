@@ -25,7 +25,13 @@
  * live run rewrote a file would otherwise read as red), then runs its share one after another, each edit put back byte for
  * byte before the next. Lanes: the slice of four (or --jobs), the cores less two, three quarters of the free memory at
  * 1.8 GB a run and the mutations, the least of them. So a killed run leaves nothing in the checkout, and none waits on a
- * run live here. The verdicts print in the file's order. The .git file makes a lane a working tree of this checkout's git
+ * run live here. The verdicts print in the file's order.
+ *
+ * A NEEDLE IN THE ENGINE'S JAVASCRIPT (docs/engine-port/engine-rs.md, until R9). The compiled engine answers where nothing says otherwise and does
+ * not read that file, so a manifest with such a needle runs its lanes, their unmutated run first, on the JavaScript (SALT_ENGINE=js). With `page`
+ * beside it the needle is one the Desk's page must notice: the section runs against a copy of the master whose engine is the mutated module, beside one
+ * whose engine is the module as it stands. A needle in the crate (engine-rs/) is compiled into the Workers' binary, and with `page` beside it into the
+ * page's own instead. The .git file makes a lane a working tree of this checkout's git
  * folder: a section may read git (check-ignore, ls-files), never write it.
  * Exit 1 when the unmutated run is not green, or a mutation proved nothing: every check stayed green (nobody noticed it), or
  * the run crashed before any check failed, which is the runner's word and not a check's.
@@ -38,6 +44,8 @@ import { tmpdir, cpus, freemem } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { inputs, readSuite, unitsOf, runShard, shardFile, belowNormal, LANE_GB, GB, SLICE } from "./suite-split.mjs";
 import { locate } from "./booksync.mjs";
+import { modulePage } from "./engine.mjs";
+import { BUILDS } from "./wasm.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MASTER = join(REPO, "master", "salt_command.html");
@@ -100,17 +108,17 @@ export async function withEdit(file, text, fn) {
 }
 
 /* A NEEDLE IN THE CRATE. The mutated source is compiled in the lane, into the lane's own target
-   folder, and the binary the run loads (engine-rs/pkg/salt_engine.wasm) is the mutated one for that run only; the source and the
+   folder, and the binary the run loads (engine-rs/pkg: the Workers', or the Desk's page's) is the mutated one for that run only; the source and the
    binary are both put back byte for byte after, so a later mutation in the same lane reads the committed engine. A compile that
    fails is a refusal, never a red: a needle the compiler refuses proves nothing about a check. Needs cargo in the lane. */
-export async function withCrateEdit(root, file, text, fn) {
-  const bin = join(root, "engine-rs", "pkg", "salt_engine.wasm");
+export async function withCrateEdit(root, file, text, fn, which = "engine") {
+  const [name, folder, how] = BUILDS[which], bin = join(root, "engine-rs", "pkg", name);
   return withEdit(file, text, async () => {
     const t0 = Date.now();
-    const out = spawnSync("cargo", ["build", "--release", "--locked", "--target", "wasm32-unknown-unknown", "--target-dir", join(root, "engine-rs", "target")],
+    const out = spawnSync("cargo", ["build", ...how, "--locked", "--target", "wasm32-unknown-unknown", "--target-dir", join(root, "engine-rs", "target")],
       { cwd: join(root, "engine-rs"), encoding: "utf8" });
     if (out.status !== 0) throw new Error(`the mutated crate does not compile: ${String(out.stderr || out.error || "").trim().split("\n").slice(-3).join(" ")}`);
-    const built = readFileSync(join(root, "engine-rs", "target", "wasm32-unknown-unknown", "release", "salt_engine.wasm"));
+    const built = readFileSync(join(root, "engine-rs", "target", "wasm32-unknown-unknown", folder, "salt_engine.wasm"));
     const r = await withEdit(bin, built, fn);
     r.rebuildS = (Date.now() - t0) / 1000;
     return r;
@@ -257,8 +265,10 @@ if (isMain) {
       if (!m || typeof m.name !== "string" || !m.name || names.has(m.name)) stop(`refused: every mutation needs a name of its own: ${JSON.stringify(m && m.name)}`);
       names.add(m.name);
       const path = m.file ? resolve(REPO, m.file) : master;
-      m.onMaster = !m.file || rel(path) === "master/salt_command.html";
-      m.path = m.onMaster ? master : path;
+      m.crate = rel(path).startsWith("engine-rs/");
+      m.onMaster = !m.file || rel(path) === "master/salt_command.html" || (m.page === true && !m.crate);
+      m.path = m.onMaster && !m.page ? master : path;
+      if (m.page && !m.crate && !/^engine\/(?:pricing|position|snapshot)\.mjs$/.test(rel(path))) stop(`refused: ${m.name}: page is for a needle in the crate or in one of the three modules the page runs`);
       if (!m.onMaster && (rel(path).startsWith("..") || isAbsolute(rel(path)) || !existsSync(path))) stop(`refused: ${m.name}: ${m.file} is not a file in this checkout`);
       try { mutate(readFileSync(m.path, "utf8"), m); } catch (e) { stop("refused: " + e.message); }
     }
@@ -280,12 +290,11 @@ if (isMain) {
       .then(({ code, res }) => { flying.delete(name); return { code, res, lines, s: (Date.now() - t0) / 1000 }; });
   };
 
-  /* the unmutated run and the master copies side by side */
-  const [base, ...copies] = await Promise.all(pool([() => run(envFor(master)), ...onCopy.map((m, i) => () => {
-    const copy = join(tmp, `m${i}.html`);
-    writeFileSync(copy, mutate(readFileSync(m.path, "utf8"), m));
-    return run({ SALT_MASTER: copy });
-  })], widthFor(block, cpus().length, +opt.jobs || 0)));
+  /* the unmutated run and the master copies side by side; the page on the module as it stands too, where a needle is one the page must notice */
+  const paged = onCopy.some((m) => m.page), copied = (i, text) => { const copy = join(tmp, `m${i}.html`); writeFileSync(copy, text); return run({ SALT_MASTER: copy }); };
+  const [base, asModules, ...copies] = await Promise.all(pool([() => run(envFor(master)), () => (paged ? copied("odules", modulePage(readFileSync(master, "utf8"))) : null), ...onCopy.map((m, i) => () =>
+    copied(i, m.page ? modulePage(readFileSync(master, "utf8"), { [rel(m.path).slice(7, -4)]: mutate(readFileSync(m.path, "utf8"), m) }) : mutate(readFileSync(m.path, "utf8"), m)))],
+  widthFor(block, cpus().length, +opt.jobs || 0)));
 
   const tally = (r) => (r.res ? `${r.res.pass} passed, ${r.res.fail} failed` : `no totals, exit ${r.code}`) + `, ${r.s.toFixed(1)} s`;
   console.log(block.title);
@@ -293,6 +302,7 @@ if (isMain) {
   console.log((muts.length ? "unmutated: " : "") + tally(base));
   if (!muts.length) process.exit(verdict(base, []).exit);
   if (stateOf(base) !== "green") stop("the unmutated run is not green, so no mutation proves anything");
+  if (paged && stateOf(asModules) !== "green") stop(`the unmutated run is not green where the page runs the modules, so no needle with page proves anything: ${tally(asModules)}\n${asModules.lines.filter((l) => /FAIL/.test(l)).join("\n")}`);
 
   const report = (m, r) => {
     const st = stateOf(r), head = { red: "red      ", green: "UNNOTICED", crashed: "crashed  " }[st] + " " + m.name + ": ";
@@ -308,11 +318,12 @@ if (isMain) {
     const gitDir = git.status === 0 ? git.stdout.trim() : null, frozenBook = join(REPO, "test", "fixtures", "book-frozen.json");
     process.setMaxListeners(process.getMaxListeners() + lanes);   /* each lane's withEdit holds an exit listener while its run is out */
     console.log(`checkout mutations, ${lanes} at a time${low ? ", below normal" : ""}, each lane on its own copy of this checkout in ${tmp}, green there unmutated first`);
-    const envIn = (root) => ({ ...envFor(master), ...(process.env.SALT_BOOK === frozenBook ? { SALT_BOOK: join(root, rel(frozenBook)) } : {}) });
+    const js = inCheckout.some((m) => /^engine\/\w+\.mjs$/.test(rel(m.path))) && !process.env.SALT_ENGINE ? { SALT_ENGINE: "js" } : {};
+    const envIn = (root) => ({ ...js, ...envFor(master), ...(process.env.SALT_BOOK === frozenBook ? { SALT_BOOK: join(root, rel(frozenBook)) } : {}) });
     const done = pool(inCheckout.map((m) => (root) => {
       const file = join(root, rel(m.path));
       /* SALT_CRATE_LANE: in this lane the crate is neither its lock's nor the translator's, so the checks that say it is stand down (W4 and T1, each with its own needle) */
-      if (rel(m.path).startsWith("engine-rs/")) return withCrateEdit(root, file, mutate(readFileSync(file, "utf8"), m), () => run({ ...envIn(root), SALT_CRATE_LANE: "1" }, root));
+      if (m.crate) return withCrateEdit(root, file, mutate(readFileSync(file, "utf8"), m), () => run({ ...envIn(root), SALT_CRATE_LANE: "1" }, root), m.page ? "page" : "engine");
       return withEdit(file, mutate(readFileSync(file, "utf8"), m), () => run(envIn(root), root));
     }), lanes, async (n) => {
       const mutDirs = new Set(inCheckout.map((m) => rel(m.path).split("/")[0]));

@@ -4400,7 +4400,7 @@ await (async () => {
   /* pbWeekMonday: TODAY is a const, so the Monday is worked out on the first call and kept. No card reads a customer's
      own rate, so a Today render may read the Monday nowhere; the proposal's own rate still does, and is read here twice
      for each of five customers, so the count cannot be vacuous. */
-  w.eval("pbWeekMonday();window.__tl={n:0};TODAY.toLocaleString=function(){__tl.n++;return Date.prototype.toLocaleString.apply(this,arguments);};"
+  w.eval("pbWeekMonday();window.__tl={n:0};(function(){var f=Date.prototype.toLocaleString;Date.prototype.toLocaleString=function(){if(this===TODAY)__tl.n++;return f.apply(this,arguments);};})();"
     + "window.__pm={n:0,f:pbWeekMonday};pbWeekMonday=function(){__pm.n++;return __pm.f.apply(this,arguments);};switchTab('today');"
     + "roster.slice(0,5).forEach(function(c){pbOwnRate(c);pbOwnRate(c);});");
   ok(read("__pm.n") >= 10 && read("__tl.n") === 0,
@@ -5080,6 +5080,8 @@ await (async () => {
       /* nor the generated GEO block, whose area rings are encoded polylines, runs of letters that spell no name */
       const g0 = text.indexOf("/* ==== GEO: generated"), g1 = text.indexOf("/* ==== END GEO ==== */");
       if (g0 >= 0 && g1 > g0) text = text.slice(0, g0) + text.slice(g1);
+      /* nor the compiled engine, where the page carries it: its bytes are written in letters that spell no name (tools/engine-page.mjs) */
+      text = text.replace(/^const BINARY="[^"]*";$/m, "");
     }
     /* a fold-made order id (14 digits, a dash, six base-36 characters) is data, never an identifier;
        one can end in a digit and five letters starting with the two banned ones, and read as an identifier */
@@ -11344,9 +11346,13 @@ await (async () => {
   const { mkdtempSync } = await import("node:fs");
   const hroot = mkdtempSync(join(os.tmpdir(), "salt-heap-")), hsaw = [];
   mkdirSync(join(hroot, "test"));
-  await S.runShard({ prelude: 'console.log("heap " + process.execArgv.join(" "));', footer: "" }, "heap-" + process.pid, [{ k: 0, text: "" }], (l) => hsaw.push(l), {}, hroot);
+  /* the shard this runs in is strict itself, so its own word is taken away while the other is started */
+  const said = process.env.SALT_ENGINE_STRICT; delete process.env.SALT_ENGINE_STRICT;
+  await S.runShard({ prelude: 'console.log("heap " + process.execArgv.join(" ")); console.log("strict " + process.env.SALT_ENGINE_STRICT);', footer: "" }, "heap-" + process.pid, [{ k: 0, text: "" }], (l) => hsaw.push(l), {}, hroot);
+  if (said !== undefined) process.env.SALT_ENGINE_STRICT = said;
   rmSync(hroot, { recursive: true, force: true });
   ok(S.HEAP_MB === 2048 && hsaw.includes("heap --max-old-space-size=2048"), "a shard runs under a 2 GB heap, the one runShard hands it: " + JSON.stringify({ HEAP_MB: S.HEAP_MB, hsaw }));
+  ok(hsaw.includes("strict 1"), "and strict, so that two engines that differ throw in it, and so does another hand's writing into a book that is held: " + JSON.stringify(hsaw));
 
   /* a shard that runs out of heap says so. V8's own line is printed under the section that was running, and a shard
      that never reached its totals is named with its exit and its last section in full, where two crashes that day read only as a
@@ -43397,10 +43403,10 @@ await (async () => {
      book and by pxOver's cost and shrink, which boardHeadroom walks mid-render, rather than rebuilt from the
      whole sales book each time. The board does not read the Desk's pxCost (the engine builds the stack itself,
      under the same key), so "fresh" also keeps no pxCost| key in the memo the engine is handed
-     (test/memo-watch.mjs), as well as swapping pxCost. */
+     (test/memo-watch.mjs), as well as swapping pxCost. Heard inside the engine, so on the page with its JavaScript in it. */
   const { openMaster } = await import("../tools/payload.mjs");
   const { MEMO_WATCH } = await import("./memo-watch.mjs");
-  const { w } = await openMaster();
+  const { w } = await openMaster(undefined, { modules: true });
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
@@ -43457,10 +43463,11 @@ await (async () => {
      each is kept for the render, the signals keyed like pxCost by the cost boardHeadroom moves mid-render. The
      engine's memo is RENDER_MEMO itself, handed in as data, and no hook of the Desk's runs inside the engine,
      so a drift the engine works out is counted as a drift| key it makes in the memo (one computation each, the
-     memo being the one road to driftOfNow inside the engine), and "fresh" keeps no drift| key. */
+     memo being the one road to driftOfNow inside the engine), and "fresh" keeps no drift| key. Heard inside the engine, so on
+     the page with its JavaScript in it. */
   const { openMaster } = await import("../tools/payload.mjs");
   const { MEMO_WATCH } = await import("./memo-watch.mjs");
-  const { w } = await openMaster();
+  const { w } = await openMaster(undefined, { modules: true });
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
@@ -43497,9 +43504,9 @@ await (async () => {
   /* cardQuote built the five-tier row at the size on every quote, 55 a render and 178 on Who buys, at a handful of distinct
      sizes, and on a drift book each build walks the whole grid. The row is the book's at the size and nothing of the
      customer's (their held tier or band set, their drift and a partner's cost are applied after it), so RENDER_MEMO keeps it
-     by book, size and pxCost's own override. Outside a render it is built fresh. */
+     by book, size and pxCost's own override. Outside a render it is built fresh. Heard inside the engine, so on the page with its JavaScript in it. */
   const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster();
+  const { w } = await openMaster(undefined, { modules: true });
   try {
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
       window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
@@ -43710,9 +43717,12 @@ await (async () => {
   /* Fold 5 structural check. The key is only as good as its list, and the list was found by reading. This walks the master the
      same way: every top-level `let`, the `function X(` calls followed transitively from actions, allActionsNow, ordActs,
      boundaryScan and txStat, and each `let` the closure touches must be named in badgeKey's own text or allowed below. A new
-     mutable global read by actions() with no key term turns this red. Comments are stripped, so a name in prose counts for nothing. */
+     mutable global read by actions() with no key term turns this red. Comments are stripped, so a name in prose counts for nothing.
+     The compiled engine's loader, where the page carries it, is one closed function: what it holds is no global, and moves with BOOK_STATE and
+     RENDER_MEMO (engine/twins.mjs; "R7: the Desk's page" holds that). */
   const src = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const code = [...src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n")
+    .replace(/^const ENGINE_DESK=\(function\(\)\{$[\s\S]*?^\}\)\(\);$/m, "const ENGINE_DESK=null;")
     .replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}])\/\/[^\n]*/g, "$1");
   const body = Object.create(null), lets = new Set(), consts = new Set();
   let cur = null;
@@ -43756,7 +43766,7 @@ await (async () => {
     /* the kept list carries ID() text, so the vault and the re-keys (vaultNames, revealed, newIds) are terms of the key now */
     SESSION_MEMO: "the kept answers themselves: made against badgeKey and dropped the moment a term of it moves",
     BOOK_STATE: "S2's counter (16 Dec 2026): raised by every writer of the book, read by nothing a figure is drawn from; DATA_STAMP and the lists' lengths already key the same writes",
-    NOW_AT: "the engine's set clock (Rust R2 (c), 18 Dec 2026): null on the page, where nothing calls setNow (the R2 (c) section holds that), so now() is the wall clock as Date.now() was",
+    [lets.has("ENGINE_AT") ? "ENGINE_AT" : "NOW_AT"]: "the engine's set clock (Rust R2 (c), 18 Dec 2026), by its name on the compiled page or the JavaScript's: null on the page, where nothing calls setNow (the R2 (c) section holds that), so now() is the wall clock as Date.now() was",
     TASK_MEMO: "the memo a bare task opened, held only to tell a walk outside a render from one inside; RENDER_MEMO is its own term",
     newLocs: "titles only; the cached figures are numbers",
   };
@@ -52290,7 +52300,7 @@ await (async () => {
   await (await import("./names-one-way.mjs")).run({ ok });
 })();
 
-section("Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that reads js unset, compares both bodies' printed text at both, and a binary that is its lock");
+section("Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that unsaid is the live Worker's own, compares both bodies' printed text at both, and a binary that is its lock");
 await (async () => {
   await (await import("./engine-wasm.mjs")).run({ ok });
 })();
@@ -52309,6 +52319,12 @@ section("Rust R8: a booking and a replay hold their book: the compiled engine lo
 await (async () => {
   /* its mutations: ./engine-hold.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-hold.mjs")).run({ ok });
+})();
+
+section("Rust R7 and R8: the road to the compiled engine at its edges: a memory that moves, ends or cannot be had, a book that cannot cross, a word that outlasts its call, figures and keys of an odd kind");
+await (async () => {
+  /* its mutations: ./engine-road.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-road.mjs")).run({ ok });
 })();
 
 section("R7: the Desk's page on the compiled engine: drawn the same to the letter, no figure an old one, what it keeps bounded, one switch for the page and its policy, and a browser that will not run it told so");

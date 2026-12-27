@@ -11,10 +11,11 @@
  *       reads the walk in view, so a key naming another book would hold that book's price off the wrong walk for the rest of the read
  *   H6  nothing kept while one book is in view is read again while another is, by any key of the engine's or the Desk's own (renderMemo)
  *   H7  salt's pricing snapshot carries the engine's own Align readings (test/align-extract.mutations.json)
+ * H5 and H6 listen inside the engine, in a window it can be heard in (test/memo-watch.mjs, listening); the rest is read off the page as it stands.
  * Every check is red under its own mutation (test/extract-held.mutations.json). Counts, never a clock. Invented codes only. */
 import { openMaster } from "../tools/payload.mjs";
 import * as BOOK from "../tools/book.mjs";
-import { MEMO_WATCH } from "./memo-watch.mjs";
+import { MEMO_WATCH, listening } from "./memo-watch.mjs";
 
 const AT = Date.UTC(2026, 9, 14, 4, 0, 0);
 const pin = (win) => {
@@ -27,24 +28,23 @@ const MOST = { pricingSnapshot: (n) => n + 4, openSnapshot: () => 1, stockSnapsh
 const READS = Object.keys(MOST);
 
 export async function run({ ok }) {
-  const { w } = await openMaster(process.env.SALT_MASTER || undefined, { before: pin });
+  const { w } = await openMaster(process.env.SALT_MASTER || undefined, { before: pin }), heard = await listening(w, { before: pin });
   const J = JSON.stringify;
   const plain = (v) => { const o = JSON.parse(J(v)); if (o && typeof o === "object") delete o.at; return J(o); };
   /* from cold: every kept read dropped, so a snapshot's own work is what is counted */
-  const cold = () => w.eval("RENDER_MEMO=null;TASK_MEMO=null;SESSION_MEMO=null;restockFor._c=null;railCounts._c=null;");
+  const cold = (win = w) => win.eval("RENDER_MEMO=null;TASK_MEMO=null;SESSION_MEMO=null;restockFor._c=null;railCounts._c=null;");
   const bare = (f) => { w.eval("window.__held=taskMemo;taskMemo=function(f){return f();};"); try { return f(); } finally { w.eval("taskMemo=window.__held;"); } };
   try {
-    w.eval(MEMO_WATCH);
-    w.eval("TIER_RULE.salt.dynamic.since='2026-09-25';MARKET_BOOK.salt.switch=[];window.__eh={made:{},off:[],asked:0};"
+    for (const win of new Set([w, heard.w])) win.eval(MEMO_WATCH + ";TIER_RULE.salt.dynamic.since='2026-09-25';MARKET_BOOK.salt.switch=[];window.__eh={made:{},off:[],asked:0};"
       /* the newest sales alone, so the reads with no memo held stay short */
       + "sales.splice(0,Math.max(0,sales.length-90));recompute();");
     const on = w.eval("(function(){var C=snapCtx(),m=SNAPSHOT_ENGINE.marketOf(C,'salt');return JSON.stringify([!!(m&&m.dynamic),m&&m.dynamic&&m.dynamic.cover,m&&m.dynamic&&m.dynamic.usual]);})()");
     const [dyn, cover, usual] = JSON.parse(on);
-    const watch = () => w.eval(`window.__eh.made={};window.__eh.off=[];window.__eh.asked=0;window.__ehUndo=__memoWatch(function(k){
+    const watch = (win = w) => win.eval(`window.__eh.made={};window.__eh.off=[];window.__eh.asked=0;window.__ehUndo=__memoWatch(function(k){
       var kind=['pxCost','tierAt','suggest'].filter(function(x){return String(k).indexOf(x+'|')===0;})[0];
       if(kind){var a=String(k).split('|'),b=kind==='suggest'?a[2]:a[1];__eh.asked++;if(b!==PROD&&__eh.off.length<5)__eh.off.push(kind+' names '+b+' while '+PROD+' is in view');}},
       function(k){if(String(k).indexOf('cover|')===0)__eh.made[k]=(__eh.made[k]||0)+1;});`);
-    const unwatch = () => { w.eval("window.__ehUndo();"); return JSON.parse(w.eval("JSON.stringify([Object.keys(__eh.made).length,Math.max.apply(null,[0].concat(Object.keys(__eh.made).map(function(k){return __eh.made[k];}))),__eh.off,__eh.asked])")); };
+    const unwatch = (win = w) => { win.eval("window.__ehUndo();"); return JSON.parse(win.eval("JSON.stringify([Object.keys(__eh.made).length,Math.max.apply(null,[0].concat(Object.keys(__eh.made).map(function(k){return __eh.made[k];}))),__eh.off,__eh.asked])")); };
     const books = w.eval("PROD_ORDER.length"), held = {}, free = {}, count = {}, left = [];
     for (const n of READS) {
       cold(); watch();
@@ -73,19 +73,21 @@ export async function run({ ok }) {
     w.eval("purchases.splice(purchases.indexOf(__ehLot),1);recompute();");
     const h2 = heat();
     ok(h1 !== h0 && h1 === hf && h2 === h0, "H4: a lot landed between two reads moves the second, to what a read with no memo held gives, and back once it goes: " + J([h1 !== h0, h1 === hf, h2 === h0]));
-    const off = READS.flatMap((n) => count[n][2].map((x) => n + ": " + x)), asked = READS.reduce((t, n) => t + count[n][3], 0);
+    const keys = heard.w === w ? count : {};
+    if (heard.w !== w) for (const n of READS) { cold(heard.w); watch(heard.w); try { BOOK[n](heard.w); } finally { keys[n] = unwatch(heard.w); } }
+    const off = READS.flatMap((n) => keys[n][2].map((x) => n + ": " + x)), asked = READS.reduce((t, n) => t + keys[n][3], 0);
     ok(!off.length && asked > 50, "H5: every pxCost|, tierAt| and suggest| key a snapshot asks names the book in view at the call: " + J({ asked, off }));
     /* H6: every key of the one memo, the engine's and the Desk's own, with the book in view when it was made against the book in view when it is read again */
-    w.eval(`(function(){var made=new WeakMap(),seen=new WeakMap(),C=snapCtx(),d=Object.getOwnPropertyDescriptor(C,'memo');window.__ehX={hits:0,cross:[]};
+    heard.w.eval(`(function(){var made=new WeakMap(),seen=new WeakMap(),C=snapCtx(),d=Object.getOwnPropertyDescriptor(C,'memo');window.__ehX={hits:0,cross:[]};
       var note=function(R,k,hit){var m=made.get(R);if(!m)made.set(R,m={});if(!hit){m[k]=PROD;return;}__ehX.hits++;if(k in m&&m[k]!==PROD&&__ehX.cross.length<5)__ehX.cross.push(k+' made on '+m[k]+', read on '+PROD);};
       renderMemo=function(k,f){var R=RENDER_MEMO;if(!R)return f();if(k in R){note(R,k,true);return R[k];}note(R,k,false);return R[k]=f();};
       Object.defineProperty(C,'memo',{configurable:true,enumerable:true,get:function(){var R=d.get.call(C);if(!R)return R;var p=seen.get(R);
         if(!p){p=new Proxy(R,{has:function(t,k){var h=k in t;if(h)note(t,k,true);return h;},set:function(t,k,v){note(t,k,false);t[k]=v;return true;}});seen.set(R,p);}return p;}});})();`);
-    const x = READS.map((n) => { cold(); w.eval("__ehX.hits=0;__ehX.cross=[];"); BOOK[n](w); return [n, ...JSON.parse(w.eval("JSON.stringify([__ehX.hits,__ehX.cross])"))]; });
+    const x = READS.map((n) => { cold(heard.w); heard.w.eval("__ehX.hits=0;__ehX.cross=[];"); BOOK[n](heard.w); return [n, ...JSON.parse(heard.w.eval("JSON.stringify([__ehX.hits,__ehX.cross])"))]; });
     ok(x.every((r) => r[1] > 0 && !r[2].length), "H6: nothing kept with one book in view is read again with another in view: " + J(x));
     /* H7: Salt Admin's Align reads its suggestions off the extract alone, so a snapshot without them empties the list and says nothing */
     cold(); w.eval("PROD='salt';recompute();");
     const mine = J(BOOK.pricingSnapshot(w).byProduct.salt.align || null), engine = w.eval("JSON.stringify(SNAPSHOT_ENGINE.alignMap(snapCtx(),'salt')||null)");
     ok(mine === engine && Object.keys(JSON.parse(engine) || {}).length > 0, "H7: salt's snapshot carries the engine's own Align readings, some customers among them: " + mine.slice(0, 160));
-  } finally { w.close(); }
+  } finally { heard.shut(); w.close(); }
 }
