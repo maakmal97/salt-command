@@ -307,7 +307,8 @@ with it on his answer "delete the count too", so no write-off is recorded. `--re
 The hue, the mark, the shape, the letter and the word lists left by their own roads (salt-ds 1.31.0, `stmt/page.js`, `src/orders.js`,
 `engine/position.mjs`, `stmt/owner.js`), and the pricing rules (`TIER_RULE`, `sizesBy`, `LADDER_BY`). **With the Book as the source the
 book edit is an import**: the day's export (dispatch `cloud-commit.yml` with `export`, which compacts so nothing is open), the command on
-that export, `node tools/ledger.mjs`, then `node tools/book-load.mjs --import` with `SALT_BOOK_KEY` and `SALT_ACCESS_JWT`; then the code version.
+that export, `node tools/ledger.mjs`, then `node tools/book-load.mjs --import` with `SALT_BOOK_KEY` and `SALT_ACCESS_JWT`; then the code version. Since 27 Dec 2026 the chain does
+all of it for a book with no sale and no lot: a dispatch with `close_book: <id>` (`tools/book-close.mjs`).
 The suite's frozen book and `pricing-before-s1c.json` take the same removal, or every pricing section reads the old book.
 
 ## 11. Variants: rice's Black 200 and Jelly 100 (18 Dec 2026)

@@ -424,5 +424,23 @@
   "file": ".github/workflows/cloud-commit.yml",
   "find": "if [ -n \"${FIX_BOOK:-}\" ] && [ -n \"${OPEN_BOOK:-}\" ]; then",
   "replace": "if false; then"
+ },
+ {
+  "name": "close_book starts no export",
+  "file": ".github/workflows/cloud-commit.yml",
+  "find": " || [ -n \"${CLOSE_BOOK:-}\" ] || [ -n \"${OPEN_BOOK:-}\" ] ||",
+  "replace": " || [ -n \"${OPEN_BOOK:-}\" ] ||"
+ },
+ {
+  "name": "close_book runs with git as the source",
+  "file": ".github/workflows/cloud-commit.yml",
+  "find": "if [ -n \"${CLOSE_BOOK:-}\" ] && [ \"${{ steps.source.outputs.mode }}\" != \"book\" ]; then",
+  "replace": "if false; then"
+ },
+ {
+  "name": "close_book runs beside another import",
+  "file": ".github/workflows/cloud-commit.yml",
+  "find": "if [ -n \"${CLOSE_BOOK:-}\" ] && [ -n \"${OPEN_BOOK:-}${FIX_BOOK:-}\" ]; then",
+  "replace": "if false; then"
  }
 ]
