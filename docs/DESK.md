@@ -1195,6 +1195,13 @@ check; customer routes outside `/all` remain on their existing sign-in paths.
   Access application first, rename through the API (`PATCH /accounts/{a}/workers/workers/{id}`), then merge the change at once, since a
   deploy under the other name makes a second Worker with the same crons. The old address answers nothing, and its Access destination stays,
   so a Worker made by mistake under that name is still behind the sign-in.
+- **A dead address on the shared Access application stops the sign-in** (seen on his phone, 27 Dec 2026). With "eager redirect cookie" on, which
+  is Cloudflare's default, a sign-in at any one address is passed through every address the application lists, and the first with no Worker
+  behind it ends there on Cloudflare's "There is nothing here yet". Every address then looks right from outside: each answers 302 to its own
+  sign-in and the Access log says allowed. So `eager_redirect_cookie_setting` is `false` on that application since that day, his yes, and stays
+  so while a dead address is listed; each address signs in when it is opened. A change to it is a PUT of the whole application: read it first,
+  send every writable field back but `policies`, then read it again and compare, the two policies included. After any rename, he opens the Desk signed out
+  before it is called done, since no session can sign in as him.
 - **`wrangler.jsonc`**: `ACCESS_CI_CLIENT_ID` is the client id of the service token `salt-desk-ci` (set 4 Oct 2026,
   on his go), public by design. `preview_urls` is `false`, because a version's own
   preview address would sit outside the app. Nothing used one (checked 3 Oct 2026: no reference in
