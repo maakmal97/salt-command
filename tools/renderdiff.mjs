@@ -10,7 +10,7 @@
  *   node tools/renderdiff.mjs --shoot <label> [--parts a,b]   render public/desk.html into test/_render/<label>/
  *   node tools/renderdiff.mjs --compare <a> <b>         differing pixels per shot, exit 1 if any differ
  *
- * Playwright is taken from Code/salt-ds/.ds-sync/node_modules (set SALT_PW to another root) and
+ * Playwright is taken as tools/pw-rig.mjs finds it (SALT_PW, or this machine's own install) and
  * the compare step uses python with PIL, so this runs BY HAND on this machine, never in CI, like
  * geofetch. It serves public/ itself on a spare port, so no wrangler is needed.
  *

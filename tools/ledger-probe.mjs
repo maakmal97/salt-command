@@ -5,7 +5,7 @@
  * The entry is two rows; the product sits on the first with the figures, the step opens
  * the second and the act cell ends it, and the heading's Qty and Price/unit must not overlap.
  * jsdom lays out no grid, so the suite reads the declared areas and this reads the pixels.
- * Same rig as renderdiff: Playwright from Code/salt-ds/.ds-sync, public/ served on a spare port.
+ * Same rig as renderdiff: Playwright as tools/pw-rig.mjs finds it, public/ served on a spare port.
  * Exits non-zero on any failed claim. Never run by CI.
  */
 import { resolve, dirname } from "node:path";

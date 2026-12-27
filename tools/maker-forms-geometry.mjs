@@ -3,7 +3,7 @@
  * body does not either, and every control in it is a 44px target both ways (its own box, or its label's, or a hit test 22px each way from its centre landing on it). Each is proved red under a rule that breaks it.
  *
  * Run: node tools/maker-forms-geometry.mjs   (no build needed: the page is served from stmt/page.js)
- * Playwright is loaded from SALT_PW or the local Salt DS tool environment; from a worktree, set SALT_PW to the `.ds-sync/node_modules` folder of the salt-ds checkout (Claude/Code/salt-ds under the home folder).
+ * Playwright is loaded as tools/pw-rig.mjs finds it: SALT_PW, or this machine's own install.
  * Slow: it opens fifteen forms at four widths and measures eight homes' rows.
  * Not measured here: Log a purchase for a vendor just sent (vend.log-new), a row drawn only after New vendor's Add ID is sent, which needs the vault unlocked; it is an Ambient action row (amb-action), as the rows measured here are. */
 import { createServer } from "node:http";
