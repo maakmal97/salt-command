@@ -19,7 +19,7 @@ salt_vault.json
 
 # THE STATEMENT PASSWORDS. One per customer, plaintext, in this one file and nowhere else, so
 # he can read one back to a customer who has lost it, and so a retry of the same issue reuses
-# them rather than invalidating every password already sent. They are credentials: this repo is both private and public, so a
+# them rather than invalidating every password already sent. They are credentials: a
 # credential committed is a credential in the history for ever, and these now stay live rather than being
 # re-issued monthly, so one that leaked would stay good until changed. The Worker never sees them either; it holds only
 # a PBKDF2 verifier. The encrypted statements beside them (statements/*/_kv/) ARE committed on

@@ -1,6 +1,6 @@
 /* test/counter-page-css.mjs: THE PAGE'S OWN CSS WEARS THE SYSTEM'S RECIPES AND RESTATES NONE, ON BOTH THEMES.
  *
- * PAGE_CSS (stmt/page.js) is what the customer's page and Salt Admin add to the recipes SITE_RECIPES carries. Rule 6 is that a recipe is used and never restated: the
+ * PAGE_CSS (stmt/page.js) is what the customer's page and Salt Admin add to Ambient's parts. Rule 6 is that a recipe is used and never restated: the
  * markup carries the system's class beside the page's own, and what the page's CSS keeps is placement. This module reads the CSS the page is served and the owner page's
  * markup, so a deleted restatement cannot come back, a control cannot go under 44px, a text colour cannot fall under 4.5:1 on either theme's ground, and type cannot go
  * under the system's 11px. Every assertion observes the generated stylesheet or a window, and each was proved red by its own mutation (test/counter-page-css.mutations.json,

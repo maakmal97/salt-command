@@ -971,8 +971,8 @@ line and brings the figure and its Pay back. A page that has not yet read once h
 with Try again). Sign-out and a new sign-in forget the time. The test accounts need no case: it is not data, so `FEATURES` asks for none (airplane mode shows
 it). `test/counter-offline-line.mjs`, its mutations in `test/counter-offline-line.mutations.json`.
 
-**The maintenance page is the Counter's frame** (`stmt/maintenance.js`, which imports `stmt/words.js` and nothing else; `src/maintenance.js` is the Desk's
-own and is untouched). The app's ring inline over a heading (`maint.h`) and one sentence, Tide (the page runs no script), under the same closed
+**The maintenance page is the Counter's frame** (`stmt/maintenance.js`, which imports `stmt/words.js` and nothing else; `src/maintenance.js` is the Desk's,
+a plain page with the same words). The app's ring inline over a heading (`maint.h`) and one sentence, Tide (the page runs no script), under the same closed
 policy, `default-src 'none'; style-src 'unsafe-inline'`, so no face, image or script loads. The sentence is read from `MAINTENANCE_UNTIL` in Kuala Lumpur
 (`backWords`): `maint.at`, "Back at 14:30", or `maint.on`, "Back on 13 Oct 2026 at 00:01" once that is not today there; a moment past the minute is
 rounded up, so the page never promises a time before the guard lifts. `MAINTENANCE_TEXT`, when set, still replaces the sentence, trimmed and escaped. The old
@@ -2441,7 +2441,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   same one card an order. The drafter, the fold, the preapproval (D6) and what one approval does are unchanged.
 - **The rows to approve wear the approve card, the queue folds away, and no native confirm is left** (Phase 2c, 12 Oct 2026, his decision 4 of 11 Oct;
   `test/admin-approve-queue.mjs`, its mutations in `test/admin-approve-queue.mutations.json`). **A Desk row to approve is the system's Approve recipe**
-  (`salt-approve`, carried whole by `SITE_RECIPES` and restated nowhere: the page's own rules naming it only take its empty answer line away and leave it out of
+  (`salt-approve`, which Ambient's parts have since replaced, restated nowhere: the page's own rules naming it only take its empty answer line away and leave it out of
   the glass card's padding, which the suite reads). The head is the row's code and the entry as typed; the figures that decide it follow, **read off the draft
   and computed nowhere** (the row's total, its cost and margin); then the flags the row was drafted with as chips (they freeze at drafting), the drafter's
   reasoning and the row itself, folded. Approve is the one filled pill, first, and Reject the danger ghost, in the recipe's actions; a trip's rows stand in
@@ -2462,8 +2462,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   conflict. Every request, body and request id is as it was. `ended()` now takes a Sheet left open down with the page, as `lapsed()` and `lock()` do. A test that
   once stubbed `window.confirm` has each Sheet answered as it comes up (`answerSheets` in `test/maker-act.mjs`).
 - **The page wears the recipes and restates none, and every colour is a token** (Phase 5, 12 Oct 2026; `test/counter-page-css.mjs`, its mutations in
-  `test/counter-page-css.mutations.json`). `RECIPE_HEADS` now carries **Metric row, Table and Product tag** beside the rest, and the sync tool still refuses two
-  recipes with one header. **What `PAGE_CSS` keeps is placement**: a form's label is the system's Field label (`salt-field__label`, or `salt-options__legend--label` on a
+  `test/counter-page-css.mutations.json`). The recipes named here were salt-ds's, and Ambient's parts have since replaced them. **What `PAGE_CSS` keeps is placement**: a form's label is the system's Field label (`salt-field__label`, or `salt-options__legend--label` on a
   legend) beside `lbl`; the weekly hours are the Table (`salt-table`, the day's cell its `salt-table__label`); a pane, a guest link and the report card are the Glass
   card at its medium radius; the report card's figures, an approve card's cost and margin and an order's goods, delivery and paid are the Metric row, a label
   over its figure, with a space between the two so the words read as they did; a guest link's moves are ghosts, Withdraw and Decline the danger ghost, whose

@@ -99,10 +99,10 @@ jobs:
       - name: The design in the master is design/ambient/ and design/desk/
         run: node tools/designsync.mjs --check
 
-      # THE STATEMENT STYLESHEET THE SITE SERVES IS THE ONE THE GENERATOR WRITES. The landing
-      # page is served by the statements Worker, which has no filesystem, so it cannot read
-      # design/salt-ds.css the way tools/stmt-style.mjs does; stmt/statement-css.js is that
-      # stylesheet baked flat. Same rule as the four checks above: the copy is proved, never
+      # THE STYLESHEET THE SITE SERVES IS THE ONE THE GENERATOR WRITES. The site's pages are
+      # served by the statements Worker, which has no filesystem, so it cannot read
+      # design/ambient/ and design/site.css the way tools/stmt-style.mjs does; stmt/statement-css.js
+      # is those files baked flat. Same rule as the four checks above: the copy is proved, never
       # trusted, so a retune of the design system cannot leave a customer's page behind.
       - name: The statement stylesheet the Worker serves is the one the generator writes
         run: node tools/stmt-style.mjs --check

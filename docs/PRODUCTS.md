@@ -94,9 +94,8 @@ rather than typed, so declaring a product is the whole of the work; changing it 
 ## 4. Product-specific: the Counter
 
 `PSYM` maps a product id to an SVG path, and `PSHAPE` maps it to a shape word used for the
-reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/marks.js`. `PLET` gives a book the letter drawn inside its mark wherever it is
-drawn (F8), no mark under 20 px, every letter at `PLET_AT`, one size on one line; `PLET_ROOM` redraws a mark
-only where a line of it would cross its letter. In a card the mark is a button with its size under it
+reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/marks.js`. No mark carries a letter (F8), and none is drawn
+under 20 px. In a card the mark is a button with its size under it
 (`mtileSvg`, the page's `mtile`). Every mark in `PSYM` stands 2.6 to 21.4 about the centre (his redraw
 of 28 Sep 2026), and the suite measures each one; a book with no letter draws its plain mark there. **A product with no mark gets the Ring**, deliberately,
 because a blank reads as a fault rather than as an omission. Everything else under `stmt/` is
@@ -108,7 +107,8 @@ desk's `tieredBooks()`), so a new book reaches them at once, and its reward only
 hard-coded list of two anywhere in `stmt/page.js`, `stmt/orders.js`, `stmt/refs.js` or
 `stmt/send.js`.
 
-No hue is declared for a book: its colour is Ambient's kind by its place among the families (section 7, step 8).
+No live surface declares a hue for a book: its colour is Ambient's kind by its place among the families (section 7, step 8). Only a
+statement made as a page of its own reads `--salt-product-<id>`, off `design/salt-ds.css`, frozen with the six families' tokens.
 
 ## 5. Product-agnostic: what a new product never touches
 
@@ -184,10 +184,8 @@ but a purchase defaults to null.
    in `stmt/marks.js`), and there are six, all taken since flour (17 Dec 2026): a seventh family is drawn plain on every surface
    until ambient-ds measures another kind. `PRODUCTS.<id>.accent` is written by the tool and read by no page.
 9. A `PSYM` path standing 2.6 to 21.4 about the centre like the others (the suite measures it) and a
-   `PSHAPE` word, or accept the Ring. A `PLET`
-   letter only if he gives one, with a `PLET_ROOM` drawing if a line of the mark crosses it: never the book's
-   initial in English. The F8 section holds each book's words and
-   goes red until the new book's are added there, lettered or not. The Ring carries no letter.
+   `PSHAPE` word, or accept the Ring. No mark carries a letter. The F8 section holds each book's words and
+   goes red until the new book's are added there.
 10. Its name in `PRODUCT_WORDS` (`src/orders.js`).
     The suite fails until both carry the book's name, and holds the desk to every word on the
     list.

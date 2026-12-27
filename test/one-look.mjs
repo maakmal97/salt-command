@@ -6,9 +6,6 @@
  * jsdom lays nothing out, so the rules are proved as each surface's served stylesheets and markup, and two behaviours (the bar of places, the cap)
  * by driving the page. The measured pages (the bar and the rail at one place on all three at 1180, 1440 and 1920, 16px down on a phone; panes 14px
  * apart; one drop shadow on a page's own panes, none inside one) are the Chromium probe's, in the version's notes.
- *   O1  the recipe: a glass card casts no drop shadow, a card inside a card none
- *   O2  the recipe's side frame: the bar laid over the column's one cell, the column one bar and a gap down, room for a shadow at each side, drawn
- *       from the bar's middle, running to the frame's foot with the rail --salt-frame-foot above it
  *   O3  the Desk: panes one under another 14px apart (not inside a grid that spaces them); a tile, and a pane inside a pane, no drop shadow; the
  *       Counter's 16px padding; a phone's 16px gutter and bar
  *   O4  the Desk: Ambient's working shell, as Salt Admin and the Counter (the Desk, K2: the salt-ds frame,

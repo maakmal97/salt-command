@@ -1,12 +1,11 @@
 /* test/counter-c-labels.mjs: BOLDER LABELS (600).
  *
  * salt-ds sets the eyebrow, the field label and the legend set as a label at 600, fields at 0.18em; the Desk's own section
- * label, its answer-box labels and its ledger column labels follow; the Counter carries the recipes through tools/stmt-style.mjs.
+ * label, its answer-box labels and its ledger column labels follow.
  * Each check reads the stylesheet as it ships; each was proved red by its own mutation (test/counter-c-labels.mutations.json).
  *   1  the vendored eyebrow at 600, its 0.24em kept
  *   2  the vendored field label at 600 and 0.18em
  *   3  the vendored legend set as a label at 600
- *   4  the Counter's carried eyebrow and field label at 600
  *   5  the Desk's own h2 at 600
  *   6  the Desk's answer-box label at 600 and 0.18em
  *   7  the Desk's ledger column label at 600 and 0.18em

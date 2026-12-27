@@ -42227,9 +42227,7 @@ await (async () => {
 
 section("The Counter draws its field, pill, quiet button, tabs and state chip from the system's recipes");
 await (async () => {
-  /* HIS INSTRUCTION, the Counter's half. The site already took the identity's tokens
-     through tools/stmt-style.mjs; it restated every recipe by hand. Now the five it uses are sliced
-     out of the vendored stylesheet into SITE_RECIPES, the page carries them, and its own layer keeps
+  /* HIS INSTRUCTION, the Counter's half: the page carries the system's parts, Ambient's now, and its own layer keeps
      geometry only. Each assertion was proved red by mutation, one at a time. */
   const pgY = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
   /* both pages carry Ambient (SITE_STYLE: its tokens and parts and the site's layer) before the page's own layer, and no recipe */
@@ -50527,7 +50525,7 @@ await (async () => {
       && /^text\/html/.test(page.headers.get("content-type")), name + ": a page request before the window ends answers 503 with Retry-After and no-store");
     /* the Counter's sentence is the hero's sub line, a p with amb-hero__sub */
     /* both say when they are back, read from the time in Kuala Lumpur (test/counter-maintenance.mjs) */
-    ok((name === "desk" ? /<p>Under maintenance\. Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)\.<\/p>/.test(body) : /<p class="amb-hero__sub">Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)<\/p>/.test(body)) && body.includes("<title>Maintenance</title>") && body.includes('lang="en-GB"')
+    ok((name === "desk" ? /<p>Under maintenance\. Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)\.<\/p>/.test(body) : /<p class="amb-hero__sub">Back (at \d\d:\d\d|on \d\d [A-Z][a-z]{2} \d{4} at \d\d:\d\d)<\/p>/.test(body)) && (name !== "desk" || body.includes("Under maintenance. " + (await import("../src/maintenance.js")).backWords(Date.parse(future), Date.now()) + ".</p>")) && body.includes("<title>Maintenance</title>") && body.includes('lang="en-GB"')
       && !/<script|https?:\/\//.test(body), name + ": the page carries its words, a title and language, no script and no external load");
     ok(page.headers.get("content-security-policy") === "default-src 'none'; style-src 'unsafe-inline'", name + ": the page's CSP is the closed one");
     const js = await get("/queue", { accept: "application/json" });

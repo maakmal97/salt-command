@@ -8,7 +8,7 @@
  *    already signed in is left in, reads as usual, and can change nothing (the Worker refuses each customer write, and the page, told by
  *    `maint: true` on its account read, makes every control inert and says nothing). Guest links, the service worker, the manifest and the
  *    icons are untouched. A switch that cannot be read holds for a minute: read as on. The MAINTENANCE_UNTIL block ignores the switch.
- * One copy in src/ (the desk's, its own words) and one in stmt/, which imports stmt/words.js and the generated Ambient strings
+ * One copy in src/ (the desk's, the same words on a plain page) and one in stmt/, which imports stmt/words.js and the generated Ambient strings
  * (stmt/statement-css.js) and nothing else.
  * One heading and one sentence, its words from the table and its time read from
  * MAINTENANCE_UNTIL in Kuala Lumpur, so it never says a day that has passed.

@@ -90,8 +90,8 @@ Ambient's parts; then a file a place, after them), in which `tools/designsync.mj
 The Desk's shell is Ambient's working shell. Night, Tide, the `salt-look` store, their choice sheet,
 the four times of day, `salt-time.js` and the clock's picker are retired and stay so (`test/tide-off.mjs`,
 `test/desk-frame.mjs`; the suite fails if any returns). The one place the Desk names colours itself is the printed
-price board's own style in the master. salt-ds stays in `design/` (`salt-ds.css`, `fonts.css`, `fonts/`) only for a
-statement made as a page of its own and the send sheet, through `tools/stmt-style.mjs`; the sealed pages carry their own style. Ambient is carried in `design/ambient/` by
+price board's own style in the master. salt-ds stays in `design/salt-ds.css` only for a
+statement made as a page of its own and the send sheet, through `tools/stmt-style.mjs`; the sealed pages carry their own style, and `fonts.css` and `fonts/` wait for the rest of Cut A. Ambient is carried in `design/ambient/` by
 `tools/ambientsync.mjs` (`--pull` from a clean, pushed ambient-ds main; `--check` against `tools/ambient.lock.json`, in
 the gate and CI: pull, then `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync` and `node
 tools/designsync.mjs --sync`); a part Ambient lacks is added there, never drawn here. **A design change he gives goes
