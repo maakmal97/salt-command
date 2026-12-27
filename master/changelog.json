@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1731",
+  "app": "v3.4.3",
+  "d": "27 Dec 2026",
+  "t": "SIGN-IN LINKS KEPT OUT OF THE LOGS",
+  "n": [
+   "<b>A one-time sign-in link now carries its secret part after a #, which a browser never sends, so no log holds it.</b>",
+   "A link already sent still opens, once and within its three days.",
+   "A link that arrives cut short now says part of it is missing, where it was a page not found."
+  ]
+ },
+ {
   "v": "v1730",
   "app": "v3.4.2",
   "d": "27 Dec 2026",
