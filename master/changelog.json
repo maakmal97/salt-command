@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1733",
+  "app": "v3.5.1",
+  "d": "27 Dec 2026",
+  "t": "THE DESK READS EVERYTHING LIVE",
+  "n": [
+   "<b>The Desk no longer shows old restock dates, calendar marks, hidden tips or quotes.</b> A Desk saved on a phone kept the first answer it ever got for each and showed it from then on. It now asks for them every time.",
+   "Old answers already saved on a phone are cleared when it takes this update, with nothing to do.",
+   "The Desk still opens with no signal."
+  ]
+ },
+ {
   "v": "v1732",
   "app": "v3.5.0",
   "d": "27 Dec 2026",

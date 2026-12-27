@@ -222,8 +222,8 @@
  {
   "name": "T7.1 the service worker keeps the theme's answer",
   "file": "public/sw.js",
-  "find": "|bulletin|look|slips|",
-  "replace": "|bulletin|slips|"
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|look)$/;"
  },
  {
   "name": "T2.2 the engine reads a clock of its own",

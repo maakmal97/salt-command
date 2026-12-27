@@ -92,14 +92,14 @@
  {
   "name": "the service worker caches /book",
   "file": "public/sw.js",
-  "find": "|slips|pins|threads|book)(\\/|$)/;",
-  "replace": "|slips|pins|threads)(\\/|$)/;"
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|book\\/page)$/;"
  },
  {
-  "name": "the service worker's list takes any longer word",
+  "name": "the service worker keeps any word that begins so",
   "file": "public/sw.js",
-  "find": "|threads|book)(\\/|$)/;",
-  "replace": "|threads|book)/;"
+  "find": "assets\\/[\\w.-]+)$/;",
+  "replace": "assets\\/[\\w.-]+|book.*)$/;"
  },
  {
   "name": "the poll never asks for the Book",

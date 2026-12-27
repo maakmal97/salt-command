@@ -1,7 +1,6 @@
 /* Salt Command service worker.
-   Caches the app shell so the desk opens with no signal. It never caches the queue
-   API: /queue and /vault must always hit the Worker, or a stale ping
-   would strand the desk in read-only mode and a cached POST is meaningless. */
+   Caches the app shell so the desk opens with no signal, and keeps its own files (KEPT, below) and nothing else:
+   every answer the Worker gives is read live. */
 
 /* bumped 08 Sep 2026: /orders and /stmt-users leave the cache. Bumped 28 Sep 2026: the manifest names the desk Salt Desk,
    and the manifest and icons are served cache first below and sit outside the build id, so a phone reads a new one only
@@ -13,7 +12,8 @@
 /* Bumped 17 Dec 2026 (K12, the move to Ambient): the faces leave the shell and the manifest takes Slate's light base. */
 /* Bumped 19 Dec 2026: the Names panel reads /desk by a fetch, which the worker this one replaces kept for ever in this cache on
    its first answer; the new name drops any such copy as it starts. */
-const CACHE = "salt-shell-v14";
+/* Bumped 27 Dec 2026: the cache this one replaces may hold a first answer to /expected, /hush, /calendar or /quotes, and the new name drops it. */
+const CACHE = "salt-shell-v15";
 
 /* "./index.html" is deliberately absent: the host serves "./" and a navigation
    cannot be answered from a redirected response. The manifest starts at "./" too. */
@@ -27,24 +27,12 @@ const SHELL = [
   /* the brand faces left the shell on 17 Dec 2026 (K12): the Desk draws in the device's own face, as Ambient does */
 ];
 
-/* The desk's own HTTP contract. These are answered by the Worker, never the cache.
-   /rev and its manifest are here for the same reason and it is the sharpest case: a
-   cached freshness check would report the build it was cached with for ever, so the
-   poll would prove the phone current at the exact moment it went stale. */
-/* /drafts joins at v302 and it is the sharpest case yet. A cached draft list would show a
-   row that has already been approved, and tapping it again would be refused as a 409 with
-   no way for the phone to know why; worse, an approved row would keep asking to be approved
-   while the one actually waiting stayed invisible. It was left out of this list at first and
-   the self-test caught it: a deleted draft was still on screen after a reload. */
-/* /orders, /stmt-users and /draft-now join 08 Sep 2026: the desk fetches the first two by GET,
-   and the page's own cache:'no-store' never reaches a service worker, whose "everything else"
-   branch stored any 200 for ever. The phone's order list froze at first load. */
-/* /bulletin joins 26 Sep 2026 for the same reason: his editor read back the notice it first cached. */
-/* /slips joins 29 Sep 2026 (F13): a slip is fetched live when he opens it, and never kept on the phone, ciphertext or not. */
-/* /book joins 28 Oct 2026 (S5d): the Book's view is fetched live when the revision moves, and a cached first answer would be the book it read for ever. */
-/* /threads joins 29 Sep 2026 (Step 7): his Chat reads it every 2 seconds, and a cached first answer would be all it ever read. */
-/* /look joins 27 Dec 2026: the theme chosen on another device, which a cached first answer would never show. */
-const API = /^\/(queue|vault|menu|qr|rev|rev\.json|drafts|push|orders|stmt-users|draft-now|bulletin|look|slips|pins|threads|book)(\/|$)/;
+/* WHAT IS KEPT BESIDE THE SHELL: the icons, the manifest and the chart library, each a file that changes only with CACHE. Every other
+   read is the network's, so a road the Worker gains is live the day it is written. Until 27 Dec 2026 it was the other way round: a list
+   named the roads never kept, and one left off it answered for ever with the first thing it said. /drafts, /orders, /bulletin and /desk
+   were each added after that was met; /expected, /hush, /calendar and /quotes never were, so an installed desk drew the first restock
+   dates, hushed tips, calendar and quotes it had read. */
+const KEPT = /^\/(icon-[\w-]+\.png|manifest\.webmanifest|assets\/[\w.-]+)$/;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -73,10 +61,6 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;                  // POSTs (the queue push) pass straight through
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // never touch third-party requests
-  if (API.test(url.pathname)) return;                // the queue API is live, never cached
-  /* 19 Dec 2026: the Names panel reads the live desk to look through it for names. That read is a fetch, not a navigation, and the
-     "everything else" branch below would keep its first answer for ever, so every later look would read the build it first met. */
-  if (req.mode !== "navigate" && /^\/desk(\.html)?$/.test(url.pathname)) return;
 
   if (req.mode === "navigate") {
     /* ONLY THE ROOT IS THE SHELL (v290). It used to cache EVERY navigation under "./", which
@@ -109,7 +93,9 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  /* Everything else (icons, manifest) is cache first: those files are immutable. */
+  if (!KEPT.test(url.pathname)) return;              // a road of the Worker's, or the desk read as a file: live, never kept
+
+  /* The kept files are cache first: they change only with CACHE. */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;

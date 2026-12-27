@@ -168,6 +168,6 @@ export async function run({ ok }) {
   /* the poll and the shell */
   const bsrc = readFileSync(join(REPO, "tools", "build.mjs"), "utf8");
   ok(/try\{if\(j&&j\.rev!==undefined&&typeof bookFetch==='function'&&j\.rev!==BOOK_REV\)bookFetch\(j\.rev\);\}catch\(e\)\{\}/.test(bsrc) && bsrc.indexOf("bookFetch(j.rev)") < bsrc.indexOf("j.id===SALT_BUILD_ID)return"), "the cloud script's poll asks for the Book when /rev's revision is one this page has not read, before it judges the build, and a throw there (a page that failed before its lets existed) never keeps it from judging the build");
-  const swsrc = readFileSync(join(REPO, "public", "sw.js"), "utf8"), API = new Function("return " + /const API = (\/.*\/);/.exec(swsrc)[1])();
-  ok(API.test("/book/page") && API.test("/rev") && !API.test("/desk") && !API.test("/booking"), "the service worker never caches /book (and still not /desk or a path that merely begins with the word)");
+  const { keeps } = await import("./desk-live-reads.mjs");
+  ok(!(await keeps("/book/page")) && !(await keeps("/rev")) && !(await keeps("/desk")) && !(await keeps("/booking")) && await keeps("/icon-192.png"), "the service worker never caches /book, /desk or a path that merely begins with the word, and still keeps an icon");
 }

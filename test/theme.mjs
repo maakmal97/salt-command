@@ -209,6 +209,6 @@ export async function run({ ok }) {
     "T6.2 the Counter's /account/look answers a signed-in account its own theme, and no one else's: " + J([c0.status, c1.status, c2.status, c3.b, c4.b, c5.status]));
 
   /* ---- T7 ---- */
-  const API = new Function("return " + /const API = (\/.*\/);/.exec(readFileSync(join(REPO, "public", "sw.js"), "utf8"))[1])();
-  ok(API.test("/look") && !API.test("/lookout"), "T7.1 the Desk's service worker never keeps the theme's answer, so another device's choice is read");
+  const { keeps } = await import("./desk-live-reads.mjs");
+  ok(!(await keeps("/look")) && !(await keeps("/lookout")), "T7.1 the Desk's service worker never keeps the theme's answer, so another device's choice is read");
 }
