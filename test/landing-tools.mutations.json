@@ -62,8 +62,8 @@
  {
   "name": "a push call present",
   "file": "tools/land.mjs",
-  "find": "log(\"\\nNot pushed. Push it to a branch, open the pull request and merge when green (his standing yes). Straight to master, in PowerShell 7:\\n\");",
-  "replace": "git(\"push\", \"origin\", sha + \":master\"); log(\"\\nNot pushed. Push it to a branch, open the pull request and merge when green (his standing yes). Straight to master, in PowerShell 7:\\n\");"
+  "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
+  "replace": "git(\"push\", \"origin\", sha + \":master\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
  },
  {
   "name": "an overlapping second copy is not seen",
@@ -122,8 +122,8 @@
  {
   "name": "a push to another branch",
   "file": "tools/land.mjs",
-  "find": "log(\"\\nNot pushed. Push it to a branch, open the pull request and merge when green (his standing yes). Straight to master, in PowerShell 7:\\n\");",
-  "replace": "git(\"push\", \"origin\", sha + \":refs/heads/landed\"); log(\"\\nNot pushed. Push it to a branch, open the pull request and merge when green (his standing yes). Straight to master, in PowerShell 7:\\n\");"
+  "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
+  "replace": "git(\"push\", \"origin\", sha + \":refs/heads/landed\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
  },
  {
   "name": "a build owns public/fonts/ again (K12)",
