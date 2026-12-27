@@ -42,6 +42,8 @@ export async function run({ ok, pageWork }) {
     const nb = p.d.getElementById("oNew");
     ok(/Placed for you/.test(p.d.getElementById("pOrder").textContent),
       "B6 an order he placed says Placed for you on its card, on their own page");
+    const rowSay = [...p.d.querySelectorAll('#pOrder [data-row="' + placed.id + '"] .amb-row__sub')].map((n) => n.textContent.replace(/\s+/g, " ").trim());
+    ok(rowSay.length === 1 && rowSay[0] === "Placed for you", "B6 and its row says the state once, a state and its words in one: " + JSON.stringify(rowSay));
     ok(!!nb && /ordering for them/.test(lead(p)) && !p.d.getElementById("makerFor"),
       "B1 Order for them opens their own page with New order and says he is ordering for them; the old box is gone: " + JSON.stringify([!!nb, lead(p)]));
     await startAt(p.d); await p.work.quiet();   /* plan version 8: New order lands on Order; the sheet opens at a size tapped there */

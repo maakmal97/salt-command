@@ -122,8 +122,8 @@ Mechanism: `docs/STATEMENTS.md`.
 - **A change to the statements Worker covers Salt Counter and Salt Admin together**: every batch maps each item onto `stmt/owner.js` too, or says why it has
   none.
 - **The site address is never in the public desk.** No address, no QR drawn.
-- **No brand on the customer's page, and no product word either.** Nothing under `stmt/` names Salt Command. A product is a mark (`PSYM`), its shape alone,
-  with no letter or figure, and a control holding only a mark is named by its shape (`PSHAPE`). **The one name on the site is the app's, `Salt Counter`.**
+- **No brand on the customer's page, and no product word either.** Nothing under `stmt/` names Salt Command. A product is a mark (`PSYM`),
+  with no letter or figure, named by its shape alone (`PSHAPE`: Cube, Droplet), drawn beside it since his yes of 27 Dec 2026, never by its own word. **The one name on the site is the app's, `Salt Counter`.**
   **A customer never sees a level**, named or marked, and no name is used because none exists there (rule 2).
 
 ## Files that carry a rule

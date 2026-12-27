@@ -200,10 +200,10 @@ export async function run({ ok }) {
     const opts = () => [...d.querySelectorAll('#osheet [data-k^="win:"]')], own = () => opts().find((b) => b.getAttribute("aria-pressed") === "true");
     ok(await wait(() => opts().length === 8) && own() && own().getAttribute("data-k") !== "win:0" && new RegExp(", " + String(wNow).padStart(2, "0") + ":00 to ").test(own().textContent),
       "amending an order whose window has begun keeps that window chosen, never silently As soon as it can: " + JSON.stringify([running, [...d.querySelectorAll('#osheet [data-k^="win:"]')].map((b) => b.getAttribute("data-k") + "=" + b.getAttribute("aria-pressed"))]));
-    /* an amendment's sizes stand under their book's mark thumb, named by its shape for the reader alone */
+    /* an amendment's sizes stand under their book's mark thumb, its shape's name drawn beside it, once (his yes of 27 Dec 2026) */
     const lg = d.querySelector("#osheet fieldset.amb-options > legend");
-    ok(!!lg && !!lg.querySelector(".amb-thumb--mark") && /^(Cube|Droplet|Lozenge|Capsule|Starburst|Ring)$/.test(((lg.querySelector(".amb-vh") || {}).textContent || "").trim()) && !!d.querySelector('#osheet input[data-k^="size"]'),
-      "amending an order, the sheet's sizes stand under their book's mark thumb, named by its shape for the reader alone: " + (lg ? lg.innerHTML.slice(0, 160) : "no legend"));
+    ok(!!lg && !!lg.querySelector(".amb-thumb--mark") && /^(Cube|Droplet|Lozenge|Capsule|Starburst|Ring)$/.test(lg.textContent.trim()) && !!lg.querySelector("[data-named]") && !lg.querySelector(".amb-vh") && !!d.querySelector('#osheet input[data-k^="size"]'),
+      "amending an order, the sheet's sizes stand under their book's mark thumb, its shape's name drawn beside it, once: " + (lg ? lg.innerHTML.slice(0, 160) : "no legend"));
     d.getElementById("oGo").click();
     const check = (d.getElementById("osheet") || {}).textContent || "";
     ok(check.includes(W.EN["sh.winRow"]) && new RegExp("between " + String(wNow).padStart(2, "0") + ":00 and ").test(check),

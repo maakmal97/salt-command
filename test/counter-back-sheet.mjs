@@ -101,7 +101,7 @@ export async function run({ ok, pageWork }) {
       d.getElementById("un").value = u; d.getElementById("pw").value = pass;
       d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
       await until(() => !d.getElementById("tabs").hidden && !!d.getElementById("pOrder").textContent);
-      if (list.length) await until(() => !d.getElementById("homeFoot").hidden);
+      if (list.length) await until(() => d.getElementById("payNow"));
     }
     return pg;
   };
@@ -331,7 +331,9 @@ export async function run({ ok, pageWork }) {
     /* ---- 7: no address with a key or a token is pushed */
     /* the last is not a road the page's own controls reach (a link's page has Continue and no door); its form is submitted by hand to ask the address alone */
     const keyRoads = [["/app#<key>", "https://site.test/app#" + KEY, KEY], ["/app#qr.<key>", "https://site.test/app#qr." + KEY, KEY], ["/app#code", "https://site.test/app#code", "#code"],
-      ["/s#<token>", "https://site.test/s#" + TOK, TOK], ["/s/<token>", "https://site.test/s/" + TOK, TOK]];
+      ["/s#<token>", "https://site.test/s#" + TOK, TOK], ["/s/<token>", "https://site.test/s/" + TOK, TOK],
+      /* and a path that is not one of the page's two, with no hash: the /s roads are written over to a hash before this is asked, so only this one asks the path */
+      ["a path of neither kind", "https://site.test/x/" + TOK, TOK]];
     /* the Sheet asked is Sign in another device, tapped where it stands: going to its place first would write the place over the address */
     const devBtn = (pg) => [...pg.d.querySelectorAll("#devRows button")].find((b) => /^Sign in another device/.test(b.textContent.trim()));
     const keyRes = [];

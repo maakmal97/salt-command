@@ -8,8 +8,8 @@
  {
   "name": "To pay now is a stat tile again",
   "file": "stmt/page.js",
-  "find": "var st=hLede(tw('pay.now'),rm(tot));",
-  "replace": "var st=hStat(tw('pay.now'),rm(tot));"
+  "find": "var st=hLede(tw('pay.now'),rm(tot)), lk=lateKeep();",
+  "replace": "var st=hStat(tw('pay.now'),rm(tot)), lk=lateKeep();"
  },
  {
   "name": "the lede's figure stands before its label",

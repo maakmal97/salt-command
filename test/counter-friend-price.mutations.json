@@ -36,10 +36,10 @@
   "replace": "    B.appendChild(el('p','amb-field__hint',ff0()?'At the Median Price':tw('sh.unitsOn')));\n  }\n  function ff0(){ return ffNow(); }\n  /* the sheet opened from the basket"
  },
  {
-  "name": "Home's Order again tile quotes his own figure on a friend's order",
+  "name": "Home's Order again row quotes his own figure on a friend's order",
   "file": "stmt/page.js",
-  "find": "      var P=soldFor(!!(assoc&&a.forFriend)).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};",
-  "replace": "      var P=soldFor(false).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};"
+  "find": "function soldIn(x){ return soldFor(!!(assoc&&x.forFriend))",
+  "replace": "function soldIn(x){ return soldFor(false)"
  },
  {
   "name": "an order's screen quotes Order again at his own figure on a friend's order",

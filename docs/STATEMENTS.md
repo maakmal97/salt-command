@@ -505,7 +505,7 @@ read: every smaller mark was raised, the statement's 13 px ones among them.
 **In a card the mark is a button with its size under it** (his note on the sheet of the raised marks, 28 Sep
 2026: a card never sets the glyph beside words or figures; then "number alone", and "It will be rendered cards in the
 statement"). `mtileSvg` in `stmt/page.js` and the page's `mtile`: the mark at 28 px on the pressed ghost's edge and
-glass, the caption in the mono face under it (the size in words, "2.5 units"; no shape word is drawn, see Phase 7c below), and a reader told the shape and the size in words, once. Check your order
+glass, the caption in the mono face under it (the size in words, "2.5 units"), and a reader told the shape and the size in words, once. Check your order
 leads with it and carries no What line; an order's row (Your orders, and Home's rows, which are the same row), an
 order's own screen, Home's part rows under Coming up and the open orders at the limit take it; Order again's face is
 itself the button, the mark and the caption stacked on it. The live statement's lines, its totals and its Still to
@@ -618,8 +618,8 @@ before anything moved (`ex47`, so the Sheet names a refund), and an open and a w
 `test/counter-confirm-sheets.mutations.json`) drives all three controls through the generated page in jsdom, with `confirm`, `alert` and
 `prompt` made to throw and count. The 44 px and both themes are measured in a real browser and recorded in the pull request.
 
-**One word per state, and the mark alone** (Phase 7c of the Salt Admin and Counter redesign, his decision 10 of 11 Oct 2026; the shape word it drew
-beside the mark was taken back by his word of 12 Oct 2026, below). The page named one step four ways (Sent, Acknowledged, agreed, your yes). Now an
+**One word per state, and a thing's name** (Phase 7c of the Salt Admin and Counter redesign, his decision 10 of 11 Oct 2026; the shape word it drew
+beside the mark went by his word of 12 Oct 2026 and came back by his yes of 27 Dec 2026, below). The page named one step four ways (Sent, Acknowledged, agreed, your yes). Now an
 order is one of six words and a claim of theirs has its own. **The record's states do not move** (`placed`, `acknowledged`, `ready`, `done`,
 `declined`, `cancelled`; the fold, the drafter and the order book read them); **the keys of `stmt/words.js` do not move** (S13 13.3 reads the
 table by key); only the customer's words do.
@@ -637,23 +637,24 @@ Ready to collect or deliver, Collected or Delivered, Complete and the two cancel
 Waiting for us to confirm. No value of the table, and no markup or quoted string in the page's script, holds *acknowledg*, *Not taken* or
 *Expected by* (`stmt/owner.js`, Salt Admin's own page, is another lane's and keeps its own words).
 
-**The mark stands alone** (his word of 12 Oct 2026, "Remove the shapes names in the Order page, and anywhere", which took back the shape word 7c drew beside it, and
-then "and even the name of the product" for Salt Admin, below). **No shape word is drawn, on any screen of the Counter**: in a card (`mtile`, `mtileSvg`) the caption
-under the mark is the size in words alone, "2.5 units", and a book's heading (`pmarkHead`, Prices and Rewards, the guest board), a size with its mark (`withMark`, the
-order sheet's legends and lines), a mark leading a note (`markLead`) and a mark in a sentence (`markHtml`, which the invoice lines and the pay sheet's note share) are the
-mark alone. **The reader is still told the shape** (`PSHAPE`, by key `shape.<Shape>`): a tile's hidden `.sr` reads "Cube 2.5 units", a heading's `aria-label` is the
-shape (with the light where the book has one), and an inline mark is followed by a hidden `.sr`; a control holding only a mark is named by its shape, never its product.
+**Each mark is named by its shape** (his yes of 27 Dec 2026 to the pictures of the shorter Home, over his word of 12 Oct 2026, "Remove the shapes names in the Order page, and
+anywhere", under which no shape word was drawn on the Counter from that day; "and even the name of the product" stands, and stands for Salt Admin, below). A size in a row's title is
+led by its shape, "Cube, 1 unit" (`bookTitle`), and so is a sentence with no mark in it (`bookUnits`); a book's heading, a legend and a card of Rewards write the name beside the mark
+(`shapeName`, class `pmark__name`). A variant's own name is drawn in its coin alone and told to a reader after the shape, "Capsule Jelly 100, 4 units". A mark in a card
+(`mtile`, `mtileSvg`) keeps the size alone under it, a mark inside a sentence is followed by its name and a comma
+(`markHtml`, so What this pays and Still to pay read as the rows do), and a mark that only opens a note under rows already named (`markLead`) is the mark. **A reader hears the shape once** (`PSHAPE`): a title that
+opens with it carries `data-named`, so the row adds no hidden word of its own; a control holding only a mark is named by its shape, never its product.
 **No shape word is a product's**: Cube, Droplet, Lozenge, Capsule and Ring name nothing, and the product-word and level-word scans (v695, v704, `siteWords`)
 pass them and every sentence of the new words; the suite drives that both ways. The Desk never drew a shape word and keeps its book names.
 
 **What follows on the Desk**: `toldOf` in `src/orders.js` (`CUSTOMER_SEES`) says what they see in these words, and the restock card says More by. The
 practice accounts' feature labels follow (`tools/testfix.mjs`, the pool fixture), with no new `FEATURES` line.
 
-The suite section "One word per state, and the mark alone" (`test/counter-state-words.mjs`, its mutations in
+The suite section "One word per state, and a thing's name" (`test/counter-state-words.mjs`, its mutations in
 `test/counter-state-words.mutations.json`) drives the generated page in jsdom over an order in each state and reads the text it renders (each state's
 chip, sentence, steps and history, the claim, Home, the order sheet and Place), builds each banner from the real wake through the service worker, sweeps
-every word the page is served for the family, and checks that no shape word is drawn on any screen, that every mark on every screen still has its shape as the
-reader's name, and that none is a product's.
+every word the page is served for the family, and checks that every mark on every screen has its shape as the reader's name, that a shape word is
+drawn only as a thing's name (a row's title, a heading, a sentence after its mark) and told once, and that none is a product's.
 
 ### Account leads with this device, and the door names the app (Phase 7d part 2, 11 Oct 2026, his yes)
 
@@ -727,8 +728,7 @@ The suite section "Account leads with this device, and the door names the app" (
   every six seconds with Pause; under reduced motion every line stands). Since 22 Nov 2026 Open or Closed and its time stand in the status row; the
   card keeps what that means for an order under a bold head of its own, Open or Closed as the notice's title, "Order now and we confirm it today."
   or "You can still order; we confirm it when we open." (20 Dec 2026: the line had stood headless above Notice, its "then" pointing to nothing). To pay now and the overdue gate still lead, then Needs you and Coming
-  up. Their latest open order is one element: a pill above the App bar and the pay foot on a phone (the foot's height is `--hfoot`), a banner
-  under To pay now from 1080px. An associate sees the nearest reward with its meter, in the card's words, never a level and never the units to
+  up. Their latest open order was one element of its own, a pill over the App bar, then a mini bar, until 27 Dec 2026 (now a row, below). An associate sees the nearest reward with its meter, in the card's words, never a level and never the units to
   go (a margin figure the card does not carry). This year counts this year's lines of the live statement, each mark's units on their own and a
   bar a month, a cancelled line not counted.
 - **Account** opens on the glance: To pay now at Home's own figure with its due word and a link to its order, the thread, and the statement up
@@ -739,10 +739,7 @@ The suite section "Account leads with this device, and the door names the app" (
 
 What holds now, over the older lines of this part where they differ. The items are C1 to C7 of the polish's checklist.
 
-- **One bar over the tabs on Home.** Under 960px, while something is to pay now, the dock's mini bar IS the Pay (`homeLive`, `data-paybar`, `#payNow`): To pay now, when
-  it is due, and Pay with its figure; nothing stands over it, and it stays live on a locked account. Their latest open order takes the bar only when nothing is to pay;
-  otherwise it is a row of Home (Needs you or Coming up), since an order's words beside a Pay would read as that order's Pay. From 960px the Pay is the first column's foot
-  and the live order the rail's foot, as before. A phone held sideways stands the bar beside the tabs (Ambient 0.7.79).
+- **One bar over the tabs on Home** held the Pay or the latest open order under 960px until 27 Dec 2026, when both went into the page (the next part): nothing stands over the tabs.
 - **Open is said once**, over the title under 960px (the hero's kicker, `#cKick`, the status row's own words) and in the bar from 960px. The Today card's sentence has no
   head: "Order now and we confirm it today." or "You can still order; we confirm it when we open.", each naming its own moment, which is what the head of 20 Dec 2026 was for.
 - **The username stands on Account alone**, the last row of the glance ("Signed in as"), where every place repeated it. The bell, when it asks, stands at the title's end.
@@ -757,16 +754,33 @@ What holds now, over the older lines of this part where they differ. The items a
 - **An upright tablet** has Home's two columns (`footPlace` turns at 720px, the Pay's place at 960px).
 - Salt Admin's half of the same polish is its own list (`docs/DESIGN.md`); nothing here changes a route, a body, a price or what is sent. Checks: `test/counter-polish.mjs`.
 
+
+### Home in four parts (27 Dec 2026, his yes to the picture)
+
+A week's count said what Home was used for: paying, ordering, asking. So Home leads with those and folds the rest.
+
+- **The order of it** (`#pHome`, two stacks): the notice, To pay now, Needs you, Order, Messages; then More (`#hMore`), which holds Coming up, How was your order, Availability, Group
+  order, the reward and This year (`HMORE`). `morePlace` puts those six under More's one shut head in one column, and straight into the second stack with no fold from two columns
+  (720px where the height is 640 or more, always from 960). The head names what it holds and how many wait there; a part with nothing is not named, and with none the head goes.
+- **To pay now** is the figure, one line and one Pay (`payLine`, `payNowBtn`). The line names the one thing due and its day, or says how many and when the first is due, an overdue one first
+  and in the loss colour; then what they sent that is off the figure already, and what paying in time keeps (`late.keep`). More sent than the lines carry is said whole below, never twice (`sentPast`).
+- **Needs you** has no heading for the eye and a chevron a row: a reply, goods to collect with their point, goods with them unpaid. With none of those, their latest open order
+  stands there with how far it has come (`homeLead`), and Coming up holds the others.
+- **Order** is the newest size they can order again, with its Order again, then Something else, which opens Shop. A new account has its list's first sizes in place of both.
+  When an order would be confirmed is said under Something else while the Counter is open (`todaySay`), and by the notice when it is shut or that row is not drawn: once either way.
+- **Salt Admin has no twin of it.** Its Home is Now, a queue of his to answer, which this does not touch; what a customer sees is under Order for them and View as them.
+- Tests: `test/home-pay-foot.mjs` (To pay now), `test/counter-fable-fixes.mjs` (the two stacks and More), `test/counter-b-start.mjs`, `test/counter-b-again.mjs` and `test/counter-home.mjs`.
+
 ### Counter Batch B: the basket, Order again, the way on Prices, the start tiles (his answers of 18 Oct 2026)
 
 - **The way on Prices.** Under the stamp one line says how the next order reaches them, "Delivering to {place}" or "Collecting", with Change
   opening the order sheet at How it reaches you. It is `wayNow()`, the one read the sheet opens on too: what was chosen in a sheet on this page,
   else the newest order's way and place. No line before a first order; no Change under the overdue gate; nothing while prices are hidden.
-- **Home's start tiles.** I will collect and Deliver to me open the sheet with that way chosen (the limit step at five open). None under the
+- **Home's start tiles** (I will collect, Deliver to me) went on 27 Dec 2026: Something else, under Order again, opens Shop, and the sheet asks the way. None under the
   overdue gate or with nothing priced; greyed and inert on a locked account.
 - **Order again** (`oAgainOk`): only an order handed over in full whose size is still on their list, never a withdrawn, declined or group
   order, nothing under the gate. A Pill and "{rm} today, same size, delivered" (or ", to collect") on the order's screen, a ghost beside its card in the list
-  (`data-wrap` holds the pair; the card keeps `data-row`), and Home's tiles by the same rule. A tap opens the existing check: one line at
+  (`data-wrap` holds the pair; the card keeps `data-row`), and Home's one row by the same rule. A tap opens the existing check: one line at
   today's figure off the list, a fresh rid, no sheet id, no note, and no day, window or sheet id from an earlier sheet.
 - **The basket.** A + beside each size on Prices; taps on one mark SUM into one line priced at the summed amount's own figure (two taps on 5
   units are 10 units at the 10-unit figure). A + greys where the sum has no price; with five orders open every + greys and the limit is said.
@@ -785,7 +799,7 @@ What holds now, over the older lines of this part where they differ. The items a
   is the order's `place`, in the clear; the address is sealed (`salt-pin v1`, `{addr, src: 'addr', label}`) and read on the Desk and Salt Admin after
   the one unlock (Name, Address, Maps searching the words), never filed or measured. A spot kept before this day is read back with its floor and
   area as its address. Order is named **Shop** (`place.prices`); **every new order asks collect or deliver** (`formMiss`, `sh.whyWay`), Sent
-  forgets the way, and Home's tiles and Order again are the answer. Sections "Counter Batch C: spots on the phone" and "Shop and Orders".
+  forgets the way, and Order again is the answer. Sections "Counter Batch C: spots on the phone" and "Shop and Orders".
 
 ### Where it is going, easy and hard to miss (21 Dec 2026)
 
@@ -850,7 +864,7 @@ What holds now, over the older lines of this part where they differ. The items a
 - **Saved spots** (item 18; his answers 3, 4, 12 and 13). A delivery's Where to is the spots kept on this phone for this account, localStorage
   `salt-spots:<username>`, three at most: a name (Shop, Store, Warehouse or typed, 24), the area words (60), a floor or unit (40) and, if
   shared, the exact point. **The sheet opens with none picked and Review waits** ("Pick where it is going, or add a spot."), so no last place is
-  filled in, and Order again (Home's tiles and the order's own) opens the form at its size and way. Add a spot and Edit open the sheet's `spot`
+  filled in, and Order again (Home's row and the order's own) opens the form at its size and way. Add a spot and Edit open the sheet's `spot`
   step; the area is required, a unit never stands in for it. Save on this phone off makes a spot for this order alone, stored nowhere. Remove
   drops one with no confirm; **Log out keeps them**; a new phone starts with none. A store that throws leaves the old sheet: the area field and
   the exact spot. Nothing of a spot is sent in the clear but its area words, which travel as `place` as before.
@@ -940,17 +954,15 @@ the moment he taps Ready, and a line for each sealed part no order at Ready acco
 out oldest first, then the orders at Ready with nothing handed over), then Less sent, what was sent on those lines or
 against the account, spread in that order; the figure is the Total and its one filled Pay opens the pay sheet on the same
 invoice, drawn whole there with each line's rate, when, goods, delivery and paid, then the totals. Home draws a line a
-row with its due in a word or three, his "less words, but maximum impact". **Home leads with the one action** (Phase 7a,
-his yes of 11 Oct 2026): the figure and its one filled Pay stand in a sticky foot (`#homeFoot`, `payFootNode`), the last
-child of `#pHome` and pinned just above the App bar, so the Pay is never under it; from 1080px the rail replaces the bar
-and the foot is static at the head of the first column. The head keeps the lines and the claim sentence, but only three
-lines show: the rest fold behind a native details reading "N more" (`inv.more`, `invMore`, its open state kept across
-redraws), and the pay sheet still draws every line. With nothing to pay now no foot is drawn and the head keeps the
-verdigris tile; at a closing stage the foot is not greyed, since To pay now is the one thing left live. Over the line the overdue amount first, the
+row with its due in a word or three, his "less words, but maximum impact", until 27 Dec 2026. **Home leads with the one action** (Phase 7a,
+his yes of 11 Oct 2026; since 27 Dec 2026 in the page and no longer a foot): the figure, one line (`payLine`) and its one filled Pay (`payNowBtn`),
+straight under each other in `#payHead`; the rows are the pay sheet's What this pays. Where no Pay is drawn, with everything sent or in his read-only
+view, no sheet can show them, so the rows stand there (`invHome`), three of them and the rest behind "N more" (`inv.more`, `invMore`, its open state kept across
+redraws). At a closing stage To pay now is not greyed, since it is the one thing left live. Over the line the overdue amount first, the
 hold reading the sealed parts alone, so an order at Ready is due and never overdue; Orders is then the payment page),
 Needs you (a reply not yet shown on this device, goods ready to collect, goods with them unpaid) and Coming up (an order
-agreed or sent and not handed over, an order at Ready still owing excepted, then any sealed part no order accounts for,
-`comingParts`) and **Order again** (S7 7.4): a tile a size, way and place they have
+agreed or sent and not handed over, an order at Ready still owing excepted while its row is drawn above, then any sealed part no order accounts for,
+`comingParts`) and **Order again** (S7 7.4): the newest size, way and place they have
 ordered, while the size is on their list, at today's price, whose tap opens the check with them, so the second tap places
 it; a new account is offered its list's first sizes, and nothing is offered over the line. A new account opens on Welcome
 and "Nothing on your account yet". Nothing about the statements changed.
@@ -1252,8 +1264,17 @@ sent and `paid` what he has received (S6), `moved` and `movedOn` what he says he
 S6 6.4, his D8 as amended, then Phase 7b of 11 Oct 2026, **reordered by his word of 20 Nov 2026**): **what is still to pay and what for** (the
 figure and What this pays, the invoice's lines in a shut More); then **how much**, All or Part; then **the way**, Transfer, Scan a code and JomPAY,
 Transfer chosen as it opens; then **which of his accounts**, Pay into, the system's Select of only the accounts `/pay/accounts` gave that way's details
-(a suspended one never offered), Choose an account first and **none chosen for them** while there are several, the one there is chosen where there is
+(a suspended one never offered), Choose an account first and none chosen for them while there are several, the one there is chosen where there is
 one; then that account's details. Each answer narrows the next question. (Phase 7b put his banks first, as Option tiles.)
+**That is the whole sheet, a first payment's. From the second it opens SHORT, on the account they last sent to** (his yes of 27 Dec 2026 to the picture, over his
+D8, under which no account was ever chosen for them): Pay into, one row naming the account and saying Last used; its details; then Pay another way and Pay part of it, a
+row each, and What this pays, shut; I have paid is lit, and the steps, which they have taken before, are not told again. A row opens its question where it stands
+and takes the focus there. Pay another way names only the ways offered now, Cash among them on an order that offers it (where it does not, its reason stands with the
+ways); what they then choose is theirs and is no longer called the last used. `payLast()` reads it off their own claims, an order's `payments[]` and the account's, the
+newest that waits or was received: never one he has not found, never a line he entered, never cash. It is applied once, when `/pay/accounts` has answered within the
+minute and says that account can be drawn on that way (`payInto`), so an account suspended since, one that gives nothing now, a read that failed and a first payment all
+open the whole sheet with nothing chosen. Until the answer comes the sheet says it is finding the account, and after four seconds it stands whole. The claim it sends,
+Did you send it and the slip are the same on both. `test/pay-last.mjs` holds it.
 **The customer never leaves the Counter and never learns where the details come from** (his rule of 06 Nov 2026):
 no link, address or name of the pay site is served. The Counter's Worker reads the pay site's bundle (`/data.js`, anchored on
 `self.QR_CODES = ... ;
@@ -4275,7 +4296,7 @@ it.
   (`txAdvance`), overdue and coming up (`txPendRM`), each part overdue from the day its goods were collected or
   delivered (the engine's `txUnpaidSince`) and past its term `RULES.holdDays` (1) day later, read from the master;
   the pricing profile keeps `RULES.creditDays`. To pay now heads Home, with one filled
-  Pay; every Pay opens one sheet (D8: no account chosen for them, the username the reference on Scan a code and Transfer),
+  Pay; every Pay opens one sheet (the account they last sent to chosen, and none on a first payment; the username the reference on Scan a code and Transfer),
   **which draws the code, the number or the JomPAY details itself: no link, address or name of QR Command is ever served**
   (his rule of 06 Nov 2026; the Worker reads them through `QRCMD`, `stmt/paycodes.js`, and a practice account gets invented
   ones), and I have paid asks once, Did you send it: a claim reads "sent, waiting for
@@ -4361,7 +4382,7 @@ it.
   type is refused for its form** (the one place field plan, his yes of 17 Nov 2026): the name comes filled as Home (D2), a
   link no reader takes is kept whole as the address, up to 1,000 characters (D1), and Salt Admin's card places an address with no point once (Place it,
   D3), which measures that order's distance and may be filed as their place. **Every
-  new order asks collect or deliver**, never preset from an earlier order (his answer of 11 Nov 2026); Home's tiles and Order again are the answer. The point is filed as their place only on his tap: on Salt Admin's order card since 20 Dec 2026 (the Desk's card, or its File all
+  new order asks collect or deliver**, never preset from an earlier order (his answer of 11 Nov 2026); Order again is the answer. The point is filed as their place only on his tap: on Salt Admin's order card since 20 Dec 2026 (the Desk's card, or its File all
   for every customer with no point, his choice of 13 Oct 2026, until then); never filed without one.
 - **The confirm time is measured, never promised** (Counter Batch C, his answer of 20 Oct 2026): the median of his last 30 Accepts made in
   Counter hours, the time counted in open minutes only (his answer of 20 Oct 2026, `openMinutes`), up to the quarter hour (`stmt/confirm.js`, KV `confirm:within` filed hourly), said on a placed order only while open and

@@ -80,8 +80,8 @@
  {
   "name": "unread hours still show",
   "file": "stmt/page.js",
-  "find": "    chip.hidden=!known; note.hidden=!known;",
-  "replace": "    chip.hidden=false; note.hidden=false;"
+  "find": "    chip.hidden=!known;\n",
+  "replace": "    chip.hidden=false;\n"
  },
  {
   "name": "closed says nothing of when it opens",
@@ -98,8 +98,8 @@
  {
   "name": "Home says the time twice",
   "file": "stmt/statement-css.js",
-  "find": ".amb-mini[data-live] { cursor: pointer; }",
-  "replace": ".amb-mini[data-live] { cursor: pointer; }\\n#tabs[data-place=\\\"home\\\"] > .amb-screen > .amb-hero > .amb-hero__time { display: none; }"
+  "find": ".amb-hero__time { margin: var(--amb-space-1) 0 0;",
+  "replace": "#tabs[data-place=\\\"home\\\"] > .amb-screen > .amb-hero > .amb-hero__time { display: none; } .amb-hero__time { margin: var(--amb-space-1) 0 0;"
  },
  {
   "name": "the card stands empty",

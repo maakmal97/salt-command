@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1740",
+  "app": "v4.0.0",
+  "d": "27 Dec 2026",
+  "t": "THE CUSTOMER'S HOME IS PAY, ORDER AND MESSAGES",
+  "n": [
+   "<b>HOME.</b> A customer opens Salt Counter on what they owe with one Pay under it, one tap to order again, and their messages. Nothing floats over the page any more.",
+   "<b>MORE.</b> Coming up, ratings, availability, group orders, the reward and the year stand together under More, one tap away, with a count where something waits. On a wide screen they stand beside, open.",
+   "<b>PAY OPENS READY.</b> The sheet opens with the account the customer last sent money to already chosen: its number, the amount and the reference, each with one tap to copy, then I have paid. Another account, a code or JomPAY stand under Pay another way, and a part under Pay part of it. An account that is suspended or gone is never the one chosen, and a first payment still asks how.",
+   "<b>THE SHAPES HAVE THEIR NAMES.</b> Cube, Droplet and the rest are written beside each mark and its size, on every screen a customer sees. No product and no level is ever named.",
+   "<b>AN OVERDUE ACCOUNT.</b> Home no longer says Order now while the account can only pay."
+  ]
+ },
+ {
   "v": "v1739",
   "app": "v3.8.0",
   "d": "27 Dec 2026",

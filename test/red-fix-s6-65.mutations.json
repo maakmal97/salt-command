@@ -20,7 +20,7 @@
  {
   "name": "a row's reason is left out (the red fix)",
   "file": "stmt/page.js",
-  "find": "s.appendChild(st); if(w) s.appendChild(document.createTextNode(', '+lcFirst(w))); return s;",
+  "find": "s.appendChild(st); if(what) s.appendChild(document.createTextNode(', '+lcFirst(what))); return s;",
   "replace": "s.appendChild(st); return s;"
  },
  {

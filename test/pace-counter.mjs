@@ -6,7 +6,8 @@
  * (Salt 5 units at 450, 2.5 out and 225 paid; Oil 50 units at 450, 20 out and 225 paid; Gas 2 units at 100, 1 out and 50 paid).
  *   K1  Orders: the three real sheets' rows draw two lanes, goods then money, each lane's whole and figure its order's own, in .amb-row__text straight after the second line, aria-hidden and uncoloured
  *   K2  Orders: the row's name gains a clause for each measure that is strictly part, "2.5 of 5 collected, 225.00 of 450.00 paid", out of the words table
- *   K3  Home: a row of Coming up and a row of what needs them draw the same lanes through the same helper, and name them
+ *   K3  Home: a row of Coming up draws the same lanes through the same helper, and names them; a row of what needs them draws none, no amount
+ *       and no name of its own (27 Dec 2026: the order's own screen says how far it has moved)
  *   K4  the order limit's list draws them too
  *   K5  goods all out with nothing paid and prepaid with nothing out draw the lanes (no clause for a measure at its whole or at nothing); both complete, both empty, a placed order, a done one,
  *       a cancelled one and the tolerances (4.9997 of 5, 0.0003 of a unit) draw none
@@ -109,13 +110,16 @@ export async function run({ ok }) {
     "Orders: a measure that is part is said in the row's name, goods first, the Counter's money form: " + J([label("salt"), label("oil"), label("gas")]));
 
     /* K3 */
-    const homeSalt = rowIn(A, "#hComing", idOf("salt")), homeOil = rowIn(A, "#hNeeds", idOf("oil")), homeOut = rowIn(A, "#hNeeds", idOf("outUnpaid"));
-    ok(!!homeSalt && J(lanesOf(homeSalt)) === J(want1.salt) && !!homeOil && J(lanesOf(homeOil)) === J(want1.oil) && !!homeOut && J(lanesOf(homeOut)) === J([["1", "1"], ["100", "0"]])
-      && homeSalt.querySelector(".amb-pace").previousElementSibling === homeSalt.querySelector(".amb-row__sub"),
-    "Home: Coming up's row, and the rows that need them (ready to collect in part, and all out with money owing), draw the lanes: " + J([lanesOf(homeSalt), lanesOf(homeOil), lanesOf(homeOut)]));
+    const homeSalt = rowIn(A, "#hComing", idOf("salt")), homeNone = rowIn(A, "#hComing", idOf("prepaid"));
+    const homeOil = rowIn(A, "#hNeeds", idOf("oil")), homeOut = rowIn(A, "#hNeeds", idOf("outUnpaid"));
+    ok(!!homeSalt && J(lanesOf(homeSalt)) === J(want1.salt) && homeSalt.querySelector(".amb-pace").previousElementSibling === homeSalt.querySelector(".amb-row__sub")
+      && !!homeNone && J(lanesOf(homeNone)) === J([["2", "0"], ["100", "100"]]),
+    "Home: Coming up's rows draw the lanes: " + J([lanesOf(homeSalt), lanesOf(homeNone)]));
+    ok(!!homeOil && !!homeOut && !A.d.querySelector("#hNeeds .amb-pace, #hNeeds .amb-row__amount") && homeOil.getAttribute("aria-label") === null && homeOut.getAttribute("aria-label") === null,
+    "and the rows that need them (ready to collect in part, and all out with money owing) draw none, no amount and no name of their own: " + J([lanesOf(homeOil), lanesOf(homeOut)]));
     ok(!!homeSalt && /, 2\.5 of 5 collected, 225\.00 of 450\.00 paid$/.test(homeSalt.getAttribute("aria-label") || "") && /^Cube, 5 units, /.test(homeSalt.getAttribute("aria-label") || "")
-      && !!homeOut && homeOut.getAttribute("aria-label") === null,
-    "and Home's row, which had no name of its own, is named by what it says and then by its lanes, and keeps no name of its own where each measure is at nothing or its whole: " + (homeSalt && homeSalt.getAttribute("aria-label")) + " | " + (homeOut && homeOut.getAttribute("aria-label")));
+      && !!homeNone && homeNone.getAttribute("aria-label") === null,
+    "and Coming up's row, which had no name of its own, is named by what it says and then by its lanes, and keeps no name of its own where each measure is at nothing or its whole: " + (homeSalt && homeSalt.getAttribute("aria-label")) + " | " + (homeNone && homeNone.getAttribute("aria-label")));
 
     /* K4: the order limit lists five open orders, each drawn by the same helper */
     const five = [S.salt, S.oil, S.gas, S.outUnpaid, S.prepaid];

@@ -8257,7 +8257,7 @@ await (async () => {
   await (await import("./counter-page-css.mjs")).run({ ok, pageWork });
 })();
 
-section("Home leads with the one action: a sticky foot holds To pay now and its Pay above the bar, and the lines show three and fold the rest");
+section("Home leads with the one action: To pay now's figure, one line and the one Pay in the page, and where no Pay is drawn the lines show three and fold the rest");
 await (async () => {
   await (await import("./home-pay-foot.mjs")).run({ ok, pageWork });
 })();
@@ -8270,6 +8270,12 @@ await (async () => {
 section("Phase 7b: the pay sheet asks the bank first and shows the account number to copy, the number from the Counter's KV and never from git");
 await (async () => {
   await (await import("./pay-number.mjs")).run({ ok, okOff, pageWork, KV });
+})();
+
+section("The pay sheet opens on the account they last sent to, short, and whole with nothing chosen wherever that cannot be drawn");
+await (async () => {
+  /* its mutations: ./pay-last.mutations.json */
+  await (await import("./pay-last.mjs")).run({ ok, pageWork });
 })();
 
 section("The Counter fetches the code, the number and the JomPAY details from Salt QR out of the customer's sight, and a practice account gets invented ones");
@@ -8287,7 +8293,7 @@ await (async () => {
   await (await import("./pay-leak.mjs")).run({ ok, KV });
 })();
 
-section("One word per state, and the mark alone: Placed, Confirmed, Declined, More by, no shape word drawn, on the page and the banners");
+section("One word per state, and a thing's name: Placed, Confirmed, Declined, More by, a shape word drawn only as a thing's name and told once, on the page and the banners");
 await (async () => {
   await (await import("./counter-state-words.mjs")).run({ ok });
 })();
@@ -15685,11 +15691,13 @@ await (async () => {
     await startAt(d); d.getElementById("oGo").click(); d.getElementById("oPlace").click();
     for (let i = 0; i < 100 && !d.querySelector("#osheet [data-k^=\"cancel:\"]"); i++) await new Promise((r) => setTimeout(r, 30));
     /* F8 (Step 1a.2): the order is a tile, its figure under the mark, and its word stands beside the tile */
-    /* the limit's orders are the system's rows, the mark thumb (the shape said aloud), the size, the word of the second line and Cancel */
-    const rows = [...d.querySelectorAll("#osheet .amb-list > li")].map((r) => ({ tile: ((r.querySelector(".amb-vh") || {}).textContent || "") + "|" + r.querySelector(".amb-row__title").textContent,
+    /* the limit's orders are the system's rows, the mark thumb, the size led by the shape's name, the word of the second line and Cancel. The name is drawn
+       once beside the mark and is not also hidden (27 Dec 2026; mutations: ./home-old-roads.mutations.json) */
+    const rows = [...d.querySelectorAll("#osheet .amb-list > li")].map((r) => ({ tile: r.querySelector(".amb-row__title").textContent,
+      drawn: !!r.querySelector(".amb-row__title > [data-named]:not(.amb-vh)"), said: (r.querySelector(".amb-row__text").textContent.match(/Cube/g) || []).length,
       t: r.querySelector(".amb-row__sub").textContent.split(" \u00b7 ")[0], cancel: !!r.querySelector("button") }));
     ok(st.placed === 1 && /^Five open orders is the most:/.test((d.querySelector("#osheet .amb-notice") || {}).textContent || "") && !d.getElementById("oPlace") && rows.length === 5
-      && JSON.stringify(rows.map((r) => r.cancel)) === "[true,true,true,true,false]" && rows.every((r) => r.tile === "Cube|1 unit")
+      && JSON.stringify(rows.map((r) => r.cancel)) === "[true,true,true,true,false]" && rows.every((r) => r.tile === "Cube, 1 unit" && r.drawn && r.said === 1)
       && rows.map((r) => r.t).join("|") === "Placed|Placed|Confirmed|Confirmed|Collected",
       "a refusal the open orders explain turns the sheet to the limit, naming each open order with Cancel where the goods have not moved: " + JSON.stringify(rows));
     const cb = d.querySelector("#osheet [data-k^=\"cancel:\"]"); if (cb) cb.click();
@@ -15815,9 +15823,10 @@ await (async () => {
     /* V4b, plan version 8: the size tapped on its product's mark is the one line on the sheet, listed with its mark, its size and its figure */
     const lns = sh ? [...sh.querySelectorAll("[data-sheet-lines] .amb-row")] : [];
     const on = lns.map((r) => (r.querySelector(".amb-row__title") || r).textContent.replace(/\s+/g, " ").trim());
-    const prod = lns.map((r) => { const x = r.querySelector(".amb-vh"); return x ? x.textContent : ""; });
-    ok(stepSet && !!sh && lns.length === 1 && /3 units/.test(on[0]) && prod.join() === "Droplet" && /120/.test(lns[0].textContent) && /^120/.test(sh.querySelector(".osheet__foot").textContent),
-      "a tap on a size sets its stepper, and Add then Continue opens the order sheet on that product at that size: " + JSON.stringify({ stepSet, on, prod }));
+    /* the shape's name is drawn once beside the mark and is not also hidden (27 Dec 2026; mutations: ./home-old-roads.mutations.json) */
+    const named = lns.map((r) => [!!r.querySelector(".amb-row__title > [data-named]:not(.amb-vh)"), (r.textContent.match(/Droplet/g) || []).length]);
+    ok(stepSet && !!sh && lns.length === 1 && on[0] === "Droplet, 3 units" && JSON.stringify(named) === "[[true,1]]" && /120/.test(lns[0].textContent) && /^120/.test(sh.querySelector(".osheet__foot").textContent),
+      "a tap on a size sets its stepper, and Add then Continue opens the order sheet on that product at that size: " + JSON.stringify({ stepSet, on, named }));
     void w;
   } finally { A.w.close(); }
   const B = await drive(list("2026-09-24T16:05:00Z"));
@@ -22971,15 +22980,17 @@ await (async () => {
     for (let i = 0; i < 60 && !d95.getElementById("oNew"); i++) await new Promise((r) => setTimeout(r, 50));
     /* V4b, plan version 8: each product's sizes sit under its mark on Order, a tap makes the sheet's one line, and the basket joins a size of the other beside it */
     const legOf95 = () => [...d95.querySelectorAll("#pPrices .pane")].filter((f) => f.querySelector(".szrow") && f.querySelector("h2.pmark .amb-thumb--mark"));
-    const onOf95 = () => [...d95.querySelectorAll("#osheet .amb-list .amb-row")].map((x) => x.querySelector(".amb-vh").textContent);
+    /* a line's title leads its size with the shape's name (27 Dec 2026), which tells a reader too: no second hidden shape word stands beside it */
+    const onOf95 = () => [...d95.querySelectorAll("#osheet .amb-list .amb-row")].map((x) => (x.querySelector(".amb-row__title") || { textContent: "" }).textContent
+      + (x.querySelector(".amb-row__text > .amb-vh") ? " twice" : ""));
     const leg95 = legOf95();
     await startAt(d95, "salt");
     const on95 = onOf95();
-    ok(leg95.length === 2 && leg95.map((f) => f.querySelector("h2.pmark").getAttribute("aria-label")).join(",") === "Cube,Droplet" && on95.join() === "Cube",
+    ok(leg95.length === 2 && leg95.map((f) => f.querySelector("h2.pmark").getAttribute("aria-label")).join(",") === "Cube,Droplet" && on95.join() === "Cube, 1 unit",
       "each product's sizes are drawn under its mark on Order, and the one tapped is the sheet's one line: " + JSON.stringify(on95));
     d95.querySelector('#osheet [data-k="close"]').click(); emptyBasket(d95);
     await basketAdd(d95, "salt", leg95[0].querySelector(".szrow").getAttribute("data-q")); await basketAdd(d95, "oil", leg95[1].querySelector(".szrow").getAttribute("data-q")); await toSheet(d95);
-    ok(onOf95().join() === "Cube,Droplet", "and a size of the other product joins the sheet beside it, by the basket: " + JSON.stringify(onOf95()));
+    ok(/^Cube, [\d.,]+ units?\|Droplet, [\d.,]+ units?$/.test(onOf95().join("|")), "and a size of the other product joins the sheet beside it, by the basket: " + JSON.stringify(onOf95()));
     /* a product waiting for its price is a mark too, not a name */
     const soon95 = [...d95.querySelectorAll("#pPrices .pane")].filter((x) => !x.querySelector(".szrow"));
     ok(soon95.length === 1 && soon95[0].querySelector("h2.pmark .amb-thumb--mark svg")
@@ -23003,7 +23014,7 @@ await (async () => {
       "and no product is written as a word anywhere on the prices or the order: " + JSON.stringify((words95.match(/\b(salt|oil)\b/gi) || []).slice(0, 4)));
   } finally { try { dom95.window.close(); } catch (e) { /* best effort */ } }
 })();
-section("F8: no letter in any mark wherever it is drawn, none under 20 px, the Ring bare, and in a card the mark a button with its figure alone under it");
+section("F8: no letter in any mark wherever it is drawn, none under 20 px, the Ring bare, a tile's figure alone under its mark, and a row's size led by its mark's shape, once");
 await (async () => {
   /* A card does not combine an icon and alphanumeric text, everywhere, the statement and the guest board included:
      the mark is a button with its figure under it, the number alone, drawn as cards in the statement. Read off psymSvg
@@ -23097,7 +23108,12 @@ await (async () => {
       win.fetch = async (path) => {
         const p = String(path), js = (b, s) => ({ ok: (s || 200) < 400, status: s || 200, json: async () => b });
         if (p === "/open") return js(body8);
-        if (p === "/orders") return js({ ok: true, orders: [ord8] });
+        /* two open orders, so Home draws a row in Needs you (the latest, with nothing waiting on them) and one in Coming up */
+        if (p === "/orders") return js({ ok: true, orders: [ord8, Object.assign({}, ord8, { id: "20260927000000-f7f7", qty: 1, total: 120, at: "2026-09-27T01:00:00Z",
+          history: [{ at: "2026-09-27T01:00:00Z", status: "placed", by: "customer" }] }),
+          /* and one handed over and paid for, which Home offers again */
+          Object.assign({}, ord8, { id: "20260920000000-f6f6", status: "done", paid: 300, moved: 2.5, at: "2026-09-20T01:00:00Z",
+            history: [{ at: "2026-09-20T01:00:00Z", status: "placed", by: "customer" }] })] });
         if (p === "/my/refs") return js({ ok: true, refs: [], max: 10 });
         return js({ ok: false }, 404);
       };
@@ -23116,18 +23132,23 @@ await (async () => {
     lets: [...s.querySelectorAll("svg.amb-thumb__shape > text.amb-thumb__letter")].map((t) => t.textContent).join(""), word: !!s.querySelector(".amb-thumb__word") }));
   /* no coin carries a letter */
   const off8 = (m) => m.px < 20 || m.word || m.lets !== "";
-  /* a card's mark: its holder shows, beside the thumb, one figure in words and no shape word (the shape word is .amb-vh, read aloud only) */
+  /* a tile's mark, and a statement line's: its holder shows, beside the thumb, one figure in words and no shape word */
   /* a variant's name (Black 200, Jelly 100) may stand before the size, the one word beside it */
   const shapes8 = new RegExp("^(?:(?:" + Object.values((await import("../stmt/page.js")).PVAR).map((v) => v.replace(/\s+/g, "")).join("|") + "),)?[\\d,]+(\\.\\d+)?units?$");
   const holder8 = (s) => s.closest(".mtile, button, li, td, .amb-row, .amb-setting, .stm-q") || s.parentNode;
-  const said8 = (s) => { const t = holder8(s).querySelector(".amb-row__title, .amb-setting__name, .stm-size, .mq"); return t ? t.textContent.replace(/\s+/g, "") : ""; };
+  const said8 = (s) => { const t = holder8(s).querySelector(".amb-setting__name, .stm-size, .mq"); return t ? t.textContent.replace(/\s+/g, "") : ""; };
   const inCard8 = (s) => shapes8.test(said8(s));
+  /* a row's mark: the title beside it leads the size with the shape that mark draws (27 Dec 2026, his yes; C19's no shape word of 12 Oct 2026 is replaced), a variant's name
+     hidden from the eye, and the shape is told once, with no second hidden word in the row. Only the last order's row carries its price in the title */
+  const inRow8 = (s, price) => { const h = holder8(s), t = h.querySelector(".amb-row__title"); if (!t || h.querySelector(".amb-row__text > .amb-vh")) return false;
+    const c = t.cloneNode(true); c.querySelectorAll(".amb-vh").forEach((x) => x.remove());
+    return new RegExp("^" + s.getAttribute("data-shape") + ",[\\d,]+(\\.\\d+)?units?" + (price ? ",[\\d,]+\\.\\d\\d" : "") + "$").test(c.textContent.replace(/\s+/g, "")); };
   const all8 = [];
   try {
     D8.getElementById("un").value = u8; D8.getElementById("pw").value = pass8;
     D8.getElementById("f").dispatchEvent(new dom8.window.Event("submit", { bubbles: true, cancelable: true }));
     const up8 = await until8(() => D8.querySelectorAll("#pPrices h2.pmark").length === 5 && D8.querySelector(IN8("#pCard .hprod"))
-      && D8.querySelector(IN8("#pOrder [data-row]")) && D8.querySelector(IN8("#pHome [data-hagain]")));
+      && D8.querySelector(IN8("#pOrder [data-row]")) && D8.querySelector(IN8("#pHome #hAgain .amb-row")));
     /* a book's head on Prices is the mark thumb (the one drawing of a mark standing alone), its letter the thumb's word */
     /* a variant's head is its family's coin, his letter in its shape, its word and number in the corners */
     const heads8 = [...D8.querySelectorAll("#pPrices h2.pmark")].map((h) => { const s = h.querySelector(".amb-thumb--mark, .amb-thumb--element");
@@ -23138,8 +23159,9 @@ await (async () => {
     /* the thumbs carry the hue of each book by its index (the Ring, a book with no mark, none) */
     const kinds8 = [...D8.querySelectorAll("#pPrices h2.pmark :is(.amb-thumb--mark, .amb-thumb--element)")].map((s) => ([...s.classList].find((c) => /^amb-kind-\d$/.test(c)) || ""));
     ok(JSON.stringify(kinds8) === JSON.stringify(["amb-kind-1", "amb-kind-2", "amb-kind-3", "amb-kind-4", ""]), "and each head's thumb carries its book's hue by its index, the Ring none: " + JSON.stringify(kinds8));
-    /* Home first, as it opens: Order again and the order under Coming up */
-    const home8 = { again: [...D8.querySelectorAll(IN8("#pHome [data-hagain]"))], rows: [...D8.querySelectorAll(IN8("#pHome #hComing"))] };
+    /* Home first, as it opens: the last order with Order again, the latest open order in Needs you and the other under Coming up */
+    const home8 = { again: [...D8.querySelectorAll(IN8("#pHome #hAgain .amb-row"))], needs: [...D8.querySelectorAll(IN8("#pHome #hNeeds"))], coming: [...D8.querySelectorAll(IN8("#pHome #hComing"))],
+      pill: !!D8.querySelector("#pHome #hAgain .amb-row__trail > button.amb-pill[data-hagain]") };
     all8.push(...census8(D8.getElementById("pHome")));
     /* Orders: the row, then its own screen */
     D8.querySelector('button[data-t="order"]').click();
@@ -23173,11 +23195,12 @@ await (async () => {
     const { AMB_CSS: AC8, SITE_CSS: SC8 } = await import("../stmt/statement-css.js");
     ok(all8.length >= 12 && !bad8.length && all8.some((m) => m.ring) && all8.some((m) => !m.ring && m.px >= 56) && all8.some((m) => !m.ring && m.px === 44),
       "every coin the page draws is its shape alone, at 44px as at 56px, no letter, no word under a shape, and none is under 20px: " + JSON.stringify({ marks: all8.length, bad: bad8.slice(0, 4) }));
-    const cards8 = { again: home8.again, homeRows: home8.rows, row: row8, screen: screen8, check: check8 };
-    const loose8 = Object.entries(cards8).filter(([, l]) => !l.length || !l.every(inCard8)).map(([k]) => k);
-    ok(!loose8.length && !checkRows8.length && choice8.length >= 3,
-      "in every card the mark is a button with its size in words under it and no shape word drawn, Home's tiles too (C19, 12 Oct 2026): Order again, Home's rows, the order's row and its screen, and the check, whose lines carry no mark: "
-      + JSON.stringify({ loose: loose8, checkRows: checkRows8.length }));
+    const cards8 = { again: [home8.again, (s) => inRow8(s, true)], needs: [home8.needs, (s) => inRow8(s)], coming: [home8.coming, (s) => inRow8(s)], row: [row8, (s) => inRow8(s)],
+      screen: [screen8, inCard8], check: [check8, (s) => inRow8(s)] };
+    const loose8 = Object.entries(cards8).filter(([, [l, f]]) => !l.length || !l.every(f)).map(([k]) => k);
+    ok(!loose8.length && home8.pill && !checkRows8.length && choice8.length >= 3,
+      "a row leads its size with the shape its own mark draws, told once (27 Dec 2026), on the last order's row, Needs you, Coming up, the order's row and the check, and the order's screen says its size alone under the mark: "
+      + JSON.stringify({ loose: loose8, checkRows: checkRows8.length, pill: home8.pill }));
   } finally { try { dom8.window.close(); } catch (e) { /* best effort */ } }
 
   /* the guest board is retired with the links */
@@ -23392,7 +23415,7 @@ await (async () => {
     x(["hist."], ["paid", "sent", "chose"], ["", "By"]), ["hist.delivered", "hist.collected"],
     x(["oh."], ["deliverTo", "deliver", "collect"], ["", "F"]), x(["pw.", "hc.still"], ["WithYou", "Part", "CashArrives", "CashCollect", "NowArrives", "NowCollect", "Prepay"]), ["pw.DueNow"],
     x(["due."], ["", "first"], ["Late", "Today", "Tomorrow", "InN"]), x(["part.", "part.rest"], ["Got", "Ordered", "Bare"], ["", "F"]),
-    x(["ha."], ["deliv", "coll"], ["", "F"]), x(["pr."], ["asAt", "week"], [""]), x(["shape."], Object.values(P.PSHAPE)));
+    x(["ho."], ["deliv", "coll"], ["", "F"]), x(["pr."], ["asAt", "week"], [""]), x(["shape."], Object.values(P.PSHAPE)));
   const miss = named.concat(built).filter((k) => typeof EN[k] !== "string" && !/^(lnk\.opened|hc\.still|part\.rest)$/.test(k));
   ok(named.length > 300 && !miss.length, "every key the script names, whole or from its parts, has its English: " + JSON.stringify(miss));
   /* drawn on a fixture account: Home, Prices, Orders, an order's own screen and the pay sheet */
@@ -38431,12 +38454,14 @@ await (async () => {
     /* S7 merge: Home's To pay now is stage 6's (#payHead), its Pay #payNow */
     /* the words, not the drawing: a mark's letter (Step 1a.2) is aria-hidden */
     const ph71 = D.getElementById("payHead").cloneNode(true); ph71.querySelectorAll("svg, .amb-thumb").forEach((x) => x.remove());
-    /* the figure and its Pay are the foot's, the line for what it is for the head's */
-    /* the figure is Ambient's Stat in the head, the line under it an amb-row (its hidden book word run into its size) */
-    const pay71 = ph71.querySelector(".hinv").textContent, go = D.getElementById("payNow"), ft71 = D.getElementById("homeFoot"), tile71 = ph71.querySelector(".amb-lede"); /* the figure is Ambient's lede (amb-lede, its label and figure), where a stat tile stood */
-    ok(D.getElementById("pHome").contains(go) && ft71.contains(go) && !ft71.hidden && !!tile71 && /^To pay now ?70\.00$/.test(tile71.textContent.replace(/\s+/g, " ").trim())
-      && /^Cube1 unit.*70\.00$/.test(pay71) && go && go.textContent === "Pay 70.00" && D.querySelectorAll("#pHome .amb-pill:not(.amb-pill--quiet)").length === 1,
-      "To pay now is the sealed 70.00, never the statement's 90.00, with what it is for and the one filled Pay: " + JSON.stringify([tile71 && tile71.textContent, pay71.slice(0, 120)]));
+    /* the figure (Ambient's lede), one line saying what it is for, and the one Pay under it, all in the head (27 Dec 2026: the row for each thing owed and the foot under the
+       stack are gone; the pill says Pay under its figure, and a reader hears both) */
+    const line71 = (ph71.querySelector("p.payline") || { textContent: "" }).textContent.replace(/\s+/g, " ").trim(), go = D.getElementById("payNow"), tile71 = ph71.querySelector(".amb-lede");
+    const head71 = [...D.getElementById("payHead").children].map((x) => x.id || x.className.split(" ")[0]).join();
+    ok(!!go && go.parentNode === D.getElementById("payHead") && head71 === "amb-lede,amb-prose,payNow,amb-notice" && !D.getElementById("homeFoot") && !D.querySelector("#payHead .amb-row")
+      && !!tile71 && /^To pay now ?70\.00$/.test(tile71.textContent.replace(/\s+/g, " ").trim()) && /^Cube, 1 unit, [^.]+\./.test(line71)
+      && go.textContent === "Pay" && go.getAttribute("aria-label") === "Pay 70.00" && D.querySelectorAll("#payNow").length === 1 && D.querySelectorAll("#pHome .amb-pill:not(.amb-pill--quiet)").length === 1,
+      "To pay now is the sealed 70.00, never the statement's 90.00, with what it is for in one line and the one filled Pay straight under it, the late account's note after: " + JSON.stringify([head71, tile71 && tile71.textContent, line71.slice(0, 120)]));
     const rows = (id) => [...D.querySelectorAll("#" + id + " [data-row]")].map((r) => r.getAttribute("data-row")).join(",");
     ok(rows("hNeeds") === "oR" && /a reply: Ready Thursday\./i.test(D.getElementById("hNeeds").textContent)
       && rows("hComing") === "oC,oK,oP" && /150.00 still to pay, now or when it arrives/.test(D.getElementById("hComing").textContent)
@@ -38444,6 +38469,12 @@ await (async () => {
       && /waiting for us to confirm/i.test(D.getElementById("hComing").textContent),
       "Needs you holds the reply not yet shown, and Coming up the orders agreed or sent and not handed over, with what is still to pay and when, by the way it comes: "
       + JSON.stringify([rows("hNeeds"), rows("hComing"), D.getElementById("hComing").textContent]));
+    const figures71 = [...D.querySelectorAll("#hComing [data-row] .amb-row__trail .amb-row__amount")].map((x) => x.textContent).join();
+    ok(figures71 === "200.00,110.00,110.00", "and each row of Coming up carries what its order comes to: " + JSON.stringify(figures71));
+    const need71 = [...D.querySelectorAll("#hNeeds .amb-row")];
+    ok(need71.length === 1 && need71.every((r) => !!r.querySelector(".amb-row__trail svg") && !r.querySelector(".amb-row__age, .amb-row__amount, .amb-pace"))
+      && D.querySelectorAll("#hNeeds h2").length === 1 && D.querySelector("#hNeeds h2").classList.contains("amb-vh"),
+      "a row of Needs you says what it is and why, with a chevron and no day, amount or lanes, under a heading told to a reader and not drawn (27 Dec 2026): " + JSON.stringify(D.getElementById("hNeeds").innerHTML.replace(/<svg[\s\S]*?<\/svg>/g, "").slice(0, 300)));
     ok([...D.querySelectorAll('#tabs [data-n="order"]')].map((c) => c.textContent).join(",") === "3" && !D.querySelector('#tabs [data-n="home"]').textContent
       && D.getElementById("tOrder").getAttribute("aria-label") === "Orders, 3 waiting",
       "the Orders place counts the three orders that need them, a numeral on its tab, the tab's name saying it");
@@ -38593,11 +38624,11 @@ await (async () => {
 
 section("S7 7.4: Order again opens the check at today's price with the same size, way and place");
 await (async () => {
-  /* HIS "ALL RECOMMENDED" (the plan's Ordering: "two taps"). A tile on Home for each size, way and place
-     they have ordered, newest first, while that size is on their list, priced off TODAY'S list; a tap opens the check with
-     them, and Place sends them. A declined or cancelled order is not offered, nor a size gone from the list; a new account
-     is offered the list's first sizes, which open the sheet at that size; nothing is offered over the line. Forced state:
-     orders placed at 180 and 95 that the list now prices at 200 and 110. */
+  /* HIS "ALL RECOMMENDED" (the plan's Ordering: "two taps"), and his yes of 27 Dec 2026: the last order first. Home's one row for it is the newest
+     thing they ordered that their list still sells, priced off TODAY'S list, and its Order again opens the check with it, and Place sends it; Something
+     else under it is Shop. A declined or cancelled order is not offered, nor a size gone from the list; a new account is offered the list's first sizes,
+     which land on Shop at that size; nothing is offered over the line. Forced state: the newest three orders cancelled, declined and of a size off the
+     list, under them one placed at 95 that the list now prices at 110. A tile for each size, way and place is retired. */
   const { landingPage: lp74 } = await import("../stmt/page.js");
   const C74 = await import("../tools/stmt-crypto.mjs");
   const { webcrypto: wc74 } = await import("node:crypto");
@@ -38607,12 +38638,12 @@ await (async () => {
     products: [{ product: "salt", name: "Salt", unit: "unit", basis: "board", sizes: [{ q: 1, price: 110 }, { q: 2, price: 200 }, { q: 3, price: 290 }] }], soon: [] }));
   const base = { product: "salt", mode: "collect", delivery: 0, moved: 0, history: [], msgs: [] };
   const past = [
-    { ...base, id: "o6", status: "done", qty: 1, total: 95, paid: 95, moved: 1, mode: "deliver", place: "Marlow Row", at: "2026-09-21T03:00:00Z" },
-    { ...base, id: "o1", status: "done", qty: 2, total: 180, paid: 180, moved: 2, mode: "deliver", place: "Veloria", at: "2026-09-20T03:00:00Z", msgs: [{ by: "customer", text: "Side gate", at: "2026-09-20T03:00:00Z" }] },
-    { ...base, id: "o2", status: "done", qty: 1, total: 95, paid: 95, moved: 1, at: "2026-09-18T03:00:00Z" },
-    { ...base, id: "o3", status: "done", qty: 2, total: 180, paid: 180, moved: 2, mode: "deliver", place: "Veloria", at: "2026-09-10T03:00:00Z" },
-    { ...base, id: "o4", status: "cancelled", qty: 3, total: 270, at: "2026-09-19T03:00:00Z" },
-    { ...base, id: "o5", status: "done", qty: 5, total: 450, paid: 450, moved: 5, at: "2026-09-17T03:00:00Z" }];
+    /* newer than the one offered, and none of them offered: cancelled, declined, and a size the list no longer sells */
+    { ...base, id: "o4", status: "cancelled", qty: 3, total: 270, moved: 3, at: "2026-09-23T03:00:00Z" },
+    { ...base, id: "o7", status: "declined", qty: 2, total: 180, moved: 2, at: "2026-09-22T12:00:00Z" },
+    { ...base, id: "o5", status: "done", qty: 5, total: 450, paid: 450, moved: 5, at: "2026-09-22T03:00:00Z" },
+    { ...base, id: "o6", status: "done", qty: 1, total: 95, paid: 95, moved: 1, mode: "deliver", place: "Marlow Row", at: "2026-09-21T03:00:00Z", msgs: [{ by: "customer", text: "Side gate", at: "2026-09-21T03:00:00Z" }] },
+    { ...base, id: "o1", status: "done", qty: 2, total: 180, paid: 180, moved: 2, mode: "deliver", place: "Veloria", at: "2026-09-20T03:00:00Z" }];
   const late74 = (rm) => ({ date: "2026-09-01", due: "2026-09-11", late: true, rm, whole: rm, product: "salt", qty: 2, got: 2, gotOn: "2026-09-01", resale: false });
   const open = async (opt) => {
     const posts = [];
@@ -38637,42 +38668,41 @@ await (async () => {
     for (let i = 0; i < 200 && !(!D.getElementById("barw").hidden && D.getElementById("pOrder").textContent); i++) await new Promise((r) => setTimeout(r, 25));
     return { W, D, posts };
   };
-  /* F8 (Step 1a.2): the tile is the button, the mark on it and its size under it, alone; the shape and size in the words
-     a reader hears, then the detail */
-  /* a start or again tile is an amb-row button, its mark thumb with the book's hidden word, its size the title, its price the sub */
-  const said = (b) => ["amb-vh", "amb-row__title"].map((c) => (b.querySelector("." + c) || { textContent: "" }).textContent).join(" ") + "|" + (b.querySelector(".amb-row__title") || { textContent: "" }).textContent;
-  const tiles = (D) => [...D.querySelectorAll("#hAgain button.amb-row")].map((b) => said(b) + "|" + (b.querySelector(".amb-row__sub") || { textContent: "" }).textContent);
+  /* each row of Home's Order part as it reads: its title, led by the shape's name (27 Dec 2026), and its second line; a second hidden shape word would say the name twice */
+  const tiles = (D) => [...D.querySelectorAll("#hAgain ul.amb-list > li > .amb-row, #hAgain ul.amb-list > li.amb-row")].map((b) => (b.querySelector(".amb-row__title") || { textContent: "" }).textContent
+    + "|" + (b.querySelector(".amb-row__sub") || { textContent: "" }).textContent + (b.querySelector(".amb-row__text > .amb-vh") ? " twice" : ""));
   const a = await open({});
   try {
-    const { D, posts } = a;
-    ok(JSON.stringify(tiles(D)) === JSON.stringify(["Cube 1 unit|1 unit|110.00, delivered to Marlow Row", "Cube 2 units|2 units|200.00, delivered to Veloria", "Cube 1 unit|1 unit|110.00, collected"])
-      && /Order again/.test(D.getElementById("hAgain").textContent),
-      "Home offers each size, way and place once, newest first, at today's price, and never a cancelled order or a size off the list: " + JSON.stringify(tiles(D)));
-    /* the second: its place is not the last order's, which is where a sheet would otherwise start */
-    D.querySelectorAll("#hAgain button.amb-row")[1].click();
+    const { D, posts } = a, pill = D.querySelector("#hAgain [data-hagain]");
+    ok(JSON.stringify(tiles(D)) === JSON.stringify(["Cube, 1 unit, 110.00|As last time, to Marlow Row", "Something else|"])
+      && (D.querySelector("#hAgain h2.amb-section") || {}).textContent === "Order" && D.querySelectorAll("#hAgain [data-hagain]").length === 1 && !!pill && pill.textContent === "Order again",
+      "Home offers one row, the newest thing they ordered that their list still sells, at today's price and never what it came to then, never one cancelled, declined or of a size off the list, with Order again, and then Something else: " + JSON.stringify(tiles(D)));
+    D.querySelector("#hAgain li.amb-row .amb-row__text").click();
+    ok(!D.getElementById("osheet") && !D.getElementById("pHome").hidden, "only the pill is the control: a tap on the row's words opens nothing");
+    pill.click();
     const sheet = () => (D.getElementById("osheet") || { textContent: "" }).textContent;
     /* the check's line is an amb-row with its mark thumb, the sheet's lines an amb-list */
     const hero = () => D.querySelector("#osheet li.amb-row");
     /* a delivery opens with no spot picked, so the tile opens the form at its size and way, Review waiting for a
      spot; one added, the check reads as usual */
     const onSize = D.querySelector("#osheet [data-sheet-lines] .amb-row"), waits = !!(D.getElementById("oGo") && (D.getElementById("oGo").getAttribute("aria-disabled") === "true")) && !!D.getElementById("spAdd");
-    if (D.getElementById("spAdd")) { spotAddTo(D, a.W, "Veloria"); if (D.getElementById("oGo")) D.getElementById("oGo").click(); }
-    ok(onSize && /2 units/.test(onSize.textContent) && waits && /Check your order/.test(sheet()) && hero() && said(hero()) === "Cube 2 units|2 units"
-      /* the hero is not only found by its selector, it shows the size as its title, the book's mark and, in its own list, the place the order goes to */
-      && hero().querySelector(".amb-row__title").textContent.trim() === "2 units" && !!hero().querySelector(".amb-thumb--mark") && /Delivered to Veloria/.test(D.querySelector("#osheet .amb-settings__list").textContent) && /Price200/.test(sheet()) && /HowDelivered to Veloria/.test(sheet())
+    if (D.getElementById("spAdd")) { spotAddTo(D, a.W, "Marlow Row"); if (D.getElementById("oGo")) D.getElementById("oGo").click(); }
+    ok(onSize && /1 unit/.test(onSize.textContent) && waits && /Check your order/.test(sheet()) && hero() && !hero().querySelector(".amb-row__text > .amb-vh")
+      /* the hero is not only found by its selector, it shows the shape and size as its title, the book's mark and, in its own list, the place the order goes to */
+      && hero().querySelector(".amb-row__title").textContent.trim() === "Cube, 1 unit" && !!hero().querySelector(".amb-thumb--mark") && /Delivered to Marlow Row/.test(D.querySelector("#osheet .amb-settings__list").textContent) && /Price110/.test(sheet()) && /HowDelivered to Marlow Row/.test(sheet())
       && !/Side gate/.test(sheet()) && D.getElementById("oPlace") && D.getElementById("oPlace").textContent === "Place order",
       "a tap opens the sheet at the same size and way with no spot picked, and with one added the check reads today's price without the old order's note: " + JSON.stringify(sheet().slice(0, 140)));
     D.getElementById("oPlace").click();
     /* waited to Order placed, so nothing the answer draws lands on a closed window */
     for (let i = 0; i < 200 && !/Order placed/.test(sheet()); i++) await new Promise((r) => setTimeout(r, 20));
     const pb = posts[0] || {};
-    ok(posts.length === 1 && pb.product === "salt" && pb.qty === 2 && pb.mode === "deliver" && pb.place === "Veloria" && pb.total === 200 && pb.digest === "d74",
+    ok(posts.length === 1 && pb.product === "salt" && pb.qty === 1 && pb.mode === "deliver" && pb.place === "Marlow Row" && pb.total === 110 && pb.digest === "d74",
       "and the second tap places it, as the check showed it: " + JSON.stringify(pb));
   } finally { a.W.close(); }
   const b = await open({ fresh: true });
   try {
     const { D } = b;
-    ok(JSON.stringify(tiles(D)) === JSON.stringify(["Cube 1 unit|1 unit|110.00", "Cube 2 units|2 units|200.00"]) && /Start your first order/.test(D.getElementById("hAgain").textContent)
+    ok(JSON.stringify(tiles(D)) === JSON.stringify(["Cube, 1 unit|110.00", "Cube, 2 units|200.00"]) && /Start your first order/.test(D.getElementById("hAgain").textContent)
       && [...D.querySelectorAll("#hAgain button.amb-row .amb-row__sub")].every((x) => x.classList.contains("mono")),
       "a new account is offered its list's first sizes, each saying its unit and its price in the mono face (C19): " + JSON.stringify(tiles(D)));
     D.querySelectorAll("#hAgain button.amb-row")[1].click();
@@ -38683,7 +38713,7 @@ await (async () => {
   } finally { b.W.close(); }
   const c = await open({ owed: 250 });
   try {
-    ok(tiles(c.D).length === 0, "over the line nothing is offered to order again");
+    ok(!c.D.querySelector("#hAgain .amb-row, #hAgain [data-hagain], #hAgain [data-start]"), "over the line nothing is offered to order again, and no Something else");
   } finally { c.W.close(); }
 })();
 
@@ -38798,7 +38828,7 @@ await (async () => {
     return { W, D };
   };
   const shown = (D) => ["pHome", "pPrices", "pOrder", "pStmt", "pCard"].filter((id) => !D.getElementById(id).hidden).join(",");
-  const tap = (D) => { const g = D.getElementById("payNow"); const said = g ? g.textContent : ""; if (g) g.click(); return said; };
+  const tap = (D) => { const g = D.getElementById("payNow"); const said = g ? g.textContent + "|" + g.getAttribute("aria-label") : ""; if (g) g.click(); return said; };   /* its word, then its name, which carries the figure (27 Dec 2026) */
   const payOf = (D) => { const s = D.querySelector("#pOrder .oscreen"); return s ? { id: s.getAttribute("data-order"), pays: [...s.querySelectorAll(".amb-pill")].map((b) => b.textContent).filter((t) => /^Pay /.test(t)) } : null; };
   /* the sheet's figure is its title and what it is for the line under it, a pay button an amb-pill */
   const sheet = (D) => { const s = D.getElementById("paySheet"); return s && !s.hidden ? ((D.querySelector("#payBody .payfor") || {}).textContent + " " + D.getElementById("payT").textContent.replace(/^Pay /, "")) : ""; };
@@ -38806,13 +38836,13 @@ await (async () => {
   const a = await open([agreed]);
   try {
     const said = tap(a.D);
-    ok(said === "Pay 70.00" && sheet(a.D) === "To pay now 70.00" && shown(a.D) === "pHome" && !payOf(a.D),
+    ok(said === "Pay|Pay 70.00" && sheet(a.D) === "To pay now 70.00" && shown(a.D) === "pHome" && !payOf(a.D),
       "with only an order not yet handed over owing 150.00, Pay 70.00 opens the pay sheet on To pay now's 70.00, never that order: " + JSON.stringify([said, sheet(a.D), shown(a.D), payOf(a.D)]));
   } finally { a.W.close(); }
   const b = await open([agreed, withYou("20260916030000-with", 40)]);
   try {
     const said = tap(b.D);
-    ok(said === "Pay 70.00" && sheet(b.D) === "To pay now 70.00" && shown(b.D) === "pHome" && !payOf(b.D),
+    ok(said === "Pay|Pay 70.00" && sheet(b.D) === "To pay now 70.00" && shown(b.D) === "pHome" && !payOf(b.D),
       "with the goods of one order all with them and 70.00 of it still to pay, Pay 70.00 still opens the one sheet on To pay now: " + JSON.stringify([said, sheet(b.D), shown(b.D), payOf(b.D)]));
   } finally { b.W.close(); }
   const c = await open([withYou("20260916030000-with", 80)]);
@@ -38872,11 +38902,12 @@ await (async () => {
   for (const fresh of [false, true]) {
     const { W, D } = await open(fresh);
     try {
-      /* a tile is an amb-row button carrying its mark thumb */
-      const n = D.querySelectorAll("#hAgain button.amb-row").length, marks = D.querySelectorAll("#hAgain button.amb-row .amb-thumb--mark svg").length;
-      ok(n >= 2 && marks >= n && !words.test(bare(D)),
-        (fresh ? "a new account's" : "an account with orders:") + " Home draws its tiles with their marks, and no product word or level's name is in its text or its attributes: "
-        + JSON.stringify([n, marks, (bare(D).match(words) || []).length]));
+      /* the rows of the Order part that carry a mark: a new account's sizes to start from, or the last order's one row (Something else carries none); an account
+         with orders has its open one in Needs you too */
+      const rows = [...D.querySelectorAll("#pHome #hAgain .amb-row:not([data-start])")], marks = rows.filter((r) => r.querySelector(".amb-thumb--mark svg")).length;
+      ok(rows.length === (fresh ? 4 : 1) && marks === rows.length && (fresh || !!D.querySelector("#pHome #hNeeds [data-row] .amb-thumb--mark svg")) && !words.test(bare(D)),
+        (fresh ? "a new account's" : "an account with orders:") + " Home draws its rows with their marks, and no product word or level's name is in its text or its attributes: "
+        + JSON.stringify([rows.length, marks, (bare(D).match(words) || []).length]));
     } finally { W.close(); }
   }
 })();
@@ -39161,7 +39192,7 @@ await (async () => {
   } finally { W.close(); }
 })();
 
-section("S7 fix: Order again's tiles wear the system's Option grid and its face as a tap, with no rule of the page's own");
+section("S7 fix: Order again's row, its pill and Something else wear the system's list of rows, with no rule of the page's own");
 await (async () => {
   /* S7-R3 of the stage 7 review. The tiles were the Option face on a button with the page's own grid, cursor
      and focus ring restating the recipe (its gap already drifted to 10px, its hover never reached them). The system now has
@@ -39191,14 +39222,18 @@ await (async () => {
     D.getElementById("pw").value = pass;
     D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
     for (let i = 0; i < 200 && !D.querySelector("#hAgain button"); i++) await new Promise((r) => setTimeout(r, 25));
-    /* the tile is Ambient's row as a tap, in its ruled list, and the site layer holds no rule of its own for it */
-    const tile = D.querySelector("#hAgain button"), grid = tile && tile.parentNode.parentNode;
-    const css = (landingPageCss || "");
-    ok(!!tile && tile.classList.contains("amb-row") && grid.classList.contains("amb-list") && grid.classList.contains("amb-list--card"),
-      "a tile is the system's row as a tap, in its list on a card: " + JSON.stringify(tile ? [grid.className, tile.className] : D.getElementById("hAgain").outerHTML.slice(0, 200)));
-    /* the list is the recipe's own, so nothing here restates its cursor or its face */
-    ok(!!tile && cs(tile).cursor === "pointer" && cs(grid).display !== "grid" && !/#hAgain\s+[.>\[a-z]|\.htile|\[data-hagain\]/.test(css),
-      "and the served stylesheet draws it by the recipe, a tap, with no rule of the page's own for the tile: " + JSON.stringify(tile && [cs(tile).cursor, cs(grid).display]));
+    /* the last order is Ambient's row, standing still, with the system's quiet small pill at its side; Something else under it is the row as a tap; one list on a card,
+       and the site layer holds no rule of its own for any of them */
+    const row = D.querySelector("#hAgain li.amb-row"), pill = row && row.querySelector(".amb-row__trail > button[data-hagain]"), other = D.querySelector('#hAgain button[data-start="other"]');
+    const list = row && row.parentNode, css = (landingPageCss || "");
+    ok(!!row && !!pill && pill.className === "amb-pill amb-pill--quiet amb-pill--sm" && !!other && other.classList.contains("amb-row") && other.parentNode.parentNode === list
+      && list.className === "amb-list amb-list--card",
+      "the last order is the system's row with its quiet pill, and Something else the system's row as a tap, in one list on a card: "
+      + JSON.stringify(row ? [list.className, pill && pill.className, other && other.className] : D.getElementById("hAgain").outerHTML.slice(0, 200)));
+    /* the parts are the recipe's own, so nothing here restates their cursor or their face */
+    ok(!!pill && !!other && cs(pill).cursor === "pointer" && cs(other).cursor === "pointer" && cs(list).display !== "grid" && css.length > 1000
+      && !/#hAgain\s+[.>\[a-z]|\.htile|\[data-hagain|\[data-start/.test(css),
+      "and the served stylesheet draws them by the recipe, each a tap, with no rule of the page's own: " + JSON.stringify(pill && other && [cs(pill).cursor, cs(other).cursor, cs(list).display]));
   } finally { W.close(); }
 })();
 
@@ -39247,8 +39282,10 @@ await (async () => {
     ok(c.indexOf("keepCard") < 0 && c.indexOf("payHead") >= 0 && c[c.indexOf("payHead") - 1] === "today" && c.indexOf("hNeeds") === c.indexOf("payHead") + 1
       && !!k0 && !k0.closest("#pHome") && D.getElementById("thisDevice").contains(k0) && k0.hidden,
       "a new account's Home leads with To pay then Needs you; its install guide stays under This device and is hidden in the saved app: " + JSON.stringify(col(D)));
-    ok(!!sp && D.getElementById("hAgain").contains(sp) && before(D, tiles, sp) && !D.getElementById("payHead").querySelector(".amb-pill") && D.getElementById("homeFoot").hidden,
-      "and its one filled control, See all prices, follows the sizes to start from: " + JSON.stringify(D.getElementById("hAgain").textContent.slice(0, 120)));
+    const filled = [...D.querySelectorAll("#pHome .amb-pill:not(.amb-pill--quiet)")];
+    ok(!!sp && D.getElementById("hAgain").contains(sp) && before(D, tiles, sp) && !D.getElementById("payHead").querySelector(".amb-pill") && !D.getElementById("payNow") && !D.getElementById("homeFoot")
+      && filled.length === 1 && filled[0] === sp,
+      "and its one filled control, See all prices, follows the sizes to start from, with no Pay when there is nothing to pay: " + JSON.stringify(D.getElementById("hAgain").textContent.slice(0, 120)));
   } finally { a.W.close(); }
   const b = await open(false, false);
   try {
@@ -39389,8 +39426,10 @@ await (async () => {
   const list = await C.encryptWith(ck, JSON.stringify({ at: "2026-09-24T03:59:00Z", week: { monday: "2026-09-21", label: "21 Sep 2026" },
     products: [{ product: "salt", unit: "unit", basis: "board", sizes: [{ q: 1, price: 110 }, { q: 2.5, price: 250 }] }], soon: [] }));
   const base = { product: "salt", qty: 1, mode: "collect", delivery: 0, moved: 0, paid: 0, total: 110, history: [], msgs: [] };
+  /* a third order with a reply waiting stands in Needs you, so Coming up holds both of the others (with nothing waiting on them, the latest open order would stand there) */
   const orders = [{ ...base, id: "oA", status: "acknowledged", at: "2026-09-18T03:00:00Z", rowOn: "2026-09-18" },
-    { ...base, id: "oP", status: "placed", at: "2026-09-23T03:00:00Z" }];
+    { ...base, id: "oP", status: "placed", at: "2026-09-23T03:00:00Z" },
+    { ...base, id: "oN", status: "acknowledged", at: "2026-09-10T03:00:00Z", msgs: [{ by: "desk", text: "Thursday.", at: "2026-09-10T04:00:00Z" }] }];
   const body = { ok: true, wrap: await C.wrapKey(pass, ck), session: "sess-pol1", prices: list,
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] })),
     ...await sealCurrentLive(C, ck, { at: "2026-09-24T01:00:00Z", body: "<p>Live</p>", owed: 480, pay }) };
@@ -39409,21 +39448,20 @@ await (async () => {
     D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
     for (let i = 0; i < 200 && !D.querySelector("#hComing [data-row]"); i++) await new Promise((r) => setTimeout(r, 25));
     const box = D.getElementById("hComing"), kids = [...box.children];
-    /* F8 (Step 1a.2): the mark and size are the row's card, its size under the mark (no shape word drawn), and the size in the words a
-       reader hears; an order's title is its state, and a part has none */
-    /* every entry is an amb-row button with its mark thumb; an order's title is its size and its sub its state then why,
-       a part's title is what it is and its sub its size; the day is the trail's age and the figure its amount */
+    /* every entry is an amb-row button with its mark thumb; an order's title is its size, led by its shape's name (27 Dec 2026), and its sub its state then why,
+       a part's title is what it is and its sub the shape and size; the shape is told once, with no second hidden word; the day is the trail's age and the figure its amount */
     const lis = [...box.querySelectorAll("li > .amb-row")].map((b) => {
       return { tag: b.tagName, row: true, id: b.getAttribute("data-row") || "", mark: !!b.querySelector(".amb-thumb--mark svg"), vh: t(b.querySelector(".amb-vh")),
         bits: ["title", "sub", "age", "amount"].map((s) => t(b.querySelector(".amb-row__" + s))) }; });
     ok(kids.length > 0 && t(kids[0]) === "Coming up" && kids[0].tagName === "H2" && box.querySelectorAll("h2, h3").length === 1 && box.querySelectorAll("li > .amb-row").length === 4 && !box.querySelector("table"),
       "Coming up is one heading over one list, with no line of another kind beside the rows: " + JSON.stringify(kids.map((k) => k.tagName + "." + k.className.split(" ")[0])));
-    ok(lis.length === 4 && lis.every((r) => r.tag === "BUTTON" && r.row && r.mark && r.vh && r.bits[2] && r.bits[3]) && lis.slice(0, 2).every((r) => r.bits[0] && r.bits[1]),
-      "every entry is the system's row, a tap, with its mark and size, its day and its figure: " + JSON.stringify(lis));
+    ok(lis.length === 4 && lis.every((r) => r.tag === "BUTTON" && r.row && r.mark && !r.vh && r.bits[2] && r.bits[3]) && lis.slice(0, 2).every((r) => r.bits[0] === "Cube, 1 unit" && r.bits[1])
+      && (D.querySelector("#hNeeds [data-row]") || { getAttribute: () => "" }).getAttribute("data-row") === "oN",
+      "every entry is the system's row, a tap, with its mark, its shape and size, its day and its figure, and the order that needs them is in Needs you alone: " + JSON.stringify(lis));
     ok(lis.map((r) => r.id).join(",") === "oA,oP,," && lis.filter((r) => r.bits[2] === "18 " + MON3[8] + " 2026").length === 1,
       "the part the site's order accounts for is drawn once, as that order; the two it does not follow the orders: " + JSON.stringify(lis.map((r) => [r.id, r.bits[2]])));
-    ok(JSON.stringify(lis.slice(2).map((r) => [r.vh, ...r.bits])) === JSON.stringify([["Cube", "Due when you receive it", "2.5 units", "16 " + MON3[8] + " 2026", "250.00"],
-      ["Cube", "On behalf of a friend. Due when you receive it", "1 unit", "17 " + MON3[8] + " 2026", "120.00"]]) && !/\b(salt|gold|silver)\b/i.test(box.innerHTML.replace(/<[^>]*>/g, " ")),   /* whole words, spaced at every tag */
+    ok(JSON.stringify(lis.slice(2).map((r) => [r.vh, ...r.bits])) === JSON.stringify([["", "Due when you receive it", "Cube, 2.5 units", "16 " + MON3[8] + " 2026", "250.00"],
+      ["", "On behalf of a friend. Due when you receive it", "Cube, 1 unit", "17 " + MON3[8] + " 2026", "120.00"]]) && !/\b(salt|gold|silver)\b/i.test(box.innerHTML.replace(/<[^>]*>/g, " ")),   /* whole words, spaced at every tag */
       "a part he entered says it is due when they receive it, never offers to pay now, and names no product: " + JSON.stringify(lis.slice(2).map((r) => [r.vh, ...r.bits])));
     box.querySelectorAll(".amb-row")[2].click();
     ok(!D.getElementById("pStmt").hidden && D.getElementById("pHome").hidden,
@@ -40105,12 +40143,12 @@ await (async () => {
   await (await import("./counter-today.mjs")).run({ ok });
 })();
 
-section("The Counter's places open on their purpose: one bar over the tabs, Open said once, a price-led Shop, Orders on what is owed, a Pay sheet with one figure, the device last on Account");
+section("The Counter's places open on their purpose: one Pay with nothing over the tabs, Open said once, a price-led Shop, Orders on what is owed, a Pay sheet with one figure, the device last on Account");
 await (async () => {
   await (await import("./counter-polish.mjs")).run({ ok, pageWork });
 })();
 
-section("Counter Batch A: Home's live order (a pill on a phone, a banner from 1080px), the nearest reward for an associate and This year off the live statement, To pay now still leading");
+section("Counter Batch A: Home's latest open order in Needs you with nothing waiting, nothing over the tabs, the parts under More in one column, the nearest reward for an associate and This year off the live statement, To pay now still leading");
 await (async () => {
   await (await import("./counter-home.mjs")).run({ ok, pageWork });
 })();
@@ -40120,7 +40158,7 @@ await (async () => {
   await (await import("./counter-glance.mjs")).run({ ok, pageWork });
 })();
 
-section("S6 6.2: To pay now heads Home, a line for each thing due with when it is due (V2's invoice), one Pay, and what is coming up in Home's Coming up");
+section("S6 6.2: To pay now heads Home over one line and one Pay, the pay sheet a line for each thing due with when it is due (V2's invoice), and what is coming up in Home's Coming up");
 await (async () => {
   /* STAGE 6 OF THE COUNTER REDESIGN. The publish seals `pay` beside owed and the page
      draws it, pricing nothing: at the head of the statement tab until the S7 merge put it on Home, its coming parts
@@ -40151,20 +40189,23 @@ await (async () => {
       d.getElementById("un").value = u; d.getElementById("pw").value = pass;
       d.getElementById("f").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
       for (let i = 0; i < 150 && d.getElementById("tabs").hidden; i++) await new Promise((r) => setTimeout(r, 100));
-      /* the figure and its one filled Pay stand in the foot above the bar, the invoice lines in the head */
-      const h = d.getElementById("payHead"), c = d.getElementById("hComing"), f = d.getElementById("homeFoot");
+      /* ONE LINE, THEN THE ONE PAY (his yes of 27 Dec 2026): the figure, a line that says what it is for and when it is due, and the Pay straight under it, in the head; the
+         rows a thing due are the pay sheet's What this pays, read below by a tap on that Pay */
+      const h = d.getElementById("payHead"), c = d.getElementById("hComing"), p = d.getElementById("payNow"), ln = h.querySelector("p.payline");
+      const heads = [...h.querySelectorAll("h3"), ...c.querySelectorAll("h2")].map(t), homeRows = h.querySelectorAll(".amb-row").length;
       return { hidden: h.hidden, first: d.getElementById("pHome").contains(h) && !d.getElementById("pStmt").querySelector("#payHead"), shown: !d.getElementById("pHome").hidden,
-        foot: !f.hidden && d.getElementById("pHome").contains(f) && f.contains(d.getElementById("payNow")),
-        /* the figure is Ambient's Stat in the head, a line a thing due an amb-row (its hidden book word
-           and its size, its day or overdue note in the sub, its figure the amount), Coming up's part an amb-row button with its mark thumb, its size in the sub */
+        under: !!p && !!ln && h.contains(p) && ln.parentNode.nextElementSibling === p && h.querySelector(".amb-lede").nextElementSibling === ln.parentNode, homeRows,
+        line: t(ln), lateSays: t(ln && ln.querySelector(".amb-neg")),
+        /* the figure is Ambient's lede in the head, Coming up's part an amb-row button with its mark thumb, its size in the sub */
         tile: [".amb-lede__label", ".amb-lede__figure", ".amb-lede__line"].map((s) => t(h.querySelector(".amb-lede " + s))), /* the figure is Ambient's lede (amb-lede, its label and figure), where a stat tile stood */
-        pill: t(f.querySelector("button.amb-pill")), pills: h.querySelectorAll(".amb-pill:not(.amb-pill--quiet)").length + f.querySelectorAll(".amb-pill:not(.amb-pill--quiet)").length, heads: [...h.querySelectorAll("h3"), ...c.querySelectorAll("h2")].map(t),
-        rows: [...h.querySelectorAll(".amb-row")].map((r) => [t(r.querySelector(".amb-vh")) + " " + t(r.querySelector(".amb-row__title")), t(r.querySelector(".amb-row__amount")), t(r.querySelector(".amb-row__sub"))]),
-        late: [...h.querySelectorAll(".amb-row")].map((r) => !!r.querySelector(".amb-row__sub .amb-neg")),
+        pill: t(p), name: p ? p.getAttribute("aria-label") : "", pills: h.querySelectorAll(".amb-pill:not(.amb-pill--quiet)").length, heads,
         coming: [...c.querySelectorAll("button.amb-row")].map((r) => [t(r.querySelector(".amb-vh")), t(r.querySelector(".amb-row__title")), t(r.querySelector(".amb-row__sub")), t(r.querySelector(".amb-row__age")), t(r.querySelector(".amb-row__amount"))]),
         marks: h.querySelectorAll(".amb-thumb--mark").length + c.querySelectorAll(".amb-thumb--mark").length, text: t(h) + " " + t(c),
         /* the words spaced at every tag, the marks left out, so a whole-word scan finds a word alone in its element */
-        spaced: [h, c].map((e) => { const x = e.cloneNode(true); x.querySelectorAll("svg").forEach((s) => s.remove()); return x.innerHTML.replace(/<[^>]*>/g, " "); }).join(" ") };
+        spaced: [h, c].map((e) => { const x = e.cloneNode(true); x.querySelectorAll("svg").forEach((s) => s.remove()); return x.innerHTML.replace(/<[^>]*>/g, " "); }).join(" "),
+        /* last, since the tap opens the sheet over Home: what the Pay asks for, a row a thing due, its sentence, its figure, when it is due, and whether that is said as overdue */
+        rows: (() => { if (p) p.click(); return [...d.querySelectorAll("#payBody .inv li.amb-row")].map((r) => [t(r.querySelector(".amb-row__title")), t(r.querySelector(".amb-row__amount")), t(r.querySelector(".amb-row__sub"))]); })(),
+        late: [...d.querySelectorAll("#payBody .inv li.amb-row")].map((r) => !!r.querySelector(".amb-row__sub .amb-neg")) };
     } finally { dom.window.close(); }
   };
   const part = (o) => Object.assign({ late: false, whole: o.rm, product: "salt", qty: 2.5, got: 2.5, resale: false }, o);
@@ -40174,23 +40215,25 @@ await (async () => {
     now: { rm: 70, due: kl(2), parts: [part({ date: kl(-3), since: kl(-1), due: kl(2), rm: 70, whole: 120, gotOn: kl(-1) })] },
     overdue: { rm: 0, parts: [] },
     coming: { rm: 110, parts: [{ date: kl(-1), rm: 110, product: "salt", qty: 1, toCome: 1, resale: false }] } });
-  /* the figure is the invoice's Total with no line under it; each
-     thing due is a line beneath, its figure and when it is due in a word or three */
-  ok(one.shown && one.first && one.foot && !one.hidden && one.tile[0] === "To pay now" && one.tile[1] === "70.00" && one.tile[2] === ""
-    && JSON.stringify(one.rows) === JSON.stringify([["Cube 2.5 units", "70.00", "Pay by " + said(kl(2))]])
-    && one.pill === "Pay 70.00" && one.pills === 1,
-    "To pay now heads Home: its figure, a line for what it is for with the day it is due, and the one filled Pay: "
-    + JSON.stringify([one.first, one.tile, one.rows, one.pill]));
+  /* the figure is the invoice's Total, then one line, what it is for and when it is due in a word or three, and what paying in time keeps; no row stands on Home */
+  const keep = " Pay within 3 days of receiving it to keep your price.", got = (n) => "Received " + said(kl(n)).slice(4) + ".";
+  ok(one.shown && one.first && one.under && !one.hidden && one.tile[0] === "To pay now" && one.tile[1] === "70.00" && one.tile[2] === "" && one.homeRows === 0
+    && one.line === "Cube, 2.5 units, pay by " + said(kl(2)) + "." + keep && one.lateSays === ""
+    && one.pill === "Pay" && one.name === "Pay 70.00" && one.pills === 1,
+    "To pay now heads Home: its figure, one line for what it is for with the day it is due, and the one filled Pay straight under it, its figure in its name: "
+    + JSON.stringify([one.first, one.under, one.tile, one.homeRows, one.line, one.pill, one.name]));
+  ok(JSON.stringify(one.rows) === JSON.stringify([["Cube, 2.5 units", "70.00", got(-1) + " Pay by " + said(kl(2)) + ", in 2 days, to keep ordering."]]),
+    "and its Pay opens the sheet on that one thing due, when they received it and the day it is due: " + JSON.stringify(one.rows));
   /* his word: on its last day the line names no date */
   const today = await open({ term: 3,
     now: { rm: 70, due: kl(0), parts: [part({ date: kl(-4), since: kl(-3), due: kl(0), rm: 70, gotOn: kl(-3) })] },
     overdue: { rm: 0, parts: [] }, coming: { rm: 0, parts: [] } });
-  ok(JSON.stringify(today.rows) === JSON.stringify([["Cube 2.5 units", "70.00", "Pay today"]]),
-    "on its last day the line says to pay today, with no date beside it: " + JSON.stringify(today.rows));
+  ok(today.line === "Cube, 2.5 units, pay today." + keep,
+    "on its last day the line says to pay today, with no date beside it: " + JSON.stringify(today.line));
   const age = (s) => s.slice(8) + " " + MON3[+s.slice(5, 7) - 1] + " " + s.slice(0, 4);
   ok(one.heads.join() === "Coming up" && one.coming.length === 1
-    && one.coming[0].join("|") === "Cube|Due when you receive it|1 unit|" + age(kl(-1)) + "|110.00"
-    && one.marks === 2 && !/\b(salt|oil|gold|silver)\b/i.test(one.spaced),
+    && one.coming[0].join("|") === "|Due when you receive it|Cube, 1 unit|" + age(kl(-1)) + "|110.00"
+    && one.marks === 1 && !/\b(salt|oil|gold|silver)\b/i.test(one.spaced),
     "an order agreed and not yet handed over, with no order of theirs on the site for it, is Home's Coming up, drawn as a mark and never a word, and no Overdue list stands under To pay now: "
     + JSON.stringify([one.heads, one.coming]));
   const two = await open({ term: 3,
@@ -40198,11 +40241,13 @@ await (async () => {
       part({ date: kl(-7), since: kl(-1), due: kl(2), rm: 120, qty: 1, got: 1, gotOn: kl(-1), resale: true })] },
     overdue: { rm: 180, parts: [part({ date: kl(-20), since: kl(-20), due: kl(-17), late: true, rm: 180, whole: 250, gotOn: kl(-20) })] },
     coming: { rm: 0, parts: [] } });
-  ok(two.foot && two.tile[1] === "300.00" && two.tile[2] === "" && two.pill === "Pay 300.00" && two.heads.join() === ""
-    && JSON.stringify(two.rows) === JSON.stringify([["Cube 2.5 units", "180.00", "Overdue by 20 days"], ["Cube 1 unit on behalf of a friend", "120.00", "Pay by " + said(kl(2))]])
+  ok(two.under && two.tile[1] === "300.00" && two.tile[2] === "" && two.name === "Pay 300.00" && two.heads.join() === "" && two.homeRows === 0
+    && two.line === "2 orders, the first: overdue by 20 days." + keep && two.lateSays === "the first: overdue by 20 days",
+    "of several parts Home says how many and that the first is overdue, counted from the day its goods went and marked so: "
+    + JSON.stringify([two.tile, two.heads, two.homeRows, two.line, two.lateSays]));
+  ok(JSON.stringify(two.rows) === JSON.stringify([["Cube, 2.5 units", "180.00", got(-20) + " Overdue by 20 days."], ["Cube, 1 unit on behalf of a friend", "120.00", got(-1) + " Pay by " + said(kl(2)) + ", in 2 days, to keep ordering."]])
     && two.late.join() === "true,false",
-    "of several parts, each is its own line, the late one overdue counted from the day its goods went and marked so, a friend's said to be one: "
-    + JSON.stringify([two.tile, two.heads, two.rows, two.late]));
+    "and on the sheet each is its own line, the late one marked so, a friend's said to be one: " + JSON.stringify([two.rows, two.late]));
   /* LATE ON THE PHONE'S OWN CLOCK AS WELL. Only the Actions chain publishes, so a part whose last day has passed
      on this phone's Kuala Lumpur day is overdue, and holds ordering, before the publish has sealed it late */
   /* and the day it names is the handover of the goods still unpaid (since), not the last handover's (gotOn), so the
@@ -40211,10 +40256,11 @@ await (async () => {
     now: { rm: 90, due: kl(-2), parts: [part({ date: kl(-6), since: kl(-5), due: kl(-2), rm: 60, whole: 60, gotOn: kl(-3) }),
       part({ date: kl(-2), since: kl(-1), due: kl(2), rm: 30, whole: 30, qty: 1, got: 1, gotOn: kl(-1) })] },
     overdue: { rm: 0, parts: [] }, coming: { rm: 0, parts: [] } });
-  ok(JSON.stringify(stale.rows) === JSON.stringify([["Cube 2.5 units", "60.00", "Overdue by 5 days"], ["Cube 1 unit", "30.00", "Pay by " + said(kl(2))]])
+  ok(stale.line === "2 orders, the first: overdue by 5 days." + keep && stale.lateSays === "the first: overdue by 5 days"
+    && JSON.stringify(stale.rows) === JSON.stringify([["Cube, 2.5 units", "60.00", got(-5) + " Overdue by 5 days."], ["Cube, 1 unit", "30.00", got(-1) + " Pay by " + said(kl(2)) + ", in 2 days, to keep ordering."]])
     && stale.late.join() === "true,false" && /Please pay the overdue amount of 60.00 before placing another order/.test(stale.text),
     "a part whose last day has passed on the phone's own Kuala Lumpur day is overdue and holds ordering, though the publish has not yet sealed it late: "
-    + JSON.stringify([stale.rows, stale.late, stale.text.slice(0, 200)]));
+    + JSON.stringify([stale.line, stale.rows, stale.late, stale.text.slice(0, 200)]));
   const none = await open({ term: 10, now: { rm: 0, due: null, parts: [] }, overdue: { rm: 0, parts: [] }, coming: { rm: 0, parts: [] } });
   const unsealed = await open(undefined);
   ok(!none.hidden && /^Nothing to pay now[.] ?$/.test(none.text) /* C18: said once, never over 0 */ && !none.pills && unsealed.hidden && unsealed.shown,
@@ -40270,7 +40316,7 @@ await (async () => {
     "a statement sealed before the window says the short line and no rule it cannot back, and with nothing to pay neither line is drawn: " + JSON.stringify([old, none]));
 })();
 
-section("V2: an order at Ready is a line of To pay now, due now, taking money in the desk's order; Home adds the lines up to one Pay and the pay sheet draws the same invoice whole");
+section("V2: an order at Ready is part of To pay now, due now, taking money in the desk's order; Home adds the lines up to one line and one Pay, and the pay sheet draws the invoice whole");
 await (async () => {
   /* HIS POINTS 1 AND 6, and his C1 and C2. An order at Ready owes all that is left on it at once: it leaves
      Coming up and is a line of To pay now, read off the order, cash on handover included, and its sheet offers no cash way.
@@ -40338,24 +40384,25 @@ await (async () => {
   const dom = await open([pA], [oR, oK, oP, oC], sent);
   const w = dom.window, d = w.document;
   try {
-    const h = d.getElementById("payHead"), inv = h.querySelector(".hinv");
+    const h = d.getElementById("payHead");
     /* Step 1a.2's pins bind the invoice: a mark's width and its letter, as F8 counts them. On Home the mark is Ambient's thumb, its size the system's and its letter its word */
     const marks = (root) => [...root.querySelectorAll("svg.psym:not(.glyph)")].map((s) => +s.getAttribute("width") + ":" + [...s.querySelectorAll("text.plet")].map((x) => x.textContent).join(""));
     /* no mark carries a letter */
     const homeMarks = [...h.querySelectorAll(".amb-thumb--mark")].map((m) => "20:" + (m.querySelector("text") ? "lettered" : ""));
-    /* the Total and its one Pay stand in the foot above the bar; the lines stay in the head */
-    const foot = d.getElementById("homeFoot");
-    const home = { tile: [".amb-lede__label", ".amb-lede__figure", ".amb-lede__line"].map((q) => t(h.querySelector(q))), rows: inv ? rowsOf(inv) : [], /* the figure is Ambient's lede (amb-lede, its label and figure), where a stat tile stood */
-      pay: t(d.getElementById("payNow")), pills: d.querySelectorAll("#pHome .amb-pill:not(.amb-pill--quiet)").length, msgs: [...h.querySelectorAll(".msg")].map(t), inFoot: foot.contains(d.getElementById("payNow")),
+    /* the Total, one line and the one Pay (his yes of 27 Dec 2026); the lines are the sheet's, proved below */
+    const home = { tile: [".amb-lede__label", ".amb-lede__figure", ".amb-lede__line"].map((q) => t(h.querySelector(q))), rows: h.querySelectorAll(".amb-row").length, line: t(h.querySelector("p.payline")), sent: t(h.querySelector('.payline [data-inv="sent"]')), /* the figure is Ambient's lede (amb-lede, its label and figure), where a stat tile stood */
+      pay: d.getElementById("payNow").getAttribute("aria-label"), pills: d.querySelectorAll("#pHome .amb-pill:not(.amb-pill--quiet)").length, msgs: [...h.querySelectorAll(".msg")].map(t), inHead: h.contains(d.getElementById("payNow")),
       coming: [...d.querySelectorAll("#hComing [data-row]")].map((r) => r.getAttribute("data-row") + ":" + whatOf(r)),
       needs: [...d.querySelectorAll("#hNeeds [data-row]")].map((r) => r.getAttribute("data-row") + ":" + t(r.querySelector(".amb-row__sub"))) };
-    ok(JSON.stringify(home.rows) === JSON.stringify(["Cube 2 units|90.00|Pay by " + said(kl(1)), "Cube 2 units|190.00|Due now", "Less sent|120.00|Waiting for us to confirm"])
-      && home.tile.join("|") === "To pay now|160.00|" && home.pay === "Pay 160.00" && home.inFoot && home.pills === 1 && !home.msgs.length,
-      "Home's To pay now is the invoice's Total over a line a thing due, the order at Ready from the order itself and due now, then what was sent, and one Pay for the Total: "
+    ok(home.line === "2 orders, the first: pay by " + said(kl(1)) + ". 120.00 sent, waiting for us to confirm. Pay within 3 days of receiving it to keep your price." && home.sent === "120.00 sent, waiting for us to confirm." && home.rows === 0
+      && home.tile.join("|") === "To pay now|160.00|" && home.pay === "Pay 160.00" && home.inHead && home.pills === 1 && !home.msgs.length,
+      "Home's To pay now is the invoice's Total, the order at Ready counted in it off the order itself, over one line that says how many, when the first is due and what was sent, and one Pay for the Total: "
       + JSON.stringify(home));
-    ok(home.coming.join() === "20260927010000-v2kk:95.00 still to pay, now or when you collect,20260926010000-v2pp:Paid"
-      && home.needs.join() === "20260926020000-v2cc:Ready to collect, since " + kl(-1).slice(8) + " " + MON3[+kl(-1).slice(5, 7) - 1] + " " + kl(-1).slice(0, 4),
-      "an order at Ready still owing leaves Coming up, one paid in full stays, and Needs you still says what is ready to collect: " + JSON.stringify([home.coming, home.needs]));
+    /* under the one line no row on Home names the order at Ready still owing but Coming up's own, so it stands there and says it is due now, less the 30.00 of the account's money that reaches it (27 Dec 2026); where the rows are drawn
+       it leaves Coming up, proved with everything sent, below */
+    ok(home.coming.join() === "20260920010000-v2rr:160.00 still to pay, due now,20260927010000-v2kk:95.00 still to pay, now or when you collect,20260926010000-v2pp:Paid"
+      && home.needs.join() === "20260926020000-v2cc:Ready to collect",
+      "an order at Ready still owing says in Coming up that it is due now, one paid in full stays, and Needs you still says what is ready to collect: " + JSON.stringify([home.coming, home.needs]));
     /* the order's own screen: due now, cash on handover or not, less what the account's money reaches on it */
     d.querySelector('.amb-tabbar button[data-t="order"]').click();
     await until(() => d.querySelector('#pOrder [data-row="20260920010000-v2rr"]'));
@@ -40364,6 +40411,7 @@ await (async () => {
     /* the Bill's settings rows; a row's flag is its second line */
     const money = [...scr.querySelectorAll('[data-part="money"] .amb-setting')].map((r) => [".obill__k", ".amb-setting__value", ".obill__sub"].map((q) => t(r.querySelector(q))).join("|"));
     scr.querySelector("[data-part=act] .amb-pill").click();
+    await until(() => d.querySelector('#payBody input[name="payHow"]'));   /* what they sent makes the sheet wait for the accounts before it asks anything */
     const oWays = [...d.querySelectorAll('#payBody input[name="payHow"]')].map((r) => r.value).join();
     const oInv = !!d.querySelector("#payBody .inv"), oTitle = t(d.getElementById("payT"));
     d.getElementById("payX").click();
@@ -40376,12 +40424,14 @@ await (async () => {
     await until(() => d.querySelector('#pOrder [data-row="20260927010000-v2kk"]'));
     d.querySelector('#pOrder [data-row="20260927010000-v2kk"]').click();
     d.querySelector("#pOrder .oscreen [data-part=act] .amb-pill").click();
+    await until(() => d.querySelector('#payBody input[name="payHow"]'));   /* what they sent makes the sheet wait for the accounts before it asks anything */
     const kWays = [...d.querySelectorAll('#payBody input[name="payHow"]')].map((r) => r.value).join();
     d.getElementById("payX").click();
     ok(kWays === "transfer,qr,cod", "an order not yet Ready keeps cash as its third way: " + kWays);
     /* the pay sheet from Home: the same invoice, whole */
     d.querySelector('.amb-tabbar button[data-t="home"]').click();
     d.getElementById("payNow").click();
+    await until(() => d.querySelector('#payBody input[name="payHow"]'));   /* what they sent makes the sheet wait for the accounts before it asks anything */
     const sb = d.getElementById("payBody"), si = sb.querySelector(".inv");
     /* the sheet's invoice is Ambient's list of rows, then the bill's settings rows (each line's goods and paid in its sub's .invd), the Total the last */
     const nameOf = (s) => { const c = s.cloneNode(true); c.querySelectorAll(".obill__sub").forEach((x) => x.remove()); return t(c); };
@@ -40393,16 +40443,26 @@ await (async () => {
       ways: [...d.querySelectorAll('#payBody input[name="payHow"]')].map((r) => r.value).join() };
     const L = lines;
     ok(sheet.title === "Pay 160.00" && sheet.tile === "To pay now 160.00" && L.length === 4
-      && L[0].row === "Cube 2 units at 95.00|90.00" && L[0].flag === "Received " + said(kl(-2)).slice(4) + ". Pay by " + said(kl(1)) + ", tomorrow, to keep ordering."
+      && L[0].row === "Cube, 2 units at 95.00|90.00" && L[0].flag === "Received " + said(kl(-2)).slice(4) + ". Pay by " + said(kl(1)) + ", tomorrow, to keep ordering."
       && L[0].det.join() === ". Goods 190.00, Less paid 100.00"
-      && L[1].row === "Cube 2 units at 90.00|190.00" && L[1].flag === "Ready since " + said(kl(-1)).slice(4) + ". Due now." && L[1].det.join() === ". Goods 180.00, Delivery 10.00"
+      && L[1].row === "Cube, 2 units at 90.00|190.00" && L[1].flag === "Ready since " + said(kl(-1)).slice(4) + ". Due now." && L[1].det.join() === ". Goods 180.00, Delivery 10.00"
       && L[2].tot.join() === "Goods|370.00,Delivery|10.00,Less paid|100.00,Less sent|120.00" && L[3].row === "Total|160.00" && sheet.ways === "transfer,qr",
       "Pay opens the sheet on the same invoice whole: each line with its rate, when and what it adds up from, then the totals and the Total it asks for: " + JSON.stringify(sheet));
     const sheetMarks = marks(sb);
-    ok(homeMarks.join() === "20:,20:" && sheetMarks.join() === "20:,20:",
-      "every mark the invoice draws, on Home and on the sheet, is a line's own, carries no letter and is 20px: " + JSON.stringify({ homeMarks, sheetMarks }));
+    ok(homeMarks.join() === "" && sheetMarks.join() === "20:,20:",
+      "every mark the invoice draws is a line's own on the sheet, carries no letter and is 20px, and Home's one line draws none: " + JSON.stringify({ homeMarks, sheetMarks }));
     d.getElementById("payX").click();
   } finally { w.close(); }
+  /* EVERYTHING SENT, SO NO PAY AND NO SHEET TO READ: the invoice's rows stand on Home itself, the order at Ready among them, which then leaves Coming up */
+  const allSent = [{ id: "c-v2b", at: new Date().toISOString(), amount: 280, method: "transfer", account: "maybank", state: "waiting" }];
+  const dq = await open([pA], [oR, oK, oP, oC], allSent), qd = dq.window.document;
+  try {
+    const qh = qd.getElementById("payHead"), qi = qh.querySelector(".hinv"), full = { rows: qi ? rowsOf(qi) : [], pay: !!qd.getElementById("payNow"), line: !!qh.querySelector(".payline"),
+      total: t(qh.querySelector(".amb-lede__figure")), coming: [...qd.querySelectorAll("#hComing [data-row]")].map((r) => r.getAttribute("data-row")) };
+    ok(JSON.stringify(full.rows) === JSON.stringify(["Cube, 2 units|90.00|Pay by " + said(kl(1)), "Cube, 2 units|190.00|Due now", "Less sent|280.00|Waiting for us to confirm"])
+      && !full.pay && !full.line && full.total === "0.00" && full.coming.join() === "20260927010000-v2kk,20260926010000-v2pp",
+      "with all of it sent there is no Pay, so Home draws the invoice's own rows, the order at Ready one of them and due now, and it leaves Coming up: " + JSON.stringify(full));
+  } finally { dq.window.close(); }
   /* DUE IS NOT OVERDUE: an order at Ready unpaid holds nothing, and beside a part past its term the hold is that part's */
   const late = { date: kl(-12), since: kl(-9), due: kl(-6), late: true, rm: 60, whole: 60, product: "salt", qty: 0.5, got: 0.5, gotOn: kl(-9), resale: false,
     goods: 60, deliv: 0, less: 0, rate: 120 };
@@ -40636,13 +40696,14 @@ await (async () => {
   const domB = await page(120, listB, claimsB, (p, j) => { sentB.push([p, j]); return { ok: true }; });
   const wB = domB.window, dB = wB.document;
   try {
-    await until(() => dB.querySelectorAll("#payHead .amb-prose p:not(#lateKeep)").length === 3);
-    const said = [...dB.querySelectorAll("#payHead .amb-prose p:not(#lateKeep)")].map(t), pill = t(dB.getElementById("payNow"));
+    await until(() => dB.querySelectorAll("#payHead .amb-prose p:not(.payline)").length === 3);
+    /* the one line over the Pay is To pay now's own (27 Dec 2026): what was sent is more than its lines carry, so it is said whole below and never a second figure in that line */
+    const said = [...dB.querySelectorAll("#payHead .amb-prose p:not(.payline)")].map(t), pill = dB.getElementById("payNow").getAttribute("aria-label"), own = t(dB.querySelector("#payHead .payline"));
     const day = (x) => { const k = new Date(new Date(x).getTime() + 8 * 3600e3); return String(k.getUTCDate()).padStart(2, "0") + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][k.getUTCMonth()] + " " + k.getUTCFullYear(); };
     ok(JSON.stringify(said) === JSON.stringify(["110.00 sent, waiting for us to confirm.", "30.00 received on " + day(iso(-1)) + ". Your statement shows it at its next update.",
-      "We have not found the 20.00 you sent on " + day(iso(-2.5)) + ". Check it left your bank, then pay it again."]) && pill === "Pay 20.00",
+      "We have not found the 20.00 you sent on " + day(iso(-2.5)) + ". Check it left your bank, then pay it again."]) && pill === "Pay 20.00" && !/sent/.test(own),
       "under To pay now: what waits on him (the account's claim and an order's), what he received since the statement was written, and what he has not found; Pay asks only for the rest: "
-      + JSON.stringify({ said, pill }));
+      + JSON.stringify({ said, pill, own }));
     dB.querySelector('button[data-t="order"]').click();
     await until(() => dB.querySelector('#pOrder [data-row="oB"]'));
     const why = t(dB.querySelector('#pOrder [data-row="oB"] .amb-row__sub'));
@@ -40656,6 +40717,9 @@ await (async () => {
       "his Not found on an order shows on its row, on its money and in its history, and Pay is back: " + JSON.stringify({ why, lost, histB }));
     dB.querySelector('#tabs button[data-t="stmt"]').click();
     dB.getElementById("payNow").click();
+    /* they have claims, so the sheet opens on the account they last sent to; the ways and his accounts are one tap on */
+    await until(() => dB.getElementById("payWayRow") || dB.querySelector('#payBody input[name="payHow"]'));
+    if (dB.getElementById("payWayRow")) dB.getElementById("payWayRow").click();
     const r = dB.querySelector('#payBody input[name="payHow"][value="transfer"]'); r.checked = true; r.dispatchEvent(new wB.Event("change", { bubbles: true }));
     const s = dB.getElementById("payIntoSel"); s.value = "maybank"; s.dispatchEvent(new wB.Event("change", { bubbles: true }));
     const tapB = (id) => { const b = dB.getElementById(id); if (b) b.click(); };
@@ -40725,8 +40789,8 @@ await (async () => {
   const held = await open([], []);
   /* S7 merge: Home opens first over the line too, and Orders keeps its name while it is the payment page (S7 7.1) */
   ok(held.home && !held.onOrder && held.tab === "Orders" && held.head === "Payment due" && held.tile === "Overdue 300.00" && !held.form
-    && JSON.stringify(held.rows) === JSON.stringify(["Cube 2 units you received " + said(kl(-30)) + "|180.00|Overdue by 30 days.",
-      "The rest of Cube 2 units you received " + said(kl(-14)) + "|120.00|Overdue by 14 days."]),
+    && JSON.stringify(held.rows) === JSON.stringify(["Cube, 2 units you received " + said(kl(-30)) + "|180.00|Overdue by 30 days.",
+      "The rest of Cube, 2 units you received " + said(kl(-14)) + "|120.00|Overdue by 14 days."]),
     "300.00 past its term, Orders is the payment page with the overdue figure and each part with how long it is overdue, counted from the day its goods went, and no order form: " + JSON.stringify(held));
   ok(held.note === "2 orders unpaid more than 3 days after you received them. The first is overdue by 30 days.",
     "and the figure's line names the term the publish sealed, counted from when they received the goods: " + held.note);
@@ -41113,13 +41177,16 @@ await (async () => {
     ok(fields === 2 && total() === "285.00" && !d.querySelector("#osheet input.amb-option__input"),
       "the sheet lists a line each for the sizes of two products from the basket, one total: " + JSON.stringify([fields, total()]));
     d.getElementById("oGo").click();
-    /* a row read as its label, value and flag, the mark's drawing left out and its shape, which only a reader is told, left out too */
+    /* a row read as its label, value and flag, the mark's drawing left out and what only a reader is told left out too */
     const clean = (e) => { const c = e.cloneNode(true); c.querySelectorAll("svg, .sr, .amb-vh").forEach((x) => x.remove()); return t(c); };
     /* the check's lines are the system's rows and its other rows its settings */
     const rows = () => [...d.querySelectorAll("#osheet .amb-list > li, #osheet .amb-setting")].map((r) => [...r.querySelectorAll(".amb-row__title, .amb-row__sub, .amb-row__amount, .amb-setting__name, .amb-setting__value")].map(clean).filter(Boolean).join(" "));
     const r1 = rows();
-    ok(r1.includes("2 units 190.00") && r1.includes("10 units 95.00") && r1.includes("Total 285.00") && d.querySelectorAll("#osheet .amb-list > li").length === 2,
-      "the check has a line a product, a card each, and the total: " + JSON.stringify(r1));
+    /* each line's title leads with its shape's name, drawn once beside the mark and not also hidden (27 Dec 2026; mutations:
+       ./home-old-roads.mutations.json) */
+    const names = [...d.querySelectorAll("#osheet .amb-list > li .amb-row__text")].map((x) => (x.textContent.match(/Cube|Droplet/g) || []).join());
+    ok(r1.includes("Cube, 2 units 190.00") && r1.includes("Droplet, 10 units 95.00") && names.join("|") === "Cube|Droplet" && r1.includes("Total 285.00") && d.querySelectorAll("#osheet .amb-list > li").length === 2,
+      "the check has a line a product, a card each, and the total: " + JSON.stringify([r1, names]));
     d.getElementById("oPlace").click();
     await until(() => posted.length === 1 && d.getElementById("oPlace") && !d.getElementById("oPlace").disabled);
     const moved = [...d.querySelectorAll("#osheet .amb-notice--warn")].map(t);
@@ -41128,7 +41195,7 @@ await (async () => {
     d.getElementById("oPlace").click();
     await until(() => posted.length === 3 && d.getElementById("oPlace") && !d.getElementById("oPlace").disabled);
     const part = rows();
-    ok(posted.length === 3 && part.includes("2 units Placed 190.00") && !d.getElementById("oBack").disabled,
+    ok(posted.length === 3 && part.includes("Cube, 2 units Placed 190.00") && !d.getElementById("oBack").disabled,
       "a line refused after one placed leaves the placed line said as placed, and the check still theirs to change: " + JSON.stringify(part));
     d.getElementById("oPlace").click();
     await until(() => posted.length === 4 && !!d.querySelector("#osheet .osent"));
@@ -41156,12 +41223,13 @@ await (async () => {
     d.getElementById("oPlace").click();
     await until(() => posted.length === 8 && d.getElementById("oPlace") && !d.getElementById("oPlace").disabled);
     d.getElementById("oBack").click();
-    const onForm = [...d.querySelectorAll("#osheet [data-sheet-lines] .amb-row")].map((r) => t(r.querySelector(".amb-vh")) + "|" + t(r.querySelector(".amb-row__title")));
+    /* the row's whole text box, so a hidden second copy of the name would show */
+    const onForm = [...d.querySelectorAll("#osheet [data-sheet-lines] .amb-row")].map((r) => t(r.querySelector(".amb-row__text")));
     /* and Change again before placing keeps that sheet */
     d.getElementById("oGo").click(); d.getElementById("oBack").click();
     d.getElementById("oGo").click(); d.getElementById("oPlace").click();
     await until(() => posted.length === 9 && !!d.querySelector("#osheet .osent"));
-    ok(onForm.length === 1 && /Droplet/.test(onForm[0]) && /10 units/.test(onForm[0]) && posted[8].product === "oil" && posted[8].sheet === posted[6].sheet && posted[6].product === "salt",
+    ok(onForm.length === 1 && onForm[0] === "Droplet, 10 units" && posted[8].product === "oil" && posted[8].sheet === posted[6].sheet && posted[6].product === "salt",
       "Change after a line is placed takes that product off the form, and the rest are placed under the same sheet: " + JSON.stringify([onForm, posted.slice(6).map((x) => [x.product, x.sheet])]));
     /* closed after one line placed: reopened, the placed product is not offered again */
     d.querySelector('#osheet [data-k="close"]').click();
@@ -41170,8 +41238,8 @@ await (async () => {
     await until(() => posted.length === 11 && d.getElementById("oPlace") && !d.getElementById("oPlace").disabled);
     d.querySelector('#osheet [data-k="close"]').click();
     d.getElementById("pWayGo").click();
-    const reopened = [...d.querySelectorAll("#osheet [data-sheet-lines] .amb-row")].map((r) => t(r.querySelector(".amb-vh")) + "|" + t(r.querySelector(".amb-row__title")));
-    ok(posted[9].product === "salt" && posted[10].product === "oil" && reopened.length === 1 && /Droplet/.test(reopened[0]),
+    const reopened = [...d.querySelectorAll("#osheet [data-sheet-lines] .amb-row")].map((r) => t(r.querySelector(".amb-row__text")));
+    ok(posted[9].product === "salt" && posted[10].product === "oil" && reopened.length === 1 && reopened[0] === "Droplet, 10 units",
       "a sheet closed after one line is placed reopens without that product: " + JSON.stringify([reopened, posted.slice(9).map((x) => x.product)]));
   } finally { await new Promise((r) => setTimeout(r, 100)); w.close(); }
 })();
@@ -41409,7 +41477,7 @@ await (async () => {
       d.getElementById("f").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
       await until(() => !d.getElementById("tabs").hidden);
       await until(() => d.getElementById("payNow") || /sent/.test(t(d.getElementById("payHead"))));
-      const out = { payNow: t(d.getElementById("payNow")) };
+      const out = { payNow: (d.getElementById("payNow") || { getAttribute: () => "" }).getAttribute("aria-label") };   /* its name carries the figure (27 Dec 2026) */
       d.querySelector('button[data-t="order"]').click();
       await until(() => d.querySelector('#pOrder [data-row="oX"]'));
       d.querySelector('#pOrder [data-row="oX"]').click();
@@ -41757,14 +41825,19 @@ await (async () => {
       return { order: d.getElementById("pOrder").textContent, orderShown: !d.getElementById("pOrder").hidden,
         stmtShown: !d.getElementById("pStmt").hidden, home: !d.getElementById("pHome").hidden, homeText: d.getElementById("pHome").textContent,
         pricesTab: !d.getElementById("tPrices").hidden, stmtTab: !d.querySelector('button[data-t="stmt"]').hidden,
-        pay: [...d.querySelectorAll("#pOrder .ohold button.amb-pill:not(.amb-pill--quiet)")].map((b) => b.textContent).join(), form: !!d.querySelector("#pOrder select") };
+        pay: [...d.querySelectorAll("#pOrder .ohold button.amb-pill:not(.amb-pill--quiet)")].map((b) => b.textContent).join(), form: !!d.querySelector("#pOrder select"),
+        /* Home's one Pay stands straight under its figure and says Pay, a reader hearing the figure too (27 Dec 2026; mutations:
+           ./home-old-roads.mutations.json) */
+        homePay: [...d.querySelectorAll("#payHead #payNow")].map((b) => [b.textContent, b.getAttribute("aria-label"), b.classList.contains("amb-pill--quiet")]),
+        homeFig: (d.querySelector("#payHead [data-now]") || {}).textContent || "" };
     } finally { dom.window.close(); }
   };
   const held = await openWith(250.5), small = await openWith(20), owedLate = await openWith(50, 300), none = await openWith(undefined), owedOnly = await openWith(0, 300);
   /* S7 7.1: HOME OPENS FIRST, over the line too, and leads with the overdue amount and its Pay; Orders is the payment
      page (S6 6.7: what is past its term, Pay, no order form), and the price list stays readable */
   ok(held.home && !held.orderShown && !held.stmtShown && held.pricesTab && held.stmtTab
-    && /Please pay the overdue amount of 250\.50 before placing another order/.test(held.homeText) && /Pay 250\.50/.test(held.homeText)
+    && /Please pay the overdue amount of 250\.50 before placing another order/.test(held.homeText)
+    && JSON.stringify(held.homePay) === '[["Pay","Pay 250.50",false]]' && /250\.50/.test(held.homeFig)
     && /Please pay the overdue amount of 250\.50 before placing another order/.test(held.order) && held.pay === "Pay 250.50" && !held.form,
     "250.50 past its term, Home says to pay the overdue amount first with its Pay, Orders is the payment page with its Pay and no order form, and the price list stays readable: "
     + JSON.stringify({ ...held, order: held.order.slice(0, 90), homeText: held.homeText.slice(0, 90) }));
@@ -43848,25 +43921,26 @@ await (async () => {
     try {
       D.getElementById("pw").value = pass;
       D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-      for (let i = 0; i < 200 && !(D.querySelector("#payHead:not([hidden]) [data-w=\"part.cover\"]") && D.querySelector("[data-part]")); i++) await wait(25);
+      for (let i = 0; i < 200 && !(D.querySelector("#payHead:not([hidden]) #payNow") && D.querySelector("[data-part]")); i++) await wait(25);
       await wait(50);
       const lang = (x) => { const l = x.closest("[lang]"); return l ? l.getAttribute("lang") : "none"; };
       const whole = D.documentElement.outerHTML;
-      return { lang: D.documentElement.lang, drawn: !!D.querySelector("#payHead .amb-row") && !!D.querySelector("[data-part]"),
-        leak: /coverRM/.test(whole) || whole.includes("13.37"),
-        /* the lines are the rows of Home's To pay now (#payHead), the coming-up rows (data-part) and the held page's list,
-           each naming its cover by the key's own word, whatever its class */
-        lines: [...D.querySelectorAll('[data-w="part.cover"]')].map((x) => ({ t: x.textContent, k: x.getAttribute("data-w"),
-          where: x.closest("#pOrder") ? "held" : x.closest("[data-part]") ? "coming" : x.closest("#payHead") ? "overdue" : "elsewhere", lang: lang(x) })) };
+      /* the lines are the coming-up rows (data-part), the held page's list, and once their Pay is tapped the pay sheet's What this pays (27 Dec 2026: Home itself says several in
+         one line, so it names no part of them), each naming its cover by the key's own word, whatever its class */
+      const read = () => [...D.querySelectorAll('[data-w="part.cover"]')].map((x) => ({ t: x.textContent, k: x.getAttribute("data-w"),
+        where: x.closest("#pOrder") ? "held" : x.closest("[data-part]") ? "coming" : x.closest("#payHead") ? "home" : x.closest("#payBody .inv") ? "sheet" : "elsewhere", lang: lang(x) }));
+      const drawn = !!D.querySelector("#payHead .payline") && !!D.querySelector("[data-part]"), shut = read();
+      D.getElementById("payNow").click(); await wait(50);
+      return { lang: D.documentElement.lang, drawn, leak: /coverRM/.test(whole) || whole.includes("13.37") || /coverRM|13[.]37/.test(D.documentElement.outerHTML), shut, lines: read().filter((x) => x.where === "sheet") };
     } finally { try { W.close(); } catch (e) { /* best effort */ } }
   };
   const en = await draw(["en-GB", "en"]);
   ok(en.drawn && en.lang === "en" && !en.leak
-      && JSON.stringify(en.lines.map((x) => [x.where, x.t, x.k])) === JSON.stringify([["overdue", "Part paid from your reward", "part.cover"],
-        ["overdue", "Part paid from your reward", "part.cover"], ["coming", "Part paid from your reward", "part.cover"],
-        ["held", "Part paid from your reward", "part.cover"], ["held", "Part paid from your reward", "part.cover"]]),
-    "Home names the reward's part with no amount, once for every covered part (the overdue pair, Fable's case among "
-    + "them, and the one coming up), never for a part without one, and never a leaked figure; any amount overdue holds "
+      && JSON.stringify(en.shut.map((x) => [x.where, x.t, x.k])) === JSON.stringify([["coming", "Part paid from your reward", "part.cover"],
+        ["held", "Part paid from your reward", "part.cover"], ["held", "Part paid from your reward", "part.cover"]])
+      && JSON.stringify(en.lines.map((x) => [x.where, x.t, x.k])) === JSON.stringify([["sheet", "Part paid from your reward", "part.cover"], ["sheet", "Part paid from your reward", "part.cover"]]),
+    "the reward's part is named with no amount, once for every covered part (the overdue pair on the pay sheet, Fable's case among "
+    + "them, and the one coming up on Home), never for a part without one, and never a leaked figure; any amount overdue holds "
     + "since 28 Sep 2026, so the payment page names the overdue pair once more, on its own list: " + JSON.stringify(en));
   const both = [WD.EN["part.cover"]];
   ok(!/\d/.test(WD.EN["part.cover"]) && both.every((w) => O.siteWords(w) === "" && !O.wordsIn(w, O.PRODUCT_WORDS.concat(O.LEVEL_WORDS)).length),
@@ -46063,9 +46137,9 @@ await (async () => {
       d.getElementById("un").value = u; d.getElementById("pw").value = pass;
       d.getElementById("f").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
       await until(() => read > 0 && !d.getElementById("tabs").hidden && d.querySelector("#payHead .amb-lede") && d.getElementById("payNow")); /* the figure is Ambient's lede (amb-lede, its label and figure), where a stat tile stood */
-      /* the figure is To pay now's stat in the head and the one Pay stands in the foot */
+      /* the figure is To pay now's lede and the one Pay stands under it in the head, the figure in its name */
       const h = d.getElementById("payHead");
-      return [".amb-lede__label", ".amb-lede__figure"].map((q) => t(h.querySelector(q))).concat([t(d.getElementById("payNow"))]).join("|");
+      return [".amb-lede__label", ".amb-lede__figure"].map((q) => t(h.querySelector(q))).concat([h.querySelector("#payNow").getAttribute("aria-label")]).join("|");
     } finally { try { dom.window.close(); } catch (x) { /* best effort */ } }
   };
   const before = views.before && await home(views.before), after = views.after && await home(views.after);
@@ -46739,13 +46813,15 @@ await (async () => {
     try {
       D.getElementById("pw").value = pass;
       D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-      for (let i = 0; i < 200 && !D.querySelector("#hComing [data-row]"); i++) await new Promise((r) => setTimeout(r, 25));
-      /* Coming up's rows are Ambient rows, an order by data-row and a part by data-part, the day in the row's trail */
-      return [...D.querySelectorAll("#hComing [data-row], #hComing [data-part]")].map((r) => r.getAttribute("data-row") || (r.querySelector(".amb-row__age") || {}).textContent.slice(0, 2));
+      for (let i = 0; i < 200 && !D.querySelector("#hNeeds [data-row]"); i++) await new Promise((r) => setTimeout(r, 25));
+      /* Coming up's rows are Ambient rows, an order by data-row and a part by data-part, the day in the row's trail. The placed order, the latest open one, stands in
+         Needs you with nothing waiting on them (27 Dec 2026), so Coming up holds the part alone */
+      return [[...D.querySelectorAll("#hNeeds [data-row], #hNeeds [data-part]")].map((r) => r.getAttribute("data-row") || "part").join(),
+        [...D.querySelectorAll("#hComing [data-row], #hComing [data-part]")].map((r) => r.getAttribute("data-row") || (r.querySelector(".amb-row__age") || {}).textContent.slice(0, 2)).join()];
     } finally { W.close(); }
   };
   const before = await run("2026-09-09T01:00:00Z"), after = await run("2026-09-11T01:00:00Z");
-  ok(before.join() === "oP,07" && after.join() === "oP,07",
+  ok(JSON.stringify(before) === '["oP","07"]' && JSON.stringify(after) === '["oP","07"]',
     "before the next publish, the old part is paired and hidden; after it, the moved part and unrelated part remain paired: " + JSON.stringify([before, after]));
 })();
 
@@ -46835,12 +46911,12 @@ await (async () => {
   await (await import("./counter-b-way.mjs")).run({ ok, pageWork });
 })();
 
-section("Counter Batch B: Collect and Deliver on Home, each landing on Order with its way, the limit said at five open, none under the gate (P2)");
+section("Counter Batch B: Something else on Home lands on Shop with nothing chosen, the limit said at five open, none under the gate, and that an order is confirmed today is said once (P2)");
 await (async () => {
   await (await import("./counter-b-start.mjs")).run({ ok, pageWork });
 })();
 
-section("Counter Batch B: Order again on an order handed over in full whose size is still listed, its screen, its card and Home's tiles, at today's figure, one fresh line (P3)");
+section("Counter Batch B: Order again on an order handed over in full whose size is still listed, its screen, its card and Home's one row of the newest, at today's figure, one fresh line (P3)");
 await (async () => {
   await (await import("./counter-b-again.mjs")).run({ ok, pageWork });
 })();

@@ -1,51 +1,51 @@
 [
  {
-  "name": "footPlace: Home is two stacks in one column too",
+  "name": "Home folds nothing under More on a phone",
   "file": "stmt/page.js",
-  "find": "var one=window.innerWidth<720||(oneCol()&&window.innerHeight<640), a=st[0]",
-  "replace": "var one=false, a=st[0]"
+  "find": "var one=window.innerWidth<720||(window.innerWidth<960&&window.innerHeight<640)",
+  "replace": "var one=false"
  },
  {
-  "name": "footPlace: Home is one stack from 960px too",
+  "name": "Home keeps More from two columns too",
   "file": "stmt/page.js",
-  "find": "var one=window.innerWidth<720||(oneCol()&&window.innerHeight<640), a=st[0]",
-  "replace": "var one=true, a=st[0]"
+  "find": "var one=window.innerWidth<720||(window.innerWidth<960&&window.innerHeight<640)",
+  "replace": "var one=true"
  },
  {
-  "name": "footPlace: the parts stand in the wrong order in one column",
+  "name": "More's parts stand in the wrong order",
   "file": "stmt/page.js",
-  "find": "(one?HOME1.slice().reverse():HOME1).forEach(",
-  "replace": "(HOME1).forEach("
+  "find": "    HMORE.forEach(function(id){\n",
+  "replace": "    HMORE.slice().reverse().forEach(function(id){\n"
  },
  {
-  "name": "footPlace: the Pay is left where it was",
+  "name": "an upright tablet keeps More",
   "file": "stmt/page.js",
-  "find": "    if(to.lastElementChild!==f) to.appendChild(f);\n",
+  "find": "var one=window.innerWidth<720||(window.innerWidth<960&&window.innerHeight<640)",
+  "replace": "var one=window.innerWidth<960"
+ },
+ {
+  "name": "a heading of Home stands in from its list's edge",
+  "file": "stmt/statement-css.js",
+  "find": "#pHome .amb-section { padding-inline: 0; }",
   "replace": ""
  },
  {
-  "name": "Home's first stack draws when empty",
+  "name": "the second column starts under the first",
   "file": "stmt/statement-css.js",
-  "find": "#pHome > .amb-stack:not(:has(*)) { display: none; }",
-  "replace": "#pHome > .amb-stack:not(:has(*)) { display: block; }"
+  "find": "#pHome > .amb-stack + .amb-stack { margin-block-start: 0; }",
+  "replace": ""
  },
  {
-  "name": "a gap stands above the last stack in one column",
-  "file": "stmt/statement-css.js",
-  "find": "#pHome > .amb-stack + .amb-stack { margin-top: 0; }",
-  "replace": "#pHome > .amb-stack + .amb-stack { margin-top: 24px; }"
- },
- {
-  "name": "footPlace: a resize moves nothing",
+  "name": "a resize moves nothing",
   "file": "stmt/page.js",
-  "find": "if(session&&!view) drawPayHead(); } footPlace(); });",
-  "replace": "} });"
+  "find": "window.addEventListener('resize',morePlace);",
+  "replace": ""
  },
  {
-  "name": "footPlace: a draw never places the foot",
+  "name": "a draw never places More's parts",
   "file": "stmt/page.js",
-  "find": "footPlace(); nothingDraw();",
-  "replace": "nothingDraw();"
+  "find": "    morePlace(); todaySay();\n    thDraw();",
+  "replace": "    todaySay();\n    thDraw();"
  },
  {
   "name": "Home stands in no place of its own",
@@ -60,10 +60,10 @@
   "replace": ""
  },
  {
-  "name": "the mini bar's coin keeps its letter (36px)",
+  "name": "the latest open order never stands on Home",
   "file": "stmt/page.js",
-  "find": "var th=markThumb(o.product,'md'); box.appendChild(th);",
-  "replace": "var th=markThumb(o.product,'sm'); box.appendChild(th);"
+  "find": "if(lead) list=[lead];",
+  "replace": ""
  },
  {
   "name": "a list in Home's box keeps a second inset",
@@ -134,8 +134,8 @@
  {
   "name": "a text of the site layer under 12px",
   "file": "design/site.css",
-  "find": ".hbook { margin: 0; }",
-  "replace": ".hbook { margin: 0; font-size: 11px; }"
+  "find": ".hbook { margin: 0; ",
+  "replace": ".hbook { margin: 0; font-size: 11px; "
  },
  {
   "name": "a fold of the order loses its Ambient classes",
@@ -174,16 +174,16 @@
   "replace": ""
  },
  {
-  "name": "the mini bar reads a bare time again",
+  "name": "the order that stands on Home is the oldest open",
   "file": "stmt/page.js",
-  "find": "miniWhen(lastMoved(o))+(waits?",
-  "replace": "stepWhen(lastMoved(o))+(waits?"
+  "find": "return String(b.at).localeCompare(String(a.at)); })[0]||null; }",
+  "replace": "return String(a.at).localeCompare(String(b.at)); })[0]||null; }"
  },
  {
-  "name": "the mini bar says Today for every day",
+  "name": "it stands beside what waits on them",
   "file": "stmt/page.js",
-  "find": "return /^[0-9]{1,2}:[0-9]{2}$/.test(w)?tw('today.aria')+', '+w:w; }",
-  "replace": "return tw('today.aria')+', '+w; }"
+  "find": "if(view||orders.some(homeNeed)) return null;",
+  "replace": "if(view) return null;"
  },
  {
   "name": "the screen reserves the mini bar's room while it is hidden (Ambient 0.7.15's own rule)",
@@ -192,15 +192,15 @@
   "replace": ".amb-shell:has(> .amb-dock > .amb-mini) { --amb-foot-mini:"
  },
  {
-  "name": "the site layer overrides the bleed again",
-  "file": "stmt/statement-css.js",
-  "find": ".amb-mini[data-live] { cursor: pointer; }",
-  "replace": ".amb-mini[data-live] { cursor: pointer; } .amb-shell { --amb-bleed: 0px; }"
+  "name": "the sizes on Prices are no Ambient list",
+  "file": "stmt/page.js",
+  "find": "function hList(rows){ var ul=el('ul','amb-list amb-list--ruled');",
+  "replace": "function hList(rows){ var ul=el('ul','amb-lst amb-list--ruled');"
  },
-  {
-    "name": "the sizes on Prices are no Ambient list",
-    "file": "stmt/page.js",
-    "find": "function hList(rows){ var ul=el('ul','amb-list amb-list--ruled');",
-    "replace": "function hList(rows){ var ul=el('ul','amb-lst amb-list--ruled');"
-  }
+ {
+  "name": "Coming up says the order that stands above it again",
+  "file": "stmt/page.js",
+  "find": "&&!homeNeed(o)&&o!==lead&&",
+  "replace": "&&!homeNeed(o)&&"
+ }
 ]

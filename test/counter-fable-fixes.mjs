@@ -1,8 +1,8 @@
-/* test/counter-fable-fixes.mjs: THE COUNTER'S FIXES FROM FABLE'S DESIGN REVIEW. Home's Pay is the last thing of its last stack in one column and
- * the first stack's foot from 960px, Home stands in a place so Ambient's ground follows the foot, the mini bar's coin is the shape alone, Home's two stacks stand one measure in one
+/* test/counter-fable-fixes.mjs: THE COUNTER'S FIXES FROM FABLE'S DESIGN REVIEW. Home's Pay stands under its figure at every width and what is not to pay, to do, to order or
+ * to ask is under More in one column and beside it in two (27 Dec 2026), Home stands in a place so Ambient's ground follows it, nothing floats over it, Home's two stacks stand one measure in one
  * column, Account says Messages with us once and "nothing yet" only of an account with nothing owed and nothing ordered, This device is one group with Sign out last, no hero of the
  * Counter carries a bare clock, no text of the site's own layer is under 12px, and the open order's foot is its last part with the message box before it.
- * The geometry (the box clear of the Pay at the end of the scroll, the last row clear of the dock and the mini bar, one left and right edge on Home at 860) is measured in Chromium and
+ * The geometry (the box clear of the Pay at the end of the scroll, the last row clear of the dock, one left and right edge on Home at 860) is measured in Chromium and
  * recorded in the report; jsdom reads the markup and the cascade here. Each check below is proved red by its own mutation (test/counter-fable-fixes.mutations.json, run with
  * tools/section.mjs). Every code, name and password is invented. */
 import { webcrypto } from "node:crypto";
@@ -24,6 +24,7 @@ export async function run({ ok }) {
   const READY = ord("20261114090003-aa03", { qty: 2.5, unit: 38, total: 95, paid: 40, status: "ready", at: iso(1500), mode: "deliver", delivery: 10, place: "Taman Example",
     history: [{ at: iso(1500), status: "placed", by: "customer" }, { at: iso(1000), status: "acknowledged", by: "desk" }, { at: iso(600), status: "ready", by: "desk" }],
     payments: [{ at: iso(500), amount: 40, method: "transfer" }] });
+  const PLACED = ord("20261117060009-aa09", { at: iso(200), history: [{ at: iso(200), status: "placed", by: "customer" }] });   /* the newest, so the one at Ready is Coming up's and More holds something */
   const u = "abcd-efgh", pass = "fixture-pass-17n", ck = await C.contentKey("test-secret", u);
   const prices = { at: new Date().toISOString(), week: { monday: "2026-11-16", label: "16 to 22 Nov 2026" }, soon: [], products: ["salt"].map((p) =>
     ({ product: p, unit: "unit", basis: "yours", rate: 10, orders: 1, sizes: [{ q: 1, price: 10 }] })) };
@@ -51,46 +52,42 @@ export async function run({ ok }) {
     const w = dom.window, d = w.document;
     d.getElementById("un").value = u; d.getElementById("pw").value = pass;
     d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
-    await until(() => d.querySelector("#pPrices .pmark") || d.getElementById("hStart").childNodes.length);
+    await until(() => d.querySelector("#pPrices .pmark") || d.getElementById("hAgain").childNodes.length);
     await new Promise((r) => setTimeout(r, 120));
     return { w, d };
   };
   const tab = (pg, n) => pg.d.querySelector('button[data-t="' + n + '"]').click();
 
   try {
-    /* ---- 6 and 7: Home's Pay is the last thing of the last stack in one column, the first stack's foot from 960px; Home stands in a place; the mini bar's coin is the shape alone */
-    const narrow = await open({ orders: [READY], width: 390 });
-    await until(() => narrow.d.getElementById("hLive").hasAttribute("data-paybar"));
-    const stacks = (pg) => [...pg.d.querySelectorAll("#pHome > .amb-stack")], foot = (pg) => pg.d.getElementById("homeFoot");
-    const nS = stacks(narrow), ids = (e) => [...e.children].map((c) => c.id).join(" ");
-    const ALL = "today payHead hNeeds hRate hThread hSupply hStart hPool hComing hAgain hReward hYear homeFoot";
-    const bar = narrow.d.getElementById("hLive");
-    ok(foot(narrow).hidden && !bar.hidden && bar.contains(narrow.d.getElementById("payNow")) && nS.length === 2 && foot(narrow).parentNode === nS[1] && nS[1].lastElementChild === foot(narrow) && nS[0].children.length === 0 && ids(nS[1]) === ALL,
-      "in one column Home is one stack, the last, its foot shut, and the Pay is the dock's own bar, over the tabs from the top of Home to its end (26 Dec 2026): " + ids(nS[1]));
-    const wide = await open({ orders: [READY], width: 1280 });
-    await until(() => !foot(wide).hidden);
-    const wS = stacks(wide);
-    ok(!foot(wide).hidden && foot(wide).parentNode === wS[0] && ids(wS[0]) === "today payHead hNeeds hRate hThread hSupply hStart homeFoot" && ids(wS[1]) === "hPool hComing hAgain hReward hYear",
-      "from 960px Home is two columns again and the Pay is the first stack's foot: " + ids(wS[0]));
-    wide.w.innerWidth = 390; wide.w.dispatchEvent(new wide.w.Event("resize"));
-    const back = ids(stacks(wide)[1]) === ALL && stacks(wide)[0].children.length === 0;
-    wide.w.innerWidth = 1280; wide.w.dispatchEvent(new wide.w.Event("resize"));
-    ok(back && ids(stacks(wide)[0]) === "today payHead hNeeds hRate hThread hSupply hStart homeFoot" && ids(stacks(wide)[1]) === "hPool hComing hAgain hReward hYear",
-      "and a window resized across 960px moves the parts and the Pay, in both directions, each part in its own order");
+    /* ---- 6 and 7: Home's Pay stands under its figure at every width; what is not to pay, to do, to order or to ask is under More in one column and in the second from two; Home stands in a
+       place (his yes of 27 Dec 2026: the foot, the bar over the tabs and the ways' two rows are gone) */
+    const narrow = await open({ orders: [READY, PLACED], width: 390 });
+    await until(() => !!narrow.d.getElementById("payNow"));
+    const stacks = (pg) => [...pg.d.querySelectorAll("#pHome > .amb-stack")], ids = (e) => [...e.children].map((c) => c.id).join(" ");
+    const LEAD = "today payHead hNeeds hAgain hThread", SIX = "hComing hRate hSupply hPool hReward hYear";
+    const at4 = (pg) => { const s = stacks(pg), m = pg.d.getElementById("hMore"), p = pg.d.getElementById("payNow"); return { n: s.length, one: ids(s[0]), two: ids(s[1]), more: !m.hidden, open: m.open, body: ids(pg.d.getElementById("hMoreBody")),
+      pay: !!p && p.parentNode.id === "payHead" && p.previousElementSibling.contains(pg.d.querySelector("#payHead p.payline")), pays: pg.d.querySelectorAll("#payNow").length, dock: [...pg.d.querySelector("#tabs .amb-dock").children].map((e) => e.tagName).join() }; };
+    const isOne = (x) => x.n === 2 && x.one === LEAD && x.two === "hMore" && x.more && !x.open && x.body === SIX && x.pay && x.pays === 1 && x.dock === "NAV";
+    const isTwo = (x) => x.n === 2 && x.one === LEAD && x.two === "hMore " + SIX && !x.more && x.body === "" && x.pay && x.pays === 1 && x.dock === "NAV";
+    const nA = at4(narrow);
+    ok(isOne(nA), "in one column Home is what to pay with its Pay, what needs them, ordering and messages, then More, shut, holding the rest in order, and nothing stands over the tabs: " + JSON.stringify(nA));
+    const wide = await open({ orders: [READY, PLACED], width: 1280 });
+    await until(() => !!wide.d.getElementById("payNow"));
+    const wA = at4(wide);
+    ok(isTwo(wA), "from two columns the same lead stands in the first and the rest in the second with no More to open, the Pay still under its figure: " + JSON.stringify(wA));
+    const size = (pg, wd, h) => { pg.w.innerWidth = wd; pg.w.innerHeight = h; pg.w.dispatchEvent(new pg.w.Event("resize")); return at4(pg); };
+    const down = size(wide, 390, 844), tablet = size(wide, 768, 1024), flat = size(wide, 844, 390), up = size(wide, 1280, 768);
+    ok(isOne(down) && isTwo(tablet) && isOne(flat) && isTwo(up),
+      "and a window resized moves the rest in and out of More, in both directions and in order: one column on a phone and on a phone on its side, two on a tablet and wider: " + JSON.stringify([down.two, tablet.two, flat.two, up.two]));
     const place = narrow.d.getElementById("pHome").parentNode;
     ok(place.classList.contains("amb-place") && place.children.length === 1 && place.parentNode.classList.contains("amb-screen"),
-      "Home's split stands in a place of its own, straight in the screen, so Ambient's ground under the dock follows the foot");
-    const live = wide.d.querySelector("#hLive[data-live]");
-    const mini = wide.d.querySelector(".amb-mini[data-live]"), th = mini && mini.querySelector(".amb-thumb");
-    ok(!!live && !!th && th.classList.contains("amb-thumb--md") && !th.classList.contains("amb-thumb--sm"),
-      "the mini bar's coin is the 44px thumb, never the 36px (22 Nov 2026: its letter stands inside the shape, so none is cut at the coin's edge)");
+      "Home's split stands in a place of its own, straight in the screen, so Ambient's ground under the dock follows it");
 
     /* ---- 9: one measure in one column, and a list takes the stack's edge */
-    const at = SITE_CSS.indexOf("@container amb (max-width: 959px) {" + String.fromCharCode(10) + "  /* the first stack stands empty"), narrowCss = at < 0 ? "" : SITE_CSS.slice(at, SITE_CSS.indexOf(String.fromCharCode(10) + "}", at));
     ok(!/#pHome > \.amb-stack \{[^}]*max-width/.test(SITE_CSS) && /@media \(min-height: 640px\) and \(min-width: 720px\) and \(max-width: 959[.]98px\) \{ #pHome \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(SITE_CSS),
       "Home stands on its title's own edge in one column, and an upright tablet has its two columns (26 Dec 2026)");
-    ok(/#pHome > \.amb-stack:not\(:has\(\*\)\) \{ display: none; \}/.test(narrowCss) && /#pHome > \.amb-stack \+ \.amb-stack \{ margin-top: 0; \}/.test(narrowCss),
-      "and the first stack, empty in one column, draws nothing and leaves no gap above the last");
+    ok(!/#pHome > \.amb-stack:not\(:has\(\*\)\)/.test(SITE_CSS) && /max-width: 959[.]98px\) \{ #pHome \{[^}]*\} #pHome > \.amb-stack \+ \.amb-stack \{ margin-block-start: 0; \} \}/.test(SITE_CSS) && /#pHome \.amb-section \{ padding-inline: 0; \}/.test(SITE_CSS),
+      "and no stack of Home is ever empty, so no rule hides one; beside each other the two start level, and a heading takes the stack's edge as its list does");
     ok(/#pHome \.amb-stack \.amb-list \{ margin-inline: 0; max-width: none; \}/.test(SITE_CSS), "and a list inside one of Home's boxes takes the stack's edge, not a second inset");
 
     /* ---- 12: Account says Messages with us once, and nothing yet only of an account with nothing owed and nothing ordered */
@@ -113,15 +110,22 @@ export async function run({ ok }) {
       "This device is one group of one list: the theme chosen (27 Dec 2026) and Notifications first, the other devices and the ways in, and Sign out last as the danger action: " + JSON.stringify(rows.map((r) => t(r).slice(0, 24))));
     ok(narrow.d.querySelectorAll("#devSlot button, #devSlot li").length === 0, "and nothing loose stands under it: the line under the group is the only thing in the slot");
 
-    /* ---- 22 (B): the mini bar's moment says its day: "Today, 00:01" on the Kuala Lumpur day, the date on any other */
+    /* ---- 22 (B): THEIR LATEST OPEN ORDER STANDS IN THE PAGE (his yes of 27 Dec 2026; it was a bar over the tabs that covered the page), only while nothing waits on them: its size, how far it
+       has come in words, and no bare time; the newest one, a tap opening it */
     const NEW = ord("20261117090004-aa04", { at: iso(1), history: [{ at: iso(1), status: "placed", by: "customer" }] });
     const OLD = ord("20261110090005-aa05", { at: iso(4320), history: [{ at: iso(4320), status: "placed", by: "customer" }] });
-    const subOf = async (o) => { const w = await open({ orders: [o] }); await until(() => w.d.querySelector(".amb-mini[data-live] .amb-mini__sub")); const m = w.d.querySelector(".amb-mini[data-live] .amb-mini__sub"); return m ? t(m) : ""; };
-    const sNew = await subOf(NEW), sOld = await subOf(OLD);
-    ok(/^Today, [0-9]{2}:[0-9]{2}$/.test(sNew) && /^[0-9]{2} [A-Z][a-z]{2} 2026$/.test(sOld),
-      "the mini bar reads Today, 00:01 for a move today and the date for another day, never a bare time: " + JSON.stringify([sNew, sOld]));
+    const leadOf = async (list) => { const w = await open({ orders: list }); await until(() => w.d.querySelector("#hNeeds [data-row]")); const n = w.d.getElementById("hNeeds"), rs = [...n.querySelectorAll("[data-row]")];
+      return { w, rows: rs.map((r) => r.getAttribute("data-row")), head: t(n.querySelector("h2")), says: rs.map((r) => t(r.querySelector(".amb-row__title")) + "|" + t(r.querySelector(".amb-row__sub"))), coming: [...w.d.querySelectorAll("#hComing [data-row]")].map((r) => r.getAttribute("data-row")), mini: w.d.querySelectorAll(".amb-mini").length }; };
+    const COLLECT = ord("20261112090006-aa06", { at: iso(3000), paid: 100, status: "ready", history: [{ at: iso(3000), status: "placed", by: "customer" }, { at: iso(600), status: "ready", by: "desk" }] });
+    const free = await leadOf([OLD, NEW]), busy = await leadOf([OLD, NEW, COLLECT]);
+    ok(free.rows.join() === NEW.id && free.head === W.EN["hl.h"] && free.says[0] === "Cube, 1 unit|Placed, waiting for us to confirm" && free.coming.join() === OLD.id && free.mini === 0
+      && busy.rows.join() === COLLECT.id && busy.head === W.EN["x.needs"] && busy.coming.length === 2 && busy.mini === 0,
+      "with nothing waiting on them the newest open order stands on Home with its state, and Coming up holds the others; with something waiting on them that stands there instead and both are in Coming up; no bar floats over the tabs either way: "
+      + JSON.stringify([free, busy].map(({ w, ...x }) => x)));
+    free.w.d.querySelector("#hNeeds [data-row]").click();
+    ok(await until(() => { const s = free.w.d.querySelector("#pOrder .oscreen"); return !!s && s.getAttribute("data-order") === NEW.id && !free.w.d.getElementById("pOrder").hidden; }), "and a tap on it opens that order");
 
-    /* ---- 23 (C): the mini bar's room is reserved over the foot only while it shows. Ambient does it, so the
+    /* ---- 23 (C): a mini bar's room is reserved only while one shows. Ambient does it, so the
        check pins Ambient's carried rule and that the site layer holds no override of the bleed or the mini bar's room */
     const { AMB_CSS } = await import("../stmt/statement-css.js");
     ok(AMB_CSS.includes(".amb-shell:has(> .amb-dock > .amb-mini:not([hidden])) { --amb-foot-mini: calc(var(--amb-mini-h) + var(--amb-peek)); }")

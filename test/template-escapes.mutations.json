@@ -1,9 +1,9 @@
 [
   {
-    "name": "E1 a customer's row strips the space again with a lone backslash",
+    "name": "E1 a statement's month is read again with a lone backslash",
     "file": "stmt/page.js",
-    "find": "w=w.slice(sw.length).replace(/^[,.\\\\s]+/,'');",
-    "replace": "w=w.slice(sw.length).replace(/^[,.\\s]+/,'');"
+    "find": "    var m=/^(\\\\d{4})-(\\\\d{2})/.exec(String(d||'')); if(!m) return '';",
+    "replace": "    var m=/^(\\d{4})-(\\d{2})/.exec(String(d||'')); if(!m) return '';"
   },
   {
     "name": "E3 the send sheet's style takes a lone backslash",

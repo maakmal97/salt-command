@@ -60,23 +60,23 @@ export async function run({ ok }) {
       await wait(() => clock.n > n0);
       await new Promise((r) => setTimeout(r, 20));
     };
-    const head = () => d.getElementById("payHead"), foot = () => d.getElementById("homeFoot");
-    return { w, d, clock, errs, read, head, foot, stale: () => head().querySelector("[data-stale]"), figure: () => /40[.]00/.test(head().textContent) && /Please pay the overdue amount/.test(head().textContent), say: () => (head().textContent || "").replace(/\s+/g, " ").trim() };
+    const head = () => d.getElementById("payHead"), pay = () => d.getElementById("payNow");
+    return { w, d, clock, errs, read, head, pay, stale: () => head().querySelector("[data-stale]"), figure: () => /40[.]00/.test(head().textContent) && /Please pay the overdue amount/.test(head().textContent), say: () => (head().textContent || "").replace(/\s+/g, " ").trim() };
   };
   try {
     /* ---- the line, its words and its time ---- */
     ok(W.EN["read.since"] === "Not updated since {t}", "the line is a key of the table, and the time its only slot: " + JSON.stringify(W.EN["read.since"]));
 
-    /* 1. a read that works, then one that fails: the line in place of the figure, and the pay foot gone */
+    /* 1. a read that works, then one that fails: the line in place of the figure, and the Pay gone */
     const a = await open([good, refused], "2026-10-12T02:42:00Z");
-    await wait(() => a.figure() && !a.foot().hidden);
-    ok(a.figure() && /To pay now/.test(a.head().textContent) && /Pay /.test(a.foot().textContent) && !a.foot().hidden && !a.stale(), "the fixture: a page that reads leads with its figure and the overdue sentence, the pay foot standing with To pay now: " + JSON.stringify(a.say().slice(0, 90)));
+    await wait(() => a.figure() && !!a.pay());
+    ok(a.figure() && /To pay now/.test(a.head().textContent) && /^Pay /.test(a.pay().getAttribute("aria-label")) && !a.stale(), "the fixture: a page that reads leads with its figure and the overdue sentence, its Pay standing with To pay now: " + JSON.stringify(a.say().slice(0, 90)));
     a.clock.t = Date.parse("2026-10-12T03:05:00Z");
     await a.read();
     ok(!!a.stale() && a.say() === "Not updated since 10:42" && a.stale().querySelector("[role=status]").getAttribute("role") === "status",
       "a read the site refuses, after one that worked, leads Home with the time of the last read in Kuala Lumpur, 24 hours (10:42 for 02:42 UTC): " + JSON.stringify(a.say()));
     ok(!a.figure() && !/Overdue|Please pay/.test(a.say()), "in place of the figure and the overdue sentence, never beside them");
-    ok(a.foot().hidden, "and the pay foot, which holds the same figure, goes with it");
+    ok(!a.pay() && !a.d.querySelector("#payHead .payline"), "and the one line and the Pay, which say the same figure, go with it");
     /* a second failed read does not move the time: it is the last GOOD read's */
     a.clock.t = Date.parse("2026-10-12T04:30:00Z");
     await a.read();
@@ -85,7 +85,7 @@ export async function run({ ok }) {
     a.clock.orders = [good];
     await a.read();
     await wait(() => !a.stale());
-    ok(!a.stale() && a.figure() && !a.foot().hidden, "the next good read clears the line and brings the figure and its Pay back: " + JSON.stringify(a.say().slice(0, 90)));
+    ok(!a.stale() && a.figure() && !!a.pay(), "the next good read clears the line and brings the figure and its Pay back: " + JSON.stringify(a.say().slice(0, 90)));
     ok(a.errs.length === 0, "no error is raised through it (" + (a.errs.join(" | ") || "none") + ")");
 
     /* 2. offline is the same: the request never leaves the phone */
@@ -93,7 +93,7 @@ export async function run({ ok }) {
     await wait(() => o.figure());
     o.clock.t = Date.parse("2026-10-12T02:50:00Z");
     await o.read();
-    ok(o.say() === "Not updated since 10:42" && o.foot().hidden, "offline, a request that never answers, says the same: " + JSON.stringify(o.say()));
+    ok(o.say() === "Not updated since 10:42" && !o.pay(), "offline, a request that never answers, says the same: " + JSON.stringify(o.say()));
 
     /* 3. a day before today is DD Mon, and it is the Kuala Lumpur day: 23:30 on 12 Oct there is 15:30 UTC, and 00:30 on 13 Oct is still 12 Oct in UTC */
     const k = await open([good, refused], "2026-10-12T15:30:00Z");
@@ -110,7 +110,7 @@ export async function run({ ok }) {
     /* 4. a page that never read has nothing to date: the figure stays, and the orders say they could not be read, as before */
     const n = await open([refused], "2026-10-12T02:42:00Z");
     await wait(() => !!n.d.querySelector('#hNeeds [data-unread="ord.unread"]'));
-    ok(!n.stale() && n.figure() && !!n.d.querySelector('#hNeeds [data-unread="ord.unread"]') && !n.foot().hidden,
+    ok(!n.stale() && n.figure() && !!n.d.querySelector('#hNeeds [data-unread="ord.unread"]') && !!n.pay(),
       "a first read that fails has no time to give: Home keeps its figure and the orders' own line, with no Not updated: " + JSON.stringify(n.say().slice(0, 90)));
     /* its Try again, answered, is the first good read; a later failure then dates from it */
     n.clock.t = Date.parse("2026-10-12T03:00:00Z");

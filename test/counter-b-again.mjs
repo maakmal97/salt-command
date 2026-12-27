@@ -2,10 +2,11 @@
  *
  * One rule, oAgainOk: an order handed over in full whose size is still on their list, never a withdrawn, declined or group order, nothing
  * under the overdue gate. It stands on the order's screen (a Pill and today's figure off the list), under its card in the list (a ghost
- * beside the card, never inside it) and on Home's tiles; a tap opens the existing sheet at its check, one line at today's figure. Every
+ * beside the card, never inside it) and on Home's one row, which holds the newest of them alone (27 Dec 2026; before that a tile for each size and way);
+ * a tap opens the existing sheet at its check, one line at today's figure. Every
  * assertion observes the signed-in page in jsdom (test/counter-b-kit.mjs); each was proved red by its own mutation
  * (test/counter-b-again.mutations.json, tools/section.mjs).
- *   1  only the two orders handed over in full on the list carry it, on their screen, their row and Home's tiles
+ *   1  only the two orders handed over in full on the list carry it, on their screen and their row, and Home offers the newer of the two
  *   2  a tap opens the check at the list's figure, never what the order came to; Place posts one body, a fresh rid, no sheet, no note
  *   3  no day wanted from an earlier sheet rides into it
  *   4  none under the overdue gate
@@ -19,13 +20,13 @@ export async function run({ ok, pageWork }) {
   const again = (p) => [...p.d.querySelectorAll("#pOrder .olist [data-again]")].map((b) => b.getAttribute("data-again")).sort();
   const C = done("oC", ago(300), { qty: 1, total: 90, msgs: [{ by: "customer", text: "Leave it at the gate", at: ago(300) }] });   /* collected; the list's figure now 100 */
   const D = done("oD", ago(200), { qty: 2.5, total: 240, mode: "deliver", place: "Veloria" });   /* delivered; 250 now */
-  /* each a size and way of its own, so Home's tiles (one a size, way and place) would show any of them the rule let through */
+  /* every one of these is newer than oD, so Home's one row would show any of them the rule let through */
   const rest = [ord("oX", "cancelled", ago(180), { qty: 0.5 }), ord("oN", "declined", ago(170), { qty: 0.75 }), ord("oP", "placed", ago(5), { qty: 5 }),
     ord("oH", "ready", ago(150), { qty: 10, moved: 0.5 }), done("oO", ago(160), { product: "oil", qty: 2, total: 78 }), done("oG", ago(140), { qty: 1.5, pool: "pool-1" })];
   try {
     /* ---- 1 ---- */
     const A = await page({ orders: [C, D].concat(rest) });
-    const homeT = [...A.d.querySelectorAll("#hAgain [data-hagain]")].length;
+    const homeT = [...A.d.querySelectorAll("#hAgain [data-hagain]")].map((b) => { const r = b.closest(".amb-row"); return txt(r.querySelector(".amb-row__title")) + " | " + txt(r.querySelector(".amb-row__sub")); });
     await showOrders(A);
     const rows = again(A);
     const screens = [];
@@ -35,8 +36,8 @@ export async function run({ ok, pageWork }) {
       if (part && !part.hidden && part.querySelector("[data-again]")) screens.push(id);
       A.d.querySelector(".oscreen .oback").click(); await A.settle(); await showOrders(A);
     }
-    ok(JSON.stringify(rows) === '["oC","oD"]' && JSON.stringify(screens) === '["oC","oD"]' && homeT === 2,
-      "only the two orders handed over in full on the list carry Order again, on their screen, under their card and on Home's tiles: " + JSON.stringify({ rows, screens, homeT }));
+    ok(JSON.stringify(rows) === '["oC","oD"]' && JSON.stringify(screens) === '["oC","oD"]' && JSON.stringify(homeT) === '["Cube, 2.5 units, 250.00 | As last time, to Veloria"]',
+      "only the two orders handed over in full on the list carry Order again, on their screen and under their card, and Home offers the newer of them alone: " + JSON.stringify({ rows, screens, homeT }));
 
     /* ---- 2 ---- */
     A.d.querySelector('#pOrder button[data-row="oD"]').click(); await A.settle();

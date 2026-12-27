@@ -4,5 +4,11 @@
   "file": "stmt/page.js",
   "find": "var b=el(p.tag||'button','amb-row'+(p.meter?' amb-row--meter':''));",
   "replace": "var b=el(p.tag||'button','amb-rw'+(p.meter?' amb-row--meter':''));"
+ },
+ {
+  "name": "Order again carries its book in an attribute",
+  "file": "stmt/page.js",
+  "find": "pb.setAttribute('data-hagain','1');",
+  "replace": "pb.setAttribute('data-hagain',a.product);"
  }
 ]

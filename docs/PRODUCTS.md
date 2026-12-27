@@ -94,7 +94,7 @@ rather than typed, so declaring a product is the whole of the work; changing it 
 ## 4. Product-specific: the Counter
 
 `PSYM` maps a product id to an SVG path, and `PSHAPE` maps it to a shape word used for the
-aria-label (the reader's name for a mark; it is never drawn, his word of 12 Oct 2026), both in `stmt/page.js`. `PLET` gives a book the letter drawn inside its mark wherever it is
+reader's name for a mark and, since 27 Dec 2026, for the word drawn beside it in a row's title, a heading and a legend, both in `stmt/page.js`. `PLET` gives a book the letter drawn inside its mark wherever it is
 drawn (F8), no mark under 20 px, every letter at `PLET_AT`, one size on one line; `PLET_ROOM` redraws a mark
 only where a line of it would cross its letter. In a card the mark is a button with its size under it
 (`mtileSvg`, the page's `mtile`). Every mark in `PSYM` stands 2.6 to 21.4 about the centre (his redraw
@@ -323,8 +323,8 @@ a rate).
 - **The Desk** names each in full, the family's word and the variant (`Rice Black 200`, `Rice Jelly 100`), in the family's hue: `prodKind`
   counts families only (`prodFam`), so a variant never moves a later book's hue (gas stays kind 5, flour kind 6).
 - **The Counter** draws a variant as its family's mark, letter and hue (`PFAM` in `stmt/page.js`) and writes the variant's name beside the
-  mark wherever a line is drawn (`PVAR`): a Prices head (`Black 200`, `Jelly 100`), an order's title (`Jelly 100, 4 units`, `bookUnits`), a
-  card's caption, Home's light, the mini bar, the amend legend and a sentence's mark (`markHtml`, `markLead`). The family's word stays the
+  mark in a sentence (`markHtml`, `markLead`). In a row's title, a heading or a legend the shape's word leads (27 Dec 2026, `bookTitle`, `shapeName`) and the variant is drawn in its coin
+  alone, told to a reader after the shape. The family's word stays the
   mark: no product word is drawn. A reader hears the shape and the name. The statement names it under the size (outside `.stm-size`,
   which the Counter reads as a figure) and gives each variant its own `data-b` after the marks (`BOOK_INDEX`, the page's `BOOKIX`).
 - **Salt Admin** names a book's chip as the Desk does (`bookWord`), and a Desk sentence's `Rice Jelly 100` or `ricejelly` is said as

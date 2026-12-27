@@ -2,7 +2,8 @@
  *
  * Each check observes a signed-in page's window (the kit's, jsdom), at the desk's width and with the window narrowed to a phone's; the geometry itself
  * is measured in a real browser. Proved red by test/counter-polish.mutations.json. Every account, code and figure here is invented.
- *   P1  one bar over the tabs: under 960px the Pay is the dock's bar, once on the page, with nothing of an order in it; live on a locked account
+ *   P1  one Pay, under its figure at every width, with nothing over the tabs; live on a locked account (27 Dec 2026: the dock's bar of 26 Dec, and the foot
+ *       beside it, are gone)
  *   P2  Open is said once, and the username on Account alone
  *   P3  Shop: one line over the list, holding the whole delivery sentence; a card led by its price
  *   P4  Orders leads with what is owed, New order in the lede through every redraw, the list alone until an order opens
@@ -22,16 +23,15 @@ export async function run({ ok, pageWork }) {
 
   const A = await open({ ok, pageWork, orders, late: 1, hours });
   try {
-    const { w, d } = A, bar = () => d.getElementById("hLive"), pays = () => [...d.querySelectorAll("#payNow")];
-    ok(bar().hasAttribute("data-live") && !bar().hasAttribute("data-paybar") && pays().length === 1 && d.getElementById("homeFoot").contains(pays()[0]),
-      "P1 from 960px the Pay is Home's foot and the bar their latest open order: " + pays().length);
+    const { w, d } = A, pays = () => [...d.querySelectorAll("#payNow")];
+    /* how many Pays, where the first stands, what the dock holds, and any bar or foot */
+    const stands = () => [pays().length, pays()[0] && pays()[0].parentNode.id, [...d.querySelector("#tabs > .amb-dock").children].map((n) => n.tagName).join(), d.querySelectorAll("#hLive, #homeFoot, .amb-mini").length];
+    const due = txt(d.querySelector("#payHead .amb-lede__figure")), wide = stands();
     narrow(w, 390);
-    const due = txt(d.querySelector("#payHead .amb-lede__figure"));
-    ok(!bar().hidden && bar().hasAttribute("data-paybar") && !bar().hasAttribute("data-live") && d.getElementById("homeFoot").hidden && pays().length === 1 && bar().contains(pays()[0])
-      && txt(pays()[0]) === "Pay " + due && txt(bar().querySelector(".amb-mini__title")) === EN["pay.now"] && !bar().querySelector(".amb-thumb, .hlivego"),
-      "P1 under 960px the one bar is the Pay, said once, naming what and when and no order: " + txt(bar()));
+    ok(JSON.stringify([wide, stands()]) === '[[1,"payHead","NAV",0],[1,"payHead","NAV",0]]' && due.length > 0 && txt(pays()[0]) === "Pay" && pays()[0].getAttribute("aria-label") === "Pay " + due,
+      "P1 one Pay, under its figure on a desk and on a phone, saying Pay and telling a reader what, with nothing over the tabs: " + JSON.stringify([wide, stands()]));
     pays()[0].click();
-    ok(!d.getElementById("paySheet").hidden && txt(d.getElementById("payT")) === "Pay " + due, "P1 the bar's Pay opens the pay sheet on the whole of it: " + txt(d.getElementById("payT")));
+    ok(!d.getElementById("paySheet").hidden && txt(d.getElementById("payT")) === "Pay " + due, "P1 the Pay opens the pay sheet on the whole of it: " + txt(d.getElementById("payT")));
 
     const body = d.getElementById("payBody"), plate = d.getElementById("payAmtRow"), rest = body.cloneNode(true);
     rest.querySelector("#payAmtRow").remove(); const inv = rest.querySelector("#payInv"); if (inv) inv.remove();
@@ -41,8 +41,8 @@ export async function run({ ok, pageWork }) {
     d.getElementById("payX") ? d.getElementById("payX").click() : d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 
     const kick = d.getElementById("cKick"), said = txt(d.getElementById("placeT").closest("header")) + " " + txt(d.getElementById("today"));
-    ok(kick && !kick.hidden && txt(kick) === "Open until " + said3h && said.split(EN["today.open"]).length === 2 && txt(d.getElementById("todayNote")) === EN["today.openB"],
-      "P2 Open is said once, over the title with its time, and the card's sentence stands without it: " + said);
+    ok(kick && !kick.hidden && txt(kick) === "Open until " + said3h && said.split(EN["today.open"]).length === 2 && d.getElementById("todayNote").hidden && txt(d.getElementById("todayNote")) === "",
+      "P2 Open is said once, over the title with its time, and an account that can only pay is not told to order now: " + said);
     const user = "abcd-efgh", where = ["#cHead", "#pHome", "#pPrices", "#pOrder"].filter((s) => txt(d.querySelector(s)).includes(user)), who = d.querySelector('#aGlance [data-glance="who"]');
     ok(!where.length && who && txt(who) === EN["who.lead"] + user, "P2 the username stands on Account alone: " + JSON.stringify([where, who && txt(who)]));
 
@@ -73,14 +73,14 @@ export async function run({ ok, pageWork }) {
 
   const L = await open({ ok, pageWork, orders, late: 5 });
   try {
-    narrow(L.w, 390); const b = L.d.getElementById("hLive");
-    ok(L.d.getElementById("hAgain").hasAttribute("inert") && b.hasAttribute("data-paybar") && !b.hasAttribute("inert") && !b.querySelector("[disabled]"), "P1 on a locked account the rest of Home is greyed and the bar's Pay is live");
+    narrow(L.w, 390); const b = L.d.getElementById("payNow");
+    ok(L.d.getElementById("hAgain").hasAttribute("inert") && !!b && !b.closest("[inert], .lockd") && !b.disabled, "P1 on a locked account the rest of Home is greyed and the Pay is live");
   } finally { L.close(); }
 
   const N = await open({ ok, pageWork, orders: [], hours: { ...hours, open: false, nextChange: null, nextOpen: inHalf, status: { open: false, source: "schedule" } } });
   try {
     narrow(N.w, 390);
-    ok(N.d.getElementById("hLive").hidden && N.d.getElementById("homeFoot").hidden && !N.d.getElementById("payNow"), "P1 with nothing to pay and no order there is no bar");
+    ok(!N.d.getElementById("payNow") && !N.d.querySelector("#hLive, #homeFoot, .amb-mini") && !!N.d.getElementById("payHead"), "P1 with nothing to pay there is no Pay, and nothing over the tabs");
     ok(txt(N.d.getElementById("cKick")) === "Closed, opens " + said3h && txt(N.d.getElementById("todayNote")) === EN["today.closedB"], "P2 closed says so with when it opens, once: " + txt(N.d.getElementById("cKick")));
     ok(txt(N.d.getElementById("oTop")).includes(EN["ord.lead"]) && N.d.getElementById("oNew") && !N.d.querySelector("#pOrder .oledeb"), "P4 who has not ordered is told how it goes, with New order under it");
   } finally { N.close(); }

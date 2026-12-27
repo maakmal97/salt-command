@@ -12,10 +12,10 @@
   "replace": ""
  },
  {
-  "name": "the pay foot stays under the line",
+  "name": "the Pay stays under the line",
   "file": "stmt/page.js",
-  "find": "f.hidden=oneCol()||!bundle||staleNow()||!payFootOn(lines,tot);",
-  "replace": "f.hidden=oneCol()||!bundle||!payFootOn(lines,tot);"
+  "find": "if(old){ box.appendChild(staleNode()); return box; }",
+  "replace": "if(old){ box.appendChild(staleNode()); var bl=nowOf(); if(bl.length) box.appendChild(payNowBtn(invTotal(bl))); return box; }"
  },
  {
   "name": "the words do not say not updated",

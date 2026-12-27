@@ -8,7 +8,13 @@
  {
   "name": "a list of rows is no Ambient list (the red fix)",
   "file": "stmt/page.js",
-  "find": "ul.className='amb-list amb-list--card'; return ul;",
-  "replace": "ul.className='amb-lst amb-list--card'; return ul;"
+  "find": "var ul=hUl(rows); ul.className='amb-list amb-list--card'; box.appendChild(ul);",
+  "replace": "var ul=hUl(rows); ul.className='amb-lst amb-list--card'; box.appendChild(ul);"
+ },
+ {
+  "name": "Order again is a filled pill",
+  "file": "stmt/page.js",
+  "find": "pb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('ha.again'));",
+  "replace": "pb=el('button','amb-pill amb-pill--sm',tw('ha.again'));"
  }
 ]

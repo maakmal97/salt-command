@@ -124,11 +124,11 @@ export async function run({ ok }) {
 
     /* 3 and 4: what it says */
 /* the Sheet restates the order as the system's Row: its mark thumb, the size, its state and day, its figure */
-    const say = t(sh), rowAt = (e) => e.querySelector(".amb-row"), rowId = (r) => t(r.querySelector(".amb-vh")) + " " + t(r.querySelector(".amb-row__title"));
+    const say = t(sh), rowAt = (e) => e.querySelector(".amb-row"), rowId = (r) => t(r.querySelector(".amb-row__title")) + (r.querySelector(".amb-row__text > .amb-vh") ? " twice" : "");
     const mt = sh.querySelector(".amb-thumb--mark");
     /* the row's thumb is the 44px coin, his letter inside its shape */
-    ok(!!mt && rowId(rowAt(sh)) === "Cube 2.5 units" && mt.classList.contains("amb-thumb--md") && !mt.querySelector("text.amb-thumb__letter") && !mt.querySelector(".amb-thumb__word") && mt.getAttribute("aria-hidden") === "true" && !sh.querySelector(".mtile, .salt-coin, svg.psym"),
-      "the Sheet restates the order by its 44px mark thumb, his letter inside the shape, the shape and the size read aloud and the size drawn once (no shape word drawn, 12 Oct 2026): " + JSON.stringify(t(rowAt(sh))));
+    ok(!!mt && rowId(rowAt(sh)) === "Cube, 2.5 units" && mt.classList.contains("amb-thumb--md") && !mt.querySelector("text.amb-thumb__letter") && !mt.querySelector(".amb-thumb__word") && mt.getAttribute("aria-hidden") === "true" && !sh.querySelector(".mtile, .salt-coin, svg.psym"),
+      "the Sheet restates the order by its 44px mark thumb, his letter inside the shape, its size led by the shape's name, told once (27 Dec 2026, his yes; no shape word drawn, 12 Oct 2026, is replaced): " + JSON.stringify(t(rowAt(sh))));
     ok(t(sh.querySelector(".amb-row__amount")) === money(270) && /^Placed . Placed /.test(t(sh.querySelector(".amb-row__sub"))),
       "and by its word and its figure and the day it was placed: " + JSON.stringify([t(sh.querySelector(".amb-row__sub")), t(sh.querySelector(".amb-row__amount"))]));
     ok(say.includes(W.EN["yn.orderLost"]) && say.includes(W.EN["yn.orderNone"]) && !say.includes("refunded"),
@@ -173,7 +173,7 @@ export async function run({ ok }) {
     cancelB.click();
     const shB = sheet(P), sayB = t(shB);
     ok(!!shB && t(shB.querySelector(".amb-row__amount")) === money(15) && sayB.includes(W.fill(W.EN["yn.orderPaid"], { rm: money(12) }, "en")) && !sayB.includes(W.EN["yn.orderNone"])
-      && /^Confirmed/.test(t(shB.querySelector(".amb-row__sub"))) && rowId(rowAt(shB)) === "Lozenge 1 unit",
+      && /^Confirmed/.test(t(shB.querySelector(".amb-row__sub"))) && rowId(rowAt(shB)) === "Lozenge, 1 unit",
       "an order paid before anything moved says its figure with the delivery, and the refund and not that nothing is paid: " + JSON.stringify(sayB));
     P.d.getElementById("ynKeep").click();
 
@@ -208,16 +208,19 @@ export async function run({ ok }) {
     /* the limit line is one sentence, Five open orders is the most: cancel one, or wait for one to finish */
     ok(lim === wantLine && inSheet === wantLine && /^Five open orders is the most:/.test(lim) && O.MAX_OPEN === 5,
       "the limit is said in words off the code's own limit, in the Order tab and in the limit step, though six are open: " + JSON.stringify({ lim, inSheet }));
-    const limRows = [...L.d.querySelectorAll("#osheet .amb-row")].map((r) => ({ shape: rowId(r), amount: t(r.querySelector(".amb-row__amount")), cancel: !!r.querySelector("button") }));
-    ok(limRows.length === 6 && limRows[0].shape === "Cube 2.5 units" && limRows.map((r) => r.shape).join("|") === "Cube 2.5 units|Lozenge 1 unit|Droplet 3 units|Capsule Black 200, 1 unit|Cube 1 unit|Droplet 1 unit"
+    const limRows = [...L.d.querySelectorAll("#osheet .amb-row")].map((r) => ({ shape: rowId(r), mark: !!r.querySelector(".amb-thumb--mark, .amb-thumb--element"), amount: t(r.querySelector(".amb-row__amount")), cancel: !!r.querySelector("button") }));
+    /* a variant's own name is told and not drawn: what the eye reads of that row's title */
+    const eye = [...L.d.querySelectorAll("#osheet .amb-row")].map((r) => { const c = r.querySelector(".amb-row__title").cloneNode(true); c.querySelectorAll(".amb-vh").forEach((x) => x.remove()); return t(c); })[3];
+    ok(limRows.length === 6 && limRows[0].shape === "Cube, 2.5 units" && limRows.map((r) => r.shape).join("|") === "Cube, 2.5 units|Lozenge, 1 unit|Droplet, 3 units|Capsule Black 200, 1 unit|Cube, 1 unit|Droplet, 1 unit"
+      && eye === "Capsule, 1 unit" && limRows.every((r) => r.mark)
       && limRows.map((r) => r.amount).join("|") === [270, 15, 115, 9, 100, 40].map(money).join("|") && limRows.filter((r) => r.cancel).length === 5 && !limRows[4].cancel,
-      "the limit step lists the open orders by mark, shape and amount, rice named by its variant (18 Dec 2026), each with its own Cancel where the goods have not moved: " + JSON.stringify(limRows));
+      "the limit step lists the open orders by mark, shape and amount, rice's variant told and not drawn (18 and 27 Dec 2026), each with its own Cancel where the goods have not moved: " + JSON.stringify([limRows, eye]));
     cb.focus(); cb.click();
     const shL = sheet(L), osh = L.d.getElementById("osheet");
 /* both Sheets are dialogs in the top layer, so the later one lies over the earlier */
     const later = !!osh && (osh.compareDocumentPosition(shL) & 4) !== 0;
     ok(!!shL && sends(L) === 0 && L.d.activeElement === shL && !!osh && later
-      && rowId(rowAt(shL)) === "Cube 2.5 units" && t(shL.querySelector(".amb-row__amount")) === money(270),
+      && rowId(rowAt(shL)) === "Cube, 2.5 units" && t(shL.querySelector(".amb-row__amount")) === money(270),
       "Cancel at the limit opens the Sheet, restating that order, after the order sheet in the document so that it lies over it, and sends nothing: "
       + JSON.stringify({ sends: sends(L), later }));
     key(L, "Escape");

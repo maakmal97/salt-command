@@ -14,13 +14,43 @@
  {
   "name": "Home's Pay is a quiet pill (the red fix)",
   "file": "stmt/page.js",
-  "find": "    f.appendChild(payNowBtn(tot,'amb-pill--block'));",
-  "replace": "    f.appendChild(payNowBtn(tot,'amb-pill--quiet amb-pill--block'));"
+  "find": "var pb=el('button','amb-pill amb-pill--block',tw('pay.h'));",
+  "replace": "var pb=el('button','amb-pill amb-pill--quiet amb-pill--block',tw('pay.h'));"
  },
  {
   "name": "a row's reason is left out (the red fix)",
   "file": "stmt/page.js",
-  "find": "s.appendChild(st); if(w) s.appendChild(document.createTextNode(', '+lcFirst(w))); return s;",
+  "find": "s.appendChild(st); if(what) s.appendChild(document.createTextNode(', '+lcFirst(what))); return s;",
   "replace": "s.appendChild(st); return s;"
+ },
+ {
+  "name": "the Pay stands in a foot again",
+  "file": "stmt/page.js",
+  "find": "box.appendChild(payLine(lines,lk)); box.appendChild(payNowBtn(tot));",
+  "replace": "box.appendChild(payLine(lines,lk)); var ft=el('div','amb-foot'); ft.id='homeFoot'; ft.appendChild(payNowBtn(tot)); box.appendChild(ft);"
+ },
+ {
+  "name": "what the figure is for is left out",
+  "file": "stmt/page.js",
+  "find": "box.appendChild(payLine(lines,lk)); box.appendChild(payNowBtn(tot));",
+  "replace": "box.appendChild(payNowBtn(tot));"
+ },
+ {
+  "name": "the Pay's reader hears no figure",
+  "file": "stmt/page.js",
+  "find": "pb.setAttribute('aria-label',tw('pay.payRm',{rm:rm(tot)}));",
+  "replace": "0;"
+ },
+ {
+  "name": "a row of Needs you draws a day and a figure",
+  "file": "stmt/page.js",
+  "find": "var r=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:",
+  "replace": "var r=hRow({age:'1 Oct', amount:rm(o.total), attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:"
+ },
+ {
+  "name": "Needs you's heading is drawn",
+  "file": "stmt/page.js",
+  "find": "box.appendChild(el('h2','amb-vh',tw(lead?'hl.h':'x.needs')));",
+  "replace": "box.appendChild(el('h2','amb-section',tw(lead?'hl.h':'x.needs')));"
  }
 ]

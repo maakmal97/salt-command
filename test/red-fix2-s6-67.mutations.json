@@ -8,13 +8,13 @@
  {
   "name": "Less sent drops its waiting word (the second red fix)",
   "file": "stmt/page.js",
-  "find": "sub:wait?tw('om.waiting'):'', amount:rm(sent)",
-  "replace": "sub:'', amount:rm(sent)"
+  "find": "sub:S.wait?tw('om.waiting'):'', amount:rm(S.rm)",
+  "replace": "sub:'', amount:rm(S.rm)"
  },
  {
   "name": "Less sent drops its figure (the second red fix)",
   "file": "stmt/page.js",
-  "find": "title:tw('inv.lessSent'), sub:wait?tw('om.waiting'):'', amount:rm(sent)",
-  "replace": "title:tw('inv.lessSent'), sub:wait?tw('om.waiting'):''"
+  "find": "title:tw('inv.lessSent'), sub:S.wait?tw('om.waiting'):'', amount:rm(S.rm)",
+  "replace": "title:tw('inv.lessSent'), sub:S.wait?tw('om.waiting'):''"
  }
 ]

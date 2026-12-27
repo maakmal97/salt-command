@@ -7,7 +7,8 @@
  *   2  an associate whose list has no friend block places his own figure either way
  *   3  a 409 (prices moved) with a friend block reads the line again at the friend's figure, and Place then sends it
  *   4  the sheet's text, for a friend, carries no Median, partner or level
- *   5  Order again on a friend's order quotes the friend's figure, on Home and on the order's screen; on his own order, his own
+ *   5  Order again on a friend's order quotes the friend's figure, on Home and on the order's screen; on his own order, his own. Home has one
+ *      row, the newest order's, so two page openings (27 Dec 2026)
  *   6  and places it: the body sent when a friend's order is placed again, and the Join of a group order for a friend, are at the friend's figure;
  *      the amend sheet of a friend's order quotes it
  *   7  the choice does not outlive its sheet: after a friend's order is closed in Change order, the next order asks who it is for and quotes his own
@@ -107,9 +108,13 @@ export async function run({ ok, pageWork }) {
     /* ---- 5: Order again quotes the figure of the order it repeats */
     const FR = done("fr1", ago(5), { qty: 1, total: 90, forFriend: true }), MY = done("my1", ago(4), { qty: 1, total: 100 });
     const R = await mk({ assoc: true, list: friendList(), orders: [FR, MY] });
-    const tiles = [...R.d.querySelectorAll("[data-hagain]")].map((t) => txt(t));
-    ok(tiles.length === 2 && tiles.filter((s) => s.includes("90.00")).length === 1 && tiles.filter((s) => s.includes("100.00")).length === 1,
-      "5 Home's Order again tiles quote 90.00 on the friend's order and 100.00 on his own: " + JSON.stringify(tiles));
+    /* Home repeats the newest order alone, so the friend's order is the newest on a second page */
+    const RF = await mk({ assoc: true, list: friendList(), orders: [Object.assign({}, FR, { at: ago(3) }), MY] });
+    const pills = (p) => [...p.d.querySelectorAll("#hAgain [data-hagain]")];
+    const homeRows = [pills(R), pills(RF)].map((l) => l.map((b) => txt(b.closest(".amb-row"))));
+    ok(homeRows[0].length === 1 && homeRows[1].length === 1 && homeRows[0][0].includes("100.00") && !homeRows[0][0].includes("90.00")
+      && homeRows[1][0].includes("90.00") && !homeRows[1][0].includes("100.00"),
+      "5 Home's Order again row quotes 100.00 where his own order is the newest, and 90.00 where the friend's is: " + JSON.stringify(homeRows));
     R.d.querySelector('button[data-t="order"]').click(); await R.settle();
     const note = async (id) => {
       const row = R.d.querySelector('#pOrder [data-row="' + id + '"]');
@@ -124,15 +129,14 @@ export async function run({ ok, pageWork }) {
     ok(nFr.includes("90.00") && nMy.includes("100.00"), "5 an order's own screen quotes Order again at 90.00 for the friend's order and 100.00 for his own: " + JSON.stringify([nFr, nMy]));
 
     /* ---- 6: the body sent when a friend's order is placed again, a group order joined for a friend, and the amend sheet's quote */
-    const tile = [...R.d.querySelectorAll("[data-hagain]")].find((t) => txt(t).includes("90.00"));
-    R.d.querySelector('button[data-t="home"]') && R.d.querySelector('button[data-t="home"]').click();
-    const b0 = R.st.posts.length;
-    tile.click(); await R.settle();
-    const goAgain = R.d.getElementById("oPlace") || null;
-    if (goAgain) { goAgain.click(); await R.settle(); }
-    const pa = R.st.posts[b0];
-    ok(!!goAgain && R.st.posts.length === b0 + 1 && pa.forFriend === true && pa.total === 90 && pa.unit === 90 && pa.qty === 1,
-      "6 Order again on a friend's order sends the friend's 90.00, for a friend: " + JSON.stringify(R.st.posts.slice(b0)));
+    const pill = pills(RF)[0];
+    const b0 = RF.st.posts.length;
+    if (pill) { pill.click(); await RF.settle(); }
+    const goAgain = RF.d.getElementById("oPlace") || null;
+    if (goAgain) { goAgain.click(); await RF.settle(); }
+    const pa = RF.st.posts[b0];
+    ok(!!goAgain && RF.st.posts.length === b0 + 1 && pa.forFriend === true && pa.total === 90 && pa.unit === 90 && pa.qty === 1,
+      "6 Order again on a friend's order sends the friend's 90.00, for a friend: " + JSON.stringify(RF.st.posts.slice(b0)));
     const joins = [];
     const poolOn = (p, pool) => {
       const real = p.w.fetch;

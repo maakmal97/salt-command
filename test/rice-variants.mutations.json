@@ -98,8 +98,8 @@
  {
   "name": "6 a Prices head writes the name beside the mark",
   "file": "stmt/page.js",
-  "find": "h.appendChild(markThumb(product,'md'));   /* a variant's element carries its name */",
-  "replace": "h.appendChild(markThumb(product,'md')); var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));"
+  "find": "h.appendChild(markThumb(product,'md')); h.appendChild(shapeName(product,'pmark__name'));",
+  "replace": "h.appendChild(markThumb(product,'md')); h.appendChild(shapeName(product,'pmark__name')); var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));"
  },
  {
   "name": "6 the Counter's thumb ignores the family",
@@ -108,10 +108,10 @@
   "replace": "var NS='http://www.w3.org/2000/svg', k=String(product||'').toLowerCase(), b=COINB.indexOf(k)"
  },
  {
-  "name": "6 an order's title writes the variant",
+  "name": "6 a shape's name writes the variant",
   "file": "stmt/page.js",
-  "find": "  function bookUnits(product,q,u){ return unitsOf(q,u); }",
-  "replace": "  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }"
+  "find": "if(v) s.appendChild(el('span','amb-vh',' '+v));",
+  "replace": "if(v) s.appendChild(document.createTextNode(' '+v));"
  },
  {
   "name": "6 the Counter draws no element",
@@ -138,22 +138,22 @@
   "replace": "x.setAttribute('data-shape',shapeWord(product));"
  },
  {
-  "name": "6 the mini bar tells a reader no variant",
+  "name": "6 a row's name tells a reader no variant",
   "file": "stmt/page.js",
-  "find": "tx.appendChild(el('span','amb-vh',pshape(o.product)+(pvar(o.product)?',':'')));",
-  "replace": "tx.appendChild(el('span','amb-vh',shapeWord(o.product)));"
+  "find": "if(v) s.appendChild(el('span','amb-vh',' '+v));",
+  "replace": ""
  },
  {
   "name": "6 Home's light writes the variant",
   "file": "stmt/page.js",
-  "find": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';   /* a variant's light",
-  "replace": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):''; if(pvar(p.product)) sub=sub?pvar(p.product)+DOT+sub:pvar(p.product);   /* a variant's light"
+  "find": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';\n",
+  "replace": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):''; if(pvar(p.product)) sub=sub?pvar(p.product)+DOT+sub:pvar(p.product);\n"
  },
  {
-  "name": "6 the mini bar writes the variant",
+  "name": "6 the Needs you row writes the variant",
   "file": "stmt/page.js",
-  "find": "tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))",
-  "replace": "tx.appendChild(el('span','amb-mini__sub',(pvar(o.product)?pvar(o.product)+DOT:'')+miniWhen(lastMoved(o))"
+  "find": "var r=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookTitle(o.product,o.qty,oUnit(o)), sub:",
+  "replace": "var r=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:(pvar(o.product)||shapeWord(o.product))+', '+unitsOf(o.qty,oUnit(o)), sub:"
  },
  {
   "name": "7 Salt Admin's word is the book id",
@@ -266,7 +266,7 @@
  {
   "name": "6b the pay sheet's note writes the variant beside its mark",
   "file": "stmt/page.js",
-  "find": "function markHtml(pr,px){ return pvMark(el('span'),pr,px).innerHTML; }",
+  "find": "function markHtml(pr,px){ var s=pvMark(el('span'),pr,px); s.lastChild.replaceWith(shapeName(pr),','); return s.innerHTML; }",
   "replace": "function markHtml(pr,px){ var w=el('span'), v=pvar(pr); w.appendChild(psym(pr,px)); w.appendChild(el('span','sr',shapeWord(pr))); if(v) w.appendChild(document.createTextNode(' '+v+',')); return w.innerHTML; }"
  },
  {
@@ -304,5 +304,11 @@
   "file": "tools/product.mjs",
   "find": "if (familyShapeFault(a[i + 1])) die(familyShapeFault(a[i + 1])); ",
   "replace": ""
+ },
+ {
+  "name": "6 a row tells its variant a second time",
+  "file": "stmt/page.js",
+  "find": "if(shp&&!p.named&&!(p.title&&p.title.nodeType===1&&p.title.hasAttribute('data-named')))",
+  "replace": "if(shp&&!p.named)"
  }
 ]
