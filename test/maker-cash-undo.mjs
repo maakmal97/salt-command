@@ -31,6 +31,7 @@ export async function run({ ok }) {
         w.clearInterval = (id) => { if (intervals[id - 1]) intervals[id - 1].off = true; };
         w.fetch = async (path, init) => {
           if (init?.method === "POST") {
+            if (/tally$/.test(String(path))) return { ok: true, status: 200, json: async () => ({ ok: true }) };   /* the count of what was tapped goes as the page is left too, and moves no money */
             posts.push({ path: String(path), body: JSON.parse(init.body), bytes: init.body, keepalive: init.keepalive });
             if (defer) await new Promise((resolve) => pending.push(resolve));
             const body = posts.at(-1).body;

@@ -32,6 +32,8 @@ const ENGINES = [
   { name: "device", file: resolve(REPO, "engine", "device.mjs") },
   /* the theme a person chooses, because the Desk, Salt Admin and the Counter each ask it (stmt/look.js carries it) */
   { name: "look", file: resolve(REPO, "engine", "look.mjs") },
+  /* the count of what is opened and tapped, because the Desk, Salt Admin and the Counter each keep it (stmt/tally.js carries it) */
+  { name: "tally", file: resolve(REPO, "engine", "tally.mjs"), after: "look" },
   /* S1c-i: the pricing rule tables, so a Worker imports what the desk inlines */
   { name: "rules", file: resolve(REPO, "engine", "rules.mjs") },
   /* S1c-ii: the cost glue the pricing snapshot reads. It imports the two engines, which are globals of the same names in the

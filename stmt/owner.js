@@ -178,6 +178,7 @@ export const OWNER_JS = `
     if(placeNow==='orders'&&moved2&&makerData) paintOrdStatus();
     say('');
     unsentPaint();
+    if(TALLY) TALLY.at();
     if(fresh&&PLACE_READ[placeNow]) PLACE_READ[placeNow]();
     if(PART_READ[placeNow+'.'+partNow]) PART_READ[placeNow+'.'+partNow]();
     if(!ledgerAt||Date.now()-ledgerAt>600000) ledgerRead();
@@ -13704,6 +13705,13 @@ export const OWNER_JS = `
   }
   /* THE THEME, his page's own (stmt/page.js THEME): kept for whoever opened this page (/all/look, the door's account), read once it is on screen and asked for where none
      was ever chosen; never while the page is on its way back to the door. Its row is Settings' own. */
+  /* what is opened and tapped here is counted as Salt Admin's (stmt/page.js TALLY): the place and its part, and under an account opened to view, the customer's own place after view */
+  if(TALLY){
+    tallyAt=function(){ return document.body.classList.contains('ended')?'':view?'view.'+PLACES.filter(function(x){ return x[0]===tab; })[0][2]:placeNow+(partNow?'.'+partNow:''); };
+    tallyRoad='/all/tally';
+    tallyMay=function(){ return !doorGoing&&!document.body.classList.contains('ended'); };
+    TALLY.at();
+  }
   if(THEME){
     themeLead='It stays with you on Salt Admin. Change it any time in Settings.';
     themeRoad=function(v){ return refs('/all/look',v); };

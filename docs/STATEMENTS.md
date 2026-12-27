@@ -393,6 +393,7 @@ has lost his asks for it again, and it is read back from `_passwords.json`.
 | the passwords | `statements\<YYYY-MM>\_passwords.json` | sealed under `STMT_MASTER` as `pwMaster`, served only behind Access | One per customer, one live month. In the clear on the laptop alone (v688), and since v710 no message carries one at all. |
 | a sign-in link | nowhere | KV `ot:<sha256(token)>`, 3 days (7 until his D1), one use | The content key wrapped under a token his page mints (v710). The token is stored nowhere, so the record opens only for whoever holds the link. Its page asks which account first (`peek`, spending nothing) and spends it on Continue; spent, the record answers the nonce of the page that spent it for two minutes (`RETRY_TTL`), its peek included, so a lost answer is tried again, from a reload of that tab too, and a second device is refused (S3 3.3). Continue also remembers the phone with the door's own split key, and the message says so and names the username (S3 3.4, his D1). |
 | the theme a person chose | nowhere | KV `look:<username>`, and `look-admin:<username>` for Salt Admin | A colour's name, light, dark or system, and the moment; nothing of the account. Read and written on the session at `/account/look`, and under `/all` at `/all/look` |
+| what is opened and tapped | nowhere | D1 `salt_tally`, table `tally` (binding `TALLY` in both Workers), 120 days | A Kuala Lumpur day, the app (`counter`, `admin`, `desk`), a place or a sheet, a control's name in the code and how many; a name of `''` is the place opened, nought a control that was there and not tapped. **No account, order, device, word or moment**, and none can be: a name is read off the code and a value never (`engine/tally.mjs`). Sent as the page is left to `/tally` on a session, `/all/tally` under Access and the Desk's `/tally`; read by no page, only by SQL. Test and practice pages count nothing |
 | a remembered phone | nowhere | KV `rem:<sha256(token)>`, 30 days from the last open (S3 3.6; from the tick until then) | The content key wrapped under a key that never leaves that browser (v692). Filed under the token's hash since S3 3.1, so a copy of the store names no token; a record filed the old way is re-filed on its next open, keeping the end it had, thirty days from its tick, and never sliding, so a copy taken before then dies on time (S3 fix). |
 | a passkey (Step 6) | nowhere | KV `pk:<sha256(credential id)>`, a year from its last use | A customer's passkey, saved on a session (his decisions of 29 Sep 2026): its public key and algorithm, the share of the unlock key the Worker hands back once the passkey's signature checks, and the roaming wrap once a device whose passkey gives a secret has made one. Listed with the account's devices through its `dev:` pointer; Log out keeps it; Remove, Sign out everywhere, Sign out other devices and his own Sign out end it with its devices' wraps. Nothing here opens an account: the share is half of the key. |
 | a device's passkey wrap (Step 6) | nowhere | KV `pkd:<credential hash>:<sha256(device token)>`, a year from its last use | The content key wrapped under the share and 32 bytes that never leave that browser (`salt-stmt-passkey`), for a passkey whose store gives no secret (NordPass). A new device signs in by password once, after Open with a passkey answers `once`, and files its own. |
@@ -1594,7 +1595,7 @@ under its device-minted `rid`, so a retry lands once), and `GET /orders` carries
 the claims and the thread read from the book in ONE round trip, the book's `mine` through `accountBook`, since 06 Oct 2026;
 it was three, every ten seconds for every open page); `GET
 /desk/threads` (every thread, newest first) and `POST /desk/threads/<u>` `{message}` or `{noReply: true}` on the desk key.
-Theirs: 200 characters, 20 a Kuala Lumpur day (`e.threadCap`); his uncapped; the last 200 lines kept. A line of theirs marks
+Theirs: 200 characters, 100 a Kuala Lumpur day (`e.threadCap`, 20 until 27 Dec 2026); his uncapped; the last 200 lines kept. A line of theirs marks
 `last-said` and touches no order; his wakes them as kind `message` (`Counter says:` and his words in quotation marks, tag
 `m-thread-<at>`, a push topic of its own), a tap opening `#thread`. The page opens it in a Sheet from Home's card and a
 row on Account and reads it every `THREAD_POLL_MS` (2 seconds) only while the Sheet is open and the page showing. A test
@@ -4219,13 +4220,14 @@ it.
   offered again under a fresh entry (the stage's own tap, or `/again`; `again` on `GET /orders`).
 - **An older sale is a site order, born told** (his yes of 20 Nov 2026): taken in once by `tools/orders-import.mjs` over the Desk's keyed `/orders/import`, dry first and on a clean tie-out only, already level with its row so nothing is booked twice and nobody is woken; found by its row's `rid`, changed on the book alone. Mechanism: `docs/STATEMENTS.md`.
 - **A customer writes on an order, and he answers**: one `msgs[]` thread per order, on any order at
-  any stage; theirs capped, his uncapped. **It never rides into a ledger note.** His answer is
+  any stage; theirs capped at 100 an order (20 until 27 Dec 2026, when one customer was refused 24 times over; at the cap the refusal sends them to
+  Messages on Home), his uncapped. **It never rides into a ledger note.** His answer is
   checked by `siteWords` on the desk; every line is escaped on both surfaces. `siteWords` reads
   English off the lists in `src/orders.js`; the Desk sends no line and keeps no word check;
   the suite pins the lists to the book's names and drives every word through it:
   a new book goes on the lists, and `LEVEL_WORDS` stays as a guard against a level word ever reaching a customer. **Malay is removed everywhere** (his decision of 05 Oct 2026): no table, switch or
   Malay list; the suite asserts none returns.
-- **And one thread an account** (Step 7, his Q5): Home's card and a row on Account open it in a Sheet; theirs 20 a
+- **And one thread an account** (Step 7, his Q5): Home's card and a row on Account open it in a Sheet; theirs 100 a
   Kuala Lumpur day, his uncapped, the last 200 kept. **In the order book only** (`thr`, oid `thread`). Read every 2 seconds only while open and
   showing; his line wakes them as `message`, a tap opening `#thread`. The same rules as an order's: never a ledger note,
   his words through `siteWords`, every line escaped; a test account's lives in its fixture. **His Chat** is Salt Admin's:
