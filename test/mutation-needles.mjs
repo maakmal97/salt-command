@@ -36,7 +36,7 @@ export async function run({ ok, REPO }) {
     if (!cache.has(file)) cache.set(file, readFileSync(join(REPO, file), "utf8"));
     return cache.get(file);
   };
-  /* this check's own manifest is left out: its mutations edit the other manifests this reads, so under each one its own entry is
+  /* this check's own manifest is left out of that: its mutations edit the other manifests this reads, so under each one its own entry is
      stale by construction and would turn the check red whether or not the stale needle it planted elsewhere was seen (a vacuous
      red). tools/section.mjs refuses a stale needle of it when it runs it. */
   const SELF = "mutation-needles.mutations.json";
@@ -46,6 +46,11 @@ export async function run({ ok, REPO }) {
     let list = null;
     try { list = JSON.parse(readFileSync(join(REPO, "test", f), "utf8")); } catch (e) { faults.push(f + ": " + e.message); continue; }
     for (const why of manifestFaults(list, read)) faults.push(f + ": " + why);
+  }
+  /* and its own entries, each by its needle or by what that entry itself put there: three of them went stale unseen while they were left out altogether */
+  for (const m of JSON.parse(readFileSync(join(REPO, "test", SELF), "utf8"))) {
+    const text = read(m.file);
+    if (text.split(m.find).length !== 2 && !text.includes(m.replace)) faults.push(SELF + ": " + m.name + ": the needle does not occur once in the file");
   }
   ok(manifests.length >= 30 && !faults.length,
     "every mutation needle finds its line once, in " + manifests.length + " manifests: " + (faults.join(" | ") || "none"));

@@ -13,6 +13,9 @@ import { open, ord, ago, done, txt } from "./counter-b-kit.mjs";
 export async function run({ ok, pageWork }) {
   const { EN } = await import("../stmt/words.js");
   const inHalf = new Date(Date.now() + 3 * 36e5).toISOString();
+  /* three hours on in Kuala Lumpur, as the page says it: the time alone today, and its day before it from 21:00, when it is tomorrow */
+  const kl = (ms) => new Date(ms + 8 * 36e5).toISOString(), at = kl(Date.parse(inHalf)), M = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  const said3h = (at.slice(0, 10) === kl(Date.now()).slice(0, 10) ? "" : at.slice(8, 10) + " " + M[+at.slice(5, 7) - 1] + " " + at.slice(0, 4) + ", ") + at.slice(11, 16);
   const hours = { ok: true, open: true, until: inHalf, nextChange: inHalf, status: { open: true, source: "schedule" }, config: { schedule: null, manual: null } };
   const narrow = (w, to) => { Object.defineProperty(w, "innerWidth", { value: to, configurable: true }); w.dispatchEvent(new w.Event("resize")); };
   const orders = [ord("pp000001", "placed", ago(2)), ord("pp000002", "ready", ago(30), { qty: 2.5, total: 250 }), ord("pp000003", "ready", ago(40), { product: "oil", total: 40 }), done("pp000004", ago(400))];
@@ -38,7 +41,7 @@ export async function run({ ok, pageWork }) {
     d.getElementById("payX") ? d.getElementById("payX").click() : d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 
     const kick = d.getElementById("cKick"), said = txt(d.getElementById("placeT").closest("header")) + " " + txt(d.getElementById("today"));
-    ok(kick && !kick.hidden && /^Open until \d\d:\d\d$/.test(txt(kick)) && said.split(EN["today.open"]).length === 2 && txt(d.getElementById("todayNote")) === EN["today.openB"],
+    ok(kick && !kick.hidden && txt(kick) === "Open until " + said3h && said.split(EN["today.open"]).length === 2 && txt(d.getElementById("todayNote")) === EN["today.openB"],
       "P2 Open is said once, over the title with its time, and the card's sentence stands without it: " + said);
     const user = "abcd-efgh", where = ["#cHead", "#pHome", "#pPrices", "#pOrder"].filter((s) => txt(d.querySelector(s)).includes(user)), who = d.querySelector('#aGlance [data-glance="who"]');
     ok(!where.length && who && txt(who) === EN["who.lead"] + user, "P2 the username stands on Account alone: " + JSON.stringify([where, who && txt(who)]));
@@ -78,7 +81,7 @@ export async function run({ ok, pageWork }) {
   try {
     narrow(N.w, 390);
     ok(N.d.getElementById("hLive").hidden && N.d.getElementById("homeFoot").hidden && !N.d.getElementById("payNow"), "P1 with nothing to pay and no order there is no bar");
-    ok(/^Closed, opens \d\d:\d\d$/.test(txt(N.d.getElementById("cKick"))) && txt(N.d.getElementById("todayNote")) === EN["today.closedB"], "P2 closed says so with when it opens, once: " + txt(N.d.getElementById("cKick")));
+    ok(txt(N.d.getElementById("cKick")) === "Closed, opens " + said3h && txt(N.d.getElementById("todayNote")) === EN["today.closedB"], "P2 closed says so with when it opens, once: " + txt(N.d.getElementById("cKick")));
     ok(txt(N.d.getElementById("oTop")).includes(EN["ord.lead"]) && N.d.getElementById("oNew") && !N.d.querySelector("#pOrder .oledeb"), "P4 who has not ordered is told how it goes, with New order under it");
   } finally { N.close(); }
 }
