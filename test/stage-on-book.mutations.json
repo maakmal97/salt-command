@@ -1,0 +1,62 @@
+[
+ {
+  "name": "keyOnBook reads the OPEN snapshot alone",
+  "file": "engine/stages.mjs",
+  "find": "return !!open[key] || ((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key);",
+  "replace": "return !!open[key];"
+ },
+ {
+  "name": "keyOnBook counts a cancelled sale",
+  "file": "engine/stages.mjs",
+  "find": "((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key)",
+  "replace": "((book && book.sales) || []).some((s) => s && POSITION_ENGINE.ovKey(s) === key)"
+ },
+ {
+  "name": "keyOnBook ignores OPEN",
+  "file": "engine/stages.mjs",
+  "find": "return !!open[key] || ((book",
+  "replace": "return false || ((book"
+ },
+ {
+  "name": "stageAgainst's own branch reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": "  if (!keyOnBook(book, entry.payload.orderKey)) {",
+  "replace": "  if (!(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey])) {"
+ },
+ {
+  "name": "stageAgainst's redate branch reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": "    if (!keyOnBook(book, was)) {",
+  "replace": "    if (!(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[was])) {"
+ },
+ {
+  "name": "ackRowWanted reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": ": !keyOnBook(book, entry.payload.orderKey);",
+  "replace": ": !(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey]);"
+ },
+ {
+  "name": "the drafter's key lookup reads OPEN alone",
+  "file": "src/drafter.js",
+  "find": "if (lr && POSITION_ENGINE.openable(lr)) t = Object.assign(lr, { key: POSITION_ENGINE.ovKey(found.row) });",
+  "replace": "if (false) t = lr;"
+ },
+ {
+  "name": "the drafter's key lookup takes a row not open",
+  "file": "src/drafter.js",
+  "find": "if (lr && POSITION_ENGINE.openable(lr)) t =",
+  "replace": "if (lr) t ="
+ },
+ {
+  "name": "redateWanted reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": "export const redateWanted = (book, entry, o) => !keyOnBook(book, entry.payload.orderKey) &&",
+  "replace": "export const redateWanted = (book, entry, o) => !(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey]) &&"
+ },
+ {
+  "name": "redateWanted ignores the order's redate",
+  "file": "engine/stages.mjs",
+  "find": "&& !!(o && o.queued && o.queued.redate);",
+  "replace": "&& true;"
+ }
+]

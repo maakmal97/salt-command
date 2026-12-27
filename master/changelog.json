@@ -1,0 +1,261 @@
+[
+ {
+  "v": "v1731",
+  "app": "v3.4.3",
+  "d": "27 Dec 2026",
+  "t": "SIGN-IN LINKS KEPT OUT OF THE LOGS",
+  "n": [
+   "<b>A one-time sign-in link now carries its secret part after a #, which a browser never sends, so no log holds it.</b>",
+   "A link already sent still opens, once and within its three days.",
+   "A link that arrives cut short now says part of it is missing, where it was a page not found."
+  ]
+ },
+ {
+  "v": "v1730",
+  "app": "v3.4.2",
+  "d": "27 Dec 2026",
+  "t": "PRIVATE KEYS KEPT OUT OF THE LOGS, SECOND HALF",
+  "n": [
+   "<b>The key Salt Counter and the Desk share, and customers' sign-in tokens, now travel under names Cloudflare hides in its logs.</b>",
+   "The live connection that keeps an open page up to date carries a fingerprint of the sign-in token in place of the token, so a copy of it signs nobody in.",
+   "A page open since before keeps working. Nobody is signed out."
+  ]
+ },
+ {
+  "v": "v1729",
+  "app": "v3.4.1",
+  "d": "27 Dec 2026",
+  "t": "PRIVATE KEYS KEPT OUT OF THE LOGS, FIRST HALF",
+  "n": [
+   "<b>The key Salt Counter and the Desk share, and customers' sign-in tokens, stood in clear in the Cloudflare logs.</b> Only someone signed in to the Cloudflare account could read them. This version teaches both apps the new names they will travel under, which Cloudflare hides.",
+   "The next version starts using them, and then the shared key is replaced. Nobody is signed out."
+  ]
+ },
+ {
+  "v": "v1728",
+  "app": "v3.4.0",
+  "d": "27 Dec 2026",
+  "t": "SALT ADMIN LEADS WITH WHAT EACH SALE MADE, AND ASKS FOR A SALT COUNT EVERY OTHER SALE",
+  "n": [
+   "<b>Under Orders, Done, each sale now leads with its gross margin</b>, with what it sold for beside it in small. The figure over the list is what the sales shown made.",
+   "An order says how its margin is made up: the goods less their cost, then its share of any salt found missing at the count. Goods still to go say what is expected.",
+   "<b>Needs you asks for a salt count once two salt sales have gone out since the last.</b> Its button opens the count on salt and today. It holds no sale up.",
+   "A salt sale no count has covered yet says so beside its margin. What a count finds missing is shared over the units sold since the count before, at cost."
+  ]
+ },
+ {
+  "v": "v1727",
+  "app": "v3.3.1",
+  "d": "27 Dec 2026",
+  "t": "A STATEMENT MADE AS IT IS READ, ON TRIAL",
+  "n": [
+   "<b>A customer's statement can now be made the moment they open it,</b> straight from the book, instead of waiting for a publish. It is on trial: every customer still gets the usual statement.",
+   "After each publish the two are compared for every account. After 7 changes to the book in a row with no difference, customers are moved over. A difference starts the count again.",
+   "Once customers are moved over, a difference puts them all back on the usual statement by itself and sends you a notice.",
+   "Nobody's password or sign-in changes."
+  ]
+ },
+ {
+  "v": "v1726",
+  "app": "v3.3.0",
+  "d": "27 Dec 2026",
+  "t": "EVERY PASSWORD HAS AN EYE",
+  "n": [
+   "<b>PASSWORDS.</b> Every box a password is typed in has an eye at its end: Salt Counter's sign-in, Salt Admin's password for names and places, and the Desk's passphrase and write key. A tap shows what was typed, a second hides it, and the phone's keyboard stays up. On Salt Counter it takes the place of the Show button beside the box."
+  ]
+ },
+ {
+  "v": "v1725",
+  "app": "v3.2.8",
+  "d": "27 Dec 2026",
+  "t": "SALT ADMIN SHOWS WHAT A CUSTOMER RATED AN ORDER",
+  "n": [
+   "<b>A rating a customer gives now shows on Salt Admin.</b> It was kept with the order but never drawn. The order says Their rating at its top, with the stars and the day, so a tap on the banner lands on it.",
+   "Under Orders, Done, a rated order carries its stars on its row.",
+   "A customer's page says Their ratings: the average, and on how many orders.",
+   "An order they were asked about and have not answered says Not rated yet."
+  ]
+ },
+ {
+  "v": "v1724",
+  "app": "v3.2.7",
+  "d": "27 Dec 2026",
+  "t": "WISE'S NOTE NAMES THE BANKS IT CANNOT TAKE NOW",
+  "n": [
+   "<b>Paying to Wise on Salt Counter now says: DuitNow only. Not from Alliance Bank, MBSB Bank or Citibank.</b> That is Wise's own list on 26 Dec 2026. HSBC and AEON Bank, which the note named before, are no longer on it."
+  ]
+ },
+ {
+  "v": "v1723",
+  "app": "v3.2.6",
+  "d": "26 Dec 2026",
+  "t": "WRITE-OFFS AND REWARDS AGREE AT THE EDGES",
+  "n": [
+   "<b>A write-off dated on or before the day a reward was earned now says so under Approve</b>, naming the units it would undo, so you can date it the day you write it off.",
+   "<b>An associate who stood down still holding reward stands on the customer reward table</b>, at the figure it froze at, and an order of theirs whose unit was raised before that day keeps its line on Salt Admin.",
+   "A publish re-run on GitHub is aged from the re-run, so a second one is not sent beside it."
+  ]
+ },
+ {
+  "v": "v1722",
+  "app": "v3.2.5",
+  "d": "26 Dec 2026",
+  "t": "AN OFFER THEY TOOK IS NEVER LEFT STUCK",
+  "n": [
+   "<b>An offer a customer took that the book then refused can now be agreed.</b> A costlier lot since the offer, a missing yes or a row rejected under Approve used to leave Decline as the only way on. Salt Admin now asks you to Agree it, at the price, size and delivery they took and nothing else, and asks your reason where the price is outside the band.",
+   "<b>Offer and Withdraw no longer say a row is drafted when none is.</b>"
+  ]
+ },
+ {
+  "v": "v1721",
+  "app": "v3.2.4",
+  "d": "26 Dec 2026",
+  "t": "AN ORDER MOVED TO SOMEBODY ELSE TAKES THEIR PRICE",
+  "n": [
+   "<b>An order moved to another customer or associate now carries the new person's own price.</b> At the same size it kept the lower of the two people's prices, which could count it toward a free unit when it should not. Where the new person has no price, the order carries none.",
+   "<b>No order on the book had been moved this way, and no screen changes.</b>"
+  ]
+ },
+ {
+  "v": "v1720",
+  "app": "v3.2.3",
+  "d": "26 Dec 2026",
+  "t": "A RESIZED ORDER KEEPS THEIR SAVED PRICE",
+  "n": [
+   "<b>An order changed to a size with no price on their list keeps the price saved on it.</b> It was deleted, so the order no longer counted toward a customer's free unit. It now stands with the size it was taken at, and is read at the order's own size. An order moved to somebody else, or to another product, still drops it.",
+   "<b>No order on the book had lost one, and no screen changes.</b>"
+  ]
+ },
+ {
+  "v": "v1719",
+  "app": "v3.2.2",
+  "d": "26 Dec 2026",
+  "t": "THE NIGHTLY ORDERS CHECK COMPARES LIKE WITH LIKE",
+  "n": [
+   "<b>The nightly check of the orders' copy no longer stops at a space.</b> One empty table was made with other spacing in the copy than at the Counter, so each night read as a difference with every row the same. The copy now makes that table again in the Counter's own words, and the check stays exact.",
+   "<b>No screen changes.</b>"
+  ]
+ },
+ {
+  "v": "v1718",
+  "app": "v3.2.1",
+  "d": "26 Dec 2026",
+  "t": "THREE LEFTOVERS TIDIED",
+  "n": [
+   "<b>Salt Admin shows a whole row on the smallest phone held sideways,</b> on Orders, Accounts, Messages and Vendors: the rooms between the lines are drawn in, and on the shortest the title's line goes.",
+   "<b>The Counter's earlier orders and What this pays are in sentence case,</b> as every other head is.",
+   "<b>The suppliers' table on Sourcing fits a narrow laptop,</b> with nothing to scroll sideways."
+  ]
+ },
+ {
+  "v": "v1717",
+  "app": "v3.2.0",
+  "d": "26 Dec 2026",
+  "t": "SALT COUNTER TIDIED ON EVERY SCREEN, AND THE LAPTOP DESK SHORTER",
+  "n": [
+   "<b>Salt Counter has one bar at Home's foot.</b> Pay and the order bar are one, and the shop's hours are said once.",
+   "<b>Shop leads with the price, Orders with what is to pay.</b> The Pay sheet says its amount once, with every block on one edge.",
+   "<b>Account leads with the balance, then messages and help,</b> and this device after them.",
+   "<b>A tablet and a laptop use the whole width on the Counter.</b>",
+   "<b>Salt Desk from 960px is shorter.</b> The books stand on one row, what is studied is folded, a long table shows eight rows and a pill, and Today stands in two columns. No figure left a page, and the phone is as it was.",
+   "<b>A tile's word is red only where something is lost.</b>"
+  ]
+ },
+ {
+  "v": "v1716",
+  "app": "v3.1.1",
+  "d": "26 Dec 2026",
+  "t": "A PHONE HELD SIDEWAYS SHOWS A WHOLE ROW",
+  "n": [
+   "<b>Accounts, Messages and Vendors show a whole row over the bar on a phone held sideways.</b> The first head of each list gives its room to the row there and is kept for a screen reader.",
+   "<b>An open account's and vendor's heads are in sentence case,</b> as the rest of Salt Admin's are."
+  ]
+ },
+ {
+  "v": "v1715",
+  "app": "v3.1.0",
+  "d": "26 Dec 2026",
+  "t": "SALT ADMIN LEADS WITH ONE FIGURE, AND A RECORD HAS ITS OWN SCREEN",
+  "n": [
+   "<b>Every place on Salt Admin leads the same way.</b> One figure, large, the rest of its sentence under it, and its action beside it: what waits on a tap, what waits across the orders, what customers owe, what is to pay the vendors.",
+   "<b>Rows stand on cards and nothing in them is cut.</b> A product is marked one way, by its shape, and an order says what was asked for and how long ago.",
+   "<b>An opened order, account, chat or vendor has its own screen on a phone.</b> Its head says who it is for, with one way back.",
+   "<b>Settings is a list.</b> Eleven parts in three groups, each row saying what it is set to now; Shop hours is split from what customers see, the collection points and their help.",
+   "<b>The usual answer on a row to approve is the filled one.</b> A product is named once on its card.",
+   "<b>On a laptop a list has the whole width until something is opened,</b> and an upright tablet stands two panes side by side; a phone held sideways shows a full row on its first screen."
+  ]
+ },
+ {
+  "v": "v1714",
+  "app": "v3.0.1",
+  "d": "25 Dec 2026",
+  "t": "A TAP BACK TO A PLACE ANSWERS AT ONCE",
+  "n": [
+   "<b>Going back to a place draws nothing.</b> Each of the six places keeps the page it was last drawn as, and a tap that finds nothing changed shows it again: 0.05 to 0.15 s on the phone profile, from 0.24 to 0.89 s; 0.03 to 0.06 s on the laptop's.",
+   "<b>Anything that moves draws it afresh.</b> The Book, the queue, a restock date, a filter, the light or dark, the width and the rest each make every place old; a test reads the page's own code and refuses a new input nobody accounted for.",
+   "<b>A place keeps the part last shown in it.</b> Going to another part of the same place draws that part, as before.",
+   "<b>Timings can turn the blur off.</b> /desk#perf, Turn blur off, for that visit alone, so the owner can tell whether the glass is what makes a phone scroll heavily.",
+   "<b>The pricing check stops crying wolf.</b> It priced the engine at the version's stamp, days older than the figures it compared with after a day's export; it reads the moment the figures were struck."
+  ]
+ },
+ {
+  "v": "v1713",
+  "app": "v3.0.0",
+  "d": "25 Dec 2026",
+  "t": "THE WHOLE DESK ON A PHONE",
+  "n": [
+   "<b>Every place has its phone form now.</b> Under 960px each part leads with one figure, then tall rows, and a row opens a sheet; no table is drawn on a phone. From 960px nothing has changed.",
+   "<b>Money.</b> Owed to you leads, a party a row; the year, the month ahead and the profit and loss, one period at a time, each open from a row.",
+   "<b>Clients.</b> Who to chase, who is due and who is lapsing; one sheet a client, the same one wherever they are named, and every client found by code.",
+   "<b>Stock.</b> The shortest cover leads and each book opens what to do, its restock and what it holds; what if you buy and the restock dates are sheets; Next 30 days and Sourcing the same way.",
+   "<b>Pricing.</b> A size a row, and a size's sheet copies its Median Price; any other size is priced as it is typed. Rules are a row a party.",
+   "<b>Record.</b> The last seven days by day, then a row a month; an order opens its own sheet, and so does an E-code anywhere on the phone. Analysis keeps its four pictures.",
+   "<b>Associates and Coverage.</b> An associate a row, a district a row, and the map in a sheet with its sources.",
+   "<b>Nothing is lost.</b> A test reads every figure of each laptop page and fails if the phone does not say it.",
+   "<b>Ambient 0.7.78 is pulled:</b> one gap under a figure's buttons, and a lone arrow stays at its row's end on the narrowest phones."
+  ]
+ },
+ {
+  "v": "v1712",
+  "app": "v2.2.0",
+  "d": "25 Dec 2026",
+  "t": "THE DESK ON A PHONE: ITS FRAME AND TODAY",
+  "n": [
+   "<b>Under 960px the Desk stands in a phone's own frame.</b> The place's title large, with the state over it in one line; Alerts and More as two circles; More holds Approve, Names and IDs, the desk's state and Refresh.",
+   "<b>Today leads with one figure,</b> what is due now, then a row for each thing to do. A row opens a sheet with why, what it is worth and the ways there: the reminder to copy, the party's rows, Salt Admin.",
+   "<b>What the desk noticed is one row,</b> which says how many to act on and opens the list.",
+   "<b>The other parts are as they were for now,</b> under the new frame; each takes its phone form in a version of its own. From 960px nothing has changed.",
+   "<b>Ambient 0.7.77 is pulled.</b>",
+   "<b>Checked.</b> The full suite; one review, its points fixed; every new check proved red by its own mutation; pictures at 320, 390 and 844, light and dark, and the laptop's compared at 1180, 1440 and 1920 before the review's fixes."
+  ]
+ },
+ {
+  "v": "v1711",
+  "app": "v2.1.0",
+  "d": "25 Dec 2026",
+  "t": "A PURCHASE SAYS WHERE IT CAME FROM",
+  "n": [
+   "<b>Each new purchase says where it was entered,</b> as each sale does: on Salt Admin, on the Desk or by hand. Salt Admin says it on the purchase's card, in a Road row under This vendor; the Desk on its ledger card, and typing the word in the ledger's search keeps those alone.",
+   "<b>It is a label.</b> Nothing is priced, booked or owed from it, and no customer and no vendor sees it.",
+   "<b>The purchases already on the book say none yet.</b> They are named once, together, from a list he looks over first; a list that leaves any one out, or stands beside another correction, is refused whole.",
+   "<b>Room under Salt Admin's tabs.</b> On a laptop the headline of Needs you no longer touches the tabs over it (Ambient 0.7.76).",
+   "<b>One version at the foot of every screen.</b> The build's own number stays here and is on no screen.",
+   "<b>Checked.</b> The full suite; one review, its two points fixed; every new check proved red by its own mutation."
+  ]
+ },
+ {
+  "v": "v1710",
+  "d": "23 Dec 2026",
+  "t": "SALT'S PRICE IS SET PER PERSON AND HELD",
+  "n": [
+   "<b>Seven prices, one a customer.</b> Each is a fixed sum over a 60 lot: 90, 100, 110, 120, 130, 140 and 150 for 1 unit, and the size card at that price for every other size. The partner's price stays his own. They replace the five of v1701, which no customer was ever on.",
+   "<b>A price holds.</b> No day's Median and no cheaper lot moves it. One thing does: nothing is sold under what the goods cost, so over 60 a unit the lowest prices rise at the largest sizes.",
+   "<b>Read off their last order.</b> Shop, Market lists every customer on the price their most recent order reads as, to the nearest 10, already chosen, and says how many would pay less, more and the same. Any can be changed. One Send, one Approve; nobody's price moves before that.",
+   "<b>How low he can go.</b> A customer's page shows, for him alone, the same sum over what the unsold lots cost now, at each size, never under the Floor.",
+   "<b>The next step up.</b> The page says where they once paid more, or where the unsold lots cost over 60, and names the next price up to try.",
+   "<b>Their own price is never refused.</b> An order changed to their own price at a large size goes through on a day when the band stands over it.",
+   "<b>A win-back is one price down,</b> said in RM; there is none under the lowest.",
+   "<b>Checked.</b> The full suite; one review, all eleven points fixed; every new check proved by breaking the line it guards."
+  ]
+ }
+]

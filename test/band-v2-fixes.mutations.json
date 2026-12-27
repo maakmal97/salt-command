@@ -1,0 +1,72 @@
+[
+  {
+    "name": "F1 a lot lands on its order day again",
+    "file": "engine/snapshot.mjs",
+    "find": "landingsOf(x).forEach(l=>{if(inWin(l[0]))shelf+=l[1];});",
+    "replace": "{const u=POSITION_ENGINE.poRecvUnits(x);if(u>0&&inWin(x.receivedOn||x.date))shelf+=u;}"
+  },
+  {
+    "name": "F3 a served book's MARKET is left out",
+    "find": ".concat(M?[[MARKET_BOOK,M]]:[]);",
+    "replace": ";"
+  },
+  {
+    "name": "F3 a served book with no MARKET empties the switch",
+    "find": "if(b.MARKET&&typeof b.MARKET==='object'&&!Array.isArray(b.MARKET))M=copy(b.MARKET);",
+    "replace": "M=b.MARKET&&typeof b.MARKET==='object'?copy(b.MARKET):{};"
+  },
+  {
+    "name": "F4 their price is the card today alone",
+    "file": "src/drafter.js",
+    "find": "const card = card0 != null && +listed > 0 ? Math.min(card0, +listed) : card0;",
+    "replace": "const card = card0;"
+  },
+  {
+    "name": "F10 salt is ordered to 100 again, so a point at 25 reaches the 12.5 guard",
+    "file": "engine/rules.mjs",
+    "find": "grid:{min:0.5, step:0.25, max:12.5, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5]}",
+    "replace": "grid:{min:0.5, step:0.25, max:100, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5,25,50,100]}"
+  },
+  {
+    "name": "F11 the start ignores the entry's moment",
+    "file": "engine/apply.mjs",
+    "find": " && !(sf && Date.parse((it.entry && it.entry.at) || it.id) < Date.parse(sf))",
+    "replace": ""
+  },
+  {
+    "name": "F12 the card says nothing of the start",
+    "file": "src/drafter.js",
+    "find": "(startLine(book, roster, code, kind, pay, entry && entry.at))",
+    "replace": "(\"\")"
+  },
+  {
+    "name": "F12 the start line ignores a figure he named",
+    "file": "src/drafter.js",
+    "find": " || (pay && pay.tiers && \"salt\" in pay.tiers)) return \"\";",
+    "replace": ") return \"\";"
+  },
+  {
+    "name": "F13 the reading reads every key",
+    "file": "stmt/quotes.js",
+    "find": "      if (!meta && reads >= QUOTE_READS) { partial = true; continue; }\n",
+    "replace": ""
+  },
+  {
+    "name": "F12 the card still says it touches no figure",
+    "file": "src/drafter.js",
+    "find": "((sl) => sl ? sl + \" The fold appends the code to the roster.\" :",
+    "replace": "((sl) => sl ? sl + \" It touches no figure: the fold appends the code to the roster.\" :"
+  },
+  {
+    "name": "F12 the card ignores the start's moment",
+    "file": "src/drafter.js",
+    "find": "  if (R && R.startFrom && Date.parse(at) < Date.parse(R.startFrom)) return \"\";",
+    "replace": ""
+  },
+  {
+    "name": "F4 an amendment takes the card today again",
+    "file": "engine/apply.mjs",
+    "find": "it.target.listRM = +(was != null ? Math.min(card, was) : +card).toFixed(2);",
+    "replace": "it.target.listRM = +(+card).toFixed(2);"
+  }
+]

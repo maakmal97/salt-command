@@ -1,0 +1,7 @@
+{
+ "toolchain": "1.97.0",
+ "target": "wasm32-unknown-unknown",
+ "sources": "cfb7af32d38bdb1e197fa134d00e02a18cfedce769e97a71135767b77925f5e3",
+ "binary": "68405a60eb0e49af552df2cd29072fe3710a35685015a2e9c348a589dc4455d0",
+ "bytes": 184279
+}

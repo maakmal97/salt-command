@@ -1,0 +1,134 @@
+[
+ {
+  "name": "1 a Place writes last-placed to KV again",
+  "file": "stmt/orders.js",
+  "find": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours, lights, off });\n  if (r.error) return moved(r);\n",
+  "replace": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours, lights, off });\n  if (r.error) return moved(r);\n  await env.STMT.put(LAST_PLACED, r.order.at);\n"
+ },
+ {
+  "name": "2 the object reads the road's mark on every request",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"dump\") return this.dumpAnswer();\n    let a = null;",
+  "replace": "    if (op === \"dump\") return this.dumpAnswer();\n    if (this.env && this.env.STMT) await this.env.STMT.get(\"orderbook:road\");\n    let a = null;"
+ },
+ {
+  "name": "3 a write arms the alarm",
+  "file": "stmt/orderbook.js",
+  "find": "      out = { ok: true, order: r.order, wake: wakes(ev, r.order, r.done) };   /* the wake and its S12 kind, or null */\n",
+  "replace": "      out = { ok: true, order: r.order, wake: wakes(ev, r.order, r.done) };   /* the wake and its S12 kind, or null */\n      this.state.storage.setAlarm(Date.now() + 1100);\n"
+ },
+ {
+  "name": "3 the class has an alarm again",
+  "file": "stmt/orderbook.js",
+  "find": "  meta(k) { const r = this.state.storage.sql.exec(\"SELECT v FROM meta WHERE k = ?\", k).toArray()[0]; return r ? r.v : null; }\n",
+  "replace": "  async alarm() { /* a write behind */ }\n  meta(k) { const r = this.state.storage.sql.exec(\"SELECT v FROM meta WHERE k = ?\", k).toArray()[0]; return r ? r.v : null; }\n"
+ },
+ {
+  "name": "4 a placement waits for a move-in mark",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"orders\") return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() };\n",
+  "replace": "    if (op === \"place\" && this.meta(\"movein:done\") == null) return { ok: false, error: \"frozen\", code: \"frozen\", status: 503, frozen: true };\n    if (op === \"orders\") return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() };\n"
+ },
+ {
+  "name": "5 the constructor drops behind again (One Object M2, the drop is gone)",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n    sql.exec(\"DROP TABLE IF EXISTS behind\");\n"
+ },
+ {
+  "name": "5 the constructor clears every mark (One Object M2, a delete wider than the move-in's)",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta\");\n"
+ },
+ {
+  "name": "5 the constructor keeps the move-in marks (One Object M2, they go now)",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "\n"
+ },
+ {
+  "name": "6 behind is made again (One Object M2, the line it rode is the marks' delete)",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
+ },
+ {
+  "name": "7 a read of the orders answers empty with no book bound",
+  "file": "stmt/orders.js",
+  "find": "export const ordersOf = async (env, u) => (await book(env, \"orders\", { u })).orders || [];",
+  "replace": "export const ordersOf = async (env, u) => (env.ORDERBOOK ? (await book(env, \"orders\", { u })).orders || [] : []);"
+ },
+ {
+  "name": "7 GET /orders answers empty lists with no book bound",
+  "file": "stmt/orders.js",
+  "find": "export async function accountBook(env, u) {\n  const r = await book(env, \"mine\", { u });",
+  "replace": "export async function accountBook(env, u) {\n  const r = env.ORDERBOOK ? await book(env, \"mine\", { u }) : { orders: [], claims: [], thread: null };"
+ },
+ {
+  "name": "8 the store reads the old switch again",
+  "file": "stmt/orders.js",
+  "find": "export const onBook = (env) => !!(env && (orderHome(env) === \"book\" ? env.ORDERS_DOOR : env.ORDERBOOK));",
+  "replace": "export const onBook = (env) => !!(env && (orderHome(env) === \"book\" ? env.ORDERS_DOOR : env.ORDERBOOK)) && /^object/.test(String(env.ORDER_STORE || \"\"));"
+ },
+ {
+  "name": "9 the object answers check and compare",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"otell\") return { ok: true, otell: OWNER_TELL_KINDS.includes(a.k) ? a.k : null };\n",
+  "replace": "    if (op === \"check\" || op === \"compare\") return { ok: true, retired: true };\n    if (op === \"otell\") return { ok: true, otell: OWNER_TELL_KINDS.includes(a.k) ? a.k : null };\n"
+ },
+ {
+  "name": "9 the store-check route is put back",
+  "file": "stmt/worker.js",
+  "find": "  /* THE BOOK'S DUMP, for the Desk's hourly copy sealed to its own public key. The desk key above, and the\n",
+  "replace": "  if (p === \"/desk/orders/store-check\") {\n    if (m !== \"GET\") return json({ ok: false, error: \"method not allowed\" }, 405);\n    return json({ ok: true, retired: true });\n  }\n  /* THE BOOK'S DUMP, for the Desk's hourly copy sealed to its own public key. The desk key above, and the\n"
+ },
+ {
+  "name": "9 the hour asks the book for its check",
+  "file": "stmt/worker.js",
+  "find": "        if (!env.STMT) return;\n        const now = new Date(event && event.scheduledTime ? event.scheduledTime : Date.now());\n",
+  "replace": "        if (!env.STMT) return;\n        if (env.ORDERBOOK) { try { await env.ORDERBOOK.get(env.ORDERBOOK.idFromName(\"site\")).fetch(\"https://orderbook/check\", { method: \"POST\", body: \"{}\" }); } catch (e) { /* the hour goes on */ } }\n        const now = new Date(event && event.scheduledTime ? event.scheduledTime : Date.now());\n"
+ },
+ {
+  "name": "10 a copy is no longer folded",
+  "file": "stmt/orders.js",
+  "find": "  if (ev.kind === \"place\" || ev.kind === \"copy\" || ev.kind === \"import\") return { order: JSON.parse(JSON.stringify(ev.order)), done };",
+  "replace": "  if (ev.kind === \"place\" || ev.kind === \"import\") return { order: JSON.parse(JSON.stringify(ev.order)), done };"
+ },
+ {
+  "name": "12 a practice account's move with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "export async function exampleMove(env, u, id, action, body) {\n  const result = await exampleAccount(env, u, { actor: \"order\", id, action, body,\n",
+  "replace": "export async function exampleMove(env, u, id, action, body) {\n  if (!env.ORDERBOOK) { const fix = await fixNow(env, u), i = fix ? fix.orders.findIndex((o) => o.id === id) : -1; if (i >= 0) { fix.orders[i] = Object.assign({}, fix.orders[i], { status: \"cancelled\" }); await keep(env, u, fix); return { order: fix.orders[i] }; } }\n  const result = await exampleAccount(env, u, { actor: \"order\", id, action, body,\n"
+ },
+ {
+  "name": "11 a retired word is put back",
+  "file": "stmt/orders.js",
+  "find": "export const BOOK_NAME = \"site\";\n",
+  "replace": "export const BOOK_NAME = \"site\";   /* ORDER_MOVE_IN */\n"
+ },
+ {
+  "name": "13 a book that does not answer throws through the Place",
+  "file": "stmt/orders.js",
+  "find": "catch (e) { console.log(\"orders: the order book did not answer \" + op + \": \" + String((e && e.message) || e)); return Object.assign(refusal(\"busy\"), { status: 503 }); }",
+  "replace": "catch (e) { throw e; }"
+ },
+ {
+  "name": "12 a practice account's change with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "  const result = await exampleAccount(env, u, { actor: \"replace\", id, body: priced,\n",
+  "replace": "  if (!env.ORDERBOOK) { fix.orders[i] = Object.assign({}, fix.orders[i], { status: \"cancelled\" }); await keep(env, u, fix); return { order: fix.orders[i] }; }\n  const result = await exampleAccount(env, u, { actor: \"replace\", id, body: priced,\n"
+ },
+ {
+  "name": "12 a practice account's claim with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "  const result = await exampleAccount(env, u, { actor: \"customer\", request: body, rid: ridOf(body) || crypto.randomUUID() });\n",
+  "replace": "  if (!env.ORDERBOOK) { fix.claims = (fix.claims || []).concat([{ id: \"kv-claim\", state: \"waiting\" }]); await keep(env, u, fix); return { claim: fix.claims[fix.claims.length - 1] }; }\n  const result = await exampleAccount(env, u, { actor: \"customer\", request: body, rid: ridOf(body) || crypto.randomUUID() });\n"
+ },
+ {
+  "name": "12 a practice account's line with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "  return fixtureThreadMove(env, fixtureThreadArgs(u, fix, \"customer\", body));\n",
+  "replace": "  if (!env.ORDERBOOK) { fix.thread = { msgs: [{ text: String(body && body.text) }] }; await keep(env, u, fix); return { thread: fix.thread }; }\n  return fixtureThreadMove(env, fixtureThreadArgs(u, fix, \"customer\", body));\n"
+ }
+]

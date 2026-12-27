@@ -1,0 +1,4 @@
+[
+ {"name": "R3 Math.round takes a half down", "file": "engine-rs/src/jsnum.rs", "find": "let r = if x - f >= 0.5 { f + 1.0 } else { f };", "replace": "let r = if x - f > 0.5 { f + 1.0 } else { f };"},
+ {"name": "R3 renderBook's rows lose their indent", "file": "engine-rs/src/value.rs", "find": "format!(\"    {}\", stringify(x, 0))", "replace": "format!(\"   {}\", stringify(x, 0))"}
+]

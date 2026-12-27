@@ -1,0 +1,680 @@
+[
+  {
+    "name": "A1 a repeat seen is not none",
+    "file": "stmt/orders.js",
+    "find": "return String((doc.seen && doc.seen[by]) || \"\") >= upto ? \"\" : upto;",
+    "replace": "return upto;"
+  },
+  {
+    "name": "A1 an older seen replayed moves the moment back",
+    "file": "stmt/orders.js",
+    "find": "const seenAfter = (seen, by, upto) => (String((seen && seen[by]) || \"\") >= upto ? seen :",
+    "replace": "const seenAfter = (seen, by, upto) => (false ? seen :"
+  },
+  {
+    "name": "A1 the fold drops a seen",
+    "file": "stmt/orders.js",
+    "find": "order.seen = seenAfter(order.seen, ev.by, ev.upto);",
+    "replace": "order.seen = order.seen;"
+  },
+  {
+    "name": "A3 a tseen is not routed to the thread",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tedit\"",
+    "replace": "|| ev.kind === \"tpin\" || ev.kind === \"tedit\""
+  },
+  {
+    "name": "A3 a tpin is not routed to the thread",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tedit\"",
+    "replace": "|| ev.kind === \"tseen\" || ev.kind === \"tedit\""
+  },
+  {
+    "name": "A2 a seen marks the order",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tann\" || LINE_KINDS.includes(ev.kind)) return [];",
+    "replace": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tann\" || LINE_KINDS.includes(ev.kind)) return [];"
+  },
+  {
+    "name": "A2 a tpin marks the order",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tann\" || LINE_KINDS.includes(ev.kind)) return [];",
+    "replace": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tann\" || LINE_KINDS.includes(ev.kind)) return [];"
+  },
+  {
+    "name": "A3 a seen beside a message is taken",
+    "file": "stmt/orders.js",
+    "find": "if (body.seen !== true || [\"text\", \"message\", \"noReply\", \"pin\", \"re\", \"edit\", \"del\", \"react\", \"emoji\", \"pic\", \"pics\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\", status: 400 };",
+    "replace": "if (body.seen !== true) return { error: \"seen is true and goes alone\", status: 400 };"
+  },
+  {
+    "name": "A3 the same pin again is not none",
+    "file": "stmt/orders.js",
+    "find": "return !!(thread && thread.pin) === body.pin ? { none: true } :",
+    "replace": "return false ? { none: true } :"
+  },
+  {
+    "name": "A3 a customer may pin",
+    "file": "stmt/orders.js",
+    "find": "if (by === \"desk\" && body && body.pin !== undefined) {",
+    "replace": "if (body && body.pin !== undefined) {"
+  },
+  {
+    "name": "A3 a tseen falls through to a line",
+    "file": "stmt/orders.js",
+    "find": "if (ev.kind === \"tseen\") { t.seen = seenAfter(t.seen, ev.by, ev.upto); return t; }",
+    "replace": "if (ev.kind === \"tseen\") { t.seen = seenAfter(t.seen, ev.by, ev.upto); }"
+  },
+  {
+    "name": "A3 a tpin falls through to a line",
+    "file": "stmt/orders.js",
+    "find": "if (ev.kind === \"tpin\") { if (ev.on) t.pin = ev.at; else delete t.pin; return t; }",
+    "replace": "if (ev.kind === \"tpin\") { if (ev.on) t.pin = ev.at; else delete t.pin; }"
+  },
+  {
+    "name": "A3 Unpin leaves the pin",
+    "file": "stmt/orders.js",
+    "find": "if (ev.on) t.pin = ev.at; else delete t.pin;",
+    "replace": "if (ev.on) t.pin = ev.at;"
+  },
+  {
+    "name": "A5 their page is not handed the thread's seen",
+    "file": "stmt/orders.js",
+    "find": "t && t.seen ? { seen: Object.assign(",
+    "replace": "false ? { seen: Object.assign("
+  },
+  {
+    "name": "A5 their page is handed a seen's other keys",
+    "file": "stmt/orders.js",
+    "find": "t && t.seen ? { seen: Object.assign({}, typeof t.seen.customer === \"string\" ? { customer: t.seen.customer } : {}, typeof t.seen.desk === \"string\" ? { desk: t.seen.desk } : {}) } : {}",
+    "replace": "t && t.seen ? { seen: t.seen } : {}"
+  },
+  {
+    "name": "A5 an order's seen is not on their page",
+    "file": "stmt/orders.js",
+    "find": "\"winOffer\", \"seen\"];",
+    "replace": "\"winOffer\"];"
+  },
+  {
+    "name": "A2 a customer's seen nudges the Desk",
+    "file": "stmt/orderbook.js",
+    "find": "  if (op === \"customer\" && a && a.action === \"seen\") return false;\n",
+    "replace": ""
+  },
+  {
+    "name": "A2 a seen on their messages nudges the Desk",
+    "file": "stmt/orderbook.js",
+    "find": "  if (op === \"tsay\" && a && a.body && a.body.seen === true) return false;\n",
+    "replace": ""
+  },
+  {
+    "name": "A4 the customer op appends a none",
+    "file": "stmt/orderbook.js",
+    "find": "      /* chat step 2b: a move that changes nothing (a seen already marked) appends nothing; tell and the ring pass over none */\n      if (d.none) return { ok: true, order, none: true };\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 Salt Admin's thread relay takes a seen beside a message",
+    "file": "src/maker.js",
+    "find": "      if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((key) => body[key] !== undefined)\n        || (body.seen",
+    "replace": "      if (false\n        || (body.seen"
+  },
+  {
+    "name": "A6 the Desk's order move counts no seen",
+    "file": "src/maker.js",
+    "find": "body.back !== undefined, body.seen !== undefined, body.del !== undefined, body.react !== undefined].filter(Boolean).length;",
+    "replace": "body.back !== undefined, body.del !== undefined, body.react !== undefined].filter(Boolean).length;"
+  },
+  {
+    "name": "A6 the Desk's order move takes a seen not true",
+    "file": "src/maker.js",
+    "find": "    if (body.seen !== undefined && body.seen !== true) return \"Seen is true or absent.\";   /* chat step 2b */\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 the Counter's order move counts no seen",
+    "file": "stmt/maker.js",
+    "find": "const kinds = [\"status\", \"message\", \"noReply\", \"slot\", \"winWithdraw\", \"back\", \"seen\", \"del\", \"react\"]",
+    "replace": "const kinds = [\"status\", \"message\", \"noReply\", \"slot\", \"winWithdraw\", \"back\", \"del\", \"react\"]"
+  },
+  {
+    "name": "A6 the Counter's order move takes a seen not true",
+    "file": "stmt/maker.js",
+    "find": "  if (body.seen !== undefined && body.seen !== true) return \"Seen is true or absent.\";   /* chat step 2b: he has seen their lines on the order */\n",
+    "replace": ""
+  },
+  {
+    "name": "A7 a practice account's fixture takes no pin",
+    "file": "stmt/testfix.js",
+    "find": ": actor === \"desk\" && body && typeof body.pin === \"boolean\" ? { pin: body.pin, rid: ridOf(body) }",
+    "replace": ": false ? { pin: body.pin, rid: ridOf(body) }"
+  },
+  {
+    "name": "B7 the Counter never says Seen",
+    "file": "stmt/page.js",
+    "find": "return String((doc&&doc.seen&&doc.seen[side])||'')>=String((m&&m.at)||'')?'seen':'sent'; }",
+    "replace": "return 'sent'; }"
+  },
+  {
+    "name": "B7 a seen line carries no is-seen",
+    "file": "stmt/page.js",
+    "find": "var st=el('span','amb-msg__state'+(state==='seen'?' is-seen':''));",
+    "replace": "var st=el('span','amb-msg__state');"
+  },
+  {
+    "name": "B7 a seen line carries one tick",
+    "file": "stmt/page.js",
+    "find": "st.appendChild(ambIcon(state==='seen'?'checks':'check'));",
+    "replace": "st.appendChild(ambIcon('check'));"
+  },
+  {
+    "name": "B7 a sent line carries no tick",
+    "file": "stmt/page.js",
+    "find": "if(state==='seen'||state==='sent') st.appendChild(",
+    "replace": "if(state==='seen') st.appendChild("
+  },
+  {
+    "name": "B7 an order's lines read Sent always",
+    "file": "stmt/page.js",
+    "find": "his?'':seenBy(o,'desk',m),",
+    "replace": "his?'':'sent',"
+  },
+  {
+    "name": "B7 their messages read Sent always",
+    "file": "stmt/page.js",
+    "find": "his?'':seenBy(thread,'desk',m),",
+    "replace": "his?'':'sent',"
+  },
+  {
+    "name": "B7 their messages drop the book's seen",
+    "file": "stmt/page.js",
+    "find": "Object.assign({at:t.at||null,msgs:t.msgs},t.seen?{seen:t.seen}:{},t.annOff===true?{annOff:true}:{})",
+    "replace": "Object.assign({at:t.at||null,msgs:t.msgs},t.annOff===true?{annOff:true}:{})"
+  },
+  {
+    "name": "B9b a change of his seen alone does not redraw",
+    "file": "stmt/page.js",
+    "find": "thread.msgs,thread.seen&&thread.seen.desk||'',out.map(",
+    "replace": "thread.msgs,out.map("
+  },
+  {
+    "name": "B10 his read-only view tells the book",
+    "file": "stmt/page.js",
+    "find": "function seeIt(o){ if(view||!o||pOrder.hidden||draft.oAuto) return;",
+    "replace": "function seeIt(o){ if(!o||pOrder.hidden||draft.oAuto) return;"
+  },
+  {
+    "name": "B8 a hidden page tells the book",
+    "file": "stmt/page.js",
+    "find": "if(document.hidden||!upto||String(mine||'')>=upto",
+    "replace": "if(!upto||String(mine||'')>=upto"
+  },
+  {
+    "name": "B9 a conversation already seen tells the book",
+    "file": "stmt/page.js",
+    "find": "||String(mine||'')>=upto||seenBusy[key]",
+    "replace": "||seenBusy[key]"
+  },
+  {
+    "name": "B9 a told line is told again",
+    "file": "stmt/page.js",
+    "find": "||String(seenSent[key]||'')>=upto) return;",
+    "replace": ") return;"
+  },
+  {
+    "name": "C11 their messages carry no seen",
+    "file": "stmt/owner.js",
+    "find": "test:!!th.test, seen:th.seen||{}, pin:th.pin||''}",
+    "replace": "test:!!th.test, seen:{}, pin:th.pin||''}"
+  },
+  {
+    "name": "C11 an order carries no seen",
+    "file": "stmt/owner.js",
+    "find": "order:o, seen:o.seen||{}}",
+    "replace": "order:o, seen:{}}"
+  },
+  {
+    "name": "C11 a line carries no seen",
+    "file": "stmt/owner.js",
+    "find": "n:all.length, seen:String((c.seen&&c.seen.customer)||''),",
+    "replace": "n:all.length, seen:'',"
+  },
+  {
+    "name": "C11 his line is never Seen",
+    "file": "stmt/owner.js",
+    "find": "var sn=line.seen>=String(line.at), st=",
+    "replace": "var sn=false, st="
+  },
+  {
+    "name": "C11 his Seen line carries one tick",
+    "file": "stmt/owner.js",
+    "find": "st.appendChild(ambIcon(sn?'checks':'check'));",
+    "replace": "st.appendChild(ambIcon('check'));"
+  },
+  {
+    "name": "C11 his Seen line carries no is-seen",
+    "file": "stmt/owner.js",
+    "find": "st=el('span','amb-msg__state'+(sn?' is-seen':''));",
+    "replace": "st=el('span','amb-msg__state');"
+  },
+  {
+    "name": "C12 a change of their seen alone does not redraw",
+    "file": "stmt/owner.js",
+    "find": "m.re&&m.re.gone,m.by==='desk'&&m.seen>=String(m.at),",
+    "replace": "m.re&&m.re.gone,"
+  },
+  {
+    "name": "C12 the chat open tells the book nothing",
+    "file": "stmt/owner.js",
+    "find": "    chatSeenTell(makerThreadUser,convs);\n",
+    "replace": ""
+  },
+  {
+    "name": "C12 away from the chat a new line tells the book",
+    "file": "stmt/owner.js",
+    "find": "if(!user||!inChat()||document.hidden) return;",
+    "replace": "if(!user||document.hidden) return;"
+  },
+  {
+    "name": "C12b a line his seen reaches tells the book",
+    "file": "stmt/owner.js",
+    "find": "if(!upto||String((c.seen&&c.seen.desk)||'')>=upto||chatSeenBusy[k]",
+    "replace": "if(!upto||chatSeenBusy[k]"
+  },
+  {
+    "name": "C12 a read tells the book again",
+    "file": "stmt/owner.js",
+    "find": "||chatSeenBusy[k]||(chatSeenSent[k]||'')>=upto) return;",
+    "replace": "||chatSeenBusy[k]) return;"
+  },
+  {
+    "name": "C13 a pinned chat stays in To do",
+    "file": "stmt/owner.js",
+    "find": "filter(function(x){ return (x[0].pin?'pin':x[0].asked&&!x[0].test?'now':'watch')===g[0]; })",
+    "replace": "filter(function(x){ return (x[0].asked&&!x[0].test?'now':'watch')===g[0]; })"
+  },
+  {
+    "name": "C13 a pinned chat no longer says Waiting",
+    "file": "stmt/owner.js",
+    "find": "asked=g[0]==='pin'?th.asked&&!th.test:g[0]==='now'",
+    "replace": "asked=g[0]==='now'"
+  },
+  {
+    "name": "C13 Pinned stands after To do",
+    "file": "stmt/owner.js",
+    "find": "var groups=[['pin','Pinned'],['now','To do'],['watch','FYI']]",
+    "replace": "var groups=[['now','To do'],['pin','Pinned'],['watch','FYI']]"
+  },
+  {
+    "name": "C13 the chat carries no pin",
+    "file": "stmt/owner.js",
+    "find": "pin:convs.reduce(function(p,c){ return c.pin||p; },''),",
+    "replace": "pin:'',"
+  },
+  {
+    "name": "C13 Pin always pins",
+    "file": "stmt/owner.js",
+    "find": "var on=!chatPinned(user); draft.pinBusy=true;",
+    "replace": "var on=true; draft.pinBusy=true;"
+  },
+  {
+    "name": "A1 a side's seen reads its own newest line",
+    "file": "stmt/orders.js",
+    "find": "if (m[i] && m[i].by === other && String(m[i].at) <= cap) {",
+    "replace": "if (m[i] && m[i].by === by && String(m[i].at) <= cap) {"
+  },
+  {
+    "name": "A1 a seen marks a line newer than the one shown",
+    "file": "stmt/orders.js",
+    "find": "m[i].by === other && String(m[i].at) <= cap) {",
+    "replace": "m[i].by === other) {"
+  },
+  {
+    "name": "A1 a customer's seen reads his side",
+    "file": "stmt/orders.js",
+    "find": "const upto = seenUpto(order, \"customer\", body.upto);",
+    "replace": "const upto = seenUpto(order, \"desk\", body.upto);"
+  },
+  {
+    "name": "A1 his seen on an order is not decided",
+    "file": "stmt/orders.js",
+    "find": "if (body && body.seen === true) {\n    if (!seenLid(body.upto, \"desk\")) return SEEN_LID;",
+    "replace": "if (false) {\n    if (!seenLid(body.upto, \"desk\")) return SEEN_LID;"
+  },
+  {
+    "name": "A1 a customer's seen names no line",
+    "file": "stmt/orders.js",
+    "find": "if (!body || !seenLid(body.upto, \"customer\") || Object.keys(body).some((k) => k !== \"upto\")) return SEEN_LID;",
+    "replace": "if (!body || Object.keys(body).some((k) => k !== \"upto\")) return SEEN_LID;"
+  },
+  {
+    "name": "A1 a customer's seen carries another key",
+    "file": "stmt/orders.js",
+    "find": " || Object.keys(body).some((k) => k !== \"upto\")) return SEEN_LID;",
+    "replace": ") return SEEN_LID;"
+  },
+  {
+    "name": "A1 a seen may name its own side's line",
+    "file": "stmt/orders.js",
+    "find": "LID_RE.test(lid) && lid[0] === (by === \"desk\" ? \"c\" : \"d\");",
+    "replace": "LID_RE.test(lid);"
+  },
+  {
+    "name": "A1 a seen may name no line id",
+    "file": "stmt/orders.js",
+    "find": "export const seenLid = (lid, by) => typeof lid === \"string\" && LID_RE.test(lid) && lid[0]",
+    "replace": "export const seenLid = (lid, by) => typeof lid === \"string\" && lid[0]"
+  },
+  {
+    "name": "A1 his seen on an order names no line",
+    "file": "stmt/orders.js",
+    "find": "    if (!seenLid(body.upto, \"desk\")) return SEEN_LID;\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 a seen on their messages names no line",
+    "file": "stmt/orders.js",
+    "find": "    if (!seenLid(body.upto, side)) return SEEN_LID;\n",
+    "replace": ""
+  },
+  {
+    "name": "A3 a pin carries an upto",
+    "file": "stmt/orders.js",
+    "find": "[\"message\", \"noReply\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"pin is true",
+    "replace": "[\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"pin is true"
+  },
+  {
+    "name": "A4 a repeat seen on their messages records a none",
+    "file": "stmt/orderbook.js",
+    "find": "if (request && !(a.body && a.body.seen === true)) this.state",
+    "replace": "if (request) this.state"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay refuses seen and pin",
+    "file": "src/maker.js",
+    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key)",
+    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key)"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay refuses an upto",
+    "file": "src/maker.js",
+    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key)",
+    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key)"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay takes seen false",
+    "file": "src/maker.js",
+    "find": "(body.seen !== undefined && (body.seen !== true || !SEEN_C(body.upto)))",
+    "replace": "(body.seen !== undefined && !SEEN_C(body.upto))"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay takes a seen naming no line of theirs",
+    "file": "src/maker.js",
+    "find": "(body.seen !== true || !SEEN_C(body.upto))",
+    "replace": "(body.seen !== true)"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay takes a pin that is no boolean",
+    "file": "src/maker.js",
+    "find": "(body.pin !== undefined && (typeof body.pin !== \"boolean\" || body.upto !== undefined))",
+    "replace": "(body.pin !== undefined && body.upto !== undefined)"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay takes a pin with an upto",
+    "file": "src/maker.js",
+    "find": "(body.pin !== undefined && (typeof body.pin !== \"boolean\" || body.upto !== undefined))",
+    "replace": "(body.pin !== undefined && typeof body.pin !== \"boolean\")"
+  },
+  {
+    "name": "A6 Salt Admin's thread relay takes an upto beside a message",
+    "file": "src/maker.js",
+    "find": "    if (body.upto !== undefined) return \"Only a seen names the newest line shown.\";\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 the Desk takes his own line as a seen's",
+    "file": "src/maker.js",
+    "find": "LID_RE.test(lid) && lid[0] === \"c\";",
+    "replace": "LID_RE.test(lid);"
+  },
+  {
+    "name": "A6 the Desk's order move refuses seen",
+    "file": "src/maker.js",
+    "find": "\"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],",
+    "replace": "\"back\", \"why\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],"
+  },
+  {
+    "name": "A6 the Desk's order move refuses an upto",
+    "file": "src/maker.js",
+    "find": "\"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],",
+    "replace": "\"back\", \"why\", \"re\", \"seen\", \"edit\", \"del\", \"react\", \"emoji\"],"
+  },
+  {
+    "name": "A6 the Desk's order move takes a seen with no upto or an upto alone",
+    "file": "src/maker.js",
+    "find": "    if ((body.seen !== undefined) !== (body.upto !== undefined) || body.seen !== undefined && !SEEN_C(body.upto)) return \"A seen names the newest line of theirs shown, and only a seen does.\";\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 the Desk's order move takes a seen naming no line of theirs",
+    "file": "src/maker.js",
+    "find": " || body.seen !== undefined && !SEEN_C(body.upto)) return \"A seen names",
+    "replace": ") return \"A seen names"
+  },
+  {
+    "name": "A6 the thread relay sends no id with a seen",
+    "file": "src/orders.js",
+    "find": "body: JSON.stringify(Object.assign(body.seen !== undefined ? { seen: body.seen, upto: body.upto } : { pin: body.pin }, body.rid !== undefined ? { rid: body.rid } : {}))",
+    "replace": "body: JSON.stringify(body.seen !== undefined ? { seen: body.seen, upto: body.upto } : { pin: body.pin })"
+  },
+  {
+    "name": "A6 the thread relay sends a pin as a seen",
+    "file": "src/orders.js",
+    "find": "Object.assign(body.seen !== undefined ? { seen: body.seen, upto: body.upto } : { pin: body.pin },",
+    "replace": "Object.assign({ seen: true, upto: body.upto },"
+  },
+  {
+    "name": "A6 the thread relay drops the upto",
+    "file": "src/orders.js",
+    "find": "{ seen: body.seen, upto: body.upto }",
+    "replace": "{ seen: body.seen }"
+  },
+  {
+    "name": "A7 the thread relay sends a seen as a message",
+    "file": "src/orders.js",
+    "find": "if (body && (body.seen !== undefined || body.pin !== undefined)) {",
+    "replace": "if (body && body.pin !== undefined) {"
+  },
+  {
+    "name": "A6 the thread relay takes words beside a seen",
+    "file": "src/orders.js",
+    "find": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
+    "replace": "if (body.seen !== undefined && body.pin !== undefined)"
+  },
+  {
+    "name": "A6 the thread relay takes a seen beside a pin",
+    "file": "src/orders.js",
+    "find": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
+    "replace": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined))"
+  },
+  {
+    "name": "A6 the Counter's order move refuses seen",
+    "file": "stmt/maker.js",
+    "find": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A6 the Counter's order move refuses an upto",
+    "file": "stmt/maker.js",
+    "find": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"edit\", \"del\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A6 the Counter's order move takes a seen with no upto or an upto alone",
+    "file": "stmt/maker.js",
+    "find": "  if ((body.seen !== undefined) !== (body.upto !== undefined) || body.seen !== undefined && !seenLid(body.upto, \"desk\")) return \"A seen names the newest line of theirs shown, and only a seen does.\";\n",
+    "replace": ""
+  },
+  {
+    "name": "A6 the Counter's order move takes his own line as a seen's",
+    "file": "stmt/maker.js",
+    "find": "!seenLid(body.upto, \"desk\")) return \"A seen names",
+    "replace": "!seenLid(body.upto, \"customer\")) return \"A seen names"
+  },
+  {
+    "name": "A6 the same move ignores seen",
+    "file": "stmt/maker.js",
+    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A6 the same move ignores upto",
+    "file": "stmt/maker.js",
+    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"edit\", \"del\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A7 a practice account's thread refuses his seen and pin",
+    "file": "stmt/maker.js",
+    "find": "&& (b.seen === true ? seenLid(b.upto, \"desk\") && b.pin === undefined : typeof b.pin === \"boolean\" && b.upto === undefined);",
+    "replace": "&& false;"
+  },
+  {
+    "name": "A7 a practice account's seen names no line",
+    "file": "stmt/maker.js",
+    "find": "b.seen === true ? seenLid(b.upto, \"desk\") && b.pin === undefined",
+    "replace": "b.seen === true ? b.pin === undefined"
+  },
+  {
+    "name": "A7 a practice account's pin carries an upto",
+    "file": "stmt/maker.js",
+    "find": "typeof b.pin === \"boolean\" && b.upto === undefined);",
+    "replace": "typeof b.pin === \"boolean\");"
+  },
+  {
+    "name": "A7 a practice account's fixture takes no seen",
+    "file": "stmt/testfix.js",
+    "find": ": body && body.seen === true ? (actor === \"customer\"",
+    "replace": ": false ? (actor === \"customer\""
+  },
+  {
+    "name": "A7 a practice account's fixture drops his upto",
+    "file": "stmt/testfix.js",
+    "find": "{ seen: true, upto: body.upto, rid: ridOf(body) }",
+    "replace": "{ seen: true, rid: ridOf(body) }"
+  },
+  {
+    "name": "A7 a practice customer's fixture drops the upto",
+    "file": "stmt/testfix.js",
+    "find": "{ seen: true, upto: body.upto } :",
+    "replace": "{ seen: true } :"
+  },
+  {
+    "name": "B8 an order on screen tells the book nothing",
+    "file": "stmt/page.js",
+    "find": "    seenTell(o.id,'/orders/'+encodeURIComponent(o.id)+'/seen',{upto:'d:'+l},l,o.seen&&o.seen.customer,function(b){ if(b.order) oPut(b.order); });\n",
+    "replace": ""
+  },
+  {
+    "name": "B8 an order's seen names no line",
+    "file": "stmt/page.js",
+    "find": "'/seen',{upto:'d:'+l},l,",
+    "replace": "'/seen',{},l,"
+  },
+  {
+    "name": "B9 their messages on screen tell the book nothing",
+    "file": "stmt/page.js",
+    "find": "    seenTell(thKey(),'/thread',{seen:true,rid:mintRid(),upto:'d:'+l},l,thread.seen&&thread.seen.customer,function(){});\n",
+    "replace": ""
+  },
+  {
+    "name": "B9 their messages tell the book with no id",
+    "file": "stmt/page.js",
+    "find": "{seen:true,rid:mintRid(),upto:'d:'+l}",
+    "replace": "{seen:true,upto:'d:'+l}"
+  },
+  {
+    "name": "B9 their messages' seen names no line",
+    "file": "stmt/page.js",
+    "find": "{seen:true,rid:mintRid(),upto:'d:'+l}",
+    "replace": "{seen:true,rid:mintRid()}"
+  },
+  {
+    "name": "B9c a second account shares the first's told line",
+    "file": "stmt/page.js",
+    "find": "seenTell(thKey(),'/thread',",
+    "replace": "seenTell('thread','/thread',"
+  },
+  {
+    "name": "C12 an order's seen goes to their messages",
+    "file": "stmt/owner.js",
+    "find": "refs(c.kind==='order'?'/all/maker/orders/'+encodeURIComponent(c.key)+'/move':'/all/maker/threads/'+user,{rid:mintRid(), seen:true, upto:'c:'+upto})",
+    "replace": "refs('/all/maker/threads/'+user,{rid:mintRid(), seen:true, upto:'c:'+upto})"
+  },
+  {
+    "name": "C12 his seen names no line",
+    "file": "stmt/owner.js",
+    "find": "{rid:mintRid(), seen:true, upto:'c:'+upto}",
+    "replace": "{rid:mintRid(), seen:true}"
+  },
+  {
+    "name": "C12 his seens go at once",
+    "file": "stmt/owner.js",
+    "find": "chatSeenQ=chatSeenQ.then(function(){ return refs(",
+    "replace": "chatSeenQ=Promise.resolve().then(function(){ return refs("
+  },
+  {
+    "name": "C11 an empty thread is a chat",
+    "file": "stmt/owner.js",
+    "find": "}).filter(function(e){ return e.msgs.length||e.pin; }).sort(",
+    "replace": "}).sort("
+  },
+  {
+    "name": "C13b a pinned thread with no line is no chat",
+    "file": "stmt/owner.js",
+    "find": "return e.msgs.length||e.pin; })",
+    "replace": "return e.msgs.length; })"
+  },
+  {
+    "name": "C13 Pin's word never turns",
+    "file": "stmt/owner.js",
+    "find": "function pinWord(){ var w=chatPinned(user)?'Unpin':'Pin'; if(pinB.lastChild.nodeValue!==w) pinB.lastChild.nodeValue=w; }",
+    "replace": "function pinWord(){}"
+  },
+  {
+    "name": "C13a Pin waits for the read under way",
+    "file": "stmt/owner.js",
+    "find": "chatPinPut(user,pr&&pr.thread); drawThreadList();",
+    "replace": "drawThreadList();"
+  },
+  {
+    "name": "C13c the list waits for the read under way",
+    "file": "stmt/owner.js",
+    "find": "chatPinPut(user,pr&&pr.thread); drawThreadList();",
+    "replace": "chatPinPut(user,pr&&pr.thread);"
+  },
+  {
+    "name": "C13a a read begun before the pin drops it",
+    "file": "stmt/owner.js",
+    "find": "makerThreads=chatPinsOver(result.threads||[],gen);",
+    "replace": "makerThreads=result.threads||[];"
+  },
+  {
+    "name": "C13a a read's moment is taken when it lands",
+    "file": "stmt/owner.js",
+    "find": "makerThreads=chatPinsOver(result.threads||[],gen);",
+    "replace": "makerThreads=chatPinsOver(result.threads||[],chatPinGen);"
+  },
+  {
+    "name": "C13c a pin makes no thread where none was",
+    "file": "stmt/owner.js",
+    "find": "return !hit&&th.pin?list.concat([th]):list;",
+    "replace": "return list;"
+  },
+  {
+    "name": "C13b a pin from another phone never reaches the pill",
+    "file": "stmt/owner.js",
+    "find": "chatPaneSync=function(){ fillTo(); pinWord(); };",
+    "replace": "chatPaneSync=fillTo;"
+  }
+]

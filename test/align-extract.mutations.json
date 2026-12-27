@@ -1,0 +1,14 @@
+[
+ {
+  "name": "the extract's snapshot leaves the Align readings out",
+  "file": "tools/book.mjs",
+  "find": "habits ? { habits } : {}, align ? { align } : {}, test ? { test } : {}",
+  "replace": "habits ? { habits } : {}, test ? { test } : {}"
+ },
+ {
+  "name": "the extract reads no Align readings off the page",
+  "file": "tools/book.mjs",
+  "find": "return SNAPSHOT_ENGINE.alignMap(snapCtx(),\" + JSON.stringify(p) + \")||null;",
+  "replace": "return null;"
+ }
+]

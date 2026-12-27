@@ -1,0 +1,1292 @@
+[
+ {
+  "name": "R1 a point dated the day itself kept as the day began",
+  "file": "engine/snapshot.mjs",
+  "find": ".filter(a=>!before||!a.from||String(a.from)<String(day))",
+  "replace": ".filter(a=>!before||!a.from||String(a.from)<=String(day))"
+ },
+ {
+  "name": "R2 the day as it began read from the day's own memo",
+  "file": "engine/snapshot.mjs",
+  "find": "'rule|'+p+'|'+day+(before?'|before':'')",
+  "replace": "'rule|'+p+'|'+day"
+ },
+ {
+  "name": "A1 the dynamic day's scale lost",
+  "file": "engine/snapshot.mjs",
+  "find": "return {dynamic:{f:dynamicOf(C,p,t).f}};",
+  "replace": "return {dynamic:{f:1}};"
+ },
+ {
+  "name": "A1 today's scale for every dynamic day",
+  "file": "engine/snapshot.mjs",
+  "find": "return {dynamic:{f:dynamicOf(C,p,t).f}};",
+  "replace": "return {dynamic:{f:dynamicOf(C,p,todayISO(C)).f}};"
+ },
+ {
+  "name": "A1 a dynamic day read as a market day",
+  "file": "engine/snapshot.mjs",
+  "find": "if(dynamicOn(C,p,t))return {dynamic:",
+  "replace": "if(false)return {dynamic:"
+ },
+ {
+  "name": "A1 the first market day's move for every day",
+  "file": "engine/snapshot.mjs",
+  "find": "(w.log||[]).filter(x=>x.day===t)[0]",
+  "replace": "(w.log||[]).filter(x=>x.day<=t)[0]"
+ },
+ {
+  "name": "A1 the market's move dropped",
+  "file": "engine/snapshot.mjs",
+  "find": "k!=null?{market:k}:{}",
+  "replace": "{}"
+ },
+ {
+  "name": "A1 the day's price test dropped",
+  "file": "engine/snapshot.mjs",
+  "find": "k!=null?{market:k}:{},tt?{test:{q:tt.q,rm:tt.rm}}:{});",
+  "replace": "k!=null?{market:k}:{},{});"
+ },
+ {
+  "name": "A1 today's price test for every day",
+  "file": "engine/snapshot.mjs",
+  "find": "tt=testOn(C,p,t);",
+  "replace": "tt=testOf(C,p);"
+ },
+ {
+  "name": "A1 the test's sum lost",
+  "file": "engine/snapshot.mjs",
+  "find": "{market:k}:{},tt?{test:{q:tt.q,rm:tt.rm}}:{});",
+  "replace": "{market:k}:{},tt?{test:{q:tt.q,rm:0}}:{});"
+ },
+ {
+  "name": "A10 a book with no align rule read",
+  "file": "engine/snapshot.mjs",
+  "find": "A=R&&R.band&&R.align;if(!A||!A.from||!PRICING_ENGINE.pctBook(R))return null;",
+  "replace": "A=R&&R.band&&(R.align||{from:'2026-11-29'});if(!A||!A.from||!PRICING_ENGINE.pctBook(R))return null;"
+ },
+ {
+  "name": "A10 a book with no % read",
+  "file": "engine/snapshot.mjs",
+  "find": "A=R&&R.band&&R.align;if(!A||!A.from||!PRICING_ENGINE.pctBook(R))return null;",
+  "replace": "A=R&&R.band&&R.align;if(!A||!A.from)return null;"
+ },
+ {
+  "name": "A10 a partner read",
+  "file": "engine/snapshot.mjs",
+  "find": "if(isPartner(C,who)||(driftOf(C,p,who)||{}).tier)return null;",
+  "replace": "if((driftOf(C,p,who)||{}).tier)return null;"
+ },
+ {
+  "name": "A5 the resale account read as its own customer",
+  "file": "engine/snapshot.mjs",
+  "find": "const who=ownerOf(code)||code;\n  return viaMemo(C,'align|'+who+'|'+p,()=>{",
+  "replace": "const who=code;\n  return viaMemo(C,'align|'+who+'|'+p,()=>{"
+ },
+ {
+  "name": "A5 a one-off counted",
+  "file": "engine/snapshot.mjs",
+  "find": "pbPriced(x)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date",
+  "replace": "pbPriced(x)&&!(+x.coverUnits>0)&&x.date"
+ },
+ {
+  "name": "A5 a sale a reward covered counted",
+  "file": "engine/snapshot.mjs",
+  "find": "pbPriced(x)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date",
+  "replace": "pbPriced(x)&&!x.oneOff&&x.date"
+ },
+ {
+  "name": "A5 a cancelled order counted",
+  "file": "engine/snapshot.mjs",
+  "find": "POSITION_ENGINE.ownsCode(who,x.customer)&&pbPriced(x)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date",
+  "replace": "POSITION_ENGINE.ownsCode(who,x.customer)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date"
+ },
+ {
+  "name": "A5 the oldest order read",
+  "file": "engine/snapshot.mjs",
+  "find": ".sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).pop();\n    if(!s)return null;",
+  "replace": ".sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).shift();\n    if(!s)return null;"
+ },
+ {
+  "name": "A5 the earlier row of a day read",
+  "file": "engine/snapshot.mjs",
+  "find": ".sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).pop();\n    if(!s)return null;",
+  "replace": ".sort((a,b)=>a.date<=b.date?1:-1).shift();\n    if(!s)return null;"
+ },
+ {
+  "name": "A6 today's level for every order",
+  "file": "engine/snapshot.mjs",
+  "find": "P=policy(C,p,true),L=levelOn(C,p,d),g=",
+  "replace": "P=policy(C,p,true),L=levelOn(C,p,todayISO(C)),g="
+ },
+ {
+  "name": "A6 no level at all",
+  "file": "engine/snapshot.mjs",
+  "find": "const Pt=Object.assign({},P,L),lo0=",
+  "replace": "const Pt=Object.assign({},P),lo0="
+ },
+ {
+  "name": "A4 their own % read as nought",
+  "file": "engine/snapshot.mjs",
+  "find": "isFinite(dr.d)?dr.d:0)*100);",
+  "replace": "isFinite(dr.d)?0:0)*100);"
+ },
+ {
+  "name": "A2 the run's first % past the price",
+  "file": "engine/snapshot.mjs",
+  "find": "const from=firstAt(v=>v>paid-0.01),",
+  "replace": "const from=firstAt(v=>v>paid+0.01),"
+ },
+ {
+  "name": "A2 the run runs into the next price",
+  "file": "engine/snapshot.mjs",
+  "find": "past=firstAt(v=>v>=paid+0.01),",
+  "replace": "past=firstAt(v=>v>=paid+5.01),"
+ },
+ {
+  "name": "A2 the run's last % one too far",
+  "file": "engine/snapshot.mjs",
+  "find": "fits=from<past?[from,past-1]:null;",
+  "replace": "fits=from<past?[from,past]:null;"
+ },
+ {
+  "name": "A2 a run of one % lost",
+  "file": "engine/snapshot.mjs",
+  "find": "fits=from<past?[from,past-1]:null;",
+  "replace": "fits=from<past-1?[from,past-1]:null;"
+ },
+ {
+  "name": "A9 a price under the band read at its lowest",
+  "file": "engine/snapshot.mjs",
+  "find": "fits=from<past?[from,past-1]:null;",
+  "replace": "fits=from<=past?[from,Math.max(from,past-1)]:null;"
+ },
+ {
+  "name": "A3 the run's low end not in the run",
+  "file": "engine/snapshot.mjs",
+  "find": "inFit=!!fits&&cur>=fits[0]&&cur<=fits[1],",
+  "replace": "inFit=!!fits&&cur>fits[0]&&cur<=fits[1],"
+ },
+ {
+  "name": "A3 the run's high end not in the run",
+  "file": "engine/snapshot.mjs",
+  "find": "inFit=!!fits&&cur>=fits[0]&&cur<=fits[1],",
+  "replace": "inFit=!!fits&&cur>=fits[0]&&cur<fits[1],"
+ },
+ {
+  "name": "A3 a % in the run moved to its low end",
+  "file": "engine/snapshot.mjs",
+  "find": "const to=!fits?null:inFit?cur:cur<fits[0]?",
+  "replace": "const to=!fits?null:inFit?fits[0]:cur<fits[0]?"
+ },
+ {
+  "name": "A4 from under the run, a step past its nearest multiple of 5",
+  "file": "engine/snapshot.mjs",
+  "find": "f0=fits?Math.ceil(fits[0]/5)*5+0:0,",
+  "replace": "f0=fits?Math.ceil(fits[0]/5)*5+5:0,"
+ },
+ {
+  "name": "A4 from over the run, a step short of its nearest multiple of 5",
+  "file": "engine/snapshot.mjs",
+  "find": "f1=fits?Math.floor(fits[1]/5)*5+0:0;",
+  "replace": "f1=fits?Math.floor(fits[1]/5)*5-5:0;"
+ },
+ {
+  "name": "A4 from under the run, its end and never a multiple of 5",
+  "file": "engine/snapshot.mjs",
+  "find": "cur<fits[0]?(f0<=f1?f0:fits[0]):",
+  "replace": "cur<fits[0]?(fits[0]):"
+ },
+ {
+  "name": "A4 from over the run, its end and never a multiple of 5",
+  "file": "engine/snapshot.mjs",
+  "find": ":(f0<=f1?f1:fits[1]);",
+  "replace": ":(fits[1]);"
+ },
+ {
+  "name": "A4 from under a run with no multiple of 5, a % outside it",
+  "file": "engine/snapshot.mjs",
+  "find": "cur<fits[0]?(f0<=f1?f0:fits[0]):",
+  "replace": "cur<fits[0]?(f0):"
+ },
+ {
+  "name": "A4 from over a run with no multiple of 5, a % outside it",
+  "file": "engine/snapshot.mjs",
+  "find": ":(f0<=f1?f1:fits[1]);",
+  "replace": ":(f1);"
+ },
+ {
+  "name": "A4 from under the run sent to its far side",
+  "file": "engine/snapshot.mjs",
+  "find": "const to=!fits?null:inFit?cur:cur<fits[0]?",
+  "replace": "const to=!fits?null:inFit?cur:cur>fits[0]?"
+ },
+ {
+  "name": "A7 a Median stamp at another size read",
+  "file": "engine/snapshot.mjs",
+  "find": "const stamp=(v,sq)=>+v>0&&isFinite(+v)&&Math.abs(+sq-q)<=0.0004?+v:null,",
+  "replace": "const stamp=(v,sq)=>+v>0&&isFinite(+v)?+v:null,"
+ },
+ {
+  "name": "A8 a card stamp with no size of its own not read",
+  "file": "engine/snapshot.mjs",
+  "find": "list=stamp(s.listRM,+s.listQty>0?s.listQty:q);",
+  "replace": "list=stamp(s.listRM,s.listQty);"
+ },
+ {
+  "name": "A7 the day as it began never tried",
+  "file": "engine/snapshot.mjs",
+  "find": "const own=[false,true].map(b=>",
+  "replace": "const own=[false].map(b=>"
+ },
+ {
+  "name": "A7 the day as it stands never tried",
+  "file": "engine/snapshot.mjs",
+  "find": "const own=[false,true].map(b=>",
+  "replace": "const own=[true].map(b=>"
+ },
+ {
+  "name": "A7 the day's curve built on today's points",
+  "file": "engine/snapshot.mjs",
+  "find": "Object.assign({},P,{tierRule:ruleOn(C,p,d,b)},L));",
+  "replace": "Object.assign({},P,L));"
+ },
+ {
+  "name": "A7 the day's curve without the day's level",
+  "file": "engine/snapshot.mjs",
+  "find": "Object.assign({},P,{tierRule:ruleOn(C,p,d,b)},L));",
+  "replace": "Object.assign({},P,{tierRule:ruleOn(C,p,d,b)}));"
+ },
+ {
+  "name": "A7 the Median stamp never held against the day",
+  "file": "engine/snapshot.mjs",
+  "find": "const then=med==null?own[0]:own.filter(Pol=>Math.abs(setAt(Pol)-med)<0.01)[0]||null;",
+  "replace": "const then=own[0];"
+ },
+ {
+  "name": "A7 any Median within 20 taken as the day's",
+  "file": "engine/snapshot.mjs",
+  "find": "own.filter(Pol=>Math.abs(setAt(Pol)-med)<0.01)[0]||null;",
+  "replace": "own.filter(Pol=>Math.abs(setAt(Pol)-med)<20)[0]||null;"
+ },
+ {
+  "name": "A8 the card stamp never read",
+  "file": "engine/snapshot.mjs",
+  "find": "const paidCard=list!=null&&Math.abs(list-paid)<0.01;",
+  "replace": "const paidCard=false;"
+ },
+ {
+  "name": "A8 a card not paid read as paid",
+  "file": "engine/snapshot.mjs",
+  "find": "const paidCard=list!=null&&Math.abs(list-paid)<0.01;",
+  "replace": "const paidCard=list!=null;"
+ },
+ {
+  "name": "A8 the card check passes a price a step away",
+  "file": "engine/snapshot.mjs",
+  "find": "const gives=(Pol,i)=>{const v=quote(Pol,i);return v!=null&&Math.abs(v-paid)<0.01;};",
+  "replace": "const gives=(Pol,i)=>{const v=quote(Pol,i);return v!=null&&Math.abs(v-paid)<40;};"
+ },
+ {
+  "name": "A8 the card held against today's curve",
+  "file": "engine/snapshot.mjs",
+  "find": "(paidCard&&!gives(then,cur))?'look':'move';",
+  "replace": "(paidCard&&!gives(Pt,cur))?'look':'move';"
+ },
+ {
+  "name": "A3 a point from the run is a move",
+  "file": "engine/snapshot.mjs",
+  "find": "inFit||Math.abs(to-cur)<=1?'keep':",
+  "replace": "inFit||Math.abs(to-cur)<=0?'keep':"
+ },
+ {
+  "name": "A3 two points from the run kept",
+  "file": "engine/snapshot.mjs",
+  "find": "inFit||Math.abs(to-cur)<=1?'keep':",
+  "replace": "inFit||Math.abs(to-cur)<=2?'keep':"
+ },
+ {
+  "name": "A3 the point measured to the run's near end",
+  "file": "engine/snapshot.mjs",
+  "find": "inFit||Math.abs(to-cur)<=1?'keep':",
+  "replace": "inFit||Math.abs((cur<fits[0]?fits[0]:fits[1])-cur)<=1?'keep':"
+ },
+ {
+  "name": "A8 a look before a keep",
+  "file": "engine/snapshot.mjs",
+  "find": "const state=!fits?'none':inFit||Math.abs(to-cur)<=1?'keep':!then||(paidCard&&!gives(then,cur))?'look':'move';",
+  "replace": "const state=!fits?'none':!then||(paidCard&&!gives(then,cur))?'look':inFit||Math.abs(to-cur)<=1?'keep':'move';"
+ },
+ {
+  "name": "A7 a Median that differs offered as a move",
+  "file": "engine/snapshot.mjs",
+  "find": "'keep':!then||(paidCard&&!gives(then,cur))?'look':'move';",
+  "replace": "'keep':(paidCard&&then&&!gives(then,cur))?'look':'move';"
+ },
+ {
+  "name": "A10 an order of the rule's own day marked old",
+  "file": "engine/snapshot.mjs",
+  "find": "old:d<String(A.from)},",
+  "replace": "old:d<=String(A.from)},"
+ },
+ {
+  "name": "A10 no order marked old",
+  "file": "engine/snapshot.mjs",
+  "find": "old:d<String(A.from)},",
+  "replace": "old:false},"
+ },
+ {
+  "name": "A4 the row's id dropped",
+  "file": "engine/snapshot.mjs",
+  "find": "rid:s.rid||null,date:d,",
+  "replace": "rid:null,date:d,"
+ },
+ {
+  "name": "A4 the order's day not the row's",
+  "file": "engine/snapshot.mjs",
+  "find": "rid:s.rid||null,date:d,qty:q,",
+  "replace": "rid:s.rid||null,date:todayISO(C),qty:q,"
+ },
+ {
+  "name": "A8 the card stamp not carried",
+  "file": "engine/snapshot.mjs",
+  "find": "list!=null?{list:list}:{},state==='look'",
+  "replace": "{},state==='look'"
+ },
+ {
+  "name": "A7 every look called a card",
+  "file": "engine/snapshot.mjs",
+  "find": "state==='look'?{why:!then?'median':'card'}:{}",
+  "replace": "state==='look'?{why:'card'}:{}"
+ },
+ {
+  "name": "A8 every look called a Median",
+  "file": "engine/snapshot.mjs",
+  "find": "state==='look'?{why:!then?'median':'card'}:{}",
+  "replace": "state==='look'?{why:'median'}:{}"
+ },
+ {
+  "name": "A7 why on a row that is no look",
+  "file": "engine/snapshot.mjs",
+  "find": "state==='look'?{why:!then?'median':'card'}:{}",
+  "replace": "{why:!then?'median':'card'}"
+ },
+ {
+  "name": "A5 the account not said",
+  "file": "engine/snapshot.mjs",
+  "find": "s.customer!==who?{on:s.customer}:{});",
+  "replace": "{});"
+ },
+ {
+  "name": "A5 the account said on a customer's own order",
+  "file": "engine/snapshot.mjs",
+  "find": "s.customer!==who?{on:s.customer}:{});",
+  "replace": "{on:s.customer});"
+ },
+ {
+  "name": "A10 a map on a book with no align rule",
+  "file": "engine/snapshot.mjs",
+  "find": "if(!R||!R.band||!R.align||!R.align.from||!PRICING_ENGINE.pctBook(R))return null;\n  const out={};",
+  "replace": "if(!R||!R.band||!PRICING_ENGINE.pctBook(R))return null;\n  const out={};"
+ },
+ {
+  "name": "A10 a map on a book with no %",
+  "file": "engine/snapshot.mjs",
+  "find": "if(!R||!R.band||!R.align||!R.align.from||!PRICING_ENGINE.pctBook(R))return null;\n  const out={};",
+  "replace": "if(!R||!R.band||!R.align||!R.align.from)return null;\n  const out={};"
+ },
+ {
+  "name": "A10 a customer with no reading in the map",
+  "file": "engine/snapshot.mjs",
+  "find": "const a=alignOf(C,p,id);if(a)out[id]=a;",
+  "replace": "const a=alignOf(C,p,id);out[id]=a;"
+ },
+ {
+  "name": "A11 the snapshot carries no readings",
+  "file": "engine/snapshot.mjs",
+  "find": "(al=>al?{align:al}:{})(alignMap(C,p,ids)),",
+  "replace": "{},"
+ },
+ {
+  "name": "A11 the snapshot carries a null under a rule with no align",
+  "file": "engine/snapshot.mjs",
+  "find": "(al=>al?{align:al}:{})(alignMap(C,p,ids)),",
+  "replace": "(al=>({align:al}))(alignMap(C,p,ids)),"
+ },
+ {
+  "name": "A11 two snapshots' readings not compared",
+  "file": "engine/book-inputs.mjs",
+  "find": "[\"cards\", \"lift\", \"suggest\", \"align\"]",
+  "replace": "[\"cards\", \"lift\", \"suggest\"]"
+ },
+ {
+  "name": "C2 the tier-set route does not hand a list on",
+  "file": "src/maker-inputs.js",
+  "find": " ? makerPlace : makerAlign)(body, book, pending);",
+  "replace": " ? makerPlace : () => ({}))(body, book, pending);"
+ },
+ {
+  "name": "C5 the route hands a list on without what waits",
+  "file": "src/maker-inputs.js",
+  "find": " ? makerPlace : makerAlign)(body, book, pending);",
+  "replace": " ? makerPlace : makerAlign)(body, book, []);"
+ },
+ {
+  "name": "C3 a stray key passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(body) || Object.keys(body).some((key) => ![\"at\", \"product\", \"tiers\", \"unit\"].includes(key)))\n    return { error: \"An align input carries only",
+  "replace": "if (!object(body))\n    return { error: \"An align input carries only"
+ },
+ {
+  "name": "C3 a loose timestamp passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!timestamp(body.at)) return { error: \"An align input needs its canonical request timestamp.\" };",
+  "replace": ""
+ },
+ {
+  "name": "C3 a mirror not seeded passes",
+  "file": "src/maker-inputs.js",
+  "find": "  if (!ready(book)) return { error: \"The Desk mirror is being seeded.\" };\n  if (!active(body.product, book)) return { error: \"Choose an active product.\" };\n  const snapshot = book.pricing && book.pricing.byProduct && book.pricing.byProduct[body.product];\n  const rule = snapshot && snapshot.inputs && snapshot.inputs.policy && snapshot.inputs.policy.tierRule;\n  const readings",
+  "replace": "  if (!active(body.product, book)) return { error: \"Choose an active product.\" };\n  const snapshot = book.pricing && book.pricing.byProduct && book.pricing.byProduct[body.product];\n  const rule = snapshot && snapshot.inputs && snapshot.inputs.policy && snapshot.inputs.policy.tierRule;\n  const readings"
+ },
+ {
+  "name": "C3 a book not active passes",
+  "file": "src/maker-inputs.js",
+  "find": "  if (!active(body.product, book)) return { error: \"Choose an active product.\" };\n  const snapshot = book.pricing && book.pricing.byProduct && book.pricing.byProduct[body.product];\n  const rule = snapshot && snapshot.inputs && snapshot.inputs.policy && snapshot.inputs.policy.tierRule;\n  const readings",
+  "replace": "  const snapshot = book.pricing && book.pricing.byProduct && book.pricing.byProduct[body.product];\n  const rule = snapshot && snapshot.inputs && snapshot.inputs.policy && snapshot.inputs.policy.tierRule;\n  const readings"
+ },
+ {
+  "name": "C3 a book with no % passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!PRICING_ENGINE.pctBook(rule) || !object(readings)) return { error: \"This book has no last order to align to.\" };",
+  "replace": "if (!object(readings)) return { error: \"This book has no last order to align to.\" };"
+ },
+ {
+  "name": "C3 a book with no readings passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!PRICING_ENGINE.pctBook(rule) || !object(readings)) return { error: \"This book has no last order to align to.\" };",
+  "replace": "if (!PRICING_ENGINE.pctBook(rule)) return { error: \"This book has no last order to align to.\" };"
+ },
+ {
+  "name": "C3 a list of customers read as a map",
+  "file": "src/maker-inputs.js",
+  "find": "const codes = object(body.tiers) ? Object.keys(body.tiers).sort() : [];\n  if (!codes.length || codes.length > ALIGN_MOST)",
+  "replace": "const codes = body.tiers ? Object.keys(body.tiers).sort() : [];\n  if (!codes.length || codes.length > ALIGN_MOST)"
+ },
+ {
+  "name": "C3 no customer passes the count",
+  "file": "src/maker-inputs.js",
+  "find": "if (!codes.length || codes.length > ALIGN_MOST) return",
+  "replace": "if (codes.length > ALIGN_MOST) return"
+ },
+ {
+  "name": "C3 101 customers pass the count",
+  "file": "src/maker-inputs.js",
+  "find": "if (!codes.length || codes.length > ALIGN_MOST) return",
+  "replace": "if (!codes.length) return"
+ },
+ {
+  "name": "C3 100 customers refused by the count",
+  "file": "src/maker-inputs.js",
+  "find": "if (!codes.length || codes.length > ALIGN_MOST) return",
+  "replace": "if (!codes.length || codes.length >= ALIGN_MOST) return"
+ },
+ {
+  "name": "C3 the count is 99",
+  "file": "src/maker-inputs.js",
+  "find": "const ALIGN_MOST = 100;",
+  "replace": "const ALIGN_MOST = 99;"
+ },
+ {
+  "name": "C3 the old unit passes",
+  "file": "src/maker-inputs.js",
+  "find": "  if (!PRICING_ENGINE.unitOk(rule, body.unit)) return { error: OLD_UNIT };\n  const roster = book.state.roster || [], waiting = tierWaiting(",
+  "replace": "  const roster = book.state.roster || [], waiting = tierWaiting("
+ },
+ {
+  "name": "C6 a Send against stale readings accepted",
+  "file": "src/maker-inputs.js",
+  "find": "  if (alignStale(book)) return { error: ALIGN_STALE, restate: true };\n",
+  "replace": ""
+ },
+ {
+  "name": "C6 the stale refusal asks for no fresh read",
+  "file": "src/maker-inputs.js",
+  "find": "if (alignStale(book)) return { error: ALIGN_STALE, restate: true };",
+  "replace": "if (alignStale(book)) return { error: ALIGN_STALE };"
+ },
+ {
+  "name": "C6 stale refused after the count",
+  "file": "src/maker-inputs.js",
+  "find": "  if (alignStale(book)) return { error: ALIGN_STALE, restate: true };\n  const codes = object(body.tiers) ? Object.keys(body.tiers).sort() : [];\n  if (!codes.length || codes.length > ALIGN_MOST) return { error: \"Tick 1 to \" + ALIGN_MOST + \" customers.\" };",
+  "replace": "  const codes = object(body.tiers) ? Object.keys(body.tiers).sort() : [];\n  if (!codes.length || codes.length > ALIGN_MOST) return { error: \"Tick 1 to \" + ALIGN_MOST + \" customers.\" };\n  if (alignStale(book)) return { error: ALIGN_STALE, restate: true };"
+ },
+ {
+  "name": "C6 the catalogue never says stale",
+  "file": "src/maker-inputs.js",
+  "find": "rows, ...(stale ? { stale: true } : {}) };",
+  "replace": "rows };"
+ },
+ {
+  "name": "C6 the catalogue always says stale",
+  "file": "src/maker-inputs.js",
+  "find": "rows, ...(stale ? { stale: true } : {}) };",
+  "replace": "rows, stale: true };"
+ },
+ {
+  "name": "C6 readings level with the book read as stale",
+  "file": "src/maker-inputs.js",
+  "find": "book.pricing.v && book.pricing.v !== book.version);",
+  "replace": "book.pricing.v && book.pricing.v === book.version);"
+ },
+ {
+  "name": "C6 a snapshot with no revision read as stale",
+  "file": "src/maker-inputs.js",
+  "find": "book.version && book.pricing.v && book.pricing.v !== book.version);",
+  "replace": "book.version && book.pricing.v !== book.version);"
+ },
+ {
+  "name": "C7 a booked entry still a twin on Send",
+  "file": "src/maker-inputs.js",
+  "find": "tierWaiting(pending, body.product, body.at, book.booked)",
+  "replace": "tierWaiting(pending, body.product, body.at)"
+ },
+ {
+  "name": "C7 a booked entry still waits in the catalogue",
+  "file": "src/maker-inputs.js",
+  "find": "waiting = tierWaiting(pending, \"salt\", null, book.booked), stale =",
+  "replace": "waiting = tierWaiting(pending, \"salt\", null), stale ="
+ },
+ {
+  "name": "C7 any booking frees every waiting entry",
+  "file": "src/maker-inputs.js",
+  "find": "entry.at !== at && !done.has(entry.at) && entry.payload",
+  "replace": "entry.at !== at && !done.size && entry.payload"
+ },
+ {
+  "name": "C3 a code off the roster passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!code(c, roster) || !driftCustomerCode(c))\n      return { error: \"Choose customers on the roster, not a resale account or a supplier.\" };",
+  "replace": "if (!driftCustomerCode(c))\n      return { error: \"Choose customers on the roster, not a resale account or a supplier.\" };"
+ },
+ {
+  "name": "C3 a resale account or a supplier passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!code(c, roster) || !driftCustomerCode(c))\n      return { error: \"Choose customers on the roster, not a resale account or a supplier.\" };",
+  "replace": "if (!code(c, roster))\n      return { error: \"Choose customers on the roster, not a resale account or a supplier.\" };"
+ },
+ {
+  "name": "C3 a figure that is nothing not refused",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(sent) || Object.keys(sent).length !== 1 || !Number.isFinite(sent[body.product]))",
+  "replace": "if (Object.keys(sent).length !== 1 || !Number.isFinite(sent[body.product]))"
+ },
+ {
+  "name": "C3 a second book in a customer's figure passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(sent) || Object.keys(sent).length !== 1 || !Number.isFinite(sent[body.product]))",
+  "replace": "if (!object(sent) || !Number.isFinite(sent[body.product]))"
+ },
+ {
+  "name": "C3 a figure that is no number passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(sent) || Object.keys(sent).length !== 1 || !Number.isFinite(sent[body.product]))",
+  "replace": "if (!object(sent) || Object.keys(sent).length !== 1 || sent[body.product] === undefined)"
+ },
+ {
+  "name": "C3 a customer already waiting passes",
+  "file": "src/maker-inputs.js",
+  "find": "    if (waiting.has(c)) return { error: c + \"'s % is already waiting under Approve. Decide that one first.\", twin: true };\n",
+  "replace": ""
+ },
+ {
+  "name": "C3 a customer already waiting not called a twin",
+  "file": "src/maker-inputs.js",
+  "find": "\"'s % is already waiting under Approve. Decide that one first.\", twin: true };",
+  "replace": "\"'s % is already waiting under Approve. Decide that one first.\" };"
+ },
+ {
+  "name": "C3 the moved check before the twin",
+  "file": "src/maker-inputs.js",
+  "find": "    if (waiting.has(c)) return { error: c + \"'s % is already waiting under Approve. Decide that one first.\", twin: true };\n    if (!object(reading)",
+  "replace": "    if (false) return { error: c + \"'s % is already waiting under Approve. Decide that one first.\", twin: true };\n    if (waiting.has(c) || !object(reading)"
+ },
+ {
+  "name": "C3 the entry's own retry is its own twin",
+  "file": "src/maker-inputs.js",
+  "find": "const tiers = entry && entry.at !== at && !done.has(entry.at) && entry.payload",
+  "replace": "const tiers = entry && !done.has(entry.at) && entry.payload"
+ },
+ {
+  "name": "C3 an entry of another kind is a twin",
+  "file": "src/maker-inputs.js",
+  "find": "entry.payload && entry.payload.mode === \"tierset\" ? entry.payload.tiers : null;",
+  "replace": "entry.payload ? entry.payload.tiers : null;"
+ },
+ {
+  "name": "C3 a % on another book is a twin",
+  "file": "src/maker-inputs.js",
+  "find": "if (object(tiers[c]) && Object.hasOwn(tiers[c], product)) out.add(c);",
+  "replace": "if (object(tiers[c])) out.add(c);"
+ },
+ {
+  "name": "C3 a customer with no reading passes",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(reading) || reading.state !== \"move\" || !Number.isInteger(reading.to)",
+  "replace": "if (!object(reading) || !Number.isInteger(reading.to)"
+ },
+ {
+  "name": "C3 a reading off a whole % passes",
+  "file": "src/maker-inputs.js",
+  "find": "reading.state !== \"move\" || !Number.isInteger(reading.to) || !PRICING_ENGINE.driftOk(reading.to / 100, rule)",
+  "replace": "reading.state !== \"move\" || !PRICING_ENGINE.driftOk(reading.to / 100, rule)"
+ },
+ {
+  "name": "C3 a reading out of the book's range passes",
+  "file": "src/maker-inputs.js",
+  "find": "!Number.isInteger(reading.to) || !PRICING_ENGINE.driftOk(reading.to / 100, rule)\n      || Math.abs(",
+  "replace": "!Number.isInteger(reading.to)\n      || Math.abs("
+ },
+ {
+  "name": "C3 another figure than the mirror's passes",
+  "file": "src/maker-inputs.js",
+  "find": "\n      || Math.abs(sent[body.product] * 100 - reading.to) > 1e-6)",
+  "replace": "\n      || false)"
+ },
+ {
+  "name": "C3 a figure a hair off refused",
+  "file": "src/maker-inputs.js",
+  "find": "Math.abs(sent[body.product] * 100 - reading.to) > 1e-6)",
+  "replace": "sent[body.product] * 100 !== reading.to)"
+ },
+ {
+  "name": "C3 a moved reading not called a restate",
+  "file": "src/maker-inputs.js",
+  "find": "Nothing was sent; the list is read again.\", restate: true };",
+  "replace": "Nothing was sent; the list is read again.\" };"
+ },
+ {
+  "name": "C2 the figure sent, not the mirror's, is drafted",
+  "file": "src/maker-inputs.js",
+  "find": "tiers[c] = { [body.product]: reading.to / 100 };",
+  "replace": "tiers[c] = { [body.product]: sent[body.product] };"
+ },
+ {
+  "name": "C2 the entry drafted without its stamp",
+  "file": "src/maker-inputs.js",
+  "find": "return proposed(POSITION_ENGINE.tierSetEntry({ at: body.at, tiers, unit: PRICING_ENGINE.unitOf(rule) }), book);\n}\n/* Salt Admin's Align list",
+  "replace": "return proposed(POSITION_ENGINE.tierSetEntry({ at: null, tiers, unit: PRICING_ENGINE.unitOf(rule) }), book);\n}\n/* Salt Admin's Align list"
+ },
+ {
+  "name": "C1 a catalogue with no readings is an empty list",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(readings) || !rule || !object(rule.align) || !PRICING_ENGINE.pctBook(rule)) return null;",
+  "replace": "if (!rule || !object(rule.align) || !PRICING_ENGINE.pctBook(rule)) return null;"
+ },
+ {
+  "name": "C1 a catalogue under a rule with no align",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(readings) || !rule || !object(rule.align) || !PRICING_ENGINE.pctBook(rule)) return null;",
+  "replace": "if (!object(readings) || !rule || !PRICING_ENGINE.pctBook(rule)) return null;"
+ },
+ {
+  "name": "C1 a catalogue on a book with no %",
+  "file": "src/maker-inputs.js",
+  "find": "if (!object(readings) || !rule || !object(rule.align) || !PRICING_ENGINE.pctBook(rule)) return null;",
+  "replace": "if (!object(readings) || !rule || !object(rule.align)) return null;"
+ },
+ {
+  "name": "C1 a code off the roster crosses",
+  "file": "src/maker-inputs.js",
+  "find": ".filter((c) => code(c, roster) && driftCustomerCode(c)\n    && object(readings[c])",
+  "replace": ".filter((c) => driftCustomerCode(c)\n    && object(readings[c])"
+ },
+ {
+  "name": "C1 a resale account or a supplier crosses",
+  "file": "src/maker-inputs.js",
+  "find": ".filter((c) => code(c, roster) && driftCustomerCode(c)\n    && object(readings[c])",
+  "replace": ".filter((c) => code(c, roster)\n    && object(readings[c])"
+ },
+ {
+  "name": "C1 a state it does not know crosses",
+  "file": "src/maker-inputs.js",
+  "find": "&& object(readings[c]) && ALIGN_STATES.includes(readings[c].state)).map(",
+  "replace": "&& object(readings[c])).map("
+ },
+ {
+  "name": "C1 the rows out of order",
+  "file": "src/maker-inputs.js",
+  "find": "const rows = Object.keys(readings).sort().filter(",
+  "replace": "const rows = Object.keys(readings).sort().reverse().filter("
+ },
+ {
+  "name": "C1 the row's own run crosses",
+  "file": "src/maker-inputs.js",
+  "find": "return { code: c, state: r.state, cur: +r.cur || 0,",
+  "replace": "return { fits: r.fits, code: c, state: r.state, cur: +r.cur || 0,"
+ },
+ {
+  "name": "C1 the row id crosses",
+  "file": "src/maker-inputs.js",
+  "find": "return { code: c, state: r.state, cur: +r.cur || 0,",
+  "replace": "return { rid: r.rid, code: c, state: r.state, cur: +r.cur || 0,"
+ },
+ {
+  "name": "C1 their % not carried",
+  "file": "src/maker-inputs.js",
+  "find": "cur: +r.cur || 0, to: Number.isInteger(r.to) ? r.to : null,",
+  "replace": "cur: 0, to: Number.isInteger(r.to) ? r.to : null,"
+ },
+ {
+  "name": "C1 the % offered not carried",
+  "file": "src/maker-inputs.js",
+  "find": "to: Number.isInteger(r.to) ? r.to : null, date:",
+  "replace": "to: null, date:"
+ },
+ {
+  "name": "C1 the order's day not carried",
+  "file": "src/maker-inputs.js",
+  "find": "date: dayStr(r.date), qty: +r.qty || 0, paid: +r.paid || 0, old: !!r.old,",
+  "replace": "date: \"\", qty: +r.qty || 0, paid: +r.paid || 0, old: !!r.old,"
+ },
+ {
+  "name": "C1 the order's size not carried",
+  "file": "src/maker-inputs.js",
+  "find": "date: dayStr(r.date), qty: +r.qty || 0, paid: +r.paid || 0, old: !!r.old,",
+  "replace": "date: dayStr(r.date), qty: 0, paid: +r.paid || 0, old: !!r.old,"
+ },
+ {
+  "name": "C1 the price paid not carried",
+  "file": "src/maker-inputs.js",
+  "find": "date: dayStr(r.date), qty: +r.qty || 0, paid: +r.paid || 0, old: !!r.old,",
+  "replace": "date: dayStr(r.date), qty: +r.qty || 0, paid: 0, old: !!r.old,"
+ },
+ {
+  "name": "C1 old not carried",
+  "file": "src/maker-inputs.js",
+  "find": "paid: +r.paid || 0, old: !!r.old,",
+  "replace": "paid: +r.paid || 0, old: false,"
+ },
+ {
+  "name": "C1 why on a row that is no look",
+  "file": "src/maker-inputs.js",
+  "find": "...(r.state === \"look\" && (r.why === \"median\" || r.why === \"card\") ? { why: r.why } : {}),",
+  "replace": "...((r.why === \"median\" || r.why === \"card\") ? { why: r.why } : {}),"
+ },
+ {
+  "name": "C1 why dropped from a held row",
+  "file": "src/maker-inputs.js",
+  "find": "...(r.state === \"look\" && (r.why === \"median\" || r.why === \"card\") ? { why: r.why } : {}),",
+  "replace": ""
+ },
+ {
+  "name": "C1 waiting never said",
+  "file": "src/maker-inputs.js",
+  "find": "...(waiting.has(c) ? { waiting: true } : {}) };\n  });\n  return { from",
+  "replace": "};\n  });\n  return { from"
+ },
+ {
+  "name": "C1 the rule's day not carried",
+  "file": "src/maker-inputs.js",
+  "find": "return { from: dayStr(rule.align.from), unit: PRICING_ENGINE.unitOf(rule), rows,",
+  "replace": "return { from: \"\", unit: PRICING_ENGINE.unitOf(rule), rows,"
+ },
+ {
+  "name": "C1 the unit not carried",
+  "file": "src/maker-inputs.js",
+  "find": "return { from: dayStr(rule.align.from), unit: PRICING_ENGINE.unitOf(rule), rows,",
+  "replace": "return { from: dayStr(rule.align.from), unit: \"\", rows,"
+ },
+ {
+  "name": "C1 the catalogue carries no align",
+  "file": "src/maker-inputs.js",
+  "find": "    align: alignCatalog(book, pending)",
+  "replace": "    align: null"
+ },
+ {
+  "name": "C1 the catalogue's waiting read from nothing",
+  "file": "src/maker-inputs.js",
+  "find": "    align: alignCatalog(book, pending)",
+  "replace": "    align: alignCatalog(book, [])"
+ },
+ {
+  "name": "C5 the Worker reads nothing waiting for a list",
+  "file": "src/worker.js",
+  "find": "const alignInput = operation === \"tier-set\" && !!body && typeof body === \"object\" && Object.hasOwn(body, \"tiers\");",
+  "replace": "const alignInput = false;"
+ },
+ {
+  "name": "C5 the Worker hands the route nothing waiting",
+  "file": "src/worker.js",
+  "find": ": operation === \"tier-set\" ? makerTierSet(body, book, resourcePending)",
+  "replace": ": operation === \"tier-set\" ? makerTierSet(body, book, [])"
+ },
+ {
+  "name": "C5 a moved reading answers 400",
+  "file": "src/worker.js",
+  "find": "built.twin || built.restate ? 409 : 400",
+  "replace": "built.twin ? 409 : 400"
+ },
+ {
+  "name": "U1 the list not drawn",
+  "file": "stmt/owner.js",
+  "find": "    drawAlign(box);\n",
+  "replace": ""
+ },
+ {
+  "name": "U4 a list drawn with no readings",
+  "file": "stmt/owner.js",
+  "find": "var al=mkt&&mkt.align; if(!al||!Array.isArray(al.rows)||!al.rows.length) return;",
+  "replace": "var al=(mkt&&mkt.align)||{rows:[]}; if(!Array.isArray(al.rows)) return;"
+ },
+ {
+  "name": "U1 a held row takes a tick",
+  "file": "stmt/owner.js",
+  "find": "moves=function(r){ return r.state==='move'&&typeof r.to==='number'&&!r.waiting; },",
+  "replace": "moves=function(r){ return typeof r.to==='number'&&!r.waiting; },"
+ },
+ {
+  "name": "U1 a waiting row takes a tick",
+  "file": "stmt/owner.js",
+  "find": "moves=function(r){ return r.state==='move'&&typeof r.to==='number'&&!r.waiting; },",
+  "replace": "moves=function(r){ return r.state==='move'&&typeof r.to==='number'; },"
+ },
+ {
+  "name": "U5 a stale list still takes ticks",
+  "file": "stmt/owner.js",
+  "find": "can=function(r){ return !stale&&moves(r); };",
+  "replace": "can=function(r){ return moves(r); };"
+ },
+ {
+  "name": "U5 every list drawn as stale",
+  "file": "stmt/owner.js",
+  "find": "stale=al.stale===true,",
+  "replace": "stale=true,"
+ },
+ {
+  "name": "U5 a stale list's moves not drawn",
+  "file": "stmt/owner.js",
+  "find": "late=stale?rows.filter(moves):[],",
+  "replace": "late=[],"
+ },
+ {
+  "name": "U5 a level list's moves drawn twice",
+  "file": "stmt/owner.js",
+  "find": "late=stale?rows.filter(moves):[],",
+  "replace": "late=rows.filter(moves),"
+ },
+ {
+  "name": "U5 the late group's head",
+  "file": "stmt/owner.js",
+  "find": "reads('Read before the last booking',late,'late',alnWord,",
+  "replace": "reads('Read earlier',late,'late',alnWord,"
+ },
+ {
+  "name": "U5 the late group's foot",
+  "file": "stmt/owner.js",
+  "find": "'Something was booked since these were read. They are read again within minutes, and the ticks return then.');",
+  "replace": "null);"
+ },
+ {
+  "name": "U1 an older order among the ones to align",
+  "file": "stmt/owner.js",
+  "find": "var now=rows.filter(function(r){ return can(r)&&!r.old; }),",
+  "replace": "var now=rows.filter(function(r){ return can(r); }),"
+ },
+ {
+  "name": "U1 every order among the older ones",
+  "file": "stmt/owner.js",
+  "find": "old=rows.filter(function(r){ return can(r)&&r.old; }),",
+  "replace": "old=rows.filter(function(r){ return can(r); }),"
+ },
+ {
+  "name": "U1 no row waits",
+  "file": "stmt/owner.js",
+  "find": "wait=rows.filter(function(r){ return !!r.waiting; }), late=",
+  "replace": "wait=rows.filter(function(r){ return false; }), late="
+ },
+ {
+  "name": "U1 a row with no fit not held",
+  "file": "stmt/owner.js",
+  "find": "held=rows.filter(function(r){ return !r.waiting&&(r.state==='look'||r.state==='none'); }),",
+  "replace": "held=rows.filter(function(r){ return !r.waiting&&(r.state==='look'); }),"
+ },
+ {
+  "name": "U1 a look not held",
+  "file": "stmt/owner.js",
+  "find": "held=rows.filter(function(r){ return !r.waiting&&(r.state==='look'||r.state==='none'); }),",
+  "replace": "held=rows.filter(function(r){ return !r.waiting&&(r.state==='none'); }),"
+ },
+ {
+  "name": "U1 a waiting keep counted as matching",
+  "file": "stmt/owner.js",
+  "find": "keep=rows.filter(function(r){ return !r.waiting&&r.state==='keep'; }).length;",
+  "replace": "keep=rows.filter(function(r){ return r.state==='keep'; }).length;"
+ },
+ {
+  "name": "U4 a tick stands for a figure no longer offered",
+  "file": "stmt/owner.js",
+  "find": "return r.code===c&&r.to===alnPick[c]; })) delete alnPick[c]; });",
+  "replace": "return r.code===c; })) delete alnPick[c]; });"
+ },
+ {
+  "name": "U1 the title",
+  "file": "stmt/owner.js",
+  "find": "'Align Their % to the last order'",
+  "replace": "'Align Their %'"
+ },
+ {
+  "name": "U1 the lead",
+  "file": "stmt/owner.js",
+  "find": "Tick the ones to change: one Send, one Approve.'); lead.setAttribute(",
+  "replace": "Tick the ones to change.'); lead.setAttribute("
+ },
+ {
+  "name": "U1 the count's ticked words",
+  "file": "stmt/owner.js",
+  "find": "(n?n+' ticked':'None ticked')",
+  "replace": "(n?n+' chosen':'None chosen')"
+ },
+ {
+  "name": "U1 the count's matching words",
+  "file": "stmt/owner.js",
+  "find": "(keep===1?' customer already matches':' customers already match')",
+  "replace": "' customers already match'"
+ },
+ {
+  "name": "U2 Tick all never says Untick all",
+  "file": "stmt/owner.js",
+  "find": "all.textContent=every?'Untick all':'Tick all '+now.length;",
+  "replace": "all.textContent='Tick all '+now.length;"
+ },
+ {
+  "name": "U2 Tick all does not say it is pressed",
+  "file": "stmt/owner.js",
+  "find": "all.setAttribute('aria-pressed',every?'true':'false');",
+  "replace": "all.setAttribute('aria-pressed','false');"
+ },
+ {
+  "name": "U2 a switch not painted from the ticks",
+  "file": "stmt/owner.js",
+  "find": "sw.checked=Object.prototype.hasOwnProperty.call(alnPick,c); });",
+  "replace": "});"
+ },
+ {
+  "name": "U1 the row not named by its code",
+  "file": "stmt/owner.js",
+  "find": "lab.setAttribute('data-align-row',r.code); lab.appendChild(alnName(r));",
+  "replace": "lab.setAttribute('data-align-row',r.code);"
+ },
+ {
+  "name": "U1 the row's move not said",
+  "file": "stmt/owner.js",
+  "find": "lab.appendChild(el('span','amb-setting__value',alnWord(r))); lab.appendChild(sw);",
+  "replace": "lab.appendChild(sw);"
+ },
+ {
+  "name": "U3 a tick holds their % today, not the % offered",
+  "file": "stmt/owner.js",
+  "find": "if(sw.checked) alnPick[r.code]=r.to; else delete alnPick[r.code];",
+  "replace": "if(sw.checked) alnPick[r.code]=r.cur; else delete alnPick[r.code];"
+ },
+ {
+  "name": "U2 a tick never given back",
+  "file": "stmt/owner.js",
+  "find": "if(sw.checked) alnPick[r.code]=r.to; else delete alnPick[r.code];",
+  "replace": "alnPick[r.code]=r.to;"
+ },
+ {
+  "name": "U1 the move's words the wrong way round",
+  "file": "stmt/owner.js",
+  "find": "function alnWord(r){ return pctWord(+r.cur||0)+' to '+pctWord(+r.to||0); }",
+  "replace": "function alnWord(r){ return pctWord(+r.to||0)+' to '+pctWord(+r.cur||0); }"
+ },
+ {
+  "name": "U1 the order's day not said",
+  "file": "stmt/owner.js",
+  "find": "rmShort(r.paid)+' for '+units(r.qty)+(r.date?', '+fmtWhen(r.date):'');",
+  "replace": "rmShort(r.paid)+' for '+units(r.qty);"
+ },
+ {
+  "name": "U1 the order's size not said",
+  "file": "stmt/owner.js",
+  "find": "return rmShort(r.paid)+' for '+units(r.qty)+",
+  "replace": "return rmShort(r.paid)+"
+ },
+ {
+  "name": "U1 the code carries no who tag",
+  "file": "stmt/owner.js",
+  "find": "nm.appendChild(whoTag(el('span','acode',r.code),r.code)); nm.appendChild(document.createTextNode(' \\\\u00b7 '+alnPaid(r)));",
+  "replace": "nm.appendChild(el('span','acode',r.code)); nm.appendChild(document.createTextNode(' \\\\u00b7 '+alnPaid(r)));"
+ },
+ {
+  "name": "U1 the head To align",
+  "file": "stmt/owner.js",
+  "find": "ticks('To align',now,'now',null);",
+  "replace": "ticks('Align',now,'now',null);"
+ },
+ {
+  "name": "U1 the head of the older orders",
+  "file": "stmt/owner.js",
+  "find": "ticks('Last bought before '+fmtWhen(al.from),old,'old',",
+  "replace": "ticks('Last bought before',old,'old',"
+ },
+ {
+  "name": "U1 the older orders' foot",
+  "file": "stmt/owner.js",
+  "find": "Tick one only if you want it in.');",
+  "replace": "');"
+ },
+ {
+  "name": "U1 the head Waiting under Approve",
+  "file": "stmt/owner.js",
+  "find": "reads('Waiting under Approve',wait,'wait',",
+  "replace": "reads('Waiting',wait,'wait',"
+ },
+ {
+  "name": "U1 a waiting row with no move says its move",
+  "file": "stmt/owner.js",
+  "find": "function(r){ return r.state==='move'&&typeof r.to==='number'?alnWord(r):'Waiting'; },null);",
+  "replace": "function(r){ return alnWord(r); },null);"
+ },
+ {
+  "name": "U1 a waiting move says only Waiting",
+  "file": "stmt/owner.js",
+  "find": "function(r){ return r.state==='move'&&typeof r.to==='number'?alnWord(r):'Waiting'; },null);",
+  "replace": "function(r){ return 'Waiting'; },null);"
+ },
+ {
+  "name": "U1 the head Held for a look",
+  "file": "stmt/owner.js",
+  "find": "reads('Held for a look',held,'held',",
+  "replace": "reads('Held',held,'held',"
+ },
+ {
+  "name": "U1 a row with no fit says a look's why",
+  "file": "stmt/owner.js",
+  "find": "return ALN_HELD[r.state==='none'?'none':r.why]||'Held'; }",
+  "replace": "return ALN_HELD[r.why]||'Held'; }"
+ },
+ {
+  "name": "U1 the words for a Median that differs",
+  "file": "stmt/owner.js",
+  "find": "ALN_HELD={median:'Median then differs',",
+  "replace": "ALN_HELD={median:'Median differs',"
+ },
+ {
+  "name": "U1 the words for a card that changed",
+  "file": "stmt/owner.js",
+  "find": "card:'Their % changed since',",
+  "replace": "card:'Their % changed',"
+ },
+ {
+  "name": "U1 the words for no fit",
+  "file": "stmt/owner.js",
+  "find": "none:'No % gives it'};",
+  "replace": "none:'No fit'};"
+ },
+ {
+  "name": "U1 the held rows' foot",
+  "file": "stmt/owner.js",
+  "find": "or no % gives what they paid.');",
+  "replace": "');"
+ },
+ {
+  "name": "U4 Send drawn with nothing to tick",
+  "file": "stmt/owner.js",
+  "find": "    if(now.length||old.length){\n      var acts=aGroup(null,'aalign__acts'),",
+  "replace": "    if(true){\n      var acts=aGroup(null,'aalign__acts'),"
+ },
+ {
+  "name": "U4 Tick all drawn with nothing to align",
+  "file": "stmt/owner.js",
+  "find": "      if(now.length){\n        all=aBtn('Tick all','amb-action','market.align-all');",
+  "replace": "      if(true){\n        all=aBtn('Tick all','amb-action','market.align-all');"
+ },
+ {
+  "name": "U2 Tick all ticks the older orders too",
+  "file": "stmt/owner.js",
+  "find": "now.forEach(function(r){ if(every) delete alnPick[r.code]; else alnPick[r.code]=r.to; });",
+  "replace": "now.concat(old).forEach(function(r){ if(every) delete alnPick[r.code]; else alnPick[r.code]=r.to; });"
+ },
+ {
+  "name": "U2 Untick all unticks nothing",
+  "file": "stmt/owner.js",
+  "find": "now.forEach(function(r){ if(every) delete alnPick[r.code]; else alnPick[r.code]=r.to; });",
+  "replace": "now.forEach(function(r){ alnPick[r.code]=r.to; });"
+ },
+ {
+  "name": "U3 with none ticked an empty list is sent",
+  "file": "stmt/owner.js",
+  "find": "if(!Object.keys(tiers).length){ answer.textContent=o.none; return; }",
+  "replace": ""
+ },
+ {
+  "name": "U3 the words for none ticked",
+  "file": "stmt/owner.js",
+  "find": "none:'Tick a customer first.'",
+  "replace": "none:'Tick first.'"
+ },
+ {
+  "name": "U3 the % sent as whole points",
+  "file": "stmt/owner.js",
+  "find": "one.salt=Number((alnPick[c]/100).toFixed(2));",
+  "replace": "one.salt=alnPick[c];"
+ },
+ {
+  "name": "U3 the body names no book",
+  "file": "stmt/owner.js",
+  "find": "body={product:'salt',tiers:tiers,unit:o.unit||'band',",
+  "replace": "body={tiers:tiers,unit:o.unit||'band',"
+ },
+ {
+  "name": "U3 the body carries the old unit",
+  "file": "stmt/owner.js",
+  "find": "tiers:tiers,unit:o.unit||'band',at:",
+  "replace": "tiers:tiers,unit:'pct',at:"
+ },
+ {
+  "name": "U3 the body carries no stamp",
+  "file": "stmt/owner.js",
+  "find": "unit:o.unit||'band',at:new Date().toISOString()};",
+  "replace": "unit:o.unit||'band'};"
+ },
+ {
+  "name": "U3 the customers sent out of order",
+  "file": "stmt/owner.js",
+  "find": "Object.keys(alnPick).sort().forEach(function(c){ var one",
+  "replace": "Object.keys(alnPick).sort().reverse().forEach(function(c){ var one"
+ },
+ {
+  "name": "U3 a kept list never goes again from a new visit",
+  "file": "stmt/owner.js",
+  "find": "if(held&&held.body&&held.body.tiers&&typeof held.body.tiers==='object'){ body=held.body; again=true; }",
+  "replace": "if(false){ body=held.body; again=true; }"
+ },
+ {
+  "name": "U3 a % kept for one customer sent as a list",
+  "file": "stmt/owner.js",
+  "find": "if(held&&held.body&&held.body.tiers&&typeof held.body.tiers==='object'){ body=held.body; again=true; }",
+  "replace": "if(held&&held.body){ body=held.body; again=true; }"
+ },
+ {
+  "name": "U3 a kept list from a new visit said as a first Send",
+  "file": "stmt/owner.js",
+  "find": "{ body=held.body; again=true; }",
+  "replace": "{ body=held.body; again=false; }"
+ },
+ {
+  "name": "U3 the customers that went not counted",
+  "file": "stmt/owner.js",
+  "find": "tiers:{},again:false}, n=g.codes.length;",
+  "replace": "tiers:{},again:false}, n=1;"
+ },
+ {
+  "name": "U3 the ticks that went stay ticked",
+  "file": "stmt/owner.js",
+  "find": "gone:function(c){ delete alnPick[c]; }",
+  "replace": "gone:function(c){}"
+ },
+ {
+  "name": "U3 every tick cleared when a kept list goes",
+  "file": "stmt/owner.js",
+  "find": "gone:function(c){ delete alnPick[c]; }",
+  "replace": "gone:function(c){ alnPick=Object.create(null); }"
+ },
+ {
+  "name": "U3 a list sent again said as a first Send",
+  "file": "stmt/owner.js",
+  "find": "o.say((g.again?'Sent the list kept from before, as one entry for ':'Sent as one entry for ')",
+  "replace": "o.say(('Sent as one entry for ')"
+ },
+ {
+  "name": "U3 the words for one customer",
+  "file": "stmt/owner.js",
+  "find": "+n+(n===1?' customer':' customers')+'. '+(g.codes",
+  "replace": "+n+' customers'+'. '+(g.codes"
+ },
+ {
+  "name": "U3 the words do not say Approve decides",
+  "file": "stmt/owner.js",
+  "find": "+'. '+(g.codes.some(function(c){ return typeof g.tiers[c].salt==='string'; })?'Their price changes':'Their % changes')+' once you approve it, under Approve.');",
+  "replace": "+'.');"
+ },
+ {
+  "name": "U3 the list not read again after a Send",
+  "file": "stmt/owner.js",
+  "find": "partyRead=null; reading=loadMarket();",
+  "replace": "partyRead=null;"
+ },
+ {
+  "name": "U3 nothing follows a Send that landed",
+  "file": "stmt/owner.js",
+  "find": "aActBtn(acts,['Send',act],go,landed);",
+  "replace": "aActBtn(acts,['Send',act],go);"
+ },
+ {
+  "name": "U4 the Desk's words not kept over the list",
+  "file": "stmt/owner.js",
+  "find": "o.say(String(error&&(error.message===REFUSAL_GENERAL&&error.raw?noBook(noAddId(String(error.raw))):error.message)||''));",
+  "replace": "o.say('');"
+ },
+ {
+  "name": "U4 the general sentence in place of the Desk's words",
+  "file": "stmt/owner.js",
+  "find": "o.say(String(error&&(error.message===REFUSAL_GENERAL&&error.raw?noBook(noAddId(String(error.raw))):error.message)||''));",
+  "replace": "o.say(String(error&&error.message||''));"
+ },
+ {
+  "name": "U4 the list not read again after a 409",
+  "file": "stmt/owner.js",
+  "find": "if(error&&(error.status===400||error.status===409)){ going=null; return loadMarket(); }",
+  "replace": "if(error&&(error.status===400)){ going=null; return loadMarket(); }"
+ },
+ {
+  "name": "U4 the list not read again after a 400",
+  "file": "stmt/owner.js",
+  "find": "if(error&&(error.status===400||error.status===409)){ going=null; return loadMarket(); }",
+  "replace": "if(error&&(error.status===409)){ going=null; return loadMarket(); }"
+ },
+ {
+  "name": "U3 a lost list goes again as a first Send",
+  "file": "stmt/owner.js",
+  "find": "      if(going) going.again=true;   /* never answered: the list is kept on this phone, and goes again as it stood */\n",
+  "replace": ""
+ },
+ {
+  "name": "U3 a kept list the Desk refuses on its way again is not read again",
+  "file": "stmt/owner.js",
+  "find": "    go.refused=missed;\n",
+  "replace": ""
+ },
+ {
+  "name": "U3 the button's own retry tells its action nothing",
+  "file": "stmt/owner.js",
+  "find": "        if(action.refused) await action.refused(error);",
+  "replace": "        if(false) await action.refused(error);"
+ },
+ {
+  "name": "U4 a refused list stays kept on the phone",
+  "file": "stmt/owner.js",
+  "find": "if((error.status===400||error.status===409)&&path==='/all/maker/inputs/tier-set'&&pending&&pending.body&&pending.body.tiers!==undefined){makerClear(path);pending=null;cancel.hidden=true;}",
+  "replace": ""
+ },
+ {
+  "name": "U4 a list refused with a 409 stays kept",
+  "file": "stmt/owner.js",
+  "find": "if((error.status===400||error.status===409)&&path==='/all/maker/inputs/tier-set'&&pending&&pending.body&&pending.body.tiers!==undefined)",
+  "replace": "if((error.status===400)&&path==='/all/maker/inputs/tier-set'&&pending&&pending.body&&pending.body.tiers!==undefined)"
+ },
+ {
+  "name": "U4 a list refused with a 400 stays kept",
+  "file": "stmt/owner.js",
+  "find": "if((error.status===400||error.status===409)&&path==='/all/maker/inputs/tier-set'&&pending&&pending.body&&pending.body.tiers!==undefined)",
+  "replace": "if((error.status===409)&&path==='/all/maker/inputs/tier-set'&&pending&&pending.body&&pending.body.tiers!==undefined)"
+ },
+ {
+  "name": "U4 the words gone when the list is drawn again",
+  "file": "stmt/owner.js",
+  "find": "      if(alnSaid) answer.textContent=alnSaid;\n    } else if(alnSaid){",
+  "replace": "    } else if(alnSaid){"
+ }
+]

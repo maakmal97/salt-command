@@ -1,0 +1,50 @@
+[
+  {
+    "name": "how many on the book is not said",
+    "file": "stmt/owner.js",
+    "find": "var said=p.rows.length?p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'';",
+    "replace": "var said='';"
+  },
+  {
+    "name": "the long labels",
+    "file": "stmt/owner.js",
+    "find": "ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units']",
+    "replace": "ASSOC_HEADS=['Associate','Bought from you','Sold for you','Brought in','Share','Reward, units']"
+  },
+  {
+    "name": "the reward is not a meter",
+    "file": "stmt/owner.js",
+    "find": "if(w.next!=null){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "the meter's fill",
+    "file": "stmt/owner.js",
+    "find": "m.max=100; m.value=pc;",
+    "replace": "m.max=100; m.value=0;"
+  },
+  {
+    "name": "3 the table",
+    "file": "stmt/owner.js",
+    "find": "wrap.appendChild(assocTable(cards.products));",
+    "replace": ""
+  },
+  {
+    "name": "the table does not stack",
+    "file": "stmt/owner.js",
+    "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+    "replace": "var table=el('table','amb-table amb-table--brief amb-table--even atable')"
+  },
+  {
+    "name": "the code is a pill again",
+    "file": "stmt/owner.js",
+    "find": "var b=actOn(el('button','amb-ref acode apick',code),act||'assoc.open',code);",
+    "replace": "var b=actOn(el('button','amb-pill amb-pill--quiet amb-pill--sm acode apick',code),act||'assoc.open',code);"
+  },
+  {
+    "name": "4 the code opens the account",
+    "file": "stmt/owner.js",
+    "find": "b.addEventListener('click', function(){ showPlace('customers','accounts',{fresh:true, push:true}); openCard(acc.username); });",
+    "replace": ""
+  }
+]

@@ -1,0 +1,416 @@
+[
+ {
+  "name": "A1 a PDF line's words say Photo",
+  "file": "stmt/orders.js",
+  "find": "p.doc ? FILE_WORDS : p.aud ? VOICE_WORDS : PIC_WORDS;",
+  "replace": "p.doc ? PIC_WORDS : p.aud ? VOICE_WORDS : PIC_WORDS;"
+ },
+ {
+  "name": "A1 a size under DOC_MIN is taken",
+  "file": "stmt/orders.js",
+  "find": "const docOk = (n) => Number.isInteger(n) && n >= DOC_MIN && n <= DOC_MAX;",
+  "replace": "const docOk = (n) => Number.isInteger(n) && n >= 0 && n <= DOC_MAX;"
+ },
+ {
+  "name": "A1 a size over DOC_MAX is taken",
+  "file": "stmt/orders.js",
+  "find": "const docOk = (n) => Number.isInteger(n) && n >= DOC_MIN && n <= DOC_MAX;",
+  "replace": "const docOk = (n) => Number.isInteger(n) && n >= DOC_MIN;"
+ },
+ {
+  "name": "A1 a size that is no whole number is taken",
+  "file": "stmt/orders.js",
+  "find": "const docOk = (n) => Number.isInteger(n) && n >= DOC_MIN && n <= DOC_MAX;",
+  "replace": "const docOk = (n) => n >= DOC_MIN && n <= DOC_MAX;"
+ },
+ {
+  "name": "A1 a size beside an album is passed over",
+  "file": "stmt/orders.js",
+  "find": "if (body.doc !== undefined && (body.pics !== undefined || !docOk(body.doc)))",
+  "replace": "if (body.doc !== undefined && (!docOk(body.doc)))"
+ },
+ {
+  "name": "A1 words beside a PDF are refused as beside a photo",
+  "file": "stmt/orders.js",
+  "find": "refusal(body.aud !== undefined ? \"voiceAlone\" : body.doc !== undefined ? \"fileAlone\" : \"photoAlone\")",
+  "replace": "refusal(body.aud !== undefined ? \"voiceAlone\" : \"photoAlone\")"
+ },
+ {
+  "name": "A1 a PDF line carries no size",
+  "file": "stmt/orders.js",
+  "find": "p.doc ? { pic: p.id, doc: p.doc } : p.aud ? { pic: p.id, aud: p.aud } : { pic: p.id };",
+  "replace": "p.doc ? { pic: p.id } : p.aud ? { pic: p.id, aud: p.aud } : { pic: p.id };"
+ },
+ {
+  "name": "A2 their page is handed no size",
+  "file": "stmt/orders.js",
+  "find": "if (v.pic && docOk(m.doc)) v.doc = m.doc;",
+  "replace": "if (false) v.doc = m.doc;"
+ },
+ {
+  "name": "A2 their page is handed any size",
+  "file": "stmt/orders.js",
+  "find": "if (v.pic && docOk(m.doc)) v.doc = m.doc;",
+  "replace": "if (v.pic && m.doc !== undefined) v.doc = m.doc;"
+ },
+ {
+  "name": "A3 a PDF over FILE_MAX is not refused as too large",
+  "file": "stmt/photo.js",
+  "find": "s.ct.length > FILE_MAX) return Object.assign(refusal(\"fileBig\")",
+  "replace": "s.ct.length > FILE_MAX * 2) return Object.assign(refusal(\"fileBig\")"
+ },
+ {
+  "name": "A3 a PDF of under DOC_MIN bytes is taken",
+  "file": "stmt/photo.js",
+  "find": "docOf(ct) >= DOC_MIN && docOf(ct) <= DOC_MAX;",
+  "replace": "docOf(ct) >= 0 && docOf(ct) <= DOC_MAX;"
+ },
+ {
+  "name": "A3 a PDF beside a photo is taken",
+  "file": "stmt/photo.js",
+  "find": "if (\"photo\" in b || \"photos\" in b) return Object.assign(refusal(\"fileBad\")",
+  "replace": "if (\"photos\" in b) return Object.assign(refusal(\"fileBad\")"
+ },
+ {
+  "name": "A3 words beside a PDF are taken",
+  "file": "stmt/photo.js",
+  "find": "if (wordsBeside(b)) return Object.assign(refusal(\"fileAlone\")",
+  "replace": "if (false) return Object.assign(refusal(\"fileAlone\")"
+ },
+ {
+  "name": "A3 the size is the ciphertext's length",
+  "file": "stmt/photo.js",
+  "find": "b.doc = docOf(s.ct);",
+  "replace": "b.doc = s.ct.length;"
+ },
+ {
+  "name": "A3 docOf leaves the padding in",
+  "file": "stmt/photo.js",
+  "find": "export const docOf = (ct) => ct.length / 4 * 3 - (ct.endsWith(\"==\") ? 2 : ct.endsWith(\"=\") ? 1 : 0) - 16;",
+  "replace": "export const docOf = (ct) => ct.length / 4 * 3 - 16;"
+ },
+ {
+  "name": "A3 a body naming its size is taken",
+  "file": "stmt/photo.js",
+  "find": "if (\"pic\" in body || \"pics\" in body || \"doc\" in body || \"aud\" in body) return Object.assign(refusal(\"photoBad\")",
+  "replace": "if (\"pic\" in body || \"pics\" in body || \"aud\" in body) return Object.assign(refusal(\"photoBad\")"
+ },
+ {
+  "name": "A3 the largest PDF's body is refused",
+  "file": "stmt/photo.js",
+  "find": "PICS_MAX * ALBUM_PIC_MAX + 65536, FILE_MAX + 65536, VOICE_MAX + 65536);",
+  "replace": "PICS_MAX * ALBUM_PIC_MAX + 65536, VOICE_MAX + 65536);"
+ },
+ {
+  "name": "A3 their PDF is not handed back to file",
+  "file": "stmt/photo.js",
+  "find": "  b.doc = docOf(s.ct);\n  return { body: b, photo: { id: b.pic, value:",
+  "replace": "  b.doc = docOf(s.ct);\n  return { body: b, kept: { id: b.pic, value:"
+ },
+ {
+  "name": "A3 his PDF goes beside words",
+  "file": "stmt/photo.js",
+  "find": "if (Object.keys(body).some((k) => k !== \"file\" && k !== \"rid\")) return { error: \"a PDF goes on its own",
+  "replace": "if (false) return { error: \"a PDF goes on its own"
+ },
+ {
+  "name": "A3 his PDF over FILE_MAX is not refused as too large",
+  "file": "stmt/photo.js",
+  "find": "FILE_MAX < s.ct.length) return { error: \"the PDF is over 10 MB\", status: 413 };",
+  "replace": "FILE_MAX * 2 < s.ct.length) return { error: \"the PDF is over 10 MB\", status: 413 };"
+ },
+ {
+  "name": "A3 his PDF of under DOC_MIN bytes is taken",
+  "file": "stmt/photo.js",
+  "find": "if (!outShape(s, FILE_MAX) || !ctOk(s.ct, FILE_MAX))",
+  "replace": "if (!outShape(s, FILE_MAX))"
+ },
+ {
+  "name": "A3 his PDF carries no size",
+  "file": "stmt/photo.js",
+  "find": "{ pic: picId, doc: docOf(s.ct) }",
+  "replace": "{ pic: picId }"
+ },
+ {
+  "name": "A4 an order's PDF line keeps no size",
+  "file": "stmt/orders.js",
+  "find": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {})]);",
+  "replace": "order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {})]);"
+ },
+ {
+  "name": "A4 their messages' PDF line keeps no size",
+  "file": "stmt/orders.js",
+  "find": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && docOk(ev.doc) ? { doc: ev.doc } : ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {}, typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);",
+  "replace": "t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.pic ? { pic: ev.pic } : {}, ev.pic && audOk(ev.aud) ? { aud: ev.aud } : {}, Array.isArray(ev.pics) ? { pics: ev.pics.slice() } : {}, ev.re ? { re: ev.re } : {}, typeof ev.ann === \"string\" ? { ann: ev.ann } : {})]).slice(-THREAD_KEEP);"
+ },
+ {
+  "name": "A4 a practice account's PDF line keeps no size",
+  "file": "stmt/testfix.js",
+  "find": "  body && body.doc !== undefined ? { doc: body.doc } : {},",
+  "replace": "  {},"
+ },
+ {
+  "name": "A5 the Desk relays his PDF without its size",
+  "file": "src/orders.js",
+  "find": "body: JSON.stringify(Object.assign(one ? { pic: body.pic } : { pics: ids.slice() }, doc !== undefined ? { doc } : {}, aud !== undefined ? { aud } : {}, body.rid !== undefined ? { rid: body.rid } : {}))",
+  "replace": "body: JSON.stringify(Object.assign(one ? { pic: body.pic } : { pics: ids.slice() }, aud !== undefined ? { aud } : {}, body.rid !== undefined ? { rid: body.rid } : {}))"
+ },
+ {
+  "name": "A5 the Desk refuses his PDF on their chat",
+  "file": "src/maker.js",
+  "find": "Object.keys(body).length === 2 + (body.doc !== undefined ? 1 : 0) + (body.aud !== undefined ? 1 : 0) && typeof body.rid",
+  "replace": "Object.keys(body).length === 2 + (body.aud !== undefined ? 1 : 0) && typeof body.rid"
+ },
+ {
+  "name": "A5 the site's road refuses his PDF on an order",
+  "file": "stmt/maker.js",
+  "find": "return Object.keys(body).length === 2 + (body.doc !== undefined ? 1 : 0) + (body.aud !== undefined ? 1 : 0) && RID_RE",
+  "replace": "return Object.keys(body).length === 2 + (body.aud !== undefined ? 1 : 0) && RID_RE"
+ },
+ {
+  "name": "B6 the Attach menu has no PDF row",
+  "file": "stmt/page.js",
+  "find": "m.appendChild(rp); m.appendChild(rd);",
+  "replace": "m.appendChild(rp);"
+ },
+ {
+  "name": "B6 a file that is not a PDF is taken",
+  "file": "stmt/page.js",
+  "find": "if(!docMagic(bytes)) return {said:tw('msg.fileNot')};",
+  "replace": "if(false) return {said:tw('msg.fileNot')};"
+ },
+ {
+  "name": "B6 a PDF over 10 MB is taken",
+  "file": "stmt/page.js",
+  "find": "if(file.size>DOC_MAX) return {said:tw('msg.fileBig')};",
+  "replace": "if(false) return {said:tw('msg.fileBig')};"
+ },
+ {
+  "name": "B6 a PDF ready stands as a photo's glyph",
+  "file": "stmt/page.js",
+  "find": "if(p.file) return ambIcon('doc','amb-compose__ref-file');",
+  "replace": "if(p.file) return ambIcon('image','amb-compose__ref-file');"
+ },
+ {
+  "name": "B6 a PDF ready is removed as a photo",
+  "file": "stmt/page.js",
+  "find": "tw(p.voice?'msg.voiceDrop':p.file?'msg.fileDrop':p.album?'msg.picsDrop':'msg.picDrop')",
+  "replace": "tw(p.voice?'msg.voiceDrop':p.album?'msg.picsDrop':'msg.picDrop')"
+ },
+ {
+  "name": "B7 a PDF is sealed as a slip",
+  "file": "stmt/page.js",
+  "find": "sealed=await slipSeal(SLIPKEY,docPack(name,bytes),'salt-photo v1');",
+  "replace": "sealed=await slipSeal(SLIPKEY,docPack(name,bytes));"
+ },
+ {
+  "name": "B7 the name's length is sealed wrong",
+  "file": "stmt/page.js",
+  "find": "out[0]=nb.length>>8; out[1]=nb.length&255;",
+  "replace": "out[0]=nb.length>>8; out[1]=(nb.length+1)&255;"
+ },
+ {
+  "name": "B7 a PDF sent is not held this visit",
+  "file": "stmt/page.js",
+  "find": "if(p&&p.file){ docKeep(p); return; }",
+  "replace": "if(p&&p.file){ return; }"
+ },
+ {
+  "name": "B7 a PDF line has no Open",
+  "file": "stmt/page.js",
+  "find": "var dv=docAct(ln); if(dv){",
+  "replace": "var dv=null; if(dv){"
+ },
+ {
+  "name": "B7 the PDF is saved under another name",
+  "file": "stmt/page.js",
+  "find": "l.href=u; l.download=v.name;",
+  "replace": "l.href=u; l.download='document.pdf';"
+ },
+ {
+  "name": "B7 a PDF's size is said in kB",
+  "file": "stmt/words.js",
+  "find": "\"msg.kb\": \"{n} KB\"",
+  "replace": "\"msg.kb\": \"{n} kB\""
+ },
+ {
+  "name": "B7 a PDF sent sealed shows no lock",
+  "file": "stmt/page.js",
+  "find": "lock=s==='sealed'||s==='other'||s==='us'",
+  "replace": "lock=s==='other'||s==='us'"
+ },
+ {
+  "name": "B8 a PDF sealed to another phone keeps Open",
+  "file": "stmt/page.js",
+  "find": "if(p.his&&['other','us','gone'].indexOf(p.s)<0) return function(b){ docSheet(ln,b); };",
+  "replace": "if(p.his&&['us','gone'].indexOf(p.s)<0) return function(b){ docSheet(ln,b); };"
+ },
+ {
+  "name": "B8 a PDF opens under no name of its own",
+  "file": "stmt/page.js",
+  "find": "return docMagic(bytes)?{name:docName(name), bytes:bytes}:null;",
+  "replace": "return docMagic(bytes)?{name:'document.pdf', bytes:bytes}:null;"
+ },
+ {
+  "name": "B8 a PDF no longer kept is called unreadable",
+  "file": "stmt/page.js",
+  "find": "docPut({s:a.status===404?'gone':'bad'},",
+  "replace": "docPut({s:'bad'},"
+ },
+ {
+  "name": "B8 his PDF opened is not named on its line",
+  "file": "stmt/page.js",
+  "find": "s:h.s||'', name:h.name, size:h.size||m.doc",
+  "replace": "s:h.s||'', size:h.size||m.doc"
+ },
+ {
+  "name": "B8 his PDF is read before it is asked for",
+  "file": "stmt/page.js",
+  "find": "if(m&&typeof m.pic==='string'&&typeof m.doc==='number') ln.pic=docLn(m);",
+  "replace": "if(false) ln.pic=docLn(m);"
+ },
+ {
+  "name": "B8 their messages' PDF picker sends nothing",
+  "file": "stmt/page.js",
+  "find": "docPick('thread',thDocIn.files&&thDocIn.files[0]);",
+  "replace": "docPick('thread',null);"
+ },
+ {
+  "name": "C9 Salt Admin drops a PDF line's size",
+  "file": "stmt/owner.js",
+  "find": "doc:typeof m.pic==='string'&&Number.isInteger(m.doc)&&m.doc>0?m.doc:null,",
+  "replace": "doc:null,"
+ },
+ {
+  "name": "C9 a sealed PDF shows no lock",
+  "file": "stmt/owner.js",
+  "find": "f.appendChild(ambIcon(s==='sealed'||s==='nokey'?'lock':'doc'));",
+  "replace": "f.appendChild(ambIcon('doc'));"
+ },
+ {
+  "name": "C9 a PDF ready to open has no Open",
+  "file": "stmt/owner.js",
+  "find": "if(['ready','busy','open','bad'].indexOf(s)>=0) return {lead:[['open'",
+  "replace": "if(['busy','open','bad'].indexOf(s)>=0) return {lead:[['open'"
+ },
+ {
+  "name": "C9 a PDF opened keeps no name",
+  "file": "stmt/owner.js",
+  "find": "chatFiles[k]={name:d.name, size:d.bytes.length,",
+  "replace": "chatFiles[k]={name:'PDF', size:d.bytes.length,"
+ },
+ {
+  "name": "C9 a PDF opened opens its sheet again",
+  "file": "stmt/owner.js",
+  "find": "if(p&&p.blob){ docGive(p); return; }\n    if(p&&(p.bad||p.gone)) delete chatFiles[k];",
+  "replace": "if(p&&(p.bad||p.gone)) delete chatFiles[k];"
+ },
+ {
+  "name": "C9 a PDF no longer kept is called unreadable",
+  "file": "stmt/owner.js",
+  "find": "function chatLost(error,line){ return error&&error.status===404&&",
+  "replace": "function chatLost(error,line){ return false&&"
+ },
+ {
+  "name": "C9 the share sheet is handed nothing",
+  "file": "stmt/owner.js",
+  "find": "go.addEventListener('click',function(){ var p=chatFiles[chatFileKey(line)]; if(p&&p.blob) docGive(p); });",
+  "replace": "go.addEventListener('click',function(){});"
+ },
+ {
+  "name": "C10 a file that is not a PDF is sealed",
+  "file": "stmt/owner.js",
+  "find": "if(!docMagic(bytes)) return {said:'That is not a PDF. Choose a PDF.'};",
+  "replace": "if(false) return {said:'That is not a PDF. Choose a PDF.'};"
+ },
+ {
+  "name": "C10 his PDF goes as a photo",
+  "file": "stmt/owner.js",
+  "find": "p.file?{rid:p.rid, file:p.sealed}",
+  "replace": "p.file?{rid:p.rid, photo:p.sealed}"
+ },
+ {
+  "name": "C10 his PDF is sealed without its name",
+  "file": "stmt/owner.js",
+  "find": "sealed=await chatPhotoSeal(docPack(name,bytes),keys,his);",
+  "replace": "sealed=await chatPhotoSeal(bytes,keys,his);"
+ },
+ {
+  "name": "C10 a PDF he sent is not held this visit",
+  "file": "stmt/owner.js",
+  "find": "if(done&&p.file&&!isTest) chatFiles['o:'+p.id]=",
+  "replace": "if(false) chatFiles['o:'+p.id]="
+ },
+ {
+  "name": "C10 a PDF ready stands with no tile",
+  "file": "stmt/owner.js",
+  "find": "ref.hidden=false; refT.textContent=''; ref.insertBefore(refDoc,refT);",
+  "replace": "ref.hidden=false; refT.textContent='';"
+ },
+ {
+  "name": "C10 a PDF refused says it as a photo",
+  "file": "stmt/owner.js",
+  "find": "p.file?' The PDF is kept; send it again.'",
+  "replace": "p.file?' The photo is kept; send it again.'"
+ },
+ {
+  "name": "B6 a long name loses its .pdf",
+  "file": "stmt/page.js",
+  "find": "if(cs.length>DOC_NAME) cs=cs.slice(0,DOC_NAME-4).concat(cs.slice(-4));",
+  "replace": "if(cs.length>DOC_NAME) cs=cs.slice(0,DOC_NAME);"
+ },
+ {
+  "name": "B6 a name keeps a mark that turns its letters",
+  "file": "stmt/page.js",
+  "find": "||(c>=8232&&c<=8238)",
+  "replace": ""
+ },
+ {
+  "name": "B8 the Counter's sealing drops a byte at each slice's end",
+  "file": "stmt/page.js",
+  "find": "s.push(String.fromCharCode.apply(null,a.subarray(i,i+8192)))",
+  "replace": "s.push(String.fromCharCode.apply(null,a.subarray(i,i+8191)))"
+ },
+ {
+  "name": "B8 the site refuses the largest PDF's body",
+  "file": "stmt/photo.js",
+  "find": "FILE_MAX + 65536",
+  "replace": "FILE_MAX - 65536"
+ },
+ {
+  "name": "C9 a computer hands the PDF to the share dialog",
+  "file": "stmt/page.js",
+  "find": "if(!fine&&f&&navigator.canShare",
+  "replace": "if(f&&navigator.canShare"
+ },
+ {
+  "name": "C9 a PDF is held by its id alone",
+  "file": "stmt/owner.js",
+  "find": "function chatFileKey(line){ return (line.by==='desk'?'o:':'c:')+line.pic; }",
+  "replace": "function chatFileKey(line){ return (line.by==='desk'?'o:':'o:')+line.pic; }"
+ },
+ {
+  "name": "C10 Salt Admin's sealing drops a byte at each slice's end",
+  "file": "stmt/owner.js",
+  "find": "text.push(String.fromCharCode.apply(null,a.subarray(i,i+8192)))",
+  "replace": "text.push(String.fromCharCode.apply(null,a.subarray(i,i+8191)))"
+ },
+ {
+  "name": "A3 base64 read in one pattern",
+  "file": "stmt/photo.js",
+  "find": "  const cut = Math.max(0, s.length - B64_RUN);",
+  "replace": "  const cut = 0;"
+ },
+ {
+  "name": "A3 a run in the middle not read",
+  "file": "stmt/photo.js",
+  "find": "if (!B64_MID.test(s.slice(i, Math.min(i + B64_RUN, cut)))) return false;",
+  "replace": "if (!B64_MID.test(s.slice(i, Math.min(i + B64_RUN - 1, cut)))) return false;"
+ },
+ {
+  "name": "A3 padding let through in the middle",
+  "file": "stmt/photo.js",
+  "find": "const B64_MID = /^[A-Za-z0-9+/]+$/",
+  "replace": "const B64_MID = /^[A-Za-z0-9+/]+={0,2}$/"
+ }
+]

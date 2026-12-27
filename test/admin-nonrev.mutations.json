@@ -1,0 +1,254 @@
+[
+ {
+  "name": "U1 the note is kept as typed, blank or padded",
+  "file": "src/maker-inputs.js",
+  "find": "const note = body.note == null || !String(body.note).trim() ? null : String(body.note).trim();",
+  "replace": "const note = body.note == null ? null : String(body.note);"
+ },
+ {
+  "name": "U1 the entry carries another word than nonrev",
+  "file": "engine/position.mjs",
+  "find": "payload:{mode:'loss',product,date,kg,why:'nonrev',note}};",
+  "replace": "payload:{mode:'loss',product,date,kg,why:'other',note}};"
+ },
+ {
+  "name": "U1 the entry names a party",
+  "file": "engine/position.mjs",
+  "find": "return {at,type:'LOSS',party:'non-revenue',",
+  "replace": "return {at,type:'LOSS',party:'CX1-ZED',"
+ },
+ {
+  "name": "U2 a later day is taken",
+  "file": "src/maker-inputs.js",
+  "find": "    if (today && body.date > today) return { error: \"Units out are dated today or earlier.\" };\n",
+  "replace": ""
+ },
+ {
+  "name": "U2 another key is taken",
+  "file": "src/maker-inputs.js",
+  "find": "if (!exact(body, [\"at\", \"product\", \"date\", \"kg\", \"note\"]))",
+  "replace": "if (!exact(body, [\"at\", \"product\", \"date\", \"kg\", \"note\", \"why\"]))"
+ },
+ {
+  "name": "U2 units of nought are taken",
+  "file": "src/maker-inputs.js",
+  "find": "!figure(body.kg) || !(body.kg > 0)\n",
+  "replace": "!figure(body.kg)\n"
+ },
+ {
+  "name": "U2 a retired book is taken",
+  "file": "src/maker-inputs.js",
+  "find": "if (!active(body.product, book) || !date(body.date) || !figure(body.kg)",
+  "replace": "if (!date(body.date) || !figure(body.kg)"
+ },
+ {
+  "name": "U2 a long note is taken",
+  "file": "src/maker-inputs.js",
+  "find": "|| (body.note != null && !(typeof body.note === \"string\" && body.note.length <= 300)))\n      return { error: \"Choose an active book",
+  "replace": "|| (body.note != null && !(typeof body.note === \"string\" && body.note.length <= 3000)))\n      return { error: \"Choose an active book"
+ },
+ {
+  "name": "U3 the count's own day is held to the shelf",
+  "file": "src/maker-inputs.js",
+  "find": "if ((!counted || body.date > counted) && onHand != null",
+  "replace": "if ((!counted || body.date >= counted) && onHand != null"
+ },
+ {
+  "name": "U3 more than the shelf is taken after the count",
+  "file": "src/maker-inputs.js",
+  "find": "&& body.kg > +onHand + 0.005)",
+  "replace": "&& body.kg > +onHand + 99)"
+ },
+ {
+  "name": "U3 U9 the drafter's count day no longer explains",
+  "file": "src/drafter.js",
+  "find": "const explains = !!countedOn && String(when) <= String(countedOn);",
+  "replace": "const explains = !!countedOn && String(when) < String(countedOn);"
+ },
+ {
+  "name": "U9 the drafter flags the shelf on a day the count explains",
+  "file": "src/drafter.js",
+  "find": "    } else if (pos && isNum(pos.onHand)) {\n      if (q > pos.onHand + 0.005) {",
+  "replace": "    } if (pos && isNum(pos.onHand)) {\n      if (q > pos.onHand + 0.005) {"
+ },
+ {
+  "name": "U9 the drafter says it draws stock on a day the count explains",
+  "file": "src/drafter.js",
+  "find": "        + (explains\n",
+  "replace": "        + (false\n"
+ },
+ {
+  "name": "U4 a queued twin is not looked for",
+  "file": "src/worker.js",
+  "find": ": operation === \"nonrev\" ? makerQueuedLossCheck(entry, waitingEntries) : {};",
+  "replace": ": {};"
+ },
+ {
+  "name": "U4 the note is not part of a twin",
+  "file": "src/maker-inputs.js",
+  "find": "&& +q.kg === +p.kg && (q.note || null) === (p.note || null), \"The same units out",
+  "replace": "&& +q.kg === +p.kg, \"The same units out"
+ },
+ {
+  "name": "U4 the day is not part of a twin",
+  "file": "src/maker-inputs.js",
+  "find": "(q.product || \"salt\") === p.product && q.date === p.date\n    && +q.kg === +p.kg",
+  "replace": "(q.product || \"salt\") === p.product\n    && +q.kg === +p.kg"
+ },
+ {
+  "name": "U5 units out are out of his own yes",
+  "file": "src/own-yes.js",
+  "find": "export const OWN_YES_OPS = [\"purchase\", \"stock-count\", \"loan\", \"repay\", \"gift\", \"nonrev\", \"redeem\",",
+  "replace": "export const OWN_YES_OPS = [\"purchase\", \"stock-count\", \"loan\", \"repay\", \"gift\", \"redeem\","
+ },
+ {
+  "name": "U6 the practice page reaches the Desk",
+  "file": "stmt/maker.js",
+  "find": "    if (opts.test === true) {\n      const answered = await testMaker(request, env, op);",
+  "replace": "    if (false) {\n      const answered = await testMaker(request, env, op);"
+ },
+ {
+  "name": "U7 the page keeps a long note",
+  "file": "engine/position.mjs",
+  "find": "record.body.note.length<=300);",
+  "replace": "record.body.note.length<=301);"
+ },
+ {
+  "name": "U7 the page keeps another key",
+  "file": "engine/position.mjs",
+  "find": "&&Object.keys(record.body).length===5&&['at','product','date','kg','note']",
+  "replace": "&&Object.keys(record.body).length>=5&&['at','product','date','kg','note']"
+ },
+ {
+  "name": "U7 the page keeps units of nought",
+  "file": "engine/position.mjs",
+  "find": "&&record.body.kg>0\n",
+  "replace": "&&record.body.kg>=0\n"
+ },
+ {
+  "name": "U7 U11 the page keeps no units out at all",
+  "file": "engine/position.mjs",
+  "find": "record.path==='/all/maker/inputs/nonrev')return",
+  "replace": "record.path==='/all/maker/inputs/nonrev-x')return"
+ },
+ {
+  "name": "U8 the fold draws the shelf before its count",
+  "file": "engine/apply.mjs",
+  "find": "if (!explains && +r.kg > 0.009) out.moves.push",
+  "replace": "if (+r.kg > 0.009) out.moves.push"
+ },
+ {
+  "name": "U8 the fold holds the count's own day to the shelf",
+  "file": "engine/apply.mjs",
+  "find": "const explains = !!counted && String(lday) <= counted;",
+  "replace": "const explains = !!counted && String(lday) < counted;"
+ },
+ {
+  "name": "U8 a count earlier in the batch is not the count",
+  "file": "engine/apply.mjs",
+  "find": "const batchCounts = out.items.filter((e) => e.count && e.count.product === lp);",
+  "replace": "const batchCounts = [];"
+ },
+ {
+  "name": "U10 Stock by book draws no Units out row",
+  "file": "stmt/owner.js",
+  "find": "cg.add(ob); s.appendChild(cg);",
+  "replace": "s.appendChild(cg);"
+ },
+ {
+  "name": "U10 a later day may be chosen",
+  "file": "stmt/owner.js",
+  "find": "outDate.max=today; outNote.maxLength=300;",
+  "replace": "outNote.maxLength=300;"
+ },
+ {
+  "name": "U10 the note takes more than 300",
+  "file": "stmt/owner.js",
+  "find": "outNote.maxLength=300; outNote.autocomplete",
+  "replace": "outNote.maxLength=3000; outNote.autocomplete"
+ },
+ {
+  "name": "U10 the form does not say nothing takes it back",
+  "file": "stmt/owner.js",
+  "find": "unitsOut.appendChild(el('p','amb-field__hint nonrev-once','This cannot be taken back here. A wrong entry after a count is put right by the next count; its line stays in the log.'));\n",
+  "replace": ""
+ },
+ {
+  "name": "U10 the form has no line saying what it is for",
+  "file": "stmt/owner.js",
+  "find": "'units-out':'Units that left with no sale: own use, a sample, spillage, a short delivery. Say which in the note.',",
+  "replace": ""
+ },
+ {
+  "name": "U11 the page sends another key",
+  "file": "stmt/owner.js",
+  "find": "var body={at:new Date().toISOString(),product:outProduct.value,date:outDate.value,kg:qty,note:note||null};",
+  "replace": "var body={at:new Date().toISOString(),product:outProduct.value,date:outDate.value,kg:qty,note:note||null,why:'other'};"
+ },
+ {
+  "name": "U11 no units are sent",
+  "file": "stmt/owner.js",
+  "find": "if(!outDate.value||!(qty>0)){ outStatus",
+  "replace": "if(!outDate.value){ outStatus"
+ },
+ {
+  "name": "U11 a long note goes on",
+  "file": "stmt/owner.js",
+  "find": "      if(note.length>300){ outStatus.textContent='Keep the note to 300 characters. Nothing was sent.'; return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "U11 the note is sent untrimmed",
+  "file": "stmt/owner.js",
+  "find": "var note=outNote.value.trim(), held=noteVerdict(note)",
+  "replace": "var note=outNote.value, held=noteVerdict(note)"
+ },
+ {
+  "name": "U12 a name in the note goes on",
+  "file": "stmt/owner.js",
+  "find": "      if(held==='hit'){ outStatus.textContent=NOTE_NAME_SAID+' Nothing was sent.'; return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "U12 a note goes with the vault shut",
+  "file": "stmt/owner.js",
+  "find": "      if(held==='shut'){ vaultAsk(outButton); outStatus.textContent=VAULT_FOOT; return; }\n",
+  "replace": ""
+ },
+ {
+  "name": "U13 the card's details read the stored row",
+  "file": "stmt/owner.js",
+  "find": "    if(row&&row.why==='nonrev'&&row.kg!=null){",
+  "replace": "    if(false){"
+ },
+ {
+  "name": "U13 the card has no title for units out",
+  "file": "stmt/owner.js",
+  "find": "GIFT:'Gift', LOSS:'Units out', COUNT",
+  "replace": "GIFT:'Gift', COUNT"
+ },
+ {
+  "name": "U8 a count earlier in the batch than the book's COUNT_ON does not stand: the later of the two is read",
+  "file": "engine/apply.mjs",
+  "find": "const counted = batchCounts.length ? String(batchCounts[batchCounts.length - 1].count.date)\n        : ((book.COUNT_ON || {})[lp] ? String(book.COUNT_ON[lp]) : null);",
+  "replace": "const counted = [(book.COUNT_ON || {})[lp] || null].concat(batchCounts.map((e) => e.count.date)).filter(Boolean).map(String).sort().pop() || null;"
+ },
+ {
+  "name": "U14 a 409 queued twin keeps units out to retry",
+  "file": "stmt/owner.js",
+  "find": "(path==='/all/maker/inputs/gift'||path==='/all/maker/inputs/nonrev')){makerClear(path);pending=null;cancel.hidden=true;}",
+  "replace": "(path==='/all/maker/inputs/gift')){makerClear(path);pending=null;cancel.hidden=true;}"
+ },
+ {
+  "name": "U14 a 400 keeps units out to retry",
+  "file": "stmt/owner.js",
+  "find": "path==='/all/maker/inputs/plan'||path==='/all/maker/inputs/nonrev')){makerClear(path);pending=null;cancel.hidden=true;}",
+  "replace": "path==='/all/maker/inputs/plan')){makerClear(path);pending=null;cancel.hidden=true;}"
+ },
+ {
+  "name": "U8 of two counts in a batch the first in the list stands",
+  "file": "engine/apply.mjs",
+  "find": "String(batchCounts[batchCounts.length - 1].count.date)",
+  "replace": "String(batchCounts[0].count.date)"
+ }
+]

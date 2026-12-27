@@ -1,0 +1,30 @@
+{
+ "made": "18 Dec 2026, by the engine before Rust R2 (b) (master c0392969), on test/fixtures/book-frozen.json",
+ "parties": 46,
+ "todays": [
+  "2026-06-26",
+  "2026-08-27",
+  "2026-10-15",
+  "2026-12-18"
+ ],
+ "hand": {
+  "n": 265,
+  "sha256": "6c2acadb9047874b03db5238d28b7dd32af18b8de984be04ed98df10561f176a"
+ },
+ "delays": {
+  "n": 184,
+  "sha256": "a0ec27cfb358cf44197b061261eb7de3c45211c4cf5e44399a508c0d8bc01d5a"
+ },
+ "late": {
+  "n": 184,
+  "sha256": "e7dd2dd51b7f2570329bc24e947a5769ead3025dd322f1144da6acb5b2a6b88d"
+ },
+ "lateReversed": {
+  "n": 184,
+  "sha256": "e7dd2dd51b7f2570329bc24e947a5769ead3025dd322f1144da6acb5b2a6b88d"
+ },
+ "alloc": {
+  "n": 552,
+  "sha256": "c4a4bf14a489b55fc8f61a998ba25f9a07389e6ebfddf7ae3ef3bc4a4810e678"
+ }
+}

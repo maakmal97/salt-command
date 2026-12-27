@@ -1,0 +1,14 @@
+[
+ {
+  "name": "a row is no Ambient row (the red fix)",
+  "file": "stmt/page.js",
+  "find": "var b=el(p.tag||'button','amb-row'+(p.meter?' amb-row--meter':''));",
+  "replace": "var b=el(p.tag||'button','amb-rw'+(p.meter?' amb-row--meter':''));"
+ },
+ {
+  "name": "a list of rows is no Ambient list (the red fix)",
+  "file": "stmt/page.js",
+  "find": "ul.className='amb-list amb-list--card'; return ul;",
+  "replace": "ul.className='amb-lst amb-list--card'; return ul;"
+ }
+]

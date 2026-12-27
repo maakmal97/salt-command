@@ -1,0 +1,580 @@
+[
+ {
+  "name": "E1 a partner may not borrow",
+  "file": "engine/position.mjs",
+  "find": "const st=state||{};return (st.associates||[]).includes(code)||(st.partners||[]).includes(code);",
+  "replace": "const st=state||{};return (st.associates||[]).includes(code);"
+ },
+ {
+  "name": "E1 a -R account listed as an associate may borrow",
+  "file": "engine/position.mjs",
+  "find": "if(typeof code!=='string'||!code||isBucket(code))return false;\n  const st=state||{};",
+  "replace": "if(typeof code!=='string'||!code)return false;\n  const st=state||{};"
+ },
+ {
+  "name": "E1 the rule is two to one",
+  "file": "engine/position.mjs",
+  "find": "const LOAN_SALES={times:3,since:'2026-12-21'};",
+  "replace": "const LOAN_SALES={times:2,since:'2026-12-21'};"
+ },
+ {
+  "name": "E2 a friends' order counts nothing",
+  "file": "engine/position.mjs",
+  "find": "if(!s||typeof s.customer!=='string'||ownerCode(s.customer)!==code)return null;",
+  "replace": "if(!s||typeof s.customer!=='string'||s.customer!==code)return null;"
+ },
+ {
+  "name": "E2 a rebate's part is not taken off",
+  "file": "engine/position.mjs",
+  "find": "if(rm<0.009&&q<1e-9)return null;}\n  const uc=txUnitCost(s,null)",
+  "replace": "if(rm<0.009&&q<1e-9)return null;rm=+s.total||0;q=+s.qty||0;}\n  const uc=txUnitCost(s,null)"
+ },
+ {
+  "name": "E2 an order counts unpaid",
+  "file": "engine/position.mjs",
+  "find": "const d=txDates(s);if(!d.fullPaid||!d.pOn)return null;",
+  "replace": "const d=txDates(s);d.pOn=d.pOn||s.date;"
+ },
+ {
+  "name": "E2 a defaulted order counts",
+  "file": "engine/position.mjs",
+  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
+  "replace": "if(s.cancelled||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;"
+ },
+ {
+  "name": "E2 a goodwill order counts",
+  "file": "engine/position.mjs",
+  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
+  "replace": "if(s.cancelled||s.defaulted||s.loyal||s.rewardOf||s.total==null)return null;"
+ },
+ {
+  "name": "E2 a loyalty order counts",
+  "file": "engine/position.mjs",
+  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
+  "replace": "if(s.cancelled||s.defaulted||s.goodwill||s.rewardOf||s.total==null)return null;"
+ },
+ {
+  "name": "E2 a reward order counts",
+  "file": "engine/position.mjs",
+  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
+  "replace": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.total==null)return null;"
+ },
+ {
+  "name": "E2 an order with no cost is not listed",
+  "file": "engine/position.mjs",
+  "find": "return uc==null?{...row,uncosted:true}:{...row,margin:+(rm-q*uc).toFixed(2)};",
+  "replace": "return uc==null?null:{...row,margin:+(rm-q*uc).toFixed(2)};"
+ },
+ {
+  "name": "E2 earned at two to one",
+  "file": "engine/position.mjs",
+  "find": "const earned=Math.floor(Math.max(0,x.margin)/x.times*100+1e-6)/100;",
+  "replace": "const earned=Math.floor(Math.max(0,x.margin)/(x.times-1)*100+1e-6)/100;"
+ },
+ {
+  "name": "E5 earned rounds to the nearest cent",
+  "file": "engine/position.mjs",
+  "find": "const earned=Math.floor(Math.max(0,x.margin)/x.times*100+1e-6)/100;",
+  "replace": "const earned=+(Math.max(0,x.margin)/x.times).toFixed(2);"
+ },
+ {
+  "name": "E2 what is still to sell is the amount left",
+  "file": "engine/position.mjs",
+  "find": "need:+(left*x.times).toFixed(2)",
+  "replace": "need:+left.toFixed(2)"
+ },
+ {
+  "name": "E3 a loan from before the rule counts from its own day",
+  "file": "engine/position.mjs",
+  "find": "return l.date>LOAN_SALES.since?l.date:LOAN_SALES.since;",
+  "replace": "return l.date;"
+ },
+ {
+  "name": "E3 a sale counts on the day it was placed",
+  "file": "engine/position.mjs",
+  "find": "row={rid:s.rid||null,day:d.pOn,",
+  "replace": "row={rid:s.rid||null,day:s.date,"
+ },
+ {
+  "name": "E4 a sale reaches a loan lent after it",
+  "file": "engine/position.mjs",
+  "find": "if(r.day<x.from)continue;\n        if(m>=x.cap-0.005)",
+  "replace": "if(m>=x.cap-0.005)"
+ },
+ {
+  "name": "E4 what is over a full loan never passes on",
+  "file": "engine/position.mjs",
+  "find": "carry={...r,v:+(r.v-room).toFixed(2)};break;}",
+  "replace": "carry=null;break;}"
+ },
+ {
+  "name": "E4 the newest loan takes first",
+  "file": "engine/position.mjs",
+  "find": "list.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.date<b.date?-1:a.date>b.date?1:",
+  "replace": "list.sort((a,b)=>a.from<b.from?1:a.from>b.from?-1:a.date<b.date?1:a.date>b.date?-1:"
+ },
+ {
+  "name": "E4 a loan takes past three times what it can clear",
+  "file": "engine/position.mjs",
+  "find": "if(r.v>room){m=x.cap;",
+  "replace": "if(false){m=x.cap;"
+ },
+ {
+  "name": "E5 cash back leaves the cap whole",
+  "file": "engine/position.mjs",
+  "find": "const cap=+(times*(settled?r.sales:Math.max(0,lent-r.cash))).toFixed(2);",
+  "replace": "const cap=+(times*(settled?r.sales:Math.max(0,lent))).toFixed(2);"
+ },
+ {
+  "name": "E5 a clearing already taken is credit again",
+  "file": "engine/position.mjs",
+  "find": "Math.min(x.owed,earned-x.taken)",
+  "replace": "Math.min(x.owed,earned)"
+ },
+ {
+  "name": "E5 a sale under cost takes nothing off",
+  "file": "engine/position.mjs",
+  "find": "m=+(m+r.v).toFixed(2);x.rows.push(r.rid);\n      }",
+  "replace": "m=+(m+Math.max(0,r.v)).toFixed(2);x.rows.push(r.rid);\n      }"
+ },
+ {
+  "name": "E9 a loss after a loan is full comes off the loan",
+  "file": "engine/position.mjs",
+  "find": "if(m>=x.cap-0.005){carry=r;break;}",
+  "replace": "if(m>=x.cap-0.005&&r.v>=0){carry=r;break;}"
+ },
+ {
+  "name": "E9 a loan with nothing to clear takes a loss",
+  "file": "engine/position.mjs",
+  "find": "if(m>=x.cap-0.005){carry=r;break;}",
+  "replace": "if(m>=x.cap-0.005&&x.cap>0.005){carry=r;break;}"
+ },
+ {
+  "name": "E5 the share is of what was lent",
+  "file": "engine/position.mjs",
+  "find": "Math.min(1,+(untaken/x.owed).toFixed(4))",
+  "replace": "Math.min(1,+(untaken/x.lent).toFixed(4))"
+ },
+ {
+  "name": "E6 a loan settled by sales gives back what it took",
+  "file": "engine/position.mjs",
+  "find": "const cap=+(times*(settled?r.sales:",
+  "replace": "const cap=+(times*(settled?0:"
+ },
+ {
+  "name": "E6 a loan settled in cash takes margin",
+  "file": "engine/position.mjs",
+  "find": "const cap=+(times*(settled?r.sales:",
+  "replace": "const cap=+(times*(settled?lent:"
+ },
+ {
+  "name": "E6 a loan in is reached",
+  "file": "engine/position.mjs",
+  "find": "if(!l||l.form!=='cash'||l.direction==='in'||l.preOpening||",
+  "replace": "if(!l||l.form!=='cash'||l.preOpening||"
+ },
+ {
+  "name": "E6 an opening loan is reached",
+  "file": "engine/position.mjs",
+  "find": "if(!l||l.form!=='cash'||l.direction==='in'||l.preOpening||",
+  "replace": "if(!l||l.form!=='cash'||l.direction==='in'||"
+ },
+ {
+  "name": "E6 a day that is no day is reached",
+  "file": "engine/position.mjs",
+  "find": "if(typeof l.date!=='string'||!DAY_RE.test(l.date))return null;\n  return l.date>LOAN_SALES.since",
+  "replace": "if(typeof l.date!=='string')return null;\n  return l.date>LOAN_SALES.since"
+ },
+ {
+  "name": "E7 a settled loan holds nothing out",
+  "file": "engine/position.mjs",
+  "find": "return l.status==='settled'?r.sales:",
+  "replace": "return l.status==='settled'?0:"
+ },
+ {
+  "name": "E7 a clearing by sales comes back to the till",
+  "file": "engine/position.mjs",
+  "find": "+Math.max(0,(+l.valueRM||0)-r.cash).toFixed(2);",
+  "replace": "+Math.max(0,(+l.valueRM||0)-r.cash-r.sales).toFixed(2);"
+ },
+ {
+  "name": "E8 a clearing carries no mark",
+  "file": "engine/position.mjs",
+  "find": "qty:null,total:null,cash:null,note,...(bySales?{by:'sales'}:{})}};",
+  "replace": "qty:null,total:null,cash:null,note}};"
+ },
+ {
+  "name": "E8 a clearing reads as a repayment",
+  "file": "engine/position.mjs",
+  "find": "raw:raw===undefined?(bySales?'Cleared '",
+  "replace": "raw:raw===undefined?(false?'Cleared '"
+ },
+ {
+  "name": "E8 a goods repayment is marked by sales",
+  "file": "engine/position.mjs",
+  "find": "const cash=form==='cash',bySales=cash&&by==='sales';",
+  "replace": "const cash=form==='cash',bySales=by==='sales';"
+ },
+ {
+  "name": "M1 a clearing takes what is owed, not what is earned",
+  "file": "src/maker-inputs.js",
+  "find": "if (body.amount > ls.untaken + 0.005)",
+  "replace": "if (body.amount > ls.owed + 0.005)"
+ },
+ {
+  "name": "M1 a clearing may be dated ahead",
+  "file": "src/maker-inputs.js",
+  "find": "if (day && body.date > day) return { error: \"A clearing by sales is dated today or earlier.\" };",
+  "replace": "if (false) return { error: \"A clearing by sales is dated today or earlier.\" };"
+ },
+ {
+  "name": "M1 a goods loan is cleared by sales",
+  "file": "src/maker-inputs.js",
+  "find": "const ls = cash ? POSITION_ENGINE.loanSalesOf(book, loan.rid) : null;",
+  "replace": "const ls = POSITION_ENGINE.loanSalesOf(book, loan.rid) || (bySales ? { untaken: 99 } : null);"
+ },
+ {
+  "name": "M1 another word is taken",
+  "file": "src/maker-inputs.js",
+  "find": "|| bySales && body.by !== \"sales\")",
+  "replace": ")"
+ },
+ {
+  "name": "M1 the entry is not marked",
+  "file": "src/maker-inputs.js",
+  "find": "amount: body.amount, by: bySales ? \"sales\" : null });",
+  "replace": "amount: body.amount, by: null });"
+ },
+ {
+  "name": "M2 free is the credit whole",
+  "file": "src/maker-inputs.js",
+  "find": "free: r2(Math.max(0, ls.untaken - held))",
+  "replace": "free: r2(ls.untaken)"
+ },
+ {
+  "name": "M2 a cash repayment waiting takes the credit",
+  "file": "src/maker-inputs.js",
+  "find": "e.payload.loan === rid && e.payload.by === \"sales\" ? n +",
+  "replace": "e.payload.loan === rid ? n +"
+ },
+ {
+  "name": "M2 every roster code may borrow",
+  "file": "src/maker-inputs.js",
+  "find": "loanParties: bookRoster.filter((value) => POSITION_ENGINE.loanParty(book.state, value))",
+  "replace": "loanParties: bookRoster"
+ },
+ {
+  "name": "G1 clearings on their way are credit again",
+  "file": "engine/position.mjs",
+  "find": "const credit=Math.max(0,ls.untaken-held);",
+  "replace": "const credit=ls.untaken;"
+ },
+ {
+  "name": "G1 cash on its way takes the credit",
+  "file": "engine/position.mjs",
+  "find": "e.payload.loan===p.loan&&e.payload.by==='sales'?n+(+e.payload.rm||0):n,0);\n      const credit",
+  "replace": "e.payload.loan===p.loan?n+(+e.payload.rm||0):n,0);\n      const credit"
+ },
+ {
+  "name": "G1 another word is admitted",
+  "file": "engine/position.mjs",
+  "find": "if(p.by!=null&&p.by!=='sales')return 'A repayment is in cash or goods, or cleared by their sales.';",
+  "replace": ""
+ },
+ {
+  "name": "G1 a goods loan is cleared by sales at admission",
+  "file": "engine/position.mjs",
+  "find": "const ls=cash?loanSalesOf(book,p.loan):null;",
+  "replace": "const ls=loanSalesOf(book,p.loan)||{untaken:99};"
+ },
+ {
+  "name": "D1 a clearing over what is earned drafts",
+  "file": "src/drafter.js",
+  "find": "if (bySales && amt > ls.untaken + 0.005) return",
+  "replace": "if (false) return"
+ },
+ {
+  "name": "D1 another word drafts",
+  "file": "src/drafter.js",
+  "find": "if (pay.by != null && !bySales) return { skip:",
+  "replace": "if (false) return { skip:"
+ },
+ {
+  "name": "D1 a goods loan drafts a clearing",
+  "file": "src/drafter.js",
+  "find": "const ls = bySales && cashL ? POSITION_ENGINE.loanSalesOf(book, rid) : null;",
+  "replace": "const ls = bySales ? (POSITION_ENGINE.loanSalesOf(book, rid) || { untaken: 99, earned: 99, times: 3 }) : null;"
+ },
+ {
+  "name": "D1 the clearing says it moves cash",
+  "file": "src/drafter.js",
+  "find": "\" It moves no cash: the amount cleared is a cost of the loan.\"",
+  "replace": "\" It moves the cash flow and no inventory.\""
+ },
+ {
+  "name": "D1 the row is not marked",
+  "file": "src/drafter.js",
+  "find": "note: pay.note || null,\n        ...(bySales ? { by: \"sales\" } : {}) },",
+  "replace": "note: pay.note || null },"
+ },
+ {
+  "name": "D1 a loan with a customer drafts",
+  "file": "src/drafter.js",
+  "find": "if (!POSITION_ENGINE.loanParty(book.state || {}, party)) return { skip:",
+  "replace": "if (false) return { skip:"
+ },
+ {
+  "name": "F1 the fold lends to a customer",
+  "file": "engine/apply.mjs",
+  "find": "if (!E.loanParty(book, r.party)) { out.refused.push(",
+  "replace": "if (false) { out.refused.push("
+ },
+ {
+  "name": "F1 the fold's resource entry drops by sales",
+  "file": "engine/apply.mjs",
+  "find": "rm: r.rm, ...(r.by === \"sales\" ? { by: \"sales\", date: r.date } : {}) } } : it.entry;",
+  "replace": "rm: r.rm } } : it.entry;"
+ },
+ {
+  "name": "F1 the fold's resource entry drops the day",
+  "file": "engine/apply.mjs",
+  "find": "{ by: \"sales\", date: r.date }",
+  "replace": "{ by: \"sales\" }"
+ },
+ {
+  "name": "F1 the fold takes another word",
+  "file": "engine/apply.mjs",
+  "find": "if (r.by != null && !bySales) { out.refused.push(",
+  "replace": "if (false) { out.refused.push("
+ },
+ {
+  "name": "F1 the line is written unmarked",
+  "file": "engine/apply.mjs",
+  "find": "{ date: rp.date, rm: rp.rm, ...(rp.by === \"sales\" ? { by: \"sales\" } : {}) }",
+  "replace": "{ date: rp.date, rm: rp.rm }"
+ },
+ {
+  "name": "F1 the planned repayment is unmarked",
+  "file": "engine/apply.mjs",
+  "find": "rm: cashL ? amt : null, settles, ...(bySales ? { by: \"sales\" } : {}) };",
+  "replace": "rm: cashL ? amt : null, settles };"
+ },
+ {
+  "name": "K1 the cash flow sends a settled loan's clearing back to the till",
+  "find": "const loanOut=+cashLoans.filter(l=>l.direction!=='in').reduce((a,l)=>a+POSITION_ENGINE.loanCashOut(l),0).toFixed(2);",
+  "replace": "const loanOut=+cashLoans.filter(l=>l.direction!=='in').reduce((a,l)=>a+(l.status==='settled'?0:Math.max(0,+l.valueRM-POSITION_ENGINE.loanRepaid(l).cash-POSITION_ENGINE.loanRepaid(l).sales)),0).toFixed(2);"
+ },
+ {
+  "name": "K1 the clearing is no operating cost",
+  "find": "const opex=+(selling+nonRev+ecl+wOff+supImp+loanClr).toFixed(2);",
+  "replace": "const opex=+(selling+nonRev+ecl+wOff+supImp).toFixed(2);"
+ },
+ {
+  "name": "K1 the month carries no clearing",
+  "find": "bump(mo,'loanClr',+x.rm)",
+  "replace": "bump(mo,'loanClr',0)"
+ },
+ {
+  "name": "K1 the statement draws no clearing line",
+  "find": "${bookAll.loanClr>0.009?",
+  "replace": "${false?"
+ },
+ {
+  "name": "K1 the card carries the margin",
+  "file": "tools/book.mjs",
+  "find": "bySales:x.taken,owed:x.owed,",
+  "replace": "bySales:x.taken,owed:x.owed,margin:x.margin,"
+ },
+ {
+  "name": "K1 the card drops what their sales cleared",
+  "file": "tools/book.mjs",
+  "find": "back:x.cash,bySales:x.taken,owed:x.owed,",
+  "replace": "back:x.cash,owed:x.owed,"
+ },
+ {
+  "name": "K2 the share crosses whole",
+  "file": "tools/book.mjs",
+  "find": "cleared:Math.floor(x.cleared/\" + CARD_LOAN_STEP + \"+1e-6)*\" + CARD_LOAN_STEP + \"}",
+  "replace": "cleared:x.cleared}"
+ },
+ {
+  "name": "K2 the share goes to the nearest step",
+  "file": "tools/book.mjs",
+  "find": "cleared:Math.floor(x.cleared/\" + CARD_LOAN_STEP + \"+1e-6)*\" + CARD_LOAN_STEP + \"}",
+  "replace": "cleared:Math.round(x.cleared/\" + CARD_LOAN_STEP + \")*\" + CARD_LOAN_STEP + \"}"
+ },
+ {
+  "name": "K2 no card of loans alone",
+  "file": "tools/book.mjs",
+  "find": "return out.length || loans.length ? {",
+  "replace": "return out.length ? {"
+ },
+ {
+  "name": "K2 a settled loan is named for a card",
+  "file": "tools/book.mjs",
+  "find": "loanSalesAll().filter(function(x){ return !x.settled&&x.owed>0.004; }).map(function(x){ return x.party; })",
+  "replace": "loanSalesAll().map(function(x){ return x.party; })"
+ },
+ {
+  "name": "K2 a party is named twice",
+  "file": "tools/book.mjs",
+  "find": "? [...new Set(JSON.parse(r.value))] : [];",
+  "replace": "? JSON.parse(r.value) : [];"
+ },
+ {
+  "name": "A1 Clear offers the whole credit",
+  "file": "stmt/owner.js",
+  "find": "var clr=aBtn('Clear '+rm(ls.free)+' by their sales'",
+  "replace": "var clr=aBtn('Clear '+rm(ls.credit)+' by their sales'"
+ },
+ {
+  "name": "A1 no Clear is offered",
+  "file": "stmt/owner.js",
+  "find": "if(ls.free>0.004){ var clr=",
+  "replace": "if(ls.free>100){ var clr="
+ },
+ {
+  "name": "A1 the line says what is free, not what is earned",
+  "file": "stmt/owner.js",
+  "find": "aLine('Their sales', rm(ls.credit)+' of '+rm(item.remaining)+' earned')",
+  "replace": "aLine('Their sales', rm(ls.free)+' of '+rm(item.remaining)+' earned')"
+ },
+ {
+  "name": "A1 the Send carries no by",
+  "file": "stmt/owner.js",
+  "find": "      if(bySales) body.by='sales';",
+  "replace": "      if(false) body.by='sales';"
+ },
+ {
+  "name": "A1 Their sales fills the credit whole",
+  "file": "stmt/owner.js",
+  "find": "repayAmount.value=String(ls.free);",
+  "replace": "repayAmount.value=String(ls.credit);"
+ },
+ {
+  "name": "A1 Paid with stands on a loan with no sales",
+  "file": "stmt/owner.js",
+  "find": "repayBy.hidden=!ls;",
+  "replace": "repayBy.hidden=false;"
+ },
+ {
+  "name": "A1 Clear opens the form on cash",
+  "file": "stmt/owner.js",
+  "find": "if(by&&!by.closest('[hidden]')&&(repayBySales||by.getAttribute('aria-pressed')!=='true')) by.click();",
+  "replace": "if(by&&!by.closest('[hidden]')&&!repayBySales&&by.getAttribute('aria-pressed')!=='true') by.click();"
+ },
+ {
+  "name": "A1 a loan's row keeps Their sales",
+  "file": "stmt/owner.js",
+  "find": "var by=form.querySelector('[data-act=\"record.repay.by\"][data-value=\"'+(repayBySales?'sales':'cash')+'\"]');",
+  "replace": "var by=repayBySales&&form.querySelector('[data-act=\"record.repay.by\"][data-value=\"sales\"]');"
+ },
+ {
+  "name": "A1 Cash keeps Their sales' figure",
+  "file": "stmt/owner.js",
+  "find": "else if(salesFill!=null){ if(repayAmount.value===salesFill) repayAmount.value=''; salesFill=null; } };",
+  "replace": "};"
+ },
+ {
+  "name": "A1 Paid with stays on Their sales after a send",
+  "file": "stmt/owner.js",
+  "find": "if(bySales){ repayBy.value='cash'; salesFill=null; }",
+  "replace": ""
+ },
+ {
+  "name": "A1 Lend or borrow stands for anyone",
+  "file": "stmt/owner.js",
+  "find": "if((cat.loanParties||[]).indexOf(a.code)>=0){ var lend=",
+  "replace": "if(true){ var lend="
+ },
+ {
+  "name": "A1 the Loan form lists every party",
+  "file": "stmt/owner.js",
+  "find": "(catalog.loanParties||[]).map(function(code){return {value:code,label:code};})",
+  "replace": "(catalog.parties||[]).map(function(code){return {value:code,label:code};})"
+ },
+ {
+  "name": "A1 the hint says what is left, not what is to sell",
+  "file": "stmt/owner.js",
+  "find": "+(ls.left>0.004?' '+rm(ls.need)+' more margin clears the rest.'",
+  "replace": "+(ls.left>0.004?' '+rm(ls.left)+' more margin clears the rest.'"
+ },
+ {
+  "name": "A1 the status says it waits as cash",
+  "file": "stmt/owner.js",
+  "find": "repayStatus.textContent=bySales?'Sent. Their sales clear it once it is approved.':'Sent. It waits under Approve.';",
+  "replace": "repayStatus.textContent='Sent. It waits under Approve.';"
+ },
+ {
+  "name": "C1 the title says what was lent",
+  "file": "stmt/page.js",
+  "find": "title:tw('loan.h',{owed:rm(l.owed)})",
+  "replace": "title:tw('loan.h',{owed:rm(l.lent)})"
+ },
+ {
+  "name": "C1 the bar is a tenth",
+  "file": "stmt/page.js",
+  "find": "var pc=Math.max(0,Math.min(100,Math.floor((+l.cleared||0)*100+1e-6)));",
+  "replace": "var pc=Math.max(0,Math.min(100,Math.floor((+l.cleared||0)*10+1e-6)));"
+ },
+ {
+  "name": "C1 the bar rounds up",
+  "file": "stmt/page.js",
+  "find": "var pc=Math.max(0,Math.min(100,Math.floor((+l.cleared||0)*100+1e-6)));",
+  "replace": "var pc=Math.max(0,Math.min(100,Math.round((+l.cleared||0)*100)));"
+ },
+ {
+  "name": "C1 what their sales cleared goes unsaid",
+  "file": "stmt/page.js",
+  "find": "var back=(+l.bySales||0)>0.004?",
+  "replace": "var back=false?"
+ },
+ {
+  "name": "C1 what their sales cleared is said as paid back",
+  "file": "stmt/page.js",
+  "find": "tw('loan.backSales',{back:rm(l.back||0), sales:rm(l.bySales)})",
+  "replace": "tw('loan.back',{back:rm((+l.back||0)+(+l.bySales||0))})"
+ },
+ {
+  "name": "C1 a settled loan is shown",
+  "file": "stmt/page.js",
+  "find": "return l&&typeof l.owed==='number'&&l.owed>0.004; });",
+  "replace": "return l&&typeof l.owed==='number'; });"
+ },
+ {
+  "name": "C1 no loan on Home without a reward",
+  "file": "stmt/page.js",
+  "find": "if(!p){ if(lh){ box.appendChild(hHead(tw('hr.hLoan'))); box.appendChild(lh); } return box; }",
+  "replace": "if(!p){ return box; }"
+ },
+ {
+  "name": "C1 a partner's loans are not shown",
+  "file": "stmt/page.js",
+  "find": "if(!lp){ if(plh){ box.appendChild(hHead(tw('hr.hLoan'))); box.appendChild(plh); } return box; }",
+  "replace": "if(!lp){ return box; }"
+ },
+ {
+  "name": "C1 a partner's loans head as a reward",
+  "file": "stmt/page.js",
+  "find": "if(!lp){ if(plh){ box.appendChild(hHead(tw('hr.hLoan')));",
+  "replace": "if(!lp){ if(plh){ box.appendChild(hHead(tw('hr.h')));"
+ },
+ {
+  "name": "M1 a clearing dated before their sales count queues",
+  "file": "src/maker-inputs.js",
+  "find": "if (body.date < ls.from) return { error: \"A clearing by sales is dated on or after \"",
+  "replace": "if (false) return { error: \"A clearing by sales is dated on or after \""
+ },
+ {
+  "name": "G1 a clearing dated before their sales count is admitted",
+  "file": "engine/position.mjs",
+  "find": "if(typeof p.date==='string'&&p.date<ls.from)return",
+  "replace": "if(false)return"
+ },
+ {
+  "name": "D1 a clearing dated before their sales count drafts",
+  "file": "src/drafter.js",
+  "find": "if (bySales && when < ls.from) return",
+  "replace": "if (false) return"
+ }
+]

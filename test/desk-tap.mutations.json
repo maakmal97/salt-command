@@ -1,0 +1,227 @@
+[
+  {
+    "name": "a tap always draws again",
+    "find": "const stands=placeStands(view);",
+    "replace": "const stands=false;"
+  },
+  {
+    "name": "a tap's own render raises the counter",
+    "find": "function render(late){if(late!==true)RENDER_SEQ++;",
+    "replace": "function render(late){RENDER_SEQ++;"
+  },
+  {
+    "name": "no render raises the counter",
+    "find": "function render(late){if(late!==true)RENDER_SEQ++;",
+    "replace": "function render(late){"
+  },
+  {
+    "name": "a filter asks for a tap's render",
+    "find": "if(k==='buy')fwdBuy=!fwdBuy;render();}",
+    "replace": "if(k==='buy')fwdBuy=!fwdBuy;render(true);}"
+  },
+  {
+    "name": "the key drops the book's own inputs",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the state of the book",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the book in view",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,part,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the light or dark",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the phone's width",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the window's width",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the Ledger's order",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the Ledger's fold",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the Ledger's filter",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the map's player",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the quotes",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,CK_CAL,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the calendar",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,builders[part],phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the laptop's builder",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,phoneBuilders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops the phone's builder",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part]].concat(held);"
+  },
+  {
+    "name": "the key drops this device's storage",
+    "find": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]].concat(held);",
+    "replace": "return [k,RENDER_SEQ,BOOK_STATE,PROD,deskScheme(),deskPhone(),WIDTH_AT,JSON.stringify([ledSort,ledOlder,ledF]),!!MAP_PLAY,MK_QUOTES,CK_CAL,builders[part],phoneBuilders[part]];"
+  },
+  {
+    "name": "a correction put away is not in the key",
+    "find": "PLACE_STORES=['salt-analysis-correction-dismissed-v1','saltVaultPending','salt-plan-v1']",
+    "replace": "PLACE_STORES=['saltVaultPending','salt-plan-v1']"
+  },
+  {
+    "name": "a held name change is not in the key",
+    "find": "PLACE_STORES=['salt-analysis-correction-dismissed-v1','saltVaultPending','salt-plan-v1']",
+    "replace": "PLACE_STORES=['salt-analysis-correction-dismissed-v1','salt-plan-v1']"
+  },
+  {
+    "name": "a plan is not in the key",
+    "find": "PLACE_STORES=['salt-analysis-correction-dismissed-v1','saltVaultPending','salt-plan-v1']",
+    "replace": "PLACE_STORES=['salt-analysis-correction-dismissed-v1','saltVaultPending']"
+  },
+  {
+    "name": "any resize makes a place old",
+    "find": "if(window.innerWidth!==w){w=window.innerWidth;WIDTH_AT++;}",
+    "replace": "WIDTH_AT++;"
+  },
+  {
+    "name": "a box written over still stands",
+    "find": "||was.vp.parentNode!==el)return false;",
+    "replace": ")return false;"
+  },
+  {
+    "name": "a place whose builder threw stands",
+    "find": "if(!was||!was.at||!el||",
+    "replace": "if(!was||!el||"
+  },
+  {
+    "name": "a place that stands loads nothing",
+    "find": "()=>{if(PART_LOAD[part])PART_LOAD[part]();}",
+    "replace": "()=>{}"
+  },
+  {
+    "name": "a place that stands counts nothing",
+    "find": ",()=>stackTables(),()=>navCounts()];",
+    "replace": ",()=>stackTables()];"
+  },
+  {
+    "name": "a place that owes its charts is not drawn",
+    "find": "rec.at<2?()=>placeDraw(view,part,rec):()=>",
+    "replace": "false?0:()=>"
+  },
+  {
+    "name": "a place never says its draw pass is done",
+    "find": "if(rec){rec.at=1;if(!late)placeDrawn(V.id,rec);}",
+    "replace": "if(rec)rec.at=1;"
+  },
+  {
+    "name": "a tap's draw pass never says it is done",
+    "find": "finally{RENDER_MEMO=null;}placeDrawn(V.id,rec);}}",
+    "replace": "finally{RENDER_MEMO=null;}}}"
+  },
+  {
+    "name": "a place is done while the library is on its way",
+    "find": "if(chartWait)ensureChart(()=>{if(curTab===view)rec.at=2;});else rec.at=2;",
+    "replace": "rec.at=2;"
+  },
+  {
+    "name": "a library landing elsewhere says the place is drawn",
+    "find": "ensureChart(()=>{if(curTab===view)rec.at=2;})",
+    "replace": "ensureChart(()=>{rec.at=2;})"
+  },
+  {
+    "name": "a place that stands lets the last tap's work run on",
+    "find": "part=partOf(view),gen=++LATE_GEN;",
+    "replace": "part=partOf(view),gen=LATE_GEN;"
+  },
+  {
+    "name": "a filter moves with no render",
+    "find": "function concMore(){concTail=!concTail;render();}",
+    "replace": "function concMore(){concTail=!concTail;}"
+  },
+  {
+    "name": "a kept tap is not counted",
+    "find": "P.n.kept++;put({k:'kept'",
+    "replace": "put({k:'kept'"
+  },
+  {
+    "name": "a kept tap is not in the ring",
+    "find": "put({k:'kept',t:Math.round(t),ms:+(now()-t).toFixed(1),why:view+' stood as it was'});",
+    "replace": ""
+  },
+  {
+    "name": "the timer's line leaves the kept taps out",
+    "find": "+' long tasks, '+P.n.kept+' taps on a place that stood',",
+    "replace": "+' long tasks',"
+  },
+  {
+    "name": "the cap takes a chart and says nothing",
+    "find": "placeOld(CHART_KEEP.get(old).canvas);chartLetGo(old);",
+    "replace": "chartLetGo(old);"
+  },
+  {
+    "name": "a place one of whose drawings threw whole stands",
+    "find": "  placeOld(b);   /* S1: tried again on the next tap, and its note with it */\n",
+    "replace": ""
+  },
+  {
+    "name": "a place whose draw pass threw stands",
+    "find": "threw',e);}catch(_){}\n    placeOld(el);\n",
+    "replace": "threw',e);}catch(_){}\n"
+  },
+  {
+    "name": "a place a late chart's fault is written on stands",
+    "find": "if(s){placeOld(s);const n=",
+    "replace": "if(s){const n="
+  },
+  {
+    "name": "a good read leaves the last one's fault standing",
+    "find": "  {const m=document.getElementById('expMsg');if(m)m.textContent='';}",
+    "replace": "  "
+  },
+  {
+    "name": "a new load draws only where it shows, and nothing says so",
+    "find": "const mkPts=v=>{const n=",
+    "replace": "let ZT_NEW=0;function ztNew(){ZT_NEW=1;if(curAddr==='today')render();}\nconst mkPts=v=>{if(ZT_NEW)return '';const n="
+  },
+  {
+    "name": "a place whose chart threw stands",
+    "find": "  if(/could not be drawn/.test(msg))placeOld(el);",
+    "replace": "  "
+  },
+  {
+    "name": "the Ledger's own filters leave the place as kept",
+    "find": "    placeOld(host);   /* S1: drawn in place",
+    "replace": "    /* S1: drawn in place"
+  }
+]

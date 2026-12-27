@@ -1,0 +1,4 @@
+[
+  { "name": "the old #enter address lands on Today", "file": "public/desk.html",
+    "find": "enter:'receivables'", "replace": "enter:'today'" }
+]

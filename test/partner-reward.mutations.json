@@ -1,0 +1,198 @@
+[
+ {
+  "name": "the gate is out of the walk",
+  "file": "engine/position.mjs",
+  "find": "      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);if(medStamped(s)&&friendRow(gate,s))gatedFriend.push(s.rid);return;}\n",
+  "replace": ""
+ },
+ {
+  "name": "a row at the Median exactly counts",
+  "file": "engine/position.mjs",
+  "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
+  "replace": "  return medStamped(row)&&+row.total>=+row.medRM-0.005;"
+ },
+ {
+  "name": "an unstamped row counts",
+  "file": "engine/position.mjs",
+  "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
+  "replace": "  return !medStamped(row)||+row.total>+row.medRM+0.005;"
+ },
+ {
+  "name": "a stamp at another size counts",
+  "file": "engine/position.mjs",
+  "find": "function medStamped(row){return !!row&&+row.medRM>0&&Math.abs(+row.medQty-+row.qty)<=0.0004;}",
+  "replace": "function medStamped(row){return !!row&&+row.medRM>0;}"
+ },
+ {
+  "name": "the day is ignored",
+  "file": "engine/position.mjs",
+  "find": "  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;",
+  "replace": "  if(!row)return true;"
+ },
+ {
+  "name": "an undated row is judged",
+  "file": "engine/position.mjs",
+  "find": "  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;",
+  "replace": "  if(!row||(typeof row.date==='string'&&row.date<gate.since))return true;"
+ },
+ {
+  "name": "the gate falls on non-partners",
+  "file": "engine/position.mjs",
+  "find": "  return (state.partners||[]).includes(id)?{since:P.since,friend:friendDay(state),id}:null;",
+  "replace": "  return {since:P.since,friend:friendDay(state),id};"
+ },
+ {
+  "name": "a referee's first-week row is not gated",
+  "file": "engine/position.mjs",
+  "find": "      if(!overMedian(gate,s)){",
+  "replace": "      if(!r3&&!overMedian(gate,s)){"
+ },
+ {
+  "name": "his reading ignores the gate",
+  "file": "engine/stages.mjs",
+  "find": "  const under = !!gate && !E.overMedian(gate, probe), friend",
+  "replace": "  const under = false && !E.overMedian(gate, probe), friend"
+ },
+ {
+  "name": "an order under the Median still adds its margin",
+  "file": "engine/stages.mjs",
+  "find": "  const margin = under ? 0 : two(goods - qty * unitCost),",
+  "replace": "  const margin = two(goods - qty * unitCost),"
+ },
+ {
+  "name": "the verdict hands his reading no Median",
+  "file": "engine/stages.mjs",
+  "find": "  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day, party: opts.party });",
+  "replace": "  const r = rewardReading(book, code, { qty, goods, unitCost, party: opts.party });"
+ },
+ {
+  "name": "Accept passes no Median",
+  "file": "src/orders.js",
+  "find": "{ card: card0, today: today0, med: med0, day: rowDay, party: partyOnBook(agreed, code) }",
+  "replace": "{ card: card0, today: today0, day: rowDay, party: partyOnBook(agreed, code) }"
+ },
+ {
+  "name": "the Desk's walk reads no partners",
+  "find": "partners:typeof partners!=='undefined'?partners:[],INTRODUCTIONS",
+  "replace": "INTRODUCTIONS"
+ },
+ {
+  "name": "the master names no partner day",
+  "find": "    partner:{since:",
+  "replace": "    partnerOff:{since:"
+ },
+ {
+  "name": "the fold says nothing of an unstamped row",
+  "file": "engine/apply.mjs",
+  "find": "    c.moves.push(`partner: ${touched.rid} of",
+  "replace": "    void (`partner: ${touched.rid} of"
+ },
+ {
+  "name": "the reading promises a cross at the Median",
+  "file": "engine/stages.mjs",
+  "find": "reaches: reaches && !under,",
+  "replace": "reaches: reaches,"
+ },
+ {
+  "name": "a referee's first week counts at the Median on his card",
+  "file": "engine/stages.mjs",
+  "find": "=== link.by && E.overMedian(E.partnerGate(book, link.by), probe)",
+  "replace": "=== link.by"
+ },
+ {
+  "name": "an order at Accept hands r3For no figures",
+  "file": "engine/stages.mjs",
+  "find": "+opts.qty > 0 && Number.isFinite(+opts.goods) ? { qty: +opts.qty, total: +opts.goods, medRM: opts.med, medQty: +opts.qty } : null) };",
+  "replace": "null) };"
+ },
+ {
+  "name": "the fold says a referee's row at the Median counts",
+  "file": "engine/apply.mjs",
+  "find": "    const nil = !E.overMedian(E.partnerGate(eb, link.by), touched);",
+  "replace": "    const nil = false;"
+ },
+ {
+  "name": "the fold says the unstamped line only once paid",
+  "file": "engine/apply.mjs",
+  "find": "unstampedFor(eb, gate, code, touched)",
+  "replace": "(walk.unstamped || []).includes(touched.rid)"
+ },
+ {
+  "name": "the mint's line skips a referee's row",
+  "file": "engine/apply.mjs",
+  "find": "  return E.ownerCode(s.customer) === code || E.r3Of(eb, s) === code;",
+  "replace": "  return E.ownerCode(s.customer) === code;"
+ },
+ {
+  "name": "a unit the gate leaves out is said to have lost its payment",
+  "file": "engine/apply.mjs",
+  "find": ": (walk.gated || []).includes(rid)\n    ? \"its order sits at or under the day's Median",
+  "replace": ": false && (walk.gated || []).includes(rid)\n    ? \"its order sits at or under the day's Median"
+ },
+ {
+  "name": "the preview's reading takes no Median",
+  "file": "src/orders.js",
+  "find": "day: d.row && d.row.date, med: med0, party: partyOnBook(agreed, code) })",
+  "replace": "day: d.row && d.row.date, party: partyOnBook(agreed, code) })"
+ },
+ {
+  "name": "a reading with no day stands as before the day",
+  "file": "engine/stages.mjs",
+  "find": "opts.day : (gate ? gate.since : null),",
+  "replace": "opts.day : \"1970-01-01\","
+ },
+ {
+  "name": "the derived REWARD document drops the partner day",
+  "file": "tools/book.mjs",
+  "find": "  const r = reader(w)(\"JSON.stringify({stated:REWARD.stated})\");",
+  "replace": "  const r = reader(w)(\"JSON.stringify({stated:Object.assign({},REWARD.stated,{salt:Object.assign({},REWARD.stated.salt,{partner:undefined})})})\");"
+ },
+ {
+  "name": "a unit after an earlier order fell to the gate is said to have lost its payment",
+  "file": "engine/apply.mjs",
+  "find": "    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord\n    ? \"an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step\"\n",
+  "replace": ""
+ },
+ {
+  "name": "a unit beside a routine gated order says an earlier order counts nothing",
+  "file": "engine/apply.mjs",
+  "find": "((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord",
+  "replace": "((walk.gated || []).length || (walk.unstamped || []).length)"
+ },
+ {
+  "name": "the gate is blamed wherever the walk with the gate off crosses at all (the count compare put back to a boolean)",
+  "file": "engine/apply.mjs",
+  "find": "crossesUngated(eb, code, rid) >= ord",
+  "replace": "crossesUngated(eb, code, rid) > 0"
+ },
+ {
+  "name": "the reason is never told the unit's place",
+  "file": "engine/apply.mjs",
+  "find": "because ${whyOf(s.rewardOf, held[s.rewardOf])}",
+  "replace": "because ${whyOf(s.rewardOf)}"
+ },
+ {
+  "name": "the fallback names only a payment undone",
+  "file": "engine/apply.mjs",
+  "find": "    : \"its payment was undone, or its order was changed or cancelled\");",
+  "replace": "    : \"its payment was undone\");"
+ },
+ {
+  "name": "stand counts the flagged unit's place, not every live unit on the order",
+  "file": "engine/apply.mjs",
+  "find": "${stands(stand[s.rewardOf])}",
+  "replace": "${stands(held[s.rewardOf])}"
+ },
+ {
+  "name": "crossesUngated answers whether, not how often (its count put back to the old boolean)",
+  "file": "engine/apply.mjs",
+  "find": "  return !w || w.error ? 0 : (w.crossings || []).filter((x) => x.rid === rid).length;",
+  "replace": "  return !!w && !w.error && (w.crossings || []).some((x) => x.rid === rid);"
+ },
+ {
+  "name": "stand counts a cancelled unit too",
+  "file": "engine/apply.mjs",
+  "find": "  for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;",
+  "replace": "  for (const s of book.sales.filter(mine)) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;"
+ }
+]

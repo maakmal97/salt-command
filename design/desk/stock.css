@@ -1,0 +1,13 @@
+/* design/desk/stock.css: THE DESK'S LAYER OVER AMBIENT, STOCK.
+   On hand, Next 30 days and Sourcing are Ambient's panes, tables, chips and folds; the restock date is Ambient's fold, each book's light
+   the Counter's own word in a chip. Tokens only, no colour named. */
+
+/* the restock date (expDraw): a row a book, its light, figures and what customers read. The card is read only; the day
+   is set in Salt Admin */
+.desk .expgrid { display: flex; flex-direction: column; margin-top: var(--amb-space-2); border-top: 1px solid var(--amb-line); }
+.desk .exprow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-2) var(--amb-space-5); align-items: center; padding: var(--amb-space-3) 0; border-bottom: 1px solid var(--amb-line); }
+.desk .expwho { display: flex; flex-direction: column; gap: var(--amb-space-1); min-width: 0; }
+.desk .expbook { display: flex; align-items: center; gap: var(--amb-space-2); flex-wrap: wrap; }
+.desk .expbook b { font-weight: 600; }
+.desk .expfig { display: flex; gap: var(--amb-space-1) var(--amb-space-4); flex-wrap: wrap; font-size: var(--amb-text-footnote); font-variant-numeric: tabular-nums; }
+.desk .expnote { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }

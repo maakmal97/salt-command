@@ -1,0 +1,4 @@
+[
+ {"name":"a lapsed session spends the banner's order on the list drawn last","file":"stmt/page.js","find":"if(!wantOrder||view||!session||!lapse.hidden) return;","replace":"if(!wantOrder||view||!session) return;"},
+ {"name":"the banner's order is not kept for the sign-in","file":"stmt/page.js","find":"        wantOrder=orderIn('#o='+(d.order||''));","replace":"        wantOrder='';"}
+]

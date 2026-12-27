@@ -1,0 +1,164 @@
+[
+  {
+    "name": "O1.2 a card inside a card casts its shadow",
+    "file": "stmt/statement-css.js",
+    "find": ".salt-glass-card .salt-glass-card { box-shadow: inset 0 1px 0 var(--salt-highlight); }",
+    "replace": ""
+  },
+  {
+    "name": "O2.1 the side frame's bar stands over its column again",
+    "file": "stmt/statement-css.js",
+    "find": ".salt-frame__col > .salt-frame__bar { grid-area: 1 / 1; align-self: start; z-index: 3; }",
+    "replace": ".salt-frame__col > .salt-frame__bar { flex: none; }"
+  },
+  {
+    "name": "O2.3 what slides under the bar shows at its corners",
+    "file": "stmt/statement-css.js",
+    "find": "clip-path: inset(calc(var(--salt-frame-bar-h, 64px) / 2) 0 0 0);",
+    "replace": ""
+  },
+  {
+    "name": "O2.2 the column is cut at its sides",
+    "file": "stmt/statement-css.js",
+    "find": "margin: 0 calc(-1 * var(--salt-frame-room, 20px));",
+    "replace": ""
+  },
+  {
+    "name": "O2.4 the rail runs to the screen's foot",
+    "file": "stmt/statement-css.js",
+    "find": ".salt-frame--side > .salt-rail { grid-row: 1; margin-bottom: var(--salt-frame-foot, 24px); }",
+    "replace": ".salt-frame--side > .salt-rail { grid-row: 1; }"
+  },
+  {
+    "name": "O3.1 the Desk's panes touch again",
+    "file": "master/salt_command.html",
+    "find": ":is(.card,.chartbox,.pend,.ledsum)+:is(.card,.chartbox,.pend,.ledsum){margin-top:14px;}",
+    "replace": ""
+  },
+  {
+    "name": "O3.1 a grid's panes are pushed down",
+    "file": "master/salt_command.html",
+    "find": ":is(.two,.kpis)>:is(.card,.chartbox,.pend){margin-top:0;}",
+    "replace": ""
+  },
+  {
+    "name": "O3.3 the Desk's card keeps a padding of its own",
+    "file": "master/salt_command.html",
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".card{padding:16px 18px;}\n.chartbox{height:300px;position:relative;}"
+  },
+  {
+    "name": "O3.3 the Desk's layer draws its own phone gutter again",
+    "file": "master/salt_command.html",
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".chartbox{height:300px;position:relative;}\n@media(max-width:560px){.wrap{padding-left:11px;}}"
+  },
+  {
+    "name": "O6.1 Salt Admin is no rail shell",
+    "file": "stmt/page.js",
+    "find": "'<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\">'",
+    "replace": "'<div id=\"roster\" class=\"amb-shell amb-shell--page adm\" data-mood=\"lagoon\">'"
+  },
+  {
+    "name": "O6.1 the site lays the bar across the rail",
+    "file": "stmt/statement-css.js",
+    "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
+    "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } #roster > .amb-appbar { left: 0; }"
+  },
+  {
+    "name": "O6.2 the site sets the rail's foot",
+    "file": "stmt/statement-css.js",
+    "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
+    "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } .amb-shell { --amb-rail-foot: 12px; }"
+  },
+  {
+    "name": "O7 the page runs no Ambient script",
+    "file": "stmt/page.js",
+    "find": "export const ambScript = (nonce) => '<script nonce=\"' + nonce + '\">' + AMB_JS + \"</script>\";",
+    "replace": "export const ambScript = (nonce) => \"\";"
+  },
+  {
+    "name": "O7 the site draws a cap of its own",
+    "file": "stmt/statement-css.js",
+    "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
+    "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } .amb-shell[data-amb-moved] > .amb-appbar { box-shadow: none; }"
+  },
+  {
+    "name": "O8 the Counter is no rail shell",
+    "file": "stmt/page.js",
+    "find": "'<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden>'",
+    "replace": "'<div id=\"tabs\" class=\"amb-shell amb-shell--page\" data-mood=\"lagoon\" hidden>'"
+  },
+  {
+    "name": "O8 the site sets its own rail gap",
+    "file": "stmt/statement-css.js",
+    "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
+    "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } #tabs { --amb-rail-gap: 28px; }"
+  },
+  {
+    "name": "O1.1 a glass card casts the desk shadow again",
+    "file": "stmt/statement-css.js",
+    "find": "\\n  box-shadow: inset 0 1px 0 var(--salt-highlight);\\n}\\n\\n.salt-glass-card .salt-glass-card",
+    "replace": "\\n  box-shadow: var(--salt-shadow-desk), inset 0 1px 0 var(--salt-highlight);\\n}\\n\\n.salt-glass-card .salt-glass-card"
+  },
+  {
+    "name": "O3.2 a card casts a drop shadow of the Desk's own again",
+    "file": "master/salt_command.html",
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".card{box-shadow:0 8px 24px var(--amb-scrim);}\n.chartbox{height:300px;position:relative;}"
+  },
+  {
+    "name": "O3.2 The Desk's layer flattens Ambient's pane",
+    "file": "master/salt_command.html",
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".chartbox{height:300px;position:relative;}\n.desk .amb-pane{box-shadow:none;}"
+  },
+  {
+    "name": "O3.2: a pane inside a pane casts one",
+    "file": "master/salt_command.html",
+    "find": ":is(.card,.pend,details.rcard) :is(.card,.chartbox,.apcal,.apside){background:none;border:0;border-radius:0;box-shadow:none;padding:0;}",
+    "replace": ":is(.card,.pend,details.rcard) :is(.card,.chartbox,.apcal,.apside){background:none;border:0;border-radius:0;padding:0;}"
+  },
+  {
+    "name": "O3.3 The Desk's phone padding of its own is back",
+    "file": "master/salt_command.html",
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".chartbox{height:300px;position:relative;}\n@media(max-width:860px){.card,.pend{padding:12px;}}"
+  },
+  {
+    "name": "O6.1 the Counter keeps an app bar over its title",
+    "file": "stmt/page.js",
+    "find": "data-mood=\"lagoon\" hidden>'\n    + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'",
+    "replace": "data-mood=\"lagoon\" hidden>'\n    + '<div class=\"amb-appbar\"><span></span></div><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'"
+  },
+  {
+    "name": "O4.1 the Desk is not Ambient's working shell",
+    "find": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work desk\"",
+    "replace": "<div id=\"deskShell\" class=\"amb-shell amb-shell--page desk\""
+  },
+  {
+    "name": "O4.1 the Desk keeps the orb",
+    "find": "    <div id=\"provBar\"></div>\n",
+    "replace": "    <div id=\"provBar\"></div><button id=\"navbtn\"></button>\n"
+  },
+  {
+    "name": "O5.1 a place has no word",
+    "find": "<use href=\"#amb-doc\"/></svg><span>Record</span>",
+    "replace": "<use href=\"#amb-doc\"/></svg><span></span>"
+  },
+  {
+    "name": "O5.2 the dock's tap goes nowhere",
+    "find": "document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.closest('[data-s]'),s=b&&b.dataset.s;if(s)switchTab(s);};",
+    "replace": ""
+  },
+  {
+    "name": "O5.3 the dock carries no counts",
+    "find": "  put('today',rc.today);",
+    "replace": ""
+  },
+  {
+    "name": "O5.3 a nought is shown",
+    "find": "if(c.hidden!==!n)c.hidden=!n;",
+    "replace": ""
+  }
+]

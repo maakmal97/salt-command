@@ -1,0 +1,7 @@
+[
+ {"name":"unsent entries feed the figures again","find":"let OVERLAY_UNSENT=false;","replace":"let OVERLAY_UNSENT=true;"},
+ {"name":"Item 4 step E1: a Discard posts the queue","find":"  queue.splice(i,1);\n  applyOverlay();saveQueue();render();","replace":"  queue.splice(i,1);\n  applyOverlay();saveQueue();fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});render();"},
+ {"name":"Item 4 step E1: a Discard asks for the write key","find":"  if(unsent)qRecMsg='Discarded: '+what+'.';else qHeldMsg='Taken off this device: '+what+'.';\n  undoEntry(at);return true;}","replace":"  if(unsent)qRecMsg='Discarded: '+what+'.';else qHeldMsg='Taken off this device: '+what+'.';\n  await saltAskWriteKey();undoEntry(at);return true;}"},
+ {"name":"Item 4 step E1: a Discard drops every unsent entry","find":"  if(unsent)qRecMsg='Discarded: '+what+'.';else qHeldMsg='Taken off this device: '+what+'.';\n  undoEntry(at);return true;}","replace":"  if(unsent)qRecMsg='Discarded: '+what+'.';else qHeldMsg='Taken off this device: '+what+'.';\n  queue.filter(qIsUnsent).map(x=>x.at).forEach(undoEntry);return true;}"},
+ {"name":"Item 4 step E1: a Discard leaves this device's copy as it was","find":"  queue.splice(i,1);\n  applyOverlay();saveQueue();render();","replace":"  queue.splice(i,1);\n  applyOverlay();render();"}
+]

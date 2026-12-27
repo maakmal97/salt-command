@@ -1,0 +1,14 @@
+[
+ {"name":"put drops a map","file":"tools/book-open.mjs","find":"  for (const k of OPEN_MAPS) if (Object.hasOwn(reg.maps, k)) out[k] =","replace":"  for (const k of OPEN_MAPS.slice(1)) if (Object.hasOwn(reg.maps, k)) out[k] ="},
+ {"name":"put appends the book at the end","file":"tools/book-open.mjs","find":"  order.splice(Math.min(reg.at, order.length), 0, reg.id);","replace":"  order.push(reg.id);"},
+ {"name":"put writes over a book the export already opens","file":"tools/book-open.mjs","find":"  if (book.PRODUCTS && book.PRODUCTS[reg.id]) return { book, held: true };","replace":"  if (false) return { book, held: true };"},
+ {"name":"a name git changed is left as the Book has it","file":"tools/book-open.mjs","find":"const SAY_KEYS = [\"name\", \"note\"];","replace":"const SAY_KEYS = [\"note\"];"},
+ {"name":"a rename writes the whole registry over the Book's","file":"tools/book-open.mjs","find":"[reg.id]: { ...has, ...Object.fromEntries(said.map((k) => [k, reg.maps.PRODUCTS[k]])) }","replace":"[reg.id]: reg.maps.PRODUCTS"},
+ {"name":"take opens salt","file":"tools/book-open.mjs","find":"  if (id === \"salt\") throw","replace":"  if (id === \"never\") throw"},
+ {"name":"take takes any id","file":"tools/book-open.mjs","find":"  if (!ID.test(String(id || \"\"))) throw new Error(\"a book id is a plain lower-case word\");","replace":""},
+ {"name":"put replaces the book with the registry alone","file":"tools/book-open.mjs","find":"  const out = { ...book };","replace":"  const out = { PRODUCTS: {}, PROD_ORDER: [] };"},
+ {"name":"flour's 2.5 at 450","file":"engine/rules.mjs","find":"fixed:{\"1\":200,\"2.5\":400,\"5\":750}","replace":"fixed:{\"1\":200,\"2.5\":450,\"5\":750}"},
+ {"name":"oil's minimum back at 10","file":"engine/rules.mjs","find":"const COST_MIN={salt:12.5, oil:5,","replace":"const COST_MIN={salt:12.5, oil:10,"},
+ {"name":"the base check reads a list in order","file":"tools/book-open.mjs","find":"JSON.stringify(v.map(canon).sort())","replace":"JSON.stringify(v.map(canon))"},
+ {"name":"the base check passes everything","file":"tools/book-open.mjs","find":".filter((k) => canon((a || {})[k]) !== canon((b || {})[k])).sort();","replace":".filter((k) => false);"}
+]

@@ -1,0 +1,126 @@
+[
+ {
+  "name": "W0a the engine writes its input",
+  "file": "engine/measure.mjs",
+  "find": "const live=(lots||[]).filter(p=>p&&E.poLive(p)),",
+  "replace": "const live=(lots||[]).filter(p=>p&&E.poLive(p)&&((p.seen=1)||1)),"
+ },
+ {
+  "name": "W0b the engine names the pricing engine",
+  "file": "engine/measure.mjs",
+  "find": "const E=POSITION_ENGINE;",
+  "replace": "const E=POSITION_ENGINE;/* PRICING_ENGINE */"
+ },
+ {
+  "name": "W0b the engine is not inlined after the position engine",
+  "file": "tools/engine.mjs",
+  "find": "\"measure.mjs\"), after: \"position\" },",
+  "replace": "\"measure.mjs\") },"
+ },
+ {
+  "name": "L1 a same-day lot counts as ordered ahead",
+  "file": "engine/measure.mjs",
+  "find": "A=L.filter(n=>n>=1);",
+  "replace": "A=L.filter(n=>n>=0);"
+ },
+ {
+  "name": "L2 no fallback to the vendor's other books",
+  "file": "engine/measure.mjs",
+  "find": "[v&&v.all,'vendor'],",
+  "replace": ""
+ },
+ {
+  "name": "L2 no fallback to the book",
+  "file": "engine/measure.mjs",
+  "find": ",[(r.books||{})[book],'book']",
+  "replace": ""
+ },
+ {
+  "name": "L2 a lead under a day",
+  "file": "engine/measure.mjs",
+  "find": "days:Math.max(1,Math.round(ok.ahead))",
+  "replace": "days:Math.round(ok.ahead)"
+ },
+ {
+  "name": "L3 a resale lot on its own code",
+  "file": "src/maker-inputs.js",
+  "find": "M.vendorLead(book.purchases || [], { key: (p) => E.ownerCode(p.supplier) })",
+  "replace": "M.vendorLead(book.purchases || [], { key: (p) => p.supplier })"
+ },
+ {
+  "name": "L3 a book left out of leadBooks",
+  "file": "src/maker-inputs.js",
+  "find": "for (const b of books) { const d = M.leadDefault(reading, \"\", b); leadBooks[b] = { days: d.days, from: d.from }; }",
+  "replace": "for (const b of books.slice(1)) { const d = M.leadDefault(reading, \"\", b); leadBooks[b] = { days: d.days, from: d.from }; }"
+ },
+ {
+  "name": "L4 the mark wins over the dates",
+  "file": "engine/position.mjs",
+  "find": "  if(p&&poRecvUnits(p)>0.0001&&p.expectedOn&&p.receivedOn)return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);\n  const m=p?lotMark(marks,p.rid):null;\n  if(m&&typeof m.onTime==='boolean')return m.onTime;\n  return null;",
+  "replace": "  const m=p?lotMark(marks,p.rid):null;\n  if(m&&typeof m.onTime==='boolean')return m.onTime;\n  if(p&&poRecvUnits(p)>0.0001&&p.expectedOn&&p.receivedOn)return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);\n  return null;"
+ },
+ {
+  "name": "L6 the reorder point reads the plain median",
+  "find": "leadDays:aheadLead(p,lead), reviewDays:med(gaps),",
+  "replace": "leadDays:lead==null?1:Math.max(1,lead), reviewDays:med(gaps),"
+ },
+ {
+  "name": "L4b the deliveries tally times by the mark",
+  "file": "engine/position.mjs",
+  "find": "const timed=L.map(p=>lotOnTime(p,marks)).filter(x=>x!=null);",
+  "replace": "const timed=L.map(p=>{const k=lotMark(marks,p.rid);return k&&typeof k.onTime==='boolean'?k.onTime:lotOnTime(p,marks);}).filter(x=>x!=null);"
+ },
+ {
+  "name": "L5 a typed day is overwritten",
+  "file": "stmt/owner.js",
+  "find": "if(!dueTyped) tDue.value=leadDue(",
+  "replace": "tDue.value=leadDue("
+ },
+ {
+  "name": "L5 no prefill",
+  "file": "stmt/owner.js",
+  "find": "var d=dayPlus(ordered,L.days); return d&&d>=tripToday()?d:'';",
+  "replace": "return '';"
+ },
+ {
+  "name": "L5 the hint names no vendor",
+  "file": "stmt/owner.js",
+  "find": "'Usual for '+(L.from==='book'?tBook.value:code)",
+  "replace": "'Usual for '+tBook.value"
+ },
+ {
+  "name": "L5 the catalogue's vendor lead is not read",
+  "file": "stmt/owner.js",
+  "find": "L=v||b;",
+  "replace": "L=b;"
+ },
+ {
+  "name": "L5b an assumed day is prefilled",
+  "file": "stmt/owner.js",
+  "find": "if(L.from==='assumed'||!ordered||!book) return '';",
+  "replace": "if(!ordered||!book) return '';"
+ },
+ {
+  "name": "L5b a past day is prefilled",
+  "file": "stmt/owner.js",
+  "find": "return d&&d>=tripToday()?d:'';",
+  "replace": "return d||'';"
+ },
+ {
+  "name": "L5c an added book is not prefilled",
+  "file": "stmt/owner.js",
+  "find": "if(!xTyped) x.due.value=leadDue(cat,code,x.product.value,tDate.value);",
+  "replace": ""
+ },
+ {
+  "name": "L5c an added book is prefilled on the first book's lead",
+  "file": "stmt/owner.js",
+  "find": "x.due.value=leadDue(cat,code,x.product.value,tDate.value);",
+  "replace": "x.due.value=leadDue(cat,code,tBook.value,tDate.value);"
+ },
+ {
+  "name": "L7 the lead reaches a price",
+  "find": "function replCost(){return SNAPSHOT_ENGINE.replCost(snapCtx(),PROD);}",
+  "replace": "function replCost(){return SNAPSHOT_ENGINE.replCost(snapCtx(),PROD)+restockFor(PROD).lead/100;}"
+ }
+]

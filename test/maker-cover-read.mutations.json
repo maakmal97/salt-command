@@ -1,0 +1,26 @@
+[
+  {
+    "name": "a read in flight collapses the offered box again",
+    "file": "stmt/owner.js",
+    "find": "if(wrap.hidden)note.textContent='Reading.';else words.textContent='Checking.';",
+    "replace": "wrap.hidden=true;note.textContent='Reading.';"
+  },
+  {
+    "name": "a failed read hides the box again",
+    "file": "stmt/owner.js",
+    "find": "words.textContent='Reward not read';wrap.hidden=false;",
+    "replace": "words.textContent='Reward not read';wrap.hidden=true;"
+  },
+  {
+    "name": "a failed read shows no retry",
+    "file": "stmt/owner.js",
+    "find": "retry.hidden=false;refusal(note,error);",
+    "replace": "retry.hidden=true;refusal(note,error);"
+  },
+  {
+    "name": "the retry reads nothing",
+    "file": "stmt/owner.js",
+    "find": "retry.addEventListener('click',readCoverChoice);",
+    "replace": "retry.addEventListener('click',function(){});"
+  }
+]

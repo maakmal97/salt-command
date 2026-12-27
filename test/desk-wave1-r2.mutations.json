@@ -1,0 +1,22 @@
+[
+ {"name": "the chip never watches", "file": "tools/build.mjs", "find": "  '    watch();',\n", "replace": ""},
+ {"name": "the first idle look reloads", "file": "tools/build.mjs", "find": "'    if(++idleHits>=2)saltFresh();',", "replace": "'    if(++idleHits>=1)saltFresh();',"},
+ {"name": "a busy desk is reloaded", "file": "tools/build.mjs", "find": "if(document.visibilityState!=='visible'||!idle()){idleHits=0;return;}", "replace": "if(document.visibilityState!=='visible'){idleHits=0;return;}"},
+ {"name": "a hidden page is reloaded", "file": "tools/build.mjs", "find": "if(document.visibilityState!=='visible'||!idle()){idleHits=0;return;}", "replace": "if(!idle()){idleHits=0;return;}"},
+ {"name": "no look every two seconds", "file": "tools/build.mjs", "find": "'    idleT=setInterval(recheck,2000);',\n", "replace": ""},
+ {"name": "no look when a field loses focus", "file": "tools/build.mjs", "find": "\"    document.addEventListener('focusout',function(){setTimeout(recheck,0);},true);\",\n", "replace": ""},
+ {"name": "an open sheet (role=dialog) does not hold the reload", "file": "tools/build.mjs", "find": "'[role=\\\"dialog\\\"],[role=\\\"alertdialog\\\"],dialog[open]'", "replace": "'dialog[open]'"},
+ {"name": "an open native dialog does not hold the reload", "file": "tools/build.mjs", "find": "'[role=\\\"dialog\\\"],[role=\\\"alertdialog\\\"],dialog[open]'", "replace": "'[role=\\\"dialog\\\"],[role=\\\"alertdialog\\\"]'"},
+ {"name": "the open rail does not hold the reload", "file": "tools/build.mjs", "find": "    if(document.body&&document.body.classList.contains('navopen'))return false;", "replace": ""},
+ {"name": "a shut sheet holds the reload", "file": "tools/build.mjs", "find": "if(e.hidden||(e.closest&&e.closest('[hidden]')))continue;", "replace": ""},
+ {"name": "a sheet that is not displayed holds the reload", "file": "tools/build.mjs", "find": "if(s.display!=='none'&&s.visibility!=='hidden')return false;", "replace": "if(s.visibility!=='hidden')return false;"},
+ {"name": "a sheet that is not visible holds the reload", "file": "tools/build.mjs", "find": "if(s.display!=='none'&&s.visibility!=='hidden')return false;", "replace": "if(s.display!=='none')return false;"},
+ {"name":"a typed field left unfocused is not unsent work","file":"tools/build.mjs","find":"\"    var f=document.querySelectorAll('input,textarea,select');\",","replace":"\"    var f=[];\","},
+ {"name":"a typed text field is not read","file":"tools/build.mjs","find":"\"      else if(x.value!==x.defaultValue)return false;}\",","replace":"\"      }\","},
+ {"name":"a ticked box is not read","file":"tools/build.mjs","find":"if(x.checked!==x.defaultChecked)return false;}","replace":"}"},
+ {"name":"a changed choice is not read","file":"tools/build.mjs","find":"if(x.options.length&&x.selectedIndex!==di)return false;}","replace":"}"},
+ {"name":"a choice with none drawn as chosen reads as changed","file":"tools/build.mjs","find":"var di=0;for(","replace":"var di=-1;for("},
+ {"name":"a field not shown holds the reload","file":"tools/build.mjs","find":"||!x.getClientRects().length)continue;","replace":")continue;"},
+ {"name":"a disabled field holds the reload","file":"tools/build.mjs","find":"if(x.disabled||/^(hidden|","replace":"if(/^(hidden|"},
+ {"name":"a hidden input holds the reload","file":"tools/build.mjs","find":"/^(hidden|button|submit|reset)$/","replace":"/^(button|submit|reset)$/"}
+]

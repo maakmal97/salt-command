@@ -1,0 +1,170 @@
+[
+ {
+  "name": "the bar never reads Live",
+  "file": "stmt/owner.js",
+  "find": "lv.innerHTML='<span class=\"amb-chip__dot\"></span>'+(on?'Live':'Offline');",
+  "replace": "lv.innerHTML='<span class=\"amb-chip__dot\"></span>Offline';"
+ },
+ {
+  "name": "the dot is never lit",
+  "file": "stmt/owner.js",
+  "find": "lv.className='amb-status__live abarlive '+(on?'on':'amb-status__live--off off');",
+  "replace": "lv.className='amb-status__live abarlive amb-status__live--off off';"
+ },
+ {
+  "name": "the hours are never shown",
+  "file": "stmt/owner.js",
+  "find": "      if(hb.hidden===!!txt) hb.hidden=!txt;",
+  "replace": "      hb.hidden=true;"
+ },
+ {
+  "name": "open says no time",
+  "file": "stmt/owner.js",
+  "find": "txt=BAR_STATE[bk][0]; when=w?BAR_STATE[bk][1]+w:'';",
+  "replace": "txt=BAR_STATE[bk][0]; when='';"
+ },
+ {
+  "name": "a read that cannot go stays Live",
+  "file": "stmt/owner.js",
+  "find": "if(path===BAR_READ){ barNet=false; barDraw(); }",
+  "replace": ""
+ },
+ {
+  "name": "a read that reaches it never comes back Live",
+  "file": "stmt/owner.js",
+  "find": "    if(path===BAR_READ&&!barNet){ barNet=true; barDraw(); }\n",
+  "replace": ""
+ },
+ {
+  "name": "the bar is not drawn after the Shop read",
+  "file": "stmt/owner.js",
+  "find": "    shopReading=false;\n    barDraw();\n",
+  "replace": "    shopReading=false;\n"
+ },
+ {
+  "name": "a passed moment is still drawn",
+  "file": "stmt/owner.js",
+  "find": "&&!(at&&Date.parse(at)<=Date.now())",
+  "replace": ""
+ },
+ {
+  "name": "a lapse leaves it Live",
+  "file": "stmt/owner.js",
+  "find": "&&!document.body.classList.contains('ended');\n    /* a tick",
+  "replace": ";\n    /* a tick"
+ },
+ {
+  "name": "the bar reads /hours itself",
+  "file": "stmt/owner.js",
+  "find": "  function barDraw(){\n",
+  "replace": "  function barDraw(){\n    fetch('/hours');\n"
+ },
+ {
+  "name": "the hours are words, not a control",
+  "file": "stmt/page.js",
+  "find": "'<button type=\"button\" class=\"amb-status__state ashop\"' + (o.live ? ' id=\"aBarHours\"' : \"\") + ' data-barhours data-act=\"bar.hours\" hidden></button>'",
+  "replace": "'<span class=\"amb-status__state ashop\"' + (o.live ? ' id=\"aBarHours\"' : \"\") + ' data-barhours data-act=\"bar.hours\" hidden></span>'"
+ },
+ {
+  "name": "the chip is not named with its tap",
+  "file": "stmt/owner.js",
+  "find": "        hb.setAttribute('aria-label',txt+when+'. Change the hours');",
+  "replace": ""
+ },
+ {
+  "name": "a tap on the chip goes nowhere",
+  "file": "stmt/owner.js",
+  "find": "    showPlace('shop','hours',{fresh:true,push:true});\n    try{ var t=document.getElementById('makerNowCard');",
+  "replace": "    try{ var t=document.getElementById('makerNowCard');"
+ },
+ {
+  "name": "Part 8: Open says to again",
+  "file": "stmt/owner.js",
+  "find": "open:['Open',' until ']",
+  "replace": "open:['Open',' to ']"
+ },
+ {
+  "name": "Part 8: Paused says to again",
+  "file": "stmt/owner.js",
+  "find": "paused:['Paused',' until ']",
+  "replace": "paused:['Paused',' to ']"
+ },
+ {
+  "name": "Part 8: Closed says to again",
+  "file": "stmt/owner.js",
+  "find": "closed:['Closed',', opens ']",
+  "replace": "closed:['Closed',' to ']"
+ },
+ {
+  "name": "Part 8: the state's name says Tap to change again",
+  "file": "stmt/owner.js",
+  "find": "hb.setAttribute('aria-label',txt+when+'. Change the hours')",
+  "replace": "hb.setAttribute('aria-label',txt+when+'. Tap to change')"
+ },
+ {
+  "name": "Part 8: Live's title speaks of him again",
+  "file": "stmt/owner.js",
+  "find": "the Counter answered your last read.",
+  "replace": "the Counter answered his last read."
+ },
+ {
+  "name": "an override is never Paused",
+  "file": "stmt/owner.js",
+  "find": "paused=!h.open&&h.source==='manual';",
+  "replace": "paused=false;"
+ },
+ {
+  "name": "the chip takes no tone",
+  "file": "stmt/owner.js",
+  "find": "tone=h.open?'':paused?' ashop--paused':' ashop--closed';",
+  "replace": "tone='';"
+ },
+ {
+  "name": "the state stands before the clock in the status row",
+  "file": "stmt/page.js",
+  "find": "<span class=\"amb-status__time clk\" data-clock></span>'\n    + '<button type=\"button\" class=\"amb-status__state ashop\"' + (o.live ? ' id=\"aBarHours\"' : \"\") + ' data-barhours data-act=\"bar.hours\" hidden></button>'",
+  "replace": "<button type=\"button\" class=\"amb-status__state ashop\"' + (o.live ? ' id=\"aBarHours\"' : \"\") + ' data-barhours data-act=\"bar.hours\" hidden></button><span class=\"amb-status__time clk\" data-clock></span>'"
+ },
+ {
+  "name": "another day is its date",
+  "file": "stmt/owner.js",
+  "find": "?a.weekday+' '+hm:",
+  "replace": "?a.day+' '+a.month:"
+ },
+ {
+  "name": "no glowing dot",
+  "file": "stmt/owner.js",
+  "find": "hb.innerHTML='<span class=\"amb-chip__dot\"></span>';",
+  "replace": "hb.innerHTML='';"
+ },
+ {
+  "name": "the state is not Ambient's status state",
+  "file": "stmt/owner.js",
+  "find": "hb.className='amb-status__state ashop'+tone+",
+  "replace": "hb.className='ashop'+tone+"
+ },
+ {
+  "name": "the page styles the chip again",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-column: 2; } .adm .ashop{min-height:44px}"
+ },
+ {
+  "name": "the live line is not Needs you's own",
+  "file": "stmt/page.js",
+  "find": "<span class=\"amb-status__live abarlive\" data-barlive' + (o.live ? ' id=\"aBarLive\"' : \"\") + '></span>",
+  "replace": "<span class=\"amb-status__live abarlive\" data-barlive' + '></span>"
+ },
+ {
+  "name": "a paused state takes no warning dot",
+  "file": "stmt/owner.js",
+  "find": "(tone===' ashop--paused'?' amb-status__state--warn':tone?'':' amb-status__state--pos')",
+  "replace": "(tone?'':' amb-status__state--pos')"
+ },
+ {
+  "name": "the moment is not a word of its own",
+  "file": "stmt/owner.js",
+  "find": "hw.className='amb-status__word';",
+  "replace": "hw.className='';"
+ }
+]

@@ -1,0 +1,6 @@
+[
+  { "name": "no room for thinking", "file": "tools/foldcall.mjs", "find": "max_tokens: 16000, system:", "replace": "max_tokens: 4000, system:" },
+  { "name": "another model by default", "file": "tools/foldcall.mjs", "find": "const MODEL = process.env.SALT_FOLD_MODEL || \"claude-sonnet-5-5\";", "replace": "const MODEL = process.env.SALT_FOLD_MODEL || \"claude-other-model\";" },
+  { "name": "the dossier carries no cache breakpoint", "file": "tools/foldcall.mjs", "find": "content: [{ type: \"text\", text: user, cache_control: cache }]", "replace": "content: [{ type: \"text\", text: user }]" },
+  { "name": "a reply's empty cost is kept as sent", "file": "tools/foldcall.mjs", "find": "cost: blank(rest.cost) ? null :", "replace": "cost: blank(rest.cost) ? rest.cost :" }
+]

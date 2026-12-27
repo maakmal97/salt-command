@@ -1,0 +1,8 @@
+[
+ {"name":"the Counter's ask waits on the key","file":"stmt/page.js","find":"      var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());\n      var k=await (await fetch('/push/key',{cache:'no-store'})).json();","replace":"      var k=await (await fetch('/push/key',{cache:'no-store'})).json();\n      var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());"},
+ {"name":"the Counter waits on ready alone","file":"stmt/page.js","find":"var reg=await Promise.race([navigator.serviceWorker.ready, swDead(made)]);","replace":"var reg=await navigator.serviceWorker.ready;"},
+ {"name":"the Counter keeps a stale subscription","file":"stmt/page.js","find":"if(had&&!pushSame(had,key)){ try{ await api('/push/unsubscribe',{endpoint:had.endpoint}); }catch(e){} await had.unsubscribe(); }","replace":""},
+ {"name":"the Counter's stale endpoint stays on the site","file":"stmt/page.js","find":"try{ await api('/push/unsubscribe',{endpoint:had.endpoint}); }catch(e){} await had.unsubscribe();","replace":"await had.unsubscribe();"},
+ {"name":"the Counter asks for a site with no key","file":"stmt/page.js","find":"if(pushKeyNow&&(!pushKeyNow.key||!pushKeyNow.configured)&&Notification.permission!=='granted'){","replace":"if(false){"},
+ {"name":"the Counter never reads the key again","file":"stmt/page.js","find":"fetch('/push/key',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ pushKeyNow=j||{}; }).catch(function(){ pushKeyNow=null; });","replace":""}
+]

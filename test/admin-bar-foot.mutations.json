@@ -1,0 +1,44 @@
+[
+ {
+  "name": "the dock is not the shell's last child",
+  "file": "stmt/page.js",
+  "find": "          + \"</nav></div>\"\n        + \"</div>\"",
+  "replace": "          + \"</nav></div>\"\n        + \"<span></span></div>\""
+ },
+ {
+  "name": "the old bar of places comes back",
+  "file": "stmt/page.js",
+  "find": "        + '<main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'\n        /* PHASE 4c",
+  "replace": "        + '<nav class=\"salt-appbar\"></nav><main class=\"amb-screen amb-screen--docked\"' + AT_VERSION + '>'\n        /* PHASE 4c"
+ },
+ {
+  "name": "the page frames the shell",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }",
+  "replace": ".adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; } #roster { transform: translateZ(0); }"
+ },
+ {
+  "name": "the page sizes the dock",
+  "file": "stmt/statement-css.js",
+  "find": "body.amb { min-height: 100dvh; }",
+  "replace": "body.amb { min-height: 100dvh; } .amb-dock { bottom: 16px; }"
+ },
+ {
+  "name": "the page pads the body again",
+  "file": "stmt/statement-css.js",
+  "find": ".panel { max-width: 620px; margin: 0 auto; }",
+  "replace": "body { padding: 16px; } .panel { max-width: 620px; margin: 0 auto; }"
+ },
+ {
+  "name": "the head script comes back",
+  "file": "stmt/page.js",
+  "find": "  return DOC_OPEN\n    + '<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">'\n    + '<meta name=\"robots\" content=\"noindex,nofollow,noarchive\">'\n    + '<meta name=\"referrer\" content=\"no-referrer\">'\n    /* saved as an app. The name ",
+  "replace": "  return DOC_OPEN\n    + '<script nonce=\"' + nonce + '\">(function(){try{if(navigator.standalone===true){var r=document.documentElement;r.setAttribute(\"data-app\",\"1\");}}catch(e){}})();</script>'\n    + '<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">'\n    + '<meta name=\"robots\" content=\"noindex,nofollow,noarchive\">'\n    + '<meta name=\"referrer\" content=\"no-referrer\">'\n    /* saved as an app. The name "
+ },
+ {
+  "name": "the Counter's shell is not Ambient's",
+  "file": "stmt/page.js",
+  "find": "<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden>",
+  "replace": "<div id=\"tabs\" class=\"cshell\" data-mood=\"lagoon\" hidden>"
+ }
+]

@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/* tools/geofetch.mjs — FETCH THE BASEMAP, ONCE, AND COMMIT IT.
+ *
+ * WHY THIS EXISTS. The desk loads nothing at runtime, so it can fetch no basemap, and a
+ * coastline drawn from memory would be a fabricated fact on a page whose whole claim is that
+ * its figures are checked. That forbids INVENTING geometry, not drawing any.
+ * Real geometry is fetched ONCE, here, checked, simplified, committed with its provenance
+ * and then inlined like everything else. The runtime rule is untouched: the desk still fetches
+ * nothing. This tool is run by hand when the source moves, never by CI and never by the build.
+ *
+ * THE SOURCE IS OPENSTREETMAP, VIA geoBoundaries, UNDER ODbL 1.0. That licence asks for
+ * attribution wherever the data is shown, and /desk is served publicly, so the credit is
+ * printed under the map rather than buried here. DOSM Malaysia publishes the same boundaries,
+ * but its repository carries no licence file at all and GitHub reads it as NOASSERTION, so it
+ * is not committed into a private ledger on a guess.
+ *
+ * WHAT IT KEEPS. Four features and no more: Kuala Lumpur, which IS the frame; Selangor, which
+ * wraps it and carries the Strait coastline on its western edge for a wider view; Putrajaya,
+ * just south; and Negeri Sembilan, because CY2-NIL sits in it at Nilai.
+ */
+import { writeFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { simplify, spanOf } from "./geo-rings.mjs";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const PIN = "9469f09";                       // pinned release, so a re-run is reproducible
+const URL = `https://github.com/wmgeolab/geoBoundaries/raw/${PIN}/releaseData/gbOpen/MYS/ADM1/geoBoundaries-MYS-ADM1.geojson`;
+
+/* what to keep, and how hard to simplify each. KL is the outline the eye reads, so it keeps
+   its detail; the rest are context and are thinned until they are cheap. Tolerance is in
+   degrees: 0.0005 is about 55m here, 0.004 about 440m. */
+const KEEP = [
+  { match: "Kuala Lumpur",    name: "Kuala Lumpur",    kind: "territory", tol: 0.0005 },
+  { match: "Putrajaya",       name: "Putrajaya",       kind: "territory", tol: 0.0008 },
+  { match: "Selangor",        name: "Selangor",        kind: "state",     tol: 0.0040 },
+  { match: "Negeri Sembilan", name: "Negeri Sembilan", kind: "state",     tol: 0.0040 },
+];
+const DP = 4;                                 // 4 decimal places is about 11m; the canvas is coarser
+
+const round = (pts) => pts.map(([x, y]) => [+x.toFixed(DP), +y.toFixed(DP)]);
+
+const res = await fetch(URL);
+if (!res.ok) { console.error(`  FAIL  ${res.status} fetching ${URL}`); process.exit(1); }
+const gj = await res.json();
+
+const features = [];
+for (const k of KEEP) {
+  const f = gj.features.find((x) => String(x.properties.shapeName || "").includes(k.match));
+  if (!f) { console.error(`  FAIL  ${k.match} is not in the source`); process.exit(1); }
+  const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const rings = [];
+  for (const poly of polys) for (const ring of poly) {
+    const s = round(simplify(ring, k.tol));
+    /* a ring too small to be a pixel on an 820px canvas is dropped rather than drawn as a dot */
+    if (s.length >= 4 && spanOf(s) >= 0.003) rings.push(s);
+  }
+  const before = polys.reduce((a, p) => a + p.reduce((b, r) => b + r.length, 0), 0);
+  const after = rings.reduce((a, r) => a + r.length, 0);
+  console.log(`  ok    ${k.name.padEnd(16)} ${String(after).padStart(5)} points from ${before}, ${rings.length} ring(s)`);
+  features.push({ name: k.name, kind: k.kind, tolerance: k.tol, rings });
+}
+
+const out = {
+  what: "Administrative outlines for the Klang Valley and its neighbours, for the desk's Map tab.",
+  source: "geoBoundaries gbOpen MYS ADM1, derived from OpenStreetMap",
+  sourceUrl: URL,
+  pinnedRelease: PIN,
+  yearRepresented: 2017,
+  licence: "ODbL 1.0",
+  attribution: "Boundaries © OpenStreetMap contributors, ODbL 1.0",
+  attributionUrl: "https://www.openstreetmap.org/copyright",
+  fetchedOn: new Date().toISOString().slice(0, 10),
+  precisionDp: DP,
+  note: "Simplified per feature by Douglas-Peucker at the stated tolerance in degrees, then rounded. Rings spanning under 0.003 degrees are dropped: they are smaller than a pixel on the drawn canvas. Re-fetch with `node tools/geofetch.mjs`; it is never run by CI or by the build.",
+  features,
+};
+const path = resolve(REPO, "geo", "basemap.json");
+writeFileSync(path, JSON.stringify(out, null, 1) + "\n");
+const kb = (JSON.stringify(out).length / 1024).toFixed(1);
+console.log(`\nBASEMAP OK: ${features.length} features, ${kb} KB -> geo/basemap.json`);

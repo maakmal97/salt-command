@@ -1,0 +1,8 @@
+[
+ {
+  "name": "the reward bar loses its meter class (the second red fix)",
+  "file": "stmt/page.js",
+  "find": "m=el('progress','amb-meter'); m.max=100;",
+  "replace": "m=el('progress','amb-meter2'); m.max=100;"
+ }
+]

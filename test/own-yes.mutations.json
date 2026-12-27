@@ -1,0 +1,446 @@
+[
+  {
+    "name": "O1 the switch reads on whatever D1 says",
+    "file": "src/own-yes.js",
+    "find": "export async function ownYesOn(db) { return await flagMode(db, \"own_yes_mode\", \"on\", \"off\") === \"on\"; }",
+    "replace": "export async function ownYesOn(db) { return true; }"
+  },
+  {
+    "name": "O2 a correction is in the scope",
+    "file": "src/own-yes.js",
+    "find": "  return !!body && LEDGER_KINDS.includes(body.kind) && body.undo === undefined && body.expect === undefined;",
+    "replace": "  return true;"
+  },
+  {
+    "name": "O3 the yes is never filed",
+    "file": "src/own-yes.js",
+    "find": "    await db.batch(entries.map((e) => db.prepare(",
+    "replace": "    if (false) await db.batch(entries.map((e) => db.prepare("
+  },
+  {
+    "name": "O4 the yes is spent as his hand's",
+    "file": "src/own-yes.js",
+    "find": "export const ownBy = (tapped) => \"preapproved by \" + (codeOf(tapped) || ADMIN_BY);",
+    "replace": "export const ownBy = (tapped) => (codeOf(tapped) || ADMIN_BY);"
+  },
+  {
+    "name": "D1 the digest leaves the row out",
+    "file": "src/drafter.js",
+    "find": "flags: rowFlags(d.flags), amends: d.amends || null, amendKind: d.amendKind || null }))));",
+    "replace": "flags: rowFlags(d.flags), amends: d.amends || null, amendKind: d.amendKind || null, row: null }))));"
+  },
+  {
+    "name": "D2 a pass names none of his rows",
+    "file": "src/drafter.js",
+    "find": "    if (entry.makerRequest && made && made.meta && made.meta.changes) (out.own || (out.own = [])).push(at);",
+    "replace": ""
+  },
+  {
+    "name": "W1 a reading with the switch off reads",
+    "file": "src/worker.js",
+    "find": "    if (reading && !await ownYesOn(env.SALT_LEDGER)) return json({ ok: true, off: true, switched: \"off\" });",
+    "replace": ""
+  },
+  {
+    "name": "W2 a reading out of the scope reads",
+    "file": "src/worker.js",
+    "find": "    if (reading && !ownYesScope(operation, body)) return json({ ok: true, off: true });",
+    "replace": ""
+  },
+  {
+    "name": "W3 a yes that differs is taken",
+    "file": "src/worker.js",
+    "find": "      if (r.hash !== yes) return json({ ok: false, differs: true,",
+    "replace": "      if (false) return json({ ok: false, differs: true,"
+  },
+  {
+    "name": "W4 an equal yes is not kept for filing",
+    "file": "src/worker.js",
+    "find": "      ownHash = r.hash;\n      return null;",
+    "replace": "      ownHash = null;\n      return null;"
+  },
+  {
+    "name": "W5 the request does not spend its own yes",
+    "file": "src/worker.js",
+    "find": "      try { await spendOwnYes(env, ctx, fingerprint); } catch",
+    "replace": "      try { } catch"
+  },
+  {
+    "name": "W6 a pass does not spend the yes of a row it made",
+    "file": "src/worker.js",
+    "find": "      for (const r of rs.results || []) await spendOwnYes(env, ctx, r.request);",
+    "replace": ""
+  },
+  {
+    "name": "W7 a stored row that differs is booked",
+    "file": "src/worker.js",
+    "find": "    if (await ownDigest(drafts) !== yeses[0].hash) return await end(",
+    "replace": "    if (false) return await end("
+  },
+  {
+    "name": "W8 a trip with other rows is booked",
+    "file": "src/worker.js",
+    "find": "      if (ts.ids.some((x) => !ids.includes(x.id))) return await end(",
+    "replace": "      if (false) return await end("
+  },
+  {
+    "name": "W9 a rejected row spends the yes as applied",
+    "file": "src/worker.js",
+    "find": "const why = drafts.every((d) => d.status === \"approved\") ? null : \"decided under Approve first\";",
+    "replace": "const why = null;"
+  },
+  {
+    "name": "W10 a yes claimed by another pass is spent again",
+    "file": "src/worker.js",
+    "find": "  if (!claim || !claim.meta || claim.meta.changes !== yeses.length) return null;\n",
+    "replace": ""
+  },
+  {
+    "name": "W11 a yes whose row is not drafted is decided",
+    "file": "src/worker.js",
+    "find": "    if (!r) return null;\n    if (!await ownedBy(db, r.id",
+    "replace": "    if (!r) return end(\"void\", \"not drafted\");\n    if (!await ownedBy(db, r.id"
+  },
+  {
+    "name": "W12 the yes is never marked applied",
+    "file": "src/worker.js",
+    "find": "    return await end(\"applied\");\n  } catch (e) {",
+    "replace": "    return { status: \"applied\", why: null };\n  } catch (e) {"
+  },
+  {
+    "name": "W13 the catalogue never says the switch is on",
+    "file": "src/worker.js",
+    "find": "catalog, ...(await ownYesOn(env.SALT_LEDGER) ? { ownYes: true } : {}) });",
+    "replace": "catalog });"
+  },
+  {
+    "name": "C1 the Counter has no reading route",
+    "file": "stmt/maker.js",
+    "find": "  if (own) return { kind: \"input-reading\", input: own[1] };",
+    "replace": ""
+  },
+  {
+    "name": "C2 the Desk bridge refuses a reading",
+    "file": "stmt/maker.js",
+    "find": "    || /^\\/_internal\\/maker\\/inputs\\/(purchase|stock-count|loan|repay|gift|nonrev|redeem|offset|trip-pay|ledger-amend|add-id)\\/reading$/.test(path) && method === \"POST\"\n",
+    "replace": ""
+  },
+  {
+    "name": "C3 a moved yes reaches the page as a plain refusal",
+    "file": "stmt/maker.js",
+    "find": "      ...(error.differs === true ? { differs: true } : {}),\n",
+    "replace": ""
+  },
+  {
+    "name": "P1 the page never hears the switch",
+    "file": "stmt/owner.js",
+    "find": "    if(path==='/all/maker/inputs') ownSwitch=j.ownYes===true;",
+    "replace": ""
+  },
+  {
+    "name": "P2 Send and book sends no yes",
+    "file": "stmt/owner.js",
+    "find": "      return refs(pending.path,pendingYes?Object.assign({},pending.body,{yes:pendingYes}):pending.body).then(function(result){",
+    "replace": "      return refs(pending.path,pending.body).then(function(result){"
+  },
+  {
+    "name": "P3 Not yet sends anyway",
+    "file": "stmt/owner.js",
+    "find": "    if(!go) throw new Error('Not sent. Nothing was recorded.');",
+    "replace": ""
+  },
+  {
+    "name": "P4 a moved yes is kept to resend",
+    "file": "stmt/owner.js",
+    "find": "        if(error.status===409&&error.detail&&error.detail.differs){makerClear(path);pending=null;pendingYes=null;cancel.hidden=true;}",
+    "replace": ""
+  },
+  {
+    "name": "P5 the line still says it waits",
+    "file": "stmt/owner.js",
+    "find": "        if(booked&&said) said.textContent=ownBooked(said.textContent);",
+    "replace": "        if(false) said.textContent=ownBooked(said.textContent);"
+  },
+  {
+    "name": "P6 the yes is kept with the half sent entry",
+    "file": "stmt/owner.js",
+    "find": "      if(!pending){ pending={path:path,body:JSON.parse(JSON.stringify(body))}; pendingYes=yes||null; }",
+    "replace": "      if(!pending){ pending={path:path,body:Object.assign(JSON.parse(JSON.stringify(body)),yes?{yes:yes}:{})}; pendingYes=null; }"
+  },
+  {
+    "name": "P7 a fresh entry is sent unread",
+    "file": "stmt/owner.js",
+    "find": "      return ownRead(send.button,path,body).then(function(yes){ return sendNow(path,body,intent,yes); });",
+    "replace": "      return sendNow(path,body,intent);"
+  },
+  {
+    "name": "P8 the sheet shows not the row",
+    "file": "stmt/owner.js",
+    "find": "      if(d.reasoning) extra.push(el('p','amb-task__text apreason',noBook(d.reasoning)));",
+    "replace": ""
+  },
+  {
+    "name": "W14 a yes waiting when the switch is turned off still books",
+    "file": "src/worker.js",
+    "find": "  if (!await ownYesOn(db)) return end(\"void\", \"the switch was turned off, so it waits under Approve\");\n",
+    "replace": ""
+  },
+  {
+    "name": "W15 a yes waits for ever",
+    "file": "src/worker.js",
+    "find": "  if (yeses.some((y) => !(Date.now() - Date.parse(y.at) <= OWN_YES_TTL_MS))) return end(",
+    "replace": "  if (false) return end("
+  },
+  {
+    "name": "W16 a yes books a row another entry made",
+    "file": "src/worker.js",
+    "find": "    if (!await ownedBy(db, r.id, parse(r.entry, {}), request)) return end(",
+    "replace": "    if (false) return end("
+  },
+  {
+    "name": "W17 the answer never says why his Send did not book",
+    "file": "src/worker.js",
+    "find": "...(own && own.status !== \"applied\" ? { own: { status: own.status, why: own.why || null } } : {})",
+    "replace": "...({})"
+  },
+  {
+    "name": "P9 the line never says why his Send did not book",
+    "file": "stmt/owner.js",
+    "find": "        else if(ownWhy&&said) said.textContent+=' Not booked at Send: '+noBook(ownWhy)+'.';\n",
+    "replace": ""
+  },
+  {
+    "name": "P10 a tap with the switch off waits a turn before it sends",
+    "file": "stmt/owner.js",
+    "find": "        if(!gone){ goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send); gone=true; [n,on].forEach(lotShut); }",
+    "replace": "        var goodsOwn='';\n        if(!gone){ goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send); gone=true; [n,on].forEach(lotShut); }"
+  },
+  {
+    "name": "W18 a throw after the claim leaves the yes half spent",
+    "file": "src/worker.js",
+    "find": "  } catch (e) {   /* a claimed yes is never left half spent: what was thrown is its why */",
+    "replace": "  } catch (e) { throw e;"
+  },
+  {
+    "name": "W19 a void before the claim overwrites another pass's claim",
+    "file": "src/worker.js",
+    "find": "WHERE request=?4 AND status=?5\").bind(status, why || null, at, request, claimed ? \"spending\" : \"waiting\")",
+    "replace": "WHERE request=?4 AND status IN ('waiting','spending')\").bind(status, why || null, at, request)"
+  },
+  {
+    "name": "P11 a yes another look claimed reads as waiting",
+    "file": "stmt/owner.js",
+    "find": "        else if(ownBusy&&said) said.textContent+=' Another look is booking it now; Approve shows how it ends.';\n",
+    "replace": ""
+  },
+  {
+    "name": "L1 a lot sheet's move is sent unread",
+    "file": "stmt/owner.js",
+    "find": "return (pin.tried||!button?Promise.resolve(button?pin.yes:null):ownRead(button,path,sent)).then(function(y){",
+    "replace": "return Promise.resolve(pin.yes).then(function(y){"
+  },
+  {
+    "name": "L2 a lot sheet's move is sent without the yes it was read as",
+    "file": "stmt/owner.js",
+    "find": "return refs(path,pin.yes?Object.assign({},sent,{yes:pin.yes}):sent);",
+    "replace": "return refs(path,sent);"
+  },
+  {
+    "name": "L3 Goods received hands lotAmend no button",
+    "file": "stmt/owner.js",
+    "find": "goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send);",
+    "replace": "goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today);"
+  },
+  {
+    "name": "L4 Money paid hands lotAmend no button",
+    "file": "stmt/owner.js",
+    "find": "var own=await lotAmend(o,'Payment',{cash:v},on.value||tripToday(),send);",
+    "replace": "var own=await lotAmend(o,'Payment',{cash:v},on.value||tripToday());"
+  },
+  {
+    "name": "L5 a booked payment still says it waits",
+    "file": "stmt/owner.js",
+    "find": "lotDone(o,own==='booked'?'Sent. The payment is booked.':'Sent. The payment waits under Approve.'+own);",
+    "replace": "lotDone(o,'Sent. The payment waits under Approve.'+own);"
+  },
+  {
+    "name": "L6 a Change of terms is read first too",
+    "file": "stmt/owner.js",
+    "find": "mine=!terms&&!down&&!(up&&pay>0)&&!gone.terms&&!gone.goods&&!gone.pay?send:null",
+    "replace": "mine=send"
+  },
+  {
+    "name": "L7 a Change of goods and money together is read first too",
+    "file": "stmt/owner.js",
+    "find": "mine=!terms&&!down&&!(up&&pay>0)&&!gone.terms&&!gone.goods&&!gone.pay?send:null",
+    "replace": "mine=!terms&&!down&&!gone.terms&&!gone.goods&&!gone.pay?send:null"
+  },
+  {
+    "name": "L8 Not yet sends anyway",
+    "file": "stmt/owner.js",
+    "find": "    if(!go) throw new Error('Not sent. Nothing was recorded.');\n    return reads.map(",
+    "replace": "    return reads.map("
+  },
+  {
+    "name": "L9 a yes the Desk did not book drops its why",
+    "file": "stmt/owner.js",
+    "find": "if(result.own&&result.own.why) return ' Not booked at Send: '+noBook(String(result.own.why))+'.';",
+    "replace": ""
+  },
+  {
+    "name": "T1 an order of several books is handed over unread",
+    "file": "stmt/owner.js",
+    "find": "yes=fresh.length?await ownReadAll(button,'trip.handover:'+t.trip,fresh):null;",
+    "replace": "yes=null;"
+  },
+  {
+    "name": "T2 every line goes with the first line's yes",
+    "file": "stmt/owner.js",
+    "find": "fresh.forEach(function(a,i){ a.pin.yes=yes&&yes[i]||null; a.pin.read=Date.now(); });",
+    "replace": "fresh.forEach(function(a,i){ a.pin.yes=yes&&yes[0]||null; a.pin.read=Date.now(); });"
+  },
+  {
+    "name": "T3 a booked line is said as waiting",
+    "file": "stmt/owner.js",
+    "find": "if(own==='booked') booked.push(a.rid); else",
+    "replace": "if(false) booked.push(a.rid); else"
+  },
+  {
+    "name": "T4 a line not booked drops its why",
+    "file": "stmt/owner.js",
+    "find": "if(own&&!why) why=own;",
+    "replace": ""
+  },
+  {
+    "name": "T5 the one sheet numbers no rows",
+    "file": "stmt/owner.js",
+    "find": "if(rows.length>1) extra.push(el('h4','amb-section','Row '+(i+1)+' of '+rows.length));",
+    "replace": ""
+  },
+  {
+    "name": "R1 the resend's line is worded from pending, which the landing cleared",
+    "file": "stmt/owner.js",
+    "find": "/[/]inputs[/](targets|plan)$/.test(resent)?",
+    "replace": "/[/]inputs[/](targets|plan)$/.test(pending.path)?"
+  },
+  {
+    "name": "R2 the resend's line goes back to the backslash the template literal ate",
+    "file": "stmt/owner.js",
+    "find": "/[/]inputs[/](targets|plan)$/.test(resent)?",
+    "replace": "/\\/inputs\\/(targets|plan)$/.test(resent)?"
+  },
+  {
+    "name": "M1a a move on a lot is booked while another move on it waits",
+    "file": "src/worker.js",
+    "find": "if (same.some((x) => !ids.includes(x.id))) return await end(\"differs\", \"another move on \" + d.amends + \" waits under Approve, so this one waits with it\");",
+    "replace": ""
+  },
+  {
+    "name": "M1b a move on a lot waits behind moves already decided",
+    "file": "src/worker.js",
+    "find": "SELECT id FROM draft WHERE status='pending' AND amends=?1",
+    "replace": "SELECT id FROM draft WHERE amends=?1"
+  },
+  {
+    "name": "K1 a handover is out of the yes's reach",
+    "file": "src/own-yes.js",
+    "find": "const LEDGER_KINDS = [\"Receipt\", \"Payment\", \"Fulfilment\"];",
+    "replace": "const LEDGER_KINDS = [\"Receipt\", \"Payment\"];"
+  },
+  {
+    "name": "P1 a lot's Send whose answer was lost is read again",
+    "file": "stmt/owner.js",
+    "find": "return (pin.tried||!button?Promise.resolve(button?pin.yes:null):ownRead(button,path,sent)).then(function(y){",
+    "replace": "return (!button?Promise.resolve(button?pin.yes:null):ownRead(button,path,sent)).then(function(y){"
+  },
+  {
+    "name": "P2 a lot's resend goes without the yes it was read as",
+    "file": "stmt/owner.js",
+    "find": "return (pin.tried||!button?Promise.resolve(button?pin.yes:null):ownRead(button,path,sent)).then(function(y){",
+    "replace": "return (pin.tried||!button?Promise.resolve(null):ownRead(button,path,sent)).then(function(y){"
+  },
+  {
+    "name": "P3 a lot's yes refused as moved is sent again",
+    "file": "stmt/owner.js",
+    "find": "if(!pin.tried||error&&error.status===409&&error.detail&&error.detail.differs) delete lotPins[k];",
+    "replace": "if(!pin.tried) delete lotPins[k];"
+  },
+  {
+    "name": "P4 what he said Not yet to is counted as sent",
+    "file": "stmt/owner.js",
+    "find": "if(!pin.tried||error&&error.status===409&&error.detail&&error.detail.differs) delete lotPins[k];",
+    "replace": "pin.tried=true;"
+  },
+  {
+    "name": "P4b a declined reading keeps its moment",
+    "file": "stmt/owner.js",
+    "find": "if(!pin.tried||error&&error.status===409&&error.detail&&error.detail.differs) delete lotPins[k];",
+    "replace": "if(error&&error.status===409&&error.detail&&error.detail.differs) delete lotPins[k];"
+  },
+  {
+    "name": "P5 a booked answer to a tap with no yes is said to wait",
+    "file": "stmt/owner.js",
+    "find": "  function ownOutcome(result,yes){\n    if(!result) return '';",
+    "replace": "  function ownOutcome(result,yes){\n    if(!yes||!result) return '';"
+  },
+  {
+    "name": "P6 a handed-over line whose answer was lost is read again",
+    "file": "stmt/owner.js",
+    "find": "var fresh=asks.filter(function(a){ return !a.pin.tried; }),",
+    "replace": "var fresh=asks,"
+  },
+  {
+    "name": "P7 a resent handover line loses its yes",
+    "file": "stmt/owner.js",
+    "find": "fresh.forEach(function(a,i){ a.pin.yes=yes&&yes[i]||null; a.pin.read=Date.now(); });",
+    "replace": "asks.forEach(function(a,i){ a.pin.yes=yes&&yes[i]||null; a.pin.read=Date.now(); });"
+  },
+  {
+    "name": "P8 a handover line refused as moved is sent again with its old yes",
+    "file": "stmt/owner.js",
+    "find": "catch(error){ if(error&&error.status===409&&error.detail&&error.detail.differs) delete tripHand[a.k]; held.push(",
+    "replace": "catch(error){ held.push("
+  },
+  {
+    "name": "P9 a refusal as moved on a handed-over line is said in general words",
+    "file": "stmt/owner.js",
+    "find": "    'The figures moved since you read them. Read them again, then send.':'The figures moved since you read them. Read them again, then send.',\n",
+    "replace": ""
+  },
+  {
+    "name": "P10 the goods' Send forgets what it did on a retry of the mark",
+    "file": "stmt/owner.js",
+    "find": "        if(!gone){ goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send); gone=true; [n,on].forEach(lotShut); }",
+    "replace": "        var goodsOwn='';\n        if(!gone){ goodsOwn=await lotAmend(o,'Receipt',{movedUnits:v},on.value||today,send); gone=true; [n,on].forEach(lotShut); }"
+  },
+  {
+    "name": "P11 a lot's kept yes never grows old",
+    "file": "stmt/owner.js",
+    "find": "    if(pin.tried&&pin.yes&&!(Date.now()-pin.read<=OWN_FRESH_MS)){ pin.tried=false; pin.yes=null; }   /* the re-check's L2: a yes kept too long is read again */\n",
+    "replace": ""
+  },
+  {
+    "name": "P12 a resend from a sheet that no longer reads the move keeps its yes",
+    "file": "stmt/owner.js",
+    "find": "Promise.resolve(button?pin.yes:null)",
+    "replace": "Promise.resolve(pin.yes)"
+  },
+  {
+    "name": "P13 a handover line's kept yes never grows old",
+    "file": "stmt/owner.js",
+    "find": "      if(pin.tried&&pin.yes&&!(Date.now()-pin.read<=OWN_FRESH_MS)){ pin.tried=false; pin.yes=null; }   /* the re-check's L2 */\n",
+    "replace": ""
+  },
+  {
+    "name": "P14 a handover line's reading is not timed",
+    "file": "stmt/owner.js",
+    "find": "a.pin.yes=yes&&yes[i]||null; a.pin.read=Date.now();",
+    "replace": "a.pin.yes=yes&&yes[i]||null;"
+  },
+  {
+    "name": "P15 a lot's reading is not timed",
+    "file": "stmt/owner.js",
+    "find": "      if(!pin.tried) pin.read=Date.now();\n",
+    "replace": ""
+  }
+]

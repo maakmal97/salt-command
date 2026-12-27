@@ -1,0 +1,6 @@
+[
+  { "name": "the next version skips one", "file": "tools/foldcall.mjs", "find": "\"v\" + (n + 1) : null; }", "replace": "\"v\" + (n + 2) : null; }" },
+  { "name": "a dash in a note passes the check", "file": "tools/foldcall.mjs", "find": "if (/[\u2014\u2013]/.test(text)) bad.push(", "replace": "if (false) bad.push(" },
+  { "name": "a row of the schema takes any field", "file": "tools/foldcall.mjs", "find": "additionalProperties: false, required: [\"id\", \"note\", \"rowNote\", \"cost\"]", "replace": "additionalProperties: true, required: [\"id\", \"note\", \"rowNote\", \"cost\"]" },
+  { "name": "an empty rowNote is kept as sent", "file": "tools/foldcall.mjs", "find": "rowNote: blank(rest.rowNote) ? null : rest.rowNote,", "replace": "rowNote: rest.rowNote," }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the build id leaves engine/ out again",
+  "file": "tools/build.mjs",
+  "find": "    workerSrc += \"engine/\" + f + \"\\0\" + readFileSync(resolve(eng, f), \"utf8\") + \"\\0\";",
+  "replace": "    void f;"
+ },
+ {
+  "name": "the build id leaves the wasm binary out",
+  "file": "tools/build.mjs",
+  "find": "  if (existsSync(wasm)) workerSrc += \"wasm\\0\"",
+  "replace": "  if (false) workerSrc += \"wasm\\0\""
+ },
+ {
+  "name": "the build id leaves stmt/place.js out",
+  "file": "tools/build.mjs",
+  "find": "try { workerSrc += \"stmt/place.js\\0\"",
+  "replace": "try { void \"stmt/place.js\\0\""
+ }
+]

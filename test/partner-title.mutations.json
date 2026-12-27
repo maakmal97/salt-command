@@ -1,0 +1,112 @@
+[
+ {
+  "name": "networkStats marks no partner",
+  "find": "partner:!isR0&&isPartner(id),",
+  "replace": "partner:false,"
+ },
+ {
+  "name": "a partner is numbered",
+  "find": "  let n=0;out.forEach(o=>{if(tier(o)===2)o.rNum=++n;});",
+  "replace": "  let n=0;out.forEach(o=>{if(tier(o)!==0)o.rNum=++n;});"
+ },
+ {
+  "name": "a partner sorts below an associate",
+  "find": "  const tier=o=>o.kind==='R0'?0:o.partner?1:2;",
+  "replace": "  const tier=o=>o.kind==='R0'?0:o.partner?3:2;"
+ },
+ {
+  "name": "the badge numbers a partner",
+  "find": "  let out=r.partner?`<span class=\"rtag\">Partner</span>`:",
+  "replace": "  let out=false?`<span class=\"rtag\">Partner</span>`:"
+ },
+ {
+  "name": "the tree draws a partner as an associate",
+  "find": "pals=ns.filter(x=>!isPrincipal(x)&&x.partner), bench=ns.filter(x=>!isPrincipal(x)&&!x.partner);",
+  "replace": "pals=[], bench=ns.filter(x=>!isPrincipal(x));"
+ },
+ {
+  "name": "the KPI label reverts to Partners",
+  "find": "amb-tile__label\">Network</div>",
+  "replace": "amb-tile__label\">Partners</div>"
+ },
+ {
+  "name": "the KPI note counts no partners",
+  "find": "pals.length?`${pals.length} partner${pals.length===1?'':'s'}`:'',",
+  "replace": "'',"
+ },
+ {
+  "name": "the tree breaks no row between standings",
+  "find": "    .filter(Boolean).join('<div class=\"nbreak\" aria-hidden=\"true\"></div>');",
+  "replace": "    .filter(Boolean).join('');"
+ },
+ {
+  "name": "no narrow screen shows the break",
+  "find": ".nbreak{display:block;}",
+  "replace": ".nbreak{display:none;}"
+ },
+ {
+  "name": "the co-founder is drawn a partner",
+  "find": "partner:!isR0&&isPartner(id),",
+  "replace": "partner:isPartner(id),"
+ },
+ {
+  "name": "a partner who has left is not named under the tree",
+  "find": ".concat(pals.filter(x=>isDeparted(x.id)),bench.filter(x=>isDeparted(x.id)));",
+  "replace": ".concat(bench.filter(x=>isDeparted(x.id)));"
+ },
+ {
+  "name": "the phone's network rows carry no partner",
+  "find": "partner:!!r.partner,",
+  "replace": ""
+ },
+ {
+  "name": "the co-founder's stub connector is drawn alone at narrow width",
+  "find": ".ncol:has(+ .nbreak):first-child::before{display:none;}",
+  "replace": ".ncol:has(+ .nbreak):first-child::before{opacity:1;}"
+ },
+ {
+  "name": "the scheme's words leave out the partner rule",
+  "find": "    partner:partnerRuleWords(),\n",
+  "replace": ""
+ },
+ {
+  "name": "What counts, and why leaves out the partner rule",
+  "find": "id=\"nwRwPartner\">${RW.partner}</span>",
+  "replace": "id=\"nwRwPartner\"></span>"
+ },
+ {
+  "name": "the partner rule's words lose its day",
+  "find": "const day=x=>(+x.slice(8))+' '+MAP_MON[+x.slice(5,7)-1]+' '+x.slice(0,4),f=",
+  "replace": "const day=x=>'',f="
+ },
+ {
+  "name": "a partner's card counts nothing left out at or under the Median",
+  "find": "{gated:walk.gated.length-(walk.gatedFriend||[]).length,",
+  "replace": "{gated:0,"
+ },
+ {
+  "name": "a partner's card counts no row with no Median",
+  "find": "unstamped:(walk.unstamped||[]).length}",
+  "replace": "unstamped:0}"
+ },
+ {
+  "name": "the card's row for orders at or under the Median goes",
+  "find": "    ${r.walk.gated!=null?`",
+  "replace": "    ${false?`"
+ },
+ {
+  "name": "the card's row for orders with no Median goes",
+  "find": "    ${r.walk.unstamped?`",
+  "replace": "    ${false?`"
+ },
+ {
+  "name": "the associates chart box is fixed at 180px again",
+  "find": "class=\"chartbox amb-pane drows${Math.min(40,Math.max(5,ns.length))}\"><canvas id=\"nwPartnerChart\"",
+  "replace": "class=\"chartbox amb-pane drows5\"><canvas id=\"nwPartnerChart\""
+ },
+ {
+  "name": "the associates chart legend says Bought himself again",
+  "find": "{label:'Bought',data:rs.map(r=>+(r.direct",
+  "replace": "{label:'Bought himself',data:rs.map(r=>+(r.direct"
+ }
+]

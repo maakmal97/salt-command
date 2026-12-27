@@ -1,0 +1,62 @@
+[
+ {
+  "name": "W1 the Desk carries salt-ds's page width again",
+  "file": "master/salt_command.html",
+  "find": "*{box-sizing:border-box;}",
+  "replace": ":root{--salt-page-max:1376px}\n*{box-sizing:border-box;}"
+ },
+ {
+  "name": "W2.1 the Desk's shell takes the screen",
+  "file": "master/salt_command.html",
+  "find": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work desk\"",
+  "replace": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--work desk\""
+ },
+ {
+  "name": "W2.2 the Desk's layer caps its shell at 1180px again",
+  "file": "master/salt_command.html",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n#deskShell{max-width:1180px;}"
+ },
+ {
+  "name": "W1 the Counter carries the salt-ds page width again",
+  "file": "stmt/page.js",
+  "find": "export const SITE_STYLE = AMB_STYLE + noNotes(SITE_CSS);",
+  "replace": "export const SITE_STYLE = AMB_STYLE + noNotes(SITE_CSS) + \":root{--salt-page-max:1376px}\";"
+ },
+ {
+  "name": "W3 Salt Admin's shell is held to 1376px",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-column: 2; } @media (min-width:1080px){#roster{max-width:1376px;margin-inline:auto}}"
+ },
+ {
+  "name": "W3 Salt Admin's screen is narrowed from 1440",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-column: 2; } @media (min-width:1440px){#roster > .amb-screen{max-width:1376px}}"
+ },
+ {
+  "name": "W4 the Counter's shell is held to 1240px (the second red fix)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `@media (min-width:1080px){#tabs{max-width:1240px}}`;"
+ },
+ {
+  "name": "W5.1 the site's layer widens Ambient's page",
+  "file": "stmt/page.js",
+  "find": "export const SITE_STYLE = AMB_STYLE + noNotes(SITE_CSS);",
+  "replace": "export const SITE_STYLE = AMB_STYLE + noNotes(SITE_CSS) + \":root{--amb-page-max:1600px}\";"
+ },
+ {
+  "name": "W5.2 the Counter's shell fills the screen",
+  "file": "stmt/page.js",
+  "find": "'<div id=\"tabs\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work\" data-mood=\"lagoon\" hidden>'",
+  "replace": "'<div id=\"tabs\" class=\"amb-shell amb-shell--rail\" data-mood=\"lagoon\" hidden>'"
+ },
+ {
+  "name": "W5.2 Salt Admin's shell fills the screen",
+  "file": "stmt/page.js",
+  "find": "'<div id=\"roster\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work adm\" data-mood=\"lagoon\">'",
+  "replace": "'<div id=\"roster\" class=\"amb-shell amb-shell--rail adm\" data-mood=\"lagoon\">'"
+ }
+]

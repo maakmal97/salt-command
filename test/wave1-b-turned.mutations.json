@@ -1,0 +1,218 @@
+[
+ {
+  "name": "B1 a reason key kept on any state, any word",
+  "file": "stmt/orders.js",
+  "find": "if ((status === \"declined\" || status === \"cancelled\") && body && WHY_KEYS.includes(body.why)) ev.why = body.why;",
+  "replace": "if (body && body.why) ev.why = body.why;"
+ },
+ {
+  "name": "B1 the reason key dropped",
+  "file": "stmt/orders.js",
+  "find": "if ((status === \"declined\" || status === \"cancelled\") && body && WHY_KEYS.includes(body.why)) ev.why = body.why;",
+  "replace": ""
+ },
+ {
+  "name": "B2 the key left off the history line",
+  "file": "stmt/orders.js",
+  "find": "    if (ev.why) h.why = ev.why;",
+  "replace": ""
+ },
+ {
+  "name": "B2 the key written on the order too",
+  "file": "stmt/orders.js",
+  "find": "    if (ev.why) h.why = ev.why;",
+  "replace": "    if (ev.why) { h.why = ev.why; order.why = ev.why; }"
+ },
+ {
+  "name": "B3 any red light stamps a pre-order",
+  "file": "stmt/orders.js",
+  "find": "ctx.lights[order.product] === \"red\") order.pre = true;",
+  "replace": "Object.values(ctx.lights).includes(\"red\")) order.pre = true;"
+ },
+ {
+  "name": "B3 the book drops the lights",
+  "file": "stmt/orderbook.js",
+  "find": "hours: a.hours || null, mine, lights: a.lights || null, off: a.off || null });",
+  "replace": "hours: a.hours || null, mine, off: a.off || null });"
+ },
+ {
+  "name": "B3 a malformed store taken as lights",
+  "file": "stmt/orders.js",
+  "find": "return v && typeof v === \"object\" && !Array.isArray(v) ? v : null;",
+  "replace": "return v || null;"
+ },
+ {
+  "name": "B4 the note leaves in the cut",
+  "file": "stmt/orders.js",
+  "find": "    replacement: !!o.replacement, once,",
+  "replace": "    replacement: !!o.replacement, once, note: (hist[hist.length - 1] || {}).note,"
+ },
+ {
+  "name": "B4 the username kept on the Desk",
+  "file": "src/orders.js",
+  "find": "const c = Object.assign({ code: users[o.u] || null }, o); delete c.u; return c;",
+  "replace": "const c = Object.assign({ code: users[o.u] || null }, o); return c;"
+ },
+ {
+  "name": "B4 a test account in the reading",
+  "file": "stmt/orders.js",
+  "find": "if (!o || typeof o !== \"object\" || isTest(o.u) || o.imported === true) return null;",
+  "replace": "if (!o || typeof o !== \"object\" || o.imported === true) return null;"
+ },
+ {
+  "name": "B5 a lapse read as own words",
+  "file": "stmt/orders.js",
+  "find": "  if (/^price /.test(n)) return \"price\";\n  return \"own\";",
+  "replace": "  return \"own\";"
+ },
+ {
+  "name": "B5 the key not read first",
+  "file": "stmt/orders.js",
+  "find": "  if (WHY_KEYS.includes(h.why)) return h.why;\n",
+  "replace": ""
+ },
+ {
+  "name": "B6 a change of size counted",
+  "file": "engine/measure.mjs",
+  "find": "return r.replacement?null:'cancelledByThem';",
+  "replace": "return 'cancelledByThem';"
+ },
+ {
+  "name": "B6 goods handed over counted",
+  "file": "engine/measure.mjs",
+  "find": "if(!t||(+r.moved||0)>0.0004||r.once)return null;",
+  "replace": "if(!t)return null;"
+ },
+ {
+  "name": "B6 a book cancellation counted",
+  "file": "engine/measure.mjs",
+  "find": "if(r.status!=='cancelled'||t.book)return null;",
+  "replace": "if(r.status!=='cancelled')return null;"
+ },
+ {
+  "name": "B6 a lapse read as their cancel",
+  "file": "engine/measure.mjs",
+  "find": "  if(t.lapse)return 'lapsed';\n",
+  "replace": ""
+ },
+ {
+  "name": "B6 the window not held",
+  "file": "engine/measure.mjs",
+  "find": "const day=klDayOf(r.turn.at);if(!inside(day))return;",
+  "replace": "const day=klDayOf(r.turn.at);"
+ },
+ {
+  "name": "B7 typed lost sales left out",
+  "file": "engine/measure.mjs",
+  "find": "  (lost||[]).forEach(l=>{",
+  "replace": "  ([]).forEach(l=>{"
+ },
+ {
+  "name": "B8 short said with no shelf known",
+  "file": "engine/measure.mjs",
+  "find": "    const shelf=shelfOn(day,book);\n",
+  "replace": "    const shelf=0;\n"
+ },
+ {
+  "name": "B8 today's shelf used for every day",
+  "file": "src/maker-inputs.js",
+  "find": "const shelfOn = (day, p) => (day === today && object(books[p])",
+  "replace": "const shelfOn = (day, p) => (object(books[p])"
+ },
+ {
+  "name": "B9 Turned away never drawn",
+  "file": "stmt/owner.js",
+  "find": "    drawTurned(s);\n",
+  "replace": ""
+ },
+ {
+  "name": "B9 the pre-order chip never drawn",
+  "file": "stmt/owner.js",
+  "find": "if(r.pre) chips.appendChild(el('span','amb-chip','Pre-order'));",
+  "replace": ""
+ },
+ {
+  "name": "B9 the reason words wrong",
+  "file": "stmt/owner.js",
+  "find": "TURN_WHY={place:'Cannot deliver there',",
+  "replace": "TURN_WHY={place:'Prices changed',"
+ },
+ {
+  "name": "B9 the tile's key never sent",
+  "file": "stmt/owner.js",
+  "find": "return cfg.list?{note:v}:{note:v, why:picked||'own'};",
+  "replace": "return cfg.list?{note:v}:{note:v, why:'own'};"
+ },
+ {
+  "name": "B9 typing keeps the tile's key",
+  "file": "stmt/owner.js",
+  "find": "field.addEventListener('input',function(){ picked=''; [].forEach",
+  "replace": "field.addEventListener('input',function(){ [].forEach"
+ },
+ {
+  "name": "B10 the key reaches the customer",
+  "file": "stmt/orders.js",
+  "find": "  if (Array.isArray(v.history)) v.history = v.history.map((h) => { if (!h || h.why === undefined && h.fix === undefined) return h; const c = Object.assign({}, h); delete c.why; delete c.fix; return c; });\n",
+  "replace": ""
+ },
+ {
+  "name": "B11 the Desk's bridge takes a key on any state",
+  "file": "src/maker.js",
+  "find": "    if (body.why !== undefined && (![\"declined\", \"cancelled\"].includes(body.status)",
+  "replace": "    if (body.why !== undefined && (false"
+ },
+ {
+  "name": "B11 the Counter's bridge takes a key on any state",
+  "file": "stmt/maker.js",
+  "find": "  if (body.why !== undefined && (![\"declined\", \"cancelled\"].includes(body.status)",
+  "replace": "  if (body.why !== undefined && (false"
+ },
+ {
+  "name": "B12 a fix's cancel carries no stamp",
+  "file": "stmt/orders.js",
+  "find": "note: f.cancel, fix: true });",
+  "replace": "note: f.cancel });"
+ },
+ {
+  "name": "B12 the fix stamp reaches the customer",
+  "file": "stmt/orders.js",
+  "find": "delete c.why; delete c.fix; return c;",
+  "replace": "delete c.why; return c;"
+ },
+ {
+  "name": "B12 the cut ignores the fix stamp",
+  "file": "stmt/orders.js",
+  "find": "(h.fix === true || typeof h.note",
+  "replace": "(false || typeof h.note"
+ },
+ {
+  "name": "B12 the turn is the last line of the run",
+  "file": "stmt/orders.js",
+  "find": "lines[i].status === o.status; i--) t = lines[i]; }",
+  "replace": "lines[i].status === o.status; i--) if (!t) t = lines[i]; }"
+ },
+ {
+  "name": "B12 the window reads the placement day",
+  "file": "stmt/orders.js",
+  "find": "String((c.turn && c.turn.at) || c.at) >= from",
+  "replace": "String(c.at) >= from"
+ },
+ {
+  "name": "B12 the waiting units are not counted",
+  "file": "engine/measure.mjs",
+  "find": "pre.waitingUnits=+(pre.waitingUnits+units).toFixed(3);",
+  "replace": ""
+ },
+ {
+  "name": "B12 the practice surface lacks the reading",
+  "file": "stmt/maker.js",
+  "find": "  turned: [\"GET\"], week: [\"GET\"],",
+  "replace": "  week: [\"GET\"],"
+ },
+ {
+  "name": "B9 the pre-orders waiting draw no units",
+  "file": "stmt/owner.js",
+  "find": "      var waitUnits=+t.pre.waitingUnits||0;\n",
+  "replace": "      var waitUnits=0;\n"
+ }
+]

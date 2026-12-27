@@ -1,0 +1,188 @@
+[
+  {
+    "name": "A1 a wake naming an order opens the place alone",
+    "file": "stmt/admin-sw.js",
+    "find": "want: k ? (o && w[4] ? '#' + w[4] + '/' + o : w[3]) : ''",
+    "replace": "want: k ? w[3] : ''"
+  },
+  {
+    "name": "A1 a line with no order opens Messages bare",
+    "file": "stmt/admin-sw.js",
+    "find": "\"#customers/messages\", \"#said/new\", \"reply\"]",
+    "replace": "\"#customers/messages\", \"\", \"reply\"]"
+  },
+  {
+    "name": "A1 rows to approve open Needs you",
+    "file": "stmt/admin-sw.js",
+    "find": "\"Open Approve to decide them.\", \"#orders/approve\"",
+    "replace": "\"Open Approve to decide them.\", \"#needs\""
+  },
+  {
+    "name": "A2 the tap opens the place, never the want",
+    "file": "stmt/admin-sw.js",
+    "find": "openWindow('/all' + (want || hash))",
+    "replace": "openWindow('/all' + hash)"
+  },
+  {
+    "name": "B1 a want is never read off the address",
+    "file": "stmt/owner.js",
+    "find": "if((Object.prototype.hasOwnProperty.call(OPEN_AT,k)||k==='said'||k==='reply')&&t.length===2){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "B1 the order opens at its top, never its part",
+    "file": "stmt/owner.js",
+    "find": "if(w.at){ ordFocus={id:w.id, at:w.at}; focusOrderAt(); ordFocus=null; }",
+    "replace": ""
+  },
+  {
+    "name": "B1 the order is looked for in To do alone",
+    "file": "stmt/owner.js",
+    "find": "showPlace('orders',e.parts.replace('orders.',''),{push:true});",
+    "replace": ""
+  },
+  {
+    "name": "B1 an open page ignores the worker's want",
+    "file": "stmt/owner.js",
+    "find": "if(wt&&wt.want) wantGo(wt.want);",
+    "replace": "if(false) wantGo(wt.want);"
+  },
+  {
+    "name": "B1 the want never opens once the orders are read",
+    "file": "stmt/owner.js",
+    "find": "if(ordWant&&ordWant.gen<=gen) Promise.resolve().then(ordWantApply);",
+    "replace": ""
+  },
+  {
+    "name": "B3 the newest line is always a thread's",
+    "file": "stmt/owner.js",
+    "find": "if(e&&e.wait.kind==='order') replyOpen(e.wait.key);\n    else if(e)",
+    "replace": "if(e)"
+  },
+  {
+    "name": "B3 said/new opens no thread",
+    "file": "stmt/owner.js",
+    "find": "    else if(e) openMakerThread(e.u);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "B4 Needs you's order line opens nothing",
+    "file": "stmt/owner.js",
+    "find": "var chatTo=function(){ openOrderChat(o.id); };",
+    "replace": "var chatTo=function(){};"
+  },
+  {
+    "name": "B4 two payments open the order at its top",
+    "file": "stmt/owner.js",
+    "find": "mainButton(c,'Review','need.review',key, function(){ openOrderAt(o.id,OPEN_AT.money); });",
+    "replace": "mainButton(c,'Review','need.review',key, orderOpener(o.id));"
+  },
+  {
+    "name": "C1 a banner opens the order at its top",
+    "file": "stmt/sw.js",
+    "find": "+ (at ? '/' + at : '')",
+    "replace": ""
+  },
+  {
+    "name": "C1 a case that owes opens at the top",
+    "file": "stmt/sw.js",
+    "find": ": n.v === 'owed' ? 'money' : ''",
+    "replace": ": ''"
+  },
+  {
+    "name": "C1 the tap does not tell the part",
+    "file": "stmt/sw.js",
+    "find": "at: d.at || '', thread:",
+    "replace": "thread:"
+  },
+  {
+    "name": "C2 the Counter brings no part into view",
+    "file": "stmt/page.js",
+    "find": "var pn=at&&pOrder.querySelector('.oscreen[data-order=\"'+id+'\"] > [data-part=\"'+at+'\"]')",
+    "replace": "var pn=null"
+  },
+  {
+    "name": "C2 his line lands at the thread's first line",
+    "file": "stmt/page.js",
+    "find": "ln=pn&&at==='thread'?pn.querySelector('.amb-thread > :last-child'):null;",
+    "replace": "ln=null;"
+  },
+  {
+    "name": "C2 a part told by the worker is let go",
+    "file": "stmt/page.js",
+    "find": "wantPart=wantOrder&&O_PARTS.indexOf(d.at)>=0?d.at:'';",
+    "replace": "wantPart='';"
+  },
+  {
+    "name": "C2 a part on the address is let go",
+    "file": "stmt/page.js",
+    "find": "var wantOrder=orderIn(location.hash), wantPart=partIn(location.hash);",
+    "replace": "var wantOrder=orderIn(location.hash), wantPart='';"
+  },
+  {
+    "name": "B5 a read that overtakes the want's lets it go",
+    "file": "stmt/owner.js",
+    "find": "if(ordWant&&ordWant.gen<=gen) Promise.resolve().then(ordWantApply);",
+    "replace": "if(ordWant&&ordWant.gen===gen) Promise.resolve().then(ordWantApply);"
+  },
+  {
+    "name": "B5 said/new with no orders read opens a thread at once",
+    "file": "stmt/owner.js",
+    "find": "if(makerData||!reviewReading) chatWantApply(); else{ chatWant=false; chatWantHold=true; }",
+    "replace": "chatWantApply();"
+  },
+  {
+    "name": "B5 the line held for the orders never opens",
+    "file": "stmt/owner.js",
+    "find": "if(chatWantHold&&inChat()){ chatWantHold=false; chatWantApply(); }   /* said/new on a cold open",
+    "replace": "/* said/new on a cold open"
+  },
+  {
+    "name": "A2 a banner from before the wants opens the place",
+    "file": "stmt/admin-sw.js",
+    "find": "want = (hash === '#customers/messages' ? '#reply/' : hash === '#orders/payments' ? '#money/' : '#order/') + d.order;",
+    "replace": "want = '';"
+  },
+  {
+    "name": "A2 Something needs you opens Salt Admin where it was",
+    "file": "stmt/admin-sw.js",
+    "find": "\"Open Salt Admin to see what.\", \"#needs\"]",
+    "replace": "\"Open Salt Admin to see what.\", \"\"]"
+  },
+  {
+    "name": "B5 said/new waits for orders no read will bring",
+    "file": "stmt/owner.js",
+    "find": "if(makerData||!reviewReading) chatWantApply();",
+    "replace": "if(makerData) chatWantApply();"
+  },
+  {
+    "name": "B1 a reply want opens the order card, not its conversation",
+    "file": "stmt/owner.js",
+    "find": "else if(w[0]==='reply') replyWantSet(w[1]);",
+    "replace": "else if(w[0]==='reply') ordWantSet(w[1],'');"
+  },
+  {
+    "name": "B1 a reply want leaves the box unfocused",
+    "file": "stmt/owner.js",
+    "find": "else if(w[0]==='reply') replyWantSet(w[1]);",
+    "replace": "else if(w[0]==='reply') openOrderChat(w[1]);"
+  },
+  {
+    "name": "B4 a cold reply want opens before the orders are read",
+    "file": "stmt/owner.js",
+    "find": "function replyWantSet(id){ if(makerData){",
+    "replace": "function replyWantSet(id){ if(true){"
+  },
+  {
+    "name": "B3 said/new ranks the raw order entries",
+    "file": "stmt/owner.js",
+    "find": "var e=chatEntries().filter(function(x){ return !x.test&&x.asked&&x.wait; })",
+    "replace": "var e=chatEntries().map(function(x){ var raw=((makerData&&makerData.orders)||[]).filter(function(o){ return o.u===x.u&&orderAsked(o)&&(o.msgs||[]).length; }).map(function(o){ var l=o.msgs[o.msgs.length-1]; return {at:l.at, kind:'order', key:o.id}; }).sort(function(a,b){ return a.at<b.at?1:-1; })[0]; return raw&&(!x.wait||raw.at>x.wait.at)?Object.assign({},x,{wait:raw}):x; }).filter(function(x){ return !x.test&&x.asked&&x.wait; })"
+  },
+  {
+    "name": "B4 a held reply want never opens",
+    "file": "stmt/owner.js",
+    "find": "function replyWantApply(){ var id=replyWant; replyWant=null; if(id&&inChat()) replyOpen(id); }",
+    "replace": "function replyWantApply(){ replyWant=null; }"
+  }
+]

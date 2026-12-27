@@ -1,0 +1,1226 @@
+[
+  {
+    "name": "A9 the Counter has no edit, unsay or react route",
+    "file": "stmt/worker.js",
+    "find": "(method|cancel|pay|say|rate|take|pass|seen|edit|unsay|react)",
+    "replace": "(method|cancel|pay|say|rate|take|pass|seen)"
+  },
+  {
+    "name": "A5 the view drops edited",
+    "file": "stmt/orders.js",
+    "find": "if (m && typeof m.edited === \"string\") v.edited = m.edited;",
+    "replace": ""
+  },
+  {
+    "name": "A5 the view hands on any reaction",
+    "file": "stmt/orders.js",
+    "find": "if (rx) for (const side of [\"customer\", \"desk\"]) if (RX.includes(rx[side])) r[side] = rx[side];",
+    "replace": "if (rx) for (const side of Object.keys(rx)) r[side] = rx[side];"
+  },
+  {
+    "name": "A5 the view hands a reaction outside the six",
+    "file": "stmt/orders.js",
+    "find": "if (RX.includes(rx[side])) r[side] = rx[side];",
+    "replace": "if (rx[side]) r[side] = rx[side];"
+  },
+  {
+    "name": "A5 a gone quote keeps its words in the view",
+    "file": "stmt/orders.js",
+    "find": "v.re = m.re.gone === true ? { id: m.re.id, by: m.re.by, gone: true } :",
+    "replace": "v.re = false ? { id: m.re.id, by: m.re.by, gone: true } :"
+  },
+  {
+    "name": "A1 the window is sixteen minutes",
+    "file": "stmt/orders.js",
+    "find": "export const EDIT_MS = 15 * 60 * 1000;",
+    "replace": "export const EDIT_MS = 16 * 60 * 1000;"
+  },
+  {
+    "name": "D20 the book's sixth reaction differs",
+    "file": "stmt/orders.js",
+    "find": "export const RX = [[0x1F44D], [0x2764, 0xFE0F], [0x1F602], [0x1F62E], [0x1F622], [0x1F64F]]",
+    "replace": "export const RX = [[0x1F44D], [0x2764, 0xFE0F], [0x1F602], [0x1F62E], [0x1F622], [0x1F600]]"
+  },
+  {
+    "name": "A2 the cut list keeps more",
+    "file": "stmt/orders.js",
+    "find": "export const CUT_KEEP = 40;",
+    "replace": "export const CUT_KEEP = 41;"
+  },
+  {
+    "name": "A1 a line not named is 409",
+    "file": "stmt/orders.js",
+    "find": "const LINE_BAD = { error: \"name the message by its id\", code: \"lineGone\", status: 400 };",
+    "replace": "const LINE_BAD = { error: \"name the message by its id\", code: \"lineGone\", status: 409 };"
+  },
+  {
+    "name": "A1 an edit's line id is not checked",
+    "file": "stmt/orders.js",
+    "find": "  if (typeof lid !== \"string\" || !LID_RE.test(lid)) return LINE_BAD;\n  const msgs = (doc && doc.msgs) || [], i = lineAt(msgs, lid);",
+    "replace": "  const msgs = (doc && doc.msgs) || [], i = lineAt(msgs, lid);"
+  },
+  {
+    "name": "A1 a line not there is 400",
+    "file": "stmt/orders.js",
+    "find": "  if (i < 0) return Object.assign(refusal(\"lineGone\"), { status: 409 });\n  if (msgs[i].by !== by)",
+    "replace": "  if (i < 0) return Object.assign(refusal(\"lineGone\"), { status: 400 });\n  if (msgs[i].by !== by)"
+  },
+  {
+    "name": "A1 the other side's line may be changed",
+    "file": "stmt/orders.js",
+    "find": "if (msgs[i].by !== by) return Object.assign(refusal(\"lineNotYours\"), { status: 403 });",
+    "replace": ""
+  },
+  {
+    "name": "A1 the note an order was placed with may be changed",
+    "file": "stmt/orders.js",
+    "find": "if ((placedAt && msgs[i].at === placedAt) ||",
+    "replace": "if ((false) ||"
+  },
+  {
+    "name": "A1 the window ends a millisecond early",
+    "file": "stmt/orders.js",
+    "find": "!(Date.parse(at) - Date.parse(msgs[i].at) <= EDIT_MS)",
+    "replace": "!(Date.parse(at) - Date.parse(msgs[i].at) < EDIT_MS)"
+  },
+  {
+    "name": "A1 the window is never shut",
+    "file": "stmt/orders.js",
+    "find": "|| !(Date.parse(at) - Date.parse(msgs[i].at) <= EDIT_MS))",
+    "replace": ")"
+  },
+  {
+    "name": "B14 lineLate names no minutes",
+    "file": "stmt/orders.js",
+    "find": "refusal(\"lineLate\", { n: EDIT_MS / 60000 })",
+    "replace": "refusal(\"lineLate\", { n: 16 })"
+  },
+  {
+    "name": "A6 a thread edit is an order's kind",
+    "file": "stmt/orders.js",
+    "find": "const k = { edit: t ? \"tedit\" : \"sayedit\",",
+    "replace": "const k = { edit: \"sayedit\","
+  },
+  {
+    "name": "A6 a thread delete is an order's kind",
+    "file": "stmt/orders.js",
+    "find": "del: t ? \"tcut\" : \"saycut\",",
+    "replace": "del: \"saycut\","
+  },
+  {
+    "name": "A6 a thread reaction is an order's kind",
+    "file": "stmt/orders.js",
+    "find": "react: t ? \"treact\" : \"react\" }[act];",
+    "replace": "react: \"react\" }[act];"
+  },
+  {
+    "name": "A3 a reaction's line id is not checked",
+    "file": "stmt/orders.js",
+    "find": "    if (typeof lid !== \"string\" || !LID_RE.test(lid)) return LINE_BAD;\n    const emoji",
+    "replace": "    const emoji"
+  },
+  {
+    "name": "A3 any reaction is taken",
+    "file": "stmt/orders.js",
+    "find": "if (emoji !== \"\" && !RX.includes(emoji)) return",
+    "replace": "if (false) return"
+  },
+  {
+    "name": "A3 an empty reaction is refused",
+    "file": "stmt/orders.js",
+    "find": "if (emoji !== \"\" && !RX.includes(emoji)) return",
+    "replace": "if (!RX.includes(emoji)) return"
+  },
+  {
+    "name": "A3 a reaction on a line not there is 400",
+    "file": "stmt/orders.js",
+    "find": "    if (i < 0) return Object.assign(refusal(\"lineGone\"), { status: 409 });\n    if (String(",
+    "replace": "    if (i < 0) return Object.assign(refusal(\"lineGone\"), { status: 400 });\n    if (String("
+  },
+  {
+    "name": "A3 the same reaction again is an event",
+    "file": "stmt/orders.js",
+    "find": "if (String((msgs[i].rx && msgs[i].rx[by]) || \"\") === emoji) return { none: true };",
+    "replace": ""
+  },
+  {
+    "name": "A3 a reaction says nobody's",
+    "file": "stmt/orders.js",
+    "find": "return { ev: { kind: k, at, by, line: lid, emoji } };",
+    "replace": "return { ev: { kind: k, at, line: lid, emoji } };"
+  },
+  {
+    "name": "A2 a delete is none",
+    "file": "stmt/orders.js",
+    "find": "if (act === \"del\") return { ev: Object.assign({ kind: k, at, by, line: lid }, typeof own.m.pic === \"string\" ? { pic: own.m.pic } : {}, Array.isArray(own.m.pics) ? { pics: own.m.pics.slice() } : {}) };",
+    "replace": "if (act === \"del\") return { none: true };"
+  },
+  {
+    "name": "A1 an edit's words are not cleaned",
+    "file": "stmt/orders.js",
+    "find": "  const text = cleanMsg(body && body.text, MSG_MAX);\n  if (!text) return Object.assign(refusal(\"sayEmpty\"), { status: 400 });\n  return text === own.m.text",
+    "replace": "  const text = String((body && body.text) || \"\");\n  if (!text) return Object.assign(refusal(\"sayEmpty\"), { status: 400 });\n  return text === own.m.text"
+  },
+  {
+    "name": "A1 an empty edit is taken",
+    "file": "stmt/orders.js",
+    "find": "  if (!text) return Object.assign(refusal(\"sayEmpty\"), { status: 400 });\n  return text === own.m.text",
+    "replace": "  return text === own.m.text"
+  },
+  {
+    "name": "A1 the same words are an event",
+    "file": "stmt/orders.js",
+    "find": "return text === own.m.text ? { none: true } :",
+    "replace": "return false ? { none: true } :"
+  },
+  {
+    "name": "A2 a replay after a cut crashes",
+    "file": "stmt/orders.js",
+    "find": "  if (i < 0) return doc;\n  const m = msgs[i];",
+    "replace": "  const m = msgs[i];"
+  },
+  {
+    "name": "A1 an edit leaves the words",
+    "file": "stmt/orders.js",
+    "find": "Object.assign({}, x, { text: ev.text, edited: ev.at })",
+    "replace": "Object.assign({}, x, { edited: ev.at })"
+  },
+  {
+    "name": "A1 an edit does not say when",
+    "file": "stmt/orders.js",
+    "find": "Object.assign({}, x, { text: ev.text, edited: ev.at })",
+    "replace": "Object.assign({}, x, { text: ev.text })"
+  },
+  {
+    "name": "A1 a quote does not follow an edit",
+    "file": "stmt/orders.js",
+    "find": ": x && x.re && x.re.id === ev.line && x.re.gone !== true ?",
+    "replace": ": false ?"
+  },
+  {
+    "name": "A1 a quote takes the whole edit",
+    "file": "stmt/orders.js",
+    "find": "text: clip(ev.text, QUOTE_MAX) } }) : x);",
+    "replace": "text: ev.text } }) : x);"
+  },
+  {
+    "name": "A2 a delete keeps the line",
+    "file": "stmt/orders.js",
+    "find": "doc.msgs = msgs.filter((x, j) => j !== i).map(",
+    "replace": "doc.msgs = msgs.filter((x, j) => true).map("
+  },
+  {
+    "name": "A2 a quote of a deleted line keeps its words",
+    "file": "stmt/orders.js",
+    "find": ".map((x) => x && x.re && x.re.id === ev.line ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, gone: true } }) : x);",
+    "replace": ".map((x) => x);"
+  },
+  {
+    "name": "A2 his deleted line is kept, theirs not",
+    "file": "stmt/orders.js",
+    "find": "if (m.by === \"customer\") doc.cut =",
+    "replace": "if (m.by === \"desk\") doc.cut ="
+  },
+  {
+    "name": "A2 the cut list keeps one",
+    "file": "stmt/orders.js",
+    "find": "doc.cut = (doc.cut || []).concat([String(m.at)]).slice(-CUT_KEEP);",
+    "replace": "doc.cut = (doc.cut || []).concat([String(m.at)]).slice(-1);"
+  },
+  {
+    "name": "A3 a reaction taken back leaves an empty one",
+    "file": "stmt/orders.js",
+    "find": "if (ev.emoji) rx[ev.by] = ev.emoji; else delete rx[ev.by];",
+    "replace": "rx[ev.by] = ev.emoji;"
+  },
+  {
+    "name": "A3 an empty reactions object stays",
+    "file": "stmt/orders.js",
+    "find": "if (Object.keys(rx).length) c.rx = rx; else delete c.rx;",
+    "replace": "c.rx = rx;"
+  },
+  {
+    "name": "A3 their reaction is a No reply needed",
+    "file": "stmt/orders.js",
+    "find": "if (ev.by === \"desk\" && ev.emoji && i === msgs.length - 1",
+    "replace": "if (ev.emoji && i === msgs.length - 1"
+  },
+  {
+    "name": "A3 a reaction taken back is a No reply needed",
+    "file": "stmt/orders.js",
+    "find": "if (ev.by === \"desk\" && ev.emoji && i === msgs.length - 1",
+    "replace": "if (ev.by === \"desk\" && i === msgs.length - 1"
+  },
+  {
+    "name": "A3 his reaction on an older line is a No reply needed",
+    "file": "stmt/orders.js",
+    "find": "&& ev.emoji && i === msgs.length - 1 && m.by === \"customer\") doc.quiet",
+    "replace": "&& ev.emoji && m.by === \"customer\") doc.quiet"
+  },
+  {
+    "name": "A3 his reaction on his own line is a No reply needed",
+    "file": "stmt/orders.js",
+    "find": "&& i === msgs.length - 1 && m.by === \"customer\") doc.quiet",
+    "replace": "&& i === msgs.length - 1) doc.quiet"
+  },
+  {
+    "name": "A3 the No reply needed is his reaction's moment",
+    "file": "stmt/orders.js",
+    "find": "doc.quiet = String(m.at).slice(0, 40);",
+    "replace": "doc.quiet = String(ev.at).slice(0, 40);"
+  },
+  {
+    "name": "A3 his reaction is never a No reply needed",
+    "file": "stmt/orders.js",
+    "find": "m.by === \"customer\") doc.quiet = String(m.at).slice(0, 40);",
+    "replace": "m.by === \"customer\") doc.quiet = doc.quiet;"
+  },
+  {
+    "name": "A4 a thread reaction is not a line kind",
+    "file": "stmt/orders.js",
+    "find": "export const LINE_KINDS = [\"sayedit\", \"saycut\", \"react\", \"tedit\", \"tcut\", \"treact\"];",
+    "replace": "export const LINE_KINDS = [\"sayedit\", \"saycut\", \"react\", \"tedit\", \"tcut\"];"
+  },
+  {
+    "name": "A3 their reaction takes more",
+    "file": "stmt/orders.js",
+    "find": "react: [\"line\", \"emoji\", \"rid\"] }[action];",
+    "replace": "react: [\"line\", \"emoji\", \"rid\", \"text\"] }[action];"
+  },
+  {
+    "name": "A2 their delete takes more",
+    "file": "stmt/orders.js",
+    "find": "unsay: [\"line\", \"rid\"],",
+    "replace": "unsay: [\"line\", \"rid\", \"text\"],"
+  },
+  {
+    "name": "A1 their edit takes more",
+    "file": "stmt/orders.js",
+    "find": "{ edit: [\"line\", \"text\", \"rid\"], unsay:",
+    "replace": "{ edit: [\"line\", \"text\", \"rid\", \"re\"], unsay:"
+  },
+  {
+    "name": "A1 their move takes anything",
+    "file": "stmt/orders.js",
+    "find": "if (!body || Object.keys(body).some((k) => !keys.includes(k))) return LINE_BAD;",
+    "replace": "if (!body) return LINE_BAD;"
+  },
+  {
+    "name": "A2 their unsay is not a delete",
+    "file": "stmt/orders.js",
+    "find": "action === \"unsay\" ? \"del\" : action, body.line, body, \"customer\"",
+    "replace": "action, body.line, body, \"customer\""
+  },
+  {
+    "name": "A1 their placement note may be changed",
+    "file": "stmt/orders.js",
+    "find": "body.line, body, \"customer\", at, false, order.at);",
+    "replace": "body.line, body, \"customer\", at, false, null);"
+  },
+  {
+    "name": "A2 a line of theirs deleted is not counted",
+    "file": "stmt/orders.js",
+    "find": "if (saidBy(order, \"customer\") + ((order.cut || []).length) >= MSG_CAP)",
+    "replace": "if (saidBy(order, \"customer\") >= MSG_CAP)"
+  },
+  {
+    "name": "A3 his reaction with no line falls through",
+    "file": "stmt/orders.js",
+    "find": "|| body.emoji !== undefined)) {\n    const act = body.edit",
+    "replace": ")) {\n    const act = body.edit"
+  },
+  {
+    "name": "A1 his edit takes a No reply needed",
+    "file": "stmt/orders.js",
+    "find": "const keys = { edit: [\"edit\", \"message\"], del: [\"del\"], react: [\"react\", \"emoji\"] }[act];",
+    "replace": "const keys = { edit: [\"edit\", \"message\", \"noReply\"], del: [\"del\"], react: [\"react\", \"emoji\"] }[act];"
+  },
+  {
+    "name": "A3 his reaction takes words",
+    "file": "stmt/orders.js",
+    "find": "const keys = { edit: [\"edit\", \"message\"], del: [\"del\"], react: [\"react\", \"emoji\"] }[act];",
+    "replace": "const keys = { edit: [\"edit\", \"message\"], del: [\"del\"], react: [\"react\", \"emoji\", \"message\"] }[act];"
+  },
+  {
+    "name": "A2 his delete takes words",
+    "file": "stmt/orders.js",
+    "find": "const keys = { edit: [\"edit\", \"message\"], del: [\"del\"], react: [\"react\", \"emoji\"] }[act];",
+    "replace": "const keys = { edit: [\"edit\", \"message\"], del: [\"del\", \"message\"], react: [\"react\", \"emoji\"] }[act];"
+  },
+  {
+    "name": "A1 his move takes anything",
+    "file": "stmt/orders.js",
+    "find": "    if (Object.keys(body).some((k) => !keys.includes(k))) return { error: \"an edit, a delete or a reaction goes alone\", status: 400 };\n    return decideLine(order, act",
+    "replace": "    return decideLine(order, act"
+  },
+  {
+    "name": "A1 his edit reads text",
+    "file": "stmt/orders.js",
+    "find": "{ text: body.message, emoji: body.emoji }, \"desk\"",
+    "replace": "{ text: body.text, emoji: body.emoji }, \"desk\""
+  },
+  {
+    "name": "A6 a thread edit is not the thread's",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"tpin\" || ev.kind === \"tedit\" || ev.kind === \"tcut\" || ev.kind === \"treact\" || ev.kind === \"tann\") return { order: foldThread",
+    "replace": "|| ev.kind === \"tpin\" || ev.kind === \"tcut\" || ev.kind === \"treact\" || ev.kind === \"tann\") return { order: foldThread"
+  },
+  {
+    "name": "A6 a thread reaction is not the thread's",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"tedit\" || ev.kind === \"tcut\" || ev.kind === \"treact\" || ev.kind === \"tann\") return { order: foldThread",
+    "replace": "|| ev.kind === \"tedit\" || ev.kind === \"tcut\" || ev.kind === \"tann\") return { order: foldThread"
+  },
+  {
+    "name": "A3 an order's reaction is not folded",
+    "file": "stmt/orders.js",
+    "find": "} else if (ev.kind === \"sayedit\" || ev.kind === \"saycut\" || ev.kind === \"react\") {",
+    "replace": "} else if (ev.kind === \"sayedit\" || ev.kind === \"saycut\") {"
+  },
+  {
+    "name": "A1 an order's edit is not folded",
+    "file": "stmt/orders.js",
+    "find": "} else if (ev.kind === \"sayedit\" || ev.kind === \"saycut\" || ev.kind === \"react\") {",
+    "replace": "} else if (ev.kind === \"saycut\" || ev.kind === \"react\") {"
+  },
+  {
+    "name": "A4 a line event marks the order",
+    "file": "stmt/orders.js",
+    "find": "|| ev.kind === \"tpin\" || ev.kind === \"tann\" || LINE_KINDS.includes(ev.kind)) return [];",
+    "replace": "|| ev.kind === \"tpin\" || ev.kind === \"tann\") return [];"
+  },
+  {
+    "name": "A2 the thread's day does not count a delete",
+    "file": "stmt/orders.js",
+    "find": "+ ((t && t.cut) || []).filter((c) => klDay(c) === klDay(at)).length;",
+    "replace": "+ 0;"
+  },
+  {
+    "name": "A2 the thread's day counts every delete",
+    "file": "stmt/orders.js",
+    "find": "+ ((t && t.cut) || []).filter((c) => klDay(c) === klDay(at)).length;",
+    "replace": "+ ((t && t.cut) || []).length;"
+  },
+  {
+    "name": "A6 a seen rides with a delete",
+    "file": "stmt/orders.js",
+    "find": "\"pin\", \"re\", \"edit\", \"del\", \"react\", \"emoji\", \"pic\", \"pics\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\"",
+    "replace": "\"pin\", \"re\", \"pic\", \"pics\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\""
+  },
+  {
+    "name": "A6 a pin rides with a reaction",
+    "file": "stmt/orders.js",
+    "find": "\"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"pin is true or false and goes alone\"",
+    "replace": "\"re\", \"upto\", \"ann\", \"annOff\"].some((k) => body[k] !== undefined)) return { error: \"pin is true or false and goes alone\""
+  },
+  {
+    "name": "A6 a thread reaction with no line falls through",
+    "file": "stmt/orders.js",
+    "find": "|| body.emoji !== undefined)) {\n    const side",
+    "replace": ")) {\n    const side"
+  },
+  {
+    "name": "A6 his thread edit reads text",
+    "file": "stmt/orders.js",
+    "find": "words = side === \"desk\" ? \"message\" : \"text\";",
+    "replace": "words = \"text\";"
+  },
+  {
+    "name": "A6 a thread edit takes a quote",
+    "file": "stmt/orders.js",
+    "find": "const keys = { edit: [\"edit\", words, \"rid\"], del: [\"del\", \"rid\"], react: [\"react\", \"emoji\", \"rid\"] }[act];",
+    "replace": "const keys = { edit: [\"edit\", words, \"rid\", \"re\"], del: [\"del\", \"rid\"], react: [\"react\", \"emoji\", \"rid\"] }[act];"
+  },
+  {
+    "name": "A6 a thread move takes anything",
+    "file": "stmt/orders.js",
+    "find": "    if (Object.keys(body).some((k) => !keys.includes(k))) return { error: \"an edit, a delete or a reaction goes alone\", status: 400 };\n    const d = decideLine",
+    "replace": "    const d = decideLine"
+  },
+  {
+    "name": "A6 a thread move is an order's",
+    "file": "stmt/orders.js",
+    "find": "side, at, true, null);",
+    "replace": "side, at, false, null);"
+  },
+  {
+    "name": "A6 a thread event names no account",
+    "file": "stmt/orders.js",
+    "find": "if (d.ev) d.ev.u = String(u || (thread && thread.u) || \"\");",
+    "replace": ""
+  },
+  {
+    "name": "A6 a thread reaction moves the thread",
+    "file": "stmt/orders.js",
+    "find": "if (ev.kind === \"tedit\" || ev.kind === \"tcut\" || ev.kind === \"treact\") return foldLine(t, ev);",
+    "replace": "if (ev.kind === \"tedit\" || ev.kind === \"tcut\") return foldLine(t, ev);"
+  },
+  {
+    "name": "A4 their reaction nudges the Desk",
+    "file": "stmt/orderbook.js",
+    "find": "[\"edit\", \"unsay\", \"react\"].includes(a.action)) return false;",
+    "replace": "[\"edit\", \"unsay\"].includes(a.action)) return false;"
+  },
+  {
+    "name": "A4 their thread delete nudges the Desk",
+    "file": "stmt/orderbook.js",
+    "find": "(a.body.edit !== undefined || a.body.del !== undefined || a.body.react !== undefined)) return false;",
+    "replace": "(a.body.edit !== undefined || a.body.react !== undefined)) return false;"
+  },
+  {
+    "name": "A8 the Counter's move takes no emoji",
+    "file": "stmt/maker.js",
+    "find": "\"edit\", \"del\", \"react\", \"emoji\"];\n  if (Object.keys(body).some((key) => !fields.includes(key)))",
+    "replace": "\"edit\", \"del\", \"react\"];\n  if (Object.keys(body).some((key) => !fields.includes(key)))"
+  },
+  {
+    "name": "A8 the Counter's move: a delete is no kind",
+    "file": "stmt/maker.js",
+    "find": "\"back\", \"seen\", \"del\", \"react\"].filter((key) => body[key] !== undefined).length",
+    "replace": "\"back\", \"seen\", \"react\"].filter((key) => body[key] !== undefined).length"
+  },
+  {
+    "name": "A8 the Counter's move: an edit needs no words",
+    "file": "stmt/maker.js",
+    "find": "if (body.edit !== undefined && (body.message === undefined || body.re !== undefined ||",
+    "replace": "if (body.edit !== undefined && (body.re !== undefined ||"
+  },
+  {
+    "name": "A8 the Counter's move: an edit takes a quote",
+    "file": "stmt/maker.js",
+    "find": "if (body.edit !== undefined && (body.message === undefined || body.re !== undefined ||",
+    "replace": "if (body.edit !== undefined && (body.message === undefined ||"
+  },
+  {
+    "name": "A8 the Counter's move: an edit's line is not checked",
+    "file": "stmt/maker.js",
+    "find": "typeof body.edit !== \"string\" || !LID_RE.test(body.edit)))\n    return \"An edit names",
+    "replace": "typeof body.edit !== \"string\"))\n    return \"An edit names"
+  },
+  {
+    "name": "A8 the Counter's move: a delete's line is not checked",
+    "file": "stmt/maker.js",
+    "find": "if (body.del !== undefined && (typeof body.del !== \"string\" || !LID_RE.test(body.del))) return \"A delete names one line.\";",
+    "replace": ""
+  },
+  {
+    "name": "A8 the Counter's move: an emoji alone",
+    "file": "stmt/maker.js",
+    "find": "if ((body.react !== undefined) !== (body.emoji !== undefined) || body.react !== undefined",
+    "replace": "if (body.react !== undefined"
+  },
+  {
+    "name": "A8 the Counter's move: a reaction's line is not checked",
+    "file": "stmt/maker.js",
+    "find": "(typeof body.react !== \"string\" || !LID_RE.test(body.react) || typeof body.emoji !== \"string\"))",
+    "replace": "(typeof body.react !== \"string\" || typeof body.emoji !== \"string\"))"
+  },
+  {
+    "name": "A8 the Counter's move: a reaction is any value",
+    "file": "stmt/maker.js",
+    "find": "|| !LID_RE.test(body.react) || typeof body.emoji !== \"string\"))",
+    "replace": "|| !LID_RE.test(body.react)))"
+  },
+  {
+    "name": "A8 the same move: emoji not compared",
+    "file": "stmt/maker.js",
+    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\"];"
+  },
+  {
+    "name": "A8 the same move: delete not compared",
+    "file": "stmt/maker.js",
+    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"react\", \"emoji\"];"
+  },
+  {
+    "name": "A9c a practice delete is refused",
+    "file": "stmt/maker.js",
+    "find": "&& (Object.keys(b).every((k) => [\"rid\", \"del\"].includes(k)) && typeof b.del === \"string\"",
+    "replace": "&& (false && typeof b.del === \"string\""
+  },
+  {
+    "name": "A9c a practice reaction is refused",
+    "file": "stmt/maker.js",
+    "find": "|| Object.keys(b).every((k) => [\"rid\", \"react\", \"emoji\"].includes(k)) && typeof b.react === \"string\"",
+    "replace": "|| false && typeof b.react === \"string\""
+  },
+  {
+    "name": "A9c a practice delete takes a reaction too",
+    "file": "stmt/maker.js",
+    "find": "Object.keys(b).every((k) => [\"rid\", \"del\"].includes(k))",
+    "replace": "Object.keys(b).every((k) => [\"rid\", \"del\", \"react\", \"emoji\"].includes(k))"
+  },
+  {
+    "name": "A9c a practice edit takes a quote",
+    "file": "stmt/maker.js",
+    "find": "const ed = b && b.edit !== undefined ? b.re === undefined && typeof b.edit === \"string\"",
+    "replace": "const ed = b && b.edit !== undefined ? typeof b.edit === \"string\""
+  },
+  {
+    "name": "A9c a practice edit is refused",
+    "file": "stmt/maker.js",
+    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"edit\", \"ann\"].includes(k)",
+    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"ann\"].includes(k)"
+  },
+  {
+    "name": "A9c a practice edit by him reads text",
+    "file": "stmt/testfix.js",
+    "find": "const words = actor === \"customer\" ? \"text\" : \"message\";",
+    "replace": "const words = \"text\";"
+  },
+  {
+    "name": "A9c a practice delete is a reaction",
+    "file": "stmt/testfix.js",
+    "find": ": body.del !== undefined ? { del: body.del } : { react: body.react, emoji: body.emoji };",
+    "replace": ": { react: body.react, emoji: body.emoji };"
+  },
+  {
+    "name": "A9c a practice reaction is no line move",
+    "file": "stmt/testfix.js",
+    "find": "(body.edit !== undefined || body.del !== undefined || body.react !== undefined) ? lineMoveOf(actor, body)",
+    "replace": "(body.edit !== undefined || body.del !== undefined) ? lineMoveOf(actor, body)"
+  },
+  {
+    "name": "A8 the Desk's thread takes no emoji",
+    "file": "src/maker.js",
+    "find": "\"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\", \"ann\"].includes(key))",
+    "replace": "\"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"ann\"].includes(key))"
+  },
+  {
+    "name": "A8 the Desk's thread: a seen rides with a delete",
+    "file": "src/maker.js",
+    "find": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((key) => body[key] !== undefined)",
+    "replace": "if ([\"message\", \"noReply\", \"re\"].some((key) => body[key] !== undefined)"
+  },
+  {
+    "name": "A8 the Desk's thread: a delete takes words",
+    "file": "src/maker.js",
+    "find": "      if ([\"message\", \"noReply\", \"re\", \"edit\"].some((key) => body[key] !== undefined)\n",
+    "replace": "      if ([].some((key) => body[key] !== undefined)\n"
+  },
+  {
+    "name": "A8 the Desk's thread: a delete and a reaction together",
+    "file": "src/maker.js",
+    "find": "        || (body.del !== undefined) === (body.react !== undefined) || (body.react !== undefined) !== (body.emoji !== undefined)\n",
+    "replace": "        || (body.react !== undefined) !== (body.emoji !== undefined)\n"
+  },
+  {
+    "name": "A8 the Desk's thread: a delete with an emoji",
+    "file": "src/maker.js",
+    "find": "        || (body.del !== undefined) === (body.react !== undefined) || (body.react !== undefined) !== (body.emoji !== undefined)\n",
+    "replace": "        || (body.del !== undefined) === (body.react !== undefined)\n"
+  },
+  {
+    "name": "A8 the Desk's thread: a delete's line is not checked",
+    "file": "src/maker.js",
+    "find": "        || body.del !== undefined && (typeof body.del !== \"string\" || !LID_RE.test(body.del))\n",
+    "replace": "\n"
+  },
+  {
+    "name": "A8 the Desk's thread: a reaction of any length",
+    "file": "src/maker.js",
+    "find": "|| typeof body.emoji !== \"string\" || body.emoji.length > 8))\n        return \"A delete names",
+    "replace": "|| typeof body.emoji !== \"string\"))\n        return \"A delete names"
+  },
+  {
+    "name": "A8 the Desk's thread: a reaction of any type",
+    "file": "src/maker.js",
+    "find": "|| !LID_RE.test(body.react) || typeof body.emoji !== \"string\" || body.emoji.length > 8))\n        return \"A delete names",
+    "replace": "|| !LID_RE.test(body.react) || body.emoji.length > 8))\n        return \"A delete names"
+  },
+  {
+    "name": "A8 the Desk's thread: a reaction's line is not checked",
+    "file": "src/maker.js",
+    "find": "(typeof body.react !== \"string\" || !LID_RE.test(body.react) || typeof body.emoji !== \"string\" || body.emoji.length > 8))\n        return \"A delete names",
+    "replace": "(typeof body.react !== \"string\" || typeof body.emoji !== \"string\" || body.emoji.length > 8))\n        return \"A delete names"
+  },
+  {
+    "name": "A8 the Desk's thread: an edit's line is not checked",
+    "file": "src/maker.js",
+    "find": "if (body.edit !== undefined && (typeof body.edit !== \"string\" || !LID_RE.test(body.edit) || body.re !== undefined",
+    "replace": "if (body.edit !== undefined && (typeof body.edit !== \"string\" || body.re !== undefined"
+  },
+  {
+    "name": "A8 the Desk's thread: an edit takes a quote",
+    "file": "src/maker.js",
+    "find": "|| !LID_RE.test(body.edit) || body.re !== undefined || body.noReply !== undefined))",
+    "replace": "|| !LID_RE.test(body.edit) || body.noReply !== undefined))"
+  },
+  {
+    "name": "A8 the Desk's thread: an edit takes a No reply needed",
+    "file": "src/maker.js",
+    "find": "|| !LID_RE.test(body.edit) || body.re !== undefined || body.noReply !== undefined))",
+    "replace": "|| !LID_RE.test(body.edit) || body.re !== undefined))"
+  },
+  {
+    "name": "A8 the Desk's move takes no emoji",
+    "file": "src/maker.js",
+    "find": "\"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],",
+    "replace": "\"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\"],"
+  },
+  {
+    "name": "A8 the Desk's move: a delete is no kind",
+    "file": "src/maker.js",
+    "find": "body.seen !== undefined, body.del !== undefined, body.react !== undefined].filter(Boolean).length;",
+    "replace": "body.seen !== undefined, body.react !== undefined].filter(Boolean).length;"
+  },
+  {
+    "name": "A8 the Desk's move: an edit needs no words",
+    "file": "src/maker.js",
+    "find": "if (body.edit !== undefined && (body.message === undefined || body.re !== undefined ||",
+    "replace": "if (body.edit !== undefined && (body.re !== undefined ||"
+  },
+  {
+    "name": "A8 the Desk's move: a delete's line is not checked",
+    "file": "src/maker.js",
+    "find": "if (body.del !== undefined && (typeof body.del !== \"string\" || !LID_RE.test(body.del))) return \"A delete names one line.\";",
+    "replace": ""
+  },
+  {
+    "name": "A8 the Desk's move: an emoji alone",
+    "file": "src/maker.js",
+    "find": "    if ((body.react !== undefined) !== (body.emoji !== undefined)\n",
+    "replace": "    if (false\n"
+  },
+  {
+    "name": "A8 the Desk's move: a reaction of any length",
+    "file": "src/maker.js",
+    "find": "|| typeof body.emoji !== \"string\" || body.emoji.length > 8))\n      return \"A reaction names",
+    "replace": "|| typeof body.emoji !== \"string\"))\n      return \"A reaction names"
+  },
+  {
+    "name": "A8 the relay: a seen rides with a delete",
+    "file": "src/orders.js",
+    "find": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
+    "replace": "if ([\"message\", \"noReply\", \"re\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))"
+  },
+  {
+    "name": "A8 the relay: a delete takes words",
+    "file": "src/orders.js",
+    "find": "    if ([\"message\", \"noReply\", \"re\", \"edit\"].some((k) => body[k] !== undefined) || (body.del !== undefined) === (body.react !== undefined)",
+    "replace": "    if ((body.del !== undefined) === (body.react !== undefined)"
+  },
+  {
+    "name": "A8 the relay: a delete and a reaction together",
+    "file": "src/orders.js",
+    "find": "|| (body.del !== undefined) === (body.react !== undefined)\n",
+    "replace": "\n"
+  },
+  {
+    "name": "A8 the relay: a reaction with no emoji",
+    "file": "src/orders.js",
+    "find": "      || (body.react !== undefined) !== (body.emoji !== undefined))\n      return { ok: false, status: 400, error: \"a delete and a reaction go alone",
+    "replace": ")\n      return { ok: false, status: 400, error: \"a delete and a reaction go alone"
+  },
+  {
+    "name": "A8 the relay sends no request id",
+    "file": "src/orders.js",
+    "find": "body: JSON.stringify(Object.assign(body.del !== undefined ? { del: body.del } : { react: body.react, emoji: body.emoji }, body.rid !== undefined ? { rid: body.rid } : {}))",
+    "replace": "body: JSON.stringify(Object.assign(body.del !== undefined ? { del: body.del } : { react: body.react, emoji: body.emoji }, {}))"
+  },
+  {
+    "name": "A8 the relay sends a reaction as a delete",
+    "file": "src/orders.js",
+    "find": "body.del !== undefined ? { del: body.del } : { react: body.react, emoji: body.emoji }, body.rid",
+    "replace": "{ del: body.del }, body.rid"
+  },
+  {
+    "name": "A8 the relay: an edit takes a quote",
+    "file": "src/orders.js",
+    "find": "if (body && body.edit !== undefined && (edit === null || body.re !== undefined || body.noReply !== undefined))",
+    "replace": "if (body && body.edit !== undefined && (edit === null || body.noReply !== undefined))"
+  },
+  {
+    "name": "A8 the relay: an edit takes a No reply needed",
+    "file": "src/orders.js",
+    "find": "if (body && body.edit !== undefined && (edit === null || body.re !== undefined || body.noReply !== undefined))",
+    "replace": "if (body && body.edit !== undefined && (edit === null || body.re !== undefined))"
+  },
+  {
+    "name": "A8 the relay: an edit of no line",
+    "file": "src/orders.js",
+    "find": "if (body && body.edit !== undefined && (edit === null || body.re !== undefined",
+    "replace": "if (body && body.edit !== undefined && (body.re !== undefined"
+  },
+  {
+    "name": "A8 the relay sends an edit as a new line",
+    "file": "src/orders.js",
+    "find": "body && body.rid !== undefined ? { rid: body.rid } : {}, edit !== null ? { edit } : {},",
+    "replace": "body && body.rid !== undefined ? { rid: body.rid } : {}, {},"
+  },
+  {
+    "name": "D20 the Counter's sixth reaction differs",
+    "file": "stmt/page.js",
+    "find": "var RXS=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F64F]]",
+    "replace": "var RXS=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F600]]"
+  },
+  {
+    "name": "B10 Edit on their lines",
+    "file": "stmt/page.js",
+    "find": "return !!ln&&!!ln.m&&ln.m.by===RX_ME&&!ln.placed&&",
+    "replace": "return !!ln&&!!ln.m&&!ln.placed&&"
+  },
+  {
+    "name": "B15b Edit on the note an order was placed with",
+    "file": "stmt/page.js",
+    "find": "ln.m.by===RX_ME&&!ln.placed&&Date.now()",
+    "replace": "ln.m.by===RX_ME&&Date.now()"
+  },
+  {
+    "name": "B10 Edit past fifteen minutes",
+    "file": "stmt/page.js",
+    "find": "&&!ln.placed&&Date.now()-Date.parse(ln.m.at)<EDIT_MS; }",
+    "replace": "&&!ln.placed; }"
+  },
+  {
+    "name": "B10 the page's window is thirty minutes",
+    "file": "stmt/page.js",
+    "find": "var EDIT_MS=15*60*1000, DEL_MS=4000, RX_ME='customer';",
+    "replace": "var EDIT_MS=30*60*1000, DEL_MS=4000, RX_ME='customer';"
+  },
+  {
+    "name": "B15b no line is the placement note",
+    "file": "stmt/page.js",
+    "find": "{m:m, conv:o.id, i:i, placed:m.at===o.at, to:quoteTo(msgs,i,o.id)}",
+    "replace": "{m:m, conv:o.id, i:i, placed:false, to:quoteTo(msgs,i,o.id)}"
+  },
+  {
+    "name": "B10 no reaction pressed",
+    "file": "stmt/page.js",
+    "find": "o.setAttribute('aria-pressed',mine===e?'true':'false');",
+    "replace": "o.setAttribute('aria-pressed','false');"
+  },
+  {
+    "name": "B10 every reaction named Thumbs up",
+    "file": "stmt/page.js",
+    "find": "o.setAttribute('aria-label',tw('rx.'+(j+1)));",
+    "replace": "o.setAttribute('aria-label',tw('rx.1'));"
+  },
+  {
+    "name": "B11 a second tap sends the same",
+    "file": "stmt/page.js",
+    "find": "lineReact(ln.conv,ln.m,mine===e?'':e);",
+    "replace": "lineReact(ln.conv,ln.m,e);"
+  },
+  {
+    "name": "B10 no reaction row",
+    "file": "stmt/page.js",
+    "find": "    a.appendChild(row);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "B10 the row is no group",
+    "file": "stmt/page.js",
+    "find": "var row=el('span','amb-react'); row.setAttribute('role','group');",
+    "replace": "var row=el('span','amb-react');"
+  },
+  {
+    "name": "B13 Delete's second tap says nothing more",
+    "file": "stmt/page.js",
+    "find": "tw(delArmed(ln.conv,lid)?'msg.delSure':'msg.doDelete')",
+    "replace": "tw('msg.doDelete')"
+  },
+  {
+    "name": "B13 Delete goes at the first tap",
+    "file": "stmt/page.js",
+    "find": "if(delArmed(conv,lid)){ draft.delArm=null;",
+    "replace": "if(true){ draft.delArm=null;"
+  },
+  {
+    "name": "B13 Delete is never armed",
+    "file": "stmt/page.js",
+    "find": "a.lid===lid&&Date.now()<a.until; }",
+    "replace": "a.lid===lid&&Date.now()>a.until; }"
+  },
+  {
+    "name": "B10 no Delete",
+    "file": "stmt/page.js",
+    "find": "    if(fresh){\n      var d=menuRowOf('trash',",
+    "replace": "    if(false){\n      var d=menuRowOf('trash',"
+  },
+  {
+    "name": "B10 Delete is quiet",
+    "file": "stmt/page.js",
+    "find": "var d=menuRowOf('trash',tw(delArmed(ln.conv,lid)?'msg.delSure':'msg.doDelete'),true);",
+    "replace": "var d=menuRowOf('trash',tw(delArmed(ln.conv,lid)?'msg.delSure':'msg.doDelete'),false);"
+  },
+  {
+    "name": "B10 no Edit",
+    "file": "stmt/page.js",
+    "find": ".concat(fresh&&!isPic?[['edit','msg.doEdit',lineEdit,'edit']]:[])",
+    "replace": ".concat([])"
+  },
+  {
+    "name": "B15 a thread delete names unsay",
+    "file": "stmt/page.js",
+    "find": "body[{edit:'edit',unsay:'del',react:'react'}[kind]]=lid;",
+    "replace": "body[{edit:'edit',unsay:'unsay',react:'react'}[kind]]=lid;"
+  },
+  {
+    "name": "B15 a thread move has no request id",
+    "file": "stmt/page.js",
+    "find": "if(th){ body={rid:mintRid()}; body[",
+    "replace": "if(th){ body={}; body["
+  },
+  {
+    "name": "B11 an order's move goes to say",
+    "file": "stmt/page.js",
+    "find": "'/orders/'+encodeURIComponent(conv)+'/'+kind,body);",
+    "replace": "'/orders/'+encodeURIComponent(conv)+'/say',body);"
+  },
+  {
+    "name": "B11 an order's move has no request id",
+    "file": "stmt/page.js",
+    "find": "else body=Object.assign({line:lid,rid:mintRid()},extra);",
+    "replace": "else body=Object.assign({line:lid},extra);"
+  },
+  {
+    "name": "B14 a refusal says nothing",
+    "file": "stmt/page.js",
+    "find": "lineSaid(conv,r.body&&r.body.lost?tw('x.checkConn'):wErr(r.body,'msg.notDone'));",
+    "replace": "lineSaid(conv,'');"
+  },
+  {
+    "name": "B12 an order's edit forgets the box",
+    "file": "stmt/page.js",
+    "find": "e.keep=was?was.keep:(says[conv]||'');",
+    "replace": "e.keep='';"
+  },
+  {
+    "name": "B15 a thread edit forgets the box",
+    "file": "stmt/page.js",
+    "find": "e.keep=draft.thEdit?draft.thEdit.keep:thIn.value;",
+    "replace": "e.keep='';"
+  },
+  {
+    "name": "B12 Cancel the edit empties the box",
+    "file": "stmt/page.js",
+    "find": "if(o.keep) says[conv]=o.keep; else delete says[conv];",
+    "replace": "delete says[conv];"
+  },
+  {
+    "name": "B14 lineLate keeps the line over the box",
+    "file": "stmt/page.js",
+    "find": "['lineGone','lineLate','lineNotYours'].indexOf(c)<0;",
+    "replace": "['lineGone','lineNotYours'].indexOf(c)<0;"
+  },
+  {
+    "name": "B14 an order's late edit drops what the box held",
+    "file": "stmt/page.js",
+    "find": "says[conv]=(says[conv]?t+' '+says[conv]:t)+(!again&&e.keep?' '+e.keep:'');",
+    "replace": "says[conv]=(says[conv]?t+' '+says[conv]:t);"
+  },
+  {
+    "name": "B15 a thread's late edit drops what the box held",
+    "file": "stmt/page.js",
+    "find": "thIn.value=(thIn.value?t+' '+thIn.value:t)+(!again&&e.keep?' '+e.keep:'');",
+    "replace": "thIn.value=(thIn.value?t+' '+thIn.value:t);"
+  },
+  {
+    "name": "B12 an order's edit does not give the box back",
+    "file": "stmt/page.js",
+    "find": "if(c===true){ if(says[conv]||!e.keep) return; says[conv]=e.keep; }",
+    "replace": "if(c===true){ return; }"
+  },
+  {
+    "name": "B14 another refusal lets the line go",
+    "file": "stmt/page.js",
+    "find": "if(again&&!(draft.oEdit||{})[conv]){ (draft.oEdit=draft.oEdit||{})[conv]=e;",
+    "replace": "if(false){ (draft.oEdit=draft.oEdit||{})[conv]=e;"
+  },
+  {
+    "name": "B13 a gone quote is not drawn",
+    "file": "stmt/page.js",
+    "find": "if(re&&(re.text||re.gone)){ var q=el('span','amb-msg__quote');",
+    "replace": "if(re&&re.text){ var q=el('span','amb-msg__quote');"
+  },
+  {
+    "name": "B13 a gone quote does not say so",
+    "file": "stmt/page.js",
+    "find": "re.gone?tw('msg.qGone'):re.text",
+    "replace": "re.text"
+  },
+  {
+    "name": "B10 the chips name the wrong side",
+    "file": "stmt/page.js",
+    "find": "[[RX_ME==='customer'?'desk':'customer','msg.rxUs'],[RX_ME,'msg.rxYou']]",
+    "replace": "[[RX_ME==='customer'?'desk':'customer','msg.rxYou'],[RX_ME,'msg.rxUs']]"
+  },
+  {
+    "name": "B10 no chips",
+    "file": "stmt/page.js",
+    "find": "      if(rp.childNodes.length) b.appendChild(rp);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "B12 the meta never says edited",
+    "file": "stmt/page.js",
+    "find": "{t:m.edited?tw('msg.editedAt',{t:at}):at}",
+    "replace": "{t:at}"
+  },
+  {
+    "name": "B12 an order's edit goes as a new line",
+    "file": "stmt/page.js",
+    "find": "if(ed1){ delete draft.oEdit[o.id];",
+    "replace": "if(false){ delete draft.oEdit[o.id];"
+  },
+  {
+    "name": "B15 a thread edit goes as a new line",
+    "file": "stmt/page.js",
+    "find": "if(draft.thEdit){ if(!t) return; var ed=draft.thEdit; draft.thEdit=null;",
+    "replace": "if(false){ if(!t) return; var ed=draft.thEdit; draft.thEdit=null;"
+  },
+  {
+    "name": "B12 the box says Replying",
+    "file": "stmt/page.js",
+    "find": "tw(re.edit?'msg.editing':re.by==='desk'?'msg.reUs':'msg.reYou')",
+    "replace": "tw(re.by==='desk'?'msg.reUs':'msg.reYou')"
+  },
+  {
+    "name": "B12 the cancel says reply",
+    "file": "stmt/page.js",
+    "find": "x.setAttribute('aria-label',tw(re.edit?'msg.editCancel':'msg.reCancel'));",
+    "replace": "x.setAttribute('aria-label',tw('msg.reCancel'));"
+  },
+  {
+    "name": "B15 the thread's cancel says reply",
+    "file": "stmt/page.js",
+    "find": "if(x) x.setAttribute('aria-label',tw(draft.thEdit?'msg.editCancel':ph?(ph.voice?'msg.voiceDrop':ph.file?'msg.fileDrop':ph.album?'msg.picsDrop':'msg.picDrop'):'msg.reCancel'));",
+    "replace": "if(x) x.setAttribute('aria-label',tw(ph?(ph.voice?'msg.voiceDrop':ph.file?'msg.fileDrop':ph.album?'msg.picsDrop':'msg.picDrop'):'msg.reCancel'));"
+  },
+  {
+    "name": "B15 the thread's box shows no edit",
+    "file": "stmt/page.js",
+    "find": "r=draft.thEdit||draft.thRe; if(!p||!t) return;",
+    "replace": "r=draft.thRe; if(!p||!t) return;"
+  },
+  {
+    "name": "B12 the order's box shows no edit",
+    "file": "stmt/page.js",
+    "find": "if(ed) f.insertBefore(refOf(ed,",
+    "replace": "if(false) f.insertBefore(refOf(ed,"
+  },
+  {
+    "name": "D20 Salt Admin's sixth reaction differs",
+    "file": "stmt/owner.js",
+    "find": "var CHAT_RX=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F64F]]",
+    "replace": "var CHAT_RX=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F600]]"
+  },
+  {
+    "name": "D20 Salt Admin names a reaction its own way",
+    "file": "stmt/owner.js",
+    "find": "var CHAT_RX_NAMES=['Thumbs up','Love',",
+    "replace": "var CHAT_RX_NAMES=['Thumbs up','Like',"
+  },
+  {
+    "name": "C16 Edit on their lines",
+    "file": "stmt/owner.js",
+    "find": "return !!line&&line.by==='desk'&&Date.now()",
+    "replace": "return !!line&&Date.now()"
+  },
+  {
+    "name": "C16 Edit past fifteen minutes",
+    "file": "stmt/owner.js",
+    "find": "line.by==='desk'&&Date.now()-Date.parse(line.at)<CHAT_EDIT_MS; }",
+    "replace": "line.by==='desk'; }"
+  },
+  {
+    "name": "C16 the window is thirty minutes",
+    "file": "stmt/owner.js",
+    "find": "CHAT_EDIT_MS=15*60*1000,",
+    "replace": "CHAT_EDIT_MS=30*60*1000,"
+  },
+  {
+    "name": "C16 lines carry no edited",
+    "file": "stmt/owner.js",
+    "find": "edited:String(m.edited||''), rx:",
+    "replace": "edited:'', rx:"
+  },
+  {
+    "name": "C16 lines carry no reactions",
+    "file": "stmt/owner.js",
+    "find": "rx:m.rx&&typeof m.rx==='object'?m.rx:null,",
+    "replace": "rx:null,"
+  },
+  {
+    "name": "C16 a gone quote is not drawn",
+    "file": "stmt/owner.js",
+    "find": "if(!vo&&line.re&&(line.re.text||line.re.gone)){",
+    "replace": "if(!vo&&line.re&&line.re.text){"
+  },
+  {
+    "name": "C16 a gone quote does not say so",
+    "file": "stmt/owner.js",
+    "find": "line.re.gone?'Message deleted':line.re.text",
+    "replace": "line.re.text"
+  },
+  {
+    "name": "C16 Edited is not drawn",
+    "file": "stmt/owner.js",
+    "find": "if(line.edited) meta.appendChild(el('span',null,'Edited'));",
+    "replace": ""
+  },
+  {
+    "name": "C16 the chips name the wrong side",
+    "file": "stmt/owner.js",
+    "find": "[['customer',', from '+theirs],['desk',', from you']]",
+    "replace": "[['customer',', from you'],['desk',', from '+theirs]]"
+  },
+  {
+    "name": "C16 no chips",
+    "file": "stmt/owner.js",
+    "find": "        if(rp.childNodes.length) b.appendChild(rp);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "C16 no reaction pressed",
+    "file": "stmt/owner.js",
+    "find": "o.setAttribute('aria-pressed',mineRx===e?'true':'false');",
+    "replace": "o.setAttribute('aria-pressed','false');"
+  },
+  {
+    "name": "C17 a second tap sends the same",
+    "file": "stmt/owner.js",
+    "find": "chatLineDo('react',line,mineRx===e?'':e);",
+    "replace": "chatLineDo('react',line,e);"
+  },
+  {
+    "name": "C16 no reaction row",
+    "file": "stmt/owner.js",
+    "find": "      acts.appendChild(row);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "C16 no Edit",
+    "file": "stmt/owner.js",
+    "find": ".concat(fresh?[['edit','Edit','chat.line-edit']]:[])",
+    "replace": ".concat([])"
+  },
+  {
+    "name": "C16 no Delete",
+    "file": "stmt/owner.js",
+    "find": "      if(fresh){\n        var armed=",
+    "replace": "      if(false){\n        var armed="
+  },
+  {
+    "name": "C16 Delete is quiet",
+    "file": "stmt/owner.js",
+    "find": "menuRowOf('trash',armed?'Delete for both of you':'Delete',true)",
+    "replace": "menuRowOf('trash',armed?'Delete for both of you':'Delete',false)"
+  },
+  {
+    "name": "C19 Delete's second tap says nothing more",
+    "file": "stmt/owner.js",
+    "find": "armed?'Delete for both of you':'Delete'",
+    "replace": "'Delete'"
+  },
+  {
+    "name": "C19 Delete goes at the first tap",
+    "file": "stmt/owner.js",
+    "find": "if(chatDelArm&&chatDelArm.lid===lid&&chatDelArm.conv===conv&&chatDelArm.until>Date.now()){ chatDelArm=null;",
+    "replace": "if(true){ chatDelArm=null;"
+  },
+  {
+    "name": "C17 a reaction takes the order's road for a thread",
+    "file": "stmt/owner.js",
+    "find": "if(c.kind==='order'){\n          var cur=chatOrderOf(c.key);",
+    "replace": "if(true){\n          var cur=chatOrderOf(c.key);"
+  },
+  {
+    "name": "C17 a thread move has no request id",
+    "file": "stmt/owner.js",
+    "find": "await refs('/all/maker/threads/'+user,Object.assign({rid:mintRid()},body));",
+    "replace": "await refs('/all/maker/threads/'+user,Object.assign({},body));"
+  },
+  {
+    "name": "C17 the thread is not read again",
+    "file": "stmt/owner.js",
+    "find": "done=true; draft.note=word; await loadMakerThreads(true); }",
+    "replace": "done=true; draft.note=word; }"
+  },
+  {
+    "name": "C18 an edit goes as a new line",
+    "file": "stmt/owner.js",
+    "find": "function sendIt(){ if(draft.edit&&!draft.pending) chatSendEdit();",
+    "replace": "function sendIt(){ if(false) chatSendEdit();"
+  },
+  {
+    "name": "C18 an edit sends no line",
+    "file": "stmt/owner.js",
+    "find": "chatLineMove(e,{edit:e.id, message:said},'Line changed.');",
+    "replace": "chatLineMove(e,{message:said},'Line changed.');"
+  },
+  {
+    "name": "C18 the box keeps the edit",
+    "file": "stmt/owner.js",
+    "find": "if(done&&draft.edit===e){ draft.edit=null; draft.text=e.keep||'';",
+    "replace": "if(false){ draft.edit=null; draft.text=e.keep||'';"
+  },
+  {
+    "name": "C18 the edit forgets the box",
+    "file": "stmt/owner.js",
+    "find": "keep:draft.edit?draft.edit.keep:text.value};",
+    "replace": "keep:''};"
+  },
+  {
+    "name": "C18 the box says Replying",
+    "file": "stmt/owner.js",
+    "find": "refT.appendChild(el('b',null,ed?'Editing your line':",
+    "replace": "refT.appendChild(el('b',null,false?'Editing your line':"
+  },
+  {
+    "name": "C18 the cancel says reply",
+    "file": "stmt/owner.js",
+    "find": "refX.setAttribute('aria-label',ed?'Cancel the edit':'Cancel the reply');",
+    "replace": "refX.setAttribute('aria-label','Cancel the reply');"
+  },
+  {
+    "name": "C17 a reaction sends no emoji",
+    "file": "stmt/owner.js",
+    "find": "chatLineMove(line,{react:lidOf(line), emoji:arg},",
+    "replace": "chatLineMove(line,{react:lidOf(line)},"
+  },
+  {
+    "name": "C19 a delete sends no line",
+    "file": "stmt/owner.js",
+    "find": "chatLineMove(line,{del:lid},'Line deleted.');",
+    "replace": "chatLineMove(line,{},'Line deleted.');"
+  },
+  {
+    "name": "M1 an edit's words of any kind are taken",
+    "file": "stmt/orders.js",
+    "find": "  if (typeof (body && body.text) !== \"string\") return Object.assign(refusal(\"sayEmpty\"), { status: 400 });\n",
+    "replace": ""
+  },
+  {
+    "name": "M2 their edit of a line he let stand stays quiet",
+    "file": "stmt/orders.js",
+    "find": "    if (ev.by === \"customer\" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;\n",
+    "replace": ""
+  },
+  {
+    "name": "M2 his own edit wakes the line",
+    "file": "stmt/orders.js",
+    "find": "if (ev.by === \"customer\" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;",
+    "replace": "if (doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;"
+  },
+  {
+    "name": "M2 an edit of a line before his quiet wakes it",
+    "file": "stmt/orders.js",
+    "find": "doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;",
+    "replace": "doc.quiet && true) delete doc.quiet;"
+  },
+  {
+    "name": "L2 a refused order reaction keeps its request id",
+    "file": "stmt/owner.js",
+    "find": "var r=await makerMove(cur,body,word); delete makerRids[cur.id+JSON.stringify(body)]; done=r===true;",
+    "replace": "var r=await makerMove(cur,body,word); done=r===true;"
+  },
+  {
+    "name": "L3 the six reactions share one key",
+    "file": "stmt/owner.js",
+    "find": "actOn(el('button','amb-react__opt',e),'chat.line-react',lid+'#'+(j+1));",
+    "replace": "actOn(el('button','amb-react__opt',e),'chat.line-react',lid);"
+  }
+]

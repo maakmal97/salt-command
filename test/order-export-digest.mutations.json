@@ -1,0 +1,134 @@
+[
+ {
+  "name": "the digest never asks about the orders",
+  "file": "src/worker.js",
+  "find": "const ox = await orderExportAlarm(env, new Date(event.scheduledTime || Date.now()));",
+  "replace": "const ox = null;"
+ },
+ {
+  "name": "the orders' alarm does not make the digest worth sending",
+  "file": "src/worker.js",
+  "find": "if (ox) { worth = true; console.log(\"order export alarm: \" + ox); }",
+  "replace": "if (ox) { console.log(\"order export alarm: \" + ox); }"
+ },
+ {
+  "name": "the orders' alarm speaks with no bucket",
+  "file": "src/backup.js",
+  "find": "  if (!env.SALT_QUEUE || !env.BACKUP) return null;\n  const heard",
+  "replace": "  if (!env.SALT_QUEUE) return null;\n  const heard"
+ },
+ {
+  "name": "a missing public key is not said",
+  "file": "src/backup.js",
+  "find": "  if (!env.BACKUP_PUBLIC_JWK) return \"the order export has no public key to seal with\";\n",
+  "replace": ""
+ },
+ {
+  "name": "a missing road is not said",
+  "file": "src/backup.js",
+  "find": "  if (!env.STMT_SITE || !env.STMT_DESK_KEY) return \"the order export has no road to the Counter\";\n",
+  "replace": ""
+ },
+ {
+  "name": "an export that never ran is not said",
+  "file": "src/backup.js",
+  "find": "if (!last) return \"the order export has never run\";",
+  "replace": "if (!last) return null;"
+ },
+ {
+  "name": "a failed hour is not said",
+  "file": "src/backup.js",
+  "find": "  if (!last.ok) return \"the last order export failed: \" + (last.error || last.why || \"no reason recorded\");\n",
+  "replace": ""
+ },
+ {
+  "name": "the brief's 36 hours",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_STALE_MS = 3 * 3600000;",
+  "replace": "export const ORDEREXPORT_STALE_MS = 36 * 3600000;"
+ },
+ {
+  "name": "a good hour is called stale",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_STALE_MS = 3 * 3600000;",
+  "replace": "export const ORDEREXPORT_STALE_MS = 0.5 * 3600000;"
+ },
+ {
+  "name": "a record with no time reads as fresh",
+  "file": "src/backup.js",
+  "find": "if (!Number.isFinite(t) || now.getTime() - t > ORDEREXPORT_STALE_MS)",
+  "replace": "if (now.getTime() - t > ORDEREXPORT_STALE_MS)"
+ },
+ {
+  "name": "a fault is never read",
+  "file": "src/backup.js",
+  "find": "state = (await orderExportNow(env, now)) || (await heard(ORDEREXPORT_FAULT));",
+  "replace": "state = await orderExportNow(env, now);"
+ },
+ {
+  "name": "the fault's window never closes",
+  "file": "src/backup.js",
+  "find": "Number.isFinite(ft) && now.getTime() - ft <= ORDEREXPORT_FAULT_MS",
+  "replace": "Number.isFinite(ft)"
+ },
+ {
+  "name": "a 25-hour window says a fault twice",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_FAULT_MS = 24 * 3600000;",
+  "replace": "export const ORDEREXPORT_FAULT_MS = 25 * 3600000;"
+ },
+ {
+  "name": "a window of 23 hours 39 minutes misses the 09:20 hour's fault",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_FAULT_MS = 24 * 3600000;",
+  "replace": "export const ORDEREXPORT_FAULT_MS = 23 * 3600000 + 39 * 60000;"
+ },
+ {
+  "name": "a filed fall is called a failure",
+  "file": "src/backup.js",
+  "find": "(f.filed ? \"filed a fall\" : \"failed\")",
+  "replace": "\"failed\""
+ },
+ {
+  "name": "the fault's time is UTC's",
+  "file": "src/backup.js",
+  "find": "const klWhen = (t) => { const s = new Date(t + 8 * 3600000).toISOString();",
+  "replace": "const klWhen = (t) => { const s = new Date(t).toISOString();"
+ },
+ {
+  "name": "the fault's reason is left out",
+  "file": "src/backup.js",
+  "find": "\": \" + (f.error || \"no reason recorded\")",
+  "replace": "\"\""
+ },
+ {
+  "name": "a fall refused within the day is never kept apart",
+  "file": "src/backup.js",
+  "find": "      if (fall && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FELL, JSON.stringify({ at, error: last.error }));\n",
+  "replace": ""
+ },
+ {
+  "name": "a refused fall is not marked a fall",
+  "file": "src/backup.js",
+  "find": "return record({ ok: false, at, error: said(e) }, !!(e && e.fall));",
+  "replace": "return record({ ok: false, at, error: said(e) });"
+ },
+ {
+  "name": "a filed fall is never kept apart",
+  "file": "src/backup.js",
+  "find": "    if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FELL, JSON.stringify({ at, filed: true, error: fellSince }));\n",
+  "replace": ""
+ },
+ {
+  "name": "the fall's own key is never read",
+  "file": "src/backup.js",
+  "find": "const fall = await heard(ORDEREXPORT_FELL),",
+  "replace": "const fall = null,"
+ },
+ {
+  "name": "only the fall is said, not the failed hour after it",
+  "file": "src/backup.js",
+  "find": "[...new Set([fall, state].filter(Boolean))]",
+  "replace": "[fall || state].filter(Boolean)"
+ }
+]

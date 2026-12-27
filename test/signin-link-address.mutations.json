@@ -1,0 +1,19 @@
+[
+ {"name": "A1 the link is written the old way", "file": "stmt/worker.js", "find": "const link = url.origin + \"/s#\" + tok;", "replace": "const link = url.origin + \"/s/\" + tok;"},
+ {"name": "A1 the token goes in the query", "file": "stmt/worker.js", "find": "const link = url.origin + \"/s#\" + tok;", "replace": "const link = url.origin + \"/s?t=\" + tok + \"#\" + tok;"},
+ {"name": "A2 the page asks with the token in the address", "file": "stmt/page.js", "find": "r=await fetch('/open-link', {method:'POST', headers:CAN,", "replace": "r=await fetch('/open-link?t='+tok, {method:'POST', headers:CAN,"},
+ {"name": "A2 the token is not read after the #", "file": "stmt/page.js", "find": "/^#([A-Za-z0-9_-]{20,64})$/.exec(location.hash||'')", "replace": "/^#s[.]([A-Za-z0-9_-]{20,64})$/.exec(location.hash||'')"},
+ {"name": "A3 an old link is not read", "file": "stmt/page.js", "find": "    if(old){ try{", "replace": "    if(false){ try{"},
+ {"name": "A3 an old link's address is left as it came", "file": "stmt/page.js", "find": "    if(old){ try{ history.replaceState(history.state,'','/s#'+old[1]); }catch(e){} return old[1]; }", "replace": "    if(old) return old[1];"},
+ {"name": "A3 the rewrite adds an entry, so Back sends the token again", "file": "stmt/page.js", "find": "    if(old){ try{ history.replaceState(", "replace": "    if(old){ try{ history.pushState("},
+ {"name": "A4 a link cut short says nothing", "file": "stmt/page.js", "find": "    if(!tok){ linkSpent(true); return false; }", "replace": "    if(!tok) return false;"},
+ {"name": "A4 a link cut short is said to be used", "file": "stmt/page.js", "find": "    if(!tok){ linkSpent(true); return false; }", "replace": "    if(!tok){ linkSpent(); return false; }"},
+ {"name": "A4 part of a token is taken for one", "file": "stmt/page.js", "find": "/^#([A-Za-z0-9_-]{20,64})$/.exec(location.hash||'')", "replace": "/^#([A-Za-z0-9_-]{2,64})/.exec(location.hash||'')"},
+ {"name": "A5 a second link over the first is not opened", "file": "stmt/page.js", "find": "    window.addEventListener('hashchange', function(){ if(signinPage()) location.reload(); });\n", "replace": ""},
+ {"name": "A5 every change of the address loads the page", "file": "stmt/page.js", "find": "if(signinPage()) location.reload(); });", "replace": "location.reload(); });"},
+ {"name": "A6 a banner does not find the page on a link", "file": "stmt/sw.js", "find": "path === '/s' || ", "replace": ""},
+ {"name": "A6 any page beginning with s is taken for the Counter's", "file": "stmt/sw.js", "find": "path === '/s' || path.indexOf('/s/') === 0", "replace": "path.indexOf('/s') === 0"},
+ {"name": "A7 the site does not answer /s", "file": "stmt/worker.js", "find": "const sLink = p === \"/s\" || (", "replace": "const sLink = ("},
+ {"name": "A7 an old link is a 404", "file": "stmt/worker.js", "find": "const sLink = p === \"/s\" || (p.startsWith(\"/s/\") && SIGNIN_RE.test(p.slice(3)));", "replace": "const sLink = p === \"/s\";"},
+ {"name": "A7 any path under it is the door", "file": "stmt/worker.js", "find": "(p.startsWith(\"/s/\") && SIGNIN_RE.test(p.slice(3)))", "replace": "p.startsWith(\"/s/\")"}
+]

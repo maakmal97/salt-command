@@ -1,0 +1,914 @@
+[
+ {
+  "name": "T1 an order not ready is open to a tap",
+  "file": "stmt/staff.js",
+  "find": "if (o.status !== \"ready\") return \"notReady\";",
+  "replace": ""
+ },
+ {
+  "name": "T1 one written off, closed or off the book is open to a tap",
+  "file": "stmt/staff.js",
+  "find": "if (o.imported === true || o.writtenOff || o.closed || !o.ledgerKey) return \"his\";",
+  "replace": ""
+ },
+ {
+  "name": "T1 one a claim waits on is open to a tap",
+  "file": "stmt/staff.js",
+  "find": "if (claims(o)) return \"claim\";",
+  "replace": ""
+ },
+ {
+  "name": "T1 owed forgets the delivery",
+  "file": "stmt/staff.js",
+  "find": "num(o.total) + num(o.delivery) -",
+  "replace": "num(o.total) -"
+ },
+ {
+  "name": "T1 owed forgets their credit",
+  "file": "stmt/staff.js",
+  "find": " - num(o.credit) - num(o.claimed)",
+  "replace": " - num(o.claimed)"
+ },
+ {
+  "name": "T1 owed forgets what they say they sent",
+  "file": "stmt/staff.js",
+  "find": " - num(o.credit) - num(o.claimed)",
+  "replace": " - num(o.credit)"
+ },
+ {
+  "name": "T1 both offered after a part is handed over",
+  "file": "stmt/staff.js",
+  "find": "cash && !(num(o.moved) > 0.0004) &&",
+  "replace": "cash &&"
+ },
+ {
+  "name": "T1 both offered where a hand-over waits in the queue",
+  "file": "stmt/staff.js",
+  "find": " && !(num(q.moved) > 0.0004) && !redates",
+  "replace": " && !redates"
+ },
+ {
+  "name": "T1 both offered where the row would be redated",
+  "file": "stmt/staff.js",
+  "find": " && !redates };",
+  "replace": " };"
+ },
+ {
+  "name": "T1 goods handed over ahead of a prepayment",
+  "file": "stmt/staff.js",
+  "find": "left > 0.0004 && !(o.prepay && cash)",
+  "replace": "left > 0.0004"
+ },
+ {
+  "name": "T2 a field the page does not send is taken",
+  "file": "stmt/staff.js",
+  "find": "Object.keys(b).length === keys.length && keys.every",
+  "replace": "keys.every"
+ },
+ {
+  "name": "T2 a third decimal of cash is taken",
+  "file": "stmt/staff.js",
+  "find": " && near(b.amount, cents(b.amount), 1e-9)",
+  "replace": ""
+ },
+ {
+  "name": "T2 a figure in words is taken",
+  "file": "stmt/staff.js",
+  "find": "typeof v === \"number\" && Number.isFinite(v) && v >= 0",
+  "replace": "Number.isFinite(+v) && v >= 0"
+ },
+ {
+  "name": "T2 units handed over on figures that moved",
+  "file": "stmt/staff.js",
+  "find": "if (!near(b.from, num(o.moved), 0.0004)) return \"moved\";",
+  "replace": ""
+ },
+ {
+  "name": "T2 more units than the order holds",
+  "file": "stmt/staff.js",
+  "find": " || b.qty > num(o.qty) + 0.0004 ? \"unitsNo\"",
+  "replace": " ? \"unitsNo\""
+ },
+ {
+  "name": "T2 units taken back",
+  "file": "stmt/staff.js",
+  "find": "!t.handed || !(b.qty > num(o.moved) + 0.0004) ||",
+  "replace": "!t.handed ||"
+ },
+ {
+  "name": "T2 cash on figures that moved",
+  "file": "stmt/staff.js",
+  "find": "if (!near(b.owed, due, 0.005)) return \"moved\";",
+  "replace": ""
+ },
+ {
+  "name": "T2 more cash than is owed",
+  "file": "stmt/staff.js",
+  "find": " || b.amount > due + 0.004 ? \"cashNo\"",
+  "replace": " ? \"cashNo\""
+ },
+ {
+  "name": "T2 both on figures that moved",
+  "file": "stmt/staff.js",
+  "find": "return !near(b.qty, num(o.qty), 0.0004) || !near(b.amount, due, 0.005) ? \"moved\" : \"\";",
+  "replace": "return \"\";"
+ },
+ {
+  "name": "T2 a hand-over ahead of a prepayment",
+  "file": "stmt/staff.js",
+  "find": "if (o.prepay && t.cash) return \"prepay\";",
+  "replace": ""
+ },
+ {
+  "name": "T3 any address of the Desk's",
+  "file": "stmt/staff.js",
+  "find": " || !DESK.some((re) => re.test(path))",
+  "replace": ""
+ },
+ {
+  "name": "T3 a short key is sent",
+  "file": "stmt/staff.js",
+  "find": "secret.length < 32 || ",
+  "replace": ""
+ },
+ {
+  "name": "T3 a customer's code acts",
+  "file": "stmt/staff.js",
+  "find": "!env.DESK_MAKER || !ADMIN_CODE_RE.test(code) ||",
+  "replace": "!env.DESK_MAKER ||"
+ },
+ {
+  "name": "T3 the act names nobody",
+  "file": "stmt/staff.js",
+  "find": ", [MAKER_BY]: code }",
+  "replace": " }"
+ },
+ {
+  "name": "T4 the next spare is taken, not the last",
+  "file": "tools/staff-account.mjs",
+  "find": "free[free.length - 1]",
+  "replace": "free[0]"
+ },
+ {
+  "name": "T4 a low pool is drawn on",
+  "file": "tools/staff-account.mjs",
+  "find": "if (free.length < POOL_LOW) throw",
+  "replace": "if (free.length < 1) throw"
+ },
+ {
+  "name": "T4 the owner's own tier is changed",
+  "file": "tools/staff-account.mjs",
+  "find": "if (had === owner) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "T4 any code is given an account",
+  "file": "tools/staff-account.mjs",
+  "find": "if (!ADMIN_CODE_RE.test(String(code || \"\"))) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "T4 a stopped account's line goes back to the pool",
+  "file": "tools/staff-account.mjs",
+  "find": "return { users, admins: Object.assign({}, admins, { [code]: stopped })",
+  "replace": "return { users: Object.fromEntries(Object.entries(users).filter(([c]) => c !== code)), admins: Object.assign({}, admins, { [code]: stopped })"
+ },
+ {
+  "name": "T5 a staff page with no key",
+  "file": "stmt/staff.js",
+  "find": "new Response(null, { status: 302, headers: Object.assign({ location: url",
+  "replace": "new Response(null, { status: 200, headers: Object.assign({ location: url"
+ },
+ {
+  "name": "T5 the page may be framed",
+  "file": "stmt/staff.js",
+  "find": "frame-ancestors 'none'; ",
+  "replace": ""
+ },
+ {
+  "name": "T6 the owner's key opens the staff page",
+  "file": "stmt/staff.js",
+  "find": "if (!rec || rec.tier !== 2 ||",
+  "replace": "if (!rec ||"
+ },
+ {
+  "name": "T6 a key lives past its liveness",
+  "file": "stmt/staff.js",
+  "find": "if (!(await env.STMT.get(keys.live(k)))) return null;",
+  "replace": ""
+ },
+ {
+  "name": "T6 a key lives past its day",
+  "file": "stmt/staff.js",
+  "find": " || !withinDay(rec, Date.now())) return null;",
+  "replace": ") return null;"
+ },
+ {
+  "name": "T6 an account stopped keeps the door",
+  "file": "stmt/staff.js",
+  "find": "if (adminTier(await accountRecord(env, rec.u)) !== 2) return null;",
+  "replace": ""
+ },
+ {
+  "name": "T6 a code off the roster keeps the door",
+  "file": "stmt/staff.js",
+  "find": "return row && ADMIN_CODE_RE.test(row.code) ? { k, u: rec.u, code: row.code, at: rec.at } : null;",
+  "replace": "return { k, u: rec.u, code: row ? row.code : \"AY3-QQ\", at: rec.at };"
+ },
+ {
+  "name": "T6 Leave leaves the key",
+  "file": "stmt/staff.js",
+  "find": "  await keys.drop(env, who.k, who.u);\n",
+  "replace": ""
+ },
+ {
+  "name": "T6 keep renews nothing",
+  "file": "stmt/staff.js",
+  "find": "if (ttl) await env.STMT.put(keys.live(who.k)",
+  "replace": "if (false) await env.STMT.put(keys.live(who.k)"
+ },
+ {
+  "name": "T9 an act by a read",
+  "file": "stmt/staff.js",
+  "find": "  if (m !== \"POST\") return noMethod();\n",
+  "replace": ""
+ },
+ {
+  "name": "T9 a body that is not JSON",
+  "file": "stmt/staff.js",
+  "find": "if (!/^application\\/json\\b/i.test(String(request.headers.get(\"content-type\") || \"\"))) return null;",
+  "replace": ""
+ },
+ {
+  "name": "T10 a reward account is shown",
+  "file": "stmt/staff.js",
+  "find": " && !/-R$/.test(r.code)",
+  "replace": ""
+ },
+ {
+  "name": "T10 every code is a customer",
+  "file": "stmt/staff.js",
+  "find": "if (CUSTOMER_RE.test(r.code) &&",
+  "replace": "if ("
+ },
+ {
+  "name": "T10 the total goes with the order",
+  "file": "stmt/staff.js",
+  "find": "why: shutWhy(o), taps:",
+  "replace": "total: o.total, why: shutWhy(o), taps:"
+ },
+ {
+  "name": "T10 what is owed is told before it is agreed",
+  "file": "stmt/staff.js",
+  "find": "...(o.status === \"ready\" ? { owed: owedOf(o) } : {})",
+  "replace": "...{ owed: owedOf(o) }"
+ },
+ {
+  "name": "T10 a written-off order is shown",
+  "file": "stmt/staff.js",
+  "find": "OPEN_STATES.includes(o.status) && !o.writtenOff)",
+  "replace": "OPEN_STATES.includes(o.status))"
+ },
+ {
+  "name": "T10 every order ever",
+  "file": "stmt/staff.js",
+  "find": " && OPEN_STATES.includes(o.status) && !o.writtenOff)",
+  "replace": " && !o.writtenOff)"
+ },
+ {
+  "name": "T11 an order that is not theirs to see",
+  "file": "stmt/staff.js",
+  "find": "if (!mine(o, people.codeOf)) return no(\"gone\", 404);",
+  "replace": ""
+ },
+ {
+  "name": "T11 the order is not asked before the Desk",
+  "file": "stmt/staff.js",
+  "find": "if (fault) return no(fault);",
+  "replace": ""
+ },
+ {
+  "name": "T12 another act under the same request",
+  "file": "stmt/staff.js",
+  "find": "  if (was && !same(was, act)) return no(\"bad\", 409);\n  const [orders, people]",
+  "replace": "  const [orders, people]"
+ },
+ {
+  "name": "T12 the request is not filed",
+  "file": "stmt/staff.js",
+  "find": "await env.STMT.put(REQ_KEY(b.rid), JSON.stringify(act), { expirationTtl: REQ_TTL });",
+  "replace": "void 0;"
+ },
+ {
+  "name": "T12 the request is filed for ever",
+  "file": "stmt/staff.js",
+  "find": "JSON.stringify(act), { expirationTtl: REQ_TTL }",
+  "replace": "JSON.stringify(act)"
+ },
+ {
+  "name": "T12 a lost answer reads as refused",
+  "file": "stmt/staff.js",
+  "find": "return r.status >= 500 || r.code === \"unsure\" || r.code === \"recording\" ? no(\"unsure\", 503, { unsure: true })\n    :",
+  "replace": "return"
+ },
+ {
+  "name": "T13 a staff tap does not wait for a row he rejected",
+  "file": "src/orders.js",
+  "find": "if (staff && (b.again || ((await againOf(db, [id]))[id] || []).length))",
+  "replace": "if (false)"
+ },
+ {
+  "name": "T14 a reply always goes to their messages",
+  "file": "stmt/staff.js",
+  "find": "  return t ? t.on : \"\";",
+  "replace": "  return \"\";"
+ },
+ {
+  "name": "T14 a reply goes to the newest talk, waiting or not",
+  "file": "stmt/staff.js",
+  "find": "newest((list || []).filter((x) => x.waits)) || newest(list || [])",
+  "replace": "newest(list || [])"
+ },
+ {
+  "name": "T14 the word check's words are lost",
+  "file": "stmt/staff.js",
+  "find": ": r.status === 400 && r.error ? say(",
+  "replace": ": false ? say("
+ },
+ {
+  "name": "T14 a line of any length",
+  "file": "stmt/staff.js",
+  "find": " && text && text.length <= 200)",
+  "replace": " && text)"
+ },
+ {
+  "name": "T14 nothing waiting is marked answered",
+  "file": "stmt/staff.js",
+  "find": "if (!to.length) return no(\"answered\");",
+  "replace": ""
+ },
+ {
+  "name": "T14 our own line reads as theirs",
+  "file": "stmt/staff.js",
+  "find": "us: v.by !== \"customer\"",
+  "replace": "us: false"
+ },
+ {
+  "name": "T15 yesterday's cash is today's",
+  "file": "stmt/staff.js",
+  "find": "if (klDay(Date.parse(m.at)) !== day) { past = true; continue; }",
+  "replace": ""
+ },
+ {
+  "name": "T15 a day too long to read says nothing",
+  "file": "stmt/staff.js",
+  "find": "more = i === 4;",
+  "replace": "more = false;"
+ },
+ {
+  "name": "T15 one page is read",
+  "file": "stmt/staff.js",
+  "find": "if (past || page.list_complete || !page.cursor) return",
+  "replace": "if (true) return"
+ },
+ {
+  "name": "T15 every act is listed",
+  "file": "stmt/staff.js",
+  "find": "if (acts.length < 20) acts.push(m);",
+  "replace": "acts.push(m);"
+ },
+ {
+  "name": "T15 the oldest first",
+  "file": "stmt/staff.js",
+  "find": "String(9e15 - Date.parse(at))",
+  "replace": "String(Date.parse(at))"
+ },
+ {
+  "name": "T15 the list is kept for ever",
+  "file": "stmt/staff.js",
+  "find": "{ expirationTtl: LOG_TTL, metadata:",
+  "replace": "{ metadata:"
+ },
+ {
+  "name": "T15 an act by code alone goes unlisted",
+  "file": "stmt/staff.js",
+  "find": "  await logAct(env, who, b.rid, act, code);\n",
+  "replace": ""
+ },
+ {
+  "name": "T15 his reading takes a write",
+  "file": "stmt/maker.js",
+  "find": "if (op.kind === \"staff\") return method === \"GET\" ?",
+  "replace": "if (op.kind === \"staff\") return true ?"
+ },
+ {
+  "name": "T16 one tap records",
+  "file": "stmt/staff.js",
+  "find": "    if(armed&&armed.b===b){ clearTimeout(armed.t); armed=null; go(); return; }\n",
+  "replace": "    go(); return;\n"
+ },
+ {
+  "name": "T16 a customer's words as markup",
+  "file": "stmt/staff.js",
+  "find": "if(text!=null) n.textContent=text; return n;",
+  "replace": "if(text!=null) n.innerHTML=text; return n;"
+ },
+ {
+  "name": "T16 more than is owed leaves the page",
+  "file": "stmt/staff.js",
+  "find": "if(!(n>0.004)||n>o.owed+0.004||",
+  "replace": "if(!(n>0.004)||"
+ },
+ {
+  "name": "T16 a lost answer is sent again as new",
+  "file": "stmt/staff.js",
+  "find": "if(!j.unsure) delete sent[key];",
+  "replace": "delete sent[key];"
+ },
+ {
+  "name": "T16 a 401 leaves the page standing",
+  "file": "stmt/staff.js",
+  "find": "if(r.status===401){ out(); return",
+  "replace": "if(r.status===401){ return"
+ },
+ {
+  "name": "T17 Shop asks where there is no staff",
+  "file": "stmt/owner.js",
+  "find": "if(TESTING||!staffAny()) return;",
+  "replace": "if(TESTING) return;"
+ },
+ {
+  "name": "T17 the group stands empty",
+  "file": "stmt/owner.js",
+  "find": "    wrap.textContent='';\n    if(!acts.length) return;\n    var g=sGroup('Staff','astaff')",
+  "replace": "    wrap.textContent='';\n    var g=sGroup('Staff','astaff')"
+ },
+ {
+  "name": "T17 the day's cash is not said",
+  "file": "stmt/owner.js",
+  "find": "    Object.keys(cash).sort().forEach(function(code){\n      var row=sRead('',rm(cash[code]))",
+  "replace": "    [].forEach(function(code){\n      var row=sRead('',rm(cash[code]))"
+ },
+ {
+  "name": "T2 the Desk is not told the units a hand-over was measured on",
+  "file": "stmt/staff.js",
+  "find": "return { qty: b.qty, from: b.from };",
+  "replace": "return { qty: b.qty };"
+ },
+ {
+  "name": "T2 the Desk is not told the cash that was owed",
+  "file": "stmt/staff.js",
+  "find": "return { amount: b.amount, owed: b.owed };",
+  "replace": "return { amount: b.amount };"
+ },
+ {
+  "name": "T12 one the order book holds is measured again",
+  "file": "stmt/staff.js",
+  "find": "landed = !!(seen && seen.seen)",
+  "replace": "landed = false"
+ },
+ {
+  "name": "T13 only the tap's own rejected row is looked for",
+  "file": "src/orders.js",
+  "find": "(b.again || ((await againOf(db, [id]))[id] || []).length)",
+  "replace": "(b.again)"
+ },
+ {
+  "name": "T14 a newer line is answered by No reply needed",
+  "file": "stmt/staff.js",
+  "find": "if (none && !was && list.some(",
+  "replace": "if (false && list.some("
+ },
+ {
+  "name": "T14 No reply needed names nothing it read",
+  "file": "stmt/staff.js",
+  "find": "b.noReply === true && typeof b.at === \"string\" && only(b, [\"rid\", \"noReply\", \"at\"])",
+  "replace": "b.noReply === true"
+ },
+ {
+  "name": "T14 the line it answers is not told",
+  "file": "stmt/staff.js",
+  "find": "...(v.re && !v.re.gone && v.re.text ?",
+  "replace": "...(false ?"
+ },
+ {
+  "name": "T18 the order book takes cash on a figure that moved",
+  "file": "stmt/orders.js",
+  "find": "if (body.cash.owed !== undefined && measured(",
+  "replace": "if (false && measured("
+ },
+ {
+  "name": "T18 the order book takes units on a figure that moved",
+  "file": "stmt/orders.js",
+  "find": "if (body.handover.from !== undefined && measured(",
+  "replace": "if (false && measured("
+ },
+ {
+  "name": "T18 a claim since does not count as a move",
+  "file": "stmt/orders.js",
+  "find": "claimWaits(order) || !isNum(was) ||",
+  "replace": "!isNum(was) ||"
+ },
+ {
+  "name": "T18 the cash step does not carry what was owed",
+  "file": "engine/stages.mjs",
+  "find": "typeof body.owed === \"number\" ? { owed: body.owed } : typeof",
+  "replace": "false ? {} : typeof"
+ },
+ {
+  "name": "T18 the hand-over step does not carry what it was measured on",
+  "file": "engine/stages.mjs",
+  "find": "  if (body && typeof body.from === \"number\") handover.from = body.from;",
+  "replace": ""
+ },
+ {
+  "name": "T18 a moved order is said as the Desk's refusal",
+  "file": "stmt/staff.js",
+  "find": "r.error === MOVED_SAYS ? \"moved\" : \"desk\"",
+  "replace": "\"desk\""
+ },
+ {
+  "name": "T18 a request filed and not landed is measured by the page's road",
+  "file": "stmt/staff.js",
+  "find": "const fault = was || landed ? \"\" :",
+  "replace": "const fault = landed ? \"\" :"
+ },
+ {
+  "name": "T18 cash sent again is a tap like any other",
+  "file": "src/orders.js",
+  "find": "const again = await stepAgain(env, id, body, \"cash\");",
+  "replace": "const again = null;"
+ },
+ {
+  "name": "T18 a hand-over sent again is a tap like any other",
+  "file": "src/orders.js",
+  "find": "const again = await stepAgain(env, id, body, \"move\");",
+  "replace": "const again = null;"
+ },
+ {
+  "name": "T18 a refused step sent again leaves its yes standing",
+  "file": "src/orders.js",
+  "find": "  const v = await db.prepare(\"UPDATE preapproval SET status='void', decided_at=?1 WHERE id=?2 AND status='waiting' AND entry_at IS NULL\").bind(new Date().toISOString(), kept.id).run();\n  /* nothing let go",
+  "replace": "  const v = null;\n  /* nothing let go"
+ },
+ {
+  "name": "T18 staff cash names no request to the site",
+  "file": "src/worker.js",
+  "find": "action === \"cash\" || ",
+  "replace": ""
+ },
+ {
+  "name": "T18 a staff hand-over names no request to the site",
+  "file": "src/worker.js",
+  "find": "action === \"cash\" || action === \"handed\";",
+  "replace": "action === \"cash\";"
+ },
+ {
+  "name": "T18 one still being recorded reads as refused",
+  "file": "src/maker-request.js",
+  "find": "< ORDER_TAP_STALE_MS)\n      return { ok: false, status: 409, code: \"recording\",",
+  "replace": "< ORDER_TAP_STALE_MS)\n      return { ok: false, status: 409,"
+ },
+ {
+  "name": "T18 one still being recorded is not taken as unsure",
+  "file": "stmt/staff.js",
+  "find": "r.code === \"unsure\" || r.code === \"recording\" ?",
+  "replace": "r.code === \"unsure\" ?"
+ },
+ {
+  "name": "T19 what is held is not kept on the device",
+  "file": "stmt/staff.js",
+  "find": "try{ localStorage.setItem(HELD,JSON.stringify(held)); kept=true; }catch(e){ kept=false; }",
+  "replace": ""
+ },
+ {
+  "name": "T19 what is held is not read on open",
+  "file": "stmt/staff.js",
+  "find": "if(kept) try{ held=JSON.parse(localStorage.getItem(HELD)||'{}')||{}; }catch(e){}",
+  "replace": ""
+ },
+ {
+  "name": "T19 a held act leaves the others open",
+  "file": "stmt/staff.js",
+  "find": "press(); go({chat:o.code}); },true)); return;\n",
+  "replace": "press(); go({chat:o.code}); },true));\n"
+ },
+ {
+  "name": "T19 a held act goes again as new",
+  "file": "stmt/staff.js",
+  "find": "{ record(o.id,h,ok(w('heldDone'))); }",
+  "replace": "{ h.rid=mint(); record(o.id,h,ok(w('heldDone'))); }"
+ },
+ {
+  "name": "T19 a maintenance answer reads as a refusal",
+  "file": "stmt/staff.js",
+  "find": "      if(j&&j.error==='maintenance') return {ok:false,unsure:true,error:w('maint')};\n",
+  "replace": ""
+ },
+ {
+  "name": "T19 an answered act stays held",
+  "file": "stmt/staff.js",
+  "find": "    if(!j.unsure) hold(id,null);\n",
+  "replace": ""
+ },
+ {
+  "name": "T19 an order gone keeps what was held",
+  "file": "stmt/staff.js",
+  "find": "if(!g.unsure){ hold(gone[i],null); said(g.ok?w('heldDone'):g.error||w('desk')); }",
+  "replace": ""
+ },
+ {
+  "name": "T19 a comma read as a point",
+  "file": "stmt/staff.js",
+  "find": "[0-9]{1,3}(,[0-9]{3})+)",
+  "replace": "[0-9,]+)"
+ },
+ {
+  "name": "T19 a claim reads as paid in the list",
+  "file": "stmt/staff.js",
+  "find": ":o.claim?w('claimL'):",
+  "replace": ":"
+ },
+ {
+  "name": "T19 a claim reads as paid on the order",
+  "file": "stmt/staff.js",
+  "find": "if(o.owed!=null&&(o.owed>0||!o.claim))",
+  "replace": "if(o.owed!=null)"
+ },
+ {
+  "name": "T19 the claim is not told",
+  "file": "stmt/staff.js",
+  "find": "...(claims(o) ? { claim: true } : {}),",
+  "replace": ""
+ },
+ {
+  "name": "T19 an order all handed over shows its size",
+  "file": "stmt/staff.js",
+  "find": "o.left>0?units(o.left):w('allOut')",
+  "replace": "units(o.left||o.qty)"
+ },
+ {
+  "name": "T15 a request filed twice counts its cash twice",
+  "file": "stmt/staff.js",
+  "find": " || met.has(rid)",
+  "replace": ""
+ },
+ {
+  "name": "T13 a rejected row is said as the Desk's refusal",
+  "file": "stmt/staff.js",
+  "find": "r.code === \"rejected\" ? \"his\" : ",
+  "replace": ""
+ },
+ {
+  "name": "T18 a second tap lets go of the first one's yes before it lands",
+  "file": "src/orders.js",
+  "find": "if (!rid) await overOlder(",
+  "replace": "await overOlder("
+ },
+ {
+  "name": "T18 a step that lands leaves the older yes standing",
+  "file": "src/orders.js",
+  "find": "await overOlder(db, id, stage, at.toISOString(), preId);",
+  "replace": ""
+ },
+ {
+  "name": "T18 a step that lands when it comes again leaves the older yes standing",
+  "file": "src/orders.js",
+  "find": "await overOlder(db, id, stage, kept.at, kept.id);",
+  "replace": ""
+ },
+ {
+  "name": "T19 an act held on an order gone is let go unsent",
+  "file": "stmt/staff.js",
+  "find": "g=await call(h.path,Object.assign({rid:h.rid},h.body));",
+  "replace": "g={ok:true};"
+ },
+ {
+  "name": "T19 a second tab sends its own act over the one held",
+  "file": "stmt/staff.js",
+  "find": "reheld(); if(held[id]&&held[id].rid!==h.rid){ said(w('unsure')); draw(true); return; }",
+  "replace": ""
+ },
+ {
+  "name": "T19 a tab holds its act over what another held",
+  "file": "stmt/staff.js",
+  "find": "function hold(id,h){ reheld();",
+  "replace": "function hold(id,h){"
+ },
+ {
+  "name": "T20 the pass books a staff yes without asking the order book",
+  "file": "src/orders.js",
+  "find": "if (!(await stepLanded(env, p))) continue;",
+  "replace": ""
+ },
+ {
+  "name": "T20 a staff yes is not marked as one",
+  "file": "src/orders.js",
+  "find": ", staff ? { staff: true } : {})",
+  "replace": ")"
+ },
+ {
+  "name": "T20 a staff yes the order book refused stands",
+  "file": "src/orders.js",
+  "find": "if (!r.ok && (r.status === 409 || r.status === 400)) await env.SALT_LEDGER.prepare(",
+  "replace": "if (false) await env.SALT_LEDGER.prepare("
+ },
+ {
+  "name": "T20 a staff yes is let go when no answer comes",
+  "file": "src/orders.js",
+  "find": "if (!r.ok && (r.status === 409 || r.status === 400)) await",
+  "replace": "if (!r.ok) await"
+ },
+ {
+  "name": "T20 a staff yes is booked when no answer comes",
+  "file": "src/orders.js",
+  "find": "  return !!r.ok;\n}\nexport async function deskPass",
+  "replace": "  return true;\n}\nexport async function deskPass"
+ },
+ {
+  "name": "T20 any refusal on the way lets a staff yes go",
+  "file": "src/orders.js",
+  "find": "(r.status === 409 || r.status === 400)",
+  "replace": "siteSure(r)"
+ },
+ {
+  "name": "T20 a yes let go while its step landed stays so",
+  "file": "src/orders.js",
+  "find": " await standAgain(db, preId);",
+  "replace": ""
+ },
+ {
+  "name": "T20 a yes let go while its step landed again stays so",
+  "file": "src/orders.js",
+  "find": " await standAgain(db, kept.id);",
+  "replace": ""
+ },
+ {
+  "name": "T20 the same request files two yeses",
+  "file": "src/orders.js",
+  "find": "stage=?4 AND status IN ('waiting','differs','applied') AND json_extract(shown,'$.rid')=?10",
+  "replace": "stage=?4 AND 1=0 AND ?10=?10"
+ },
+ {
+  "name": "T18 two taps in one millisecond file under one name",
+  "file": "src/orders.js",
+  "find": "p.at + (rid ? \"|\" + rid : \"\");",
+  "replace": "p.at;"
+ },
+ {
+  "name": "T20 two payments of one moment and sum queue as one",
+  "file": "src/orders.js",
+  "find": "      while (await db.prepare(\"SELECT 1 FROM preapproval WHERE order_id=?1 AND id<>?2 AND entry_at=?3\")",
+  "replace": "      while (false && await db.prepare(\"SELECT 1 FROM preapproval WHERE order_id=?1 AND id<>?2 AND entry_at=?3\")"
+ },
+ {
+  "name": "T18 a refused tap lets go of the yes that landed and keeps its own",
+  "file": "src/orders.js",
+  "find": "(rid ? \" AND entry_at IS NULL\" : \"\")).bind(new Date().toISOString(), preId).run();",
+  "replace": "(rid ? \" AND entry_at IS NULL\" : \"\")).bind(new Date().toISOString(), ((await db.prepare(\"SELECT id FROM preapproval WHERE order_id=?1 AND stage=?2 AND id<>?3 AND status='waiting'\").bind(id, stage, preId).first()) || { id: preId }).id).run();"
+ },
+ {
+  "name": "T21 his own cash is booked without asking the order book",
+  "file": "src/orders.js",
+  "find": "if (!sh || !sh.site || !sh.site.rid) return true;",
+  "replace": "if (!sh || !sh.staff || !sh.site || !sh.site.rid) return true;"
+ },
+ {
+  "name": "T21 a hand-over recorded before the order moved is said as sent",
+  "file": "src/orders.js",
+  "find": "if (stage === \"move\" && r.again && ",
+  "replace": "if (false && "
+ },
+ {
+  "name": "T21 a hand-over recorded before the order moved keeps its request id",
+  "file": "src/orders.js",
+  "find": "status: 409, fresh: true, error: MOVED_SINCE",
+  "replace": "status: 409, error: MOVED_SINCE"
+ },
+ {
+  "name": "T21 a staff hand-over recorded before the order moved is refused",
+  "file": "src/orders.js",
+  "find": "r.again && !shown.staff && ",
+  "replace": "r.again && "
+ },
+ {
+  "name": "T21 every hand-over sent again is refused",
+  "file": "src/orders.js",
+  "find": "Math.abs((+r.order.moved || 0) - +step.units) > 0.0004) return",
+  "replace": "true) return"
+ },
+ {
+  "name": "T21 the Counter drops cash's one code",
+  "file": "stmt/maker.js",
+  "find": "&& result && [\"split\", \"moved\"].includes(result.code) ? result.code",
+  "replace": "&& result && false ? result.code"
+ },
+ {
+  "name": "T21 the Counter carries any code of cash",
+  "file": "stmt/maker.js",
+  "find": "&& result && [\"split\", \"moved\"].includes(result.code) ? result.code",
+  "replace": "&& result && result.code ? result.code"
+ },
+ {
+  "name": "T21 the Counter carries a hand-over's code too",
+  "file": "stmt/maker.js",
+  "find": "\\/cash$/.test(path) && result && [\"split\", \"moved\"].includes(result.code)",
+  "replace": "\\/(cash|handed)$/.test(path) && result && result.code"
+ },
+ {
+  "name": "T22 what he saw owed never reaches the order book",
+  "file": "engine/stages.mjs",
+  "find": "typeof body.due === \"number\" ? { owed: body.due } : {}",
+  "replace": "{}"
+ },
+ {
+  "name": "T22 the Desk does not hold cash to what he saw owed",
+  "file": "engine/stages.mjs",
+  "find": "if (typeof body.due === \"number\" && (",
+  "replace": "if (false && ("
+ },
+ {
+  "name": "T22 the order book's word is not told as moved by the first send",
+  "file": "src/orders.js",
+  "find": "      return owedMoved(r, body);",
+  "replace": "      return r;"
+ },
+ {
+  "name": "T22 nor by one sent again",
+  "file": "src/orders.js",
+  "find": "  return owedMoved(r, body, o);",
+  "replace": "  return r;"
+ },
+ {
+  "name": "T22 the Desk's code of a moved debt is dropped",
+  "file": "src/orders.js",
+  "find": "b.code ? { code: b.code } : {});\n  /* a move the row does not ho",
+  "replace": "{});\n  /* a move the row does not ho"
+ },
+ {
+  "name": "T22 moved does not cross to Salt Admin",
+  "file": "stmt/maker.js",
+  "find": "[\"split\", \"moved\"].includes(result.code)",
+  "replace": "[\"split\"].includes(result.code)"
+ },
+ {
+  "name": "T22 what he saw owed is not read as a figure",
+  "file": "src/maker.js",
+  "find": "\"moved\", \"from\", \"owed\", \"due\"]) {",
+  "replace": "\"moved\", \"from\", \"owed\"]) {"
+ },
+ {
+  "name": "T22 a close goes again at the old figure",
+  "file": "src/orders.js",
+  "find": "if (step.close && !(o.closed",
+  "replace": "if (false && !(o.closed"
+ },
+ {
+  "name": "T22 a close that landed is measured again",
+  "file": "src/orders.js",
+  "find": "if (step.close && !(o.closed && Math.abs(+o.qty - +step.units) < 0.0004) &&",
+  "replace": "if (step.close &&"
+ },
+ {
+  "name": "T22 every close sent again is refused",
+  "file": "src/orders.js",
+  "find": "- (+step.total)) > 0.004)",
+  "replace": "- (+step.total)) > -1)"
+ },
+ {
+  "name": "T22 the refused close keeps its request id",
+  "file": "src/orders.js",
+  "find": "status: 409, fresh: true, error: CLOSE_MOVED",
+  "replace": "status: 409, error: CLOSE_MOVED"
+ },
+ {
+  "name": "T22 a closed order's close is never measured",
+  "file": "src/orders.js",
+  "find": "!(o.closed && Math.abs(+o.qty - +step.units) < 0.0004)",
+  "replace": "!o.closed"
+ },
+ {
+  "name": "T22 the door's word is read as the order book's",
+  "file": "src/orders.js",
+  "find": "|| r.status === 400 || r.status === 409;",
+  "replace": "|| (r.status >= 400 && r.status < 500);"
+ },
+ {
+  "name": "T22 a refusal for another reason is never moved",
+  "file": "src/orders.js",
+  "find": "  return owedMoved(r, body, o);",
+  "replace": "  return owedMoved(r, body);"
+ },
+ {
+  "name": "T22 a refused close keeps its yes",
+  "file": "src/orders.js",
+  "find": "< 0.0004) && Math.abs(POSITION_ENGINE.closeGoods(o.total, +o.qty, +step.units) - (+step.total)) > 0.004) {\n    await db.prepare(",
+  "replace": "< 0.0004) && Math.abs(POSITION_ENGINE.closeGoods(o.total, +o.qty, +step.units) - (+step.total)) > 0.004) {\n    if (false) await db.prepare("
+ },
+ {
+  "name": "T22 a yes the pass let go reads as split",
+  "file": "src/orders.js",
+  "find": "if (!(now && now.status === \"void\" && !now.entry_at)) return",
+  "replace": "if (now) return"
+ }
+]

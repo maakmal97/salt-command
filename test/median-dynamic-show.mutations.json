@@ -1,0 +1,302 @@
+[
+  {
+    "name": "S1.1 the card's head says Market move",
+    "file": "master/salt_command.html",
+    "find": "<div class=\"cardh\">Median today <span class=\"sub\">'+(sw?'demand and stock on':'demand and stock off')",
+    "replace": "<div class=\"cardh\">Market move <span class=\"sub\">'+(sw?'demand and stock on':'demand and stock off')"
+  },
+  {
+    "name": "S1.1 the scale to two places",
+    "file": "master/salt_command.html",
+    "find": "Every size x '+(+dy.f).toFixed(3)+'.</div>'",
+    "replace": "Every size x '+(+dy.f).toFixed(2)+'.</div>'"
+  },
+  {
+    "name": "S1.1 demand said as pace",
+    "file": "master/salt_command.html",
+    "find": "' (sales '+Math.round((d.pace-1)*100)+'% above usual)'",
+    "replace": "' (pace '+Math.round((d.pace-1)*100)+'% above usual)'"
+  },
+  {
+    "name": "S1.2 an off day's demand drawn as a figure",
+    "file": "master/salt_command.html",
+    "find": "<td class=\"mono\">'+(e.on?fmt(e.demand):'off')+'</td>",
+    "replace": "<td class=\"mono\">'+fmt(e.demand)+'</td>"
+  },
+  {
+    "name": "S1.2 two days back only",
+    "file": "master/salt_command.html",
+    "find": "for(let i=0;i<14;i++){const t=dDay(m.day,i);",
+    "replace": "for(let i=0;i<2;i++){const t=dDay(m.day,i);"
+  },
+  {
+    "name": "S1.2 the table's head says Median",
+    "file": "master/salt_command.html",
+    "find": "<thead><tr><th class=\"l\">Day</th><th>1 unit, before rounding</th><th>Base</th>",
+    "replace": "<thead><tr><th class=\"l\">Day</th><th>Median</th><th>Base</th>"
+  },
+  {
+    "name": "S1.3 the switch link turned over",
+    "file": "master/salt_command.html",
+    "find": "Every size x '+(+dy.f).toFixed(3)+'.</div>'\n    +'<div class=\"dmt2\">'+(sw?adminLink",
+    "replace": "Every size x '+(+dy.f).toFixed(3)+'.</div>'\n    +'<div class=\"dmt2\">'+(!sw?adminLink"
+  },
+  {
+    "name": "S2 off says nothing of demand and stock",
+    "file": "master/salt_command.html",
+    "find": "'Switched off: demand and stock add nothing. Median '",
+    "replace": "'Switched off. Median '"
+  },
+  {
+    "name": "S2 the off card still says switch on",
+    "file": "master/salt_command.html",
+    "find": "Median today <span class=\"sub\">'+(sw?'demand and stock on':'demand and stock off')",
+    "replace": "Median today <span class=\"sub\">'+('demand and stock on')"
+  },
+  {
+    "name": "S3 no lot said as lots none",
+    "file": "master/salt_command.html",
+    "find": "' (no lot in '+d.days+' days)'",
+    "replace": "' (lots none)'"
+  },
+  {
+    "name": "S4 the test card drawn after its end",
+    "file": "master/salt_command.html",
+    "find": "if(!t&&end&&C.today&&C.today.toISOString().slice(0,10)>=end)return '';",
+    "replace": "if(false)return '';"
+  },
+  {
+    "name": "S4 the test card drawn on its end day",
+    "file": "master/salt_command.html",
+    "find": "if(!t&&end&&C.today&&C.today.toISOString().slice(0,10)>=end)return '';",
+    "replace": "if(!t&&end&&C.today&&C.today.toISOString().slice(0,10)>end)return '';"
+  },
+  {
+    "name": "S5.1 the switch named Market move",
+    "file": "stmt/owner.js",
+    "find": "sSwitchRow(dy?'Demand and stock':'Market move'",
+    "replace": "sSwitchRow('Market move'"
+  },
+  {
+    "name": "S5.1 no hint under the re-anchor",
+    "file": "stmt/owner.js",
+    "find": "if(dy){ var hint=",
+    "replace": "if(false){ var hint="
+  },
+  {
+    "name": "S5.1 the move's foot",
+    "file": "stmt/owner.js",
+    "find": "g.appendChild(sFoot(dy?",
+    "replace": "g.appendChild(sFoot(false?"
+  },
+  {
+    "name": "S5.1 Admin's scale to two places",
+    "file": "stmt/owner.js",
+    "find": "' before rounding. Every size x '+(+dy.f).toFixed(3)+'.'",
+    "replace": "' before rounding. Every size x '+(+dy.f).toFixed(2)+'.'"
+  },
+  {
+    "name": "S5.2 off asks in the move's words",
+    "file": "stmt/owner.js",
+    "find": "'Demand and stock stop adding at the next publish. The base still follows lots.'",
+    "replace": "'Salt goes back to the plain Median Price at the next publish.'"
+  },
+  {
+    "name": "S5.3 on asks in the move's words",
+    "file": "stmt/owner.js",
+    "find": "'Demand and stock add again from the next publish.'",
+    "replace": "'It climbs from nought, 5 points a day at most.'"
+  },
+  {
+    "name": "S5.4 a reading with no dynamic taken as one",
+    "file": "stmt/owner.js",
+    "find": "var dy=m.dynamic&&+m.dynamic.one>0&&+m.dynamic.f>0?m.dynamic:null;",
+    "replace": "var dy=m.dynamic||{one:125,f:1};"
+  },
+  {
+    "name": "S6.1 the new words before since",
+    "file": "src/drafter.js",
+    "find": "const dyn = !!(R.dynamic && R.dynamic.since && from >= String(R.dynamic.since));",
+    "replace": "const dyn = !!(R.dynamic && R.dynamic.since);"
+  },
+  {
+    "name": "S6.1 the move's words on since",
+    "file": "src/drafter.js",
+    "find": "const dyn = !!(R.dynamic && R.dynamic.since && from >= String(R.dynamic.since));",
+    "replace": "const dyn = !!(R.dynamic && R.dynamic.since && from > String(R.dynamic.since));"
+  },
+  {
+    "name": "S6.1 on climbs from nought",
+    "file": "src/drafter.js",
+    "find": "demand and stock add again from the next publish, each up to 15",
+    "replace": "it climbs from nought, each up to 15"
+  },
+  {
+    "name": "S6.2 the drafter strikes a point on the day's scale",
+    "file": "src/drafter.js",
+    "find": "delete plain.market; delete plain.dynamic; fb =",
+    "replace": "delete plain.market; fb ="
+  },
+  {
+    "name": "S6.2 today struck by the multiple",
+    "file": "src/drafter.js",
+    "find": "PRICING_ENGINE.withPoints(R, [[q, x, price]])",
+    "replace": "PRICING_ENGINE.withPoints(R, [[q, x]])"
+  },
+  {
+    "name": "S6.2 today said at scale 1",
+    "file": "src/drafter.js",
+    "find": "if (Math.abs(f - 1) > 1e-9) {",
+    "replace": "if (true) {"
+  },
+  {
+    "name": "S6.3 the snapshot's market without the scale",
+    "file": "engine/snapshot.mjs",
+    "find": "m.dynamic?{dynamic:dynamicSaid(m.dynamic)}:{})}:{})(marketOf(C,p))",
+    "replace": "{})}:{})(marketOf(C,p))"
+  },
+  {
+    "name": "S6.3 the catalogue drops the scale",
+    "file": "src/maker-inputs.js",
+    "find": "...(m.dynamic && +m.dynamic.one > 0 && +m.dynamic.f > 0 ? {",
+    "replace": "...(false ? {"
+  },
+  {
+    "name": "S6.4 Salt Admin's server holds a point on the day's scale",
+    "file": "src/maker-inputs.js",
+    "find": "delete plain.market; delete plain.dynamic; w =",
+    "replace": "delete plain.market; w ="
+  },
+  {
+    "name": "S6.5 the laptop's extract without the scale",
+    "file": "tools/book.mjs",
+    "find": "m.dynamic?{dynamic:SNAPSHOT_ENGINE.dynamicSaid(m.dynamic)}:{}):null;",
+    "replace": "{}):null;"
+  },
+  {
+    "name": "S7.1 what the move added",
+    "file": "master/salt_command.html",
+    "find": "(dy?(String(sc.from)>=String(m.since)?'What the scale added':'What the move and the scale added'):'What the move added')",
+    "replace": "('What the move added')"
+  },
+  {
+    "name": "S7.1 the move replayed",
+    "file": "master/salt_command.html",
+    "find": "(dy?'The Median replayed':'The move replayed')",
+    "replace": "('The move replayed')"
+  },
+  {
+    "name": "S7.2 the replay's head says Move",
+    "file": "master/salt_command.html",
+    "find": "(dy?'1 unit':'Move')",
+    "replace": "('Move')"
+  },
+  {
+    "name": "S7.2 an off day unmarked",
+    "file": "master/salt_command.html",
+    "find": "fmt(r.one)+(r.on===false?' <span class=\"iref\">off</span>':'')",
+    "replace": "fmt(r.one)"
+  },
+  {
+    "name": "S1.1 the headline is today's policy, not the day's own quote",
+    "file": "master/salt_command.html",
+    "find": "'<div class=\"mono dlg\" id=\"mkMove\">'+(m.quote!=null?fmt(m.quote):NIL)+' <span class=\"iref\">1 unit</span></div>'",
+    "replace": "'<div class=\"mono dlg\" id=\"mkMove\">'+(today!=null?fmt(today):NIL)+' <span class=\"iref\">1 unit</span></div>'"
+  },
+  {
+    "name": "S1.1 the lots said without their size",
+    "file": "master/salt_command.html",
+    "find": "' (lots '+two(d.blend)+' for '+per+' units)'",
+    "replace": "' (lots '+two(d.blend)+')'"
+  },
+  {
+    "name": "S1.1 the usual cover without its days",
+    "file": "master/salt_command.html",
+    "find": "' days of cover, usual '+(+d.usual).toFixed(2)+' days)'",
+    "replace": "' days of cover, usual '+(+d.usual).toFixed(2)+')'"
+  },
+  {
+    "name": "S7.1 the scale's words over a week that starts before since",
+    "file": "master/salt_command.html",
+    "find": "(String(sc.from)>=String(m.since)?'What the scale added':'What the move and the scale added')",
+    "replace": "('What the scale added')"
+  },
+  {
+    "name": "S7.3 the replay opened outside a render reads with no memo",
+    "file": "master/salt_command.html",
+    "find": "b.innerHTML=mkRepOpen?taskMemo(mkRepBody):'';",
+    "replace": "b.innerHTML=mkRepOpen?mkRepBody():'';"
+  },
+  {
+    "name": "S5.1 his points not said at scale 1",
+    "file": "stmt/owner.js",
+    "find": "var pg=sGroup(dy?'Points you have set, at scale 1':'Points you have set');",
+    "replace": "var pg=sGroup('Points you have set');"
+  },
+  {
+    "name": "S5.4 his points said at scale 1 with no reading",
+    "file": "stmt/owner.js",
+    "find": "var pg=sGroup(dy?'Points you have set, at scale 1':'Points you have set');",
+    "replace": "var pg=sGroup('Points you have set, at scale 1');"
+  },
+  {
+    "name": "S5.1 the foot says up to 15 each",
+    "file": "stmt/owner.js",
+    "find": "Demand and stock each add up to 15 at 1 unit on unusual days.",
+    "replace": "Demand and stock add up to 15 each at 1 unit on unusual days."
+  },
+  {
+    "name": "S6.6 the point holds whatever a lot costs from since",
+    "file": "src/drafter.js",
+    "find": "    reasoning: dyn ? `Re-anchors the ${product} Median at ${q} unit from ${from}: ${price} at scale 1,",
+    "replace": "    reasoning: false ? `Re-anchors the ${product} Median at ${q} unit from ${from}: ${price} at scale 1,"
+  },
+  {
+    "name": "S6.6 the point does not say what it quotes today",
+    "file": "src/drafter.js",
+    "find": "and demand and stock while the market is on${td ? `; today it quotes ${td.set}` : \"\"}.",
+    "replace": "and demand and stock while the market is on."
+  },
+  {
+    "name": "S6.6 today's quote not kept for the reason",
+    "file": "src/drafter.js",
+    "find": "  let td = null;\n  if (Math.abs(f - 1) > 1e-9) {",
+    "replace": "  let td = null;\n  if (Math.abs(f - 1) > 1e-9) { let td;"
+  },
+  {
+    "name": "S6.4 the maker's refusal leaves scale 1 out",
+    "file": "src/maker-inputs.js",
+    "find": "const s1 = I.policy.dynamic ? \", at scale 1\" : \"\";",
+    "replace": "const s1 = \"\";"
+  },
+  {
+    "name": "S6.4 the maker's refusal says scale 1 with no reading",
+    "file": "src/maker-inputs.js",
+    "find": "const s1 = I.policy.dynamic ? \", at scale 1\" : \"\";",
+    "replace": "const s1 = \", at scale 1\";"
+  },
+  {
+    "name": "S6.4 the drafter's refusal leaves scale 1 out",
+    "file": "src/drafter.js",
+    "find": "at ${q} unit${dyn && side === \"over\" ? \", at scale 1\" : \"\"}: a point outside the band needs his reason",
+    "replace": "at ${q} unit: a point outside the band needs his reason"
+  },
+  {
+    "name": "S7.4 the link offers the best as read",
+    "file": "master/salt_command.html",
+    "find": "(r.point!=null?r.point:r.best):'')+'</td></tr>';",
+    "replace": "(r.best):'')+'</td></tr>';"
+  },
+  {
+    "name": "S7.4 no line that sales read at scale 1",
+    "file": "master/salt_command.html",
+    "find": "+(rd.some(r=>r.scaled)?'<div class=\"dsc\" id=\"mkScaled\">",
+    "replace": "+(false?'<div class=\"dsc\" id=\"mkScaled\">"
+  },
+  {
+    "name": "S7.4 the line on every reading",
+    "file": "master/salt_command.html",
+    "find": "+(rd.some(r=>r.scaled)?'<div class=\"dsc\" id=\"mkScaled\">",
+    "replace": "+(true?'<div class=\"dsc\" id=\"mkScaled\">"
+  }
+]

@@ -1,0 +1,4 @@
+[
+  { "name": "no key stops the fold", "file": "tools/foldcall.mjs", "find": "    why = \"No ANTHROPIC_API_KEY was set, so the model was never called.\";", "replace": "    console.log(\"  stop  no key\"); process.exit(1);" },
+  { "name": "the tool's row note claims a judgement", "file": "tools/foldnotes.mjs", "find": "and no judgement is recorded on them.", "replace": "and a judgement is recorded on them." }
+]

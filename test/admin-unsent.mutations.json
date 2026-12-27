@@ -1,0 +1,22 @@
+[
+ {"name": "the banner stays hidden", "file": "stmt/owner.js", "find": "bar.textContent=''; bar.hidden=!n;", "replace": "bar.textContent=''; bar.hidden=true;"},
+ {"name": "the banner is not at Soon", "file": "stmt/owner.js", "find": "bannerCard({sev:'soon', kind:'rows', word:'Unsent', key:'unsent'", "replace": "bannerCard({sev:'now', kind:'rows', word:'Unsent', key:'unsent'"},
+ {"name": "the banner's Open has another act", "file": "stmt/owner.js", "find": "act:'unsent.open', who:n+' unsent '", "replace": "act:'need.open', who:n+' unsent '"},
+ {"name": "the banner counts one whatever waits", "file": "stmt/owner.js", "find": "who:n+' unsent '+(one?'entry':'entries')", "replace": "who:'1 unsent '+(one?'entry':'entries')"},
+ {"name": "the banner is not repainted when an entry is discarded", "file": "stmt/owner.js", "find": "localStorage.removeItem('saltMakerPending:'+path);unsentPaint();}", "replace": "localStorage.removeItem('saltMakerPending:'+path);}"},
+ {"name": "the banner is not repainted on a place", "file": "stmt/owner.js", "find": "    say('');\n    unsentPaint();\n", "replace": "    say('');\n"},
+ {"name": "the banner stands inside Needs you alone", "file": "stmt/page.js", "find": "+ '<div id=\"unsentBar\" class=\"amb-stack\" hidden></div>'", "replace": "+ '<div id=\"unsentBar\" class=\"amb-stack\" hidden data-in=\"needs\"></div>'"},
+ {"name": "reading the phone's store changes it", "file": "stmt/owner.js", "find": "try{ var saved=JSON.parse(localStorage.getItem(storageKey)); body=", "replace": "try{ localStorage.setItem(storageKey, localStorage.getItem(storageKey)+' '); var saved=JSON.parse(localStorage.getItem(storageKey)); body="},
+ {"name": "Open goes to one form whatever the entry is", "file": "stmt/owner.js", "find": "if(slug===UNSENT_FORM) unsentRedraw(); formFor(slug,[]);", "replace": "if(slug===UNSENT_FORM) unsentRedraw(); formFor('gift',[]);"},
+ {"name": "the newest is listed first", "file": "stmt/owner.js", "find": "return x<y?-1:x>y?1:(a.path<b.path?-1:1);", "replace": "return x>y?-1:x<y?1:(a.path<b.path?-1:1);"},
+ {"name": "a record that will not read is not counted", "file": "stmt/owner.js", "find": "list.push(unsentRead(k)); }); }catch(e){}", "replace": "var r=unsentRead(k); if(r.at) list.push(r); }); }catch(e){}"},
+ {"name": "needs you lists no unsent entries", "file": "stmt/owner.js", "find": "    unsentList().forEach(function(u){ L.push(unsentNeed(u)); });\n", "replace": ""},
+ {"name": "a card is Pending, not To do", "file": "stmt/owner.js", "find": "return item('now','rows','Unsent','u:'+u.path", "replace": "return item('soon','rows','Unsent','u:'+u.path"},
+ {"name": "a card is under Orders", "file": "stmt/owner.js", "find": "return item('now','rows','Unsent','u:'+u.path", "replace": "return item('now','orders','Unsent','u:'+u.path"},
+ {"name": "the card's pane carries no sentence", "file": "stmt/owner.js", "find": "why:unsentSaid(u)+(unsentNoUpdate(u)?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'), open:function(){ unsentOpen(u); }}", "replace": "open:function(){ unsentOpen(u); }}"},
+ {"name": "the card's Open is another act", "file": "stmt/owner.js", "find": "mainButton(c,'Open','need.unsent','u:'+u.path,", "replace": "mainButton(c,'Open','need.open2','u:'+u.path,"},
+ {"name": "a card never names the party", "file": "stmt/owner.js", "find": "who:/^[A-Z]+[0-9]+-[A-Z0-9-]+$/.test(code)?code:'', sealed:", "replace": "who:'', sealed:"},
+ {"name": "the sentence says A before a vowel", "file": "stmt/owner.js", "find": "return (/^[aeiou]/.test(w)?'An ':'A ')+w+' you sent'", "replace": "return 'A '+w+' you sent'"},
+ {"name": "the sentence leaves out the day", "file": "stmt/owner.js", "find": "' you sent'+(u.at?' on '+fmtWhen(u.at):'')+' was not confirmed.'", "replace": "' you sent was not confirmed.'"},
+ {"name": "the entry's own section says something else (Vendors part 6 review, a kept purchase's card has its own sentence)", "file": "stmt/owner.js", "find": "status.textContent=unsentSaid(u)+(noUpdate?' Send it again, or discard it.':' Send it again, or update it first.')", "replace": "status.textContent='This entry was retained. Send it again, or update it first.'"}
+]

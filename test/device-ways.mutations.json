@@ -1,0 +1,302 @@
+[
+{
+"name": "Samsung read as Chrome",
+"file": "engine/device.mjs",
+"find": "/SamsungBrowser/.test(ua)?'samsung':",
+"replace": "false?'samsung':"
+},
+{
+"name": "an iPad asking for the desktop site read as a Mac",
+"file": "engine/device.mjs",
+"find": "&&touch>1);",
+"replace": "&&touch>99);"
+},
+{
+"name": "iOS 15 taken for one that takes notifications",
+"file": "engine/device.mjs",
+"find": "d.iosv&&d.iosv<1604?'iosOld':d.installed",
+"replace": "d.iosv&&d.iosv<1500?'iosOld':d.installed"
+},
+{
+"name": "an installed Android app sent to the browser's switch",
+"file": "engine/device.mjs",
+"find": "if(d.installed) return 'droidApp';",
+"replace": "if(false) return 'droidApp';"
+},
+{
+"name": "Brave read as Chrome",
+"file": "engine/device.mjs",
+"find": "e.brave?'brave':",
+"replace": "false?'brave':"
+},
+{
+"name": "Edge on Android given the plain menu",
+"file": "engine/device.mjs",
+"find": "d.browser==='edge'?'droidEdge':",
+"replace": ""
+},
+{
+"name": "an installed app told how to install",
+"file": "engine/device.mjs",
+"find": "if(d.installed) return 'done';",
+"replace": "if(false) return 'done';"
+},
+{
+"name": "the Counter lacks Brave's words",
+"file": "stmt/words.js",
+"find": "\"nfy.deskBrave\":",
+"replace": "\"nfy.deskBrav\":"
+},
+{
+"name": "the browser's name left as a slot",
+"file": "engine/device.mjs",
+"find": ".replace(/[{]browser[}]/g, BROWSER[d.browser]||'the browser')",
+"replace": ""
+},
+{
+"name": "the page carries no browser names",
+"file": "stmt/page.js",
+"find": "\",BROWSER=\" + (words ? JSON.stringify(DEVICE_ENGINE.BROWSER) : \"{}\")",
+"replace": "\",BROWSER={}\""
+},
+{
+"name": "the Counter's manifest holds a tablet upright",
+"file": "stmt/worker.js",
+"find": "id: \"/\", name: \"Salt Counter\", short_name: \"Salt Counter\", start_url: \"/app\", scope: \"./\",\n        display: \"standalone\",",
+"replace": "id: \"/\", name: \"Salt Counter\", short_name: \"Salt Counter\", start_url: \"/app\", scope: \"./\",\n        display: \"standalone\", orientation: \"portrait\","
+},
+{
+"name": "Salt Admin's manifest keeps the old black",
+"file": "stmt/worker.js",
+"find": "start_url: \"/all\", scope: \"/all\",\n          display: \"standalone\", background_color: AMB_THEME.dark,",
+"replace": "start_url: \"/all\", scope: \"/all\",\n          display: \"standalone\", background_color: \"#000000\","
+},
+{
+"name": "the iPhone's clock drawn white again",
+"file": "stmt/page.js",
+"find": "'<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">'",
+"replace": "'<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">'"
+},
+{
+"name": "Salt Admin's manifest loses its id",
+"file": "stmt/worker.js",
+"find": "const own = { id: \"/all\", name",
+"replace": "const own = { name"
+},
+{
+"name": "an Android browser asking for the desktop site read as Linux",
+"file": "engine/device.mjs",
+"find": "/Android|SamsungBrowser/.test(ua)||(/Linux/.test(ua)&&!/CrOS/.test(ua)&&touch>0&&/arm|aarch64/i.test(String(e.platform||'')))",
+"replace": "/Android/.test(ua)"
+},
+{
+"name": "a Safari app in a Mac's Dock given Chromium's steps",
+"file": "engine/device.mjs",
+"find": "return d.os==='mac'&&d.browser==='safari'?'macApp':'deskApp';",
+"replace": "return 'deskApp';"
+},
+{
+"name": "Brave's failure left unexplained",
+"file": "engine/device.mjs",
+"find": "return d.browser==='brave'&&d.os!=='android'&&d.os!=='ios'?'deskBrave':'';",
+"replace": "return '';"
+},
+{
+"name": "a saved iPhone app with no push told to save it again",
+"file": "engine/device.mjs",
+"find": "(d.iosv&&d.iosv<1604)||d.installed?'iosOld':'iosTab'",
+"replace": "(d.iosv&&d.iosv<1604)?'iosOld':'iosTab'"
+},
+{
+"name": "the Counter's worker handles no fetch",
+"file": "stmt/sw.js",
+"find": "self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate')",
+"replace": "self.addEventListener('nofetch', function(e){ if (e.request.mode === 'navigate')"
+},
+{
+"name": "Salt Admin's worker handles no fetch",
+"file": "stmt/admin-sw.js",
+"find": "self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate')",
+"replace": "self.addEventListener('nofetch', function(e){ if (e.request.mode === 'navigate')"
+},
+{
+"name": "the Counter's worker answers every fetch, not only a page's opening",
+"file": "stmt/sw.js",
+"find": "if (e.request.mode === 'navigate') e.respondWith",
+"replace": "if (true) e.respondWith"
+},
+{
+"name": "a visitor's sign-in re-points the kept account's worker",
+"file": "stmt/page.js",
+"find": "then(function(r){ if(!r) return sw.register(",
+"replace": "then(function(r){ return sw.register("
+},
+{
+"name": "the Counter's worker leaves a phone with no signal to the browser's error",
+"file": "stmt/sw.js",
+"find": ".catch(function(){ return offline(); })",
+"replace": ""
+},
+{
+"name": "Salt Admin's worker leaves a device with no signal to the browser's error",
+"file": "stmt/admin-sw.js",
+"find": ".catch(function(){ return offline(); })",
+"replace": ""
+},
+{
+"name": "the offline page opens its policy to scripts",
+"file": "stmt/maintenance.js",
+"find": "export const OFFLINE_CSP = \"default-src 'none'; style-src 'unsafe-inline'\";",
+"replace": "export const OFFLINE_CSP = \"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'\";"
+},
+{
+"name": "the offline page is kept by a cache",
+"file": "stmt/sw.js",
+"find": "'cache-control': 'no-store'",
+"replace": "'cache-control': 'max-age=86400'"
+},
+{
+"name": "the Counter's offline page has no Try again",
+"file": "stmt/sw.js",
+"find": "{ href: \"\", text: WORDS.en[\"off.retry\"] }",
+"replace": "null"
+},
+{
+"name": "the offline page has no Try again",
+"file": "stmt/admin-sw.js",
+"find": "{ href: \"\", text: ADMIN_OFFLINE[2] }",
+"replace": "null"
+},
+{
+"name": "the offline page wears a mood that turns",
+"file": "stmt/maintenance.js",
+"find": "'<div class=\"amb-shell\" data-mood=\"slate\">",
+"replace": "'<div class=\"amb-shell\" data-mood=\"lagoon\">"
+},
+{
+"name": "the Counter's manifest offers no shortcuts",
+"file": "stmt/worker.js",
+"find": "shortcuts: [[\"sc.again\", \"#again\"], [\"sc.thread\", \"#thread\"]]",
+"replace": "nocuts: [[\"sc.again\", \"#again\"], [\"sc.thread\", \"#thread\"]]"
+},
+{
+"name": "Salt Admin's Chat shortcut points nowhere a banner opens",
+"file": "stmt/admin-sw.js",
+"find": "[\"Chat\", \"#customers/messages\"]",
+"replace": "[\"Chat\", \"#chat\"]"
+},
+{
+"name": "the Counter registers no worker before Turn on",
+"file": "stmt/page.js",
+"find": "  keepSw();\n  function drawKeep(){",
+"replace": "  function drawKeep(){"
+},
+{
+"name": "the Counter registers its worker only once signed in",
+"file": "stmt/page.js",
+"find": "  keepSw();\n  function drawKeep(){\n",
+"replace": "  function drawKeep(){\n    keepSw();\n"
+},
+{
+"name": "an iPhone browser not Safari sent to Safari Websites",
+"file": "engine/device.mjs",
+"find": "if(d.os==='ios') return d.browser==='safari'?(d.installed?'iosApp':'iosSafari'):'iosOther';",
+"replace": "if(d.os==='ios') return d.browser==='safari'?(d.installed?'iosApp':'iosSafari'):'iosSafari';"
+},
+{
+"name": "Samsung Internet given Chrome's way to a location",
+"file": "engine/device.mjs",
+"find": "    if(d.browser==='samsung') return 'droidSamsung';\n",
+"replace": ""
+},
+{
+"name": "Firefox on Android given Chrome's way to a location",
+"file": "engine/device.mjs",
+"find": "    if(d.browser==='firefox') return 'droidFirefox';\n",
+"replace": ""
+},
+{
+"name": "an installed Android app sent to the address bar",
+"file": "engine/device.mjs",
+"find": "    return d.installed?'droidApp':'droidTab';",
+"replace": "    return 'droidTab';"
+},
+{
+"name": "an installed computer app sent to the address bar",
+"file": "engine/device.mjs",
+"find": "  if(d.installed) return 'deskApp';\n",
+"replace": ""
+},
+{
+"name": "an app's own browser given no way out for a location",
+"file": "engine/device.mjs",
+"find": "  if(d.browser==='inapp') return 'inapp';\n  if(d.os==='ios') return d.browser==='safari'?(d.installed?'iosApp':'iosSafari'):'iosOther';",
+"replace": "  if(d.os==='ios') return d.browser==='safari'?(d.installed?'iosApp':'iosSafari'):'iosOther';"
+},
+{
+"name": "a phone that could not place itself told it as a computer",
+"file": "engine/device.mjs",
+"find": "return d.os==='ios'?'offIos':d.os==='android'?'offPhone':'offDesk';",
+"replace": "return d.os==='ios'?'offIos':'offDesk';"
+},
+{
+"name": "a location way with no line for Salt Admin",
+"file": "engine/device.mjs",
+"find": "  offDesk:'This computer could not find where it is.',\n",
+"replace": ""
+},
+{
+"name": "a location way with no Counter word",
+"file": "stmt/words.js",
+"find": "  \"loc.droidFirefox\":",
+"replace": "  \"loc.droidFirefoxX\":"
+},
+{
+"name": "the page carries no way to a location",
+"file": "stmt/page.js",
+"find": "locateWay:locateWay,locateOff:locateOff,",
+"replace": "locateWay:locateOff,locateOff:locateOff,"
+},
+{
+"name": "An iPhone's Safari sent to another browser's Precise switch",
+"file": "engine/device.mjs",
+"find": "  if(d.os==='ios') return d.browser==='safari'?'preciseIosSafari':'preciseIos';",
+"replace": "  if(d.os==='ios') return 'preciseIos';"
+},
+{
+"name": "An Android phone told a computer has no Precise switch",
+"file": "engine/device.mjs",
+"find": "  return d.os==='android'?'precisePhone':'preciseDesk';",
+"replace": "  return 'preciseDesk';"
+},
+{
+"name": "An app's own browser sent to a Precise switch it has not",
+"file": "engine/device.mjs",
+"find": "  if(d.browser==='inapp') return 'inapp';\n  if(d.os==='ios') return d.browser==='safari'?'preciseIosSafari'",
+"replace": "  if(d.os==='ios') return d.browser==='safari'?'preciseIosSafari'"
+},
+{
+"name": "The page's carried copy answers the Precise switch with another",
+"file": "stmt/page.js",
+"find": "locateOff:locateOff,locatePrecise:locatePrecise,\" + (words",
+"replace": "locateOff:locateOff,locatePrecise:locateOff,\" + (words"
+},
+{
+"name": "A Precise switch with no Counter words",
+"file": "stmt/words.js",
+"find": "  \"loc.preciseDesk\": \"A computer often finds itself only roughly; a map link gives the exact spot.\",\n",
+"replace": ""
+},
+{
+"name": "A Precise switch with no line for Salt Admin",
+"file": "engine/device.mjs",
+"find": "  preciseDesk:'A computer often finds itself only roughly; a map link gives the exact spot.'\n",
+"replace": "  zz:'x'\n"
+},
+{
+"name": "An iPhone's saved app sent to an address bar it has not",
+"file": "engine/device.mjs",
+"find": "if(d.os==='ios') return d.browser==='safari'?(d.installed?'iosApp':'iosSafari'):'iosOther';",
+"replace": "if(d.os==='ios') return d.browser==='safari'?'iosSafari':'iosOther';"
+}
+]

@@ -1,0 +1,250 @@
+[
+  {
+    "name": "N1 a party code is not taken out first",
+    "find": "if(codes.length)hay=hay.replace(",
+    "replace": "if(false)hay=hay.replace("
+  },
+  {
+    "name": "N1 a roster code that is no vault key is left in",
+    "find": ",...(roster||[])])].filter(Boolean)",
+    "replace": "])].filter(Boolean)"
+  },
+  {
+    "name": "N1 any match counts, inside a word too",
+    "find": "if(!word(hay[i-1])&&!word(hay[i+x.length])){hits.push(x);break;}",
+    "replace": "{hits.push(x);break;}"
+  },
+  {
+    "name": "N1 a letter before the name is no bound",
+    "find": "if(!word(hay[i-1])&&!word(hay[i+x.length])){hits.push(x);break;}",
+    "replace": "if(!word(hay[i+x.length])){hits.push(x);break;}"
+  },
+  {
+    "name": "N1 a letter after the name is no bound",
+    "find": "if(!word(hay[i-1])&&!word(hay[i+x.length])){hits.push(x);break;}",
+    "replace": "if(!word(hay[i-1])){hits.push(x);break;}"
+  },
+  {
+    "name": "N1 a filed locality is looked for",
+    "find": "  local.forEach(x=>pub.add(x));\n",
+    "replace": "\n"
+  },
+  {
+    "name": "N1 a party's place skips no public place",
+    "find": "const c=raw.lastIndexOf(')');place(raw.slice(",
+    "replace": "const c=raw.lastIndexOf(')');words.add(raw.slice("
+  },
+  {
+    "name": "N1 a place on the public list is looked for",
+    "find": "(typeof PLACE_LIST!=='undefined'?PLACE_LIST:[]).forEach(x=>{if(x&&x.n)pub.add(String(x.n).toLowerCase());});",
+    "replace": ""
+  },
+  {
+    "name": "N1 a state is looked for",
+    "find": "if(d.state)pub.add(String(d.state).toLowerCase());",
+    "replace": ""
+  },
+  {
+    "name": "N1 the country is looked for",
+    "find": "pub=new Set(['malaysia'])",
+    "replace": "pub=new Set([])"
+  },
+  {
+    "name": "N1 a postcode stays on the front of its part",
+    "find": "const t=part.trim().replace(/^\\d{5}\\s+/,'')",
+    "replace": "const t=part.trim()"
+  },
+  {
+    "name": "N1 a postcode stays on the end of its part",
+    "find": ".replace(/\\s+\\d{5}$/,'');",
+    "replace": ";"
+  },
+  {
+    "name": "N1 an address is split at commas alone",
+    "find": "p.addr.split(/[,;\\n]+/).forEach(",
+    "replace": "p.addr.split(',').forEach("
+  },
+  {
+    "name": "N1 a house number is looked for",
+    "find": "if(/[A-Za-z]{3}/.test(t))place(t);",
+    "replace": "if(/[A-Za-z]/.test(t))place(t);"
+  },
+  {
+    "name": "N1 an address is looked for only whole",
+    "find": "p.addr.split(/[,;\\n]+/).forEach(part=>{",
+    "replace": "[p.addr].forEach(part=>{"
+  },
+  {
+    "name": "N1 an address is never looked for",
+    "find": "if(p&&typeof p.addr==='string')p.addr.split",
+    "replace": "if(false)p.addr.split"
+  },
+  {
+    "name": "N1 an area name is looked for",
+    "find": "&&!skip.has(x.toLowerCase())&&!area.has(x.toLowerCase()));",
+    "replace": "&&!skip.has(x.toLowerCase()));"
+  },
+  {
+    "name": "N1 stopwords and desk words are looked for",
+    "find": "const skip=new Set([...NAME_STOP,...NAME_CLASH])",
+    "replace": "const skip=new Set([])"
+  },
+  {
+    "name": "N1 short words are looked for",
+    "find": "x&&x.length>=3&&!skip.has",
+    "replace": "x&&x.length>=1&&!skip.has"
+  },
+  {
+    "name": "N1 a name with no place is never looked for",
+    "find": "    else if(raw)words.add(raw);});",
+    "replace": "    else if(false)words.add(raw);});"
+  },
+  {
+    "name": "N1 the desk words go unsaid",
+    "find": "skipped:[...words].filter(x=>NAME_CLASH.includes(x.toLowerCase()))};",
+    "replace": "skipped:[]};"
+  },
+  {
+    "name": "N1 every word is counted, looked for or not",
+    "find": "return {checked:look.length,hits,",
+    "replace": "return {checked:words.size,hits,"
+  },
+  {
+    "name": "N1 a long directory stops at its first batch",
+    "find": "if(n&&n%25===0)await new Promise(r=>setTimeout(r,0));",
+    "replace": "if(n&&n%25===0)break;"
+  },
+  {
+    "name": "N2 Show names never looks",
+    "find": "    deskNameScan(places!==null);",
+    "replace": "    void 0;"
+  },
+  {
+    "name": "N2 the read is relative to the page",
+    "find": "fetch('/desk',{cache:'no-store',redirect:'manual',credentials:'same-origin'})",
+    "replace": "fetch('desk',{cache:'no-store',redirect:'manual',credentials:'same-origin'})"
+  },
+  {
+    "name": "N2 the read follows a sign-in redirect",
+    "find": "fetch('/desk',{cache:'no-store',redirect:'manual',credentials:'same-origin'})",
+    "replace": "fetch('/desk',{cache:'no-store',credentials:'same-origin'})"
+  },
+  {
+    "name": "N2 the read may come from a cache",
+    "find": "fetch('/desk',{cache:'no-store',redirect:'manual',credentials:'same-origin'})",
+    "replace": "fetch('/desk',{redirect:'manual',credentials:'same-origin'})"
+  },
+  {
+    "name": "N2 the read carries its cookie elsewhere",
+    "find": "fetch('/desk',{cache:'no-store',redirect:'manual',credentials:'same-origin'})",
+    "replace": "fetch('/desk',{cache:'no-store',redirect:'manual',credentials:'include'})"
+  },
+  {
+    "name": "N2 the read sends the names",
+    "find": "fetch('/desk',{cache:'no-store',redirect:'manual',credentials:'same-origin'})",
+    "replace": "fetch('/desk',{method:'POST',body:JSON.stringify(vaultNames),cache:'no-store',redirect:'manual',credentials:'same-origin'})"
+  },
+  {
+    "name": "N2 the panel draws no line",
+    "find": "${namesShown()?deskNameLine(deskNameCheck):''}",
+    "replace": ""
+  },
+  {
+    "name": "N2 a hit reads as a hint",
+    "find": "?'<p class=\"amb-field__error deskname\" role=\"status\">The live desk shows '",
+    "replace": "?'<p class=\"amb-field__hint deskname\" role=\"status\">The live desk shows '"
+  },
+  {
+    "name": "N2 a clean desk reads as an error",
+    "find": ":'<p class=\"amb-field__hint deskname\" role=\"status\">The live desk shows none",
+    "replace": ":'<p class=\"amb-field__error deskname\" role=\"status\">The live desk shows none"
+  },
+  {
+    "name": "N3 a sign-in page is looked through as the desk",
+    "find": "if(desk&&desk.indexOf('function deskNameHits(')>=0){",
+    "replace": "if(desk){"
+  },
+  {
+    "name": "N3 a refusing status is read as the desk",
+    "find": "if(r.ok)desk=await r.text();",
+    "replace": "desk=await r.text();"
+  },
+  {
+    "name": "N3 an unreadable desk reads as clean",
+    "find": "found):{state:'failed'};",
+    "replace": "found):{state:'done',placesOpen:true,checked:0,hits:[],skipped:[]};"
+  },
+  {
+    "name": "N3 a failing look is not caught",
+    "find": "try{found=await deskNameHits(desk,vaultNames,vaultPlaces);}catch(e){found=null;}}",
+    "replace": "found=await deskNameHits(desk,vaultNames,vaultPlaces);}"
+  },
+  {
+    "name": "N3 the places' failure is never passed on",
+    "find": "    deskNameScan(places!==null);",
+    "replace": "    deskNameScan(true);"
+  },
+  {
+    "name": "N3 the places' failure goes unsaid",
+    "find": "+(c.placesOpen?'':' The addresses did not open on this device, so they were not looked for.');",
+    "replace": ";"
+  },
+  {
+    "name": "N3 the places' failure is said every time",
+    "find": "+(c.placesOpen?'':' The addresses",
+    "replace": "+(false?'':' The addresses"
+  },
+  {
+    "name": "N4 the panel says nothing while it reads",
+    "find": "if(c.state==='reading')return '<p class=\"amb-field__hint deskname\" role=\"status\">Looking through the live desk for these names\\u2026</p>';",
+    "replace": "if(c.state==='reading')return '';"
+  },
+  {
+    "name": "N4 the lock keeps what the look found",
+    "find": "revealed=false;deskNameRun++;deskNameCheck=null;",
+    "replace": "revealed=false;"
+  },
+  {
+    "name": "N4 a look that ends after the lock still draws",
+    "find": "if(run!==deskNameRun||!namesShown())return;                 /* locked",
+    "replace": "if(false)return;                 /* locked"
+  },
+  {
+    "name": "N4 an older look draws over a newer one",
+    "find": "if(run!==deskNameRun||!namesShown())return;                 /* locked",
+    "replace": "if(!namesShown())return;                 /* locked"
+  },
+  {
+    "name": "N4 the lock is read before the look and never after it",
+    "find": "  if(desk&&desk.indexOf('function deskNameHits(')>=0){         /* a desk, not a sign-in page in its place */\n    try{found=await deskNameHits(desk,vaultNames,vaultPlaces);}catch(e){found=null;}}\n  if(run!==deskNameRun||!namesShown())return;                 /* locked, or opened again, while it read or looked */\n",
+    "replace": "if(run!==deskNameRun||!namesShown())return;\n  if(desk&&desk.indexOf('function deskNameHits(')>=0){\n    try{found=await deskNameHits(desk,vaultNames,vaultPlaces);}catch(e){found=null;}}\n"
+  },
+  {
+    "name": "N5 a stopword dropped from the Desk's list",
+    "find": "const NAME_STOP=['tbc','to be confirmed','unknown','n/a','na','none','-','general']",
+    "replace": "const NAME_STOP=['tbc','to be confirmed','unknown','n/a','na','none','-']"
+  },
+  {
+    "name": "N5 a desk word added to the Desk's list",
+    "find": ",NAME_CLASH=['max','min'];",
+    "replace": ",NAME_CLASH=['max','min','mid'];"
+  },
+  {
+    "name": "N6 the service worker keeps a read of /desk",
+    "file": "public/sw.js",
+    "find": "if (req.mode !== \"navigate\" && /^\\/desk(\\.html)?$/.test(url.pathname)) return;",
+    "replace": ""
+  },
+  {
+    "name": "N6 opening /desk loses its offline shell",
+    "file": "public/sw.js",
+    "find": "if (req.mode !== \"navigate\" && /^\\/desk(\\.html)?$/.test(url.pathname)) return;",
+    "replace": "if (/^\\/desk(\\.html)?$/.test(url.pathname)) return;"
+  },
+  {
+    "name": "N6 a read of /desk.html is kept",
+    "file": "public/sw.js",
+    "find": "if (req.mode !== \"navigate\" && /^\\/desk(\\.html)?$/.test(url.pathname)) return;",
+    "replace": "if (req.mode !== \"navigate\" && /^\\/desk$/.test(url.pathname)) return;"
+  }
+]
