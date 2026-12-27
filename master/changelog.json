@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1741",
+  "app": "v4.1.0",
+  "d": "27 Dec 2026",
+  "t": "A CUSTOMER'S MESSAGE BECOMES AN ORDER",
+  "n": [
+   "<b>MAKE AN ORDER.</b> In Salt Admin, tap a customer's message, then Make an order. What they wrote is read into the order sheet at their own price, and Place it sends the order.",
+   "<b>IT NEVER GUESSES.</b> A size, a shape, collect and same as last time are read when they are plainly said. Anything it does not understand is left for you to choose, with their words in view.",
+   "<b>IT SAYS WHAT YOU SHOULD KNOW.</b> The sheet tells you when the message was about an order still open, when an order was placed since, and when they are overdue.",
+   "Closing the sheet, or Back to the chat, returns to the message."
+  ]
+ },
+ {
   "v": "v1740",
   "app": "v4.0.0",
   "d": "27 Dec 2026",

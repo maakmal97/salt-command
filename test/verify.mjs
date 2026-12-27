@@ -46991,6 +46991,11 @@ await (async () => {
   await (await import("./order-as-them-page.mjs")).run({ ok, pageWork });
 })();
 
+section("A customer's message becomes an order: Make an order reads their line into the order sheet, guesses nothing, and goes back to the chat");
+await (async () => {
+  await (await import("./msg-order.mjs")).run({ ok, pageWork });
+})();
+
 section("One order stream, version 3: an equal order of an account already rowed the same day is refused at Accept, the book holding one row a key (3b)");
 await (async () => {
   await (await import("./order-stream-v3.mjs")).run({ ok });

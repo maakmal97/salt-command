@@ -46,6 +46,12 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 @media (max-width: 959px) { #nrecord:not(:has(> :is(#nopen, .nglancebox, .nstock):not([hidden]))) { display: none; } }
 #nrecord:has(> .nglancebox:not([hidden])) > .panenone { display: none; }
 .npane__title { overflow-wrap: anywhere; }
+/* a message being made into an order stands in the bar over their page: on a phone its words take the width, and the way back stands under them */
+@container amb (max-width: 719.98px) {
+  .amb-notice[data-said] { flex-wrap: wrap; }
+  .amb-notice[data-said] > span { flex-basis: calc(100% - 24px - var(--amb-space-3)); }
+  .amb-notice[data-said] > .amb-pill { margin-inline-start: calc(24px + var(--amb-space-3)); }
+}
 /* Approve: the head of the list, the cards, the save bar over them */
 .aphead { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); }
 .aphead__n { margin: 0; }
