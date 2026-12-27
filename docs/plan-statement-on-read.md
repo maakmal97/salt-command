@@ -70,6 +70,9 @@ tells him; `--only` can keep it to a few accounts and `--early` goes sooner, on 
 What the comparison cannot prove, the rules, was proved by the lift: every account on two books at four moments, 4,056 documents and totals, byte for byte
 before and after, and 376 documents built in Cloudflare's own runtime the same as Node's.
 
+**Switched 27 Dec 2026, 09:00 UTC**, for everyone, on his yes ("Yes, switch it on once the seventh check passes"): 7 moves, none different; the first run
+on `cloud` compared 97 accounts, none different.
+
 ## What still waits for the run (about a minute after an approval)
 
 The price list, the board, stock lights and cards (served without a stamp, so never withheld), Salt Admin's account list, a new Add ID's binding, the

@@ -80,7 +80,7 @@ Never store a real name, password, token, key or local user path in this file.
 | `book_page`, `book_outbox` | D1, one row | `on` | off with no deploy: `UPDATE <table> SET mode='off' WHERE one=1` |
 | `sale_recovery` | D1, one row | shipped off | his to turn on: Salt Admin's sale with no order |
 | `own_yes_mode` | D1, one row | shipped off | his to turn on: his own entries approved by their Send |
-| `stmt_road` | D1, one row | shipped `kv` | `tools/stmt-road.mjs`: `--shadow` serves nobody, `--go` waits for 7 moves of the Book compared with no difference, `--back` is at once, and a failed comparison goes back by itself |
+| `stmt_road` | D1, one row | `cloud`, everyone, since 27 Dec 2026, 09:00 UTC, his yes | `tools/stmt-road.mjs`: `--shadow` serves nobody, `--go` waits for 7 moves of the Book compared with no difference, `--back` is at once, and a failed comparison goes back by itself |
 | `ORDER_HOME` | both wrangler files, the same word | `shadow` | `book` only on his typed go. Now the Counter's own store serves the orders and the Desk copies it nightly |
 
 ## S0b backup
