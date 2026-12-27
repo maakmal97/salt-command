@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1738",
+  "app": "v3.7.0",
+  "d": "27 Dec 2026",
+  "t": "THE DESK HAS A NEW ADDRESS",
+  "n": [
+   "<b>THE ADDRESS.</b> The Desk moves to an address that says nothing about what it is, as Salt Counter's does. The old one answers nothing. The sign-in, the write key and everything saved on the server are the same.",
+   "<b>ON EACH DEVICE.</b> Open the new address, sign in, enter the write key, choose the theme again, add the Desk to the home screen and turn its alerts on. What was saved only on a device at the old address stays there."
+  ]
+ },
+ {
   "v": "v1737",
   "app": "v3.6.1",
   "d": "27 Dec 2026",

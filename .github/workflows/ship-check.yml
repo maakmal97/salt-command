@@ -38,7 +38,7 @@ jobs:
           acc=(); if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then acc=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET"); fi
           repo_id=$(node -p "require('./public/rev.json').id")
           repo_v=$(node -p "require('./public/rev.json').v")
-          live=$(curl -fsS --max-time 20 "${acc[@]}" https://salt-command.qyts8mh72kyg.workers.dev/rev)
+          live=$(curl -fsS --max-time 20 "${acc[@]}" https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev/rev)
           live_id=$(node -p "JSON.parse(process.argv[1]).id" "$live")
           live_v=$(node -p "JSON.parse(process.argv[1]).v" "$live")
           echo "repo  $repo_v  $repo_id"

@@ -81,7 +81,7 @@ export function blindAfter(was, fault, now) {
 export const tooBlind = (t, now) => !!t.blind && (t.blind.faults >= BLIND_RUNS || now.getTime() - Date.parse(t.blind.since) > BLIND_MS);
 
 /** The whole step: {code, lines}. Everything it reaches is handed in, for the suite. */
-export async function compareRound({ env = process.env, root = join(REPO, "statements"), base = "https://salt-command.qyts8mh72kyg.workers.dev", clock = () => new Date(),
+export async function compareRound({ env = process.env, root = join(REPO, "statements"), base = "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev", clock = () => new Date(),
   fetchImpl = fetch, run = wrangler, bookFile = env.SALT_BOOK || join(REPO, "ledger", "book.json"), statements = () => import("./make_statements.mjs"), tries = 3, wait = 2000,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const lines = [], say = (s) => { lines.push(s); }, key = String(env.STMT_KEY || "").trim();

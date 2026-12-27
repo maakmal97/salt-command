@@ -1186,8 +1186,8 @@ check; customer routes outside `/all` remain on their existing sign-in paths.
   the owner's own token alone, never the service token, so a leaked CI secret with the write key
   reaches no names or places. Before a run, with `cloudflared` installed:
   ```
-  cloudflared access login https://salt-command.qyts8mh72kyg.workers.dev
-  $env:SALT_ACCESS_JWT = (cloudflared access token -app=https://salt-command.qyts8mh72kyg.workers.dev)
+  cloudflared access login https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev
+  $env:SALT_ACCESS_JWT = (cloudflared access token -app=https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev)
   node tools/pull-vault.mjs
   Remove-Item Env:SALT_ACCESS_JWT
   ```
@@ -1195,6 +1195,12 @@ check; customer routes outside `/all` remain on their existing sign-in paths.
   header the edge accepts, and is never filed or printed.
 - **Wrangler tools** (`drafts.mjs`, `drain.mjs`, `stmt-publish.mjs`, `seed-vault --slip-key`) and the
   service bindings (`/stmt/rev`, `/_internal/maker/*`) do not pass the edge and are unaffected.
+- **The Desk's Worker was renamed in place** (27 Dec 2026, his word), so its address says nothing. Its id, secrets, stores, crons and
+  Workers Builds link stayed; the Counter's bindings followed. The name stands in `wrangler.jsonc`, the three services in
+  `wrangler.stmt.jsonc`, the two workflows and the tools, and the suite holds them to one name. Renaming again: add the new address to the
+  Access application first, rename through the API (`PATCH /accounts/{a}/workers/workers/{id}`), then merge the change at once, since a
+  deploy under the other name makes a second Worker with the same crons. The old address answers nothing, and its Access destination stays,
+  so a Worker made by mistake under that name is still behind the sign-in.
 - **`wrangler.jsonc`**: `ACCESS_CI_CLIENT_ID` is the client id of the service token `salt-desk-ci` (set 4 Oct 2026,
   on his go), public by design. `preview_urls` is `false`, because a version's own
   preview address would sit outside the app. Nothing used one (checked 3 Oct 2026: no reference in

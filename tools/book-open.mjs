@@ -99,7 +99,7 @@ if (isMain) {
       const still = a[0] === "--check-still";
       await import("./cloudflare.mjs");
       const { fetchBookSource } = await import("./book-source.mjs");
-      const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+      const base = process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev";
       const got = await fetchBookSource(base, process.env, { view: still });
       if (got.error) throw new Error("the Book's " + (still ? "view" : "base") + " was not read: " + got.error);
       const d = differs(got.book, JSON.parse(readFileSync(still ? a[1] : BOOK, "utf8")));

@@ -123,7 +123,7 @@ export async function post(base, body, env, { tries = 3, wait = 2000, fetchImpl 
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+  const base = process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev";
   let r, par = null;
   try {
     const body = payload(resolve(REPO, "ledger", "book.json"), resolve(REPO, "ledger", "ledger.json"), process.env.GITHUB_SHA || null);

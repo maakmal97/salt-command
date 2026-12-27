@@ -194,7 +194,7 @@ export async function bookFetch(url, opts, tries = 3) {
 }
 
 export function realGet(env = process.env) {
-  const base = (env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
+  const base = (env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
   return async (path) => {
     const r = await bookFetch(base + path, { headers: bookHeaders(env) }); return { status: r.status, body: await r.json().catch(() => ({})) };
   };

@@ -212,7 +212,7 @@
  {
   "name": "the roster export needs SALT_BASE",
   "file": "tools/roster-export.mjs",
-  "find": "const base = process.env.SALT_BASE || \"https://salt-command.qyts8mh72kyg.workers.dev\";",
+  "find": "const base = process.env.SALT_BASE || \"https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev\";",
   "replace": "const base = process.env.SALT_BASE; if (!base) { console.log(\"  FAIL  SALT_BASE is not set\"); process.exit(1); }"
  },
  {

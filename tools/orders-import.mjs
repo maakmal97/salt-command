@@ -154,7 +154,7 @@ if (isMain) {
   if (run && argv.includes("--dry")) { console.error("--run and --dry are opposites."); process.exit(2); }
   if (argv.includes("--undo")) {
     const j = argv.indexOf("--ids"), ids = j >= 0 && argv[j + 1] ? argv[j + 1].split(",").map((x) => x.trim()).filter(Boolean) : [];
-    const cu = client({ base: process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev", key, token: process.env.SALT_ACCESS_JWT });
+    const cu = client({ base: process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev", key, token: process.env.SALT_ACCESS_JWT });
     const ru = await undo(cu, ids, (s) => console.log(s), run);
     process.exit(ru.ok ? 0 : 1);
   }
@@ -164,7 +164,7 @@ if (isMain) {
     if (g.length) { console.error("Refused: " + g.join("; ") + "."); process.exit(1); }
   }
   /* a --rids list cannot know the trips, so the Desk refuses a trip line asked alone; the full list keeps each trip whole */
-  const c = client({ base: process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev", key, token: process.env.SALT_ACCESS_JWT });
+  const c = client({ base: process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev", key, token: process.env.SALT_ACCESS_JWT });
   const r = await drive(c, batches(rows), { run, say: (s) => console.log(s) });
   const t = tally(r.results);
   console.log((run ? "RUN" : "DRY") + ": " + r.results.length + " rid(s): " + t.import + " import, " + t.refused + " refused");

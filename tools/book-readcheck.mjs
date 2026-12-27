@@ -30,7 +30,7 @@ export async function check(base, env, { tries = 3, wait = 2000, fetchImpl = fet
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+  const base = process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev";
   const r = await check(base, process.env);
   const said = line(r), good = !!(r && !r.error && r.ok);
   console.log(good ? said : "::error::" + said);

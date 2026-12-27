@@ -9994,7 +9994,8 @@ await (async () => {
       `the statement address names the Worker wrangler.stmt.jsonc deploys (${cfgName})`);
     ok(both.html.includes(siteBaseUrl() + "/?u=" + u),
       "and the URL printed and encoded on the statement is that address");
-    ok(!siteBaseUrl().includes("salt-command"),
+    const deskName = (/^\s*"name"\s*:\s*"([^"]+)"/m.exec(readFileSync(join(REPO, "wrangler.jsonc"), "utf8")) || [])[1];
+    ok(!!deskName && !siteBaseUrl().includes(deskName),
       "and it is not the desk's, which is the whole reason the statements moved");
     rmSync(root, { recursive: true, force: true });
   }
@@ -10737,7 +10738,7 @@ await (async () => {
     writeFileSync(curlLog, "");
     const onIt = live(REV), moved2 = live(OTHER), down = live("down");
     ok(onIt.ran && onIt.code === 0 && onIt.o.same === "1" && moved2.code === 0 && moved2.o.same === "0" && down.code === 0 && down.o.same === "0"
-       && readFileSync(curlLog, "utf8").split("\n").filter((l) => /https:\/\/salt-command\.qyts8mh72kyg\.workers\.dev\/rev$/.test(l)).length === 3,
+       && readFileSync(curlLog, "utf8").split("\n").filter((l) => /https:\/\/rhecyfkwwn3j\.qyts8mh72kyg\.workers\.dev\/rev$/.test(l)).length === 3,
       "the live check reads /rev and says same only while the phone serves the build this suite tested; a moved phone or no answer is not same, and never fails the step: "
       + JSON.stringify({ onIt: onIt.o, moved: moved2.o, down: down.o, code: down.code }) + " " + down.text.slice(-200));
 
@@ -11026,7 +11027,7 @@ await (async () => {
     const tree = gitIn(q.w, "rev-parse", "HEAD^{tree}").trim(), pushed = gitIn(q.dir, "--git-dir", "origin.git", "rev-parse", "master^{tree}").trim();
     writeFileSync(log, "");
     const wake = run(q.w, "Wake the phone", { "inputs.test_push": "false" }, { PUSH_KEY: "k" });
-    ok(wake.ran && wake.code === 0 && logLines(/-X POST .*\{"tag":"folded"\} https:\/\/salt-command\.qyts8mh72kyg\.workers\.dev\/push\/send$/) === 1
+    ok(wake.ran && wake.code === 0 && logLines(/-X POST .*\{"tag":"folded"\} https:\/\/rhecyfkwwn3j\.qyts8mh72kyg\.workers\.dev\/push\/send$/) === 1
        && /push\/send -> 200 for 2 folded row\(s\)/.test(wake.text),
       "the banner goes out once for the folded rows on the tree the fold left, before any mark: " + wake.text.trim().slice(-200));
 
@@ -37881,7 +37882,7 @@ await (async () => {
   for (const f of ["cloud-commit.yml", "ship-check.yml"]) {
     const wf = readFileSync(join(REPO, ".github", "workflows", f), "utf8");
     const steps = wf.split(/\n      - name: /).slice(1);
-    const readers = steps.filter((s) => /curl [^\n]*salt-command\.qyts8mh72kyg\.workers\.dev/.test(s));
+    const readers = steps.filter((s) => /curl [^\n]*rhecyfkwwn3j\.qyts8mh72kyg\.workers\.dev/.test(s));
     const bad = readers.filter((s) => !(/CF_ACCESS_CLIENT_ID: \$\{\{ secrets\.CF_ACCESS_CLIENT_ID \}\}/.test(s)
       && /CF_ACCESS_CLIENT_SECRET: \$\{\{ secrets\.CF_ACCESS_CLIENT_SECRET \}\}/.test(s)
       && /acc=\(\); if \[ -n "\$\{CF_ACCESS_CLIENT_ID:-\}" \] && \[ -n "\$\{CF_ACCESS_CLIENT_SECRET:-\}" \]/.test(s)
@@ -37889,6 +37890,23 @@ await (async () => {
     ok(readers.length >= (f === "cloud-commit.yml" ? 4 : 1) && bad.length === 0,
       f + ": every Desk reader sends the Access service token when both secrets are set (" + readers.length + " readers; "
       + bad.map((s) => s.split("\n")[0]).join(", ") + ")");
+  }
+  /* THE DESK HAS ONE ADDRESS, THE NAME wrangler.jsonc GIVES. Its Worker was renamed in place on 27 Dec 2026; a reader or a binding
+     left on another name reaches nothing, and a deploy under another name makes a second Worker with the same every-minute cron. */
+  {
+    const nameIn = (f) => (/^\s*"name"\s*:\s*"([^"]+)"/m.exec(readFileSync(join(REPO, f), "utf8")) || [])[1];
+    const desk = nameIn("wrangler.jsonc"), siteCfg = readFileSync(join(REPO, "wrangler.stmt.jsonc"), "utf8");
+    const bound = (b) => (new RegExp('"binding":\\s*"' + b + '",\\s*"service":\\s*"([^"]+)"').exec(siteCfg) || [])[1];
+    const doors = ["DESK", "DESK_MAKER", "ORDERS_DOOR"].map((b) => [b, bound(b)]);
+    ok(!!desk && doors.every(([, s]) => s === desk),
+      "the site's three doors into the Desk are bound to the Worker wrangler.jsonc names: " + doors.filter(([, s]) => s !== desk).map(([b]) => b).join(", "));
+    const may = new Set([desk, nameIn("wrangler.stmt.jsonc"), bound("QRCMD")]);
+    const files = [[".github", "workflows"], ["tools"]].flatMap((d) => readdirSync(join(REPO, ...d)).filter((f) => /\.(yml|mjs)$/.test(f)).map((f) => [...d, f]));
+    let atDesk = 0; const strays = [];
+    for (const f of files) for (const [, host] of readFileSync(join(REPO, ...f), "utf8").matchAll(/https:\/\/([a-z0-9-]+)\.qyts8mh72kyg\.workers\.dev/g)) {
+      if (host === desk) atDesk++; else if (!may.has(host)) strays.push(f.join("/"));
+    }
+    ok(atDesk >= 20 && strays.length === 0, "and every address a workflow or a tool holds is a Worker this repo deploys or binds (" + atDesk + " at the Desk): " + strays.join(", "));
   }
 })();
 

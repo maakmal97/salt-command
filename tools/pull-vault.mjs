@@ -32,7 +32,7 @@ import { DATA_DIR } from "./book.mjs";
 import { pairClient, readVaultAuthority } from "./vault-pair-client.mjs";
 import { withVaultFiles } from "./vault-local-files.mjs";
 
-const BASE = (process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
+const BASE = (process.env.SALT_BASE || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
 const BOM = String.fromCharCode(0xFEFF);
 
 /* pure: the directory with the vault's names added where it has none, and the vault's spelling where it differs */

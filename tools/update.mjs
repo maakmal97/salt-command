@@ -58,7 +58,7 @@ const MASTER = process.env.SALT_MASTER || DEFAULT_MASTER;
    the master sits: a derived path points at <repo>/10_Data, which does not exist, so both queue
    reads would warn "unreadable" on every run and the drain would have nowhere to write. */
 const DATA = DATA_DIR;
-const SITE = (process.env.SALT_URL || "https://salt-command.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
+const SITE = (process.env.SALT_URL || "https://rhecyfkwwn3j.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
 
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
