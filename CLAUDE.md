@@ -175,7 +175,8 @@ node tools/standing.mjs   # the closing table (--offline skips Cloudflare and th
   when it is live, something is blocked, or a decision is his.** Never skip or weaken a test to save time.
 - **Which check a push needs.** Read `git diff --name-only --no-renames origin/master...HEAD` and `git status --porcelain`; the highest kind any path asks
   wins, and an unlisted path or any doubt is Full. CI runs the same kinds: the Notes sections alone on a Notes push, nothing on a push of README.md alone,
-  the suite on every other. The standing yes to push is in root `CLAUDE.md` section 7.
+  the suite on every other. **His standing yes covers the push, the merge and the deploy**: "Yes, you may merge and
+  deploy without asking when the checks are green" (27 Dec 2026). A live switch whose row in `MEMORY.md` names his typed go or his yes still waits for it.
   - **Notes** (only `CLAUDE.md`, `MEMORY.md`, `README.md`, `docs/*.md`): `node tools/section.mjs` once each for "The word he banned", "Phase 7b: the pay
     sheet asks the bank first", "The Counter fetches the code" and "The repo is public: no tracked file spells a Windows user folder". `docs/STATEMENTS.md`
     adds "The monthly issue is retired", "Every mutation needle" and "Salt Admin: every control carries a stable data-act". No gate.
