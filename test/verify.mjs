@@ -22766,7 +22766,7 @@ await (async () => {
     && page94.includes("a neighbourhood or a landmark") && page94.includes("Part of it")
     && page94.includes("Your order is now complete. Thank you for your loyalty."),
     "the page reviews before it places, asks roughly where it is going, takes the amount paid, and says his closing words");
-  ok(!/url\((?!\/fonts\/)/.test(page94), "and nothing on the page loads anything but its own two fonts, the chevron included");
+  ok(!/url\(/.test(page94), "and nothing on the page loads anything, the chevron included");
 })();
 section("S1 1.45: every short date a customer or he reads says Sep, never en-GB's four letters");
 await (async () => {
@@ -38099,6 +38099,7 @@ await (async () => {
 
 section("A book is opened and put away by a command, and retiring one that traded is refused");
 await (async () => {
+  /* the last check's mutations: ./product-add.mutations.json */
   /* Registering a product meant hand-editing the book in six places, so this drives the
      command end to end on a COPY of the real book and master: add, read the built desk,
      retire, read it again. The two refusals are the point of the flag rather than trimmings:
@@ -38148,6 +38149,18 @@ await (async () => {
     "leaving the old id nowhere in the book");
   ok(b2.PRODUCTS.yy.id === "yy" && b2.PRODUCTS.yy.accent === "var(--salt-product-yy)",
     "and carrying the id and the accent with it");
+
+  /* what --add says is missing: Ambient has six kinds, and a mark is read where the marks are (stmt/marks.js) */
+  const bs = join(dir, "six.json"), six = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
+  const fams6 = () => new Set(six.PROD_ORDER.map((p) => (six.PRODUCTS[p] || {}).family || p));
+  const drawn = ["flour", "gas"].find((p) => !six.PRODUCTS[p]);
+  for (let i = 0; fams6().size < 5; i++) { six.PRODUCTS["pad" + i] = { id: "pad" + i, name: "Pad " + i }; six.PROD_ORDER.push("pad" + i); }
+  const at5 = fams6().size;
+  writeFileSync(bs, JSON.stringify(six));
+  const says = (id) => { const r = spawnSync(process.execPath, [join(REPO, "tools", "product.mjs"), "--add", id, "--name", id.toUpperCase()], { env: { ...env, SALT_BOOK: bs }, encoding: "utf8" }); return r.status + String(r.stdout); };
+  const sixth = says(drawn), seventh = says("ww");
+  ok(at5 === 5 && drawn && /^0/.test(sixth) && !/NO HUE|no mark/.test(sixth) && /^0/.test(seventh) && /NO HUE: ww is past Ambient's six kinds/.test(seventh) && /no mark: add PSYM\.ww and PSHAPE\.ww in stmt\/marks\.js/.test(seventh),
+    "--add names what is missing: nothing for a sixth family whose mark is drawn, and for a seventh both the hue and the mark: " + JSON.stringify([at5, drawn, sixth.slice(0, 1), /NO HUE|no mark/.test(sixth), /NO HUE/.test(seventh)]));
 
   rmSync(dir, { recursive: true, force: true });
 })();
@@ -41878,17 +41891,17 @@ await (async () => {
     "and the box scrolls sideways inside itself, in the stylesheet a statement of its own carries");
   /* UX1: the box is the net, not the answer. Held at 340px inside a phone's column of 280 to 335, the
      Status column was cut mid-word (measured in the rig at 320, 360 and 375: 71, 31 and 16px cut; 0 after).
-     The cascade is read in jsdom, a sealed table beside a live one. */
+     The cascade is read in jsdom, a table outside the box beside one in it. */
   const { JSDOM: JD29 } = await import("jsdom");
   const d29 = new JD29("<style>" + SCSS + "</style><div class=\"tblw\"><table><tr><td>a</td></tr></table></div><table><tr><td>b</td></tr></table>").window;
-  const [live29, sealed29] = d29.document.querySelectorAll("table");
-  ok(d29.getComputedStyle(live29).minWidth === "0px" && d29.getComputedStyle(sealed29).minWidth === "340px",
-    "a live table takes the column's width while a sealed one keeps the 340px it was issued with: "
-    + JSON.stringify([d29.getComputedStyle(live29).minWidth, d29.getComputedStyle(sealed29).minWidth]));
+  const [box29, bare29] = d29.document.querySelectorAll("table");
+  ok(d29.getComputedStyle(box29).minWidth === "0px" && d29.getComputedStyle(bare29).minWidth === "340px",
+    "a table in its box takes the column's width while one outside it keeps 340px: "
+    + JSON.stringify([d29.getComputedStyle(box29).minWidth, d29.getComputedStyle(bare29).minWidth]));
   d29.close();
-  ok(/\.tblw \.owedunits\{white-space:normal\}/.test(SCSS), "and the long status line wraps inside a live table, so no status word is cut");
+  ok(/\.tblw \.owedunits\{white-space:normal\}/.test(SCSS), "and the long status line wraps inside its box, so no status word is cut");
   /* UX10: measured in the rig, the quantity's last glyph and the amount's first sat 0px apart; 10px after */
-  ok(/\.tblw td\+td,\.tblw th\+th\{padding-left:10px\}/.test(SCSS), "each column of a live table is set apart from the one before, where the quantity ran into the amount");
+  ok(/\.tblw td\+td,\.tblw th\+th\{padding-left:10px\}/.test(SCSS), "each column of a table in its box is set apart from the one before, where the quantity ran into the amount");
   /* an archive is left as it was issued */
   const who = parties.find((p) => M.liveStatement(p, at));
   const o = { from: null, to: "2026-09-24", completed: true, open: true, pending: true, dates: true, issued: "24 Sep 2026", archive: true };
@@ -41896,34 +41909,23 @@ await (async () => {
   ok(/<table/.test(arc) && !/class="tblw"/.test(arc), "an archive carries its tables as issued, with no box");
 })();
 
-section("S1 1.31: the brand faces load on a sign-in link too");
+section("S1 1.31: a page served at the door, a sign-in link too, names nothing to load");
 await (async () => {
-  /* STAGE 1 OF THE COUNTER REDESIGN: the @font-face rules said url(fonts/...), so the
-     page served at /s/<token> asked /s/fonts/ and a guest board at /g/<id> asked /g/fonts/, and both
-     answered 404. Every url() in the style each page is SERVED with, resolved against the page's own
-     address, is fetched back through the Worker. */
+  /* a url() in a style is resolved against the page's own address, so one at /s/<token> asked /s/fonts/ and met a 404: the style
+     each page is SERVED with holds none */
   const env = { STMT: new KV(), SIGNINS: signIns() };
   /* the guest board is retired with the links; a link to one answers the shut page */
   const pages = ["/s/" + "a".repeat(24), "/s", "/"];
   const bad = [];
-  let fetched = 0;
   for (const path of pages) {
     const at = "https://site.test" + path;
     const r = await stmtWorker.fetch(new Request(at), env);
     const html = await r.text();
     const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
     const urls = [...css.matchAll(/url\(\s*['"]?([^'")\s]+)/g)].map((m) => m[1]);
-    /* no face is loaded (the device's own), so a page served names none, and any url() it did name must still resolve */
-    if (r.status !== 200 || urls.length) { bad.push(path + ": status " + r.status + ", " + urls.length + " urls"); continue; }
-    for (const u of urls) {
-      const f = await stmtWorker.fetch(new Request(new URL(u, at).href), env);
-      fetched++;
-      if (f.status !== 200 || f.headers.get("content-type") !== "font/woff2") bad.push(path + " asks " + new URL(u, at).pathname + ": " + f.status);
-    }
+    if (r.status !== 200 || !css || urls.length) bad.push(path + ": status " + r.status + ", " + urls.length + " urls");
   }
-  ok(fetched === 0 && !bad.length,
-    "no face is named by the door at /s/, a guest board at /g/ or the root, each served Ambient, which loads none ("
-    + fetched + " fetched)" + (bad.length ? ": " + bad.join("; ") : ""));
+  ok(!bad.length, "no style the door serves at /s/, a sign-in link or the root names anything to load (" + bad.join("; ") + ")");
 })();
 
 section("S1 1.33: the live statement names the account by its username, never the desk's code");
@@ -42183,6 +42185,7 @@ await (async () => {
   ok(Object.keys(genF).sort().join(" ") === "AMB_CSS AMB_ICONS AMB_JS AMB_MAINT_CSS AMB_THEME AMB_TOKENS SITE_CSS" && Object.values(genF).every((v) => !/--salt-|\.salt-/.test(typeof v === "string" ? v : JSON.stringify(v))),
     "the site's generated stylesheet is Ambient's parts and the site's own layer, and nothing of the system before: " + Object.keys(genF).sort().join(" "));
   const wF = readFileSync(join(REPO, "stmt", "worker.js"), "utf8");
+  ok(/font-src 'none';/.test(readFileSync(join(REPO, "public", "_headers"), "utf8")), "the Desk's own policy admits no face either");
   ok((wF.match(/default-src 'none'/g) || []).length >= 3 && !/font-src/.test(wF) && !/\/fonts\//.test(wF) && !/font\/woff2/.test(wF),
     "each of the site's policies admits no face, under default-src 'none', and the Worker has no road to one");
   const stmtWF = (await import("../stmt/worker.js")).default;
@@ -51245,7 +51248,7 @@ await (async () => {
   await (await import("./sheets-ambient.mjs")).run({ ok, KEEP: join(REPO, "test", "tmp", "sheets-ambient") });
 })();
 
-section("The move to Ambient, the Desk (K1): Ambient stands beside salt-ds in the master, each block its file");
+section("The move to Ambient, the Desk (K1): Ambient stands in the master, each block its file");
 await (async () => {
   /* The master carries Ambient's tokens, parts, script and glyphs from the files tools/ambientsync.mjs pulls for
      Salt Admin and the Counter, and the Desk's own layer as a file a place under design/desk/, which names no

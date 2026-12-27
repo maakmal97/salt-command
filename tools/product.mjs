@@ -17,7 +17,7 @@
  * block is generated and a book edited without a sync fails CI until somebody notices.
  *
  * WHAT IT DOES NOT DO. It does not give a product a mark: that is a design decision and it lives in
- * stmt/page.js, where a drawing belongs. A product without one still works; it draws in the fallback and
+ * stmt/marks.js, where a drawing belongs. A product without one still works; it draws in the fallback and
  * says so. Its hue is Ambient's kind, by its family's place in PROD_ORDER, 1 to 6; a seventh family has none. It does not price
  * anything: a new book has no cost, so the fold refuses its first sale and asks for the first
  * lot by hand, which is the bootstrap rule and not a gap.
@@ -34,7 +34,7 @@
  * revenue, cost and cash in every consolidated total, and its history is the owner's to decide. A book whose only rows are stock
  * records (a count, self use, lost demand) is refused too unless --with-rows says the owner chose to delete them with it. A note
  * naming this book and another is refused rather than cut, so no other book's record is touched. The mark is
- * design and leaves by its own road (stmt/page.js PSYM, PSHAPE, PLET). */
+ * design and leaves by its own road (stmt/marks.js PSYM, PSHAPE). */
 import { readFileSync, writeFileSync } from "node:fs";
 import PRICING_RULES from "../engine/rules.mjs";
 import { execFileSync } from "node:child_process";
@@ -170,15 +170,15 @@ function add(b, id, name, note, since, of, variant) {
      drawn before the book was opened, and a reminder that is wrong is worse than none. */
   const has = (f, needle) => { try { return readFileSync(resolve(REPO, f), "utf8").includes(needle); } catch (e) { return false; } };
   if (of) {
-    console.log(`  a variant of ${of}: drawn with ${of}'s hue (${root.accent}), mark and letter.`);
-    if (!has("stmt/page.js", `${id}: "${of}"`)) console.log(`  NO FAMILY ON THE COUNTER: add ${id}: "${of}" to PFAM and ${id}: "${variant}" to PVAR in stmt/page.js (and "${familyWord(root)}" beside ${of} where PVAR names its first variant), or the Counter draws it as the Ring with no name.`);
+    console.log(`  a variant of ${of}: drawn with ${of}'s hue and mark.`);
+    if (!has("stmt/marks.js", `${id}: "${of}"`)) console.log(`  NO FAMILY ON THE COUNTER: add ${id}: "${of}" to PFAM and ${id}: "${variant}" to PVAR in stmt/marks.js (and "${familyWord(root)}" beside ${of} where PVAR names its first variant), or the Counter draws it as the Ring with no name.`);
     return;
   }
   /* a family's hue is its place in PROD_ORDER, and Ambient has six kinds */
-  if (b.PROD_ORDER.filter((p) => !(b.PRODUCTS[p] || {}).family).length > 6)
+  if (new Set(b.PROD_ORDER.map((p) => (b.PRODUCTS[p] || {}).family || p)).size > 6)
     console.log(`  NO HUE: ${id} is past Ambient's six kinds, so it draws in the plain ink on every surface.`);
-  if (!has("stmt/page.js", `${id}: '`))
-    console.log(`  no mark: add PSYM.${id} and PSHAPE.${id} in stmt/page.js, or the Counter draws it as the Ring.`);
+  if (!has("stmt/marks.js", `${id}: '`))
+    console.log(`  no mark: add PSYM.${id} and PSHAPE.${id} in stmt/marks.js, or the Counter draws it as the Ring.`);
 }
 
 function rename(b, from, to, done) {

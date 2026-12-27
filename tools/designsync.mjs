@@ -38,7 +38,7 @@ const RETIRED = ["base", "desk", "fonts"].map((name) => ({ name, begin: `/* ====
 const BLOCKS = [];
 const text = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n").replace(/\n+$/, "");
 
-/* ---- Ambient beside salt-ds ---- */
+/* ---- Ambient ---- */
 const AMB = resolve(REPO, "design", "ambient");
 const LAYER = resolve(REPO, "design", "desk");
 const TOK_BEGIN = "/* ==== DESIGN tokens: generated from Code/ambient-ds src/tokens.css by tools/designsync.mjs --pull. Edit the design system, --pull; never this block. ==== */";

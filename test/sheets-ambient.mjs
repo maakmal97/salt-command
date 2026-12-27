@@ -6,7 +6,8 @@
  *   W3  the layer names no colour and no face, loads nothing, and noColour refuses one that does
  *   W4  every ink a layer sets words in is one Ambient measures on every ground: 4.5:1 on white, the base and a surface, both modes
  *   W5  every control is 44px or more each way, and the search is typed at 16px or more
- *   W6  the statement names no brand
+ *   W6  the statement names no brand, its stylesheet's words included
+ *   W7  the review's index is drawn whole on paper, and a sent card is told from an unsent one by its ground
  * Every assertion is red under its own mutation (test/sheets-ambient.mutations.json). */
 import { readFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -35,7 +36,7 @@ export async function run({ ok, KEEP }) {
       "W1 the " + k + " stands on Slate at its root and follows the device, its sizes read against the reader's own");
     ok(tokens.length > 20000 && css[k].startsWith(tokens) && /@media print\{:root:not\(\[data-theme="light"\]\),\[data-theme\]\{--amb-on-light: initial; --amb-on-dark: ;\}\.amb\{background: none;/.test(css[k]),
       "W2 the " + k + " carries Ambient's tokens and its print rule, as cut");
-    ok(layer[k].length > 1000 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|--salt-/.test(layer[k]) && !/@font-face|@import|url\(|font-family:(?!inherit)/.test(layer[k]) && !/<link|src="(?!data:)/.test(h),
+    ok(layer[k].length > 1000 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|--salt-/.test(layer[k]) && !/@font-face|@import|url\(|font-family:(?!inherit|var\(--amb-font-mono\))/.test(layer[k]) && !/<link|src="(?!data:)/.test(h),
       "W3 the " + k + "'s layer names no colour and no face, and the page loads nothing");
   }
   let refused = ""; try { ST.noColour(".x{color:#fff}", "a layer"); } catch (e) { refused = e.message; }
@@ -67,5 +68,8 @@ export async function run({ ok, KEEP }) {
     ok(/--amb-text-field:\s*max\(1rem, 16px\)/.test(tokens) && /\.bar input\{[^}]*font-size:var\(--amb-text-field\)/.test(layer.send), "W5 and the search is typed at 16px or more, so a phone never zooms");
   } finally { rv.close(); sd.close(); }
 
-  ok(!/Salt Command|Salt Counter|Salt Admin|Salt Desk|Ambient/.test(pages.statement.replace(/<style>[\s\S]*?<\/style>/, "")), "W6 the statement names no brand");
+  ok(!/Salt Command|Salt Counter|Salt Admin|Salt Desk|Ambient/.test(pages.statement) && !/\/\*/.test(css.statement.slice(tokens.length)), "W6 the statement names no brand, and its stylesheet carries no comment of ours");
+  const paper = layer.review.slice(layer.review.lastIndexOf("@media print"));
+  ok(/\.idxw\{overflow:visible\}\.idx\{min-width:0\}/.test(paper) && /\.idx th\{white-space:normal/.test(paper), "W7 the review's index neither scrolls nor holds a width on paper");
+  ok(/\.card\.done\{background:none;border-style:dashed;border-color:var\(--amb-line-field\)\}/.test(layer.send), "W7 and a sent card gives up its ground for a dashed edge that is measured");
 }

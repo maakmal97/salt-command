@@ -3,5 +3,6 @@
   {"name":"a policy admits a face","file":"stmt/worker.js","find":"      + \"img-src 'self' data:; style-src 'nonce-\"","replace":"      + \"img-src 'self' data:; font-src 'self'; style-src 'nonce-\""},
   {"name":"a face named in the site's page","file":"stmt/page.js","find":"import { PAY_ACCOUNTS } from \"./pay.js\";","replace":"import { PAY_ACCOUNTS } from \"./pay.js\";\nconst FACE = \"'Newsreader'\";"},
   {"name":"the generated stylesheet carries an eighth export","file":"stmt/statement-css.js","find":"export const SITE_CSS","replace":"export const STATEMENT_CSS = \"\";\nexport const SITE_CSS"},
-  {"name":"a face precached","file":"public/sw.js","find":"  \"./icon-tab.png\"\n","replace":"  \"./icon-tab.png\",\n  \"./fonts/geist-mono-latin.woff2\"\n"}
+  {"name":"a face precached","file":"public/sw.js","find":"  \"./icon-tab.png\"\n","replace":"  \"./icon-tab.png\",\n  \"./fonts/geist-mono-latin.woff2\"\n"},
+  {"name": "the Desk's policy admits a face", "file": "public/_headers", "find": "font-src 'none';", "replace": "font-src 'self' data:;"}
 ]

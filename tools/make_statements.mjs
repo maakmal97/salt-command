@@ -445,14 +445,13 @@ export async function makeStatements(outDir, issue, opts) {
        master account's Review, and by the publish */
     const flag = reviewFlag;
     const rowsIdx = sheets.map(x => {
-      const f = flag(x.t);
-      return '<tr class="f-' + f + '"><td class="l"><a href="#s-' + esc(x.who) + '">' + esc(x.who) + '</a></td>'
+      return '<tr><td class="l"><a href="#s-' + esc(x.who) + '">' + esc(x.who) + '</a></td>'
         + (archive ? '' : '<td class="l pw">' + esc(x.user) + '</td>')
         + '<td>' + x.t.n + '</td><td>' + n2(x.t.qty) + '</td><td>' + m2(x.t.total) + '</td>'
         + (archive ? '' : '<td>' + m2(x.t.delivery) + '</td>') + '<td>' + m2(x.t.paid) + '</td>'
         + '<td class="r">' + (x.t.owed > 0.009 ? '<b class="owe">' + m2(x.t.owed) + '</b>' : x.t.refund > 0.009 ? '<b class="rf">' + m2(x.t.refund) + ' to them</b>' : '&mdash;') + '</td>'
         + '<td class="r">' + (x.t.toGet > 0.009 ? '<b class="gd">' + n2(x.t.toGet) + ' unit</b>' : '&mdash;') + '</td>'
-        + '<td class="r">' + (x.t.pend > 0.009 ? '<b class="pd">' + m2(x.t.pend) + '</b>' : '&mdash;') + '</td></tr>';
+        + '<td class="r">' + (x.t.pend > 0.009 ? '<b>' + m2(x.t.pend) + '</b>' : '&mdash;') + '</td></tr>';
     }).join('');
     const owe = sheets.filter(x => x.t.owed > 0.009), gds = sheets.filter(x => x.t.toGet > 0.009);
     const pnd = sheets.filter(x => x.t.pend > 0.009);

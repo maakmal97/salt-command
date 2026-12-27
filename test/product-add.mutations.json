@@ -1,0 +1,4 @@
+[
+  {"name": "a root that names itself is not counted", "file": "tools/product.mjs", "find": "(b.PRODUCTS[p] || {}).family || p)).size > 6", "replace": "(b.PRODUCTS[p] || {}).family || p)).size > 7"},
+  {"name": "the mark is looked for in the page", "file": "tools/product.mjs", "find": "if (!has(\"stmt/marks.js\", `${id}: '`))", "replace": "if (!has(\"stmt/page.js\", `${id}: '`))"}
+]

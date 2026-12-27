@@ -64,7 +64,7 @@ td{padding:15px 0;border-bottom:1px solid var(--amb-line);text-align:right;verti
 td.l{text-align:left}
 .nodt,.nilamt,.cx,.cxn,.gift,.pend{color:var(--amb-ink-2)}
 .sub2,.rsn{font-size:var(--amb-text-footnote);color:var(--amb-ink-2)}
-.sub2{margin-top:4px}
+.sub2{margin-top:4px;font-weight:400}
 .u{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin-left:5px}
 /* THE BOOK'S MARK, beside the quantity it qualifies. It takes the row's own ink rather
    than the book's hue, because a statement is read on paper as often as on a screen and a hue
@@ -203,7 +203,7 @@ export function cutRules(css, keep) {
 }
 
 /* What a page made here wears of ambient.css: the root, its focus ring and its print rule, and for the send sheet the
-   pill and the field. */
+   pill. */
 export const SHEET_PARTS = ["amb"];
 /** Ambient's tokens and the rules of ambient.css that `parts` names, for a page that stands alone. */
 export function sheetBase(parts = SHEET_PARTS) {
@@ -212,9 +212,10 @@ export function sheetBase(parts = SHEET_PARTS) {
   return tokens.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n") + "\n" + cutRules(css, parts)
     + "\n.amb{font-size:100%}\n";   /* the class stands on <html>, whose size every rem is read against */
 }
-/** A layer as it is, refused where it names a colour: it reads --amb-* tokens only. */
-export function noColour(layer, name) {
-  if (/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|--salt-/.test(layer.replace(/\/\*[\s\S]*?\*\//g, ""))) throw new Error("stmt-style: " + name + " names a colour; it reads --amb-* tokens only");
+/** A layer without its comments, which are not the reader's, refused where it names a colour: it reads --amb-* tokens only. */
+export function noColour(src, name) {
+  const layer = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n");
+  if (/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|--salt-/.test(layer)) throw new Error("stmt-style: " + name + " names a colour; it reads --amb-* tokens only");
   return layer;
 }
 /** The whole stylesheet for a statement document. */
@@ -236,14 +237,16 @@ export const REVIEW_CSS = noColour(`
 .idx td{padding:0 10px;height:var(--amb-tap);vertical-align:middle;font-size:var(--amb-text-subhead)}
 .idx td.r{text-align:right}
 .idx a{display:flex;align-items:center;white-space:nowrap;min-width:var(--amb-tap);min-height:var(--amb-tap);color:var(--amb-accent);font-weight:600}
-b.owe,b.rf{color:var(--amb-neg)}b.gd{color:var(--amb-pos)}b.pd{color:var(--amb-ink-2)}
-.pw{white-space:nowrap}
+b.owe,b.rf{color:var(--amb-neg)}b.gd{color:var(--amb-pos)}
+.pw{white-space:nowrap;font-family:var(--amb-font-mono)}
 .cut{margin:0;border:0;border-top:1px dashed var(--amb-line);padding:0}
 .slab{max-width:960px;margin:34px auto 6px;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);font-weight:600}
 .warn{max-width:960px;margin:0 auto 26px;border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);
   padding:16px 20px;background:var(--amb-surface);color:var(--amb-ink-2);font-size:var(--amb-text-subhead)}
 .warn b{color:var(--amb-neg)}
-@media print{.sheet{page-break-after:always}}`, "the review sheet's layer");
+/* on paper the index is drawn whole: nothing scrolls there */
+@media print{.sheet{page-break-after:always}.idxw{overflow:visible}.idx{min-width:0}.idx th,.idx td{padding:0 4px;font-size:var(--amb-text-caption)}
+.idx th{white-space:normal;padding-bottom:6px}.idx td{height:auto;padding-block:6px}.idx a{min-width:0;min-height:0}}`, "the review sheet's layer");
 
 /* ---- the generated copy, for the one consumer that cannot read a file ----------------
    stmt/statement-css.js is written from here and committed. The statements Worker imports

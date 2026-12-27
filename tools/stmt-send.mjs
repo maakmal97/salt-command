@@ -58,10 +58,10 @@ h1{margin:0 0 8px;font-size:var(--amb-text-title1);font-weight:700;line-height:1
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
 .card{border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);min-width:0;
   background:var(--amb-surface);padding:18px 20px 20px;display:flex;flex-direction:column;gap:2px}
-.card.done{border-style:dashed}
+.card.done{background:none;border-style:dashed;border-color:var(--amb-line-field)}
 .card.hide{display:none}
 .who{font-size:var(--amb-text-title3);font-weight:700;margin:0}
-.un{font-size:var(--amb-text-subhead);color:var(--amb-ink-2);margin:2px 0 0}
+.un{font-family:var(--amb-font-mono);font-size:var(--amb-text-subhead);color:var(--amb-ink-2);margin:2px 0 0}
 .site{display:flex;align-items:center;min-height:var(--amb-tap);font-size:var(--amb-text-footnote);
   color:var(--amb-accent);word-break:break-all;text-decoration:underline;text-underline-offset:3px}
 .tot{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:6px 0 0;font-variant-numeric:tabular-nums}
