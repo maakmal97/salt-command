@@ -10,10 +10,12 @@
 import POSITION_ENGINE from "./position.mjs";
 import PRICING_ENGINE from "./pricing.mjs";
 import PRICING_RULES from "./rules.mjs";
-import { nextRidReserving } from "./rid.mjs";
+import { nextRidReserving, nextRid } from "./rid.mjs";
+import { sortBook } from "./sort.mjs";
 import { markOk } from "./oneoff.mjs";
 import { expectFault } from "./expect.mjs";
 import { verifiedVaultRegistration } from "./vault-check.mjs";
+import { twin } from "./wasm.mjs";
 
 const E = POSITION_ENGINE;
 /* S4a: from the position engine, where the drafter takes them from too, so this file no longer imports the drafter (which reaches the Book, which will import this) */
@@ -22,7 +24,7 @@ const r2 = (v) => +(+v).toFixed(2);
 /* which entry made each of a plan's moves (a WeakMap, so the plan's own text is unchanged) */
 const MOVE_OF = new WeakMap(), PLANNED = new WeakSet();
 /* a plan planBatch did not build (or a clone of one) has no attribution, so this throws rather than answer [] (applyInto reads it for every entry) */
-export const movesOf = (p, it) => {
+export let movesOf = (p, it) => {
   if (!PLANNED.has(p)) throw new Error("movesOf: not a plan built by planBatch");
   return p.moves.filter((m) => MOVE_OF.get(m) === it.id);
 };
@@ -957,7 +959,7 @@ export function planBatch(book, staged, notes, ctx) {
       const pairs = E.renamePairs(roster, r.from, r.to);
       const taken = pairs.map((x) => x[1]).filter((c) => roster.includes(c));
       if (taken.length) { out.refused.push({ id: it.id, why: `${taken.join(" and ")} already belongs to another party` }); continue; }
-      const pinned = pairs.map((x) => x[0]).filter(pinnedInMaster);
+      const pinned = pairs.map((x) => x[0]).filter((c) => pinnedInMaster(c));
       if (pinned.length) { out.refused.push({ id: it.id, why: `${pinned.join(" and ")} is written into the desk's own code, which a fold never edits, so this rename is left for a hand fold` }); continue; }
       entry.rename = { from: r.from, to: r.to, pairs, geo: r.geo || null };
       entry.does.push(`re-key ${pairs.map((x) => x[0] + " to " + x[1]).join(" and ")} wherever the book holds the code, after every other row in this batch; notes and history keep the old code`);
@@ -1443,3 +1445,26 @@ export function applyInto(book, p, staged, notes, ctx) {
   sortBook(book);
   return { book, plan: p, folded, newest, moves, renames };
 }
+
+/* RUST (docs/plan-engine-rust.html, D7): every function above that this file exports goes through the switch, group C, from here on. Five of them
+   cross with something beside their arguments (engine-rs/src/hand.rs is the other half): which entry made each of a plan's moves, which the two
+   weak tables above hold, as a list in the order of the moves; and what ctx holds, read by name, the engine's own mint and sort said in a word. */
+({
+  movesOf, applyAmend, planBatch, applyBatch, applyEntry, applyRename, applyInto,
+} = twin("C", "apply", {
+  movesOf, applyAmend, planBatch, applyBatch, applyEntry, applyRename, applyInto,
+}, ((by, put, ctx, asks) => ({
+  movesOf: { into: (p, it) => [p, it, by(p)] },
+  planBatch: { into: (book, staged, notes, c) => [book, staged, notes, ctx(c)], out: (p) => ({ answer: p, by: by(p) }), back: (r) => put(r.answer, r.by, r.answer) },
+  applyBatch: { into: (book, staged, notes, c) => [book, staged, notes, ctx(c)], out: (r) => ({ answer: r, by: by(r.plan) }), back: (r) => put(r.answer, r.by, r.answer.plan), asks },
+  applyEntry: { into: (book, it, c) => [book, it, ctx(c)], asks, changes: true },
+  applyInto: { into: (book, p, staged, notes, c) => [book, p, staged, notes, ctx(c), by(p)], asks, changes: true },
+  applyAmend: { changes: true },
+  applyRename: { changes: true },
+}))(
+  (p) => (p && typeof p === "object" && PLANNED.has(p) ? p.moves.map((m) => MOVE_OF.get(m)) : null),
+  (answer, by, p) => { if (by) { PLANNED.add(p); p.moves.forEach((m, i) => MOVE_OF.set(m, by[i])); } return answer; },
+  (c) => (c && typeof c === "object" ? { today: c.today, pinnedInMaster: c.pinnedInMaster, driftBooks: c.driftBooks, reward: c.reward, pricing: c.pricing, staged: c.staged, notes: c.notes, moves: c.moves,
+    nextRid: c.nextRid === nextRid ? "engine" : c.nextRid, sortBook: c.sortBook === sortBook ? "engine" : c.sortBook } : c),
+  /* a mint of the caller's own is asked with each row's rid and nothing else, which is all one reads */
+  ([rows, ...rest]) => [Array.isArray(rows) ? rows.map((r) => (r && typeof r === "object" && !Array.isArray(r) ? { rid: r.rid } : r)) : rows, ...rest])));

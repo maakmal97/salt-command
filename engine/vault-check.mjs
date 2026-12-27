@@ -4,6 +4,7 @@
  * PURE: the draft, the vault receipt and the outbox row are read from D1 by the caller (src/vault-pair.js readVaultRegistrations,
  * tools/drafts.mjs) and handed in; this compares them and answers the registration or null. src/vault-pair.js re-exports it. */
 import POSITION_ENGINE from "./position.mjs";
+import { twin } from "./wasm.mjs";
 
 const object = (value) => value && typeof value === "object" && !Array.isArray(value);
 const canonical = (value) => Array.isArray(value) ? value.map(canonical)
@@ -39,3 +40,10 @@ export function verifiedVaultRegistration(draft, receipt, outbox) {
   if (!sameJson(entry, expected)) return null;
   return { id: draft.id, code: payload.code, kind: payload.kind, parent: payload.parent ?? null };
 }
+
+/* RUST (docs/plan-engine-rust.html, D7): every function above that this file exports goes through the switch, group C, from here on. */
+({
+  verifiedVaultRegistration,
+} = twin("C", "vault-check", {
+  verifiedVaultRegistration,
+}));

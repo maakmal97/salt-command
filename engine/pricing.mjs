@@ -25,9 +25,10 @@
  * The bodies are the desk's, with the globals replaced by C, P and I. Every comment that
  * explains a decision sits with its code; the history is in the changelog.
  *
- * THE FILE IS THE INLINE BLOCK PLUS ONE LINE. Keep the IIFE shape: the last line is the export
- * and the sync tool drops exactly that line. Nothing else about the text is transformed, so
- * what the tests import is what the desk runs. */
+ * THE FILE IS THE INLINE BLOCK PLUS TWO LINES. Keep the IIFE shape: the import is the switch's
+ * (docs/plan-engine-rust.html, D7) and the last line is the export, and the sync tool drops exactly
+ * those. Nothing else about the text is transformed, so what the tests import is what the desk runs. */
+import { twin } from "./wasm.mjs";
 const PRICING_ENGINE=(function(){
 
 /* ============ THE COST STACK ============
@@ -1060,4 +1061,4 @@ return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,bu
         liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,dynF:dynF,dayLimit:dayLimit,limitOn:limitOn,dayBase:dayBase,dayLimitOn:dayLimitOn,dynCentre:dynCentre,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
         gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};
 })();
-export default PRICING_ENGINE;
+export default twin("B", "pricing", PRICING_ENGINE);

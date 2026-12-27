@@ -1,0 +1,260 @@
+[
+ {
+  "name": "T1 a refusal is reworded in the JavaScript alone",
+  "file": "engine/apply.mjs",
+  "find": "of its open refunds is no longer owed; remove it in",
+  "replace": "of its open refunds is owed no longer; remove it in"
+ },
+ {
+  "name": "T1 a module goes under another group's switch",
+  "file": "engine/vault-check.mjs",
+  "find": "} = twin(\"C\", \"vault-check\", {",
+  "replace": "} = twin(\"B\", \"vault-check\", {"
+ },
+ {
+  "name": "T1 an unset switch makes the compiled engine",
+  "file": "engine/wasm.mjs",
+  "find": "      if (mode !== \"wasm\") return body.apply(this, args);",
+  "replace": "      if (mode !== \"wasm\") { whole.engine(); return body.apply(this, args); }"
+ },
+ {
+  "name": "T1 a module loaded again takes over the clock",
+  "file": "engine/wasm.mjs",
+  "find": "  if (exports.setNow) present ||= exports;",
+  "replace": "  if (exports.setNow) present = exports;"
+ },
+ {
+  "name": "T1 a module loaded again takes over the names",
+  "file": "engine/wasm.mjs",
+  "find": "    if (!registered.has(name)) registered.set(name,",
+  "replace": "    registered.set(name,"
+ },
+ {
+  "name": "T2 the memory of a call is not given back",
+  "file": "engine-rs/src/rt/wire.rs",
+  "find": "    heap::reset(heap_was);\n    atoms::reset(atoms_were);\n    funcs::truncate(funcs_were);\n    OUT.len()",
+  "replace": "    let _ = heap_was;\n    atoms::reset(atoms_were);\n    funcs::truncate(funcs_were);\n    OUT.len()"
+ },
+ {
+  "name": "T2 a constant keeps the number one answer gave it",
+  "file": "engine-rs/src/rt/wire.rs",
+  "find": "    give_back();\n    OUT = out;",
+  "replace": "    OUT = out;"
+ },
+ {
+  "name": "T2 a constant's index is built inside a call",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "    if n > FEW && !host::kept(a) { o.scans",
+  "replace": "    if n > FEW { o.scans"
+ },
+ {
+  "name": "T3 the generated law rolls the shelf by a unit more",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            js::objects::set(book, k::STATED_STOCK, V::num(to));",
+  "replace": "            js::objects::set(book, k::STATED_STOCK, V::num(to + 1.0));"
+ },
+ {
+  "name": "T4 a call inside a call empties the law's own side state",
+  "file": "engine-rs/src/rt/wire.rs",
+  "find": "    crate::port::own(Some(own_was));",
+  "replace": "    let _ = own_was;"
+ },
+ {
+  "name": "T4 a call inside a call empties the outer call's objects",
+  "file": "engine-rs/src/rt/wire.rs",
+  "find": "    MET = met_was;",
+  "replace": "    let _ = met_was;"
+ },
+ {
+  "name": "T5 a comparator's NaN is read as a figure",
+  "file": "engine-rs/src/v8sort.rs",
+  "find": "if order != order { 0.0 } else { order }",
+  "replace": "order"
+ },
+ {
+  "name": "T5 half a character is put to the host",
+  "file": "engine-rs/src/rt/text.rs",
+  "find": "    if !(0..b.len()).any(|i| half(&i)) { return host::text(what, v); }",
+  "replace": "    if b.len() < usize::MAX { return host::text(what, v); }"
+ },
+ {
+  "name": "T5 two halves side by side stay two",
+  "file": "engine-rs/src/rt/text.rs",
+  "find": "    if n8 != n16 as usize && own.iter().any(|t| low_first(bytes(*t))) { return narrow(&wide(bytes(v))); }\n",
+  "replace": ""
+ },
+ {
+  "name": "T5 a raw half and an escaped one stay two",
+  "file": "engine-rs/src/rt/json.rs",
+  "find": "{ high = u; } else { self.halves(); } }",
+  "replace": "{ high = u; } }"
+ },
+ {
+  "name": "T5 a list is no day",
+  "file": "engine-rs/src/rt/dates.rs",
+  "find": "if is(x) { time(x) } else { ops::date_parse(x) }",
+  "replace": "if is(x) { time(x) } else if x.is_arr() { f64::NAN } else { ops::date_parse(x) }"
+ },
+ {
+  "name": "T5 a hidden link is taken for a write on a constant",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "pub fn hide(x: V, v: V) -> V { super::stays(v); unsafe",
+  "replace": "pub fn hide(x: V, v: V) -> V { barrier(0, v); unsafe"
+ },
+ {
+  "name": "T5 the compiled engine keeps a clock of its own",
+  "file": "engine/wasm.mjs",
+  "find": "  if (exports.setNow) present ||= exports;\n",
+  "replace": ""
+ },
+ {
+  "name": "T5 a hole beside a key of its own crosses unsaid",
+  "file": "engine/wire.mjs",
+  "find": "if (y === undefined && !(i in x)) refuse(\"a list with a hole\"); if (!look(y))",
+  "replace": "if (!look(y))"
+ },
+ {
+  "name": "T5 a row of a class crosses as a plain one",
+  "file": "engine/wire.mjs",
+  "find": "    else refuse(\"an object that is not plain\");\n    upto[n]",
+  "replace": "    else { for (const k of Object.keys(x)) look(x[k]); ok = false; }\n    upto[n]"
+ },
+ {
+  "name": "T5 what every object has is answered as nothing",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "None => if inborn(k) { language(x, k) } else { UNDEF } }",
+  "replace": "None => UNDEF }"
+ },
+ {
+  "name": "T5 the language's own refusals are thrown in the Rust's words",
+  "file": "engine/wire.mjs",
+  "find": "    if (threw && !theirs && KINDS.some(([c]) => all[0][0] === c)) refuse(\"the language's own refusal: \" + all[0].slice(1));\n",
+  "replace": ""
+ },
+ {
+  "name": "T5 a Map walked as a list answers with no place",
+  "file": "engine-rs/src/rt/arrays.rs",
+  "find": "    if matches!(x.kind(), sets::SET | sets::MAP) { host::not_carried(&[\"a Set's or a Map's own forEach, by its key\"]); }\n    each(list(x, k::forEach), f)",
+  "replace": "    if matches!(x.kind(), sets::SET | sets::MAP) { return for_each(x, f); }\n    each(list(x, k::forEach), f)"
+ },
+ {
+  "name": "T5 a named key on a list crosses unsaid",
+  "file": "engine/wire.mjs",
+  "find": "if (Reflect.ownKeys(x).length !== keys) refuse(\"a list with a hole, or a key of its own on what has none\");",
+  "replace": ""
+ },
+ {
+  "name": "T5 a frozen row is written to",
+  "file": "engine/wire.mjs",
+  "find": "    for (let i = 1; i < all.length; i++) if (!Object.isExtensible(call.objs[all[i][0] - 1])) refuse(\"a frozen object is changed\");\n",
+  "replace": ""
+ },
+ {
+  "name": "T5 a second's fraction of ten digits is read by the crate",
+  "file": "engine-rs/src/jsdate.rs",
+  "find": "if p.i == st || k > 9 { return None; }",
+  "replace": "if p.i == st { return None; }"
+ },
+ {
+  "name": "T5 ten characters are a day whatever they are",
+  "file": "engine-rs/src/rt/ops.rs",
+  "find": "((b.len() == 10 && b[4] == b'-') || b.last()",
+  "replace": "(b.len() == 10 || b.last()"
+ },
+ {
+  "name": "T6 the caller's function comes back wearing its ear",
+  "file": "engine/wasm.mjs",
+  "find": "  return call.ears && call.ears.has(j) ? call.fns[call.ears.get(j)] : j;",
+  "replace": "  return j;"
+ },
+ {
+  "name": "T6 a call handed back asks the mint again",
+  "file": "engine/wasm.mjs",
+  "find": "return e.given ? handedBack(e.given, body, this, args, law) : body.apply(this, args);",
+  "replace": "return body.apply(this, args);"
+ },
+ {
+  "name": "T6 at both the Rust asks the caller's function too",
+  "file": "engine/wire.mjs",
+  "find": "        if (call.asked) return give(replayed(call, no, text));\n",
+  "replace": ""
+ },
+ {
+  "name": "T6 what the mint threw reaches the caller as another error",
+  "file": "engine/wire.mjs",
+  "find": "    throw theirs ? call.oops.e : error(all[0]);",
+  "replace": "    throw error(all[0]);"
+ },
+ {
+  "name": "T6 a fault of the listening's reaches the caller",
+  "file": "engine/wire.mjs",
+  "find": "quietly = (f, lost = true) => { try { f(); } catch (e) { if (lost) call.lost ||= e; } };",
+  "replace": "quietly = (f, lost = true) => { try { f(); } catch (e) { if (lost) throw e; } };"
+ },
+ {
+  "name": "T6 an object of the arguments a function gives back crosses as a new one",
+  "file": "engine/wire.mjs",
+  "find": "if (c.objs.some((x) => call.at.has(x))) refuse(\"a caller's function gives back an object of the arguments\"); return text;",
+  "replace": "return text;"
+ },
+ {
+  "name": "T6 a getter that throws is a fault of the comparison's",
+  "file": "engine/wasm.mjs",
+  "find": "if (strict() && !(e && e.getter)) differs(",
+  "replace": "if (strict()) differs("
+ },
+ {
+  "name": "T7 a loop may turn for ever",
+  "file": "engine-rs/src/rt/host.rs",
+  "find": "pub const TURNS: u32 = 1 << 24;",
+  "replace": "pub const TURNS: u32 = u32::MAX;"
+ },
+ {
+  "name": "T7 the memory has no end",
+  "file": "engine-rs/.cargo/config.toml",
+  "find": "--max-memory=75497472",
+  "replace": "--max-memory=150994944"
+ },
+ {
+  "name": "T7 an instance that ran out of room is kept",
+  "file": "engine/wire.mjs",
+  "find": "if (e && (!whole || e.salt_held() > ROOM) && made === e) made = null;",
+  "replace": "if (e && whole && e.salt_held() > ROOM && made === e) made = null;"
+ },
+ {
+  "name": "T8 a function held as a value is handed on",
+  "file": "tools/rustgen.mjs",
+  "find": "refuse(node, R(this.T.of(l)) !== \"V\" ? \"not a function\" : \"a function held as a value, handed on bare: write what it is asked, (x) => f(x)\");",
+  "replace": "return { f: \"&|x| x\", ret: \"V\" };"
+ },
+ {
+  "name": "T8 a pattern is not looked at",
+  "file": "tools/rustgen.mjs",
+  "find": "if (!READABLE.test(src.replace(READS, \"\"))) refuse(",
+  "replace": "if (src === null) refuse("
+ },
+ {
+  "name": "T8 a loop's counter moved in its body is not looked at",
+  "file": "tools/rustgen.mjs",
+  "find": "if (y.writes.some((w) => w.pos >= y.loop.statement.pos && w.end <= y.loop.statement.end)) refuse(",
+  "replace": "if (!y.writes) refuse("
+ },
+ {
+  "name": "T8 a method's receiver is not asked first",
+  "file": "tools/rustgen.mjs",
+  "find": "x = t === \"V\" && !a.every((y) => this.quiet(y)) ? `js::on(${x0}, ${this.k(m)})` : x0",
+  "replace": "x = x0"
+ },
+ {
+  "name": "T9 the Workers' runtime alone is asked for another logarithm",
+  "file": "engine/wire.mjs",
+  "find": "      log: Math.log,",
+  "replace": "      log: (x) => (globalThis.navigator && navigator.userAgent === \"Cloudflare-Workers\" ? Math.log(x) * (1 + 2 ** -51) : Math.log(x)),"
+ },
+ {
+  "name": "T9 the crate takes a logarithm of its own",
+  "file": "engine-rs/src/rt/host.rs",
+  "find": "pub fn log(x: f64) -> f64 { unsafe { out::log(x) } }",
+  "replace": "pub fn log(x: f64) -> f64 { x.ln() }"
+ }
+]

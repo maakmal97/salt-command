@@ -500,67 +500,67 @@
  {
   "name": "the source scan skips src",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|ledger|src|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|ledger|src|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan skips the engine",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|ledger|engine|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|ledger|engine|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan skips the tests",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|ledger|test|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|ledger|test|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan skips the workflows",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|ledger|[.]github|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|ledger|[.]github|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan skips the docs",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|ledger|docs|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|ledger|docs|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan skips tools",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|ledger|tools|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|ledger|tools|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan skips the json files",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
   "replace": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|[.]json$/;"
  },
  {
   "name": "the source scan reads the master",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan reads the built desk",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan reads the book",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
-  "replace": "const NOT_SCANNED = /^(master|public|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;"
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
+  "replace": "const NOT_SCANNED = /^(master|public|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;"
  },
  {
   "name": "the source scan reads the facts file",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
   "replace": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures)\\//;"
  },
  {
@@ -572,7 +572,7 @@
  {
   "name": "the source scan reads nothing",
   "file": "test/pay-number.mjs",
-  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/rules\\.json$/;",
+  "find": "const NOT_SCANNED = /^(master|public|ledger|test\\/fixtures|test\\/vendor)\\/|^MEMORY\\.md$|^engine-rs\\/src\\/port\\/rules\\.rs$/;",
   "replace": "const NOT_SCANNED = /./;"
  },
  {

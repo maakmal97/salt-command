@@ -244,5 +244,6 @@
  {"name": "a strike with no figures behind it falls back to the stamp", "file": "tools/pricing-parity.mjs", "find": "  stamped = struck !== null ? struck : stampMoment(led && led.stamped);", "replace": "  stamped = stampMoment(led && led.stamped) ?? struck;"},
  {"name": "any words read as a strike", "file": "tools/pricing-parity.mjs", "find": "&& /^\\d{4}-\\d\\d-\\d\\dT/.test(at) ? Date.parse(at) : NaN;", "replace": "? 1 : NaN;"},
  {"name": "midnight passing as the figures are struck is a difference", "file": "tools/pricing-parity.mjs", "find": "if (struck !== null && !equal(x)) {", "replace": "if (false) {"},
- {"name": "the strike may be read an hour back", "file": "tools/pricing-parity.mjs", "find": "const ROLL = 10 * 60000;", "replace": "const ROLL = 60 * 60000;"}
+ {"name": "the strike may be read an hour back", "file": "tools/pricing-parity.mjs", "find": "const ROLL = 10 * 60000;", "replace": "const ROLL = 60 * 60000;"},
+ {"name": "the module that prices from the book reads something of node", "file": "engine/book-inputs.mjs", "find": "import { twin } from \"./wasm.mjs\";", "replace": "import { twin } from \"./wasm.mjs\";\nimport { basename } from \"node:path\"; void basename;"}
 ]

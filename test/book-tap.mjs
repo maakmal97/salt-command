@@ -334,7 +334,9 @@ export async function run({ ok }) {
   const copyOf = globalThis.structuredClone, textOf = JSON.stringify, whole = (v) => v && typeof v === "object" && Array.isArray(v.sales) && Array.isArray(v.purchases); let copies = 0, got8;
   globalThis.structuredClone = (v, o) => { if (whole(v)) copies++; return copyOf(v, o); };
   JSON.stringify = function (v, ...a) { if (whole(v)) copies++; return textOf.call(JSON, v, ...a); };
-  try { N8.b.memo = null; got8 = N8.b.viewOf(N8.b.events()); } finally { globalThis.structuredClone = copyOf; JSON.stringify = textOf; }
+  /* read as the Worker reads it: the suite's own strictness compares every call, and each one compared carries the whole book */
+  const strict8 = globalThis.SALT_ENGINE_STRICT; globalThis.SALT_ENGINE_STRICT = "0";
+  try { N8.b.memo = null; got8 = N8.b.viewOf(N8.b.events()); } finally { globalThis.structuredClone = copyOf; JSON.stringify = textOf; if (strict8 === undefined) delete globalThis.SALT_ENGINE_STRICT; else globalThis.SALT_ENGINE_STRICT = strict8; }
   /* one is allowed: with group A at `both` the sort at the end runs on a copy and on the book, and they are compared */
   const spare = process.env.SALT_ENGINE && /both/.test(process.env.SALT_ENGINE) ? 1 : 0;
   ok(taps8.every((r) => r.ok && r.booked) && copies <= spare, "a view of fourteen open entries copies the book for none of them, so a read does not slow with each: " + copies);

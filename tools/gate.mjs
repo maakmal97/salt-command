@@ -57,7 +57,8 @@ export const CHECKS = [
   ["the statement's seal on the page is engine/stmt-seal.mjs", ["tools/sealsite.mjs", "--check"]],
   /* src/ob/ is the order book and its siblings, carried from stmt/ after the syncs that write them */
   ["the order code in src/ob is stmt's", ["tools/ordersync.mjs", "--check"]],
-  /* read with no Rust, so Workers Builds' own command runs it */
+  /* both are read with no Rust installed: the crate's source against engine/, then the binary against the crate */
+  ["the engine in Rust is engine/, as the translator writes it", ["tools/rustgen.mjs", "--check"]],
   ["the compiled engine is its crate", ["tools/wasm.mjs", "--check"]],
   ["the extract is the book", ["tools/ledger.mjs", "--check"]],
 ];

@@ -1,17 +1,5 @@
 [
  {
-  "name": "W2 the crate takes a code under a pinned one at the wrong separator",
-  "file": "engine-rs/src/pinned.rs",
-  "find": "code.as_bytes()[p.len()] == b'-'",
-  "replace": "code.as_bytes()[p.len()] == b'_'"
- },
- {
-  "name": "W2 the crate's list loses a code",
-  "file": "engine-rs/src/pinned.rs",
-  "find": "\"SP7-PUD\", \"CM6-HCM\"]",
-  "replace": "\"SP7-PUD\", \"CM6-HCX\"]"
- },
- {
   "name": "W1 the switch unset reads both",
   "file": "engine/wasm.mjs",
   "find": "env().SALT_ENGINE) || \"js\").trim()",
@@ -20,32 +8,134 @@
  {
   "name": "W1 the js position makes the compiled engine anyway",
   "file": "engine/wasm.mjs",
-  "find": "if (mode === \"js\") return jsBody.apply(this, args);",
-  "replace": "if (mode === \"js\") { engine(); return jsBody.apply(this, args); }"
+  "find": "      if (mode !== \"wasm\") return body.apply(this, args);",
+  "replace": "      if (mode !== \"wasm\") { whole.engine(); return body.apply(this, args); }"
+ },
+ {
+  "name": "W1 a group's setting is every group's",
+  "file": "engine/wasm.mjs",
+  "find": "if (g === group && [\"js\"",
+  "replace": "if (g && [\"js\""
+ },
+ {
+  "name": "W1 a word the switch does not know is taken",
+  "file": "engine/wasm.mjs",
+  "find": "if (!raw.includes(\"=\")) return [\"js\", \"both\", \"wasm\"].includes(raw) ? raw : \"js\";",
+  "replace": "if (!raw.includes(\"=\")) return raw;"
+ },
+ {
+  "name": "W2 the crate takes a code under a pinned one at the wrong separator",
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": "s!(\"-\")",
+  "replace": "s!(\"|\")"
+ },
+ {
+  "name": "W2 the crate's list loses a code",
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": "s!(\"SP7-PUD\"), s!(\"CM6-HCM\")",
+  "replace": "s!(\"SP7-PUD\")"
  },
  {
   "name": "W3 both never compares",
   "file": "engine/wasm.mjs",
-  "find": "if (a !== b) {",
-  "replace": "if (false) {"
+  "find": ": compared(name, body, this, args, law);",
+  "replace": ": body.apply(this, args);"
  },
  {
-  "name": "W3 the Rust body runs on the caller's own arguments",
+  "name": "W3 a difference is not counted",
   "file": "engine/wasm.mjs",
-  "find": "    try { mine = leaves ? args : args.map(copy); } catch (e) {",
-  "replace": "    try { mine = args; } catch (e) {"
+  "find": "const n = why ? tally(name) : 0;",
+  "replace": "const n = 0;"
+ },
+ {
+  "name": "W3 what the JavaScript alone changed is not looked for",
+  "file": "engine/wasm.mjs",
+  "find": "for (let i = 1; i < was.length; i++) if (!seen.has(i)) {",
+  "replace": "for (let i = 1; i < 0; i++) if (!seen.has(i)) {"
+ },
+ {
+  "name": "W3 what the Rust alone changed is not looked at",
+  "file": "engine/wasm.mjs",
+  "find": "if (js2 !== r && JSON.stringify(JSON.parse(js2)) !== r) return",
+  "replace": "if (js2 === null) return"
  },
  {
   "name": "W3 the comparison sorts keys",
   "file": "engine/wasm.mjs",
-  "find": "const show = (v) => { try { return v === undefined ? \"undefined\" : JSON.stringify(v, toShow); }",
-  "replace": "const show = (v) => { try { return v === undefined ? \"undefined\" : JSON.stringify(v && typeof v === \"object\" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v, toShow); }"
+  "find": "  const met = out.startsWith(js, 2)",
+  "replace": "  { const o = (t) => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === \"object\" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)); if (js[0] === \"{\" && o(\"[\" + js + \"]\") === o(out.slice(1))) return null; }\n  const met = out.startsWith(js, 2)"
  },
  {
-  "name": "W5 the Workers' condition is misnamed",
-  "file": "package.json",
-  "find": "\"workerd\": \"./engine/wasm-binary.worker.mjs\"",
-  "replace": "\"worker\": \"./engine/wasm-binary.worker.mjs\""
+  "name": "W3 what cannot cross is thrown at the caller",
+  "file": "engine/wasm.mjs",
+  "find": "  } catch (e) { lost(e); return body.apply(self, args); }\n  if (deep.call)",
+  "replace": "  } catch (e) { lost(e); throw e; }\n  if (deep.call)"
+ },
+ {
+  "name": "W3 a call the compiled engine cannot run is a difference",
+  "file": "engine/wasm.mjs",
+  "find": "else why = { lost: call.lost || e }; }",
+  "replace": "else done(name, why = String(e)); }"
+ },
+ {
+  "name": "W3 a call that cannot cross is not counted",
+  "file": "engine/wasm.mjs",
+  "find": "lost = (e) => { tally(name + \" not compared\");",
+  "replace": "lost = (e) => {"
+ },
+ {
+  "name": "W3 the same refusal in other words is a difference",
+  "file": "engine/wasm.mjs",
+  "find": "const alike = (a, b) => a === b || (a[0] === b[0] && (a[0] === \"\\u0003\" || (a[0] === \"\\u0001\" && !/^.Cannot read properties of /.test(a))));",
+  "replace": "const alike = (a, b) => a === b;"
+ },
+ {
+  "name": "W6 the shadow spends without end",
+  "file": "engine/wasm.mjs",
+  "find": "if (!afford() && pace !== \"always\") {",
+  "replace": "if (false) {"
+ },
+ {
+  "name": "W6 time gives the shadow nothing back",
+  "file": "engine/wasm.mjs",
+  "find": "Math.max(0, t - at) * EARNED",
+  "replace": "Math.max(0, t - at) * 0"
+ },
+ {
+  "name": "W6 a first booking waits on the allowance",
+  "file": "engine/wasm.mjs",
+  "find": "if (!afford() && pace !== \"always\") {",
+  "replace": "if (!afford()) {"
+ },
+ {
+  "name": "W6 a replay is compared",
+  "file": "engine/wasm.mjs",
+  "find": "    if (pace === \"never\") return body.apply(self, args);\n",
+  "replace": ""
+ },
+ {
+  "name": "W6 the suite spends the live shadow's allowance",
+  "file": "engine/wasm.mjs",
+  "find": "    if (!strict()) left -= CALL + text.length;\n",
+  "replace": "    left -= CALL + text.length;\n"
+ },
+ {
+  "name": "W6 a difference does not say its entry",
+  "file": "engine/wasm.mjs",
+  "find": "${whose ? \" at entry \" + whose : \"\"}",
+  "replace": ""
+ },
+ {
+  "name": "W6 a booking's own line leaves out what differed",
+  "file": "engine/wasm.mjs",
+  "find": "${c.differ - before.differ} differ, ${x} not",
+  "replace": "0 differ, ${x} not"
+ },
+ {
+  "name": "W6 the shadow does not say how much it compared",
+  "file": "engine/wasm.mjs",
+  "find": "if (/^10*$/.test(String(compares))) {",
+  "replace": "if (false) {"
  },
  {
   "name": "W4 the lock names another compiler",
@@ -54,9 +144,9 @@
   "replace": "\"toolchain\": \"1.96.0\""
  },
  {
-  "name": "W3 a clone failure is thrown at the caller",
-  "file": "engine/wasm.mjs",
-  "find": "      counts.set(name + \" not compared\",",
-  "replace": "      throw e; counts.set(name + \" not compared\","
+  "name": "W5 the Workers' condition is misnamed",
+  "file": "package.json",
+  "find": "\"workerd\": \"./engine/wasm-binary.worker.mjs\"",
+  "replace": "\"worker\": \"./engine/wasm-binary.worker.mjs\""
  }
 ]

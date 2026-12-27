@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
+import { registered } from "../engine/wasm.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(REPO, "docs", "engine-port", "census.json");
@@ -41,14 +42,16 @@ function walk(dir, out = []) {
 const parse = (file, text) => ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
 
 /* ---- the exports, read from the module itself: its named exports, and the members of its default object. Each function's own
-   source text (Function.prototype.toString) is parsed for its parameters and its direct writes, so a member defined inside an
+   source text (Function.prototype.toString; its body's, where the switch of engine/wasm.mjs stands before it) is parsed for its
+   parameters and its direct writes, so a member defined inside an
    IIFE is read exactly as the page receives it. ---- */
 async function exportsOf(name) {
   const mod = await import(pathToFileURL(resolve(REPO, "engine", name + ".mjs")).href);
   const out = [];
   const read = (key, v, member) => {
     if (typeof v !== "function") return { name: key, kind: "value", member, params: null, writes: [] };
-    const src = Function.prototype.toString.call(v);
+    const under = registered.get(name + "." + key);   /* an export under the switch is its wrapper: the body beside it is read */
+    const src = Function.prototype.toString.call(under ? under.body : v);
     let fn = null;
     for (const wrap of [`(${src})`, `({${src}})`]) {
       const sf = parse("f.js", wrap);

@@ -76,6 +76,12 @@ jobs:
       - name: The engine in the master is the module
         run: node tools/engine.mjs --check
 
+      # THE ENGINE IN RUST IS THE JAVASCRIPT, TRANSLATED. engine-rs/src/port is written from engine/*.mjs by
+      # tools/rustgen.mjs, so a change to a rule with no --sync here is one engine saying what the other does not.
+      # Job engine-rs below proves the binary is that crate, and tools/wasm.mjs --check, in the gate, that its lock is.
+      - name: The engine in Rust is engine/, as the translator writes it
+        run: node tools/rustgen.mjs --check
+
       # THE BOOK IN THE MASTER IS THE FILE. ledger/book.json is the source of the book; the
       # desk carries a generated copy between markers. This proves the copy is the file.
       - name: The book in the master is ledger/book.json
@@ -318,7 +324,7 @@ jobs:
   # of record is engine-rs/pkg/salt_engine.wasm, committed beside tools/wasm.lock.json; this job builds the crate on Linux with the
   # compiler engine-rs/rust-toolchain.toml fixes (rustup, already on the runner, installs it and the target from that file) and
   # fails unless the bytes are the committed ones, then runs the crate's own tests. No third-party action: the crate has no
-  # dependency yet, so there is nothing to cache; R3 adds the cache with its first crates. The gate and job verify need no Rust.
+  # dependency, so there is nothing to cache. The gate and job verify need no Rust.
   engine-rs:
     runs-on: ubuntu-latest
     # BOUNDED: a toolchain install and a build of seconds; 15 is a hang guard.

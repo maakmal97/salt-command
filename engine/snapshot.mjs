@@ -20,6 +20,7 @@
    only prices goodwillRM, which nothing here reads, so figures() walks with 0 and every figure is the same (the section proves it). */
 import POSITION_ENGINE from "./position.mjs";
 import PRICING_ENGINE from "./pricing.mjs";
+import { twin } from "./wasm.mjs";
 
 const SNAPSHOT_ENGINE=(function(){
 const pSales=(B,p)=>B.sales.filter(r=>((r&&r.product)||B.defaultProd)===p);
@@ -974,4 +975,4 @@ return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPri
   ownerOf,isResellAcct,isPerson,pbPriced,isPartner,lateOf,buyerProfile,driftBook,pctBook,driftSignals,driftOfNow,driftOf,markOf,suggestOf,levelOn,alignOf,alignMap,tierCustomers,cost,cardQuote,friendQuote,pricing};
 })();
 
-export default SNAPSHOT_ENGINE;
+export default twin("B", "snapshot", SNAPSHOT_ENGINE);

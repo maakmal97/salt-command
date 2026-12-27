@@ -42,7 +42,7 @@ const functionsIn = (v, where = "C", seen = new Set(), out = []) => {
 /* a context that throws when a reader asks it for a key it does not hold, or finds a function in it: C, C.B and C.W */
 const guarded = (C) => {
   const strict = (o, where) => new Proxy(o, { get(t, k, r) {
-    if (typeof k === "symbol") return Reflect.get(t, k, r);
+    if (typeof k === "symbol" || k === "toJSON") return Reflect.get(t, k, r);   /* what the language itself asks of any object: JSON.stringify looks for a toJSON, and at `both` the context is written out to cross */
     if (!(k in t)) throw new Error("the reader asked " + where + "." + String(k) + ", which the context does not hold");
     const v = Reflect.get(t, k, r);
     if (typeof v === "function" && Object.prototype.hasOwnProperty.call(t, k)) throw new Error(where + "." + String(k) + " is a function");

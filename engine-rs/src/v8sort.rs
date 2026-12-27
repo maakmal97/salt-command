@@ -1,6 +1,8 @@
-//! Array.prototype.sort as V8 runs it (third_party/v8/builtins/array-sort.tq: TimSort, a port of CPython's listsort), step for step,
-//! so a comparator that is not a consistent order (a book whose dates mix text and numbers) still leaves the elements where V8 leaves
-//! them. `cmp(a, b)` is the comparator's answer; only its sign is read, as V8 reads `order < 0`.
+//! Array.prototype.sort as V8 runs it (third_party/v8/builtins/array-sort.tq: TimSort, a port of CPython's listsort), step for step.
+//! For a comparator that orders its elements every stable sort gives one answer. For one that does not (a book whose dates mix text and
+//! numbers) the elements are left where the V8 of Node 26 leaves them, which puts a list under eight in order by insertion alone; another
+//! host's sort may leave them elsewhere. `cmp(a, b)` is the comparator's answer; only its sign is read, as V8 reads `order < 0`, and an
+//! answer that is no number is 0.
 
 const MIN_GALLOP_WINS: usize = 7;
 
@@ -10,9 +12,11 @@ fn min_run_length(mut n: usize) -> usize { let mut r = 0; while n >= 64 { r |= n
 
 /// The sorted copy of `items`.
 pub fn sort<T: Copy>(items: &[T], cmp: &dyn Fn(T, T) -> f64) -> Vec<T> {
-    let mut s = State { a: items.to_vec(), cmp, min_gallop: MIN_GALLOP_WINS, base: vec![], len: vec![] };
+    let told = |a: T, b: T| { let order = cmp(a, b); if order != order { 0.0 } else { order } };
+    let mut s = State { a: items.to_vec(), cmp: &told, min_gallop: MIN_GALLOP_WINS, base: vec![], len: vec![] };
     let n = s.a.len();
     if n < 2 { return s.a; }
+    if n < 8 { s.binary_insertion_sort(0, 1, n); return s.a; }
     let (mut low, mut remaining) = (0usize, n);
     let min_run = min_run_length(remaining);
     while remaining != 0 {

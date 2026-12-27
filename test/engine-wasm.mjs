@@ -1,7 +1,8 @@
-/* test/engine-wasm.mjs: R0 OF THE RUST PLAN (docs/plan-engine-rust.html). engine/pinned.mjs answered by the crate
-   engine-rs through the one loader, engine/wasm.mjs, under its switch. Proved red by test/engine-wasm.mutations.json, one of whose
-   needles is in the crate itself (tools/section.mjs rebuilds a lane's binary for it). */
+/* test/engine-wasm.mjs: THE SWITCH OF THE RUST PLAN (docs/plan-engine-rust.html, D7). engine/pinned.mjs, the first module ported (R0), answered
+   by the crate engine-rs through the one loader, engine/wasm.mjs, and what the switch promises at each position. Proved red by
+   test/engine-wasm.mutations.json, some of whose needles are in the crate itself (tools/section.mjs rebuilds a lane's binary for them). */
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,19 +11,26 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export async function run({ ok }) {
   const W = await import("../engine/wasm.mjs");
   const { isPinned, PINNED_CODES } = await import("../engine/pinned.mjs");
+  const { heldWords, markOf } = await import("../engine/oneoff.mjs");
+  const { recvOf } = await import("../engine/expect.mjs");
+  const { sortBook } = await import("../engine/sort.mjs");
   const { lockFaults } = await import("../tools/wasm.mjs");
   const was = { mode: globalThis.SALT_ENGINE, strict: globalThis.SALT_ENGINE_STRICT };
   const put = (mode, strict) => { globalThis.SALT_ENGINE = mode; globalThis.SALT_ENGINE_STRICT = strict; };
+  const kept = new Map(W.registered);
+  /* one of the engine's exports with another JavaScript body in place of its own, so that the two engines differ where this says */
+  const probe = (name, body, law) => { const [module, key] = name.split("."); return W.twin("A", module, { [key]: body }, law ? { [key]: law } : {})[key]; };
+  const n = (name) => W.differences()[name] || 0;
+  const threw = (f) => { try { f(); return null; } catch (e) { return e.message; } };
+  /* what the shadow says to the log while `f` runs */
+  const T0 = Date.now, heard = (f) => { const [w, l] = [console.warn, console.log], lines = []; console.warn = console.log = (t) => lines.push(String(t)); try { f(); } finally { console.warn = w; console.log = l; } return lines; };
   try {
     /* W1: unset is js, the engine of record, and the compiled module is not even made */
-    put(undefined, undefined);
-    const envSet = typeof process !== "undefined" && process.env.SALT_ENGINE;
-    if (!envSet) {
-      ok(W.engineMode("A") === "js" && W.engineMode("B") === "js", "W1 the switch unset reads js for every group");
-      const before = W.made();
-      isPinned("CJ4-OKR"); isPinned("nothing");
-      ok(!before && !W.made(), "W1 at js, a call to isPinned never instantiates the compiled engine");
-    }
+    const env = { ...process.env }; delete env.SALT_ENGINE; delete env.SALT_ENGINE_STRICT;
+    /* asked of a fresh process: here another section may have set the switch, or made the engine */
+    const fresh = spawnSync(process.execPath, ["--input-type=module", "-e", 'const W = await import("./engine/wasm.mjs"), { isPinned } = await import("./engine/pinned.mjs"); console.log(JSON.stringify([isPinned("CJ4-OKR"), isPinned("nothing"), W.made(), ...["A", "B", "C"].map((g) => W.engineMode(g))]));'],
+      { cwd: REPO, env, encoding: "utf8", timeout: 60000 });
+    ok(fresh.stdout.trim() === '[true,false,false,"js","js","js"]', "W1 the switch unset reads js for every group, and a call to isPinned never makes the compiled engine: " + (fresh.stdout.trim() || fresh.stderr.slice(0, 200)));
     put("A=both,B=js");
     ok(W.engineMode("A") === "both" && W.engineMode("B") === "js" && W.engineMode("C") === "js", "W1 a per-group switch names each group, and a group it does not name reads js");
     put("wasm-ish");
@@ -36,9 +44,8 @@ export async function run({ ok }) {
     for (const p of PINNED_CODES) for (const t of [p, p + "-R", p + "-2-XYZ", p + "X", p.slice(0, -1), p.toLowerCase(), " " + p, p + "-", p + "-\uD800", "é" + p]) codes.add(t);
     const cases = [...codes, "", "-", "CJ4", null, undefined, 7, {}, ["CJ4-OKR"]];
     put("both", "1");
-    let thrown = null;
-    try { for (const c of cases) isPinned(c); } catch (e) { thrown = e.message; }
-    ok(thrown === null && Object.keys(W.differences()).length === 0, `W2 the compiled isPinned answers as the JavaScript on ${cases.length} codes, the frozen book's and the edges${thrown ? ": " + thrown : ""}`);
+    const w2 = threw(() => { for (const c of cases) isPinned(c); });
+    ok(w2 === null && n("pinned.isPinned") === 0, `W2 the compiled isPinned answers as the JavaScript on ${cases.length} codes, the frozen book's and the edges${w2 ? ": " + w2 : ""}`);
     put("wasm");
     const rustSays = cases.map((c) => isPinned(c));
     put("js");
@@ -47,35 +54,56 @@ export async function run({ ok }) {
     ok(W.made(), "W2 a call at both or wasm made the compiled engine");
 
     /* W3: both catches a difference: it throws under strict, counts without, answers with the JavaScript, and compares a changed argument */
-    const wrong = W.switched("A", "test.wrong", (x) => x + 1, (x) => x + 2);
+    const wrong = probe("oneoff.heldWords", (x) => heldWords(x) + "!");
     put("both", "1");
-    let caught = null;
-    try { wrong(1); } catch (e) { caught = e.message; }
-    ok(caught && /engine test\.wrong: JavaScript gave 2/.test(caught), "W3 at both, strict, a different answer throws and names the export");
+    const w3 = threw(() => wrong("partner"));
+    ok(/^engine oneoff\.heldWords: JavaScript gave .*!/.test(w3 || ""), "W3 at both, strict, a different answer throws and names the export: " + w3);
     put("both", "0");
-    const before = (W.differences()["test.wrong"] || 0);
-    ok(wrong(1) === 2 && W.differences()["test.wrong"] === before + 1, "W3 at both, not strict, the JavaScript answers and the difference is counted");
-    const writes = W.switched("A", "test.writes", (o) => { o.n = 1; return 0; }, (o) => 0);
-    const n0 = W.differences()["test.writes"] || 0;
-    writes({});
-    ok(W.differences()["test.writes"] === n0 + 1, "W3 at both, an argument changed by one body and not the other is a difference");
-    const same = W.switched("A", "test.same", (o) => { o.n = 1; return { a: 1, b: 2 }; }, (o) => { o.n = 1; return { a: 1, b: 2 }; });
-    const keyOrder = W.switched("A", "test.order", () => ({ a: 1, b: 2 }), () => ({ b: 2, a: 1 }));
-    const s0 = W.differences()["test.same"] || 0, k0 = W.differences()["test.order"] || 0;
-    same({}); keyOrder();
-    ok((W.differences()["test.same"] || 0) === s0 && W.differences()["test.order"] === k0 + 1, "W3 the comparison is the printed text: the same change agrees, the same keys in another order do not");
-    const fnArg = W.switched("A", "test.fnarg", (o) => typeof o.f, (o) => "never asked");
-    put("both", "0");
-    const nc0 = W.differences()["test.fnarg not compared"] || 0;
-    let quiet; try { quiet = fnArg({ f: () => 1 }); } catch (e) { quiet = "threw " + e.message; }
-    const nc1 = W.differences()["test.fnarg not compared"];
+    const b3 = n("oneoff.heldWords"); let a3; heard(() => { a3 = wrong("partner"); });
+    ok(a3.endsWith("!") && n("oneoff.heldWords") === b3 + 1, "W3 at both, not strict, the JavaScript answers and the difference is counted");
     put("both", "1");
-    let loud = null; try { fnArg({ f: () => 1 }); } catch (e) { loud = e.message; }
-    ok(quiet === "function" && nc1 === nc0 + 1 && /engine test\.fnarg: an argument cannot be copied/.test(loud || ""),
-      "W3 an argument the comparison cannot copy gets the JavaScript's answer, counted as not compared, and strict names it");
-    const thrower = W.switched("A", "test.throws", () => { throw new Error("refused: no"); }, () => { throw new Error("refused: no"); });
-    let tj = null; try { thrower(); } catch (e) { tj = e.message; }
-    ok(tj === "refused: no" && !W.differences()["test.throws"], "W3 the same refusal from both is no difference, and the JavaScript's is thrown");
+    const writes = probe("expect.recvOf", (o) => { const r = recvOf(o); o.seen = 1; return r; });
+    ok(/argument object 2: JavaScript left .*seen.*which is as it was/.test(threw(() => writes({ qty: 5 })) || ""), "W3 at both, an argument the JavaScript changed and the Rust did not is a difference");
+    put("js"); const rows = () => ({ purchases: [{ date: "2026-01-02" }, { date: "2026-01-01" }], sales: [] }), good = sortBook(rows()); put("both", "1");
+    ok(/argument object \d: JavaScript left/.test(threw(() => probe("sort.sortBook", () => good, { changes: true })(rows())) || ""), "W3 and one the Rust changed and the JavaScript did not");
+    const order = probe("oneoff.markOf", (o, why) => { const m = markOf(o, why); return Object.fromEntries(Object.entries(m).reverse()); });
+    ok(threw(() => markOf({ side: "under", by: 2 }, "w")) === null && /oneoff\.markOf: JavaScript gave/.test(threw(() => order({ side: "under", by: 2 }, "w")) || ""), "W3 the comparison is the printed text: the same keys in another order are a difference");
+    /* what cannot cross, and what the compiled engine cannot run: the JavaScript's answer, counted, and named under strict */
+    const loop = { side: "under", by: 1 }; loop.self = loop;
+    const nc = (name, f) => { put("both", "0"); const a = n(name + " not compared"); let r; heard(() => { try { r = f(); } catch (e) { r = "threw " + e.message; } }); const b = n(name + " not compared"); put("both", "1"); return { r, by: b - a, loud: threw(f) }; };
+    const c1 = nc("oneoff.markOf", () => markOf(loop, "w").by), c2 = nc("nowhere.gone", () => probe("nowhere.gone", (x) => x + 1)(1));
+    ok(c1.r === 1 && c1.by === 1 && /engine oneoff\.markOf: not carried: a cycle/.test(c1.loud || "") && c2.r === 2 && c2.by === 1 && /engine nowhere\.gone: not carried: no such export/.test(c2.loud || ""),
+      "W3 a call that cannot cross, or that the compiled engine cannot run, gets the JavaScript's answer, counted as not compared, and strict names it: " + JSON.stringify([c1, c2]));
+    const t1 = threw(() => sortBook({ purchases: [], sales: 5 }));
+    ok(/^recs\.\w+ is not a function$/.test(t1 || ""), "W3 the same refusal from both is no difference, and the JavaScript's is thrown: " + t1);
+
+    /* W6: the live shadow keeps an allowance: with the clock standing still, as a Worker's does while it computes, it stops; what is passed
+       over is counted and answered; time gives it back; a first booking is compared whatever has been spent, and a replay is not */
+    put("both", "0");
+    let now = T0() + 1e9; Date.now = () => now;
+    const big = { side: "under", by: 1, pad: "x".repeat(1e6) }, run6 = (k) => { const a = W.shadowed(); let r = 0; for (let i = 0; i < k; i++) r += markOf(big, "w").by; const b = W.shadowed(); return [b.compared - a.compared, b.passed - a.passed, r]; };
+    let still, spent, later, always, never, beside;
+    heard(() => {
+      still = run6(20); spent = run6(5); now += 60000; later = run6(20);
+      always = W.comparing("always", () => run6(3)); now += 60000; never = W.comparing("never", () => run6(3));
+      run6(20); put("both", "1"); run6(20); put("both", "0"); now += 1500; beside = run6(20);
+    });
+    ok(still[0] >= 3 && still[0] <= 12 && still[1] === 20 - still[0] && still[2] === 20 && spent[0] === 0 && spent[2] === 5 && later[0] === still[0] && JSON.stringify([always, never]) === "[[3,0,3],[0,0,3]]",
+      "W6 the live shadow stops at its allowance, answers all the same, and is given it back as time passes: " + JSON.stringify({ still, spent, later, always, never }));
+    ok(beside[0] === still[0], "W6 what the suite compares, it does not spend: " + JSON.stringify({ still, beside }));
+    Date.now = T0;
+    /* and what it says of itself: how many were compared, and a difference by its export and the entry it was found at, never a value */
+    const c0 = W.shadowed().compared, next = 10 ** Math.ceil(Math.log10(c0 + 1));
+    const lines = heard(() => {
+      W.comparing("always", () => wrong("friend"), "2031-01-02T01:00:00.000Z");
+      if (next <= 100000) W.comparing("always", () => { for (let i = c0; i < next; i++) heldWords("partner"); });
+      W.comparing("never", () => heldWords("partner"), "2031-01-02T02:00:00.000Z");
+    });
+    ok(lines.some((l) => /^engine both: oneoff\.heldWords differs at entry 2031-01-02T01:00:00\.000Z \(\d+ in this isolate\)$/.test(l)) && (next > 100000 || lines.some((l) => new RegExp("^engine both: " + next + " compared, \\d+ differ, \\d+ not compared, \\d+ passed over \\(this isolate\\)$").test(l))),
+      "W6 the log says how many calls were compared, and a difference by export and entry: " + JSON.stringify(lines.slice(0, 4)));
+    /* a real booking is counted by its entry's own line; what is replayed under one, and what is compared under none, says nothing */
+    const own6 = lines.filter((l) => l.startsWith("engine both: entry "));
+    ok(JSON.stringify(own6) === '["engine both: entry 2031-01-02T01:00:00.000Z: 1 compared, 1 differ, 0 not compared"]', "W6 a booking compared says so in one line of its own, by its entry's id: " + JSON.stringify(own6));
 
     /* W4: the binary is its crate, read with no Rust installed; W5: the Workers take the module by import, Node reads the file */
     const faults = process.env.SALT_CRATE_LANE === "1" ? [] : lockFaults();
@@ -86,8 +114,9 @@ export async function run({ ok }) {
     ok(cond && Object.keys(cond)[0] === "workerd" && /^import \w+ from "\.\.\/engine-rs\/pkg\/salt_engine\.wasm";$/m.test(workerFile || "") && cond.default === "./engine/wasm-binary.node.mjs",
       "W5 the Workers' condition comes first and imports the compiled module statically; every other runtime reads the file");
   } finally {
-    /* the test's own exports leave the registry, so a later section in the same shard (R4's fuzz) sees only the engine's */
-    for (const n of [...W.registered.keys()]) if (n.startsWith("test.")) W.registered.delete(n);
+    Date.now = T0;
+    /* the probes leave the registry as it was, so a later section in the same shard (R4's fuzz) sees only the engine's own */
+    W.registered.clear(); for (const [k, v] of kept) W.registered.set(k, v);
     put(was.mode, was.strict);
     if (was.mode === undefined) delete globalThis.SALT_ENGINE;
     if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT;
@@ -102,8 +131,8 @@ export async function runR3({ ok }) {
   const r = spawnSync(process.execPath, [resolve(REPO, "tools", "jsnum-fuzz.mjs"), "--n", "60000", "--seed", "1215", "--books"], { cwd: REPO, encoding: "utf8", timeout: 170000 });
   const said = (r.stdout || "") + (r.stderr || "");
   const books = /books: (\d+) \(\d+ in git history\), (\d+) written back/.exec(said);
-  ok(r.status === 0 && !/DIFF /.test(said), "R3 toFixed, String, unary plus, Math.round, max, min, log, Date.parse, toISOString, string order and JSON agree with Node on 60,000 values, and pow within one unit in the last place" + (r.status ? ": " + said.split("\n").filter((l) => /DIFF|Error/.test(l)).slice(0, 3).join(" | ") : ""));
-  ok(books && +books[1] >= 2 && books[1] === books[2], "R3 every book the clone holds is written back by the crate as renderBook writes it" + (books ? ` (${books[2]} of ${books[1]})` : ""));
+  ok(r.status === 0 && !/DIFF /.test(said), "R3 toFixed, String, unary plus, Math.round, max, min, Date.parse, toISOString, string order and JSON agree with Node on 60,000 values" + (r.status ? ": " + said.split("\n").filter((l) => /DIFF|Error/.test(l)).slice(0, 3).join(" | ") : ""));
+  ok(books && +books[1] >= 2 && books[1] === books[2], "R3 every book the clone holds is read and written back by the crate as JSON.stringify writes it" + (books ? ` (${books[2]} of ${books[1]})` : ""));
 }
 
 /* tools/engine-fuzz.mjs on the frozen book, changed at random, drives every export under the switch at both, strict;
@@ -113,13 +142,13 @@ export async function runR4({ ok }) {
   const { fuzz } = await import("../tools/engine-fuzz.mjs");
   const was = { mode: globalThis.SALT_ENGINE, strict: globalThis.SALT_ENGINE_STRICT };
   let res;
-  try { res = await fuzz({ rounds: 30, seed: 1215, bookFile: FROZEN_BOOK }); }
+  try { res = await fuzz({ rounds: 3, seed: 1215, bookFile: FROZEN_BOOK }); }
   finally {
     if (was.mode === undefined) delete globalThis.SALT_ENGINE; else globalThis.SALT_ENGINE = was.mode;
     if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT; else globalThis.SALT_ENGINE_STRICT = was.strict;
   }
-  ok(res.missing.length === 0 && res.registered.includes("pinned.isPinned"), "R4 every export under the switch has a fuzz recipe" + (res.missing.length ? ": none for " + res.missing.join(", ") : ""));
-  ok(res.calls > 1000 && res.changed >= 29 * 6 && res.faults.length === 0, `R4 the two engines agree on ${res.calls} calls over 30 books with ${res.changed} values changed` + (res.faults.length ? ": " + res.faults[0] : ""));
+  ok(res.missing.length === 0 && res.registered.includes("pinned.isPinned"), "R4 every export under the switch has a fuzz recipe or a recorded call" + (res.missing.length ? ": none for " + res.missing.join(", ") : ""));
+  ok(res.calls > 30000 && res.recorded > 2000 && res.changed >= 2 * 6 && res.faults.length === 0, `R4 the two engines agree on ${res.calls} calls over ${res.rounds} books, with ${res.changed} values of the books changed and ${res.recorded} recorded calls among them, two rounds of those damaged` + (res.faults.length ? ": " + res.faults[0] : ""));
   const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
   const both = readFileSync(resolve(REPO, "tools", "suite-both.mjs"), "utf8");
   ok(pkg.scripts["test:both"] === "node tools/suite-both.mjs" && /SALT_ENGINE: "both", SALT_ENGINE_STRICT: "1"/.test(both) && /tools", "suite-split\.mjs"/.test(both),

@@ -9,11 +9,15 @@
  * globalThis.SALT_ENGINE first (a Worker or a page sets it), else the process's environment.
  *
  *   js    the JavaScript body only
- *   both  the JavaScript body answers, on the caller's own arguments; the Rust one runs on a copy taken before the call, and the
- *         raw text each prints is compared (key order included), with the arguments after the call for an export that changes
- *         them. A difference throws where SALT_ENGINE_STRICT is 1 (the suite), and is otherwise counted in differences()
- *   wasm  the Rust body only, which no group may reach without his typed word (D8) */
+ *   both  the JavaScript body answers, on the caller's own arguments; the Rust one runs on the arguments as they crossed before the
+ *         call, and the raw text of the two answers is compared (key order included), with what each left of the arguments. A
+ *         difference throws where SALT_ENGINE_STRICT is 1 (the suite), and is otherwise counted in differences()
+ *   wasm  the Rust body only, which no group may reach without his typed word (D8)
+ *
+ * Group A is pinned, rid, sort, expect and oneoff (R4, R5); B is pricing, position, snapshot and book-inputs (R6, R7); C is held,
+ * vault-check, stages and apply (R8). The tables of engine/rules.mjs are compiled in with them. */
 import { binary } from "#salt-engine-binary";
+import { link, listen, opened, take, teller, thrown, NotCarried } from "./wire.mjs";
 
 const env = () => (typeof process !== "undefined" && process && process.env) || {};
 export function engineMode(group) {
@@ -25,139 +29,186 @@ export function engineMode(group) {
   }
   return "js";
 }
-/* The Worker's own setting (wrangler.jsonc vars SALT_ENGINE, R5's seven days at both): read off each entry's env, at the top of fetch,
+/* The Worker's own setting (wrangler.jsonc vars SALT_ENGINE): read off each entry's env, at the top of fetch,
    scheduled and the Book's constructor. A setting already made on globalThis (a test's, a page's) is kept, and nothing here makes the
-   run strict. src/door.js forwards only and reads none of group A; it takes the call when One Object M4 gives it work. */
+   run strict. src/door.js forwards only and asks the engine nothing; it takes the call when One Object M4 gives it work. */
 export function engineFrom(env) {
   if (globalThis.SALT_ENGINE == null && env && typeof env.SALT_ENGINE === "string" && env.SALT_ENGINE.trim()) globalThis.SALT_ENGINE = env.SALT_ENGINE.trim();
 }
 const strict = () => String(globalThis.SALT_ENGINE_STRICT != null ? globalThis.SALT_ENGINE_STRICT : env().SALT_ENGINE_STRICT || "") === "1";
 
-let inst = null;
-export const made = () => inst !== null;
-/* the instance, made on the first call that needs it: synchronous, as every engine export is */
-export function engine() {
-  if (!inst) inst = new WebAssembly.Instance(binary(), {}).exports;
-  return inst;
-}
-const enc = new TextEncoder();
-/* text into the engine's memory for one call, given back after it whatever the call does */
-export function withText(text, fn) {
-  const e = engine();
-  const bytes = enc.encode(text);
-  const ptr = e.salt_alloc(bytes.length);
-  let trapped = false;
-  try {
-    new Uint8Array(e.memory.buffer, ptr, bytes.length).set(bytes);
-    return fn(ptr, bytes.length);
-  } catch (err) {
-    trapped = err instanceof WebAssembly.RuntimeError;
-    throw err;
-  } finally {
-    /* a trap leaves the module's stack and allocator where the panic left them: the instance is dropped, never freed into */
-    if (trapped) inst = null; else e.salt_free(ptr, bytes.length);
-  }
-}
-
-/* R5: a ported export called by name. Its arguments cross as JSON; the answer is the result, or the TypeError the JavaScript body
-   throws on the same arguments, with its text. A call the engine cannot read (text that is not JSON) throws, and so counts as a
-   difference at both. */
-const dec = new TextDecoder();
-/* JSON has no NaN, Infinity or -0: each crosses as {"\u0000n": its text}, both ways, so a figure the JavaScript holds is the one Rust reads */
-const WIRE = "\u0000n";
-const toWire = (k, v) => (typeof v === "number" && (!Number.isFinite(v) || Object.is(v, -0)) ? { [WIRE]: Object.is(v, -0) ? "-0" : String(v) } : v);
-/* nor undefined, which JSON leaves out of an object and writes as null in an array: a key's undefined value or an array's undefined
-   element crosses as {"\u0000u": 1}, both ways, so a key that is there but undefined is still there */
-const UNDEF = "\u0000u";
-const fromWire = (k, v) => (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v[WIRE] === "string" ? Number(v[WIRE]) : v);
-/* What the crate cannot hold is never sent: a lone surrogate (Rust text is UTF-8, which has none), a key of the caller's that starts
-   with "\u0000" (the wire's own figures would be read as one), an array with a hole (the language skips it, the wire would not), a
-   value that is not data (a function, a symbol, a BigInt, an object that is not plain or has its own toJSON, such as a Date or a Set),
-   and anything JSON refuses (a cycle). Such a call is answered by the JavaScript body, at both counted as not compared and, strict,
-   thrown (as an argument that cannot be copied is) */
-export class NotCarried extends Error {}
-const LONE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
-const ours = new WeakSet();   /* the wire's own objects, whose one key starts with \u0000 by design */
-const own = (o) => { ours.add(o); return o; };
-const PLAIN = new Set([Object.prototype, null]);
-const toCall = function (k, v) {
-  if (k.charCodeAt(0) === 0 && !ours.has(this)) throw new NotCarried("a key that starts with \\u0000");
-  const raw = this[k];
-  if (typeof raw === "function" || typeof raw === "symbol" || typeof raw === "bigint") throw new NotCarried("a value that is not data");
-  if (raw && typeof raw === "object" && (Array.isArray(raw) ? Object.keys(raw).length !== raw.length : !PLAIN.has(Object.getPrototypeOf(raw)) || typeof raw.toJSON === "function"))
-    throw new NotCarried(Array.isArray(raw) ? "an array with a hole" : "an object that is not plain");
-  if (LONE.test(k) || (typeof v === "string" && LONE.test(v))) throw new NotCarried("a lone surrogate");
-  if (v === undefined) return own({ [UNDEF]: 1 });
-  const w = toWire(k, v);
-  return w !== v ? own(w) : w;
-};
-/* JSON.parse's reviver deletes a key it is answered undefined for, so a Rust undefined is read as UNSET and set back after */
-const UNSET = Object.freeze({});
-const undo = (v) => { if (v && typeof v === "object") for (const k of Object.keys(v)) { if (v[k] === UNSET) v[k] = undefined; else undo(v[k]); } };
-export function callRust(name, args) {
-  let text;
-  try { text = JSON.stringify({ a: args }, toCall); } catch (e) { throw new NotCarried(`engine ${name}: not carried: ${e instanceof NotCarried ? e.message : "JSON refuses it: " + e.message}`); }
-  const len = withText(name, (np, nl) => withText(text, (ap, al) => engine().salt_call(np, nl, ap, al)));
-  if (len < 0) throw new Error(`engine ${name}: the compiled engine could not read the call`);
-  let unset = false;
-  const res = JSON.parse(dec.decode(new Uint8Array(engine().memory.buffer, engine().salt_out(), len)), (k, v) => {
-    if (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && v[UNDEF] === 1) { unset = true; return UNSET; }
-    return fromWire(k, v);
-  });
-  if (unset) undo(res);
-  if ("t" in res) throw (/^engine[: ]/.test(res.t) ? new Error(res.t) : new TypeError(res.t));
-  return res.r;
-}
-
+/* ---- A WHOLE MODULE UNDER THE SWITCH ----
+ *
+ * Each module of the engine is written in Rust from its JavaScript by tools/rustgen.mjs, function for function, and hands its exports here
+ * once, on its last lines. A call crosses by engine/wire.mjs. At both:
+ *
+ *   - the two answers are compared as the wire's text, which says of every object in one whether it is the caller's own or new;
+ *   - the engine's clock stands still for both, so a moment that passes between them is no difference;
+ *   - while a JavaScript body runs, what it calls of the engine runs as JavaScript and is not compared again: it is inside this call's
+ *     own comparison already. */
 const counts = new Map();
 export const differences = () => Object.fromEntries(counts);
-/* every export under the switch, by name, with its group: tools/engine-fuzz.mjs drives each one that has a recipe (R4) */
+/* every export under the switch, by name, with its group and its JavaScript body: tools/engine-fuzz.mjs drives each one (R4), and
+   tools/engine-census.mjs reads the body */
 export const registered = new Map();
-/* printed through the wire so NaN, Infinity and -0 are each themselves, never null or 0, and a key there but undefined is not one that
-   is absent, in the comparison (R5, Fable) */
-const toShow = (k, v) => (v === undefined ? { [UNDEF]: 1 } : toWire(k, v));
-const show = (v) => { try { return v === undefined ? "undefined" : JSON.stringify(v, toShow); } catch (e) { return "unprintable: " + e.message; } };
-const copy = (v) => (v && typeof v === "object" ? structuredClone(v) : v);
-/* one export under the switch: name for the count, the group it switches with, its two bodies. `leaves`: the export changes none of
-   its arguments, so at both the Rust body reads them as they are, uncopied, and only the answers are compared (R5: a copy and two
-   printings of the whole of sales on every new record id cost 20 ms an open entry, Fable) */
-export function switched(group, name, jsBody, rustBody, { leaves = false } = {}) {
-  const one = function (...args) {
-    const mode = engineMode(group);
-    if (mode === "js") return jsBody.apply(this, args);
-    if (mode === "wasm") {
-      try { return rustBody.apply(this, args); } catch (e) { if (e instanceof NotCarried) return jsBody.apply(this, args); throw e; }
-    }
-    /* an argument the comparison cannot copy (a function, a symbol) is no difference and no new error: at both the caller gets
-       exactly what js gives, the export is counted as not compared, and the suite (strict) is told which */
-    let mine;
-    try { mine = leaves ? args : args.map(copy); } catch (e) {
-      counts.set(name + " not compared", (counts.get(name + " not compared") || 0) + 1);
-      if (strict()) throw new Error(`engine ${name}: an argument cannot be copied for the comparison: ${e.message}`);
-      return jsBody.apply(this, args);
-    }
-    let r, rErr = null, j, jErr = null;
-    try { r = rustBody.apply(this, mine); } catch (e) { rErr = e; if (e instanceof WebAssembly.RuntimeError) inst = null; }
-    if (rErr instanceof NotCarried) {
-      const nc = name + " not compared";
-      counts.set(nc, (counts.get(nc) || 0) + 1);
-      if (strict()) throw new Error(rErr.message);
-      return jsBody.apply(this, args);
-    }
-    try { j = jsBody.apply(this, args); } catch (e) { jErr = e; }
-    const a = jErr ? "throws " + String(jErr && jErr.message) : show(j) + (leaves ? "" : " " + show(args));
-    const b = rErr ? "throws " + String(rErr && rErr.message) : show(r) + (leaves ? "" : " " + show(mine));
-    if (a !== b) {
-      counts.set(name, (counts.get(name) || 0) + 1);
-      if (strict()) throw new Error(`engine ${name}: JavaScript gave ${a.slice(0, 300)}, Rust gave ${b.slice(0, 300)}`);
-      /* the Workers' seven days are read from this line in the Worker's log: the export's name and its count, never its arguments,
-         which can carry a row (D7, R8: named by entry id, never by row) */
-      if (counts.get(name) === 1 || counts.get(name) % 100 === 0) console.warn(`engine both: ${name} differs (${counts.get(name)} in this isolate)`);
-    }
-    if (jErr) throw jErr;
-    return j;
-  };
-  /* the export itself, so the suite can tell a module that exports it from one that only made it (R5's E1) */
-  registered.set(name, { group, fn: one });
-  return one;
+
+const ENV = env().SALT_ENGINE;
+let modes = null, modesOf;
+const modeOf = (group) => {
+  const raw = globalThis.SALT_ENGINE != null ? globalThis.SALT_ENGINE : ENV;
+  if (!modes || raw !== modesOf) { modesOf = raw; modes = { A: engineMode("A"), B: engineMode("B"), C: engineMode("C") }; }
+  return modes[group];
+};
+let inside = false;
+/* a bench's own settings (tools/engine-fuzz.mjs), never a Worker's or the suite's. `only(name)`: what a JavaScript body calls in another module
+   is compared as well where it answers true, so of two answers that differ the innermost export names itself. `told(name, why, text)`: a
+   difference is told, not thrown, so one run finds them all. `call(name, text)`: every call compared, with its arguments as they crossed.
+   `run(f)`: calls `f`, the JavaScript body, under a time, and throws what has `late` where it does not come back: there is nothing to compare */
+export const deep = { only: null, told: null, call: null, run: null };
+/* the engine's own clock (now and setNow of engine/position.mjs), which a test can set and a comparison holds still */
+let present = null;
+const whole = link(binary, () => (present ? present.now() : Date.now()));
+export const compiled = whole;
+/* the instance, made on the first call that needs it; whether one stands */
+export const engine = () => whole.engine();
+export const made = () => whole.made();
+
+const tally = (name) => { counts.set(name, (counts.get(name) || 0) + 1); return counts.get(name); };
+/* a refusal's words are compared; what the runtime itself says of a value that is not there is compared where the words are fixed, and by
+   its kind where they quote the source */
+const alike = (a, b) => a === b || (a[0] === b[0] && (a[0] === "\u0003" || (a[0] === "\u0001" && !/^.Cannot read properties of /.test(a))));
+/* two texts from a little before the place they part */
+const apart = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; const f = Math.max(0, i - 160), cut = (t) => (f ? "..." : "") + t.slice(f, i + 240); return `${cut(a)}, Rust ${cut(b)} (from character ${i})`; };
+const differs = (name, why, text) => { if (deep.told) deep.told(name, why, text); else throw new Error(`engine ${name}: ${why}`); };
+/* THE JAVASCRIPT'S OUTCOME IN THE WIRE'S WORDS, BESIDE THE RUST'S: the answer or what was thrown, then each of the caller's objects the Rust
+   says it changed, as the JavaScript left it, all by one hand so that one new object in two of them is one there too. `was` is every object
+   as it stood before, where what the JavaScript changed and the Rust did not touch is to be found as well. Null when the two agree. */
+function apartIn(call, out, jErr, said, was, all) {
+  const t = teller(call), threw = out[0] === "t" || out[0] === "u";
+  let js;
+  try { js = jErr ? JSON.stringify(thrown(jErr.e)) : t.say(said); } catch (e) { if (!(e instanceof NotCarried)) throw e; js = e.message; }
+  const verb = jErr ? "threw" : "gave";
+  if (threw !== !!jErr) return `JavaScript ${verb} ${js.slice(0, 600)}, Rust ${threw ? "threw" : "gave"} ${out.slice(2, 600)}`;
+  const met = out.startsWith(js, 2) && (out[2 + js.length] === "," || out.length === 3 + js.length);
+  if (!met && !(threw && alike(JSON.parse(js), JSON.parse(out.slice(1))[0]))) return `JavaScript ${verb} ${apart(js, out.slice(2))}`;
+  if (!all) return null;
+  const held = JSON.parse(out.slice(1)), seen = new Set();
+  for (let i = 1; i < held.length; i++) {
+    const n = held[i][0], js2 = t.held(call.objs[n - 1]), r = JSON.stringify(held[i][1]);
+    seen.add(n - 1);
+    if (js2 !== r && JSON.stringify(JSON.parse(js2)) !== r) return `argument object ${n}: JavaScript left ${apart(js2, r)}`;
+  }
+  /* the first object is the list the arguments crossed in, which is the wire's */
+  for (let i = 1; i < was.length; i++) if (!seen.has(i)) { const now = teller(call).held(call.objs[i]); if (now !== was[i]) return `argument object ${i + 1}: JavaScript left ${apart(now, was[i])}, which is as it was`; }
+  return null;
+}
+/* THE SHADOW'S ALLOWANCE, never the suite's, which compares every call. A call compared crosses with all it was handed, and some are handed the
+   whole book: a request that made a hundred of those would spend its seconds on the comparison. So an isolate may spend so many characters
+   in one stretch and earns them back as time passes. A Worker's clock stands still while it computes, so no stretch of work can spend more
+   than the whole of it. What is passed over is counted and said. */
+const WHOLE = 6e6, EARNED = 4e3, CALL = 2e3;   /* characters; characters a millisecond; what a call costs however little it carries */
+let left = WHOLE, at = 0, passed = 0;
+function afford() {
+  const t = Date.now();
+  left = Math.min(WHOLE, left + Math.max(0, t - at) * EARNED);
+  at = t;
+  return left > 0;
+}
+let pace = null, whose = null;
+/** How the calls `f` makes are compared, at `both` and outside the suite: `"always"`, whatever has been spent, and `"never"`. `id` names a
+ *  difference found meanwhile, and what is compared under one is said in a line of its own: a real order is counted by it. */
+export function comparing(how, f, id = null) {
+  const was = [pace, whose], before = id && !strict() ? shadowed() : null;
+  [pace, whose] = [how, id];
+  try { return f(); } finally {
+    [pace, whose] = was;
+    if (before) { const c = shadowed(), n = c.compared - before.compared, x = c.notCompared - before.notCompared; if (n || x) console.log(`engine both: entry ${id}: ${n} compared, ${c.differ - before.differ} differ, ${x} not compared`); }
+  }
+}
+/* THE JAVASCRIPT ANSWERS, THE RUST BESIDE IT. Whatever the shadow does or fails to do, the caller gets what the JavaScript alone would have
+   given it: a call that cannot cross, and any fault of the comparison's own, is counted as not compared, and only the suite is told. */
+function compared(name, body, self, args, law) {
+  if (!strict()) {
+    if (pace === "never") return body.apply(self, args);
+    if (!afford() && pace !== "always") { passed++; return body.apply(self, args); }
+  }
+  /* a getter that throws is a test's own way of asking what a fault costs: it is no fault of the comparison's */
+  const call = opened(), lost = (e) => { tally(name + " not compared"); if (strict() && !(e && e.getter)) differs(name, String((e && e.message) || e), null); };
+  let text, heard, was = null;
+  /* what a call changes is compared as well by the suite, and always for an export whose work is the change (`law.changes`) */
+  const all = strict() || !!(law && law.changes);
+  try {
+    text = take(sent(args, law), call);
+    if (!strict()) left -= CALL + text.length;
+    if (all) was = call.objs.map((o) => teller(call).held(o));
+    heard = call.fns.length ? listen(args, call, law && law.asks) : { args, off: null };
+  } catch (e) { lost(e); return body.apply(self, args); }
+  if (deep.call) deep.call(name, text);
+  const within = inside;
+  let j, jErr = null, clock, why = null;
+  inside = !deep.only;
+  if (present) clock = present.setNow(present.now());
+  try {
+    try { j = deep.run ? deep.run(() => body.apply(self, heard.args)) : body.apply(self, heard.args); } catch (e) { if (e && e.late) throw e; jErr = { e }; } finally { if (heard.off) heard.off(); }
+    inside = true;
+    try {
+      const out = whole.run(name, text, call);
+      why = call.strayed || (call.asked && call.next < call.asked.length ? `the caller's functions are asked ${call.asked.length} times by the JavaScript, ${call.next} by the Rust` : null)
+        || apartIn(call, out, jErr, !jErr && law && law.out ? law.out(j) : j, was, all);
+      if (call.lost) why = { lost: call.lost }; else done(name, why);
+    } catch (e) { if (call.strayed && !call.lost) done(name, why = call.strayed); else why = { lost: call.lost || e }; }
+  } finally { inside = within; if (present) present.setNow(clock); }
+  if (why && why.lost) lost(why.lost);
+  else if (why && strict()) differs(name, why, text);
+  if (jErr) throw jErr.e;
+  /* a function handed back as it was handed in is the caller's own again */
+  return call.ears && call.ears.has(j) ? call.fns[call.ears.get(j)] : j;
+}
+/* The days at both are read from these lines in the Worker's log: how many calls were compared, so that no difference says something, and a
+   difference by its export's name, its count and, on a tap, the entry's id: never its arguments, which can carry a row (D7, R8). */
+let compares = 0;
+/** What this isolate's shadow has done so far. */
+export const shadowed = () => { const c = [...counts], sum = (f) => c.reduce((t, [k, m]) => t + (k.endsWith(" not compared") === f ? m : 0), 0); return { compared: compares, differ: sum(false), notCompared: sum(true), passed }; };
+function done(name, why) {
+  compares++;
+  const n = why ? tally(name) : 0;
+  if (strict()) return;
+  if (why && (whose || n === 1 || n % 100 === 0)) console.warn(`engine both: ${name} differs${whose ? " at entry " + whose : ""} (${n} in this isolate)`);
+  if (/^10*$/.test(String(compares))) { const c = shadowed(); console.log(`engine both: ${c.compared} compared, ${c.differ} differ, ${c.notCompared} not compared, ${c.passed} passed over (this isolate)`); }
+}
+/* an export's arguments as they cross; what reads them for it may throw (a context read off a file that is not there): the JavaScript answers */
+const sent = (args, law) => { if (!law || !law.into) return args; try { return law.into(...args); } catch (e) { throw new NotCarried("not carried: " + String((e && e.message) || e)); } };
+const answered = (name, args, law) => { const r = whole.call(name, sent(args, law)); return law && law.back ? law.back(r) : r; };
+/* a call the compiled engine gave up after it had asked the caller's own functions something: the JavaScript body has the same answers first, so a
+   mint is never asked twice for one row */
+function handedBack(given, body, self, args, law) {
+  const call = opened();
+  call.given = given;
+  let heard;
+  try { take(sent(args, law), call); heard = listen(args, call); } catch { return body.apply(self, args); }
+  try { return body.apply(self, heard.args); } finally { heard.off(); }
+}
+/** The exports of one module, each under the switch by its own name. What is no function is itself, and so is the clock, which is JavaScript's
+ *  alone: the compiled engine asks this side for the time. `laws` says, for an export that crosses with something beside its arguments, what
+ *  goes (`into`), how the JavaScript's answer is said to be compared (`out`), what the caller gets (`back`), how a question put to a function of
+ *  the caller's is said to be compared (`asks`), and that its work is a change to what it is handed (`changes`); a list of names says the
+ *  last alone. A module loaded a second time in one process, as a test may under a query, leaves the names and the clock to the first. */
+export function twin(group, module, exports, laws = {}) {
+  const out = {};
+  if (Array.isArray(laws)) laws = Object.fromEntries(laws.map((k) => [k, { changes: true }]));
+  if (exports.setNow) present ||= exports;
+  for (const [key, body] of Object.entries(exports)) {
+    if (typeof body !== "function" || (exports.setNow && (key === "now" || key === "setNow"))) { out[key] = body; continue; }
+    const name = module + "." + key, law = laws[key];
+    const one = function (...args) {
+      const mode = inside ? "js" : modeOf(group);
+      if (mode === "both") return deep.only && !deep.only(name) ? body.apply(this, args) : compared(name, body, this, args, law);
+      /* the Rust body answers for the one word that asks for it: whatever else the switch says, or fails to say, is the JavaScript */
+      if (mode !== "wasm") return body.apply(this, args);
+      try { return answered(name, args, law); } catch (e) { if (e instanceof NotCarried) { tally(name + " answered by the JavaScript"); return e.given ? handedBack(e.given, body, this, args, law) : body.apply(this, args); } throw e; }
+    };
+    if (!registered.has(name)) registered.set(name, { group, fn: one, body });
+    out[key] = one;
+  }
+  return out;
 }

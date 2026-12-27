@@ -31,9 +31,9 @@ export const trackedTexts = (only, except) => execFileSync("git", ["ls-files", "
   .map((p) => { try { return { path: p, text: readFileSync(join(REPO, p), "utf8") }; } catch (e) { return null; } }).filter(Boolean);
 
 /* the source scan reads every tracked text file but the generated desk, its build and the book (master/, public/, ledger/) and the facts file */
-/* engine-rs/src/rules.json is engine/rules.mjs written as JSON by tools/rulesync.mjs, held to it text for text (R5's E2): JSON cannot split a long
-   fraction the way the module does, and the module itself is scanned */
-export const NOT_SCANNED = /^(master|public|ledger|test\/fixtures|test\/vendor)\/|^MEMORY\.md$|^engine-rs\/src\/rules\.json$/;
+/* engine-rs/src/port/rules.rs is engine/rules.mjs written in Rust by tools/rustgen.mjs, held to it by the gate and the suite: a long fraction stands
+   whole there, which the module splits, and the module itself is scanned */
+export const NOT_SCANNED = /^(master|public|ledger|test\/fixtures|test\/vendor)\/|^MEMORY\.md$|^engine-rs\/src\/port\/rules\.rs$/;
 
 /* Every leaf of the pay store is private (an unknown field is searched for too) but the fields that are no identity: what stmt/pay.js ships on
    purpose (each account's key, name and bank) and what only draws the tile in QR Command (its brand and ring colours, the ids of its traced

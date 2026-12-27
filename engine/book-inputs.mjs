@@ -12,6 +12,7 @@
  * to a few seconds (customers times rows) would hold every tap, load and socket; a Worker request or an alarm. */
 import SNAPSHOT_ENGINE from "./snapshot.mjs";
 import PRICING_RULES from "./rules.mjs";
+import { twin } from "./wasm.mjs";
 
 /* the master's `const DEFAULT_PROD='salt'` (not a book key): the book a row with no product belongs to. Left out, every salt row, which names no product, falls out of salt's walk. */
 export const DEFAULT_PROD = "salt";
@@ -41,7 +42,7 @@ export function inputsFromBook(book) {
 }
 
 /** the page's TODAY (master: `const TODAY=new Date(new Date(Date.now()+8*36e5).toISOString().slice(0,10))`): the Kuala Lumpur calendar day at midnight UTC. Lock ages, drift signals and profiles read it. */
-export const klToday = (now) => new Date(new Date(+now + 8 * 36e5).toISOString().slice(0, 10));
+export let klToday = (now) => new Date(new Date(+now + 8 * 36e5).toISOString().slice(0, 10));
 
 /** PRICING's money part for a book at a moment (an instant, a Date or a number): { sizes, byProduct }. \`over\` is the desk's pxOver (null reads as none). */
 export function pricingFromBook(book, now, over = null) {
@@ -69,3 +70,10 @@ export function pricingDiffer(a, b) {
   }
   return out;
 }
+
+/* RUST (docs/plan-engine-rust.html, D7): every function above that this file exports goes through the switch, group B, from here on. */
+({
+  inputsFromBook, klToday, pricingFromBook, pricingDiffer,
+} = twin("B", "book-inputs", {
+  inputsFromBook, klToday, pricingFromBook, pricingDiffer,
+}));

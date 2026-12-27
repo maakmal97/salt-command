@@ -9035,7 +9035,7 @@
  },
  "calls": {
   "method": "Exports read from each module's syntax (named exports, and the members of its default object). Callers: files under src, tools, test, stmt and engine that import the module and name the export, and the master naming GLOBAL.member outside its generated blocks. perRender: one openMaster window, every member of PRICING_ENGINE, POSITION_ENGINE, SNAPSHOT_ENGINE, PRICING_RULES wrapped, then switchTab to each place in VIEWS order (today, money, financials, stock, forward, sourcing, price, overview, people, network, map, book, analysis); a call made by another engine member is counted too. changesArgument.inDesk: an argument whose JSON text differed after an outermost call in that run; inBody: a parameter written directly in the export's own body (a helper's write is not seen). Hot: 50 calls or more in one place's render. Modules the page does not inline (pinned, rid, expect, sort, oneoff, book-inputs, stages, apply) have no render counts: their class is coarse by construction, and their callers say who uses them.",
-  "at": "2026-12-15T18:17:49Z",
+  "at": "2026-12-27T11:46:15Z",
   "places": [
    "today",
    "money",
@@ -9058,6 +9058,15 @@
    "position.refundOnOverpay",
    "position.setOffCredit",
    "position.bookR2",
+   "snapshot.inputs",
+   "snapshot.policy",
+   "snapshot.marketOf",
+   "snapshot.marketHeat",
+   "snapshot.marketScore",
+   "snapshot.dynamicOf",
+   "snapshot.habits",
+   "snapshot.driftOf",
+   "snapshot.suggestOf",
    "stages.claimOrderFlight",
    "stages.rowFor",
    "stages.withCredit",
@@ -9096,11 +9105,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/book.js"
+      ],
+      "test": [
+       "test/spike/worker.mjs"
       ]
      },
      "perRender": null,
@@ -9122,14 +9135,19 @@
       "inBody": []
      },
      "callers": {
+      "engine": 1,
       "src": 1,
-      "tools": 1
+      "tools": 2
      },
      "callerFiles": {
+      "engine": [
+       "engine/apply.mjs"
+      ],
       "src": [
        "src/book.js"
       ],
       "tools": [
+       "tools/engine-days.mjs",
        "tools/rid.mjs"
       ]
      },
@@ -9165,6 +9183,24 @@
      "kind": "function",
      "params": [
       "staged"
+     ],
+     "member": null,
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "ridMax",
+     "kind": "function",
+     "params": [
+      "rows",
+      "prefix"
      ],
      "member": null,
      "returns": null,
@@ -9320,14 +9356,20 @@
       ]
      },
      "callers": {
+      "engine": 1,
       "src": 1,
-      "tools": 1
+      "tools": 3
      },
      "callerFiles": {
+      "engine": [
+       "engine/apply.mjs"
+      ],
       "src": [
        "src/book.js"
       ],
       "tools": [
+       "tools/book-fix.mjs",
+       "tools/engine-days.mjs",
        "tools/sort-ledger.mjs"
       ]
      },
@@ -9602,19 +9644,21 @@
      },
      "callers": {
       "engine": 1,
-      "src": 1,
-      "test": 2
+      "src": 2,
+      "test": 3
      },
      "callerFiles": {
       "engine": [
        "engine/apply.mjs"
       ],
       "src": [
+       "src/stmt-live.js",
        "src/worker.js"
       ],
       "test": [
        "test/lift-pct.mjs",
-       "test/pct-curve.mjs"
+       "test/pct-curve.mjs",
+       "test/stmt-on-read.mjs"
       ]
      },
      "perRender": null,
@@ -9669,7 +9713,8 @@
      "callers": {
       "engine": 1,
       "src": 1,
-      "test": 3
+      "test": 3,
+      "tools": 1
      },
      "callerFiles": {
       "engine": [
@@ -9682,6 +9727,9 @@
        "test/lift-pct.mjs",
        "test/pct-curve.mjs",
        "test/salt-rule-legacy.mjs"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -9823,6 +9871,21 @@
      },
      "perRender": null,
      "class": "coarse"
+    },
+    {
+     "name": "PROFIT_RULE",
+     "kind": "value",
+     "params": null,
+     "member": "PRICING_RULES",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
     }
    ],
    "pricing": [
@@ -9842,13 +9905,14 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "src": 2,
       "test": 7
      },
      "callerFiles": {
       "engine": [
-       "engine/apply.mjs"
+       "engine/apply.mjs",
+       "engine/held.mjs"
       ],
       "src": [
        "src/drafter.js",
@@ -9913,11 +9977,11 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "engine": 1
      },
      "callerFiles": {
-      "src": [
-       "src/drafter.js"
+      "engine": [
+       "engine/held.mjs"
       ]
      },
      "perRender": null,
@@ -9938,7 +10002,7 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "master": 1,
       "src": 3,
       "test": 2,
@@ -9946,6 +10010,7 @@
      },
      "callerFiles": {
       "engine": [
+       "engine/held.mjs",
        "engine/snapshot.mjs"
       ],
       "master": [
@@ -9965,14 +10030,14 @@
       ]
      },
      "perRender": {
-      "today": 6,
+      "today": 1,
       "money": 1,
-      "financials": 5,
-      "stock": 5,
-      "forward": 5,
+      "financials": 7,
+      "stock": 7,
+      "forward": 7,
       "sourcing": 6,
       "price": 6,
-      "overview": 5,
+      "overview": 7,
       "people": 1,
       "network": 1,
       "map": 1,
@@ -10032,7 +10097,7 @@
       ]
      },
      "perRender": {
-      "price": 340
+      "price": 394
      },
      "class": "one figure, hot"
     },
@@ -10068,15 +10133,11 @@
       "inBody": []
      },
      "callers": {
-      "master": 1,
-      "tools": 1
+      "master": 1
      },
      "callerFiles": {
       "master": [
        "master/salt_command.html"
-      ],
-      "tools": [
-       "tools/pricelist.mjs"
       ]
      },
      "perRender": null,
@@ -10187,8 +10248,7 @@
       ]
      },
      "perRender": {
-      "today": 17,
-      "price": 17
+      "price": 2
      },
      "class": "coarse"
     },
@@ -10211,35 +10271,30 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "master": 1,
-      "src": 2,
-      "tools": 1
+      "src": 1
      },
      "callerFiles": {
       "engine": [
+       "engine/held.mjs",
        "engine/snapshot.mjs"
       ],
       "master": [
        "master/salt_command.html"
       ],
       "src": [
-       "src/drafter.js",
        "src/maker-inputs.js"
-      ],
-      "tools": [
-       "tools/pricelist.mjs"
       ]
      },
      "perRender": {
-      "today": 751,
       "money": 30,
-      "financials": 57,
-      "stock": 57,
-      "forward": 64,
+      "financials": 63,
+      "stock": 63,
+      "forward": 76,
       "sourcing": 38,
-      "price": 371,
-      "overview": 522,
+      "price": 425,
+      "overview": 614,
       "people": 10,
       "network": 10,
       "map": 10,
@@ -10247,6 +10302,39 @@
       "analysis": 50
      },
      "class": "one figure, hot"
+    },
+    {
+     "name": "priceFloor",
+     "kind": "function",
+     "params": [
+      "q",
+      "C",
+      "P"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1,
+      "master": 1,
+      "tools": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/held.mjs"
+      ],
+      "master": [
+       "master/salt_command.html"
+      ],
+      "tools": [
+       "tools/pricelist.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "floorBase",
@@ -10275,6 +10363,69 @@
      "class": "coarse"
     },
     {
+     "name": "floorAdds",
+     "kind": "function",
+     "params": [
+      "C",
+      "when"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": [
+      "string"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1,
+      "master": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/held.mjs"
+      ],
+      "master": [
+       "master/salt_command.html"
+      ]
+     },
+     "perRender": {
+      "price": 4
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "floorOn",
+     "kind": "function",
+     "params": [
+      "C"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": [
+      "string"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1,
+      "master": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/held.mjs"
+      ],
+      "master": [
+       "master/salt_command.html"
+      ]
+     },
+     "perRender": {
+      "price": 3
+     },
+     "class": "coarse"
+    },
+    {
      "name": "costTotal",
      "kind": "function",
      "params": [
@@ -10293,25 +10444,22 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
-      "master": 1,
-      "src": 1
+      "engine": 2,
+      "master": 1
      },
      "callerFiles": {
       "engine": [
+       "engine/held.mjs",
        "engine/snapshot.mjs"
       ],
       "master": [
        "master/salt_command.html"
-      ],
-      "src": [
-       "src/drafter.js"
       ]
      },
      "perRender": {
-      "sourcing": 791,
-      "price": 2657,
-      "analysis": 1582
+      "sourcing": 912,
+      "price": 3062,
+      "analysis": 1824
      },
      "class": "one figure, hot"
     },
@@ -10341,7 +10489,6 @@
       ]
      },
      "perRender": {
-      "today": 10,
       "sourcing": 4,
       "price": 75,
       "analysis": 20
@@ -10537,21 +10684,21 @@
       ]
      },
      "perRender": {
-      "today": 727,
-      "money": 30,
-      "financials": 43,
-      "stock": 42,
-      "forward": 30,
-      "sourcing": 43,
-      "price": 797,
-      "overview": 374,
-      "people": 78,
-      "network": 10,
-      "map": 10,
-      "book": 10,
-      "analysis": 72
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 1,
+      "overview": 1,
+      "people": 1,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
      },
-     "class": "structure, hot"
+     "class": "coarse"
     },
     {
      "name": "driftOk",
@@ -10561,8 +10708,33 @@
       "R"
      ],
      "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "tierAt",
+     "kind": "function",
+     "params": [
+      "R",
+      "v"
+     ],
+     "member": "PRICING_ENGINE",
      "returns": [
-      "boolean"
+      "null",
+      "object"
      ],
      "changesArgument": {
       "inDesk": [],
@@ -10570,23 +10742,208 @@
      },
      "callers": {
       "engine": 2,
+      "src": 3,
+      "tools": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/held.mjs",
+       "engine/snapshot.mjs"
+      ],
+      "src": [
+       "src/drafter.js",
+       "src/maker-inputs.js",
+       "src/orders.js"
+      ],
+      "tools": [
+       "tools/pricelist.mjs"
+      ]
+     },
+     "perRender": {
+      "price": 23,
+      "people": 92
+     },
+     "class": "structure, hot"
+    },
+    {
+     "name": "markOk",
+     "kind": "function",
+     "params": [
+      "v",
+      "R"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1,
       "src": 2
      },
      "callerFiles": {
       "engine": [
-       "engine/apply.mjs",
-       "engine/snapshot.mjs"
+       "engine/apply.mjs"
       ],
       "src": [
        "src/drafter.js",
        "src/maker-inputs.js"
       ]
      },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "markPct",
+     "kind": "function",
+     "params": [
+      "v",
+      "R"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": [
+      "null",
+      "number"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1,
+      "src": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/snapshot.mjs"
+      ],
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
      "perRender": {
-      "price": 9,
-      "people": 68
+      "price": 23,
+      "people": 92
      },
      "class": "one figure, hot"
+    },
+    {
+     "name": "tierGuard",
+     "kind": "function",
+     "params": [
+      "partner",
+      "own",
+      "gap"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "tierLevel",
+     "kind": "function",
+     "params": [
+      "R",
+      "q",
+      "goods"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "tierNear",
+     "kind": "function",
+     "params": [
+      "R",
+      "level"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "tierLot",
+     "kind": "function",
+     "params": [
+      "C"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "tierLow",
+     "kind": "function",
+     "params": [
+      "q",
+      "C",
+      "P",
+      "k"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "pctBook",
@@ -10620,8 +10977,8 @@
       ]
      },
      "perRender": {
-      "price": 9,
-      "people": 69
+      "price": 23,
+      "people": 93
      },
      "class": "one figure, hot"
     },
@@ -10720,7 +11077,7 @@
       ]
      },
      "perRender": {
-      "people": 68
+      "people": 91
      },
      "class": "structure, hot"
     },
@@ -10765,11 +11122,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "tools": 1
      },
      "callerFiles": {
       "src": [
        "src/maker-inputs.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -10809,7 +11170,8 @@
      "kind": "function",
      "params": [
       "q",
-      "R"
+      "R",
+      "f"
      ],
      "member": "PRICING_ENGINE",
      "returns": null,
@@ -10838,6 +11200,198 @@
      },
      "callers": {},
      "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynF",
+     "kind": "function",
+     "params": [
+      "P"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dayLimit",
+     "kind": "function",
+     "params": [
+      "L",
+      "centre",
+      "raw"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": [
+      "object"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/snapshot.mjs"
+      ]
+     },
+     "perRender": {
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 7,
+      "overview": 1,
+      "people": 7,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "limitOn",
+     "kind": "function",
+     "params": [
+      "L",
+      "t"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": [
+      "object"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1,
+      "src": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/snapshot.mjs"
+      ],
+      "src": [
+       "src/drafter.js"
+      ]
+     },
+     "perRender": {
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 10,
+      "overview": 1,
+      "people": 10,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "dayBase",
+     "kind": "function",
+     "params": [
+      "centre",
+      "blend",
+      "anchor"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": [
+      "number"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/snapshot.mjs"
+      ]
+     },
+     "perRender": {
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 10,
+      "overview": 1,
+      "people": 10,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "dayLimitOn",
+     "kind": "function",
+     "params": [
+      "R",
+      "centre",
+      "dy",
+      "t"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/drafter.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynCentre",
+     "kind": "function",
+     "params": [
+      "R"
+     ],
+     "member": "PRICING_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/drafter.js"
+      ]
+     },
      "perRender": null,
      "class": "coarse"
     },
@@ -10905,7 +11459,7 @@
       ]
      },
      "perRender": {
-      "people": 153
+      "people": 181
      },
      "class": "one figure, hot"
     },
@@ -10947,12 +11501,13 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "master": 1,
       "src": 2
      },
      "callerFiles": {
       "engine": [
+       "engine/held.mjs",
        "engine/snapshot.mjs"
       ],
       "master": [
@@ -10966,7 +11521,7 @@
      "perRender": {
       "financials": 1,
       "stock": 1,
-      "people": 153
+      "people": 181
      },
      "class": "structure, hot"
     },
@@ -10994,8 +11549,8 @@
       ]
      },
      "perRender": {
-      "price": 9,
-      "people": 68
+      "price": 23,
+      "people": 92
      },
      "class": "structure, hot"
     },
@@ -11026,7 +11581,7 @@
       ]
      },
      "perRender": {
-      "people": 68
+      "people": 91
      },
      "class": "structure, hot"
     },
@@ -11248,8 +11803,19 @@
       ]
      },
      "perRender": {
-      "price": 32,
-      "people": 153
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 72,
+      "overview": 1,
+      "people": 182,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
      },
      "class": "one figure, hot"
     },
@@ -11280,6 +11846,107 @@
     }
    ],
    "position": [
+    {
+     "name": "placeOf",
+     "kind": "function",
+     "params": [
+      "{sales,code,product,least,level}"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "now",
+     "kind": "function",
+     "params": [],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 2,
+      "src": 1,
+      "test": 2
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/held.mjs",
+       "engine/stages.mjs"
+      ],
+      "src": [
+       "src/maker-inputs.js"
+      ],
+      "test": [
+       "test/engine-r2c.mjs",
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "setNow",
+     "kind": "function",
+     "params": [
+      "t"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "test": 1
+     },
+     "callerFiles": {
+      "test": [
+       "test/engine-r2c.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "textOrder",
+     "kind": "function",
+     "params": [
+      "a",
+      "b"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/stages.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
     {
      "name": "coverPlan",
      "kind": "function",
@@ -11536,16 +12203,16 @@
       "inBody": []
      },
      "callers": {
+      "engine": 1,
       "master": 1,
-      "src": 1,
       "tools": 2
      },
      "callerFiles": {
+      "engine": [
+       "engine/held.mjs"
+      ],
       "master": [
        "master/salt_command.html"
-      ],
-      "src": [
-       "src/drafter.js"
       ],
       "tools": [
        "tools/pricelist.mjs",
@@ -11553,6 +12220,7 @@
       ]
      },
      "perRender": {
+      "overview": 1,
       "network": 3
      },
      "class": "coarse"
@@ -11608,7 +12276,8 @@
       ]
      },
      "perRender": {
-      "network": 14
+      "people": 2,
+      "network": 15
      },
      "class": "coarse"
     },
@@ -11624,7 +12293,8 @@
      },
      "callers": {
       "master": 1,
-      "src": 1
+      "src": 1,
+      "tools": 1
      },
      "callerFiles": {
       "master": [
@@ -11632,6 +12302,9 @@
       ],
       "src": [
        "src/drafter.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -11726,20 +12399,21 @@
      },
      "callers": {
       "master": 1,
-      "test": 1
+      "test": 2
      },
      "callerFiles": {
       "master": [
        "master/salt_command.html"
       ],
       "test": [
+       "test/engine-r2c.mjs",
        "test/loyalty-walk.mjs"
       ]
      },
      "perRender": {
-      "people": 45
+      "people": 58
      },
-     "class": "coarse"
+     "class": "structure, hot"
     },
     {
      "name": "loyalScheme",
@@ -11840,11 +12514,13 @@
       ]
      },
      "perRender": {
-      "overview": 48,
-      "network": 16,
-      "map": 16
+      "money": 85,
+      "overview": 289,
+      "people": 17,
+      "network": 17,
+      "map": 17
      },
-     "class": "coarse"
+     "class": "one figure, hot"
     },
     {
      "name": "rewardOpening",
@@ -11932,7 +12608,7 @@
      },
      "perRender": {
       "people": 7,
-      "network": 19
+      "network": 20
      },
      "class": "coarse"
     },
@@ -11964,8 +12640,8 @@
       ]
      },
      "perRender": {
-      "people": 7,
-      "network": 33
+      "people": 9,
+      "network": 35
      },
      "class": "coarse"
     },
@@ -11997,7 +12673,7 @@
       ]
      },
      "perRender": {
-      "people": 18855
+      "people": 28130
      },
      "class": "one figure, hot"
     },
@@ -12017,7 +12693,7 @@
      },
      "callers": {
       "src": 3,
-      "test": 1
+      "test": 2
      },
      "callerFiles": {
       "src": [
@@ -12026,7 +12702,8 @@
        "src/worker.js"
       ],
       "test": [
-       "test/assoc-reward-customer.mjs"
+       "test/assoc-reward-customer.mjs",
+       "test/loans-by-sales.mjs"
       ]
      },
      "perRender": null,
@@ -12055,10 +12732,10 @@
       ]
      },
      "perRender": {
-      "people": 45,
-      "network": 14
+      "people": 58,
+      "network": 15
      },
-     "class": "coarse"
+     "class": "structure, hot"
     },
     {
      "name": "rewardUnits",
@@ -12084,10 +12761,10 @@
       ]
      },
      "perRender": {
-      "people": 45,
-      "network": 14
+      "people": 58,
+      "network": 15
      },
-     "class": "coarse"
+     "class": "structure, hot"
     },
     {
      "name": "stockCountEntry",
@@ -12195,7 +12872,247 @@
      "name": "repaymentEntry",
      "kind": "function",
      "params": [
-      "{at,loan,party,date,form,product,amount,note=null,raw}"
+      "{at,loan,party,date,form,product,amount,by=null,note=null,raw}"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1,
+      "test": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/maker-inputs.js"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "LOAN_SALES",
+     "kind": "value",
+     "params": null,
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1,
+      "test": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "loanParty",
+     "kind": "function",
+     "params": [
+      "state",
+      "code"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 2,
+      "test": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/drafter.js",
+       "src/maker-inputs.js"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "loanRepaid",
+     "kind": "function",
+     "params": [
+      "l"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": [
+      "object"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1,
+      "test": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": {
+      "financials": 1,
+      "stock": 1
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "loanCashOut",
+     "kind": "function",
+     "params": [
+      "l"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": [
+      "number"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1,
+      "test": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": {
+      "money": 1,
+      "financials": 1,
+      "forward": 8
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "loanSalesFrom",
+     "kind": "function",
+     "params": [
+      "l",
+      "state"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "test": 1
+     },
+     "callerFiles": {
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "loanSaleRow",
+     "kind": "function",
+     "params": [
+      "s",
+      "code"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "loanSales",
+     "kind": "function",
+     "params": [
+      "book"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "loanSalesOf",
+     "kind": "function",
+     "params": [
+      "book",
+      "rid"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 2,
+      "test": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/drafter.js",
+       "src/maker-inputs.js"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "giftEntry",
+     "kind": "function",
+     "params": [
+      "{at,product,party,date,qty,movedUnits=qty,handover=null,note=null,raw}"
      ],
      "member": "POSITION_ENGINE",
      "returns": null,
@@ -12215,10 +13132,10 @@
      "class": "coarse"
     },
     {
-     "name": "giftEntry",
+     "name": "lossEntry",
      "kind": "function",
      "params": [
-      "{at,product,party,date,qty,movedUnits=qty,handover=null,note=null,raw}"
+      "{at,product,date,kg,note=null}"
      ],
      "member": "POSITION_ENGINE",
      "returns": null,
@@ -12300,19 +13217,26 @@
       "inBody": []
      },
      "callers": {
-      "src": 3,
-      "test": 3
+      "engine": 1,
+      "src": 2,
+      "test": 3,
+      "tools": 1
      },
      "callerFiles": {
+      "engine": [
+       "engine/vault-check.mjs"
+      ],
       "src": [
        "src/maker-inputs.js",
-       "src/vault-pair.js",
        "src/worker.js"
       ],
       "test": [
        "test/maker-existing-appointment.mjs",
        "test/maker-inputs.mjs",
        "test/vault-pair.mjs"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -12556,11 +13480,17 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 3,
+      "test": 1
      },
      "callerFiles": {
       "src": [
-       "src/drafter.js"
+       "src/drafter.js",
+       "src/maker-inputs.js",
+       "src/margins.js"
+      ],
+      "test": [
+       "test/loans-by-sales.mjs"
       ]
      },
      "perRender": null,
@@ -12639,11 +13569,11 @@
       ]
      },
      "perRender": {
-      "money": 1,
-      "sourcing": 733,
-      "price": 1466,
-      "overview": 3515,
-      "analysis": 1466
+      "money": 1794,
+      "sourcing": 842,
+      "price": 1684,
+      "overview": 8942,
+      "analysis": 1684
      },
      "class": "one figure, hot"
     },
@@ -12654,9 +13584,7 @@
       "s"
      ],
      "member": "POSITION_ENGINE",
-     "returns": [
-      "number"
-     ],
+     "returns": null,
      "changesArgument": {
       "inDesk": [],
       "inBody": []
@@ -12688,9 +13616,7 @@
        "tools/foldcall.mjs"
       ]
      },
-     "perRender": {
-      "today": 20
-     },
+     "perRender": null,
      "class": "coarse"
     },
     {
@@ -12731,8 +13657,9 @@
       ]
      },
      "perRender": {
-      "overview": 3030,
-      "book": 1234
+      "money": 1794,
+      "overview": 8372,
+      "book": 1435
      },
      "class": "one figure, hot"
     },
@@ -12787,17 +13714,16 @@
       ]
      },
      "perRender": {
-      "today": 340,
-      "money": 485,
-      "financials": 2032,
-      "stock": 354,
-      "sourcing": 485,
-      "price": 2241,
-      "overview": 485,
-      "people": 708,
-      "map": 708,
-      "book": 512,
-      "analysis": 839
+      "money": 570,
+      "financials": 2364,
+      "stock": 408,
+      "sourcing": 570,
+      "price": 2596,
+      "overview": 570,
+      "people": 816,
+      "map": 816,
+      "book": 604,
+      "analysis": 978
      },
      "class": "one figure, hot"
     },
@@ -12851,19 +13777,19 @@
       ]
      },
      "perRender": {
-      "today": 18550,
-      "money": 16682,
-      "financials": 58937,
-      "stock": 18083,
-      "forward": 16599,
-      "sourcing": 26488,
-      "price": 40686,
-      "overview": 16599,
-      "people": 16197,
-      "network": 16197,
-      "map": 16197,
-      "book": 16709,
-      "analysis": 73560
+      "today": 30380,
+      "money": 30465,
+      "financials": 83170,
+      "stock": 32100,
+      "forward": 30393,
+      "sourcing": 41777,
+      "price": 67909,
+      "overview": 30393,
+      "people": 34260,
+      "network": 29895,
+      "map": 29895,
+      "book": 30500,
+      "analysis": 104032
      },
      "class": "one figure, hot"
     },
@@ -12900,7 +13826,7 @@
       ]
      },
      "perRender": {
-      "book": 722
+      "book": 830
      },
      "class": "one figure, hot"
     },
@@ -12932,12 +13858,12 @@
       ]
      },
      "perRender": {
-      "today": 3439,
-      "money": 1146,
-      "financials": 1281,
-      "forward": 3439,
-      "overview": 13,
-      "book": 512
+      "money": 1365,
+      "financials": 1497,
+      "forward": 5458,
+      "overview": 29,
+      "map": 3,
+      "book": 605
      },
      "class": "one figure, hot"
     },
@@ -12958,8 +13884,8 @@
      "callers": {
       "engine": 1,
       "master": 1,
-      "test": 1,
-      "tools": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "engine": [
@@ -12968,18 +13894,18 @@
       "master": [
        "master/salt_command.html"
       ],
+      "src": [
+       "src/statement.js"
+      ],
       "test": [
        "test/statement-writeoffs.mjs"
-      ],
-      "tools": [
-       "tools/make_statements.mjs"
       ]
      },
      "perRender": {
-      "money": 998,
-      "financials": 708,
-      "price": 67,
-      "people": 1495
+      "money": 1166,
+      "financials": 816,
+      "price": 309,
+      "people": 1739
      },
      "class": "one figure, hot"
     },
@@ -13006,7 +13932,7 @@
       ]
      },
      "perRender": {
-      "overview": 1
+      "overview": 7
      },
      "class": "coarse"
     },
@@ -13017,15 +13943,37 @@
       "s"
      ],
      "member": "POSITION_ENGINE",
-     "returns": null,
+     "returns": [
+      "array"
+     ],
      "changesArgument": {
       "inDesk": [],
       "inBody": []
      },
-     "callers": {},
-     "callerFiles": {},
-     "perRender": null,
-     "class": "coarse"
+     "callers": {
+      "engine": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/snapshot.mjs"
+      ]
+     },
+     "perRender": {
+      "today": 375,
+      "money": 375,
+      "financials": 521,
+      "stock": 521,
+      "forward": 521,
+      "sourcing": 2250,
+      "price": 2250,
+      "overview": 521,
+      "people": 375,
+      "network": 375,
+      "map": 375,
+      "book": 375,
+      "analysis": 1875
+     },
+     "class": "structure, hot"
     },
     {
      "name": "writeOffDay",
@@ -13052,7 +14000,7 @@
       ]
      },
      "perRender": {
-      "today": 12,
+      "today": 6,
       "money": 6,
       "financials": 6,
       "stock": 6,
@@ -13094,8 +14042,8 @@
       ]
      },
      "perRender": {
-      "price": 18,
-      "people": 272
+      "price": 46,
+      "people": 366
      },
      "class": "structure, hot"
     },
@@ -13123,8 +14071,8 @@
       ]
      },
      "perRender": {
-      "price": 9,
-      "people": 136
+      "price": 23,
+      "people": 183
      },
      "class": "structure, hot"
     },
@@ -13151,9 +14099,9 @@
       ]
      },
      "perRender": {
-      "money": 419,
-      "overview": 584,
-      "book": 512
+      "money": 485,
+      "overview": 691,
+      "book": 605
      },
      "class": "one figure, hot"
     },
@@ -13180,8 +14128,8 @@
       ]
      },
      "perRender": {
-      "money": 419,
-      "overview": 11
+      "money": 485,
+      "overview": 16
      },
      "class": "one figure, hot"
     },
@@ -13208,14 +14156,14 @@
       ]
      },
      "perRender": {
-      "money": 485,
-      "financials": 3094,
-      "stock": 708,
-      "sourcing": 2742,
-      "price": 5712,
-      "people": 354,
-      "map": 708,
-      "analysis": 5353
+      "money": 570,
+      "financials": 3588,
+      "stock": 816,
+      "sourcing": 3166,
+      "price": 6580,
+      "people": 408,
+      "map": 816,
+      "analysis": 6170
      },
      "class": "one figure, hot"
     },
@@ -13242,14 +14190,14 @@
       ]
      },
      "perRender": {
-      "money": 1057,
-      "financials": 2032,
-      "stock": 354,
-      "sourcing": 485,
-      "price": 839,
-      "people": 354,
-      "map": 708,
-      "analysis": 839
+      "money": 1245,
+      "financials": 2364,
+      "stock": 408,
+      "sourcing": 570,
+      "price": 978,
+      "people": 408,
+      "map": 816,
+      "analysis": 978
      },
      "class": "one figure, hot"
     },
@@ -13296,19 +14244,19 @@
       ]
      },
      "perRender": {
-      "today": 51123,
-      "money": 51690,
-      "financials": 52262,
-      "stock": 51118,
-      "forward": 51118,
-      "sourcing": 51690,
-      "price": 106037,
-      "overview": 51645,
-      "people": 53676,
-      "network": 51355,
-      "map": 51118,
-      "book": 54028,
-      "analysis": 51690
+      "today": 28615,
+      "money": 28804,
+      "financials": 29478,
+      "stock": 28130,
+      "forward": 28130,
+      "sourcing": 28804,
+      "price": 126763,
+      "overview": 28771,
+      "people": 39792,
+      "network": 28406,
+      "map": 28130,
+      "book": 31607,
+      "analysis": 28804
      },
      "class": "structure, hot"
     },
@@ -13327,12 +14275,13 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "master": 1,
       "src": 1
      },
      "callerFiles": {
       "engine": [
+       "engine/snapshot.mjs",
        "engine/stages.mjs"
       ],
       "master": [
@@ -13343,7 +14292,19 @@
       ]
      },
      "perRender": {
-      "analysis": 838
+      "today": 403,
+      "money": 403,
+      "financials": 564,
+      "stock": 564,
+      "forward": 564,
+      "sourcing": 2418,
+      "price": 2418,
+      "overview": 564,
+      "people": 403,
+      "network": 403,
+      "map": 403,
+      "book": 403,
+      "analysis": 2985
      },
      "class": "structure, hot"
     },
@@ -13364,7 +14325,7 @@
      "callers": {
       "engine": 1,
       "master": 1,
-      "src": 2
+      "src": 3
      },
      "callerFiles": {
       "engine": [
@@ -13375,23 +14336,24 @@
       ],
       "src": [
        "src/drafter.js",
-       "src/maker-inputs.js"
+       "src/maker-inputs.js",
+       "src/margins.js"
       ]
      },
      "perRender": {
-      "today": 920,
-      "money": 920,
-      "financials": 1411,
-      "stock": 920,
-      "forward": 920,
-      "sourcing": 1628,
-      "price": 5175,
-      "overview": 1419,
-      "people": 1496,
-      "network": 920,
-      "map": 920,
-      "book": 920,
-      "analysis": 920
+      "today": 374,
+      "money": 374,
+      "financials": 1138,
+      "stock": 520,
+      "forward": 520,
+      "sourcing": 3060,
+      "price": 8046,
+      "overview": 1125,
+      "people": 1042,
+      "network": 374,
+      "map": 374,
+      "book": 374,
+      "analysis": 1870
      },
      "class": "one figure, hot"
     },
@@ -13411,7 +14373,7 @@
      },
      "callers": {
       "engine": 1,
-      "src": 1,
+      "src": 2,
       "test": 1
      },
      "callerFiles": {
@@ -13419,7 +14381,8 @@
        "engine/stages.mjs"
       ],
       "src": [
-       "src/maker.js"
+       "src/maker.js",
+       "src/orders.js"
       ],
       "test": [
        "test/order-key-clash.mjs"
@@ -13445,7 +14408,8 @@
      "callers": {
       "engine": 1,
       "master": 1,
-      "src": 3
+      "src": 3,
+      "tools": 1
      },
      "callerFiles": {
       "engine": [
@@ -13458,22 +14422,25 @@
        "src/drafter.js",
        "src/expected-day.js",
        "src/maker-inputs.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": {
-      "today": 2168,
-      "money": 1913,
-      "financials": 2250,
-      "stock": 2168,
-      "forward": 1976,
-      "sourcing": 2873,
-      "price": 4553,
-      "overview": 1976,
-      "people": 1824,
-      "network": 1824,
-      "map": 1824,
-      "book": 2071,
-      "analysis": 2873
+      "today": 3717,
+      "money": 3769,
+      "financials": 4186,
+      "stock": 4076,
+      "forward": 3846,
+      "sourcing": 4949,
+      "price": 8725,
+      "overview": 3846,
+      "people": 4720,
+      "network": 3658,
+      "map": 3658,
+      "book": 3957,
+      "analysis": 4949
      },
      "class": "one figure, hot"
     },
@@ -13506,14 +14473,13 @@
       ]
      },
      "perRender": {
-      "today": 558,
-      "money": 186,
-      "financials": 1734,
-      "forward": 558,
-      "sourcing": 481,
-      "price": 190,
-      "book": 157,
-      "analysis": 1063
+      "money": 232,
+      "financials": 2130,
+      "forward": 920,
+      "sourcing": 591,
+      "price": 234,
+      "book": 189,
+      "analysis": 1305
      },
      "class": "one figure, hot"
     },
@@ -13544,19 +14510,19 @@
       ]
      },
      "perRender": {
-      "today": 2757,
-      "money": 2160,
-      "financials": 2502,
-      "stock": 2409,
-      "forward": 2541,
-      "sourcing": 3726,
-      "price": 5562,
-      "overview": 2394,
-      "people": 2160,
-      "network": 2106,
-      "map": 2106,
-      "book": 2106,
-      "analysis": 3564
+      "today": 4224,
+      "money": 4224,
+      "financials": 5463,
+      "stock": 4660,
+      "forward": 5512,
+      "sourcing": 6253,
+      "price": 10296,
+      "overview": 4526,
+      "people": 5527,
+      "network": 4158,
+      "map": 4158,
+      "book": 4158,
+      "analysis": 6055
      },
      "class": "one figure, hot"
     },
@@ -13587,10 +14553,9 @@
       ]
      },
      "perRender": {
-      "today": 651,
-      "money": 147,
-      "financials": 93,
-      "forward": 705
+      "money": 182,
+      "financials": 115,
+      "forward": 1105
      },
      "class": "one figure, hot"
     },
@@ -13617,7 +14582,8 @@
       ]
      },
      "perRender": {
-      "stock": 96
+      "money": 2,
+      "stock": 116
      },
      "class": "one figure, hot"
     },
@@ -13644,10 +14610,9 @@
       ]
      },
      "perRender": {
-      "today": 86,
-      "money": 48,
-      "stock": 54,
-      "forward": 134
+      "money": 63,
+      "stock": 68,
+      "forward": 169
      },
      "class": "one figure, hot"
     },
@@ -13707,7 +14672,7 @@
       ]
      },
      "perRender": {
-      "book": 994
+      "book": 1213
      },
      "class": "structure, hot"
     },
@@ -13763,11 +14728,10 @@
       ]
      },
      "perRender": {
-      "today": 7,
-      "money": 2,
-      "financials": 709,
-      "forward": 7,
-      "overview": 1
+      "money": 17,
+      "financials": 823,
+      "forward": 66,
+      "overview": 6
      },
      "class": "one figure, hot"
     },
@@ -13811,10 +14775,9 @@
       ]
      },
      "perRender": {
-      "today": 7,
-      "money": 3,
-      "financials": 709,
-      "forward": 7
+      "money": 24,
+      "financials": 823,
+      "forward": 69
      },
      "class": "one figure, hot"
     },
@@ -13885,14 +14848,14 @@
       ]
      },
      "perRender": {
-      "today": 14,
-      "money": 8,
-      "financials": 715,
+      "today": 2,
+      "money": 27,
+      "financials": 829,
       "stock": 4,
-      "forward": 12,
+      "forward": 83,
       "sourcing": 13,
       "price": 14,
-      "overview": 14,
+      "overview": 20,
       "people": 2,
       "network": 2,
       "map": 2,
@@ -13928,19 +14891,19 @@
       ]
      },
      "perRender": {
-      "today": 24,
-      "money": 6,
-      "financials": 16,
-      "stock": 16,
-      "forward": 22,
-      "sourcing": 6,
-      "price": 6,
-      "overview": 12,
-      "people": 2,
-      "network": 2,
-      "map": 2,
-      "book": 2,
-      "analysis": 6
+      "today": 1,
+      "money": 7,
+      "financials": 21,
+      "stock": 21,
+      "forward": 31,
+      "sourcing": 7,
+      "price": 7,
+      "overview": 17,
+      "people": 3,
+      "network": 3,
+      "map": 3,
+      "book": 3,
+      "analysis": 7
      },
      "class": "coarse"
     },
@@ -14024,19 +14987,59 @@
       ]
      },
      "perRender": {
-      "today": 9,
-      "money": 2,
-      "financials": 7,
-      "stock": 7,
-      "forward": 7,
-      "sourcing": 12,
-      "price": 12,
-      "overview": 7,
-      "people": 2,
-      "network": 2,
-      "map": 2,
-      "book": 2,
-      "analysis": 10
+      "today": 3,
+      "money": 3,
+      "financials": 16,
+      "stock": 16,
+      "forward": 16,
+      "sourcing": 18,
+      "price": 18,
+      "overview": 16,
+      "people": 3,
+      "network": 3,
+      "map": 3,
+      "book": 3,
+      "analysis": 15
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "unsoldCogs",
+     "kind": "function",
+     "params": [
+      "purchases",
+      "stock"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": [
+      "object"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "engine": 1
+     },
+     "callerFiles": {
+      "engine": [
+       "engine/snapshot.mjs"
+      ]
+     },
+     "perRender": {
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 1,
+      "overview": 1,
+      "people": 1,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
      },
      "class": "coarse"
     },
@@ -14064,15 +15067,25 @@
       "p"
      ],
      "member": "POSITION_ENGINE",
-     "returns": null,
+     "returns": [
+      "null",
+      "number"
+     ],
      "changesArgument": {
       "inDesk": [],
       "inBody": []
      },
      "callers": {},
      "callerFiles": {},
-     "perRender": null,
-     "class": "coarse"
+     "perRender": {
+      "financials": 2226,
+      "stock": 318,
+      "forward": 2226,
+      "sourcing": 318,
+      "people": 318,
+      "analysis": 318
+     },
+     "class": "one figure, hot"
     },
     {
      "name": "lotMark",
@@ -14199,10 +15212,9 @@
       ]
      },
      "perRender": {
-      "today": 5,
-      "financials": 5,
+      "financials": 7,
       "stock": 1,
-      "forward": 6,
+      "forward": 8,
       "sourcing": 2,
       "analysis": 1
      },
@@ -14235,19 +15247,19 @@
       ]
      },
      "perRender": {
-      "today": 39,
-      "money": 34,
-      "financials": 39,
-      "stock": 35,
-      "forward": 39,
-      "sourcing": 35,
-      "price": 67,
-      "overview": 34,
-      "people": 35,
-      "network": 34,
-      "map": 34,
-      "book": 34,
-      "analysis": 35
+      "today": 58,
+      "money": 57,
+      "financials": 64,
+      "stock": 58,
+      "forward": 64,
+      "sourcing": 58,
+      "price": 110,
+      "overview": 57,
+      "people": 67,
+      "network": 57,
+      "map": 57,
+      "book": 57,
+      "analysis": 58
      },
      "class": "structure, hot"
     },
@@ -14275,8 +15287,7 @@
       ]
      },
      "perRender": {
-      "today": 5,
-      "forward": 6
+      "forward": 8
      },
      "class": "coarse"
     },
@@ -14366,10 +15377,14 @@
       "inBody": []
      },
      "callers": {
+      "engine": 1,
       "master": 1,
       "src": 2
      },
      "callerFiles": {
+      "engine": [
+       "engine/held.mjs"
+      ],
       "master": [
        "master/salt_command.html"
       ],
@@ -14406,7 +15421,8 @@
      "name": "roadOf",
      "kind": "function",
      "params": [
-      "entry"
+      "entry",
+      "buy"
      ],
      "member": "POSITION_ENGINE",
      "returns": null,
@@ -14462,14 +15478,15 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "master": 1,
-      "src": 4,
-      "test": 16,
+      "src": 6,
+      "test": 18,
       "tools": 1
      },
      "callerFiles": {
       "engine": [
+       "engine/held.mjs",
        "engine/stages.mjs"
       ],
       "master": [
@@ -14478,7 +15495,9 @@
       "src": [
        "src/drafter.js",
        "src/maker-inputs.js",
+       "src/margins.js",
        "src/orders.js",
+       "src/statement.js",
        "src/worker.js"
       ],
       "test": [
@@ -14488,6 +15507,8 @@
        "test/book-read.mjs",
        "test/book-way.mjs",
        "test/change-hold.mjs",
+       "test/engine-r2c.mjs",
+       "test/hand-paid.mjs",
        "test/key-roads-gone.mjs",
        "test/ledger-plain.mjs",
        "test/maker-amend.mjs",
@@ -14500,11 +15521,11 @@
        "test/stage-on-book.mjs"
       ],
       "tools": [
-       "tools/make_statements.mjs"
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": {
-      "book": 665
+      "book": 789
      },
      "class": "one figure, hot"
     },
@@ -14565,8 +15586,8 @@
       ]
      },
      "perRender": {
-      "book": 358,
-      "analysis": 231
+      "book": 443,
+      "analysis": 284
      },
      "class": "structure, hot"
     },
@@ -14711,11 +15732,11 @@
       ]
      },
      "perRender": {
-      "money": 572,
-      "financials": 1852,
-      "sourcing": 572,
-      "price": 572,
-      "analysis": 572
+      "money": 674,
+      "financials": 2164,
+      "sourcing": 674,
+      "price": 674,
+      "analysis": 674
      },
      "class": "one figure, hot"
     },
@@ -14734,15 +15755,12 @@
       "inBody": []
      },
      "callers": {
-      "src": 1,
-      "tools": 1
+      "src": 2
      },
      "callerFiles": {
       "src": [
-       "src/credit.js"
-      ],
-      "tools": [
-       "tools/make_statements.mjs"
+       "src/credit.js",
+       "src/statement.js"
       ]
      },
      "perRender": null,
@@ -14816,7 +15834,8 @@
      },
      "callers": {
       "engine": 1,
-      "src": 1
+      "src": 1,
+      "tools": 1
      },
      "callerFiles": {
       "engine": [
@@ -14824,6 +15843,9 @@
       ],
       "src": [
        "src/drafter.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -15062,18 +16084,22 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
-      "src": 4
+      "engine": 2,
+      "src": 3,
+      "tools": 1
      },
      "callerFiles": {
       "engine": [
-       "engine/apply.mjs"
+       "engine/apply.mjs",
+       "engine/vault-check.mjs"
       ],
       "src": [
        "src/drafter.js",
        "src/maker-inputs.js",
-       "src/vault-pair.js",
        "src/worker.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -15123,15 +16149,16 @@
       "inBody": []
      },
      "callers": {
-      "engine": 1,
+      "engine": 2,
       "master": 1,
-      "src": 4,
+      "src": 5,
       "test": 5,
-      "tools": 5
+      "tools": 6
      },
      "callerFiles": {
       "engine": [
-       "engine/apply.mjs"
+       "engine/apply.mjs",
+       "engine/held.mjs"
       ],
       "master": [
        "master/salt_command.html"
@@ -15140,6 +16167,7 @@
        "src/drafter.js",
        "src/maker-inputs.js",
        "src/orders.js",
+       "src/stmt-live.js",
        "src/worker.js"
       ],
       "test": [
@@ -15150,6 +16178,7 @@
        "test/statement-writeoffs.mjs"
       ],
       "tools": [
+       "tools/engine-days.mjs",
        "tools/make_statements.mjs",
        "tools/reward-open.mjs",
        "tools/stmt-account.mjs",
@@ -15158,7 +16187,7 @@
       ]
      },
      "perRender": {
-      "people": 139,
+      "people": 147,
       "book": 1
      },
      "class": "one figure, hot"
@@ -15178,15 +16207,16 @@
       "inBody": []
      },
      "callers": {
-      "engine": 2,
+      "engine": 3,
       "master": 1,
       "src": 3,
       "test": 4,
-      "tools": 1
+      "tools": 2
      },
      "callerFiles": {
       "engine": [
        "engine/apply.mjs",
+       "engine/held.mjs",
        "engine/stages.mjs"
       ],
       "master": [
@@ -15204,12 +16234,19 @@
        "test/standing-parity.mjs"
       ],
       "tools": [
+       "tools/engine-days.mjs",
        "tools/make_statements.mjs"
       ]
      },
      "perRender": {
-      "map": 213,
-      "book": 86
+      "financials": 748,
+      "stock": 107,
+      "forward": 748,
+      "sourcing": 107,
+      "people": 107,
+      "map": 258,
+      "book": 101,
+      "analysis": 107
      },
      "class": "one figure, hot"
     },
@@ -15231,9 +16268,9 @@
      "callers": {
       "engine": 1,
       "master": 1,
-      "src": 3,
+      "src": 4,
       "test": 1,
-      "tools": 2
+      "tools": 1
      },
      "callerFiles": {
       "engine": [
@@ -15245,19 +16282,19 @@
       "src": [
        "src/drafter.js",
        "src/maker-inputs.js",
-       "src/orders.js"
+       "src/orders.js",
+       "src/statement.js"
       ],
       "test": [
        "test/loyalty-walk.mjs"
       ],
       "tools": [
-       "tools/make_statements.mjs",
        "tools/pricelist.mjs"
       ]
      },
      "perRender": {
-      "price": 29792,
-      "people": 245831
+      "price": 57243,
+      "people": 364034
      },
      "class": "one figure, hot"
     },
@@ -15289,7 +16326,7 @@
       ]
      },
      "perRender": {
-      "people": 25
+      "people": 28
      },
      "class": "coarse"
     },
@@ -15326,7 +16363,8 @@
      },
      "callers": {
       "src": 1,
-      "test": 2
+      "test": 2,
+      "tools": 1
      },
      "callerFiles": {
       "src": [
@@ -15335,6 +16373,9 @@
       "test": [
        "test/admin-live-owed.mjs",
        "test/standing-parity.mjs"
+      ],
+      "tools": [
+       "tools/stmt-compare.mjs"
       ]
      },
      "perRender": null,
@@ -15502,11 +16543,11 @@
       "inBody": []
      },
      "callers": {
-      "tools": 1
+      "src": 1
      },
      "callerFiles": {
-      "tools": [
-       "tools/make_statements.mjs"
+      "src": [
+       "src/statement.js"
       ]
      },
      "perRender": null,
@@ -15550,20 +16591,19 @@
       "inBody": []
      },
      "callers": {
-      "master": 1,
-      "test": 6
+      "test": 9
      },
      "callerFiles": {
-      "master": [
-       "master/salt_command.html"
-      ],
       "test": [
+       "test/admin-nonrev.mjs",
        "test/maker-existing-appointment.mjs",
        "test/maker-house-sizes.mjs",
        "test/maker-hush.mjs",
        "test/maker-ledger-fields.mjs",
        "test/maker-partner.mjs",
-       "test/maker-trades.mjs"
+       "test/maker-trades.mjs",
+       "test/wave1-c-week.mjs",
+       "test/wave1-e-cash.mjs"
       ]
      },
      "perRender": null,
@@ -15583,14 +16623,8 @@
       "inDesk": [],
       "inBody": []
      },
-     "callers": {
-      "master": 1
-     },
-     "callerFiles": {
-      "master": [
-       "master/salt_command.html"
-      ]
-     },
+     "callers": {},
+     "callerFiles": {},
      "perRender": null,
      "class": "coarse"
     },
@@ -15610,14 +16644,10 @@
       "inBody": []
      },
      "callers": {
-      "master": 1,
       "test": 1,
       "tools": 1
      },
      "callerFiles": {
-      "master": [
-       "master/salt_command.html"
-      ],
       "test": [
        "test/vault-writers.mjs"
       ],
@@ -15755,6 +16785,51 @@
      },
      "perRender": null,
      "class": "coarse"
+    },
+    {
+     "name": "placeShape",
+     "kind": "function",
+     "params": [
+      "s"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "placeCanon",
+     "kind": "function",
+     "params": [
+      "s",
+      "names"
+     ],
+     "member": "POSITION_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1,
+      "src": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ],
+      "src": [
+       "src/vault-locality.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
     }
    ],
    "snapshot": [
@@ -15782,18 +16857,17 @@
       ]
      },
      "perRender": {
-      "today": 15,
-      "money": 6,
-      "financials": 16,
-      "forward": 16,
-      "sourcing": 10,
-      "price": 5,
-      "overview": 15,
-      "people": 45,
-      "network": 14,
-      "analysis": 11
+      "money": 8,
+      "financials": 22,
+      "forward": 22,
+      "sourcing": 14,
+      "price": 7,
+      "overview": 21,
+      "people": 58,
+      "network": 15,
+      "analysis": 13
      },
-     "class": "coarse"
+     "class": "structure, hot"
     },
     {
      "name": "pPurch",
@@ -15819,16 +16893,15 @@
       ]
      },
      "perRender": {
-      "today": 20,
-      "money": 6,
-      "financials": 18,
+      "money": 8,
+      "financials": 24,
       "stock": 4,
-      "forward": 27,
-      "sourcing": 12,
-      "price": 9,
-      "overview": 10,
+      "forward": 37,
+      "sourcing": 14,
+      "price": 11,
+      "overview": 14,
       "people": 1,
-      "analysis": 12
+      "analysis": 14
      },
      "class": "coarse"
     },
@@ -15914,14 +16987,13 @@
       ]
      },
      "perRender": {
-      "today": 12,
       "money": 3,
-      "financials": 8,
-      "stock": 8,
-      "forward": 11,
+      "financials": 10,
+      "stock": 10,
+      "forward": 15,
       "sourcing": 3,
       "price": 3,
-      "overview": 6,
+      "overview": 8,
       "people": 1,
       "network": 1,
       "map": 1,
@@ -15954,14 +17026,13 @@
       ]
      },
      "perRender": {
-      "today": 12,
       "money": 3,
-      "financials": 8,
-      "stock": 8,
-      "forward": 11,
+      "financials": 10,
+      "stock": 10,
+      "forward": 15,
       "sourcing": 3,
       "price": 3,
-      "overview": 6,
+      "overview": 8,
       "people": 1,
       "network": 1,
       "map": 1,
@@ -16042,14 +17113,13 @@
       ]
      },
      "perRender": {
-      "today": 24,
       "money": 6,
-      "financials": 16,
-      "stock": 16,
-      "forward": 22,
+      "financials": 20,
+      "stock": 20,
+      "forward": 30,
       "sourcing": 6,
       "price": 6,
-      "overview": 12,
+      "overview": 16,
       "people": 2,
       "network": 2,
       "map": 2,
@@ -16082,7 +17152,6 @@
       ]
      },
      "perRender": {
-      "today": 1,
       "financials": 1,
       "price": 6
      },
@@ -16431,10 +17500,9 @@
       ]
      },
      "perRender": {
-      "today": 5,
-      "financials": 5,
+      "financials": 7,
       "stock": 2,
-      "forward": 5,
+      "forward": 7,
       "sourcing": 2,
       "people": 1,
       "analysis": 1
@@ -16443,6 +17511,60 @@
     },
     {
      "name": "nrsShare",
+     "kind": "function",
+     "params": [
+      "C",
+      "p"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "floorShrink",
+     "kind": "function",
+     "params": [
+      "C",
+      "p"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "creditShare",
+     "kind": "function",
+     "params": [
+      "C",
+      "p"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "demandPerOrder",
      "kind": "function",
      "params": [
       "C",
@@ -16483,8 +17605,8 @@
       ]
      },
      "perRender": {
-      "financials": 24302,
-      "analysis": 48604
+      "financials": 32010,
+      "analysis": 64020
      },
      "class": "one figure, hot"
     },
@@ -16500,7 +17622,9 @@
       "object"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -16512,14 +17636,13 @@
       ]
      },
      "perRender": {
-      "today": 6,
       "money": 1,
-      "financials": 5,
-      "stock": 5,
-      "forward": 5,
+      "financials": 7,
+      "stock": 7,
+      "forward": 7,
       "sourcing": 6,
       "price": 6,
-      "overview": 5,
+      "overview": 7,
       "people": 1,
       "network": 1,
       "map": 1,
@@ -16541,7 +17664,9 @@
       "object"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -16553,14 +17678,13 @@
       ]
      },
      "perRender": {
-      "today": 761,
       "money": 30,
-      "financials": 60,
-      "stock": 59,
-      "forward": 64,
+      "financials": 66,
+      "stock": 65,
+      "forward": 76,
       "sourcing": 43,
-      "price": 794,
-      "overview": 522,
+      "price": 902,
+      "overview": 614,
       "people": 10,
       "network": 10,
       "map": 10,
@@ -16575,7 +17699,7 @@
      "params": [
       "C",
       "p",
-      "cost"
+      "K"
      ],
      "member": "SNAPSHOT_ENGINE",
      "returns": [
@@ -16733,7 +17857,9 @@
       "object"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -16775,14 +17901,38 @@
       "p"
      ],
      "member": "SNAPSHOT_ENGINE",
-     "returns": null,
+     "returns": [
+      "string"
+     ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
-     "callers": {},
-     "callerFiles": {},
-     "perRender": null,
+     "callers": {
+      "master": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ]
+     },
+     "perRender": {
+      "today": 1,
+      "money": 1,
+      "financials": 1,
+      "stock": 1,
+      "forward": 1,
+      "sourcing": 1,
+      "price": 1,
+      "overview": 1,
+      "people": 1,
+      "network": 1,
+      "map": 1,
+      "book": 1,
+      "analysis": 1
+     },
      "class": "coarse"
     },
     {
@@ -16878,7 +18028,9 @@
       "object"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -16924,6 +18076,242 @@
      "class": "coarse"
     },
     {
+     "name": "dynamicRule",
+     "kind": "function",
+     "params": [
+      "C",
+      "p"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynamicOn",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynamicOf",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": [
+      "object"
+     ],
+     "changesArgument": {
+      "inDesk": [
+       0
+      ],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ]
+     },
+     "perRender": {
+      "price": 10
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "dynamicLimit",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynamicCentre",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynamicSaid",
+     "kind": "function",
+     "params": [
+      "d"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "policyOnDay",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "P",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "lotBlend",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "coverOn",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "coverUsual",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t",
+      "S"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "rampRM",
+     "kind": "function",
+     "params": [
+      "v",
+      "A"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "dynamicWhy",
+     "kind": "function",
+     "params": [
+      "e"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
      "name": "habitOf",
      "kind": "function",
      "params": [
@@ -16954,7 +18342,9 @@
       "array"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -17064,7 +18454,35 @@
      ],
      "member": "SNAPSHOT_ENGINE",
      "returns": [
-      "object"
+      "null"
+     ],
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "master": 1
+     },
+     "callerFiles": {
+      "master": [
+       "master/salt_command.html"
+      ]
+     },
+     "perRender": {
+      "price": 1
+     },
+     "class": "coarse"
+    },
+    {
+     "name": "testEnd",
+     "kind": "function",
+     "params": [
+      "C",
+      "p"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": [
+      "string"
      ],
      "changesArgument": {
       "inDesk": [],
@@ -17091,9 +18509,7 @@
       "p"
      ],
      "member": "SNAPSHOT_ENGINE",
-     "returns": [
-      "object"
-     ],
+     "returns": null,
      "changesArgument": {
       "inDesk": [],
       "inBody": []
@@ -17106,9 +18522,7 @@
        "master/salt_command.html"
       ]
      },
-     "perRender": {
-      "price": 1
-     },
+     "perRender": null,
      "class": "coarse"
     },
     {
@@ -17252,10 +18666,9 @@
       ]
      },
      "perRender": {
-      "today": 340,
-      "overview": 19,
-      "people": 70,
-      "network": 13
+      "overview": 26,
+      "people": 94,
+      "network": 14
      },
      "class": "one figure, hot"
     },
@@ -17267,9 +18680,7 @@
       "code"
      ],
      "member": "SNAPSHOT_ENGINE",
-     "returns": [
-      "object"
-     ],
+     "returns": null,
      "changesArgument": {
       "inDesk": [],
       "inBody": []
@@ -17282,11 +18693,8 @@
        "master/salt_command.html"
       ]
      },
-     "perRender": {
-      "price": 9,
-      "people": 136
-     },
-     "class": "structure, hot"
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "buyerProfile",
@@ -17297,10 +18705,7 @@
       "code"
      ],
      "member": "SNAPSHOT_ENGINE",
-     "returns": [
-      "null",
-      "object"
-     ],
+     "returns": null,
      "changesArgument": {
       "inDesk": [],
       "inBody": []
@@ -17313,11 +18718,8 @@
        "master/salt_command.html"
       ]
      },
-     "perRender": {
-      "price": 9,
-      "people": 136
-     },
-     "class": "structure, hot"
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "driftBook",
@@ -17409,9 +18811,7 @@
       "code"
      ],
      "member": "SNAPSHOT_ENGINE",
-     "returns": [
-      "object"
-     ],
+     "returns": null,
      "changesArgument": {
       "inDesk": [],
       "inBody": []
@@ -17424,11 +18824,8 @@
        "master/salt_command.html"
       ]
      },
-     "perRender": {
-      "price": 9,
-      "people": 68
-     },
-     "class": "structure, hot"
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "driftOf",
@@ -17443,7 +18840,9 @@
       "object"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -17455,10 +18854,26 @@
       ]
      },
      "perRender": {
-      "price": 9,
-      "people": 68
+      "people": 92
      },
      "class": "structure, hot"
+    },
+    {
+     "name": "markOf",
+     "kind": "function",
+     "params": [
+      "dr"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "suggestOf",
@@ -17470,10 +18885,13 @@
      ],
      "member": "SNAPSHOT_ENGINE",
      "returns": [
+      "null",
       "object"
      ],
      "changesArgument": {
-      "inDesk": [],
+      "inDesk": [
+       0
+      ],
       "inBody": []
      },
      "callers": {
@@ -17485,9 +18903,66 @@
       ]
      },
      "perRender": {
-      "people": 68
+      "people": 92
      },
      "class": "structure, hot"
+    },
+    {
+     "name": "levelOn",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "t"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "alignOf",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "code"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "alignMap",
+     "kind": "function",
+     "params": [
+      "C",
+      "p",
+      "ids"
+     ],
+     "member": "SNAPSHOT_ENGINE",
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
+     "perRender": null,
+     "class": "coarse"
     },
     {
      "name": "tierCustomers",
@@ -17504,11 +18979,15 @@
       "inBody": []
      },
      "callers": {
-      "master": 1
+      "master": 1,
+      "test": 1
      },
      "callerFiles": {
       "master": [
        "master/salt_command.html"
+      ],
+      "test": [
+       "test/accounts-wanted.mjs"
       ]
      },
      "perRender": {
@@ -17822,6 +19301,27 @@
      "class": "coarse"
     },
     {
+     "name": "OWED_MOVED",
+     "kind": "value",
+     "params": null,
+     "member": null,
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/orders.js"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
      "name": "acceptEntry",
      "kind": "function",
      "params": [
@@ -17976,11 +19476,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
+      ],
+      "test": [
+       "test/engine-r2c.mjs"
       ]
      },
      "perRender": null,
@@ -18049,11 +19553,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
+      ],
+      "test": [
+       "test/engine-r2c.mjs"
       ]
      },
      "perRender": null,
@@ -18210,11 +19718,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
+      ],
+      "test": [
+       "test/engine-r2c.mjs"
       ]
      },
      "perRender": null,
@@ -18321,6 +19833,36 @@
      "class": "coarse"
     },
     {
+     "name": "handPaidTap",
+     "kind": "function",
+     "params": [
+      "o",
+      "at",
+      "body",
+      "ctx"
+     ],
+     "member": null,
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {
+      "src": 1,
+      "test": 1
+     },
+     "callerFiles": {
+      "src": [
+       "src/orders.js"
+      ],
+      "test": [
+       "test/hand-paid.mjs"
+      ]
+     },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
      "name": "handoverEntry",
      "kind": "function",
      "params": [
@@ -18336,11 +19878,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
+      ],
+      "test": [
+       "test/engine-r2c.mjs"
       ]
      },
      "perRender": null,
@@ -18507,11 +20053,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
+      ],
+      "test": [
+       "test/hand-paid.mjs"
       ]
      },
      "perRender": null,
@@ -18622,13 +20172,14 @@
      },
      "callers": {
       "src": 1,
-      "test": 1
+      "test": 2
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
       ],
       "test": [
+       "test/engine-r2c.mjs",
        "test/order-stream-v4.mjs"
       ]
      },
@@ -18966,13 +20517,14 @@
      },
      "callers": {
       "src": 1,
-      "test": 1
+      "test": 2
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
       ],
       "test": [
+       "test/engine-r2c.mjs",
        "test/order-stream-v4.mjs"
       ]
      },
@@ -18995,13 +20547,14 @@
      },
      "callers": {
       "src": 1,
-      "test": 2
+      "test": 3
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
       ],
       "test": [
+       "test/engine-r2c.mjs",
        "test/order-stream-v4.mjs",
        "test/refund-credit-p3.mjs"
       ]
@@ -19528,11 +21081,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "test": 1
      },
      "callerFiles": {
       "src": [
        "src/orders.js"
+      ],
+      "test": [
+       "test/engine-r2c.mjs"
       ]
      },
      "perRender": null,
@@ -19709,7 +21266,7 @@
    ],
    "apply": [
     {
-     "name": "STATEMENT_KINDS",
+     "name": "ACCOUNT_KINDS",
      "kind": "value",
      "params": null,
      "member": null,
@@ -19726,6 +21283,21 @@
        "src/accounts-wanted.js"
       ]
      },
+     "perRender": null,
+     "class": "coarse"
+    },
+    {
+     "name": "STATEMENT_KINDS",
+     "kind": "value",
+     "params": null,
+     "member": null,
+     "returns": null,
+     "changesArgument": {
+      "inDesk": [],
+      "inBody": []
+     },
+     "callers": {},
+     "callerFiles": {},
      "perRender": null,
      "class": "coarse"
     },
@@ -19747,18 +21319,20 @@
       ]
      },
      "callers": {
-      "test": 5,
-      "tools": 1
+      "test": 6,
+      "tools": 2
      },
      "callerFiles": {
       "test": [
        "test/admin-lot-cash.mjs",
        "test/admin-undo.mjs",
        "test/cash-roads.mjs",
+       "test/hand-paid.mjs",
        "test/lot-received.mjs",
        "test/order-changes-v4.mjs"
       ],
       "tools": [
+       "tools/engine-days.mjs",
        "tools/fold.mjs"
       ]
      },
@@ -19780,8 +21354,14 @@
       "inDesk": [],
       "inBody": []
      },
-     "callers": {},
-     "callerFiles": {},
+     "callers": {
+      "tools": 1
+     },
+     "callerFiles": {
+      "tools": [
+       "tools/engine-days.mjs"
+      ]
+     },
      "perRender": null,
      "class": "coarse"
     },
@@ -19831,10 +21411,11 @@
       ]
      },
      "callers": {
-      "tools": 1
+      "tools": 2
      },
      "callerFiles": {
       "tools": [
+       "tools/engine-days.mjs",
        "tools/fold.mjs"
       ]
      },
@@ -19857,11 +21438,15 @@
       ]
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "tools": 1
      },
      "callerFiles": {
       "src": [
        "src/book.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -19881,11 +21466,15 @@
       "inBody": []
      },
      "callers": {
-      "src": 1
+      "src": 1,
+      "tools": 1
      },
      "callerFiles": {
       "src": [
        "src/book.js"
+      ],
+      "tools": [
+       "tools/engine-days.mjs"
       ]
      },
      "perRender": null,
@@ -19908,13 +21497,18 @@
      },
      "callers": {
       "src": 1,
-      "tools": 1
+      "test": 1,
+      "tools": 2
      },
      "callerFiles": {
       "src": [
        "src/book.js"
       ],
+      "test": [
+       "test/hand-paid.mjs"
+      ],
       "tools": [
+       "tools/engine-days.mjs",
        "tools/fold.mjs"
       ]
      },
@@ -19926,9 +21520,9 @@
  },
  "proofs": {
   "method": "Every entry of test/*.mutations.json: aimed at engine/<module>.mjs by its file, or aimed at the master (no file) with its find text inside that module's generated ENGINE block. A needle aimed at qr or geo, or at the master outside the blocks, is not the port's.",
-  "needles": 10258,
-  "onEngine": 990,
-  "notEngine": 9268,
+  "needles": 15173,
+  "onEngine": 1449,
+  "notEngine": 13724,
   "byModule": {
    "pinned": {
     "onModule": 4,
@@ -19938,9 +21532,11 @@
     }
    },
    "rid": {
-    "onModule": 0,
+    "onModule": 2,
     "inMasterBlock": 0,
-    "files": {}
+    "files": {
+     "engine-r5.mutations.json": 2
+    }
    },
    "expect": {
     "onModule": 10,
@@ -19956,43 +21552,57 @@
     "files": {}
    },
    "oneoff": {
-    "onModule": 19,
+    "onModule": 22,
     "inMasterBlock": 0,
     "files": {
+     "engine-r2a.mutations.json": 1,
+     "engine-r5.mutations.json": 1,
      "partner-friend.mutations.json": 1,
      "partner-held.mutations.json": 8,
-     "price-band-oneoff.mutations.json": 10
+     "price-band-oneoff.mutations.json": 10,
+     "unsold-cost.mutations.json": 1
     }
    },
    "rules": {
-    "onModule": 33,
-    "inMasterBlock": 6,
+    "onModule": 57,
+    "inMasterBlock": 7,
     "files": {
      "any-quantity.mutations.json": 3,
      "band-v2-fixes.mutations.json": 1,
+     "book-open.mutations.json": 2,
+     "engine-r2d.mutations.json": 1,
      "engine-rules.mutations.json": 5,
+     "five-tiers.mutations.json": 4,
      "floor-basis.mutations.json": 6,
      "floor-nrs.mutations.json": 1,
      "floor-small-lot.mutations.json": 1,
      "gas-prep-books.mutations.json": 3,
      "lift-pct.mutations.json": 8,
+     "median-dynamic.mutations.json": 8,
+     "median-limit.mutations.json": 6,
      "partner.mutations.json": 7,
      "pct-curve.mutations.json": 1,
      "price-band.mutations.json": 1,
-     "salt-curves.mutations.json": 2
+     "profit-floor.mutations.json": 1,
+     "rice-variants.mutations.json": 2,
+     "salt-curves.mutations.json": 2,
+     "unsold-cost.mutations.json": 1
     }
    },
    "pricing": {
-    "onModule": 114,
+    "onModule": 176,
     "inMasterBlock": 4,
     "files": {
      "assoc-reward-price.mutations.json": 1,
+     "five-tiers.mutations.json": 20,
      "floor-basis.mutations.json": 7,
      "floor-nrs-anchor.mutations.json": 2,
      "floor-nrs.mutations.json": 10,
      "floor-small-lot.mutations.json": 1,
      "lift-pct.mutations.json": 21,
+     "median-dynamic.mutations.json": 7,
      "median-hold.mutations.json": 5,
+     "median-limit.mutations.json": 23,
      "partner-friend.mutations.json": 1,
      "partner-median.mutations.json": 3,
      "partner.mutations.json": 13,
@@ -20001,27 +21611,35 @@
      "price-band-market.mutations.json": 6,
      "price-band.mutations.json": 26,
      "price-levels-gone.mutations.json": 2,
-     "salt-curves.mutations.json": 7
+     "profit-floor.mutations.json": 7,
+     "salt-curves.mutations.json": 7,
+     "unsold-cost.mutations.json": 5
     }
    },
    "position": {
-    "onModule": 234,
+    "onModule": 326,
     "inMasterBlock": 6,
     "files": {
      "admin-live-owed.mutations.json": 3,
+     "admin-nonrev.mutations.json": 6,
      "admin-trips.mutations.json": 1,
      "admin-undo.mutations.json": 12,
      "assoc-reward-customer.mutations.json": 4,
      "assoc-reward-open.mutations.json": 5,
-     "assoc-reward-walk.mutations.json": 18,
+     "assoc-reward-walk.mutations.json": 19,
      "associate-stand-down.mutations.json": 6,
      "contact-log.mutations.json": 24,
      "cover-mapping.mutations.json": 1,
+     "engine-r2b.mutations.json": 8,
+     "engine-r2c.mutations.json": 6,
      "engine-stages.mutations.json": 1,
      "expected-day.mutations.json": 19,
+     "five-places.mutations.json": 12,
      "floor-nrs-anchor.mutations.json": 10,
      "floor-small-lot.mutations.json": 13,
-     "ledger-road.mutations.json": 2,
+     "free-lot.mutations.json": 2,
+     "ledger-road.mutations.json": 3,
+     "loans-by-sales.mutations.json": 41,
      "loyalty-fold.mutations.json": 2,
      "loyalty-walk.mutations.json": 27,
      "maker-input-receipts.mutations.json": 3,
@@ -20038,43 +21656,61 @@
      "standing-parity.mutations.json": 6,
      "stock-light-four.mutations.json": 11,
      "supplier-lot-loss.mutations.json": 4,
-     "vendor-stats.mutations.json": 17
+     "unsold-cost.mutations.json": 7,
+     "vault-filed-locality.mutations.json": 2,
+     "vendor-stats.mutations.json": 17,
+     "wave1-a-lead.mutations.json": 2,
+     "wave1-c-week.mutations.json": 3,
+     "wave1-e-cash.mutations.json": 1
     }
    },
    "snapshot": {
-    "onModule": 98,
-    "inMasterBlock": 9,
+    "onModule": 274,
+    "inMasterBlock": 23,
     "files": {
+     "accounts-wanted.mutations.json": 1,
      "admin-undo.mutations.json": 1,
+     "align.mutations.json": 69,
      "ambient-carry.mutations.json": 2,
      "assoc-reward-fold.mutations.json": 3,
      "band-v2-fixes.mutations.json": 1,
-     "engine-cards.mutations.json": 3,
+     "desk-cleanup.mutations.json": 1,
+     "engine-cards.mutations.json": 5,
+     "engine-r2d.mutations.json": 12,
      "engine-snapshot.mutations.json": 2,
+     "extract-held.mutations.json": 3,
+     "five-tiers.mutations.json": 5,
      "floor-nrs-anchor.mutations.json": 27,
      "floor-nrs.mutations.json": 8,
      "floor-small-lot.mutations.json": 1,
+     "free-lot.mutations.json": 1,
      "lift-pct.mutations.json": 6,
      "maker-house-sizes.mutations.json": 1,
+     "median-dynamic-show.mutations.json": 6,
+     "median-dynamic.mutations.json": 36,
      "median-hold.mutations.json": 1,
+     "median-limit.mutations.json": 40,
      "partner.mutations.json": 1,
      "price-band-customers.mutations.json": 23,
      "price-band-market.mutations.json": 22,
      "price-band.mutations.json": 2,
-     "pricing-from-book.mutations.json": 1,
+     "pricing-from-book.mutations.json": 2,
+     "profit-floor.mutations.json": 12,
      "refund-credit-p1.mutations.json": 1,
-     "repl-transit.mutations.json": 1
+     "repl-transit.mutations.json": 1,
+     "unsold-cost.mutations.json": 1
     }
    },
    "book-inputs": {
-    "onModule": 29,
+    "onModule": 30,
     "inMasterBlock": 0,
     "files": {
+     "align.mutations.json": 1,
      "pricing-from-book.mutations.json": 29
     }
    },
    "stages": {
-    "onModule": 235,
+    "onModule": 278,
     "inMasterBlock": 0,
     "files": {
      "admin-assoc-table.mutations.json": 1,
@@ -20083,13 +21719,18 @@
      "amend-held.mutations.json": 15,
      "amend-way.mutations.json": 11,
      "assoc-reward-verdict.mutations.json": 7,
-     "associate-stand-down.mutations.json": 1,
+     "associate-stand-down.mutations.json": 3,
      "cash-hold-stale.mutations.json": 14,
      "cash-over.mutations.json": 8,
      "delivery-window.mutations.json": 1,
+     "engine-r2a.mutations.json": 1,
+     "engine-r2b.mutations.json": 3,
+     "engine-r2c.mutations.json": 9,
      "engine-stages.mutations.json": 4,
      "friend-roads.mutations.json": 1,
+     "hand-paid.mutations.json": 23,
      "loyalty-verdict.mutations.json": 6,
+     "offer-list.mutations.json": 1,
      "order-changes-v4.mutations.json": 14,
      "order-follows-row.mutations.json": 3,
      "order-import-desk.mutations.json": 1,
@@ -20108,35 +21749,45 @@
      "refund-credit-p3.mutations.json": 9,
      "retire-rekey.mutations.json": 1,
      "sale-has-order.mutations.json": 17,
+     "staff.mutations.json": 4,
      "stage-on-book.mutations.json": 8
     }
    },
    "apply": {
-    "onModule": 189,
+    "onModule": 230,
     "inMasterBlock": 0,
     "files": {
+     "accounts-wanted.mutations.json": 1,
      "admin-lot-cash.mutations.json": 3,
+     "admin-nonrev.mutations.json": 5,
      "admin-trips.mutations.json": 2,
      "admin-undo.mutations.json": 7,
      "apply-entry.mutations.json": 13,
-     "assoc-reward-fold.mutations.json": 17,
+     "assoc-reward-fold.mutations.json": 23,
      "assoc-reward-price.mutations.json": 3,
      "associate-stand-down.mutations.json": 1,
      "band-v2-fixes.mutations.json": 2,
-     "book-tap.mutations.json": 10,
+     "book-tap.mutations.json": 13,
      "cash-roads.mutations.json": 8,
      "contact-log.mutations.json": 8,
+     "engine-r2a.mutations.json": 1,
+     "engine-r2c.mutations.json": 2,
+     "engine-twin.mutations.json": 1,
      "expected-day.mutations.json": 2,
+     "five-tiers.mutations.json": 1,
      "fold-dependency.mutations.json": 1,
      "fold-payfault.mutations.json": 1,
      "fold-replay.mutations.json": 6,
-     "ledger-road.mutations.json": 2,
+     "free-lot.mutations.json": 4,
+     "hand-paid.mutations.json": 4,
+     "ledger-road.mutations.json": 3,
      "lift-pct.mutations.json": 8,
+     "loans-by-sales.mutations.json": 6,
      "lot-received.mutations.json": 2,
      "loyalty-fold.mutations.json": 17,
      "maker-gift-twin.mutations.json": 1,
      "maker-registration.mutations.json": 6,
-     "mod-list.mutations.json": 6,
+     "mod-list.mutations.json": 12,
      "order-changes-v4.mutations.json": 3,
      "order-stream-v6-r3.mutations.json": 7,
      "orders-both.mutations.json": 1,
@@ -20157,27 +21808,47 @@
   "textReads": [
    {
     "file": "test/book-tap.mjs",
-    "line": 208,
+    "line": 209,
     "code": "ok(toolRid.nextRid === nextRid && toolSort.sortBook === sortBook && ![\"engine/rid.mjs\", \"engine/sort.mjs\", \"engine/apply.mjs\"].some((f) => /node:fs|src\\/drafter/.test(readFileSync(join(REPO, f), \"utf8"
    },
    {
+    "file": "test/engine-r2b.mjs",
+    "line": 77,
+    "code": ".flatMap((f) => readFileSync(join(REPO, \"engine\", f), \"utf8\").split(\"\\n\").map((l, i) => [f + \":\" + (i + 1), l]))"
+   },
+   {
+    "file": "test/engine-r2b.mjs",
+    "line": 81,
+    "code": "const placeLines = readFileSync(join(REPO, \"engine\", \"position.mjs\"), \"utf8\").split(\"\\n\").map((l, i) => [i + 1, l])"
+   },
+   {
+    "file": "test/engine-r2d.mjs",
+    "line": 192,
+    "code": "const file = join(REPO, \"engine\", \"snapshot.mjs\"), src = readFileSync(file, \"utf8\");"
+   },
+   {
     "file": "test/engine-stages.mjs",
-    "line": 301,
+    "line": 300,
     "code": "const text = readFileSync(join(REPO, \"engine\", \"stages.mjs\"), \"utf8\");"
    },
    {
+    "file": "test/engine-twin.mjs",
+    "line": 190,
+    "code": "const src = (m) => readFileSync(join(REPO, \"engine\", m + \".mjs\"), \"utf8\"), last = /\\n\\(\\{ reasonOf, /;"
+   },
+   {
     "file": "test/floor-small-lot.mjs",
-    "line": 229,
+    "line": 230,
     "code": "const pos = strip(readFileSync(join(REPO, \"engine\", \"position.mjs\"), \"utf8\")).split(\"\\n\").filter((l) => /\\(\\+p\\.total\\+fr\\)\\/u/.test(l)).length;"
    },
    {
     "file": "test/order-rid-follow.mjs",
-    "line": 85,
+    "line": 84,
     "code": "const files = [\"src/orders.js\", \"engine/stages.mjs\", \"src/worker.js\"].map((f) => readFileSync(join(REPO, f), \"utf8\"));"
    },
    {
     "file": "test/pricing-from-book.mjs",
-    "line": 70,
+    "line": 90,
     "code": "const src = readFileSync(join(REPO, \"engine\", \"book-inputs.mjs\"), \"utf8\");"
    },
    {
@@ -20187,28 +21858,38 @@
    },
    {
     "file": "test/verify.mjs",
-    "line": 3310,
+    "line": 1406,
+    "code": "workerSrc += \"engine/\" + f + \"\\0\" + readFileSync(join(REPO, \"engine\", f), \"utf8\") + \"\\0\";"
+   },
+   {
+    "file": "test/verify.mjs",
+    "line": 3259,
     "code": "ok(/const \\{ CORRECT_BOOL, CORRECT_DATE, CORRECT_NUM_NN, CORRECT_NUM_POS, CORRECT_TEXT \\} = E;/.test(readFileSync(join(REPO, \"engine\", \"apply.mjs\"), \"utf8\")),"
    },
    {
     "file": "test/verify.mjs",
-    "line": 4796,
+    "line": 4720,
     "code": "const eng = readFileSync(join(REPO, \"engine\", \"pricing.mjs\"), \"utf8\");"
    },
    {
     "file": "test/verify.mjs",
-    "line": 4923,
+    "line": 4844,
     "code": "const f = readFileSync(join(REPO, \"engine\", \"apply.mjs\"), \"utf8\");"
    },
    {
     "file": "test/verify.mjs",
-    "line": 48665,
+    "line": 47250,
     "code": "const files = [\"pricing\", \"rules\", \"snapshot\", \"position\", \"apply\"].map((n) => [n, readFileSync(join(REPO, \"engine\", n + \".mjs\"), \"utf8\")]);"
    },
    {
     "file": "test/verify.mjs",
-    "line": 48666,
+    "line": 47251,
     "code": "const named = [[\"the master\", master]].concat(files.map(([n, s]) => [\"engine/\" + n, s]), [[\"tools/book\", readFileSync(join(REPO, \"tools\", \"book.mjs\"), \"utf8\")],"
+   },
+   {
+    "file": "test/wave1-a-lead.mjs",
+    "line": 50,
+    "code": "const text = readFileSync(new URL(\"../engine/measure.mjs\", import.meta.url), \"utf8\"), tools = readFileSync(new URL(\"../tools/engine.mjs\", import.meta.url), \"utf8\");"
    }
   ]
  }

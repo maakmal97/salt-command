@@ -55,7 +55,7 @@ import POSITION_ENGINE from "../engine/position.mjs";   /* CONTACT_KINDS, the on
 import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
-import { engineFrom } from "../engine/wasm.mjs";
+import { engineFrom, comparing } from "../engine/wasm.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
 import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
@@ -207,8 +207,11 @@ export function namedCodes(item) {
 const fxCodes = (fx) => [...((fx && fx.roster) || []).filter((r) => r.register).map((r) => r.code), ...((fx && fx.renames) || []).flatMap((rn) => [rn.from, rn.to, ...(rn.pairs || []).flat()])].filter((c) => typeof c === "string");
 
 /* ONE ENTRY BOOKED INTO `book` IN PLACE, by the engine's own plan and applyEntry. `forced` is the rids a first booking minted, in the order it minted them; with none the rids
-   are minted on the book as it stands and returned. A refusal leaves the book as it was (the plan is pure); a throw mid-apply is the caller's to contain (a tap books on a clone, the view starts again with a copy an entry). */
-export function bookEntry(book, item, ctx, forced) {
+   are minted on the book as it stands and returned. A refusal leaves the book as it was (the plan is pure); a throw mid-apply is the caller's to contain (a tap books on a clone, the view starts again with a copy an entry).
+   With the Rust engine at `both` (engine/wasm.mjs) a first booking is always booked both ways and compared, and one replayed is not: it was when it was first booked, and a
+   view replays every open entry, each of which would carry the whole book across. */
+export const bookEntry = (book, item, ctx, forced) => comparing(Array.isArray(forced) ? "never" : "always", () => bookOne(book, item, ctx, forced), item && item.id);
+function bookOne(book, item, ctx, forced) {
   /* a replay forces the rids the first booking minted; if the base now holds one of them under another row (a stranger's row, minted by the fold), this entry cannot stand */
   if (Array.isArray(forced)) for (const rid of forced) if (["sales", "purchases", "loans"].some((c) => (book[c] || []).some((x) => x && x.rid === rid))) return { ok: false, why: "its rid " + rid + " is held by another row" };
   const staged = { approved: [item] };
@@ -270,7 +273,7 @@ class DryRun extends Error { constructor(r) { super("dry run"); this.r = r; } }
 
 export class Book {
   constructor(state, env) {
-    engineFrom(env);   /* R5: group A at both for its seven days (wrangler.jsonc vars), in each Book object */
+    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), in each Book object */
     /* One Object M3 (D1): the order tables are made in this same database under the names they have on the Counter, so none may be a name this
        class takes there: a clash refuses to start, before a table is made, on every object of the class */
     const clash = ORDER_TABLES.filter((t) => BOOK_TABLES.includes(t) || BOOK_OTHER_NAMES.includes(t));

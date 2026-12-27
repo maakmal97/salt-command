@@ -56,14 +56,14 @@
  {
   "name": "A4: klToday reads the wall clock",
   "file": "engine/held.mjs",
-  "find": "export const klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);",
-  "replace": "export const klToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);"
+  "find": "export let klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);",
+  "replace": "export let klToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);"
  },
  {
   "name": "A4: klToday forgets Kuala Lumpur's eight hours",
   "file": "engine/held.mjs",
-  "find": "export const klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);",
-  "replace": "export const klToday = () => new Date(POSITION_ENGINE.now()).toISOString().slice(0, 10);"
+  "find": "export let klToday = () => new Date(POSITION_ENGINE.now() + 8 * 36e5).toISOString().slice(0, 10);",
+  "replace": "export let klToday = () => new Date(POSITION_ENGINE.now()).toISOString().slice(0, 10);"
  },
  {
   "name": "A4: heldFor ignores the day when none is named",

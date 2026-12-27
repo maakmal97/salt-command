@@ -63,7 +63,8 @@ pub fn parse(s: &str, local_offset_min: i64) -> Option<f64> {
                 let st = p.i;
                 let mut frac = 0i64; let mut k = 0;
                 while p.i < p.b.len() && p.b[p.i].is_ascii_digit() { if k < 3 { frac = frac * 10 + (p.b[p.i] - b'0') as i64; } k += 1; p.i += 1; }
-                if p.i == st { return None; }
+                /* past nine digits a runtime has a rule of its own (V8 passes over the noughts in front): the host is asked */
+                if p.i == st || k > 9 { return None; }
                 while k < 3 { frac *= 10; k += 1; }
                 ms = frac;
             }
@@ -95,8 +96,11 @@ pub fn to_iso(t: f64) -> Option<String> {
     let ms_of_day = t.rem_euclid(86_400_000);
     let (y, m, d) = civil_from_days(days);
     let (h, mi, s, ms) = (ms_of_day / 3_600_000, ms_of_day / 60_000 % 60, ms_of_day / 1000 % 60, ms_of_day % 1000);
-    let year = if (0..=9999).contains(&y) { format!("{:04}", y) } else if y < 0 { format!("-{:06}", -y) } else { format!("+{:06}", y) };
-    Some(format!("{}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z", year, m, d, h, mi, s, ms))
+    let mut out = String::with_capacity(27);
+    let mut put = |sign: &str, x: i64, digits: u32, after: &str| { out.push_str(sign); for p in (0..digits).rev() { out.push((b'0' + (x / 10i64.pow(p) % 10) as u8) as char); } out.push_str(after); };
+    if (0..=9999).contains(&y) { put("", y, 4, "-"); } else { put(if y < 0 { "-" } else { "+" }, y.abs(), 6, "-"); }
+    for (x, digits, after) in [(m as i64, 2, "-"), (d as i64, 2, "T"), (h, 2, ":"), (mi, 2, ":"), (s, 2, "."), (ms, 3, "Z")] { put("", x, digits, after); }
+    Some(out)
 }
 
 #[cfg(test)]

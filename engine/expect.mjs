@@ -6,19 +6,19 @@
  *
  * PURE, and it imports only the one loader, engine/wasm.mjs, so the drafter (src/drafter.js), the taps (engine/stages.mjs) and the booking law (engine/apply.mjs, which must not
  * reach the drafter) read one copy. Nothing under stmt/ imports it. */
-import { switched, callRust } from "./wasm.mjs";
+import { twin } from "./wasm.mjs";
 
 /** A lot's units received as the engine reads them (poRecvUnits in engine/position.mjs), copied because this file imports no engine module; the suite holds
  *  the two equal over every state a lot takes. A lot stored with no receivedQty has received its whole qty unless it is in transit, so
  *  that is the figure such a lot was measured on, never 0. */
-function recvOf(p) {
+export function recvOf(p) {
   if (!p || p.cancelled || p.defaulted || p.pending) return 0;
   if (p.receivedQty != null) return Math.max(0, Math.min(+p.receivedQty, +p.qty || 0));
   return p.inTransit ? 0 : +p.qty || 0;
 }
 
 /** "" when the row still holds what the Correction was measured on (or it names nothing), else why not. */
-function expectFault(row, expect) {
+export function expectFault(row, expect) {
   if (expect === undefined) return "";
   if (!expect || typeof expect !== "object" || Array.isArray(expect) || !Object.keys(expect).length
     || Object.keys(expect).some((k) => !["cash", "deliveredQty", "receivedQty"].includes(k) || typeof expect[k] !== "number" || !Number.isFinite(expect[k])))
@@ -34,9 +34,5 @@ function expectFault(row, expect) {
   return "";
 }
 
-/* R5 of docs/plan-engine-rust.html: each export answered under the switch of engine/wasm.mjs, group A, by its twin in
-   engine-rs/src/group_a.rs. Unset, the switch is js and the bodies above are the only ones that run; at both the Rust body runs on a
-   copy and what each prints is compared. The bodies keep their names, so a call inside this file stays JavaScript. */
-const A = (name, js) => switched("A", "expect." + name, js, (...args) => callRust("expect." + name, args), { leaves: true });
-const recvOfA = A("recvOf", recvOf), expectFaultA = A("expectFault", expectFault);
-export { recvOfA as recvOf, expectFaultA as expectFault };
+/* R5 of docs/plan-engine-rust.html: under the switch of engine/wasm.mjs, group A */
+({ recvOf, expectFault } = twin("A", "expect", { recvOf, expectFault }));

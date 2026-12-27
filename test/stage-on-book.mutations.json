@@ -50,8 +50,8 @@
  {
   "name": "redateWanted reads OPEN alone",
   "file": "engine/stages.mjs",
-  "find": "export const redateWanted = (book, entry, o) => !keyOnBook(book, entry.payload.orderKey) &&",
-  "replace": "export const redateWanted = (book, entry, o) => !(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey]) &&"
+  "find": "export let redateWanted = (book, entry, o) => !keyOnBook(book, entry.payload.orderKey) &&",
+  "replace": "export let redateWanted = (book, entry, o) => !(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey]) &&"
  },
  {
   "name": "redateWanted ignores the order's redate",

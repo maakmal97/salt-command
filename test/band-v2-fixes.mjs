@@ -16,6 +16,7 @@ export async function run({ ok }) {
   const D = await import("../src/drafter.js");
   const MI = await import("../src/maker-inputs.js");
   const Q = await import("../stmt/quotes.js");
+  const { sortBook } = await import("../engine/sort.mjs");
   const J = JSON.stringify;
 
   /* F1 */
@@ -64,7 +65,7 @@ export async function run({ ok }) {
     const reg = (code, at) => ({ id: at, collection: "roster", entry: { at }, row: { code, kind: "customer", parent: null, note: null } });
     let a1 = null, a2 = null, err = null;
     try {
-      const plan = (it) => applyBatch(fb, { approved: [it] }, {}, { driftBooks: ["salt"], pinnedInMaster: () => false, today: "2026-11-13", nextRid: () => "s999", sortBook: (b) => b });
+      const plan = (it) => applyBatch(fb, { approved: [it] }, {}, { driftBooks: ["salt"], pinnedInMaster: () => false, today: "2026-11-13", nextRid: () => "s999", sortBook });
       a1 = plan(reg("ZQ1-AAA", before)); a2 = plan(reg("ZQ2-AAA", after));
     } catch (e) { err = e.message; }
     const tier = (out, c) => out && ((out.book || out).TIER_OF || {})[c];
@@ -102,7 +103,7 @@ export async function run({ ok }) {
     const row = { rid: "s9990", date: "2026-11-01", customer: code, product: "salt", qty: 1, total: card(1) - 5, cash: 0, cost: 60, listRM: card(1) - 10, listQty: 1 };
     const book = Object.assign({}, fb, { sales: (fb.sales || []).concat([row]) });
     const fix = (fields, at) => applyBatch(book, { approved: [{ id: at, status: "approved", collection: "sales", amends: "s9990", amendKind: "Correction", row: {},
-      entry: { at, type: "AMEND", payload: { mode: "amend", kind: "Correction", fields } } }] }, {}, { driftBooks: ["salt"], pinnedInMaster: () => false, today: "2026-11-13", pricing, nextRid: () => "s9991", sortBook: (b) => b });
+      entry: { at, type: "AMEND", payload: { mode: "amend", kind: "Correction", fields } } }] }, {}, { driftBooks: ["salt"], pinnedInMaster: () => false, today: "2026-11-13", pricing, nextRid: () => "s9991", sortBook });
     let a = null, b = null, err = null;
     try { a = fix({ total: card(1) - 4 }, "2026-11-13T04:00:00.000Z"); b = fix({ qty: 2, total: card(2) }, "2026-11-13T04:00:01.000Z"); } catch (e) { err = e.message; }
     const rowOf = (o) => o && ((o.book || o).sales || []).find((s) => s.rid === "s9990");

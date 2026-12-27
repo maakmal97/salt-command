@@ -546,7 +546,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="9f71d236c70b3c26";
+var SALT_BUILD_ID="8db7f2148843f998";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6154,7 +6154,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.3.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.3.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -11407,9 +11407,9 @@ return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPS
  * The bodies are the desk's, with the globals replaced by C, P and I. Every comment that
  * explains a decision sits with its code; the history is in the changelog.
  *
- * THE FILE IS THE INLINE BLOCK PLUS ONE LINE. Keep the IIFE shape: the last line is the export
- * and the sync tool drops exactly that line. Nothing else about the text is transformed, so
- * what the tests import is what the desk runs. */
+ * THE FILE IS THE INLINE BLOCK PLUS TWO LINES. Keep the IIFE shape: the import is the switch's
+ * (docs/plan-engine-rust.html, D7) and the last line is the export, and the sync tool drops exactly
+ * those. Nothing else about the text is transformed, so what the tests import is what the desk runs. */
 const PRICING_ENGINE=(function(){
 
 /* ============ THE COST STACK ============
@@ -16712,7 +16712,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1746","app":"v4.3.0","d":"27 Dec 2026","t":"A SIGN-IN LINK OR CODE WORKS STRICTLY ONCE","n":["<b>STRICTLY ONCE.</b> A sign-in link or a one-time code opens one time only, even when two people use it at the very same instant. Before, both could get in.","<b>WRONG TRIES ARE COUNTED ONE BY ONE.</b> Ten wrong passwords from one place stop the next, however many are sent at once.","Sign out everywhere ends an unused link or code there and then.","Nobody is signed out. For two minutes after this version, a link or code made before it may say to try again in a minute; it is not used up, and then it opens."]}];
+const evolution=[{"v":"v1747","app":"v4.3.1","d":"27 Dec 2026","t":"THE ENGINE IN RUST WORKS OUT EVERY ORDER BESIDE THE JAVASCRIPT","n":["<b>The whole engine now stands twice.</b> The rules that price, that say what is owed, held and in stock, and that book an order were JavaScript alone. They are compiled from Rust as well, written from the same source by one tool, so the two cannot drift.","<b>Nothing changes on any screen.</b> The JavaScript still answers everything. On the server the Rust works out the same answer beside it, and the two are compared to the last figure and the last word.","<b>Seven real orders with no difference, and the Rust takes over.</b> Each order booked is counted. A difference would be named by the order's entry, never by what is in it, and the order is booked by the JavaScript as before.","<b>Checked.</b> The whole suite with both engines at once, every call compared; 23,000 calls in the server's own runtime; every new check proved red by breaking the line it guards."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16880,7 +16880,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 19:50 KL';
+const LAST_UPDATED='27 Dec 2026, 20:46 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

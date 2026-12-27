@@ -3145,7 +3145,7 @@ export default {
    * INSERT OR IGNORE keyed on the entry's own `at`, so a re-run is harmless, and the next
    * tick is a better retry than a loop. */
   async scheduled(event, env, ctx) {
-    engineFrom(env);   /* R5: group A at both for its seven days (wrangler.jsonc vars), on each tick */
+    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), on each tick */
     if (env.SALT_LEDGER && env.BOOK) bindBook(env.SALT_LEDGER, env.BOOK);   /* S3: the readers may read the Book (the flag in D1 decides) */
     /* TWO SCHEDULES, AND THEY DO DIFFERENT JOBS. The every-minute one nudges on a new customer
        order and, on the quarter-hour, runs the drafter's safety net, which pushes only when it
@@ -3303,7 +3303,7 @@ export default {
   },
 
   async fetch(request, env, ctx) {
-    engineFrom(env);   /* R5: group A at both for its seven days (wrangler.jsonc vars), on each request */
+    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), on each request */
     if (env.SALT_LEDGER && env.BOOK) bindBook(env.SALT_LEDGER, env.BOOK);   /* S3: the readers may read the Book (the flag in D1 decides) */
     const held = maintenance(request, env);
     if (held) return held;

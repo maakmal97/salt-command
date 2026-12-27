@@ -89,7 +89,7 @@ export async function run({ ok }) {
   ok(r8(later.byProduct) !== r8(got.byProduct), "the clock is an input: forty days on, the figures that read the day (lock ages, drift) are not the same");
   const src = readFileSync(join(REPO, "engine", "book-inputs.mjs"), "utf8");
   const imports = [...src.matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
-  ok(imports.length === 2 && imports.every((i) => /^\.\/\w+\.mjs$/.test(i)) && !/\bnode:|\brequire\(|process\./.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "the module imports engine files only and reads nothing of node, so a Worker can run it: " + imports.join());
+  ok(imports.join() === "./snapshot.mjs,./rules.mjs,./wasm.mjs" && !/\bnode:|\brequire\(|process\./.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "the module imports engine files only (the snapshot, its rules and the switch to the Rust) and reads nothing of node, so a Worker can run it: " + imports.join());
 
   /* 3: the differ */
   const a = { salt: { stockCost: 1, floors: { 1: { floor: 5 } }, cards: { A: [[1, 10]], B: [[1, 11]] }, ladder: [] }, oil: { stockCost: 2 } };
