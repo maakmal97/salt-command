@@ -350,7 +350,7 @@ export async function run({ ok, pageWork }) {
   } finally { s.w.close(); }
 
   /* 6. NO BOOK HAS A NAME ON THIS PAGE: A MARK, NAMED TO A READER BY ITS SHAPE */
-  const SHAPES = ["Cube", "Droplet", "Lozenge", "Capsule", "Starburst", "Heart", "Sack", "Grin", "Ring"];   /* flour's Sack and Smiley's Grin join the shape words */
+  const SHAPES = ["Cube", "Droplet", "Lozenge", "Capsule", "Starburst", "Heart", "Sack", "Ring"];   /* flour's Sack joins the shape words */
   const SHAPE_WORD = new RegExp("\\b(" + SHAPES.join("|") + ")\\b");
   const SIZE = /^[\d.,]+ units?$/, SHAPE_SIZE = new RegExp("^(" + SHAPES.join("|") + ") [\\d.,]+ units?$");
   ok(!SHAPE_WORD.test(strip(OWNER_JS)) && !/\bbook(Name|Head)\b/.test(strip(OWNER_JS)),

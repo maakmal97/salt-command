@@ -218,7 +218,6 @@ export const EN = {
   "shape.Capsule": "Capsule",
   "shape.Starburst": "Starburst",
   "shape.Sack": "Sack",
-  "shape.Grin": "Grin",   /* not Smiley: that is the book's name, and a shape is never a product's name */
   "shape.Heart": "Heart",
   "shape.Ring": "Ring",
   /* ---- THE DOOR ---- */

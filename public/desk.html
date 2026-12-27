@@ -443,7 +443,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="fbb3e34ec41b362e";
+var SALT_BUILD_ID="03d21dbc943e0ce7";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6043,7 +6043,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.5.1">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v3.5.2">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -7796,8 +7796,7 @@ const PRICE_ENGINE={
     rice:[1,5,10],
     ricejelly:[1,4,7],   /* his three sizes for Jelly 100, rice's second variant */
     gas:[1,5,10,20],
-    flour:[1,2.5,5],   /* his three sizes */
-    happy:[1,5,10]   /* his three sizes for Happy (Smiley) */
+    flour:[1,2.5,5]   /* his three sizes */
   },
   /* which rungs are PRINTED. A product with no entry prints every rung it has. Empty since
      round 5: oil's grid IS its board now, so the mechanism stands and nothing uses it. */
@@ -7866,8 +7865,7 @@ const LADDER_BY={
   rice:{round:{to:1, up:true}},
   ricejelly:{round:{to:1, up:true}},
   gas:{round:{to:1, up:true}},
-  flour:{round:{to:1, up:true}},
-  happy:{round:{to:1, up:true}}
+  flour:{round:{to:1, up:true}}
 };
 
 const TIER_RULE={
@@ -8004,14 +8002,7 @@ const TIER_RULE={
   /* HIS WORD: flour, lettered K, 200 for 1 unit, 400 for 2.5 and 750 for 5, bought off SA5-BTR at 6.25 unit for 450 and
      12.5 for 825. Ordered at his three sizes alone (`only`), over a grid of halves so 2.5 is a point of it; past 5 is Negotiate's. He named no
      partner schedule, so a partner pays the board's best rate, 150 a unit (5 for 750), until he names one. */
-  flour:{pct:true, partner:{rates:[[1,150]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":200,"2.5":400,"5":750}, rungs:[1,2.5,5], ceilingX:3, grid:{min:1, step:0.5, max:5, only:[1,2.5,5]}},
-  /* HIS WORD: Happy, a round smiley with the figure 5 as its nose, 25 for 1 unit, 100 for 5 and 150 for 10, bought off SM4-KEP
-     at 800 for 100. Ordered at his three sizes and then in tens to 100 (`only`), over a grid of ones, so no size on that list
-     costs more than a larger one (8 or 9 units would, at 160 and 180 against 150 for 10, which is why they are not on it). Past 10 the board walks on at a rate that never rises, as Jelly 100's does. A partner
-     pays 9 a unit: HIS WORD, "10% margin to the whole number", read on SM4-KEP's 8 a unit (8 over 0.9 is 8.89; the
-     board's best rate, 15, stood until then). A typed figure as every partner rate is, so a lot that costs more asks him again; COGS still holds it up.
-     HIS CARD (evening): 2, 3 and 4 units are sizes too, for a sale of 3 he made; each is 25 a unit (50, 75, 100), so 4 costs what 5 does and never more. */
-  happy:{pct:true, partner:{rates:[[1,9]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":25,"5":100,"10":150}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100, only:[1,2,3,4,5,10,20,30,40,50,60,70,80,90,100]}}
+  flour:{pct:true, partner:{rates:[[1,150]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":200,"2.5":400,"5":750}, rungs:[1,2.5,5], ceilingX:3, grid:{min:1, step:0.5, max:5, only:[1,2.5,5]}}
 };
 
 const SHRINK_ATTRIB=1;
@@ -8101,9 +8092,8 @@ const PRICE_LOCK_ON=false;
    its own quote and freight over its units received, the last only for the units still needed. A book not named here has a minimum of
    nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here.
    HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot.
-   HIS WORD: Jelly 100 (ricejelly) is bought 7 at a time, 70 for 7.
-   HIS WORD: Happy is bought 100 at a time off SM4-KEP, 800 for 100. */
-const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, ricejelly:7, gas:1, flour:6.25, happy:100};
+   HIS WORD: Jelly 100 (ricejelly) is bought 7 at a time, 70 for 7. */
+const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, ricejelly:7, gas:1, flour:6.25};
 
 /* THE PROFIT ENGINE'S FLOOR (the Floor
    part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
@@ -9679,7 +9669,7 @@ function stockBasis(purchases,stock,opening){
    what the newest N units cost. Lots that together fall short are all taken whole. p, rid and date stay the newest lot's; quote,
    freight and units are the shares counted, rate their sum over the units; and `lots` ([{rid, date, units, rate, draft}], newest
    first) names each lot, the units taken from it and its own rate. `lots` is present only when a blend is in force.
-   A LOT HE WAS GIVEN IS NO PURCHASE AND SETS NO COST. Its quote is nought (five Smiley from CM4-TO), so it is passed over,
+   A LOT HE WAS GIVEN IS NO PURCHASE AND SETS NO COST. Its quote is nought, so it is passed over,
    whatever its trip cost, as the snapshot's windowLots always did: read as the latest lot it would put COGS and the Floor at 0, or at the trip alone.
    With no paid lot the book prices as one never bought. */
 function latestCogs(purchases,onOrBefore){
@@ -10795,7 +10785,7 @@ function vaultPendingOk(record,publicWord=()=>false){
     'id','until','cancelledOn','unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill','hide','orderCode','second','extras','cover',
     'shares','rids','undo','introducer','expect','expectedOn','by'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with; expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (Vendors part 4 review) */
   const enumWords=['customer','supplier','reseller','referral','downstream','bucket','cash','goods','in','out',
-    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','ricejelly','gas','flour','happy','delivered','collected',
+    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','ricejelly','gas','flour','delivered','collected',
     'Ambassador','Titanium','Platinum','Gold','Silver','A','T1','T2','T3','T4','small','mid','big','pct','band','rm90','rm100','rm110','rm120','rm130','rm140','rm150'];   /* band: the unit a salt % travels with since the price band */
   const house=object(record)&&typeof record.path==='string'&&/\/house-sizes$/.test(record.path);
   const offset=object(record)&&typeof record.path==='string'&&/^\/?all\/maker\/inputs\/offset$/.test(record.path);
@@ -16611,7 +16601,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1733","app":"v3.5.1","d":"27 Dec 2026","t":"THE DESK READS EVERYTHING LIVE","n":["<b>The Desk no longer shows old restock dates, calendar marks, hidden tips or quotes.</b> A Desk saved on a phone kept the first answer it ever got for each and showed it from then on. It now asks for them every time.","Old answers already saved on a phone are cleared when it takes this update, with nothing to do.","The Desk still opens with no signal."]}];
+const evolution=[{"v":"v1734","app":"v3.5.2","d":"27 Dec 2026","t":"TIDIER PRODUCT LISTS","n":["<b>The product lists on the Desk, Salt Admin and Salt Counter are tidied.</b> No price, count or total changes."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -16779,7 +16769,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Dec 2026, 13:04 KL';
+const LAST_UPDATED='27 Dec 2026, 13:26 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

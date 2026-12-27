@@ -23013,7 +23013,7 @@ await (async () => {
   const { JSDOM: JD8 } = await import("jsdom");
   const C8 = await import("../tools/stmt-crypto.mjs");
   const OW8 = await import("../src/orders.js");
-  const BOOKS8 = ["salt", "oil", "candy", "rice", "gas", "flour", "happy"];   /* PrEP is removed entirely; flour and happy (named Smiley) are open */
+  const BOOKS8 = ["salt", "oil", "candy", "rice", "gas", "flour"];   /* PrEP is removed entirely; flour is open */
 
   /* ---- psymSvg, the server's twin: the shape alone, the Desk's own path ---- */
   const dOf8 = (svg) => (/<path d="([^"]*)"/.exec(svg) || [])[1] || "";
@@ -47011,10 +47011,10 @@ section("A book may have variants, rice's Black 200 and Jelly 100, each its own 
 await (async () => {
   await (await import("./rice-variants.mjs")).run({ ok, pageWork });
 })();
-section("Happy, the seventh book, a smiley with his figure 5 as its nose, on the plain ring");
+section("A lot he was given sets no cost, and a statement line's book keeps its place");
 await (async () => {
-  /* its mutations: ./happy-book.mutations.json */
-  await (await import("./happy-book.mjs")).run({ ok });
+  /* its mutations: ./free-lot.mutations.json */
+  await (await import("./free-lot.mjs")).run({ ok });
 })();
 section("A partner pays his schedule, never under COGS, on every book");
 await (async () => {
@@ -52269,7 +52269,7 @@ await (async () => {
   await (await import("./loans-by-sales.mjs")).run({ ok, pageWork });
 })();
 
-section("A book he turns off on Salt Admin is off every customer's price list and an order for it is refused; Smiley off, the rest on");
+section("A book he turns off on Salt Admin is off every customer's price list and an order for it is refused; every book on until his first tap");
 await (async () => {
   /* its mutations: ./book-switch.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./book-switch.mjs")).run({ ok, pageWork });

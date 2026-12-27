@@ -18,8 +18,7 @@ export async function run({ ok }) {
   /* a variant's name is its family's word and the variant's (Rice Jelly 100), so the word is the family's, once (rice) */
   const famWord = (p) => { const n = String(p.name), v = p.variant; return (v && n.endsWith(" " + v) ? n.slice(0, -(v.length + 1)) : n).toLowerCase(); };
   const live = [...new Set(Object.values(book.PRODUCTS).filter((p) => !p.retired).map(famWord))];
-  /* Happy (Smiley) makes seven live books */
-  ok(live.length === 7 && JSON.stringify(O.PRODUCT_WORDS.slice().sort()) === JSON.stringify(live.slice().sort()), "the Counter's product words are exactly the live books: " + JSON.stringify({ live, words: O.PRODUCT_WORDS }));
+  ok(live.length === 6 && JSON.stringify(O.PRODUCT_WORDS.slice().sort()) === JSON.stringify(live.slice().sort()), "the Counter's product words are exactly the live books: " + JSON.stringify({ live, words: O.PRODUCT_WORDS }));
   ok(P.PSHAPE.gas === "Starburst" && !!P.PSYM.gas && !("prep" in P.PSHAPE) && !("prep" in P.PSYM),
     "gas is a starburst, and PrEP has no mark or shape");
   const g = P.psymSvg("gas", 28), q = P.psymSvg("prep", 28);

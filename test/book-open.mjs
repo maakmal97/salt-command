@@ -31,10 +31,10 @@ export async function run({ ok }) {
   ok(J(T.put(noGas, gasReg).book.PROD_ORDER) === J(git.PROD_ORDER), "a book is put back where it stood in PROD_ORDER, not at the end: " + J(T.put(noGas, gasReg).book.PROD_ORDER));
   ok(T.put(git, reg).held === true && T.put(git, reg).book === git, "an export that already opens flour is held: nothing to write, nothing to import");
   /* a book the export already opens under another name takes git's words, and nothing else of it or of the book moves */
-  const held = { ...git, PRODUCTS: { ...git.PRODUCTS, happy: { ...git.PRODUCTS.happy, name: "Happy", note: "An older note.", retired: true } } }, hreg = T.take(git, "happy"), r3 = T.put(held, hreg);
-  ok(!r3.held && J(r3.said) === '["name","note"]' && r3.book.PRODUCTS.happy.name === "Smiley" && r3.book.PRODUCTS.happy.note === git.PRODUCTS.happy.note && r3.book.PRODUCTS.happy.retired === true
-    && J(T.differs(r3.book, held)) === '["PRODUCTS"]' && r3.book.PRODUCTS.salt === git.PRODUCTS.salt && held.PRODUCTS.happy.name === "Happy",
-    "an export that opens the book under another name or note takes git's words for it and keeps everything else as the Book has it: " + J([r3.said, r3.book.PRODUCTS.happy]));
+  const held = { ...git, PRODUCTS: { ...git.PRODUCTS, flour: { ...git.PRODUCTS.flour, name: "Meal", note: "An older note.", retired: true } } }, hreg = T.take(git, "flour"), r3 = T.put(held, hreg);
+  ok(!r3.held && J(r3.said) === '["name","note"]' && r3.book.PRODUCTS.flour.name === "Flour" && r3.book.PRODUCTS.flour.note === git.PRODUCTS.flour.note && r3.book.PRODUCTS.flour.retired === true
+    && J(T.differs(r3.book, held)) === '["PRODUCTS"]' && r3.book.PRODUCTS.salt === git.PRODUCTS.salt && held.PRODUCTS.flour.name === "Meal",
+    "an export that opens the book under another name or note takes git's words for it and keeps everything else as the Book has it: " + J([r3.said, r3.book.PRODUCTS.flour]));
   const refused = (f) => { try { f(); return false; } catch (e) { return true; } };
   ok(refused(() => T.take(git, "salt")) && refused(() => T.take(git, "nobook")) && refused(() => T.take(git, "Flour")) && refused(() => T.take(git, "fl our; rm"))
     && refused(() => T.put(exported, { id: "x", maps: {} }))

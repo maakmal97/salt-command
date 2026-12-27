@@ -1,0 +1,13 @@
+[
+ {"name":"a variant placed before its place in the statement index","file":"stmt/marks.js","find":"\"gas\", \"flour\", \"ricejelly\"]);","replace":"\"gas\", \"ricejelly\", \"flour\"]);"},
+ {"name":"a free lot read as the latest cost","file":"engine/position.mjs","find":"||!(+p.total>0)||!Number.isFinite(+p.total))return;","replace":"||!Number.isFinite(+p.total))return;"},
+ {"name":"a free lot's trip read as its cost","file":"engine/position.mjs","find":"||!(+p.total>0)||!Number.isFinite(+p.total))return;","replace":"||!(+p.total+(+p.freight||0)>0)||!Number.isFinite(+p.total))return;"},
+ {"name":"a free lot read as the latest lot","file":"engine/snapshot.mjs","find":"&&x.qty>0&&x.total>0&&POSITION_ENGINE.poRecvUnits(x)>0).sort(byDate);\n  const L=","replace":"&&x.qty>0&&POSITION_ENGINE.poRecvUnits(x)>0).sort(byDate);\n  const L="},
+ {"name":"a free lot read as no lot by the sale and gift inputs","file":"src/drafter.js","find":"return c.cost > 0 || c.latestRate != null; };","replace":"return c.cost > 0; };"},
+ {"name":"goods off a free lot left with no cost by the fold","file":"engine/apply.mjs","find":"|| \"9999\")))) it.target.cost = 0;","replace":"|| \"9999\")))) ;"},
+ {"name":"a free lot on the road costing an order","file":"engine/apply.mjs","find":"E.poLive(r) && E.poRecvUnits(r) > 0.0001 && r.total === 0 && !(","replace":"E.poLive(r) && r.total === 0 && !("},
+ {"name":"a lot with no total read as free","file":"engine/apply.mjs","find":"E.poLive(r) && E.poRecvUnits(r) > 0.0001 && r.total === 0 && !(","replace":"E.poLive(r) && E.poRecvUnits(r) > 0.0001 && +r.total === 0 && !("},
+ {"name":"a free lot landed after the day costing an order","file":"engine/apply.mjs","find":"!((r.receivedOn || r.date || \"\") > (","replace":"!((\"\") > ("},
+ {"name":"a sale off a free lot read as having no cost","file":"src/maker-inputs.js","find":"const rate = c.cost > 0 || (sale && c.cost === 0 && c.latestRate === 0) ?","replace":"const rate = c.cost > 0 ?"},
+ {"name":"a purchase held against a nought","file":"src/maker-inputs.js","find":"(sale && c.cost === 0 && c.latestRate === 0) ?","replace":"(c.cost === 0 && c.latestRate === 0) ?"}
+]
