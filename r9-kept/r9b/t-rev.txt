@@ -1,0 +1,7 @@
+Rust R0:
+Rust R2 (a)
+Rust R4b
+S1b: the order-stage entries live in
+Every order follows its row by rid, version A
+R7: the Desk's page
+Rust R4:

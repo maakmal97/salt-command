@@ -1,0 +1,35 @@
+`/tmp/claude-0/s/256147073536/scratchpad/wt-r9b/test/engine-twin.mjs`, "Rust R6 to R8": 76 checks became 72. Last line: `72 passed, 0 failed, 18.6 s`.
+
+**Checks**
+- T1, 5 to 4. Gone: "the crate is what the tool writes" (translator), "js makes no engine" (switch). Exports, rewritten as two: all 444 in their module's face by kind, with only what its file adds; each function but held.klToday refuses a cycle by name. Data: 35 literals. Loaded twice: kept.
+- T2, 7. Oracle an engine just opened, for the pricings the page's build too; keys literals; memory kept, over eight pricings.
+- T3, 2 to 4. Days, rewritten: a batch answered whole against the same written into the caller's book. Stretches: against an entry at a time. New: engine-days tells of a crooked side, never of an equal one; nothing asked is refused.
+- T4, 5, and T11, 1. Literals.
+- T5, 24. Literals; six the JavaScript answered now refused by name, arguments untouched; stuck objects by the language's own write.
+- T6, 8 to 7. Literals, one against the page's build. "A freezing mint at both" gone (comparison).
+- T7, 5. Rewritten: refused by name, another instance answers next.
+- T8, 6 to 1. Five gone (translator). Bits kept, off words.rs.
+- T9, 1 to 2. workerd against Node, with counts and the runtime's name. New: power and logarithm are the runtime's.
+- T10, 8. As they were; one against a Worker's road.
+- T12, 4. Against an engine just opened; odd indexes by rule.
+
+Literals put again to OLD at js: alike, but where it quotes a source, left a book half written, or never read a getter.
+
+**Breaks**
+`each of 112 mutations turned a check red`, in one run. 101 of the old 124 stay (11 aimed again, 4 renamed), 11 are new. Out, 23:
+- translator: the fourteen of tools/rustgen.mjs;
+- switch and comparison: T1 "a refusal is reworded in the JavaScript alone", "a module goes under another group's switch", "the switch at js makes the compiled engine", "a module loaded again takes over the names"; T2 "at both an answer that lies in what the call made is never closed"; T6 "at both the Rust asks the caller's function too", "a fault of the listening's reaches the caller", "a getter that throws is a fault of the comparison's"; T9 "what a call's own preparation asks of the engine is compared as a call".
+
+None left for the other hand: the eight at stages, position and expect.mjs aim at the thin faces.
+
+**Faults, not mended**
+1. `/tmp/claude-0/s/256147073536/scratchpad/wt-r9b/engine/twins.mjs`, `called()`, last line, `"t\u0004" + thrown(e)`:
+ a. `applyEntry` with the mint `() => (n) => new String("s90" + n)` says `not carried: \u0004not carried: an object that is not plain`.
+ b. `vendorStats([lot], "2026-10-10", { key: () => ({ get a() { throw own; } }) })` threw the caller's `own` in OLD; now `not carried: \u0001not loaded`. No check holds b yet.
+ Mend tried in a copy, 72 green: RuntimeError as `no memory left`; NotCarried less its first "not carried: "; anything else into `oops`, as the catch above.
+2. `/tmp/claude-0/s/256147073536/scratchpad/wt-r9b/tools/engine-days.mjs`, and engine-fuzz.mjs after round 0, count what one side alone refuses as `left`, not a difference: a new refusal passes. `days`, seed 1215, count 3, whose other `applyBatch` throws `engine apply.applyBatch: not carried: a cycle`: `differ: 0, left: 3`. T3 asks `left === 0`.
+3. Out of date: the section's title in test/verify.mjs ("beside its JavaScript"); docs/engine-port/engine-rs.md line 177 (translator).
+
+81,002 fuzz calls, standing engine against fresh: no difference.
+
+**Not run**: the whole suite, the gate, "Every mutation needle", cargo tests, other sections. Nothing unsettled.

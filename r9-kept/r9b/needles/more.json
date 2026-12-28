@@ -1,0 +1,190 @@
+[
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A4: klToday reads the wall clock",
+  "to": "A4: klToday reads an instant of its own",
+  "file": "engine-rs/src/port/held.rs",
+  "find": "js::add(position::now(), 8.0 * 3600000.0)",
+  "replace": "js::add(V::num(1.0), 8.0 * 3600000.0)"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: amendEntry reads the wall clock",
+  "to": "C1: amendEntry reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn amendEntry(order: V, code: V, figs: V, was: V, now: V, mode: V) -> V {\n    js::tidy(|| {\n        let at = atOf(now);",
+  "replace": "pub fn amendEntry(order: V, code: V, figs: V, was: V, now: V, mode: V) -> V {\n    js::tidy(|| {\n        let at = atOf(now.or(|| V::num(1.0)));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: pendingEntry reads the wall clock",
+  "to": "C1: pendingEntry reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn pendingEntry(order: V, code: V, now: V) -> V {\n    let at = atOf(now);",
+  "replace": "pub fn pendingEntry(order: V, code: V, now: V) -> V {\n    let at = atOf(now.or(|| V::num(1.0)));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: payEntry reads the wall clock",
+  "to": "C1: payEntry reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn payEntry(order: V, code: V, amount: f64, now: V, cash: V) -> V {\n    let at = atOf(now);",
+  "replace": "pub fn payEntry(order: V, code: V, amount: f64, now: V, cash: V) -> V {\n    let at = atOf(now.or(|| V::num(1.0)));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: handoverEntry reads the wall clock",
+  "to": "C1: handoverEntry reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn handoverEntry(order: V, code: V, units: f64, now: V) -> V {\n    js::tidy(|| {\n        let at = atOf(now);",
+  "replace": "pub fn handoverEntry(order: V, code: V, units: f64, now: V) -> V {\n    js::tidy(|| {\n        let at = atOf(now.or(|| V::num(1.0)));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: closeEntry reads the wall clock",
+  "to": "C1: closeEntry reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn closeEntry(order: V, code: V, now: V) -> V {\n    js::tidy(|| {\n        let at = atOf(now);",
+  "replace": "pub fn closeEntry(order: V, code: V, now: V) -> V {\n    js::tidy(|| {\n        let at = atOf(now.or(|| V::num(1.0)));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: cancelEntry reads the wall clock",
+  "to": "C1: cancelEntry reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn cancelEntry(order: V, code: V, why: V, now: V) -> V {\n    let at = atOf(now);",
+  "replace": "pub fn cancelEntry(order: V, code: V, why: V, now: V) -> V {\n    let at = atOf(now.or(|| V::num(1.0)));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: stageAt reads the wall clock",
+  "to": "C1: stageAt reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "            d\n        } else {\n            atOf(now)",
+  "replace": "            d\n        } else {\n            atOf(now.or(|| V::num(1.0)))"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: klDate reads the wall clock",
+  "to": "C1: klDate reads an instant of its own",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let t: f64 = dates::get_time(atOf(now));",
+  "replace": "let t: f64 = dates::get_time(atOf(now.or(|| V::num(1.0))));"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C1: loyaltyWalk reads the wall clock",
+  "to": "C1: loyaltyWalk reads an instant of its own",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::add(now(), 8.0 * 3600000.0)",
+  "replace": "js::add(V::num(1.0), 8.0 * 3600000.0)"
+ },
+ {
+  "manifest": "engine-r2b.mutations.json",
+  "name": "L3: textOrder reads the language tables again",
+  "gone": true,
+  "why": "no such name: the crate has no language tables, and what it may ask of its host is a closed list (L3)"
+ },
+ {
+  "manifest": "engine-r2b.mutations.json",
+  "name": "L3: textOrder reads Intl's collator",
+  "gone": true,
+  "why": "no such name: the crate has no language tables, and what it may ask of its host is a closed list (L3)"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A1: the fold takes the vault check from src/ again",
+  "gone": true,
+  "why": "a face imports the loader alone and the crate nothing but its own source: a crate it does not list, or a module that is not there, does not compile (E0432), and the section's new breaks of A1 hold the faces"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A1: the stages take withPending, heldFor and bandFor from the drafter again",
+  "gone": true,
+  "why": "a face imports the loader alone and the crate nothing but its own source: a crate it does not list, or a module that is not there, does not compile (E0432), and the section's new breaks of A1 hold the faces"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A1: held.mjs reaches its sibling by a path that leaves engine/",
+  "gone": true,
+  "why": "a face imports the loader alone and the crate nothing but its own source: a crate it does not list, or a module that is not there, does not compile (E0432), and the section's new breaks of A1 hold the faces"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A1: a bare import of a src/ file for its side effect",
+  "gone": true,
+  "why": "a face imports the loader alone and the crate nothing but its own source: a crate it does not list, or a module that is not there, does not compile (E0432), and the section's new breaks of A1 hold the faces"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A1: a dynamic import of a src/ file",
+  "gone": true,
+  "why": "a face imports the loader alone and the crate nothing but its own source: a crate it does not list, or a module that is not there, does not compile (E0432), and the section's new breaks of A1 hold the faces"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A1: a dynamic import by a template string, which the scan cannot follow",
+  "gone": true,
+  "why": "a face imports the loader alone and the crate nothing but its own source: a crate it does not list, or a module that is not there, does not compile (E0432), and the section's new breaks of A1 hold the faces"
+ },
+ {
+  "manifest": "engine-r2a.mutations.json",
+  "name": "A3: a second heldFor in another engine file",
+  "gone": true,
+  "why": "two functions of one name in a module do not compile (E0428); in another module, the section's new break of A3 holds it"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C2: setNow returns nothing",
+  "gone": true,
+  "why": "the clock is the loader's now, engine/wasm.mjs: the section's new breaks of C2 are the same five there"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C2: null keeps the set clock",
+  "gone": true,
+  "why": "the clock is the loader's now, engine/wasm.mjs: the section's new breaks of C2 are the same five there"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C2: a value that is no instant is taken",
+  "gone": true,
+  "why": "the clock is the loader's now, engine/wasm.mjs: the section's new breaks of C2 are the same five there"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C2: a value that is no instant clears the clock",
+  "gone": true,
+  "why": "the clock is the loader's now, engine/wasm.mjs: the section's new breaks of C2 are the same five there"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C2: a Date is read as no instant",
+  "gone": true,
+  "why": "the clock is the loader's now, engine/wasm.mjs: the section's new breaks of C2 are the same five there"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C4: the booking law reads the wall clock",
+  "gone": true,
+  "why": "the crate has no clock to read: it asks its host's in one place, and the section's new breaks of C4 hold that"
+ },
+ {
+  "manifest": "engine-r2c.mutations.json",
+  "name": "C4: the booking law makes a Date of the present",
+  "gone": true,
+  "why": "the crate has no clock to read: it asks its host's in one place, and the section's new breaks of C4 hold that"
+ },
+ {
+  "manifest": "engine-r5.mutations.json",
+  "name": "R5 reservedRids left outside the switch",
+  "gone": true,
+  "why": "there is no switch"
+ },
+ {
+  "manifest": "engine-r5.mutations.json",
+  "name": "R5 oneoff goes under group B's switch",
+  "gone": true,
+  "why": "there is no switch"
+ }
+]

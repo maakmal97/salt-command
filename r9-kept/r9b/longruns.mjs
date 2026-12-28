@@ -1,0 +1,3 @@
+process.chdir(process.argv[2]); const { longRuns } = await import(process.argv[2] + "/test/pay-number.mjs"); const { execFileSync } = await import("node:child_process"), fs = await import("node:fs");
+const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" }).split("\n").filter((f) => f && !/^(master|public|ledger|test\/fixtures)\/|^MEMORY.md$|^node_modules|^engine-rs\/src\/port\/rules.rs$/.test(f) && fs.existsSync(f) && /\.(m?js|json|md|css|html|yml|sql|jsonc|rs|toml|txt)$/.test(f)).map((path) => ({ path, text: fs.readFileSync(path, "utf8") }));
+const r = longRuns(files); console.log(files.length, "files", r.length, "runs", JSON.stringify(r.slice(0, 12)));

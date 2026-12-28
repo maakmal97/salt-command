@@ -1,0 +1,51 @@
+Every check of my piece holds on the Rust alone. 60 breaks run, 60 red. No fault found in the engine or the crossing.
+
+OLD CHECKS
+
+test/engine-r2d.mjs
+- D1, D3, D5: kept as they were.
+- D2 (two books): rewritten. Every reader answers as with the plain context when handed one that throws on a key it lacks, and one holding, under each of the 964 other names in words.rs, a function that says it was asked.
+- D4, what the Desk hands over: kept. What lands in RENDER_MEMO: rewritten. The engine writes nothing there; a figure answers for as long as the Desk holds that memo, no longer.
+- D6: rewritten. Such a function stands in for each of 198 arguments and 72 members in turn; none is asked. In snapshot.rs every `.call(` is of a function made on the spot. TypeScript is no longer used.
+
+test/held-memo.mjs
+- K2 to K6: kept.
+- K1: kept, oracle now the keys made.
+- K7: kept, the three kinds withheld, so each call that asks makes them.
+
+test/extract-held.mjs
+- H2, H3, H4, H7: kept.
+- H1: kept, and no day may be worked out with no memo held.
+- H5: as K7.
+- H6: rewritten. The Desk's half is heard through renderMemo. The engine is shown no key made under another book, so one it makes again is one it would have read.
+
+test/verify.mjs, "Perf: one render"
+- Cost stack, drift, tier row: kept, oracle now the keys made plus the Desk's own calls. The fresh pass withholds those keys and drops SESSION_MEMO, which it used to read.
+- Drift: each book's own signals are now asked too.
+- Tier row: two checks could not fail on the frozen book (its first three customers all stand at 0%, and a ruled book's row moves no price). They now take a customer of each percentage, and a book with no rule.
+- Restock plan: untouched.
+
+test/memo-watch.mjs: `make` and `skip` stay; `ask` and `listening` are gone. With the engine's write-back cut, all six sections that use the watch go red.
+
+BREAKS
+- Run and red: R2 (d) 18 (12 new), held-memo 9, extract-held 15 (3 new), align-extract 2; new manifests perf-cost-stack 6, perf-drift 5, perf-tier-row 5.
+- Taken out: none. Two in extract-held turn only H1 red, so their names now begin "H1:".
+- Left on engine/snapshot.mjs: 12 in engine-r2d, 3 in extract-held.
+- Seven of those can be dropped, since new Rust breaks do their work. engine-r2d: "D2: a reader reaches for...", "D2: the calendar's lift reaches for...", "D2: a reader is exported...", and D6's two "unseen by any figure". extract-held: "H2: the customer falls out...", "H6: the engine's lift...".
+- D1 and D3 have only left breaks. I saw both red under Rust forms, ready to copy with one each for D4 and D5: /tmp/claude-0/s/256147073536/scratchpad/r9b/r2d-watch/m-r2d-priv.json
+
+LAST LINES
+- Rust R2 (d): 8 passed, 0 failed
+- W1-S1 part 2: 10 passed, 0 failed
+- The extract holds: 7 passed, 0 failed
+- Perf: cost stack 3, drift 4, tier row 6 passed, 0 failed each
+
+STALE WORDS OUTSIDE MY FILES (not mended)
+- docs/TRAPS.md:27 names test/engine-r2d.mjs, and tools/engine-census.mjs (gone), as callers of createProgram.
+- master, above snapCtx: says the engine reads and writes RENDER_MEMO by key.
+- engine-rs/src/rt/host.rs:70: the host "answers with the JavaScript".
+
+LIMITS
+- K7 and H5 hear a key once a call, not once an ask.
+- R2 (d) takes about 15 s of processor time; test/suite-costs.json says 7.
+- Not run: the whole suite, "Every mutation needle", the 15 left breaks as they stand.

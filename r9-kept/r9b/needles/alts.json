@@ -1,0 +1,368 @@
+[
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "i": 14,
+  "name": "D4 the usual a mean, not the median",
+  "mod": "snapshot",
+  "was": {
+   "find": "ds.sort((x,y)=>x-y);const m=Math.floor(ds.length/2);return ds.length%2?ds[m]:(ds[m-1]+ds[m])/2;",
+   "replace": "return ds.filter((x)=>isFinite(x)).reduce((a,b)=>a+b,0)/ds.filter((x)=>isFinite(x)).length;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "ds.sort"
+      ],
+      "now": [
+       "V::num(ds.filter"
+      ]
+     },
+     {
+      "was": [
+       "y"
+      ],
+      "now": [
+       "_"
+      ]
+     },
+     {
+      "was": [
+       " - y.n"
+      ],
+      "now": [
+       ".is_finite"
+      ]
+     },
+     {
+      "was": [
+       ";\n        let m: f64 = js::floor(ds.len() / 2.0);\n        if"
+      ],
+      "now": [
+       ".reduce(&|a, b, _|"
+      ]
+     },
+     {
+      "was": [
+       "t(js::rem(ds.len(), 2.0)) {\n            ds.nth(m)\n        } else {\n            V::num(js::add(ds.nth(m - 1.0), ds.nth(m"
+      ],
+      "now": [
+       "add(a, b), 0.0).n() / ds.filter(&|x, _| x.n().is_finite("
+      ]
+     },
+     {
+      "was": [
+       "n() / 2.0)\n        }"
+      ],
+      "now": [
+       "len())"
+      ]
+     }
+    ],
+    "one": {
+     "find": "ds.sort(&|x, y| x.n() - y.n());\n        let m: f64 = js::floor(ds.len() / 2.0);\n        if js::t(js::rem(ds.len(), 2.0)) {\n            ds.nth(m)\n        } else {\n            V::num(js::add(ds.nth(m - 1.0), ds.nth(m)).n() / 2.0)\n        }",
+     "replace": "V::num(ds.filter(&|x, _| x.n().is_finite()).reduce(&|a, b, _| js::add(a, b), 0.0).n() / ds.filter(&|x, _| x.n().is_finite()).len())"
+    },
+    "size": 237
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "order-stream-v6-r3.mutations.json",
+  "i": 8,
+  "name": "W4 the last link wins",
+  "mod": "position",
+  "was": {
+   "find": "return (state&&state.INTRODUCTIONS||[]).find(e=>e&&typeof e.by==='string'",
+   "replace": "return (state&&state.INTRODUCTIONS||[]).slice().reverse().find(e=>e&&typeof e.by==='string'"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "        "
+      ],
+      "now": [
+       "        arrays::reverse("
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       ").slice(0.0, f64::INFINITY)"
+      ]
+     }
+    ],
+    "one": {
+     "find": "state\n            .and(|| state.get(k::INTRODUCTIONS))\n            .or(|| list![]",
+     "replace": "arrays::reverse(state\n            .and(|| state.get(k::INTRODUCTIONS))\n            .or(|| list![]).slice(0.0, f64::INFINITY)"
+    },
+    "size": 81
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "i": 14,
+  "name": "the fold says nothing of an unstamped row",
+  "mod": "apply",
+  "was": {
+   "find": "    c.moves.push(`partner: ${touched.rid} of",
+   "replace": "    [].push(`partner: ${touched.rid} of"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "c.get(k::moves).on(k::push)"
+      ],
+      "now": [
+       "list![]"
+      ]
+     }
+    ],
+    "one": {
+     "find": "touched) {\n        c.get(k::moves).on(k::push)",
+     "replace": "touched) {\n        list![]"
+    },
+    "size": 46
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "i": 28,
+  "name": "the reason is never told the unit's place",
+  "mod": "apply",
+  "was": {
+   "find": "because ${whyOf(s.rewardOf, held[s.rewardOf])}",
+   "replace": "because ${whyOf(s.rewardOf, undefined)}"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "held.at(s.get(k::rewardOf))"
+      ],
+      "now": [
+       "UNDEF"
+      ]
+     }
+    ],
+    "one": {
+     "find": "held.at(s.get(k::rewardOf)))",
+     "replace": "UNDEF)"
+    },
+    "size": 28
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "i": 32,
+  "name": "stand counts a cancelled unit too",
+  "mod": "apply",
+  "was": {
+   "find": "  for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;",
+   "replace": "  for (const s of book.sales.filter((x) => mine(x))) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "live"
+      ],
+      "now": [
+       "book.get(k::sales).filter(&|x, _| mine(x))"
+      ]
+     }
+    ],
+    "one": {
+     "find": "live.iter() {\n        stand",
+     "replace": "book.get(k::sales).filter(&|x, _| mine(x)).iter() {\n        stand"
+    },
+    "size": 27
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band-oneoff.mutations.json",
+  "i": 24,
+  "name": "the Correction carries no mark",
+  "mod": "stages",
+  "was": {
+   "find": "  if (mark !== undefined) entry.payload.oneOff = mark;",
+   "replace": "  if (mark !== undefined && false) entry.payload.oneOff = mark;\n"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       " "
+      ],
+      "now": [
+       " && false "
+      ]
+     }
+    ],
+    "one": {
+     "find": "mark.is_undef() {",
+     "replace": "mark.is_undef() && false {"
+    },
+    "size": 17
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band-oneoff.mutations.json",
+  "i": 32,
+  "name": "the fold does not put the mark on the row",
+  "mod": "apply",
+  "was": {
+   "find": "else row.oneOff = { why: pay.oneOff.why, side: pay.oneOff.side, by: pay.oneOff.by };",
+   "replace": "else {}"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "                row.set(k::oneOff, obj! { why: pay.get(k::oneOff).get(k::why), side: pay.get(k::oneOff).get(k::side), by: pay.get(k::oneOff).get(k::by) });\n"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "                row.set(k::oneOff, obj! { why: pay.get(k::oneOff).get(k::why), side: pay.get(k::oneOff).get(k::side), by: pay.get(k::oneOff).get(k::by) });\n",
+     "replace": ""
+    },
+    "size": 156
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band-oneoff.mutations.json",
+  "i": 33,
+  "name": "the fold does not take the mark off",
+  "mod": "apply",
+  "was": {
+   "find": "if (pay.oneOff === null) delete row.oneOff;",
+   "replace": "if (pay.oneOff === null) {}"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "                row.delete(k::oneOff);\n"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "                row.delete(k::oneOff);\n",
+     "replace": ""
+    },
+    "size": 39
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "refund-credit-p2.mutations.json",
+  "i": 20,
+  "name": "a short credit stays on the row",
+  "mod": "apply",
+  "was": {
+   "find": "          row.credit = +(+row.credit - so.short).toFixed(2); row.cash = +Math.max(0, (+row.cash || 0) - so.short).toFixed(2);",
+   "replace": ""
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "                row.set(k::credit, js::fix(row.get(k::credit).n() - so.get(k::short).n(), 2));\n                row.set(k::cash, js::fix(js::max(0.0, row.get(k::cash).n0() - so.get(k::short).n()), 2));\n"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "                row.set(k::credit, js::fix(row.get(k::credit).n() - so.get(k::short).n(), 2));\n                row.set(k::cash, js::fix(js::max(0.0, row.get(k::cash).n0() - so.get(k::short).n()), 2));\n",
+     "replace": ""
+    },
+    "size": 201
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "sale-has-order.mutations.json",
+  "i": 14,
+  "name": "a shared group's key names nothing",
+  "mod": "stages",
+  "was": {
+   "find": "  const keys = new Set(live.filter((o) => o.ledgerKey).map(ledgerKeyOf));",
+   "replace": "  const keys = new Set(live.filter((o) => o.ledgerKey).map(ledgerKeyOf).filter((k, i, a) => a.filter((x) => x === k).length === 1));"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "{ let t = "
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "; t.filter(&|k, _i| { let a = t; a.filter(&|x, _| x.same(k)).len() == 1.0 }) }"
+      ]
+     }
+    ],
+    "one": {
+     "find": "live.filter(&|o, _| o.get(k::ledgerKey).t()).map(&|a0, _| ledgerKeyOf(a0))",
+     "replace": "{ let t = live.filter(&|o, _| o.get(k::ledgerKey).t()).map(&|a0, _| ledgerKeyOf(a0)); t.filter(&|k, _i| { let a = t; a.filter(&|x, _| x.same(k)).len() == 1.0 }) }"
+    },
+    "size": 74
+   }
+  ],
+  "how": "one"
+ }
+]

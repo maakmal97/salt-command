@@ -1,0 +1,40 @@
+PROVED
+
+1. Right answers are no longer held across the engine's functions. OLD's R4 (40,504 calls) and R7 held the Rust to the JavaScript. NEW's hold two builds of one Rust to each other, so what both get wrong passes. These eight breaks, in engine-rs/src/port, each turned OLD red on its own. With all eight in both of NEW's binaries, 189 sections (R7 among them; chosen by what their tests name) and the crate's own tests stayed green.
+- position.rs giftEntry: `kg: movedUnits, handover` to `kg: qty, handover`: a gift part handed over is filed as whole. R4.
+- position.rs renameEntry: `to, geo }` to `to, geo: NULL }`. R4.
+- position.rs undoSame: `< 0.00005` to `< 0.05`. R4.
+- position.rs loanEntry: `" in cash "` to `" "`. R4.
+- position.rs marketEditEntry: "outside the band" and its reason taken out. R4.
+- snapshot.rs landingsOf: `out.len() == 1.0` to `== 2.0`. R4, and 17 checks of R7: the page read a usual cover of 2.3 for 2.1.
+- apply.rs seedStep: ", pending and undated" taken out. R4.
+- position.rs partyOwedRM: `.or(|| list![])` taken out, so no rows at all is refused, not 0. R7's P9.
+They are a sample: 152 of the 408 exported functions have no break in any manifest.
+The check I propose, A1 of a new section R4b: one short sum a function of all it answers, over 40,499 calls and 4,080 wrong things, the sums taken from OLD's JavaScript. NEW gives the same for all 408 once finding 2 is mended, so none of these answers is wrong today. Each of the eight turns it red, naming the function. About 30 s, half of it R4's own run. A rule changed on purpose takes them anew and names each that moved.
+One patch on a871e77 holds it, its manifest and finding 2's mend; the older breaks of the lines it changes stay red: /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-b/proposal/engine-answers.patch
+OLD's needles: /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-b/proposal/breaks-old.json
+
+2. `rwdOf(undefined, 1)`: OLD's JavaScript and Rust give undefined; NEW throws "Cannot read properties of undefined (reading 'sales')". `rewardsOf` (engine/stages.mjs:15) reads the book first. Its one caller always hands a book, so nothing live meets it. Mend: `=> book && (now === "cross" ...`. A1 is red without it.
+
+3. P1's "tail cut off, by one word" goes red for nothing at about one engine build in fifteen, where the last word holds only noughts. Seen in OLD's R7 under an unrelated break, and in 4 of 60 altered binaries. With two words cut: 0 of 120.
+
+SUSPECTED
+- Not lost, but held by nothing I ran in either tree: my breaks of rewardCut, chargeOf, orderRow, fellRunning, marginDay, marketPace, buyerProfile (its days), coverStats, refundOnCancel, commitments, onGrid, sayLift. OLD's R4 and A1 both miss three more: rebateOffsetEntry's settled sum, priceOf over a million, ladderMargin's default.
+- docs/engine-port/engine-rs.md lacks 9147534's passage on a page's question that ends in a fault; NEW has its checks.
+
+CHECKED AND WELL HELD
+- R2 (a) A1 to A4: same or wider.
+- R2 (b) L1 to L5: same or wider; L4's sums are older than the Rust.
+- R2 (c) C1 to C5: same.
+- R2 (d) D1 to D6: same or stronger.
+- R7 P1, P2, P6, P7, P8, P13: same or wider.
+- R7 P3, P4, P5, P9 to P12: that nothing kept is old is held as before; that it is right, only by the literals. OLD's JavaScript gives every one but `editEntry('x')`, the new refusal.
+- held-memo K1 to K7, memo-watch: same; the watch cut off turns its sections red.
+- extract-held H1 to H7: same; two breaks rightly renamed H1.
+- Perf (cost stack, restock plan, drift, tier row) and W1-S1 part 2: same or stronger.
+- engine-r4.mutations.json: the pinned separator's break stands in engine-wasm.mutations.json.
+- Manifests: each break taken out had lost its line or purpose; the logs show each new one red.
+- Held elsewhere in NEW, seen red: my breaks of autoDrift, buyerProfile, lateHistory, stockCountEntry, loanEntry's units, redateFrom, keyGivenBack, shrinkRate, medOf, buyTaper, priceOf at nought.
+
+NOT LOOKED AT
+The other 969 sections under these breaks, engine-days, a real browser, whether each moved break turns red. Nothing of mine runs; I changed only my folder.

@@ -1,0 +1,45 @@
+Paths are under NEW = /tmp/claude-0/s/256147073536/scratchpad/wt-r9b unless written whole.
+
+**One check is red in the tree until F1 below is mended.** `test/engine-road.mjs`: `14 passed, 1 failed`; with the one-word mend, in a private copy since deleted, `15 passed, 0 failed`. `test/engine-r5.mjs`: `10 passed, 0 failed`.
+
+**Road**
+- X1 kept; oracle now an engine opened for each of 818 recorded calls, and a booked row written out.
+- X2 kept, literals. Added: a call whose memory ends, being handed over or in its run, has written nothing, and the next engine answers.
+- X3 kept; literals, and an engine just opened.
+- X4 rewritten as two: refused, nothing written, a held stretch goes on, answers again; then by the export's name, for its own reason, no engine opened to say so (the red one).
+- X5 kept; an engine for each of 46 parties.
+- X6, X8, X9 kept; literals.
+- X7 rewritten: 5, refused by name, 5.
+
+**R5**
+- E1 rewritten: sixteen functions are the crate's and refuse by their own names.
+- E2, E5, E7 kept; literals.
+- E3 rewritten: fuzz gone, 91 literals at the edges.
+- E4 kept; V8's sort with OLD's comparator.
+- E6 gone with the comparison, E8 with the switch.
+
+On OLD's JavaScript both files give the same figures. They differ where the crossing refuses, in one TypeError's quoted source, and in X6's rename past a fixed key, which the JavaScript left half written.
+
+**Breaks**
+- Road: 31 (6 new), all run and red in that copy, as the runner wants a green start. None out.
+- R5: 53 (was 60); 51 run, all red.
+- 2 left for the other hand, needles gone, only to be retired: "R5 reservedRids left outside the switch", "R5 oneoff goes under group B's switch".
+- 13 out: "the js check asks this process..."; five "the comparison says ..."; "at wasm a call not carried throws"; six of the switch (engineFrom, group C, fetch, scheduled, the Book, a setting that moves).
+- Three new ones aim at the face `engine/rid.mjs` as it now is and stay there: "reservedRids is a function of this side's own", "nextRid counts the rows...", "a batch's own rids are minted again".
+- The rustgen breaks are engine-twin's, not this manifest's; no check here sees rulesync, so none is aimed.
+
+**Faults in `engine/twins.mjs`**, mends tried together in the copy (road 15, twin 71, hold 11, loader 7, R5 10, all green): `/tmp/claude-0/s/256147073536/scratchpad/r9b/road-r5/twins-mends.diff`, which applies to the tree.
+- F1, `ask`, line 617: naming a refusal calls `exports()`, which opens an engine. With none to be had, `P.txPaid({cash:150})` says `not carried: WebAssembly.Instance()...` with no name, and a lost memory's own reason is overwritten.
+- F2, `called`, line 540: `holdStale(order, { room: () => loop })` says `not carried: \u0004not carried: a cycle`; an error thrown by a getter of the object answered comes back as a refusal, not the caller's own as before.
+- F3, `go`: a fault of the crate's own is refused with no reason: `stageAgainst` on a row text nested 10,000 deep.
+
+F2's mend unseats engine-twin's "T6 what a function answers that cannot cross is taken for no answer".
+
+**Seen, not mine to change**
+- R5's title (`test/verify.mjs` line 52181, `test/suite-costs.json` line 1124) still speaks of the switch and the carried tables. Proposed: "Rust R5: the rid, what a Correction expects, the order of the rows and the one-off, each to the letter at its edges".
+- The road costs about 6.5 s of processor; suite-costs says 3,000 ms.
+- Stale comments: `engine-rs/src/rt/host.rs` line 70, `engine-rs/src/port/rid.rs` line 35, `tools/engine-fuzz.mjs` line 93.
+
+**Not settled:** `sort.dateOf` reads `{"date":"2026-02-03"}` as undated, as OLD did; whether such a line reaches it.
+
+**Not run:** the whole suite, the gate.

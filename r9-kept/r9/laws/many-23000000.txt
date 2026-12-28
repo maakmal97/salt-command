@@ -1,0 +1,12 @@
+
+running 3 tests
+test laws::a_payment_goes_no_further_than_its_row_has_room ... ok
+test laws::an_undo_gives_the_same_book_back ... ok
+test laws::what_stands_on_a_shelf_is_what_came_in_less_what_went_out ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 125.38s
+
+
+real	2m5.387s
+user	2m4.795s
+sys	0m0.028s

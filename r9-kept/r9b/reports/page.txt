@@ -1,0 +1,38 @@
+test/engine-page.mjs and its manifest are rewritten. The section's last line: `64 passed, 0 failed, 52.2 s` (62 checks before).
+
+**Checks**
+- P1 (4), P6 (6), P8 (3), P10 (3), P13 (2): kept as they were. P10 now runs beside a page that keeps nothing.
+- P2 names, kinds, data: oracle now the Workers' faces in Node, plus six values written out. Both builds' lists and the clock: kept. Window's names: now taken before and after the engine's part of the script. New: the engine's constants are frozen.
+- P3 places, render, second visit, errors: oracle now that page, which trusts and keeps nothing. New: a count that proves it (40 questions reach its engine, 13 the page's). recompute: 21 figures on each of four books, from the JavaScript.
+- P4: oracle now the Workers' engine in Node, on copies: 126,978 questions of 105 functions, 0 apart.
+- P5 (16): against that page, sent the whole book anew for every question, because both roads share the code that compares values.
+- P7, gone with the switch: which settings run the engine; the page at `both`; group B alone; back at `both`.
+- P7, rewritten:
+  - this checkout and a copy are in step
+  - three things out of step are refused by name
+  - --sync mends to the byte and leaves the policy alone
+  - the word under another directive is refused
+  - one changed letter of the binary is refused
+  - the same binary in other letters passes
+  - the whole script-src is written out
+  - the extract, and the geography (refused without the names' text)
+- P9: ten answers written out (nine from the JavaScript, one the new refusal by name) and 3,060 wrong calls, alike on both pages and in Node. The two checks with a function of the page's own: kept, answers written out.
+- P11 costs: written out. Sold out: against the page that keeps nothing.
+- P12 drawings: against that page. Walk: written out. Memory: kept.
+
+**Breaks**
+- 61 run, 61 red. The nine aimed at the master ran before I widened P4 and the script-src check; none aims at either.
+- Five taken out, their lines gone with the switch, all P7: `the page runs the compiled engine wherever the Workers ask it at all`, `the page follows group A`, `the word once in the policy is never taken out`, `--sync leaves the policy as it was`, `the blocks do not follow the switch`.
+- None aims at the old bodies, so none is left for the other hand.
+
+**Faults in engine/twins.mjs, not mended**
+Both lines stand in the version before too. I found no way the page reaches either: 280 random changes, renders and visits drew alike on both pages.
+1. **An old answer.** In one open cache, ask about a row before the book has it, put it in, ask, change it, then ask twice. `txPaid` gives 150, then 100 again. Changing such a row does not raise `edition` (line 348, `if (t.gen === 0)`). Adding `|| t.era === era` put it right in a scratch copy. Run `node /tmp/claude-0/s/256147073536/scratchpad/r9b/page/fault-row.mjs`.
+2. **A wrong cost.** If the engine lets go of everything in mid-render, the costs worked out with each book in view are lost. With oil in view, salt's comes back as 93.008459, not 68.479897. One uncarried call that the page catches is enough, or more than 12 MB beside the book (P12's book reaches 0.51 MB). Run `node /tmp/claude-0/s/256147073536/scratchpad/r9b/page/fault-cost.mjs`.
+
+**Also**
+- `tools/engine.mjs --check` passes a script-src with `'unsafe-eval'` or `*` added: `node /tmp/claude-0/s/256147073536/scratchpad/r9b/page/fault-policy.mjs`. P7 now refuses both in this checkout.
+- I changed the section's title in test/verify.mjs and test/suite-costs.json, since "one switch for the page and its policy" was no longer true.
+- docs/DESK.md:1113 and MEMORY.md:96 still describe the switch.
+
+**Not run:** the whole suite, "Every mutation needle", a real browser.

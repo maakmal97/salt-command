@@ -1,0 +1,15 @@
+const { chromium } = require('playwright');
+(async () => { const S = '/tmp/claude-0/s/256147073536/scratchpad/board', b = await chromium.launch();
+  const jobs = [['phone-light', 390, 844, 'light', true], ['phone-dark', 390, 844, 'dark', true], ['wide-light', 1180, 900, 'light', false], ['small-light', 320, 640, 'light', true]];
+  await Promise.all(jobs.map(async ([name, w, h, scheme, phone]) => { const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1 }), p = await c.newPage(), errs = [];
+    p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto('file://' + S + '/index.html'); await p.waitForTimeout(400);
+    const tall = await p.evaluate(() => Math.max(...[...document.querySelectorAll('*')].map((e) => e.scrollHeight)));
+    await p.screenshot({ path: `${S}/shots/${name}-first.png` });
+    await p.setViewportSize({ width: w, height: tall }); await p.waitForTimeout(300);
+    const m = await p.evaluate(() => { const de = document.documentElement, over = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > de.clientWidth + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5).map((e) => e.className || e.tagName);
+      const cut = [...document.querySelectorAll('.amb-tile__label, .amb-tile__figure, .amb-row__title, .amb-row__amount, .amb-chip, .amb-section, h1')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent.slice(0, 40));
+      return { client: de.clientWidth, scrollW: de.scrollWidth, over, cut }; });
+    console.log(name, tall, JSON.stringify(m), errs.join(' | '));
+    const parts = Math.ceil(tall / 1900); for (let i = 0; i < parts; i++) await p.screenshot({ path: `${S}/shots/${name}-${i}.png`, clip: { x: 0, y: i * 1900, width: w, height: Math.min(1900, tall - i * 1900) } });
+    await c.close(); })); await b.close(); })();
