@@ -210,10 +210,10 @@
   "replace": ""
  },
  {
-  "name": "P7 Salt Admin's geography is taken off the page's own engine",
-  "file": "tools/maker-geosync.mjs",
-  "find": "desk = treeOf(scripts), module = treeOf(engine);",
-  "replace": "desk = treeOf(scripts), module = desk;"
+  "name": "P7 the compiled page carries no text of the names, which Salt Admin's geography is read off",
+  "file": "tools/engine.mjs",
+  "find": "const want = compiled[e.name] || blockFor(e),",
+  "replace": "const want = compiled[e.name] || (runs && e.name === \"names\" ? BEGIN(e.name) + \"\\n\" + END(e.name) : blockFor(e)),"
  },
  {
   "name": "P8 a browser that does not run the engine is not told so",
