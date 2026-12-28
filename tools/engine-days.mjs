@@ -1,36 +1,41 @@
 #!/usr/bin/env node
-/* tools/engine-days.mjs (R8 of docs/plan-engine-rust.html): BOOKING DAYS AT RANDOM, booked by the JavaScript and by the Rust on equal copies of a
- * book, and everything they left compared. tools/engine-fuzz.mjs asks each export by itself; this asks the booking law end to end, as the Book's
- * own tap and the fold do.
+/* tools/engine-days.mjs: BOOKING DAYS AT RANDOM, booked by two engines on equal copies of a book, and everything they left compared
+ * (docs/engine-port/engine-rs.md, The proofs). tools/engine-fuzz.mjs asks each function by itself; this asks the booking law end to end, as the Book's own
+ * tap and the fold do.
  *
- *   node tools/engine-days.mjs <seconds> <seed> [--odd] [--mix] [--day n] [--show n]      exits 1 where a day differs
- *   node tools/engine-days.mjs <seconds> <seed> --held 25 [--guard] [--odd] [--day n]     so many entries on one book held for all of them
+ *   node tools/engine-days.mjs <seconds> <seed> [--against <revision or folder>] [--odd] [--day n] [--show n]      exits 1 where a day differs
+ *   node tools/engine-days.mjs <seconds> <seed> --held 25 [--against <revision or folder>] [--guard] [--odd] [--day n]     so many entries on one book held for all of them
  *
  * A day is a batch of staged entries of every collection planBatch knows: some right, some wrong in one way, some with one value of an odd type
  * (--odd: most of them). It is made from the seed and its own number alone, so --day n makes that one again. The roads it is booked by: planBatch
  * then applyInto; applyBatch; entry by entry through src/book.js bookEntry; again with the rids that minted, as a replay does; and applyAmend,
- * applyRename and movesOf by themselves. --mix moves one group of the switch at a time, and has one engine apply what the other planned.
- * Compared: the book, the staged entries, the notes, the plan, the answer, what was minted and what was thrown, as one text that keeps key order,
- * undefined, NaN and -0 apart and says which objects are one object. A day that differs is cut to the entries it takes. Invented codes.
+ * applyRename and movesOf by themselves. Compared: the book, the staged entries, the notes, the plan, the answer, what was minted and what was thrown, as
+ * one text (tools/engine-sides.mjs). A day that differs is cut to the entries it takes. Invented codes.
  *
  * --held asks what a day cannot: a book HELD, as the Book holds one for the replay of its open entries, is looked at once, so the engine has to tell the
- * caller of every write of its own, down to one in a row that it made itself an entry before. Each entry is made from the book as the JavaScript has it by
- * then, so the later ones stand on what the earlier ones made. --guard has the suite's look taken as well. */
+ * caller of every write of its own, down to one in a row that it made itself an entry before. Each entry is made from the book as the other side has it by
+ * then, so the later ones stand on what the earlier ones made; and with no other engine named the other side is this one, holding its book for one entry
+ * at a time. --guard has the suite's look taken as well. */
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import * as W from "../engine/wasm.mjs";
-import * as A from "../engine/apply.mjs";
 import E from "../engine/position.mjs";
 import PR from "../engine/pricing.mjs";
 import RULES from "../engine/rules.mjs";
-import { nextRid } from "../engine/rid.mjs";
-import { sortBook } from "../engine/sort.mjs";
-import { bookEntry, DRIFT_BOOKS } from "../src/book.js";
+import { DRIFT_BOOKS } from "../src/book.js";
+import { REPO, alike, apart, did, engineIn, folderOf, since, tell } from "./engine-sides.mjs";
 import { planCtx } from "./fold.mjs";
+
+/** A side that books: the engine of a folder, with the Book's own booking over it. */
+export async function bookerIn(folder) {
+  const [{ bookEntry }, { holding }] = await Promise.all(["src/book.js", "engine/wasm.mjs"].map((f) => import(pathToFileURL(resolve(folder, f)).href)));
+  return { ...(await engineIn(folder)), bookEntry, holding };
+}
+export const HERE = await bookerIn(REPO);
 
 const UNIT = PR.unitOf(RULES.TIER_RULE.salt);
 const L = (x) => (Array.isArray(x) ? x : []);
-let SEED = 1, ODDER = false, MIX = false;
+let SEED = 1, ODDER = false;
 
 /* ---- chance, from a seed ---- */
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
@@ -288,127 +293,97 @@ function theDay(n) {
   return { name, direct, renames, book, staged: { ok: true, count: items.length, approved: items }, notes, ctx };
 }
 
-/* ---- the whole answer, as one text ---- */
-function tell(root) {
-  const seen = new Map(), out = [];
-  const go = (v) => {
-    const t = typeof v;
-    if (v === null || t === "boolean") out.push(String(v)); else if (v === undefined) out.push("undefined"); else if (t === "string") out.push(JSON.stringify(v));
-    else if (t === "number") out.push(Object.is(v, -0) ? "-0" : String(v)); else if (t !== "object") out.push("<" + t + ">");
-    else if (seen.has(v)) out.push("#" + seen.get(v));
-    else {
-      seen.set(v, seen.size);
-      if (Array.isArray(v)) { out.push("["); for (let i = 0; i < v.length; i++) { if (i) out.push(","); if (i in v) go(v[i]); else out.push("<hole>"); } out.push("]"); }
-      else if (v instanceof Date) out.push("<Date " + +v + ">");
-      else { out.push("{"); let first = true; for (const k of Object.keys(v)) { if (!first) out.push(","); first = false; out.push(JSON.stringify(k), ":"); go(v[k]); } out.push("}"); }
-    }
-  };
-  go(root); return out.join("");
-}
-const threw = (e) => ({ threw: (e && e.name) + ": " + (e && e.message) });
-/* what the runtime itself says is compared by its kind, but for a read of what is not there, whose words are fixed (engine/wasm.mjs alike) */
-const level = (a, b) => { const re = /"threw":"TypeError: ((?:[^"\\]|\\.)*)"/g, x = [...a.matchAll(re)], y = [...b.matchAll(re)]; if (x.length !== y.length) return [a, b]; let i = 0, k = 0; const put = () => '"threw":"TypeError"';
-  return [a.replace(re, (m) => (/^Cannot read properties of/.test(x[i++][1]) ? m : put())), b.replace(re, (m) => (/^Cannot read properties of/.test(x[k++][1]) ? m : put()))]; };
-/* applyEntry says some throws in the engine's own words, so a TypeError inside a swallowed throw never shows */
-const pickOf = (a) => (Array.isArray(a) && a[0]) || { id: "x" };
+/* ---- the roads ---- */
 const roads = {
-  plan(d) { const [first, second] = d.halves || []; if (first) globalThis.SALT_ENGINE = first; const p = A.planBatch(d.book, d.staged, d.notes, d.ctx); if (second) globalThis.SALT_ENGINE = second; let r; try { r = A.applyInto(d.book, p, d.staged, d.notes, { nextRid, sortBook, reward: d.ctx.reward, today: d.ctx.today, pricing: d.ctx.pricing }); } catch (e) { r = threw(e); } return { p, moves: p.items.map((it) => { try { return A.movesOf(p, it); } catch (e) { return threw(e); } }), r }; },
-  batch(d) { return A.applyBatch(d.book, d.staged, d.notes, { ...d.ctx, nextRid, sortBook }); },
-  taps(d) { return d.staged.approved.map((it) => { try { return bookEntry(d.book, it, d.ctx, null); } catch (e) { return threw(e); } }); },
-  direct(d) { return d.direct.map((a) => { try { return A.applyAmend(...a); } catch (e) { return threw(e); } }); },
-  notaplan(d) { return [{ moves: [] }, null, undefined, 5, "x", [], { moves: null }].map((p) => { try { return A.movesOf(p, pickOf(d.staged && d.staged.approved)); } catch (e) { return threw(e); } }); },
-  rename(d) { return d.renames.map((r) => { try { return A.applyRename(d.book, r); } catch (e) { return threw(e); } }); },
-  forced(d) { return d.staged.approved.map((it, i) => { try { return bookEntry(d.book, it, d.ctx, (d.minted || [])[i] || []); } catch (e) { return threw(e); } }); },
+  plan(d, by) { const p = by.apply.planBatch(d.book, d.staged, d.notes, d.ctx), r = did(() => by.apply.applyInto(d.book, p, d.staged, d.notes, { ...mint(by), reward: d.ctx.reward, today: d.ctx.today, pricing: d.ctx.pricing })); return { p, moves: p.items.map((it) => did(() => by.apply.movesOf(p, it))), r }; },
+  batch(d, by) { return by.apply.applyBatch(d.book, d.staged, d.notes, { ...d.ctx, ...mint(by) }); },
+  taps(d, by) { return d.staged.approved.map((it) => did(() => by.bookEntry(d.book, it, d.ctx, null))); },
+  direct(d, by) { return d.direct.map((a) => did(() => by.apply.applyAmend(...a))); },
+  notaplan(d, by) { return [{ moves: [] }, null, undefined, 5, "x", [], { moves: null }].map((p) => did(() => by.apply.movesOf(p, (d.staged && Array.isArray(d.staged.approved) && d.staged.approved[0]) || { id: "x" }))); },
+  rename(d, by) { return d.renames.map((r) => did(() => by.apply.applyRename(d.book, r))); },
+  forced(d, by) { return d.staged.approved.map((it, i) => did(() => by.bookEntry(d.book, it, d.ctx, (d.minted || [])[i] || []))); },
 };
-function run(road, d, engine, minted, halves) {
-  const g = structuredClone(road === "direct" ? { direct: d.direct } : { book: d.book, staged: d.staged, notes: d.notes, renames: d.renames });
-  const mine = { ...g, ctx: d.ctx, minted, halves }; globalThis.SALT_ENGINE = engine;
-  let r; try { r = roads[road](mine); } catch (e) { r = threw(e); } finally { globalThis.SALT_ENGINE = "js"; }
-  return { r, text: tell({ r, ...g }) };
+const mint = (by) => ({ nextRid: by.rid.nextRid, sortBook: by.sort.sortBook });
+/* each side has a day of its own to book: what it answered, and that with all it left, as one text */
+function run(road, d, by, minted) {
+  const own = structuredClone(road === "direct" ? { direct: d.direct } : { book: d.book, staged: d.staged, notes: d.notes, renames: d.renames }), out = did(() => roads[road]({ ...own, ctx: d.ctx, minted }, by));
+  return { r: out.gave, text: tell({ out, ...own }) };
 }
-const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return "at " + i + "\n    js   ..." + a.slice(Math.max(0, i - 120), i + 200) + "\n    rust ..." + b.slice(Math.max(0, i - 120), i + 200); };
-function differs(d) {
+/* a value of an odd type may ask for something of the language that no compiled engine carries: that side refuses it and the other goes on, and there is nothing to
+   compare. It is counted, and is no difference */
+const REFUSED = /engine \S+: not carried: /, refused = (a, b) => REFUSED.test(a) !== REFUSED.test(b);
+function differs(d, other, out = {}) {
   let minted = null;
   for (const road of Object.keys(roads)) {
-    if (MIX) { /* one group at a time, as the switch is moved in life; and a plan made by one engine, applied by the other */
-      const j = run(road, d, "js", minted); for (const [e, halves] of [["A=wasm,B=wasm,C=js"], ["A=js,B=js,C=wasm"], ["A=wasm,B=js,C=js"], ...(road === "plan" ? [["js", ["js", "wasm"]], ["js", ["wasm", "js"]]] : [])]) { const w = run(road, d, e, minted, halves); let a = j.text, b = w.text; if (a !== b) [a, b] = level(a, b); if (a !== b) return { road: road + " at " + (halves || [e]).join(" then "), why: firstDiff(a, b) }; }
-      if (road === "taps" && Array.isArray(j.r)) minted = j.r.map((x) => (x && x.minted) || []); continue; }
-    const j = run(road, d, "js", minted), w = run(road, d, "wasm", minted); [j.text, w.text] = j.text === w.text ? [j.text, w.text] : level(j.text, w.text);
-    if (road === "taps" && Array.isArray(j.r)) minted = j.r.map((x) => (x && x.minted) || []);
-    if (j.text !== w.text) return { road, why: firstDiff(j.text, w.text) };
+    const [a, b] = [HERE, other].map((by) => run(road, d, by, minted));
+    if (road === "taps" && Array.isArray(b.r)) minted = b.r.map((x) => (x.gave && x.gave.minted) || []);
+    if (alike(a.text, b.text)) continue;
+    if (refused(a.text, b.text)) out.left++; else return { road, why: apart(a.text, b.text) };
   }
   return null;
 }
 
 /* ---- the least day that still differs ---- */
-function least(d) {
+function least(d, other) {
   let cur = d;
-  for (let again = true; again;) { again = false; for (let i = 0; i < cur.staged.approved.length && cur.staged.approved.length > 1; i++) { const t = { ...cur, staged: { ...cur.staged, approved: cur.staged.approved.filter((_, k) => k !== i) } }; if (differs(t)) { cur = t; again = true; break; } } }
+  for (let again = true; again;) { again = false; for (let i = 0; i < cur.staged.approved.length && cur.staged.approved.length > 1; i++) { const t = { ...cur, staged: { ...cur.staged, approved: cur.staged.approved.filter((_, k) => k !== i) } }; if (differs(t, other)) { cur = t; again = true; break; } } }
   return cur;
 }
 
-/** Days from `from` on, until `seconds` have gone or `count` are done. Answers how many were booked, what they held and every one that differed. */
-export function days({ seed = 1, from = 0, count = Infinity, seconds = 20, odd = false, mix = false, show = 3 } = {}) {
-  const was = globalThis.SALT_ENGINE, out = { days: 0, entries: 0, booked: 0, refused: 0, differ: 0, told: [] }, t0 = performance.now();
-  SEED = seed; ODDER = odd; MIX = mix; W.differences();
-  try {
-    for (let n = from; out.days < count && performance.now() - t0 < seconds * 1000; n++) {
-      const d = theDay(n), x = differs(d); out.days++; out.entries += d.staged.approved.length;
-      globalThis.SALT_ENGINE = "js"; const c = structuredClone({ b: d.book, s: d.staged, n: d.notes });
-      try { const p = A.planBatch(c.b, c.s, c.n, d.ctx); out.booked += p.items.length; out.refused += p.refused.length; } catch { /* a day the law cannot read at all: its throw was compared */ }
-      if (x && ++out.differ <= show) { const l = least(d), y = differs(l) || x; out.told.push(`day ${n} of seed ${seed} (the ${d.name} book), road ${y.road}\n    ${y.why}\n    today ${d.ctx.today}, entries: ${tell(l.staged.approved).slice(0, 1800)}`); }
-    }
-  } finally { globalThis.SALT_ENGINE = was; }
-  out.missed = Object.entries(W.differences()).filter(([k]) => /answered by the JavaScript|not compared/.test(k));
+/** Days from `from` on, until `seconds` have gone or `count` are done, each booked here and by `other` (`bookerIn`). Answers how many, what they held and every
+ *  one that differed. */
+export function days({ other, seed = 1, from = 0, count = Infinity, seconds = 20, odd = false, show = 3 } = {}) {
+  const out = { days: 0, entries: 0, booked: 0, refused: 0, differ: 0, left: 0, told: [] }, t0 = performance.now();
+  SEED = seed; ODDER = odd;
+  for (let n = from; out.days < count && performance.now() - t0 < seconds * 1000; n++) {
+    const d = theDay(n), x = differs(d, other, out); out.days++; out.entries += d.staged.approved.length;
+    const c = structuredClone({ b: d.book, s: d.staged, n: d.notes }), p = did(() => HERE.apply.planBatch(c.b, c.s, c.n, d.ctx)).gave;   /* a day the law cannot read at all: its throw was compared */
+    if (p) { out.booked += p.items.length; out.refused += p.refused.length; }
+    if (x && ++out.differ <= show) { const l = least(d, other), y = differs(l, other) || x; out.told.push(`day ${n} of seed ${seed} (the ${d.name} book), road ${y.road}, ${y.why}\n    today ${d.ctx.today}, entries: ${tell(l.staged.approved).slice(0, 1800)}`); }
+  }
   return out;
 }
 
-/** Stretches of `len` entries on one held book, until `seconds` have gone or `count` are done: how many entries, how many of them were booked on a row an earlier one made, and each stretch that
- *  answered or left the book otherwise than the JavaScript. */
-export function stretches({ seed = 1, from = 0, count = Infinity, seconds = 20, len = 25, odd = false, guard = false, show = 3 } = {}) {
-  const was = [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT], out = { stretches: 0, entries: 0, booked: 0, onNew: 0, differ: 0, told: [] }, t0 = performance.now(), back = () => Object.entries(W.differences()).reduce((n, [k, v]) => n + (/answered by the JavaScript$/.test(k) ? v : 0), 0), n0 = back();
+/** Stretches of `len` entries on one held book, until `seconds` have gone or `count` are done, each booked by `other` an entry at a time and here on a book held for
+ *  all of them: how many entries, how many were booked on a row an earlier one made, and each stretch that answered or left the book otherwise. */
+export function stretches({ other = HERE, seed = 1, from = 0, count = Infinity, seconds = 20, len = 25, odd = false, guard = false, show = 3 } = {}) {
+  const was = globalThis.SALT_ENGINE_STRICT, out = { stretches: 0, entries: 0, booked: 0, onNew: 0, differ: 0, left: 0, told: [] }, t0 = performance.now();
   SEED = seed; ODDER = odd;
-  const book = (b, it, ctx) => { try { const r = bookEntry(b, it, ctx, null); return { ok: r.ok, minted: r.minted, effects: r.effects, why: r.why }; } catch (e) { return threw(e); } };
+  const book = (by, b, it, ctx) => { const r = did(() => by.bookEntry(b, it, ctx, null)), g = r.gave; return g ? { ok: g.ok, minted: g.minted, effects: g.effects, why: g.why } : r; };
   try {
+    globalThis.SALT_ENGINE_STRICT = guard ? "1" : "0";
     for (let n = from; out.stretches < count && performance.now() - t0 < seconds * 1000; n++) {
-      const d = theDay(n), ours = structuredClone(d.book), theirs = structuredClone(d.book), items = [], js = [], weight = Object.keys(make).concat(["sales", "sales", "amend", "amend", "amend", "amend", "amend", "repayment", "repayment", "edit", "edit", "purchases"]), minted = new Set();
-      globalThis.SALT_ENGINE = "js"; globalThis.SALT_ENGINE_STRICT = guard ? "1" : "0"; G.book = ours;
+      const d = theDay(n), theirs = structuredClone(d.book), ours = structuredClone(d.book), items = [], one = [], all = [], minted = new Set();
+      const weight = Object.keys(make).concat(["sales", "sales", "amend", "amend", "amend", "amend", "amend", "repayment", "repayment", "edit", "edit", "purchases"]);
+      G.book = theirs;
       for (let i = 0; i < len; i++) {
         const c = pick(weight); let it;
         try { it = make[c](); if (chance(0.08)) (wrongs[c] ? pick(wrongs[c]) : pick(wrongs.any))(it); else if (chance(odd ? 0.4 : 0.03)) oddOne(chance(0.7) ? it.row : it); } catch (e) { continue; /* no row for it to stand on yet */ }
         /* the freshest rows as often as not */
-        if (c === "amend" && chance(0.6)) { const l = it.entry && it.entry.payload && it.entry.payload.direction === "BUY" ? ours.purchases : ours.sales, x = Array.isArray(l) && l[l.length - 1 - int(0, 6)]; if (x && x.rid) it.amends = x.rid; }
-        /* nothing in it is an object of the JavaScript's own book, which the other book has not got */
+        if (c === "amend" && chance(0.6)) { const l = it.entry && it.entry.payload && it.entry.payload.direction === "BUY" ? theirs.purchases : theirs.sales, x = Array.isArray(l) && l[l.length - 1 - int(0, 6)]; if (x && x.rid) it.amends = x.rid; }
+        /* nothing in it is an object of the other side's own book, which this one has not got */
         items.push(it = structuredClone(it));
-        const r = book(ours, structuredClone(it), d.ctx); js.push(r);
+        const r = book(other, theirs, structuredClone(it), d.ctx); one.push(r);
         if (r.ok) { out.booked++; if (minted.has(it.amends)) out.onNew++; }
         for (const rid of r.minted || []) minted.add(rid);
       }
-      globalThis.SALT_ENGINE = "wasm";
-      let rust = [], lost = null;
-      try { W.holding([theirs, d.ctx.pricing, d.ctx.reward, null], () => { for (const it of items) rust.push(book(theirs, structuredClone(it), d.ctx)); }); } catch (e) { lost = String((e && e.message) || e); }
+      const lost = did(() => HERE.holding([ours, d.ctx.pricing, d.ctx.reward, null], () => { for (const it of items) all.push(book(HERE, ours, structuredClone(it), d.ctx)); })).threw;
       out.stretches++; out.entries += items.length;
-      let [a, b] = [tell({ js, ours }), tell({ js: rust, ours: theirs })]; if (a !== b) [a, b] = level(a, b);
-      if ((lost || a !== b) && ++out.differ <= show) out.told.push(`stretch ${n} of seed ${seed} (the ${d.name} book, ${items.length} entries): ${lost || firstDiff(a, b)}`);
+      const a = tell({ said: all, book: ours }), b = tell({ said: one, book: theirs });
+      if (!lost && refused(a, b)) out.left++; else if ((lost || !alike(a, b)) && ++out.differ <= show) out.told.push(`stretch ${n} of seed ${seed} (the ${d.name} book, ${items.length} entries): ${lost || apart(a, b, ["held for all", "an entry at a time"])}`);
     }
-  } finally { [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT] = was; }
-  out.back = back() - n0;
+  } finally { globalThis.SALT_ENGINE_STRICT = was; }
   return out;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const argv = process.argv.slice(2), flag = (n) => argv.includes("--" + n), opt = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 ? +argv[i + 1] : d; };
-  const one = opt("day", null), held = opt("held", 0);
-  if (held) {
-    const say = console.log; console.log = (t) => { if (!/^engine /.test(String(t))) say(t); }; console.warn = () => {};
-    const r = stretches({ seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, len: held, odd: flag("odd"), guard: flag("guard"), show: opt("show", 3), ...(one == null ? {} : { from: one, count: 1 }) });
-    for (const t of r.told) say("DIFFERS: " + t + "\n");
-    say(`${r.stretches} stretches of ${held}, ${r.entries} entries (${r.booked} booked, ${r.onNew} of them on a row the stretch made), ${r.differ} stretches differ, ${r.back} calls left to the JavaScript`);
-    process.exit(r.differ ? 1 : 0);
-  }
-  const r = days({ seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, odd: flag("odd"), mix: flag("mix"), show: opt("show", 3), ...(one == null ? {} : { from: one, count: 1 }) });
+  const argv = process.argv.slice(2), flag = (n) => argv.includes("--" + n), opt = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 ? argv[i + 1] : d; };
+  const one = opt("day", null), held = +opt("held", 0), named = opt("against", null), where = named || (held ? null : since()), other = where ? await bookerIn(folderOf(where)) : HERE;
+  const how = { other, seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, odd: flag("odd"), show: +opt("show", 3), ...(one == null ? {} : { from: +one, count: 1 }) };
+  const r = held ? stretches({ ...how, len: held, guard: flag("guard") }) : days(how);
+  const left = ({ left: n }) => (n ? `, ${n} left out for a value one of the two does not carry` : "");
   for (const t of r.told) console.log("DIFFERS: " + t + "\n");
-  console.log(`${r.days} days, ${r.entries} entries (${r.booked} booked, ${r.refused} refused), ${r.differ} days differ`);
-  if (r.missed.length) console.log("left to the JavaScript: " + r.missed.map(([k, v]) => `${k} ${v}`).join(", "));
+  if (held) console.log(`${r.stretches} stretches of ${held}, ${r.entries} entries (${r.booked} booked, ${r.onNew} of them on a row the stretch made), held for all of them and, ${where ? "at " + where : "here"}, one at a time: ${r.differ} differ${left(r)}`);
+  else console.log(`${r.days} days, ${r.entries} entries (${r.booked} booked, ${r.refused} refused), here and at ${where}: ${r.differ} days differ${left(r)}`);
   process.exit(r.differ ? 1 : 0);
 }

@@ -1,30 +1,28 @@
 #!/usr/bin/env node
-/* tools/engine-fuzz.mjs: R4 OF THE RUST PLAN, CALLS NOBODY WROTE BY HAND (docs/plan-engine-rust.html).
+/* tools/engine-fuzz.mjs: CALLS NOBODY WROTE BY HAND, made of two engines (docs/engine-port/engine-rs.md, The proofs).
  *
- * Every export under the switch, driven at both, strict: a difference between the JavaScript and the compiled body throws, and is printed
- * with its round and seed. The suite under both shows that every call a test makes agrees; this shows that calls no test makes agree too.
- * Neither shows that either answer is right (the plan's four proofs). Two ways to a call:
+ * Every function of the engine, asked the same of this checkout's and of another (tools/engine-sides.mjs), and the two outcomes compared to the letter: the
+ * answer or what was thrown, what the call left of what it was handed, and what it asked of the caller's own functions. It says that a change which
+ * was to change no answer changed none; it never says that an answer is right. Two ways to a call:
  *
- *   RECIPES  how to draw an export's arguments from a book. The real book is taken and its rows changed at random within what the census's
+ *   RECIPES  how to draw a function's arguments from a book. The real book is taken and its rows changed at random within what the census's
  *            Data table saw each key hold (a number, text, null, or absent, and the shapes of each)
- *   CORPUS   test/fixtures/engine-calls.json: calls the suite and the Desk's pages really make, a few of every export, chosen for how
+ *   CORPUS   test/fixtures/engine-calls.json: calls the suite and the Desk's pages really made, a few of every function, chosen for how
  *            differently they answer. Each is made as it was, then damaged: a value changed, a key dropped, a row taken out, put in twice or
  *            put in from the changed book. A whole book, the snapshot's context and a collection stand in it by name and are the round's own
  *
- *   node tools/engine-fuzz.mjs [--rounds 200] [--seed 20261215] [--book ledger/book.json] [--only snapshot.] [--show]
- *   node tools/engine-fuzz.mjs --corpus <folder>...     choose the corpus again from calls recorded by tools/engine-record.mjs
+ *   node tools/engine-fuzz.mjs [--against <revision or folder>] [--rounds 200] [--seed 20261215] [--book ledger/book.json] [--only snapshot.] [--show]
  *
- * The JavaScript body of a damaged call runs under a time: a grid whose step is nought walks for ever there too, so it has no answer to
- * compare, and is said to have none.
+ * The other engine is the one this branch left master at, unless another is named; --page takes this checkout's own as the Desk's page carries it, for the
+ * three modules that has. An engine from before the JavaScript went (docs/engine-port/engine-rs.md) answers by it where SALT_ENGINE=js is set.
  *
- * An export registered under the switch that has neither fails the run, so nothing can be ported without being fuzzed: record a run of the
- * suite (npm run test:both -- --record <folder>) and choose the corpus again. */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+ * A function with neither a recipe nor a recorded call fails the run, so none is written without being asked: give it one in RECIPES. */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { runInThisContext } from "node:vm";
+import { REPO, alike, apart, did, engineIn, fnOf, folderOf, functions, pageBuild, since, tell } from "./engine-sides.mjs";
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 
 /* a seeded generator, so a seed names a run */
@@ -89,8 +87,7 @@ const codesOf = (b) => [...new Set(rowsOf(b).map((r) => r.customer || r.supplier
 const orderOf = (s, i, more = {}) => ({ id: "2031-01-02T01:00:0" + (i % 10) + ".000Z", code: s.customer, qty: s.qty, total: s.total, delivery: s.delivery || 0, status: ["acknowledged", "done", "ready", "declined"][i % 4], mode: i % 2 ? "deliver" : "collect",
   rid: s.rid, ledgerKey: [s.customer, s.date, s.total].join("|"), paid: i % 3 ? 0 : s.cash, moved: i % 5 ? 0 : s.deliveredQty, wantBy: i % 2 ? "2031-01-05" : null, history: [{ status: "acknowledged", by: "desk", at: s.date + "T03:00:00.000Z" }], payments: [], ...more });
 
-/* how to call an export from a book: a list of argument lists. `x` is the round's snapshot context, and of each product its policy and cost.
-   An export that only another export asks never crosses in a run of the suite, so it is here and not in the corpus. */
+/* how to call a function from a book: a list of argument lists. `x` is the round's snapshot context, and of each product its policy and cost */
 export const RECIPES = {
   "pinned.isPinned": (book) => [...new Set(strings(book))].map((s) => [s]).concat([[null], [undefined], [7], [{}]]),
   /* R5, group A */
@@ -102,7 +99,7 @@ export const RECIPES = {
   "expect.expectFault": (b) => rowsOf(b).flatMap((r) => [[r, { cash: r.cash }], [r, { cash: (+r.cash || 0) + 1 }], [r, { deliveredQty: r.deliveredQty }], [r, { deliveredQty: (+r.deliveredQty || 0) + 0.5 }],
     [r, { receivedQty: r.receivedQty }], [r, { receivedQty: (+r.qty || 0) + 1 }], [r, undefined], [r, {}], [r, { cash: "1" }], [r, { other: 1 }], [r, null]]).concat([[null, { cash: 1 }], [undefined, { deliveredQty: 2 }], [{ qty: 5, receivedQty: 3 }, { receivedQty: 3.05 }], [{ qty: 5, receivedQty: 3 }, { receivedQty: 3.0003 }],
     [{ cash: 10 }, { cash: 10.003 }], [{ cash: 10 }, { cash: 10.01 }],
-    /* a key that is there but undefined, and a lone surrogate (not carried: answered in JavaScript, counted, strict thrown, so not here) */
+    /* a key that is there but undefined */
     [{ cash: 5 }, { cash: 5, x: undefined }], [{ cash: 5 }, { cash: undefined }], [{ cash: 5, deliveredQty: undefined }, { cash: 5 }]]),
   "sort.dateOf": (b) => rowsOf(b).map((r) => [r]).concat([[["{rid:'s1',date:'2026-01-02'}"]], [["{amend:[{date:'2026-01-01'}],date:'2026-02-03'}"]], [["{\"date\":\"2026-02-03\"}"]], [null], [5], ["abc"], [[]], [[5]], [[undefined]], [[null]],
     [{ date: undefined }], [{ n: 1, date: undefined }]]),
@@ -186,20 +183,15 @@ function rowsOf(b) { return Object.values(b).filter(Array.isArray).flat().filter
 
 /* ---- the corpus ---- */
 export const CORPUS = resolve(REPO, "test", "fixtures", "engine-calls.json");
-export const MODULES = ["pinned", "rid", "expect", "sort", "oneoff", "pricing", "position", "snapshot", "book-inputs", "held", "vault-check", "stages", "apply"];
-const load = async (m) => import(pathToFileURL(resolve(REPO, "engine", m + ".mjs")).href);
-/* the booking law's exports cross with their context read into plain keys, the engine's own mint and sort said in a word (engine/apply.mjs):
-   which argument that is, and how many the export takes */
+/* a call of the booking law was recorded as it crossed, its context read into plain keys and the engine's own mint and sort said in a word (engine/apply.mjs):
+   which argument that is, and how many the function takes */
 export const LAW = { "apply.planBatch": 3, "apply.applyBatch": 3, "apply.applyEntry": 2, "apply.applyInto": 4 }, TAKES = { "apply.movesOf": 2 };
 /* what stands for a function a caller handed in, by the key it stood under */
 export const FUNCTIONS = { nextRid: (rows, prefix) => (n) => prefix + String(900 + n), sortBook: (b) => b, room: () => true, rowKey: (r) => (r && r.rid) || null, pinnedInMaster: (c) => /^CJ4/.test(String(c)) };
-/** A call's arguments as the text a recorded call is kept as: JSON, and what JSON cannot say as engine/wasm.mjs says it, an object met again by
- *  its number in the order the brackets open, the list of arguments being 1. */
-export function take(args, teller) {
-  const met = new Map(), fns = [];
-  return teller({ own: (x) => { const n = met.get(x) || 0; if (!n) met.set(x, met.size + 1); return n; }, fn: (f) => { const i = fns.indexOf(f); return i < 0 ? fns.push(f) - 1 : i; } }).say(args);
-}
-/* a recorded call's text as values again; `named` gives what stands in it by name */
+/** A recorded call's text as values again. It is JSON, and what JSON cannot say is a text that begins "\u0000": `u` is undefined, `N` `I` `J` `Z` the figures
+ *  NaN, Infinity, -Infinity and -0, `d` a Date by its time, `f` a function by the key it stood under, `r` an object met before by its number in the order the
+ *  brackets open (the list of arguments being 1), `s` a text that itself begins so, `S` or `M` as a list's first element a Set or a Map, and `=` what `named`
+ *  gives by that name. */
 export function values(text, named) {
   const made = [];
   const go = (v, key) => {
@@ -228,7 +220,7 @@ export const plain = (x) => x && typeof x === "object" && !(x instanceof Date) &
 const isRow = (x) => plain(x) && !Array.isArray(x) && ("customer" in x || "supplier" in x) && ("qty" in x || "date" in x);
 const copy = (x) => { try { return structuredClone(x); } catch { return null; } };
 const ODD = [() => undefined, () => null, () => true, () => false, () => [], () => ({}), () => [undefined], () => ({ a: 1 }), () => new Date("2026-12-01T00:00:00Z"), () => new Date(NaN), () => new Set(["salt"])];
-/* the arguments of a recorded call as the export is handed them: the law's exports take their context whole, with the mint and the sort it names */
+/* the arguments of a recorded call as the function is handed them: the law's take their context whole, with the mint and the sort it names */
 export function recorded(name, text, named, mods, change) {
   let args = values(text, named);
   if (change) change(args);
@@ -260,132 +252,103 @@ function damage(r, root, rows) {
   if (typeof at === "boolean" && r.next() < 0.5) { up[key] = !at; return; }
   up[key] = r.next() < 0.12 ? r.pick(ODD)() : change(r, at, typeof at === "number" ? ["number", "number", "string"] : typeof at === "string" ? ["string", "string", "number"] : null);
 }
-/* the round's book, and what the snapshot reads of it, made as test/engine-r2d.mjs makes it */
-export async function roundOf(book) {
-  const S = (await load("snapshot")).default, P = (await load("position")).default, I = await load("book-inputs"), R = (await load("rules")).default;
-  const was = globalThis.SALT_ENGINE;
-  globalThis.SALT_ENGINE = "js";
+/* the round's book, and what the snapshot reads of it, made as test/engine-r2d.mjs makes it; `now` is noon of the book's last day of sales. `known`: what the
+   round's calls share, which an outcome says by its name */
+export function roundOf(book, mods) {
+  const S = mods.snapshot.default, P = mods.position.default, I = mods["book-inputs"], R = mods.rules.default;
   let C = null;
-  const books = [];
+  const books = [], last = (book.sales || []).reduce((m, s) => (s && typeof s.date === "string" && s.date > m ? s.date : m), "2026-01-01"), noon = Date.parse(last.slice(0, 10) + "T04:00:00Z"), now = Number.isFinite(noon) ? noon : Date.UTC(2026, 9, 16);
   try {
-    const B = JSON.parse(JSON.stringify(I.inputsFromBook(book))), last = (book.sales || []).reduce((m, s) => (s && typeof s.date === "string" && s.date > m ? s.date : m), "2026-01-01");
-    const now = Date.parse(last.slice(0, 10) + "T04:00:00Z"), c = { B, R, today: I.klToday(Number.isFinite(now) ? now : Date.UTC(2026, 9, 16)), over: null, memo: {}, W: { buyUnits: 0, selfUse: 0, wavgBuy: 0, stockCost: null } };
+    const B = JSON.parse(JSON.stringify(I.inputsFromBook(book))), c = { B, R, today: I.klToday(now), over: null, memo: {}, W: { buyUnits: 0, selfUse: 0, wavgBuy: 0, stockCost: null } };
     C = Object.assign(c, { memo: {}, W: P.walk(S.posInputs(c, "salt")) });
     for (const p of B.prodOrder) try { const mine = { ...C, memo: {} }; books.push({ p, P: S.policy(mine, p), K: S.cost(mine, p) }); } catch { /* a changed book that cannot be priced has no policy to give */ }
-  } catch { C = null; } finally { if (was === undefined) delete globalThis.SALT_ENGINE; else globalThis.SALT_ENGINE = was; }
+  } catch { C = null; }
   /* a book is changed by the law, so each call has its own; the context is not, but keeps a memo of its own */
-  return Object.assign((what) => (what === "book" ? structuredClone(book) : what === "C" ? (C ? { ...C, memo: {} } : null) : what === "B" ? C && C.B : what === "R" ? R : (book[what] || []).slice()), { C, books });
+  return Object.assign((what) => (what === "book" ? structuredClone(book) : what === "C" ? (C ? { ...C, memo: {} } : null) : what === "B" ? C && C.B : what === "R" ? R : (book[what] || []).slice()), { C, books, now,
+    known: new Map([...(C ? [[C.B, "B"], [C.R, "R"], [C.W, "W"]] : []), ...Object.entries(book).filter(([, v]) => v && typeof v === "object").map(([k, v]) => [v, "book." + k]), [book, "book"]]) });
 }
 
-export async function fuzz({ rounds = 200, seed = 20261215, bookFile = resolve(REPO, "ledger", "book.json"), changes = 12, only = "", show = false, most = 10 } = {}) {
-  globalThis.SALT_ENGINE = "both";
-  globalThis.SALT_ENGINE_STRICT = "1";
-  const W = await import(pathToFileURL(resolve(REPO, "engine", "wasm.mjs")).href);
-  /* every module that puts an export under the switch: importing it registers its exports */
-  const mods = {};
-  for (const m of MODULES) mods[m] = await load(m);
+/* AN EQUAL COPY of what a side is handed, so that what one leaves in it the other never sees: one object for one, in the same places. What the whole round shares
+   (its book, its context) is not copied again for each call: `ours` answers for it. The engine's own mint and sort are that side's; any other function
+   is the caller's, and what it is asked is written down in `heard`. `met`: each object and its copy */
+function copyOf(what, { ours = () => undefined, own = new Map(), heard = [], met = new Map() } = {}) {
+  /* a list is said by its rows' rids: a mint is handed no more of them */
+  const hear = (f) => function (...a) { heard.push(tell(a.map((x) => (Array.isArray(x) ? x.map((y) => (y ? y.rid : y)) : x)))); const r = f.apply(this, a); return typeof r === "function" ? hear(r) : r; };
+  const go = (x) => {
+    if (typeof x === "function") return own.get(x) || hear(x);
+    if (x === null || typeof x !== "object") return x;
+    const was = ours(x) || met.get(x);
+    if (was !== undefined) return was;
+    const put = (y) => { met.set(x, y); return y; };
+    if (x instanceof Date) return put(new Date(+x));
+    if (x instanceof Set) { const s = put(new Set()); for (const y of x) s.add(go(y)); return s; }
+    if (x instanceof Map) { const m = put(new Map()); for (const [k, y] of x) m.set(go(k), go(y)); return m; }
+    const y = put(Array.isArray(x) ? new Array(x.length) : Object.create(Object.getPrototypeOf(x)));
+    for (const k of Object.keys(x)) y[k] = go(x[k]);
+    return y;
+  };
+  return go(what);
+}
+/* a damaged call may ask for a walk that never ends (a grid whose step is nought): an engine that keeps no count of its turns is stopped here, and has no answer */
+const LATE = "never came back";
+const timed = (f) => {
+  let r;
+  globalThis.engineFuzzCall = () => { r = f(); };
+  try { runInThisContext("engineFuzzCall()", { timeout: 5000 }); return r; } catch (e) { if (e && e.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") throw new Error(LATE); throw e; } finally { delete globalThis.engineFuzzCall; }
+};
+
+/** The run: `other`, the second engine by its modules (tools/engine-sides.mjs). `only`, a prefix of the functions' names or a pattern. Answers how many calls were
+ *  made, every one that parted (`faults`), the functions with no call to make (`missing`), and what one of the two could not be asked (`left`). */
+export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = resolve(REPO, "ledger", "book.json"), changes = 12, only = "", show = false, most = 10 } = {}) {
+  const mine = await engineIn(REPO), names = await functions();
   const census = JSON.parse(readFileSync(resolve(REPO, "docs", "engine-port", "census.json"), "utf8"));
   const book = JSON.parse(readFileSync(bookFile, "utf8")), corpus = JSON.parse(readFileSync(CORPUS, "utf8"));
-  const missing = [...W.registered.keys()].filter((n) => !RECIPES[n] && !(corpus[n] && corpus[n].length));
-  const r = rng(seed), faults = [], back = {};
+  const missing = names.filter((n) => !RECIPES[n] && !(corpus[n] && corpus[n].length));
+  /* what both have: a function that is new here has nobody to be compared with */
+  const asked = names.filter((n) => (only instanceof RegExp ? only.test(n) : n.startsWith(only)) && typeof fnOf(other, n) === "function");
+  const theirOwn = other.rid ? new Map([[mine.rid.nextRid, other.rid.nextRid], [mine.sort.sortBook, other.sort.sortBook], [mine.pinned.isPinned, other.pinned.isPinned]]) : new Map(), ourOwn = new Map([...theirOwn.keys()].map((f) => [f, f]));
+  const r = rng(seed), faults = [], left = {};
   let calls = 0, again = 0;
   applied = 0;
-  /* a call changes what it is handed, so the call as it was made is written down first, and only where it is to be shown */
-  /* the JavaScript body of a damaged call, under a time */
-  const timed = (f) => {
-    let r;
-    globalThis.engineFuzzBody = () => { r = f(); };
-    try { runInThisContext("engineFuzzBody()", { timeout: 5000 }); return r; } catch (e) { if (e && e.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") throw Object.assign(new Error("late"), { late: true }); throw e; } finally { delete globalThis.engineFuzzBody; }
-  };
-  const one = (round, f, args, name) => {
-    let text = "";
-    if (show) try { text = " CALLED WITH " + take(args, W.teller); } catch { /* not carried: there is no text of it */ }
-    calls++;
-    try { f(...args); } catch (e) {
-      const why = String(e && e.message);
-      if (e && e.late) { const k = name + " never comes back in the JavaScript either"; back[k] = (back[k] || 0) + 1; return; }
-      if (!/^engine\b/.test(why)) return;
-      /* a value no book holds may ask for something of the language the compiled engine leaves to the JavaScript: that is said, and is no
-         difference. A call as it was made may not */
-      const left = /^engine \S+: (not carried: .*)/s.exec(why);
-      if (left && round > 0) { const k = left[1].slice(0, 90); back[k] = (back[k] || 0) + 1; } else faults.push(`round ${round} (seed ${seed}): ${why.slice(0, 400)}${text}`);
-    }
-  };
-  for (let round = 0; round < rounds && faults.length < most; round++) {
-    const b = round === 0 ? book : mutateBook(book, census, r, changes), named = await roundOf(b), rows = rowsOf(b);
-    for (const [name, { fn }] of W.registered) {
-      if (only && !(only instanceof RegExp ? only.test(name) : name.startsWith(only))) continue;
-      const [mod, key] = name.split("."), its = mods[mod] && (mods[mod].default && mods[mod].default[key] === fn ? fn : mods[mod][key]);
-      if (its !== fn) { faults.push(`${name}: not an export of engine/${mod}.mjs`); continue; }
-      if (RECIPES[name]) for (const args of RECIPES[name](b, named)) one(round, fn, args);
+  try { for (let round = 0; round < rounds && faults.length < most; round++) {
+    const b = round === 0 ? book : mutateBook(book, census, r, changes), named = roundOf(b, mine), rows = rowsOf(b), C = named.C;
+    for (const side of [mine, other]) side.position.default.setNow?.(named.now);
+    /* what the round's calls share, on this side as it is and on the other as one copy of it, said by name in every outcome and compared whole at the round's end */
+    const shared = [b, C, named.books], pair = new Map();
+    const theirs = copyOf(shared, { met: pair });
+    const known = [named.known, new Map([...named.known].map(([x, n]) => [pair.get(x), n]))];
+    const one = (name, args) => {
+      calls++;
+      const said = [[mine, ourOwn, (x) => (pair.has(x) ? x : undefined), known[0]], [other, theirOwn, (x) => pair.get(x), known[1]]].map(([side, own, ours, names]) => {
+        const heard = [], a = copyOf(args, { ours, own, heard }), f = fnOf(side, name), out = did(() => (round > 0 ? timed(() => f(...a)) : f(...a)));
+        return { out, text: tell([out, a, heard], names) };
+      });
+      if (alike(said[0].text, said[1].text)) return;
+      /* a value no book holds may ask for something of the language that no compiled engine carries, or walk for ever: that is said, and is no difference. A call as
+         it was made may not */
+      const why = said.map(({ out }) => /^Error: (?:engine \S+: (not carried: [^]*)|(never came back))$/.exec(out.threw || "")).find(Boolean);
+      if (why && round > 0) { const k = `${name}: ${(why[1] || why[2]).slice(0, 90)}`; left[k] = (left[k] || 0) + 1; return; }
+      faults.push(`round ${round} (seed ${seed}) ${name}, ${apart(said[0].text, said[1].text)}${show ? "\n    called with " + tell(args, known[0]) : ""}`);
+    };
+    for (const name of asked) {
+      if (RECIPES[name]) for (const args of RECIPES[name](b, named)) one(name, args);
       const kept = corpus[name] || [], whole = kept.some((t) => t.includes('"\\u0000='));
       /* the first round makes every recorded call as it was; the others damage some, fewer of those that carry a whole book */
       const some = round === 0 ? kept : whole ? (r.next() < 0.34 ? [r.pick(kept)] : []) : Array.from({ length: Math.min(6, kept.length * 2) }, () => r.pick(kept));
-      for (const text of some) {
-        const args = recorded(name, text, named, mods, round > 0 ? (a) => { for (let n = 1 + r.int(4); n > 0; n--) damage(r, a, rows); } : null);
-        again++;
-        W.deep.run = round > 0 ? timed : null;
-        try { one(round, fn, args, name); } finally { W.deep.run = null; }
-      }
+      for (const text of some) { again++; one(name, recorded(name, text, named, mine, round > 0 ? (a) => { for (let n = 1 + r.int(4); n > 0; n--) damage(r, a, rows); } : null)); }
     }
-  }
-  delete globalThis.SALT_ENGINE;
-  delete globalThis.SALT_ENGINE_STRICT;
-  return { calls, recorded: again, rounds, seed, changed: applied, registered: [...W.registered.keys()], missing, faults, back };
-}
-
-/* THE CORPUS CHOSEN: of every call recorded, the few of each export that answer most differently, the shortest of each kind. A whole book, the
-   snapshot's context and a long collection are left out by name ("\u0000=book"), so a call is short and is made on the round's own. */
-export async function choose(folders, { each = 5, room = 5000 } = {}) {
-  const W = await import(pathToFileURL(resolve(REPO, "engine", "wasm.mjs")).href), all = new Map();
-  for (const m of MODULES) await load(m);
-  for (const d of folders) for (const f of readdirSync(resolve(d, "seeds"))) {
-    const name = f.replace(/-[^-]*\.jsonl$/, ""), mine = all.get(name) || all.set(name, new Set()).get(name);
-    for (const line of readFileSync(resolve(d, "seeds", f), "utf8").split("\n")) if (line) mine.add(line);
-  }
-  const rules = JSON.stringify((await load("rules")).default);
-  const short = (x) => {
-    const long = (v) => { try { return JSON.stringify(v).length > 4000; } catch { return false; } };
-    if (!plain(x) || !long(x)) return x;
-    if (Array.isArray(x)) return isRow(x[0]) ? "@@" + ("supplier" in x[0] ? "purchases" : "sales") : x;
-    if (Array.isArray(x.prodOrder) && Array.isArray(x.sales)) return "@@B";
-    if (JSON.stringify(x) === rules) return "@@R";
-    if (Array.isArray(x.sales) && Array.isArray(x.purchases)) return "@@book";
-    if (plain(x.B) && plain(x.W)) return "@@C";
-    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, short(v)]));
-  };
-  /* written again, so an object that stands in two places is numbered as it now stands */
-  const said = (line) => { try { return take(values(line, named).map(short), W.teller).replace(/"@@(\w+)"/g, '"\\u0000=$1"'); } catch { return null; } };
-  const book = JSON.parse(readFileSync(resolve(REPO, "test", "fixtures", "book-frozen.json"), "utf8")), named = await roundOf(book), out = {};
-  globalThis.SALT_ENGINE = "js";
-  for (const [name, { fn }] of [...W.registered].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-    const kinds = new Map();
-    for (const line of all.get(name) || []) {
-      const text = said(line);
-      if (!text || text.length > room) continue;
-      let kind; try { const a = values(text, named), got = fn(...(LAW[name] ? a.slice(0, LAW[name] + 1) : a)); kind = got === null || typeof got !== "object" ? typeof got + String(got).slice(0, 24) : Object.keys(got).join() + JSON.stringify(got).length % 7; } catch (e) { kind = "threw " + String(e && e.message).slice(0, 40); }
-      const was = kinds.get(kind);
-      if (!was || text.length < was.length) kinds.set(kind, text);
-    }
-    const kept = [...new Set(kinds.values())].sort((a, b) => a.length - b.length);
-    /* the shortest, the longest and what lies evenly between them */
-    if (kept.length) out[name] = kept.length <= each ? kept : Array.from({ length: each }, (_, i) => kept[Math.round((i * (kept.length - 1)) / (each - 1))]);
-  }
-  delete globalThis.SALT_ENGINE;
-  return out;
+    const ends = [tell(shared), tell(theirs)];
+    if (!alike(...ends)) faults.push(`round ${round} (seed ${seed}): what its calls shared was left otherwise, ${apart(...ends)}`);
+  } } finally { for (const side of [mine, other]) side.position.default.setNow?.(null); }
+  return { calls, recorded: again, rounds, seed, changed: applied, asked, missing, faults, left };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.includes("--corpus")) {
-    const out = await choose(process.argv.slice(process.argv.indexOf("--corpus") + 1));
-    writeFileSync(CORPUS, "{\n" + Object.entries(out).map(([k, v]) => JSON.stringify(k) + ": [\n" + v.map((t) => " " + JSON.stringify(t)).join(",\n") + "\n]").join(",\n") + "\n}\n");
-    console.log(`${Object.keys(out).length} exports, ${Object.values(out).flat().length} calls written to test/fixtures/engine-calls.json`);
-    process.exit(0);
-  }
-  const res = await fuzz({ rounds: Number(arg("--rounds", 200)), seed: Number(arg("--seed", 20261215)), bookFile: resolve(REPO, arg("--book", "ledger/book.json")), only: arg("--only", ""), show: process.argv.includes("--show"), most: Number(arg("--most", 10)) });
-  console.log(`${res.calls} calls (${res.recorded} of them recorded ones) over ${res.rounds} books with ${res.changed} values changed (seed ${res.seed}), to ${res.registered.length} exports under the switch`);
-  for (const m of res.missing) console.log(`NO CALL FOR ${m}: record a run of the suite and choose the corpus again (the head of this file)`);
-  for (const [k, n] of Object.entries(res.back)) console.log(`LEFT TO THE JAVASCRIPT ${n} x ${k}`);
+  const page = process.argv.includes("--page"), where = page ? "its own build for the page" : arg("--against", null) || since();
+  const res = await fuzz({ other: page ? await pageBuild() : await engineIn(folderOf(where)), rounds: Number(arg("--rounds", 200)), seed: Number(arg("--seed", 20261215)), bookFile: resolve(REPO, arg("--book", "ledger/book.json")), only: arg("--only", ""), show: process.argv.includes("--show"), most: Number(arg("--most", 10)) });
+  console.log(`${res.calls} calls (${res.recorded} of them recorded ones) of ${res.asked.length} functions, here and at ${where}, over ${res.rounds} books with ${res.changed} values changed (seed ${res.seed})`);
+  for (const m of res.missing) console.log(`NO CALL FOR ${m}: give it a recipe (RECIPES in this file)`);
+  for (const [k, n] of Object.entries(res.left)) console.log(`NOT ASKED OF BOTH ${n} x ${k}`);
   for (const f of res.faults) console.log("DIFF " + f);
   process.exit(res.missing.length || res.faults.length ? 1 : 0);
 }

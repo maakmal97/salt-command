@@ -723,7 +723,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="795dc7150cb3a941";
+var SALT_BUILD_ID="e58892e64541eb18";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -9702,9 +9702,10 @@ function setNow(t) {
 
 /* what the engine asks of the page it runs on, where it runs on one (engine/twins.mjs) */
 const compiled = held(binary, now, globalThis.ENGINE_PAGE);
-/** The instance's own exports, made on the first call that needs it; and whether one stands. */
+/** The instance's own exports, made on the first call that needs it; whether one stands; and what the engine exports, as "module.name". */
 const engine = () => compiled.engine();
 const made = () => compiled.made();
+const exported = () => [...compiled.exports().keys()];
 
 /** `f`, in which nothing writes into `things` but the calls it makes of the engine (one booking, or a replay of many): they are looked over once and
  *  not again at each call. The suite (SALT_ENGINE_STRICT) looks all the same, and throws where another hand has written. */

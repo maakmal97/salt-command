@@ -109,10 +109,6 @@
 	"vars": {
 		// Maintenance guard (src/maintenance.js): an ISO UTC time here turns it on and it lifts itself; empty is off.
 		"MAINTENANCE_UNTIL": "",
-		// The Rust engine's switch (engine/wasm.mjs, docs/plan-engine-rust.html D7): the Rust answers alone since {{V}}, after seven real orders at both with
-		// no difference (his word of 27 Dec 2026). The tools, the folds and the suite read this same word, and tools/engine.mjs --sync writes the
-		// Desk's page and its policy by it. The way back: "js" here, that sync, a build and the next version.
-		"SALT_ENGINE": "wasm",
 		// Names and places were bootstrapped under the durable paused write gate.
 		// Pair revision/readback must match before that gate is explicitly reopened.
 		"VAULT_STORE": "pair",

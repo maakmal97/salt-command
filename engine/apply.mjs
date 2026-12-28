@@ -1,7 +1,7 @@
 /* engine/apply.mjs: THE BOOKING LAW: what a planned batch, or one entry, does to a book. Written in engine-rs/src/port/apply.rs, asked here
  * (engine/wasm.mjs); engine-rs/src/hand.rs is the other half of what crosses beside the arguments. Nothing under stmt/ imports it.
  *
- * The plan writes nothing. A booking writes in the book it is handed, which is a clone wherever its caller may not keep the change. */
+ * planBatch writes nothing. applyBatch books a clone and answers it. applyEntry and applyInto write in the very book they are handed. */
 import { faces } from "./wasm.mjs";
 import { nextRid } from "./rid.mjs";
 import { sortBook } from "./sort.mjs";

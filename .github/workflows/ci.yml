@@ -70,17 +70,19 @@ jobs:
       - name: Every screen says the one version
         run: node tools/version.mjs --check
 
-      # THE ENGINE IN THE MASTER IS THE MODULE. The desk carries engine/pricing.mjs inlined
-      # between markers because it must load nothing; this proves the copy is the file, so there
-      # is one pricing engine and not one plus a copy drifting from it.
-      - name: The engine in the master is the module
+      # THE ENGINE IN THE MASTER IS THE ONE BUILT. The desk carries the page's build of engine-rs and the
+      # road to it between markers because it must load nothing; this proves the copy is what is committed, so
+      # there is one engine and not one plus a copy drifting from it.
+      - name: The engine in the master is the one built
         run: node tools/engine.mjs --check
 
-      # THE ENGINE IN RUST IS THE JAVASCRIPT, TRANSLATED. engine-rs/src/port is written from engine/*.mjs by
-      # tools/rustgen.mjs, so a change to a rule with no --sync here is one engine saying what the other does not.
-      # Job engine-rs below proves the binary is that crate, and tools/wasm.mjs --check, in the gate, that its lock is.
-      - name: The engine in Rust is engine/, as the translator writes it
-        run: node tools/rustgen.mjs --check
+      # WHAT TOOLS WRITE OF THE ENGINE'S SOURCES IS WRITTEN. The pricing tables stand in engine/rules.mjs, where the
+      # pages read them, and in the crate; and the crate's list of words is every key and word its code names. Job
+      # engine-rs below proves the binaries are that crate, and tools/wasm.mjs --check, in the gate, that its lock is.
+      - name: The engine's pricing tables are engine/rules.mjs
+        run: node tools/rulesync.mjs --check
+      - name: The engine's words are the ones its code names
+        run: node tools/words.mjs --check
 
       # THE BOOK IN THE MASTER IS THE FILE. ledger/book.json is the source of the book; the
       # desk carries a generated copy between markers. This proves the copy is the file.

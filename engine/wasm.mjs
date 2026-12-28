@@ -24,9 +24,10 @@ export function setNow(t) {
 
 /* what the engine asks of the page it runs on, where it runs on one (engine/twins.mjs) */
 const compiled = held(binary, now, globalThis.ENGINE_PAGE);
-/** The instance's own exports, made on the first call that needs it; and whether one stands. */
+/** The instance's own exports, made on the first call that needs it; whether one stands; and what the engine exports, as "module.name". */
 export const engine = () => compiled.engine();
 export const made = () => compiled.made();
+export const exported = () => [...compiled.exports().keys()];
 
 /** `f`, in which nothing writes into `things` but the calls it makes of the engine (one booking, or a replay of many): they are looked over once and
  *  not again at each call. The suite (SALT_ENGINE_STRICT) looks all the same, and throws where another hand has written. */
