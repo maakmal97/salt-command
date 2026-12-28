@@ -8090,7 +8090,7 @@ await (async () => {
   ok(!/\.lqb\b/.test(css), ".lqb, a class no markup makes, has no rule left");
   /* salt-ds's .salt-ghost left the master. The quiet buttons carry Ambient's quiet
      pill (amb-pill amb-pill--sm amb-pill--quiet) beside their own name, so each is held to a bare quiet pill: its ink, tap, radius,
-     case and weight read Ambient's tokens (--amb-ink, --amb-tap, --amb-radius-pill). Ambient's quiet pill has one tone, so an Undo
+     case and weight read Ambient's tokens (--amb-ink, --amb-tap, --amb-pill-h). Ambient's quiet pill has one tone, so an Undo
      or Clear is no longer brass, and the update panel's chips (.updchip) left with the Enter form. */
   ok(/--amb-tap: 44px;/.test(mG) && !/--salt-tap:/.test(mG), "and Ambient's tap token is the 44px, so every ghost is 44 tall at least");
   const { openMaster: omG } = await import("../tools/payload.mjs");
@@ -8105,10 +8105,10 @@ await (async () => {
     const g = make(c + " " + QUIET), cs = wG.getComputedStyle(g), refG = wG.getComputedStyle(make(QUIET));
     for (const p of SAME) if (cs[p] !== refG[p] && !(c === "obsbtn" && p === "letterSpacing")) bad.push(`${c}.${p} ${cs[p]} vs ${refG[p]}`);
     const ink = moved(g, [["--amb-ink", "rgb(10, 11, 12)"]], (x) => x.color), tap = moved(g, [["--amb-tap", "51px"]], (x) => x.minHeight);
-    const rad = moved(g, [["--amb-radius-pill", "13px"]], (x) => x.borderRadius);
+    const rad = moved(g, [["--amb-pill-h", "80px"]], (x) => x.borderRadius);   /* half the pill's height since Ambient 0.7.94 */
     if (ink !== "rgb(10, 11, 12)") bad.push(`${c} ink ${ink} under another ink`);
     if (tap !== "51px") bad.push(`${c} tap ${tap} under a 51px token`);
-    if (rad !== "13px") bad.push(`${c} radius ${rad} under a 13px token`);
+    if (rad !== "40px") bad.push(`${c} radius ${rad} under an 80px pill height`);
   }
   ok(bad.length === 0, `every desk ghost draws Ambient's quiet pill's ink, tap, radius, case and weight (differs: ${bad.join(" | ") || "none"})`);
   ok(!/\bupdchip\b/.test(mG.slice(mG.indexOf("</style>"))), "the update panel's chips left with the Enter form");

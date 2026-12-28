@@ -184,5 +184,11 @@
   "file": "stmt/statement-css.js",
   "find": ".amb-list--card .amb-row:not(:has(> .amb-thumb))::after { left: 0; }",
   "replace": ".amb-list--card .amb-row:not(:has(> .amb-thumb))::after { }"
+ },
+ {
+  "name": "a queue row's second line is cut at two again",
+  "file": "stmt/statement-css.js",
+  "find": ".ordcard .amb-row__sub { -webkit-line-clamp: none; }",
+  "replace": ".ordcard .amb-row__sub { -webkit-line-clamp: 2; }"
  }
 ]

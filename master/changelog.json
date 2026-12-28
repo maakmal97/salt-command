@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1756",
+  "app": "v4.4.2",
+  "d": "28 Dec 2026",
+  "t": "NOTHING CUT ON A PHONE",
+  "n": [
+   "<b>A PURCHASE IN SALT ADMIN, ORDERS.</b> The second line of a late or short purchase was cut on a phone, so its end was lost. It now runs on to the next line and is read whole.",
+   "<b>ONE EDGE.</b> On phones a button, a stepper or a card alone on its line ends where the list under it ends (Ambient 0.7.94).",
+   "<b>LARGER TEXT.</b> With the phone's text made larger, a filter's menu stays on the screen and a save bar says its words whole.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1755",
   "app": "v4.4.1",
   "d": "28 Dec 2026",

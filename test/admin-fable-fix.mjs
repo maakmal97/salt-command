@@ -103,6 +103,7 @@ export async function run({ ok, pageWork }) {
     /* A7 (Fable's second round, A): a queue row's code never breaks at its dash, and its sub line is one line ending in an ellipsis */
     ok(/\.ordcard \.ocode \{ font-family: var\(--amb-font-mono\); white-space: nowrap; \}/.test(css) && !/\.ordcard \.amb-row__sub \{[^}]*(nowrap|ellipsis)/.test(css) && !/\.ordsub__what/.test(css) && /\.ordcard > \.amb-row__trail \{ flex: 0 0 auto; \}/.test(css),
       "a queue row's customer code stays whole (its trail wraps rather than cutting it) and its sub line is never cut to one line (26 Dec 2026, his A2: what was asked for was lost to an ellipsis)");
+    ok(/\.ordcard \.amb-row__sub \{ -webkit-line-clamp: none; \}/.test(css), "nor cut after its second line: a late purchase's took three at 360 and 390px, and its end was lost");
     /* A9 (E): a queue row's trail is one column at its own width, so the sub line takes the room up to it (a wrapped row trail kept its wide basis and left about 50px empty at 1440) */
     ok(/\.amb-split:not\(\.amb-split--alone\) \.ordcard > \.amb-row__trail \{ flex-direction: column; align-items: flex-end; row-gap: var\(--amb-space-1\); \}/.test(css) && /@container amb \(max-width: 719\.98px\) \{ \.ordcard > \.amb-row__trail \{ flex-direction: column;/.test(css) && !/\.ordcard > \.amb-row__trail \{[^}]*flex-wrap/.test(css),
       "a queue row's trail is a column at its own width beside an open order and on a phone, never a wrapping row, so the sub line runs to it");
