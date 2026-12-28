@@ -99,7 +99,9 @@ Never store a real name, password, token, key or local user path in this file.
 - His words: "No need for 7 days. 7 orders is enough" (27 Dec 2026); and on 28 Dec 2026, asked whether the Rust engine is switched on for the live Desk and order bookings,
   the Desk's security setting with it, once seven real orders match with no difference: "Yes." Seven real orders were booked at `both` with no difference (28 Dec 2026, 09:37
   to 28 Dec 2026, 23:59), then all three groups went over in one version.
-- **Left: R9**, the JavaScript's own bodies taken out. It waits for the plan's fourteen quiet days, to 12 Jan 2027, which his words did not name. Quiet means no line
+- **R9's first half is v1761 (29 Dec 2026)**: the engine in the form that stays, its memory cleared as it works in the Workers' build too. Both binaries moved there. A change
+  of the engine's after it moves them again, and the second half's work is then to be taken over that change first.
+- **Left: R9's second half**, the JavaScript's own bodies taken out. It waits for the plan's fourteen quiet days, to 12 Jan 2027, which his words did not name. Quiet means no line
   of the engine's in the Desk Worker's log that says `differs` or `answered by the JavaScript`, and no page that says it cannot run: no log shows that one, so he is
   asked. The log keeps seven days, so it is read once a week and each reading written on R9's pull request. Each booking has its own line there: `engine wasm: entry <id>`.
 - Until R9 a booking and the Book's view are worked out by both engines, whole, and compared before one goes on the record (`twice`, `engine/wasm.mjs`).

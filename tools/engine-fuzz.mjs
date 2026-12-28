@@ -95,6 +95,7 @@ export const RECIPES = {
   "pinned.isPinned": (book) => [...new Set(strings(book))].map((s) => [s]).concat([[null], [undefined], [7], [{}]]),
   /* R5, group A */
   "rid.ridMax": (b) => [[b.sales, "s"], [b.purchases, "p"], [b.sales, "p"], [rowsOf(b), "s"], [null, "s"], ["ab", "s"], [[{ rid: "s0012" }, { rid: "s" }, { rid: "s1x" }], "s"]],
+  "rid.ridOf": () => ["s", "p", "l", "", null, undefined].flatMap((p) => [0, 1, 7, 42, 999, 1000, 123456, -3, 1.5, NaN, "12", null, undefined].map((n) => [p, n])),
   "rid.reservedRids": (b) => [[{ approved: rowsOf(b).slice(0, 30).map((r) => ({ row: { rids: [r.rid, 5, null] } })) }], [null], [{ approved: "x" }], [{ approved: [null, 5, { row: null }] }]],
   "expect.recvOf": (b) => rowsOf(b).map((r) => [r]).concat([[null], [5], ["ab"], [{ qty: 5, pending: true }], [{ qty: 5, inTransit: true }], [{ qty: 5, receivedQty: null, inTransit: 1 }],
     [{ qty: 5, receivedQty: 2, inTransit: true }], [{ qty: 5, receivedQty: 9 }], [{ qty: "4", receivedQty: "3" }]]),
@@ -157,9 +158,6 @@ export const RECIPES = {
   "position.rowMoves": (b) => rowsOf(b).filter((r) => r.amend).map((r) => [r]).concat([[null], [{ amend: [{}, { kind: "Fulfilment", cash: "5", kg: -2 }, { kind: "Correction", was: { cash: 1 }, undone: 1 }, { undoes: 1 }, null] }]]),
   "position.undoSame": () => [[{ cash: 1 }, { cash: 1.00004 }], [{ cash: 1 }, { cash: 1.0001 }], [{ cash: 1, qty: null }, { qty: undefined, cash: 1 }], [{ a: 1 }, { b: 1 }], [null, null], [{ d: "x" }, { d: "x" }], [{ d: null }, { d: "x" }]],
   "position.standingRow": (b) => rowsOf(b).map((r) => [r]),
-  "position.vaultRekeyMap": () => [["CJ4-OKR", "CJ4-NEW"], ["CJ4", "XX1"], ["CJ4-OKR", "CJ4-OKR"], ["", "Q"]].map(([from, to]) => [{ "CJ4-OKR": { n: 1 }, "CJ4-OKR-R": 2, "CJ4-OKRA": 3, "CJ4-NEW": 4, 7: 5 }, from, to]),
-  "position.placeShape": (b) => strings(b.places || b.PLACES || []).slice(0, 60).concat(["kuala lumpur", "Jln.  Ampang", "u.k.", "SS2", "é\u0301cole st.", "", " . ", "o'brien-smith road", null, undefined, 5]).map((t) => [t]),
-  "position.placeCanon": () => ["jalan ampang", "Jln Ampang", "nowhere", "", null].flatMap((t) => [[t, ["Jalan Ampang", " Ampang ", 5, null, "SS2"]], [t, null]]),
   "snapshot.figures": (b, x) => x.books.map(({ p }) => [x.C.B, x.C.R, p, x.C.today, null]),
   "snapshot.pricing": (b, x) => (x.C ? [[x.C.B, x.C.R, x.C.today, null], [x.C.B, x.C.R, x.C.today]] : []),
   "snapshot.dynamicSaid": (b, x) => x.books.map(({ P }) => [P.dynamic || {}]).concat([[{ one: 120, f: 1, lo: 100, centre: 120, hi: 140 }], [{ lo: undefined, hi: 1 }], [{ lo: 0 }]]),

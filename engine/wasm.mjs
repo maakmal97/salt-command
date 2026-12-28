@@ -45,8 +45,8 @@ export function engineFrom(env) {
    first request, which says it (`engineFrom`). */
 const early = [];
 const tell = (how, line) => { if (clock()) console[how](line); else early.push([how, line]); };
-/* the kind of thing that kept a call from crossing, never a word of what was asked about */
-const kind = (e) => String((e && e.message) || e).replace(/[\u0000-\u001f]/g, "").replace(/^((not carried|engine): )+/, "").split(/: | '| \(/)[0];
+/* the kind of thing that kept a call from crossing, never a word of what was asked about; and of a fault of the engine's own, what stopped the machine */
+const kind = (e) => { const [its, why] = String((e && e.message) || e).replace(/[\u0000-\u001f]/g, "").replace(/^((not carried|engine): )+/, "").split(/: | '| \(/); return why && its === "a fault of the engine's own" ? `${its}: ${why}` : its; };
 /* one of its sort is said the first time and each hundredth */
 const due = (n) => n === 1 || n % 100 === 0;
 const strict = () => String(globalThis.SALT_ENGINE_STRICT != null ? globalThis.SALT_ENGINE_STRICT : env().SALT_ENGINE_STRICT || "") === "1";
@@ -353,13 +353,14 @@ export function holding(things, f) {
  *  alone: the compiled engine asks this side for the time. `laws` says, for an export that crosses with something beside its arguments, what
  *  goes (`into`), how the JavaScript's answer is said to be compared (`out`), what the caller gets (`back`), how a question put to a function of
  *  the caller's is said to be compared (`asks`), and that its work is a change to what it is handed (`changes`); a list of names says the
- *  last alone. A module loaded a second time in one process, as a test may under a query, leaves the names and the clock to the first. */
-export function twin(group, module, exports, laws = {}) {
+ *  last alone. `on`: what the module hands on of another that stays JavaScript's (engine/names.mjs), which is itself too. A module loaded a second
+ *  time in one process, as a test may under a query, leaves the names and the clock to the first. */
+export function twin(group, module, exports, laws = {}, on = {}) {
   const out = {};
   if (Array.isArray(laws)) laws = Object.fromEntries(laws.map((k) => [k, { changes: true }]));
   if (exports.setNow) present ||= exports;
   for (const [key, body] of Object.entries(exports)) {
-    if (typeof body !== "function" || (exports.setNow && (key === "now" || key === "setNow"))) { out[key] = body; continue; }
+    if (typeof body !== "function" || on[key] === body || (exports.setNow && (key === "now" || key === "setNow"))) { out[key] = body; continue; }
     const name = module + "." + key, law = laws[key];
     /* its number in the compiled engine, and how many arguments it reads there */
     let its = null;

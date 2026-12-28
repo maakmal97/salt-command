@@ -446,6 +446,9 @@ Each of these stayed green, or read clean, through a real fault.
   branch. Anything with a diff goes to him.
 - **CI stays not required** (he declined it; do not re-propose): the fold pushes straight to master. GitHub
   auto-merge cannot work here, so the session merges the pull request itself once its checks are green on the final commit; this repository allows squash, merge commits and rebase (read 27 Dec 2026).
+- **Merge when no run of `cloud-commit.yml` is running or waiting, and watch the landing's own run to its end.** The chain's lock keeps one
+  waiting run, the newest. An approval on the Desk starts one, which takes the place of a landing's run still waiting and deploys nothing that was
+  not folded, so the version would stay unshipped until the next push or the day's export. Such a landing is dispatched by hand with nothing ticked.
 - **After handing him a command, read his Terminal panel** with `read_terminal` and `wait_for_output_ms` in the same turn, and
   act on what it shows; polling origin or runs instead does not count.
 - **A waiting session card is resent as is**: dismiss and re-propose it, same brief, as the last call of

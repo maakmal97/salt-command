@@ -7,18 +7,17 @@ use super::*;
 pub const SET: u32 = 1;
 pub const MAP: u32 = 2;
 
-/* `used` counts the places taken, a deleted one included: its key is GONE and the walk steps over it. `no` is what a list's and an object's is:
-   whether it is the caller's own, and whether the call has changed it */
+/* `used` counts the rows, and none is ever taken out: nothing in the engine deletes from one. `no` is what a list's and an object's is: whether it
+   is the caller's own, and whether the call has changed it */
 #[repr(C)]
-struct Tab { kind: u32, rows: Addr, used: u32, cap: u32, live: u32, index: Addr, size: u32, no: u32 }
-pub const HEAD: u32 = 32;
-const GONE: V = V((T_WORD as u64) << 48 | 9);
+struct Tab { kind: u32, rows: Addr, used: u32, cap: u32, index: Addr, size: u32, no: u32 }
+pub const HEAD: u32 = 28;
 
 fn tab(x: V) -> &'static mut Tab { unsafe { &mut *ptr::<Tab>(x.addr()) } }
 fn row(t: &Tab, i: u32) -> *mut [V; 2] { unsafe { ptr::<[V; 2]>(t.rows).add(i as usize) } }
 fn make(kind: u32) -> V {
-    let a = alloc(32);
-    unsafe { *ptr::<Tab>(a) = Tab { kind, rows: 0, used: 0, cap: 0, live: 0, index: 0, size: 0, no: 0 }; }
+    let a = alloc(HEAD);
+    unsafe { *ptr::<Tab>(a) = Tab { kind, rows: 0, used: 0, cap: 0, index: 0, size: 0, no: 0 }; }
     V::heap(T_MORE, a)
 }
 /// Where hold.rs keeps whose it is.
@@ -71,7 +70,7 @@ fn grow(x: V) {
     t.cap = cap;
     t.index = index;
     t.size = size;
-    for i in 0..t.used { let k = unsafe { (*row(t, i))[0] }; if k != GONE { enter(t, k, i); } }
+    for i in 0..t.used { enter(t, unsafe { (*row(t, i))[0] }, i); }
 }
 /* the key's own row, given one if it has none; whether it was there */
 fn enter_row(x: V, k: V) -> (u32, bool) {
@@ -83,7 +82,6 @@ fn enter_row(x: V, k: V) -> (u32, bool) {
     barrier(who(T_MORE, x.addr()), b);
     unsafe { *row(t, i) = [b, b]; }
     t.used += 1;
-    t.live += 1;
     enter(t, b, i);
     (i, false)
 }
@@ -99,46 +97,22 @@ pub fn map_set(x: V, key: V, v: V) -> V { let (i, _) = enter_row(is(x, MAP, k::s
 pub fn map_get(x: V, key: V) -> V { let t = tab(is(x, MAP, k::get)); find(t, bits(key)).map_or(UNDEF, |i| unsafe { (*row(t, i))[1] }) }
 /// `x.has(key)`
 pub fn has(x: V, key: V) -> bool { if x.kind() != SET && x.kind() != MAP { ops::no_call(x, k::has); } find(tab(x), bits(key)).is_some() }
-/// `x.delete(key)`
-pub fn delete(x: V, key: V) -> bool {
-    if x.kind() != SET && x.kind() != MAP { ops::no_call(x, k::delete); }
-    let t = tab(x);
-    let Some(i) = find(t, bits(key)) else { return false };
-    /* the index still leads through the place, so what was entered after it is still found */
-    unsafe { *row(t, i) = [GONE, UNDEF]; }
-    t.live -= 1;
-    touched(x);
-    true
-}
-pub fn size(x: V) -> u32 { if x.kind() == SET || x.kind() == MAP { tab(x).live } else { 0 } }
+pub fn size(x: V) -> u32 { if x.kind() == SET || x.kind() == MAP { tab(x).used } else { 0 } }
 /// The next of a walk: a Set's value, a Map's pair.
-pub fn step(x: V, i: &mut u32) -> Option<V> {
-    let t = tab(x);
-    while *i < t.used {
-        let r = unsafe { *row(t, *i) };
-        *i += 1;
-        if r[0] != GONE { return Some(if t.kind == SET { r[0] } else { arrays::of(&r) }); }
-    }
-    None
-}
-pub fn each(x: V, f: &dyn Fn(V, V)) { let mut i = 0; while i < tab(x).used { let r = unsafe { *row(tab(x), i) }; if r[0] != GONE { f(r[0], r[1]); } i += 1; } }
-/// `[...m.keys()]`, `[...m.values()]`
-pub fn keys(x: V) -> V { let out = arrays::new(size(is_one(x, k::keys))); each(x, &|key, _| arrays::push(out, key)); out }
+pub fn step(x: V, i: &mut u32) -> Option<V> { let set = tab(x).kind == SET; row_at(x, i).map(|r| if set { r[0] } else { arrays::of(&r) }) }
+pub fn each(x: V, f: &dyn Fn(V, V)) { let mut i = 0; while let Some([key, v]) = row_at(x, &mut i) { f(key, v); } }
+/// `[...m.values()]`
 pub fn values(x: V) -> V { let set = is_one(x, k::values).kind() == SET; let out = arrays::new(size(x)); each(x, &|key, v| arrays::push(out, if set { key } else { v })); out }
 /// `x.size`, a Set's or a Map's
 pub fn count(x: V) -> f64 { size(x) as f64 }
 /// `x.forEach((v, key) => ...)`
 pub fn walk(x: V, f: &dyn Fn(V, V)) { let set = is_one(x, k::forEach).kind() == SET; each(x, &|key, v| f(if set { key } else { v }, key)) }
-/// `[...m.entries()]`
-pub fn pairs(x: V) -> V { let out = arrays::new(size(is_one(x, k::entries))); each(x, &|key, v| arrays::push(out, arrays::of(&[key, if tab(x).kind == SET { key } else { v }]))); out }
 fn is_one(x: V, name: K) -> V { if x.kind() != SET && x.kind() != MAP { ops::no_call(x, name); } x }
-/* what sweep.rs asks: where the rows and the index stand and how much each takes; the next row that is not deleted; both and all they hold pointed anew, and
-   whether a key was; and then the index, which finds an object by where it stands, made again */
-#[cfg(feature = "page")]
+/// The next row of a walk, its key and what it holds.
+pub fn row_at(x: V, i: &mut u32) -> Option<[V; 2]> { let t = tab(x); if *i >= t.used { return None; } *i += 1; Some(unsafe { *row(t, *i - 1) }) }
+/* what sweep.rs asks: where the rows and the index stand and how much each takes; both and all they hold pointed anew, and whether a key was; and then
+   the index, which finds an object by where it stands, made again */
 pub fn laid(x: V) -> [(Addr, u32); 2] { let t = tab(x); [(t.rows, t.cap * 16), (t.index, t.size * 4)] }
-#[cfg(feature = "page")]
-pub fn row_at(x: V, i: &mut u32) -> Option<[V; 2]> { let t = tab(x); while *i < t.used { let r = unsafe { *row(t, *i) }; *i += 1; if r[0] != GONE { return Some(r); } } None }
-#[cfg(feature = "page")]
 pub fn settle(x: V, to: &dyn Fn(V) -> V, at: &dyn Fn(Addr) -> Addr) -> bool {
     let (t, mut keys) = (tab(x), false);
     for i in 0..t.used { unsafe { let r = row(t, i); let k = to((*r)[0]); keys |= k != (*r)[0]; *r = [k, to((*r)[1])]; } }
@@ -146,9 +120,8 @@ pub fn settle(x: V, to: &dyn Fn(V) -> V, at: &dyn Fn(Addr) -> Addr) -> bool {
     t.index = at(t.index);
     keys
 }
-#[cfg(feature = "page")]
 pub fn reindex(x: V) {
     let t = tab(x);
     unsafe { std::ptr::write_bytes(ptr::<u32>(t.index), 0, t.size as usize); }
-    for i in 0..t.used { let k = unsafe { (*row(t, i))[0] }; if k != GONE { enter(t, k, i); } }
+    for i in 0..t.used { enter(t, unsafe { (*row(t, i))[0] }, i); }
 }

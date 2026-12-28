@@ -50,26 +50,20 @@
  {
   "name": "X2 a book sent in part, for want of memory, is let go of in the same memory",
   "file": "engine/twins.mjs",
-  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        drop();\n",
-  "replace": "        drop();\n"
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        part();\n        drop();\n",
+  "replace": "        part();\n        drop();\n"
  },
  {
   "name": "X3 a book sent in part stays as it is",
   "file": "engine/twins.mjs",
-  "find": "        /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */\n        memo = null;\n        trusts = false;\n",
-  "replace": "        trusts = false;\n"
- },
- {
-  "name": "X3 a book sent in part is trusted",
-  "file": "engine/twins.mjs",
-  "find": "        memo = null;\n        trusts = false;\n        if (e instanceof",
-  "replace": "        if (e instanceof"
+  "find": "        part();\n        drop();\n",
+  "replace": "        part();\n        memo = m;\n        drop();\n"
  },
  {
   "name": "X3 what was sent of it stands",
   "file": "engine/twins.mjs",
-  "find": "refuse(\"no memory left\"); }\n        drop();\n        throw e;\n      }\n      state = s;",
-  "replace": "refuse(\"no memory left\"); }\n        throw e;\n      }\n      state = s;"
+  "find": "refuse(\"no memory left\"); }\n        part();\n        drop();\n        throw e;\n      }\n      state = s;",
+  "replace": "refuse(\"no memory left\"); }\n        part();\n        throw e;\n      }\n      state = s;"
  },
  {
   "name": "X4 an engine that will not open is an error of the caller's",
@@ -120,10 +114,16 @@
   "replace": "x[s] = v; }"
  },
  {
-  "name": "X6 only what is frozen is known not to be written in",
+  "name": "X6 every key is taken out and put back where their order has moved",
   "file": "engine/twins.mjs",
-  "find": "if (!takes(x)) refuse(\"an object that will not be written in is changed\");",
-  "replace": "if (Object.isFrozen(x)) refuse(\"an object that will not be written in is changed\");"
+  "find": "  let n = 0;\n  for (const k of Object.keys(to)) if (k === now[n]) n++; else delete to[k];\n",
+  "replace": "  const was = Object.keys(to);\n  if (!was.every((k, i) => now[i] === k)) for (const k of was) delete to[k];\n"
+ },
+ {
+  "name": "X6 a key that will not go is left there unsaid",
+  "file": "engine/twins.mjs",
+  "find": "else delete to[k];",
+  "replace": "else Reflect.deleteProperty(to, k);"
  },
  {
   "name": "X7 a name of its own given to a list that stands is not seen",
@@ -142,5 +142,29 @@
   "file": "engine/twins.mjs",
   "find": "        if (deep > 0) turn++;",
   "replace": "        if (deep < 0) turn++;"
+ },
+ {
+  "name": "X10 a fault of the engine's own is refused with no reason",
+  "file": "engine/twins.mjs",
+  "find": "words().replace(/^\\u0004/, \"\") || \"a fault of the engine's own\"",
+  "replace": "words().replace(/^\\u0004/, \"\")"
+ },
+ {
+  "name": "X10 the throws that hand a fault on are taken for the fault",
+  "file": "engine/twins.mjs",
+  "find": "if (!/unreachable/i.test(why)) fault = ",
+  "replace": "fault = "
+ },
+ {
+  "name": "X10 a fault of the engine's own does not say what the runtime said of it",
+  "file": "engine/twins.mjs",
+  "find": "catch (e) { caught(e); return 1; }",
+  "replace": "catch (e) { return 1; }"
+ },
+ {
+  "name": "X10 the log says no more of a fault than that it was one",
+  "file": "engine/wasm.mjs",
+  "find": "return why && its === \"a fault of the engine's own\" ? `${its}: ${why}` : its; };",
+  "replace": "return its; };"
  }
 ]

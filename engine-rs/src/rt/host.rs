@@ -6,18 +6,13 @@
 //!            than Node does (27 Dec 2026). So the host's own is asked, and the figure is the one its JavaScript gives
 //!   now      Date.now
 //!   date     Date.parse of text that is not a day or a UTC instant: a zone-less time, a legacy form
-//!   text     Unicode's tables: a normal form, the case of a letter outside ASCII
+//!   lower    Unicode's tables: the small form of a letter outside ASCII
 //!   said     a date as String says it
 //!   attempt  try/catch: the host calls back `salt_step` inside its own try, and answers whether it came through
 //!   outside  a function the caller handed in
 
 use super::heap::Addr;
 use super::*;
-
-pub const NFD: u32 = 0;
-pub const NFC: u32 = 1;
-pub const LOWER: u32 = 2;
-pub const UPPER: u32 = 3;
 
 #[cfg(target_arch = "wasm32")]
 mod out {
@@ -28,7 +23,7 @@ mod out {
         pub fn now() -> f64;
         pub fn date(ptr: *const u8, len: usize) -> f64;
         /* each leaves its text in the buffer `salt_room` gives and answers its length */
-        pub fn text(what: u32, ptr: *const u8, len: usize) -> usize;
+        pub fn lower(ptr: *const u8, len: usize) -> usize;
         pub fn said(t: f64) -> usize;
         pub fn attempt(step: *const u8) -> i32;
         pub fn outside(no: u32, ptr: *const u8, len: usize) -> usize;
@@ -40,7 +35,7 @@ mod out {
     pub unsafe fn log(x: f64) -> f64 { x.ln() }
     pub unsafe fn now() -> f64 { 1.8e12 }
     pub unsafe fn date(_: *const u8, _: usize) -> f64 { f64::NAN }
-    pub unsafe fn text(_: u32, p: *const u8, n: usize) -> usize { let b = std::slice::from_raw_parts(p, n); super::room(n).copy_from_slice(b); n }
+    pub unsafe fn lower(p: *const u8, n: usize) -> usize { let b = std::slice::from_raw_parts(p, n); super::room(n).copy_from_slice(b); n }
     pub unsafe fn said(_: f64) -> usize { 0 }
     pub unsafe fn attempt(step: *const u8) -> i32 {
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (*(step as *mut super::Step))())).is_err() as i32
@@ -62,7 +57,7 @@ pub fn answer(n: usize) -> &'static [u8] { unsafe { &ROOM[..n] } }
 #[inline(always)] pub fn log(x: f64) -> f64 { figure(unsafe { out::log(x) }) }
 pub fn now() -> f64 { unsafe { out::now() } }
 pub fn date_parse(v: V) -> f64 { let b = text::bytes(v); figure(unsafe { out::date(b.as_ptr(), b.len()) }) }
-pub fn text(what: u32, v: V) -> V { let b = text::bytes(v); let n = unsafe { out::text(what, b.as_ptr(), b.len()) }; text::new(answer(n)) }
+pub fn lower(v: V) -> V { let b = text::bytes(v); let n = unsafe { out::lower(b.as_ptr(), b.len()) }; text::new(answer(n)) }
 pub fn date_said(t: f64) -> V { let n = unsafe { out::said(t) }; text::new(answer(n)) }
 pub fn outside(no: u32, args: &[u8]) -> &'static [u8] { let n = unsafe { out::outside(no, args.as_ptr(), args.len()) }; answer(n) }
 
@@ -124,6 +119,11 @@ pub fn attempt(body: impl FnMut()) -> bool {
         End::Fault => stop(),
     }
 }
+/// `try { return ... }`: what the body answers, or none where it threw.
+pub fn trying(mut body: impl FnMut() -> V) -> Option<V> {
+    let mut said = UNDEF;
+    if attempt(|| said = body()) { Some(said) } else { None }
+}
 /// The call asks for something of the language this engine does not hold: it is said, never guessed at, and the JavaScript answers.
 #[cold]
 #[inline(never)]
@@ -158,17 +158,10 @@ pub fn kept_to() -> Addr { unsafe { KEPT } }
 #[inline(always)]
 pub fn fixed(a: Addr) -> bool { unsafe { a < FIXED } }
 
-/* WHAT IS THE CALLER'S, AND WHAT IS NOT WRITTEN INTO UNSEEN. In a Worker one mark says both. On the page a question asked inside another raises KEPT over all the outer
-   one has made, so that a write there is told; but none of that is the caller's to know by its address, so HIS stays, and KEPT goes back when the question ends */
-#[cfg(not(feature = "page"))]
-pub use self::{kept as his, kept_to as his_to};
-#[cfg(feature = "page")]
+/* WHAT IS THE CALLER'S, AND WHAT IS NOT WRITTEN INTO UNSEEN. A question asked inside another raises KEPT over all the outer one has made, so that a write
+   there is told; but none of that is the caller's to know by its address, so HIS stays, and KEPT goes back when the question ends */
 static mut HIS: Addr = 0;
-#[cfg(feature = "page")]
 pub fn his_now() { unsafe { HIS = KEPT; } }
-#[cfg(feature = "page")]
 pub fn his(a: Addr) -> bool { unsafe { a < HIS } }
-#[cfg(feature = "page")]
 pub fn his_to() -> Addr { unsafe { HIS } }
-#[cfg(feature = "page")]
 pub fn keep_to(a: Addr) { unsafe { KEPT = a; } }

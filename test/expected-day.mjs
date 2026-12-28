@@ -183,7 +183,7 @@ export async function run({ ok, pageWork }) {
   /* V and D: THE DEVICE KEEPS WHAT IT SENDS (Vendors part 4 review, high). Every Send on Salt Admin is saved first through the save check, `makerSave` (stmt/owner.js), which is the engine's
    * `vaultPendingOk`; the copy the page loads is `stmt/maker-geo.js`, generated from the master. It did not list `expectedOn`, so the page refused to send the day at all, on a Correction, a purchase and an
    * extra book alike ("This saved entry cannot be sent. Discard it."), and the checks of the Worker road (E7) and the Correction road (C1) never met it, since each calls the Worker or the engine directly.
-   * V reads the engine's own function and is aimed at engine/position.mjs; D reads the page's copy and drives Record's Correct a row on the real page, aimed at stmt/maker-geo.js. */
+   * V reads the engine's own function and is aimed at engine/names.mjs; D reads the page's copy and drives Record's Correct a row on the real page, aimed at stmt/maker-geo.js. */
   const rec = (path, body) => ({ path, body });
   const fix = (fields) => rec("/all/maker/inputs/ledger-amend", { at: ID(9), rid: "p902", kind: "Correction", date: "2031-03-02", fields });
   const buyRec = (patch = {}) => rec("/all/maker/inputs/purchase", { at: ID(1), product: "salt", party: "SX1-ZED", date: "2031-03-02", qty: 10, total: 520, cash: 0, movedUnits: 0, ...patch });

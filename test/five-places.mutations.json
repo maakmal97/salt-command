@@ -217,7 +217,7 @@
  },
  {
   "name": "P7 the phone refuses to keep 150",
-  "file": "engine/position.mjs",
+  "file": "engine/names.mjs",
   "find": "'rm140','rm150'];",
   "replace": "'rm140'];"
  },
