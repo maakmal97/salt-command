@@ -258,13 +258,18 @@ export async function run({ ok }) {
     put(join(D, "tools", "engine.mjs"), WRITES("public/_headers")); put(join(D, "tools", "build.mjs"), WRITES("public/desk.html"));
     for (const f of ["public/_headers", "public/desk.html", "wrangler.jsonc", "src/c.js"]) put(join(D, f), "as it was\n");
     git(D, "add", "-A"); git(D, "commit", "-q", "-m", "a desk");
-    const desk = git(D, "rev-parse", "HEAD"), moved = () => { git(D, "reset", "-q", "--hard", desk); put(join(D, "wrangler.jsonc"), "the one word moved\n"); git(D, "add", "wrangler.jsonc"); return node("land", [join(T, "lnotes.json"), "--repo", D]); };
-    const l20 = moved(), took = git(D, "show", "--name-only", "--format=", "HEAD").split("\n").sort();
-    put(join(D, "tools", "gate.mjs"), WRITES("src/c.js")); git(D, "add", "tools/gate.mjs"); git(D, "commit", "-q", "-m", "a gate that writes");
-    const l20s = (() => { const at = git(D, "rev-parse", "HEAD"); put(join(D, "wrangler.jsonc"), "moved again\n"); git(D, "add", "wrangler.jsonc"); const r = node("land", [join(T, "lnotes.json"), "--repo", D]); return { ...r, stood: git(D, "rev-parse", "HEAD") === at }; })();
-    ok(l20.code === 0 && J(took) === J(["master/changelog.json", "master/salt_command.html", "public/_headers", "public/desk.html", "stmt/version.js", "wrangler.jsonc"])
+    const desk = git(D, "rev-parse", "HEAD"), landed = (gate) => {
+      git(D, "reset", "-q", "--hard", desk);
+      if (gate) { put(join(D, "tools", "gate.mjs"), gate); git(D, "commit", "-q", "-am", "another gate"); }
+      const at = git(D, "rev-parse", "HEAD");
+      put(join(D, "wrangler.jsonc"), "the one word moved\n"); git(D, "add", "wrangler.jsonc");
+      const r = node("land", [join(T, "lnotes.json"), "--repo", D]);
+      return { ...r, stood: git(D, "rev-parse", "HEAD") === at, took: git(D, "show", "--name-only", "--format=", "HEAD").split("\n").sort() };
+    };
+    const l20 = landed(), l20s = landed(WRITES("src/c.js"));
+    ok(l20.code === 0 && J(l20.took) === J(["master/changelog.json", "master/salt_command.html", "public/_headers", "public/desk.html", "stmt/version.js", "wrangler.jsonc"])
       && l20s.code === 1 && /did not write changed under it: src\/c\.js\. A peer/.test(l20s.err) && l20s.stood,
-      "land takes the policy the engine's sync writes as its own work where the switch has moved, and STOPS on a file nobody named: " + J([l20.code, l20.err.trim().slice(0, 300), took, l20s.code, l20s.err.trim().slice(0, 300), l20s.stood]));
+      "land takes the policy the engine's sync writes as its own work where the switch has moved, and STOPS on a file nobody named: " + J([l20.code, l20.err.trim().slice(0, 300), l20.took, l20s.code, l20s.err.trim().slice(0, 300), l20s.stood]));
 
     /* 17 */
     const mine = new Set(["public/desk.html"]), changed = ["public/fonts/a.woff2", "src/x.js", "public/desk.html"];

@@ -429,8 +429,9 @@ export async function run({ ok }) {
         try {
           const p = await open(served, (win) => {
             Object.values(KINDS)[0](win);
-            win.WebSocket = class { send() {} close() {} };
-            win.fetch = async (u) => { asked.push(String(u)); return { ok: true, json: async () => ({ id: id || win.SALT_BUILD_ID, v: "v1" }) }; };
+            /* the harness puts a network that refuses in its place, so this one stands fast */
+            const net = async (u) => { asked.push(String(u)); return { ok: true, json: async () => ({ id: id || win.SALT_BUILD_ID, v: "v1" }) }; };
+            Object.defineProperty(win, "fetch", { get: () => net, set() {}, configurable: true });
           });
           await new Promise((ok) => setTimeout(ok, 50));
           return [asked.join(" "), went.filter((t) => /navigation/i.test(t)).length, drawn(p.w).replace(/<[^>]*>/g, "").trim() === SAYS];
