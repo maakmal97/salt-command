@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1758",
+  "app": "v4.4.4",
+  "d": "28 Dec 2026",
+  "t": "A PANEL REACHES THE FOOT OF THE SCREEN",
+  "n": [
+   "<b>PANELS.</b> On an Android phone a panel that rises from the foot stands on the foot of the screen, not a thumb's width above it, on Salt Counter, Salt Admin and the Desk.",
+   "<b>FROM.</b> Ambient 0.7.95. A wider screen's panel stays in the middle.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1757",
   "app": "v4.4.3",
   "d": "28 Dec 2026",

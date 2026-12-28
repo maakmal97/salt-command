@@ -2990,7 +2990,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 /* ---- Sheet: a dialog. From the foot of a phone; a card in the middle of anything wider. ---- */
 .amb-sheet {
   position: fixed;
-  inset: auto 0 var(--amb-under) 0;
+  inset: auto 0 0;
   width: 100%;
   max-width: 560px;
   max-height: calc(var(--amb-h) - var(--amb-safe-top) - var(--amb-space-6));
@@ -3161,7 +3161,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    A sheet stands after the shell, outside every container, so this reads the window, which the sheet fills. The
    card is 480px at most, 440px inside, so what it holds still stands as it does on a phone (a table stacks) */
 @media (min-width: 720px) {
-  .amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0 0 var(--amb-under) 0; height: fit-content; max-width: 480px; max-height: calc(var(--amb-h) - 2 * var(--amb-space-6)); margin: auto; padding-block: var(--amb-space-5); border: 1px solid var(--amb-rim); border-top-color: var(--amb-rim-end); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
+  .amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 480px; max-height: calc(var(--amb-h) - 2 * var(--amb-space-6)); margin: auto; padding-block: var(--amb-space-5); border: 1px solid var(--amb-rim); border-top-color: var(--amb-rim-end); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
   .amb-sheet--full { height: min(720px, calc(var(--amb-h) - 2 * var(--amb-space-8))); }
   @starting-style { .amb-sheet[open] { opacity: 0; transform: translateY(12px) scale(.98); } }
 }
