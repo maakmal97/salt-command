@@ -1,4 +1,4 @@
-//! Every key and word the engine's code names, written by tools/rustgen.mjs: a word's place here is its atom's number.
+//! Every key and word the engine's code names, written by tools/words.mjs: a word's place here is its atom's number.
 
 pub const WORDS: [&str; 2043] = [
     "", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__", "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString",
@@ -268,6 +268,8 @@ pub const INBORN: u32 = 12;
 #[allow(non_upper_case_globals)]
 pub mod k {
     use super::super::K;
+    pub const toString: K = K(11);
+    pub const valueOf: K = K(12);
     pub const date: K = K(13);
     pub const qty: K = K(14);
     pub const rid: K = K(15);

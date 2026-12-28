@@ -3,7 +3,7 @@
 //! book would hold ninety megabytes of them.
 //!
 //! Nothing but the answer can point at what the function made: a variable of the caller's is only written by a closure the caller handed in,
-//! and a function that takes one is not written this way (tools/rustgen.mjs); an object older than the function that was made to point at
+//! and a function that takes one is not written this way; an object older than the function that was made to point at
 //! something newer has pinned the region (heap::barrier), and then nothing is moved.
 
 use super::heap::{at as ptr, Addr};

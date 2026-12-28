@@ -1,4 +1,4 @@
-# engine-rs: THE ENGINE IN RUST (docs/plan-engine-rust.html). src/port is written from engine/*.mjs by tools/rustgen.mjs. It has no
+# engine-rs: THE ENGINE (docs/plan-engine-rust.html). A rule is changed in src/port, a pricing table in engine/rules.mjs. It has no
 # dependency. The binary of record is built on Linux (tools/wasm.mjs, D6), built again by CI, and committed in pkg/ beside
 # tools/wasm.lock.json.
 [package]
@@ -29,3 +29,11 @@ debug = false
 [profile.page]
 inherits = "release"
 opt-level = 3
+
+# Built in a second or two, for a check's own proof (tools/section.mjs): the same answers from a binary nobody ships.
+[profile.quick]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 256
+incremental = true

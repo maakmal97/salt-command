@@ -1,18 +1,16 @@
-//! rid: engine/rid.mjs, written in Rust by tools/rustgen.mjs. Edit the JavaScript, then `node tools/rustgen.mjs --sync`.
-use crate::rt::{self as js, arrays, dates, funcs, host, json, objects, regex, sets, text, words::k, EMPTY, FALSE, NAN, NULL, TRUE, UNDEF, V};
-use crate::{cat, key, list, obj, s, spread, take, val};
-use std::cell::Cell;
+//! rid: THE RID MINTER, PURE (S4a of the Book plan), one rule for the Book's tap and the fold (tools/rid.mjs hands it on).
 
-/* Parsed rather than matched with a regex, deliberately. The first version built the pattern
-   with a template literal, where a lone backslash-d is just "d", so it read as ^s(d+)$ and
-   matched nothing: max stayed at zero and it handed out s001 every single time. It looked
-   right in a diff, and the FIRST assignment was correct by luck, because that one counts up
-   from zero anyway. The collision would only have shown up on the first fold after it, on a
-   real row. A parse has no escaping to get wrong.
+use crate::rt::{self as js, funcs, text, words::k, V};
+use crate::{cat, list, obj, s, spread};
 
-   Found by a test asserting a folded row gets an unused id, which is the only reason it was
-   not shipped: nothing else on this road would have noticed until two rows shared a name. */
-
+/// Parsed rather than matched with a pattern, deliberately. The first version's pattern had lost
+/// its backslash and matched nothing: max stayed at zero and it handed out s001 every single
+/// time. It looked right in a diff, and the FIRST assignment was correct by luck, because that
+/// one counts up from zero anyway. The collision would only have shown up on the first fold
+/// after it, on a real row. A parse has no escaping to get wrong.
+///
+/// Found by a test asserting a folded row gets an unused id, which is the only reason it was
+/// not shipped: nothing else on this road would have noticed until two rows shared a name.
 pub fn ridMax(rows: V, prefix: V) -> f64 {
     let _r = js::Region::new();
     let mut max: f64 = 0.0;
@@ -29,14 +27,12 @@ pub fn ridMax(rows: V, prefix: V) -> f64 {
     max
 }
 
-/* a rid by its number: three figures at the least */
-
+/// a rid by its number: three figures at the least
 pub fn ridOf(prefix: V, n: V) -> V {
     cat![prefix, text::pad_start(n.text(), 3.0, s!("0"))]
 }
 
-/* the closure is made here from the largest number the rows hold, so what crosses, and is compared, is a figure and a word (R5) */
-
+/// the closure is made here from the largest number the rows hold, so what crosses, and is compared, is a figure and a word (R5)
 pub fn nextRid(rows: V, prefix: V) -> V {
     let max: f64 = ridMax(rows, prefix);
     funcs::new(Box::new(move |a: &[V]| -> V {
@@ -45,16 +41,16 @@ pub fn nextRid(rows: V, prefix: V) -> V {
     }))
 }
 
-/* S4b: THE RIDS A BATCH ALREADY HOLDS. A row the tap booked carries the rids it minted (row.rids) and the fold copies them; a row it did not book is minted by the
-   fold. So the fold's mint counts every staged rid as taken, or an un-booked row beside a booked one (or a held batch) could be given a rid a booked row already holds. */
-
+/// S4b: THE RIDS A BATCH ALREADY HOLDS. A row the tap booked carries the rids it minted (row.rids) and the fold copies them; a row it did not book is minted by
+/// the fold. So the fold's mint counts every staged rid as taken, or an un-booked row beside a booked one (or a held batch) could be given a rid a booked row
+/// already holds.
 pub fn reservedRids(staged: V) -> V {
     js::tidy(|| {
-        staged.and(|| staged.get(k::approved)).or(|| list![]).flat_map(&|a, _| if a.t() && a.get(k::row).t() && a.get(k::row).get(k::rids).is_arr() {
-            a.get(k::row).get(k::rids)
-        } else {
-            list![]
-        }).filter(&|x, _| x.is_text())
+        staged
+            .and(|| staged.get(k::approved))
+            .or(|| list![])
+            .flat_map(&|a, _| if a.t() && a.get(k::row).t() && a.get(k::row).get(k::rids).is_arr() { a.get(k::row).get(k::rids) } else { list![] })
+            .filter(&|x, _| x.is_text())
     })
 }
 

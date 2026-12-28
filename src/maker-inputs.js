@@ -930,7 +930,7 @@ function loanSalesView(book, rid, pending) {
   return { times: ls.times, from: ls.from, margin: ls.margin, earned: ls.earned, taken: ls.taken, credit: ls.untaken, free: r2(Math.max(0, ls.untaken - held)),
     left: ls.left, need: ls.need, cleared: ls.cleared, rows: ls.rows.length, uncosted: ls.uncosted.length };
 }
-/* THE TWO THAT ASK THE ENGINE ABOUT EVERY ROW, MANY TIMES OVER. The compiled engine takes the book as it stands until they end (`holding` in engine/wasm.mjs)
+/* THE TWO THAT ASK THE ENGINE ABOUT EVERY ROW, MANY TIMES OVER. The engine takes the book as it stands until they end (`holding` in engine/wasm.mjs)
    and does not look every row over at every question: a tenth of a second, where it was half of one. Neither writes into the book, and the suite throws out a line that does. */
 export const makerInputCatalog = (book, ...rest) => holding([book], () => inputCatalog(book, ...rest));
 export const makerOffsetOffers = (book, held) => holding([book], () => offsetOffers(book, held));

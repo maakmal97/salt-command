@@ -20,9 +20,9 @@
  * grown past ROOM, all but the book is let go.
  *
  * WHAT CANNOT CROSS is refused as NotCarried before anything runs: a cycle, a list with a hole or a key of its own, an object of a class or with a
- * hidden key, a symbol, a getter that throws. So is a call that meets something of the language the engine does not hold, whose memory runs
- * out or that meets any fault of the engine's own, and by then nothing of the caller's has been written to. Behind the loader the JavaScript
- * body then answers. A page has none, so there it is an error like another.
+ * hidden key, a symbol. So is a call that meets something of the language the engine does not hold, whose memory runs out or that meets any
+ * fault of the engine's own, and by then nothing of the caller's has been written to. It is an error like another, and says what kind of thing it was,
+ * never what was asked about. What a getter of the caller's throws is the caller's own to have.
  *
  * A getter of an object handed in may ask the engine in its turn. One that is asked for itself meanwhile answers undefined, which is what a
  * reader who never asks for it would have read. A function handed in is asked with the caller's own objects, or with copies of them as they
@@ -32,10 +32,8 @@ const WORD = 0xfff9, ATOM = 0xfffa, TEXT = 0xfffb, LIST = 0xfffc, THING = 0xfffd
 const BOTH = 1 << 29;   /* in an object's own number: the caller holds it too, and is told what a call changes in it (rt/hold.rs, TWIN) */
 /* the most a call is handed; bytes that stand beside a book, and over a wait (a book is two millions); bytes an instance may have grown to; the most letters of a short text */
 const ARGS = 16, ROOM = 12 << 20, KEEP = 6 << 20, MOST = 48 << 20, SHORT = 40;
-export class NotCarried extends Error { given = null; getter = false; }
+export class NotCarried extends Error {}
 export const refuse = (why) => { throw new NotCarried("not carried: " + why); };
-/* what the suite throws of a book that is held: no fault of what was handed over, so nothing answers in its place */
-class Strayed extends Error {}
 
 const KINDS = [["\u0001", TypeError], ["\u0002", RangeError], ["\u0003", SyntaxError]];
 /** What was thrown, as the engine says it, and back. */
@@ -107,6 +105,8 @@ const tried = (to, from) => {
   if (!Object.isExtensible(to)) Object.preventExtensions(like);
   restore(like, from);
 };
+
+const still = (v) => { if (v && typeof v === "object" && !Object.isFrozen(v)) Object.values(Object.freeze(v)).forEach(still); return v; };
 
 /* ---- the binary as a page carries it: deflated (RFC 1951), six bits a letter ---- */
 
@@ -203,10 +203,8 @@ export function held(module, now, page = null) {
     let era = 0;                                                    /* the last look over the book, by number: what it met is of the book, and what stood there before is not */
     let wary = null;                                                /* the suite's, while a book is held: the things held, compared all the same with what stands of them here */
     let top = 0, base = 0, level = 0, whole = 0, mixed = false;     /* the end of all that stands, and of the book; 1 once a book stands; its size as first sent; some of it above what may go */
-    let met = 0, sent = 0, spent = 0;                               /* of one call: the objects met, those sent, and the characters its new words came to */
-    let objs = null, heard = null, lent = 0;                        /* of a call made beside the JavaScript: the caller's objects and functions in the order they were met, and how many of the first are its arguments' */
-    let hear = null, asks = null, oops = null;                      /* who answers for the caller's functions; what they have been asked, with what each gave; the last thing one threw */
-    let faulty = false;
+    let sent = 0;                                                   /* the objects sent, so that a look over the book can say whether it sent any */
+    let oops = null, faulty = false;                                /* the last thing a function of the caller's threw; whether the instance is to answer no more */
 
     const host = asked(() => X, now, (no, n) => called(no, n));
     for (const k of ["now", "date", "said"]) { const f = host[k]; host[k] = (a, b) => { timed = true; return f(a, b); }; }
@@ -244,7 +242,6 @@ export function held(module, now, page = null) {
         if (!U.length) see();
         n = a >= 2 ** 31 ? a - 2 ** 31 : -a;
         all.set(s, n);
-        spent += l;
         if (page !== null && !booking) extra.push(s);
       }
       return n;
@@ -276,17 +273,14 @@ export function held(module, now, page = null) {
       const t = at.get(x);
       return t === undefined || (t.gen !== gen && t.gen !== 0) ? send(x, null) : seen(x, t);
     };
-    /* met in this call: numbered in the order the objects' brackets would open, the list of arguments being 1 */
-    const meet = (x, t) => { t.turn = turn; t.num = ++met; if (objs !== null) objs.push(x); };
     const seen = (x, t) => {
       if (t.path === deep + 1) refuse("a cycle");
       if (booking) t.era = era;
       if (t.turn === turn) return t;
       if (trusts && t.era === era) { if (wary !== null) watch(x, t); return t; }
-      if (t.keys === "function") { t.turn = turn; if (heard !== null) heard.push(x); return t; }
-      if (t.keys === "date") { t.turn = turn; return Object.is(+x, t.vals) && Reflect.ownKeys(x).length === 0 ? t : send(x, t); }
-      meet(x, t);
-      if (t.own) return t;
+      t.turn = turn;
+      if (t.own || t.keys === "function") return t;
+      if (t.keys === "date") return Object.is(+x, t.vals) && Reflect.ownKeys(x).length === 0 ? t : send(x, t);
       const was = t.path;
       t.path = deep + 1;
       try { return same(x, t) ? t : send(x, t); } finally { t.path = was; }
@@ -314,7 +308,7 @@ export function held(module, now, page = null) {
         for (let j = U[p + 1] >> 2, end = j + 4 * U[p + 2]; j < end && ok; j += 4) if (U[j + 1] >>> 16 !== WORD || U[j] !== 9) ok = isSet(x) ? is(mine[n++], j) : is(mine[n++], j) && is(mine[n++], j + 2);
         ok &&= n === mine.length;
       }
-      if (!ok) throw new Strayed("engine: what is held for a stretch is not what the engine holds of it: another hand has written there, or a write of the engine's has not come over");
+      if (!ok) throw new Error("engine: what is held for a stretch is not what the engine holds of it: another hand has written there, or a write of the engine's has not come over");
     };
     /* all that is still held, where the engine that held it still answers */
     const watched = () => { turn++; for (const x of wary) { const t = cur === me && typeof x === "object" && x !== null ? at.get(x) : undefined; if (t !== undefined && t.era === era) watch(x, t); } };
@@ -348,27 +342,22 @@ export function held(module, now, page = null) {
     const bare = (x, own) => { if (Reflect.ownKeys(x).length !== own) refuse("a list with a hole, or a key of its own on what has none"); };
     const send = (x, t) => {
       const fresh = t === null;
-      if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, era: booking ? era : -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
+      if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, era: booking ? era : -1, turn, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
       let keys = null, vals, a, n;
       sent++;
       if (t.gen === 0) edition++;
       if (typeof x === "function") {
-        t.turn = turn;
-        if (heard !== null) heard.push(x);
-        t.no = fns.push(x) - 1;
-        a = X.salt_hold_outside(t.no);
+        a = X.salt_hold_outside(fns.push(x) - 1);
         keys = "function";
         vals = null;
         t.tag = MORE;
       } else if (Array.isArray(x)) {
-        if (fresh) meet(x, t);
         n = x.length;
         vals = x.slice();
         bare(x, n + 1);
         for (let i = 0; i < n; i++) if (vals[i] === undefined && !(i in x)) refuse("a list with a hole");
         t.tag = LIST;
       } else if (plain(Object.getPrototypeOf(x))) {
-        if (fresh) meet(x, t);
         keys = Object.keys(x);
         n = keys.length;
         vals = new Array(n);
@@ -378,13 +367,11 @@ export function held(module, now, page = null) {
         t.tag = THING;
       } else if (isDate(x)) {
         bare(x, 0);
-        t.turn = turn;
         vals = +x;
         a = X.salt_hold_date(vals);
         keys = "date";
         t.tag = MORE;
       } else if (isSet(x) || isMap(x)) {
-        if (fresh) meet(x, t);
         bare(x, 0);
         keys = isSet(x) ? "set" : "map";
         vals = keys === "set" ? [...x] : [...x].flat(1);
@@ -443,7 +430,6 @@ export function held(module, now, page = null) {
     };
     const begin = () => {
       turn++;
-      met = 1;
       if (page === null) {
         if (top - base > ROOM) drop();
         if (!due) { due = true; queueMicrotask(rest); }
@@ -456,7 +442,7 @@ export function held(module, now, page = null) {
           memo = m;
           trusts = false;
           /* what the page keeps in it is its own affair: the engine begins on an empty one */
-          if (m) { look(); const lo = X.salt_hold_object(0); if (!U.length) see(); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, era: -1, turn: 0, num: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
+          if (m) { look(); const lo = X.salt_hold_object(0); if (!U.length) see(); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, era: -1, turn: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
         }
       } catch (e) {
         /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */
@@ -491,7 +477,7 @@ export function held(module, now, page = null) {
       if (hi === ATOM) return name(lo);
       if (hi === TEXT) return bytes(lo + 16, U[lo >> 2]);
       const own = copying ? undefined : book.get(lo) || near.get(lo);
-      if (own !== undefined && (lent === 0 || at.get(own).num <= lent)) return own;
+      if (own !== undefined) return own;
       return (news !== null && news.get(lo)) || made(lo, hi);
     };
     /* an object the caller has not met. One that stands is its twin from now on, looked at like any other */
@@ -499,9 +485,9 @@ export function held(module, now, page = null) {
       const kind = hi === MORE ? U[lo >> 2] : 0;
       if (kind === 4) { if (U[(lo >> 2) + 2] === 1) return fns[U[(lo >> 2) + 1]]; refuse("a function cannot cross"); }
       const x = hi === LIST ? [] : hi === THING ? {} : kind === 3 ? new Date(D[(lo >> 3) + 1]) : kind === 1 ? new Set() : new Map();
-      if (lo < top && !copying && lent === 0) {
+      if (lo < top && !copying) {
         near.set(lo, x);
-        at.set(x, { lo, tag: hi, gen, era: -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
+        at.set(x, { lo, tag: hi, gen, era: -1, turn: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
         /* a later call may change it, in a book it is not looked at in again before that book is let go of */
         if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : 6)] = BOTH;
       } else (news ||= new Map()).set(lo, x);
@@ -545,28 +531,20 @@ export function held(module, now, page = null) {
       let r;
       try {
         news = null;
-        copying = U[seat + 2 * n] !== 0 && lent === 0;
+        copying = U[seat + 2 * n] !== 0;
         const a = [];
         try { for (let i = 0; i < n; i++) a.push(value(seat + 2 * i)); } finally { news = null; copying = false; }
-        r = hear !== null ? hear(fns[no], a) : theirs(fns[no], a);
+        r = fns[no](...a);
       } catch (e) { const text = thrown(e); oops = { text, e }; return "t" + text; }
       if (typeof r === "string") return "s" + r;
       try { const t = ready(r); lay(0, r, t); return "p"; } catch (e) { if (e instanceof WebAssembly.RuntimeError) over(); return "t\u0004" + thrown(e); }
-    };
-    /* what a function of the caller's gave is kept: a call then handed back asks it nothing twice */
-    const theirs = (f, a) => {
-      const q = { f, r: undefined, e: null };
-      if (page === null) (asks ||= []).push(q);
-      try { return q.r = f(...a); } catch (e) { q.e = { e }; throw e; }
     };
     /* the first `n` of the arguments, each ready to be laid */
     const hand = (args, n) => {
       const kids = new Array(n);
       try { for (let i = 0; i < n; i++) kids[i] = ready(args[i]); } catch (e) {
         if (e instanceof WebAssembly.RuntimeError) { over(); refuse("no memory left"); }
-        /* nothing here throws of itself: a getter of the caller's did, or what was handed in is deeper than the runtime's own stack */
-        if (page !== null || e instanceof NotCarried || e instanceof Strayed) throw e;
-        throw Object.assign(new NotCarried("not carried: reading it threw: " + String((e && e.message) || e)), { getter: true });
+        throw e;
       }
       return kids;
     };
@@ -605,8 +583,8 @@ export function held(module, now, page = null) {
     const ask = (no, args, n) => {
       if (deep === 0) begin(); else turn++;
       deep++;
-      const was = asks, threw = oops;
-      asks = oops = null;
+      const threw = oops;
+      oops = null;
       try {
         const how = go(no, args, hand(args, n), n);
         try {
@@ -615,103 +593,76 @@ export function held(module, now, page = null) {
           if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);
           return value(seat);
         } finally { news = null; if (how === 1) X.salt_asked(); }
-      } catch (e) { if (asks !== null && e instanceof NotCarried) e.given = asks; throw e; } finally {
-        asks = was;
+      } finally {
         oops = threw;
         closed();
         if (deep > 0) turn++;   /* what this question looked at is looked at again by the one it was asked in: its asker may have written there since */
       }
     };
 
-    /* ---- BESIDE THE JAVASCRIPT (engine/wasm.mjs, at `both`): the same call, nothing of it written into the caller's own ---- */
-
-    const beside = {
-      /** The arguments handed over as they now stand. `objs` are the caller's objects in the order their brackets open, the list of arguments
-       *  the first; `fns` the functions met. Closed by `end`. */
-      lend: (args, n) => {
-        begin();
-        deep++;
-        objs = [args];
-        heard = [];
-        sent = spent = 0;
-        const kids = hand(args, n);
-        lent = objs.length;
-        return { args, n, kids, objs, fns: heard, met: lent, sent, spent };
-      },
-      /** What a function of the caller's gave the JavaScript body, handed over as it was given: the engine is given the same. */
-      given: (r) => { if (typeof r !== "string") ready(r); return r; },
-      /** The engine on the arguments as they were lent. `answer` speaks for the caller's functions. */
-      run: (no, call, answer) => {
-        hear = answer;
-        const how = go(no, call.args, call.kids, call.n);
-        try {
-          const said = how === 2 ? words() : value(seat);
-          return { threw: how === 2, said, left: U[seat + 4] ? left().filter(([x]) => at.get(x).num <= lent) : [] };
-        } finally { news = null; if (how === 1) X.salt_asked(); }
-      },
-      end: () => { objs = heard = hear = null; lent = 0; closed(); },
-      /** An argument's own number, or 0; a function's, or -1. */
-      own: (x) => { const t = at.get(x); return t !== undefined && t.gen === gen && t.turn === turn && t.num <= lent ? t.num : 0; },
-      fn: (f) => { const t = at.get(f); return t !== undefined && t.gen === gen ? t.no : -1; },
-      /** What the caller's object held when it was lent, where it holds something else now; or null. One the engine changed is not asked about. */
-      was: (x) => {
-        const { keys, vals, kids, tag } = at.get(x);
-        if (vals === null) return null;
-        const old = vals.map((v, i) => (kids !== null && kids[i] && kids[i].keys === "date" ? new Date(kids[i].vals) : v));
-        const is = (v, i) => Object.is(v, old[i]) || (old[i] instanceof Date && typeof v === "object" && v !== null && isDate(v) && Object.is(+v, +old[i]));
-        const now = tag === LIST ? x : tag === THING ? Object.values(x) : keys === "set" ? [...x] : [...x].flat(1);
-        if (now.length === old.length && old.every((__, i) => is(now[i], i)) && (tag !== THING || Object.keys(x).every((k, i) => k === keys[i]))) return null;
-        return tag === LIST ? old : tag === THING ? Object.fromEntries(keys.map((k, i) => [k, old[i]])) : keys === "set" ? new Set(old) : new Map(old.flatMap((k, i) => (i % 2 ? [] : [[k, old[i + 1]]])));
-      },
-    };
     /* the edition a question would be answered of, where the book would be taken as it stands, and `x`, if any is named, is the book's; or 0 */
     const stands = (x) => {
       const t = x === undefined ? null : at.get(x);
       return trusts && page.memo() === memo && page.state() === state && (t === null || (t !== undefined && t.era === era)) ? edition : 0;
     };
-    const me = { ask, hold, loose, rest: () => { if (top - base > KEEP) drop(); }, beside, exports: X, stands };
+    const me = { ask, hold, rest: () => { if (top - base > KEEP) drop(); }, exports: X, stands };
     return me;
   };
 
   /** An export's number and how many arguments it reads, by its name. */
   const exports = () => { road(); return numbers; };
-  const ask = (no, args, n) => road().ask(no, args, n);
-  /** A module's face on the page: its functions, each asked of the engine by its name, added to `own`, what is data or the clock. Most of what a
-   *  page asks is one small question of every row there is, over and over: whose a code is, what a lot was paid. So what is asked of one word, of two,
-   *  or of one object of the book while the book is taken as it stands, is asked once. The answer is kept unless it is an object, which the page may
-   *  write in, or came of the clock or the zone. */
-  const face = (mod, names, own) => {
-    const NONE = {}, word = (v) => typeof v === "string" || v === undefined || v === null || typeof v === "boolean";
-    for (const k of names) {
-      let e = null, many = 0, rows = null, of = 0;
-      const one = new Map(), two = new Map(), put = (args) => { if (e === null) e = exports().get(mod + "." + k); timed = false; return ask(e[0], args, e[1]); };
-      const keep = (all, key, r) => { if (!timed && (typeof r !== "object" || r === null) && typeof r !== "function") all.set(key, r === undefined ? NONE : r); };
-      const row = (a, args) => {
-        const w = cur, now = w === null ? 0 : w.stands();
-        if (now === 0) return put(args);
-        if (now !== of) { rows = new WeakMap(); of = now; }
-        const was = rows.get(a);
-        if (was !== undefined) return was === NONE ? undefined : was;
-        const r = put(args);
-        if (cur === w && w.stands(a) === of) keep(rows, a, r);
-        return r;
-      };
-      own[k] = function (a, b) {
-        const n = arguments.length;
-        if (n === 1 && typeof a === "object" && a !== null) return row(a, arguments);
-        const all = n === 1 && word(a) ? one : n === 2 && word(a) && word(b) ? two.get(a) || two.set(a, new Map()).get(a) : null;
-        if (all === null) return put(arguments);
-        const key = n === 1 ? a : b, was = all.get(key);
-        if (was !== undefined) return was === NONE ? undefined : was;
-        const r = put(arguments);
-        /* a pass over every row there is has to fit, or each pass begins again */
-        if (++many > 50000) { one.clear(); two.clear(); many = 0; } else keep(all, key, r);
-        return r;
-      };
+  /* what could not cross names the export it was asked of */
+  const ask = (no, args, n) => {
+    try { return road().ask(no, args, n); } catch (e) {
+      if (e instanceof NotCarried) e.message = `engine ${[...exports()].find(([, its]) => its[0] === no)[0]}: ${e.message}`;
+      throw e;
+    }
+  };
+  /** A MODULE'S FACE: every export the engine lists under its name, added to `own`, which holds what is not the engine's (the clock, another module's).
+   *  A name in capitals is a constant, read here once and no caller's to change, for the engine would not hear of it; every other is a function. `laws`
+   *  says, for one that crosses with something beside its arguments, what goes (`into`) and what the caller gets (`back`). */
+  const face = (module, own = {}, laws = {}) => {
+    for (const [name, [no, many]] of exports()) {
+      const [mod, k] = name.split(".");
+      if (mod !== module) continue;
+      const { into, back } = laws[k] || {}, put = (args) => { timed = false; return ask(no, args, Math.min(args.length, many)); };
+      own[k] = /^[A-Z][A-Z0-9_]*$/.test(k) ? still(back ? back(put([])) : put([]))
+        : page !== null ? kept(put)
+          : into || back ? (...args) => { const r = put(into ? into(...args) : args); return back ? back(r) : r; } : (...args) => put(args);
     }
     return own;
   };
-  /** `loose()`: the JavaScript has answered in the engine's place, and may have written where a book is held: from here it is looked at again. */
+  /* ON A PAGE most of what is asked is one small question of every row there is, over and over: whose a code is, what a lot was paid. So what is asked of one
+     word, of two, or of one object of the book while the book is taken as it stands, is asked once. The answer is kept unless it is an object, which the
+     page may write in, or came of the clock or the zone. */
+  const NONE = {}, word = (v) => typeof v === "string" || v === undefined || v === null || typeof v === "boolean";
+  const kept = (put) => {
+    let many = 0, rows = null, of = 0;
+    const one = new Map(), two = new Map();
+    const keep = (all, key, r) => { if (!timed && (typeof r !== "object" || r === null) && typeof r !== "function") all.set(key, r === undefined ? NONE : r); };
+    const row = (a, args) => {
+      const w = cur, now = w === null ? 0 : w.stands();
+      if (now === 0) return put(args);
+      if (now !== of) { rows = new WeakMap(); of = now; }
+      const was = rows.get(a);
+      if (was !== undefined) return was === NONE ? undefined : was;
+      const r = put(args);
+      if (cur === w && w.stands(a) === of) keep(rows, a, r);
+      return r;
+    };
+    return function (a, b) {
+      const n = arguments.length;
+      if (n === 1 && typeof a === "object" && a !== null) return row(a, arguments);
+      const all = n === 1 && word(a) ? one : n === 2 && word(a) && word(b) ? two.get(a) || two.set(a, new Map()).get(a) : null;
+      if (all === null) return put(arguments);
+      const key = n === 1 ? a : b, was = all.get(key);
+      if (was !== undefined) return was === NONE ? undefined : was;
+      const r = put(arguments);
+      /* a pass over every row there is has to fit, or each pass begins again */
+      if (++many > 50000) { one.clear(); two.clear(); many = 0; } else keep(all, key, r);
+      return r;
+    };
+  };
   const hold = (things, f, guard) => { let r = null; try { r = road(); } catch { /* each call then says so for itself */ } return r === null ? f() : r.hold(things, f, guard); };
-  return { ask, face, exports, hold, loose: () => { if (cur !== null) cur.loose(); }, beside: () => road().beside, engine: () => road().exports, made: () => cur !== null };
+  return { ask, face, exports, hold, engine: () => road().exports, made: () => cur !== null };
 }

@@ -7,20 +7,24 @@
  * fixes; a laptop build is for tests only (a Windows build can differ by bytes).
  *
  *   node tools/wasm.mjs --check        the sources and the binaries are the lock's; NEEDS NO RUST, so the gate runs it
- *   node tools/wasm.mjs --build        build the crate both ways, copy the binaries into pkg/, write the lock (a cloud or CI Linux build)
+ *   node tools/wasm.mjs --build        write the crate's tables and words again (tools/rulesync.mjs, tools/words.mjs), build it both ways, copy the
+ *                                      binaries into pkg/, write the lock (a cloud or CI Linux build)
  *   node tools/wasm.mjs --reproduce    CI: build again and fail unless the bytes are the committed binaries' (the round trip of D6)
  *   node tools/wasm.mjs --tests        CI: the crate's own tests, on each build of TESTS below
  *   node tools/wasm.mjs --tests --breaks [list]   those tests under each break of test/engine-crate.mutations.json, or of another list, each on its own:
  *                                      every one must turn one red
  *   node tools/wasm.mjs --pull <run>   fetch CI's binaries from a run's artifact "salt-engine-wasm" with gh, refused unless the run names these sources
  *
- * Under --build a mutation lane (tools/section.mjs) rebuilds a mutated crate the same way, into the lane's own checkout. */
+ * A CHANGE TO A RULE: the Rust in engine-rs/src/port, or a figure in engine/rules.mjs; this tool's --build; node tools/engine.mjs --sync, which puts the
+ * page's build in the master; npm run build. */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, cpSync, rmSync, statSync } from "node:fs";
 import { resolve, dirname, relative, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
+import { sync as rules } from "./rulesync.mjs";
+import { sync as words } from "./words.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const CRATE = resolve(REPO, "engine-rs");
@@ -29,6 +33,7 @@ export const LOCK = resolve(REPO, "tools", "wasm.lock.json");
 const TARGET = "wasm32-unknown-unknown";
 /** The crate's two builds: the binary's name in pkg/, its folder in target/, and what cargo is told. Neither reads the other's output. */
 export const BUILDS = { engine: ["salt_engine.wasm", "release", ["--release"]], page: ["salt_page.wasm", "page", ["--profile", "page", "--features", "page"]] };
+const FEATURES = { engine: [], page: ["--features", "page"] };
 /** THE CRATE'S OWN TESTS, which say of its memory what no caller sees until a figure is wrong: on the build as it ships, and with whatever is given back
  * written over at once and a region tidied however little it holds (`loud`). The page's build is the same code, answering for fewer modules. */
 export const TESTS = [[], ["loud"]];
@@ -94,6 +99,24 @@ export function build({ root = REPO, which = "engine", features = [], targetDir 
   cargo(["build", ...how, "--locked", "--target", TARGET, "--target-dir", td, ...(features.length ? ["--features", features.join(",")] : [])], crate);
   return join(td, TARGET, dir, "salt_engine.wasm");
 }
+/** What tools write of the crate's sources, written again where it is not so: the pricing tables, then every key and word the sources name. */
+export function settle(root = REPO) { rules(root); words(root); }
+/** One of the two builds the quick way (profile quick: a second or two, the same answers), put in pkg/ of a mutation lane (tools/section.mjs), which nothing
+ * ships. The compiler's first complaint where it refuses. */
+export function quickly(root, which) {
+  const crate = join(root, "engine-rs"), td = join(crate, "target");
+  return new Promise((done, no) => {
+    const p = spawn("cargo", ["build", "--profile", "quick", ...FEATURES[which], "--locked", "--target", TARGET, "--target-dir", td], { cwd: crate, stdio: ["ignore", "ignore", "pipe"] });
+    let said = "";
+    p.stderr.on("data", (d) => { said += d; });
+    p.on("error", no);
+    p.on("close", (code) => {
+      if (code !== 0) return no(new Error((said.split("\n").find((l) => /^error/.test(l)) || said.trim().split("\n").pop() || "cargo said nothing").trim()));
+      copyFileSync(join(td, TARGET, "quick", "salt_engine.wasm"), pkg(root, which));
+      done();
+    });
+  });
+}
 /* cargo test in a copy of the crate or in the crate itself: { said, out } */
 function crateTests(crate, features) {
   return new Promise((done) => {
@@ -138,6 +161,7 @@ function writeLock(root = REPO) {
 }
 export function buildAndLock(root = REPO) {
   mkdirSync(join(root, "engine-rs", "pkg"), { recursive: true });
+  settle(root);
   for (const which of Object.keys(BUILDS)) copyFileSync(build({ root, which }), pkg(root, which));
   return writeLock(root);
 }

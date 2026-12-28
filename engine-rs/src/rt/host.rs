@@ -110,7 +110,7 @@ pub fn tried(mut body: impl FnMut()) -> End {
     unsafe { if SAID { SAID = false; End::Threw } else { End::Fault } }
 }
 /// `try { ... }`: whether the body came through. What it made and changed before it threw stands, as in the language. What the engine does not
-/// carry is no error of the language's, so no `catch` of the engine's hears of it: it goes on out to the host, and the JavaScript answers.
+/// carry is no error of the language's, so no `catch` of the engine's hears of it: it goes on out to the host, which says which export was asked.
 pub fn attempt(body: impl FnMut()) -> bool {
     match tried(body) {
         End::Ran => true,
@@ -124,7 +124,7 @@ pub fn trying(mut body: impl FnMut() -> V) -> Option<V> {
     let mut said = UNDEF;
     if attempt(|| said = body()) { Some(said) } else { None }
 }
-/// The call asks for something of the language this engine does not hold: it is said, never guessed at, and the JavaScript answers.
+/// The call asks for something of the language this engine does not hold: it is said, never guessed at.
 #[cold]
 #[inline(never)]
 pub fn not_carried(parts: &[&str]) -> ! { fail(&(String::from("\u{4}") + &parts.concat())) }
@@ -132,7 +132,7 @@ pub fn not_carried(parts: &[&str]) -> ! { fail(&(String::from("\u{4}") + &parts.
 /* ---- a loop that does not end ---- */
 
 /// The turns one call's `while` and `for (;;)` loops may take between them, seventeen million. Pricing the whole book took 323,000 of them on 27 Dec 2026,
-/// a booking 200. A call past it is not carried, so a loop this engine would never leave ends in seconds and the JavaScript answers.
+/// a booking 200. A call past it is not carried, so a loop this engine would never leave ends in seconds.
 pub const TURNS: u32 = 1 << 24;
 static mut LEFT: u32 = TURNS;
 /// One turn of such a loop: the first line of its body.

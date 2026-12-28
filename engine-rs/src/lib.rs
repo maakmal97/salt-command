@@ -1,12 +1,12 @@
 //! salt_engine: the engine of docs/plan-engine-rust.html, compiled to WebAssembly.
 //!
-//!   port   the engine's modules, each written from its JavaScript by tools/rustgen.mjs
-//!   hand   the few places of it written by hand
-//!   rt     JavaScript's values, which the port is written in, and how a call crosses (rt/hold.rs, with engine/twins.mjs)
+//!   port   the engine's modules: a rule is changed here, and nowhere else
+//!   hand   what of the booking law crosses beside its arguments
+//!   rt     the language's values, which the modules are written in, and how a call crosses (rt/hold.rs, with engine/twins.mjs)
 //!   jsnum, jsdate, v8sort   the language's figures, dates and sort, to the bit
 //!
-//! The boundary (D5): plain exported functions, no binding generator. engine/twins.mjs is the one way in for every runtime: the loader of
-//! the Workers and of Node (engine/wasm.mjs) and the Desk's page both hold the engine by it. `salt_alloc` and `salt_free` below are for the
+//! The boundary (D5): plain exported functions, no binding generator. engine/twins.mjs is the one way in for every runtime: the Workers, Node and
+//! the Desk's page all hold the engine by it, through one loader (engine/wasm.mjs). `salt_alloc` and `salt_free` below are for the
 //! language's own functions alone, which a tool asks by themselves.
 
 pub mod hand;

@@ -1,7 +1,7 @@
 //! Interned text. Every key of an object, and every word the engine's own code names, is an atom: a number that stands for one text and
 //! for no other, so a key is found and two words are told apart by comparing numbers.
 //!
-//! The words of the code itself (words.rs, written by tools/rustgen.mjs) have fixed numbers known while compiling; `k::qty` is a key and
+//! The words of the code itself (words.rs, written by tools/words.mjs) have fixed numbers known while compiling; `k::qty` is a key and
 //! `s!("salt")` a word, and a name the code does not know does not compile. Text met while running is given the next number, and those
 //! numbers are taken back when the call ends.
 
@@ -114,5 +114,5 @@ pub const fn word(w: &str) -> u32 {
         let x = WORDS[order[lo] as usize].as_bytes();
         if x.len() == b.len() { let mut i = 0; while i < x.len() && x[i] == b[i] { i += 1; } if i == x.len() { return order[lo] as u32; } }
     }
-    panic!("this word is not in rt/words.rs: node tools/rustgen.mjs --sync writes it")
+    panic!("this word is not in rt/words.rs: node tools/words.mjs --sync writes it")
 }

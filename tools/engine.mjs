@@ -14,19 +14,20 @@
  * desk's script is classic, not a module. Nothing else is rewritten, so what the tests import is byte
  * for byte what the desk runs.
  *
- * ON THE COMPILED ENGINE. Where the Workers' switch has the page's group at wasm (SALT_ENGINE in wrangler.jsonc), pricing, position and
- * snapshot go in as the engine built from engine-rs (tools/engine-page.mjs), and public/_headers lets the page compile WebAssembly. Both
- * follow the switch: --sync writes them and --check refuses either out of step. */
+ * THE ENGINE IS COMPILED, from engine-rs. pricing, position and snapshot are faces that ask it, and one block more, `wasm`, is the engine itself with
+ * the road to it (tools/engine-page.mjs). public/_headers must let the page compile WebAssembly, and --check refuses one that does not. */
 import { readFileSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FACES, OPENS, SHUTS, compiledBlocks, pageRuns, policy } from "./engine-page.mjs";
+import { pageLoader } from "./engine-page.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MASTER = resolve(REPO, "master", "salt_command.html");
 const ENGINES = [
   /* how a place's name is read and what the names' vault keeps, which stay JavaScript (stmt/maker-geo.js carries them): before the position engine, that hands them on */
   { name: "names", file: resolve(REPO, "engine", "names.mjs") },
+  /* the engine itself, compiled, before the three that ask it */
+  { name: "wasm", loader: true, after: "qr" },
   { name: "pricing", file: resolve(REPO, "engine", "pricing.mjs") },
   { name: "position", file: resolve(REPO, "engine", "position.mjs") },
   /* the QR encoder, because the desk draws one on the board sheet he hands a customer and
@@ -51,18 +52,18 @@ const ENGINES = [
   { name: "measure", file: resolve(REPO, "engine", "measure.mjs"), after: "position" },
 ];
 
-const BEGIN = (n) => `/* ==== ENGINE ${n}: generated from engine/${n}.mjs by tools/engine.mjs. Edit the module, never this block. ==== */`;
-const END = SHUTS, HEADERS = resolve(REPO, "public", "_headers");
+const OPENS = (n) => `/* ==== ENGINE ${n}: `, END = (n) => `/* ==== END ENGINE ${n} ==== */`, HEADERS = resolve(REPO, "public", "_headers");
+/* the policy the page is served under, with the word that lets it compile its engine */
+const ALLOWS = /^\s*Content-Security-Policy: [^\n]*script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'/m;
 
-function blockFor(e, text = readFileSync(e.file, "utf8")) {
-  const src = text.replace(/\r\n/g, "\n");
-  const lines = src.replace(/\n+$/, "").split("\n").filter((l) => !/^import (?:\w+|\{ twin \}) from "\.\/\w+\.mjs";$/.test(l));
+/* a block whole. `had` is the master as it stands, for the loader keeps the binary's letters where they are this binary's already */
+function blockFor(e, had) {
+  if (e.loader) return OPENS(e.name) + "generated from engine/twins.mjs, engine/wasm.mjs and engine-rs by tools/engine-page.mjs. Edit those, never this block. ==== */\n" + pageLoader(had) + "\n" + END(e.name);
+  const src = readFileSync(e.file, "utf8").replace(/\r\n/g, "\n");
+  const lines = src.replace(/\n+$/, "").split("\n").filter((l) => !/^import (?:\w+|\* as ENGINE) from "\.\/\w+\.mjs";$/.test(l));
   const last = lines[lines.length - 1];
-  /* the last line is the export, through the switch where the module is under it (engine/wasm.mjs): the page runs the module itself */
-  if (!/^export default (?:\w+|twin\("[A-C]", "\w+", \w+(?:, \[(?:"\w+"(?:, )?)+\](?:, \w+)?)?\));$/.test(last)) {
-    throw new Error(`engine/${e.name}.mjs must end with a single 'export default NAME;' line, found: ${last}`);
-  }
-  return BEGIN(e.name) + "\n" + lines.slice(0, -1).join("\n") + "\n" + END(e.name);
+  if (!/^export default \w+;$/.test(last)) throw new Error(`engine/${e.name}.mjs must end with a single 'export default NAME;' line, found: ${last}`);
+  return OPENS(e.name) + `generated from engine/${e.name}.mjs by tools/engine.mjs. Edit the module, never this block. ==== */\n` + lines.slice(0, -1).join("\n") + "\n" + END(e.name);
 }
 
 function locate(master, e) {
@@ -74,25 +75,12 @@ function locate(master, e) {
   return { start: b, end: en + END(e.name).length };
 }
 
-/** A master on either engine, made one on the modules: what the compiled page is held against (test/engine-page.mjs), the switch thrown or not.
- *  `texts` gives a module's text in place of its file's, by name: a mutation of a rule, seen by the page (tools/section.mjs). */
-export function modulePage(master, texts = {}) {
-  for (const [name] of FACES) {
-    const e = ENGINES.find((x) => x.name === name), at = locate(master, e);
-    if (!at) throw new Error(`the master carries no ${name} block`);
-    master = master.slice(0, at.start) + blockFor(e, texts[name]) + master.slice(at.end);
-  }
-  return master;
-}
-
 function main() {
   const mode = process.argv[2];
   let master = readFileSync(MASTER, "utf8");
   let problems = 0;
-  const runs = pageRuns(), compiled = runs ? compiledBlocks(master) : {};
-  if (runs && FACES.some(([n]) => !ENGINES.some((e) => e.name === n))) throw new Error("a module the page asks has no block in the master");
   for (const e of ENGINES) {
-    const want = compiled[e.name] || blockFor(e), whose = compiled[e.name] ? "the engine built from engine-rs" : `engine/${e.name}.mjs`;
+    const want = blockFor(e, master), whose = e.loader ? "the engine built from engine-rs, or its road" : `engine/${e.name}.mjs`;
     const at = locate(master, e);
     if (mode === "--sync") {
       if (at) {
@@ -119,18 +107,15 @@ function main() {
         console.log(`  FAIL  ${e.name}: the block in the master differs from ${whose}. Run: node tools/engine.mjs --sync`);
         problems++;
       } else {
-        console.log(`  ok    ${e.name}: the master's inlined engine is ${compiled[e.name] ? whose : "the module"}, byte for byte`);
+        console.log(`  ok    ${e.name}: the master's inlined engine is ${e.loader ? "the one built from engine-rs" : "the module"}, byte for byte`);
       }
     } else {
       console.log("usage: node tools/engine.mjs --sync | --check");
       process.exit(2);
     }
   }
-  /* the page's policy lets it compile WebAssembly exactly where it carries some */
-  const headers = readFileSync(HEADERS, "utf8"), due = policy(headers, runs);
-  if (!/^\s*Content-Security-Policy: [^\n]*script-src 'self' 'unsafe-inline'/m.test(headers)) { console.log("  FAIL  public/_headers: the page's policy is not where it was"); problems++; }
-  else if (mode === "--check" && due !== headers) { console.log(`  FAIL  public/_headers: the policy ${runs ? "does not let the page run the compiled engine it carries" : "allows WebAssembly and the page carries none"}. Run: node tools/engine.mjs --sync`); problems++; }
-  if (mode === "--sync") { writeFileSync(MASTER, master); if (due !== headers) writeFileSync(HEADERS, due); }
+  if (mode === "--check" && !ALLOWS.test(readFileSync(HEADERS, "utf8"))) { console.log("  FAIL  public/_headers: the policy does not let the page run the engine it carries: script-src needs 'wasm-unsafe-eval'"); problems++; }
+  if (mode === "--sync") writeFileSync(MASTER, master);
   if (problems) process.exit(1);
 }
 

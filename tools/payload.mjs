@@ -29,10 +29,7 @@ const MASTER = process.env.SALT_MASTER || DEFAULT_MASTER;
    exactly the class of fault this repo keeps writing tests about. */
 export const opened = new Set();   // every window opened here; the suite closes a section's when it ends
 export async function openMaster(masterPath = MASTER, opts = {}) {
-  let html = readFileSync(masterPath, "utf8");
-  /* { modules: true } opens the page with the engine's JavaScript in it, whichever engine the master carries, for a section that counts what the engine
-     asks of itself: the compiled one answers the same and keeps that to itself (tools/engine-page.mjs) */
-  if (opts.modules && html.includes("const ENGINE_DESK=")) html = (await import("./engine.mjs")).modulePage(html);
+  const html = readFileSync(masterPath, "utf8");
 
   /* The desk expects a real document and a few browser APIs. Storage is stubbed rather
      than left to jsdom's, so nothing this build does can persist into a later run, and
