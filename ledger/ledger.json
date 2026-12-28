@@ -1,6 +1,6 @@
 {
- "v": "v1755",
- "stamped": "28 Dec 2026, 08:09 KL",
+ "v": "v1756",
+ "stamped": "28 Dec 2026, 09:38 KL",
  "source": "master/salt_command.html",
  "ledger": {
   "PRODUCTS": {
@@ -54465,10 +54465,10 @@
      "suggest": null
     }
    },
-   "v": "v1755"
+   "v": "v1756"
   },
   "OPEN": {
-   "at": "2026-12-28T00:10:03.670Z",
+   "at": "2026-12-28T01:38:19.027Z",
    "count": 21,
    "byKey": {
     "SS6-CK|2026-12-27|500": {
@@ -54915,7 +54915,7 @@
     "ricejelly": "2026-12-26",
     "salt": "2026-12-27"
    },
-   "v": "v1755"
+   "v": "v1756"
   },
   "TERMS": {
    "ceiling": 250,
@@ -54923,7 +54923,7 @@
    "lockDays": 4,
    "lateResetRepeat": 3,
    "lateWindowDays": 90,
-   "v": "v1755"
+   "v": "v1756"
   },
   "REWARD": {
    "stated": {
@@ -54945,7 +54945,7 @@
      }
     }
    },
-   "v": "v1755"
+   "v": "v1756"
   },
   "STOCK": {
    "today": "2026-12-28",
@@ -55014,7 +55014,7 @@
      "heat": "neutral"
     }
    },
-   "v": "v1755"
+   "v": "v1756"
   },
   "FORECAST": {
    "today": "2026-12-28",
@@ -55142,7 +55142,7 @@
      "nextLot": null
     }
    },
-   "v": "v1755"
+   "v": "v1756"
   },
   "FORECAST_LOG": {
    "weeks": [

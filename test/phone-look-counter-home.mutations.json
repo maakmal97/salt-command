@@ -32,7 +32,7 @@
  {
   "name": "the lede's figure in a split's column keeps the display size",
   "file": "stmt/statement-css.js",
-  "find": ".amb-split > .amb-stack .amb-lede__figure { font-size: var(--amb-text-large); }",
+  "find": ".amb-split > .amb-stack .amb-lede__figure { font-size: clamp(var(--amb-text-title2), 45px, var(--amb-text-large)); }",
   "replace": ""
  }
 ]

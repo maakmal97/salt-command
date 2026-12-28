@@ -114,7 +114,7 @@ export async function run({ ok, pageWork }) {
       "L4 the lede keeps the stack's one edge in the box that takes no place: the site layer says margin-inline 0 for it");
     /* L5 (the review's M1; Ambient 0.7.71): from 960px Home is two columns and the first is a third of the shell, where a sum of 12 characters broke in two at the
        lede's 48px; Ambient sets the figure at the large size in a split's column, and the page carries that rule (the measure itself is Ambient's audit) */
-    ok(/\.amb-split > \.amb-stack \.amb-lede__figure \{ font-size: var\(--amb-text-large\); \}/.test(css5) && !!stat.closest(".amb-split > .amb-stack"),
+    ok(/\.amb-split > \.amb-stack \.amb-lede__figure \{ font-size: clamp\(var\(--amb-text-title2\), 45px, var\(--amb-text-large\)\); \}/.test(css5) && !!stat.closest(".amb-split > .amb-stack"),
       "L5 the page carries Ambient's rule for a lede in a split's column, and To pay now stands in one");
 
     /* ---- 5: three rows, then N more */

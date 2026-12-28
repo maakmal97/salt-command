@@ -210,9 +210,11 @@
 .amb-lede__label { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
 .amb-lede__figure { margin: 2px 0 0; font-size: clamp(var(--amb-text-title1), 10cqi, var(--amb-text-display)); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .amb-lede__line { margin: var(--amb-space-1) 0 0; font-size: var(--amb-text-subhead); line-height: 1.4; color: var(--amb-ink-2); }
+/* 0.7.94: on a phone of 320px with the text twice as large a figure of ten characters broke in its middle: it is a size smaller there */
+@container amb (max-width: 10rem) { .amb-lede__figure { font-size: var(--amb-text-title2); } }
 /* its margins are its own, both ends: a paragraph's from the browser put 16px more under the actions than under a lede without them (0.7.78) */
 .amb-lede__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin: var(--amb-space-4) 0 0; }
-.amb-lede__acts > .amb-pill:first-child { flex: 1 1 auto; max-width: 22rem; }
+.amb-lede__acts > .amb-pill:first-child { flex: 1 1 auto; max-width: var(--amb-lone); }
 /* in a stack the lede takes the stack's own edge, as a list does */
 .amb-stack > .amb-lede { margin-inline: 0; }
 /* 0.7.79: a lede with its one or two actions at the end of its line, so the figure and the way on take one row and the list starts higher.
@@ -251,9 +253,12 @@
   justify-content: center;
   gap: var(--amb-space-2);
   min-height: var(--amb-pill-h);
-  padding: 0 28px;
+  /* 0.7.94: a label of two lines has room over it and under it, in larger text too, where it stood edge to edge. The second figure is what one line leaves of
+     a tap, so a pill of one line is as tall as it was at any size of text. Its ends are round to its second line, and from its third they are no rounder:
+     they cut into its first and last words */
+  padding: min(.3em, max(0px, (var(--amb-tap) - 1.1em) / 2 - 1px)) 28px;
   border: 1px solid transparent;
-  border-radius: var(--amb-radius-pill);
+  border-radius: max(var(--amb-pill-h) / 2, 1.1em + 8px);
   /* 0.7.19 (the owner's answer of 18 Nov 2026, "uncoloured pills"): a filled pill is the accent, in every mood and mode. It was the neutral pill, white on a dark ground; --amb-pill stays for what is chosen (a segment, a step, a key) */
   background: var(--amb-accent);
   color: var(--amb-on-accent);
@@ -269,7 +274,7 @@
 /* 0.7.53: a filled pill standing on the mesh (a hero's cluster, a cover, a section break, a slide's head on its flood) is
    the accent or the state's red, which the mesh does not hold at 3:1, so its rim is the ink, measured on every stop and blend */
 :is(.amb-mesh, .amb-slide--break > .amb-slide__face, .amb-slide__head) .amb-pill:not(.amb-pill--quiet, .amb-pill--bar, [aria-pressed]) { border-color: var(--amb-ink); }
-.amb-pill--sm { min-height: var(--amb-tap); padding: 0 var(--amb-space-4); font-size: var(--amb-text-subhead); font-weight: 600; }
+.amb-pill--sm { min-height: var(--amb-tap); padding-inline: var(--amb-space-4); font-size: var(--amb-text-subhead); font-weight: 600; }
 .amb-pill--block { display: flex; width: 100%; }
 .amb-circle {
   display: inline-grid;
@@ -422,7 +427,7 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
    they would have less than 6rem, what trails takes a line of its own; they have three lines too, for the end of them was cut at 360px beside a
    thumb. The thumb and the chevron stand in the row's padding, centred on every line.
    In a shell under 20rem the row is the ordinary one, whose trail drops already */
-.amb-row--long > .amb-row__text > :is(.amb-row__title, .amb-row__sub) { -webkit-line-clamp: 3; }
+.amb-row--long :is(.amb-row__title, .amb-row__sub) { -webkit-line-clamp: 3; }
 @container amb (min-width: 20.01rem) {
   .amb-row.amb-row--long { --amb-row-side: 0px; --amb-row-lead: 0px; --amb-row-mark: 0px; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 2px var(--amb-space-3); padding-inline: calc(var(--amb-row-side) + var(--amb-row-lead)) calc(var(--amb-row-side) + var(--amb-row-mark)); }
   .amb-row.amb-row--long[aria-current="true"] { --amb-row-side: 8px; }
@@ -439,6 +444,9 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
   .amb-row--long > .amb-row__text > .amb-row__sub { flex: 1000 1 6rem; max-width: max-content; }
   .amb-row--long > .amb-row__trail { flex: 1 1 auto; justify-content: flex-end; }
   .amb-row--long .amb-row__trail--stack { flex-shrink: 1; }
+  /* a figure too long for a line of its own goes on under itself (0.7.94): in larger text a split's column holds fewer letters than a phone does, and
+     "About MYR 1,782" ran on past its card. The flex line breaks first, so a figure with room for itself is on one line as ever */
+  .amb-row--long .amb-row__amount { white-space: normal; }
 }
 
 /* ---- Thumb: the squircle. It takes its own data-mood, so a row can show its kind. ---- */
@@ -498,6 +506,8 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 
 /* ---- Segment: one choice of a few. Salt QR's rail switch; it wraps and never scrolls. ---- */
 .amb-segment { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--amb-line); border-radius: calc(var(--amb-tap) / 2 + 4px); background: var(--amb-well); }
+/* 0.7.94: where one line cannot hold the longest word of each option they go on to a second, as in a shell under 20rem: in larger text a split's column is as narrow */
+:where(.amb-stack, .amb-field, .amb-sheet__body) > .amb-segment, :where(.amb-split > .amb-stack) .amb-segment { flex-wrap: wrap; }
 .amb-segment__opt {
   -webkit-appearance: none;
   appearance: none;
@@ -506,11 +516,14 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 0;
+  /* 0.7.94: the options are as wide as each other until a word needs more than its share, and one of two lines keeps the corners of one of one line, inside
+     the segment's own: rounded as far as they went, they cut into the ends of its first word */
+  min-width: min-content;
   min-height: var(--amb-tap);
-  padding: 2px var(--amb-space-2);
+  /* room over and under a second line, as a pill has: one line is as tall as it was at any size of text */
+  padding: min(.3em, (var(--amb-tap) - 1.15em) / 2) var(--amb-space-2);
   border: 0;
-  border-radius: var(--amb-radius-pill);
+  border-radius: calc(var(--amb-tap) / 2);
   background: none;
   font-size: var(--amb-text-footnote);
   font-weight: 600;
@@ -622,13 +635,18 @@ button.amb-status__state:hover { background: var(--amb-well); }
    button of iPhone, iPad and Mac. ambient.js opens and closes it, presses a choice as a segment's is pressed, and writes
    the pressed choice's word (amb-filter__word) into the pill (amb-filter__value) ---- */
 .amb-filter { position: relative; display: inline-flex; align-self: start; max-width: 100%; }
-.amb-filter__btn { gap: var(--amb-space-1); }
-.amb-filter__value { overflow: hidden; text-overflow: ellipsis; }
+/* 0.7.94: a choice longer than its line goes on under itself, in the pill and in the menu, and nothing of it is cut: with no width to stop at the
+   pill ran off the page. Its kind and its choice part by a word's space at any size of text: 4px did not part them at twice the size. And the
+   menu's least width gives way to its room: at 200% it was 448px on any phone, its counts past the edge */
+.amb-filter__btn { gap: max(var(--amb-space-1), .25em); max-width: 100%; padding-block: var(--amb-space-1); }
+.amb-filter__value { overflow-wrap: anywhere; text-align: start; }
 .amb-filter__btn > .amb-icon { width: 16px; height: 16px; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
 .amb-filter__btn[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
-.amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: max-content; min-width: min(14rem, calc(100cqi - 2 * var(--amb-space-4))); max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-filter__menu[hidden] { display: none; }
 .amb-filter__menu { max-height: min(60dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; }
+/* the opener brings a menu that is past the foot into view, and it stops a little short of it: flush with the window's edge a long list read as cut */
+.amb-filter__menu { scroll-margin-block: var(--amb-space-2); }
 /* ambient.js opens it upward (data-amb-up) where the room under the pill is short and the room over it is not */
 .amb-filter__menu[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 /* a filter at the end of its row (beside a find field) opens its menu toward the start, so it never leaves the screen */
@@ -640,7 +658,7 @@ button.amb-status__state:hover { background: var(--amb-well); }
   align-items: center;
   gap: var(--amb-space-2);
   min-height: var(--amb-tap);
-  padding: 0 var(--amb-space-3) 0 var(--amb-space-2);
+  padding: var(--amb-space-1) var(--amb-space-3) var(--amb-space-1) var(--amb-space-2);
   border: 0;
   border-radius: var(--amb-radius-md);
   background: none;
@@ -655,7 +673,7 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter__opt:hover, .amb-filter__opt:focus-visible { background: var(--amb-well); }
 .amb-filter__opt > .amb-icon { flex: none; width: 18px; height: 18px; visibility: hidden; }
 .amb-filter__opt[aria-pressed="true"] { font-weight: 600; }
-.amb-filter__word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amb-filter__word { overflow-wrap: anywhere; }
 .amb-filter__opt[aria-pressed="true"] > .amb-icon { visibility: visible; }
 .amb-filter__opt > .amb-segment__count { margin-left: auto; padding-left: var(--amb-space-4); font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 .amb-filter__opt[aria-disabled="true"] { color: var(--amb-ink-3); cursor: default; }
@@ -673,7 +691,8 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter-row > .amb-filter { align-self: center; }
 .amb-filter-row__clear { margin-left: auto; }
 .amb-filter-row > .amb-filter:has(> .amb-filter__menu[data-amb-span]) { position: static; }
-.amb-filter__menu[data-amb-span] { left: 0; right: auto; max-width: 100%; }
+/* 0.7.94: there it lets go of its least width, which in larger text was more than a split's column has: its counts were past the column's edge */
+.amb-filter__menu[data-amb-span] { left: 0; right: auto; min-width: 0; max-width: 100%; }
 .amb-filter__btn[data-amb-set] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }
 @media (forced-colors: active) { .amb-filter__btn[data-amb-set] { border: 2px solid Highlight; box-shadow: none; } }
 
@@ -750,6 +769,8 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   line-height: 1.3;
 }
 .amb-input::placeholder { color: var(--amb-ink-3); opacity: 1; }
+/* 0.7.94: a hint longer than its box, as in larger text, ends in dots and not in half a letter */
+.amb-input:placeholder-shown { text-overflow: ellipsis; }
 .amb-input:focus-visible { outline-offset: 1px; border-color: var(--amb-accent); }
 .amb-field.is-error .amb-input { border-color: var(--amb-neg); }
 /* the native controls the system does not draw keep their own workings and take the field's size
@@ -836,7 +857,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: var(--amb-space-2);
-  width: min(100%, 360px);
+  /* 360px, and all of a line up to 448px: on the widest phones it stopped 10 to 48px short of the rows under it (0.7.94) */
+  width: max(min(100%, 360px), min(100%, (448px - 100%) * 999));
   aspect-ratio: 1.586;
   overflow: hidden;
   padding: 18px var(--amb-space-5);
@@ -1884,11 +1906,11 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
 .amb-task__flags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
 .amb-task__flags .amb-chip { white-space: normal; }
 .amb-task__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
-.amb-task__acts > .amb-pill { flex: 1 1 7rem; max-width: 22rem; }
+.amb-task__acts > .amb-pill { flex: 1 1 7rem; max-width: var(--amb-lone); }
 /* 0.7.35: a to-do keeps up to three small quiet controls, the way there first, and a to-do to Watch its links.
    With two or more shown, all quiet, they share their line from their words' own width and wrap where they must,
    a control that wraps taking its line as a lone one does. Only shown pills count, so a hidden one moves nothing */
-.amb-task__acts:has(> .amb-pill:not([hidden]) ~ .amb-pill:not([hidden])):not(:has(> .amb-pill:not(.amb-pill--quiet))) > .amb-pill { flex: 1 1 auto; max-width: 22rem; }
+.amb-task__acts:has(> .amb-pill:not([hidden]) ~ .amb-pill:not([hidden])):not(:has(> .amb-pill:not(.amb-pill--quiet))) > .amb-pill { flex: 1 1 auto; }
 /* on a working screen a stack holds its own headings and lists: each stands level with the stack's parts */
 .amb-stack > .amb-section { padding: var(--amb-space-3) 0 0; }
 .amb-stack > .amb-section:first-child { padding-top: 0; }
@@ -2210,14 +2232,14 @@ button.amb-msg__open { position: absolute; z-index: -1; inset: 0; display: block
 .amb-input--code::placeholder { font-weight: 400; }
 .amb-input--code { min-height: 64px; padding-left: calc(14px + .3em); font-family: var(--amb-font-mono); font-size: var(--amb-text-title2); font-weight: 600; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
 /* a quantity, a step at a time: one fewer and one more round the figure, which can also be typed */
-.amb-stepper { display: flex; align-items: center; gap: var(--amb-space-3); max-width: 22rem; }
+.amb-stepper { display: flex; align-items: center; gap: var(--amb-space-3); max-width: var(--amb-lone); }
 .amb-stepper > .amb-input { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-title2); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .amb-stepper > .amb-input::-webkit-inner-spin-button, .amb-stepper > .amb-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .amb-stepper > .amb-circle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
 /* 0.7.43 (G20): a stepper that says its figure with its unit, signed ("+10%"): the slider's head (label, then the figure in words) above the
    row, as wide as the row and no wider, so the word ends where the right-hand circle ends; where the label and the word do not fit on one
    line the word wraps under the label and stays in the field */
-.amb-stepper__head { flex-wrap: wrap; row-gap: 0; max-width: 22rem; min-width: 0; }
+.amb-stepper__head { flex-wrap: wrap; row-gap: 0; max-width: var(--amb-lone); min-width: 0; }
 .amb-stepper__value { margin-inline-start: auto; }
 /* an empty word keeps its line, so the row does not jump while a figure is cleared or typed (the review's L2) */
 .amb-stepper__value:empty::before { content: "\200b"; }
@@ -2303,15 +2325,16 @@ button.amb-setting, a.amb-setting, label.amb-setting { cursor: pointer; touch-ac
 .amb-setting__value { flex: 0 1 auto; max-width: 55%; font-size: var(--amb-text-subhead); line-height: 1.3; text-align: right; color: var(--amb-ink-2); overflow-wrap: break-word; }
 .amb-setting > .amb-icon { color: var(--amb-ink-2); }
 /* 0.7.41, G15: one word under a row's value, how sure the figure is (measured, thin), so it reads on a shut row. A value that holds
-   the word stays whole, never split mid-figure (a value that shrinks could break "MYR 1,200"): it neither shrinks nor
-   wraps, takes the room its words need (no share of the row to run over) and the name gives way. Under the 20rem container query below
+   the word stays whole, never split mid-figure (a value that shrinks could break "MYR 1,200"): it takes the room its words
+   need, up to the whole row (only one longer than that wraps, at its spaces), and the name gives way. Under the 20rem container query below
    the row is a grid and the value stands under its name, left aligned, the chevron or arrow kept at the row's right end (M1: a row can be
    no narrower than the name's longest word, the whole figure and the chevron, and a group of the window's width cannot grow to hold them).
    What the word means is said in the row's answer, never in a title. 0.7.93: a sum of money holds its unit in a span of its own (amb-unit), at any depth
    in the value (a tone wraps it), and is as much one figure as that: beside a long name it stood as MYR over 900.00, so it is held whole the same way,
    and stands under its name in the same place */
 .amb-setting__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; color: var(--amb-ink-2); }
-.amb-setting__value:has(> .amb-setting__sub, .amb-unit) { flex: none; max-width: none; white-space: nowrap; }
+.amb-setting__value:has(> .amb-setting__sub, .amb-unit) { max-width: 100%; }
+.amb-setting__value:has(.amb-unit):not(:has(> .amb-setting__sub)) { text-align: start; }
 /* an action in a group of settings is the action list's own row, set to the group's rows: the
    accent for what it does, the colour of a loss for what cannot be undone */
 .amb-settings__list .amb-action { min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--amb-line); border-radius: 0; font-weight: 600; color: var(--amb-accent); }
@@ -2369,9 +2392,17 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
      over the figure in the first column, the chevron or arrow in the second spanning both lines (the row centres them, as before). The figure wraps at its
      spaces only where one line of it is wider than the row (200% text), so the page never has to scroll sideways to read it */
   .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
-  .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) > .amb-setting__value { grid-area: 2 / 1; white-space: normal; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) > .amb-setting__value { grid-area: 2 / 1; }
   .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) > .amb-icon { grid-area: 1 / 2 / span 2; margin-inline-start: var(--amb-space-3); }
   .amb-disclose > summary > .amb-setting__value:not(:has(> .amb-setting__sub, .amb-unit)) { max-width: 55%; }
+}
+/* 0.7.94: a split's column is as narrow as that in larger text while its shell is not, and there a whole figure stood on its name. Where it has no room
+   beside the longest word of the name it goes under it, at the name's own edge, and the mark of a row that opens keeps to the row's end */
+@container amb (min-width: 20.01rem) {
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) { position: relative; flex-wrap: wrap; row-gap: 0; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) > .amb-setting__name { flex-basis: min-content; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit):has(> .amb-icon:last-child) { padding-inline-end: calc(20px + var(--amb-space-3)); }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub, > .amb-setting__value .amb-unit) > .amb-icon:last-child { position: absolute; inset-block: 0; inset-inline-end: 0; margin-block: auto; }
 }
 /* 0.7.93: at a larger text (a phone under twenty of the reader's ems) a row that opens stacks any value the same way: it never wraps, and a word of its value
    stood on a word of its name */
@@ -2905,17 +2936,24 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-tab > span { max-width: 100%; overflow: hidden; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
 .amb-tab[aria-current="page"] { color: var(--amb-accent); font-weight: 600; }
 /* the dock holding one action: a status line and a pill (the admin list's Save) */
-.amb-savebar { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tabbar-h); padding: 6px 7px 6px var(--amb-space-5); border-radius: var(--amb-radius-pill); background: var(--amb-solid-capsule); }
-.amb-savebar__text { min-width: 0; overflow: hidden; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.amb-savebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-1) 0; min-height: var(--amb-tabbar-h); padding: 6px 7px 6px var(--amb-space-5); border-radius: calc(var(--amb-tabbar-h) / 2); background: var(--amb-solid-capsule); }
+/* its words and its action are read whole (0.7.94): either goes on to a second line, and where a word of each no longer fits side by side the action
+   stands under the words. The bar grows upward, on corners that stay as they are. Until then the words were cut, and beside a longer action, in larger
+   text, none were left */
+.amb-savebar__text { flex: 1 1 min-content; min-width: 0; padding-inline-end: var(--amb-space-3); font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); overflow-wrap: break-word; }
+.amb-savebar__text + * { margin-inline-start: auto; }
+.amb-savebar > .amb-pill { flex: 0 1 auto; min-width: min-content; max-width: 55%; padding-block: var(--amb-space-1); }
 /* a save bar with the tab bar: on a phone it stands over the tab bar in the dock, as the mini bar does, and
    the screen leaves its height clear; from 960px, where the dock is the rail, it stands at the screen's foot
-   beside the rail, on the content's edge, and the screen keeps that room clear, panes and all. Its status
-   line is one line, cut short rather than grown into the room kept for it */
-/* the room is kept only while the save bar shows: a bar carrying hidden keeps none */
-.amb-shell:has(> .amb-dock > .amb-savebar:not([hidden]) + .amb-tabbar) > .amb-screen--docked { padding-bottom: calc(var(--amb-bleed) - var(--amb-foot-mini, 0px) + var(--amb-peek) + var(--amb-tabbar-h)); scroll-padding-bottom: calc(var(--amb-bleed) - var(--amb-foot-mini, 0px) + var(--amb-peek) + var(--amb-tabbar-h)); }
+   beside the rail, on the content's edge, and the screen keeps that room clear, panes and all */
+/* the room is kept only while the save bar shows: a bar carrying hidden keeps none. It is two lines of the reader's own text (--amb-save-h), and three in a
+   shell under thirteen of their ems (0.7.94), so the page's last line stands clear over the bar in larger text too, and over a bar that has the dock alone */
+@container amb (max-width: 13rem) { .amb-screen--docked { --amb-save-h: max(var(--amb-tabbar-h), calc(3.9 * var(--amb-text-footnote) + 14px)); } }
+.amb-shell:has(> .amb-dock > .amb-savebar:last-child:not([hidden])) > .amb-screen--docked { padding-bottom: calc(var(--amb-bleed) - var(--amb-tabbar-h) + var(--amb-save-h)); scroll-padding-bottom: calc(var(--amb-bleed) - var(--amb-tabbar-h) + var(--amb-save-h)); }
+.amb-shell:has(> .amb-dock > .amb-savebar:not([hidden]) + .amb-tabbar) > .amb-screen--docked { padding-bottom: calc(var(--amb-bleed) - var(--amb-foot-mini, 0px) + var(--amb-peek) + var(--amb-save-h)); scroll-padding-bottom: calc(var(--amb-bleed) - var(--amb-foot-mini, 0px) + var(--amb-peek) + var(--amb-save-h)); }
 @container amb (min-width: 960px) {
   .amb-shell--rail > .amb-dock > .amb-savebar { position: absolute; bottom: 0; left: calc(100% + var(--amb-rail-gap) + var(--amb-space-4)); width: min(520px, calc(100cqi - 100% - 2 * var(--amb-dock-inset) - var(--amb-rail-gap) - 2 * var(--amb-space-4) - var(--amb-safe-left) - var(--amb-safe-right))); }
-  .amb-shell.amb-shell--rail:has(> .amb-dock > .amb-savebar:not([hidden]) + .amb-tabbar) > .amb-screen.amb-screen--docked { padding-bottom: calc(var(--amb-tabbar-h) + var(--amb-rail-foot) + var(--amb-dock-inset) + var(--amb-safe-bottom)); scroll-padding-bottom: calc(var(--amb-tabbar-h) + var(--amb-rail-foot) + var(--amb-dock-inset) + var(--amb-safe-bottom)); }
+  .amb-shell.amb-shell--rail:has(> .amb-dock > .amb-savebar:not([hidden]) + .amb-tabbar) > .amb-screen.amb-screen--docked { padding-bottom: calc(var(--amb-save-h) + var(--amb-rail-foot) + var(--amb-dock-inset) + var(--amb-safe-bottom)); scroll-padding-bottom: calc(var(--amb-save-h) + var(--amb-rail-foot) + var(--amb-dock-inset) + var(--amb-safe-bottom)); }
 }
 
 /* ---- Toast: a capsule from the top. A popover where the browser has them, so it shows over an open sheet. ---- */
@@ -2932,7 +2970,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   margin: 0 auto;
   padding: var(--amb-space-2) 18px var(--amb-space-2) 14px;
   overflow: visible;
-  border-radius: var(--amb-radius-pill);
+  border-radius: calc(var(--amb-tabbar-h) / 2);
   background: var(--amb-solid-mini);
   color: var(--amb-ink);
   font-size: var(--amb-text-subhead);
@@ -2946,7 +2984,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 }
 .amb-toast[popover] { position: fixed; }
 .amb-toast.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity var(--amb-dur-fast) var(--amb-ease-fast), transform var(--amb-dur) var(--amb-ease), visibility 0s; }
-.amb-toast__text { min-width: 0; }
+.amb-toast__text { min-width: 0; overflow-wrap: break-word; }
 .amb-toast__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amb-accent); }
 
 /* ---- Sheet: a dialog. From the foot of a phone; a card in the middle of anything wider. ---- */
@@ -3172,8 +3210,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }
   .amb-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; gap: var(--amb-space-6); }
   /* 0.7.71: a lede in a split's column. The figure is sized from the shell (10cqi), and from 960px a column is a third of it, so a sum of 12
-     characters broke in two at 48px (Salt Counter's Home, 264px of column at 960 and 330 at 1180): there it is the large size, 34px */
-  .amb-split > .amb-stack .amb-lede__figure { font-size: var(--amb-text-large); }
+     characters broke in two at 48px (Salt Counter's Home, 264px of column at 960 and 330 at 1180): there it is the large size, 34px, and it
+     grows with the reader's text to 45px, the most at which those 12 stand whole in that column (0.7.94) */
+  .amb-split > .amb-stack .amb-lede__figure { font-size: clamp(var(--amb-text-title2), 45px, var(--amb-text-large)); }
 }
 
 /* ---- Large text: a shell narrower than twenty of the reader's own ems (a phone from about 125%
@@ -3272,9 +3311,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    the rail it is the figure alone at the row's end, in the second ink, the accent on the tab one is on.
    It stands clear of the glyph's upper right, ringed in the bar's own ground.
    The count is for the eye (aria-hidden): the tab carries its whole name in aria-label, its own word first,
-   "Orders, 3 waiting". It is part of the tab and never a target of its own. */
+   "Orders, 3 waiting". It is part of the tab and never a target of its own. Its figure stops growing at 15px (0.7.94), as the glyph
+   beside it does not grow at all: at twice the size it was as tall as the pill it stands in. */
 .amb-tab:has(> .amb-tab__count) { position: relative; }
-.amb-tab > .amb-tab__count { position: absolute; top: -4px; left: calc(50% + 9px); box-sizing: border-box; min-width: 20px; max-width: none; height: 20px; padding: 0 6px; overflow: visible; border-radius: var(--amb-radius-pill); background: var(--amb-accent); color: var(--amb-on-accent); font-size: var(--amb-text-caption); font-weight: 700; line-height: 20px; letter-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--amb-solid-capsule); pointer-events: none; }
+.amb-tab > .amb-tab__count { position: absolute; top: -4px; left: calc(50% + 9px); box-sizing: border-box; min-width: 20px; max-width: none; height: 20px; padding: 0 6px; overflow: visible; border-radius: var(--amb-radius-pill); background: var(--amb-accent); color: var(--amb-on-accent); font-size: clamp(12px, var(--amb-text-caption), 15px); font-weight: 700; line-height: 20px; letter-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--amb-solid-capsule); pointer-events: none; }
 @container amb (min-width: 960px) {
   .amb-shell--rail > .amb-dock .amb-tab > .amb-tab__count { box-shadow: none; position: static; min-width: 0; height: auto; margin-left: auto; padding: 0; background: none; color: var(--amb-ink-2); font-size: var(--amb-text-footnote); font-weight: 600; line-height: inherit; }
   .amb-shell--rail > .amb-dock .amb-tab[aria-current="page"] > .amb-tab__count { color: var(--amb-accent); }

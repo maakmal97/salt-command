@@ -429,6 +429,7 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 .ordcard .ocode { font-family: var(--amb-font-mono); white-space: nowrap; }
 /* Orders holds both sides, and a row's second line ends with its side, Sale or Purchase, which never gives way: the words before it take the ellipsis */
 /* the trail is one column (the amount over the move) at its own width, so the sub line takes every pixel up to it: a wrapped row trail kept its wide basis and left about 50px empty */
+.ordcard .amb-row__sub { -webkit-line-clamp: none; }   /* a late purchase says why, how much, since when and its side: at 360 and 390px that is three or four lines, and Ambient's two lost the end */
 .ordcard > .amb-row__trail { flex: 0 0 auto; }
 .amb-split:not(.amb-split--alone) .ordcard > .amb-row__trail { flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); }
 @container amb (max-width: 719.98px) { .ordcard > .amb-row__trail { flex-direction: column; align-items: flex-end; row-gap: var(--amb-space-1); } }
