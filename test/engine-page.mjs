@@ -42,7 +42,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
 import vm from "node:vm";
-import { FROZEN_BOOK } from "./frozen.mjs";
+import { laterBook } from "./frozen.mjs";
 import { openMaster } from "../tools/payload.mjs";
 import { syncText } from "../tools/booksync.mjs";
 import { LETTERS, held } from "../engine/twins.mjs";
@@ -56,12 +56,7 @@ const SAYS = "The Desk cannot open here: this browser does not run its engine, W
 /* the engines a page has: the module, its name there, and the Workers' own */
 const FACES = [["position", "POSITION_ENGINE", POSITION], ["pricing", "PRICING_ENGINE", PRICING], ["snapshot", "SNAPSHOT_ENGINE", SNAPSHOT]];
 
-/* the frozen book with every day in it moved on. Its market was switched off for the older sections: here it runs */
-const book = () => {
-  const b = JSON.parse(readFileSync(FROZEN_BOOK, "utf8").replace(/(?<!\d)20\d\d-\d\d-\d\d(?!\d)/g, (d) => new Date(Date.parse(d + "T00:00:00Z") + MOVED).toISOString().slice(0, 10)));
-  delete b.MARKET;
-  return b;
-};
+const book = () => laterBook(MOVED / 864e5);
 const pin = (win, at = AT) => {
   const D = win.Date;
   win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
@@ -229,9 +224,10 @@ export async function run({ ok }) {
       vm.runInContext(`const LETTERS=${J(LETTERS)};${own ? own[0] : ""};globalThis.unpack=unpack;`, room);
       const tried = (t, n) => { if (hung) return "never ends"; try { return Buffer.from(out(t, n)).equals(module) ? "the same" : "other bytes"; } catch (e) { hung = /timed out/.test(e.message); return hung ? "never ends" : e.message; } };
       const NO = "engine: the page's binary is not as it was written";
-      const whole = tried(letters, module.length), cut = [4, 400, Math.floor(letters.length / 8) * 4, letters.length - 4].map((n) => tried(letters.slice(0, -n), module.length)), sizes = [module.length - 1, module.length + 1, 1000, 0].map((n) => tried(letters, n));
+      /* two words, and not one: the last may hold nothing but the noughts that fill it, and then what is cut off is nothing */
+      const whole = tried(letters, module.length), cut = [8, 400, Math.floor(letters.length / 8) * 4, letters.length - 4].map((n) => tried(letters.slice(0, -n), module.length)), sizes = [module.length - 1, module.length + 1, 1000, 0].map((n) => tried(letters, n));
       ok(whole === "the same" && letters.length > 3e5, `P1 the binary the page carries comes out of its ${letters.length} letters byte for byte as engine-rs/pkg/salt_page.wasm, ${module.length} bytes: ` + whole);
-      ok(cut.every((x) => x === NO), "P1 with its tail cut off, by one word, a hundred, half of it and all but one, it is refused at once: " + J(cut));
+      ok(cut.every((x) => x === NO), "P1 with its tail cut off, by two words, a hundred, half of it and all but one, it is refused at once: " + J(cut));
       ok(sizes.every((x) => x === NO), "P1 of another size than the page names, one byte less, one more, a thousand and none, it is refused at once: " + J(sizes));
       let seed = 7; const some = (n) => { seed = (seed * 69069 + 1) & 0x7fffffff; return (seed >>> 8) % n; };
       const came = { "by the unpacker": 0, "by the browser": 0, "through": 0, "never ends": 0 };

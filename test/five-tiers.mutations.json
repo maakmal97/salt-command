@@ -225,7 +225,7 @@
   "name": "T14 the order read a unit, not on the size card",
   "file": "engine-rs/src/port/pricing.rs",
   "find": "V, goods: f64) -> f64 {\n    let _r = js::Region::new();\n    goods / tierCard(R, q).n() * R.get(k::tiers).get(k::card).get(k::at).n()",
-  "replace": "f64, goods: f64) -> f64 {\n    goods / q"
+  "replace": "V, goods: f64) -> f64 {\n    let _r = js::Region::new();\n    goods / q.n()"
  },
  {
   "name": "T15 the Ceiling under their own price",

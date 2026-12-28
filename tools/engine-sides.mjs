@@ -5,7 +5,8 @@
  * one's as the Desk's page carries it. What a call did is said as one text, and two texts are alike or they are not. The askers are
  * tools/engine-fuzz.mjs (each export by itself), tools/engine-days.mjs (whole days of booking) and tools/engine-workerd.mjs (Cloudflare's own runtime). */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -21,15 +22,24 @@ export async function engineIn(folder) {
   for (const m of [...MODULES, "rules"]) mods[m] = await import(pathToFileURL(resolve(folder, "engine", m + ".mjs")).href);
   return mods;
 }
+/* a folder that goes when this process does */
+function aside() { const dir = mkdtempSync(resolve(tmpdir(), "salt-engine-")); process.on("exit", () => rmSync(dir, { recursive: true, force: true })); return dir; }
 /** A folder with another engine in it: `where` itself, or the revision of this repository it names, laid in a folder that goes when this process does. */
 export function folderOf(where) {
   if (existsSync(resolve(where, "engine", "wasm.mjs"))) return resolve(where);
   const tar = spawnSync("git", ["archive", where, "engine", "engine-rs/pkg", "src", "stmt", "package.json", "wrangler.jsonc"], { cwd: REPO, maxBuffer: 2 ** 28 });
   if (tar.status !== 0) throw new Error(`no engine at ${where}: ${String(tar.stderr || tar.error).trim()}`);
-  const dir = mkdtempSync(resolve(tmpdir(), "salt-engine-"));
-  process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
-  const out = spawnSync("tar", ["-x", "-C", dir], { input: tar.stdout });
+  const dir = aside(), out = spawnSync("tar", ["-x", "-C", dir], { input: tar.stdout });
   if (out.status !== 0) throw new Error(`the engine at ${where} could not be laid out: ${String(out.stderr || out.error).trim()}`);
+  return dir;
+}
+/** A folder with this checkout's engine in it, that of `crate` built loud: whatever a function gives back is written over at once, and it clears up after itself however little
+ *  there is. So it answers as the one that ships only where nothing gives back what an answer still stands in. NEEDS RUST. */
+export async function loudIn(crate) {
+  const its = (await import("./wasm.mjs")).loudly(crate), dir = aside();
+  for (const d of ["engine", "src", "stmt", "package.json", "wrangler.jsonc"]) cpSync(resolve(REPO, d), resolve(dir, d), { recursive: true });
+  mkdirSync(resolve(dir, "engine-rs", "pkg"), { recursive: true });
+  copyFileSync(its, resolve(dir, "engine-rs", "pkg", "salt_engine.wasm"));
   return dir;
 }
 /** The revision to compare with where none is named: the one this branch left master at. */
@@ -93,6 +103,8 @@ export function tell(root, known = null) {
    what is read of nothing is said in words that are fixed */
 const RUNTIME = /"threw":"(?:(TypeError): (?!Cannot read properties of )|(SyntaxError): )(?:[^"\\]|\\.)*"/g;
 const level = (text) => text.replace(RUNTIME, '"threw":"$1$2"');
+/** One short sum of many outcomes: `add` each, `end` says it, in fours, for a tracked file holds no run of ten figures (test/pay-number.mjs). */
+export const sumOf = () => { const h = createHash("sha256"); return { add: (text) => { h.update(level(text) + "\n"); }, end: () => h.digest("hex").slice(0, 12).replace(/.{4}(?=.)/g, "$&-") }; };
 /** Whether two texts tell of one outcome. */
 export const alike = (a, b) => a === b || level(a) === level(b);
 /** Whether the other engine answers by the JavaScript it still has, as one from before that went does where the word is set. */

@@ -34,5 +34,11 @@
   "file": "engine-rs/src/port/stages.rs",
   "find": "        dates::from(now.or(|| position::now()))\n",
   "replace": "        dates::from(position::now())\n"
+ },
+ {
+  "name": "a stage's question reads a store of the Worker's",
+  "file": "engine/stages.mjs",
+  "find": "  if (!idx) return idx;",
+  "replace": "  if (!idx) return globalThis.SALT_QUEUE || idx;"
  }
 ]

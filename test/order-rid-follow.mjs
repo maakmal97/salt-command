@@ -81,7 +81,7 @@ export async function run({ ok }) {
   }
   /* R2 */
   {
-    const files = ["src/orders.js", "engine-rs/src/port/stages.rs", "src/worker.js"].map((f) => readFileSync(join(REPO, f), "utf8"));
+    const files = ["src/orders.js", "engine/stages.mjs", "engine-rs/src/port/stages.rs", "src/worker.js"].map((f) => readFileSync(join(REPO, f), "utf8"));
     const hits = files.flatMap((t) => t.split("\n").filter((l) => /byKey\.get\(ledgerKeyOf\(|\bmap_get\(.*byKey\)?, ledgerKeyOf\(/.test(l)));
     ok(hits.length === 0, "R2: no reader looks an order's row up by its key alone: " + J(hits.map((h) => h.trim().slice(0, 80))));
   }

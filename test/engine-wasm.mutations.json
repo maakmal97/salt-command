@@ -56,8 +56,8 @@
  {
   "name": "W4 a break of how much is worth clearing is run where all of it is cleared",
   "file": "tools/wasm.mjs",
-  "find": "t.includes(\"loud\") === !m.ships);",
-  "replace": "t.includes(\"loud\"));"
+  "find": "t.includes(\"loud\") === !m.ships));",
+  "replace": "t.includes(\"loud\")));"
  },
  {
   "name": "W4 a break that does not compile is taken for red",
@@ -112,5 +112,17 @@
   "file": "tools/words.mjs",
   "find": "&& reads !== +many) throw",
   "replace": "&& reads > +many) throw"
+ },
+ {
+  "name": "W4 an export the loud engine answers otherwise is no fault",
+  "file": "tools/wasm.mjs",
+  "find": "/^DIFF |^it never ended/m.test(out) ? \"red\" : \"nothing\"",
+  "replace": "/^it never ended/m.test(out) ? \"red\" : \"nothing\""
+ },
+ {
+  "name": "W4 a break of what a module gives back too soon is run on the crate's own tests, which say nothing of it",
+  "file": "tools/wasm.mjs",
+  "find": "(m.asked ? [ASKED] : TESTS",
+  "replace": "(m.asked ? [TESTS[1]] : TESTS"
  }
 ]

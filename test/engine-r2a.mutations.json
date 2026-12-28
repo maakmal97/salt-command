@@ -94,5 +94,35 @@
   "file": "engine/twins.mjs",
   "find": "now: () => now(),",
   "replace": "now: () => Date.now(),"
+ },
+ {
+  "name": "A5: the loyalty walk's loop does not count its turns",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "            while units.get() >= sch.get(k::every).n() - 1e-9 {\n                host::turn();\n",
+  "replace": "            while units.get() >= sch.get(k::every).n() - 1e-9 {\n"
+ },
+ {
+  "name": "A5: the market walk's loop does not count its turns",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "            while t.le(day.text()) {\n                host::turn();\n",
+  "replace": "            while t.le(day.text()) {\n"
+ },
+ {
+  "name": "A5: a walk gives back each row's making, the day it keeps with it",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "        let first = &Cell::new(NULL);\n        sales.or(|| list![]).for_each(&|s, _| {\n",
+  "replace": "        let first = &Cell::new(NULL);\n        sales.or(|| list![]).for_each(&|s, _| {\n            let _r = js::Region::new();\n"
+ },
+ {
+  "name": "A5: a module answers out of what it has given back",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn lateHistory(book: V, owner: V, today: V, terms: V) -> V {\n    js::tidy(|| {\n",
+  "replace": "pub fn lateHistory(book: V, owner: V, today: V, terms: V) -> V {\n    let _r = js::Region::new();\n    (|f: &dyn Fn() -> V| f())(&|| {\n"
+ },
+ {
+  "name": "A5: a module keeps something of its own from one call to the next",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "pub fn advanceOf(book: V, o: V, code: V, delivery: f64, ctx: V) -> V {\n    js::tidy(|| {\n",
+  "replace": "static mut SEEN__: V = UNDEF;\npub fn advanceOf(book: V, o: V, code: V, delivery: f64, ctx: V) -> V {\n    js::tidy(|| {\n        unsafe { SEEN__ = code; }\n"
  }
 ]

@@ -48,10 +48,11 @@
   "replace": "    if n > FEW { o.scans"
  },
  {
-  "name": "T2 the Floor is rounded down",
+  "name": "T2 the page's Floor is rounded down",
   "file": "engine-rs/src/port/pricing.rs",
   "find": "js::fix(js::ceil(t / to - 0.000001) * to, 2)",
-  "replace": "js::fix(js::floor(t / to + 0.000001) * to, 2)"
+  "replace": "js::fix(js::floor(t / to + 0.000001) * to, 2)",
+  "page": true
  },
  {
   "name": "T4 the law rolls the shelf by a unit more",
@@ -746,13 +747,13 @@
  {
   "name": "T12 a word that hangs on the whole walk is asked of the unit's own rows alone",
   "file": "engine/stages.mjs",
-  "find": "(now === \"cross\" || !row ? book : {",
-  "replace": "(!row ? book : {"
+  "find": "(now === \"cross\" || !row || !book ? book : {",
+  "replace": "(!row || !book ? book : {"
  },
  {
   "name": "T12 a sale's reward word is handed the whole book",
   "file": "engine/stages.mjs",
-  "find": "(now === \"cross\" || !row ? book : {",
+  "find": "(now === \"cross\" || !row || !book ? book : {",
   "replace": "(true ? book : {"
  }
 ]

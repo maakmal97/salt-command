@@ -297,7 +297,7 @@
   "name": "the plan writes on the row it reads",
   "file": "engine-rs/src/port/apply.rs",
   "find": "                    let pf = position",
-  "replace": "                    hits.nth(0.0).set(k::seen, TRUE);                    let pf = position"
+  "replace": "                    hits.nth(0.0).set(k::seen, V::num(hits.nth(0.0).get(k::seen).n0() + 1.0));\n                    let pf = position"
  },
  {
   "name": "9 a booking copies the book twice",

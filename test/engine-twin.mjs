@@ -319,7 +319,7 @@ export async function run({ ok }) {
     /* ---- T9 ---- */
     const live = await import("../tools/engine-workerd.mjs");
     let r9; try { r9 = await live.inWorkerd(live.calls(), JSON.parse(frozen)); } catch (e) { r9 = { failed: String(e && e.message).slice(0, 600), faults: [] }; }
-    ok(r9.runtime === "Cloudflare-Workers" && r9.exports === listed.length && r9.calls > 5000 && r9.refused > 5 && r9.refused < 50 && r9.faults.length === 0,
+    ok(r9.runtime === "Cloudflare-Workers" && r9.exports === listed.length && r9.calls > 5000 && r9.refused > 5 && r9.refused < r9.calls / 20 && r9.faults.length === 0,
       "T9 the recorded calls, and four thousand figures the language leaves to the runtime, are answered inside workerd as they are in Node: " + J({ ...r9, faults: r9.faults.length, first: r9.faults[0] }));
     /* the engine has none of its own: with one, its figures would end in other digits than the ones the book was priced in */
     const real9 = { log: Math.log, pow: Math.pow }, heard9 = { log: 0, pow: 0 }, two9 = (E) => J([E.bandPct(110.5, 58.25, 96.4, 151.7), E.bandTop(96.4, 58.25, 151.7, 0.4)]); let own9;

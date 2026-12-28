@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, posix, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CORPUS, FUNCTIONS, LAW, TAKES, plain, recorded, roundOf, values } from "./engine-fuzz.mjs";
+import { CORPUS, FUNCTIONS, LAW, SCHEME, TAKES, TERMS, plain, recorded, roundOf, values } from "./engine-fuzz.mjs";
 import { MODULES, REPO, apart, did, engineIn, fnOf, tell } from "./engine-sides.mjs";
 
 /* what one recorded call did, and what it left of its arguments, as one text */
@@ -22,7 +22,7 @@ const ASKING = () => `${MODULES.map((m, i) => `import * as m${i} from "./engine/
 import * as rules from "./engine/rules.mjs";
 import { exported } from "./engine/wasm.mjs";
 const mods = { rules, ${MODULES.map((m, i) => `${JSON.stringify(m)}: m${i}`).join(", ")} };
-const LAW = ${JSON.stringify(LAW)}, TAKES = ${JSON.stringify(TAKES)}, FUNCTIONS = { ${Object.entries(FUNCTIONS).map(([k, f]) => `${k}: ${f}`).join(", ")} };
+const LAW = ${JSON.stringify(LAW)}, TAKES = ${JSON.stringify(TAKES)}, SCHEME = ${JSON.stringify(SCHEME)}, TERMS = ${JSON.stringify(TERMS)}, FUNCTIONS = { ${Object.entries(FUNCTIONS).map(([k, f]) => `${k}: ${f}`).join(", ")} };
 const plain = ${plain}, did = ${did}, said = ${said};
 ${[fnOf, tell, values, recorded, roundOf].join("\n")}
 let named = null;
@@ -42,7 +42,7 @@ const near = (a, b) => {
 
 /** Every call of `all` (a function's name to its recorded texts) made in workerd and here: how many, how many were refused, how many parted in a figure's last
  *  places (`digits`), and every one that did otherwise. */
-export async function inWorkerd(all, book) {
+export async function inWorkerd(all, book, { limit = 120000 } = {}) {
   const dir = mkdtempSync(resolve(tmpdir(), "salt-workerd-")), parts = new Map([["asking.mjs", ASKING()]]);
   /* the engine's own files as they stand, each under its own name, so an import finds what it names; the binary's by the Workers' condition */
   const bring = (name) => {
@@ -72,7 +72,9 @@ const asking :Workerd.Worker = ( modules = [ ${listed} ], compatibilityDate = "$
       child.on("exit", (code) => fail(new Error(`workerd ended with ${code}: ${complaint.slice(0, 600)}`)));
       child.stdio[3].on("data", (d) => { said += d; for (const l of said.split("\n")) { let e; try { e = JSON.parse(l); } catch { continue; } if (e.event === "listen" && e.socket === "http") { clearTimeout(late); done(e.port); } } });
     });
-    const ask = async (what) => { const r = await fetch(`http://127.0.0.1:${port}/`, { method: "POST", body: JSON.stringify(what) }), t = await r.text(); if (!r.ok) throw new Error(`workerd answered ${r.status}: ${t.slice(0, 200)} ${complaint.slice(0, 600)}`); return JSON.parse(t); };
+    /* a call that never comes back is said by its function's name */
+    const silent = (what) => { throw new Error(`workerd gave no answer in ${limit / 1000} s: ${what.name || "the book"}`); };
+    const ask = async (what) => { const r = await fetch(`http://127.0.0.1:${port}/`, { method: "POST", body: JSON.stringify(what), signal: AbortSignal.timeout(limit) }).catch((e) => (e.name === "TimeoutError" ? silent(what) : Promise.reject(e))), t = await r.text(); if (!r.ok) throw new Error(`workerd answered ${r.status}: ${t.slice(0, 200)} ${complaint.slice(0, 600)}`); return JSON.parse(t); };
     const out = { ...(await ask({ book })), calls: 0, refused: 0, digits: 0, faults: [] }, mods = await engineIn(REPO), named = roundOf(book, mods), was = mods.position.default.setNow(named.now);
     back = () => mods.position.default.setNow(was);
     for (const [name, texts] of Object.entries(all)) for (let i = 0; i < texts.length;) {
@@ -88,7 +90,7 @@ const asking :Workerd.Worker = ( modules = [ ${listed} ], compatibilityDate = "$
       });
     }
     return out;
-  } finally { back(); child.removeAllListeners("exit"); child.kill(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { back(); child.removeAllListeners("exit"); /* one that is still at a call hears nothing gentler */ child.kill("SIGKILL"); rmSync(dir, { recursive: true, force: true }); }
 }
 
 /* THE FIGURES THE LANGUAGE LEAVES TO THE RUNTIME, a power and a logarithm, as four of the engine's exports take them: a thousand calls of each on

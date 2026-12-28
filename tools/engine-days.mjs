@@ -23,7 +23,7 @@ import E from "../engine/position.mjs";
 import PR from "../engine/pricing.mjs";
 import RULES from "../engine/rules.mjs";
 import { DRIFT_BOOKS } from "../src/book.js";
-import { REPO, alike, apart, byJs, did, engineIn, folderOf, idle, refusal, since, tell } from "./engine-sides.mjs";
+import { REPO, alike, apart, byJs, did, engineIn, folderOf, idle, refusal, since, sumOf, tell } from "./engine-sides.mjs";
 import { planCtx } from "./fold.mjs";
 
 /** A side that books: the engine of a folder, with the Book's own booking over it. */
@@ -247,9 +247,9 @@ const oddOne = (o) => { const p = paths(o, "", [], 0); if (!p.length) return; co
 const PINS = ["CJ4-OKR", "SA5-BTR", "SP7-PUD", "CM6-HCM"], plainPins = (c) => typeof c === "string" && PINS.some((p) => c === p || c.startsWith(p + "-"));
 
 /* ---- a day ---- */
-function theDay(n) {
+function theDay(n, { books = BOOKS, real = REAL } = {}) {
   R = mulberry((SEED * 1000003 + n * 7919) | 0);
-  const [name, whole, less, today] = pick(BOOKS), book = structuredClone(chance(0.03) ? whole : less);
+  const [name, whole, less, today] = pick(books), book = structuredClone(chance(0.03) ? whole : less);
   Object.assign(G, { book, today: chance(0.8) ? today : day(today, 6), n: 0, reg: [] });
   /* people and rows of our own, so every road has something to stand on */
   book.roster.push("ZZ1-AAA", "ZZ2-BBB", "ZZ3-CCC", "ZZ3-CCC-R", "ZZ4-DDD", "SZ1-AAA"); book.associates.push("ZZ3-CCC");
@@ -283,7 +283,7 @@ function theDay(n) {
   if (items.length && chance(0.06)) { const t = structuredClone(pick(items)); t.id = ID(); if (t.entry && typeof t.entry === "object") t.entry.at = t.id; if (t.row && typeof t.row === "object") delete t.row.rids; items.push(t); }
   const notes = { version: chance(0.97) ? "v9999" : undefined, rows: {} }; if (chance(0.4)) notes.stockNote = " by the tool ";
   for (const it of items) if (chance(0.97)) { const n = { note: chance(0.97) ? "note " + it.id : pick(["", "  ", undefined, 5]) }; if (chance(0.15)) n.cost = pick([33, "40", 0]); if (chance(0.15)) n.rowNote = "a row note"; notes.rows[String(it.id)] = n; }
-  const reward = pick([null, REAL.reward, STATED, STATED, STATED]), pricing = chance(0.7) ? REAL.pricing : null;
+  const reward = pick([null, real.reward, STATED, STATED, STATED]), pricing = chance(0.7) ? real.pricing : null;
   const ctx = { today: chance(0.97) ? G.today : pick([undefined, null, ""]), pinnedInMaster: chance(0.8) ? plainPins : (c) => c === "CM4-TO", driftBooks: chance(0.95) ? DRIFT_BOOKS : pick([[], ["salt", "oil"]]), reward, pricing };
   const direct = []; for (let i = 5; i--;) { const it = make.amend(); if (chance(0.4)) try { pick(wrongs.amend)(it); } catch (e) { /* does not fit */ }
     const p = it.entry.payload, dir = p.direction, row = (dir === "BUY" ? book.purchases : book.sales).find((x) => x.rid === it.amends) || pick(dir === "BUY" ? book.purchases : book.sales), pay = { date: p.date || null, kind: it.amendKind };
@@ -342,6 +342,32 @@ export function days({ other, seed = 1, from = 0, count = Infinity, seconds = 20
     if (p) { out.booked += p.items.length; out.refused += p.refused.length; }
     if (x && ++out.differ <= show) { const l = least(d, other, js), y = differs(l, other, {}, js) || x; out.told.push(`day ${n} of seed ${seed} (the ${d.name} book), road ${y.road}, ${y.why}\n    today ${d.ctx.today}, entries: ${tell(l.staged.approved).slice(0, 1800)}`); }
   }
+  return out;
+}
+
+/** WHAT THE BOOKING LAW ANSWERS, one short sum a road (test/engine-answers.mjs holds them on record): `count` days as they come and `count` odd ones, of one seed, on the frozen
+ *  book alone, which no fold moves, with its own day for the clock's and its own prices, whatever stands in this checkout. What this engine will not carry goes in as its
+ *  refusal, for `of` too: an older one, whose JavaScript went on there. */
+export function lawAnswers({ of = null, seed = 1215, count = 100 } = {}) {
+  const noon = Date.parse(BOOKS[0][3] + "T04:00:00Z"), both = new Set([HERE, of || HERE]), real = { reward: STATED, pricing: HERE["book-inputs"].pricingFromBook(FROZEN, noon, null) }, out = { sums: {}, entries: 0 };
+  for (const by of both) by.position.default.setNow(noon);
+  try {
+    for (const [odd, word] of [[false, "days"], [true, "odd days"]]) {
+      const sums = Object.fromEntries(Object.keys(roads).map((road) => [road, sumOf()]));
+      SEED = seed; ODDER = odd;
+      for (let n = 0; n < count; n++) {
+        const d = theDay(n, { books: BOOKS.slice(0, 1), real });
+        let minted = null;
+        out.entries += d.staged.approved.length;
+        for (const road of Object.keys(roads)) {
+          const mine = run(road, d, HERE, minted), not = /engine \S+: not carried: /.test(mine.text), said = of && !not ? run(road, d, of, minted) : mine;
+          if (road === "taps" && Array.isArray(said.r)) minted = said.r.map((x) => (x.gave && x.gave.minted) || []);
+          sums[road].add(not ? "not carried" : said.text);
+        }
+      }
+      for (const [road, s] of Object.entries(sums)) out.sums[`${word}: ${road}`] = s.end();
+    }
+  } finally { for (const by of both) by.position.default.setNow(null); }
   return out;
 }
 

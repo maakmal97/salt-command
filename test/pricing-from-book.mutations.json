@@ -98,8 +98,8 @@
  {
   "name": "the clock is ignored",
   "file": "engine-rs/src/port/book_inputs.rs",
-  "find": "f64, over: V) -> V {\n    js::tidy(|| {\n        let over = over.given(|| NULL);\n        let B = inputsFromBook(book);\n        let byProduct = snapshot::pricing(B, *rules::whole, klToday(now",
-  "replace": "V, over: V) -> V {\n    js::tidy(|| {\n        let over = over.given(|| NULL);\n        let B = inputsFromBook(book);\n        let byProduct = snapshot::pricing(B, *rules::whole, klToday(js::date_parse(s!(\"2026-10-16T04:00:00Z\"))"
+  "find": "snapshot::pricing(B, *rules::whole, klToday(now), over)",
+  "replace": "snapshot::pricing(B, *rules::whole, klToday(now * 0.0 + 1792123.2e6), over)"
  },
  {
   "name": "the sizes are the first book's of none",

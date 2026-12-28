@@ -52144,6 +52144,11 @@ await (async () => {
   await (await import("./engine-wasm.mjs")).runR4({ ok });
 })();
 
+section("Rust R4b: what every export of the engine answers, and what the booking law makes of days made up at random, is what is on record");
+await (async () => {
+  await (await import("./engine-answers.mjs")).run({ ok });
+})();
+
 section("Rust R8: a booking and a replay hold their book: the engine looks it over once, no other hand writes there meanwhile, and a call that cannot cross writes nothing there");
 await (async () => {
   /* its mutations: ./engine-hold.mutations.json (tools/pins.mjs reads the section by this name) */

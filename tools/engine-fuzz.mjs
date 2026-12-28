@@ -8,13 +8,14 @@
  *   RECIPES  how to draw a function's arguments from a book. The real book is taken and its rows changed at random within what the census's
  *            Data table saw each key hold (a number, text, null, or absent, and the shapes of each)
  *   CORPUS   test/fixtures/engine-calls.json: calls the suite and the Desk's pages really made, a few of every function, chosen for how
- *            differently they answer. Each is made as it was, then damaged: a value changed, a key dropped, a row taken out, put in twice or
- *            put in from the changed book. A whole book, the snapshot's context and a collection stand in it by name and are the round's own
+ *            differently they answer, and calls made up for the lines those left out, each cut down to what its line needs. Each is made as it is, then
+ *            damaged: a value changed, a key dropped, a row taken out, put in twice or put in from the changed book. A whole book, the snapshot's
+ *            context and a collection stand in it by name and are the round's own
  *
  *   node tools/engine-fuzz.mjs [--against <revision or folder>] [--rounds 200] [--seed 20261215] [--book ledger/book.json] [--only snapshot.] [--show]
  *
  * The other engine is the one this branch left master at, unless another is named; --page takes this checkout's own as the Desk's page carries it, for the
- * three modules that has. An engine from before the JavaScript went (docs/engine-port/engine-rs.md) answers by it where SALT_ENGINE=js is set; what this one
+ * three modules that has; --loud <crate>, that crate's as its own tests run it, for memory given back too soon (node tools/wasm.mjs --tests asks this one). An engine from before the JavaScript went (docs/engine-port/engine-rs.md) answers by it where SALT_ENGINE=js is set; what this one
  * then refuses alone, as a value no compiled engine carries, is counted and said (NOT ASKED OF BOTH), and beside a compiled one it is a difference.
  *
  * A function with neither a recipe nor a recorded call fails the run, so none is written without being asked: give it one in RECIPES. */
@@ -22,7 +23,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInThisContext } from "node:vm";
-import { REPO, alike, apart, byJs, did, engineIn, fnOf, folderOf, functions, idle, pageBuild, refusal, since, tell } from "./engine-sides.mjs";
+import { REPO, alike, apart, byJs, did, engineIn, fnOf, folderOf, functions, idle, loudIn, pageBuild, refusal, since, sumOf, tell } from "./engine-sides.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 
@@ -84,6 +85,11 @@ export function strings(v, out = []) {
 const SIZES = [0, 0.5, 1, 2, 2.5, 5, 6.25, 12.5, 25, 37.5, 100, 1000, -1, NaN, null, "5"], DAYS = ["2026-10-16", "2026-12-15", "2026-02-30", "", null, undefined, 20261016];
 /* the codes a book names, a few of them, and some it does not */
 const codesOf = (b) => [...new Set(rowsOf(b).map((r) => r.customer || r.supplier).filter((c) => typeof c === "string"))].slice(0, 24).concat(["CJ4-OKR", "CJ4-OKR-R", "-R", "", null, undefined]);
+/* a scheme and terms as he states them, every part of them there */
+export const SCHEME = { salt: { margin: 500, associate: { margin: 470, r3Hurdle: 1.2, times: 10, since: "2026-10-20" }, loyal: { every: 5, since: "2026-10-01" }, partner: { since: "2026-10-20", friend: "2026-11-10" } } };
+export const TERMS = { creditDays: 7, ceiling: 900, holdDays: 1, lockDays: 4, lateResetRepeat: 3, lateWindowDays: 90 };
+/* one of each kind of account a book has, and the resale account of each: a partner, an associate, one who only buys, a supplier, and nobody's */
+const accountsOf = (b) => [...new Set([(b.partners || [])[0], (b.associates || [])[0], (b.sales || []).map((s) => s && s.customer).find((c) => c && !(b.associates || []).includes(c) && !(b.partners || []).includes(c)), ((b.purchases || [])[0] || {}).supplier])].filter((c) => typeof c === "string").flatMap((c) => [c, c.replace(/-R$/, "") + "-R"]).concat(["QA1-ZZ", "", null, undefined, 5]);
 /* an order of the site's that stands on a sale: its key, its rid, what is paid and handed over */
 const orderOf = (s, i, more = {}) => ({ id: "2031-01-02T01:00:0" + (i % 10) + ".000Z", code: s.customer, qty: s.qty, total: s.total, delivery: s.delivery || 0, status: ["acknowledged", "done", "ready", "declined"][i % 4], mode: i % 2 ? "deliver" : "collect",
   rid: s.rid, ledgerKey: [s.customer, s.date, s.total].join("|"), paid: i % 3 ? 0 : s.cash, moved: i % 5 ? 0 : s.deliveredQty, wantBy: i % 2 ? "2031-01-05" : null, history: [{ status: "acknowledged", by: "desk", at: s.date + "T03:00:00.000Z" }], payments: [], ...more });
@@ -165,6 +171,12 @@ export const RECIPES = {
   "snapshot.pbPriced": (b) => rowsOf(b).map((r) => [r]),
   "snapshot.markOf": () => [[null], [0], [{ tier: "t1", d: 0.05 }], [{ tier: "", d: 0.05 }], [{ d: "partner" }], [{}]],
   "book-inputs.pricingDiffer": (b, x) => { const of = (r) => ({ salt: { median: r, cards: { a: [1, r] } }, oil: null }); return [[of(1), of(1)], [of(1), of(1 + 1e-9)], [of(1), of(1.1)], [null, of(2)], [of(NaN), of(null)], [{ z: 1, a: 2 }, { a: 2, b: 3 }]].concat(x.books.slice(0, 2).map(({ P, K }) => [{ s: P }, { s: K }])); },
+  /* the held prices: of the book as the Desk's Worker holds it, for each kind of account there is */
+  "held.floorFor": (b, x) => (x.desk ? ["salt", "oil", "rice", undefined, "none"].flatMap((p) => [0.5, 1, 2.5, 6.25, 25, 0, "2"].map((q) => [x.desk, p, q])) : []),
+  "held.bandFor": (b, x) => (x.desk ? accountsOf(b).flatMap((c) => [["salt", 1], ["salt", 6.25], ["oil", 2.5], [undefined, 0.5]].map(([p, q]) => [x.desk, p, q, c])) : []),
+  "held.leastFor": (b, x) => (x.desk ? ["salt", "oil", "rice", undefined].flatMap((p) => [0.5, 1, 12.5].map((q) => [x.desk, p, q])) : []),
+  "held.heldFor": (b, x) => (x.desk ? accountsOf(b).flatMap((c) => [["salt", 1, "2099-05-01"], ["salt", 6.25, "2020-05-01"], ["oil", 2.5, undefined], [undefined, 0.5, ""]].map(([p, q, day]) => [x.desk, p, q, c, day])) : []),
+  "held.partnerResale": (b, x) => (x.desk ? accountsOf(b).flatMap((c) => [[x.desk, "salt", c], [x.desk, undefined, c]]) : []),
   /* R8, the stages */
   "stages.rm": () => [0, -0, 5, 5.004, 5.005, 5.996, -5.5, 1e21, 12.345, NaN, Infinity].map((n) => [n]).concat([[null], ["5"]]),
   "stages.isDay": () => DAYS.concat(["2024-02-29", "2026-02-29", "2026-1-1", "9999-12-31", "0000-01-01", "2026-13-01"]).map((d) => [d]),
@@ -188,11 +200,13 @@ export const CORPUS = resolve(REPO, "test", "fixtures", "engine-calls.json");
    which argument that is, and how many the function takes */
 export const LAW = { "apply.planBatch": 3, "apply.applyBatch": 3, "apply.applyEntry": 2, "apply.applyInto": 4 }, TAKES = { "apply.movesOf": 2 };
 /* what stands for a function a caller handed in, by the key it stood under */
-export const FUNCTIONS = { nextRid: (rows, prefix) => (n) => prefix + String(900 + n), sortBook: (b) => b, room: () => true, rowKey: (r) => (r && r.rid) || null, pinnedInMaster: (c) => /^CJ4/.test(String(c)) };
+export const FUNCTIONS = { nextRid: (rows, prefix) => (n) => prefix + String(900 + n), sortBook: (b) => b, room: () => true, rowKey: (r) => (r && r.rid) || null, pinnedInMaster: (c) => /^CJ4/.test(String(c)),
+  level: (q, paid) => paid / q / 100 - 0.2, payWin: (d) => d.getUTCDate() >= 25 || d.getUTCDate() <= 5 };
 /** A recorded call's text as values again. It is JSON, and what JSON cannot say is a text that begins "\u0000": `u` is undefined, `N` `I` `J` `Z` the figures
  *  NaN, Infinity, -Infinity and -0, `d` a Date by its time, `f` a function by the key it stood under, `r` an object met before by its number in the order the
- *  brackets open (the list of arguments being 1), `s` a text that itself begins so, `S` or `M` as a list's first element a Set or a Map, and `=` what `named`
- *  gives by that name. */
+ *  brackets open (the list of arguments being 1), `s` a text that itself begins so, `S` or `M` as a list's first element a Set or a Map, `F` there a function
+ *  that always answers the list's second, and `=` what `named` gives by that name: the round's book, its context, the rules or a collection, or what stands in
+ *  one of them (`R.tiers.card`). */
 export function values(text, named) {
   const made = [];
   const go = (v, key) => {
@@ -208,6 +222,7 @@ export function values(text, named) {
     const n = made.push(v) - 1;
     if (Array.isArray(v)) {
       if (v[0] === "\u0000S") { const x = made[n] = new Set(); for (let i = 1; i < v.length; i++) x.add(go(v[i])); return x; }
+      if (v[0] === "\u0000F") { const x = go(v[1]); return made[n] = () => x; }
       if (v[0] === "\u0000M") { const m = made[n] = new Map(); for (let i = 1; i < v.length; i += 2) { const k = go(v[i]); m.set(k, go(v[i + 1])); } return m; }
       for (let i = 0; i < v.length; i++) v[i] = go(v[i], key);
       return v;
@@ -257,16 +272,19 @@ function damage(r, root, rows) {
    round's calls share, which an outcome says by its name */
 export function roundOf(book, mods) {
   const S = mods.snapshot.default, P = mods.position.default, I = mods["book-inputs"], R = mods.rules.default;
-  let C = null;
+  let C = null, desk = null;
   const books = [], last = (book.sales || []).reduce((m, s) => (s && typeof s.date === "string" && s.date > m ? s.date : m), "2026-01-01"), noon = Date.parse(last.slice(0, 10) + "T04:00:00Z"), now = Number.isFinite(noon) ? noon : Date.UTC(2026, 9, 16);
   try {
     const B = JSON.parse(JSON.stringify(I.inputsFromBook(book))), c = { B, R, today: I.klToday(now), over: null, memo: {}, W: { buyUnits: 0, selfUse: 0, wavgBuy: 0, stockCost: null } };
     C = Object.assign(c, { memo: {}, W: P.walk(S.posInputs(c, "salt")) });
     for (const p of B.prodOrder) try { const mine = { ...C, memo: {} }; books.push({ p, P: S.policy(mine, p), K: S.cost(mine, p) }); } catch { /* a changed book that cannot be priced has no policy to give */ }
   } catch { C = null; }
+  /* and as the Desk's Worker holds it: the rows, the state beside them with the scheme and the terms in it, and the prices */
+  try { const { sales, purchases, ...rest } = book, state = { ...rest, REWARD: { stated: SCHEME }, TERMS }; desk = { version: "v1", sales, purchases, state, pricing: I.pricingFromBook(book, now, { stated: SCHEME, terms: TERMS }) }; } catch { /* nor a price */ }
   /* a book is changed by the law, so each call has its own; the context is not, but keeps a memo of its own */
-  return Object.assign((what) => (what === "book" ? structuredClone(book) : what === "C" ? (C ? { ...C, memo: {} } : null) : what === "B" ? C && C.B : what === "R" ? R : (book[what] || []).slice()), { C, books, now,
-    known: new Map([...(C ? [[C.B, "B"], [C.R, "R"], [C.W, "W"]] : []), ...Object.entries(book).filter(([, v]) => v && typeof v === "object").map(([k, v]) => [v, "book." + k]), [book, "book"]]) });
+  const whole = (what) => (what === "book" ? structuredClone(book) : what === "C" ? (C ? { ...C, memo: {} } : null) : what === "B" ? C && C.B : what === "W" ? C && C.W : what === "R" ? R : what === "desk" ? desk : (book[what] || []).slice());
+  return Object.assign((what) => { const [top, ...path] = what.split("."); return path.reduce((o, k) => (o == null ? undefined : o[k]), whole(top)); }, { C, books, now, desk,
+    known: new Map([...(C ? [[C.B, "B"], [C.R, "R"], [C.W, "W"]] : []), ...(desk ? [[desk, "desk"], [desk.state, "desk.state"], [desk.pricing, "desk.pricing"]] : []), ...Object.entries(book).filter(([, v]) => v && typeof v === "object").map(([k, v]) => [v, "book." + k]), [book, "book"]]) });
 }
 
 /* AN EQUAL COPY of what a side is handed, so that what one leaves in it the other never sees: one object for one, in the same places. What the whole round shares
@@ -323,7 +341,7 @@ export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = re
     const b = round === 0 ? book : mutateBook(book, census, r, changes), named = roundOf(b, mine), rows = rowsOf(b), C = named.C;
     for (const side of [mine, other]) side.position.default.setNow?.(named.now);
     /* what the round's calls share, on this side as it is and on the other as one copy of it, said by name in every outcome and compared whole at the round's end */
-    const shared = [b, C, named.books], pair = new Map();
+    const shared = [b, C, named.books, named.desk], pair = new Map();
     const theirs = copyOf(shared, { met: pair });
     const known = [named.known, new Map([...named.known].map(([x, n]) => [pair.get(x), n]))];
     const one = (name, args) => {
@@ -353,9 +371,55 @@ export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = re
   return { calls, none, alone, recorded: again, rounds, seed, changed: applied, asked, missing, faults, left };
 }
 
+/* what no caller hands over: nothing at all, a null, an empty thing, a figure and a word where an object is looked for */
+const WRONG = () => [[], [null], [undefined, 1], [{}], [{}, {}], [{ sales: 5 }], [5], ["x"], [[]], [[null]]];
+/** WHAT EVERY EXPORT ANSWERS, one short sum a name (test/engine-answers.mjs holds them on record): each constant; and each function, by its recipe and its recorded calls, on
+ *  each of `books`: the calls as they were made on the first, those that name the whole book on each, and then as many damaged as fuzz() damages, on that book with twelve
+ *  values changed; and once with the wrong things. "what was shared" is what all of them left of the books they were asked of. A function has a run of chance of its own, so a
+ *  new one, or one asked more, moves no other's sum. What this engine will not carry goes in as its refusal, for `of` too: an older one, whose JavaScript went on there. */
+/* the last instant of a day in Kuala Lumpur and the first of the next, and what reads the engine's clock by itself: a written-off day is past at the second and not at the first */
+const MIDNIGHT = ["2026-12-17T15:59:59.999Z", "2026-12-17T16:00:00.000Z"].map((x) => Date.parse(x)), CLOCKED = { "held.klToday": [],
+  "position.loyaltyWalk": [{ sales: [{ rid: "s1", customer: "CQ1-ZUL", date: "2026-09-01", total: 200.5, defaulted: true, defaultedOn: "2026-12-18" }], state: { REWARD: { stated: { salt: { loyal: { every: 20, since: "2026-10-21" } } } } } }, "CQ1-ZUL"] };
+export async function answers({ of = null, books, seed = 1215 }) {
+  const mine = await engineIn(REPO), side = of || mine, both = new Set([mine, side]), names = await functions(), sums = new Map(), zone = process.env.TZ;
+  const census = JSON.parse(readFileSync(resolve(REPO, "docs", "engine-port", "census.json"), "utf8")), corpus = JSON.parse(readFileSync(CORPUS, "utf8"));
+  const put = (name, text) => { if (!sums.has(name)) sums.set(name, sumOf()); sums.get(name).add(text); }, ownOf = (s) => new Map([["rid", "nextRid"], ["sort", "sortBook"], ["pinned", "isPinned"]].map(([m, f]) => [side[m][f], s[m][f]]));
+  let calls = 0, turned = 0;
+  /* a day is the zone's: here it is one, wherever this runs */
+  process.env.TZ = "UTC";
+  try {
+    for (const n of (await import("../engine/wasm.mjs")).exported().filter((k) => !names.includes(k))) { const v = fnOf(side, n); put(n, tell(v instanceof RegExp ? String(v) : v)); }
+    for (let round = 0; round < 2 * books.length; round++) {
+      const at = round >> 1, asMade = round % 2 === 0, b = asMade ? books[at] : mutateBook(books[at], census, rng(seed + at), 12), named = roundOf(b, side), rows = rowsOf(b);
+      /* what the round's calls share is this side's as it is; the engine that only says what it would refuse has a copy of it */
+      const shared = [b, named.C, named.books, named.desk], pair = new Map();
+      copyOf(shared, { met: pair });
+      const views = new Map([[mine, [(x) => pair.get(x), new Map([...named.known].map(([x, n]) => [pair.get(x), n]))]], [side, [(x) => (pair.has(x) ? x : undefined), named.known]]]);
+      for (const s of both) s.position.default.setNow?.(named.now);
+      const one = (name, args, real) => {
+        const said = (s) => { const [ours, known] = views.get(s), heard = [], a = copyOf(args, { ours, own: ownOf(s), heard }), f = fnOf(s, name), out = did(() => (s === mine ? f(...a) : timed(() => f(...a)))); return [tell([out, a, heard], known), /^Error: engine \S+: not carried: /.test(out.threw || "")]; };
+        const [text, not] = said(mine);
+        calls++; if (not && real) turned++;
+        put(name, not ? "not carried" : side === mine ? text : said(side)[0]);
+      };
+      for (const name of names) {
+        const r = rng([...name].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, seed + at)), kept = corpus[name] || [], whole = kept.filter((t) => t.includes('"\\u0000='));
+        for (const args of RECIPES[name] ? RECIPES[name](b, named) : []) one(name, args);
+        const some = !asMade ? (whole.length ? [r.pick(kept), r.pick(whole)] : Array.from({ length: Math.min(6, kept.length * 2) }, () => r.pick(kept))) : at ? whole : kept;
+        for (const text of some) one(name, recorded(name, text, named, side, asMade ? null : (a) => { for (let n = 1 + r.int(4); n > 0; n--) damage(r, a, rows); }), asMade && !at);
+        if (!round && !/\.(?:now|setNow)$/.test(name)) for (const args of WRONG()) one(name, args);
+      }
+      /* the prices by themselves: the JavaScript's held a rule of the engine's own table, the Rust's its like, and nothing else tells the two apart */
+      put("what was shared", tell([b, named.C, named.books]) + tell(named.desk));
+    }
+    for (const t of MIDNIGHT) for (const [name, args] of Object.entries(CLOCKED)) { side.position.default.setNow(t); calls++; put(name, tell(did(() => fnOf(side, name)(...copyOf(args, {}))))); }
+  } finally { for (const s of both) s.position.default.setNow?.(null); if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+  return { sums: Object.fromEntries([...sums].map(([n, s]) => [n, s.end()])), calls, turned, asked: names.length };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const page = process.argv.includes("--page"), where = page ? "its own build for the page" : arg("--against", null) || since();
-  const folder = page ? null : folderOf(where), why = await idle(folder);
+  const page = process.argv.includes("--page"), loud = arg("--loud", null), where = page ? "its own build for the page" : loud ? "the same engine built loud" : arg("--against", null) || since();
+  const folder = page ? null : loud ? await loudIn(loud) : folderOf(where), why = await idle(folder);
   if (why.length) { console.log("NOTHING TO COMPARE: " + why.join("; ")); process.exit(1); }
   const res = await fuzz({ other: page ? await pageBuild() : await engineIn(folder), rounds: Number(arg("--rounds", 200)), seed: Number(arg("--seed", 20261215)), bookFile: resolve(REPO, arg("--book", "ledger/book.json")), only: arg("--only", ""), show: process.argv.includes("--show"), most: Number(arg("--most", 10)) });
   console.log(`${res.calls} calls (${res.recorded} of them recorded ones) of ${res.asked.length} functions, here and at ${where}, over ${res.rounds} books with ${res.changed} values changed (seed ${res.seed})`);

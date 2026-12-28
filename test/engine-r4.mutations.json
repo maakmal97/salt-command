@@ -28,5 +28,11 @@
   "file": "tools/engine-fuzz.mjs",
   "find": "if (alike(said[0].text, said[1].text)) return;",
   "replace": "if (alike(said[0].text, said[0].text)) return;"
+ },
+ {
+  "name": "R4 a pattern the matcher does not read, which both builds then refuse alike",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "} else if regex::test(r\"^Open\", \"\", order) {",
+  "replace": "} else if regex::test(r\"^O+?pen\", \"\", order) {"
  }
 ]

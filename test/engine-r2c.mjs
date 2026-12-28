@@ -10,9 +10,9 @@
  *   C4  the wall clock is read once under engine/, a Date.now in now(), with no new Date(), Date(), performance or Temporal in any file there, and now()
  *       is the one clock an engine is opened with. The crate reads none of Rust's: it asks its host in one place, position::now(), and three functions
  *       read that, each asked above or at A4 of engine-r2a.mjs: the stages' atOf, the loyalty's walk and the Floor's klToday
- *   C5  nothing sets the clock outside engine/ and test/, nor names setNow in src/, stmt/, tools/ or the master outside its ENGINE blocks, but three tools,
- *       each with what it does there: engine-fuzz.mjs and engine-workerd.mjs ask two engines the same at one instant, and set it for as long as they
- *       ask; engine-page.mjs writes the loader the Desk's page carries, and hands it on
+ *   C5  nothing sets the clock outside engine/ and test/, nor names setNow in src/, stmt/, tools/ or the master outside its ENGINE blocks, but four tools,
+ *       each with what it does there: engine-days.mjs, engine-fuzz.mjs and engine-workerd.mjs ask an engine, or two the same, at one instant, and set it
+ *       for as long as they ask; engine-page.mjs writes the loader the Desk's page carries, and hands it on
  * Every assertion is red under its own mutation (test/engine-r2c.mutations.json). Invented codes only. */
 import E from "../engine/position.mjs";
 import * as S from "../engine/stages.mjs";
@@ -25,7 +25,7 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 /* the functions of the crate that ask for the present, and what each asks */
 const READERS = ["held.rs: klToday asks position::now", "host.rs: now asks out::now", "position.rs: loyaltyWalk asks now", "position.rs: now asks host::now", "stages.rs: atOf asks position::now"];
 /* who may name the clock's setter outside engine/ and test/ */
-const NAMED = { "tools/engine-fuzz.mjs": "sets it", "tools/engine-page.mjs": "hands it on", "tools/engine-workerd.mjs": "sets it" };
+const NAMED = { "tools/engine-days.mjs": "sets it", "tools/engine-fuzz.mjs": "sets it", "tools/engine-page.mjs": "hands it on", "tools/engine-workerd.mjs": "sets it" };
 
 const J = JSON.stringify;
 const CODE = "ZZ1-AAA", DAY = "2026-11-18", A = "20261118" + "135922-aaaaaa";   /* two parts: the suite refuses a run of ten digits in a file */
@@ -98,5 +98,5 @@ export async function run({ ok }) {
   ok(rs.length >= 40 && own.length === 0 && J(asking) === J(READERS), "C4: the crate has no clock of its own: it asks its host's in one place, for the three that read it: " + J({ files: rs.length, own, asking }));
   const names = Object.fromEntries(["src", "stmt", "tools"].flatMap((d) => under(d)).map((f) => [f, code(f)]).filter(([, t]) => /\bsetNow\b/.test(t)).map(([f, t]) => [f, /\bsetNow\s*(?:\?\.)?\s*\(/.test(t) ? "sets it" : "hands it on"]));
   const master = readFileSync(process.env.SALT_MASTER || join(REPO, "master", "salt_command.html"), "utf8").replace(/\/\* ==== ENGINE (\w+):[\s\S]*?\/\* ==== END ENGINE \1 ==== \*\//g, "");
-  ok(J(names) === J(NAMED) && !/\bsetNow\b/.test(master), "C5: nothing sets the engine's clock outside engine/ and test/ but the two tools that hold two engines to one instant: " + J({ names, master: /\bsetNow\b/.test(master) }));
+  ok(J(names) === J(NAMED) && !/\bsetNow\b/.test(master), "C5: nothing sets the engine's clock outside engine/ and test/ but the tools that hold an engine to one instant: " + J({ names, master: /\bsetNow\b/.test(master) }));
 }

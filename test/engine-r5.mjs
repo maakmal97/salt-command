@@ -7,11 +7,13 @@
  *   E4  a sort whose comparator is no consistent order (dates of text and numbers mixed) leaves the rows where V8's own does: a list long enough to gallop,
  *       and short ones, which V8 puts in order by another road
  *   E5  NaN, Infinity and -0 cross the boundary as themselves, both ways
+ *   E6  the words two outcomes are compared by, and an answer is put on record in, say no two unlike things alike, and two refusals alike only where the
+ *       runtime's own words are what parts them
  *   E7  what JSON cannot say crosses all the same (a key there but undefined, a list's undefined, a lone surrogate, a text that begins with a NUL, a Date, a
  *       Set of rows), what cannot cross (a cycle, a list with a hole) is refused, what is no function is named without the source it stands in, and the
  *       sort hands back the caller's own rows, a collection that did not move left as it was
  * Every assertion is red under its own mutation (test/engine-r5.mutations.json), the crate's rebuilt in its lane. Invented codes only. */
-import { did, tell } from "../tools/engine-sides.mjs";
+import { alike, did, tell } from "../tools/engine-sides.mjs";
 
 const J = JSON.stringify;
 const ASKED = ["rid.ridMax", "rid.ridOf", "rid.reservedRids", "expect.recvOf", "expect.expectFault", "sort.dateOf", "sort.sortRecords", "sort.outOfOrder", "sort.sortBook",
@@ -100,6 +102,14 @@ export async function run({ ok }) {
   const e5 = tell(did(() => [outsideBand(100, { floor: NaN, exact: true }, { ceiling: Infinity }), recvOf({ qty: Infinity }), ridMax([{ rid: "s" + "9".repeat(400) }], "s"), dateOf({ date: Infinity }),
     markOf({ side: "under", by: -0 }, "w").by, markOf({ side: "under", by: NaN }, "w").by, recvOf({ qty: 5, receivedQty: "x" })]));
   ok(e5 === tell({ gave: [null, Infinity, Infinity, Infinity, -0, NaN, NaN] }), "E5: NaN, Infinity and -0 cross the boundary as themselves, both ways: " + e5);
+
+  /* E6: the words an outcome is said in, here and by whatever compares two engines or keeps an answer on record (tools/engine-sides.mjs): each of these is another thing, so no two are one text */
+  const it = {}, WORDS = [0, -0, NaN, Infinity, -Infinity, null, undefined, "null", "-0", [undefined], [null], new Array(1), new Date(0), new Date(1), [1], new Set([1]), new Set([1, 2]), new Map([[1, 2]]), { a: 1, b: 2 }, { b: 2, a: 1 }, { a: 1 }, { a: 1, b: undefined }, [it, it], [{}, {}]].map((v) => tell(v));
+  ok(new Set(WORDS).size === WORDS.length, "E6: what tells two outcomes apart says no two of " + WORDS.length + " things alike: " + J(WORDS.filter((t, i) => WORDS.indexOf(t) !== i)));
+  /* and of two refusals, whose words of the runtime's own are left out but where they are fixed */
+  const NOTHING = "TypeError: Cannot read properties of undefined (reading ", one6 = (a, b) => alike(tell({ threw: a }), tell({ threw: b }));
+  const refusals = [one6("TypeError: a is not a function", "TypeError: b.c is not a function"), one6("SyntaxError: a", "SyntaxError: b"), one6(NOTHING + "'a')", NOTHING + "'b')"), one6("Error: a", "Error: b"), one6("TypeError: a", "Error: a")];
+  ok(J(refusals) === "[true,true,false,false,false]", "E6: two refusals are one where only the runtime's own words part them: " + J(refusals));
 
   /* E7: of each, what comes of it, and the call */
   const w = (by) => ({ why: "w", side: "under", by }), one = { side: "under", by: 1 }, knot = { ...one }, late = { purchases: days(2, 1), sales: 5 }; knot.self = knot;

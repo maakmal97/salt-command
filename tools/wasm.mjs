@@ -10,8 +10,8 @@
  *   node tools/wasm.mjs --build        write the crate's tables and words again (tools/rulesync.mjs, tools/words.mjs), build it both ways, copy the
  *                                      binaries into pkg/, write the lock (a cloud or CI Linux build)
  *   node tools/wasm.mjs --reproduce    CI: build again and fail unless the bytes are the committed binaries' (the round trip of D6)
- *   node tools/wasm.mjs --tests        CI: the crate's own tests, on each build of TESTS below
- *   node tools/wasm.mjs --tests --breaks [list]   those tests under each break of test/engine-crate.mutations.json, or of another list, each on its own:
+ *   node tools/wasm.mjs --tests        CI: the crate's own tests, on each build of TESTS below, and every export asked of the engine built loud
+ *   node tools/wasm.mjs --tests --breaks [list]   the same under each break of test/engine-crate.mutations.json, or of another list, each on its own:
  *                                      every one must turn one red
  *
  * A CHANGE TO A RULE: the Rust in engine-rs/src/port, or a figure in engine/rules.mjs; this tool's --build; node tools/engine.mjs --sync, which puts the
@@ -36,10 +36,15 @@ const FEATURES = { engine: [], page: ["--features", "page"] };
 /** THE CRATE'S OWN TESTS, which say of its memory what no caller sees until a figure is wrong: on the build as it ships, and with whatever is given back
  * written over at once and a region tidied however little it holds (`loud`). The page's build is the same code, answering for fewer modules. */
 export const TESTS = [[], ["loud"]];
-/* the build a break is run on: the loud one, or as it ships where the break is of how much is worth it (`ships` in its entry) */
-export const testsOf = (m) => TESTS.filter((t) => t.includes("loud") === !m.ships);
+/* Those tests are of the runtime and of three laws. A module may still give back what its answer stands in, or keep in a variable of its own what a region it closed had made:
+ * loud, that is a wrong answer at once and not one day, so each export is asked of that build and of the engine that ships (tools/engine-fuzz.mjs --loud) */
+export const ASKED = ["asked"];
+/* the build a break is run on: the loud one, or as it ships where the break is of how much is worth it (`ships` in its entry), or the loud one asked (`asked`) */
+export const testsOf = (m) => (m.asked ? [ASKED] : TESTS.filter((t) => t.includes("loud") === !m.ships));
 /* what a run of cargo test says: green, red (a test failed, the run fell over or never ended), or nothing, where the crate did not compile */
 export const testSaid = (code, out) => (/^test result: ok\. [1-9]/m.test(out) && code === 0 ? "green" : /could not compile|^error: (?!test failed|process didn)/m.test(out) ? "nothing" : /^running [1-9]/m.test(out) ? "red" : "nothing");
+/* and what a run of the asking says: red is a call answered otherwise, or an engine that never came back */
+export const askedSaid = (code, out) => (code === 0 && /^[1-9]\d* calls /m.test(out) ? "green" : /^DIFF |^it never ended/m.test(out) ? "red" : "nothing");
 /* a binary's hash and size as the lock names them */
 const KEYS = { engine: ["binary", "bytes"], page: ["page", "pageBytes"] };
 const pkg = (root, which) => join(root, "engine-rs", "pkg", BUILDS[which][0]);
@@ -118,15 +123,23 @@ export function quickly(root, which) {
     });
   });
 }
-/* cargo test in a copy of the crate or in the crate itself: { said, out } */
-function crateTests(crate, features, limit = 1200000) {
+/** The engine of a crate built loud, the quick way, in that crate's target/: where the binary is. */
+export function loudly(crate = CRATE) {
+  const td = join(crate, "target");
+  cargo(["build", "--profile", "quick", "--features", "loud", "--locked", "--target", TARGET, "--target-dir", td], crate);
+  return join(td, TARGET, "quick", "salt_engine.wasm");
+}
+/* cargo test, or the asking, of a copy of the crate or of the crate itself: { said, out } */
+function crateTests(crate, features, limit = features === ASKED ? 300000 : 1200000) {
+  const says = features === ASKED ? askedSaid : testSaid;
   return new Promise((done) => {
-    const p = spawn("cargo", ["test", "--locked", "--lib", ...(features.length ? ["--features", features.join(",")] : [])], { cwd: crate, stdio: ["ignore", "pipe", "pipe"] });
+    const p = features === ASKED ? spawn("node", ["tools/engine-fuzz.mjs", "--loud", crate, "--rounds", "1", "--book", "test/fixtures/book-frozen.json"], { cwd: REPO, stdio: ["ignore", "pipe", "pipe"] })
+      : spawn("cargo", ["test", "--locked", "--lib", ...(features.length ? ["--features", features.join(",")] : [])], { cwd: crate, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { out += d; });
     const late = setTimeout(() => { out += "\nit never ended\n"; spawnSync("pkill", ["-P", String(p.pid)]); p.kill(); }, limit);
     p.on("error", (e) => { clearTimeout(late); done({ said: "nothing", out: String(e) }); });
-    p.on("close", (code) => { clearTimeout(late); done({ said: testSaid(code, out), out }); });
+    p.on("close", (code) => { clearTimeout(late); done({ said: says(code, out), out }); });
   });
 }
 const buildName = (t) => (t.length ? t.join(",") : "as it ships");
@@ -135,6 +148,9 @@ async function runTests() {
   /* every test that is written is run: one whose module is named no more would go without a word (one of them is not the loud build's) */
   const written = sourceFiles().filter((f) => f.endsWith(".rs")).reduce((n, f) => n + (readFileSync(join(CRATE, f), "utf8").match(/^\s*#\[test\]/gm) || []).length, 0);
   for (const t of TESTS) { const r = await crateTests(CRATE, t), n = +(/^test result: ok\. (\d+) passed/m.exec(r.out) || [])[1], due = written - (t.includes("loud") ? 1 : 0); if (r.said === "green" && n !== due) r.said = `${n} ran of the ${due} that are written`; if (r.said !== "green") { bad++; console.log(r.out.trim()); } console.log(`the crate's tests, ${buildName(t)}: ${r.said === "green" ? /^test result: ok\. (\d+ passed)/m.exec(r.out)[1] : r.said}`); }
+  const r = await crateTests(CRATE, ASKED);
+  if (r.said !== "green") { bad++; console.log(r.out.trim().slice(0, 4000)); }
+  console.log(`every export of the engine built loud, beside the one that ships: ${r.said === "green" ? /^(\d+) calls/m.exec(r.out)[1] + " calls answered the same" : r.said}`);
   return bad;
 }
 async function runBreaks(file) {
@@ -148,12 +164,12 @@ async function runBreaks(file) {
   const runs = pool(list.map((m) => async (crate) => {
     const f = join(crate, relative(CRATE, resolve(REPO, m.file))), was = readFileSync(f, "utf8"), said = [];
     writeFileSync(f, mutate(was, m));
-    try { for (const t of testsOf(m)) { const r = await crateTests(crate, t, may.get(crate)); said.push([t, r.said, (r.out.split("\n").find((l) => /panicked at|signal: |never ended|^error/.test(l)) || "").trim()]); } } finally { writeFileSync(f, was); }
+    try { for (const t of testsOf(m)) { const r = await crateTests(crate, t, may.get(crate)); said.push([t, r.said, (r.out.split("\n").find((l) => /panicked at|signal: |never ended|^error|^DIFF /.test(l)) || "").trim()]); } } finally { writeFileSync(f, was); }
     return said;
   }), 4, async (n) => {
     const to = join(tmp, "lane" + n), t0 = Date.now();
     cpSync(CRATE, to, { recursive: true, filter: (p) => p !== join(CRATE, "target") && p !== join(CRATE, "pkg") });
-    for (const t of TESTS) if ((await crateTests(to, t)).said !== "green") throw new Error(`lane ${n} is not green unmutated, so no break proves anything`);
+    for (const t of list.some((m) => m.asked) ? [...TESTS, ASKED] : TESTS) if ((await crateTests(to, t)).said !== "green") throw new Error(`lane ${n} is not green unmutated, so no break proves anything`);
     may.set(to, Math.max(120000, 5 * (Date.now() - t0)));
     return to;
   });

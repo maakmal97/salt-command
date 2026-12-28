@@ -31,7 +31,7 @@
     "find": ".filter(&|p, _| p.get(k::date).t() && p.get(k::date).text().slice(0.0, 10.0).ge(since))", "replace": "" },
   { "name": "a cancelled lot counted as never delivered", "file": "engine-rs/src/port/position.rs",
     "find": "&& !p.get(k::cancelled).t())", "replace": "|| p.get(k::cancelled).t())" },
-  { "name": "the module's cost drifting from the page's", "file": "engine-rs/src/port/position.rs",
+  { "name": "the module's cost drifting from the page's", "file": "engine-rs/src/port/position.rs", "page": false,
     "find": "rate: n.get(k::rate",
     "replace": "rate: js::add(n.get(k::rate), 1.0" },
   { "name": "the Desk's Sourcing on another day",

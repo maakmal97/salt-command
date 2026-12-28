@@ -280,5 +280,11 @@
   "file": "engine-rs/src/port/stages.rs",
   "find": "sets::map_get(idx.get(k::byKey), k).or(|| NULL)",
   "replace": "sets::map_get(idx.get(k::byKey), ledgerKeyOf(o)).or(|| NULL)"
+ },
+ {
+  "name": "R2: the road to a stage looks an order's row up by its key alone",
+  "file": "engine/stages.mjs",
+  "find": "  if (!idx) return idx;",
+  "replace": "  if (!idx) return idx;\n  if (idx.only) return idx.byKey.get(ledgerKeyOf(o));"
  }
 ]

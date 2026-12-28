@@ -59,6 +59,19 @@ export async function run({ ok }) {
   const packages = [...cargo("Cargo.lock").matchAll(/^name = "([^"]+)"/gm)].map((m) => m[1]);
   ok(rs.length >= 40 && taken.length === 0 && J(packages) === J(["salt_engine"]), "A1: nothing goes into the crate but its own source, no dependency, no build script, no file of another's: " + J({ files: rs.length, taken, packages }));
 
+  /* A5: what the translator gave the crate by construction and a hand can now forget (R9). A loop that counts its turns is stopped where it would never end
+     (host::turn). A bare Region gives back all that was made inside it, so it stands only where the answer is a figure, a yes/no or nothing at all. And what a
+     module keeps of its own would point, at the next call, at what the last one made: there are the two that apply.rs hands over whole (own), and no third */
+  const port = rs.filter((f) => f.startsWith("engine-rs/src/port/")).map((f) => [f.split("/").pop(), code(f)]);
+  const loops = port.flatMap(([f, t]) => [...t.matchAll(/^[ \t]*(?:'\w+: )?(?:while\s[^{]*|loop )\{\s*([^\n;]*;?)/gm)].map((m) => [f, m[1]])), endless = loops.filter(([, first]) => first !== "host::turn();");
+  ok(loops.length >= 35 && endless.length === 0, "A5: every loop of the crate's modules counts its turns first, so one that would never end is stopped: " + J({ loops: loops.length, endless }));
+  const heads = port.flatMap(([f, t]) => [...t.matchAll(/^[ \t]*(.*)\n\s*let _r = js::Region::new\(\);/gm)].map((m) => f + ": " + m[1]));
+  const bare = heads.filter((h) => !/-> (?:f64|bool) \{$|: (?:pub )?fn \w+\([^)]*\) \{$/.test(h));
+  ok(heads.length === port.reduce((n, [, t]) => n + t.split("Region").length - 1, 0) && heads.length >= 80 && J(bare) === J(["apply.rs: &|s| {", "stages.rs: last(&|x| {"]),
+    "A5: a bare Region stands only where a figure, a yes/no or nothing is answered, the two closures beside it each a yes/no: " + J({ regions: heads.length, bare }));
+  const keeps = port.flatMap(([f, t]) => [...t.matchAll(/\bstatic\s+mut\s+(\w+)|\b(thread_local|OnceCell|OnceLock|LazyCell|LazyLock|RefCell)\b/g)].map((m) => f + ": " + (m[1] || m[2])));
+  ok(J(keeps) === J(["apply.rs: MOVE_OF__", "apply.rs: PLANNED__"]), "A5: no module keeps anything of its own from one call to the next but the two that are handed over whole: " + J(keeps));
+
   /* A2 */
   const H = await import("../engine/held.mjs"), DR = await import("../src/drafter.js");
   const VC = await import("../engine/vault-check.mjs"), VP = await import("../src/vault-pair.js");

@@ -304,5 +304,95 @@
   "file": "engine/twins.mjs",
   "find": "all = U[seat + 4] ? left() : null,",
   "replace": "all = U[seat + 4] && how !== 2 ? left() : null,"
+ },
+ {
+  "name": "E6: the comparison says -0 as 0",
+  "file": "tools/engine-sides.mjs",
+  "find": "out.push(Object.is(v, -0) ? \"-0\" : String(v));",
+  "replace": "out.push(String(v));"
+ },
+ {
+  "name": "E6: the comparison says NaN as null",
+  "file": "tools/engine-sides.mjs",
+  "find": "out.push(Object.is(v, -0) ? \"-0\" : String(v));",
+  "replace": "out.push(Object.is(v, -0) ? \"-0\" : v !== v ? \"null\" : String(v));"
+ },
+ {
+  "name": "E6: the comparison says Infinity as null",
+  "file": "tools/engine-sides.mjs",
+  "find": "out.push(Object.is(v, -0) ? \"-0\" : String(v));",
+  "replace": "out.push(Object.is(v, -0) ? \"-0\" : v === Infinity || v === -Infinity ? \"null\" : String(v));"
+ },
+ {
+  "name": "E6: the comparison says undefined as null",
+  "file": "tools/engine-sides.mjs",
+  "find": "if (v === null || v === undefined || t === \"boolean\") out.push(String(v));",
+  "replace": "if (v === null || v === undefined || t === \"boolean\") out.push(v === undefined ? \"null\" : String(v));"
+ },
+ {
+  "name": "E6: the comparison says a hole as undefined",
+  "file": "tools/engine-sides.mjs",
+  "find": "else out.push(\"<hole>\"); }",
+  "replace": "else out.push(\"undefined\"); }"
+ },
+ {
+  "name": "E6: the comparison says a Date without its time",
+  "file": "tools/engine-sides.mjs",
+  "find": "out.push(`<Date ${+v}>`);",
+  "replace": "out.push(\"<Date>\");"
+ },
+ {
+  "name": "E6: the comparison says a Set as a list",
+  "file": "tools/engine-sides.mjs",
+  "find": "list(v, \"<Set \", \">\");",
+  "replace": "list(v, \"[\", \"]\");"
+ },
+ {
+  "name": "E6: the comparison says an object met again as another like it",
+  "file": "tools/engine-sides.mjs",
+  "find": "else if (seen.has(v)) out.push(\"#\" + seen.get(v));",
+  "replace": "else if (seen.has(v) && !(Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype)) out.push(\"#\" + seen.get(v));"
+ },
+ {
+  "name": "E6: the comparison puts an object's keys in order",
+  "file": "tools/engine-sides.mjs",
+  "find": "for (const k of Object.keys(v)) { if (!first) out.push(\",\");",
+  "replace": "for (const k of Object.keys(v).sort()) { if (!first) out.push(\",\");"
+ },
+ {
+  "name": "E6: the comparison leaves out a key that holds undefined",
+  "file": "tools/engine-sides.mjs",
+  "find": "for (const k of Object.keys(v)) { if (!first) out.push(\",\");",
+  "replace": "for (const k of Object.keys(v).filter((k) => v[k] !== undefined)) { if (!first) out.push(\",\");"
+ },
+ {
+  "name": "E6: a refusal's words are left out of an outcome",
+  "file": "tools/engine-sides.mjs",
+  "find": "return { threw: `${e && e.name}: ${e && e.message}` };",
+  "replace": "return { threw: `${e && e.name}` };"
+ },
+ {
+  "name": "E6: a text is said bare",
+  "file": "tools/engine-sides.mjs",
+  "find": "else if (t === \"string\") out.push(JSON.stringify(v));",
+  "replace": "else if (t === \"string\") out.push(v);"
+ },
+ {
+  "name": "E6: the same refusal in the runtime's other words is a difference",
+  "file": "tools/engine-sides.mjs",
+  "find": "const level = (text) => text.replace(RUNTIME, '\"threw\":\"$1$2\"');",
+  "replace": "const level = (text) => text;"
+ },
+ {
+  "name": "E6: a refusal of the engine's own is compared by nothing but that it was one",
+  "file": "tools/engine-sides.mjs",
+  "find": "const level = (text) => text.replace(RUNTIME, '\"threw\":\"$1$2\"');",
+  "replace": "const level = (text) => text.replace(/\"threw\":\"(?:[^\"\\\\]|\\\\.)*\"/g, '\"threw\":\"\"');"
+ },
+ {
+  "name": "E6: what is read of nothing is compared by its kind alone",
+  "file": "tools/engine-sides.mjs",
+  "find": "(TypeError): (?!Cannot read properties of )",
+  "replace": "(TypeError): (?=)"
  }
 ]

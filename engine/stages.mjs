@@ -12,7 +12,7 @@ const placesOf = (o, idx) => {
   const at = (all, k) => (all instanceof Map ? new Map(k && all.has(k) ? [[k, all.get(k)]] : []) : all);
   return { byRid: at(idx.byRid, o && o.rid), byKey: at(idx.byKey, idx.byKey && ledgerKeyOf(o)) };
 };
-const rewardsOf = (book, row, now) => (now === "cross" || !row ? book : { sales: (book.sales || []).filter((s) => s && s.rewardOf && s.rewardOf === row.rid) });
+const rewardsOf = (book, row, now) => (now === "cross" || !row || !book ? book : { sales: (book.sales || []).filter((s) => s && s.rewardOf && s.rewardOf === row.rid) });
 
 export const {
   AGREED_ON_SITE, ON_DAYS, ON_SINCE, ORDERLESS_KNOWN, ORDER_NOT_NEEDED, OWED_MOVED, acceptEntry, ackRowWanted, advanceOf, againEntry, againRoomOrder,

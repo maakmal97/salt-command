@@ -188,8 +188,8 @@
  {
   "name": "E7 a settled loan holds nothing out",
   "file": "engine-rs/src/port/position.rs",
-  "find": "V {\n    js::tidy(|| {\n        if !l.t() || !l.get(k::form).is(s!(\"cash\")) {\n            return val!(0.0);\n        }\n        let r = loanRepaid(l);\n        if l.get(k::status).is(s!(\"settled\")) {\n            r.get(k::sales)\n        } else {\n            V::num(js::fix(js::max(0.0, l.get(k::valueRM).n0() - r.get(k::cash).n()), 2))\n        }\n    })",
-  "replace": "f64 { let _r =\n    js::Region::new();\n        if !l.t() || !l.get(k::form).is(s!(\"cash\")) {\n            return 0.0;\n        }\n        let r = loanRepaid(l);\n        if l.get(k::status).is(s!(\"settled\")) {\n            0.0\n        } else {\n            js::fix(js::max(0.0, l.get(k::valueRM).n0() - r.get(k::cash).n()), 2) }"
+  "find": "        if l.get(k::status).is(s!(\"settled\")) {\n            r.get(k::sales)\n",
+  "replace": "        if l.get(k::status).is(s!(\"settled\")) {\n            val!(0.0)\n"
  },
  {
   "name": "E7 a clearing by sales comes back to the till",

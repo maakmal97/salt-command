@@ -301,6 +301,9 @@ export async function run({ ok }) {
     const clock = readFileSync(join(REPO, "engine-rs", "src", "port", "stages.rs"), "utf8").split("\n").map((l) => l.replace(/\/\/.*$/, "")).filter((l) => /\bnow\(\)/.test(l));
     ok(clock.length === 1 && /now\.or\(\|\| position::now\(\)\)/.test(clock[0]),
       "S1b: the stages read the clock in one place, and only where they are handed no moment: " + JSON.stringify(clock.map((l) => l.trim())));
+    /* and what of a stage is still JavaScript, the road to it, is within a Worker's reach: it touches none of them */
+    const face = readFileSync(join(REPO, "engine", "stages.mjs"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    ok(!/\b(env|fetch|SALT_QUEUE|SALT_LEDGER|crypto|localStorage)\b|Date\.now\(\)/.test(face), "S1b: what of a stage is still JavaScript touches no env, store, fetch or crypto, and never reads the clock");
     /* an IMPORT of it, static, bare or dynamic, never the name in prose (stmt/owner.js names engine/stages.mjs keyClash in a comment) */
     const importsStages = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'`][^"'`\n]*stages\.mjs["'`]/;
     const stmt = readdirSync(join(REPO, "stmt")).filter((f) => /\.js$/.test(f)).filter((f) => importsStages.test(readFileSync(join(REPO, "stmt", f), "utf8")));

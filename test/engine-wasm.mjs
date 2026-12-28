@@ -9,8 +9,8 @@
  *   W6  what the crate's tables and its list of words are written by refuses what the engine would read otherwise than the source says it
  *   R3  the crate's numbers, dates, text and JSON are Node's
  *   R4  the page's build answers as the Workers' does on changed books, and every function of the engine has a recipe or a recorded call
- * Proved red by test/engine-wasm.mutations.json, -r3 and -r4, some of whose needles are in the crate itself (tools/section.mjs builds a lane's binary for
- * them). Invented codes only. */
+ * Proved red by test/engine-wasm.mutations.json, engine-r3.mutations.json and engine-r4.mutations.json, some of whose needles are in the crate itself
+ * (tools/section.mjs builds a lane's binary for them). Invented codes only. */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join } from "node:path";
@@ -23,7 +23,7 @@ export async function run({ ok }) {
   const W = await import("../engine/wasm.mjs");
   const { isPinned, PINNED_CODES } = await import("../engine/pinned.mjs");
   const { markOf } = await import("../engine/oneoff.mjs"), { sortBook } = await import("../engine/sort.mjs"), POSITION = (await import("../engine/position.mjs")).default;
-  const { lockFaults, TESTS, testsOf, testSaid } = await import("../tools/wasm.mjs");
+  const { lockFaults, ASKED, TESTS, askedSaid, testsOf, testSaid } = await import("../tools/wasm.mjs");
   const threw = (f) => { try { return ["gave", f()]; } catch (e) { return e.message; } };
 
   /* W1 */
@@ -59,8 +59,10 @@ export async function run({ ok }) {
     testSaid(0, "running 4 tests\n\ntest result: ok. 4 passed; 0 failed"), testSaid(101, "running 4 tests\n\ntest result: FAILED. 3 passed; 1 failed\nerror: test failed, to rerun pass `--lib`"),
     testSaid(101, "running 5 tests\nerror: test failed, to rerun pass `--lib`\n\nCaused by:\n  process didn't exit successfully (signal: 11, SIGSEGV)"), testSaid(null, "running 4 tests\n\nit never ended\n"),
     testSaid(101, "error[E0425]: cannot find value\nerror: could not compile `salt-engine` (lib test)"), testSaid(0, "running 0 tests\n\ntest result: ok. 0 passed; 0 failed")];
+  const loud4 = [askedSaid(0, "13501 calls (1285 of them recorded ones) of 408 functions"), askedSaid(1, "13501 calls\nDIFF round 0 (seed 1) rid.ridNum"), askedSaid(null, "\nit never ended\n"), askedSaid(1, "Error: Command failed: cargo build"), askedSaid(0, "0 calls")];
   ok(/^ +run: node tools\/wasm\.mjs --tests$/m.test(ci) && JSON.stringify(TESTS) === '[[],["loud"]]', "W4 CI runs the crate's own tests as it ships and with what is given back written over: " + JSON.stringify(TESTS));
-  ok(said4.join() === "green,red,red,red,nothing,nothing" && JSON.stringify([testsOf({}), testsOf({ ships: true })]) === '[[["loud"]],[[]]]', "W4 a break of the crate is proved by a test that failed, fell over or never ended, and by nothing else: " + said4);
+  ok(said4.join() === "green,red,red,red,nothing,nothing" && JSON.stringify([testsOf({}), testsOf({ ships: true }), testsOf({ asked: true })]) === '[[["loud"]],[[]],[["asked"]]]', "W4 a break of the crate is proved by a test that failed, fell over or never ended, and by nothing else: " + said4);
+  ok(loud4.join() === "green,red,red,nothing,nothing" && ASKED.length === 1, "W4 and so is one of what a module gives back too soon, by an export the engine built loud answers otherwise: " + loud4);
   const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
   const cond = pkg.imports && pkg.imports["#salt-engine-binary"];
   const workerFile = cond && cond.workerd && readFileSync(resolve(REPO, cond.workerd), "utf8");
@@ -100,8 +102,9 @@ export async function runR4({ ok }) {
   const { fuzz } = await import("../tools/engine-fuzz.mjs"), { functions, pageBuild } = await import("../tools/engine-sides.mjs");
   const all = await functions(), page = await pageBuild(), res = await fuzz({ other: page, rounds: 3, seed: 1215, bookFile: FROZEN_BOOK });
   ok(all.length > 400 && res.missing.length === 0, "R4 every function of the engine has a fuzz recipe or a recorded call: " + (res.missing.length ? "none for " + res.missing.join(", ") : all.length));
-  ok(res.asked.length > 250 && res.calls > 10000 && res.recorded > 2000 && res.changed >= 2 * 6 && res.faults.length === 0,
-    `R4 the page's build answers as the Workers' on ${res.calls} calls of ${res.asked.length} functions over ${res.rounds} books, with ${res.changed} values of the books changed and ${res.recorded} recorded calls among them` + (res.faults.length ? ": " + res.faults[0] : ""));
+  /* two builds that both say a call is not carried are alike and have answered nothing. A value changed at random may be such a one: a handful in ten thousand */
+  ok(res.asked.length > 250 && res.calls > 10000 && res.recorded > 2000 && res.changed >= 2 * 6 && res.none < res.calls / 1000 && res.faults.length === 0,
+    `R4 the page's build answers as the Workers' on ${res.calls} calls of ${res.asked.length} functions over ${res.rounds} books, with ${res.changed} values of the books changed and ${res.recorded} recorded calls among them, ${res.none} carried by neither` + (res.faults.length ? ": " + res.faults[0] : ""));
   /* a side that is wrong in one thing: what it gives, what it throws, what it writes in what it was handed */
   const { txPaid } = page.position.default, crooked = { gives: ["txPaid", () => 1], throws: ["txPaid", () => { throw new Error("half way"); }], writes: ["txPaid", (t) => { const r = txPaid(t); if (t) t.seen = 1; return r; }] };
   const told = {};
