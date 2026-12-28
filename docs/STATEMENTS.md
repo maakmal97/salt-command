@@ -1621,7 +1621,8 @@ road.
 
 The username-to-code map the relay needs is written to the DESK's
 KV as `stmt-users` by every publish; the site never holds it, and an order whose username the map
-does not carry is reported as `unmapped` and waits rather than being guessed at.
+does not carry is reported as `unmapped` and waits rather than being guessed at. An Amend ID the Book
+booked since that publish is followed at once (`usersMap`, `docs/DESK.md`, S5f-4).
 
 **THE CHASE** (v700, his instruction of 18 Sep 2026; twice a day from S12 12.3, his decision D5 of 24 Sep 2026;
 **every hour from 08:00 to 22:00 since V5**, his answer of 29 Sep 2026). This is the **first clock the statements Worker has ever
@@ -1796,6 +1797,19 @@ A likely cause, unverified on a phone: Salt Admin and Salt Counter share one add
 turning one app's off drops both apps' subscriptions. **Send a test** stands on all three while they are on, and rings that one device: `POST
 /all/push/test` and `/push/test {endpoint}` (`wakeTest` in `stmt/push.js`, `{k: "test"}` sealed to that record, one in five seconds), and the Desk's
 `/push/send` with `endpoint`. A record the push service gave up on answers `gone`; the page subscribes again and asks once more.
+
+**Alerts of his own** (28 Dec 2026, his picks: which alerts, the wording, the look; and "prioritised" by themselves). For Salt Admin alone: a customer's
+banners are the Counter's own words and the Desk's say what the Desk knows, and he asked for neither. Settings, This device, **Alerts and wording**.
+- **Priority is the kind's own** (`OWNER_LEVEL` in `stmt/push.js`, the one copy), and nothing sets it. First: a new order, a payment to check, rows to
+  approve; a solid icon, and on a computer the banner stays until it is answered. Next: a message, a price accepted or refused, a cancelled order.
+  Last: a rating, with no sound and at the push service's normal urgency. No page can set the order of a phone's own list, nor a sound: both are
+  the phone's.
+- **Which alerts**, a phone at a time: a kind turned off is on that phone's record as `off`, and `wakeOwner` sends it nothing. It counts as sent, or the
+  Desk would ring for what he silenced; where another phone's send failed it does not, and the Desk rings as before. It still counts in Salt Admin.
+- **His own words** stay on the phone, in its IndexedDB (`salt-admin-alerts`, `ALERT_STORE_JS`), read by the worker at the banner, so a name typed there
+  never reaches the site (rule 2). A store that cannot be read, or says nothing for 1.5 s, shows the usual words.
+- **An icon a kind** and Salt Admin's keyhole for the status bar: `/alert-<kind>.png`, `/alert-badge.png`, outside `/all`, drawn by Ambient
+  (`tools/app-icons.mjs`), carried by `tools/stmt-icon.mjs`.
 
 **No secret goes under a header Cloudflare's logs show** (27 Dec 2026, his yes). Workers Logs keep each request's headers and hide a value only where
 the name is cookie or set-cookie or holds auth, jwt, key, secret or token, so the desk key and customers' sessions stood there in clear.
@@ -3702,6 +3716,13 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vault.bio-switch` | Shop, This device, Face or fingerprint, where the browser has a built-in authenticator or one is saved | On asks for the vault password once and seals it under the owner's admin account's Counter passkey (21 Dec 2026); off forgets the sealed password and this phone's share, never the passkey. |
 | `alerts.switch` | Shop, This device | Notifications on or off; it presses Turn on or Turn off, which stay hidden. |
 | `alerts.test` | Shop, This device, while Notifications is on | Rings this phone alone with one test banner (`POST /all/push/test`) and says whether it was sent. |
+| `alerts.choose` | Shop, This device, Alerts and wording, while Notifications is on | Opens the Alerts Sheet: which kinds ring this phone, and in what words. |
+| `alerts.close` | The Alerts Sheet | Closes it. |
+| `alerts.kind` | The Alerts Sheet, a Switch a kind (key: the kind) | On or off for this phone: kept on it, and filed with its subscription as `off` (`POST /all/push/subscribe`). |
+| `alerts.word-kind` | The Alerts Sheet, Your own words | The kind whose words the two boxes hold. |
+| `alerts.word-line` | The Alerts Sheet, Your own words | His own line under the title, to 120 letters; empty is the usual line. |
+| `alerts.word-title` | The Alerts Sheet, Your own words | His own title, to 60 letters; empty is the usual title. |
+| `alerts.word-save` | The Alerts Sheet, Save and show it | Keeps the words on this phone alone and has its worker show that banner. |
 | `backup.sheet` | Shop, This device, Backup check | Opens the Backup check Sheet, reading the copies the Desk keeps. |
 | `backup.close` | The Backup check Sheet | Closes it, dropping the key file and any verdict. |
 | `backup.kind` | The Backup check Sheet, a Segment (key: `backup`, `bookexport` or `orderexport`) | The copy: Decisions, Book or Orders; the nights follow it. |

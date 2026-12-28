@@ -1,5 +1,53 @@
 [
  {
+  "v": "v1759",
+  "app": "v4.5.0",
+  "d": "28 Dec 2026",
+  "t": "SALT ADMIN'S ALERTS, HIS OWN WAY",
+  "n": [
+   "<b>WHICH ALERTS.</b> Settings, This device, Alerts and wording: a switch for each of the eight kinds, for that phone alone. One turned off still counts in Salt Admin.",
+   "<b>YOUR OWN WORDS.</b> A title and a line for each kind, shown at once by Save and show it. They stay on the phone and are sent nowhere.",
+   "<b>TOLD APART.</b> Each kind has an icon of its own, and the status bar shows Salt Admin's keyhole.",
+   "<b>WHAT COMES FIRST, BY ITSELF.</b> A new order, a payment to check and rows to approve wear a solid icon, and stay on a computer until answered. A rating comes without a sound.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
+  "v": "v1758",
+  "app": "v4.4.4",
+  "d": "28 Dec 2026",
+  "t": "A PANEL REACHES THE FOOT OF THE SCREEN",
+  "n": [
+   "<b>PANELS.</b> On an Android phone a panel that rises from the foot stands on the foot of the screen, not a thumb's width above it, on Salt Counter, Salt Admin and the Desk.",
+   "<b>FROM.</b> Ambient 0.7.95. A wider screen's panel stays in the middle.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
+  "v": "v1757",
+  "app": "v4.4.3",
+  "d": "28 Dec 2026",
+  "t": "AN AMEND ID REACHES THE ORDERS AT ONCE",
+  "n": [
+   "<b>AMEND ID.</b> Their open orders follow the new code at the approval, not at the next publish some minutes later. A tap on one in between no longer names the old code.",
+   "<b>LEDGER CHECK, SALT ADMIN.</b> While an order and its sale are not both on the new code, the check says Waiting for a name change, from which code to which, and looks again each minute. After 15 minutes it is a difference again.",
+   "<b>AN ORDER ACCEPTED THE SAME DAY.</b> It follows a change of code by itself, and no longer stays a difference until it is mended by hand.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
+  "v": "v1756",
+  "app": "v4.4.2",
+  "d": "28 Dec 2026",
+  "t": "NOTHING CUT ON A PHONE",
+  "n": [
+   "<b>A PURCHASE IN SALT ADMIN, ORDERS.</b> The second line of a late or short purchase was cut on a phone, so its end was lost. It now runs on to the next line and is read whole.",
+   "<b>ONE EDGE.</b> On phones a button, a stepper or a card alone on its line ends where the list under it ends (Ambient 0.7.94).",
+   "<b>LARGER TEXT.</b> With the phone's text made larger, a filter's menu stays on the screen and a save bar says its words whole.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1755",
   "app": "v4.4.1",
   "d": "28 Dec 2026",

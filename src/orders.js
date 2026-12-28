@@ -23,7 +23,7 @@
 import { sendPush } from "./push.js";
 import LINKS from "../engine/links.mjs";
 import { boundOf, onItsWay, landedBy } from "./way.js";
-import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
+import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN, askBook } from "./book-read.js";
 import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, priceFor, partnerResale, bandFor, leastFor, quotedFloor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { admitInput, admitInputs } from "./input-admission.js";
@@ -187,9 +187,49 @@ export async function expectedRelay(env, method, body) {
   return b;
 }
 
+/* AN AMEND ID REACHES THE ORDERS AT HIS TAP, NOT AT THE NEXT PUBLISH. The Book holds the new code at once and the published map only a publish later, so
+   every order of theirs read as having no sale and a tap on one named a retired code. The map is still the publish's; a username moves on from it only
+   where the publish's other map (KV stmt-seal: codes, the last roster entry `fx` they hold and `voids`, how many had been taken back, in one value) names it and the
+   BOOK's own list of renames carries its code on. The two maps are cached apart, so the published code must be one that list joins to the other map's. D1 only says when to ask:
+   a rename approved there may have been taken back in the Book. Anything unread, or taken back since the map, is the published map as it stands. */
 export async function usersMap(env) {
-  try { return (await env.SALT_QUEUE.get("stmt-users", "json")) || {}; } catch { return {}; }
+  const get = async (k) => { try { return await env.SALT_QUEUE.get(k, "json"); } catch { return null; } };
+  const [users, seal] = await Promise.all([get("stmt-users"), get("stmt-seal")]);
+  if (!users || !seal || seal.v !== 1 || !Number.isInteger(seal.fx) || !Number.isInteger(seal.voids) || !seal.accounts || !env.SALT_LEDGER) return users || {};
+  const held = (u) => (Object.hasOwn(seal.accounts, u) && seal.accounts[u] && typeof seal.accounts[u].code === "string" ? seal.accounts[u].code : null);
+  const near = await renamesNear(env);
+  if (!near.some((r) => r.seq > seal.fx) && !(near.length && Object.keys(users).some((u) => held(u) && held(u) !== users[u]))) return users;
+  const bk = await bookRenames(env);
+  if (!bk || bk.voids !== seal.voids) return users;
+  const later = bk.renames.filter((r) => r.seq > seal.fx), before = bk.renames.filter((r) => r.seq <= seal.fx), out = Object.assign({}, users);
+  for (const u of Object.keys(users)) {
+    if (!held(u)) continue;
+    const path = walkRenames(held(u), later);
+    if (path.includes(users[u]) || walkRenames(users[u], before).includes(held(u))) out[u] = path[path.length - 1];
+  }
+  return out;
 }
+/** Whether a rename is near enough for a map to lack it, off D1's index: [{seq, at}]. A day of committed ones too: the night's export marks a rename
+ *  committed before the same run publishes the map. Unreadable is none. */
+async function renamesNear(env, now = new Date()) {
+  const from = "SELECT json_extract(row,'$.booked_seq') AS seq, decided_at AS at FROM draft WHERE status='approved' AND collection='rename' AND ";
+  try {
+    return ((await env.SALT_LEDGER.prepare(from + "committed_at IS NULL UNION ALL " + from + "committed_at > ?1").bind(new Date(now.getTime() - 86400000).toISOString()).all()).results || [])
+      .filter((r) => Number.isInteger(r.seq));
+  } catch { return []; }
+}
+/** Every rename the Book holds, in booking order, and how many of its roster entries were taken back: { renames: [{seq, at, pairs}], voids }, or null when it does not answer. */
+async function bookRenames(env) {
+  const a = await askBook(env.SALT_LEDGER, "events?all=1", "GET"), es = a && a.status === 200 && a.body && a.body.ok && Array.isArray(a.body.entries) ? a.body.entries.filter((e) => e && e.effects) : null;
+  return es && { voids: es.filter((e) => e.voided_at).length,
+    renames: es.filter((e) => !e.voided_at).sort((x, y) => x.seq - y.seq).flatMap((e) => (e.effects.renames || []).map((r) => ({ seq: e.seq, at: e.at, pairs: r.pairs || [] }))) };
+}
+/* the codes a code has been through, itself first, over renames in booking order */
+const walkRenames = (code, renames) => {
+  const path = [code];
+  for (const r of renames) { const p = r.pairs.find((x) => Array.isArray(x) && x[0] === path[path.length - 1] && typeof x[1] === "string"); if (p) path.push(p[1]); }
+  return path;
+};
 
 /** Every open order (or all with `all`), each with the desk code the username maps to. */
 export async function listOrders(env, all) {
@@ -2625,13 +2665,25 @@ async function followRows(env, orders, idx, at, { only = null } = {}) {
     if (miss.size) for (const r of (await env.SALT_LEDGER.prepare(AMENDS).bind('%"orderId":%').all()).results || [])
       if (miss.has(r.oid)) amended.set(r.oid, (amended.get(r.oid) || new Set()).add(r.amends));
   } catch (e) { return { followed: 0, failed: [{ id: null, why: "the drafts could not be read, so no order follows its row this pass" }] }; }
+  /* AN ORDER WITH NO RID FOLLOWS A RENAME: its key names the code they had, the Book's own renames carry that code to the one they have, and the key so moved names one live
+     row of theirs. Without it an order accepted minutes before an Amend ID kept a key that names nothing for good. Asked only where such an order stands and a rename is near. */
+  let moves = null;
+  const renamedRow = async (o, k) => {
+    const own = POSITION_ENGINE.ownerCode(k.split("|")[0]);
+    if (o.rid || own === o.code || isImported(o)) return null;
+    if (!moves) moves = (await renamesNear(env)).length ? ((await bookRenames(env)) || { renames: [] }).renames : [];
+    /* the code may have been another's before it was theirs, so the walk may start at any of its renames; and a sale another order names by its rid is that order's */
+    const nk = partyKey(k, o.code), sale = oneLive(idx, idx.rows, nk) ? idx.byKey.get(nk) : null;
+    if (!sale || !moves.some((_, i) => walkRenames(own, moves.slice(i)).includes(o.code)) || orders.some((x) => x.rid && x.rid === sale.rid)) return null;
+    return await closeOnItsWay(env, o, at) ? null : sale;
+  };
   for (const o of orders) {
     const k = ledgerKeyOf(o);
     if (!k || !o.code) continue;   /* item 4: the plan is built over every order, so followFree weighs every mover; `only` is applied as it is carried out, below */
     /* item 3A: AN ORDER WHOSE RID NAMES A LIVE ROW FOLLOWS THAT ROW, as an older sale's order does (rowOf), its key whatever a Correction made it; a close or
        re-date on its way holds it as before. Else the key's row, then rowOf's (an imported order's rid, the rids its own amendments name), else none (item 3B) */
     const byRid = ridLive(o, idx);
-    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : await rowOf(env, o, idx, amended, at);
+    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : await rowOf(env, o, idx, amended, at) || (idx.rows.get(k) ? null : await renamedRow(o, k));
     if (!row || POSITION_ENGINE.ownerCode(row.customer) !== o.code) continue;
     const nk = POSITION_ENGINE.ovKey(row), friend = POSITION_ENGINE.isBucket(row.customer);
     if (nk !== k || !!o.forFriend !== friend) plan.push({ o, k, nk, friend, party: row.customer });
@@ -2890,6 +2942,8 @@ const sayKey = (k, o) => {
   return "the book has no sale for this order: it looked for one of " + sayRM(fig) + " on " + sayDay(p[1])
     + (Number.isFinite(fig) && Math.abs(fig - now) > 0.004 ? ", and the order now says " + sayRM(now) : "");
 };
+const sayRenamed = ([from, to]) => "waiting for the name change from " + from + " to " + to + ": the order and its sale are not both on the new code yet";
+const CLAIM_SAY = "a payment they say they sent waits on your Received or Not found";
 /* AN ORDER WITH NO SALE WHOSE ACCEPT WAS REJECTED is told what fits its filing, read off that filing and the book already in hand;
    null is the ordinary line (tap Accept again or cancel). Where the book holds another live sale of theirs, of its book, dated on or after the earlier of the
    day the order was placed and its key's day (the Accept day or the day he set, dayOf; Fable's review: a hand sale is often dated the placed day, or later,
@@ -2921,6 +2975,9 @@ export const ORDERLESS_SAY = "no site order names this sale: once it is paid and
 /* a reading never blocks the tie-out, and so never the import that cures one: a row it cannot read lists nothing */
 const orderlessSafe = (book, orders, byKey) => { try { return orderlessOf(book, orders, { byKey }); } catch (e) { return []; } };
 export const orderlessOf = (book, orders, idx) => orderlessSales(book, orders, idx).map((s) => ({ ...(s.rid ? { rid: s.rid } : {}), who: rowWho(s), what: [ORDERLESS_SAY] }));
+/* an order's key with its party moved to another code, its -R kept, and whether that key names one live sale */
+const partyKey = (k, code) => { const p = String(k || "").split("|"), own = POSITION_ENGINE.ownerCode(p[0]); return [code + p[0].slice(own.length), ...p.slice(1)].join("|"); };
+const oneLive = (idx, rows, k) => rows.get(k) === 1 && !!idx.byKey.get(k) && !idx.byKey.get(k).cancelled;
 export async function tieOut(env, mirror, now = new Date(), opts = {}) {
   const at = now.toISOString(), faults = [], waiting = [];
   let snap = null;
@@ -2950,6 +3007,25 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
   const bound = boundOf(book);   /* the flight checks take the bound of THIS book */
   const { byKey, rows: n, ended: endedByKey, byRid } = rowIndex(book.sales), ix = { byKey, byRid }, tally = new Map(), stamp = [], staleRid = [];
   const f2 = (x) => +(+x || 0).toFixed(2), f3 = (x) => +(+x || 0).toFixed(3), named = namedKeys(r.orders, ix);
+  /* A RENAME ON ITS WAY: the order and its sale (its rid's row, else the one row at its key with the party moved) stand on the two ends of a rename he approved in
+     the last TIEOUT_STALL_MS, whichever side is behind. Past that it is a difference again, so a rename that never lands is never hidden. */
+  let fresh = null;
+  const renamed = async (o, k) => {
+    if (!o.code) return null;
+    const young = (x) => now.getTime() - Date.parse(x.at) < TIEOUT_STALL_MS;
+    if (!fresh) fresh = (await renamesNear(env, now)).some(young) ? ((await bookRenames(env)) || { renames: [] }).renames.filter(young) : [];
+    if (!fresh.length) return null;
+    const joins = (a, b) => walkRenames(a, fresh).includes(b) || walkRenames(b, fresh).includes(a), said = (a, b) => (walkRenames(a, fresh).includes(b) ? [a, b] : [b, a]);
+    const sale = o.rid ? byRid.get(o.rid) : null;
+    if (sale) {
+      const at = POSITION_ENGINE.ownerCode(sale.customer);
+      return !sale.cancelled && (sale.product || "salt") === (o.product || "salt") && at !== o.code && joins(o.code, at) ? said(o.code, at) : null;
+    }
+    const own = POSITION_ENGINE.ownerCode(String(k || "").split("|")[0]);
+    if (!joins(own, o.code)) return null;
+    const at = [...new Set(fresh.flatMap((x) => x.pairs.flat()))].find((c) => c !== own && joins(own, c) && oneLive(ix, n, partyKey(k, c)));
+    return at ? said(own, at) : null;
+  };
   /* A YES OLDER THAN A DAY THAT NO ROW SPENT holds nothing. One whose move the book holds all the same (its row drafted
      without it, under Approve, or a later move of the same stage carrying it) is spent by the book: it is let go, said in the yes itself, and
      never named again. One whose order and row still differ on that stage's figure is named: the move may still be owed. */
@@ -2964,6 +3040,7 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
         continue;
       }
       /* with no sale on the book for its order the tap is not lost, it is held for that sale (deskPass, the reconcile), so "tap it again" was the wrong advice */
+      if (o && !o.test && o.ledgerKey && ROWED_ON_SITE.includes(o.status) && !rowFor(o, ix).row && await renamed(o, rowFor(o, ix).k)) continue;   /* its order says it is waiting for the name change */
       const tap = "the " + (TAP_WORD[y.stage] || y.stage) + " you tapped on " + sayDay(klDate(new Date(y.at))), f = o && o.ledgerKey ? rowFor(o, ix) : null;
       faults.push({ order: y.order_id, who: tieWho(o), what: [f && f.k && !f.row ? tap + " is held, not lost: it is booked once the book has this order's sale"
         : tap + " never reached Approve, so the book does not hold it: tap it again on the order if it is still owed"] });
@@ -3011,9 +3088,12 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
     /* and an order whose rid names a row no longer live (cancelled, or another book's) with no live row to move to: its stages naming that rid are refused at drafting, so it is listed (staleRid) */
     else if (!ended && o.rid && f.by === "key" && !isImported(o)) staleRid.push({ order: o.id, who: tieWho(o), rid: o.rid });
     if (!diff.length) continue;
+    /* a sale that stands under the other end of a rename minutes old is waiting for it, never a difference */
+    const rn = row ? null : await renamed(o, k), claimed = (o.payments || []).some((p) => p && p.claim === "waiting");
+    if (rn) { waiting.push({ order: o.id, who: tieWho(o), rename: true, what: claimed ? [sayRenamed(rn), CLAIM_SAY] : [sayRenamed(rn) + ", and there is nothing to tap"] }); continue; }
     const item = { order: o.id, who: tieWho(o), ...(row && row.rid ? { rid: row.rid } : {}), what: diff };
     /* a claim of theirs waiting holds the order on purpose: his Received or Not found is owed, so it is waiting, said so (Fable's review) */
-    if ((o.payments || []).some((p) => p && p.claim === "waiting")) waiting.push({ ...item, what: diff.concat(["a payment they say they sent waits on your Received or Not found"]) });
+    if (claimed) waiting.push({ ...item, what: diff.concat([CLAIM_SAY]) });
     else if (await orderInFlight(env, o, bound)) waiting.push(item);
     else if (!row) {
       const ack = await ackFate(env, o, bound);

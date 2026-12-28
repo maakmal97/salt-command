@@ -266,7 +266,10 @@ function alertRow() {
     + '<button type="button" id="alertOn" data-act="alerts.on" hidden>Turn on</button>'
     + '<button type="button" id="alertOff" data-act="alerts.off" hidden>Turn off</button></li>'
     /* one banner to this phone alone, offered while they are on */
-    + '<li id="alertTestRow" hidden><button type="button" class="amb-action" id="alertTest" data-act="alerts.test">Send a test</button></li>';
+    + '<li id="alertTestRow" hidden><button type="button" class="amb-action" id="alertTest" data-act="alerts.test">Send a test</button></li>'
+    /* which alerts ring this phone, and in what words: its sheet (stmt/owner.js alertSheet) */
+    + '<li id="alertPickRow" hidden><button type="button" class="amb-setting" id="alertPick" data-act="alerts.choose"><span class="amb-setting__name">Alerts and wording</span>'
+    + '<span class="amb-setting__value" id="alertPickVal"></span>' + AMB.glyph("next", "sm") + "</button></li>";
 }
 function vaultSheet() {
   /* the names Sheet is the system's, a field and its two answers, Unlock the solid one */
