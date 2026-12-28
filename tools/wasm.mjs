@@ -13,7 +13,6 @@
  *   node tools/wasm.mjs --tests --breaks [list]   those tests under each break of test/engine-crate.mutations.json, or of another list, each on its own:
  *                                      every one must turn one red
  *   node tools/wasm.mjs --pull <run>   fetch CI's binaries from a run's artifact "salt-engine-wasm" with gh, refused unless the run names these sources
- *   node tools/wasm.mjs --pad <bytes>  R0 item 6 only: a binary padded with generated code to about that size, written to engine-rs/target/pad.wasm
  *
  * Under --build a mutation lane (tools/section.mjs) rebuilds a mutated crate the same way, into the lane's own checkout. */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, cpSync, rmSync, statSync } from "node:fs";
@@ -30,34 +29,31 @@ export const LOCK = resolve(REPO, "tools", "wasm.lock.json");
 const TARGET = "wasm32-unknown-unknown";
 /** The crate's two builds: the binary's name in pkg/, its folder in target/, and what cargo is told. Neither reads the other's output. */
 export const BUILDS = { engine: ["salt_engine.wasm", "release", ["--release"]], page: ["salt_page.wasm", "page", ["--profile", "page", "--features", "page"]] };
-/** THE CRATE'S OWN TESTS, which say of its memory what no caller sees until a figure is wrong: on both builds as they ship, and on both with whatever
- * is given back written over at once and a region tidied however little it holds (`loud`). */
-export const TESTS = [[], ["page"], ["loud"], ["page", "loud"]];
-/* the builds a break is run on: the loud ones, or as they ship where the break is of how much is worth it (`ships` in its entry); the page's alone where only
-   that build has the line (`page`) */
-export const testsOf = (m) => TESTS.filter((t) => t.includes("loud") === !m.ships && (!m.page || t.includes("page")));
+/** THE CRATE'S OWN TESTS, which say of its memory what no caller sees until a figure is wrong: on the build as it ships, and with whatever is given back
+ * written over at once and a region tidied however little it holds (`loud`). The page's build is the same code, answering for fewer modules. */
+export const TESTS = [[], ["loud"]];
+/* the build a break is run on: the loud one, or as it ships where the break is of how much is worth it (`ships` in its entry) */
+export const testsOf = (m) => TESTS.filter((t) => t.includes("loud") === !m.ships);
 /* what a run of cargo test says: green, red (a test failed, the run fell over or never ended), or nothing, where the crate did not compile */
 export const testSaid = (code, out) => (/^test result: ok\. [1-9]/m.test(out) && code === 0 ? "green" : /could not compile|^error: (?!test failed|process didn)/m.test(out) ? "nothing" : /^running [1-9]/m.test(out) ? "red" : "nothing");
 /* a binary's hash and size as the lock names them */
 const KEYS = { engine: ["binary", "bytes"], page: ["page", "pageBytes"] };
 const pkg = (root, which) => join(root, "engine-rs", "pkg", BUILDS[which][0]);
-const rel = (p) => relative(REPO, p).split("\\").join("/");
 
-/* the crate's sources: every file under engine-rs but target/, pkg/ and the generated pad, in path order, line ends made LF so a
-   Windows checkout hashes the same as CI's */
+/* the crate's sources: every file under engine-rs but target/ and pkg/, in path order, line ends made LF so a Windows checkout hashes the same as CI's */
 export function sourceFiles(root = CRATE) {
   /* git's list where there is one: tracked files and new ones not ignored, so build output and an ignored editor file never count */
   const git = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "."], { cwd: root, encoding: "utf8" });
   if (git.status === 0 && git.stdout) {
     return [...new Set(git.stdout.split("\0").filter(Boolean).map((r) => r.split("\\").join("/")))]
-      .filter((r) => !r.startsWith("pkg/") && r !== "src/pad.rs" && existsSync(join(root, r))).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      .filter((r) => !r.startsWith("pkg/") && existsSync(join(root, r))).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   }
   const out = [];
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const p = join(d, e.name);
       const r = relative(root, p).split("\\").join("/");
-      if (r === "target" || r === "pkg" || r === "src/pad.rs") continue;
+      if (r === "target" || r === "pkg") continue;
       if (e.isDirectory()) walk(p); else out.push(r);
     }
   };
@@ -146,25 +142,6 @@ export function buildAndLock(root = REPO) {
   return writeLock(root);
 }
 
-/* R0 item 6: functions generated until the binary reaches the size asked, so the page's compile is timed on code, not data */
-function pad(bytes) {
-  const want = Number(bytes);
-  let n = Math.round(want / 400), out;
-  for (let i = 0; i < 6; i++) {
-    const fns = [];
-    for (let k = 0; k < n; k++) fns.push(`#[no_mangle] pub extern "C" fn salt_pad_${k}(a: f64, b: i32) -> f64 { let mut x = a * ${k + 1}.5; for i in 0..b { x = if (x as i64 + i as i64) % ${k % 7 + 2} == 0 { x.sqrt() + ${k}.25 } else { x * 1.0001 - (i as f64) / ${k + 3}.0 }; } x }`);
-    writeFileSync(join(CRATE, "src", "pad.rs"), "// generated by tools/wasm.mjs --pad, never committed\n" + fns.join("\n") + "\n");
-    out = build({ features: ["pad"], targetDir: join(CRATE, "target", "pad") });
-    const size = statSync(out).size;
-    if (Math.abs(size - want) / want < 0.05) break;
-    n = Math.max(1, Math.round(n * want / size));
-  }
-  const dest = join(CRATE, "target", "pad.wasm");
-  copyFileSync(out, dest);
-  rmSync(join(CRATE, "src", "pad.rs"));
-  return { file: dest, bytes: statSync(dest).size };
-}
-
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [mode, arg] = process.argv.slice(2);
   const fail = (m) => { console.error(m); process.exit(1); };
@@ -200,8 +177,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const which of Object.keys(BUILDS)) copyFileSync(join(dir, BUILDS[which][0]), pkg(REPO, which));
     const lock = writeLock();
     console.log(`pulled run ${arg}: ${lock.bytes} bytes, ${lock.binary.slice(0, 12)}, and the page's ${lock.pageBytes}, ${lock.page.slice(0, 12)}; then node tools/engine.mjs --sync and npm run build (the desk's build id reads the binary since 20 Dec 2026) and commit engine-rs/pkg, tools/wasm.lock.json and public/ with the change`);
-  } else if (mode === "--pad") {
-    const r = pad(arg || 700000);
-    console.log(`padded binary ${rel(r.file)}: ${r.bytes} bytes`);
-  } else fail("usage: node tools/wasm.mjs --check | --build | --reproduce | --tests [--breaks [<list>]] | --pull <run> | --pad <bytes>");
+  } else fail("usage: node tools/wasm.mjs --check | --build | --reproduce | --tests [--breaks [<list>]] | --pull <run>");
 }

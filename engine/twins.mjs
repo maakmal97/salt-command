@@ -67,8 +67,9 @@ const spoken = (b) => {
   return out + dec.decode(b.subarray(from));
 };
 
-/** What the engine asks of whatever runs it (rt/host.rs). `x()` answers its exports, `room(n)` there a place for n bytes of a text answer. */
-export const asked = (x, now, outside) => {
+/** What the engine asks of whatever runs it (rt/host.rs). `x()` answers its exports, `room(n)` there a place for n bytes of a text answer; `caught` is told
+ *  what stopped the machine in a step. */
+export const asked = (x, now, outside, caught = () => {}) => {
   const said = (p, n) => spoken(new Uint8Array(x().memory.buffer, p, n));
   const give = (s) => { const b = written(s), p = x().salt_room(b.length); new Uint8Array(x().memory.buffer, p, b.length).set(b); return b.length; };
   return {
@@ -76,31 +77,36 @@ export const asked = (x, now, outside) => {
     log: Math.log,
     now: () => now(),
     date: (p, n) => Date.parse(said(p, n)),
-    text: (what, p, n) => { const s = said(p, n); return give(what === 0 ? s.normalize("NFD") : what === 1 ? s.normalize("NFC") : what === 2 ? s.toLowerCase() : s.toUpperCase()); },
+    lower: (p, n) => give(said(p, n).toLowerCase()),
     said: (t) => give(String(new Date(t))),
-    attempt: (step) => { try { x().salt_step(step); return 0; } catch { return 1; } },
+    attempt: (step) => { try { x().salt_step(step); return 0; } catch (e) { caught(e); return 1; } },
     outside: (no, p, n) => give(outside(no, n)),
   };
 };
 
 /** What a call left in one of the caller's objects, written into that object: its keys in the order the call left them. What stands there
- *  already is not written again. */
+ *  already is not written again, and no key is taken out but one that is gone or comes later than it stood. */
 export function restore(to, from) {
   if (from instanceof Set) { to.clear(); for (const x of from) to.add(x); return; }
   if (from instanceof Map) { to.clear(); for (const [k, x] of from) to.set(k, x); return; }
   const put = (k) => { const x = to[k], y = from[k]; if (!Object.hasOwn(to, k) || !(Object.is(x, y) || (y instanceof Date && x instanceof Date && Object.is(+x, +y)))) to[k] = y; };
-  if (Array.isArray(to)) { if (to.length !== from.length) to.length = from.length; for (let i = 0; i < from.length; i++) put(i); return; }
-  const was = Object.keys(to), now = Object.keys(from);
-  if (!was.every((k, i) => now[i] === k)) for (const k of was) delete to[k];
+  if (Array.isArray(to)) { if (to.length > from.length) to.length = from.length; for (let i = 0; i < from.length; i++) put(i); return; }
+  const now = Object.keys(from);
+  let n = 0;
+  for (const k of Object.keys(to)) if (k === now[n]) n++; else delete to[k];
   for (const k of now) put(k);
 }
 
-/* whether all of it can be written: an object may be frozen, or hold a key that will not go, is only read, or answers by a getter */
-const takes = (x) => {
-  if (!Object.isExtensible(x)) return false;
-  const own = Object.getOwnPropertyDescriptors(x);
-  for (const k in own) if (!(own[k].writable && own[k].configurable) && !(k === "length" && Array.isArray(x))) return false;
-  return true;
+/* the same where an object may be frozen, or hold a key that will not go, is only read, or answers by a getter: it is tried on a stand-in first, and what the
+   language refuses there it refuses in its own words, before anything is written anywhere */
+const tried = (to, from) => {
+  if (from instanceof Set || from instanceof Map) return;
+  const own = Object.getOwnPropertyDescriptors(to), list = Array.isArray(to);
+  if (Object.isExtensible(to) && Object.keys(own).every((k) => own[k].writable && (own[k].configurable || (list && k === "length")))) return;
+  for (const k in own) if (own[k].set) own[k] = { ...own[k], set() { /* what it does is done once, when it is written */ } };
+  const like = Object.defineProperties(list ? [] : Object.create(Object.getPrototypeOf(to)), own);
+  if (!Object.isExtensible(to)) Object.preventExtensions(like);
+  restore(like, from);
 };
 
 /* ---- the binary as a page carries it: deflated (RFC 1951), six bits a letter ---- */
@@ -179,6 +185,7 @@ export const unpack = (text, size) => {
 export function held(module, now, page = null) {
   let numbers = null, cur = null, due = false, timed = false;   /* the exports by name; the instance that answers; whether what stands is to be weighed at the stretch's end; whether a call has read the clock or the zone */
   let edition = 1;                                                  /* the book as it stands, by a number that moves with any change in it */
+  let parted = null;                                                /* a render's cache, and what the instance let go of in the middle of that render had written there */
   /* an instance that cannot be opened, for want of memory say, is a call that cannot be carried */
   const road = () => {
     if (cur === null) try { cur = world(); } catch (e) { refuse(String((e && e.message) || e)); }
@@ -202,8 +209,9 @@ export function held(module, now, page = null) {
     let objs = null, heard = null, lent = 0;                        /* of a call made beside the JavaScript: the caller's objects and functions in the order they were met, and how many of the first are its arguments' */
     let hear = null, asks = null, oops = null;                      /* who answers for the caller's functions; what they have been asked, with what each gave; the last thing one threw */
     let faulty = false;
+    let fault = "";                                                 /* what stopped the machine in this call and was no throw of the engine's own: such a throw ends in what cannot be reached */
 
-    const host = asked(() => X, now, (no, n) => called(no, n));
+    const host = asked(() => X, now, (no, n) => called(no, n), (e) => { const why = String((e && e.message) || e); if (!/unreachable/i.test(why)) fault = ": " + why; });
     for (const k of ["now", "date", "said"]) { const f = host[k]; host[k] = (a, b) => { timed = true; return f(a, b); }; }
     const X = new WebAssembly.Instance(module(), { host }).exports;
     const see = () => { const b = X.memory.buffer; U = new Uint32Array(b); D = new Float64Array(b); B = new Uint8Array(b); };
@@ -211,7 +219,10 @@ export function held(module, now, page = null) {
     /* nothing of the caller's stands */
     const forget = () => { at = new WeakMap(); book = new Map(); near = new Map(); texts = new Map(); labels = new Map(); extra = []; names = []; lasting = 0; fns = []; gen++; };
     const stood = () => { X.salt_stood(); if (!U.length) see(); top = U[seat + 2]; };
-    const over = () => { faulty = true; if (cur === me) cur = null; };
+    const over = () => { faulty = true; if (cur === me) cur = null; part(); };
+    /* a page's render goes on without what stands here, and nothing of it is trusted: what the engine has written in the render's cache, each thing of it put there
+       whole, is read out for the next twin of it */
+    const part = () => { const m = memo, t = m === null ? undefined : at.get(m); memo = null; trusts = false; if (t !== undefined) { if (!U.length) see(); news = null; parted = [m, fill({}, t.lo, THING)]; news = null; } };
 
     see();
     need(4 * ARGS);
@@ -346,7 +357,7 @@ export function held(module, now, page = null) {
       if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, era: booking ? era : -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
       let keys = null, vals, a, n;
       sent++;
-      if (t.gen === 0) edition++;
+      if (t.gen === 0 || t.era === era) edition++;
       if (typeof x === "function") {
         t.turn = turn;
         if (heard !== null) heard.push(x);
@@ -446,18 +457,17 @@ export function held(module, now, page = null) {
       }
       const s = page.state(), m = page.memo();
       try {
-        if (m === memo && top - base <= ROOM) { if (m !== null && s !== state) look(); } else {
+        if (m === memo && (m !== null || top - base <= ROOM)) { if (m !== null && s !== state) look(); } else {
           back();
           memo = m;
           trusts = false;
-          /* what the page keeps in it is its own affair: the engine begins on an empty one */
-          if (m) { look(); const lo = X.salt_hold_object(0); if (!U.length) see(); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, era: -1, turn: 0, num: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
+          /* what the page keeps in it is its own affair: the engine begins on an empty one, or on what the instance before had written there */
+          if (m) { look(); const t = send(parted !== null && parted[0] === m ? parted[1] : {}, null); X.salt_own(THING, t.lo); t.own = true; near.set(t.lo, m); at.set(m, t); parted = null; }
         }
       } catch (e) {
         /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */
-        memo = null;
-        trusts = false;
         if (e instanceof WebAssembly.RuntimeError) { over(); refuse("no memory left"); }
+        part();
         drop();
         throw e;
       }
@@ -498,7 +508,7 @@ export function held(module, now, page = null) {
         near.set(lo, x);
         at.set(x, { lo, tag: hi, gen, era: -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
         /* a later call may change it, in a book it is not looked at in again before that book is let go of */
-        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;
+        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : 6)] = BOTH;
       } else (news ||= new Map()).set(lo, x);
       if (kind !== 3) fill(x, lo, hi);
       return x;
@@ -514,7 +524,6 @@ export function held(module, now, page = null) {
         for (let i = 0; i < n; i++) { const s = name(U[k + i]), v = value(from + 2 * i); if (s === "__proto__") Object.defineProperty(x, s, { value: v, writable: true, enumerable: true, configurable: true }); else x[s] = v; }
       }
       else for (let j = U[p + 1] >> 2, end = j + 4 * U[p + 2]; j < end; j += 4) {
-        if (U[j + 1] >>> 16 === WORD && U[j] === 9) continue;   /* a place whose key was deleted */
         if (U[p] === 2) x.set(value(j), value(j + 2)); else x.add(value(j));
       }
       return x;
@@ -570,12 +579,13 @@ export function held(module, now, page = null) {
     const go = (no, args, kids, n) => {
       for (let i = 0; i < n; i++) lay(i, args[i], kids[i]);
       let how;
+      fault = "";
       try { how = X.salt_ask(no, n); } catch (e) { over(); throw new NotCarried("not carried: " + thrown(e)); }
       if (!U.length) see();
       top = U[seat + 2];
       if (page === null) lasting = U[seat + 3];
       news = null;
-      if (how === 3 || faulty) { const why = how > 1 ? words().replace(/^\u0004/, "") : "a fault on the way"; over(); refuse(why); }
+      if (how === 3 || faulty) { const why = how > 1 ? words().replace(/^\u0004/, "") || "a fault of the engine's own" + fault : "a fault on the way"; over(); refuse(why); }
       return how;
     };
     /** `f` in a stretch of a Worker's work in which nothing but the engine writes into `things`: they are looked over whole here, what has changed in them is
@@ -607,13 +617,7 @@ export function held(module, now, page = null) {
         const how = go(no, args, hand(args, n), n);
         try {
           const lo = U[seat], hi = U[seat + 1], all = U[seat + 4] ? left() : null, text = how === 2 ? words() : null;
-          /* the language's own refusal quotes the source, and what stands behind the loader has it to quote. Nothing has been written yet, and
-             what will not be written to is known before anything is: the JavaScript body then meets it in its own place and its own words */
-          if (page === null) {
-            if (text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse("the language's own refusal: " + text.slice(1));
-            if (all !== null) for (const [x] of all) if (!takes(x)) refuse("an object that will not be written in is changed");
-          }
-          if (all !== null) { for (const [x, now] of all) restore(x, now); U[seat] = lo; U[seat + 1] = hi; }
+          if (all !== null) { for (const [x, now] of all) tried(x, now); for (const [x, now] of all) restore(x, now); U[seat] = lo; U[seat + 1] = hi; }
           if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);
           return value(seat);
         } finally { news = null; if (how === 1) X.salt_asked(); }

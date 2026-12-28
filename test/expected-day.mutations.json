@@ -342,19 +342,19 @@
   },
   {
     "name": "the save check not listing the day (the engine's)",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "'introducer','expect','expectedOn','by'];",
     "replace": "'introducer','expect','by'];"
   },
   {
     "name": "the save check not letting an extra book carry the day (the engine's)",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "'second','cover','expectedOn'].includes(k)",
     "replace": "'second','cover'].includes(k)"
   },
   {
     "name": "the save check taking prose in the day (the engine's)",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "if(typeof v==='string')return offset&&key==='rid'",
     "replace": "if(typeof v==='string')return key==='expectedOn'||offset&&key==='rid'"
   },

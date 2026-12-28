@@ -63,6 +63,7 @@ const NOT_LEDGER = new Set([
 
   /* pricing, cost and reward MODEL: rules, not facts */
   "PRICE", "PRICE_ENGINE", "PRICING_ENGINE", "POSITION_ENGINE", "SNAPSHOT_ENGINE" /* S1c-ii: the cost glue, inlined the same way */, "ENGINE_DESK" /* the page's loader of the compiled engine (tools/engine-page.mjs): functions, and the binary in letters */, "PRICING_RULES" /* S1c-i: the rule tables module, inlined the same way; */ /* the engine modules inlined by tools/engine.mjs; functions, no data */,
+  "NAMES_ENGINE" /* how a place's and a vault code's name is written, engine/names.mjs: functions and the few short forms of a street or a town. */,
   "QR_ENGINE" /* the third inlined module, engine/qr.mjs. Functions and the format's own
      constant tables; a QR is drawn from an address, and the address is not held here. */,
   "GAZ_HOME", "STATE_ALIAS" /* the six states a typed place is looked for first, and the other names people write for a state. */,

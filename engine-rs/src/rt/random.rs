@@ -2,9 +2,9 @@
 //! port's functions are. They make things, write into what is older, sort, cut, join, copy and walk, are handed to one another, and refuse in the middle.
 //! When one returns, everything its caller holds is read whole and has to be what the picture says, and one object wherever the picture has one.
 //!
-//! It is run as the server's build has it and as the page's (`cargo test --features loud`, `--features page,loud`): built loud, what is given back is written
-//! over, so that one thing left pointing there is read as rubbish at once, the arena begins with small chunks, and on the page what a function left is cleared
-//! at every chance. `SEED=1 SEEDS=100000` draws from another place, or more.
+//! It is run as the crate ships and loud (`cargo test`, `cargo test --features loud`): loud, what is given back is written over, so that one thing left
+//! pointing there is read as rubbish at once, the arena begins with small chunks, and what a function left is cleared at every chance.
+//! `SEED=1 SEEDS=100000` draws from another place, or more.
 
 use super::tests::alone;
 use super::*;
@@ -157,8 +157,7 @@ impl Draw {
             Kind::Set | Kind::Map => {
                 let (k, q) = if o.kind == Kind::Set { what } else { by };
                 if undef(q) { return; }
-                let at = o.keys.borrow().iter().position(|y| alike(y, q));
-                if out { assert_eq!(sets::delete(*x, *k), at.is_some()); if let Some(i) = at { o.gone(i); } return; }
+                if out { return; }
                 if o.kind == Kind::Set { sets::add(*x, *k); } else { sets::map_set(*x, *k, *v); }
                 o.member(q.clone(), p.clone());
             }
@@ -338,11 +337,12 @@ impl Draw {
     fn with_rows(&mut self, deep: u32, mine: &[Held], x: V, o: &Rc<One>) -> Vec<Held> {
         let set = o.kind == Kind::Set;
         match self.up_to(9) {
-            0 => { did("keys of a Set or a Map"); vec![list(sets::keys(x), o.keys.borrow().clone())] }
-            1 => { did("values of a Set or a Map"); vec![list(sets::values(x), if set { o.keys.borrow().clone() } else { o.all() })] }
+            0 | 1 => { did("values of a Set or a Map"); vec![list(sets::values(x), if set { o.keys.borrow().clone() } else { o.all() })] }
             2 | 3 => {
                 did("pairs of one, and a Map of pairs");
-                let (v, all, c) = (sets::pairs(x), o.pairs().into_iter().map(|(k, p)| (k.clone(), if set { k } else { p })), empty(Kind::Map));
+                let v = arrays::new(0);
+                sets::each(x, &|k, y| arrays::push(v, arrays::of(&[k, if set { k } else { y }])));
+                let (all, c) = (o.pairs().into_iter().map(|(k, p)| (k.clone(), if set { k } else { p })), empty(Kind::Map));
                 let e = list(v, all.clone().map(|(k, p)| list(UNDEF, vec![k, p]).1).collect());
                 self.waste();
                 for (k, p) in all { c.member(k, p); }
@@ -394,7 +394,7 @@ impl Draw {
                 12..=14 => { let args: Vec<Held> = (0..1 + self.up_to(4)).map(|_| self.any(&mine)).collect(); let x = self.ask(deep - 1, &args); mine.extend(x); }
                 /* the caller is asked in the middle of it, and asks a question of its own: of what it hands over then, which stands until it lets go, or of what
                    stands already and what was put there since. In a Worker no such question writes into what the one it is asked in has made */
-                _ if cfg!(feature = "page") && self.up_to(3) == 0 => { let x = self.any(&mine); self.call(deep - 1, &[x]); }
+                _ if self.up_to(3) == 0 => { let x = self.any(&mine); self.call(deep - 1, &[x]); }
                 _ if self.up_to(2) == 0 => {
                     let x = self.make(&known[..1]);
                     if x.0.on_heap() { self.give(x.0); self.call(deep - 1, std::slice::from_ref(&x)); }
@@ -449,7 +449,6 @@ impl Draw {
     /* a whole call, as salt_ask makes one: what it answers is read before what it made is given back */
     fn call(&mut self, deep: u32, args: &[Held]) {
         let (kept, hid, turns, busy) = (self.kept.len(), std::mem::take(&mut self.hid), self.turns, self.busy.len());
-        #[cfg(feature = "page")]
         let stood = host::kept_to();
         begin();
         self.turns = if self.up_to(4) == 0 { 1 + self.up_to(40) } else { 0 };
@@ -458,10 +457,8 @@ impl Draw {
         self.turns = turns;
         self.busy.truncate(busy);
         let (v, p) = out.unwrap_or((UNDEF, Is::Plain(UNDEF)));
-        #[cfg(feature = "page")]
         let v = heap::sweep::end(v);
         super::kept();
-        #[cfg(feature = "page")]
         assert!(heap::stands() == ALL || host::kept_to() == stood, "the mark stays raised");
         Read { still: true, ..Read::default() }.same(v, &p);
         self.read(args, true);
@@ -525,15 +522,13 @@ fn what_is_given_back_was_held_by_nothing() {
         book.push(last);
         for _ in 0..1 + d.up_to(6) { d.call(3, &book); d.read(&book, false); }
     }
-    DID.with(|d| assert_eq!(d.borrow().len(), 34, "each thing a function does was to be drawn, and only these were: {:?}", d.borrow()));
+    DID.with(|d| assert_eq!(d.borrow().len(), 33, "each thing a function does was to be drawn, and only these were: {:?}", d.borrow()));
 }
 
 /* a call begun and ended as salt_ask does it, and what it answers let go */
-#[cfg(feature = "page")]
 fn a_call(f: impl FnOnce()) { begin(); f(); heap::sweep::end(UNDEF); super::kept(); unsafe { salt_asked(); } }
 
 /* what was moved and has no room knows no place but the one beside it, wherever it ends: here where nothing after it is looked at */
-#[cfg(feature = "page")]
 #[test]
 fn an_empty_one_moved_has_its_place_beside_it() {
     let _one = alone();
@@ -550,7 +545,6 @@ fn an_empty_one_moved_has_its_place_beside_it() {
 }
 
 /* a function that writes into more older things than are held before one held twice is looked for: each still holds what it was given */
-#[cfg(feature = "page")]
 #[test]
 fn of_many_older_things_written_to_none_is_forgotten() {
     let _one = alone();
@@ -570,7 +564,7 @@ fn of_many_older_things_written_to_none_is_forgotten() {
 
 /* a question that asks many functions, each of which makes much, leaves little and keeps a word of it with the page, a customer at a time. Whatever way each is
    written, what they made on the way does not stand to the question's end, nor what the question itself made past it */
-#[cfg(all(feature = "page", not(feature = "loud")))]
+#[cfg(not(feature = "loud"))]
 #[test]
 fn what_many_small_functions_make_does_not_stand_to_the_end() {
     let _one = alone();

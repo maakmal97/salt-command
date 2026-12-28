@@ -238,6 +238,3 @@ fn said(v: V, swap: Swap) -> V {
 pub fn stringify(v: V) -> V { said(v, None) }
 /// `JSON.stringify(v, (k, x) => ...)`
 pub fn stringify_with(v: V, f: &dyn Fn(V, V) -> V) -> V { said(v, Some(f)) }
-
-/// A figure as the language spells it: at `both` the two engines' answers are compared as text.
-pub use put_number as put_figure;

@@ -6,130 +6,136 @@
   "replace": " js::max(max, tail.n() - 1.0);"
  },
  {
+  "name": "R5 ridOf writes a number of four figures",
+  "file": "engine-rs/src/port/rid.rs",
+  "find": "text::pad_start(n.text(), 3.0,",
+  "replace": "text::pad_start(n.text(), 4.0,"
+ },
+ {
   "name": "R5 reservedRids keeps a rid that is no text",
   "file": "engine-rs/src/port/rid.rs",
-  "find": "> bool { x.is_text() });",
-  "replace": "> bool { !x.is_bool() });"
+  "find": "filter(&|x, _| x.is_text())",
+  "replace": "filter(&|x, _| !x.is_bool())"
  },
  {
   "name": "R5 recvOf counts a pending lot",
   "file": "engine-rs/src/port/expect.rs",
-  "find": "(!p.t() || p.get(k::cancelled).t()) || p.get(k::defaulted).t()) || p.get(k::pending",
-  "replace": "!p.t() || p.get(k::cancelled).t()) || p.get(k::defaulted"
+  "find": "p.get(k::defaulted).t() || p.get(k::pending).t()",
+  "replace": "p.get(k::defaulted).t()"
  },
  {
   "name": "R5 recvOf counts a lot in transit",
   "file": "engine-rs/src/port/expect.rs",
-  "find": "if p.get(k::inTransit).t() { 0.0 } else { js::or0(p.get(k::qty).n()) }",
-  "replace": "js::or0(p.get(k::qty).n())"
+  "find": "    if p.get(k::inTransit).t() {\n        0.0\n    } else {\n        p.get(k::qty).n0()\n    }\n",
+  "replace": "    p.get(k::qty).n0()\n"
  },
  {
   "name": "R5 expectFault lets received goods move a tenth",
   "file": "engine-rs/src/port/expect.rs",
-  "find": "vedQty).n()) > 0.0004) {",
-  "replace": "vedQty).n()) > 0.1) {"
+  "find": "expect.get(k::receivedQty).n()) > 0.0004 {",
+  "replace": "expect.get(k::receivedQty).n()) > 0.1 {"
  },
  {
   "name": "R5 expectFault lets money move an amount",
   "file": "engine-rs/src/port/expect.rs",
-  "find": "k::cash).n()) > 0.004) {",
-  "replace": "k::cash).n()) > 1.0) {"
+  "find": "expect.get(k::cash).n()) > 0.004 {",
+  "replace": "expect.get(k::cash).n()) > 1.0 {"
  },
  {
   "name": "R5 dateOf reads a date at any depth",
   "file": "engine-rs/src/port/sort.rs",
-  "find": "       if depth == 1.0 {",
-  "replace": "       if depth >= 1.0 {"
+  "find": "if depth == 1.0 {",
+  "replace": "if depth >= 1.0 {"
  },
  {
   "name": "R5 dateOf of a row with no date answers nought",
   "file": "engine-rs/src/port/sort.rs",
-  "find": "et(k::date), || NULL); }",
-  "replace": "et(k::date), || V::num(0.0)); }"
+  "find": "rec.get(k::date).or(|| NULL)",
+  "replace": "rec.get(k::date).or(|| V::num(0.0))"
  },
  {
   "name": "R5 sortRecords puts undated rows first",
   "file": "engine-rs/src/port/sort.rs",
-  "find": "s_null() { return 1.0; }",
-  "replace": "s_null() { return -(1.0); }"
+  "find": "if a.get(k::d).is_null() {\n                return 1.0;",
+  "replace": "if a.get(k::d).is_null() {\n                return -1.0;"
  },
  {
   "name": "R5 sortRecords orders by the other side",
   "file": "engine-rs/src/port/sort.rs",
-  "find": "a.get(k::d), b.get(k::d)) { -(1.0) } else { 1.0",
-  "replace": "b.get(k::d), a.get(k::d)) { 1.0 } else { -(1.0)"
+  "find": "if a.get(k::d).lt(b.get(k::d)) {",
+  "replace": "if b.get(k::d).lt(a.get(k::d)) {"
  },
  {
   "name": "R5 outOfOrder misses a row that steps back",
   "file": "engine-rs/src/port/sort.rs",
-  "find": "::lt(d, last.get()) { js",
-  "replace": "::lt(last.get(), d) { js"
+  "find": "last.get().t() && d.lt(last.get())",
+  "replace": "last.get().t() && last.get().lt(d)"
  },
  {
   "name": "R5 the Rust sortBook writes a collection that did not move",
   "file": "engine-rs/src/port/sort.rs",
-  "find": "if js::t(moved) {\n            js::put(book, name, sorted);\n            changed = changed + moved;\n       ",
-  "replace": "js::put(book, name, sorted);\n        if js::t(moved) { changed = changed + moved;"
+  "find": "            if js::t(moved) {\n                book.put(name, sorted);\n",
+  "replace": "            book.put(name, sorted);\n            if js::t(moved) {\n"
  },
  {
   "name": "R5 sortBook counts one row more than moved",
   "file": "engine-rs/src/port/sort.rs",
-  "find": ", js::nth(rows, i)) }));",
-  "replace": ", js::nth(rows, i)) })) + 1.0;"
+  "find": "!r.same(rows.nth(i))).len();",
+  "replace": "!r.same(rows.nth(i))).len() + 1.0;"
  },
  {
   "name": "R5 rm rounds a figure five hundredths off",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "d(n)) < 0.005 { js::text",
-  "replace": "d(n)) < 0.06 { js::text"
+  "find": "if js::abs(n - js::round(n)) < 0.005 {",
+  "replace": "if js::abs(n - js::round(n)) < 0.06 {"
  },
  {
   "name": "R5 a reason may run to 121 characters",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "h).n() <= 120.0)) && !js",
-  "replace": "h).n() <= 121.0)) && !js"
+  "find": "t.get(k::length).n() <= 120.0",
+  "replace": "t.get(k::length).n() <= 121.0"
  },
  {
   "name": "R5 outsideBand calls the Floor itself under",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": ") < (floor - 0.005) { re",
-  "replace": ") < (floor + 0.005) { re"
+  "find": "if total.n() < floor - 0.005 {",
+  "replace": "if total.n() < floor + 0.005 {"
  },
  {
   "name": "R5 outsideBand takes a nought Ceiling",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "iling).n() > 0.0) { V::n",
-  "replace": "iling).n() >= 0.0) { V::n"
+  "find": "band.get(k::ceiling).n() > 0.0 {",
+  "replace": "band.get(k::ceiling).n() >= 0.0 {"
  },
  {
   "name": "R5 bandRefusal calls the held price a loss at cost",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "(fl.get(k::cost).n() - 0.005",
-  "replace": "js::add(fl.get(k::cost), V::num(0.005)).n("
+  "find": "typed < fl.get(k::cost).n() - 0.005",
+  "replace": "typed < fl.get(k::cost).n() + 0.005"
  },
  {
   "name": "R5 bandRefusal keeps underFloor above the true Floor",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "((if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor).n() } else { fl.get(k::floor).n() }) - 0.005",
-  "replace": "js::add(if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor) } else { fl.get(k::floor) }, V::num(1000000.0)).n("
+  "find": "}) - 0.005) {\n        r.delete(k::underFloor);",
+  "replace": "}) + 1000000.0) {\n        r.delete(k::underFloor);"
  },
  {
   "name": "R5 markOk takes a mark by nought",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "k::by).n() > 0.0)) && (m",
-  "replace": "k::by).n() >= 0.0)) && (m"
+  "find": "m.get(k::by).n() > 0.0",
+  "replace": "m.get(k::by).n() >= 0.0"
  },
  {
   "name": "R5 oneOffFlag keeps the reason's stop",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "js::regex::replace(r\"[.]+$\", \"\", js::own(js::on(m.get(k::why), k::replace), k::replace), EMPTY",
-  "replace": "m.get(k::why"
+  "find": "m.get(k::why).on(k::replace).replace(r\"[.]+$\", \"\", EMPTY)",
+  "replace": "m.get(k::why)"
  },
  {
   "name": "R5 reservedRids left outside the switch",
   "file": "engine/rid.mjs",
-  "find": "({ ridMax, reservedRids } = twin(\"A\", \"rid\", { ridMax, reservedRids }, {",
-  "replace": "({ ridMax } = twin(\"A\", \"rid\", { ridMax }, {"
+  "find": "({ ridMax, ridOf, reservedRids } = twin(\"A\", \"rid\", { ridMax, ridOf, reservedRids }, {",
+  "replace": "({ ridMax, ridOf } = twin(\"A\", \"rid\", { ridMax, ridOf }, {"
  },
  {
   "name": "R5 oneoff goes under group B's switch",
@@ -152,20 +158,20 @@
  {
   "name": "R5 bandRefusal leaves out what the Floor stands on",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "s!(\", which stands on \")",
-  "replace": "EMPTY"
+  "find": "cat![\", which stands on \", fl.get(k::on)]",
+  "replace": "cat![fl.get(k::on)]"
  },
  {
   "name": "R5 expectFault names delivered goods wrong",
   "file": "engine-rs/src/port/expect.rs",
-  "find": "V::num(deliv), s!(\" unit, not \"), expect",
-  "replace": "V::num(deliv), EMPTY, expect"
+  "find": "deliv, \" unit, not \", expect",
+  "replace": "deliv, expect"
  },
  {
   "name": "R5 heldWords names the friend price wrong",
   "file": "engine-rs/src/port/oneoff.rs",
-  "find": "{ s!(\"their friend price\") } else { NULL }",
-  "replace": "{ s!(\"their partner price\") } else { NULL }"
+  "find": "s!(\"their friend price\")",
+  "replace": "s!(\"their partner price\")"
  },
  {
   "name": "R5 the sort gallops after six wins",

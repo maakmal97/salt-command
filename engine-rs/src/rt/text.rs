@@ -175,21 +175,12 @@ pub fn find(v: V, what: V, from: u32) -> Option<u32> {
 }
 /// `s.length` of what is known to be text
 #[inline(always)] pub fn length(v: V) -> f64 { if v.is_text() { units(v) as f64 } else { v.get(words::k::length).n() } }
-/* `what` may end, or begin, with half of a character this text holds whole: by bytes the two are not alike, by units they are */
+/* `what` may end with half of a character this text holds whole: by bytes the two are not alike, by units they are */
 pub fn starts(v: V, what: V) -> bool {
     let w = what.text();
     let (b, n) = (bytes(w), units(w));
     bytes(v).starts_with(b) || (matches!(b, [.., 0xED, 0xA0..=0xAF, _]) && n <= units(v) && eq(cut(v, 0, n), w))
 }
-pub fn ends(v: V, what: V) -> bool {
-    let w = what.text();
-    let (n, all) = (units(w), units(v));
-    bytes(v).ends_with(bytes(w)) || (low_first(bytes(w)) && n <= all && eq(cut(v, all - n, all), w))
-}
-/// `s.charAt(i)`
-pub fn char_at(v: V, i: f64) -> V { let i = if i != i { 0.0 } else { i.trunc() }; if i < 0.0 || i >= units(v) as f64 { EMPTY } else { cut(v, i as u32, i as u32 + 1) } }
-/// `s.charCodeAt(i)`
-pub fn code_at(v: V, i: f64) -> f64 { let i = if i != i { 0.0 } else { i.trunc() }; if i < 0.0 { return f64::NAN; } if i >= units(v) as f64 { return f64::NAN; } unit(v, i as u32).map_or(f64::NAN, |c| c as f64) }
 pub fn trim(v: V) -> V {
     let b = bytes(v);
     if plain(v) {
@@ -204,25 +195,22 @@ pub fn trim(v: V) -> V {
     let to = w.iter().rposition(|c| !space(c)).map_or(from, |i| i + 1);
     cut(v, from as u32, to as u32)
 }
-/* What the host alone knows of a text's letters. Half of a character written in two (an emoji's first unit, taken by itself) has no other case
-   and no other form, and would not cross as it stands: the host is asked about what is between. */
-fn by_host(what: u32, v: V) -> V {
+/* The small form of a letter outside ASCII is the host's to say. Half of a character written in two (an emoji's first unit, taken by itself) has no
+   other form, and would not cross as it stands: the host is asked about what is between. */
+fn lower_by_host(v: V) -> V {
     let b = bytes(v);
     let half = |i: &usize| b[*i] == 0xED && b.get(*i + 1).is_some_and(|c| *c >= 0xA0);
-    if !(0..b.len()).any(|i| half(&i)) { return host::text(what, v); }
+    if !(0..b.len()).any(|i| half(&i)) { return host::lower(v); }
     let (mut out, mut from) = (Vec::with_capacity(b.len()), 0);
     for i in (0..b.len()).filter(half) {
-        if i > from { out.extend_from_slice(bytes(host::text(what, new(&b[from..i])))); }
+        if i > from { out.extend_from_slice(bytes(host::lower(new(&b[from..i])))); }
         out.extend_from_slice(&b[i..i + 3]);
         from = i + 3;
     }
-    if from < b.len() { out.extend_from_slice(bytes(host::text(what, new(&b[from..])))); }
+    if from < b.len() { out.extend_from_slice(bytes(host::lower(new(&b[from..])))); }
     new(&out)
 }
-pub fn lower(v: V) -> V { if plain(v) { if bytes(v).iter().any(|c| c.is_ascii_uppercase()) { new(&bytes(v).to_ascii_lowercase()) } else { v } } else { by_host(host::LOWER, v) } }
-pub fn upper(v: V) -> V { if plain(v) { if bytes(v).iter().any(|c| c.is_ascii_lowercase()) { new(&bytes(v).to_ascii_uppercase()) } else { v } } else { by_host(host::UPPER, v) } }
-/// `s.normalize(form)`: ASCII is itself in every form; anything else is the runtime's own tables, which the crate does not carry.
-pub fn normalize(v: V, form: V) -> V { if plain(v) { v } else { by_host(if bytes(form) == b"NFD" { host::NFD } else { host::NFC }, v) } }
+pub fn lower(v: V) -> V { if plain(v) { if bytes(v).iter().any(|c| c.is_ascii_uppercase()) { new(&bytes(v).to_ascii_lowercase()) } else { v } } else { lower_by_host(v) } }
 pub fn split(v: V, by: V) -> V {
     let out = arrays::new(0);
     if by.is_undef() { arrays::push(out, v); return out; }

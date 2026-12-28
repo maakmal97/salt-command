@@ -15,7 +15,7 @@
  *
  * STORED HASHED, AND WHY. The public desk may carry no place from the directory, and a list of every place in the
  * country holds most of them in plain text. So each name is kept as the first seven hex characters of SHA-256 over its
- * placeKey (engine/position.mjs, the rule the phone applies to what is typed), beside its point to 0.01 degrees, about
+ * placeKey (engine/names.mjs, the rule the phone applies to what is typed), beside its point to 0.01 degrees, about
  * a kilometre. A name that stands for places more than 3 km apart in one state is kept as ambiguous, and the phone asks for a tap.
  * THIS LIST IS BUILT FROM GEONAMES ALONE, NEVER FROM THE DIRECTORY: hard rule 3 forbids committing the directory in any
  * form, hashed included.

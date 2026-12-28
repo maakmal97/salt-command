@@ -1,5 +1,4 @@
 target/
-src/pad.rs
 *~
 *.swp
 .DS_Store

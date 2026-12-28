@@ -12,13 +12,11 @@
 pub mod hand;
 pub mod jsdate;
 pub mod jsnum;
+#[cfg(test)]
+mod laws;
 pub mod port;
 pub mod rt;
 pub mod v8sort;
-
-#[cfg(feature = "pad")]
-#[path = "pad.rs"]
-pub mod pad;
 
 use rt::{dates, hold::alone, json, ops, text, V};
 

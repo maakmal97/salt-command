@@ -223,19 +223,19 @@
   },
   {
     "name": "C14 a target kept with any book",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "&&(record.body.book==='all'||enumWords.includes(record.body.book)&&/^[a-z]+$/.test(record.body.book))",
     "replace": "&&typeof record.body.book==='string'"
   },
   {
     "name": "C14 a target kept with a field more",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "&&Object.keys(record.body).length===3&&",
     "replace": "&&"
   },
   {
     "name": "C14 a target kept as a figure in words",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "typeof record.body.marginRM==='number'&&Number.isFinite(record.body.marginRM));",
     "replace": "Number.isFinite(+record.body.marginRM));"
   },
