@@ -1,11 +1,5 @@
 [
  {
-  "name": "R4 the crate takes a code under a pinned one at the wrong separator",
-  "file": "engine-rs/src/port/pinned.rs",
-  "find": "cat![p, \"-\"]",
-  "replace": "cat![p, \"|\"]"
- },
- {
   "name": "R4 the recipe is lost",
   "file": "tools/engine-fuzz.mjs",
   "find": "  \"pinned.isPinned\": (book) =>",
@@ -24,9 +18,21 @@
   "replace": "for (const text of []) {"
  },
  {
-  "name": "R4 test:both runs the suite at js",
-  "file": "tools/suite-both.mjs",
-  "find": "SALT_ENGINE: \"both\", SALT_ENGINE_STRICT: \"1\"",
-  "replace": "SALT_ENGINE: \"js\", SALT_ENGINE_STRICT: \"1\""
+  "name": "R4 the page's build answers otherwise than the Workers'",
+  "file": "tools/engine-sides.mjs",
+  "find": "mods[m] ||= { default: built.face(m) }; }",
+  "replace": "mods[m] ||= { default: { ...built.face(m), txPaid: () => 1 } }; }"
+ },
+ {
+  "name": "R4 a difference is not told",
+  "file": "tools/engine-fuzz.mjs",
+  "find": "if (alike(said[0].text, said[1].text)) return;",
+  "replace": "if (alike(said[0].text, said[0].text)) return;"
+ },
+ {
+  "name": "R4 a pattern the matcher does not read, which both builds then refuse alike",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "} else if regex::test(r\"^Open\", \"\", order) {",
+  "replace": "} else if regex::test(r\"^O+?pen\", \"\", order) {"
  }
 ]

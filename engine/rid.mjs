@@ -1,46 +1,16 @@
-/* engine/rid.mjs: THE RID MINTER, PURE (S4a of the Book plan). Lifted out of tools/rid.mjs with no change so the Book can mint on
-   the same rule as the fold; tools/rid.mjs re-exports it. */
-import { twin } from "./wasm.mjs";
-/* Parsed rather than matched with a regex, deliberately. The first version built the pattern
-   with a template literal, where a lone backslash-d is just "d", so it read as ^s(d+)$ and
-   matched nothing: max stayed at zero and it handed out s001 every single time. It looked
-   right in a diff, and the FIRST assignment was correct by luck, because that one counts up
-   from zero anyway. The collision would only have shown up on the first fold after it, on a
-   real row. A parse has no escaping to get wrong.
-
-   Found by a test asserting a folded row gets an unused id, which is the only reason it was
-   not shipped: nothing else on this road would have noticed until two rows shared a name. */
-export function ridMax(rows, prefix) {
-  let max = 0;
-  for (const r of rows) {
-    if (!r || typeof r.rid !== "string" || !r.rid.startsWith(prefix)) continue;
-    const tail = r.rid.slice(prefix.length);
-    if (!tail.length || [...tail].some((c) => c < "0" || c > "9")) continue;
-    max = Math.max(max, Number(tail));
-  }
-  return max;
-}
-/* a rid by its number: three figures at the least */
-export function ridOf(prefix, n) {
-  return `${prefix}${String(n).padStart(3, "0")}`;
-}
-/* the closure is made here from the largest number the rows hold, so what crosses, and is compared, is a figure and a word (R5) */
+/* engine/rid.mjs: the rid minter, one rule for the Book and the fold (tools/rid.mjs hands it on). Written in engine-rs/src/port/rid.rs,
+ * asked here (engine/wasm.mjs). A function is no answer the engine can give, so the two that hand one back are made here, of what it says. */
+import { faces } from "./wasm.mjs";
+/* the largest is read off each row's rid and nothing else, so only that crosses: a row of sales is a kilobyte, its rid a few bytes */
+const ridOnly = (rows) => (Array.isArray(rows) ? rows.map((r) => (r && typeof r === "object" && !Array.isArray(r) ? { rid: r.rid } : r)) : rows);
+export const { ridMax, ridOf, reservedRids } = faces("rid", { ridMax: { into: (rows, prefix) => [ridOnly(rows), prefix] } });
+/** What mints the rids after the largest the rows hold: the first, the second. */
 export function nextRid(rows, prefix) {
   const max = ridMax(rows, prefix);
   return (n) => ridOf(prefix, max + n);
 }
-
-/* S4b: THE RIDS A BATCH ALREADY HOLDS. A row the tap booked carries the rids it minted (row.rids) and the fold copies them; a row it did not book is minted by the
-   fold. So the fold's mint counts every staged rid as taken, or an un-booked row beside a booked one (or a held batch) could be given a rid a booked row already holds. */
-export function reservedRids(staged) {
-  return ((staged && staged.approved) || []).flatMap((a) => (a && a.row && Array.isArray(a.row.rids) ? a.row.rids : [])).filter((x) => typeof x === "string");
-}
+/** `mint`, counting as taken every rid a booked row of the batch already carries (S4b): a row beside it is never given one of them. */
 export function nextRidReserving(mint, staged) {
   const held = reservedRids(staged).map((rid) => ({ rid }));
   return (rows, prefix) => mint((rows || []).concat(held), prefix);
 }
-
-/* R5 of docs/plan-engine-rust.html: under the switch of engine/wasm.mjs, group A. The two that hand back a function stay JavaScript's.
-   ridMax reads only each row's rid, so only that crosses: a row of sales is a kilobyte, its rid a few bytes */
-const ridOnly = (rows) => (Array.isArray(rows) ? rows.map((r) => (r && typeof r === "object" && !Array.isArray(r) ? { rid: r.rid } : r)) : rows);
-({ ridMax, ridOf, reservedRids } = twin("A", "rid", { ridMax, ridOf, reservedRids }, { ridMax: { into: (rows, prefix) => [ridOnly(rows), prefix] } }));

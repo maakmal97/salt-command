@@ -1,9 +1,9 @@
 [
   {
     "name": "F1 a lot lands on its order day again",
-    "file": "engine/snapshot.mjs",
-    "find": "landingsOf(x).forEach(l=>{if(inWin(l[0]))shelf+=l[1];});",
-    "replace": "{const u=POSITION_ENGINE.poRecvUnits(x);if(u>0&&inWin(x.receivedOn||x.date))shelf+=u;}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "landingsOf(x).for_each(&|l, _| {\n                if inWin(l.nth(0.0)) {\n                    shelf.set(js::add(shelf.get(), l.nth(1.0)));\n                }\n            });",
+    "replace": "{ let u = position::poRecvUnits(x); if u.n() > 0.0 && inWin(x.get(k::receivedOn).or(|| x.get(k::date))) {\n                    shelf.set(js::add(shelf.get(), u));\n                }\n            }"
   },
   {
     "name": "F3 a served book's MARKET is left out",
@@ -29,8 +29,8 @@
   },
   {
     "name": "F11 the start ignores the entry's moment",
-    "file": "engine/apply.mjs",
-    "find": " && !(sf && Date.parse((it.entry && it.entry.at) || it.id) < Date.parse(sf))",
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "    && !(sf.t() && js::date_parse(it.get(k::entry).and(|| it.get(k::entry).get(k::at)).or(|| it.get(k::id))) < js::date_parse(sf))\n                        ",
     "replace": ""
   },
   {
@@ -65,8 +65,8 @@
   },
   {
     "name": "F4 an amendment takes the card today again",
-    "file": "engine/apply.mjs",
-    "find": "it.target.listRM = +(was != null ? Math.min(card, was) : +card).toFixed(2);",
-    "replace": "it.target.listRM = +(+card).toFixed(2);"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "if !was.nil() { js::min(card.n(), was.n()) } else { card.n() }",
+    "replace": "card.n()"
   }
 ]

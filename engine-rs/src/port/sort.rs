@@ -1,26 +1,27 @@
-//! sort: engine/sort.mjs, written in Rust by tools/rustgen.mjs. Edit the JavaScript, then `node tools/rustgen.mjs --sync`.
-use crate::rt::{self as js, arrays, dates, funcs, host, json, objects, regex, sets, text, words::k, EMPTY, FALSE, NAN, NULL, TRUE, UNDEF, V};
-use crate::{cat, key, list, obj, s, spread, take, val};
+//! sort: THE BOOK'S ORDER, PURE (S4a of the Book plan), one for the Book's view and the fold (tools/sort-ledger.mjs hands every name on). No clock.
+
+use crate::rt::{self as js, host, json, regex, words::k, NULL, V};
+use crate::{cat, list, obj, s};
 use std::cell::Cell;
+
 pub static ARRAYS: js::Table = js::Table::of(|| list!["purchases", "sales"]);
 
-/* a record is an array of lines (the master's block) or a row object (the book) */
-
+/// a record is an array of lines (the master's block) or a row object (the book)
 pub fn dateOf(rec: V) -> V {
     js::tidy(|| {
         if rec.t() && !rec.is_arr() && rec.is_object() {
             return rec.get(k::date).or(|| NULL);
         }
-        /* A ROW'S OWN date CAN LAND ANYWHERE IN THE TEXT, not reliably before its amend or
-         paidSplit array: applyAmend adds date to a row that has none, and `row.date = pay.date`
-         runs AFTER the amend array is created in the same call, so it lands past it in the
-         object's own key order. Searching "up to the first amend" would read the amendment
-         step's own date as the row's where the row has none, and miss the row's real date
-         where amend comes first in the text.
-         So this reads the line structurally instead of by position: walk it tracking
-         object/array depth, and take the first "date" key found at depth 1, the row's own top
-         level, wherever in the line it falls. A date inside a nested amend or paidSplit entry
-         sits at depth 2 or deeper and is skipped regardless of where it appears in the text. */
+        // A ROW'S OWN date CAN LAND ANYWHERE IN THE TEXT, not reliably before its amend or
+        // paidSplit array: applyAmend adds date to a row that has none, and `row.date = pay.date`
+        // runs AFTER the amend array is created in the same call, so it lands past it in the
+        // object's own key order. Searching "up to the first amend" would read the amendment
+        // step's own date as the row's where the row has none, and miss the row's real date
+        // where amend comes first in the text.
+        // So this reads the line structurally instead of by position: walk it tracking
+        // object/array depth, and take the first "date" key found at depth 1, the row's own top
+        // level, wherever in the line it falls. A date inside a nested amend or paidSplit entry
+        // sits at depth 2 or deeper and is skipped regardless of where it appears in the text.
         let s = rec.nth(0.0);
         let mut depth: f64 = 0.0;
         let mut inStr: bool = false;
@@ -69,22 +70,24 @@ pub fn dateOf(rec: V) -> V {
 
 pub fn sortRecords(recs: V) -> V {
     js::tidy(|| {
-        recs.map(&|rec, i| obj! { rec, i, d: dateOf(rec) }).sort(&|a, b| {
-            if a.get(k::d).same(b.get(k::d)) {
-                return a.get(k::i).n() - b.get(k::i).n();
-            }
-            if a.get(k::d).is_null() {
-                return 1.0;
-            }
-            if b.get(k::d).is_null() {
-                return -1.0;
-            }
-            if a.get(k::d).lt(b.get(k::d)) {
-                -1.0
-            } else {
-                1.0
-            }
-        }).map(&|x, _| x.get(k::rec))
+        recs.map(&|rec, i| obj! { rec, i, d: dateOf(rec) })
+            .sort(&|a, b| {
+                if a.get(k::d).same(b.get(k::d)) {
+                    return a.get(k::i).n() - b.get(k::i).n();
+                }
+                if a.get(k::d).is_null() {
+                    return 1.0;
+                }
+                if b.get(k::d).is_null() {
+                    return -1.0;
+                }
+                if a.get(k::d).lt(b.get(k::d)) {
+                    -1.0
+                } else {
+                    1.0
+                }
+            })
+            .map(&|x, _| x.get(k::rec))
     })
 }
 

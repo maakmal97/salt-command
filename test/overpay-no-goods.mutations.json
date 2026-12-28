@@ -1,4 +1,4 @@
 [
-{"name": "the units paid for are not capped at the order", "file": "engine/position.mjs", "find": "return Math.max(0,Math.min(+s.qty||0,txPaid(s)/p)-txEffDeliv(s));}", "replace": "return Math.max(0,txPaid(s)/p-txEffDeliv(s));}"},
-{"name": "paid ahead counts nothing", "file": "engine/position.mjs", "find": "return Math.max(0,Math.min(+s.qty||0,txPaid(s)/p)-txEffDeliv(s));}", "replace": "return Math.max(0,Math.min(+s.qty||0,txPaid(s)/p)-(+s.qty||0));}"}
+{"name": "the units paid for are not capped at the order", "file": "engine-rs/src/port/position.rs", "find": "js::min(s.get(k::qty).n0(), txPaid(s).n() / p)", "replace": "txPaid(s).n() / p"},
+{"name": "paid ahead counts nothing", "file": "engine-rs/src/port/position.rs", "find": "txEffDeliv(s).n())", "replace": "s.get(k::qty).n0())"}
 ]

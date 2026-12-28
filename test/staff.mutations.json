@@ -511,14 +511,14 @@
  },
  {
   "name": "T18 the cash step does not carry what was owed",
-  "file": "engine/stages.mjs",
-  "find": "typeof body.owed === \"number\" ? { owed: body.owed } : typeof",
-  "replace": "false ? {} : typeof"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "body.get(k::owed).is_num() {\n                            obj! { owed: body.get(k::owed) ",
+  "replace": "false {\n                            obj! {"
  },
  {
   "name": "T18 the hand-over step does not carry what it was measured on",
-  "file": "engine/stages.mjs",
-  "find": "  if (body && typeof body.from === \"number\") handover.from = body.from;",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        if body.t() && body.get(k::from).is_num() {\n            handover.set(k::from, body.get(k::from));\n        }\n",
   "replace": ""
  },
  {
@@ -817,15 +817,15 @@
  },
  {
   "name": "T22 what he saw owed never reaches the order book",
-  "file": "engine/stages.mjs",
-  "find": "typeof body.due === \"number\" ? { owed: body.due } : {}",
-  "replace": "{}"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if body.get(k::due).is_num() {\n                            obj! { owed: body.get(k::due) }\n                        } else ",
+  "replace": ""
  },
  {
   "name": "T22 the Desk does not hold cash to what he saw owed",
-  "file": "engine/stages.mjs",
-  "find": "if (typeof body.due === \"number\" && (",
-  "replace": "if (false && ("
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "body.get(k::due).is_num() &",
+  "replace": "false &"
  },
  {
   "name": "T22 the order book's word is not told as moved by the first send",

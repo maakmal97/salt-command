@@ -22,7 +22,6 @@ import { OWN_READ_RE, ownBy, ownYesOn, ownYesScope, ownEntries, fileOwnYes, owne
 import { makerBy, phoneBy, ADMIN_BY } from "./acting.js";
 import { bookDirect, compareReads, fromBook, readMode, versionToken, snapshotWithSource, tokenFrom, flagMode, BOOK_TOKEN } from "./book-read.js";
 import { drainOutbox } from "./outbox.js";
-import { engineFrom } from "../engine/wasm.mjs";
 import { accountsWanted, ACCOUNT_RUNGS_MIN } from "./accounts-wanted.js";
 import { mapsOpen } from "../stmt/place.js";
 import { ACCOUNT, carried, deskKeyOk } from "../stmt/wire.js";
@@ -3145,7 +3144,6 @@ export default {
    * INSERT OR IGNORE keyed on the entry's own `at`, so a re-run is harmless, and the next
    * tick is a better retry than a loop. */
   async scheduled(event, env, ctx) {
-    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), on each tick */
     if (env.SALT_LEDGER && env.BOOK) bindBook(env.SALT_LEDGER, env.BOOK);   /* S3: the readers may read the Book (the flag in D1 decides) */
     /* TWO SCHEDULES, AND THEY DO DIFFERENT JOBS. The every-minute one nudges on a new customer
        order and, on the quarter-hour, runs the drafter's safety net, which pushes only when it
@@ -3303,7 +3301,6 @@ export default {
   },
 
   async fetch(request, env, ctx) {
-    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), on each request */
     if (env.SALT_LEDGER && env.BOOK) bindBook(env.SALT_LEDGER, env.BOOK);   /* S3: the readers may read the Book (the flag in D1 decides) */
     const held = maintenance(request, env);
     if (held) return held;

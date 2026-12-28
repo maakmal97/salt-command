@@ -142,13 +142,14 @@ export async function run({ ok }) {
   const stranger = () => sell(T(2, 1), { customer: "CX1-ZED", date: D(2), qty: 1, total: 100, cost: unit, cash: 100, deliveredQty: 1 });
   const says = (b) => [...new Set(b.roster.filter((x) => typeof x === "string" && !E.isBucket(x)))]
     .filter((x) => E.rewardAccount({ sales: b.sales, purchases: b.purchases, state: { ...b, REWARD: reward } }, x, "salt", { old: true }).associate).sort();
-  const works = E.rewardAccount; let worked = 0; E.rewardAccount = function (...a) { worked++; return works.apply(this, a); };
-  let all14, again14, first14;
-  try { all14 = go(many0, [stranger()]); first14 = worked; worked = 0; again14 = go(mk(), [stranger()]); } finally { E.rewardAccount = works; }
+  const all14 = go(many0, [stranger()]), again14 = go(mk(), [stranger()]);
   const open14 = all14.ok ? Object.keys(all14.book.REWARD_OPEN).sort() : [];
   ok(all14.ok && WAYS.every((x) => open14.includes(x)) && !open14.includes("CX1-ZED") && open14.join() === says(all14.book).join(),
     "every associate opens and nobody else, as the whole account would say, whichever way they became one: " + JSON.stringify([open14.length, all14.ok ? says(all14.book).filter((x) => !open14.includes(x)) : all14.problems]));
-  ok(again14.ok && first14 <= 2 && worked <= 2, "and an entry does not work the whole account of each code on the roster to find them: " + JSON.stringify([first14, worked, base.roster.length]));
+  /* what the engine asks of itself never passes its face, so this is read where it is written: what stands before an opening asks the one word of each code */
+  const law = readFileSync(new URL("../engine-rs/src/port/apply.rs", import.meta.url), "utf8"), from14 = law.indexOf("for code in spread![..sets::set_of(book.get(k::roster)"), before14 = law.slice(from14, law.indexOf("position::rewardOpening(eb, code, day)", from14));
+  ok(again14.ok && from14 > 0 && before14.length < 1500 && before14.match(/position::\w+/g).join() === "position::isBucket,position::rewardIsAssociate",
+    "and an entry does not work the whole account of each code on the roster to find them: " + JSON.stringify([before14.length, before14.match(/position::\w+/g)]));
   const none = mk(); none.REWARD_OPEN = {}; none.PRODUCTS = { ...(none.PRODUCTS || {}), salt: { ...((none.PRODUCTS || {}).salt || {}), reward: false } };
   const off = go(none, [stranger()]);
   ok(off.ok && Object.keys(off.book.REWARD_OPEN).length === 0, "a book whose salt has no reward opens nobody: " + JSON.stringify(off.ok ? Object.keys(off.book.REWARD_OPEN) : off.problems));

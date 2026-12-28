@@ -13,10 +13,10 @@
   },
   {
     "name": "S1.1 demand said as pace",
-    "file": "engine/snapshot.mjs",
+    "file": "engine-rs/src/port/snapshot.rs",
     "page": true,
-    "find": "' (sales '+Math.round((d.pace-1)*100)+'% above usual)'",
-    "replace": "' (pace '+Math.round((d.pace-1)*100)+'% above usual)'"
+    "find": "sales \", js::round",
+    "replace": "pace \", js::round"
   },
   {
     "name": "S1.2 an off day's demand drawn as a figure",
@@ -44,10 +44,10 @@
   },
   {
     "name": "S2 off says nothing of demand and stock",
-    "file": "engine/snapshot.mjs",
+    "file": "engine-rs/src/port/snapshot.rs",
     "page": true,
-    "find": "'Switched off: demand and stock add nothing. Median '",
-    "replace": "'Switched off. Median '"
+    "find": ": demand and stock add nothing",
+    "replace": ""
   },
   {
     "name": "S2 the off card still says switch on",
@@ -57,10 +57,10 @@
   },
   {
     "name": "S3 no lot said as lots none",
-    "file": "engine/snapshot.mjs",
+    "file": "engine-rs/src/port/snapshot.rs",
     "page": true,
-    "find": "' (no lot in '+d.days+' days)'",
-    "replace": "' (lots none)'"
+    "find": "cat![\" (no lot in \", d.get(k::days), \" days)\"]",
+    "replace": "s!(\" (lots none)\")"
   },
   {
     "name": "S4 the test card drawn after its end",
@@ -154,9 +154,9 @@
   },
   {
     "name": "S6.3 the snapshot's market without the scale",
-    "file": "engine/snapshot.mjs",
-    "find": "m.dynamic?{dynamic:dynamicSaid(m.dynamic)}:{})}:{})(marketOf(C,p))",
-    "replace": "{})}:{})(marketOf(C,p))"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if m.get(k::dynamic).t() { obj! { dynamic: dynamicSaid(m.get(k::dynamic)) } } else { obj! {} ",
+    "replace": "obj! {"
   },
   {
     "name": "S6.3 the catalogue drops the scale",
@@ -208,17 +208,17 @@
   },
   {
     "name": "S1.1 the lots said without their size",
-    "file": "engine/snapshot.mjs",
+    "file": "engine-rs/src/port/snapshot.rs",
     "page": true,
-    "find": "' (lots '+two(d.blend)+' for '+per+' units)'",
-    "replace": "' (lots '+two(d.blend)+')'"
+    "find": "\" for \", per, \" units",
+    "replace": "\""
   },
   {
     "name": "S1.1 the usual cover without its days",
-    "file": "engine/snapshot.mjs",
+    "file": "engine-rs/src/port/snapshot.rs",
     "page": true,
-    "find": "' days of cover, usual '+(+d.usual).toFixed(2)+' days)'",
-    "replace": "' days of cover, usual '+(+d.usual).toFixed(2)+')'"
+    "find": "2),\n                \" days",
+    "replace": "2),\n                \""
   },
   {
     "name": "S7.1 the scale's words over a week that starts before since",

@@ -1,15 +1,15 @@
 [
   {
     "name": "E2: a written-off row's goods do not count",
-    "file": "engine/position.mjs",
-    "find": "const toGet=+(s.qty-(+(s.deliveredQty||0))-(+(s.settledKg||0))).toFixed(4);",
-    "replace": "const toGet=s.defaulted?0:+(s.qty-(+(s.deliveredQty||0))-(+(s.settledKg||0))).toFixed(4);"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "js::fix(s.get(k::qty).n() - js::n_or0(s.get(k::deliveredQty)) - js::n_or0(s.get(k::settledKg)), 4)",
+    "replace": "if s.get(k::defaulted).t() { 0.0 } else { js::fix(s.get(k::qty).n() - js::n_or0(s.get(k::deliveredQty)) - js::n_or0(s.get(k::settledKg)), 4) }"
   },
   {
     "name": "E2: a written-off row is owed",
-    "file": "engine/position.mjs",
-    "find": "owed=s.defaulted?0:bal;",
-    "replace": "owed=bal;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "if s.get(k::defaulted).t() { 0.0 } else { bal }",
+    "replace": "bal"
   },
   {
     "name": "D1: the Desk sends no standing",
@@ -61,9 +61,9 @@
   },
   {
     "name": "E6: goodwill is not a gift",
-    "file": "engine/position.mjs",
-    "find": "const gift=!!s.goodwill||(!!s.rebate&&paid<=0.009&&owed<=0.009),pending",
-    "replace": "const gift=(!!s.rebate&&paid<=0.009&&owed<=0.009),pending"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "goodwill).t() || s.get(k::",
+    "replace": ""
   },
   {
     "name": "O6: a failed read keeps the live figures",

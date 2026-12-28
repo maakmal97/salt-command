@@ -31,9 +31,9 @@
  },
  {
   "name": "T5 an order past the list says it was placed at 0",
-  "file": "engine/stages.mjs",
-  "find": "typeof order.asked === \"number\" && order.asked > 0.004 && Math.abs(order.asked - goods) > 0.004",
-  "replace": "typeof order.asked === \"number\" && Math.abs(order.asked - goods) > 0.004"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "order.get(k::asked).n() > 0.004 && ",
+  "replace": ""
  },
  {
   "name": "T6 a collection's row at their yes names the day wanted",

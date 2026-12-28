@@ -122,6 +122,9 @@ export async function run({ ok }) {
     code("candy", 1), code("candy", 2), code("candy", 1.5), code("candy", 0.5), code("rice", 1), code("rice", 10), code("rice", 0.5), code("rice", 2.5)];
   ok(JSON.stringify(stepGot) === JSON.stringify(["ok", "offOnly", "offOnly", "offOnly", "ok", "ok", "ok", "offStep", "offStep", "offStep", "ok", "ok", "offStep", "offStep", "ok", "ok", "offStep", "offStep"]),
     "the Worker takes salt in its listed sizes only (a quarter off the list is refused as not listed), oil in tens from 10, candy and rice in ones from 1, and refuses a size off the step or under the first: " + JSON.stringify(stepGot));
+  /* a word every object has something under is no product, on an order or a group order, however a request made by hand comes by it: nothing of it reaches the Desk */
+  const pool = (product) => O.decidePoolOpen({ product, q: 1, target: 5 }, at), words = ["constructor", "salt"].map((p) => [place(p, 1).error || "placed", place(p, 100, true).error || "asked", pool(p).error || "opened"]);
+  ok(JSON.stringify(words) === JSON.stringify([Array(3).fill("the product is not one the list carries"), ["placed", "asked", "opened"]]), "a product the language itself has a word for is not one the list carries: " + JSON.stringify(words));
   const stepAsk = [code("oil", 60, true), code("oil", 55, true), code("salt", 100.25, true), code("salt", 100.1, true), code("candy", 51, true), code("rice", 100.5, true)];
   ok(JSON.stringify(stepAsk) === JSON.stringify(["ok", "offStep", "ok", "offStep", "ok", "offStep"]),
     "a Negotiate size over the max is still a whole number of steps: oil 60 and salt 100.25 are asked for, oil 55 and salt 100.1 are refused: " + JSON.stringify(stepAsk));

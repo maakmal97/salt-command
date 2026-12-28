@@ -34,6 +34,9 @@ const REPO = resolve(HERE, "..");
 /* design/desk.css left with salt-ds; the Desk's own CSS is its layer files,
    design/desk/*.css (base first, the places after), which a check that read design/desk.css now reads whole */
 const deskLayerCss = () => readdirSync(join(REPO, "design", "desk")).filter((f) => f.endsWith(".css")).sort((a, b) => (a === "base.css" ? -1 : b === "base.css" ? 1 : a < b ? -1 : 1)).map((f) => readFileSync(join(REPO, "design", "desk", f), "utf8")).join("\n");
+/* the engine's source: every Rust file of the crate, by its path in the repository. A rule on what a source file may say is read over these as over the scripts */
+const crateFiles = () => readdirSync(join(REPO, "engine-rs", "src"), { recursive: true }).filter((f) => f.endsWith(".rs")).map((f) => "engine-rs/src/" + f.replaceAll("\\", "/")).sort();
+const rustOf = (module) => readFileSync(join(REPO, "engine-rs", "src", "port", module + ".rs"), "utf8");
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log("  FAIL: " + m); } };
 function workflowBash() {
@@ -3258,7 +3261,7 @@ await (async () => {
     }
     /* ONE TABLE: the drafter decides what to accept and the fold applies it. A table in two places is a table that will differ. */
     ok(CORRECTABLE === E.CORRECTABLE, "the drafter reads the engine table rather than its own copy");
-    ok(/const \{ CORRECT_BOOL, CORRECT_DATE, CORRECT_NUM_NN, CORRECT_NUM_POS, CORRECT_TEXT \} = E;/.test(readFileSync(join(REPO, "engine", "apply.mjs"), "utf8")),
+    ok(/&\[\*position::CORRECT_NUM_POS, \*position::CORRECT_NUM_NN, \*position::CORRECT_DATE, \*position::CORRECT_TEXT\]/.test(rustOf("apply")) && /for k in position::CORRECT_BOOL\.iter\(\)/.test(rustOf("apply")),
       "and the fold applies a correction from that same table");
 
     const bk = { state: { roster: ["CA4-DAM", "CN3-WM"], PRODUCTS: { salt: {}, oil: {} }, associates: ["CN3-WM"] } };
@@ -4720,7 +4723,7 @@ await (async () => {
 section("Silence — four things that failed without saying so");
 await (async () => {
   const m = readFileSync(FROZEN_MASTER, "utf8");
-  const eng = readFileSync(join(REPO, "engine", "pricing.mjs"), "utf8");
+  const eng = rustOf("pricing");
 
   /* 1. NO EMPTY CATCH ON A DRAW. Both of these swallowed a throw whole, so a broken chart was
      indistinguishable from a chart with nothing to draw and every fault was found by eye. */
@@ -4744,9 +4747,9 @@ await (async () => {
 
   /* 3. THE LOCK SWITCH. lockBase is populated whether the lock is on or off, so guarding on it
      alone froze freight and delivery under any cost override while the leak stayed live. */
-  const guards = eng.match(/\(I\.lockOn&&LKb&&pxOver\.cost!=null\)/g) || [];
+  const guards = eng.match(/ if I\.get\(k::lockOn\)\.t\(\) && LKb\.t\(\) && !pxOver\.get\(k::cost\)\.nil\(\) \{/g) || [];
   ok(guards.length === 2, `freight and delivery both obey the lock switch, as the leak already did (${guards.length}/2)`);
-  ok(!/\((?<!I\.lockOn&&)LKb&&pxOver\.cost!=null\)/.test(eng), "and nothing in the cost stack reads the frozen basis on a lock that is off");
+  ok(eng.includes("LKb.t()") && !/(?<!I\.get\(k::lockOn\)\.t\(\) && )LKb\.t\(\)/.test(eng), "and nothing in the cost stack reads the frozen basis on a lock that is off");
 
   /* 4. OIL'S SHELF COST IS DERIVED FROM THE BOOK, NOT PINNED. Every book's rate is derived from
      its lots, so nothing typed is left to fall behind. The master declares neither constant;
@@ -4844,8 +4847,7 @@ await (async () => {
      lot into stock and into the cost basis. Both fields, matching the fold's guard. */
   ok(/else \{ row\.receivedQty = 0; row\.inTransit = true; \}/.test(d),
      "a BUY that moved nothing states the zero AND says the lot is on order");
-  const f = readFileSync(join(REPO, "engine", "apply.mjs"), "utf8");
-  ok(/row\.receivedQty = 0; row\.inTransit = true;/.test(f),
+  ok(/row\.set\(k::receivedQty, 0\.0\);\s*row\.set\(k::inTransit, TRUE\);\s*reasons\.set\(k::receivedQty,/.test(rustOf("apply")),
      "and the fold's correction road writes the same pair, so both roads make the same shape");
 })();
 
@@ -5065,6 +5067,7 @@ await (async () => {
   const files = [
     "master/salt_command.html",
     ...fs.readdirSync("engine").filter((f) => f.endsWith(".mjs")).map((f) => "engine/" + f),
+    ...crateFiles(),
     ...fs.readdirSync("src").filter((f) => f.endsWith(".js")).map((f) => "src/" + f),
     ...fs.readdirSync("tools").filter((f) => f.endsWith(".mjs")).map((f) => "tools/" + f),
     "test/verify.mjs",
@@ -7907,7 +7910,7 @@ await (async () => {
     };
     const rs = refuses(soldRow, "SELL"), rl = refuses(lotRow, "BUY");
     if (rs === null && rl === null) {
-      ok(/E\.poRecvUnits\(row\)/.test(rf(join(REPO, "engine", "apply.mjs"), "utf8")),
+      ok(/position::poRecvUnits\(row\)/.test(rustOf("apply")),
         "the fold's cancellation gates read a lot by poRecvUnits (applyAmend is not exported, checked by source)");
     } else {
       ok(rs !== false, "cancelling a SALE that has delivered goods is refused by the fold");
@@ -11493,6 +11496,13 @@ await (async () => {
   const lg = [threw(() => T.laneGreen(green, 2)), threw(() => T.laneGreen(red, 2)), threw(() => T.laneGreen(crash, 2))];
   ok(lg[0] === null && /lane 2's copy .* not green/.test(lg[1] || "") && /not green/.test(lg[2] || ""),
     "a lane's copy where the section is not green unmutated, red or crashed, is refused before any mutation runs there: " + JSON.stringify(lg));
+
+  /* a break in the engine is built into whichever binary carries its line, both where both do, or into the one that is asked for; and one the build would write away again, or
+     that says the page of what the page has not, is refused */
+  const bf = [["engine-rs/src/port/apply.rs"], ["engine-rs/src/hand.rs"], ["engine-rs/src/port/pricing.rs"], ["engine-rs/src/port/mod.rs"], ["engine-rs/src/rt/host.rs"], ["engine/rules.mjs"], ["engine-rs/src/port/pricing.rs", true], ["engine/rules.mjs", false],
+    ["engine/pricing.mjs"], ["engine/twins.mjs", true], ["src/worker.js"], ["src/worker.js", true], ["engine-rs/src/port/rules.rs"], ["engine-rs/src/rt/words.rs"]].map((a) => { try { return T.builtFor(...a); } catch (e) { return e.message.slice(0, 40); } });
+  ok(JSON.stringify(bf) === JSON.stringify(["engine", "engine", "both", "both", "both", "both", "page", "engine", null, null, null, "page is for a needle in what the page ca", "engine-rs/src/port/rules.rs is written a", "engine-rs/src/rt/words.rs is written aga"]),
+    "a break in the engine is built into each binary that carries its line, or the one named, and refused where it would prove nothing: " + JSON.stringify(bf));
 
   /* the pool: each lane its own setup, in the jobs' order; a lane whose setup failed fails the job it took and takes no more */
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -16258,7 +16268,7 @@ await (async () => {
     while (j + 1 < lines.length && !/\];\s*$/.test(lines[j])) j++;
     return lines.slice(0, i).concat(lines.slice(j + 1));
   };
-  const files = ["CLAUDE.md", "MEMORY.md", "master/salt_command.html", "public/desk.html", "test/verify.mjs"];
+  const files = ["CLAUDE.md", "MEMORY.md", "master/salt_command.html", "public/desk.html", "test/verify.mjs", ...crateFiles()];
   /* design/desk.css left with salt-ds; the Desk's own CSS is design/desk/*.css, read here */
   for (const [dir, ext] of [["engine", ".mjs"], ["src", ".js"], ["stmt", ".js"], ["tools", ".mjs"], ["docs", ".md"], ["design", ".css"], ["design/desk", ".css"]])
     for (const f of readdirSync(join(REPO, dir))) if (f.endsWith(ext)) files.push(dir + "/" + f);
@@ -16270,7 +16280,7 @@ await (async () => {
       if (m) hits.push(f + ": ..." + l.slice(Math.max(0, m.index - 40), m.index + 40).trim() + "...");
     }
   }
-  ok(["engine/pricing.mjs", "src/worker.js", "stmt/page.js", "tools/foldcall.mjs", "docs/DESK.md", "design/desk/base.css", "design/desk/kit.css"].every((f) => files.includes(f)),
+  ok(["engine/rules.mjs", "engine-rs/src/port/pricing.rs", "src/worker.js", "stmt/page.js", "tools/foldcall.mjs", "docs/DESK.md", "design/desk/base.css", "design/desk/kit.css"].every((f) => files.includes(f)),
     `the scan reads the master and the built desk outside their evolution, this file, and every module, doc and stylesheet behind them (${files.length} files)`);
   ok(hits.length === 0, "the word he banned appears nowhere outside the dated records: " + hits.slice(0, 6).join(" | "));
 })();
@@ -43229,30 +43239,33 @@ await (async () => {
 
 section("Perf: one render builds a book's cost stack once per override, and every view draws as it did");
 await (async () => {
-  /* One render quotes about 950 times off the same stack, so the stack is read through RENDER_MEMO, keyed by
+  /* One render quotes about 950 times off the same stack, so the stack is kept for the render, keyed by
      book and by pxOver's cost and shrink, which boardHeadroom walks mid-render, rather than rebuilt from the
-     whole sales book each time. The board does not read the Desk's pxCost (the engine builds the stack itself,
-     under the same key), so "fresh" also keeps no pxCost| key in the memo the engine is handed
-     (test/memo-watch.mjs), as well as swapping pxCost. Heard inside the engine, so on the page with its JavaScript in it. */
+     whole sales book each time. The engine builds it and keeps it under pxCost|, so a stack built is such a key made
+     (./memo-watch.mjs) or a call of the Desk's own, and "fresh" withholds those keys from the engine, as well as
+     swapping the Desk's pxCost. Its mutations: ./perf-cost-stack.mutations.json */
   const { openMaster } = await import("../tools/payload.mjs");
   const { MEMO_WATCH } = await import("./memo-watch.mjs");
-  const { w } = await openMaster(undefined, { modules: true });
+  const { w } = await openMaster();
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
       window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
-      var cs=PRICING_ENGINE.costStack,n=0;PRICING_ENGINE.costStack=function(){n++;return cs.apply(this,arguments);};
-      try{switchTab('today');}finally{PRICING_ENGINE.costStack=cs;}
+      var cs=PRICING_ENGINE.costStack,stack=function(k){return k.indexOf('pxCost|')===0;};
+      var built=function(skip){var n={made:0,own:0},undo=__memoWatch(function(k){if(stack(k))n.made++;},skip);PRICING_ENGINE.costStack=function(){n.own++;return cs.apply(this,arguments);};
+        SESSION_MEMO=null;try{switchTab('today');}finally{undo();PRICING_ENGINE.costStack=cs;}return n;};   /* F1: the kept answers dropped, so each render does the walk this counts */
+      var n=built(),asked=built(stack).made;
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
       var draw=function(){var o={};parts.forEach(function(p){switchTab(p);o[p]=document.getElementById('sec-'+curTab).innerHTML;});return o;};
       var memo=draw(),again=draw(),keep=window.pxCost;
-      window.pxCost=function(){return PRICING_ENGINE.costStack(pxInputs());};var undoF=__memoWatch(null,null,function(k){return k.indexOf('pxCost|')===0;});
-      var fresh;try{fresh=draw();}finally{undoF();window.pxCost=keep;}
+      window.pxCost=function(){return PRICING_ENGINE.costStack(pxInputs());};var undoF=__memoWatch(null,stack);
+      SESSION_MEMO=null;var fresh;try{fresh=draw();}finally{undoF();window.pxCost=keep;}   /* F1: or the fresh pass reads what the kept one left */
       var diff=parts.filter(function(p){return memo[p]!==fresh[p];}),unstable=parts.filter(function(p){return memo[p]!==again[p];});
       var h=(function(){RENDER_MEMO={};try{var a=pxCost().repl,s=pxOver.cost;pxOver.cost=a+50;
         var b=pxCost().repl;pxOver.cost=s;return {a:a,b:b,back:pxCost().repl};}finally{RENDER_MEMO=null;}})();
-      return {n:n,parts:parts.length,diff:diff,unstable:unstable,price:memo.pricing.length,h:h};})())`));
-    ok(v.n > 0 && v.n <= 40, "one Today render builds the cost stacks a few dozen times at most, not once a quote: " + v.n);
+      return {n:n,asked:asked,parts:parts.length,diff:diff,unstable:unstable,price:memo.pricing.length,h:h};})())`));
+    ok(v.n.made > 0 && v.n.made + v.n.own <= 40 && v.asked > 3 * v.n.made,
+      "one Today render builds the cost stacks a few dozen times at most, not once a quote, as it does with the engine's withheld: " + JSON.stringify({ ...v.n, withheld: v.asked }));
     ok(v.parts === 13 && v.price > 1000 && v.unstable.length === 0 && v.diff.length === 0,
       "every part of every view draws the same with the stack read once a render as built fresh on every read: " + JSON.stringify(v));
     ok(v.h && v.h.b > v.h.a && v.h.back === v.h.a,
@@ -43290,20 +43303,19 @@ await (async () => {
 section("Perf: one render reads each customer's drift, and a book's signals, once, and every view draws as it did");
 await (async () => {
   /* The Drift card asks driftOf 202 times a render for about 55 customers, and Analysis asks pxSignals 18 times;
-     each is kept for the render, the signals keyed like pxCost by the cost boardHeadroom moves mid-render. The
-     engine's memo is RENDER_MEMO itself, handed in as data, and no hook of the Desk's runs inside the engine,
-     so a drift the engine works out is counted as a drift| key it makes in the memo (one computation each, the
-     memo being the one road to driftOfNow inside the engine), and "fresh" keeps no drift| key. Heard inside the engine, so on
-     the page with its JavaScript in it. */
+     each is kept for the render, the signals keyed like pxCost by the cost boardHeadroom moves mid-render. No
+     hook of the Desk's runs inside the engine, so a drift the engine works out is counted as a drift| key it makes
+     (./memo-watch.mjs; one computation each, the memo being the one road to driftOfNow inside the engine), and
+     "fresh" withholds those keys from it. Its mutations: ./perf-drift.mutations.json */
   const { openMaster } = await import("../tools/payload.mjs");
   const { MEMO_WATCH } = await import("./memo-watch.mjs");
-  const { w } = await openMaster(undefined, { modules: true });
+  const { w } = await openMaster();
   try {
     w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
       window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var sn=pxSignalsNow,n={drift:0,pairs:{},signals:0};
-      var undo=__memoWatch(null,function(k){if(k.indexOf('drift|')===0){var x=k.split('|');n.drift++;n.pairs[x[1]+'|'+x[2]]=1;}});
+      var undo=__memoWatch(function(k){if(k.indexOf('drift|')===0){var x=k.split('|');n.drift++;n.pairs[x[1]+'|'+x[2]]=1;}});
       pxSignalsNow=function(){n.signals++;return sn.apply(this,arguments);};
       try{switchTab('today');n.drift=0;n.pairs={};switchTab('concentration');var dc=n.drift,pairs=Object.keys(n.pairs).length;
         n.signals=0;switchTab('analysis');var sc=n.signals;}
@@ -43311,11 +43323,13 @@ await (async () => {
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
       var draw=function(){var o={};parts.forEach(function(p){switchTab(p);o[p]=document.getElementById('sec-'+curTab).innerHTML;});return o;};
       var memo=draw(),again=draw(),ks=window.pxSignals;
-      var undoF=__memoWatch(null,null,function(k){return k.indexOf('drift|')===0;});pxSignals=function(){return pxSignalsNow();};
-      var fresh;try{fresh=draw();}finally{undoF();pxSignals=ks;}
+      var undoF=__memoWatch(null,function(k){return k.indexOf('drift|')===0;});pxSignals=function(){return pxSignalsNow();};
+      SESSION_MEMO=null;var fresh;try{fresh=draw();}finally{undoF();pxSignals=ks;}   /* F1: or the fresh pass reads what the kept one left */
       var h=(function(){setProd('salt');RENDER_MEMO={};try{var s=pxOver.cost,a=JSON.stringify(pxSignals());pxOver.cost=pxCost().repl+50;
         var b=JSON.stringify(pxSignals()),bf=JSON.stringify(pxSignalsNow());pxOver.cost=s;
-        return {moved:a!==b,same:b===bf,back:JSON.stringify(pxSignals())===a};}finally{RENDER_MEMO=null;}})();
+        /* each book after the one before it: a draw shows the net alone, which is nought in more than one */
+        var other=liveBooks().filter(function(p){PROD=p;recompute();return JSON.stringify(pxSignals())!==JSON.stringify(pxSignalsNow());});PROD='salt';recompute();
+        return {moved:a!==b,same:b===bf,back:JSON.stringify(pxSignals())===a,other:other};}finally{RENDER_MEMO=null;}})();
       return {dc:dc,pairs:pairs,sc:sc,live:liveBooks().length,parts:parts.length,h:h,
         diff:parts.filter(function(p){return memo[p]!==fresh[p];}),unstable:parts.filter(function(p){return memo[p]!==again[p];})};})())`));
     ok(v.pairs >= 10 && v.dc === v.pairs,
@@ -43324,8 +43338,8 @@ await (async () => {
       "one Analysis render reads each book's signals once, not once a quote: " + JSON.stringify({ signals: v.sc, live: v.live }));
     ok(v.parts === 13 && v.unstable.length === 0 && v.diff.length === 0,
       "every part of every view draws the same with drift and signals kept for the render as read fresh: " + JSON.stringify({ parts: v.parts, diff: v.diff, unstable: v.unstable }));
-    ok(v.h && v.h.moved && v.h.same && v.h.back,
-      "inside one render a cost override moved mid-way reads its own signals, and moving it back reads the first: " + JSON.stringify(v.h));
+    ok(v.h && v.h.moved && v.h.same && v.h.back && v.h.other.length === 0,
+      "inside one render a cost override moved mid-way reads its own signals, moving it back reads the first, and each book reads its own: " + JSON.stringify(v.h));
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
 })();
 
@@ -43333,23 +43347,24 @@ section("Perf: one render builds a card's tier row once per book and size, and e
 await (async () => {
   /* cardQuote built the five-tier row at the size on every quote, 55 a render and 178 on Who buys, at a handful of distinct
      sizes, and on a drift book each build walks the whole grid. The row is the book's at the size and nothing of the
-     customer's (their held tier or band set, their drift and a partner's cost are applied after it), so RENDER_MEMO keeps it
-     by book, size and pxCost's own override. Outside a render it is built fresh. Heard inside the engine, so on the page with its JavaScript in it. */
+     customer's (their held tier or band set, their drift and a partner's cost are applied after it), so the engine keeps it for the render
+     by book, size and pxCost's own override, and a row built is a tierAt| key it makes (./memo-watch.mjs) or a call of the Desk's own. Outside
+     a render it is built fresh, and "fresh" here withholds those keys from the engine. Its mutations: ./perf-tier-row.mutations.json */
   const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster(undefined, { modules: true });
+  const { MEMO_WATCH } = await import("./memo-watch.mjs");
+  const { w } = await openMaster();
   try {
+    w.eval(MEMO_WATCH + ";window.__row=function(k){return k.indexOf('tierAt|')===0;};window.__fresh=function(f){var undo=__memoWatch(null,__row);try{return f();}finally{undo();}};");
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
       window.SALT_NO_KEEP=1;   /* S1: what a draw does, and one draw held against another, so each tap here draws */
       var ft=PRICING_ENGINE.fiveTierAt,cq=window.cardQuote,per={},n;
-      PRICING_ENGINE.fiveTierAt=function(){n.tierAt++;return ft.apply(this,arguments);};
+      var undo=__memoWatch(function(k){if(__row(k))n.made++;});PRICING_ENGINE.fiveTierAt=function(){n.own++;return ft.apply(this,arguments);};
       window.cardQuote=function(){n.quotes++;return cq.apply(this,arguments);};
-      try{['today','concentration'].forEach(function(p){n={tierAt:0,quotes:0};SESSION_MEMO=null;switchTab(p);per[p]=n;});}   /* F1: the kept answers dropped, so the render does the walk this counts */
-      finally{PRICING_ENGINE.fiveTierAt=ft;window.cardQuote=cq;}
+      try{['today','concentration'].forEach(function(p){n={made:0,own:0,quotes:0};SESSION_MEMO=null;switchTab(p);per[p]=n;});}   /* F1: the kept answers dropped, so the render does the walk this counts */
+      finally{undo();PRICING_ENGINE.fiveTierAt=ft;window.cardQuote=cq;}
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
       var draw=function(){var o={};parts.forEach(function(p){switchTab(p);o[p]=document.getElementById('sec-'+curTab).innerHTML;});return o;};
-      var keep=window.renderMemo,bare=function(k,f){return /^tierAt[|]/.test(k)?f():keep(k,f);};
-      var memo=draw(),again=draw(),fresh;
-      window.renderMemo=bare;try{fresh=draw();}finally{window.renderMemo=keep;}
+      var memo=draw(),again=draw();SESSION_MEMO=null;var fresh=__fresh(draw);   /* F1: or the fresh pass reads what the kept one left */
       /* the book is in the key: a stated book F's row at a size, then a drift book D's at the same size, inside one render */
       var D=PROD_IDS.filter(function(p){return TIER_RULE[p]&&TIER_RULE[p].drift;})[0],F=PROD_IDS.filter(function(p){return TIER_RULE[p]&&TIER_RULE[p].fixed;})[0];
       var on=function(p,f){var k=PROD;try{PROD=p;recompute();return f();}finally{PROD=k;recompute();}};
@@ -43359,36 +43374,37 @@ await (async () => {
       var keys=null;
       if(id){RENDER_MEMO={};try{
         on(F,function(){cardQuote(id,q);});
-        var sD=on(D,function(){return cardQuote(id,q);}),s0;
-        window.renderMemo=bare;try{s0=on(D,function(){return cardQuote(id,q);});}finally{window.renderMemo=keep;}
-        keys={id:id,D:D,F:F,sD:sD,s0:s0};}finally{RENDER_MEMO=null;}}
-      return {per:per,parts:parts.length,size:memo.concentration.length,ids:ids.slice(0,6),
+        var sD=on(D,function(){return cardQuote(id,q);}),s0=__fresh(function(){return on(D,function(){return cardQuote(id,q);});});
+        keys={id:id,D:D,F:F,sD:sD,s0:s0};}finally{RENDER_MEMO=null;}
+        /* the same after a book that has no rule, and so no row at any size */
+        var R=TIER_RULE[F];TIER_RULE[F]=null;RENDER_MEMO={};try{keys.none=on(F,function(){return cardQuote(id,q);});keys.nD=on(D,function(){return cardQuote(id,q);});}finally{RENDER_MEMO=null;TIER_RULE[F]=R;recompute();}}
+      /* a customer of each percentage there is, three at most */
+      var by={};on(D,function(){ids.forEach(function(c){var r=driftOf(c),k=String(r&&r.d);if(c!=='CM4-TO'&&!by[k])by[k]=c;});});
+      return {per:per,parts:parts.length,size:memo.concentration.length,ids:Object.keys(by).map(function(k){return by[k];}).slice(0,3),
         diff:parts.filter(function(p){return memo[p]!==fresh[p];}),unstable:parts.filter(function(p){return memo[p]!==again[p];}),keys:keys};})())`));
     const t = v.per.today, c = v.per.concentration;
-    ok(t.quotes >= 20 && t.tierAt > 0 && t.tierAt < t.quotes / 2,
+    ok(t.quotes >= 20 && t.made > 0 && t.made + t.own < t.quotes / 2,
       "one Today render builds the row at the size for fewer than half its card quotes, once a size: " + JSON.stringify(t));
     /* the Their % card (a quote a customer a size a book) left Clients, so a render quotes about 38 times, not 60 */
-    ok(c.quotes >= 30 && c.tierAt > 0 && c.tierAt < c.quotes / 2,
+    ok(c.quotes >= 30 && c.made > 0 && c.made + c.own < c.quotes / 2,
       "one Who buys render builds the row once a size, not once a quote: " + JSON.stringify(c));
     ok(v.parts === 13 && v.size > 1000 && v.unstable.length === 0 && v.diff.length === 0,
       "every part of every view draws the same with the row kept for the render as built fresh: " + JSON.stringify({ diff: v.diff, unstable: v.unstable }));
     if (!v.keys) skipData("no customer whose drift moves the price at 12.5 unit on the drift book");
-    else ok(v.keys.sD === v.keys.s0,
-      "inside one render a stated book's row at a size never answers the drift book's quote at it: " + JSON.stringify(v.keys));
+    else ok(v.keys.s0 > 0 && v.keys.sD === v.keys.s0 && v.keys.none === null && v.keys.nD === v.keys.s0,
+      "inside one render a stated book's row at a size, or that of a book with no rule, never answers the drift book's quote at it: " + JSON.stringify(v.keys));
     /* the override is in the key, and nothing of the customer is: a cost moved mid-render (boardHeadroom's walk) must read its own row,
        and customers on different percentages and a partner, asked at the same sizes in one render, each read their own price off the one kept row. */
-    const ids = v.ids.filter((x) => x !== "CM4-TO").slice(0, 3);
     const h = JSON.parse(w.eval(`JSON.stringify((function(){
-      var keep=window.renderMemo,bare=function(k,f){return /^tierAt[|]/.test(k)?f():keep(k,f);};
-      var who=${JSON.stringify(ids.concat(["CM4-TO"]))},sizes=[0.5,1,3,5,12.5],id=who[0],q=12.5;
+      var who=${JSON.stringify(v.ids.concat(["CM4-TO"]))},sizes=[0.5,1,3,5,12.5],id=who[0],q=12.5;
       var all=function(){return who.map(function(c){return sizes.map(function(z){return cardQuote(c,z);});});};
-      RENDER_MEMO={};try{var mem=all(),fresh;window.renderMemo=bare;try{fresh=all();}finally{window.renderMemo=keep;}
+      RENDER_MEMO={};try{var mem=all(),fresh=__fresh(all);
         var a=cardQuote(id,q),s=pxOver.cost;pxOver.cost=pxCost().eff*3;
-        var b=cardQuote(id,q),bf;window.renderMemo=bare;try{bf=cardQuote(id,q);}finally{window.renderMemo=keep;}
+        var b=cardQuote(id,q),bf=__fresh(function(){return cardQuote(id,q);});
         pxOver.cost=s;return {mem:mem,fresh:fresh,a:a,b:b,bf:bf,back:cardQuote(id,q)};}finally{RENDER_MEMO=null;}})())`));
     ok(h.a > 0 && h.b > h.a && h.b === h.bf && h.back === h.a,
       "inside one render a cost override moved mid-way quotes the row at that cost, as read fresh, and moving it back quotes the first: " + JSON.stringify({ a: h.a, b: h.b, bf: h.bf, back: h.back }));
-    ok(JSON.stringify(h.mem) === JSON.stringify(h.fresh),
+    ok(h.mem.length > 2 && new Set(h.mem.map((x) => JSON.stringify(x))).size === h.mem.length && JSON.stringify(h.mem) === JSON.stringify(h.fresh),
       "customers on different percentages and a partner quote each their own price off the one kept row, as built fresh: " + JSON.stringify(h.mem));
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
 })();
@@ -43548,11 +43564,11 @@ await (async () => {
      same way: every top-level `let`, the `function X(` calls followed transitively from actions, allActionsNow, ordActs,
      boundaryScan and txStat, and each `let` the closure touches must be named in badgeKey's own text or allowed below. A new
      mutable global read by actions() with no key term turns this red. Comments are stripped, so a name in prose counts for nothing.
-     The compiled engine's loader, where the page carries it, is one closed function: what it holds is no global, and moves with BOOK_STATE and
-     RENDER_MEMO (engine/twins.mjs; "R7: the Desk's page" holds that). */
+     The compiled engine's loader is one closed function: what it holds is no global, and moves with BOOK_STATE and RENDER_MEMO (engine/twins.mjs;
+     "R7: the Desk's page" holds that). */
   const src = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const code = [...src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n")
-    .replace(/^const ENGINE_DESK=\(function\(\)\{$[\s\S]*?^\}\)\(\);$/m, "const ENGINE_DESK=null;")
+    .replace(/^const ENGINE=\(function\(\)\{$[\s\S]*?^\}\)\(\);$/m, "const ENGINE=null;")
     .replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}])\/\/[^\n]*/g, "$1");
   const body = Object.create(null), lets = new Set(), consts = new Set();
   let cur = null;
@@ -43596,7 +43612,6 @@ await (async () => {
     /* the kept list carries ID() text, so the vault and the re-keys (vaultNames, revealed, newIds) are terms of the key now */
     SESSION_MEMO: "the kept answers themselves: made against badgeKey and dropped the moment a term of it moves",
     BOOK_STATE: "S2's counter (16 Dec 2026): raised by every writer of the book, read by nothing a figure is drawn from; DATA_STAMP and the lists' lengths already key the same writes",
-    [lets.has("ENGINE_AT") ? "ENGINE_AT" : "NOW_AT"]: "the engine's set clock (Rust R2 (c), 18 Dec 2026), by its name on the compiled page or the JavaScript's: null on the page, where nothing calls setNow (the R2 (c) section holds that), so now() is the wall clock as Date.now() was",
     TASK_MEMO: "the memo a bare task opened, held only to tell a walk outside a render from one inside; RENDER_MEMO is its own term",
     newLocs: "titles only; the cached figures are numbers",
   };
@@ -47157,18 +47172,18 @@ await (async () => {
   /* HIS DECISION: salt is a Set Price and a per-customer %, and no book is priced by a named level. What remains is the Set Price
      row at code T2 (row zero is load bearing: the phone, the mirror and the suite read [0]) and the word guards that keep a level word from a
      customer. The names below are searched as whole words, so a longer name that merely contains one does not trip it. */
-  const E = (await import("../engine/pricing.mjs")).default;
+  const exports = (await import("../engine/wasm.mjs")).exported();
   const gone = ["TIER_NAMES", "levelAt", "levelShapeOk", "tier1Ask", "tier1Anchors", "tier1Walk", "tierProposal", "ruleProposal", "cardTier", "heldLevel", "custTier", "tierPill"];
   const word = (w) => new RegExp("\\b" + w + "\\b");
   const master = readFileSync(FROZEN_MASTER, "utf8");
-  const files = ["pricing", "rules", "snapshot", "position", "names", "apply"].map((n) => [n, readFileSync(join(REPO, "engine", n + ".mjs"), "utf8")]);
-  const named = [["the master", master]].concat(files.map(([n, s]) => ["engine/" + n, s]), [["tools/book", readFileSync(join(REPO, "tools", "book.mjs"), "utf8")],
+  const files = ["engine/rules.mjs", "engine/names.mjs", ...crateFiles()].map((f) => [f, readFileSync(join(REPO, f), "utf8")]);
+  const named = [["the master", master]].concat(files, [["tools/book", readFileSync(join(REPO, "tools", "book.mjs"), "utf8")],
     ["tools/fold", readFileSync(join(REPO, "tools", "fold.mjs"), "utf8")], ["src/drafter", readFileSync(join(REPO, "src", "drafter.js"), "utf8")],
     ["src/maker-inputs", readFileSync(join(REPO, "src", "maker-inputs.js"), "utf8")]]);
   const left = named.flatMap(([n, s]) => gone.filter((w) => word(w).test(s)).map((w) => n + ": " + w));
   ok(left.length === 0, "the master, the engine, the fold, the drafter and Salt Admin's inputs define or call no TIER_NAMES, levelAt, levelShapeOk, tier1Ask, level proposal or level pill: " + JSON.stringify(left));
   ok(!/tierpill/i.test(master) && !/tierpill/i.test(deskLayerCss()), "and the desk has no level pill and no rule for one");
-  ok(gone.every((w) => typeof E[w] === "undefined"), "and the pricing engine exports none of them");
+  ok(exports.length > 400 && !exports.some((n) => gone.includes(n.split(".")[1])), "and the engine exports none of them, of " + exports.length + " names");
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
   try {
@@ -52119,7 +52134,7 @@ await (async () => {
   await (await import("./names-one-way.mjs")).run({ ok });
 })();
 
-section("Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that unsaid is the live Worker's own, compares both bodies' printed text at both, and a binary that is its lock");
+section("Rust R0: the one loader of the compiled engine: a module's face is what the crate exports of it, what cannot cross is refused by name, and the binaries are their lock's");
 await (async () => {
   await (await import("./engine-wasm.mjs")).run({ ok });
 })();
@@ -52129,12 +52144,17 @@ await (async () => {
   await (await import("./engine-wasm.mjs")).runR3({ ok });
 })();
 
-section("Rust R4: the fuzz drives every export under the switch on changed books at both, strict, and npm run test:both runs the suite that way");
+section("Rust R4: the page's build of the engine answers as the Workers' does on changed books, and the fuzz can ask every function there is");
 await (async () => {
   await (await import("./engine-wasm.mjs")).runR4({ ok });
 })();
 
-section("Rust R8: a booking and a replay hold their book: the compiled engine looks it over once, no other hand writes there meanwhile, and what the JavaScript answers in its place is seen");
+section("Rust R4b: what every export of the engine answers, and what the booking law makes of days made up at random, is what is on record");
+await (async () => {
+  await (await import("./engine-answers.mjs")).run({ ok });
+})();
+
+section("Rust R8: a booking and a replay hold their book: the engine looks it over once, no other hand writes there meanwhile, and a call that cannot cross writes nothing there");
 await (async () => {
   /* its mutations: ./engine-hold.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-hold.mjs")).run({ ok });
@@ -52146,7 +52166,7 @@ await (async () => {
   await (await import("./engine-road.mjs")).run({ ok });
 })();
 
-section("R7: the Desk's page on the compiled engine: drawn the same to the letter, no figure an old one, what it keeps bounded, one switch for the page and its policy, and a browser that will not run it told so");
+section("R7: the Desk's page on the compiled engine: drawn the same to the letter, no figure an old one, what it keeps bounded, its blocks and its policy held to what it runs, and a browser that will not run it told so");
 await (async () => {
   /* its mutations: ./engine-page.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-page.mjs")).run({ ok });
@@ -52176,19 +52196,19 @@ await (async () => {
   await (await import("./engine-r2d.mjs")).run({ ok });
 })();
 
-section("Rust R2 (a): the engine is closed: nothing under engine/ imports from outside it, the Floor, the band, what a figure is held to and the vault check live there, and heldFor reads today off the engine clock");
+section("Rust R2 (a): the engine is closed: nothing under engine/ imports from outside it, nothing goes into the crate but its own source, what a figure is held to and the vault check are defined there alone, and heldFor reads today off the engine clock");
 await (async () => {
   /* its mutations: ./engine-r2a.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-r2a.mjs")).run({ ok });
 })();
 
-section("Rust R5: Group A in Rust: rid, sort, expect and oneoff answered by the crate under the switch, V8's own sort, the pricing tables carried text for text, NaN and Infinity crossing as themselves");
+section("Rust R5: the rid, what a Correction expects, the order of the rows and the one-off, each to the letter at its edges");
 await (async () => {
   /* its mutations: ./engine-r5.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-r5.mjs")).run({ ok });
 })();
 
-section("Rust R6 to R8: the whole engine in Rust beside its JavaScript: written by one tool from the source, a book priced and booked alike at every edge found, the caller's functions asked once, and what the crate cannot answer handed back");
+section("Rust R6 to R8: the whole engine by the one road to it: a book priced and booked alike on every road and at every edge found, the caller's functions asked once, and what the engine does not carry refused by name with nothing written");
 await (async () => {
   /* its mutations: ./engine-twin.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-twin.mjs")).run({ ok });

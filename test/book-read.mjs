@@ -236,8 +236,8 @@ export async function run({ ok }) {
   ok((await rc({})).status === 401 && (await rc({ "X-Book-Key": "no" })).status === 401 && rcOk.status === 200 && rcJ.ok === true && rcJ.mode === "d1" && rcJ.version === V && rcJ.bookVersion === V
     && (await rc({ "X-Book-Key": "bk" }, { ...rcEnv, BOOK: undefined })).status === 503 && (await rc({ "X-Book-Key": "bk" }, rcEnv, "POST")).status === 405,
     "the readcheck is keyed, read-only, 503 where the Book is unbound, and says the mirror and the Book agree with their versions and the flag");
-  ok(/fetch\(request, env, ctx\) \{\s*(?:engineFrom\(env\);[^\n]*\n\s*)?if \(env\.SALT_LEDGER && env\.BOOK\) bindBook\(env\.SALT_LEDGER, env\.BOOK\);/.test(wsrc) && /scheduled\(event, env, ctx\) \{\s*(?:engineFrom\(env\);[^\n]*\n\s*)?if \(env\.SALT_LEDGER && env\.BOOK\) bindBook\(env\.SALT_LEDGER, env\.BOOK\);/.test(wsrc),
-    "both entry points of the Desk Worker bind the Book to the ledger before anything reads (the engine's switch, which reads nothing, may come first)");
+  ok(/fetch\(request, env, ctx\) \{\s*if \(env\.SALT_LEDGER && env\.BOOK\) bindBook\(env\.SALT_LEDGER, env\.BOOK\);/.test(wsrc) && /scheduled\(event, env, ctx\) \{\s*if \(env\.SALT_LEDGER && env\.BOOK\) bindBook\(env\.SALT_LEDGER, env\.BOOK\);/.test(wsrc),
+    "both entry points of the Desk Worker bind the Book to the ledger before anything reads");
   const RT = await import("../tools/book-readcheck.mjs");
   ok(/agree over 12 sales/.test(RT.line({ ok: true, rows: 12, version: "v1", bookVersion: "v1", mode: "d1" })) && /DIFFER: sales, state\.TERMS/.test(RT.line({ ok: false, differ: ["sales", "state.TERMS"], version: "v1", bookVersion: "v1", mode: "book" }))
     && /NOT RUN/.test(RT.line({ error: "x" })) && (await RT.check("https://x", {})).error.includes("SALT_BOOK_KEY"),

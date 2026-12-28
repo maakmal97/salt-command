@@ -1,9 +1,9 @@
 [
  {
   "name": "the walk drops the margin lift: 12.5 unit comes down to the 960 the multiple alone gives, and a margin falls across the grid",
-  "file": "engine/pricing.mjs",
-  "find": "if(mg>-Infinity)p=Math.max(p,up(+(fb+mg).toFixed(2)));",
-  "replace": "/* no margin lift */"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "                if mg.n() > -f64::INFINITY {\n                    p = js::max(p, up(js::add(fb, mg).fix(2)));\n                }\n",
+  "replace": ""
  },
  {
    "name": "the multiple at 12.5 unit is 1.6, not his 1.596",
@@ -13,87 +13,87 @@
  },
  {
    "name": "the multiple slides in the size, not in the log of the size, between his points",
-   "file": "engine/pricing.mjs",
-   "find": "if(q>=last[0])return last[1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}",
-   "replace": "if(q>=last[0])return last[1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "js::log(q.n() / a.nth(0.0).n()) / js::log(b.nth(0.0).n() / a.nth(0.0).n()));\n                }\n                i += 1.0;\n            }\n        }\n        last",
+   "replace": "(q.n() - a.nth(0.0).n()) / (b.nth(0.0).n() - a.nth(0.0).n()));\n                }\n                i += 1.0;\n            }\n        }\n        last"
  },
  {
   "name": "the multiple is clamped at the first point only: beyond 12.5 it keeps sliding down",
-  "file": "engine/pricing.mjs",
-  "find": "  if(q>=last[0])return last[1];\n",
-  "replace": "  if(q>=last[0])return last[1]-0.01*(q-last[0]);\n"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "return last.nth(1.0",
+  "replace": "return V::num(last.nth(1.0).n() - 0.01 * (q.n() - last.nth(0.0).n())"
  },
  {
    "name": "a customer's % is ignored in the walk: every price is the Median Price",
-   "file": "engine/pricing.mjs",
-   "find": "x=step(rP,mP,band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k),lw);",
-   "replace": "x=step(rP,mP,s.p,lw);"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "if band {\n                        bandTop(s.get(k::p), V::num(lw), V::num(hi), k).n()\n                    } else if R.get(k::ends).t() {\n                        fb * driftMultiple(q, R, k).n()\n                    } else {\n                        fb * m * js::add(1.0, k).n()\n                    }",
+   "replace": "s.get(k::p).n()"
  },
  {
   "name": "the price rounds to the nearest five, not down",
-  "file": "engine/pricing.mjs",
-  "find": "down=v=>Math.floor(v/to+1e-9)*to;\n  const cx=+R.ceilingX>0",
-  "replace": "down=v=>Math.round(v/to)*to;\n  const cx=+R.ceilingX>0"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "floor(v / to + 1e-9) * to };\n        let cx",
+  "replace": "round(v / to) * to };\n        let cx"
  },
  {
   "name": "the running rate is the target each time: nothing keeps it from rising",
-  "file": "engine/pricing.mjs",
-  "find": "const rate=Math.min(r,top/q);",
-  "replace": "const rate=top/q;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "let rate: f64 = js::min(r, top / q.n());",
+  "replace": "let rate: f64 = top / q.n();"
  },
  {
    "name": "the Ceiling no longer holds a price",
-   "file": "engine/pricing.mjs",
-   "find": "p=Math.min(Math.max(p,least!=null?least:lo),hi);\n      /* where the Ceiling",
-   "replace": "p=Math.max(p,least!=null?least:lo);\n      /* where the Ceiling"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "min(js::max(p, if !least.nil() { least.n() } else { lo }), hi",
+   "replace": "max(p, if !least.nil() { least.n() } else { lo }"
  },
  {
   "name": "a lifted price carries an extra five on top of the % the customer holds",
-  "file": "engine/pricing.mjs",
-  "find": "set:s.p,p:p,d:k},",
-  "replace": "set:s.p,p:p>s.p?p+5:p,d:k},"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "get(k::p), p, d:",
+  "replace": "get(k::p), p: if p.gt(s.get(k::p)) { js::add(p, 5.0) } else { p }, d:"
  },
  {
   "name": "driftAt walks the size alone, not the grid beneath it, so it can disagree with the grid by a step",
-  "file": "engine/pricing.mjs",
-  "find": "const sizes=walkSizes(R,[q]).filter(r=>r<q-0.009).concat([q]);\n  const w=driftWalk(sizes,C,P,d);",
-  "replace": "const sizes=[q];\n  const w=driftWalk(sizes,C,P,d);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "walkSizes(R, list![q]).filter(&|r, _| r.n() < q.n() - 0.009).concat(&[list![q]])",
+  "replace": "list![q]"
  },
  {
   "name": "quoteGrid walks each size on its own, not the one path, so it can disagree with quoteAt",
-  "file": "engine/pricing.mjs",
-  "find": "else if(R.drift)ps=read(driftWalk(walkSizes(R,qs),C,P,d),false);",
-  "replace": "else if(R.drift)ps=qs.map(q=>{const w=driftWalk([q],C,P,d);return +cardPrice(null,floorTotal(q,C,P),w[0].p).toFixed(2);});"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "read(driftWalk(walkSizes(R, qs), C, P, d), false",
+  "replace": "qs.map(&|q, _| { let w = driftWalk(list![q], C, P, d); V::num(cardPrice(NULL, floorTotal(q, C, P, UNDEF, UNDEF), w.nth(0.0).get(k::p), UNDEF).fix(2)) }"
  },
  {
   "name": "a % may be as low as -2, on any book",
-  "file": "engine/pricing.mjs",
-  "find": "v>=g.min-1e-9&&v<=g.max+1e-9;}",
-  "replace": "v>=-2-1e-9&&v<=g.max+1e-9;}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "g.get(k::min).n() -",
+  "replace": "-2.0 -"
  },
  {
   "name": "a % may be up to 3",
-  "file": "engine/pricing.mjs",
-  "find": "v>=g.min-1e-9&&v<=g.max+1e-9;}",
-  "replace": "v>=g.min-1e-9&&v<=3;}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "le(js::add(g.get(k::max), 1e-9))",
+  "replace": "n() <= 3.0"
  },
  {
   "name": "the automatic drift prices again: a customer with none held is quoted what the record reads",
-  "file": "engine/snapshot.mjs",
-  "find": "d:hand!=null?hand:0,sig:sig",
-  "replace": "d:hand!=null?hand:a.d,sig:sig"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "val!(0.0) }, sig",
+  "replace": "a.get(k::d) }, sig"
  },
  {
   "name": "the snapshot carries the map as drift again, which an old reader would read as a drift from -1 to +1",
-  "file": "engine/snapshot.mjs",
-  "find": "lift?{lift,suggest}:{},",
-  "replace": "lift?{drift:lift,suggest}:{},"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "lift, suggest } }",
+  "replace": "drift: lift, suggest } }"
  },
  {
   "name": "the Counter's card off the board reads the old drift map",
-  "file": "engine/pricing.mjs",
-  "find": "const mk=snap.lift?snap.lift[code]:null,held=",
-  "replace": "const mk=snap.drift?snap.drift[code]:null,held="
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "lift).t() { snap.get(k::lift",
+  "replace": "drift).t() { snap.get(k::drift"
  },
  {
   "name": "the customer's sealed grid reads the old drift map",
@@ -103,15 +103,15 @@
  },
  {
   "name": "paid over the Set Price may be negative, so a customer who paid under it lowers their risk",
-  "file": "engine/pricing.mjs",
-  "find": "const paidOver=Math.max(0,med-1);",
-  "replace": "const paidOver=med-1;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::max(0.0, med - 1.0)",
+  "replace": "med - 1.0"
  },
  {
   "name": "the suggestion reads the highest of the last five rates, not the median",
-  "file": "engine/pricing.mjs",
-  "find": "rs[(rs.length-1)/2]",
-  "replace": "rs[rs.length-1]"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "(rs.len() - 1.0) / 2",
+  "replace": "rs.len() - 1"
  },
  {
   "name": "the suggestion reads the last three sales, not five",
@@ -145,21 +145,21 @@
  },
  {
   "name": "the suggestion's paid-over reads the sale's rate against the Set Price total, not its rate",
-  "file": "engine/snapshot.mjs",
-  "find": "(POSITION_ENGINE.txGoods(x)/x.qty)/(set/x.qty)",
-  "replace": "(POSITION_ENGINE.txGoods(x)/x.qty)/set"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "(set / x.get(k::qty).n())",
+  "replace": "set"
  },
  {
   "name": "the dated gate never fires: a salt figure stamped before the switch is held, in the wrong unit",
-  "file": "engine/apply.mjs",
-  "find": ": Date.parse((it.entry && it.entry.at) || it.id) < liftAt ? \"before \"",
-  "replace": ": false ? \"before \""
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "js::date_parse(it.get(k::entry).and(|| it.get(k::entry).get(k::at)).or(|| it.get(k::id))) < liftAt",
+  "replace": "false"
  },
  {
   "name": "the dated gate drops a clear as well as a figure: a clear stamped before it is lost",
-  "file": "engine/apply.mjs",
-  "find": "!(driftBooks().includes(p) && v !== null && v !== undefined) ? null",
-  "replace": "!(driftBooks().includes(p)) ? null"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "(driftBooks().includes(p) && !v.is_null() && !v.is_undef()",
+  "replace": "driftBooks().includes(p"
  },
  {
   "name": "the switch moment is set far in the future, so a figure stamped after it is dropped as well",
@@ -169,69 +169,69 @@
  },
  {
   "name": "the Add ID road is outside the dated gate: its old figure is held",
-  "file": "engine/apply.mjs",
-  "find": "rtOld = Object.keys(rt).filter((p) => oldLift(it, p, rt[p])),",
-  "replace": "rtOld = [],"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "rt.keys().filter(&|p, _| oldLift(it, p, rt.at(p)))",
+  "replace": "list![]"
  },
  {
   "name": "a tierset stamped before the switch loses all its content, not only the salt figure",
-  "file": "engine/apply.mjs",
-  "find": "keptTs = pairs.filter((x) => !oldLift(it, x[1], x[2]));",
-  "replace": "keptTs = [];"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "pairs.filter(&|x, _| !oldLift(it, x.nth(1.0), x.nth(2.0)))",
+  "replace": "list![]"
  },
  {
   "name": "the Add ID drops the old figure without saying so",
-  "file": "engine/apply.mjs",
-  "find": "if (rtOld.length) entry.does.push(oldLiftNote(r.code, rtOld, oldWhy(it, rtOld[0], rt[rtOld[0]]), true));",
-  "replace": "/* no note */"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                if js::t(rtOld.len()) {\n                    entry.get(k::does).on(k::push).push(oldLiftNote(r.get(k::code), rtOld, oldWhy(it, rtOld.nth(0.0), rt.at(rtOld.nth(0.0))), TRUE));\n                }",
+  "replace": ""
  },
  {
   "name": "a tierset of an old figure alone is refused again, as before",
-  "file": "engine/apply.mjs",
-  "find": "entry.tiers = keptTs.length ? keptTiers : {};",
-  "replace": "if (!keptTs.length) { out.refused.push({ id: it.id, why: \"old\" }); continue; } entry.tiers = keptTiers;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "entry.set(\n                    k::tiers,\n                    if js::t(keptTs.len()) {\n                        keptTiers\n                    } else {\n                        obj! {} // a tierset of old figures alone folds as a no-op: the item is filed, the book unchanged\n                    }",
+  "replace": "if ! js::t(keptTs.len()) {\n                        out.get(k::refused).on(k::push).push(\n                        obj! { id: it.get(k::id), why: \"old\" }); continue; } entry.set(k::tiers, keptTiers"
  },
  {
   "name": "the unit gate never fires: a salt figure queued with no unit from a page cached before the deploy, stamped after the switch, folds as a % lift",
-  "file": "engine/apply.mjs",
-  "find": ": !PRICING_ENGINE.unitOk(ruleOf(p), it.row && it.row.unit) ? (ruleOf(p).band",
-  "replace": ": false ? (ruleOf(p).band"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "!pricing::unitOk(ruleOf(p), it.get(k::row).and(|| it.get(k::row).get(k::unit)))",
+  "replace": "false"
  },
  {
   "name": "the reason leaves out how far over the Set Price they paid",
-  "file": "engine/pricing.mjs",
-  "find": "if((+x.paidOver||0)>=0.0249)w.push('paid '+Math.round(x.paidOver*100)+'% over');",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "    if x.get(k::paidOver).n0() >= 0.0249 {\n        w.push(cat![\"paid \", js::round(x.get(k::paidOver).n() * 100.0), \"% over\"]);\n    }",
   "replace": ""
  },
  {
   "name": "a write-off is called a late",
-  "file": "engine/pricing.mjs",
-  "find": "if((+x.risk||0)>=0.3)w.push('written off');else if",
-  "replace": "if(false)w.push('written off');else if"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "x.get(k::risk).n0() >= 0.3",
+  "replace": "false"
  },
  {
   "name": "the snapshot's suggestion carries no reason",
-  "file": "engine/snapshot.mjs",
-  "find": "suggest[id]={pct:g.pct,why:PRICING_ENGINE.suggestWhy(g).join(', ')};",
-  "replace": "suggest[id]={pct:g.pct,why:''};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "pricing::suggestWhy(g).join(s!(\", \"))",
+  "replace": "EMPTY"
  },
  {
   "name": "the lowest % is nought again: a discount is refused by driftOk and clamped to the Set Price",
-  "file": "engine/pricing.mjs",
-  "find": "const LIFT_MIN=-0.3, LIFT_MAX=0.3;",
-  "replace": "const LIFT_MIN=0, LIFT_MAX=0.3;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "LIFT_MIN: f64 = -0.3",
+  "replace": "LIFT_MIN: f64 = 0.0"
  },
  {
   "name": "the walk applies a % only when it is above nought: a negative % quotes the Set Price",
-  "file": "engine/pricing.mjs",
-  "find": "if(Math.abs(k)>1e-9)",
-  "replace": "if(k>0)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::abs(k.n()) > 1e-9",
+  "replace": "k.n() > 0.0"
  },
  {
   "name": "the good record's discount is taken even with a late or a write-off on the record",
-  "file": "engine/pricing.mjs",
-  "find": "good=rec.B>0?0:+(n('good',0.3)*rec.G).toFixed(4)",
-  "replace": "good=+(n('good',0.3)*rec.G).toFixed(4)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if rec.get(k::B).n() > 0.0 { 0.0 } else { js::fix(n(s!(\"good\"), 0.3) * rec.get(k::G).n(), 4) }",
+  "replace": "js::fix(n(s!(\"good\"), 0.3) * rec.get(k::G).n(), 4)"
  },
  {
   "name": "the presets lose -50%",
@@ -247,26 +247,26 @@
  },
  {
   "name": "the snapshot hands the suggestion no places, so a band book's paid-over is the old ratio",
-  "file": "engine/snapshot.mjs",
-  "find": "PRICING_ENGINE.liftRange(R),places?{places:places}:{}));",
-  "replace": "PRICING_ENGINE.liftRange(R),{}));"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if places.t() { obj! { places } } else { obj! {} ",
+  "replace": "obj! {"
  },
  {
   "name": "the snapshot suggests inside the old range on a band book",
-  "file": "engine/snapshot.mjs",
-  "find": "Object.assign({},PRICING_ENGINE.liftRange(R),places?{places:places}:{})",
-  "replace": "Object.assign({},places?{places:places}:{})"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "pricing::liftRange(R), ",
+  "replace": ""
  },
  {
   "name": "the drop note of an Add ID says the new customer keeps a figure",
-  "file": "engine/apply.mjs",
-  "find": "rt[rtOld[0]]), true));",
-  "replace": "rt[rtOld[0]])));"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "nth(0.0))), TRUE",
+  "replace": "nth(0.0))), UNDEF"
  },
  {
   "name": "3: a partner's grid is the Floor again, not his schedule",
-  "file": "engine/pricing.mjs",
-  "find": "if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));",
-  "replace": "if(d==='partner')ps=qs.map(q=>floorTotal(q,C,P));"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "quoteAt(q, C, P, d));\n        } else if tierAt",
+  "replace": "V::num(floorTotal(q, C, P, UNDEF, UNDEF)));\n        } else if tierAt"
  }
 ]

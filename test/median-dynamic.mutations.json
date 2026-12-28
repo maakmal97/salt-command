@@ -7,15 +7,15 @@
   },
   {
     "name": "D1 the blend a plain mean of the lots",
-    "file": "engine/snapshot.mjs",
-    "find": "sums.forEach((b,j)=>{if(b.c){num+=W[j][1]*b.t/b.c;den+=W[j][1];}});",
-    "replace": "sums.forEach((b,j)=>{num+=b.t;den+=b.c;});"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "0.0);\n        let den = &Cell::new(val!(0.0));\n        sums.for_each_placed(&|b, j| {\n            if b.get(k::c).t() {\n                num.set(num.get() + W.nth(j).nth(1.0).n() * b.get(k::t).n() / b.get(k::c).n());\n                den.set(js::add(den.get(), W.nth(j).nth(1.0)));\n            }\n        });\n        obj! { n, blend: if den.get().n() > 0.0 { V::num(num.get",
+    "replace": "val!(0.0));\n        let den = &Cell::new(val!(0.0));\n        sums.for_each_placed(&|b, j| {\n            num.set(js::add(num.get(), b.get(k::t)));\n                den.set(js::add(den.get(), b.get(k::c)));\n        });\n        obj! { n, blend: if den.get().n() > 0.0 { V::num(num.get().n"
   },
   {
     "name": "D1 a lot's freight added to its price",
-    "file": "engine/snapshot.mjs",
-    "find": "rate:x.total/x.qty})).filter(",
-    "replace": "rate:(x.total+(+x.freight||0))/x.qty})).filter("
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": ": x.get(k::total",
+    "replace": ": js::add(x.get(k::total), x.get(k::freight).n0()"
   },
   {
     "name": "D1 a window of 27 days",
@@ -31,33 +31,33 @@
   },
   {
     "name": "D1 a lot counted on its order day before its received day",
-    "file": "engine/snapshot.mjs",
-    "find": "day:String(x.receivedOn||x.date),rate:",
-    "replace": "day:String(x.date||x.receivedOn),rate:"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "receivedOn).or(|| x.get(k::date",
+    "replace": "date).or(|| x.get(k::receivedOn"
   },
   {
     "name": "D1 the lot landing on the day counted",
-    "file": "engine/snapshot.mjs",
-    "find": "x.day>=a&&x.day<String(t)",
-    "replace": "x.day>=a&&x.day<=String(t)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "day).lt(t.text()",
+    "replace": "day).le(t.text()"
   },
   {
     "name": "D2 the window has no start, so the last lot carries on",
-    "file": "engine/snapshot.mjs",
-    "find": "x.day>=a&&x.day<String(t)",
-    "replace": "x.day<String(t)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "ge(a) && x.get(k::day).",
+    "replace": ""
   },
   {
     "name": "D2 an empty band's weight read as nought",
-    "file": "engine/snapshot.mjs",
-    "find": "sums.forEach((b,j)=>{if(b.c){num+=W[j][1]*b.t/b.c;den+=W[j][1];}});",
-    "replace": "sums.forEach((b,j)=>{den+=W[j][1];if(b.c)num+=W[j][1]*b.t/b.c;});"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if b.get(k::c).t() {\n                num.set(num.get() + W.nth(j).nth(1.0).n() * b.get(k::t).n() / b.get(k::c).n());\n                den.set(js::add(den.get(), W.nth(j).nth(1.0)",
+    "replace": "den.set(js::add(den.get(), W.nth(j).nth(1.0)));            if b.get(k::c).t() {\n                num.set(num.get() + W.nth(j).nth(1.0).n() * b.get(k::t).n() / b.get(k::c).n("
   },
   {
     "name": "D2 no lot reads a base of nought",
-    "file": "engine/pricing.mjs",
-    "find": "return blend!=null?centre*blend/anchor:centre;",
-    "replace": "return blend!=null?centre*blend/anchor:0;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        centre\n",
+    "replace": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        V::num(0.0)\n"
   },
   {
     "name": "D3 demand from +10%",
@@ -79,15 +79,15 @@
   },
   {
     "name": "D3 an adder goes below nought",
-    "file": "engine/snapshot.mjs",
-    "find": "return r*clampN((v-a)/(b-a),0,1);",
-    "replace": "return r*Math.min(1,(v-a)/(b-a));"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "clampN((v.n() - a) / (b - a), 0.0, 1.0",
+    "replace": "js::min(1.0, (v.n() - a) / (b - a)"
   },
   {
     "name": "D4 the usual a mean, not the median",
-    "file": "engine/snapshot.mjs",
-    "find": "ds.sort((x,y)=>x-y);const m=Math.floor(ds.length/2);return ds.length%2?ds[m]:(ds[m-1]+ds[m])/2;",
-    "replace": "return ds.filter(isFinite).reduce((a,b)=>a+b,0)/ds.filter(isFinite).length;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "ds.sort(&|x, y| x.n() - y.n());\n        let m: f64 = js::floor(ds.len() / 2.0);\n        if js::t(js::rem(ds.len(), 2.0)) {\n            ds.nth(m)\n        } else {\n            V::num(js::add(ds.nth(m - 1.0), ds.nth(m)).n() / 2.0)\n        }",
+    "replace": "V::num(ds.filter(&|x, _| x.n().is_finite()).reduce(&|a, b, _| js::add(a, b), 0.0).n() / ds.filter(&|x, _| x.n().is_finite()).len())"
   },
   {
     "name": "D4 the usual over 28 days",
@@ -97,9 +97,9 @@
   },
   {
     "name": "D4 the day itself in its usual",
-    "file": "engine/snapshot.mjs",
-    "find": "for(let i=1;i<=(+S.days||56);i++){const c=coverOn(C,p,addDays(t,-i));",
-    "replace": "for(let i=0;i<(+S.days||56);i++){const c=coverOn(C,p,addDays(t,-i));"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "1.0;\n            while i <= js",
+    "replace": "0.0;\n            while i < js"
   },
   {
     "name": "D4 stock from 60% of the usual",
@@ -109,212 +109,212 @@
   },
   {
     "name": "D5 f struck on the rounded 140",
-    "file": "engine/snapshot.mjs",
-    "find": "f:+(v/one).toFixed(6)",
-    "replace": "f:+(Math.round(v/5)*5/one).toFixed(6)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "js::fix(v / one,",
+    "replace": "js::fix(js::round(v / 5.0) * 5.0 / one,"
   },
   {
     "name": "D5 1 unit not to 2 places",
-    "file": "engine/snapshot.mjs",
-    "find": "const v=+(base+demand+stock).toFixed(2);",
-    "replace": "const v=base+demand+stock;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": ": f64 = js::add(js::add(base, demand), stock).fix(2);\n                // the sum to the nearest 5, held within the limit's amount of the centre, is the day's 1 unit, and f is that price over the centre;\n                // `raw` keeps the sum, and `held` says which end held it\n                let lim = if L.t() { pricing::dayLimit(L, V::num(one), v) } else { NULL };\n                objects::assign_all(\n                    obj! {\n                        day: t.text(),\n                        on,\n                        one: v,\n                        f: js::fix(v",
+    "replace": " = js::add(js::add(base, demand), stock);\n                // the sum to the nearest 5, held within the limit's amount of the centre, is the day's 1 unit, and f is that price over the centre;\n                // `raw` keeps the sum, and `held` says which end held it\n                let lim = if L.t() { pricing::dayLimit(L, V::num(one), v.n()) } else { NULL };\n                objects::assign_all(\n                    obj! {\n                        day: t.text(),\n                        on,\n                        one: v,\n                        f: js::fix(v.n()"
   },
   {
     "name": "D5 the policy carries no reading",
-    "file": "engine/snapshot.mjs",
-    "find": "dy?{dynamic:dynamicCarried(dy)}:{}",
-    "replace": "{}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "               if dy.t() { obj! { dynamic: dynamicCarried(dy) } } else { obj! {} ",
+    "replace": "obj! {"
   },
   {
     "name": "D6 his priced point scaled once more, so it stays his 70",
-    "file": "engine/pricing.mjs",
-    "find": "by[q.toFixed(4)]=[q,pr/q/s0]",
-    "replace": "by[q.toFixed(4)]=[q,pr/q/s]"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "q, pr / q / s0])",
+    "replace": "q, pr / q / s])"
   },
   {
     "name": "D6 the Ceiling unscaled",
-    "file": "engine/pricing.mjs",
-    "find": "bc=band?bandCeiling(q,R,dynF(P)):null",
-    "replace": "bc=band?bandCeiling(q,R):null"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "dynF(P)) } else {",
+    "replace": "NAN) } else {"
   },
   {
     "name": "D6 the low curve unscaled",
-    "file": "engine/pricing.mjs",
-    "find": "loB=cv?down(+(curveRate(cv.low,q)*cv.s*q).toFixed(2)):lo",
-    "replace": "loB=cv?down(+(curveRate(cv.low,q)*cv.s/dynF(P)*q).toFixed(2)):lo"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "n() * q.n(), 2))",
+    "replace": "n() / dynF(P) * q.n(), 2))"
   },
   {
     "name": "D7 a partner's schedule scaled",
-    "file": "engine/pricing.mjs",
-    "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
-    "replace": "return +Math.max(up(r*q*dynF(P)),up(costTotal(q,C,P))).toFixed(2);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "), up(costTotal(",
+    "replace": " * dynF(P)), up(costTotal("
   },
   {
     "name": "D7 the Floor scaled",
-    "file": "engine/pricing.mjs",
-    "find": "return +(Math.ceil(t/to-1e-6)*to).toFixed(2);",
-    "replace": "return +(Math.ceil(t*dynF(P)/to-1e-6)*to).toFixed(2);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "fix(js::ceil(t /",
+    "replace": "fix(js::ceil(t * dynF(P) /"
   },
   {
     "name": "D8 off sets 1 unit back to 125",
-    "file": "engine/snapshot.mjs",
-    "find": "const v=+(base+demand+stock).toFixed(2);",
-    "replace": "const v=on?+(base+demand+stock).toFixed(2):one;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "js::add(js::add(base, demand), stock).fix(2)",
+    "replace": "if on { js::add(js::add(base, demand), stock).fix(2) } else { one }"
   },
   {
     "name": "D8 his switch never read",
-    "file": "engine/snapshot.mjs",
-    "find": "const on=!marketRule(C,p)||switchOn(C,p,t),",
-    "replace": "const on=true,"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "!marketRule(C, p).t() || switchOn(C, p, t)",
+    "replace": "true"
   },
   {
     "name": "D9 since read a day late",
-    "file": "engine/snapshot.mjs",
-    "find": "return !!(D&&t&&String(t)>=String(D.since));",
-    "replace": "return !!(D&&t&&String(t)>String(D.since));"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "ge(D.get(k::since",
+    "replace": "gt(D.get(k::since"
   },
   {
     "name": "D9 testOf runs past since",
-    "file": "engine/snapshot.mjs",
-    "find": "if(d<T.from||d>=testEnd(C,p))return null;",
-    "replace": "if(d<T.from)return null;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "|| d.ge(testEnd(C, p)) ",
+    "replace": ""
   },
   {
     "name": "D9 testReading counts past since",
-    "file": "engine/snapshot.mjs",
-    "find": "d<to&&d<end&&i<T.weeks*7",
-    "replace": "d<to&&i<T.weeks*7"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "d.lt(end) && i <",
+    "replace": "i <"
   },
   {
     "name": "D9 the evidence leaves the test's size out past since",
-    "file": "engine/snapshot.mjs",
-    "find": "String(x.date)>=T.from&&String(x.date)<tEnd;",
-    "replace": "String(x.date)>=T.from&&String(x.date)<addDays(T.from,7*T.weeks);"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "text().lt(tEnd))",
+    "replace": "text().lt(addDays(T.get(k::from), 7.0 * T.get(k::weeks).n())))"
   },
   {
     "name": "D10 a 5 step from the day before",
-    "file": "engine/snapshot.mjs",
-    "find": "const v=+(base+demand+stock).toFixed(2);",
-    "replace": "const pv=String(t)>String(D.since)?dynamicOf(C,p,addDays(t,-1)).one:null,v=pv!=null?+clampN(base+demand+stock,pv-5,pv+5).toFixed(2):+(base+demand+stock).toFixed(2);"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "v: f64 = js::add(js::add(base, demand), stock).fix(2)",
+    "replace": "pv = if t.text().gt(D.get(k::since).text()) { dynamicOf(C, p, addDays(t, -1.0)).get(k::one) } else { NULL }; let v: f64 = if !pv.nil() { js::fix(clampN(js::add(js::add(base, demand), stock).n(), pv.n() - 5.0, js::add(pv, 5.0).n()), 2) } else { js::add(js::add(base, demand), stock).fix(2) }"
   },
   {
     "name": "D11 coverOn keeps nothing",
-    "file": "engine/snapshot.mjs",
-    "find": "function coverOn(C,p,t){return viaMemo(C,'cover|'+p+'|'+t,()=>marketCover(C,p,t));}",
-    "replace": "function coverOn(C,p,t){return marketCover(C,p,t);}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "viaMemo(C, cat![\"cover|\", p, \"|\", t], ",
+    "replace": "viaMemo(obj! {}, cat![\"cover|\", p, \"|\", t], "
   },
   {
     "name": "D11 dynamicOf keeps nothing",
-    "file": "engine/snapshot.mjs",
-    "find": "return viaMemo(C,'dyn|'+p+'|'+t,()=>{",
-    "replace": "return (g=>g())(()=>{"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "viaMemo(C, cat![\"dyn|\", p, \"|\", t], ",
+    "replace": "viaMemo(obj! {}, cat![\"dyn|\", p, \"|\", t], "
   },
   {
     "name": "D11 every point handed to withPoints",
-    "file": "engine/snapshot.mjs",
-    "find": "const A=Object.keys(by).map(k=>by[k]);",
-    "replace": "const A=(marketDoc(C,p).anchors||[]).filter(a=>a&&+a.q>0&&+a.x>0);"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "by.keys().map(&|k, _| by.at(k)",
+    "replace": "marketDoc(C, p).get(k::anchors).or(|| list![]).filter(&|a, _| a.t() && a.get(k::q).n() > 0.0 && a.get(k::x).n() > 0.0"
   },
   {
     "name": "D12 medianAt reads the plain policy",
-    "file": "engine/pricing.mjs",
-    "find": "try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);",
-    "replace": "try{const v=quoteAt(qty,costStack(I.cost),Object.assign({},I.policy,{dynamic:null}),0);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "I.get(k::policy), val!(0.0));\n            ",
+    "replace": "objects::merge(&[I.get(k::policy), obj! { dynamic: NULL }]), val!(0.0));\n            "
   },
   {
     "name": "D14 the replay walks the move after since",
-    "file": "engine/snapshot.mjs",
-    "find": "if(dynamicOn(C,p,todayISO(C))){",
-    "replace": "if(false){"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if dynamicOn(C, p, todayISO(C))",
+    "replace": "if false"
   },
   {
     "name": "D14 the replay reads the day before since as dynamic",
-    "file": "engine/snapshot.mjs",
-    "find": "if(dynamicOn(C,p,todayISO(C))){",
-    "replace": "if(dynamicRule(C,p)){"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if dynamicOn(C, p, todayISO(C)",
+    "replace": "if dynamicRule(C, p).t("
   },
   {
     "name": "D13 the day's entry carries no supply step",
-    "file": "engine/snapshot.mjs",
-    "find": "dy.on?{supply:supplyPts(coverOn(C,p,d),M)}:{}",
-    "replace": "{}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if dy.get(k::on).t() { obj! { supply: supplyPts(coverOn(C, p, d), M) } } else { obj! {} ",
+    "replace": "obj! {"
   },
   {
     "name": "D15 a sale from since read as paid",
-    "file": "engine/snapshot.mjs",
-    "find": "return f===1?v:+(v/f).toFixed(2);};",
-    "replace": "return v;};"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if f.is_n(1.0) {\n                v\n            } else {\n                js::fix(v / f.n(), 2)\n            }",
+    "replace": "v"
   },
   {
     "name": "D15 the margin at scale 1, not today's",
-    "file": "engine/snapshot.mjs",
-    "find": "const m=(x*fT-c)*",
-    "replace": "const m=(x-c)*"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "(x.n() * fT - c) * ",
+    "replace": "(x.n() - c) * "
   },
   {
     "name": "D15 no sale ever scaled",
-    "file": "engine/snapshot.mjs",
-    "find": "const scaled=rows.some(s=>fOn(String(s.date))!==1);",
-    "replace": "const scaled=false;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "rows.some(&|s, _| !fOn(s.get(k::date).text()).is_n(1.0))",
+    "replace": "false"
   },
   {
     "name": "D15 every sale scaled",
-    "file": "engine/snapshot.mjs",
-    "find": "const scaled=rows.some(s=>fOn(String(s.date))!==1);",
-    "replace": "const scaled=true;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "rows.some(&|s, _| !fOn(s.get(k::date).text()).is_n(1.0))",
+    "replace": "true"
   },
   {
     "name": "D16 the ratio against today's plain Set Price",
-    "file": "engine/snapshot.mjs",
-    "find": "quoteAt(x.qty,K,policyOnDay(C,p,P,String(x.date)),0)",
-    "replace": "quoteAt(x.qty,K,P,0)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "policyOnDay(C, p, P, x.get(k::date).text()), val!(0.0)).",
+    "replace": "P, val!(0.0))."
   },
   {
     "name": "D16 the place on the plain band",
-    "file": "engine/snapshot.mjs",
-    "find": "driftAt(x.qty,K,policyOnDay(C,p,P,String(x.date)),0)",
-    "replace": "driftAt(x.qty,K,P,0)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "policyOnDay(C, p, P, x.get(k::date).text()), val!(0.0));",
+    "replace": "P, val!(0.0));"
   },
   {
     "name": "D16 the day's policy always plain",
-    "file": "engine/snapshot.mjs",
-    "find": "function policyOnDay(C,p,P,t){return dynamicOn(C,p,t)?",
-    "replace": "function policyOnDay(C,p,P,t){return false?"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "dynamicOn(C, p, t) { objects",
+    "replace": "false { objects"
   },
   {
     "name": "D17 a dynamic day lifts nothing",
-    "file": "engine/snapshot.mjs",
-    "find": "const lift=day=>dynamicOn(C,p,day)?(f=>Math.abs(f-1)>1e-9?{dynamic:{f:f}}:null)(dynamicOf(C,p,day).f)",
-    "replace": "const lift=day=>dynamicOn(C,p,day)?null"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if js::abs(f.n() - 1.0) > 1e-9 {\n                            obj! { dynamic: obj! { f } }",
+    "replace": "if false {\n                            obj! { dynamic: obj! { f } }"
   },
   {
     "name": "D15 the suggestion read off the point",
-    "file": "engine/snapshot.mjs",
-    "find": "const suggest=best!=null&&mq!=null&&sold.length>=10&&Math.abs(best-mq)>=5-1e-9;",
-    "replace": "const suggest=best!=null&&mq!=null&&sold.length>=10&&Math.abs(point-mq)>=5-1e-9;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "abs(best.get().n",
+    "replace": "abs(point.n"
   },
   {
     "name": "D15 the point off his 5 steps",
-    "file": "engine/snapshot.mjs",
-    "find": "const point=scaled&&best!=null?Math.max(5,Math.round(best/5)*5):best;",
-    "replace": "const point=best;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if scaled && !best.get().nil() { V::num(js::max(5.0, js::round(best.get().n() / 5.0) * 5.0)) } else { best.get() }",
+    "replace": "best.get()"
   },
   {
     "name": "D15 the best said on his 5 steps",
-    "file": "engine/snapshot.mjs",
-    "find": "const point=scaled&&best!=null?Math.max(5,Math.round(best/5)*5):best;",
-    "replace": "if(scaled&&best!=null)best=Math.round(best/5)*5;const point=best;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "           let point = if scaled && !best.get().nil() { V::num(js::max(5.0, js::round(best.get().n() / 5.0) * 5.0)) } else { best.get() }",
+    "replace": "if scaled && !best.get().nil() { best.set(V::num(js::round(best.get().n() / 5.0) * 5.0)); } let point = best.get()"
   },
   {
     "name": "D13 the heat strikes a cost to say one word",
-    "file": "engine/snapshot.mjs",
-    "find": "const s=!d?0:!dynamicOn(C,p,d)?+(marketOf(C,p)||{}).supply||0:",
-    "replace": "const s=!d?0:marketOf(C,p)?+(marketOf(C,p)||{}).supply||0:"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "else if !dynamicOn(C, p, d",
+    "replace": "else if marketOf(C, p).t("
   },
   {
     "name": "D13 the heat on a dynamic day with the switch unread",
-    "file": "engine/snapshot.mjs",
-    "find": ".supply||0:switchOn(C,p,d)?supplyPts(coverOn(C,p,d),M):0;",
-    "replace": ".supply||0:supplyPts(coverOn(C,p,d),M);"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if switchOn(C, p, d) {\n            supplyPts(coverOn(C, p, d), M)\n        } else {\n            0.0",
+    "replace": "{\n            supplyPts(coverOn(C, p, d), M)"
   }
 ]

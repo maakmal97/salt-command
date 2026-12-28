@@ -55,9 +55,9 @@
  },
  {
   "name": "L4 the mark wins over the dates",
-  "file": "engine/position.mjs",
-  "find": "  if(p&&poRecvUnits(p)>0.0001&&p.expectedOn&&p.receivedOn)return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);\n  const m=p?lotMark(marks,p.rid):null;\n  if(m&&typeof m.onTime==='boolean')return m.onTime;\n  return null;",
-  "replace": "  const m=p?lotMark(marks,p.rid):null;\n  if(m&&typeof m.onTime==='boolean')return m.onTime;\n  if(p&&poRecvUnits(p)>0.0001&&p.expectedOn&&p.receivedOn)return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);\n  return null;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "if p.t() && poRecvUnits(p).n() > 0.0001 && p.get(k::expectedOn).t() && p.get(k::receivedOn).t() {\n            return V::bool(p.get(k::receivedOn).text().slice(0.0, 10.0).le(p.get(k::expectedOn).text().slice(0.0, 10.0)));\n        }\n        let m = if p.t() { lotMark(marks, p.get(k::rid)) } else { NULL };\n        if m.t() && m.get(k::onTime).is_bool() {\n            return m.get(k::onTime);\n",
+  "replace": "let m = if p.t() { lotMark(marks, p.get(k::rid)) } else { NULL };\n        if m.t() && m.get(k::onTime).is_bool() {\n            return m.get(k::onTime);\n        } if p.t() && poRecvUnits(p).n() > 0.0001 && p.get(k::expectedOn).t() && p.get(k::receivedOn).t() { return V::bool(p.get(k::receivedOn).text().slice(0.0, 10.0).le(p.get(k::expectedOn).text().slice(0.0, 10.0)));"
  },
  {
   "name": "L6 the reorder point reads the plain median",
@@ -66,9 +66,9 @@
  },
  {
   "name": "L4b the deliveries tally times by the mark",
-  "file": "engine/position.mjs",
-  "find": "const timed=L.map(p=>lotOnTime(p,marks)).filter(x=>x!=null);",
-  "replace": "const timed=L.map(p=>{const k=lotMark(marks,p.rid);return k&&typeof k.onTime==='boolean'?k.onTime:lotOnTime(p,marks);}).filter(x=>x!=null);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "lotOnTime(p, marks)",
+  "replace": "{ let k = lotMark(marks, p.get(k::rid)); if k.t() && k.get(k::onTime).is_bool() { k.get(k::onTime) } else { lotOnTime(p, marks) } }"
  },
  {
   "name": "L5 a typed day is overwritten",

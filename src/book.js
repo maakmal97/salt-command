@@ -55,7 +55,8 @@ import POSITION_ENGINE from "../engine/position.mjs";   /* CONTACT_KINDS, the on
 import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
-import { engineFrom, comparing, holding, twice } from "../engine/wasm.mjs";
+import { holding } from "../engine/wasm.mjs";
+import { NotCarried } from "../engine/twins.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
 import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
@@ -208,10 +209,9 @@ const fxCodes = (fx) => [...((fx && fx.roster) || []).filter((r) => r.register).
 
 /* ONE ENTRY BOOKED INTO `book` IN PLACE, by the engine's own plan and applyEntry. `forced` is the rids a first booking minted, in the order it minted them; with none the rids
    are minted on the book as it stands and returned. A refusal leaves the book as it was (the plan is pure); a throw mid-apply is the caller's to contain (a tap books on a clone, the view starts again with a copy an entry).
-   With the Rust engine at `both` (engine/wasm.mjs) a first booking is always booked both ways and compared, and one replayed is not: it was when it was first booked, and a
-   view replays every open entry, each of which would carry the whole book across. At `wasm` the book is held for the length of it (`holding`): NOTHING IN bookOne WRITES INTO
-   THE BOOK BUT THE ENGINE'S OWN CALLS, and a line added there that does is thrown out by the suite. */
-export const bookEntry = (book, item, ctx, forced) => comparing(Array.isArray(forced) ? "never" : "always", () => holding([book, ctx.pricing, ctx.reward], () => bookOne(book, item, ctx, forced)), item && item.id);
+   The engine takes the book as it stands for the length of it (`holding`, engine/wasm.mjs): NOTHING IN bookOne WRITES INTO THE BOOK BUT THE ENGINE'S OWN CALLS, and a line
+   added there that does is thrown out by the suite. */
+export const bookEntry = (book, item, ctx, forced) => holding([book, ctx.pricing, ctx.reward], () => bookOne(book, item, ctx, forced));
 function bookOne(book, item, ctx, forced) {
   /* a replay forces the rids the first booking minted; if the base now holds one of them under another row (a stranger's row, minted by the fold), this entry cannot stand */
   if (Array.isArray(forced)) for (const rid of forced) if (["sales", "purchases", "loans"].some((c) => (book[c] || []).some((x) => x && x.rid === rid))) return { ok: false, why: "its rid " + rid + " is held by another row" };
@@ -274,7 +274,6 @@ class DryRun extends Error { constructor(r) { super("dry run"); this.r = r; } }
 
 export class Book {
   constructor(state, env) {
-    engineFrom(env);   /* the engine's switch (wrangler.jsonc vars), in each Book object */
     /* One Object M3 (D1): the order tables are made in this same database under the names they have on the Counter, so none may be a name this
        class takes there: a clash refuses to start, before a table is made, on every object of the class */
     const clash = ORDER_TABLES.filter((t) => BOOK_TABLES.includes(t) || BOOK_OTHER_NAMES.includes(t));
@@ -729,27 +728,27 @@ export class Book {
      or the apply throws) is left OUT of the view and of `booked` and named in `stuck`, so its draft counts as on its way once and the readcheck says so; the read never fails. */
   /* ONE BOOK, NOT A COPY AN ENTRY. Until then each entry was applied to its own structuredClone of the whole book, a copy for every entry since the last compaction, so Salt Admin
      slowed as a day's entries grew (the other part was the reward's opening, rewardFold in engine/apply.mjs). A refusal writes nothing, since the plan is pure, so the entries go onto the one book.
-     An apply that throws half way does write, so the first throw drops this replay and works the view again with a copy an entry, as before: once, however many throw.
-     What it comes to is the record, so where the compiled engine is asked at all the whole of it is worked out by both and the two books are compared (`twice`, engine/wasm.mjs). */
-  viewOf(evs) { const view = () => this.replay(evs, false) || this.replay(evs, true); return evs.length ? twice("a view", view, ` of ${evs.length} open`) : view(); }
+     An apply that throws half way does write, so the first throw drops this replay and works the view again with a copy an entry, as before: once, however many throw. */
+  viewOf(evs) { return this.replay(evs, false) || this.replay(evs, true); }
   replay(evs, copies) {
     const { book: base, derived } = this.baseBook(), booked = [], stuck = [];
-    let book = base;
+    let book = base, short = false;
     const all = () => {
       for (const e of evs) {
         const on = copies ? structuredClone(book) : book;
         let r;
-        try { r = bookEntry(on, JSON.parse(e.item), lawCtx(derived, e.day), JSON.parse(e.rids)); } catch (err) { if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; }
+        try { r = bookEntry(on, JSON.parse(e.item), lawCtx(derived, e.day), JSON.parse(e.rids)); } catch (err) { if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; short ||= err instanceof NotCarried; }
         if (r.ok) { book = on; booked.push(e.draft_id); } else stuck.push({ id: e.draft_id, why: r.why });
       }
       if (booked.length) sortBook(book);
-      return { book, derived, booked, stuck };
+      return { book, derived, booked, stuck, short };
     };
     /* the one book is held for all of them: nothing here writes into it but the engine */
     return copies ? all() : holding([base, derived.PRICING, derived.REWARD, derived.TERMS], all);
   }
 
-  /* the view's `/read` text, or null with no open entry; memoised on the load's moment and the open entries' seqs */
+  /* the view's `/read` text, or null with no open entry; memoised on the load's moment and the open entries' seqs. A view that is `short`, an entry left out of it because the
+     engine could not be asked (no memory to be had, say) and not because the law refused it, answers this once and is not kept: the next read works it out again */
   viewFor(snap) {
     const evs = this.events();
     if (!evs.length) { this.memo = null; return null; }
@@ -759,8 +758,9 @@ export class Book {
     for (const [k, v] of Object.entries(view.book)) { if (Array.isArray(v)) { arrays[k] = v.length; if (v.length) rows[k] = v; } else state[k] = v; }
     state[ARRAYS] = arrays; Object.assign(state, view.derived);
     const text = JSON.stringify({ ok: true, v: snap.v, stamped: snap.stamped, at: snap.at, rev: snap.rev || 0, derivedRev: snap.derived_rev || 0, rows, state, booked: view.booked, stuck: view.stuck.map((s) => s.id) });
-    this.memo = { key, text, view };
-    return this.memo;
+    const memo = { key, text, view };
+    if (!view.short) this.memo = memo;
+    return memo;
   }
 
   /* BOOK THE ENTRIES OF ONE TAP (a trip is one call: every item or none). One synchronous transaction, nothing awaited. The answers:
@@ -803,9 +803,9 @@ export class Book {
         const gone = namedCodes(it).find((c) => retired.has(c) && !(book.roster || []).includes(c));
         if (gone) return { ok: false, status: 409, refused: [{ id: it.id, why: gone + " is now " + retired.get(gone) + ": a rename moved it, so this row names a code the book no longer holds" }] };
         /* on a copy of the book and of the entry, for the plan fills in what the entry leaves unsaid (a pending row's day), and what goes on file is the entry as it was booked */
-        const on = () => { const next = structuredClone(book), own = structuredClone(it); return { next, own, r: bookEntry(next, own, lawCtx(view.derived, day), null) }; };
-        let next, own, r;
-        try { ({ next, own, r } = twice("a booking", on)); } catch (err) { return { ok: false, status: 500, fallback: true, error: "the entry could not be booked: " + String((err && err.message) || err).slice(0, 200) }; }
+        const next = structuredClone(book), own = structuredClone(it);
+        let r;
+        try { r = bookEntry(next, own, lawCtx(view.derived, day), null); } catch (err) { return { ok: false, status: 500, fallback: true, error: "the entry could not be booked: " + String((err && err.message) || err).slice(0, 200) }; }
         if (!r.ok) return { ok: false, status: 409, refused: [{ id: it.id, why: r.why }] };
         book = next; planned.push({ it: own, rids: r.minted, effects: r.effects });
         if (r.effects) for (const rn of r.effects.renames) for (const [f, t] of rn.pairs || []) retired.set(f, t);

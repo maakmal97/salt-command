@@ -1,16 +1,16 @@
 [
  {
   "name": "a figure changes in the engine module (the latest lot total up by one); the page is untouched, so only the node comparison can see it",
-  "file": "engine/snapshot.mjs",
-  "find": "total:L.total,rate:",
-  "replace": "total:L.total+1,rate:"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "L.get(k::total),",
+  "replace": "js::add(L.get(k::total), 1.0),"
  },
  {
   "name": "the same figure changes inside the master's inlined copy (the snapshot leaves the fixture, and the page leaves the module)",
-  "file": "engine/snapshot.mjs",
+  "file": "engine-rs/src/port/snapshot.rs",
   "page": true,
-  "find": "total:L.total,rate:",
-  "replace": "total:L.total+1,rate:"
+  "find": "L.get(k::total),",
+  "replace": "js::add(L.get(k::total), 1.0),"
  },
  {
   "name": "a full body of delShare is restored in the master's own script (in a block as a named expression, so the page still loads)",

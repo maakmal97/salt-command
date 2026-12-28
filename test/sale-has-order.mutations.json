@@ -1,93 +1,93 @@
 [
   {
     "name": "a row a purchase is listed as orderless",
-    "file": "engine/stages.mjs",
-    "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
-    "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase (dropped)\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "list![\"a purchase",
+    "replace": "list![ \"a purchase (dropped)"
   },
   {
     "name": "a row a sale with no customer is listed as orderless",
-    "file": "engine/stages.mjs",
-    "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
-    "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer (dropped)\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "with no customer\",",
+    "replace": "with no customer (dropped)\","
   },
   {
     "name": "a row a reward or loyalty unit the fold raised is listed as orderless",
-    "file": "engine/stages.mjs",
-    "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
-    "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised (dropped)\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "raised\", \"cancelled",
+    "replace": "raised (dropped)\", \"cancelled"
   },
   {
     "name": "a row cancelled is listed as orderless",
-    "file": "engine/stages.mjs",
-    "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
-    "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled (dropped)\", \"written off\",\n  \"no size or goods to carry\"]);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "cancelled\", \"written",
+    "replace": "cancelled (dropped)\", \"written"
   },
   {
     "name": "a row written off is listed as orderless",
-    "file": "engine/stages.mjs",
-    "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
-    "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off (dropped)\",\n  \"no size or goods to carry\"]);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "written off\", \"no",
+    "replace": "written off (dropped)\", \"no"
   },
   {
     "name": "a row no size or goods to carry is listed as orderless",
-    "file": "engine/stages.mjs",
-    "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
-    "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry (dropped)\"]);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "goods to carry\"]",
+    "replace": "goods to carry (dropped)\" ]"
   },
   {
     "name": "a null row throws",
-    "file": "engine/stages.mjs",
-    "find": "    if (!s || typeof s !== \"object\") continue;\n",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "            if !s.t() || !s.is_object() {\n                continue;\n            }\n",
     "replace": ""
   },
   {
     "name": "the known list is not read",
-    "file": "engine/stages.mjs",
-    "find": "    if (s.rid && Object.hasOwn(ORDERLESS_KNOWN, s.rid)) continue;\n",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "            if s.get(k::rid).t() && ORDERLESS_KNOWN.has(s.get(k::rid).key()) {\n                continue;\n            }\n",
     "replace": ""
   },
   {
     "name": "s053 leaves the known list",
-    "file": "engine/stages.mjs",
-    "find": "  s053: \"two live sales of one day and figure, which no order can tell apart (with s208)\",\n",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "    s053: \"two live sales of one day and figure, which no order can tell apart (with s208)\",\n",
     "replace": ""
   },
   {
     "name": "an ended order names its row",
-    "file": "engine/stages.mjs",
-    "find": "(o) => o && !o.test && ![\"cancelled\", \"declined\"].includes(o.status));",
-    "replace": "(o) => o && !o.test);"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": " && !list![\"cancelled\", \"declined\"].includes(o.get(k::status))",
+    "replace": ""
   },
   {
     "name": "a test account's order names its row",
-    "file": "engine/stages.mjs",
-    "find": "(o) => o && !o.test && ![\"cancelled\", \"declined\"].includes(o.status));",
-    "replace": "(o) => o && ![\"cancelled\", \"declined\"].includes(o.status));"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "o.get(k::test).t() && !list![\"cancelled\", \"declined\"]",
+    "replace": "list![\"cancelled\", \"declined\"]"
   },
   {
     "name": "a rid names nothing",
-    "file": "engine/stages.mjs",
-    "find": "    if (s.rid && rids.has(String(s.rid))) continue;\n",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "            if s.get(k::rid).t() && sets::has(rids, s.get(k::rid).text()) {\n                continue;\n            }\n",
     "replace": ""
   },
   {
     "name": "any row at a named key is named",
-    "file": "engine/stages.mjs",
-    "find": "    if (keys.has(k) && (byKey.get(k) === s || liveAt.get(k) === 1)) continue;",
-    "replace": "    if (keys.has(k)) continue;"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "&& (sets::map_get(byKey, k).same(s) || sets::map_get(liveAt, k).is_n(1.0)) ",
+    "replace": ""
   },
   {
     "name": "a key names nothing",
-    "file": "engine/stages.mjs",
-    "find": "    if (keys.has(k) && (byKey.get(k) === s || liveAt.get(k) === 1)) continue;",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "            if sets::has(keys, k) && (sets::map_get(byKey, k).same(s) || sets::map_get(liveAt, k).is_n(1.0)) {\n                continue;\n            }",
     "replace": ""
   },
   {
     "name": "a shared group's key names nothing",
-    "file": "engine/stages.mjs",
-    "find": "  const keys = new Set(live.filter((o) => o.ledgerKey).map(ledgerKeyOf));",
-    "replace": "  const keys = new Set(live.filter((o) => o.ledgerKey).map(ledgerKeyOf).filter((k, i, a) => a.indexOf(k) === a.lastIndexOf(k)));"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "live.filter(&|o, _| o.get(k::ledgerKey).t()).map(&|a0, _| ledgerKeyOf(a0))",
+    "replace": "{ let t = live.filter(&|o, _| o.get(k::ledgerKey).t()).map(&|a0, _| ledgerKeyOf(a0)); t.filter(&|k, _i| { let a = t; a.filter(&|x, _| x.same(k)).len() == 1.0 }) }"
   },
   {
     "name": "an orderless row makes the tie-out unclean",
@@ -205,15 +205,15 @@
   },
   {
     "name": "a key's one live row beside a cancelled twin is not its row",
-    "file": "engine/stages.mjs",
-    "find": "    if (keys.has(k) && (byKey.get(k) === s || liveAt.get(k) === 1)) continue;",
-    "replace": "    if (keys.has(k) && byKey.get(k) === s) continue;"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "(sets::map_get(byKey, k).same(s) || sets::map_get(liveAt, k).is_n(1.0)",
+    "replace": "sets::map_get(byKey, k).same(s"
   },
   {
     "name": "a cancelled twin counts as live",
-    "file": "engine/stages.mjs",
-    "find": "if (s && typeof s === \"object\" && !s.cancelled) { const k",
-    "replace": "if (s && typeof s === \"object\") { const k"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "is_object() && !s.get(k::cancelled).t() ",
+    "replace": "is_object() "
   },
   {
     "name": "a reading that throws blocks the tie-out",

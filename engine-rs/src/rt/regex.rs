@@ -196,3 +196,61 @@ pub fn replace_text(s: V, what: V, with: V) -> V {
     let (s, what) = (s.text(), what.text());
     match text::find(s, what, 0) { Some(i) => text::cat(&[text::cut(s, 0, i), with.text(), text::cut(s, i + text::units(what), text::units(s))]), None => s }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rt::hold::tests::alone;
+
+    /* what a pattern is made of is known only when it is first used, which may be on the phone: so each one the modules write, and a raw text there is nothing else, is read here */
+    #[test]
+    fn every_pattern_the_modules_write_is_one_it_reads() {
+        let _one = alone();
+        let mut n = 0;
+        for f in std::fs::read_dir("src/port").unwrap() {
+            let f = f.unwrap().path();
+            for line in std::fs::read_to_string(&f).unwrap().lines().map(str::trim).filter(|l| !l.starts_with("//")) {
+                for (i, _) in line.match_indices('r').filter(|(i, _)| *i == 0 || !line.as_bytes()[i - 1].is_ascii_alphanumeric()) {
+                    let (from, end) = if line[i + 1..].starts_with("#\"") { (i + 3, "\"#") } else if line[i + 1..].starts_with('"') { (i + 2, "\"") } else { continue };
+                    let (source, after) = line[from..].split_once(end).unwrap();
+                    let source: &'static str = Box::leak(source.to_string().into_boxed_str());
+                    assert!(host::tried(|| { prog(source, ""); }) == host::End::Ran, "{f:?}: {source}");
+                    /* and asks for no flag but the two it knows: another would be passed over */
+                    let flags = after.strip_prefix(", \"").map_or("", |t| t.split('"').next().unwrap());
+                    assert!(flags.bytes().all(|c| c == b'g' || c == b'i'), "{f:?}: /{source}/{flags}");
+                    n += 1;
+                }
+            }
+        }
+        assert!(n >= 28, "{n} patterns");
+    }
+
+    /* and a form it does not know is refused, never read as another */
+    #[test]
+    fn a_pattern_it_does_not_read_is_refused() {
+        let _one = alone();
+        let read = |source: &'static str| host::tried(|| { prog(source, ""); }) == host::End::Ran;
+        let bad: Vec<&str> = ["a+?b", "a.b", r"\wb", r"\bb", "(?!a)b", "(?<n>a)b", "\u{e9}", "a{2", "(a", "a)", "[a"].into_iter().filter(|s| read(s)).collect();
+        assert!(bad.is_empty(), "read as another: {bad:?}");
+    }
+
+    /* the answers are JavaScript's own */
+    #[test]
+    fn it_matches_as_the_language_does() {
+        let _one = alone();
+        crate::rt::hold::salt_level();
+        const RID: &str = r"^[a-z]\d{1,6}$";
+        const DAY: &str = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
+        let on = |t: &str| text::new(t.as_bytes());
+        for (source, flags, text, yes) in [
+            (RID, "i", "T123456", true), (RID, "i", "T1234567", false), (RID, "", "T1", false), (RID, "", "z9", true), (RID, "", "t", false), (RID, "", "t1 ", false), (RID, "", " t1", false),
+            (DAY, "", "2026-12-28", true), (DAY, "", "2026-12- 8", false), (DAY, "", "2026x12-28", false), (DAY, "", "2026-12-28x", false), (DAY, "", "", false),
+            ("^(cash|units?)$", "i", "UNITS", true), ("^(cash|units?)$", "", "UNITS", false), ("^(cash|units?)$", "i", "unitss", false), (" unit (delivered|collected)$", "", "2 unit collected", true),
+            ("[^0-9]", "", "12", false), ("[^0-9]", "", "1x2", true), (r"\. Nothing$", "", "Done. Nothing", true), (r"\. Nothing$", "", "Donex Nothing", false), ("^t[0-9]{6,16}$", "", "t12345", false),
+        ] {
+            assert!(test(source, flags, on(text)) == yes, "/{source}/{flags} on {text:?}");
+        }
+        assert!(text::bytes(replace("[^0-9]", "g", on("a1b22c"), EMPTY)) == b"122");
+        assert!(text::bytes(replace("-", "", on("1-2-3"), EMPTY)) == b"12-3");
+    }
+}

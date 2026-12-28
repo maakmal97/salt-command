@@ -789,10 +789,12 @@ export const priceView = (p) => {
     ? { delivery: p.offer.delivery, slot: p.offer.slot || null, slotSpan: p.offer.slotSpan || null } : {});
   return v;
 };
+/* a product goes by a word of small letters, and never by one that every object there is has a thing under (`constructor`), which would be read as a product */
+const productWord = (s) => /^[a-z]{1,20}$/.test(s) && !(s in {});
 export function checkPlacement(body, open, at, poolOk = false, steps = null, hours = null, mine = []) {
   if (!body || typeof body !== "object") return { error: "expected an order" };
   const product = String(body.product || "").trim();
-  if (!/^[a-z]{1,20}$/.test(product)) return { error: "the product is not one the list carries" };
+  if (!productWord(product)) return { error: "the product is not one the list carries" };
   const qty = body.qty;
   if (!isNum(qty) || qty <= 0 || qty > 1000) return { error: "the size has to be a number above zero" };
   const ask = body.ask === true;
@@ -2430,7 +2432,7 @@ export function decidePoolOpen(body, at) {
   const fields = ["product", "q", "target", "closesOn"];
   if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((k) => !fields.includes(k)))
     return { error: "a group order is a product, a size, a target and, if you like, the day it closes", status: 400 };
-  if (!/^[a-z]{1,20}$/.test(String(body.product || ""))) return { error: "the product is not one the list carries", status: 400 };
+  if (!productWord(String(body.product || ""))) return { error: "the product is not one the list carries", status: 400 };
   if (!isNum(body.q) || !(body.q > 0) || body.q > 1000) return { error: "the size has to be a number above zero", status: 400 };
   if (!isNum(body.target) || body.target < body.q || body.target > 100000) return { error: "the target has to be at least the size", status: 400 };
   const closes = body.closesOn === undefined || body.closesOn === null || body.closesOn === "";

@@ -1,6 +1,6 @@
 //! What the language itself answers to on a text, a list, a date, a figure, a Set, a Map and a function, beside what every object does. A row
 //! whose `at` or `link` is asked for, where the row is no object but a text or a list, answers with a function of the language's own. This
-//! engine holds none of those, so the call is then the JavaScript's (host::not_carried) and is never answered as if there were nothing there.
+//! engine holds none of those, so the call is refused as not carried (host::not_carried) and is never answered as if there were nothing there.
 
 use super::*;
 

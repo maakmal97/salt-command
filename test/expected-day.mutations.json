@@ -1,87 +1,87 @@
 [
   {
     "name": "the day dropped from the queued entry's payload",
-    "file": "engine/position.mjs",
-    "find": "...(trip?{trip}:{}),...(expectedOn?{expectedOn}:{})}};",
-    "replace": "...(trip?{trip}:{})}};"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "            ..if expectedOn.t() { obj! { expectedOn } } else { obj! {} },\n",
+    "replace": ""
   },
   {
     "name": "the key always on the payload, null when none",
-    "file": "engine/position.mjs",
-    "find": "...(expectedOn?{expectedOn}:{})}};",
-    "replace": "...{expectedOn}}};"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "if expectedOn.t() { obj! { expectedOn } } else { obj! {}",
+    "replace": "obj! { expectedOn"
   },
   {
     "name": "the entry's text silent on the day",
-    "file": "engine/position.mjs",
-    "find": "+(expectedOn?', expected '+expectedOn:'')+",
-    "replace": "+"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "                if expectedOn.t() { cat![\", expected \", expectedOn] } else { EMPTY },\n",
+    "replace": ""
   },
   {
     "name": "the entry's text always names a day",
-    "file": "engine/position.mjs",
-    "find": "(expectedOn?', expected '+expectedOn:'')",
-    "replace": "(', expected '+expectedOn)"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "               if expectedOn.t() { cat![\", expected \", expectedOn] } else { EMPTY }",
+    "replace": "cat![\", expected \", expectedOn]"
   },
   {
     "name": "the day not a correctable key",
-    "file": "engine/position.mjs",
-    "find": "'receivedOn','cancelledOn','expectedOn'];",
-    "replace": "'receivedOn','cancelledOn'];"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "cancelledOn\", \"expectedOn\"",
+    "replace": "cancelledOn\""
   },
   {
     "name": "a sale given a day by a correction",
-    "file": "engine/position.mjs",
-    "find": "if(f.expectedOn!==undefined&&isSale)out.push('an expected day is a lot\\'s, never a sale\\'s');",
-    "replace": "if(false)out.push('an expected day is a lot\\'s, never a sale\\'s');"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "!f.get(k::expectedOn).is_undef() && isSale.t()",
+    "replace": "false"
   },
   {
     "name": "a wholly received lot given a day",
-    "file": "engine/position.mjs",
-    "find": "if(+after.qty>0&&poRecvUnits(bare)>=+after.qty-0.0001)out.push(",
-    "replace": "if(false)out.push("
+    "file": "engine-rs/src/port/position.rs",
+    "find": "after.get(k::qty).n() > 0.0 && poRecvUnits(bare).n() >= after.get(k::qty).n() - 0.0001",
+    "replace": "false"
   },
   {
     "name": "a day before the order's day accepted by a correction",
-    "file": "engine/position.mjs",
-    "find": "if((setting||f.date!==undefined)&&after.expectedOn&&after.date&&String(after.expectedOn)<String(after.date))out.push(",
-    "replace": "if(false)out.push("
+    "file": "engine-rs/src/port/position.rs",
+    "find": "(setting || !f.get(k::date).is_undef())\n                && after.get(k::expectedOn).t()\n                && after.get(k::date).t()\n                && after.get(k::expectedOn).text().lt(after.get(k::date).text())",
+    "replace": "false"
   },
   {
     "name": "the day a row already carries read as a new one",
-    "file": "engine/position.mjs",
-    "find": "const setting=f.expectedOn!==undefined&&f.expectedOn!==null&&f.expectedOn!==row.expectedOn;",
-    "replace": "const setting=f.expectedOn!==undefined&&f.expectedOn!==null;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": " && !f.get(k::expectedOn).same(row.get(k::expectedOn))",
+    "replace": ""
   },
   {
     "name": "clearing a day refused on a lot that has landed",
-    "file": "engine/position.mjs",
-    "find": "const setting=f.expectedOn!==undefined&&f.expectedOn!==null&&f.expectedOn!==row.expectedOn;",
-    "replace": "const setting=f.expectedOn!==undefined&&f.expectedOn!==row.expectedOn;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "is_null() && !f.get(k::expectedOn).",
+    "replace": ""
   },
   {
     "name": "poLive reading the day",
-    "file": "engine/position.mjs",
-    "find": "return !p.pending&&!p.defaulted&&!p.cancelled;}",
-    "replace": "return !p.pending&&!p.defaulted&&!p.cancelled&&!p.expectedOn;}"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "cancelled).t()\n}",
+    "replace": "cancelled).t() && !p.get(k::expectedOn).t()}"
   },
   {
     "name": "latestCogs passing over a lot that carries a day",
-    "file": "engine/position.mjs",
-    "find": "if(onOrBefore&&d&&d>onOrBefore)return;",
-    "replace": "if(onOrBefore&&d&&d>onOrBefore)return;if(p.expectedOn)return;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "            live.push(obj! {",
+    "replace": "            if p.get(k::expectedOn).t() { return; }            live.push(obj! {"
   },
   {
     "name": "a Goods received that drops the day as the lot lands",
-    "file": "engine/apply.mjs",
-    "find": "if (row.receivedQty >= row.qty - 0.0001) delete row.inTransit; else row.inTransit = true;",
-    "replace": "if (row.receivedQty >= row.qty - 0.0001) { delete row.inTransit; delete row.expectedOn; } else row.inTransit = true;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "inTransit);\n            } else",
+    "replace": "inTransit);\n                row.delete(k::expectedOn);            } else"
   },
   {
     "name": "a Correction that does not name the day drops it",
-    "file": "engine/apply.mjs",
-    "find": "for (const k of PLAIN) {\n      if (!asked(k)) continue;",
-    "replace": "for (const k of PLAIN) {\n      if (!asked(k)) { if (k === \"expectedOn\") delete row[k]; continue; }"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "                continue;\n            }\n            if f.at(k).",
+    "replace": "                if k.is(s!(\"expectedOn\")) { row.delete(k.key()); }                continue;\n            }\n            if f.at(k)."
   },
   {
     "name": "a sale's day left out of the drafter's refusal when the entry names it",
@@ -307,27 +307,27 @@
   },
   {
     "name": "an order's day moved past the day the lot carries not refused",
-    "file": "engine/position.mjs",
-    "find": "if((setting||f.date!==undefined)&&after.expectedOn",
-    "replace": "if((setting)&&after.expectedOn"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "(setting || !f.get(k::date).is_undef())",
+    "replace": "setting"
   },
   {
     "name": "every correction held to the day the lot carries",
-    "file": "engine/position.mjs",
-    "find": "if((setting||f.date!==undefined)&&after.expectedOn",
-    "replace": "if(after.expectedOn"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "(setting || !f.get(k::date).is_undef())\n                && ",
+    "replace": ""
   },
   {
     "name": "a lot the correction leaves cancelled given a day",
-    "file": "engine/position.mjs",
-    "find": "if(after.cancelled===true)out.push('the lot would be cancelled",
-    "replace": "if(false)out.push('the lot would be cancelled"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "after.get(k::cancelled) == TRUE {",
+    "replace": "false {"
   },
   {
     "name": "a lot the correction leaves never delivered given a day",
-    "file": "engine/position.mjs",
-    "find": "if(after.defaulted===true)out.push('the lot would be never delivered",
-    "replace": "if(false)out.push('the lot would be never delivered"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "after.get(k::defaulted) == TRUE",
+    "replace": "false"
   },
   {
     "name": "the field worded Expected on, not Expected",

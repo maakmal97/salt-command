@@ -1,39 +1,39 @@
 [
   {
     "name": "the Median ignores the median curve",
-    "file": "engine/pricing.mjs",
-    "find": "const medTop=cv?curveRate(cv.median,q)*cv.s*q:fb*m",
-    "replace": "const medTop=fb*m"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "if cv.t() { curveRate(cv.get(k::median), q).n() * cv.get(k::s).n() * q.n() } else { fb * m }",
+    "replace": "fb * m"
   },
   {
     "name": "-100% is the Floor again",
-    "file": "engine/pricing.mjs",
-    "find": "loB=cv?down(+(curveRate(cv.low,q)*cv.s*q).toFixed(2)):lo;",
-    "replace": "loB=lo;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "if cv.t() { down(js::fix(curveRate(cv.get(k::low), q).n() * cv.get(k::s).n() * q.n(), 2)) } else { lo }",
+    "replace": "lo"
   },
   {
     "name": "a discount under the Floor is lifted to it in the quote",
-    "file": "engine/pricing.mjs",
-    "find": "return x&&isFinite(x.p)?+(x.low!=null?x.p:cardPrice(null,F,x.p)).toFixed(2):null;",
-    "replace": "return x&&isFinite(x.p)?+cardPrice(null,F,x.p).toFixed(2):null;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "(if !x.get(k::low).nil() { x.get(k::p) } else { cardPrice(NULL, F, x.get(k::p), UNDEF) }",
+    "replace": "cardPrice(NULL, F, x.get(k::p), UNDEF"
   },
   {
     "name": "a point stored to six places rounds down a step",
-    "file": "engine/pricing.mjs",
-    "find": "let p=down(+(rate*q).toFixed(2));",
-    "replace": "let p=down(rate*q);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "js::fix(rate * q.n(), 2",
+    "replace": "rate * q.n("
   },
   {
     "name": "his points are left out of the median curve",
-    "file": "engine/pricing.mjs",
-    "find": "(R.points||[]).forEach(x=>{const q=+x[0]",
-    "replace": "([]).forEach(x=>{const q=+x[0]"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": ");\n        R.get(k::points).or(|| list![])",
+    "replace": ");\n list![]"
   },
   {
     "name": "the curves stop moving with the supplier's price",
-    "file": "engine/pricing.mjs",
-    "find": "return {s:s,median:",
-    "replace": "return {s:1,median:"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": ", median: by.keys",
+    "replace": ": 1.0, median: by.keys"
   },
   {
     "name": "the Ceiling's curve starts at 200 a unit again",
@@ -49,20 +49,20 @@
   },
   {
     "name": "the drafter's band drops the -100% post",
-    "file": "engine/held.mjs",
-    "find": "isNum(w.low) ? { low: +Math.min(w.low, isNum(own) ? own : w.low).toFixed(2) } : {}",
-    "replace": "{}"
+    "file": "engine-rs/src/port/held.rs",
+    "find": "if isNum(w.get(k::low)) {\n                        obj! { low: js::fix(js::min(w.get(k::low).n(), if isNum(own) { own.n() } else { w.get(k::low).n() }), 2) }\n                    } else {\n                        obj! {}\n                    ",
+    "replace": "obj! {"
   },
   {
     "name": "the least is the low curve alone, over the Floor under 5 units (Fable 3)",
-    "file": "engine/held.mjs",
-    "find": "return b && isNum(b.low) ? Math.min(b.low, fl.floor) : fl.floor;",
-    "replace": "return b && isNum(b.low) ? b.low : fl.floor;"
+    "file": "engine-rs/src/port/held.rs",
+    "find": "           V::num(js::min(b.get(k::low).n(), fl.get(k::floor).n())",
+    "replace": "b.get(k::low"
   },
   {
     "name": "2: a partner pays the Floor again, not his schedule",
-    "file": "engine/pricing.mjs",
-    "find": "if(d==='partner')return partnerTotal(q,C,P);",
-    "replace": "if(d==='partner')return +F.toFixed(2);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "partnerTotal(q, C, P));",
+    "replace": "js::fix(F, 2));"
   }
 ]
