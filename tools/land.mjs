@@ -33,7 +33,8 @@ import { bump, checkNotes } from "./bump.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION_FILES = ["master/salt_command.html", "master/changelog.json", "stmt/version.js", "src/ob/version.js"];
-const BUILD_FILES = ["public/desk.html", "public/rev.json", "ledger/ledger.json", "ledger/schema.json"];
+/* public/_headers is the engine's sync's: the page's policy follows SALT_ENGINE (tools/engine.mjs) */
+const BUILD_FILES = ["public/desk.html", "public/rev.json", "public/_headers", "ledger/ledger.json", "ledger/schema.json"];
 /* a folder a build writes beside its named files. The Desk serves no face, so no build writes a folder, and a file in
    public/fonts/ is a stray */
 const BUILD_DIRS = [];

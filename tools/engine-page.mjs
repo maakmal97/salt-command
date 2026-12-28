@@ -27,7 +27,7 @@ export const FACES = [["position", "POSITION_ENGINE", POSITION], ["pricing", "PR
 const CLOCK = "now:function(){return ENGINE_AT!=null?ENGINE_AT:Date.now();},setNow:function(t){const was=ENGINE_AT,v=t==null?null:new Date(t instanceof Date?t.getTime():t).getTime();"
   + "if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');ENGINE_AT=v;return was;}";
 
-const REFUSED = "The Desk cannot open here: this browser does not run its engine, WebAssembly. Lockdown Mode turns it off.";
+const REFUSED = "The Desk cannot open here: this browser does not run its engine, WebAssembly. Update the browser, or turn Lockdown Mode off.";
 
 export const pack = (bytes) => {
   const z = deflateRawSync(bytes, { level: 9, memLevel: 9 });
@@ -65,8 +65,9 @@ const BINARY="${standing(had, bytes) || pack(bytes)}";
 let module=null;
 const desk=held(()=>module||(module=new WebAssembly.Module(unpack(BINARY,${bytes.length}))),()=>POSITION_ENGINE.now(),window.ENGINE_PAGE);
 /* opened here and now: a browser that runs no WebAssembly (Lockdown Mode turns it off) is told so, in place of a page with nothing on it. One
-   refuses the module, another the instance */
-try{desk.engine();}catch(e){const p=document.createElement("p");p.className="amb-empty";p.textContent=${JSON.stringify(REFUSED)};document.body.replaceChildren(p);throw e;}
+   refuses the module, another the instance. The page's look for a newer build (tools/build.mjs) waits for SALT_CLOUD, which the Desk's own part would
+   have set and is not run, so it is set here: a mended Desk then comes by itself, where the worker's cache would show this one once more */
+try{desk.engine();}catch(e){const p=document.createElement("p");p.className="amb-empty";p.textContent=${JSON.stringify(REFUSED)};document.body.replaceChildren(p);window.SALT_CLOUD=true;throw e;}
 return desk;
 })();
 ` + made[FACES[0][0]];

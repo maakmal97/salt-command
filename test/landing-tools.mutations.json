@@ -162,6 +162,12 @@
   "replace": "if (false) throw"
  },
  {
+  "name": "land takes the policy the engine's sync wrote for a stray, so the way back stops",
+  "file": "tools/land.mjs",
+  "find": "\"public/_headers\", ",
+  "replace": ""
+ },
+ {
   "name": "land leaves the raised version out of the commit",
   "file": "tools/land.mjs",
   "find": ", \"stmt/version.js\", \"src/ob/version.js\"]",
