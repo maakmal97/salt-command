@@ -208,12 +208,13 @@ export async function run({ ok, pageWork }) {
     const sec = dv.d.getElementById("oLook"), list = sec.querySelector(".amb-settings__list"), all3 = list ? [...list.children] : [], rows = all3.filter((r) => !r.hidden);
     /* P6.1 */
     /* the Tide theme row went (light and dark follow the device) */
+    /* Send a test stands under Notifications, hidden while they are off (this page's; test/admin-push.mjs draws it shown) */
     /* Backup check stands last, a row that opens its Sheet, one control and no switch (test/backup-phone.mjs) */
-    const opener = all3[3], openerCtl = opener ? opener.querySelectorAll("button:not([hidden]), input") : [];
+    const opener = all3[4], openerCtl = opener ? opener.querySelectorAll("button:not([hidden]), input") : [];
     ok(rows.length === 3 && JSON.stringify(rows.map((r) => t(r.querySelector(".amb-setting__name")))) === JSON.stringify(["Show names", "Notifications", "Backup check"]) && !sec.querySelector(".lead")
       && all3.slice(0, 3).every((r) => r.querySelectorAll("button:not([hidden]), input").length === 1 && !!r.querySelector(".amb-switch"))
       && openerCtl.length === 1 && openerCtl[0].matches("button.amb-setting[data-act='backup.sheet']") && !opener.querySelector(".amb-switch")
-      && all3.length === 4 && all3[1].hidden && t(all3[1].querySelector(".amb-setting__name")) === "Face or fingerprint",
+      && all3.length === 5 && all3[3].hidden && all3[3].id === "alertTestRow" && t(all3[3]) === "Send a test" && all3[1].hidden && t(all3[1].querySelector(".amb-setting__name")) === "Face or fingerprint",
       "This device is one list of settings, Show names and Notifications, each row a name and one switch, then Backup check, a row that opens, with no lead: " + rows.map((r) => t(r.querySelector(".amb-setting__name"))).join());
     const bell = rows[1].querySelector(".amb-switch");
     ok(!sec.querySelector("[data-look]") && !!bell && bell.getAttribute("role") === "switch" && bell.checked === false && !bell.disabled,

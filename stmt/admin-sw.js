@@ -30,7 +30,9 @@ export const ADMIN_NEWS = {
   rate: ["A customer rated an order", "Tap to read it.", "#orders/done", "", "order"],
   take: ["A customer took your price", "Tap to see the agreed order.", "#orders", "", "order"],
   pass: ["A customer said no to your price", "Tap to see the order.", "#orders", "", "order"],
-  approve: ["Rows to approve", "Open Approve to decide them.", "#orders/approve", "", ""]
+  approve: ["Rows to approve", "Open Approve to decide them.", "#orders/approve", "", ""],
+  /* Send a test, asked for by this phone (stmt/push.js wakeTest); the Desk may not send it */
+  test: ["Test notification", "Salt Admin can reach this phone.", "#shop/device", "", ""]
 };
 export const ADMIN_FALLBACK = ["Something needs you", "Open Salt Admin to see what.", "#needs"];
 /* the places a long press on the installed icon offers (stmt/worker.js, the manifest): name, then the address a banner opens */
@@ -62,6 +64,18 @@ self.addEventListener('push', function(e){
     body: w[1], tag: k ? 'admin-' + k + (o ? '-' + o : '') : 'admin-update', renotify: true,
     icon: '/icon-key.png', data: { hash: w[2], want: k ? (o && w[4] ? '#' + w[4] + '/' + o : w[3]) : '', order: o }
   }));
+});
+/* A SUBSCRIPTION THE BROWSER REPLACED OR TOOK AWAY IS MADE AGAIN HERE, with no page open. A sign-in that has lapsed answers with a
+   redirect, which files nothing; the page files it on its next opening (stmt/owner.js alertRead) */
+self.addEventListener('pushsubscriptionchange', function(e){
+  e.waitUntil(fetch('/push/key', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(k){
+    if (!k || !k.key || !k.configured) return null;
+    var t = atob(k.key.replace(/-/g, '+').replace(/_/g, '/')), b = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+    return self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b });
+  }).then(function(s){
+    if (!s) return null;
+    return fetch('/all/push/subscribe', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint, keys: s.toJSON().keys }) });
+  }).catch(function(){}));
 });
 self.addEventListener('notificationclick', function(e){
   e.notification.close();

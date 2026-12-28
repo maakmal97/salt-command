@@ -264,7 +264,9 @@ function alertRow() {
     + '<span id="alertState" class="amb-vh" role="status">Off</span>'
     + '<input type="checkbox" class="amb-switch" role="switch" aria-labelledby="alertH" id="alertSwitch" data-act="alerts.switch"></label>'
     + '<button type="button" id="alertOn" data-act="alerts.on" hidden>Turn on</button>'
-    + '<button type="button" id="alertOff" data-act="alerts.off" hidden>Turn off</button></li>';
+    + '<button type="button" id="alertOff" data-act="alerts.off" hidden>Turn off</button></li>'
+    /* one banner to this phone alone, offered while they are on */
+    + '<li id="alertTestRow" hidden><button type="button" class="amb-action" id="alertTest" data-act="alerts.test">Send a test</button></li>';
 }
 function vaultSheet() {
   /* the names Sheet is the system's, a field and its two answers, Unlock the solid one */
@@ -2624,6 +2626,8 @@ const CLIENT_JS = `
     if(!pushCan()){ why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:tw('br.'+DEVD.browser)}); own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }
     else if(on) own.push(devRow(tw('push.h'),said||tw('push.devOn'),devSwitch(true,tw('push.h'),devPushOff,'account.push')));
     else own.push(devRow(tw('push.h'),said||tw('push.devOff'),devSwitch(false,tw('push.h'),devPushOn,'account.push')));
+    /* while they are on, one banner to this device alone */
+    if(on&&pushCan()){ var tb=el('button','amb-action',tw('push.test')), tl=el('li'); tb.type='button'; tb.setAttribute('data-act','account.push-test'); tb.disabled=devBusy===ticket; tb.addEventListener('click',devPushTest); tl.appendChild(tb); own.push(tl); }
     /* the line under the list: why there are none on this browser, or what a tap was answered */
     if(note) note.textContent=why||said||'';
     /* their switch for announcements from us, the account's own and kept on its thread, beside Notifications; never on
@@ -2676,6 +2680,30 @@ const CLIENT_JS = `
     devBusy=mine; devNote=''; draft.pushNote=''; drawDevice();
     await subscribePush();
     if(devBusy===mine) devBusy=-1;
+    drawDevice();
+  }
+  /* SEND A TEST: the site rings this device's own record and no other (POST /push/test). One the push service has given up on is
+     answered gone, so this device is subscribed again and asked once more; a banner that does not show is held by the device, so the line
+     says where it keeps the switch */
+  async function devPushTest(){
+    var mine=ticket, j={};
+    if(devBusy===mine) return;
+    devBusy=mine; devNote=tw('push.testing'); drawDevice();
+    try{
+      for(var go=0;go<2;go++){
+        var sub=await phoneSub(), r=sub?await api('/push/test',{endpoint:sub.endpoint}):null;
+        if(mine!==ticket) return;
+        j=r?(r.body||{}):{ok:true,gone:1};
+        if(!j.gone||go) break;
+        if(sub) await sub.unsubscribe();
+        draft.pushed=false; draft.pushDone=false;
+        await subscribePush();
+        if(mine!==ticket) return;
+      }
+    }catch(e){ j={}; }
+    if(devBusy===mine) devBusy=-1;
+    if(mine!==ticket) return;
+    devNote=j.ok&&j.sent?tw('push.tested')+' '+tw('nfy.'+DEVICE.notifyWay(DEVD),{browser:tw('br.'+DEVD.browser)}):tw(j.ok&&j.wait?'push.testWait':'push.testFail');
     drawDevice();
   }
   async function devPushOff(){
@@ -7952,7 +7980,8 @@ const CLIENT_JS = `
          which asks nothing and hands back the phone's own subscription, and names it to the site, so a phone that
          logged out is woken again and a record the site lost is put back; On is said only once the site has it. */
       /* S7 7.3: unless this device was turned off in Account, which a Turn on undoes */
-      if(Notification.permission==='granted'&&!pushOff()) subscribePush().then(drawDevice);
+      /* and not where the bell's tap has just done it, or is doing it, while they were still on the way in: the phone was filed twice */
+      if(Notification.permission==='granted'&&!pushOff()&&!bellBusy&&!draft.pushed) subscribePush().then(drawDevice);
     }catch(e){ /* a browser that refuses to be asked is not a fault */ }
   }
 

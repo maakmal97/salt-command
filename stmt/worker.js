@@ -52,7 +52,7 @@ import LOOK_ENGINE from "./look.js";
 import TALLY_ENGINE from "./tally.js";
 import { getMany } from "./kvbulk.js";
 import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointAt, unpoint, devPrefix, mintHandover, burnHandover, dropHandover, sessKey, deviceOf } from "./signin.js";
-import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
+import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, wakeTest, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
 import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
 import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64 } from "./icons.js";
 import { AMB_THEME } from "./statement-css.js";
@@ -736,6 +736,14 @@ async function handleCustomer(request, env, p, m, ctx) {
     if (typeof ep !== "string" || !/^https:\/\//.test(ep)) return json({ ok: false, error: "send the subscription's endpoint" }, 400);
     await env.STMT.delete("push:" + u + ":" + await endpointId(ep));
     return json({ ok: true });
+  }
+  /* Send a test, from its This device card: one banner to this phone's own record on this account and no other */
+  if (p === "/push/test") {
+    if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
+    const b = await readJson(request);
+    const ep = b && b.endpoint;
+    if (typeof ep !== "string" || !/^https:\/\//.test(ep)) return json({ ok: false, error: "send the subscription's endpoint" }, 400);
+    return json(await wakeTest(env, "push:" + u + ":" + await endpointId(ep)));
   }
   /* remember this device, and log out of it */
   if (p === "/remember") {
@@ -2086,13 +2094,14 @@ const worker = {
         return new Response(ADMIN_SW_JS, { headers: Object.assign({}, HEADERS, {
           "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store", "Service-Worker-Allowed": "/all" }) });
       }
-      if (p === "/all/push/subscribe" || p === "/all/push/unsubscribe") {
+      if (p === "/all/push/subscribe" || p === "/all/push/unsubscribe" || p === "/all/push/test") {
         if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
         const b = await readJson(request);
         const ep = b && b.endpoint;
         if (typeof ep !== "string" || ep.length > 1000 || !/^https:\/\/\S+$/.test(ep)) return json({ ok: false, error: "send the subscription's https endpoint" }, 400);
         const id = await endpointId(ep);
         if (p === "/all/push/unsubscribe") { await env.STMT.delete("opush:" + id); return json({ ok: true }); }
+        if (p === "/all/push/test") return json(await wakeTest(env, "opush:" + id));   /* one banner, to this phone alone */
         const keys = pushKeys(b.keys);
         if (!keys) return json({ ok: false, error: "send the subscription's two keys" }, 400);
         await env.STMT.put("opush:" + id, JSON.stringify({ endpoint: ep, keys, at: new Date().toISOString() }));
@@ -2333,7 +2342,7 @@ const worker = {
     if (p === "/handover" || p === "/handover/open") return handleHandover(request, env, p, m);
     if (p === "/live") return handleLive(request, env, url);
     if (p === "/orders" || p.startsWith("/orders/") || p === "/push/subscribe" || p === "/remember" || p === "/logout" || p === "/account" || p === "/account/stamp" || p === "/account/look" || p === "/tally"
-      || p === "/account/claim" || p === "/claims" || p === "/slip/key" || p === "/pay/accounts" || p === "/devices" || p === "/devices/signout" || p === "/push/unsubscribe"
+      || p === "/account/claim" || p === "/claims" || p === "/slip/key" || p === "/pay/accounts" || p === "/devices" || p === "/devices/signout" || p === "/push/unsubscribe" || p === "/push/test"
       || p === "/passkey/new" || p === "/passkey/save" || p === "/passkey/link" || p === "/passkey/wrap" || p === "/passkey/remove"
       || p === "/thread" || p === "/pools" || p.startsWith("/pools/") || p === "/place/search" || p === "/quote") return handleCustomer(request, env, p, m, ctx);
     /* chat step 4: this phone's own key for his photos, and one of his read back, on their session alone */

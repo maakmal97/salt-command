@@ -3804,7 +3804,8 @@ export default {
       /* AN INFORM WAKES AS salt. The Desk subscribes to orders, approve and salt (the master's ALERT_TOPICS), and sendPush
          drops a device whose topics lack the tag, so a wake sent under the inform's own name would reach no device.
          The kind travels in inform:last, which the banner reads; the wake only has to arrive. */
-      return json(await sendPush(env, { tag: INFORM_TAGS.has(tag) ? "salt" : tag, urgency: (b && b.urgency) || "normal" }));
+      return json(await sendPush(env, { tag: INFORM_TAGS.has(tag) ? "salt" : tag, urgency: (b && b.urgency) || "normal",
+        only: b && typeof b.endpoint === "string" ? b.endpoint : "" }));   /* the desk's Send a test names its own device */
     }
     if (p === "/push/subscribers") {
       return json({ ok: true, count: (await listSubs(env)).length });

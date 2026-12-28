@@ -5,5 +5,11 @@
  {"name":"opening keeps a stale desk subscription","file":"master/salt_command.html","find":"ordTopicsSync(sub);ordKeyCheck(sub);return say(","replace":"ordTopicsSync(sub);return say("},
  {"name":"ready waited on alone","file":"master/salt_command.html","find":"function ordReady(){return Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('the alert worker did not start')),15000))]);}","replace":"function ordReady(){return navigator.serviceWorker.ready;}"},
  {"name":"the draw waits on ready","file":"master/salt_command.html","find":"const sw=navigator.serviceWorker,reg=sw.getRegistration?await sw.getRegistration():await ordReady();","replace":"const reg=await ordReady();"},
- {"name":"Turn off does not wait for the opening's job","file":"master/salt_command.html","find":"if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}","replace":""}
+ {"name":"Turn off does not wait for the opening's job","file":"master/salt_command.html","find":"if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}","replace":""},
+ {"name":"the desk forgets the choice","file":"master/salt_command.html","find":"if(sub){ordWantSet(true);ordKeyToSw","replace":"if(sub){ordKeyToSw"},
+ {"name":"a dropped desk subscription stays off","file":"master/salt_command.html","find":"ordRemade=true;sub=await ordRemake();","replace":"ordRemade=true;"},
+ {"name":"a device that stopped them is off in silence","file":"master/salt_command.html","find":"if(ordWant()&&Notification.permission!=='granted')note=","replace":"if(false)note="},
+ {"name":"desk Turn off keeps the choice","file":"master/salt_command.html","find":"ordWantSet(false);note='Nothing","replace":"note='Nothing"},
+ {"name":"the desk's test names no device","file":"master/salt_command.html","find":"endpoint:s?s.endpoint:'none'","replace":"who:s?s.endpoint:'none'"},
+ {"name":"a test rings every device","file":"src/push.js","find":"only ? await oneSub(env, only) : await listSubs(env)","replace":"await listSubs(env)"}
 ]
