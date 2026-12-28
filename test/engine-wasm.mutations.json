@@ -164,8 +164,8 @@
  {
   "name": "W7 the line says what was asked about",
   "file": "engine/wasm.mjs",
-  "find": ".split(/: | '| \\(/)[0];",
-  "replace": ";"
+  "find": "return why && its === \"a fault of the engine's own\" ? `${its}: ${why}` : its; };",
+  "replace": "return `${its}: ${why}`; };"
  },
  {
   "name": "W7 a booking by the Rust is not said",

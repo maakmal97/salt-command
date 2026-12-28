@@ -45,8 +45,8 @@ export function engineFrom(env) {
    first request, which says it (`engineFrom`). */
 const early = [];
 const tell = (how, line) => { if (clock()) console[how](line); else early.push([how, line]); };
-/* the kind of thing that kept a call from crossing, never a word of what was asked about */
-const kind = (e) => String((e && e.message) || e).replace(/[\u0000-\u001f]/g, "").replace(/^((not carried|engine): )+/, "").split(/: | '| \(/)[0];
+/* the kind of thing that kept a call from crossing, never a word of what was asked about; and of a fault of the engine's own, what stopped the machine */
+const kind = (e) => { const [its, why] = String((e && e.message) || e).replace(/[\u0000-\u001f]/g, "").replace(/^((not carried|engine): )+/, "").split(/: | '| \(/); return why && its === "a fault of the engine's own" ? `${its}: ${why}` : its; };
 /* one of its sort is said the first time and each hundredth */
 const due = (n) => n === 1 || n % 100 === 0;
 const strict = () => String(globalThis.SALT_ENGINE_STRICT != null ? globalThis.SALT_ENGINE_STRICT : env().SALT_ENGINE_STRICT || "") === "1";

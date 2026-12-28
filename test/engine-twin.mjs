@@ -17,7 +17,8 @@
  *       met either, or has grown too large, is asked nothing more
  *   T8  what the translator does not know it refuses by name, never a guess; the fields a row is read by are told apart by the words' numbers
  *   T9  inside Cloudflare's own runtime, which is not Node, every recorded call is answered alike by both engines
- *   T10 the road as a page asks for it: when its book is looked over and what is trusted between, which answers are kept, what goes with a render
+ *   T10 the road as a page asks for it: when its book is looked over and what is trusted between, which answers are kept, what goes with a render, and
+ *       what of a render stands though the instance that answered it does not
  *   T11 what has changed in a thing since it was last handed over is seen, whatever changed in it
  *   T12 a question put of every order there is hands over the few objects it reads of the index and of the book, answers as the whole of them would,
  *       and a pass over them all, with a wait between two questions, sends each row and each order once
@@ -378,6 +379,15 @@ export async function run({ ok }) {
       const o10 = page(), out10 = o10.b.sales[0], of10 = () => [o10.position.txPaid(out10), o10.position.txPaid(out10, 1)];
       o10.cache = {}; const left10 = [of10()]; o10.b.sales.shift(); o10.at++; left10.push(of10(), of10()); out10.cash = 4; left10.push(of10());
       ok(J(left10) === "[[0,0],[0,0],[0,0],[4,4]]", "T10 a row that has left the page's book is looked at like any other: " + J(left10));
+      /* and one asked about before the book has it, put in it and then written in: each question put twice, for a kept answer */
+      const i10 = page(), late = row(100, { rid: "s9" }), twice = () => [i10.position.txPaid(late), i10.position.txPaid(late)];
+      i10.cache = {}; const in10 = [twice()]; i10.b.sales.push(late); i10.at++; in10.push(twice()); late.cash = 150; i10.at++; in10.push(twice());
+      ok(J(in10) === "[[100,100],[100,100],[150,150]]", "T10 a row that was asked about before it came into the page's book is the book's from then on, and what is written in it is seen: " + J(in10));
+      /* and a look that ends before it has met the book, for a fault of the page's own as it names it: what was known of the last render's, an answer kept in it too, is known of
+         this one no more */
+      const u10 = page(), [q10] = u10.b.sales, named = u10.book, of11 = () => got(() => u10.position.txPaid(q10));
+      u10.cache = {}; const un10 = [of11(), of11()]; u10.cache = {}; u10.book = () => { throw own10; }; un10.push(of11()); u10.cache = null; q10.cash = 5; un10.push(of11()); u10.book = named; u10.cache = {}; un10.push(of11());
+      ok(J(un10) === J([0, 0, "its own error", 5, 5]), "T10 a page whose book cannot be had is answered of what it hands over, and of nothing it was answered before: " + J(un10));
       /* what two askings of one thing cost */
       const k = page(), [s11, d11] = k.b.sales, l11 = row(5), cost = (f) => { const n = asks; f(); f(); return asks - n; }, P11 = k.position;
       k.cache = {};
@@ -412,11 +422,20 @@ export async function run({ ok }) {
       const e = page(), self10 = { customer: WHO, cash: 50, get total() { return 2 * e.position.txPaid(self10, 1); } }, loop10 = { side: "under", by: 1 }; loop10.self = loop10; e.cache = {};
       const d10 = [() => e.position.txOwed(self10, 1), () => e.position.txOwed(self10, 1), () => e.oneoff.markOf(loop10, "w"), () => e.position.txOwed({ get total() { throw own10; } }), () => e.sort.sortBook({ purchases: [], sales: 5 }), () => e.position.txGoods(e.b.sales[0])].map(got);
       ok(d10[0] === 100 && d10[1] === 100 && /a cycle$/.test(d10[2]) && d10[3] === "its own error" && /^TypeError: /.test(d10[4]) && d10[5] === 100, "T10 a getter may ask the engine about its own row; a cycle is refused, and what a getter or the engine throws is thrown: " + J(d10));
-      /* thirty-six texts of a million letters, in one render and in one stretch of a Worker's work, and what stands at the end of it */
-      const heavy = (f) => { const n = made; for (let i = 0; i < 36; i++) f({ side: "under", by: i, pad: String(i).padEnd(1 << 20, "x") }, "w"); return made - n; };
-      const w10 = held(binary, () => now10); w10.engine();
+      /* thirty-six texts of a million letters, on a page with no cache open and in one stretch of a Worker's work, and what stands at the end of it */
+      const heavy = (f, many = 36) => { const n = made; for (let i = 0; i < many; i++) f({ side: "under", by: i, pad: String(i).padEnd(1 << 20, "x") }, "w"); return made - n; };
+      const w10 = held(binary, () => now10); w10.engine(); e.cache = null;
       const room10 = [heavy(e.oneoff.markOf), heavy(w10.face("oneoff", ["markOf"], {}).markOf)], gone10 = gone; await null; room10.push(gone - gone10);
       ok(J(room10) === "[0,0,1]", "T10 what stands is let go of before it has grown past an instance's room, and in a Worker, where it has come to more than it may keep, when the stretch of work ends: " + J(room10));
+      /* a cost read twice in one render, of two views of the book, one of which had a unit in five leave unsold: what was worked out first stands, though between
+         the two the engine gives a call up, or grows too large for its instance, or meets a book it cannot be sent. In a render of its own the second view has its own cost */
+      const z = page(), seen10 = (selfUse) => z.snapshot.cost({ B: { ...inputsFromBook(z.b), sales: z.b.sales, purchases: z.b.purchases }, R: RULES, today: new Date("2026-12-20T00:00:00Z"), over: null, W: { buyUnits: 5, selfUse, wavgBuy: 0, stockCost: null }, memo: z.cache }, "salt").eff;
+      const lost10 = () => got(() => z.position.editEntry("x")), spoilt = () => { const [r] = z.b.sales; r.self = r; z.at++; const s = got(() => z.position.txPaid(r)); delete r.self; z.at++; return s; };
+      const first10 = [() => {}, lost10, () => heavy(z.oneoff.markOf, 64) > 0, spoilt].map((between) => { z.cache = {}; const n = made; return [seen10(0), between(), seen10(1), made > n]; });
+      /* and a render that ends with its instance: the next one's cache is its own */
+      z.cache = {}; first10.push(seen10(0)); lost10(); z.cache = {}; first10.push(seen10(1));
+      ok(J(first10) === J([[60, undefined, 60, false], [60, "NotCarried: not carried: the language's own 'at' of string", 60, true], [60, true, 60, true], [60, "NotCarried: not carried: a cycle", 60, false], 60, 75]),
+        "T10 what the engine has written in a render's cache stands to the render's end, whatever becomes of the instance that wrote it: " + J(first10));
       /* fifty rows asked of on either side of a wait, then one of them written in meanwhile */
       const { outOfOrder: late10 } = held(binary, () => now10).face("sort", ["outOfOrder"], {}), rows10 = Array.from({ length: 50 }, (_, i) => row(i)), wait10 = [];
       for (const write of [() => {}, () => {}, () => { rows10[9].date = "2026-12-03"; }]) { write(); laid = 0; wait10.push(late10(rows10).length); wait10.push(laid); await null; await null; }

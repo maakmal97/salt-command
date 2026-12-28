@@ -10,6 +10,7 @@
  *   X7  a list that has been given a name of its own since it was handed over cannot cross any more
  *   X8  the first object an engine is ever handed is one like another: written to and asked about again, it is changed where every holder of it sees it
  *   X9  what a question asked from inside another looked at is looked at again by that other: its asker may have written there since
+ *   X10 a call that is handed back for a fault of the engine's own says what stopped the machine, wherever in the engine that was, and so does the log
  * Every one is red under its own mutation (test/engine-road.mutations.json), the crate's rebuilt in its lane. Invented codes only. */
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -134,5 +135,18 @@ export async function run({ ok }) {
     const hole = [1, 2]; delete hole[0];
     const said9 = [{ after: (r) => { r.on = 50; } }, { before: (r) => { r.on = 50; r.parts = hole; } }].map((how) => ["js", "wasm"].map((mode) => at(mode, () => nine(how))));
     ok(said9.every(([js, rs]) => js === rs && /onWay/.test(js)), "X9 a row asked about from inside a question and then written to is read as it was handed over, and one that cannot cross is no nearer to it for having been asked about: " + J(said9));
+
+    /* ---- X10: an entry's text ten thousand deep; and a step whose throws the engine catches, where what stops the machine is no throw: the engine hands it on by one of its own ---- */
+    const alone10 = by(held(binary, () => P.now())), deep = "[".repeat(1e4) + "]".repeat(1e4), said10 = [got(() => alone10("stages.stageAgainst", { sales: [] }, {}, { status: "open", entry: deep }, null, null))];
+    let steps = 0;
+    WebAssembly.Instance = function (m, i) { const x = new Instance(m, i).exports; return { exports: { ...x, salt_step: (s) => { if (++steps === 2) throw new WebAssembly.RuntimeError("the machine stopped here"); return x.salt_step(s); } } }; };
+    const other10 = by(held(binary, () => P.now()));
+    for (let i = 0; i < 2; i++) said10.push(got(() => other10("pricing.friendAt", { byProduct: { salt: { inputs: { cost: {}, policy: { tierRule: {} } } } } }, "salt", 1)));
+    WebAssembly.Instance = Instance;
+    ok(J(said10) === J([...["Maximum call stack size exceeded", "the machine stopped here"].map((w) => "not carried: a fault of the engine's own: " + w), null]) && steps === 4, "X10 a call handed back for a fault of the engine's own says what stopped the machine, in a step whose throws the engine catches too: " + J([said10, steps]));
+    const log10 = [], still = console.warn; console.warn = (l) => log10.push(l);
+    const gave10 = (mode) => at(mode, () => J(got(() => fn("stages.stageAgainst")({ sales: [] }, {}, { status: "open", entry: deep }, null, null))));
+    try { log10.push(gave10("wasm") === gave10("js")); } finally { console.warn = still; }
+    ok(J(log10) === J(["engine: stages.stageAgainst answered by the JavaScript: a fault of the engine's own: Maximum call stack size exceeded (1 in this isolate)", true]), "X10 and the log says it by the export's name, and what the JavaScript says is what is given: " + J(log10));
   } finally { WebAssembly.Instance = Instance; [console.log, console.warn] = quiet; globalThis.SALT_ENGINE = was.mode; globalThis.SALT_ENGINE_STRICT = was.strict; if (was.mode === undefined) delete globalThis.SALT_ENGINE; if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT; }
 }

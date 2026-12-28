@@ -446,8 +446,8 @@
  {
   "name": "T10 a render's cache opens and the book is not looked over",
   "file": "engine/twins.mjs",
-  "find": "        if (m) { look(); const lo",
-  "replace": "        if (m) { const lo"
+  "find": "if (m) { look(); const t",
+  "replace": "if (m) { const t"
  },
  {
   "name": "T10 the state moves inside a render and the book is not looked over",
@@ -458,8 +458,8 @@
  {
   "name": "T10 one render's cache is taken for another's",
   "file": "engine/twins.mjs",
-  "find": "if (m === memo && top - base <= ROOM) {",
-  "replace": "if (!m === !memo && top - base <= ROOM) {"
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "if (!m === !memo && (m !== null || top - base <= ROOM)) {"
  },
  {
   "name": "T10 the book is looked at again at every question",
@@ -554,7 +554,7 @@
  {
   "name": "T10 what a look sends does not count as a change in the book",
   "file": "engine/twins.mjs",
-  "find": "      if (t.gen === 0) edition++;\n",
+  "find": "      if (t.gen === 0 || t.era === era) edition++;\n",
   "replace": ""
  },
  {
@@ -596,7 +596,7 @@
  {
   "name": "T10 what the engine keeps in a render's cache is written in the page's own",
   "file": "engine/twins.mjs",
-  "find": "X.salt_own(THING, lo); ",
+  "find": "X.salt_own(THING, t.lo); ",
   "replace": ""
  },
  {
@@ -626,7 +626,7 @@
  {
   "name": "T10 what stands beside a page's book grows past an instance's room",
   "file": "engine/twins.mjs",
-  "find": "if (m === memo && top - base <= ROOM) {",
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
   "replace": "if (m === memo) {"
  },
  {
@@ -706,6 +706,48 @@
   "file": "engine/twins.mjs",
   "find": "rest: () => { if (top - base > KEEP) drop(); }",
   "replace": "rest: () => drop()"
+ },
+ {
+  "name": "T10 a row that came into the page's book from beside it changes unseen",
+  "file": "engine/twins.mjs",
+  "find": "if (t.gen === 0 || t.era === era) edition++;",
+  "replace": "if (t.gen === 0) edition++;"
+ },
+ {
+  "name": "T10 what a page was answered before its book was lost is answered still",
+  "file": "engine/twins.mjs",
+  "find": "memo = null; trusts = false; if (t !== undefined) {",
+  "replace": "memo = null; if (t !== undefined) {"
+ },
+ {
+  "name": "T10 what is read out of one render's cache goes into the next one's",
+  "file": "engine/twins.mjs",
+  "find": "parted !== null && parted[0] === m ? parted[1]",
+  "replace": "parted !== null ? parted[1]"
+ },
+ {
+  "name": "T10 a render whose instance is lost begins on an empty cache",
+  "file": "engine/twins.mjs",
+  "find": "send(parted !== null && parted[0] === m ? parted[1] : {}, null)",
+  "replace": "send({}, null)"
+ },
+ {
+  "name": "T10 a render's cache goes with a book that could not be sent",
+  "file": "engine/twins.mjs",
+  "find": "        part();\n        drop();\n",
+  "replace": "        memo = null;\n        drop();\n"
+ },
+ {
+  "name": "T10 a render's cache goes with the instance it stood in",
+  "file": "engine/twins.mjs",
+  "find": "if (cur === me) cur = null; part(); };",
+  "replace": "if (cur === me) cur = null; memo = null; };"
+ },
+ {
+  "name": "T10 what stands in a render's cache is let go of with the rest",
+  "file": "engine/twins.mjs",
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "if (m === memo && top - base <= ROOM) {"
  },
  {
   "name": "T12 an order's question is handed the whole index",

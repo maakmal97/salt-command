@@ -75,8 +75,8 @@
  {
   "name": "P5 a new cache takes the book as it stood",
   "file": "engine/twins.mjs",
-  "find": "if (m) { look(); const lo",
-  "replace": "if (m) { if (level) trusts = true; else look(); const lo"
+  "find": "if (m) { look(); const t",
+  "replace": "if (m) { if (level) trusts = true; else look(); const t"
  },
  {
   "name": "P5 a question with no cache open takes the book as it stood",
@@ -99,7 +99,7 @@
  {
   "name": "P5 a change sent into the book leaves its edition as it was",
   "file": "engine/twins.mjs",
-  "find": "      if (t.gen === 0) edition++;\n",
+  "find": "      if (t.gen === 0 || t.era === era) edition++;\n",
   "replace": ""
  },
  {
@@ -128,7 +128,7 @@
  {
   "name": "P6 what stands beside the book is never let go while no cache is open",
   "file": "engine/twins.mjs",
-  "find": "if (m === memo && top - base <= ROOM) {",
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
   "replace": "if (m === memo) {"
  },
  {

@@ -103,7 +103,7 @@ does not stop the next, so the third begins by naming the engine: where the engi
 
 Nothing in the engine's memory is collected: what a function made goes when it returns, but for its answer and for what something older points at.
 
-**What an answer was made from goes as well**, on the page since 28 Dec 2026 and in the Workers' build since {{A}} ({{ADAY}}), so that both are one text and differ only
+**What an answer was made from goes as well**, on the page since the switch and in the Workers' build since {{A}} ({{ADAY}}), so that both are one text and differ only
 in the modules they answer for. A render keeps its answers in one cache, older than all of them, so all that was made on the way to an answer stood to the render's end,
 and on a book fourteen months longer Pricing asked for more memory than an instance may have. So where such a function returns, what still counts is found, moved down to
 where the function began, and the rest given back (`engine-rs/src/rt/sweep.rs`): where the function made a megabyte, and at every such end once a question
@@ -143,7 +143,7 @@ The Worker's log says:
 | `engine both: N compared, D differ, X not compared, P passed over (this isolate)` | at 1, 10, 100 and each thousandth |
 | `engine wasm: entry <id>: booked by the Rust, N of its calls by the JavaScript` | at `wasm`, each first booking |
 | `engine wasm: a booking by the JavaScript as well: the same (n in this isolate)` | at `wasm`, the first and each hundredth; the same for `a view of N open`; `differs from the JavaScript's, which is given` is an error |
-| `engine: <export> answered by the JavaScript: <kind> (n in this isolate)` | at `wasm`, a call the Rust gave back and the kind of thing that could not be handed over, the first of each export and each hundredth. **None of these for fourteen days is what R9 waits for** |
+| `engine: <export> answered by the JavaScript: <kind> (n in this isolate)` | at `wasm`, a call the Rust gave back and the kind of thing that could not be handed over, or what stopped the machine (`a fault of the engine's own: Maximum call stack size exceeded`), the first of each export and each hundredth. **None of these for fourteen days is what R9 waits for** |
 
 A Worker asks the engine some two thousand things while it starts, where its log keeps nothing: those lines are said by its first request.
 
@@ -158,6 +158,10 @@ getter that throws, a name that every object inherits (`constructor`), a loop pa
 been written back by then, so in a Worker the JavaScript body answers, at `both` and at `wasm` alike, and the call is counted (`differences()`). At `both` in the suite
 it is a failure, so no test makes one unnamed. The page has no JavaScript body behind it: there such a call is an error like another. A getter is read once, as its
 object is handed over.
+
+**A question of the page's that ends in a fault costs the page nothing it had** (since {{A}}). The instance is given up and another begun at the next question, and what
+the render had already kept is handed over to the new one first, so a render ends on the figures it began with. A book that cannot be handed over at all is asked for
+again whole at the next question, never answered out of what was kept of the one before.
 
 **What the language refuses, the Rust refuses** (since {{A}}): a thing asked of nothing, a call of what is no function, a list too long. The words are the language's to the
 letter where they are fixed (`Cannot read properties of null (reading 'rid')`); where the runtime quotes its source they name the thing alone (`forEach is not a function`,
