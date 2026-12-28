@@ -1,8 +1,11 @@
 # The engine in Rust, as it stands
 
-Stages R6 to R8 of `docs/plan-engine-rust.html`, written 27 Dec 2026. All fourteen modules of the engine are in the crate, and all three groups run beside
-their JavaScript in the Desk's Worker. The JavaScript is still the source and still answers. The Desk's page can carry the compiled engine too, and does
-not yet: it goes over with group B.
+Stages R6 to R8 of `docs/plan-engine-rust.html`. All fourteen modules of the engine are in the crate, and since {{V}} ({{DAY}}) the compiled engine
+answers alone: in the Desk's Worker, in the tools and the folds, and on the Desk's page. The JavaScript is still the source a rule is changed in until R9, and in a
+Worker it stands behind the compiled engine for what cannot be handed over (below).
+
+**The way back** is one word: `SALT_ENGINE` at `js` in `wrangler.jsonc`, then `node tools/engine.mjs --sync`, `npm run build` and the next version. The sync puts the
+JavaScript back into the page and takes the word out of its policy.
 
 ## Where it is
 
@@ -17,7 +20,7 @@ not yet: it goes over with group B.
 | `engine-rs/pkg/salt_engine.wasm` | The binary of record for the Workers and Node: the whole engine |
 | `engine-rs/pkg/salt_page.wasm` | The page's: position, pricing and snapshot alone |
 | `tools/wasm.lock.json` | The lock that ties both to the crate's sources and compiler |
-| `tools/engine-page.mjs` | The page's blocks on the compiled engine, which `tools/engine.mjs` writes when group B is at `wasm` |
+| `tools/engine-page.mjs` | The page's blocks on the compiled engine, which `tools/engine.mjs` writes while group B is at `wasm` |
 
 ## Changing a rule, until R9
 
@@ -51,8 +54,8 @@ made inside Cloudflare's runtime (27 Dec 2026).
 
 What is asked about stands on both sides, an object of the caller's and its twin in the engine's memory, and a call names the twins by where they lie. Nothing crosses
 as text but a word met for the first time. An object handed in and handed back is the caller's own again, one the call changed is written back into the caller's own,
-and one held in two places is one object in both. The road is the same for the Workers, for Node and for the page, so what is compared on real orders is what the
-page will run (27 Dec 2026; until v1747 a call crossed as text).
+and one held in two places is one object in both. The road is the same for the Workers, for Node and for the page, so what was compared on real orders is what
+runs.
 
 **In a Worker and in Node nothing is trusted.** Every object handed over is looked at, down to the last, at every call, and what has changed since is sent. What was sent
 stands on for the next question. It is weighed when a stretch of work ends, and let go of where it has come to more than six megabytes; the live book takes two. A
@@ -82,10 +85,10 @@ a tenth of a microsecond in JavaScript, 0.8 at `wasm` and 1.9 at `both`. A view 
 
 ## On the page
 
-The page goes over with group B. `node tools/engine.mjs --sync` then writes the loader, the page's binary and a face for each of the three modules in place of their
-JavaScript, and `public/_headers` gains `'wasm-unsafe-eval'` in `script-src`, which lets the page compile WebAssembly and allows no `eval` (his Ask 2). All three follow
-the one switch, and `node tools/engine.mjs --check`, in the gate, refuses any out of step. Until then `test/engine-page.mjs` opens the compiled page and
-compares every place of the Desk with today's, to the letter.
+While group B is at `wasm`, `node tools/engine.mjs --sync` writes the loader, the page's binary and a face for each of the three modules in place of their
+JavaScript, and `public/_headers` carries `'wasm-unsafe-eval'` in `script-src`, which lets the page compile WebAssembly and allows no `eval` (his Ask 2). All three follow
+the one switch, and `node tools/engine.mjs --check`, in the gate, refuses any out of step. `test/engine-page.mjs` opens this page beside the same page on the
+JavaScript and compares every place of the Desk, to the letter.
 
 A browser that runs no WebAssembly (an iPhone in Lockdown Mode) is told so in a sentence, in place of a page with nothing on it.
 
@@ -139,9 +142,9 @@ The Worker's log says:
 
 A Worker asks the engine some two thousand things while it starts, where its log keeps nothing: those lines are said by its first request.
 
-No line ever says a value. **The wait is seven real orders with no difference** (his word of 27 Dec 2026: "No need for 7 days. 7 orders is enough"): seven
-entries of the kind `sales` first booked after v1750 went live, the version whose engine is the one that takes over, each with both of its lines and nought in the
-first, and no other line that says `differs`.
+No line ever says a value. **The wait was seven real orders with no difference** (his word of 27 Dec 2026: "No need for 7 days. 7 orders is enough"): seven
+entries of the kind `sales` first booked after v1750 went live, the version whose engine is this one, each with both of its lines and nought in the first, and no
+other line that says `differs`. It ended at {{COUNT}} orders, booked from {{FROM}} to {{TO}}.
 
 ## What is not carried
 

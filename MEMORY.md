@@ -88,17 +88,17 @@ Never store a real name, password, token, key or local user path in this file.
 | `ORDER_HOME` | both wrangler files, the same word | `shadow` | `book` only on his typed go. Now the Counter's own store serves the orders and the Desk copies it nightly |
 
 ## The Rust engine
-- Every module of `engine/` that prices, books or reads the book stands in Rust too (`engine-rs/`, R6 to R8, 27 Dec 2026), written from the JavaScript by
-  `tools/rustgen.mjs`. The JavaScript is still the source, and it answers. How it is made, crossed and proved: `docs/engine-port/engine-rs.md`.
+- **The Rust answers alone since {{V}} ({{DAY}})**: in the Desk's Worker, in the tools, the folds and the suite, and on the Desk's page. Every module of `engine/` that
+  prices, books or reads the book is in it (`engine-rs/`), written from the JavaScript by `tools/rustgen.mjs`. The JavaScript is still the source a rule is changed in,
+  and answers for the few things that cannot be handed over. How it is made, crossed and proved: `docs/engine-port/engine-rs.md`.
 - **After any edit to `engine/*.mjs`**: `node tools/rustgen.mjs --sync`, `node tools/wasm.mjs --build`, `node tools/engine.mjs --sync`, `npm run build`. The gate
   refuses a step left out.
-- The switch is `SALT_ENGINE` in `wrangler.jsonc`, `both` for all three groups: the Rust runs beside the JavaScript in the Desk's Worker and is compared. The
-  page and Salt Counter run the JavaScript alone. The page's own build on the compiled engine is made and proved (`tools/engine-page.mjs`); group B at `wasm`,
-  then `node tools/engine.mjs --sync`, puts it in the master and its one word in `public/_headers`.
-- His words of 27 Dec 2026: "No need for 7 days. 7 orders is enough", then "Yes to all" (read as the plan's open asks: `docs/plan-engine-rust.html`). So the
-  groups move to `wasm` once seven real orders have been booked at `both` with no difference. The count starts at v1750, whose engine is the one that takes over.
-  Count them in the Worker's log, two lines a booking: `engine both: entry <id>: N compared, D differ, X not compared`, with nought for D and X, and
-  `engine both: a booking by the Rust alone: the same`. No line that says `differs` may stand beside them.
+- **The way back**: `SALT_ENGINE` at `js` in `wrangler.jsonc`, `node tools/engine.mjs --sync` (which puts the page's JavaScript back and takes its word out of
+  `public/_headers`), a build and the next version. Node reads that same word, so the suite and the folds go back with it.
+- His words of 27 Dec 2026: "No need for 7 days. 7 orders is enough", then "Yes to all" (read as the plan's open asks: `docs/plan-engine-rust.html`). {{ORDERS}} real
+  orders were booked at `both` with no difference ({{FROM}} to {{TO}}), then all three groups went over in one version.
+- **Left: R9**, the JavaScript's own bodies taken out. It waits for the plan's fourteen quiet days, to {{R9}}, which his words did not name. Quiet means no line in the
+  Desk Worker's log that says `answered by the JavaScript`, and no page that says it cannot run. Each booking has its own line there: `engine wasm: entry <id>`.
 - Until R9 a booking and the Book's view are worked out by both engines, whole, and compared before one goes on the record (`twice`, `engine/wasm.mjs`).
 
 ## S0b backup

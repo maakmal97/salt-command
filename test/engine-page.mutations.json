@@ -191,10 +191,10 @@
   "replace": "compiled = {};"
  },
  {
-  "name": "P7 the policy allows WebAssembly before the page carries any",
+  "name": "P7 the page carries the engine and the policy will not have it",
   "file": "public/_headers",
-  "find": "script-src 'self' 'unsafe-inline';",
-  "replace": "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';"
+  "find": "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';",
+  "replace": "script-src 'self' 'unsafe-inline';"
  },
  {
   "name": "P7 the extract does not know the page's loader",
