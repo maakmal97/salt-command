@@ -5104,13 +5104,16 @@ export const OWNER_JS = `
     if(!t) root.appendChild(el('p','amb-field__hint','Not checked yet. The Desk checks after each version.'));
     else if(!t.ok) root.appendChild(el('p','amb-field__hint amb-neg msg bad','Not checked: '+(t.error||'the Desk could not read it')+'.'));
     else{
-      root.appendChild(el('p',t.clean?'amb-field__hint':'amb-field__hint amb-neg msg bad',(t.clean?'Every site order matches its row on the book':(t.faults.length===1?'One difference':t.faults.length+' differences')+' between the orders and the book')
+      /* an order waiting for a name change is no move under Approve, so it has its own head */
+      var renamed=(t.waiting||[]).filter(function(f){ return f.rename; });
+      root.appendChild(el('p',t.clean?'amb-field__hint':'amb-field__hint amb-neg msg bad',(t.clean?(renamed.length?'No difference between the orders and the book but a name change on its way':'Every site order matches its row on the book'):(t.faults.length===1?'One difference':t.faults.length+' differences')+' between the orders and the book')
         +', '+t.orders+(t.orders===1?' order':' orders')+' checked against '+tieBook(t.v)+' at '+fmtWhen(t.at)+'.'));
       /* a sale no order names is its own list, never a difference, so the bar's count and Check now's clean leave it out */
-      [['faults','Differences'],['waiting','Waiting on a move under Approve'],['orderless','Sales no order names']].forEach(function(g){
-        if(!(t[g[0]]||[]).length) return;
+      [['faults','Differences'],['renamed','Waiting for a name change'],['waiting','Waiting on a move under Approve'],['orderless','Sales no order names']].forEach(function(g){
+        var list=g[0]==='renamed'?renamed:(t[g[0]]||[]).filter(function(f){ return !f.rename; });
+        if(!list.length) return;
         root.appendChild(el('h3','amb-settings__head',g[1]));
-        t[g[0]].forEach(function(f){ root.appendChild(el('p','amb-field__hint maker-facts',tieLine(f))); });
+        list.forEach(function(f){ root.appendChild(el('p','amb-field__hint maker-facts',tieLine(f))); });
       });
     }
     var said=el('p','amb-field__hint msg'); said.setAttribute('role','status'); root.appendChild(said);

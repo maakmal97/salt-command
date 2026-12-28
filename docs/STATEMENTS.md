@@ -1621,7 +1621,8 @@ road.
 
 The username-to-code map the relay needs is written to the DESK's
 KV as `stmt-users` by every publish; the site never holds it, and an order whose username the map
-does not carry is reported as `unmapped` and waits rather than being guessed at.
+does not carry is reported as `unmapped` and waits rather than being guessed at. An Amend ID the Book
+booked since that publish is followed at once (`usersMap`, `docs/DESK.md`, S5f-4).
 
 **THE CHASE** (v700, his instruction of 18 Sep 2026; twice a day from S12 12.3, his decision D5 of 24 Sep 2026;
 **every hour from 08:00 to 22:00 since V5**, his answer of 29 Sep 2026). This is the **first clock the statements Worker has ever

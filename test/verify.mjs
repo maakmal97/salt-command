@@ -49360,6 +49360,11 @@ await (async () => {
   await (await import("./key-roads-gone.mjs")).run({ ok });
 })();
 
+section("An Amend ID reaches the orders at his tap, and the Ledger check waits for it instead of naming a difference");
+await (async () => {
+  await (await import("./rename-follow.mjs")).run({ ok, pageWork });
+})();
+
 section("SALT_PERF, the Desk's own timer around render() and recompute(), read as text by saltPerf()");
 await (async () => {
   await (await import("./salt-perf.mjs")).run({ ok });

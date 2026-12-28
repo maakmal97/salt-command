@@ -3235,13 +3235,13 @@ export default {
           const ts = await tellSite(env, undefined, mirror);
           if (!ts.ok || ts.told || ts.followed || ts.fixed || ts.refused || ts.waiting || ts.failed) console.log("orders return leg: " + JSON.stringify(ts));
         } catch (e) { console.log("orders return leg FAILED: " + String((e && e.stack) || e)); }
-        /* THE TIE-OUT, after each version the book moves to and every six hours, kept for Counter Admin's Ledger */
+        /* THE TIE-OUT, after each version the book moves to and every six hours, and each minute while an order waits for a name change, kept for Counter Admin's Ledger */
         if (env.SALT_LEDGER && env.SALT_QUEUE) try {
           const last = await env.SALT_QUEUE.get(TIEOUT_KEY, "json");
           /* S5f-4 (Fable's review): the version a tie-out was for is the token the pass uses (git's, or the Book's revision), or it would read as due every minute with the Book as the source */
           const snapV = { v: await tokenFrom(env.SALT_LEDGER, await snapshotWithSource(env.SALT_LEDGER, "v")).catch(() => null) };
           const age = Date.now() - Date.parse(last && last.at || 0);
-          const due = !last || !last.ok || (snapV && snapV.v && last.v !== snapV.v) || age > 6 * 3600000 || (!last.clean && age > 5 * 60000);
+          const due = !last || !last.ok || (snapV && snapV.v && last.v !== snapV.v) || age > 6 * 3600000 || (!last.clean && age > 5 * 60000) || (last.waiting || []).some((w) => w && w.rename);
           if (due) {
             const { tie, st } = await tieOutKept(env, mirror);   /* item 3A: kept, and a clean check with nothing waiting stamps */
             if (st) console.log("orders rid stamp: " + JSON.stringify(st));
