@@ -22,6 +22,8 @@
 import { MAKER_GEO_JS } from "./maker-geo.js";
 import { BACKUP_OPEN_JS } from "./backup-open.js";
 import { TEST_USERS } from "./testusers.js";
+import { ADMIN_ALERTS, ADMIN_NEWS, ALERT_STORE_JS, ALERT_TITLE_MAX, ALERT_LINE_MAX } from "./admin-sw.js";
+import { OWNER_LEVEL } from "./push.js";
 import { QUOTE_BOOKS } from "./quotes.js";
 
 export const OWNER_JS = `
@@ -13706,6 +13708,7 @@ export const OWNER_JS = `
     var sw=document.getElementById('alertSwitch'); if(sw){ sw.checked=!!on; sw.disabled=false; }
     if(typeof note==='string'&&n) n.textContent=note;
     var tr=document.getElementById('alertTestRow'); if(tr) tr.hidden=!on;
+    var pr=document.getElementById('alertPickRow'); if(pr){ pr.hidden=!on; if(on) alertPickPaint(); }
     shopPaint();   /* Settings' own line says the same: it was painted before the phone had answered, and kept saying off */
   }
   function alertKey(k){ var raw=atob(k.replace(/-/g,'+').replace(/_/g,'/')), out=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
@@ -13745,7 +13748,9 @@ export const OWNER_JS = `
   async function alertFile(sub){
     var j=sub.toJSON?sub.toJSON():null;
     if(!j||!j.keys) throw new Error('This phone gave no notification keys. Try again.');
-    await refs('/all/push/subscribe',{endpoint:sub.endpoint, keys:{p256dh:j.keys.p256dh, auth:j.keys.auth}});
+    var b={endpoint:sub.endpoint, keys:{p256dh:j.keys.p256dh, auth:j.keys.auth}}, off=(await alertStore()).off;
+    if(off.length) b.off=off;   /* what he turned off on this phone, which the site then never sends it */
+    await refs('/all/push/subscribe',b);
   }
   /* the site's key, read once when the page opens and kept, so a tap knows whether the site can take a subscription before it
      asks (a question put for a site with no key was answered for nothing, and a Block given then stayed). A failed read is read again */
@@ -13833,6 +13838,81 @@ export const OWNER_JS = `
     }catch(e){ n.textContent=(e&&e.message)||'The test could not be sent. Try again.'; }
     b.disabled=false;
   }
+  /* WHICH ALERTS, AND IN WHAT WORDS (his three picks of 28 Dec 2026), for this phone alone. A switch a kind, in the order they come (the level is the
+     kind's own, OWNER_LEVEL, and nothing here sets it): off is kept on this phone and filed with its subscription, so the site sends it
+     nothing. His own title and line are kept on this phone and read by its worker at the banner; they are sent nowhere. */
+${ALERT_STORE_JS}
+  var ALERTS=${JSON.stringify(ADMIN_ALERTS.map(([k, name]) => [k, name, OWNER_LEVEL[k], ADMIN_NEWS[k][0], ADMIN_NEWS[k][1]]))};
+  var ALERT_HEADS={1:'First, on a solid icon', 2:'Next', 3:'Without a sound'};
+  function alertPickPaint(){
+    return alertStore().then(function(kept){
+      var v=document.getElementById('alertPickVal'), n=ALERTS.length-kept.off.length;
+      if(v) v.textContent=n===ALERTS.length?'All '+n:n?n+' of '+ALERTS.length:'None';
+    });
+  }
+  function alertSheet(from){
+    var box=sheetNode('alertSheet','alertsheet','alertT'); if(sheetOwn) sheetOwn(box);
+    var head=el('div','amb-sheet__head'), body=el('div','amb-sheet__body'), ttl=el('h2','amb-sheet__title','Alerts'), x=el('button','amb-circle');
+    ttl.id='alertT'; x.type='button'; x.setAttribute('aria-label','Close'); actOn(x,'alerts.close'); x.appendChild(ambIcon('close'));
+    head.appendChild(ttl); head.appendChild(x); box.appendChild(head); box.appendChild(body);
+    var shut=function(){ try{ if(box.close) box.close(); }catch(e){} box.remove(); if(from&&from.isConnected){ try{ from.focus(); }catch(e){} } };
+    /* what a switch was answered stands under the switches, what Save was answered under Save, so neither is said off the screen */
+    var say=el('p','msg'), told=el('p','msg'); say.id='alertSay'; told.id='alertKindSay'; say.setAttribute('role','status'); told.setAttribute('role','status');
+    var sws={}, busy=false;
+    [1,2,3].forEach(function(lv){
+      var g=el('section','amb-settings'), ul=el('ul','amb-settings__list'); g.appendChild(el('h3','amb-settings__head',ALERT_HEADS[lv])); g.appendChild(ul);
+      ALERTS.filter(function(a){ return a[2]===lv; }).forEach(function(a){
+        var li=el('li'), r=sSwitchRow(a[1],'alerts.kind',a[0],true); sws[a[0]]=r.sw; r.sw.disabled=true; li.appendChild(r); ul.appendChild(li);
+        r.sw.addEventListener('change', function(){ alertSwitch(a, r.sw); });
+      });
+      body.appendChild(g);
+    });
+    body.appendChild(told);
+    /* one at a time: each is kept, then filed, and put back as it was where the site did not take it */
+    async function alertSwitch(a, sw){
+      var on=sw.checked, was=null;
+      if(busy){ sw.checked=!on; return; }
+      busy=true; hold(true); told.textContent='';
+      try{
+        was=await alertStore();
+        var next={off:was.off.filter(function(k){ return k!==a[0]; }).concat(on?[]:[a[0]]), words:was.words};
+        if(!(await alertStore(next))) throw new Error('This browser would not keep the choice.');
+        await alertWait();
+        var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
+        if(!sub) throw new Error('Notifications are off on this phone. Turn them on first.');
+        await alertFile(sub);
+        told.textContent=a[1]+(on?' rings this phone.':' is off on this phone. It still counts in Salt Admin.');
+      }catch(e){ if(was) await alertStore(was); sw.checked=!on; told.textContent=(e&&e.message)||'That could not be saved. Try again.'; }
+      busy=false; hold(false); alertPickPaint();
+    }
+    function hold(v){ ALERTS.forEach(function(a){ sws[a[0]].disabled=v; }); go.disabled=v; }
+    var pick=actOn(el('select'),'alerts.word-kind'), t=actOn(el('input','amb-input'),'alerts.word-title'), b=actOn(el('input','amb-input'),'alerts.word-line'), now=ALERTS[0];
+    pick.id='alertWordKind'; t.id='alertWordTitle'; b.id='alertWordLine'; t.type=b.type='text'; t.maxLength=${ALERT_TITLE_MAX}; b.maxLength=${ALERT_LINE_MAX}; t.autocomplete=b.autocomplete='off';
+    ALERTS.forEach(function(a){ var o=el('option',null,a[1]); o.value=a[0]; pick.appendChild(o); });
+    function words(kept){ var w=kept.words[now[0]]||[]; t.placeholder=now[3]; b.placeholder=now[4]; t.value=w[0]||''; b.value=w[1]||''; }
+    pick.addEventListener('change', function(){ now=ALERTS.filter(function(a){ return a[0]===pick.value; })[0]||ALERTS[0]; say.textContent=''; alertStore().then(words); });
+    var form=el('section','amb-stack'); form.appendChild(el('h3','amb-settings__head','Your own words'));
+    form.appendChild(sField('Alert',sSelect(pick))); form.appendChild(sField('Title',t)); form.appendChild(sField('Line under it',b,'Left empty, the usual words show.'));
+    var go=aBtn('Save and show it','amb-pill amb-pill--block','alerts.word-save');
+    go.addEventListener('click', async function(){
+      if(busy) return; busy=true; hold(true);
+      try{
+        var kept=await alertStore(), w=Object.assign({},kept.words); w[now[0]]=[t.value,b.value];
+        if(!(await alertStore({off:kept.off, words:w}))) throw new Error('This browser would not keep the words.');
+        var reg=await alertReg();
+        reg.active.postMessage({salt:'show', k:now[0]});
+        say.textContent='Saved. It shows now as it will come'+(now[2]===3?', without a sound.':'.');
+      }catch(e){ say.textContent=(e&&e.message)||'That could not be saved. Try again.'; }
+      busy=false; hold(false);
+    });
+    form.appendChild(go); body.appendChild(form); body.appendChild(say);
+    body.appendChild(el('p','amb-basis','Your words stay on this phone. A banner can show while it is locked, so leave out names and amounts.'));
+    x.addEventListener('click', shut);
+    box.addEventListener('keydown', function(e){ if(e.key==='Escape'){ e.stopPropagation(); shut(); } });
+    sheetShow(box, shut);
+    alertStore().then(function(kept){ ALERTS.forEach(function(a){ var s=sws[a[0]]; s.checked=kept.off.indexOf(a[0])<0; s.disabled=false; }); words(kept); });
+    try{ box.focus({preventScroll:true}); }catch(e){}
+  }
   /* on opening: a phone already subscribed says On, and files the subscription again so a record the site lost is put back; one made with
      a key the site no longer publishes, or one he turned on that the browser has since dropped, is made again first, with no question, since
      the answer is already yes. A phone he turned on whose browser now says otherwise is told so, where it read Off in silence */
@@ -13872,6 +13952,7 @@ export const OWNER_JS = `
     var alertSw=document.getElementById('alertSwitch');
     if(alertSw) alertSw.addEventListener('click', function(){ if(alertSw.disabled) return; var was=!alertSw.checked; alertSw.disabled=true; alertSw.checked=was; (was?alertTurnOff:alertTurnOn)(); });
     document.getElementById('alertTest').addEventListener('click', alertTest);
+    document.getElementById('alertPick').addEventListener('click', function(){ alertSheet(this); });
     /* back from the phone's own settings, or on line again: a phone he turned on that is not yet confirmed is read once more */
     document.addEventListener('visibilitychange', function(){ if(!document.hidden&&!alertGood&&alertWant()) alertRead(); });
     alertRead();
