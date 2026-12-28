@@ -1,6 +1,6 @@
 # The engine in Rust, as it stands
 
-Stages R6 to R8 of `docs/plan-engine-rust.html`. All fourteen modules of the engine are in the crate, and since {{V}} ({{DAY}}) the compiled engine
+Stages R6 to R8 of `docs/plan-engine-rust.html`. All fourteen modules of the engine are in the crate, and since v1760 (29 Dec 2026) the compiled engine
 answers alone: in the Desk's Worker, in the tools and the folds, and on the Desk's page. The JavaScript is still the source a rule is changed in until R9, and in a
 Worker it stands behind the compiled engine for what cannot be handed over (below).
 
@@ -144,7 +144,7 @@ A Worker asks the engine some two thousand things while it starts, where its log
 
 No line ever says a value. **The wait was seven real orders with no difference** (his word of 27 Dec 2026: "No need for 7 days. 7 orders is enough"): seven
 entries of the kind `sales` first booked after v1750 went live, the version whose engine is this one, each with both of its lines and nought in the first, and no
-other line that says `differs`. It ended at {{COUNT}} orders, booked from {{FROM}} to {{TO}}.
+other line that says `differs`. It ended at seven orders, booked from 28 Dec 2026, 09:37 to 28 Dec 2026, 23:59.
 
 ## What is not carried
 
