@@ -139,8 +139,14 @@
  {
   "name": "P6 the answers kept of a word are never let go",
   "file": "engine/twins.mjs",
-  "find": "if (++many > 5000)",
-  "replace": "if (++many > 50000)"
+  "find": "if (++many > 50000)",
+  "replace": "if (++many > 500000)"
+ },
+ {
+  "name": "P6 a pass over a book of forty thousand rows does not fit",
+  "file": "engine/twins.mjs",
+  "find": "if (++many > 50000)",
+  "replace": "if (++many > 5000)"
  },
  {
   "name": "P7 the page runs the compiled engine wherever the Workers ask it at all",
@@ -215,6 +221,11 @@
   "replace": "try{module=new WebAssembly.Module(unpack(BINARY,${bytes.length}));}catch(e){"
  },
  {
+  "name": "P8 what was refused stops its own part of the script and no other",
+  "find": "POSITION_ENGINE;   /* a part that throws does not",
+  "replace": "/* a part that throws does not"
+ },
+ {
   "name": "P9 a refusal loses its kind",
   "file": "engine/twins.mjs",
   "find": "return k ? new k[1](text.slice(1)) : new Error(text);",
@@ -231,6 +242,13 @@
   "file": "engine/twins.mjs",
   "find": "return lo === 0 ? undefined : lo === 1 ? null : lo === 3;",
   "replace": "return lo < 2 ? null : lo === 3;"
+ },
+ {
+  "name": "P9 what a call has made is taken for the page's own once a question is asked inside it",
+  "file": "engine-rs/src/rt/hold.rs",
+  "page": true,
+  "find": "host::keep(); }\n    let f = Frame",
+  "replace": "host::keep(); host::his_now(); }\n    let f = Frame"
  },
  {
   "name": "P10 the policy is kept whichever book it is of",
@@ -253,5 +271,34 @@
   "page": true,
   "find": "    named(a, k.0);\n",
   "replace": ""
+ },
+ {
+  "name": "P12 a function that goes round only through others has no region of its own",
+  "file": "engine-rs/src/rt/heap.rs",
+  "page": true,
+  "find": "macro_rules! tidy_page { ($body:block) => { $crate::rt::tidy(|| -> $crate::rt::V { $body }) } }",
+  "replace": "macro_rules! tidy_page { ($body:block) => { $body } }"
+ },
+ {
+  "name": "P12 a function inside another leaves all it made to the one around it",
+  "file": "engine-rs/src/port/position.rs",
+  "page": true,
+  "find": "let pausedOn = move |day: V| -> V { js::tidy_page!({",
+  "replace": "let pausedOn = move |day: V| -> V { std::convert::identity::<V>({"
+ },
+ {
+  "name": "P13 the book is not cut from the engine",
+  "find": "</script>\n<script>\n/* THE PAGE'S OWN SCRIPT STANDS IN THREE PARTS",
+  "replace": "/* THE PAGE'S OWN SCRIPT STANDS IN THREE PARTS"
+ },
+ {
+  "name": "P13 the Desk is not cut from the map",
+  "find": "</script>\n<script>\nPOSITION_ENGINE;",
+  "replace": "POSITION_ENGINE;"
+ },
+ {
+  "name": "P13 the market's heat is asked of rows about to go",
+  "find": "  if(!DATA_STAMP)return 'neutral';",
+  "replace": "  "
  }
 ]

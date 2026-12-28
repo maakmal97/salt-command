@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1755",
+  "app": "v4.4.1",
+  "d": "28 Dec 2026",
+  "t": "THE DESK OPENS A LITTLE SOONER, AND ITS RUST PAGE IS READY",
+  "n": [
+   "<b>THE DESK OPENS A LITTLE SOONER.</b> Its script now comes in three parts, and a phone runs each one as soon as it has arrived, so the book is read while the rest is on its way. On the test phone the Desk is ready in 3.3 s where it took 3.4.",
+   "<b>THE RUST ENGINE'S PAGE IS READY FOR A LONGER BOOK.</b> It now clears its memory as a screen is drawn: a book twenty-eight months longer at today's pace is drawn within 16 MB, and every place of the Desk still matches today's to the letter.",
+   "<b>NOTHING ELSE MOVES.</b> The old engine still answers and the Rust still runs beside it: the count of seven real orders with no difference goes on. No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1754",
   "app": "v4.4.0",
   "d": "28 Dec 2026",

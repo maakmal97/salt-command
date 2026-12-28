@@ -706,7 +706,8 @@ export function held(module, now, page = null) {
         const key = n === 1 ? a : b, was = all.get(key);
         if (was !== undefined) return was === NONE ? undefined : was;
         const r = put(arguments);
-        if (++many > 5000) { one.clear(); two.clear(); many = 0; } else keep(all, key, r);
+        /* a pass over every row there is has to fit, or each pass begins again */
+        if (++many > 50000) { one.clear(); two.clear(); many = 0; } else keep(all, key, r);
         return r;
       };
     }

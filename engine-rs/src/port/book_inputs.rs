@@ -36,13 +36,13 @@ pub fn inputsFromBook(book: V) -> V {
 pub fn klToday(now: f64) -> V { js::dates::from(js::arrays::slice(js::dates::to_iso(js::dates::new(now + (8.0 * 3600000.0))), 0.0, 10.0)) }
 
 /* * PRICING's money part for a book at a moment (an instant, a Date or a number): { sizes, byProduct }. \`over\` is the desk's pxOver (null reads as none). */
-pub fn pricingFromBook(book: V, now: f64, over: V) -> V {
+pub fn pricingFromBook(book: V, now: f64, over: V) -> V { js::tidy_page!({
     let over: V = js::given(over, || NULL);
     let B: V = inputsFromBook(book);
     let byProduct: V = snapshot::pricing(B, rules::whole(), klToday(now), over);
     let first: V = js::or(js::at(byProduct, B.get(k::defaultProd)), || js::at(byProduct, js::nth(js::or(B.get(k::prodOrder), || js::arrays::new(0)), 0.0)));
     return js::objects::lit(&[k::sizes, k::byProduct], &[if first.t() { first.get(k::sizes) } else { NULL }, byProduct]);
-}
+}) }
 
 /* * the figures that decide money, named by product and key, between two PRICING.byProduct objects (rounded to 8 places as the suite compares them): [] when equal.
  *  A customer-keyed map (cards, lift, suggest, and align) names the codes that differ, five at most; every other key names itself. */

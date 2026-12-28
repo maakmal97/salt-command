@@ -42,7 +42,7 @@ static mut LOWEST: Addr = Addr::MAX;
 pub fn wrote(holder: Addr) { unsafe { if holder < LOWEST { LOWEST = holder; } } }
 /* the atoms that stand, by how many they are: one above them is the call's own */
 static mut ATOMS: usize = 0;
-fn keep() { host::keep(); names(); }
+fn keep() { host::keep(); names(); #[cfg(feature = "page")] { heap::stays(UNDEF); host::his_now(); } }
 fn names() { unsafe { ATOMS = atoms::atoms().len(); } }
 /// Whether an atom is the call's own.
 #[inline(always)]
@@ -122,17 +122,17 @@ pub extern "C" fn salt_own(tag: u32, a: Addr) { if let Some(n) = no_of(V::heap(t
 
 /* the calls now running, the innermost last. One asked by a function that another call is asking leaves that other call's own as it was: its
    tables, its hidden keys, the turns it has left, the twins it has changed, and what of its making must stand */
-struct Frame { heap: heap::Mark, atoms: atoms::Mark, funcs: usize, own: crate::port::Own, hidden: Vec<(u32, V)>, turns: u32, touched: Vec<V>, stands: u32 }
+struct Frame { heap: heap::Mark, atoms: atoms::Mark, funcs: usize, own: crate::port::Own, hidden: Vec<(u32, V)>, turns: u32, touched: Vec<V>, stands: u32, #[cfg(feature = "page")] kept: Addr }
 static mut RUNNING: Vec<Frame> = Vec::new();
-fn begin() {
+fn begin() { #[cfg(feature = "page")] let kept = host::kept_to(); #[cfg(feature = "page")] if unsafe { !RUNNING.is_empty() } { host::keep(); }
     let f = Frame { heap: heap::mark(), atoms: atoms::mark(), funcs: funcs::count(), own: crate::port::own(None), hidden: objects::hidden_all(vec![]), turns: host::turns(host::TURNS),
-        touched: unsafe { std::mem::take(&mut *std::ptr::addr_of_mut!(TOUCHED)) }, stands: heap::stands() };
-    heap::set_stands(0);
+        touched: unsafe { std::mem::take(&mut *std::ptr::addr_of_mut!(TOUCHED)) }, stands: heap::stands(), #[cfg(feature = "page")] kept };
+    heap::set_stands(0); #[cfg(feature = "page")] heap::sweep::begin();
     unsafe { RUNNING.push(f); }
 }
 /// How far what stands goes, left in the second place of the desk: the first address above it, and the number of atoms.
 #[no_mangle]
-pub extern "C" fn salt_stood() { salt_desk(ARGS); unsafe { DESK[1] = V((ATOMS as u64) << 32 | host::kept_to() as u64); } }
+pub extern "C" fn salt_stood() { salt_desk(ARGS); unsafe { DESK[1] = V((ATOMS as u64) << 32 | host::his_to() as u64); } }
 /// The export `no` on the first `n` values of the desk. The answer is left in the first place, how far what stands goes in the second, and in
 /// the third how many of the caller's own objects the call has changed. 0: the call is over, and what the answer names stands. 1: it lies in what the
 /// call made, which `salt_asked` gives back. 2: the engine threw, 3: the call is not carried; the words are where an answer stands.
@@ -142,7 +142,7 @@ pub unsafe extern "C" fn salt_ask(no: u32, n: usize) -> u32 {
     let args: [V; ARGS] = std::array::from_fn(|i| if i < n { DESK[i] } else { UNDEF });
     let mut v = UNDEF;
     let end = host::tried(|| v = (crate::port::EXPORTS[no as usize].2)(&args[..n]));
-    kept();
+    #[cfg(feature = "page")] { v = heap::sweep::end(v); } kept();
     LEFT = std::mem::take(&mut *std::ptr::addr_of_mut!(TOUCHED));
     DESK[0] = v;
     DESK[2] = V((*std::ptr::addr_of!(LEFT)).len() as u64);
@@ -153,13 +153,13 @@ pub unsafe extern "C" fn salt_ask(no: u32, n: usize) -> u32 {
         salt_asked();
         return if bad { 3 } else { 2 };
     }
-    let lies = match v.tag() { T_ATOM => v.addr() as usize >= ATOMS, _ => v.on_heap() && !host::kept(v.addr()) };
+    let lies = match v.tag() { T_ATOM => v.addr() as usize >= ATOMS, _ => v.on_heap() && !host::his(v.addr()) };
     if lies { return 1; }
     salt_asked();
     0
 }
 /* what outlasts the call now running stands from here on */
-fn kept() { match heap::stands() { ALL => keep(), NAMES => names(), _ => {} } }
+fn kept() { match heap::stands() { ALL => keep(), NAMES => names(), _ => {} } #[cfg(feature = "page")] if heap::stands() != ALL { unsafe { host::keep_to((*std::ptr::addr_of!(RUNNING)).last().unwrap().kept); } } }
 /// The call is over: what it made is given back, unless something that stands points at it, and so are its words, unless something that stands names one.
 #[no_mangle]
 pub unsafe extern "C" fn salt_asked() {
@@ -236,13 +236,17 @@ mod tests {
     fn word(s: &str) -> V { V::atom(atoms::intern(s.as_bytes())) }
     fn held(v: V) -> V { stand(v); v }
     /* one call of the caller's, by its body */
-    fn call(body: impl FnOnce()) { begin(); body(); kept(); unsafe { salt_asked(); } }
+    fn call(body: impl FnOnce()) { begin(); body(); #[cfg(feature = "page")] heap::sweep::end(UNDEF); kept(); unsafe { salt_asked(); } }
     fn said(v: V) -> String { String::from_utf8(text::bytes(v).to_vec()).unwrap() }
+    /* the engine's memory is one, and tests run beside each other */
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    pub fn alone() -> std::sync::MutexGuard<'static, ()> { ONE.lock().unwrap_or_else(|e| e.into_inner()) }
 
     /* What stands may name a word a call met for the first time, as a key with nothing but a figure or null beside it, as a value, or as one of a Set. The
        word is then not given back with the call: the next new word would take its number, and what stands would say that one in its place */
     #[test]
     fn a_word_that_something_standing_names_outlasts_the_call_that_met_it() {
+        let _one = alone();
         salt_level();
         let (o, l, s) = (held(objects::new(6)), held(arrays::of(&[NULL, NULL])), held(sets::new_set()));
         sets::add(s, V::num(1.0));
@@ -267,3 +271,6 @@ mod tests {
         assert_eq!(salt_let_go(0), 1);
     }
 }
+#[cfg(test)]
+#[path = "random.rs"]
+mod random;

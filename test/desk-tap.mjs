@@ -211,7 +211,8 @@ const STORES = { saltWriteKey: "read by the loads and the price sheet's own butt
 function guard({ ok, file }) {
   const ts = createRequire(import.meta.url)("typescript");
   const html = readFileSync(file || new URL("../master/salt_command.html", import.meta.url), "utf8");
-  let text = ""; for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (m[1].length > text.length) text = m[1];
+  /* the page's own script, every part of it: from the one its rules open to the last */
+  const all = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]), text = all.slice(all.findIndex((t) => t.startsWith("\n/* ==== ENGINE rules:"))).join("\n");
   const sf = ts.createSourceFile("desk.js", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const isFn = (n) => n && (ts.isArrowFunction(n) || ts.isFunctionExpression(n)), vars = new Set(), body = new Map(), TABLES = ["builders", "phoneBuilders", "PART_DRAW", "PART_LOAD"];
   sf.statements.forEach((s) => {

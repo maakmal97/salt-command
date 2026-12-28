@@ -43,7 +43,7 @@ mod out {
     pub unsafe fn text(_: u32, p: *const u8, n: usize) -> usize { let b = std::slice::from_raw_parts(p, n); super::room(n).copy_from_slice(b); n }
     pub unsafe fn said(_: f64) -> usize { 0 }
     pub unsafe fn attempt(step: *const u8) -> i32 {
-        std::panic::catch_unwind(|| super::salt_step(step)).is_err() as i32
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (*(step as *mut super::Step))())).is_err() as i32
     }
     pub unsafe fn outside(_: u32, _: *const u8, _: usize) -> usize { 0 }
 }
@@ -157,3 +157,18 @@ pub fn kept_to() -> Addr { unsafe { KEPT } }
 /// Whether it is one of the engine's own constants.
 #[inline(always)]
 pub fn fixed(a: Addr) -> bool { unsafe { a < FIXED } }
+
+/* WHAT IS THE CALLER'S, AND WHAT IS NOT WRITTEN INTO UNSEEN. In a Worker one mark says both. On the page a question asked inside another raises KEPT over all the outer
+   one has made, so that a write there is told; but none of that is the caller's to know by its address, so HIS stays, and KEPT goes back when the question ends */
+#[cfg(not(feature = "page"))]
+pub use self::{kept as his, kept_to as his_to};
+#[cfg(feature = "page")]
+static mut HIS: Addr = 0;
+#[cfg(feature = "page")]
+pub fn his_now() { unsafe { HIS = KEPT; } }
+#[cfg(feature = "page")]
+pub fn his(a: Addr) -> bool { unsafe { a < HIS } }
+#[cfg(feature = "page")]
+pub fn his_to() -> Addr { unsafe { HIS } }
+#[cfg(feature = "page")]
+pub fn keep_to(a: Addr) { unsafe { KEPT = a; } }

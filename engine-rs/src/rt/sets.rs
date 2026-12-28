@@ -1,7 +1,7 @@
 //! Set, Map and WeakMap: what was put in, in the order it was put in. A key is matched as the language matches one (NaN is itself, -0 is
 //! 0, text by its characters, an object by being that object), through an index of the key's own number.
 
-use super::heap::{alloc, at as ptr, barrier, pin, Addr};
+use super::heap::{alloc, at as ptr, barrier, pin, who, Addr};
 use super::*;
 
 pub const SET: u32 = 1;
@@ -62,7 +62,7 @@ fn grow(x: V) {
     let cap = (t.cap * 2).max(8);
     let (rows, size) = (alloc(cap * 16), cap * 2);
     let index = alloc(size * 4);
-    pin(x.addr(), rows);
+    pin(who(T_MORE, x.addr()), rows);
     unsafe {
         std::ptr::copy_nonoverlapping(ptr::<[V; 2]>(t.rows), ptr::<[V; 2]>(rows), t.used as usize);
         std::ptr::write_bytes(ptr::<u32>(index), 0, size as usize);
@@ -80,7 +80,7 @@ fn enter_row(x: V, k: V) -> (u32, bool) {
     if tab(x).used == tab(x).cap { grow(x); }
     let t = tab(x);
     let i = t.used;
-    barrier(x.addr(), b);
+    barrier(who(T_MORE, x.addr()), b);
     unsafe { *row(t, i) = [b, b]; }
     t.used += 1;
     t.live += 1;
@@ -94,7 +94,7 @@ use super::words::k;
 pub fn add(x: V, v: V) -> V { if !enter_row(is(x, SET, k::add), v).1 { touched(x); } x }
 /// `m.set(key, v)`
 #[inline(never)]
-pub fn map_set(x: V, key: V, v: V) -> V { let (i, _) = enter_row(is(x, MAP, k::set), key); touched(x); barrier(x.addr(), v); unsafe { (*row(tab(x), i))[1] = v; } x }
+pub fn map_set(x: V, key: V, v: V) -> V { let (i, _) = enter_row(is(x, MAP, k::set), key); touched(x); barrier(who(T_MORE, x.addr()), v); unsafe { (*row(tab(x), i))[1] = v; } x }
 /// `m.get(key)`
 pub fn map_get(x: V, key: V) -> V { let t = tab(is(x, MAP, k::get)); find(t, bits(key)).map_or(UNDEF, |i| unsafe { (*row(t, i))[1] }) }
 /// `x.has(key)`
@@ -132,3 +132,23 @@ pub fn walk(x: V, f: &dyn Fn(V, V)) { let set = is_one(x, k::forEach).kind() == 
 /// `[...m.entries()]`
 pub fn pairs(x: V) -> V { let out = arrays::new(size(is_one(x, k::entries))); each(x, &|key, v| arrays::push(out, arrays::of(&[key, if tab(x).kind == SET { key } else { v }]))); out }
 fn is_one(x: V, name: K) -> V { if x.kind() != SET && x.kind() != MAP { ops::no_call(x, name); } x }
+/* what sweep.rs asks: where the rows and the index stand and how much each takes; the next row that is not deleted; both and all they hold pointed anew, and
+   whether a key was; and then the index, which finds an object by where it stands, made again */
+#[cfg(feature = "page")]
+pub fn laid(x: V) -> [(Addr, u32); 2] { let t = tab(x); [(t.rows, t.cap * 16), (t.index, t.size * 4)] }
+#[cfg(feature = "page")]
+pub fn row_at(x: V, i: &mut u32) -> Option<[V; 2]> { let t = tab(x); while *i < t.used { let r = unsafe { *row(t, *i) }; *i += 1; if r[0] != GONE { return Some(r); } } None }
+#[cfg(feature = "page")]
+pub fn settle(x: V, to: &dyn Fn(V) -> V, at: &dyn Fn(Addr) -> Addr) -> bool {
+    let (t, mut keys) = (tab(x), false);
+    for i in 0..t.used { unsafe { let r = row(t, i); let k = to((*r)[0]); keys |= k != (*r)[0]; *r = [k, to((*r)[1])]; } }
+    t.rows = at(t.rows);
+    t.index = at(t.index);
+    keys
+}
+#[cfg(feature = "page")]
+pub fn reindex(x: V) {
+    let t = tab(x);
+    unsafe { std::ptr::write_bytes(ptr::<u32>(t.index), 0, t.size as usize); }
+    for i in 0..t.used { let k = unsafe { (*row(t, i))[0] }; if k != GONE { enter(t, k, i); } }
+}

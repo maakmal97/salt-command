@@ -31,12 +31,12 @@ pub fn priceOf(b: V) -> V {
 static mut AGREED_ON_SITE__: V = UNDEF;
 pub fn AGREED_ON_SITE() -> V { unsafe { AGREED_ON_SITE__ } }
 
-pub fn lateHistory(book: V, owner: V, today: V, terms: V) -> V {
+pub fn lateHistory(book: V, owner: V, today: V, terms: V) -> V { js::tidy_page!({
     if !today.t() { return js::objects::lit(&[k::error], &[s!("the day was not read, so paid in advance after lateness cannot be decided: try again in a minute")]); }
     let st: V = position::lateOffer(position::payDelays(js::or(book.get(k::sales), || js::arrays::new(0)), owner, today, terms), terms);
     let need: V = if terms.get(k::lateResetRepeat).is_num() { terms.get(k::lateResetRepeat) } else { V::num(3.0) };
     return if st.get(k::late).t() && js::lt(st.get(k::run), need) { js::objects::lit(&[k::prepay, k::run, k::need], &[TRUE, st.get(k::run), need]) } else { js::objects::lit(&[k::prepay], &[FALSE]) };
-}
+}) }
 
 /* THE ASSOCIATE REWARD AT AN ORDER. His reading, for Salt Admin behind Access only: the walk's progress, the
    step at today's landed cost, and for one order (a preview's figures, or a row by rid) its margin at landed cost and whether it takes
@@ -151,7 +151,7 @@ pub fn loyalReading(book: V, code: V, opts: V) -> V { js::tidy(|| -> V {
 
 /* the verdict at Accept: { cross, step, rate } for an associate, the step it is promised at; { cross, loyal } for a customer's loyalty unit
    (opts: their card at the size, and today, Kuala Lumpur's day) */
-pub fn rewardCrossOf(book: V, code: V, qty: V, goods: V, unitCost: V, opts: V) -> V {
+pub fn rewardCrossOf(book: V, code: V, qty: V, goods: V, unitCost: V, opts: V) -> V { js::tidy_page!({
     let opts: V = js::given(opts, || js::objects::new(0));
     let r: V = rewardReading(book, code, js::objects::lit(&[k::qty, k::goods, k::unitCost, k::med, k::day, k::party], &[qty, goods, unitCost, opts.get(k::med), opts.get(k::day), opts.get(k::party)]));
     if r.get(k::associate).t() {
@@ -159,7 +159,7 @@ pub fn rewardCrossOf(book: V, code: V, qty: V, goods: V, unitCost: V, opts: V) -
     }
     let l: V = loyalReading(book, code, js::objects::lit(&[k::qty, k::goods, k::card, k::today], &[qty, goods, opts.get(k::card), opts.get(k::today)]));
     return if (l.get(k::walks).t() && l.get(k::order).t()) && l.get(k::order).get(k::reaches).t() { js::objects::lit(&[k::cross, k::loyal], &[TRUE, TRUE]) } else { js::objects::lit(&[k::cross], &[FALSE]) };
-}
+}) }
 
 /* THE ONE WORD THE ORDER CARRIES (CUSTOMER_FIELDS), from the book on the return leg: "given" once a reward row names the order's row (terminal),
    null to clear a "cross" that no longer holds (another order of theirs crossed first, or a payment of theirs was undone), else nothing to say.
@@ -347,7 +347,7 @@ pub fn tripLines(o: V, orders: V) -> V { js::tidy(|| -> V {
     })]), &|a: V, b: V| -> f64 { position::textOrder(a.get(k::id).text(), b.get(k::id).text()) }) } else { js::arrays::of(&[o]) }
 }) }
 
-pub fn tripCarrier(o: V, orders: V) -> V { js::nth(tripLines(o, orders), 0.0) }
+pub fn tripCarrier(o: V, orders: V) -> V { js::tidy_page!({ js::nth(tripLines(o, orders), 0.0) }) }
 
 /* the day an order's stages are dated: its own day of the sale, on the day he placed it, else the day of the stage */
 pub fn dayOf(order: V, at: V) -> V { if onLive(order, at) { order.get(k::on) } else { klDate(at) } }
@@ -474,7 +474,7 @@ pub fn claimEntry(order: V, p: V) -> V {
 }
 
 /* * What was handed over, as a Correction: the running total, the day, and who moved it. */
-pub fn handoverEntry(order: V, code: V, units: f64, now: V) -> V {
+pub fn handoverEntry(order: V, code: V, units: f64, now: V) -> V { js::tidy_page!({
     let at: V = atOf(now);
     /* the day HE typed it on the site: movedOn is that moment's Kuala Lumpur day, so the Correction
          and the order agree even when this runs after midnight; a record from before movedOn falls back */
@@ -484,7 +484,7 @@ pub fn handoverEntry(order: V, code: V, units: f64, now: V) -> V {
     let how: V = if order.get(k::mode).is(s!("deliver")) { s!("delivered") } else { s!("collected") };
     let was: V = if moved > 0.0 { redateFrom(order, date) } else { EMPTY };
     return js::objects::assign_all(js::objects::lit(&[k::at, k::r#type, k::party, k::qty, k::total, k::status, k::raw, k::payload], &[js::dates::to_iso(at), s!("SELL"), books, V::num(moved), V::num(0.0), s!("Handover"), js::cat(&[V::num(moved), s!(" unit "), how, s!(" to "), books, s!(", order "), order.get(k::id), s!(", on "), date]), js::objects::lit(&[k::mode, k::kind, k::direction, k::party, k::rid, k::orderKey, k::orderCode, k::linkTo, k::assoc, k::downstream, k::date, k::qty, k::total, k::cash, k::kg, k::fields, k::note], &[s!("amend"), s!("Correction"), s!("SELL"), books, ridFor(order), ledgerKeyOf(order), NULL, NULL, NULL, NULL, date, V::num(0.0), V::num(0.0), V::num(0.0), V::num(0.0), js::objects::assign_all(js::objects::lit(&[k::deliveredQty, k::deliveredOn, k::handover], &[V::num(moved), date, how]), &[if was.t() { js::objects::lit(&[k::date], &[date]) } else { js::objects::new(0) }]), js::cat(&[V::num(moved), s!(" unit "), how, s!(" for order "), order.get(k::id), redateWords(was, date), s!(".")])])]), &[if was.t() { js::objects::lit(&[k::redate], &[TRUE]) } else { js::objects::new(0) }]);
-}
+}) }
 
 /* The first later handover moves a wanted-day order from its acknowledgement's date. */
 pub fn redateFrom(order: V, date: V) -> V { js::tidy(|| -> V {
@@ -513,7 +513,7 @@ pub fn keyAfter(order: V, e: V) -> V {
 
 /* * S11 11.9: an order closed at what was handed over, as a Correction restating the row: its size and the
  *  goods' total at what went, what was handed over and when. The cost follows the size in the fold. */
-pub fn closeEntry(order: V, code: V, now: V) -> V {
+pub fn closeEntry(order: V, code: V, now: V) -> V { js::tidy_page!({
     let at: V = atOf(now);
     let date: V = js::or(order.get(k::movedOn), || klDate(at));
     let books: V = partyOnBook(order, code);
@@ -523,7 +523,7 @@ pub fn closeEntry(order: V, code: V, now: V) -> V {
     let was: V = js::or(js::and(order.get(k::closed), || order.get(k::closed).get(k::qty)), || V::num(qty));
     let from: V = if order.get(k::moved).n() > 0.0 { redateFrom(order, date) } else { EMPTY };
     return js::objects::assign_all(js::objects::lit(&[k::at, k::r#type, k::party, k::qty, k::total, k::status, k::raw, k::payload], &[js::dates::to_iso(at), s!("SELL"), books, V::num(qty), V::num(goods), s!("Close"), js::cat(&[s!("Closed at "), V::num(qty), s!(" unit "), how, s!(" to "), books, s!(" for "), V::num(goods), s!(", order "), order.get(k::id), s!(", of "), was, s!(" ordered")]), js::objects::lit(&[k::mode, k::kind, k::direction, k::party, k::rid, k::orderKey, k::orderCode, k::linkTo, k::assoc, k::downstream, k::date, k::qty, k::total, k::cash, k::kg, k::fields, k::note], &[s!("amend"), s!("Correction"), s!("SELL"), books, ridFor(order), ledgerKeyOf(order), NULL, NULL, NULL, NULL, date, V::num(0.0), V::num(0.0), V::num(0.0), V::num(0.0), js::objects::assign_all(js::objects::lit(&[k::qty, k::total, k::deliveredQty, k::deliveredOn, k::handover], &[V::num(qty), V::num(goods), V::num(js::fix(js::or0(order.get(k::moved).n()), 3)), date, how]), &[if from.t() { js::objects::lit(&[k::date], &[date]) } else { js::objects::new(0) }]), js::cat(&[s!("Closed at "), V::num(qty), s!(" unit "), how, s!(" for order "), order.get(k::id), s!(", of the "), was, s!(" ordered"), redateWords(from, date), s!(".")])])]), &[if from.t() { js::objects::lit(&[k::redate], &[TRUE]) } else { js::objects::new(0) }]);
-}
+}) }
 
 /* THE ROW'S NAME MOVES WITH ITS TOTAL: the engine's ovKey of the row as the close leaves it, the party and the
    day kept from the key the acknowledgement wrote. Later stages then wait for the close to fold, as a first
@@ -572,7 +572,10 @@ pub fn stageAt(order: V, job: V, now: V) -> V { js::tidy(|| -> V {
         let p: V = js::arrays::filter(js::or(js::and(order, || order.get(k::payments)), || js::arrays::new(0)), &|x: V, _: f64| -> bool { x.t() && !(x.get(k::claim).t()) });
         at = if js::t(js::arrays::length(p)) { js::nth(p, js::arrays::length(p) - 1.0).get(k::at) } else { NULL };
     } else if job.is(s!("move")) {
-        at = js::or(js::and(order, || order.get(k::movedAt)), || last(&|x: V| -> bool { x.get(k::by).is(s!("desk")) && js::regex::test(r" unit (delivered|collected)$", "", js::or(x.get(k::note), || EMPTY).text()) }));
+        at = js::or(js::and(order, || order.get(k::movedAt)), || last(&|x: V| -> bool {
+            js::region_page!();
+            x.get(k::by).is(s!("desk")) && js::regex::test(r" unit (delivered|collected)$", "", js::or(x.get(k::note), || EMPTY).text())
+        }));
     } else if job.is(s!("cancel")) { at = last(&|x: V| -> bool { x.get(k::status).is(s!("cancelled")) || x.get(k::status).is(s!("declined")) }); } else if job.is(s!("close")) { at = js::or(js::and(js::and(order, || order.get(k::closed)), || order.get(k::closed).get(k::at)), || NULL); }
     let d: V = if at.t() { js::dates::from(at) } else { NULL };
     return if d.t() && !(js::dates::get_time(d).is_nan()) { d } else { atOf(now) };
@@ -758,7 +761,7 @@ pub fn keyGivenBack(entry: V, o: V) -> V {
 /* ---- THE TAPS: what each queues, from the order and what the caller read ------------------------------------------------
    Each answers as stageTap's build does: { error, status } | { again: stage } | { entry, site, shown, ... }. None reads a store. */
 /* * Collected or Delivered: the running total handed over, or a close at what was. `rej` is the newest rejected move, if any. */
-pub fn handoverTap(o: V, body: V, at: V, rej: V, book: V) -> V {
+pub fn handoverTap(o: V, body: V, at: V, rej: V, book: V) -> V { js::tidy_page!({
     let qty: V = js::and(body, || body.get(k::qty));
     if ((!qty.is_num() || !js::finite(qty)) || (qty.n() < 0.0)) || (qty.n() > (o.get(k::qty).n() + 0.004)) { return js::objects::lit(&[k::error], &[js::cat(&[s!("the units handed over have to be a figure from zero to the "), o.get(k::qty), s!(" ordered")])]); }
     /* S11 11.9: CLOSE AT WHAT WAS HANDED OVER is a close only under the size, as the site decides it; its row is the
@@ -796,7 +799,7 @@ pub fn handoverTap(o: V, body: V, at: V, rej: V, book: V) -> V {
     let shown: V = js::objects::lit(&[k::units, k::how, k::close], &[qty, if o.get(k::mode).is(s!("deliver")) { s!("delivered") } else { s!("collected") }, V::bool(closing)]);
     if over > 0.004 { js::objects::set(shown, k::refund, V::num(over)); }
     return js::objects::assign_all(js::objects::lit(&[k::entry, k::site, k::shown], &[entry, js::objects::lit(&[k::handover], &[handover]), shown]), &[if over > 0.004 { js::objects::lit(&[k::refund], &[V::num(over)]) } else { js::objects::new(0) }]);
-}
+}) }
 
 /* * Received: their payment, or a claim of theirs, in his bank. ctx: { queued: their pending Payment entries, shut: ids of claims
  *  filed not found, onRows: money on its way by row key, rej: the newest rejected payment, room: rowRoom's reader or null }. */

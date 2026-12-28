@@ -279,6 +279,34 @@ export async function run({ ok }) {
     ok(bad8.length === 0, `T8 the translator refuses ${FORMS.length} forms it does not know, each by its line and its reason: ` + J(bad8.slice(0, 3)));
     const seen8 = write("export function z(o, p) { return o.includes(p.z); }");
     ok(/js::on\(o, k::includes\)/.test(seen8), "T8 a method of what may be nothing is refused before what it is handed is worked out: " + ((/pub fn z\([\s\S]{0,160}/.exec(seen8) || [seen8.slice(0, 200)])[0]));
+    /* on the page a function made inside another tidies up after itself, but where something outside it is told what it made: a name there has no barrier to see that */
+    const GOES = "const l = []; for (const x of o) l.push([x, d]);", ENDS = [
+      [`const f = (d) => { ${GOES} return l.length > 1 ? l[0] : null; }; return [f(1), f(2)];`, "tidy_page", "one that goes round"],
+      [`const g = (d) => { ${GOES} return l; }, f = (d) => { const a = g(d); return a.length > 1 ? a[0] : null; }; return [f(1), f(2)];`, "tidy_page", "one that asks one that does"],
+      ["const f = (d) => { let n = 0; for (const x of o) n += [x, d].length; return n; }; return [f(1), f(2)];", "region_page", "one that answers a figure"],
+      ["const f = (d) => [o, d]; return [f(1), f(2)];", "", "one that makes its answer and no more"],
+      [`let z = null; const f = (d) => { ${GOES} z = l; return l[0]; }; return [f(1), f(2), z];`, "", "one that sets a name outside it"],
+      [`let z = null; const h = (l) => { z = l; return 1; }, f = (d) => { ${GOES} h(l); return l[0]; }; return [f(1), f(2), z];`, "", "one that asks one that does"],
+      [`let z = null; const f = (d) => { ${GOES} l.forEach((e) => { z = e; }); return l[0]; }; return [f(1), f(2), z];`, "", "one whose own function does"],
+      [`let z = null; const h = (l) => { z = l; return 1; }, f = (d, e = h([d])) => { ${GOES} return l[0]; }; return [f(1), f(2), z];`, "", "one that does where it is handed nothing"],
+      [`let z = null; const h = (l) => { z = l; return 1; }, f = ({ d, e = h([d]) }) => { ${GOES} return l[0]; }; return [f(o), f(o), z];`, "", "one that does where a field is not there"],
+      ["let z = null; const r = y(o, (l) => { z = l; }); return [r, z];", "", "one that tells a function the one around it was handed", `function y(o, tell) { const f = (d) => { ${GOES} tell(l); return l[0]; }; return [f(1), f(2)]; }`],
+    ], ends8 = write(ENDS.map(([body, , , before = ""], i) => `${before}\nexport function z${i}(o) { ${body} }`).join("\n")).split(/let f = (?=move \|)/).slice(1).map((t) => (/^move \|[^|]*\| -> \w+ \{\s*(?:js::(\w+)!)?/.exec(t) || [])[1] || "");
+    const off8 = ENDS.filter(([, end], i) => ends8[i] !== end).map(([, end, why]) => [why, end]);
+    ok(ends8.length === ENDS.length && off8.length === 0, "T8 a function inside another has an end of its own on the page where it keeps what it makes to itself, and nowhere else: " + J([ends8, off8]));
+    /* and so does one handed to a function of the engine's: that one may write the answer into something older, which would hold all it was worked out of */
+    const TOLD = [
+      ["(d) => { const l = o.map((x) => [x, d]); return l[0]; }", "tidy_page", "one that makes things on the way"],
+      ["(d) => o.filter((x) => x === d).length", "region_page", "one that answers a figure", 1],
+      ["(d) => o[d]", "", "one that makes nothing"],
+      ["(d) => { z = [d]; return z; }", "", "one that sets a name outside it"],
+    ], told8 = write("function y(m, k, f) { return (m[k] = f(k)); }\nfunction w(m, k, f) { let n = 0; n = f(k); return (m[k] = n + 1); }\n"
+      + TOLD.map(([f, , , n], i) => `export function z${i}(o) { let z = null; const m = {}; ${n ? "w" : "y"}(m, "a", ${f}); return [m, z]; }`).join("\n")).split(/&(?=\|d: V\|)/).slice(1).map((t) => (/^\|d: V\| -> \w+ \{\s*(?:js::(\w+)!)?/.exec(t) || [])[1] || "");
+    const not8 = TOLD.filter(([, end], i) => told8[i] !== end).map(([, end, why]) => [why, end]);
+    ok(told8.length === TOLD.length && not8.length === 0, "T8 and so has one handed to another function of the engine's: " + J([told8, not8]));
+    /* what the module itself keeps between two calls would point at what the first one made */
+    const kept8 = write("let seen = null;\nexport function z(o) { seen = o.list; return seen.length; }");
+    ok(/^REFUSED\n[\s\S]*a module's own name set by a function: seen = o\.list/.test(kept8), "T8 a name of the module's own that a function sets is refused: " + J(kept8.slice(0, 200)));
     /* a row says which fields it holds by one bit each, the last six of the word's number: two that share one are both looked for where either stands */
     const words8 = [...generate(src).get("engine-rs/src/rt/words.rs").split("= [")[1].split("\n];")[0].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]), book8 = JSON.parse(frozen);
     const fields8 = [...new Set(book8.sales.concat(book8.purchases).flatMap(Object.keys))], bits8 = new Set(fields8.map((k) => words8.indexOf(k) & 63));
@@ -337,8 +365,8 @@ export async function run({ ok }) {
       /* the engine writes in the book itself: what was kept of its rows is of another one */
       c10.key = [P11.ovKey(s11)]; P11.renameInBook(k.b, [[WHO, "ZZ1-NEW"]]); c10.key.push(s11.customer, P11.ovKey(s11));
       k.cache = null; c10.closed = [cost(once[4]), cost(once[0])];
-      for (let i = 0; i < 4000; i++) P11.ownsCode(WHO, "Q" + i);
-      c10.words = [cost(() => P11.ownsCode(WHO, "Q1"))]; for (let i = 4000; i < 5001; i++) P11.ownsCode(WHO, "Q" + i); c10.words.push(cost(() => P11.ownsCode(WHO, "Q1")));
+      for (let i = 0; i < 40000; i++) P11.ownsCode(WHO, "Q" + i);
+      c10.words = [cost(() => P11.ownsCode(WHO, "Q1"))]; for (let i = 40000; i < 50001; i++) P11.ownsCode(WHO, "Q" + i); c10.words.push(cost(() => P11.ownsCode(WHO, "Q1")));
       ok(J(c10) === J({ once: Array(7).fill(1), each: Array(5).fill(2), said: ["their partner price", true, false, false, 0, null, undefined], unread: true, level: 1, moved: [2, 7], lists: true, day: ["2031-01-01", "2031-01-02"], loose: 6,
         key: [WHO + "|2026-12-01|100", "ZZ1-NEW", "ZZ1-NEW|2026-12-01|100"], closed: [2, 0], words: [0, 1] }) && c10.said[5] === null && c10.said[6] === undefined,
         "T10 a page asks once what it asks of a word, of two, or of a row of the book as it stands; never an answer that is an object or comes of the clock or the zone, nor one of a row that has moved or is not the book's: " + J(c10));

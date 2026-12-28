@@ -18,13 +18,18 @@
  *       kept answers hold
  *   P7  one switch: the blocks of the master and the policy of public/_headers follow SALT_ENGINE, --check refuses either out of step, and back
  *       at both the files are the first ones to the byte. This checkout is in step now. The tools that read the page's text read it alike
- *   P8  a browser that runs no WebAssembly, that refuses the module or that refuses the instance shows the sentence and nothing else
+ *   P8  a browser that runs no WebAssembly, that refuses the module or that refuses the instance shows the sentence and nothing else, and nothing of
+ *       the Desk's own part of the script runs after it
  *   P9  a refusal reads alike: the engine's own in the same words, a function of the page's own that throws heard as it threw, and every function
  *       asked with the wrong things answering alike or refusing in the same kind
  *   P10 the policy a render's cache serves (pxPolicy) is the one made afresh, on every book, under every override and with the Replay open, and
  *       nobody writes in it
  *   P11 a book's cost, worked out while it is in view, is the one its engine then prices it at with another in view, in the same cache; and with
  *       a book sold out, whose floor is nothing at all, one cache still answers each question with its own answer
+ *   P12 a book fourteen months longer: Clients and Pricing are drawn the same to the letter by both pages, and the walk of a customer of four
+ *       hundred orders is answered alike, all by the one instance that opened, which holds no more than it did
+ *   P13 the page opens in three parts, each run once it has come: the engine, the book with the map, the Desk. As it opens the book is sent once,
+ *       and nothing is sent before it
  * Every one is red under its own mutation (test/engine-page.mutations.json). Invented codes only. */
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -49,10 +54,22 @@ const book = () => {
   delete b.MARKET;
   return b;
 };
-const pin = (win) => {
+const pin = (win, at = AT) => {
   const D = win.Date;
-  win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(AT); } static now() { return AT; } };
+  win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
 };
+/* that book `n` times sixty days on: its last sixty days again and again, each time with record ids of their own */
+const later = (n) => {
+  const b = book(), on = (x, d) => (Array.isArray(x) ? x.map((y) => on(y, d)) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, on(v, d)]))
+    : typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x) ? new Date(Date.parse(x + "T00:00:00Z") + d * 864e5).toISOString().slice(0, 10) : x), from = new Date(AT - 60 * 864e5).toISOString().slice(0, 10);
+  for (const c of ["sales", "purchases"]) { const last = b[c].filter((x) => x.date >= from); for (let i = 1; i <= n; i++) for (const x of last) b[c].push({ ...on(x, 60 * i), rid: x.rid && x.rid[0] + (+x.rid.slice(1) + i * 1e4) }); }
+  return b;
+};
+/* P12, on each page: a customer of four hundred orders, one a day, each paid the day it was made or one or two after: the walk reads every order's delays as
+   they stood on the day of each */
+const WALK = `(()=>{const on=d=>new Date(Date.parse('2025-06-01')+d*864e5).toISOString().slice(0,10),sales=Array.from({length:400},(_,i)=>({rid:'s'+(9000+i),customer:'ZT9-TST',date:on(i),qty:1,total:50,listRM:50,listQty:1,cash:50,
+  deliveredQty:1,deliveredOn:on(i),amend:[{kind:'Payment',date:on(i+i%3),cash:50}]}));
+  return JSON.stringify(POSITION_ENGINE.loyaltyWalk({purchases:[],sales,state:{REWARD:{stated:{salt:{loyal:{every:10,since:'2025-06-01'}}}},TERMS:{holdDays:1,lockDays:9,lateResetRepeat:3,lateWindowDays:30}}},'ZT9-TST'));})()`;
 const drawn = (w) => w.document.body.innerHTML.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
 /* where two texts part, with a little of each */
 const part = (js, rust) => {
@@ -133,8 +150,8 @@ const SERVED = `(function(){
 export async function run({ ok }) {
   const dir = mkdtempSync(join(tmpdir(), "engine-page-")), windows = [];
   const file = (name, text) => { const f = join(dir, name); writeFileSync(f, text); return f; };
-  const open = async (path, before) => {
-    const errors = [], { w } = await openMaster(path, { before(win) { pin(win); win.addEventListener("error", (e) => errors.push(String((e.error && e.error.stack) || e.message).slice(0, 300))); if (before) before(win); } });
+  const open = async (path, before, at) => {
+    const errors = [], { w } = await openMaster(path, { before(win) { pin(win, at); win.addEventListener("error", (e) => errors.push(String((e.error && e.error.stack) || e.message).slice(0, 300))); if (before) before(win); } });
     windows.push(w);
     return { w, errors, rd: (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")"))) };
   };
@@ -262,6 +279,24 @@ export async function run({ ok }) {
       ok(gone[0] === gone[1] && none.length === 6 * books.length && none.every((r) => r[7] === false) && !/threw/.test(gone[0]), "P11 and with a book sold out one cache answers each question with its own answer, whichever is asked first: " + part(...gone) + ", " + J([...new Set(none.map((r) => r.slice(6).join(" ")))]));
     }
 
+    /* ---- P12 ---- */
+    {
+      const far = later(7), text = modulePage(syncText(readFileSync(MASTER, "utf8"), far)), at = AT + 7 * 60 * 864e5, L = await open(file("far.html", text), null, at), R = await open(file("far-compiled.html", compiledPage(text)), null, at);
+      const first = R.w.eval("ENGINE_DESK.engine()"), off = [], held = [];
+      /* the first one's opening transition had its time while the second opened */
+      for (const { w } of [L, R]) for (const e of w.document.querySelectorAll(".switching")) e.classList.remove("switching");
+      for (const v of ["people", "price"]) {
+        const threw = [L, R].map((x) => { try { x.w.eval(`switchTab(${J(v)})`); return ""; } catch (e) { return "threw " + e.message; } }).filter(Boolean), [a, b] = [L, R].map((x) => drawn(x.w));
+        if (a !== b || a.length < 5000 || threw.length) off.push(`${v} ${threw.join(" ")} ${part(a, b)}`);
+        held.push(R.w.eval("ENGINE_DESK.engine()") === first ? first.salt_held() / 1048576 : NaN);
+      }
+      const walks = [L, R].map((x) => { try { return x.w.eval(WALK); } catch (e) { return "threw " + e.message; } });
+      held.push(R.w.eval("ENGINE_DESK.engine()") === first ? first.salt_held() / 1048576 : NaN);
+      ok(!off.length && !L.errors.length && !R.errors.length, `P12 on a book of ${far.sales.length} sales, fourteen months longer, Clients and Pricing are drawn the same to the letter by both pages: ` + J([off, L.errors.slice(0, 1), R.errors.slice(0, 1)]));
+      ok(walks[0] === walks[1] && JSON.parse(walks[0]).rows.length === 400, "P12 and the walk of a customer of four hundred orders is answered alike: " + part(...walks));
+      ok(held.every((x) => x <= 4), "P12 all by the one instance that opened, which holds four megabytes at the most: " + J(held));
+    }
+
     /* ---- P9 ---- */
     {
       both(SAY);
@@ -275,6 +310,12 @@ export async function run({ ok }) {
       const heard = both(`(()=>{const mine=new RangeError('the page said so'),asked=[],at=(f)=>{try{return POSITION_ENGINE.vaultPendingOk({path:'/all/maker/inputs/place',body:{geo:[1.5,2.5,'a word']}},w=>{asked.push(w);return f();});}catch(e){return e===mine?'the same one thrown':'another: '+e;}};
         return JSON.stringify([at(()=>{throw mine;}),at(()=>true),at(()=>false),asked]);})()`);
       ok(heard.every((h) => h === J(["the same one thrown", true, false, ["a word", "a word", "a word"]])), "P9 a function of the page's own is asked in its own words, and what it throws is heard as it threw it: " + J(heard));
+      /* and one that asks the engine a question of its own in the middle of the first: what is asked after it is answered as before */
+      const asks = both(`(()=>{const row=(n,o)=>({rid:'s'+n,customer:'ZT9-TST',date:'2026-12-0'+n,qty:n,total:100*n,cash:10*n,...o}),rows=[row(1),row(2,{cash:200,deliveredQty:2,deliveredOn:'2026-12-12'}),row(3,{cancelled:true}),row(4,{deliveredQty:4,deliveredOn:'2026-12-14'}),row(5,{cash:500})];
+        const stats=()=>rows.map(r=>JSON.stringify(POSITION_ENGINE.txStat(r))),was=stats();let n=0;
+        const yes=POSITION_ENGINE.vaultPendingOk({path:'/all/maker/inputs/place',body:{geo:[1.5,2.5,'a word']}},()=>{n++;return POSITION_ENGINE.txPaid(rows[1])===200&&POSITION_ENGINE.txStat(rows[2]).order==='Cancelled';});
+        const now=stats();return JSON.stringify([yes,n,new Set(was).size,now.filter((x,i)=>x!==was[i]).length,now]);})()`), [yes, n9, kinds, moved] = JSON.parse(asks[0]);
+      ok(asks[0] === asks[1] && yes === true && n9 === 1 && kinds === 5 && moved === 0, "P9 a function of the page's own that asks the engine in its turn is answered, and so is all that is asked after it: " + part(...asks));
       /* the wrong things, as an object goes and in an object's place. Handed a number, a text or a list where an object belongs the compiled engine may say it does not carry that, never answer otherwise */
       const WRONG = ["[]", "[null]", "[undefined,1]", "[{}]", "[{},{}]", "[{sales:5}]"], ODD = ["[5]", "['x']", "[[]]", "[[null]]"], off = [], gave = (t) => t.startsWith("gave ");
       let n = 0, threw = 0, left = 0;
@@ -322,8 +363,11 @@ export async function run({ ok }) {
       let face, most = 0;
       try { globalThis.Map = class extends Own { constructor(...a) { super(...a); maps.push(this); } }; face = held(() => unit, () => AT, { state: () => 0, memo: () => null, book: () => [] }).face("position", ["isBucket", "ownsCode"], {}); } finally { globalThis.Map = Own; }
       const kept = () => maps.reduce((n, m) => Math.max(n, [...m.values()].reduce((k, v) => k + (v instanceof Own ? v.size : 1), 0)), 0);
-      for (let i = 0; i < 12000; i++) { face.isBucket("ZT" + i + "-TST"); face.ownsCode("ZT" + (i % 7) + "-TST", "ZT" + i + "-TST"); if (i % 500 === 499) most = Math.max(most, kept()); }
-      ok(maps.length === 4 && most > 4000 && most <= 5000, "P6 of twelve thousand words, and as many pairs, a function keeps five thousand answers at the most: " + J([maps.length, most]));
+      const pass = (n) => { for (let i = 0; i < n; i++) { face.isBucket("ZT" + i + "-TST"); face.ownsCode("ZT" + (i % 7) + "-TST", "ZT" + i + "-TST"); if (i % 5000 === 4999) most = Math.max(most, kept()); } return kept(); };
+      const first = pass(40000), again = pass(40000);
+      ok(maps.length === 4 && first === 40000 && again === 40000, "P6 what a pass over a book of forty thousand rows asks of a word, or of two, is there for the next pass: " + J([first, again]));
+      pass(120000);
+      ok(most > 40000 && most <= 50000, "P6 and of three times as many a function keeps fifty thousand answers at the most: " + most);
     }
 
     /* ---- P7 ---- */
@@ -373,9 +417,30 @@ export async function run({ ok }) {
         let p;
         console.error = () => {};
         try { p = await open(compiledFile, before); } finally { console.error = print; }
-        const kids = [...p.w.document.body.children].filter((e) => e.tagName !== "SCRIPT"), text = drawn(p.w).replace(/<[^>]*>/g, "").trim();
-        ok(kids.length === 1 && kids[0].matches("p.amb-empty") && kids[0].textContent === SAYS && text === SAYS && p.errors.length > 0, `P8 a browser that ${say} shows the sentence and nothing else: ` + J([kids.map((e) => e.tagName + "." + e.className).slice(0, 5), text.slice(0, 160), p.errors.length]));
+        const kids = [...p.w.document.body.children].filter((e) => e.tagName !== "SCRIPT"), text = drawn(p.w).replace(/<[^>]*>/g, "").trim(), ran = p.w.eval("(()=>{try{return typeof TODAY;}catch(e){return 'not run';}})()");
+        ok(kids.length === 1 && kids[0].matches("p.amb-empty") && kids[0].textContent === SAYS && text === SAYS && p.errors.length > 0 && ran === "not run", `P8 a browser that ${say} shows the sentence and nothing else, and the Desk's own part is not run: ` + J([kids.map((e) => e.tagName + "." + e.className).slice(0, 5), text.slice(0, 160), p.errors.length, ran]));
       }
+    }
+
+    /* ---- P13 ---- */
+    {
+      const own = (text) => { const all = [...text.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]); return all.slice(all.findIndex((t) => t.startsWith("\n/* ==== ENGINE rules:"))); };
+      const parts = [js, compiled].map((text) => own(text).map((t) => ["ENGINE snapshot", "BOOK", "GEO"].filter((k) => t.includes(`/* ==== END ${k} ==== */`)).join(", ")));
+      ok(parts.every((p) => J(p) === J(["ENGINE snapshot", "BOOK, GEO", ""])), "P13 on either engine the page's own script stands in three parts, the engine, the book with the map, and the Desk: " + J(parts));
+      /* counted at the engine's own door: what has been sent each time a book has come to stand there, the engine's constants first */
+      let sent = 0;
+      const stood = [], p = await open(compiledFile, (win) => {
+        const W = win.WebAssembly;
+        win.WebAssembly = { Module: W.Module, RuntimeError: W.RuntimeError, Instance: class {
+          constructor(m, i) {
+            const its = this.exports = { ...new W.Instance(m, i).exports }, level = its.salt_level;
+            for (const k of ["salt_hold_object", "salt_hold_list"]) { const f = its[k]; its[k] = (n) => { sent++; return f(n); }; }
+            its.salt_level = () => { stood.push(sent); return level(); };
+          }
+        } };
+      });
+      const size = p.rd("(()=>{const s=new Set(),go=x=>{if(x&&typeof x==='object'&&!s.has(x)){s.add(x);Object.values(x).forEach(go);}};ENGINE_PAGE.book().forEach(go);return s.size;})()");
+      ok(p.errors.length === 0 && size > 1000 && J(stood) === J([0, size]), `P13 as the page opens its book is sent once, ${size} objects, and nothing before it: ` + J([stood, sent, p.errors.slice(0, 2)]));
     }
   } finally {
     for (const w of windows) w.close();

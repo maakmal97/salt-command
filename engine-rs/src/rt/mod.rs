@@ -41,7 +41,7 @@ pub mod words;
 
 pub use atoms::K;
 pub(crate) use crate::s;
-pub use heap::{stays, tidy, Region};
+pub use heap::{stays, tidy, Region}; pub(crate) use heap::{region_page, tidy_page};
 pub use ops::*;
 use heap::Addr;
 
@@ -128,7 +128,7 @@ pub fn start() {
     static mut UP: bool = false;
     unsafe { if UP { return; } UP = true; }
     /* for the bench only: what the port's own fault says */
-    #[cfg(feature = "loud")]
+    #[cfg(all(feature = "loud", not(test)))]
     std::panic::set_hook(Box::new(|i| { let t = host::thrown(); t.clear(); t.extend_from_slice(i.to_string().as_bytes()); }));
     atoms::start();
     crate::port::start();

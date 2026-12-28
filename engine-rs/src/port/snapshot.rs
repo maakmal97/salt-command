@@ -27,13 +27,13 @@ pub fn countedFor(B: V, k: V) -> V {
     return if js::same(k, B.get(k::defaultProd)) { B.get(k::statedStock) } else { NULL };
 }
 
-pub fn posInputs(C: V, P: V) -> V {
+pub fn posInputs(C: V, P: V) -> V { js::tidy_page!({
     let B: V = C.get(k::B);
     let _isSalt: bool = js::same(P, B.get(k::defaultProd));
     return js::objects::lit(&[k::sales, k::purchases, k::opening, k::isSalt, k::loanUnits, k::counted, k::today, k::supplierReceivable, k::refunds, k::wavgBuyPrev], &[pSales(B, P), pPurch(B, P), openingFor(B, P), V::bool(_isSalt), if _isSalt { B.get(k::loanUnits) } else { V::num(0.0) }, countedFor(B, P), C.get(k::today), if _isSalt && !B.get(k::supplierReceivable).nil() { B.get(k::supplierReceivable) } else { NULL }, js::or(B.get(k::refunds), || js::arrays::new(0)), C.get(k::W).get(k::wavgBuy)]);
-}
+}) }
 
-pub fn stockCost(C: V, p: V) -> V { return position::walk(posInputs(C, p)).get(k::stockCost); }
+pub fn stockCost(C: V, p: V) -> V { js::tidy_page!({ return position::walk(posInputs(C, p)).get(k::stockCost); }) }
 
 /* the sizes: the walk grid, the printed rungs, a book's own ladder and its stated prices */
 pub fn hiddenFor(C: V, P: V) -> V { js::tidy(|| -> V {
@@ -111,14 +111,14 @@ pub fn windowLots(C: V, p: V) -> V { js::tidy(|| -> V {
     }), &|a0: V, a1: V| -> f64 { byDate(a0, a1) }), -(3.0), f64::INFINITY);
 }) }
 
-pub fn priceLockState(C: V, p: V) -> V {
+pub fn priceLockState(C: V, p: V) -> V { js::tidy_page!({
     let L: V = js::at(C.get(k::R).get(k::PRICE_LOCK), p);
     let cur: V = latestLot(C, p);
     if !L.t() { return js::objects::lit(&[k::state, k::lock, k::cur], &[s!("none"), NULL, cur]); }
     if !cur.t() { return js::objects::lit(&[k::state, k::lock, k::cur, k::days], &[s!("locked"), L, NULL, V::num(dAge(C, L.get(k::lockedOn)))]); }
     let same: bool = (js::same(cur.get(k::date), L.get(k::lot).get(k::date)) && (js::abs(cur.get(k::rate).n() - L.get(k::lot).get(k::rate).n()) < 0.005)) && (js::abs(cur.get(k::qty).n() - L.get(k::lot).get(k::qty).n()) < 0.005);
     return js::objects::lit(&[k::state, k::lock, k::cur, k::days, k::sinceLot], &[if same { s!("locked") } else { s!("stale") }, L, cur, V::num(dAge(C, L.get(k::lockedOn))), V::num(dAge(C, L.get(k::lot).get(k::date)))]);
-}
+}) }
 
 /* a reward unit (rewardOf) rides its order's drop, so it is not a delivery: it is out of the share and the mean size */
 pub fn delShare(C: V, p: V) -> V { js::tidy(|| -> V {
@@ -238,9 +238,9 @@ pub fn nrsAnchor(C: V, p: V) -> V { js::tidy(|| -> V {
     let mine = move |r: V| -> V {
         js::and(js::and(js::and(r, || V::bool(js::same(js::or(r.get(k::product), || dp), p))), || r.get(k::date)), || if !now.t() { TRUE } else { V::bool(js::le(r.get(k::date).text(), now)) })
     };
-    let last = move |rows: V| -> V {
+    let last = move |rows: V| -> V { js::tidy_page!({
         js::or(js::arrays::pop(js::arrays::sort_text(js::arrays::map(js::arrays::filter(js::or(rows, || js::arrays::new(0)), &|a0: V, _: f64| -> bool { mine(a0).t() }), &|r: V, _: f64| -> V { r.get(k::date).text() }))), || NULL)
-    };
+    }) };
     let lc: V = if C.get(k::B).get(k::purchases).t() { position::latestCogs(pPurch(C.get(k::B), p), now) } else { NULL };
     let queued: V = if (now.t() && C.get(k::B).get(k::statedStockBy).t()) && !js::at(C.get(k::B).get(k::statedStockBy), p).nil() { now } else { NULL };
     return js::arrays::reduce(js::arrays::of(&[js::arrays::of(&[s!("count"), js::or(queued, || last(C.get(k::B).get(k::counts)))]), js::arrays::of(&[s!("loss"), last(C.get(k::B).get(k::selfUseLog))]), js::arrays::of(&[s!("lot"), if lc.t() && lc.get(k::date).t() { lc.get(k::date).text() } else { NULL }])]), &|a: V, x: V, _: f64| -> V {
@@ -299,14 +299,14 @@ pub fn demandRule(C: V) -> V { return js::or(js::or(C.get(k::R).get(k::PROFIT_RU
 
 /* the shrink a book's Floor carries: a share he states (`fixed`), else the measured share (nrsShare) where the rule names the book as measured, or
    where there is no PROFIT_RULE at all; null for a book carrying none */
-pub fn floorShrink(C: V, p: V) -> V {
+pub fn floorShrink(C: V, p: V) -> V { js::tidy_page!({
     let D: V = demandRule(C);
     if !D.t() { return nrsShare(C, p); }
     let S: V = js::at(js::or(D.get(k::shrink), || js::objects::new(0)), p);
     if !S.t() { return NULL; }
     if (S.get(k::fixed).n() > 0.0) && S.get(k::fixed).n().is_finite() { return js::objects::lit(&[k::share, k::fixed], &[V::num(js::fix(S.get(k::fixed).n(), 6)), TRUE]); }
     return if S.get(k::measured).t() { nrsShare(C, p) } else { NULL };
-}
+}) }
 
 /* MONEY ON CREDIT: the days from a row's first handover to the day it was paid in full, weighted by its goods, over the
    rows paid in full on a stated day or by the trail before the day the shrink is measured at (nrsAnchor; today where there is none), so it stands
@@ -366,13 +366,13 @@ pub fn demandPerOrder(C: V, p: V) -> f64 {
 }
 
 /* what the Floor of a book RULES.unsoldFloor names stands on, over the stock the walk reads; null elsewhere and with nothing unsold */
-pub fn unsoldFloor(C: V, p: V) -> V {
+pub fn unsoldFloor(C: V, p: V) -> V { js::tidy_page!({
     if js::at(js::or(js::or(C.get(k::R).get(k::RULES), || js::objects::new(0)).get(k::unsoldFloor), || js::objects::new(0)), p) != TRUE { return NULL; }
-    return viaMemo(C, js::cat(&[s!("unsoldFloor|"), p]), &|| -> V { position::unsoldCogs(pPurch(C.get(k::B), p), position::walk(posInputs(C, p)).get(k::currentStock).n()) });
-}
+    return viaMemo(C, js::cat(&[s!("unsoldFloor|"), p]), &|| -> V { js::tidy_page!({ position::unsoldCogs(pPurch(C.get(k::B), p), position::walk(posInputs(C, p)).get(k::currentStock).n()) }) });
+}) }
 
 /* the records the pricing engine takes */
-pub fn inputs(C: V, p: V) -> V {
+pub fn inputs(C: V, p: V) -> V { js::tidy_page!({
     let R: V = C.get(k::R);
     let o: V = js::or(C.get(k::over), || js::objects::lit(&[k::cost, k::shrink], &[NULL, NULL]));
     let nr: V = floorShrink(C, p);
@@ -382,20 +382,20 @@ pub fn inputs(C: V, p: V) -> V {
         let x = js::arg(a, 0);
         js::and(x, || js::objects::assign_all(js::objects::lit(&[k::rid, k::date, k::quote, k::freight, k::units, k::rate], &[x.get(k::rid), x.get(k::date), x.get(k::quote), x.get(k::freight), x.get(k::units), x.get(k::rate)]), &[if x.get(k::lots).t() { js::objects::lit(&[k::lots], &[x.get(k::lots)]) } else { js::objects::new(0) }]))
     })), &[position::latestCogs(pPurch(C.get(k::B), p), UNDEF)]), js::objects::lit(&[k::freightPerTrip, k::txnPerDelivery, k::deliveredShare], &[js::objects::lit(&[k::rm], &[R.get(k::COST_BASIS).get(k::freightPerTrip).get(k::rm)]), js::objects::lit(&[k::rm], &[R.get(k::COST_BASIS).get(k::txnPerDelivery).get(k::rm)]), js::objects::lit(&[k::v], &[delShare(C, p).get(k::v)])]), R.get(k::SHRINK_ATTRIB), V::num(shrinkRate(C, p)), avgDelivery(C, p)]), if un.t() { js::objects::lit(&[k::unsold], &[un]) } else { js::objects::new(0) }]);
-}
+}) }
 
 /* the policy carries the day's market move on a band book (marketOf) and his re-anchored points (ruleFor). `plain` leaves the move
    out: the evidence (a past sale's place, the 90-day reading) is read against the plain Median, never the day's move. */
 /* from the rule's dynamic.since the policy carries the day's reading as `dynamic` (dynamicOf) in place of
    `market` and `test`, and the pricing engine scales the whole band by its f. `plain` carries none of the three: scale 1, the Median at 125. */
-pub fn policy(C: V, p: V, plain: V) -> V {
+pub fn policy(C: V, p: V, plain: V) -> V { js::tidy_page!({
     let R: V = C.get(k::R);
     let pq: V = js::or(js::at(C.get(k::B).get(k::quotes), p), || NULL);
     let dy: V = if plain.t() { NULL } else { dynamicToday(C, p) };
     let mk: V = if plain.t() || dy.t() { NULL } else { marketK(C, p) };
     let tt: V = if plain.t() || dy.t() { NULL } else { testOf(C, p) };
     return js::objects::assign_all(js::objects::lit(&[k::LADDER, k::minPerUnit, k::timePerOrder, k::perOrder, k::floorTo, k::lotFloor, k::stated, k::tierRule, k::tiers, k::boardSizes], &[ladderFor(C, p), js::or(R.get(k::PRICE_ENGINE).get(k::minPerUnit), || V::num(0.0)), js::or(R.get(k::PRICE_ENGINE).get(k::timePerOrder), || V::num(0.0)), V::num(demandPerOrder(C, p)), js::or(js::and(R.get(k::RULES), || R.get(k::RULES).get(k::floorTo)), || V::num(0.0)), js::or(R.get(k::PRICE).get(k::lotFloor), || js::objects::new(0)), setPricesFor(C, p), ruleFor(C, p), if pq.t() && pq.get(k::tiers).t() { pq.get(k::tiers) } else { js::arrays::new(0) }, sizesFor(C, p)]), &[if mk.t() { js::objects::lit(&[k::market], &[mk]) } else { js::objects::new(0) }, if tt.t() { js::objects::lit(&[k::test], &[js::objects::lit(&[k::q, k::rm], &[tt.get(k::q), tt.get(k::rm)])]) } else { js::objects::new(0) }, if dy.t() { js::objects::lit(&[k::dynamic], &[dynamicCarried(dy)]) } else { js::objects::new(0) }]);
-}
+}) }
 
 /* ============ THE MARKET ============
    Pure arithmetic on the book, no model and no state: the move on a day is a walk from the rule's `since`, a day at a time, so the Desk, the
@@ -430,7 +430,7 @@ pub fn ruleFor(C: V, p: V) -> V { return ruleOn(C, p, if C.get(k::today).t() { t
 pub fn ruleOn(C: V, p: V, day: V, before: V) -> V { js::tidy(|| -> V {
     let R: V = js::at(C.get(k::R).get(k::TIER_RULE), p);
     if !R.t() || !(R.get(k::band).t()) { return js::or(R, || NULL); }
-    return viaMemo(C, js::cat(&[s!("rule|"), p, s!("|"), day, if before.t() { s!("|before") } else { EMPTY }]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("rule|"), p, s!("|"), day, if before.t() { s!("|before") } else { EMPTY }]), &|| -> V { js::tidy_page!({
         /* the newest point at each size alone, by its day and then its stamp, so a superseded point is
                never read again; withPoints kept the last one too, in the document's own order */
         let by: V = js::objects::new(0);
@@ -443,7 +443,7 @@ pub fn ruleOn(C: V, p: V, day: V, before: V) -> V { js::tidy(|| -> V {
         /* each point carries the price he typed; withPoints keeps it only above nought. That price is his on a day
                when 1 unit is 125, and the day's scale moves it with the band (the pricing engine's bandCurves) */
         return if js::t(js::arrays::length(A)) { pricing::withPoints(R, js::arrays::map(A, &|a: V, _: f64| -> V { js::arrays::of(&[a.get(k::q), a.get(k::x), a.get(k::price)]) })) } else { R };
-    });
+    }) });
 }) }
 
 pub fn switchOn(C: V, p: V, t: V) -> bool {
@@ -511,13 +511,13 @@ pub fn demandBefore(C: V, p: V, t: V) -> V { js::tidy(|| -> V {
 
 /* the cover on day t: the engine's restockPlan over the demand before it and the shelf at its start, no rhythm, dues or holidays. days is
    Infinity past the forecast; none, no demand measured */
-pub fn marketCover(C: V, p: V, t: V) -> V {
+pub fn marketCover(C: V, p: V, t: V) -> V { js::tidy_page!({
     let rows: V = demandBefore(C, p, t);
     let free: f64 = js::fix(js::max(0.0, shelfAt(C, p, t).n()), 2);
     let plan: V = position::restockPlan(js::objects::lit(&[k::rows, k::today, k::free, k::leadDays], &[rows, dayAt(t), V::num(free), V::num(1.0)]));
     if plan.get(k::empty).t() { return js::objects::lit(&[k::free, k::days, k::none], &[V::num(free), NULL, TRUE]); }
     return js::objects::lit(&[k::free, k::days], &[V::num(free), if plan.get(k::coverDays).nil() { V::num(f64::INFINITY) } else { V::num(plan.get(k::coverDays).n()) }]);
-}
+}) }
 
 pub fn supplyPts(cv: V, M: V) -> f64 {
     let _r = js::Region::new();
@@ -529,9 +529,9 @@ pub fn supplyPts(cv: V, M: V) -> f64 {
 pub fn marketPace(C: V, p: V, t: V, M: V) -> V { js::tidy(|| -> V {
     let P: V = js::or(M.get(k::pace), || js::objects::new(0));
     let rows: V = demandBefore(C, p, t);
-    let u = move |n: f64| -> V {
+    let u = move |n: f64| -> V { js::tidy_page!({
         js::arrays::reduce(js::arrays::filter(rows, &|r: V, _: f64| -> bool { js::ge(r.get(k::date), addDays(t, -n)) }), &|a: V, r: V, _: f64| -> V { js::add(a, r.get(k::qty)) }, V::num(0.0))
-    };
+    }) };
     let l: f64 = u(js::or_n(P.get(k::long).n(), || 56.0)).n() / js::or_n(P.get(k::long).n(), || 56.0);
     let s: f64 = u(js::or_n(P.get(k::short).n(), || 14.0)).n() / js::or_n(P.get(k::short).n(), || 14.0);
     if !(l > 0.0) { return js::objects::lit(&[k::ratio, k::pts], &[NULL, V::num(0.0)]); }
@@ -625,23 +625,23 @@ pub fn marketWalk(C: V, p: V, day: V, from: V) -> V { js::tidy(|| -> V {
 /* from dynamic.since the day's entry is the day's reading, not the walk. It keeps the walk's shape (day, k nought, on,
    since) so every reader stands; `supply` is the old step off the day's cover, which marketHeat reads for itself; `dynamic` is dynamicOf's reading and `quote`
    the Median at 1 unit as quoted on the day's policy. */
-pub fn marketOf(C: V, p: V) -> V {
+pub fn marketOf(C: V, p: V) -> V { js::tidy_page!({
     if !(marketRule(C, p).t()) || !(C.get(k::today).t()) { return NULL; }
     let d: V = todayISO(C);
-    return viaMemo(C, js::cat(&[s!("market|"), p, s!("|"), d]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("market|"), p, s!("|"), d]), &|| -> V { js::tidy_page!({
         if !dynamicOn(C, p, d) { return marketWalk(C, p, d, UNDEF); }
         let dy: V = dynamicOf(C, p, d);
         let M: V = marketRule(C, p);
         let q1: V = pricing::quoteAt(V::num(1.0), cost(C, p), js::objects::merge(&[policy(C, p, TRUE), js::objects::lit(&[k::dynamic], &[js::objects::lit(&[k::f], &[dy.get(k::f)])])]), V::num(0.0));
         return js::objects::assign_all(js::objects::lit(&[k::day, k::k, k::on, k::since, k::dynamic, k::quote], &[d, V::num(0.0), dy.get(k::on), dynamicRule(C, p).get(k::since), dy, if !q1.nil() && q1.n().is_finite() { q1 } else { NULL }]), &[if dy.get(k::on).t() { js::objects::lit(&[k::supply], &[V::num(supplyPts(coverOn(C, p, d), M))]) } else { js::objects::new(0) }]);
-    });
-}
+    }) });
+}) }
 
-pub fn marketK(C: V, p: V) -> V {
+pub fn marketK(C: V, p: V) -> V { js::tidy_page!({
     if C.get(k::today).t() && dynamicOn(C, p, todayISO(C)) { return NULL; }
     let m: V = marketOf(C, p);
     return if (m.t() && m.get(k::on).t()) && (js::abs(m.get(k::k).n()) > 1e-9) { m.get(k::k) } else { NULL };
-}
+}) }
 
 /* ============ HIS DECISION: THE DYNAMIC MEDIAN (rule S3b) ============
    docs/median-dynamic-question.md. Each day, read off the book as it stood when the day began (rows dated before it, as the move above), 1 unit is
@@ -659,16 +659,16 @@ pub fn dynamicOn(C: V, p: V, t: V) -> bool {
     return !(!((D.t() && t.t()) && js::ge(t.text(), D.get(k::since).text())));
 }
 
-pub fn dynamicToday(C: V, p: V) -> V { return if C.get(k::today).t() && dynamicOn(C, p, todayISO(C)) { dynamicOf(C, p, todayISO(C)) } else { NULL }; }
+pub fn dynamicToday(C: V, p: V) -> V { js::tidy_page!({ return if C.get(k::today).t() && dynamicOn(C, p, todayISO(C)) { dynamicOf(C, p, todayISO(C)) } else { NULL }; }) }
 
 /* a policy as it stood on day t: the plain policy P scaled by that day's f from the rule's since, P itself before it. A past sale is read on its own
    day's band, never today's */
 /* its own day's SCALE, on his points as they stand today, as the replay says of itself ("on today's cost and
    posts"). So a point he types later moves the band a past day is read on at that size; at 1 unit it is also the limit's centre from its day on,
    and never moves a past day's own reading (dynamicCentre is as of the day). test/median-limit.mjs L15 holds both. */
-pub fn policyOnDay(C: V, p: V, P: V, t: V) -> V {
+pub fn policyOnDay(C: V, p: V, P: V, t: V) -> V { js::tidy_page!({
     return if dynamicOn(C, p, t) { js::objects::merge(&[P, js::objects::lit(&[k::dynamic], &[js::objects::lit(&[k::f], &[dynamicOf(C, p, t).get(k::f)])])]) } else { P };
-}
+}) }
 
 /* what the policy carries: the figures, to 2 places, and f to six places */
 pub fn dynamicCarried(d: V) -> V {
@@ -685,11 +685,11 @@ pub fn dynamicSaid(d: V) -> V {
    point at 1 unit as of that day (the MARKET document's, by its day, then its stamp, then its place, as ruleFor reads them), else the
    rule's `one`. As of the day, never today, so a past day reads the centre it was quoted on; and the limit in force that day
    (limitOn). */
-pub fn dynamicLimit(C: V, p: V, t: V) -> V {
+pub fn dynamicLimit(C: V, p: V, t: V) -> V { js::tidy_page!({
     let D: V = dynamicRule(C, p);
     let L: V = js::and(D, || pricing::limitOn(D.get(k::limit), t));
     return if (((L.t() && L.get(k::from).t()) && (L.get(k::rm).n() > 0.0)) && dynamicOn(C, p, t)) && js::ge(t.text(), L.get(k::from).text()) { L } else { NULL };
-}
+}) }
 
 pub fn dynamicCentre(C: V, p: V, t: V) -> f64 {
     let _r = js::Region::new();
@@ -740,7 +740,7 @@ pub fn lotBlend(C: V, p: V, t: V) -> V { js::tidy(|| -> V {
 }) }
 
 /* the cover on day t once a context: the 56 days before each day are read by the next day too */
-pub fn coverOn(C: V, p: V, t: V) -> V { return viaMemo(C, js::cat(&[s!("cover|"), p, s!("|"), t]), &|| -> V { marketCover(C, p, t) }); }
+pub fn coverOn(C: V, p: V, t: V) -> V { js::tidy_page!({ return viaMemo(C, js::cat(&[s!("cover|"), p, s!("|"), t]), &|| -> V { js::tidy_page!({ marketCover(C, p, t) }) }); }) }
 
 /* the usual cover before t: the median over the `days` before it of each day's cover, a day with no demand measured left out (Infinity counts);
    null on fewer than `least` measured days */
@@ -776,10 +776,10 @@ pub fn rampRM(v: V, A: V) -> f64 {
     return r * clampN((v.n() - a) / (b - a), 0.0, 1.0);
 }
 
-pub fn dynamicOf(C: V, p: V, t: V) -> V {
+pub fn dynamicOf(C: V, p: V, t: V) -> V { js::tidy_page!({
     let D: V = dynamicRule(C, p);
     if !D.t() || !t.t() { return NULL; }
-    return viaMemo(C, js::cat(&[s!("dyn|"), p, s!("|"), t]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("dyn|"), p, s!("|"), t]), &|| -> V { js::tidy_page!({
         let R: V = js::at(C.get(k::R).get(k::TIER_RULE), p);
         let sup: V = js::and(R.get(k::band).get(k::ceiling), || R.get(k::band).get(k::ceiling).get(k::supplier));
         let anchor: f64 = if sup.t() && (sup.get(k::total).n() > 0.0) { sup.get(k::total).n() } else { 700.0 };
@@ -803,8 +803,8 @@ pub fn dynamicOf(C: V, p: V, t: V) -> V {
                `raw` keeps the sum, and `held` says which end held it */
         let lim: V = if L.t() { pricing::dayLimit(L, V::num(one), v) } else { NULL };
         return js::objects::assign_all(js::objects::lit(&[k::day, k::on, k::one, k::f, k::blend, k::n, k::per, k::days, k::base, k::pace, k::demand, k::cover, k::long, k::usual, k::stock, k::lots], &[t.text(), V::bool(on), V::num(v), V::num(js::fix(v / one, 6)), if !lb.get(k::blend).nil() { V::num(js::fix(js::figure(lb.get(k::blend), k::toFixed), 2)) } else { NULL }, lb.get(k::n), lb.get(k::per), V::num(js::or_n(D.get(k::days).n(), || 28.0)), V::num(js::fix(js::figure(base, k::toFixed), 2)), pc.get(k::ratio), V::num(js::fix(demand, 2)), if cv.get(k::none).t() || cv.get(k::days).nil() { NULL } else { if js::is_n(cv.get(k::days), f64::INFINITY) { NULL } else { cv.get(k::days) } }, V::bool(js::is_n(cv.get(k::days), f64::INFINITY)), if !usual.nil() && usual.n().is_finite() { V::num(js::fix(js::figure(usual, k::toFixed), 4)) } else { NULL }, V::num(js::fix(stock, 2)), lb.get(k::lots)]), &[if lim.t() { js::objects::lit(&[k::one, k::f, k::raw, k::centre, k::lo, k::hi, k::held, k::step], &[lim.get(k::one), V::num(js::fix(lim.get(k::one).n() / one, 6)), V::num(v), V::num(one), lim.get(k::lo), lim.get(k::hi), lim.get(k::held), lim.get(k::step)]) } else { js::objects::new(0) }]);
-    });
-}
+    }) });
+}) }
 
 /* THE HEAT, the colour a staff screen takes (Dusk
    tight, Flare before; Lagoon otherwise), read off the day's SUPPLY STEP and never off the move itself, which walks 5 points a day towards its target and so lags
@@ -813,12 +813,12 @@ pub fn dynamicOf(C: V, p: V, t: V) -> V {
    each reads neutral. A reading only: nothing prices from it. */
 /* the day's supply step as one word. It strikes no cost: the Desk asks salt's while another book is in view, and a cost struck there is on that book's walk, and the
    render's cache kept it for whoever asked salt's own after it. So a dynamic day reads its switch and its cover alone */
-pub fn marketHeat(C: V, p: V) -> V {
+pub fn marketHeat(C: V, p: V) -> V { js::tidy_page!({
     let M: V = marketRule(C, p);
     let d: V = if M.t() && C.get(k::today).t() { todayISO(C) } else { NULL };
     let s: f64 = if !d.t() { 0.0 } else { if !dynamicOn(C, p, d) { js::or0(js::or(marketOf(C, p), || js::objects::new(0)).get(k::supply).n()) } else { if switchOn(C, p, d) { supplyPts(coverOn(C, p, d), M) } else { 0.0 } } };
     return if s > 1e-9 { s!("tight") } else { if s < (-(1e-9)) { s!("soft") } else { s!("neutral") } };
-}
+}) }
 
 /* THE REASON, in his words, the one place they are made (the Desk's Pricing and Salt Admin both show it): "Median +5: 4.2 days of cover" */
 pub fn marketWhy(e: V) -> V {
@@ -842,7 +842,7 @@ pub fn marketWhy(e: V) -> V {
 pub fn dynamicWhy(e: V) -> V { js::tidy(|| -> V {
     let d: V = e.get(k::dynamic);
     let two = move |v: f64| -> V { js::fixed(v, 2) };
-    let grp = move |v: f64| -> V {
+    let grp = move |v: f64| -> V { js::tidy_page!({
         let x: V = js::text::of_number(js::round(v));
         let mut o: V = EMPTY;
         {
@@ -855,16 +855,16 @@ pub fn dynamicWhy(e: V) -> V { js::tidy(|| -> V {
             }
         }
         return o;
-    };
+    }) };
     let q: V = if !e.get(k::quote).nil() { grp(e.get(k::quote).n()) } else { two(d.get(k::one).n()) };
     let per: f64 = if d.get(k::per).n() > 0.0 { d.get(k::per).n() } else { 12.5 };
     let base: V = js::cat(&[s!("base "), two(d.get(k::base).n()), if d.get(k::n).t() { js::cat(&[s!(" (lots "), two(d.get(k::blend).n()), s!(" for "), V::num(per), s!(" units)")]) } else { js::cat(&[s!(" (no lot in "), d.get(k::days), s!(" days)")]) }]);
     /* on a day of the limit the reason ends on how the sum became the 1 unit: "147.43 in all, held
          at the limit of 140." where an end held it, "132.43 in all, 130 to the nearest 5." where it was only rounded; nothing where the sum
          is the price. With no adder the base is the sum, so it is not said twice. */
-    let lim = move |n: bool| -> V {
+    let lim = move |n: bool| -> V { js::tidy_page!({
         if d.get(k::lo).nil() { EMPTY } else { if d.get(k::held).t() { js::cat(&[s!(" "), if n { js::cat(&[two(d.get(k::raw).n()), s!(" in all, held")]) } else { s!("Held") }, s!(" at the limit of "), grp(d.get(k::one).n()), s!(".")]) } else { if js::abs(d.get(k::raw).n() - d.get(k::one).n()) > 0.004 { js::cat(&[s!(" "), if n { js::cat(&[two(d.get(k::raw).n()), s!(" in all, ")]) } else { EMPTY }, grp(d.get(k::one).n()), s!(" to the nearest "), V::num(js::or_n(d.get(k::step).n(), || 5.0)), s!(".")]) } else { EMPTY } } }
-    };
+    }) };
     if !(d.get(k::on).t()) { return js::cat(&[s!("Switched off: demand and stock add nothing. Median "), q, s!(" at 1 unit, "), base, s!("."), lim(false)]); }
     let parts: V = js::arrays::of(&[base]);
     if d.get(k::demand).n() > 0.004 {
@@ -886,7 +886,7 @@ pub fn marketReplay(C: V, p: V, q: V) -> V { js::tidy(|| -> V {
     if !first.t() { return NULL; }
     let K_: V = cost(C, p);
     let P0: V = policy(C, p, TRUE);
-    let med = move |a: V| -> V {
+    let med = move |a: V| -> V { js::tidy_page!({
         let s: V = js::arrays::sort(js::arrays::slice(a, 0.0, f64::INFINITY), &|x: V, y: V| -> f64 {
             let x: f64 = x.n();
             let y: f64 = y.n();
@@ -894,7 +894,7 @@ pub fn marketReplay(C: V, p: V, q: V) -> V { js::tidy(|| -> V {
         });
         let m: f64 = js::floor(js::arrays::length(s) / 2.0);
         return if js::t(js::arrays::length(s)) { if js::t(js::rem(js::arrays::length(s), 2.0)) { js::nth(s, m) } else { V::num(js::add(js::nth(s, m - 1.0), js::nth(s, m)).n() / 2.0) } } else { NULL };
-    };
+    }) };
     /* once the dynamic Median runs (today on or after its since) the replay is its reading of each day from the first priced day (the rule
          replayed on the past, before its since too), quoted at q on today's cost; before it, and on a book without it, the walk's replay stands */
     if dynamicOn(C, p, todayISO(C)) {
@@ -922,10 +922,10 @@ pub fn marketReplay(C: V, p: V, q: V) -> V { js::tidy(|| -> V {
     }
     let w: V = marketWalk(C, p, todayISO(C), first);
     if !w.t() { return NULL; }
-    let at = move |k: V| -> V {
+    let at = move |k: V| -> V { js::tidy_page!({
         let x: V = pricing::driftAt(q, K_, js::objects::merge(&[P0, if k.t() { js::objects::lit(&[k::market], &[k]) } else { js::objects::new(0) }]), V::num(0.0));
         return if x.t() { x.get(k::p) } else { NULL };
-    };
+    }) };
     let memo: V = js::objects::new(0);
     return js::arrays::map(w.get(k::log), &|e: V, _: f64| -> V {
         let key: V = js::fixed(js::figure(e.get(k::k), k::toFixed), 4);
@@ -951,9 +951,10 @@ pub fn priceReading(C: V, p: V, days: V) -> V { js::tidy(|| -> V {
     /* a sale from the rule's since paid its day's scale, so it is read at scale 1, what it paid
          over that day's f, to 2 places: the frame the Median here and his points are in. The margin a price would earn is at today's scale, and a
          point the Use link offers is the profit-best on his 5 steps, one the maker takes */
-    let fOn = move |t: V| -> V { if dynamicOn(C, p, t) { dynamicOf(C, p, t).get(k::f) } else { V::num(1.0) } };
+    let fOn = move |t: V| -> V { js::tidy_page!({ if dynamicOn(C, p, t) { dynamicOf(C, p, t).get(k::f) } else { V::num(1.0) } }) };
     let fT: f64 = fOn(to).n();
     let g = move |s: V| -> f64 {
+        js::region_page!();
         let v: f64 = position::txGoods(s);
         let f: V = fOn(s.get(k::date).text());
         return if js::is_n(f, 1.0) { v } else { js::fix(v / f.n(), 2) };
@@ -967,7 +968,7 @@ pub fn priceReading(C: V, p: V, days: V) -> V { js::tidy(|| -> V {
         let b: f64 = b.n();
         a - b
     });
-    let med = move |a: V| -> V {
+    let med = move |a: V| -> V { js::tidy_page!({
         let s: V = js::arrays::sort(js::arrays::slice(a, 0.0, f64::INFINITY), &|x: V, y: V| -> f64 {
             let x: f64 = x.n();
             let y: f64 = y.n();
@@ -975,7 +976,7 @@ pub fn priceReading(C: V, p: V, days: V) -> V { js::tidy(|| -> V {
         });
         let m: f64 = js::floor(js::arrays::length(s) / 2.0);
         return if js::t(js::arrays::length(s)) { if js::t(js::rem(js::arrays::length(s), 2.0)) { js::nth(s, m) } else { V::num(js::add(js::nth(s, m - 1.0), js::nth(s, m)).n() / 2.0) } } else { NULL };
-    };
+    }) };
     let allP: V = js::arrays::sort(js::arrays::filter(pSales(C.get(k::B), p), &|s: V, _: f64| -> bool { ((s.get(k::date).t() && (s.get(k::qty).n() > 0.0)) && !(s.get(k::goodwill).t())) && !(s.get(k::rewardOf).t()) }), &|a: V, b: V| -> f64 { if js::lt(a.get(k::date).text(), b.get(k::date).text()) { -(1.0) } else { 1.0 } });
     return js::arrays::map(sizes, &|q: V, _: f64| -> V {
         let rows: V = js::arrays::filter(all, &|s: V, _: f64| -> bool { js::abs(s.get(k::qty).n() - q.n()) < 0.009 });
@@ -1072,7 +1073,7 @@ pub fn marketScore(C: V, p: V) -> V { js::tidy(|| -> V {
     let P0: V = policy(C, p, TRUE);
     let added: &Cell<f64> = &Cell::new(0.0);
     /* from the dynamic Median's since a day's lift is its scale, not the walk's move: what the scale added against the Median at 125 */
-    let lift = move |day: V| -> V {
+    let lift = move |day: V| -> V { js::tidy_page!({
         if dynamicOn(C, p, day) { js::funcs::call(js::funcs::new(Box::new(move |a: &[V]| -> V {
             let f = js::arg(a, 0);
             if js::abs(f.n() - 1.0) > 1e-9 { js::objects::lit(&[k::dynamic], &[js::objects::lit(&[k::f], &[f])]) } else { NULL }
@@ -1080,7 +1081,7 @@ pub fn marketScore(C: V, p: V) -> V { js::tidy(|| -> V {
             let k = js::arg(a, 0);
             if k.t() { js::objects::lit(&[k::market], &[k]) } else { NULL }
         })), &[js::or(js::at(byDay, day), || V::num(0.0))]) }
-    };
+    }) };
     js::arrays::for_each(week, &|s: V, _: f64| {
         let L: V = lift(s.get(k::date).text());
         if !L.t() || isPartner(C, s.get(k::customer)) { return; }
@@ -1118,7 +1119,7 @@ pub fn habitOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
     if (!H.t() || !(C.get(k::today).t())) || !code.t() { return NULL; }
     let who: V = js::or(ownerOf(code), || code);
     if isPartner(C, who) { return NULL; }
-    return viaMemo(C, js::cat(&[s!("habit|"), p, s!("|"), who, s!("|"), todayISO(C)]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("habit|"), p, s!("|"), who, s!("|"), todayISO(C)]), &|| -> V { js::tidy_page!({
         let to: V = todayISO(C);
         let from: V = addDays(to, -H.get(k::window).n());
         let rows: V = js::arrays::filter(pSales(C.get(k::B), p), &|s: V, _: f64| -> bool {
@@ -1146,7 +1147,7 @@ pub fn habitOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
         let m: f64 = js::arrays::reduce_n(js::arrays::filter(rows, &|s: V, _: f64| -> bool { s.get(k::cost).is_num() && s.get(k::cost).n().is_finite() }), &|t: f64, s: V, _: f64| -> f64 { (t + position::txGoods(s)) - s.get(k::cost).n() }, 0.0);
         let units: f64 = js::arrays::reduce_n(rows, &|t: f64, s: V, _: f64| -> f64 { t + s.get(k::qty).n() }, 0.0);
         return js::objects::lit(&[k::code, k::regular, k::orders, k::gap, k::usual, k::last, k::since, k::state, k::margin30, k::units30, k::owes, k::next, k::writeOff], &[who, TRUE, V::num(js::arrays::length(days)), V::num(js::fix(gap, 1)), V::num(js::fix(js::figure(usual, k::toFixed), 2)), last, V::num(since), state, V::num(js::fix((m * 30.0) / span, 2)), V::num(js::fix((units * 30.0) / span, 2)), V::num(js::fix(position::partyOwedRM(C.get(k::B).get(k::sales), who), 2)), addDays(last, js::round(gap)), V::bool(writtenOff)]);
-    });
+    }) });
 }) }
 
 /* the snapshot's shape of the habits, by code, each with its size warning (shown on This customer, never priced) */
@@ -1179,10 +1180,10 @@ pub fn sizeWarn(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
     if !K_.t() || false { return NULL; }
     let d: V = driftOf(C, p, h.get(k::code));
     let pc: V = markOf(d);
-    let at = move |q: V, k: V| -> V {
+    let at = move |q: V, k: V| -> V { js::tidy_page!({
         let x: V = pricing::quoteAt(q, K_, P0, k);
         return if x.nil() { NULL } else { V::num((x.n() - pricing::costTotal(q, K_, P0, UNDEF, UNDEF)) / q.n()) };
-    };
+    }) };
     let now: V = at(h.get(k::usual), pc);
     if now.nil() { return NULL; }
     let big: V = js::nth(js::arrays::sort(js::arrays::filter(shownSizes(C, p), &|q: V, _: f64| -> bool {
@@ -1200,7 +1201,7 @@ pub fn sizeWarn(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
 
 /* THE WIN-BACK: at his Accept of a lapsed regular's order, a place ten points under their own, never
    under `winBackFloor`, so the order still earns; a suggestion he takes or leaves, their card never changed */
-pub fn winBack(C: V, p: V, code: V) -> V {
+pub fn winBack(C: V, p: V, code: V) -> V { js::tidy_page!({
     let H: V = habitRule(C, p);
     let h: V = habitOf(C, p, code);
     if (((!H.t() || !h.t()) || !(h.get(k::regular).t())) || !h.get(k::state).is(s!("lapsed"))) || h.get(k::writeOff).t() { return NULL; }
@@ -1208,7 +1209,7 @@ pub fn winBack(C: V, p: V, code: V) -> V {
     let pc: V = if d.t() && d.get(k::d).is_num() { d.get(k::d) } else { V::num(0.0) };
     let k: f64 = js::max(H.get(k::winBackFloor).n(), js::fix(pc.n() - H.get(k::winBack).n(), 4));
     return if k < (pc.n() - 1e-9) { js::objects::lit(&[k::from, k::to, k::since, k::gap], &[pc, V::num(k), h.get(k::since), h.get(k::gap)]) } else { NULL };
-}
+}) }
 
 /* NEW BUYERS (the plan's "New buyers"): first orders by week over eight weeks, each by its road (an introduction of an associate's, or their own),
    how many came back, and thin when the newest two weeks each run under half the eight weeks' mean */
@@ -1258,7 +1259,7 @@ pub fn testEnd(C: V, p: V) -> V {
     return if D.t() && js::lt(D.get(k::since).text(), end) { D.get(k::since).text() } else { end };
 }
 
-pub fn testOf(C: V, p: V) -> V { return if C.get(k::today).t() { testOn(C, p, todayISO(C)) } else { NULL }; }
+pub fn testOf(C: V, p: V) -> V { js::tidy_page!({ return if C.get(k::today).t() { testOn(C, p, todayISO(C)) } else { NULL }; }) }
 
 /* the price test as it stood on any day */
 pub fn testOn(C: V, p: V, d: V) -> V {
@@ -1316,6 +1317,7 @@ pub fn calendarLift(C: V, p: V, marks: V) -> V { js::tidy(|| -> V {
     let to: V = todayISO(C);
     let rows: V = js::arrays::filter(pSales(C.get(k::B), p), &|s: V, _: f64| -> bool { ((pbPriced(s) && !(s.get(k::goodwill).t())) && s.get(k::date).t()) && (s.get(k::qty).n() > 0.0) });
     let units = move |a: V, b: V| -> f64 {
+        js::region_page!();
         js::arrays::reduce_n(js::arrays::filter(rows, &|s: V, _: f64| -> bool { js::ge(s.get(k::date).text(), a) && js::lt(s.get(k::date).text(), b) }), &|t: f64, s: V, _: f64| -> f64 { t + s.get(k::qty).n() }, 0.0)
     };
     let out: V = js::arrays::map(js::arrays::filter(marks, &|m: V, _: f64| -> bool { (((m.t() && m.get(k::name).t()) && m.get(k::from).t()) && m.get(k::to).t()) && js::ge(m.get(k::to).text(), m.get(k::from).text()) }), &|m: V, _: f64| -> V {
@@ -1395,9 +1397,9 @@ pub fn isPartner(C: V, code: V) -> bool {
     return js::arrays::includes(js::on(C.get(k::B).get(k::partners), k::includes), js::or(ownerOf(code), || code));
 }
 
-pub fn lateOf(C: V, code: V) -> V {
+pub fn lateOf(C: V, code: V) -> V { js::tidy_page!({
     return position::lateOffer(position::payDelays(C.get(k::B).get(k::sales), js::or(ownerOf(code), || code), todayISO(C), C.get(k::R).get(k::RULES)), C.get(k::R).get(k::RULES));
-}
+}) }
 
 pub fn buyerProfile(C: V, prod: V, code: V) -> V { js::tidy(|| -> V {
     let R: V = C.get(k::R).get(k::PROFILE_RULE);
@@ -1447,7 +1449,7 @@ pub fn driftSignals(C: V, prod: V, code: V) -> V { js::tidy(|| -> V {
 
 /* HIS DECISION: THE FIGURE THAT PRICES IS THE % LIFT HE HOLDS, OR NOUGHT. `d` is that figure (-0.3 to +0.3) and nothing automatic reaches it:
    `auto`, `G` and `B` are the record's reading (autoDrift) kept for the card, and the suggestion is suggestOf below. */
-pub fn driftOfNow(C: V, p: V, code: V) -> V {
+pub fn driftOfNow(C: V, p: V, code: V) -> V { js::tidy_page!({
     let R: V = js::at(C.get(k::R).get(k::TIER_RULE), p);
     if !pricing::pctBook(R) { return NULL; }
     /* the held figure is judged on this book's own range (read as it stands, the switch's carry-over booked and gone) */
@@ -1458,19 +1460,19 @@ pub fn driftOfNow(C: V, p: V, code: V) -> V {
     let sig: V = driftSignals(C, p, who);
     let a: V = pricing::autoDrift(sig, R.get(k::auto));
     return js::objects::merge(&[a, js::objects::lit(&[k::auto, k::hand, k::d, k::sig], &[a.get(k::d), hand, if !hand.nil() { hand } else { V::num(0.0) }, sig]), if tier.t() { js::objects::lit(&[k::tier], &[tier.get(k::k)]) } else { js::objects::new(0) }]);
-}
+}) }
 
 /* what the price is struck on: the tier where he placed them on one, so the guard between the tiers holds, else their % */
 pub fn markOf(dr: V) -> V { return if dr.t() { js::or(dr.get(k::tier), || dr.get(k::d)) } else { V::num(0.0) }; }
 
-pub fn driftOf(C: V, p: V, code: V) -> V { return viaMemo(C, js::cat(&[s!("drift|"), js::or(ownerOf(code), || code), s!("|"), p]), &|| -> V { driftOfNow(C, p, code) }); }
+pub fn driftOf(C: V, p: V, code: V) -> V { js::tidy_page!({ return viaMemo(C, js::cat(&[s!("drift|"), js::or(ownerOf(code), || code), s!("|"), p]), &|| -> V { js::tidy_page!({ driftOfNow(C, p, code) }) }); }) }
 
 /* THE SUGGESTED % LIFT: the engine's suggestPct over the record's signals and the rate each of the customer's
    last S.recent salt sales paid over the Set Price rate at that sale's size (today's Set Price, the cost being today's). Prices nothing. */
 pub fn suggestOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
     let R: V = js::at(C.get(k::R).get(k::TIER_RULE), p);
     if (!R.t() || !(R.get(k::drift).t())) || js::or(driftOf(C, p, code), || js::objects::new(0)).get(k::tier).t() { return NULL; }
-    return viaMemo(C, js::cat(&[s!("suggest|"), js::or(ownerOf(code), || code), s!("|"), p]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("suggest|"), js::or(ownerOf(code), || code), s!("|"), p]), &|| -> V { js::tidy_page!({
         let who: V = js::or(ownerOf(code), || code);
         let S: V = js::or(R.get(k::suggest), || js::objects::new(0));
         let K_: V = cost(C, p);
@@ -1497,7 +1499,7 @@ pub fn suggestOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
             return if w.t() && (w.get(k::set).n() > 0.0) { V::num(pricing::bandPct(V::num(position::txGoods(x)), if !w.get(k::low).nil() { w.get(k::low) } else { w.get(k::floor) }, w.get(k::set), w.get(k::ceiling))) } else { NULL };
         }), &|v: V, _: f64| -> bool { !v.nil() }) } else { NULL };
         return pricing::suggestPct(driftSignals(C, p, who), ratios, S, R.get(k::auto), js::objects::merge(&[pricing::liftRange(R), if places.t() { js::objects::lit(&[k::places], &[places]) } else { js::objects::new(0) }]));
-    });
+    }) });
 }) }
 
 /* ============ HIS WORD: ALIGN THEIR % TO THE LAST PURCHASE ("Then, align their % back into each Customers"; his pick of
@@ -1508,16 +1510,16 @@ pub fn suggestOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
 /* the level a day stood at: from the dynamic's since that day's scale; before it, from the market's since, that day's move and that day's price
    test; before both, none. One walk to the dynamic's eve serves every day before it. */
 pub fn levelOn(C: V, p: V, t: V) -> V { js::tidy(|| -> V {
-    return viaMemo(C, js::cat(&[s!("level|"), p, s!("|"), t]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("level|"), p, s!("|"), t]), &|| -> V { js::tidy_page!({
         if dynamicOn(C, p, t) { return js::objects::lit(&[k::dynamic], &[js::objects::lit(&[k::f], &[dynamicOf(C, p, t).get(k::f)])]); }
         let D: V = dynamicRule(C, p);
         let end: V = if D.t() { addDays(D.get(k::since), -(1.0)) } else { if C.get(k::today).t() { todayISO(C) } else { t } };
-        let w: V = if marketRule(C, p).t() { viaMemo(C, js::cat(&[s!("walkTo|"), p, s!("|"), end]), &|| -> V { marketWalk(C, p, end, UNDEF) }) } else { NULL };
+        let w: V = if marketRule(C, p).t() { viaMemo(C, js::cat(&[s!("walkTo|"), p, s!("|"), end]), &|| -> V { js::tidy_page!({ marketWalk(C, p, end, UNDEF) }) }) } else { NULL };
         let e: V = js::and(w, || js::nth(js::arrays::filter(js::or(w.get(k::log), || js::arrays::new(0)), &|x: V, _: f64| -> bool { js::same(x.get(k::day), t) }), 0.0));
         let k: V = if (e.t() && e.get(k::on).t()) && (js::abs(e.get(k::k).n()) > 1e-9) { e.get(k::k) } else { NULL };
         let tt: V = testOn(C, p, t);
         return js::objects::merge(&[if !k.nil() { js::objects::lit(&[k::market], &[k]) } else { js::objects::new(0) }, if tt.t() { js::objects::lit(&[k::test], &[js::objects::lit(&[k::q, k::rm], &[tt.get(k::q), tt.get(k::rm)])]) } else { js::objects::new(0) }]);
-    });
+    }) });
 }) }
 
 /* ONE CUSTOMER'S READING, null for a partner, a customer with no such order and a book with no align rule.
@@ -1532,7 +1534,7 @@ pub fn alignOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
     let A: V = js::and(js::and(R, || R.get(k::band)), || R.get(k::align));
     if (!A.t() || !(A.get(k::from).t())) || !pricing::pctBook(R) { return NULL; }
     let who: V = js::or(ownerOf(code), || code);
-    return viaMemo(C, js::cat(&[s!("align|"), who, s!("|"), p]), &|| -> V {
+    return viaMemo(C, js::cat(&[s!("align|"), who, s!("|"), p]), &|| -> V { js::tidy_page!({
         if isPartner(C, who) || js::or(driftOf(C, p, who), || js::objects::new(0)).get(k::tier).t() { return NULL; }
         /* the evidence is suggestOf's: a booked order priced the normal way, a one-off he let stand outside the band left out; the newest by its date,
                the later row of a day. One more is left out here (Fable's review L2): a sale a reward covered (coverUnits), which paid a lower margin he
@@ -1550,11 +1552,12 @@ pub fn alignOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
         let g: V = pricing::liftRange(R);
         let dr: V = driftOf(C, p, who);
         let cur: f64 = js::round((if (dr.t() && dr.get(k::d).is_num()) && dr.get(k::d).n().is_finite() { dr.get(k::d).n() } else { 0.0 }) * 100.0);
-        let quote = move |Pol: V, i: f64| -> V {
+        let quote = move |Pol: V, i: f64| -> V { js::tidy_page!({
             let v: V = pricing::quoteAt(V::num(q), K_, Pol, V::num(i / 100.0));
             return if !v.nil() && v.n().is_finite() { v } else { NULL };
-        };
+        }) };
         let gives = move |Pol: V, i: f64| -> bool {
+            js::region_page!();
             let v: V = quote(Pol, i);
             return !v.nil() && (js::abs(v.n() - paid) < 0.01);
         };
@@ -1593,10 +1596,10 @@ pub fn alignOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
         let list: V = stamp(s.get(k::listRM).n(), if s.get(k::listQty).n() > 0.0 { s.get(k::listQty).n() } else { q });
         /* the day's own curves: his points as of the day, and as the day began (the same curve where no point is dated the day itself) */
         let own: V = js::arrays::map(js::arrays::of(&[FALSE, TRUE]), &|b: V, _: f64| -> V { js::objects::merge(&[P, js::objects::lit(&[k::tierRule], &[ruleOn(C, p, d, b)]), L]) });
-        let setAt = move |Pol: V| -> V {
+        let setAt = move |Pol: V| -> V { js::tidy_page!({
             let w: V = pricing::driftAt(V::num(q), K_, Pol, V::num(0.0));
             return if w.t() { w.get(k::set) } else { NULL };
-        };
+        }) };
         let then: V = if med.nil() { js::nth(own, 0.0) } else { js::or(js::nth(js::arrays::filter(own, &|Pol: V, _: f64| -> bool { js::abs(setAt(Pol).n() - med.n()) < 0.01 }), 0.0), || NULL) };
         let paidCard: bool = !list.nil() && (js::abs(list.n() - paid) < 0.01);
         /* kept where the % offered stands a point from theirs: a move of one point is no entry worth his Approve. It is measured to the % offered, never
@@ -1604,7 +1607,7 @@ pub fn alignOf(C: V, p: V, code: V) -> V { js::tidy(|| -> V {
                offered that multiple, a move that makes their % give what they paid */
         let state: V = if !fits.t() { s!("none") } else { if inFit || (js::abs(to.n() - cur) <= 1.0) { s!("keep") } else { if !then.t() || (paidCard && !gives(then, cur)) { s!("look") } else { s!("move") } } };
         return js::objects::assign_all(js::objects::lit(&[k::state, k::cur, k::to, k::fits, k::rid, k::date, k::qty, k::paid, k::old], &[state, V::num(cur), to, fits, js::or(s.get(k::rid), || NULL), d, V::num(q), V::num(js::fix(paid, 2)), V::bool(js::lt(d, A.get(k::from).text()))]), &[if !list.nil() { js::objects::lit(&[k::list], &[list]) } else { js::objects::new(0) }, if state.is(s!("look")) { js::objects::lit(&[k::why], &[if !then.t() { s!("median") } else { s!("card") }]) } else { js::objects::new(0) }, if !js::same(s.get(k::customer), who) { js::objects::lit(&[k::on], &[s.get(k::customer)]) } else { js::objects::new(0) }]);
-    });
+    }) });
 }) }
 
 /* every customer's reading on a book that aligns, by code; null on any other book */
@@ -1634,19 +1637,19 @@ pub fn tierCustomers(C: V) -> V { js::tidy(|| -> V {
     return js::arrays::concat(js::arrays::sort(js::objects::keys_of(rev), &|a: V, b: V| -> f64 { js::at(rev, b).n() - js::at(rev, a).n() }), &[rest]);
 }) }
 
-pub fn cost(C: V, p: V) -> V {
+pub fn cost(C: V, p: V) -> V { js::tidy_page!({
     let o: V = js::or(C.get(k::over), || js::objects::lit(&[k::cost, k::shrink], &[NULL, NULL]));
-    return viaMemo(C, js::cat(&[s!("pxCost|"), p, s!("|"), o.get(k::cost), s!("|"), o.get(k::shrink)]), &|| -> V { pricing::costStack(inputs(C, p)) });
-}
+    return viaMemo(C, js::cat(&[s!("pxCost|"), p, s!("|"), o.get(k::cost), s!("|"), o.get(k::shrink)]), &|| -> V { js::tidy_page!({ pricing::costStack(inputs(C, p)) }) });
+}) }
 
 /* a named customer's price at any size: a partner his own schedule, never under COGS; a stated board the board; a drift book the Set Price moved by their drift */
-pub fn cardQuote(C: V, p: V, code: V, q: V) -> V {
+pub fn cardQuote(C: V, p: V, code: V, q: V) -> V { js::tidy_page!({
     if !(q.n() > 0.0) { return NULL; }
     let o: V = js::or(C.get(k::over), || js::objects::lit(&[k::cost, k::shrink], &[NULL, NULL]));
     let K_: V = cost(C, p);
     let P: V = policy(C, p, UNDEF);
     if isPartner(C, code) { return pricing::quoteAt(q, K_, P, s!("partner")); }
-    let row: V = viaMemo(C, js::cat(&[s!("tierAt|"), p, s!("|"), q, s!("|"), o.get(k::cost), s!("|"), o.get(k::shrink)]), &|| -> V { pricing::fiveTierAt(q, K_, P) });
+    let row: V = viaMemo(C, js::cat(&[s!("tierAt|"), p, s!("|"), q, s!("|"), o.get(k::cost), s!("|"), o.get(k::shrink)]), &|| -> V { js::tidy_page!({ pricing::fiveTierAt(q, K_, P) }) });
     if row.t() && row.get(k::fixed).t() {
         let dr: V = if pctBook(C, p) { driftOf(C, p, code) } else { NULL };
         return pricing::quoteAt(q, K_, P, markOf(dr));
@@ -1656,21 +1659,21 @@ pub fn cardQuote(C: V, p: V, code: V, q: V) -> V {
         return pricing::quoteAt(q, K_, P, markOf(dr));
     }
     return NULL;
-}
+}) }
 
 /* a partner's order for a friend at any size, the middle price: quoteAt at nought, the Median Price on a drift book and
    the board's own price on a stated board (the pricing engine's friendAt reads the same off the snapshot) */
-pub fn friendQuote(C: V, p: V, q: V) -> V {
+pub fn friendQuote(C: V, p: V, q: V) -> V { js::tidy_page!({
     if !(q.n() > 0.0) { return NULL; }
     let v: V = pricing::quoteAt(q, cost(C, p), policy(C, p, UNDEF), V::num(0.0));
     return if (!v.nil() && v.n().is_finite()) && (v.n() > 0.0) { v } else { NULL };
-}
+}) }
 
 /* a book's moved figures, the Worker's road: the walk is made here, and nothing else is read */
-pub fn ctxFor(B: V, R: V, prod: V, today: V, over: V) -> V {
+pub fn ctxFor(B: V, R: V, prod: V, today: V, over: V) -> V { js::tidy_page!({
     let C0: V = js::objects::lit(&[k::B, k::R, k::today, k::over, k::memo, k::W], &[B, R, today, over, B.get(k::memo), js::objects::lit(&[k::buyUnits, k::selfUse, k::wavgBuy, k::stockCost], &[V::num(0.0), V::num(0.0), V::num(0.0), NULL])]);
     return { let t_29 = js::objects::copy(C0, 1); js::objects::set(t_29, k::W, position::walk(posInputs(C0, prod))); t_29 };
-}
+}) }
 
 pub fn figuresOf(C: V, prod: V) -> V { js::tidy(|| -> V {
     let W: V = C.get(k::W);
@@ -1682,10 +1685,10 @@ pub fn figuresOf(C: V, prod: V) -> V { js::tidy(|| -> V {
     return js::objects::lit(&[k::stockCost, k::replCost, k::inputs, k::sizes, k::floors, k::rungs, k::ladder], &[W.get(k::stockCost), V::num(replCost(C, prod)), js::objects::lit(&[k::cost, k::policy], &[inputs(C, prod), P]), sizes, floors, shSizes(C, prod), fiveTiers(C, prod, cost)]);
 }) }
 
-pub fn figures(B: V, R: V, prod: V, today: V, over: V) -> V {
+pub fn figures(B: V, R: V, prod: V, today: V, over: V) -> V { js::tidy_page!({
     let over: V = js::given(over, || NULL);
     return figuresOf(ctxFor(B, R, prod, today, over), prod);
-}
+}) }
 
 /* the snapshot's pricing part for every book, as tools/book.mjs pricingSnapshot() reads it off the page: figures to four places,
    the ladder as the price list carries it, every customer's card at the shown sizes, and on a drift book each one's drift */

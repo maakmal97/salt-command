@@ -61,7 +61,7 @@ fn more(bytes: u32) -> Addr {
             if END - TOP >= need { let a = TOP; TOP += need; return a; }
         }
         let last = if MADE > 0 { CHUNKS[MADE - 1].end - CHUNKS[MADE - 1].start } else { 0 };
-        let size = need.max((last * 2).clamp(1 << 20, 1 << 25));
+        let size = need.max((last * 2).clamp(if cfg!(feature = "loud") { 1 << 16 } else { 1 << 20 }, 1 << 25));
         let start = grow(size);
         if start == 0 || MADE == MAX_CHUNKS { super::host::fail("\u{4}no memory left"); }
         let size = (size + 0xffff) & !0xffff;
@@ -119,7 +119,7 @@ impl Region {
     #[allow(clippy::new_without_default)]
     pub fn new() -> Region {
         unsafe {
-            if DEPTH < DEEP { OPEN[DEPTH] = Open { m: mark(), pinned: false }; }
+            if DEPTH < DEEP { OPEN[DEPTH] = Open { m: mark(), pinned: false }; #[cfg(feature = "page")] sweep::open(DEPTH); }
             DEPTH += 1;
         }
         Region(())
@@ -129,8 +129,8 @@ impl Drop for Region {
     #[inline(never)]
     fn drop(&mut self) {
         unsafe {
-            DEPTH -= 1;
-            if DEPTH < DEEP && !OPEN[DEPTH].pinned { reset(OPEN[DEPTH].m); }
+            #[cfg(test)] if std::thread::panicking() { return; } DEPTH -= 1;
+            if DEPTH < DEEP && !OPEN[DEPTH].pinned { reset(OPEN[DEPTH].m); } #[cfg(feature = "page")] if DEPTH < DEEP && OPEN[DEPTH].pinned { sweep::shut(DEPTH, super::UNDEF); }
         }
     }
 }
@@ -145,12 +145,12 @@ impl Region {
             if depth >= DEEP || OPEN[depth].pinned || (v.on_heap() && v.addr() >= OPEN[depth].m.top) {
                 std::mem::forget(self);
                 DEPTH = depth;
-                if depth >= DEEP || OPEN[depth].pinned { return v; }
+                #[cfg(feature = "page")] if depth < DEEP && OPEN[depth].pinned { return sweep::shut(depth, v); } if depth >= DEEP || OPEN[depth].pinned { return v; }
                 let m = OPEN[depth].m;
                 let end = CHUNKS[m.cur as usize].end;
                 let made = if CUR as u32 == m.cur { TOP - m.top } else { end - m.top };
                 if made < SCRAPS { return v; }
-                let Some((v, top)) = super::settle::down(v, m.top, made / 2) else { return v };
+                let Some((v, top)) = super::settle::down(v, m.top, made / 2) else { #[cfg(feature = "page")] return sweep::shut(depth, v); #[cfg(not(feature = "page"))] return v };
                 reset(Mark { top, cur: m.cur });
                 return v;
             }
@@ -167,7 +167,7 @@ pub fn depth() -> usize { unsafe { DEPTH } }
 pub fn set_depth(n: usize) { unsafe { DEPTH = n; } }
 
 /// `v` is kept outside the arena until the call ends (a module's own table for one call): no region open now may give it back.
-pub fn stays(v: V) -> V { unsafe { for o in &mut (&mut *std::ptr::addr_of_mut!(OPEN))[..DEPTH.min(DEEP)] { o.pinned = true; } } v }
+pub fn stays(v: V) -> V { unsafe { for o in &mut (&mut *std::ptr::addr_of_mut!(OPEN))[..DEPTH.min(DEEP)] { o.pinned = true; } #[cfg(feature = "page")] sweep::fix(DEPTH.min(DEEP)); } v }
 
 /// What of the call now running outlasts it, because something that stands was made to name it: nothing, the words it met, or all it made.
 pub const NAMES: u32 = 1;
@@ -178,7 +178,7 @@ pub fn set_stands(n: u32) { unsafe { STANDS = n; } }
 
 /// `holder` now points at `held`: every region opened after the one and at or before the other must keep what it made.
 #[inline(always)]
-pub fn barrier(holder: Addr, held: V) { if held.on_heap() { if held.addr() > holder { pin(holder, held.addr()); } } else if held.tag() == super::T_ATOM { named(holder, held.addr()); } }
+pub fn barrier(holder: Holder, held: V) { if held.on_heap() { if held.addr() > stood(holder) { pin(holder, held.addr()); } } else if held.tag() == super::T_ATOM { named(stood(holder), held.addr()); } }
 /// `holder` now names an atom. A word has no place here for a region to give back, but its number goes with the call that met it, and the next word
 /// takes it: so where the holder outlasts the call, the words of the call do.
 #[inline(always)]
@@ -190,17 +190,49 @@ fn names(holder: Addr) {
     super::hold::wrote(holder);
 }
 #[inline(never)]
-pub fn pin(holder: Addr, held: Addr) {
+pub fn pin(who: Holder, held: Addr) { let holder = stood(who);
     /* a constant may never point at what a call made: the call's end gives that back. What a caller holds here may, and then nothing this
        call made is given back until the caller lets go */
     if super::host::kept(holder) { if super::host::fixed(holder) { super::host::fail("\u{4}engine: a constant is written to"); } unsafe { STANDS = ALL; } super::hold::wrote(holder); }
     unsafe {
-        let mut i = DEPTH.min(DEEP);
+        let mut i = DEPTH.min(DEEP); #[cfg(feature = "page")] let mut told = false;
         while i > 0 {
             i -= 1;
             let t = OPEN[i].m.top;
             if t <= holder { break; }
-            if t <= held { OPEN[i].pinned = true; }
-        }
+            if t <= held { OPEN[i].pinned = true; #[cfg(feature = "page")] { told = true; } }
+        } #[cfg(feature = "page")] if told { sweep::wrote(who); }
     }
 }
+/* who is written to: where it stands, and on the page its kind too, for sweep.rs to read what it holds */
+#[cfg(not(feature = "page"))]
+pub type Holder = Addr;
+#[cfg(not(feature = "page"))]
+#[inline(always)]
+pub fn who(_: u32, a: Addr) -> Holder { a }
+#[cfg(not(feature = "page"))]
+#[inline(always)]
+fn stood(h: Holder) -> Addr { h }
+#[cfg(feature = "page")]
+pub type Holder = V;
+#[cfg(feature = "page")]
+#[inline(always)]
+pub fn who(tag: u32, a: Addr) -> Holder { V::heap(tag, a) }
+#[cfg(feature = "page")]
+#[inline(always)]
+fn stood(h: Holder) -> Addr { h.addr() }
+/* on the Desk's page, where a render keeps its answers: what a pinned region made, and nothing holds, is given back too */
+#[cfg(feature = "page")]
+#[path = "sweep.rs"]
+pub mod sweep;
+/// The same for a function that does not go round itself but calls one that does: what that one left goes too. The page's alone, whose book grows by the year.
+#[cfg(feature = "page")]
+macro_rules! tidy_page { ($body:block) => { $crate::rt::tidy(|| -> $crate::rt::V { $body }) } }
+#[cfg(not(feature = "page"))]
+macro_rules! tidy_page { ($body:block) => { $body } }
+pub(crate) use tidy_page;
+#[cfg(feature = "page")]
+macro_rules! region_page { () => { let _r = $crate::rt::Region::new(); } }
+#[cfg(not(feature = "page"))]
+macro_rules! region_page { () => {} }
+pub(crate) use region_page;

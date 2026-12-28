@@ -2,7 +2,7 @@
 //! asks which it was given. A callback is told the element and its place; the elements are read as the walk reaches them, up to the
 //! length the walk began with, as the language reads them.
 
-use super::heap::{alloc, at as ptr, barrier, pin, Addr};
+use super::heap::{alloc, at as ptr, barrier, pin, who, Addr};
 use super::*;
 use crate::v8sort;
 
@@ -55,7 +55,7 @@ fn grow(x: V, want: u32) {
     if want > MOST { too_long(); }
     let cap = want.max(a.cap * 2).max(4);
     let data = alloc(cap * 8);
-    pin(x.addr(), data);
+    pin(who(T_ARR, x.addr()), data);
     unsafe { std::ptr::copy_nonoverlapping(ptr::<V>(a.data), ptr::<V>(data), a.len as usize); }
     a.data = data;
     a.cap = cap;
@@ -66,7 +66,7 @@ pub fn push(x: V, v: V) {
     let n = len(x);
     if n == arr(x).cap { grow(x, n + 1); }
     touched(x);
-    barrier(x.addr(), v);
+    barrier(who(T_ARR, x.addr()), v);
     unsafe { *cell(x, n) = v; }
     arr(x).len = n + 1;
 }
@@ -74,7 +74,7 @@ pub fn push(x: V, v: V) {
 pub fn set(x: V, i: u32, v: V) {
     if i >= len(x) { if i > len(x) { hole(); } return push(x, v); }
     touched(x);
-    barrier(x.addr(), v);
+    barrier(who(T_ARR, x.addr()), v);
     unsafe { *cell(x, i) = v; }
 }
 /// `x.length = n`

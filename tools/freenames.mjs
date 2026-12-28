@@ -47,7 +47,7 @@ export const STMT_FREE = {
 };
 
 /* the page's classic inline scripts, and the master line each starts on: the head's script (the device engine), Ambient's own
-   ambient.js (in a block of its own) and the page's own */
+   ambient.js (in a block of its own) and the page's own, which on the Desk stands in three parts */
 export function inlineScripts(html) {
   const found = [];
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
@@ -56,7 +56,7 @@ export function inlineScripts(html) {
     if (type && !/javascript/i.test(type)) continue;
     found.push({ code: m[2], line0: html.slice(0, m.index + m[0].indexOf(">") + 1).split("\n").length });
   }
-  if (!found.length || found.length > 3) throw new Error("expected the head script, Ambient's and the page's own, found " + found.length + " classic inline scripts");
+  if (!found.length || found.length > 5) throw new Error("expected the head script, Ambient's and the page's own in three parts at the most, found " + found.length + " classic inline scripts");
   return found;
 }
 

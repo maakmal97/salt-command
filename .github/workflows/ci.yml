@@ -332,6 +332,5 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
       - name: CI's builds are the committed binaries, byte for byte
         run: node tools/wasm.mjs --reproduce
-      - name: The crate's own tests
-        working-directory: engine-rs
-        run: cargo test --locked
+      - name: The crate's own tests, on each of its builds
+        run: node tools/wasm.mjs --tests
