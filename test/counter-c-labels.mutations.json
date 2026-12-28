@@ -1,6 +1,0 @@
-[
- {"name":"the Desk's h2 back at 500","file":"design/desk/base.css","find":"font-size:var(--amb-text-title3);font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--amb-ink);}\nh2 .sub{flex","replace":"font-size:var(--amb-text-title3);font-weight:500;line-height:1.2;letter-spacing:-.01em;color:var(--amb-ink);}\nh2 .sub{flex"},
- {"name":"the answer-box label in spaced capitals again","file":"design/desk/base.css","find":".qfield label{display:block;margin-bottom:var(--amb-space-1);font-size:var(--amb-text-footnote);font-weight:600;","replace":".qfield label{display:block;margin-bottom:var(--amb-space-1);font-size:var(--amb-text-footnote);font-weight:600;letter-spacing:.18em;text-transform:uppercase;"},
- {"name":"the ledger column label back at 500","file":"design/desk/base.css","find":".lclabel{font-size:var(--amb-text-caption);font-weight:600;","replace":".lclabel{font-size:var(--amb-text-caption);font-weight:500;"},
- {"name":"the master's DESIGN block stale","file":"master/salt_command.html","find":"font-size:var(--amb-text-title3);font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--amb-ink);}\nh2 .sub{flex","replace":"font-size:var(--amb-text-title3);font-weight:500;line-height:1.2;letter-spacing:-.01em;color:var(--amb-ink);}\nh2 .sub{flex"}
-]

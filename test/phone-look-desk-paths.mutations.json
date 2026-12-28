@@ -1,8 +1,0 @@
-[
- {
-  "name": "an item is no Ambient row",
-  "file": "master/salt_command.html",
-  "find": "<li class=\"act amb-row\" data-sev",
-  "replace": "<li class=\"act\" data-sev"
- }
-]

@@ -1,0 +1,33 @@
+PROVED. Files named below are in /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-a/propose/. Each of these 23 breaks I built, saw OLD red, and saw NEW (a871e77) green on the five files, R4 and every section that reaches its line, of the 380 I mapped. Find and replace of all: proved.mutations.json.
+
+1. The booking law's rarer branches, 17 breaks. T3 held 15 and R4 two, setting the Rust beside the JavaScript; both now set the engine beside itself.
+apply.rs: a restated sale keeps its old cost (465); a defaulted lot stays pending (536); a cancelled lot has no day (565); a lot received whole stays in transit (601); a movement carries no cost (637); a Correction takes a one-off mark nobody made (1400), or loses its own (1407); an undated Modification is taken (1530); lost demand is appended nowhere (1828); what a loan was repaid before is forgotten (2070); an unknown collection passes (2379); the notes' cost (3044) and words (3055) never reach the row; a sale short of credit keeps its paid day (3203); a tier taken off stays (3366).
+stages.rs: the newest referral week is wrong (96); a claim received names no order (1814).
+
+2. engine-r5, E3. The table that replaced the fuzz has only whole amounts at five places. Five roundings in oneoff.rs (55, 57, 62, 75, 77) taken to whole figures turned OLD's E3 red and nothing in NEW.
+
+3. engine-wasm, W2 takes its list from the crate it checks. CM6-HCM made CM6-HCN in pinned.rs turned OLD's W2 and R4 red; NEW stays green. The break "W2 the crate's list loses a code" went out with nothing in its place.
+
+What would hold them is the uncommitted "Rust R4b" in your tree. I ran a copy taken at 10:16; its sums, taken again from OLD's JavaScript, came out the same. It is green unbroken, red under 21 of the 23, and misses two:
+- The undated Modification: all its days are of seed 1215. With seeds 1, 2 and 912 added (four-seeds.patch, sums taken again from OLD) it is red under the break and green without, at 36 s against 20 s under load.
+- The one-off mark nobody made: none of those seeds tells it. one-off-mark.mjs is a literal check, green on NEW and on OLD's JavaScript, red under the break.
+
+Wider: of 2,934 small breaks the old comparison's calls and days told apart (a condition turned, a statement dropped, a rounding, a threshold), R4b tells 2,904. The other 30, with days that tell them: r4b-misses.json. The three seeds leave three: apply.rs 220 and 367, which another section notices, and 614, which nothing I ran does.
+
+SUSPECTED
+- 98 of 1,266 such breaks in booking, stages and the small modules were noticed by no section that reaches them (881 were; 287 not run to the end): unnoticed.json. R4b tells all but four. They ran behind a switch in one build, and I did not show each to OLD's own sections.
+- H1 and H8 ask chosen fields where OLD compared the whole book: a wrong paid day or trail would pass there.
+- engine-wasm.mjs's header names "-r3 and -r4"; the files are engine-r3 and engine-r4.mutations.json.
+
+CHECKED AND WELL HELD (green unbroken; every literal asked of OLD's JavaScript, all agree)
+- engine-wasm: W1, W3, W6, W7, W8 went with the switch and the comparing; refusals are now W1, W6 and X11. W4, W5, R3 unchanged. R4 still holds the page's build to the Workers'.
+- engine-hold: H1, H2, H3, H6, H7, H8 kept; H4 now says refused and nothing written; H5, H9 went with their code.
+- engine-road: X1 to X9 kept; X10 keeps the refusal's words; the log is X11.
+- engine-r5: E1, E2, E4, E5, E7 kept; E6, E8 went with their code.
+- engine-twin: T1, T4 to T7, T10, T11 kept; T8 keeps the field bits, its translator gone. T2, T3, T9, T12 now prove only that state and road change nothing.
+- Manifests, by reading: 94 breaks gone, all but the W2 one with their code.
+
+NOT LOOKED AT
+- About 420 sections that could reach the engine by their imports: not run.
+- Whether the Desk's page sections notice pricing, position and snapshot breaks (R4b tells all but 4 of 1,668).
+- The 1,416 moved breaks.

@@ -1,0 +1,28 @@
+the crate's tests, as it ships: 10 passed
+the crate's tests, loud: 9 passed
+red       the shelf: a handover puts the goods on it: loud red src/laws.rs:202:13:
+red       the shelf: a loss dated on the day of the last count draws it: loud red src/laws.rs:202:13:
+red       the shelf: what is lent out comes in: loud red src/laws.rs:202:13:
+red       the shelf: a count leaves its day as it was: loud red src/laws.rs:202:13:
+red       the shelf: what left it is rolled off salt alone: loud red src/laws.rs:202:13:
+UNNOTICED the shelf: a loss earlier in the batch is not seen by a count's day: loud green
+red       the shelf: what is lent out is still among the rows: loud red src/laws.rs:266:21:
+red       the shelf: a lot is left with more than came of it: loud red src/laws.rs:270:153:
+red       the shelf: a lot is left with less than nothing: loud red src/laws.rs:270:153:
+red       the undo: the oldest step is taken for the newest: loud red src/laws.rs:202:13:
+red       the undo: a step undone is there to be undone again: loud red src/laws.rs:197:66:
+red       the undo: the goods stay handed over: loud red src/laws.rs:197:66:
+red       the undo: the day they went out stays on an order with none of them out: loud red src/laws.rs:315:21:
+red       the undo: the day it was paid stays on an order no longer paid: loud red src/laws.rs:226:9:
+red       the room: a payment measured before other money came is booked whatever is left: loud red src/laws.rs:358:52:
+red       the room: a payment that still fits is refused as other money came: loud red src/laws.rs:197:66:
+red       the room: a payment he approved past it is refused: loud red src/laws.rs:197:66:
+red       the room: a payment that fills the row to the hundredth is refused: loud red src/laws.rs:197:66:
+red       the room: what is owed back is raised again at every booking: loud red src/laws.rs:210:21:
+red       the room: a payment stands in the place of those before it: loud red src/laws.rs:210:21:
+red       the room: a payment on a lot stands in the place of those before it: loud red src/laws.rs:210:21:
+1 of 21 breaks proved nothing
+
+real	1m45.825s
+user	4m27.921s
+sys	0m10.353s

@@ -1,0 +1,127 @@
+<div class="amb-shell" data-mood="flare">
+  <main class="amb-screen">
+    <header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">Progress board, 29 Dec 2026</span>
+      <h1 class="amb-hero__title">The Desk now runs on the new engine</h1>
+      <p class="amb-hero__sub">The engine is the part of the app that works out prices, stock and bookings. I've rewritten it from JavaScript in Rust, a stricter and faster language. Since 00:52 on 29 Dec the new one gives the answers you see, and the old one still checks every booking behind it.</p>
+      <p class="amb-hero__time">Updated <time datetime="{{ISO}}" data-amb-age>just now</time>, at {{CLOCK}} on {{DAY}}. {{NEXT}}</p>
+    </header>
+    <div class="amb-doc">
+      <nav class="amb-contents" aria-label="Contents">
+        <p class="amb-contents__title">Contents</p>
+        <ol class="amb-contents__list">
+          <li><a class="amb-contents__link" href="#stands">Where it stands</a></li>
+          <li><a class="amb-contents__link" href="#stages">The seven stages</a></li>
+          <li><a class="amb-contents__link" href="#asks">What I need from you</a></li>
+          <li><a class="amb-contents__link" href="#now">What I'm doing now</a></li>
+          <li><a class="amb-contents__link" href="#changes">What changes for you</a></li>
+        </ol>
+      </nav>
+      <div class="amb-doc__body">
+        <section class="amb-sec" id="stands">
+          <h2 class="amb-section">Where it stands</h2>
+          <div class="amb-tiles">
+            <div class="amb-tile amb-tile--lead"><span class="amb-tile__label">New engine live since</span><span class="amb-tile__figure">00:52</span><span class="amb-tile__delta amb-pos">29 Dec 2026, after all seven orders matched</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Cloudflare's own settings and the live log, read at 00:54.</span></div>
+            <div class="amb-tile"><span class="amb-tile__label">Bookings compared</span><span class="amb-tile__figure">23</span><span class="amb-tile__delta amb-pos">Both engines agreed on all of them</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Everything approved from 03:00 on 28 Dec up to the switch: new sales, and changes to orders.</span></div>
+            <div class="amb-tile"><span class="amb-tile__label">Questions for you</span><span class="amb-tile__figure">1</span><span class="amb-tile__delta amb-muted">For later, not urgent</span><span class="amb-basis">It is under What I need from you.</span></div>
+          </div>
+        </section>
+        <section class="amb-sec" id="stages">
+          <h2 class="amb-section">The seven stages</h2>
+          <div class="amb-stack">
+            <ol class="amb-steps">
+              <li class="amb-step is-done"><span class="amb-step__title">Rewrite the engine in Rust</span><span class="amb-step__text">Every rule behind a price, a stock count or a booking, checked against the old engine.</span><span class="amb-chip amb-chip--pos">Done</span></li>
+              <li class="amb-step is-done"><span class="amb-step__title">Run it live beside the old one</span><span class="amb-step__text">Both work out each real booking. Only the old engine's answer is used.</span><span class="amb-chip amb-chip--pos">Done</span></li>
+              <li class="amb-step is-done"><span class="amb-step__title">Match seven real orders</span><span class="amb-step__text">All seven did: both engines gave exactly the same answers.</span><span class="amb-chip amb-chip--pos">Done</span></li>
+              <li class="amb-step is-done"><span class="amb-step__title">Switch the Desk to the new engine</span><span class="amb-step__text">Live at 00:52 on 29 Dec, on the yes you gave on 28 Dec. GitHub's full test passed first.</span><span class="amb-chip amb-chip--pos">Done</span></li>
+              <li class="amb-step is-now"><span class="amb-step__title">Tidy how it uses memory</span><span class="amb-step__text">A small version, built and tested. It goes live once the first real bookings on the new engine have come out right.</span><span class="amb-chip amb-chip--warn">Now</span></li>
+              <li class="amb-step"><span class="amb-step__title">Fourteen quiet days</span><span class="amb-step__text">The new engine answers, and the old one still checks every booking.</span><span class="amb-chip">Next</span></li>
+              <li class="amb-step"><span class="amb-step__title">Take the old engine out</span><span class="amb-step__text">Built, and its full test has passed. I'll ask for your yes before it goes.</span><span class="amb-chip">Last</span></li>
+            </ol>
+          </div>
+        </section>
+        <section class="amb-sec" id="asks">
+          <h2 class="amb-section">What I need from you</h2>
+          <div class="amb-stack">
+            <fieldset class="amb-options amb-options--record">
+              <legend class="amb-field__label">How long should the old engine stay as a check after the switch?</legend>
+              <label class="amb-option">
+                <input class="amb-vh amb-option__input" type="radio" name="ask-days" value="fourteen" checked disabled><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">Fourteen days after the switch</span><span class="amb-option__sub">As planned. A rare problem has time to show while the way back is still easy.</span>
+              </label>
+              <label class="amb-option">
+                <input class="amb-vh amb-option__input" type="radio" name="ask-days" value="few" disabled><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">Only until a few orders go through</span><span class="amb-option__sub">The work ends sooner, with less time to spot a rare problem.</span>
+              </label>
+              <p class="amb-field__hint"><strong>Proposed</strong> 28 Dec 2026</p>
+            </fieldset>
+          </div>
+          <div class="amb-prose">
+            <p>The marked answer is what I'd do. Reply <strong>as you propose</strong> in our chat and it's settled.</p>
+          </div>
+        </section>
+        <section class="amb-sec" id="now">
+          <h2 class="amb-section">What I'm doing now</h2>
+          <div class="amb-prose">
+            <p>I'm watching the live log. Nothing is booked at this hour, so the first real test is your next booking. The old engine works out each one again. If the two ever differ, the old engine's answer is the one booked, and I tell you.</p>
+            <p>The live Desk has already rebuilt all 97 accounts' statements on the new engine, and none came out wrong.</p>
+            <p>I'm also getting the later stages ready. Once the old engine is gone, there is nothing left to compare the new one with, so I've stored its answers to about 60,000 questions.</p>
+            <p>To test that record, I plant small mistakes in a copy of the new engine and count how many the record notices.</p>
+          </div>
+          <ul class="amb-list amb-list--ruled">
+            <li class="amb-row amb-row--meter"><span class="amb-row__text"><span class="amb-row__title">First round</span></span><span class="amb-row__trail"><span class="amb-row__amount">3,981 of 4,003</span></span>
+              <progress class="amb-meter" max="4003" value="3981" aria-label="3,981 of 4,003 planted mistakes noticed"></progress>
+            </li>
+            <li class="amb-row amb-row--meter"><span class="amb-row__text"><span class="amb-row__title">Second round, harder</span></span><span class="amb-row__trail"><span class="amb-row__amount">13,674 of 14,117</span></span>
+              <progress class="amb-meter" max="14117" value="13674" aria-label="13,674 of 14,117 planted mistakes noticed"></progress>
+            </li>
+          </ul>
+          <div class="amb-prose">
+            <p>Both rounds are finished. The mistakes it misses, 22 and 443, can't change an answer: I checked why for each one. The old engine was asked every stored question too, and its answers are the same.</p>
+            <p>The two versions still to come are both built and pass their checks on top of tonight's.</p>
+          </div>
+        </section>
+        <section class="amb-sec" id="changes">
+          <h2 class="amb-section">What changes for you</h2>
+          <div class="amb-stack">
+            <table class="amb-table amb-table--figures amb-table--compare">
+              <caption>The Desk on a phone, before and after the switch</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col" class="is-num">Before</th>
+                  <th scope="col" class="is-num">Now</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Ready to use, seconds</th>
+                  <td class="is-num">3.5</td>
+                  <td class="is-num">3.5<span class="amb-table__sub">the same</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Longest freeze as it opens, seconds</th>
+                  <td class="is-num">1.5</td>
+                  <td class="is-num">1.5<span class="amb-table__sub">the same</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">All 13 screens, one after another, seconds</th>
+                  <td class="is-num">6.0</td>
+                  <td class="is-num">4.8<span class="amb-table__sub amb-pos">1.2 less</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Measured on 28 Dec 2026 in Chrome's engine, slowed to a phone's speed, not on your own phone. Opening was timed again with 20 runs each, and it comes out level.</p>
+          </div>
+          <div class="amb-prose">
+            <ul>
+              <li>The small number at the bottom right of the Desk reads <strong>v4.6.0</strong> once your phone has the new version. It takes it by itself, soon after you open the Desk.</li>
+              <li>No price, total, stock count or order changes. Both engines drew every screen, and the screens matched to the letter.</li>
+              <li>The first opening after each new version takes about a tenth of a second longer, because the page is 206 KB bigger.</li>
+              <li>It needs a browser from late 2023 or newer, such as Chrome 115 or Samsung Internet 23. I wrote 2022 here before, and that was wrong. In an older one the Desk shows <strong>The Desk cannot open here</strong> instead. If you ever see that, tell me.</li>
+              <li>Until the last stage, one setting and a new version bring the old engine back.</li>
+            </ul>
+            <p>For the whole story in slides, from the very beginning, open <a class="amb-link" href="https://claude.ai/artifact/Vahpw3QssoiFwiMrWhRNsL"><span>the deck on moving from JavaScript to Rust</span></a>.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>

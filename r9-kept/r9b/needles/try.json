@@ -1,0 +1,1982 @@
+[
+ {
+  "manifest": "accounts-wanted.mutations.json",
+  "i": 2,
+  "name": "A1 a supplier gets no account",
+  "mod": "apply",
+  "was": {
+   "find": "export const ACCOUNT_KINDS = [...STATEMENT_KINDS, \"supplier\"];",
+   "replace": "export const ACCOUNT_KINDS = [...STATEMENT_KINDS];"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       ", \"supplier\""
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "STATEMENT_KINDS, \"supplier\"",
+     "replace": "STATEMENT_KINDS"
+    },
+    "size": 27
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "admin-undo.mutations.json",
+  "i": 4,
+  "name": "an older move may be undone",
+  "mod": "position",
+  "was": {
+   "find": "if(i!=null&&i!==m.i)return {fault:",
+   "replace": "if(false)return {fault:"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "!i.nil() && !i.same(m.get(k::i))"
+      ],
+      "now": [
+       "false"
+      ]
+     }
+    ],
+    "one": {
+     "find": "!i.nil() && !i.same(m.get(k::i))",
+     "replace": "false"
+    },
+    "size": 32
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "admin-undo.mutations.json",
+  "i": 89,
+  "name": "an order not settled takes the book's figures whole",
+  "mod": "stages",
+  "was": {
+   "find": "  if (!o || !row || o.status !== \"done\") return null;",
+   "replace": "  if (!o || !row) return null;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "|| !o.get(k::status).is(s!(\"done\"))"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "|| !o.get(k::status).is(s!(\"done\"))",
+     "replace": ""
+    },
+    "size": 35
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "align.mutations.json",
+  "i": 19,
+  "name": "A6 today's level for every order",
+  "mod": "snapshot",
+  "was": {
+   "find": "P=policy(C,p,true),L=levelOn(C,p,d),g=",
+   "replace": "P=policy(C,p,true),L=levelOn(C,p,todayISO(C)),g="
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "d"
+      ],
+      "now": [
+       "todayISO(C)"
+      ]
+     }
+    ],
+    "one": {
+     "find": "levelOn(C, p, d)",
+     "replace": "levelOn(C, p, todayISO(C))"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "align.mutations.json",
+  "i": 44,
+  "name": "A7 any Median within 20 taken as the day's",
+  "mod": "snapshot",
+  "was": {
+   "find": "own.filter(Pol=>Math.abs(setAt(Pol)-med)<0.01)[0]||null;",
+   "replace": "own.filter(Pol=>Math.abs(setAt(Pol)-med)<20)[0]||null;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "0.01"
+      ],
+      "now": [
+       "20.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "0.01).nth(0.0).or",
+     "replace": "20.0).nth(0.0).or"
+    },
+    "size": 17
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "align.mutations.json",
+  "i": 69,
+  "name": "A11 two snapshots' readings not compared",
+  "mod": "book-inputs",
+  "was": {
+   "find": "[\"cards\", \"lift\", \"suggest\", \"align\"]",
+   "replace": "[\"cards\", \"lift\", \"suggest\"]"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/book_inputs.rs",
+    "hunks": [
+     {
+      "was": [
+       ", \"align\""
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "suggest\", \"align\"",
+     "replace": "suggest\""
+    },
+    "size": 17
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "amend-way.mutations.json",
+  "i": 15,
+  "name": "the return leg never heals a charge on a collection",
+  "mod": "stages",
+  "was": {
+   "find": "if (delivery > 0.004 && o.mode !== \"deliver\") return \"deliver\";",
+   "replace": ""
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "if delivery > 0.004 && !o.get(k::mode).is(s!(\"deliver\")) {\n        return s!(\"deliver\");\n    }"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "if delivery > 0.004 && !o.get(k::mode).is(s!(\"deliver\")) {\n        return s!(\"deliver\");\n    }",
+     "replace": ""
+    },
+    "size": 94
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "assoc-reward-fold.mutations.json",
+  "i": 1,
+  "name": "the unit is no gift",
+  "mod": "apply",
+  "was": {
+   "find": "settledRM: cost, rebate: true, rebateKg: 1, goodwill: true,\n      deliveredQty: 0,",
+   "replace": "settledRM: cost, rebate: true, rebateKg: 1,\n      deliveredQty: 0,"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "goodwill: TRUE,"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "1.0,\n            goodwill: TRUE,",
+     "replace": "1.0,\n            "
+    },
+    "size": 32
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "assoc-reward-open.mutations.json",
+  "i": 0,
+  "name": "the share rounded to a tenth",
+  "mod": "position",
+  "was": {
+   "find": "share:Math.max(0,Math.min(1,+(1-toNext/a.hurdle).toFixed(4)))",
+   "replace": "share:Math.max(0,Math.min(1,+(1-toNext/a.hurdle).toFixed(1)))"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "4"
+      ],
+      "now": [
+       "1"
+      ]
+     }
+    ],
+    "one": {
+     "find": "hurdle).n(), 4))",
+     "replace": "hurdle).n(), 1))"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "assoc-reward-walk.mutations.json",
+  "i": 9,
+  "name": "a gift costs nothing",
+  "mod": "position",
+  "was": {
+   "find": "day=d.dOn;margin=-(+s.qty||0)*txUnitCost(s,averageCost);",
+   "replace": "day=d.dOn;margin=0;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "V::num(-s.get(k::qty).n0() * txUnitCost(s, V::num(averageCost)).n()"
+      ],
+      "now": [
+       "val!(0.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "V::num(-s.get(k::qty).n0() * txUnitCost(s, V::num(averageCost)).n()",
+     "replace": "val!(0.0"
+    },
+    "size": 67
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "book-tap.mutations.json",
+  "i": 19,
+  "name": "the fold's mint ignores the rids staged rows carry",
+  "mod": "apply",
+  "was": {
+   "find": "const nextRid = nextRidReserving(ctx.nextRid, staged), sortBook",
+   "replace": "const nextRid = ctx.nextRid, sortBook"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/rid.rs",
+    "hunks": [
+     {
+      "was": [
+       "V,"
+      ],
+      "now": [
+       "&dyn Fn(V, V) -> V,"
+      ]
+     },
+     {
+      "was": [
+       "js::tidy(|| {"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       ".call(&["
+      ],
+      "now": [
+       "("
+      ]
+     },
+     {
+      "was": [
+       "]"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       ")\n    }"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "V, staged: V) -> V {\n    js::tidy(|| {\n        let held = reservedRids(staged).map(&|rid, _| obj! { rid });\n        funcs::new(Box::new(move |a: &[V]| -> V {\n            let rows = js::arg(a, 0);\n            let prefix = js::arg(a, 1);\n            mint.call(&[rows.or(|| list![]).concat(&[held]), prefix])\n        }))\n    }",
+     "replace": "&dyn Fn(V, V) -> V, staged: V) -> V {\n    \n        let held = reservedRids(staged).map(&|rid, _| obj! { rid });\n        funcs::new(Box::new(move |a: &[V]| -> V {\n            let rows = js::arg(a, 0);\n            let prefix = js::arg(a, 1);\n            mint(rows.or(|| list![]).concat(&[held]), prefix)\n        })"
+    },
+    "size": 323
+   },
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "rid::nextRidReserving("
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "), staged"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "rid::nextRidReserving(ctx.get(k::nextRid), staged",
+     "replace": "ctx.get(k::nextRid"
+    },
+    "size": 49
+   }
+  ],
+  "how": "many"
+ },
+ {
+  "manifest": "cash-over.mutations.json",
+  "i": 0,
+  "name": "cash past what is owed refused as before",
+  "mod": "stages",
+  "was": {
+   "find": "  if (amount > due + 0.004 && ((+o.claimed || 0) > 0.004 || due <= 0.004))",
+   "replace": "  if (amount > due + 0.004)"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "&& (o.get(k::claimed).n0() > 0.004 || due <= 0.004)"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "&& (o.get(k::claimed).n0() > 0.004 || due <= 0.004)",
+     "replace": ""
+    },
+    "size": 51
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "contact-log.mutations.json",
+  "i": 9,
+  "name": "W7 a day that is not a day (ruary)",
+  "mod": "position",
+  "was": {
+   "find": "&&new Date(p.next+'T00:00:00Z').toISOString().slice(0,10)===p.next))return",
+   "replace": "))return"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "&& dates::to_iso(dates::from(cat![p.get(k::next), \"T00:00:00Z\"])).slice(0.0, 10.0).same(p.get(k::next))"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "&& dates::to_iso(dates::from(cat![p.get(k::next), \"T00:00:00Z\"])).slice(0.0, 10.0).same(p.get(k::next))",
+     "replace": ""
+    },
+    "size": 103
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "desk-cleanup.mutations.json",
+  "i": 88,
+  "name": "C2.1b a customer on one of the five is suggested a %",
+  "mod": "snapshot",
+  "page": true,
+  "was": {
+   "find": "if(!R||!R.drift||(driftOf(C,p,code)||{}).tier)return null;",
+   "replace": "if(!R||!R.drift)return null;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "|| driftOf(C, p, code).or(|| obj! {}).get(k::tier).t()"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "|| driftOf(C, p, code).or(|| obj! {}).get(k::tier).t()",
+     "replace": ""
+    },
+    "size": 54
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "engine-r2b.mutations.json",
+  "i": 9,
+  "name": "L5: tripLines orders a trip by id backwards",
+  "mod": "stages",
+  "was": {
+   "find": ".sort((a, b) => POSITION_ENGINE.textOrder(String(a.id), String(b.id))) : [o]);",
+   "replace": ".sort((a, b) => POSITION_ENGINE.textOrder(String(b.id), String(a.id))) : [o]);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "a"
+      ],
+      "now": [
+       "b"
+      ]
+     },
+     {
+      "was": [
+       "b"
+      ],
+      "now": [
+       "a"
+      ]
+     }
+    ],
+    "one": {
+     "find": "a.get(k::id).text(), b.get(k::id).text()))\n        ",
+     "replace": "b.get(k::id).text(), a.get(k::id).text()))\n        "
+    },
+    "size": 51
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "engine-r2d.mutations.json",
+  "i": 10,
+  "name": "D5: the board is struck on another book's cost",
+  "mod": "snapshot",
+  "page": true,
+  "was": {
+   "find": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,p),policy(C,p)):null;",
+   "replace": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,C.B.defaultProd),policy(C,p)):null;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "p"
+      ],
+      "now": [
+       "C.get(k::B).get(k::defaultProd)"
+      ]
+     }
+    ],
+    "one": {
+     "find": "p)), policy(C, p",
+     "replace": "C.get(k::B).get(k::defaultProd))), policy(C, p"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "expected-day.mutations.json",
+  "i": 1,
+  "name": "the key always on the payload, null when none",
+  "mod": "position",
+  "was": {
+   "find": "...(expectedOn?{expectedOn}:{})}};",
+   "replace": "...{expectedOn}}};"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "if expectedOn.t() {"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "} } else { obj! {}"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "if expectedOn.t() { obj! { expectedOn } } else { obj! {}",
+     "replace": " obj! { expectedOn "
+    },
+    "size": 56
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "five-places.mutations.json",
+  "i": 5,
+  "name": "P1 a cancelled row counted",
+  "mod": "position",
+  "was": {
+   "find": "&&!(+s.coverUnits>0)&&txStat(s).order!=='Cancelled')",
+   "replace": "&&!(+s.coverUnits>0))"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "&& !txStat(s).get(k::order).is(s!(\"Cancelled\"))"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "&& !txStat(s).get(k::order).is(s!(\"Cancelled\"))",
+     "replace": ""
+    },
+    "size": 47
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "five-tiers.mutations.json",
+  "i": 35,
+  "name": "T13 the latest lot read, not the unsold ones",
+  "mod": "pricing",
+  "was": {
+   "find": "return C.floorCost?+C.floorCost.rate:+C.landed;",
+   "replace": "return +C.landed;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/pricing.rs",
+    "hunks": [
+     {
+      "was": [
+       "if"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "floorCost).t() {\n        C.get(k::floorCost).get(k::rate).n()\n    } else {\n        C.get(k::"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "}"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "if C.get(k::floorCost).t() {\n        C.get(k::floorCost).get(k::rate).n()\n    } else {\n        C.get(k::landed).n()\n    }",
+     "replace": " C.get(k::landed).n()\n    "
+    },
+    "size": 121
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "floor-nrs-anchor.mutations.json",
+  "i": 7,
+  "name": "a handover undone before the measure still counts",
+  "mod": "snapshot",
+  "was": {
+   "find": "typeof a.undone==='string'&&a.undone>=at&&String(a.date)<at",
+   "replace": "typeof a.undone==='string'&&String(a.date)<at"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "undone).ge(at) && a.get(k::"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "undone).ge(at) && a.get(k::",
+     "replace": ""
+    },
+    "size": 27
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "floor-nrs-anchor.mutations.json",
+  "i": 36,
+  "name": "the loyalty walk's day is the oldest Correction",
+  "mod": "position",
+  "was": {
+   "find": "    if(steps.length)return steps[steps.length-1];",
+   "replace": "    if(steps.length)return steps[0];"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "steps.len() - 1.0"
+      ],
+      "now": [
+       "0.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "steps.len() - 1.",
+     "replace": "0."
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "floor-small-lot.mutations.json",
+  "i": 0,
+  "name": "counting the last lot whole (MYR 45.25)",
+  "mod": "position",
+  "was": {
+   "find": "const L=lotOf(x),take=Math.min(L.units,need),f=take/L.units;",
+   "replace": "const L=lotOf(x),take=L.units,f=1;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       ": f64 = 0.0"
+      ],
+      "now": [
+       "= val!(0.0)"
+      ]
+     },
+     {
+      "was": [
+       ": f64 = js::min("
+      ],
+      "now": [
+       "="
+      ]
+     },
+     {
+      "was": [
+       ".n(), need)"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "take / L.get(k::units).n()"
+      ],
+      "now": [
+       "1.0"
+      ]
+     },
+     {
+      "was": [
+       "+= take"
+      ],
+      "now": [
+       "= js::add(units, take)"
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       ".n()"
+      ]
+     },
+     {
+      "was": [
+       "js::fix(take,"
+      ],
+      "now": [
+       "take.fix("
+      ]
+     },
+     {
+      "was": [
+       "js::fix(units,"
+      ],
+      "now": [
+       "units.fix("
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       ".n()"
+      ]
+     }
+    ],
+    "one": null,
+    "why": "9 edits over 1147 letters"
+   }
+  ],
+  "how": "many"
+ },
+ {
+  "manifest": "free-lot.mutations.json",
+  "i": 2,
+  "name": "a free lot's trip read as its cost",
+  "mod": "position",
+  "was": {
+   "find": "||!(+p.total>0)||!Number.isFinite(+p.total))return;",
+   "replace": "||!(+p.total+(+p.freight||0)>0)||!Number.isFinite(+p.total))return;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       " + p.get(k::freight).n0()"
+      ]
+     }
+    ],
+    "one": {
+     "find": "p.get(k::total).n() >",
+     "replace": "p.get(k::total).n() + p.get(k::freight).n0() >"
+    },
+    "size": 21
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "hand-paid.mutations.json",
+  "i": 51,
+  "name": "H2 a handover told and taken back taken",
+  "mod": "stages",
+  "was": {
+   "find": "if ((+o.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };",
+   "replace": "if ((+o.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "|| q.get(k::moved).n0() > 0.0004"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "|| q.get(k::moved).n0() > 0.0004",
+     "replace": ""
+    },
+    "size": 32
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "lift-pct.mutations.json",
+  "i": 11,
+  "name": "a % may be as low as -2, on any book",
+  "mod": "pricing",
+  "was": {
+   "find": "v>=g.min-1e-9&&v<=g.max+1e-9;}",
+   "replace": "v>=-2-1e-9&&v<=g.max+1e-9;}"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/pricing.rs",
+    "hunks": [
+     {
+      "was": [
+       "g.get(k::min).n()"
+      ],
+      "now": [
+       "-2.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "g.get(k::min).n() -",
+     "replace": "-2.0 -"
+    },
+    "size": 19
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "loans-by-sales.mutations.json",
+  "i": 0,
+  "name": "E1 a partner may not borrow",
+  "mod": "position",
+  "was": {
+   "find": "const st=state||{};return (st.associates||[]).includes(code)||(st.partners||[]).includes(code);",
+   "replace": "const st=state||{};return (st.associates||[]).includes(code);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "|| st.get(k::partners).or(|| list![]).includes(code)"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "|| st.get(k::partners).or(|| list![]).includes(code)",
+     "replace": ""
+    },
+    "size": 52
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "loans-by-sales.mutations.json",
+  "i": 25,
+  "name": "E5 the share is of what was lent",
+  "mod": "position",
+  "was": {
+   "find": "Math.min(1,+(untaken/x.owed).toFixed(4))",
+   "replace": "Math.min(1,+(untaken/x.lent).toFixed(4))"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "owed"
+      ],
+      "now": [
+       "lent"
+      ]
+     }
+    ],
+    "one": {
+     "find": "/ x.get(k::owed)",
+     "replace": "/ x.get(k::lent)"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "lot-received.mutations.json",
+  "i": 3,
+  "name": "U2: the raw field, an absent one read as 0",
+  "mod": "expect",
+  "was": {
+   "find": "Math.abs(recvOf(row) - expect.receivedQty) > 0.0004",
+   "replace": "Math.abs((+(row && row.receivedQty) || 0) - expect.receivedQty) > 0.0004"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/expect.rs",
+    "hunks": [
+     {
+      "was": [
+       "recvOf(row"
+      ],
+      "now": [
+       "js::or0(js::n_and(row, || row.get(k::receivedQty).n())"
+      ]
+     }
+    ],
+    "one": {
+     "find": ":abs(recvOf(row)",
+     "replace": ":abs(js::or0(js::n_and(row, || row.get(k::receivedQty).n()))"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "loyalty-verdict.mutations.json",
+  "i": 0,
+  "name": "the verdict crosses at 19",
+  "mod": "stages",
+  "was": {
+   "find": "walk.units + qty >= walk.every - 1e-9;",
+   "replace": "walk.units + qty >= walk.every - 1.5;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "1e-9"
+      ],
+      "now": [
+       "1.5"
+      ]
+     }
+    ],
+    "one": {
+     "find": "every).n() - 1e-9",
+     "replace": "every).n() - 1.5"
+    },
+    "size": 17
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "loyalty-walk.mutations.json",
+  "i": 19,
+  "name": "a gift counts",
+  "mod": "position",
+  "was": {
+   "find": "    if((s.product||'salt')!=='salt'||s.goodwill||s.rebate||+s.coverUnits>0",
+   "replace": "    if((s.product||'salt')!=='salt'||s.rebate||+s.coverUnits>0"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "|| s.get(k::goodwill).t()"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "\n                || s.get(k::goodwill).t()",
+     "replace": "\n                "
+    },
+    "size": 42
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "median-dynamic-show.mutations.json",
+  "i": 35,
+  "name": "S1.1 the usual cover without its days",
+  "mod": "snapshot",
+  "page": true,
+  "was": {
+   "find": "' days of cover, usual '+(+d.usual).toFixed(2)+' days)'",
+   "replace": "' days of cover, usual '+(+d.usual).toFixed(2)+')'"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "\" days)\""
+      ],
+      "now": [
+       "\")\""
+      ]
+     }
+    ],
+    "one": {
+     "find": "2),\n                \" days",
+     "replace": "2),\n                \""
+    },
+    "size": 26
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "i": 32,
+  "name": "D10 a 5 step from the day before",
+  "mod": "snapshot",
+  "was": {
+   "find": "const v=+(base+demand+stock).toFixed(2);",
+   "replace": "const pv=String(t)>String(D.since)?dynamicOf(C,p,addDays(t,-1)).one:null,v=pv!=null?+clampN(base+demand+stock,pv-5,pv+5).toFixed(2):+(base+demand+stock).toFixed(2);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       " pv = if t.text().gt(D.get(k::since).text()) { dynamicOf(C, p, addDays(t, -1.0)).get(k::one) } else { NULL }; let"
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       " if !pv.nil() {"
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "fix(clampN(js::"
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "n(), pv.n() - 5.0, js::add(pv, 5.0).n()), 2) } else { js::add(js::add(base, demand), stock)."
+      ]
+     },
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "}"
+      ]
+     }
+    ],
+    "one": {
+     "find": "v: f64 = js::add(js::add(base, demand), stock).fix(2)",
+     "replace": "pv = if t.text().gt(D.get(k::since).text()) { dynamicOf(C, p, addDays(t, -1.0)).get(k::one) } else { NULL }; let v: f64 = if !pv.nil() { js::fix(clampN(js::add(js::add(base, demand), stock).n(), pv.n() - 5.0, js::add(pv, 5.0).n()), 2) } else { js::add(js::add(base, demand), stock).fix(2)}"
+    },
+    "size": 53
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "median-hold.mutations.json",
+  "i": 4,
+  "name": "a price of nought rides along",
+  "mod": "pricing",
+  "was": {
+   "find": "return +x[2]>0&&isFinite(+x[2])?p.concat([+x[2]]):p;",
+   "replace": "return x[2]!=null?p.concat([+x[2]]):p;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/pricing.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "!"
+      ]
+     },
+     {
+      "was": [
+       "n() > 0.0 && x.nth(2.0).n().is_finite"
+      ],
+      "now": [
+       "nil"
+      ]
+     }
+    ],
+    "one": {
+     "find": "if x.nth(2.0).n() > 0.0 && x.nth(2.0).n().is_finite",
+     "replace": "if! x.nth(2.0).nil"
+    },
+    "size": 51
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "median-limit.mutations.json",
+  "i": 26,
+  "name": "L2 the sum not limited",
+  "mod": "snapshot",
+  "was": {
+   "find": "const lim=L?PRICING_ENGINE.dayLimit(L,one,v):null;",
+   "replace": "const lim=null;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "if L.t() { pricing::dayLimit(L, V::num(one), v) } else { NULL }"
+      ],
+      "now": [
+       "NULL"
+      ]
+     }
+    ],
+    "one": {
+     "find": "if L.t() { pricing::dayLimit(L, V::num(one), v) } else { NULL }",
+     "replace": "NULL"
+    },
+    "size": 63
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "median-limit.mutations.json",
+  "i": 51,
+  "name": "L9 the step always said as 5",
+  "mod": "snapshot",
+  "was": {
+   "find": "' to the nearest '+(+d.step||5)+'.'",
+   "replace": "' to the nearest 5.'"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "\" to the nearest \",\n                        js::or_n(d.get(k::step).n(), || 5.0),\n                        \".\""
+      ],
+      "now": [
+       "\" to the nearest 5.\""
+      ]
+     }
+    ],
+    "one": {
+     "find": "\",\n                        js::or_n(d.get(k::step).n(), || 5.0),\n                        \"",
+     "replace": "5"
+    },
+    "size": 90
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "mod-list.mutations.json",
+  "i": 10,
+  "name": "a moved row keeps the lower of two people's prices, the fault of 12 Dec 2026",
+  "mod": "apply",
+  "was": {
+   "find": "const was = !moved && +it",
+   "replace": "const was = +it"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "!moved &&"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "!moved && it.get",
+     "replace": " it.get"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "order-follows-row.mutations.json",
+  "i": 35,
+  "name": "Goods past the size are capped too",
+  "mod": "stages",
+  "was": {
+   "find": "return +(goods > qty + 0.0004 ? all : Math.min(qty, all)).toFixed(3);",
+   "replace": "return +Math.min(qty, all).toFixed(3);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "if goods > qty + 0.0004 { all } else {"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "}"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "if goods > qty + 0.0004 { all } else { js::min(qty, all) }",
+     "replace": " js::min(qty, all) "
+    },
+    "size": 58
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "order-import.mutations.json",
+  "i": 23,
+  "name": "I7: the order is not told what it holds",
+  "mod": "stages",
+  "was": {
+   "find": "o.queued = { ack: at, paid: o.paid, moved: o.moved };",
+   "replace": "o.queued = { ack: at, paid: o.paid, moved: 0 };"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "o.get(k::moved)"
+      ],
+      "now": [
+       "0.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "o.get(k::moved) }",
+     "replace": "0.0 }"
+    },
+    "size": 17
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "order-stream-v3.mutations.json",
+  "i": 14,
+  "name": "the fold's test reads no size",
+  "mod": "stages",
+  "was": {
+   "find": "    else if (+x.qty === +agreed.qty && Math.abs(xg - g) < 0.005) out.fold.push(x);",
+   "replace": "    else if (Math.abs(xg - g) < 0.005) out.fold.push(x);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "x.get(k::qty).n() == agreed.get(k::qty).n() &&"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "if x.get(k::qty).n() == agreed.get(k::qty).n() &&",
+     "replace": "if "
+    },
+    "size": 49
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "order-stream-v6-r3.mutations.json",
+  "i": 6,
+  "name": "W3 his gift to the referee netted off the unit",
+  "mod": "position",
+  "was": {
+   "find": "s={...s,rwdStep:null,rwdRate:null,listRM:null};",
+   "replace": "s={...s,rwdStep:null,rwdRate:null};"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       ", listRM: NULL"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "NULL, listRM: NULL",
+     "replace": "NULL"
+    },
+    "size": 18
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-friend.mutations.json",
+  "i": 5,
+  "name": "his -R is held to the friend price before the friend day",
+  "mod": "held",
+  "was": {
+   "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
+   "replace": "if (!fd || !partnerResale(book, product, code)) return fl;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/held.rs",
+    "hunks": [
+     {
+      "was": [
+       "on.is_text() || !on.t() || on.lt(fd) || !"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "on.is_text() || !on.t() || on.lt(fd) || !",
+     "replace": ""
+    },
+    "size": 41
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-held.mutations.json",
+  "i": 31,
+  "name": "restateTap reads the order's tick, not the row's account",
+  "mod": "stages",
+  "was": {
+   "find": "const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code)",
+   "replace": "const fl = heldFor(book, o.product || \"salt\", figs.qty, partyOnBook(o, o.code)"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "if onRow.t() { onRow.get(k::customer) } else {"
+      ],
+      "now": [
+       ""
+      ]
+     },
+     {
+      "was": [
+       "}"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "if onRow.t() { onRow.get(k::customer) } else { partyOnBook(o, o.get(k::code)) },\n                ",
+     "replace": " partyOnBook(o, o.get(k::code)) ,\n                "
+    },
+    "size": 97
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "i": 2,
+  "name": "an unstamped row counts",
+  "mod": "position",
+  "was": {
+   "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
+   "replace": "  return !medStamped(row)||+row.total>+row.medRM+0.005;"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       "! "
+      ]
+     },
+     {
+      "was": [
+       "&&"
+      ],
+      "now": [
+       "||"
+      ]
+     }
+    ],
+    "one": {
+     "find": "\n    medStamped(row) &&",
+     "replace": "\n    ! medStamped(row) ||"
+    },
+    "size": 23
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "i": 32,
+  "name": "stand counts a cancelled unit too",
+  "mod": "apply",
+  "was": {
+   "find": "  for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;",
+   "replace": "  for (const s of book.sales.filter(mine)) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;"
+  },
+  "how": "refused",
+  "why": "engine/apply.mjs:1152: a function held as a value, handed on bare: write what it is asked, (x) => f(x): mine"
+ },
+ {
+  "manifest": "price-band-customers.mutations.json",
+  "i": 0,
+  "name": "C1 a regular needs one order day fewer",
+  "mod": "snapshot",
+  "was": {
+   "find": "if(days.length<H.regular)return {code:who,regular:false,orders:days.length};",
+   "replace": "if(days.length<H.regular-1)return {code:who,regular:false,orders:days.length};"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       " - 1.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "::regular).n() {",
+     "replace": "::regular).n() - 1.0 {"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band-customers.mutations.json",
+  "i": 30,
+  "name": "C7 a partner pays the Floor again, not his schedule",
+  "mod": "pricing",
+  "was": {
+   "find": "if(d==='partner')return partnerTotal(q,C,P);",
+   "replace": "if(d==='partner')return +F.toFixed(2);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/pricing.rs",
+    "hunks": [
+     {
+      "was": [
+       "partnerTotal(q, C, P"
+      ],
+      "now": [
+       "js::fix(F, 2"
+      ]
+     }
+    ],
+    "one": {
+     "find": "partnerTotal(q, C, P));",
+     "replace": "js::fix(F, 2));"
+    },
+    "size": 23
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band-market.mutations.json",
+  "i": 24,
+  "name": "nine sales suggest",
+  "mod": "snapshot",
+  "was": {
+   "find": "sold.length>=10&&Math.abs(best-mq)>=5-1e-9",
+   "replace": "sold.length>=9&&Math.abs(best-mq)>=5-1e-9"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/snapshot.rs",
+    "hunks": [
+     {
+      "was": [
+       "10.0"
+      ],
+      "now": [
+       "9.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "sold.len() >= 10",
+     "replace": "sold.len() >= 9"
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band-oneoff.mutations.json",
+  "i": 28,
+  "name": "a book with no band carries no mark on an amendment",
+  "mod": "stages",
+  "was": {
+   "find": "      mark = out ? (ro.why ? markOf(out, ro.why) : undefined) : (!marked || marked.oneOff ? null : undefined);",
+   "replace": "      mark = band && out ? (ro.why ? markOf(out, ro.why) : undefined) : (!marked || marked.oneOff ? null : undefined);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       ""
+      ],
+      "now": [
+       " band.t() &&"
+      ]
+     }
+    ],
+    "one": {
+     "find": "mark = if out.t(",
+     "replace": "mark = if band.t() && out.t("
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "price-band.mutations.json",
+  "i": 26,
+  "name": "the fold judges a figure on the widest range",
+  "mod": "apply",
+  "was": {
+   "find": "PRICING_ENGINE.markOk(v, ruleOf(p));",
+   "replace": "PRICING_ENGINE.driftOk(v);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/apply.rs",
+    "hunks": [
+     {
+      "was": [
+       "markOk"
+      ],
+      "now": [
+       "driftOk"
+      ]
+     },
+     {
+      "was": [
+       "ruleOf(p)"
+      ],
+      "now": [
+       "UNDEF"
+      ]
+     }
+    ],
+    "one": {
+     "find": "markOk(v, ruleOf(p)",
+     "replace": "driftOk(v, UNDEF"
+    },
+    "size": 19
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "pricing-from-book.mutations.json",
+  "i": 6,
+  "name": "loans in are added, not taken off",
+  "mod": "book-inputs",
+  "was": {
+   "find": "loanUnits: loanOutUnits(loans) - loanInUnits(loans),",
+   "replace": "loanUnits: loanOutUnits(loans) + loanInUnits(loans),"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/book_inputs.rs",
+    "hunks": [
+     {
+      "was": [
+       "-"
+      ],
+      "now": [
+       "+"
+      ]
+     }
+    ],
+    "one": {
+     "find": "- loanInUnits(loans",
+     "replace": "+ loanInUnits(loans"
+    },
+    "size": 19
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "pricing-from-book.mutations.json",
+  "i": 46,
+  "name": "the module that prices from the book reads something of node",
+  "mod": "book-inputs",
+  "was": {
+   "find": "import { twin } from \"./wasm.mjs\";",
+   "replace": "import { twin } from \"./wasm.mjs\";\nimport { basename } from \"node:path\"; void basename;"
+  },
+  "how": "refused",
+  "why": "engine/book-inputs.mjs:16: a form not written yet (VoidExpression): void basename"
+ },
+ {
+  "manifest": "refund-credit-p1.mutations.json",
+  "i": 3,
+  "name": "the walk reads raw cash",
+  "mod": "position",
+  "page": true,
+  "was": {
+   "find": "  W.revCollected=_S.reduce((a,s)=>a+bookCash(s,I.refunds),0);",
+   "replace": "  W.revCollected=_S.reduce((a,s)=>a+(s.cash||0),0);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "sum"
+      ],
+      "now": [
+       "reduce"
+      ]
+     },
+     {
+      "was": [
+       "a + bookCash(s, I"
+      ],
+      "now": [
+       "js::add(a, s"
+      ]
+     },
+     {
+      "was": [
+       "refunds"
+      ],
+      "now": [
+       "cash).or(|| 0.0"
+      ]
+     }
+    ],
+    "one": {
+     "find": "sum(&|a, s, _| a + bookCash(s, I.get(k::refunds",
+     "replace": "reduce(&|a, s, _| js::add(a, s.get(k::cash).or(|| 0.0"
+    },
+    "size": 47
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "refund-credit-p3.mutations.json",
+  "i": 14,
+  "name": "the row's paid is told whole",
+  "mod": "stages",
+  "was": {
+   "find": "POSITION_ENGINE.txPaid(row) - (+(o && o.credit) || 0)).toFixed(2);",
+   "replace": "POSITION_ENGINE.txPaid(row)).toFixed(2);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "- js::or0(js::n_and(o, || o.get(k::credit).n()))"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "- js::or0(js::n_and(o, || o.get(k::credit).n()))",
+     "replace": ""
+    },
+    "size": 48
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "sale-has-order.mutations.json",
+  "i": 4,
+  "name": "a row written off is listed as orderless",
+  "mod": "stages",
+  "was": {
+   "find": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off\",\n  \"no size or goods to carry\"]);",
+   "replace": "export const ORDER_NOT_NEEDED = Object.freeze([\"a purchase\", \"a sale with no customer\", \"a reward or loyalty unit the fold raised\", \"cancelled\", \"written off (dropped)\",\n  \"no size or goods to carry\"]);"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "\"written off\""
+      ],
+      "now": [
+       "\"written off (dropped)\""
+      ]
+     }
+    ],
+    "one": {
+     "find": "written off\", \"no",
+     "replace": "written off (dropped)\", \"no"
+    },
+    "size": 17
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "staff.mutations.json",
+  "i": 137,
+  "name": "T22 the Desk does not hold cash to what he saw owed",
+  "mod": "stages",
+  "was": {
+   "find": "if (typeof body.due === \"number\" && (",
+   "replace": "if (false && ("
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/stages.rs",
+    "hunks": [
+     {
+      "was": [
+       "body.get(k::due).is_num()"
+      ],
+      "now": [
+       "false"
+      ]
+     }
+    ],
+    "one": {
+     "find": "body.get(k::due).is_num() &",
+     "replace": "false &"
+    },
+    "size": 27
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "stock-light-four.mutations.json",
+  "i": 17,
+  "name": "agreed past the shelf is not low",
+  "mod": "position",
+  "was": {
+   "find": "if(after<0.005||(usual>0",
+   "replace": "if((usual>0"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "after < 0.005 ||"
+      ],
+      "now": [
+       ""
+      ]
+     }
+    ],
+    "one": {
+     "find": "after < 0.005 ||",
+     "replace": ""
+    },
+    "size": 16
+   }
+  ],
+  "how": "one"
+ },
+ {
+  "manifest": "vendor-stats.mutations.json",
+  "i": 3,
+  "name": "an undated lot taken as the newest landed",
+  "mod": "position",
+  "was": {
+   "find": "const da=a.date||'',db=b.date||'';",
+   "replace": "const da=a.date||'9',db=b.date||'9';"
+  },
+  "edits": [
+   {
+    "file": "engine-rs/src/port/position.rs",
+    "hunks": [
+     {
+      "was": [
+       "EMPTY"
+      ],
+      "now": [
+       "s!(\"9\")"
+      ]
+     },
+     {
+      "was": [
+       "EMPTY"
+      ],
+      "now": [
+       "s!(\"9\")"
+      ]
+     }
+    ],
+    "one": {
+     "find": "EMPTY);\n                        let db = b.get(k::date).or(|| EMPTY",
+     "replace": "s!(\"9\"));\n                        let db = b.get(k::date).or(|| s!(\"9\")"
+    },
+    "size": 67
+   }
+  ],
+  "how": "one"
+ }
+]

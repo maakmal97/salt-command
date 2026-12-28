@@ -1,6 +1,0 @@
-[
- {"name": "say is declared again beside the carried Ambient script's", "file": "stmt/page.js", "find": "var say=function pageSay(t,cls){", "replace": "function say(t,cls){"},
- {"name": "the order check's row is declared under the details row's name", "file": "stmt/page.js", "find": "function checkRow(k,v,flag){", "replace": "function detailRow(k,v,flag){"},
- {"name": "the order's details row is declared under the order check's name", "file": "stmt/page.js", "find": "function detailRow(k,v){", "replace": "function checkRow(k,v){"},
- {"name": "the live socket's visibility handler is called shown again", "file": "stmt/page.js", "find": "function onShown(){ if(!document.hidden) wake(); }", "replace": "function shown(){ if(!document.hidden) wake(); }"}
-]

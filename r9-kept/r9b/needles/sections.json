@@ -1,0 +1,1364 @@
+[
+ {
+  "list": "accounts-wanted.mutations.json",
+  "n": 2,
+  "of": 15,
+  "titles": [
+   "A new ID's account is asked for until it is there, on rungs at 11, 20 and 40 minutes"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-assoc-table.mutations.json",
+  "n": 1,
+  "of": 66,
+  "titles": [
+   "Salt Admin's associates as one register: one table, a tbody a book opened by its group row, a book with no reward folded until opened and open across a redraw"
+  ],
+  "cost": [
+   13970
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-flow.mutations.json",
+  "n": 2,
+  "of": 49,
+  "titles": [
+   "Salt Admin: every live row of the book is an order at its stage, Out or paid between Ready and Done"
+  ],
+  "cost": [
+   9620
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-live-owed.mutations.json",
+  "n": 3,
+  "of": 14,
+  "titles": [
+   "Salt Admin's They owe is the Desk's standing, and its card says what their page still shows"
+  ],
+  "cost": [
+   4510
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-lot-cash.mutations.json",
+  "n": 3,
+  "of": 29,
+  "titles": [
+   "Salt Admin Record, a lot's cash paid set lower, and Find"
+  ],
+  "cost": [
+   9540
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-nonrev.mutations.json",
+  "n": 7,
+  "of": 42,
+  "titles": [
+   "Units out with no sale, filed from Salt Admin's Units out form, a loss that explains a count on or before its day and draws the shelf after it"
+  ],
+  "cost": [
+   5200
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-trips.mutations.json",
+  "n": 3,
+  "of": 70,
+  "titles": [
+   "Salt Admin: an order of several books is one card, handed over, paid and made one order as one (plan 3)"
+  ],
+  "cost": [
+   16260
+  ],
+  "secs": []
+ },
+ {
+  "list": "admin-undo.mutations.json",
+  "n": 35,
+  "of": 109,
+  "titles": [
+   "Salt Admin: History on an order and each line of a trip, Undo on the newest move alone, the site order following with a banner (plan 4)"
+  ],
+  "cost": [
+   56750
+  ],
+  "secs": []
+ },
+ {
+  "list": "align.mutations.json",
+  "n": 70,
+  "of": 215,
+  "titles": [
+   "Align, each customer's Their % read off their newest order, one entry he approves, nothing set for him"
+  ],
+  "cost": [
+   1800
+  ],
+  "secs": []
+ },
+ {
+  "list": "ambient-carry.mutations.json",
+  "n": 2,
+  "of": 14,
+  "titles": [
+   "The move to Ambient, part 1: Ambient carried whole and checked against its lock, and the heat read off the supply step"
+  ],
+  "cost": [
+   6910
+  ],
+  "secs": []
+ },
+ {
+  "list": "amend-held.mutations.json",
+  "n": 15,
+  "of": 17,
+  "titles": [
+   "An earlier amendment holds a change only while the book the tap read does not carry it"
+  ],
+  "cost": [
+   40
+  ],
+  "secs": []
+ },
+ {
+  "list": "amend-way.mutations.json",
+  "n": 11,
+  "of": 35,
+  "titles": [
+   "The way is amendable, collect to deliver with its charge, on one Correction"
+  ],
+  "cost": [
+   30
+  ],
+  "secs": []
+ },
+ {
+  "list": "apply-entry.mutations.json",
+  "n": 13,
+  "of": 13,
+  "titles": [
+   "S1d-1: applyEntry books one entry, and a batch is its entries booked in event order"
+  ],
+  "cost": [
+   120
+  ],
+  "secs": []
+ },
+ {
+  "list": "appointment-mutations.json",
+  "n": 3,
+  "of": 16,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "assoc-reward-customer.mutations.json",
+  "n": 4,
+  "of": 10,
+  "titles": [
+   "Associate reward: from the switch a customer redeems nothing, and what they hold stands (P8)"
+  ],
+  "cost": [
+   4840
+  ],
+  "secs": []
+ },
+ {
+  "list": "assoc-reward-fold.mutations.json",
+  "n": 26,
+  "of": 27,
+  "titles": [
+   "Associate reward: the fold raises the unit once paid and hands it over with its order (P3)"
+  ],
+  "cost": [
+   6920
+  ],
+  "secs": []
+ },
+ {
+  "list": "assoc-reward-open.mutations.json",
+  "n": 5,
+  "of": 10,
+  "titles": [
+   "Associate reward: each associate opens on a stated position at the switch, so nothing they hold or see moves (P2)"
+  ],
+  "cost": [
+   4030
+  ],
+  "secs": []
+ },
+ {
+  "list": "assoc-reward-price.mutations.json",
+  "n": 4,
+  "of": 11,
+  "titles": [
+   "Associate reward: a salt sale carries their own price for its size, read and never priced (P4)"
+  ],
+  "cost": [
+   3640
+  ],
+  "secs": []
+ },
+ {
+  "list": "assoc-reward-verdict.mutations.json",
+  "n": 7,
+  "of": 20,
+  "titles": [
+   "Associate reward: Accept says when an order takes them over, the order carries one word, and his reading stays behind Access (P5)"
+  ],
+  "cost": [
+   5410
+  ],
+  "secs": []
+ },
+ {
+  "list": "assoc-reward-walk.mutations.json",
+  "n": 19,
+  "of": 19,
+  "titles": [
+   "Associate reward: the walk steps with landed cost, counts paid orders, and opens on stated positions (P1)"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "associate-stand-down.mutations.json",
+  "n": 10,
+  "of": 29,
+  "titles": [
+   "An associate stands down on the day of their first written-off sale: off the bench, the cap and new resale, the reward frozen"
+  ],
+  "cost": [
+   1740
+  ],
+  "secs": []
+ },
+ {
+  "list": "band-v2-fixes.mutations.json",
+  "n": 3,
+  "of": 12,
+  "titles": [
+   "Fable's review of the price band's version 2, the findings applied"
+  ],
+  "cost": [
+   1920
+  ],
+  "secs": []
+ },
+ {
+  "list": "book-tap.mutations.json",
+  "n": 13,
+  "of": 54,
+  "titles": [
+   "Book S4a and S4b: the Book books an entry beside its base, the fold takes what it booked"
+  ],
+  "cost": [
+   6780
+  ],
+  "secs": []
+ },
+ {
+  "list": "cash-hold-stale.mutations.json",
+  "n": 14,
+  "of": 59,
+  "titles": [
+   "A27: a stale cash hold is discarded, a live one refused"
+  ],
+  "cost": [
+   18970
+  ],
+  "secs": []
+ },
+ {
+  "list": "cash-over.mutations.json",
+  "n": 8,
+  "of": 11,
+  "titles": [
+   "Cash past what an order owes is taken, the excess a refund"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "cash-roads.mutations.json",
+  "n": 8,
+  "of": 21,
+  "titles": [
+   "A lot keeps what it paid when its price moves, and Cash paid changes on Record alone"
+  ],
+  "cost": [
+   4890
+  ],
+  "secs": []
+ },
+ {
+  "list": "contact-log.mutations.json",
+  "n": 32,
+  "of": 144,
+  "titles": [
+   "Vendors part 3: the contact log, a note and a delivery mark as edits he approves, one contacts row each and nothing else moved, the name check on the device on sending and on Approve"
+  ],
+  "cost": [
+   10680
+  ],
+  "secs": []
+ },
+ {
+  "list": "cover-mapping.mutations.json",
+  "n": 1,
+  "of": 4,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "delivery-window.mutations.json",
+  "n": 1,
+  "of": 32,
+  "titles": [
+   "A delivery's time window, as soon as it can or four hours inside the Counter's hours, one rule on page and Worker"
+  ],
+  "cost": [
+   2430
+  ],
+  "secs": []
+ },
+ {
+  "list": "desk-cleanup.mutations.json",
+  "n": 1,
+  "of": 90,
+  "titles": [
+   "The Desk cleanup, one card a debt, the repeats cut, and the two what-if planners that book nothing"
+  ],
+  "cost": [
+   10540
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-cards.mutations.json",
+  "n": 5,
+  "of": 7,
+  "titles": [
+   "S1c-3: the cards and the drift live in engine/snapshot.mjs, and every figure is the fixture's"
+  ],
+  "cost": [
+   5120
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-r2a.mutations.json",
+  "n": 10,
+  "of": 12,
+  "titles": [
+   "Rust R2 (a): the engine is closed: nothing under engine/ imports from outside it, the Floor, the band, what a figure is held to and the vault check live there, and heldFor reads today off the engine clock"
+  ],
+  "cost": [
+   180
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-r2b.mutations.json",
+  "n": 11,
+  "of": 11,
+  "titles": [
+   "Rust R2 (b): the engine reads no language tables: its text sorts compare by code unit and klDate shifts eight hours, each equal to what it replaced on every value it meets"
+  ],
+  "cost": [
+   12380
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-r2c.mutations.json",
+  "n": 17,
+  "of": 21,
+  "titles": [
+   "Rust R2 (c): one clock inside the engine: every read of the present goes through now(), which setNow fixes and null gives back"
+  ],
+  "cost": [
+   160
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-r2d.mutations.json",
+  "n": 12,
+  "of": 18,
+  "titles": [
+   "Rust R2 (d): no calls back: every member of the context the engine reads is data, the render's memo an object and the loans net a figure, and no reader calls a function its caller hands in"
+  ],
+  "cost": [
+   6990
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-r5.mutations.json",
+  "n": 3,
+  "of": 60,
+  "titles": [
+   "Rust R5: Group A in Rust: rid, sort, expect and oneoff answered by the crate under the switch, V8's own sort, the pricing tables carried text for text, NaN and Infinity crossing as themselves"
+  ],
+  "cost": [
+   2970
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-snapshot.mutations.json",
+  "n": 2,
+  "of": 3,
+  "titles": [
+   "S1c-ii: the pricing glue lives in engine/snapshot.mjs, and every figure is the page's own"
+  ],
+  "cost": [
+   1760
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-stages.mutations.json",
+  "n": 5,
+  "of": 5,
+  "titles": [
+   "S1b: the order-stage entries live in engine/stages.mjs, and every tap reaches the queue or the pre-approvals"
+  ],
+  "cost": [
+   6300
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-twin.mutations.json",
+  "n": 8,
+  "of": 124,
+  "titles": [
+   "Rust R6 to R8: the whole engine in Rust beside its JavaScript: written by one tool from the source, a book priced and booked alike at every edge found, the caller's functions asked once, and what the crate cannot answer handed back"
+  ],
+  "cost": [
+   null
+  ],
+  "secs": []
+ },
+ {
+  "list": "engine-wasm.mutations.json",
+  "n": 1,
+  "of": 45,
+  "titles": [
+   "Rust R0: the one loader of the compiled engine: a module's face is what the crate exports of it, what cannot cross is refused by name, and the binaries are their lock's",
+   "Rust R3: the crate's toFixed, number text, unary plus, round, max, min, dates, string order and JSON agree with Node, and it writes every book back as renderBook does",
+   "Rust R4: the page's build of the engine answers as the Workers' does on changed books, and the fuzz can ask every function there is"
+  ],
+  "cost": [
+   100,
+   6550,
+   11280
+  ],
+  "secs": []
+ },
+ {
+  "list": "expected-day.mutations.json",
+  "n": 18,
+  "of": 65,
+  "titles": [
+   "Vendors part 4: the expected day on a purchase, refused on a sale and offered only while the lot is still to arrive, kept after it lands, and an approval of one sets its book's restock date to the earliest day among the lots still to arrive"
+  ],
+  "cost": [
+   3700
+  ],
+  "secs": []
+ },
+ {
+  "list": "extract-held.mutations.json",
+  "n": 3,
+  "of": 15,
+  "titles": [
+   "The extract holds the page's own memo for each read: no day's cover worked out over and over, the same figures, nothing kept after, never stale"
+  ],
+  "cost": [
+   12400
+  ],
+  "secs": []
+ },
+ {
+  "list": "five-places.mutations.json",
+  "n": 11,
+  "of": 85,
+  "titles": [
+   "Every customer on a tier read off their last order, one list he approves once, and how low he can go on each customer's page"
+  ],
+  "cost": [
+   16100
+  ],
+  "secs": []
+ },
+ {
+  "list": "five-tiers.mutations.json",
+  "n": 28,
+  "of": 44,
+  "titles": [
+   "The salt tiers, each a fixed over a 60 lot, held whatever the day does, and nobody on one until he places them"
+  ],
+  "cost": [
+   2600
+  ],
+  "secs": []
+ },
+ {
+  "list": "floor-basis.mutations.json",
+  "n": 9,
+  "of": 19,
+  "titles": [
+   "The Floor rounds up to the next 5, the Ceiling is three times it on every book, a partner with no schedule pays the Floor"
+  ],
+  "cost": [
+   1720
+  ],
+  "secs": []
+ },
+ {
+  "list": "floor-nrs-anchor.mutations.json",
+  "n": 39,
+  "of": 43,
+  "titles": [
+   "The Floor's unpaid share is re-measured only at a count, a recorded loss or a landed lot (answer H)"
+  ],
+  "cost": [
+   2370
+  ],
+  "secs": []
+ },
+ {
+  "list": "floor-nrs.mutations.json",
+  "n": 18,
+  "of": 20,
+  "titles": [
+   "Salt's Floor carries the non-revenue salt, measured live, and the Set Price and the Ceiling stay on COGS"
+  ],
+  "cost": [
+   1190
+  ],
+  "secs": []
+ },
+ {
+  "list": "floor-small-lot.mutations.json",
+  "n": 16,
+  "of": 36,
+  "titles": [
+   "A small lot does not set the Floor: a lot under its book's minimum is blended with the lots before it"
+  ],
+  "cost": [
+   3920
+  ],
+  "secs": []
+ },
+ {
+  "list": "fold-dependency.mutations.json",
+  "n": 1,
+  "of": 1,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "fold-payfault.mutations.json",
+  "n": 1,
+  "of": 1,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "fold-replay.mutations.json",
+  "n": 6,
+  "of": 10,
+  "titles": [
+   "S1: applyBatch folds 20 staged batches built on the frozen book: the book it is given untouched, no batch altered, a replay refused, a count dated by ctx"
+  ],
+  "cost": [
+   1080
+  ],
+  "secs": []
+ },
+ {
+  "list": "free-lot.mutations.json",
+  "n": 7,
+  "of": 11,
+  "titles": [
+   "A lot he was given sets no cost, and a statement line's book keeps its place"
+  ],
+  "cost": [
+   50
+  ],
+  "secs": []
+ },
+ {
+  "list": "friend-roads.mutations.json",
+  "n": 1,
+  "of": 19,
+  "titles": [
+   "The friend roads, each checked"
+  ],
+  "cost": [
+   300
+  ],
+  "secs": []
+ },
+ {
+  "list": "hand-paid.mutations.json",
+  "n": 27,
+  "of": 100,
+  "titles": [
+   "Handed over and paid in one tap: one Fulfilment carrying the cash and the units, one step on the Counter, one wake"
+  ],
+  "cost": [
+   9580
+  ],
+  "secs": []
+ },
+ {
+  "list": "ledger-road.mutations.json",
+  "n": 6,
+  "of": 17,
+  "titles": [
+   "Every sale and purchase row carries the road it came by, stamped by the fold and the tap, shown on Salt Admin and the Desk"
+  ],
+  "cost": [
+   3780
+  ],
+  "secs": []
+ },
+ {
+  "list": "lift-pct.mutations.json",
+  "n": 35,
+  "of": 45,
+  "titles": [
+   "Salt's Set Price is the minimum on his four points, his % per customer prices, the engine only suggests"
+  ],
+  "cost": [
+   34950
+  ],
+  "secs": []
+ },
+ {
+  "list": "loans-by-sales.mutations.json",
+  "n": 47,
+  "of": 97,
+  "titles": [
+   "Loans are for associates and partners, and a cash loan to one is cleared by their sales at three of margin for one owed, tracked on both apps"
+  ],
+  "cost": [
+   2000
+  ],
+  "secs": []
+ },
+ {
+  "list": "lot-received.mutations.json",
+  "n": 9,
+  "of": 30,
+  "titles": [
+   "A lot's units received on Correct a row name the units they were read with"
+  ],
+  "cost": [
+   16310
+  ],
+  "secs": []
+ },
+ {
+  "list": "loyalty-fold.mutations.json",
+  "n": 19,
+  "of": 19,
+  "titles": [
+   "Loyalty unit: the fold raises the unit as a gift at cost and hands it over with its order (P2)"
+  ],
+  "cost": [
+   7250
+  ],
+  "secs": []
+ },
+ {
+  "list": "loyalty-verdict.mutations.json",
+  "n": 6,
+  "of": 10,
+  "titles": [
+   "Loyalty unit: Accept says when a customer's order brings the next unit, and the word follows the book (P3)"
+  ],
+  "cost": [
+   4670
+  ],
+  "secs": []
+ },
+ {
+  "list": "loyalty-walk.mutations.json",
+  "n": 27,
+  "of": 27,
+  "titles": [
+   "Loyalty unit: the walk counts units bought at their price, one at every 20, paused by a late payment or a write-off (P1)"
+  ],
+  "cost": [
+   20
+  ],
+  "secs": []
+ },
+ {
+  "list": "maker-gift-twin.mutations.json",
+  "n": 1,
+  "of": 12,
+  "titles": [
+   "Counter Gift: a double tap books once, a booked twin is asked about and folds as a second"
+  ],
+  "cost": [
+   5860
+  ],
+  "secs": []
+ },
+ {
+  "list": "maker-house-sizes.mutations.json",
+  "n": 1,
+  "of": 4,
+  "titles": [
+   "Counter maker — maker-house-sizes"
+  ],
+  "cost": [
+   2820
+  ],
+  "secs": []
+ },
+ {
+  "list": "maker-registration.mutations.json",
+  "n": 9,
+  "of": 22,
+  "titles": [
+   "Counter approved registration staging: actual mixed-status SQLite selection",
+   "Counter confirmed Add ID selectability and dependent fold"
+  ],
+  "cost": [
+   40,
+   200
+  ],
+  "secs": []
+ },
+ {
+  "list": "maker-reward-spend.mutations.json",
+  "n": 1,
+  "of": 2,
+  "titles": [
+   "Counter maker reward spends book; Record has no Accept every suggestion"
+  ],
+  "cost": [
+   5730
+  ],
+  "secs": []
+ },
+ {
+  "list": "median-dynamic-show.mutations.json",
+  "n": 6,
+  "of": 50,
+  "titles": [
+   "The dynamic Median where he reads it, the Desk's Median today, Salt Admin's Demand and stock, the drafter's words and the test's end"
+  ],
+  "cost": [
+   8910
+  ],
+  "secs": []
+ },
+ {
+  "list": "median-dynamic.mutations.json",
+  "n": 45,
+  "of": 53,
+  "titles": [
+   "The dynamic Median (S3b): the 28-day lot blend, demand from +20%, stock against its usual, the whole band scaled"
+  ],
+  "cost": [
+   1590
+  ],
+  "secs": []
+ },
+ {
+  "list": "median-hold.mutations.json",
+  "n": 6,
+  "of": 6,
+  "titles": [
+   "The interim Hold, a Median point he typed holds his price whatever a lot costs"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "median-limit.mutations.json",
+  "n": 63,
+  "of": 105,
+  "titles": [
+   "The Median's limit, 1 unit within 20 of his point at 1 unit and 10 from 22 Dec, the sum limited, a day before it as quoted"
+  ],
+  "cost": [
+   9620
+  ],
+  "secs": []
+ },
+ {
+  "list": "mod-list.mutations.json",
+  "n": 12,
+  "of": 12,
+  "titles": [
+   "A Modification takes their price for the new size"
+  ],
+  "cost": [
+   20
+  ],
+  "secs": []
+ },
+ {
+  "list": "offer-list.mutations.json",
+  "n": 1,
+  "of": 7,
+  "titles": [
+   "A taken offer's row is the row he was shown, listed at their price, both figures in its note, approved by his yes"
+  ],
+  "cost": [
+   150
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-changes-v4.mutations.json",
+  "n": 20,
+  "of": 80,
+  "titles": [
+   "What is paid or handed over is taken back from the Change sheet, and a new window after Accept is told or asked"
+  ],
+  "cost": [
+   6330
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-follows-row.mutations.json",
+  "n": 3,
+  "of": 41,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "order-import-desk.mutations.json",
+  "n": 1,
+  "of": 14,
+  "titles": [
+   "An older sale's order follows its row and is never told its old undos"
+  ],
+  "cost": [
+   190
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-import.mutations.json",
+  "n": 27,
+  "of": 27,
+  "titles": [
+   "An older sale becomes a site order, born told, or the reason it is left"
+  ],
+  "cost": [
+   20
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-key-clash-fix3.mutations.json",
+  "n": 1,
+  "of": 6,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "order-key-clash.mutations.json",
+  "n": 5,
+  "of": 16,
+  "titles": [
+   "A row's new name is never another row's, and a stale yes the book holds is let go"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-rid-follow.mutations.json",
+  "n": 9,
+  "of": 46,
+  "titles": [
+   "Every order follows its row by rid, version A: the rid first, the key as before, the stamp only on a clean book"
+  ],
+  "cost": [
+   320
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-stream-v3.mutations.json",
+  "n": 9,
+  "of": 17,
+  "titles": [
+   "One order stream, version 3: an equal order of an account already rowed the same day is refused at Accept, the book holding one row a key (3b)"
+  ],
+  "cost": [
+   4880
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-stream-v4.mutations.json",
+  "n": 13,
+  "of": 33,
+  "titles": [
+   "One order stream, version 4: his day of the sale rides the row, the handover and the payment, bounded; his end buyer on a friend's order (3c, 3e)"
+  ],
+  "cost": [
+   3960
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-stream-v5.mutations.json",
+  "n": 3,
+  "of": 20,
+  "titles": [
+   "One order stream: one sheet with one delivery is one trip, its delivery on its first line, one day, agreed in one request (3d)"
+  ],
+  "cost": [
+   4510
+  ],
+  "secs": []
+ },
+ {
+  "list": "order-stream-v6-r3.mutations.json",
+  "n": 23,
+  "of": 28,
+  "titles": [
+   "One order stream, version 6: R3, a referee's orders in their first week count toward the associate who brought them in, once paid in full (6a, 6b)"
+  ],
+  "cost": [
+   1550
+  ],
+  "secs": []
+ },
+ {
+  "list": "orders-both.mutations.json",
+  "n": 1,
+  "of": 63,
+  "titles": [
+   "Vendors part 7: Orders for both sides, a purchase drawn by the sale's own order card and posting only ledger-amend or edit, counted filters, the side word last, Needs you's purchase cards, the rail's count of both sides, and the tap refusing a stale payment on a lot"
+  ],
+  "cost": [
+   32090
+  ],
+  "secs": []
+ },
+ {
+  "list": "overpay-no-goods.mutations.json",
+  "n": 2,
+  "of": 2,
+  "titles": [
+   "Money past an order is no salt owed, the units paid for stop at the units ordered"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "partner-friend.mutations.json",
+  "n": 14,
+  "of": 30,
+  "titles": [
+   "A partner's order for a friend is at the Median Price, and counts at it"
+  ],
+  "cost": [
+   6860
+  ],
+  "secs": []
+ },
+ {
+  "list": "partner-held.mutations.json",
+  "n": 26,
+  "of": 61,
+  "titles": [
+   "A partner's price is held to their own, not the Floor"
+  ],
+  "cost": [
+   1280
+  ],
+  "secs": []
+ },
+ {
+  "list": "partner-median.mutations.json",
+  "n": 13,
+  "of": 16,
+  "titles": [
+   "Every salt sale carries the day's Median"
+  ],
+  "cost": [
+   60
+  ],
+  "secs": []
+ },
+ {
+  "list": "partner-reward.mutations.json",
+  "n": 28,
+  "of": 33,
+  "titles": [
+   "A partner's row counts toward reward only above the Median"
+  ],
+  "cost": [
+   1240
+  ],
+  "secs": []
+ },
+ {
+  "list": "partner.mutations.json",
+  "n": 14,
+  "of": 30,
+  "titles": [
+   "A partner pays his schedule, never under COGS, on every book"
+  ],
+  "cost": [
+   2430
+  ],
+  "secs": []
+ },
+ {
+  "list": "pct-curve.mutations.json",
+  "n": 10,
+  "of": 25,
+  "titles": [
+   "Their % runs on his curve on every book, and Salt Admin shows it live before Approve"
+  ],
+  "cost": [
+   12460
+  ],
+  "secs": []
+ },
+ {
+  "list": "price-band-customers.mutations.json",
+  "n": 26,
+  "of": 31,
+  "titles": [
+   "The price band's version 3, the customers: habits, the win-back, new buyers, the price test and the calendar"
+  ],
+  "cost": [
+   470
+  ],
+  "secs": []
+ },
+ {
+  "list": "price-band-market.mutations.json",
+  "n": 33,
+  "of": 38,
+  "titles": [
+   "The price band's market move: bounded, said, switched by him, re-anchored on his tap, and read on the past"
+  ],
+  "cost": [
+   11780
+  ],
+  "secs": []
+ },
+ {
+  "list": "price-band-oneoff.mutations.json",
+  "n": 22,
+  "of": 66,
+  "titles": [
+   "A price he types outside salt's band is asked once, then stands as a marked one-off (Ask D)"
+  ],
+  "cost": [
+   1720
+  ],
+  "secs": []
+ },
+ {
+  "list": "price-band.mutations.json",
+  "n": 35,
+  "of": 49,
+  "titles": [
+   "One price band for salt, the Ceiling on the supplier's price and Their % from the Floor to the Ceiling"
+  ],
+  "cost": [
+   1840
+  ],
+  "secs": []
+ },
+ {
+  "list": "price-levels-gone.mutations.json",
+  "n": 3,
+  "of": 4,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "pricing-from-book.mutations.json",
+  "n": 32,
+  "of": 47,
+  "titles": [
+   "Book S5b: the engine prices from a book alone and equals the page"
+  ],
+  "cost": [
+   9850
+  ],
+  "secs": []
+ },
+ {
+  "list": "pricing-words.mutations.json",
+  "n": 1,
+  "of": 9,
+  "titles": [
+   "Every surface says Floor, Set Price, Ceiling and Their %, with no tier, level or drift word, and a guest page with no board says prices are being updated"
+  ],
+  "cost": [
+   7940
+  ],
+  "secs": []
+ },
+ {
+  "list": "profit-floor.mutations.json",
+  "n": 20,
+  "of": 21,
+  "titles": [
+   "The profit engine's Floor: the supply cost, the shrink and money on credit, gifts out, oil and rice at a fixed 20%"
+  ],
+  "cost": [
+   920
+  ],
+  "secs": []
+ },
+ {
+  "list": "refund-credit-p1.mutations.json",
+  "n": 5,
+  "of": 10,
+  "titles": [
+   "A refund is never the book's money, cash flow keeps the till (refund credit P1)"
+  ],
+  "cost": [
+   2450
+  ],
+  "secs": []
+ },
+ {
+  "list": "refund-credit-p2.mutations.json",
+  "n": 18,
+  "of": 22,
+  "titles": [
+   "A refund becomes their credit, the engine, the fold and what is on its way (refund credit P2)"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "refund-credit-p3.mutations.json",
+  "n": 9,
+  "of": 25,
+  "titles": [
+   "His Accept spends their credit as paid, the order keeping it apart from paid (refund credit P3)"
+  ],
+  "cost": [
+   4480
+  ],
+  "secs": []
+ },
+ {
+  "list": "repl-transit.mutations.json",
+  "n": 1,
+  "of": 1,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "retire-rekey.mutations.json",
+  "n": 1,
+  "of": 1,
+  "titles": [
+   "ledgerKeyOf is the reader of an order's ledger key, an old shape given its book's tail"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "roster-road.mutations.json",
+  "n": 5,
+  "of": 54,
+  "titles": [
+   "Book S5: the roster road, an Add ID and a rename booked by the tap, the files beside the book by the flip's export"
+  ],
+  "cost": [
+   6850
+  ],
+  "secs": []
+ },
+ {
+  "list": "s5f-edit.mutations.json",
+  "n": 9,
+  "of": 28,
+  "titles": [
+   "Book S5f-5: the edit entry, a refund marked paid or taken off, approved in Salt Admin and booked by the tap"
+  ],
+  "cost": [
+   2820
+  ],
+  "secs": []
+ },
+ {
+  "list": "s5f-export.mutations.json",
+  "n": 1,
+  "of": 27,
+  "titles": [
+   "Book S5f-6: the export, the derived documents and the notes the chain runs with the Book as the source"
+  ],
+  "cost": [
+   3600
+  ],
+  "secs": []
+ },
+ {
+  "list": "sale-has-order.mutations.json",
+  "n": 17,
+  "of": 41,
+  "titles": [
+   "Every sale has its order: a sale no order names is listed apart, and Salt Admin's sale is recovery behind a switch"
+  ],
+  "cost": [
+   7300
+  ],
+  "secs": []
+ },
+ {
+  "list": "salt-curves.mutations.json",
+  "n": 9,
+  "of": 11,
+  "titles": [
+   "Salt on his three curves, -100% the low curve, the Median and the Ceiling, quoted to 12.5 units"
+  ],
+  "cost": [
+   50
+  ],
+  "secs": []
+ },
+ {
+  "list": "staff.mutations.json",
+  "n": 4,
+  "of": 154,
+  "titles": [
+   "Idea 6b: staff sign in on their own Counter account, see open orders, hand over, take cash and answer chats, and reach nothing else"
+  ],
+  "cost": [
+   9000
+  ],
+  "secs": []
+ },
+ {
+  "list": "stage-on-book.mutations.json",
+  "n": 8,
+  "of": 10,
+  "titles": [
+   "A row is on the book when the book's sales hold it, so a stage never drafts its Accept row twice"
+  ],
+  "cost": [
+   10
+  ],
+  "secs": []
+ },
+ {
+  "list": "standing-parity.mutations.json",
+  "n": 6,
+  "of": 7,
+  "titles": [
+   "The engine's accountStanding is the statement's own reading on every book"
+  ],
+  "cost": [
+   140
+  ],
+  "secs": []
+ },
+ {
+  "list": "stock-light-four.mutations.json",
+  "n": 11,
+  "of": 21,
+  "titles": [],
+  "cost": [],
+  "secs": []
+ },
+ {
+  "list": "supplier-lot-loss.mutations.json",
+  "n": 4,
+  "of": 9,
+  "titles": [
+   "A supplier's loss on a lot: every other defaulted lot paid for is written off at once, beside the one supplier object"
+  ],
+  "cost": [
+   2670
+  ],
+  "secs": []
+ },
+ {
+  "list": "unsold-cost.mutations.json",
+  "n": 17,
+  "of": 24,
+  "titles": [
+   "Salt's Floor stands on the higher side of its unsold lots, not the latest lot nor their average"
+  ],
+  "cost": [
+   5300
+  ],
+  "secs": []
+ },
+ {
+  "list": "vendor-stats.mutations.json",
+  "n": 17,
+  "of": 19,
+  "titles": [
+   "Vendors part 1: a vendor's figures are one copy for the Desk's Sourcing and Salt Admin, a lot's own rate never the blended cost"
+  ],
+  "cost": [
+   980
+  ],
+  "secs": []
+ },
+ {
+  "list": "wave1-a-lead.mutations.json",
+  "n": 2,
+  "of": 21,
+  "titles": [
+   "Wave 1 W1-A: an expected day on every lot still to arrive, prefilled from the vendor's ordered-ahead lead, on time from the dates, and the reorder point reads that lead"
+  ],
+  "cost": [
+   6310
+  ],
+  "secs": []
+ }
+]

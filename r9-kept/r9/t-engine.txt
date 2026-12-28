@@ -1,0 +1,11 @@
+Rust R0:
+Rust R3:
+Rust R4:
+Rust R8:
+Rust R7 and R8:
+Rust R2 (a)
+Rust R2 (b)
+Rust R2 (c)
+Rust R2 (d)
+Rust R5:
+Rust R6 to R8:

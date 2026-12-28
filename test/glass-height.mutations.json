@@ -1,4 +1,0 @@
-[
- {"name":"the shell is as tall as 100dvh again","find":".amb-shell {\n  position: relative;\n  height: 100%;\n  height: var(--amb-h);","replace":".amb-shell {\n  position: relative;\n  height: 100%;\n  height: 100dvh;"},
- {"name":"a tab of the dock is under a tap high","find":"min-width: min(var(--amb-tap), 100% / 6);\n  min-height: var(--amb-tap);","replace":"min-width: min(var(--amb-tap), 100% / 6);\n  min-height: 40px;"}
-]

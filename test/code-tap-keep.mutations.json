@@ -1,3 +1,0 @@
-[
- {"name": "signing out leaves the code to be copied", "file": "stmt/page.js", "find": "keepTok=''; codeShow(keepCode,'');", "replace": "keepTok=''; keepCode.value='';"}
-]

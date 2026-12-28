@@ -1,3 +1,0 @@
-[
- {"name":"the replacement window counts a lot still in transit","file": "engine-rs/src/port/snapshot.rs","page": true,"find":" {\n                position::poLive(x)\n                    && x.get(k::qty).n() > 0.0\n                    && x.get(k::total).n() > 0.0\n                    && (x.get(k::receivedOn).t() || x.get(k::date).t())\n                    && position::poRecvUnits(x).n() > 0.0\n            }","replace":"\n                position::poLive(x)\n                    && x.get(k::qty).n() > 0.0\n                    && x.get(k::total).n() > 0.0\n                    && (x.get(k::receivedOn).t() || x.get(k::date).t())"}
-]

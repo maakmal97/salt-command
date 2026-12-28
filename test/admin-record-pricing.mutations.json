@@ -1,3 +1,0 @@
-[
- {"name":"Pricing keeps the order the rows were drawn in","file":"stmt/page.js","find":"data-act=\"shop.sizes\"><span class=\"amb-setting__name\">Printed sizes","replace":"data-act=\"shop.reminders\"><span class=\"amb-setting__name\">Printed sizes"}
-]

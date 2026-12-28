@@ -1,5 +1,0 @@
-[
- {"name":"Send a test is offered while off","file":"stmt/page.js","find":"if(on&&pushCan()){ var tb=","replace":"if(pushCan()){ var tb="},
- {"name":"a dead subscription is not made again","file":"stmt/page.js","find":"if(!j.gone||go) break;","replace":"break;"},
- {"name":"a test not taken is called sent","file":"stmt/page.js","find":"devNote=j.ok&&j.sent?tw('push.tested')","replace":"devNote=j.ok?tw('push.tested')"}
-]

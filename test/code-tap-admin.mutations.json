@@ -1,5 +1,0 @@
-[
- {"name": "a tap on Salt Admin's code copies nothing", "file": "stmt/owner.js", "find": "if(j.code) [inp,cp].forEach(", "replace": "if(j.code) [cp].forEach("},
- {"name": "Salt Admin's Copy the code copies nothing", "file": "stmt/owner.js", "find": "if(j.code) [inp,cp].forEach(", "replace": "if(j.code) [inp].forEach("},
- {"name": "Salt Admin copies the code with its hyphen", "file": "stmt/owner.js", "find": "x.setAttribute('data-amb-copy',String(j.code).replace('-','')); ", "replace": "x.setAttribute('data-amb-copy',String(j.code)); "}
-]

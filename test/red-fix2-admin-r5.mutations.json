@@ -1,8 +1,0 @@
-[
- {
-  "name": "the Opened line is renamed (the second red fix)",
-  "file": "stmt/owner.js",
-  "find": "standRow('Opened',",
-  "replace": "standRow('Opnd',"
- }
-]

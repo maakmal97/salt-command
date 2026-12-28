@@ -1,8 +1,0 @@
-[
- {
-  "name": "2Salt Admin's status row loses its clock",
-  "file": "stmt/page.js",
-  "find": "<span class=\"amb-status__time clk\" data-clock></span>",
-  "replace": ""
- }
-]

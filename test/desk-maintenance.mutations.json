@@ -1,6 +1,0 @@
-[
- {"name":"the Desk says the time in UTC","file":"src/maintenance.js","find":"new Date(ms + 288e5)","replace":"new Date(ms)"},
- {"name":"the Desk rounds the minute down","file":"src/maintenance.js","find":"Math.ceil(until / 6e4)","replace":"Math.floor(until / 6e4)"},
- {"name":"the Desk's page names a day long gone","file":"src/maintenance.js","find":"\"Under maintenance. \" + backWords(until, now)","replace":"\"Open again on October 5\""},
- {"name":"the Desk's page is given the wrong time","file":"src/maintenance.js","find":"new Response(page(until, now),","replace":"new Response(page(now, now),"}
-]

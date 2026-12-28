@@ -1,0 +1,3 @@
+   Compiling salt_engine v0.1.0 (/tmp/claude-0/s/256147073536/scratchpad/r9/laws/engine-rs)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5.10s
+  Executable unittests src/lib.rs (/tmp/claude-0/s/256147073536/scratchpad/r9/laws/target-o/debug/deps/salt_engine-4aa4e765093c7d62)

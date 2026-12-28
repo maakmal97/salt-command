@@ -1,0 +1,27 @@
+PROVED
+Judged at a871e77, then tried again on a copy of your tree as it stood at 10:15 UTC, uncommitted work included.
+
+1. STILL OPEN. The matcher's refusals, engine-rs/src/rt/regex.rs. Break: take out the line `b'*' | b'+' | b'?' | b'{' | b'}' | b'.' => bad(),`; four like it are in /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-d/runs/pattern.json. A form the matcher does not know is then read as another, and nothing says so. Before: T8, "a pattern is not looked at" (run, red). Now R5, R6 to R8 and all the crate's tests stay green under each of the five, your two new ones in regex.rs among them, since those ask only what is written today. Check: eleven such forms are refused. Green without, red under each of the five. Its text, in the form of your new module: `a_pattern_it_does_not_read_is_refused` in /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-d/laneC/engine-rs/src/rt/regex.rs.
+
+2. HELD NOW, BUT FOR ONE WORD. The words two outcomes are compared by, `tell` and `level` in tools/engine-sides.mjs. Break: `out.push(Object.is(v, -0) ? "-0" : String(v));` made `out.push(String(v));`. Before: E6 of R5 and W3 of R0 (seven breaks run, all red). At a871e77 this one and ten more went unnoticed by every section that compares. Your R4b turns red under all but one: `out.push("<hole>")` made `out.push("undefined")`. R4b takes its sums through `tell` itself, so a `--write` after such a slip would record it. Check that stands apart from the record: 24 unlike things give 24 unlike texts, and five pairs of refusals read [true,true,false,false,false]. It is before E7 in /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-d/runs/engine-r5.proposed.mjs. Green without, red under all fifteen in /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-d/runs/now-sides.json.
+
+3. HELD NOW. A function in engine-rs/src/port that gives back the very thing it answers: `js::tidy(|| { ... })` made `let _r = js::Region::new(); (|| -> V { ... })()`. Before: T1 and the gate, since the Rust was generated, and T8. At a871e77 nothing I ran turned red for position.placeOf, loanSales, restockPlan, stages.tripOf, termsFromRow or rid.reservedRids: their own sections and R6 to R8. As shipped all six still answer rightly, so it was a trap for the next edit. Of sixteen functions drawn from the 168 the engine asks itself, three were no fault, ten turned some section red and three none. Your A5 names all seven I tried, and both tables kept past a call. An engine built loud answered otherwise under all fourteen true faults I tried, and under nothing unbroken.
+
+SUSPECTED
+- `prog` in regex.rs passes over any flag but g and i. The translator refused one it did not know. None is used today.
+- docs/engine-port/engine-rs.md still tells of the switch, `both`, `test:both` and `rustgen --check`.
+
+CHECKED AND WELL HELD
+- The 61 said by hand: each is the same fault as the one of its name, none easier.
+- The 18 retired: every reason is true, and new breaks of A1, A3, C2, C4, L3 and R5 hold what they protected.
+- The 60: the 1,325 sorted by list and name, then Python `random.Random(20261228).sample(pool, 60)`. All read: the same change of meaning, none of layout or name. The old break, made in the JavaScript and translated, gave the new one's tokens for these 60 and for 75 more.
+- No list went. 149 names did: engine-wasm 37, engine-twin 30, engine-r5 21, engine-r2c 17, engine-hold 14, engine-page 9, engine-r2a 8; book-tap, engine-r2b, engine-r4 and extract-held 2 each; contact-log, engine-r2d, engine-road, floor-small-lot and pricing-from-book 1 each. Each name with its holder: /tmp/claude-0/s/256147073536/scratchpad/r9b/cover-d/gone-held.json. 68 are held by breaks I found standing, 68 went with their subject (the switch, the second working out, the translator), 13 are the findings above.
+- Doubted, then found held: the pinned codes, the log lines (X10, X11), a strayed call (H3), T2, a missing end (it costs memory alone), and the cost stack, where the new tree notices a break the old did not.
+
+NOT LOOKED AT
+- Whether each moved break turns its own check red.
+- The other 1,190 moved breaks.
+- The loud engine over changed books: it ran past my limits.
+- The breaks you are adding now.
+
+One temp folder, /tmp/salt-section-cWxQDn, is most likely left from a run I stopped.

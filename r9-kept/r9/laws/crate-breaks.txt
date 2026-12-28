@@ -1,0 +1,81 @@
+the crate's tests, as it ships: 10 passed
+the crate's tests, loud: 9 passed
+red       an older list's parts straight after it are taken for its own: loud red src/rt/random.rs:85:102:
+red       an older thing's parts straight after it are taken for its own: loud red src/rt/random.rs:95:21:
+red       an empty one's place is any other's: loud red src/rt/random.rs:71:51:
+red       a Set or Map whose keys moved keeps its old index: loud red src/rt/random.rs:101:41:
+red       a list's elements are not followed: loud red src/rt/objects.rs:226:65:
+red       a thing's values are not followed: loud red process didn't exit successfully: `/tmp/salt-crate-xbmoHU/lane2/target/debug/deps/salt_engine-f11028a58423da53` (signal: 11, SIGSEGV: invalid memory reference)
+red       a Map's keys are not followed: loud red src/rt/random.rs:88:75:
+red       a Map's values are not followed: loud red src/rt/random.rs:88:75:
+red       a thing's index is not counted: loud red error: test failed, to rerun pass `--lib`
+red       what is kept outside the arena is moved: loud red src/laws.rs:31:5:
+red       a function of the engine's is moved past: loud red src/rt/random.rs:88:75:
+red       what was written to is forgotten: loud red src/rt/atoms.rs:27:58:
+red       an older thing written to is not read: loud red src/rt/atoms.rs:27:58:
+red       one written to is not pointed anew: loud red src/rt/atoms.rs:27:58:
+red       one written to twice is pointed anew twice: loud red src/rt/atoms.rs:27:58:
+red       a region forgets for the one around it: loud red src/rt/atoms.rs:27:58:
+red       a call's own region begins where another's log ends: loud red src/rt/sweep.rs:83:18:
+red       a chunk's things are laid past its room: loud red src/rt/arrays.rs:49:75:
+red       the answer is where it was: loud red src/rt/objects.rs:110:34:
+red       a text is counted short: loud red src/laws.rs:24:70:
+red       a date is not counted: loud red src/rt/random.rs:105:27:
+red       a question inside another takes the other's things for its own: loud red src/rt/random.rs:90:17:
+red       what the call keeps is moved at its end: loud red src/rt/random.rs:85:102:
+red       a pinned region is given back: loud red src/rt/atoms.rs:27:58:
+red       an older thing's new elements are not told: loud red src/rt/random.rs:90:17:
+red       an older thing's new fields are not told: loud red src/rt/atoms.rs:27:58:
+red       an older thing's new index is not told: loud red error: test failed, to rerun pass `--lib`
+red       a Map's new rows are not told: loud red error: test failed, to rerun pass `--lib`
+red       a Map's new value is not told: loud red src/rt/random.rs:88:75:
+red       a new key is not told: loud red src/rt/random.rs:85:102:
+red       a new field's value is not told: loud red src/rt/arrays.rs:49:75:
+red       a new element is not told: loud red src/rt/objects.rs:227:63:
+red       an element set is not told: loud red src/rt/random.rs:92:17:
+red       the squeeze of an answer leaves a part behind: loud red src/laws.rs:31:5:
+red       the squeeze of an answer moves what holds a function: loud red src/rt/sets.rs:47:21:
+red       the mark stays raised after a question inside another: loud red src/rt/random.rs:462:9:
+red       what the outer one made is called the caller's: loud red src/rt/random.rs:472:9:
+red       what is handed over is not the caller's: loud red src/rt/random.rs:471:9:
+red       the mark goes back though all of it stands: loud red src/rt/random.rs:472:9:
+red       what many small functions make stands to the question's end: as it ships red src/rt/random.rs:589:9:
+red       nothing a function made is cleared: as it ships red src/rt/random.rs:589:9:
+red       nothing is cleared inside a question: as it ships red src/rt/random.rs:589:9:
+red       nothing is cleared as a question ends: as it ships red src/rt/random.rs:590:9:
+red       a short question is measured as a function inside one: as it ships red src/rt/random.rs:590:9:
+red       a function that answers a figure leaves what it made: as it ships red src/rt/random.rs:589:9:
+red       an answer too large to squeeze is left with all beside it: as it ships red src/rt/random.rs:589:9:
+red       a function of the caller's is not counted: loud red src/rt/random.rs:107:29:
+red       of many written to all but the last are forgotten: loud red src/rt/random.rs:556:64:
+red       a key put before others is entered as if none had moved: loud red src/rt/random.rs:95:21:
+red       undefined comes out of a sort as null: loud red src/rt/random.rs:80:36:
+red       what is hidden with an object is not kept: loud red src/rt/random.rs:81:35:
+red       a refusal caught leaves its regions open: loud red src/rt/sweep.rs:98:83:
+red       a copied object forgets which keys it may hold: loud red src/laws.rs:301:25:
+red       the shelf: a handover puts the goods on it: loud red src/laws.rs:202:13:
+red       the shelf: a loss dated on the day of the last count draws it: loud red src/laws.rs:202:13:
+red       the shelf: what is lent out comes in: loud red src/laws.rs:202:13:
+red       the shelf: a count leaves its day as it was: loud red src/laws.rs:226:9:
+red       the shelf: what left it is rolled off salt alone: loud red src/laws.rs:202:13:
+red       the shelf: a loss is held against the first count of its batch, not the last before it: loud red src/laws.rs:202:13:
+red       the shelf: what is lent out is still among the rows: loud red src/laws.rs:267:21:
+red       the shelf: a lot is left with more than came of it: loud red src/laws.rs:271:153:
+red       the shelf: a lot is left with less than nothing: loud red src/laws.rs:271:153:
+red       the undo: the oldest step is taken for the newest: loud red src/laws.rs:202:13:
+red       the undo: a step undone is there to be undone again: loud red src/laws.rs:197:66:
+red       the undo: the goods stay handed over: loud red src/laws.rs:197:66:
+red       the undo: the day they went out stays on an order with none of them out: loud red src/laws.rs:316:21:
+red       the undo: the day it was paid stays on an order no longer paid: loud red src/laws.rs:226:9:
+red       the room: a payment measured before other money came is booked whatever is left: loud red src/laws.rs:359:52:
+red       the room: a payment that still fits is refused as other money came: loud red src/laws.rs:197:66:
+red       the room: a payment he approved past it is refused: loud red src/laws.rs:197:66:
+red       the room: a payment that fills the row to the hundredth is refused: loud red src/laws.rs:197:66:
+red       the room: what is owed back is raised again at every booking: loud red src/laws.rs:210:21:
+red       the room: a payment stands in the place of those before it: loud red src/laws.rs:210:21:
+red       the room: a payment on a lot stands in the place of those before it: loud red src/laws.rs:210:21:
+each of 74 breaks turned a test red
+
+real	2m55.541s
+user	9m56.631s
+sys	0m25.419s

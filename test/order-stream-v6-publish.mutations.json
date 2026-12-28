@@ -1,3 +1,0 @@
-[
- {"name": "the publish counts nothing", "file": "tools/stmt-publish.mjs", "find": "accounts: sheet, spares: spares.size }) });", "replace": "accounts: sheet }) });"}
-]

@@ -1,0 +1,4 @@
+import { readFileSync } from "node:fs"; import { execFileSync } from "node:child_process"; import zlib from "node:zlib";
+const now = readFileSync(process.argv[2] + "/public/desk.html"), was = execFileSync("git", ["-C", process.argv[2], "show", (process.argv[3] || "origin/master") + ":public/desk.html"], { maxBuffer: 1 << 28 });
+const br = (b, q) => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: q, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length } }).length, gz = (b) => zlib.gzipSync(b, { level: 9 }).length, k = (x) => (x / 1024).toFixed(0);
+console.log("bytes", k(was.length), "->", k(now.length), "KB; brotli 11", k(br(was, 11)), "->", k(br(now, 11)), "=", k(br(now, 11) - br(was, 11)), "KB more; brotli 4 (what an edge sends)", k(br(was, 4)), "->", k(br(now, 4)), "=", k(br(now, 4) - br(was, 4)), "; gzip", k(gz(was)), "->", k(gz(now)), "=", k(gz(now) - gz(was)));

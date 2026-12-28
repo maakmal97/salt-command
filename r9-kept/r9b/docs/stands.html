@@ -1,0 +1,24 @@
+<section class="amb-sec" id="stands"><h2 class="amb-section">Where it stands <span class="amb-section__note">{{BDAY}}</span></h2>
+<div class="amb-prose">
+<p><strong>Your words:</strong> "Complete Rust now and push to deploy" and "No need for 7 days. 7 orders is enough" (27 Dec 2026); your yes to the switch and to the change in the Desk's security setting (28 Dec 2026, 09:36 in Kuala Lumpur); {{BWORDLINE}}.</p>
+</div>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>What was done, stage by stage</caption>
+<thead><tr><th scope="col">Stage</th><th scope="col">Done</th><th scope="col">In</th></tr></thead><tbody>
+<tr><th scope="row">R0 to R5</th><td data-label="Done">The toolchain, the census, the old engine closed and simplified, the language's figures and dates in Rust, the comparison of the two engines, and the small modules</td><td data-label="In">v1661 to v1670</td></tr>
+<tr><th scope="row">R6</th><td data-label="Done">Pricing. The same pricing run takes 0.24 s against 0.65 s here and 1.5 s against 3.7 s on the phone's profile: 2.7 and 2.5 times as fast, against a line of twice. The page is 206 KB heavier to fetch, against a line of 300</td><td data-label="In">{{V}}</td></tr>
+<tr><th scope="row">R7</th><td data-label="Done">Position, snapshot and book-inputs, on the server and on the Desk's page, which was compared with the page on the JavaScript, place by place, to the letter</td><td data-label="In">{{V}}</td></tr>
+<tr><th scope="row">R8</th><td data-label="Done">Stages and apply, the booking law, with held and vault-check</td><td data-label="In">{{V}}</td></tr>
+<tr><th scope="row">R9</th><td data-label="Done">The JavaScript bodies are out, and with them the switch and the second working of each booking. {{TOLINES}} deliberate breaks stand on the Rust's own lines, each seen to fail its check; {{RETIRED}} were retired, because the compiler refuses what they broke. Three laws are asked of 300 made-up books each at every run: what stands on a shelf is what came in less what went out, an undo gives the same book back, and no payment goes past what its row can take</td><td data-label="In">{{A}} and {{B}}</td></tr>
+</tbody></table>
+</div>
+<div class="amb-prose">
+<p><strong>The Rust is the source now.</strong> A rule is changed in <code>engine-rs/src/port</code>, a pricing table in <code>engine/rules.mjs</code>, once, and every surface gets it: the Desk, the server and each fold run the one engine.</p>
+<p><strong>Two things were done another way than this plan says.</strong> The Rust was not typed out by hand: a tool wrote it from the JavaScript, function for function, and refused what it did not know, so the two could not drift while both stood; the tool went with the JavaScript. And the book is not loaded as text and asked by row numbers (D4): each object of it stands on both sides, and a call names it by where it lies.</p>
+<p><strong>What it cost.</strong> The Rust keeps the JavaScript's own loose values, so the compiler catches a misspelt field and a table written to by mistake, and does not check that a price is a figure. That can be tightened a module at a time.</p>
+<p><strong>The phone's figures</strong>, on Plan 1's profile, the Rust against the JavaScript it took over from: the 13 places opened one after another in 4.8 s against 6.0 the first time and 4.2 s against 5.2 the second, no place slower; the Desk itself ready as soon as before (3.5 s, twenty openings of each in turn), and the longest single block as it opens 1.46 s against 1.51. In Safari's engine, at a desktop's speed: the 13 places in 1.0 s against 1.3 the first time and 0.9 s against 1.2 the second, and the opening in 0.55 s against 0.51, 0.04 s later. A new version's first open also waits for the heavier page, 0.12 s at 10 Mbit/s.</p>
+<p><strong>The browser it needs.</strong> Chrome or Edge 115, Samsung Internet 23, Firefox 102 or Safari 16, or newer: a phone or a computer brought up to date since late 2023. An older one is told so in a sentence.</p>
+<p><strong>And on a longer book.</strong> With the book fourteen months longer, on the laptop's profile, Clients opens in 0.9 s against 1.3 and Pricing in 1.4 s against 2.2. The Desk itself then opens in 2.0 s against 1.9, and The book and Analysis take 0.06 s more each: every row has to be handed to the engine once.</p>
+<p>How it is built, changed and proved: <code>docs/engine-port/engine-rs.md</code>. What stands below is the plan as it was written.</p>
+</div>
+</section>

@@ -1,9 +1,0 @@
-[
- {"name": "P1 the page opens the new kind as the old", "file": "stmt/page.js", "find": "    if(!v||v.v!==3) return open(ck, v);\n", "replace": "    return open(ck, v);\n"},
- {"name": "P1 the open does not say it can", "file": "stmt/page.js", "find": "r=await fetch('/open', {method:'POST',\n        headers:CAN,", "replace": "r=await fetch('/open', {method:'POST',\n        headers:{'content-type':'application/json'},"},
- {"name": "P1 a remembered phone does not say it can", "file": "stmt/page.js", "find": "fetch('/remember/open', {method:'POST', headers:CAN,", "replace": "fetch('/remember/open', {method:'POST', headers:{'content-type':'application/json'},"},
- {"name": "P2 the re-read does not say it can", "file": "stmt/page.js", "find": "headers:Object.assign({'X-Stmt-Session-Token':session,'X-Stmt-Can':'3'}, body?", "replace": "headers:Object.assign({'X-Stmt-Session':session}, body?"},
- {"name": "P2 the stamp is not compared", "file": "stmt/page.js", "find": "(o.seen?['seen',o.seen]:[", "replace": "(o.seen?['seen']:["},
- {"name": "P3 the stamp inside is not held to the one beside it", "file": "stmt/page.js", "find": "if(body.liveStatus==='current'&&(!body.live.buildId||l.buildId!==body.live.buildId)) l=null;", "replace": ""},
- {"name": "P4 the stamp's kind is lost", "file": "stmt/page.js", "find": "(o.seen?['seen',o.seen]:[", "replace": "(true?['seen',o.seen||'']:["}
-]

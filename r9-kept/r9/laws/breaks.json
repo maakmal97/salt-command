@@ -1,0 +1,128 @@
+[
+ {
+  "name": "the shelf: a handover puts the goods on it",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "kg: -entry.get(k::pay).get(k::kg).n(),",
+  "replace": "kg: entry.get(k::pay).get(k::kg).n(),"
+ },
+ {
+  "name": "the shelf: a loss dated on the day of the last count draws it",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "lday.text().le(counted)",
+  "replace": "lday.text().lt(counted)"
+ },
+ {
+  "name": "the shelf: what is lent out comes in",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "V::num(-r.get(k::valueKg).n())",
+  "replace": "V::num(r.get(k::valueKg).n())"
+ },
+ {
+  "name": "the shelf: a count leaves its day as it was",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "book.get(k::COUNT_ON).put(c.get(k::product), c.get(k::date));",
+  "replace": ""
+ },
+ {
+  "name": "the shelf: what left it is rolled off salt alone",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "o.set(k::stated, to);",
+  "replace": "o.set(k::stated, from);"
+ },
+ {
+  "name": "the shelf: a loss is held against the first count of its batch, not the last before it",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "batchCounts.nth(batchCounts.len() - 1.0)",
+  "replace": "batchCounts.nth(0.0)"
+ },
+ {
+  "name": "the shelf: what is lent out is still among the rows",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::add(_S.reduce(&|a, s, _| js::add(a, txPhys(s)), 0.0), loanUnits)",
+  "replace": "js::add(_S.reduce(&|a, s, _| js::add(a, txPhys(s)), 0.0), 0.0)"
+ },
+ {
+  "name": "the shelf: a lot is left with more than came of it",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::fix(js::min(lots.nth(i).get(k::recv).n(), js::max(0.0, inv)), 2)",
+  "replace": "js::fix(js::max(0.0, inv), 2)"
+ },
+ {
+  "name": "the shelf: a lot is left with less than nothing",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::fix(js::min(lots.nth(i).get(k::recv).n(), js::max(0.0, inv)), 2)",
+  "replace": "js::fix(js::min(lots.nth(i).get(k::recv).n(), inv), 2)"
+ },
+ {
+  "name": "the undo: the oldest step is taken for the newest",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "live.nth(live.len() - 1.0)",
+  "replace": "live.nth(0.0)"
+ },
+ {
+  "name": "the undo: a step undone is there to be undone again",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "rowMoves(row).filter(&|m, _| !m.get(k::undone).t())",
+  "replace": "rowMoves(row).filter(&|m, _| m.t())"
+ },
+ {
+  "name": "the undo: the goods stay handed over",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "f.set(k::deliveredQty, js::max(0.0, r4(row.get(k::deliveredQty).n0() - m.get(k::kg).n())));",
+  "replace": "f.set(k::deliveredQty, row.get(k::deliveredQty));"
+ },
+ {
+  "name": "the undo: the day they went out stays on an order with none of them out",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "f.set(k::deliveredOn, NULL);",
+  "replace": ""
+ },
+ {
+  "name": "the undo: the day it was paid stays on an order no longer paid",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "f.set(k::paidOn, NULL);",
+  "replace": ""
+ },
+ {
+  "name": "the room: a payment measured before other money came is booked whatever is left",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!(since > 0.009) ||",
+  "replace": "!(since > 0.009) || c > 0.009 ||"
+ },
+ {
+  "name": "the room: a payment that still fits is refused as other money came",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!(since > 0.009) || js::add(paid, c).n() <= owed + 0.009",
+  "replace": "!(since > 0.009)"
+ },
+ {
+  "name": "the room: a payment he approved past it is refused",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!(since > 0.009) || js::add(paid, c).n() <= owed + 0.009",
+  "replace": "js::add(paid, c).n() <= owed + 0.009"
+ },
+ {
+  "name": "the room: a payment that fills the row to the hundredth is refused",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::add(paid, c).n() <= owed + 0.009",
+  "replace": "js::add(paid, c).n() < owed - 0.001"
+ },
+ {
+  "name": "the room: what is owed back is raised again at every booking",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "let raw: f64 = paid - owed - had;",
+  "replace": "let raw: f64 = paid - owed;"
+ },
+ {
+  "name": "the room: a payment stands in the place of those before it",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "js::add(row.get(k::cash).or(|| 0.0), pay.get(k::cash).n0()).fix(2)",
+  "replace": "js::fix(pay.get(k::cash).n0(), 2)"
+ },
+ {
+  "name": "the room: a payment on a lot stands in the place of those before it",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "js::add(before, pay.get(k::cash).n()).fix(2)",
+  "replace": "js::fix(pay.get(k::cash).n(), 2)"
+ }
+]

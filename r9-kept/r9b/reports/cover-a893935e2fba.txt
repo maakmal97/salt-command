@@ -1,0 +1,44 @@
+Breaks as find/replace: `/tmp/claude-0/s/256147073536/scratchpad/r9b/cover-c/brk/`. Mends, one patch, applies to a871e77: `/tmp/claude-0/s/256147073536/scratchpad/r9b/cover-c/mend.patch`. Each new check was seen red under its breaks, green without.
+
+**PROVED**
+
+1. `engine/stages.mjs` is still JavaScript, but S1b no longer reads it. Break (`c1.json`): `if (!idx) return idx;` becomes `if (!idx) return globalThis.SALT_QUEUE || idx;`. OLD: S1b red ("touches no env, store, fetch or crypto"). NEW: S1b, R0 and R2 (a) to (d) green. Mend: S1b asks the same of that file.
+
+2. That file also left the list at `test/order-rid-follow.mjs:84`. Break (`c2.json`): `if (idx.only) return idx.byKey.get(ledgerKeyOf(o));` after the same line. OLD: "no reader looks an order's row up by its key alone" red. NEW: 50 passed. Mend: put the file back beside `stages.rs`.
+
+3. What `rustgen` placed by construction a hand now places, unchecked: `host::turn()` first in every loop, `tidy` instead of a bare `Region` where a value is answered, nothing kept in a module's `static mut`. Breaks (`sb.json`): the market walk loses its turn; `lateHistory` answers from a bare Region; `advanceOf` keeps its code. OLD: `rustgen --check`, the gate's and CI's step, exits 1 on each. NEW: ten Rust sections, three that call these functions and the crate's own tests stay green (`s1a` alone trips a needle quoting its line). Nothing is wrong today: all 35 loops count, and a loud engine answered 13,501 calls alike. Mend: A5 in `test/engine-r2a.mjs`, which reads text only. One fuzz round (5 s) of a loud engine beside the shipping one told 189 of 266 `tidy` places switched wrong; it deserves a CI step (fill with 0: under 0xEE damaged lists run for minutes).
+
+4. R4 now compares two builds of one source, on 298 of 408 functions, and calls two refusals alike. Breaks (`b-r4.json`), in functions no test names: `undoSame` `< 0.00005` to `< 0.5`; `giftEntry` `kg: movedUnits` to `kg: qty`; `renameEntry` `geo` to `NULL`; `isDay` without its last line (30 February passes). OLD R4: red on each. NEW: 85 sections around them and the crate's tests green. (The same slip made in the JavaScript and carried over would have passed OLD's R4 too.) Mend: R4 holds every function to `test/fixtures/engine-answers.json`, 408 short hashes taken from OLD's JavaScript, and asserts `none === 0` (`p3.json`). R4 takes about 20 s longer. NEW answers 40,672 of 40,675 calls, damaged ones included, exactly as OLD's JavaScript; three run out of memory.
+
+**SUSPECTED**
+
+- A pattern the matcher cannot read is refused only at first use; `rustgen` refused it when written.
+- The matcher's case flag and a repeat's upper bound: asked by no test, then or now.
+- No loss, both copies: `test/engine-page.mjs` P1 ("tail cut off by one word") goes red by chance: 23 of 300 page binaries changed by one byte. Cutting 8 letters, not 4: 0 of 300.
+
+**WHAT WENT IN TOOLS**
+
+- `rustgen --check` (gate, CI, suite): Rust equals JavaScript. Gone for 13 modules. The price rules remain, held by `rulesync --check`; words and exports by `words --check`; both in gate and CI. The rest is finding 3.
+- `rustform`: rustgen's printer; guarded nothing.
+- `suite-both`, `test:both`: two engines agreeing. Subject gone; its breadth is finding 4. By hand: `engine-fuzz --against`, `engine-days --against`.
+- `engine-record`: chose the recorded calls, which stand unchanged; R4 demands a recipe for any new function.
+- `engine-census`: wrote tables no test read. The fuzz still varies fields it does not list.
+- `package.json`, `ci.yml`, `gate.mjs`: nothing dangling; CI still reproduces the binary.
+
+**CHECKED AND WELL HELD**
+
+- `verify.mjs`, every moved line outside cover-b's: correction table, cost lock, receipts, banned word, Units, badge, price levels.
+- `engine-text.mutations.json`: all six red by the right check, though no tool reads its `section` key.
+- `engine-stages` (6) and `order-rid-follow` (47) breaks: all red.
+- `book-tap`: lost only the two-engine comparison.
+- `pricing-from-book`: the cache check is as strong.
+- `floor-small-lot` L7: a second working of a lot's cost is caught in the crate's idiom too.
+- `sale-has-order` T3: throws alike in every engine.
+- `pricing-words`: every sentence of the old fold is read.
+- `partner`: scan covers engine, crate, src, stmt.
+- `book-read`, `pay-number`: wording only.
+
+**NOT LOOKED AT**
+
+- The other eight manifests, break by break.
+- Changes in `src/book.js`, `src/drafter.js`, `stmt/orders.js`; the docs.

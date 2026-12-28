@@ -1,8 +1,0 @@
-[
- {
-  "name": "payFault is not asked of a payment in the plan",
-  "file": "engine-rs/src/port/apply.rs",
-  "find": ";\n                    if pf",
-  "replace": ";\n                    if false && pf"
- }
-]

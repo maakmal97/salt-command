@@ -1,8 +1,0 @@
-[
- {
-  "name": "a glance row's title is its figure",
-  "file": "stmt/owner.js",
-  "find": "el('span','amb-row__title',t[2])",
-  "replace": "el('span','amb-row__title',t[3])"
- }
-]
