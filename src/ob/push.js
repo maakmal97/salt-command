@@ -236,10 +236,17 @@ export async function wakeTest(env, name) {
    sealFor, pruning on 404 and 410); what differs is the payload, which is { k, o } and nothing else: a kind and, when the Desk
    knows it, an order id. The words are admin-sw.js's; no name, code, amount or product rides. */
 export const OWNER_KINDS = ["order", "pay", "cancel", "said", "rate", "take", "pass", "approve"];
+/* WHAT COMES FIRST, SET BY THE KIND ALONE (his "prioritised automatically", 28 Dec 2026), and the one copy of it: 1 is money or a decision
+   he is waited on for, 2 is news that wants reading, 3 is silent. The worker (admin-sw.js) draws and sounds a banner by it, and here a 3
+   goes at the push service's normal urgency, so it never wakes a sleeping phone. */
+export const OWNER_LEVEL = { order: 1, pay: 1, approve: 1, said: 2, take: 2, pass: 2, cancel: 2, rate: 3 };
 export const OWNER_ORDER_RE = /^[A-Za-z0-9_-]{1,40}$/;
 /* `deadlineMs`, when given, aborts every send still open at that moment, so a wake the Counter rings at the move
    has ended, sent or failed, by then and nothing it sent can land after it has said what it reached (Fable's review: a race against a timer
-   does not stop the sends). A send aborted counts as failed. */
+   does not stop the sends). A send aborted counts as failed.
+   A PHONE THAT TURNED THIS KIND OFF (the record's own 'off' list) is sent nothing and counts as sent, for its owner has been answered as he
+   asked: read as unreached, the Desk would ring for the very thing he silenced. Not where another phone's send failed, which is the
+   Desk's to ring as before. */
 export async function wakeOwner(env, news, opts) {
   const none = { ok: true, devices: 0, sent: 0, failed: 0 };
   try {
@@ -255,14 +262,15 @@ export async function wakeOwner(env, news, opts) {
     const ms = opts && Number.isFinite(opts.deadlineMs) && opts.deadlineMs > 0 ? opts.deadlineMs : 0;
     const stop = ms && typeof AbortController === "function" ? new AbortController() : null;
     const timer = stop ? setTimeout(() => stop.abort(), ms) : null;
-    let sent = 0, failed = 0, devices = subs.length;
+    let sent = 0, failed = 0, muted = 0, devices = subs.length;
     await Promise.all(subs.map(async (s) => {
+      if (Array.isArray(s.off) && s.off.includes(k)) { muted++; return; }
       let origin;
       try { origin = new URL(s.endpoint).origin; } catch { failed++; return; }
       const keys = pushKeys(s.keys);
       let body = null;
       if (keys) { try { body = await sealFor(keys, text); } catch { body = null; } }
-      const headers = { TTL: "3600", Urgency: "high", Topic: topic, Authorization: `vapid t=${tokens.get(origin)}, k=${pub}` };
+      const headers = { TTL: "3600", Urgency: OWNER_LEVEL[k] === 3 ? "normal" : "high", Topic: topic, Authorization: `vapid t=${tokens.get(origin)}, k=${pub}` };
       if (body) Object.assign(headers, { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream" });
       else headers["Content-Length"] = "0";
       let r;
@@ -274,6 +282,7 @@ export async function wakeOwner(env, news, opts) {
       else failed++;
     }));
     if (timer) clearTimeout(timer);
+    if (!failed) sent += muted;
     return { ok: true, devices, sent, failed };
   } catch (e) {
     return { ok: false, error: String((e && e.message) || e), devices: 0, sent: 0, failed: 0 };

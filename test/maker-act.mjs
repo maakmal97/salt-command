@@ -248,7 +248,7 @@ export const CONTROLS = 'button, input:not([type="hidden"]), select, textarea, s
 /* the Vendors place's own sheets (Price history, Spend, Add a note) are audited with the rest */
 /* the forms' sheet (Record's forms, each opened from its home) is audited with the rest */
 /* This device's Backup check Sheet is audited with the rest */
-export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet, .amb-sheet.msheet, #backupSheet, #chatPicSheet";
+export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet, .amb-sheet.msheet, #backupSheet, #alertSheet, #chatPicSheet";
 /* Approve's cards are article.amb-task, a Sheet dialog.amb-sheet; the salt-era names stay beside */
 const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, .ovendor, [data-need], .salt-sheet, .amb-sheet, article.amb-task, nav, #afil";
 const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oShop, #oAccts, #oCards, #aEnded, #lock";
@@ -564,6 +564,8 @@ export async function drawEverything(p) {
   await click(byAct(d, "part.shop.device"));
   /* This device's Backup check, its Sheet as it opens (test/backup-phone.mjs drives it) */
   await click(byAct(d, "backup.sheet")); p.snap("Backup check, the Sheet as it opens"); await click(byAct(d, "backup.close"));
+  /* and its Alerts and wording (test/admin-push.mjs drives it) */
+  await click(byAct(d, "alerts.choose")); p.snap("Alerts, the Sheet as it opens"); await click(byAct(d, "alerts.close"));
   await click(byAct(d, "nav.customers"));
   await click(byAct(d, "part.customers.associates"));
 }

@@ -54,7 +54,7 @@ import { getMany } from "./kvbulk.js";
 import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointAt, unpoint, devPrefix, mintHandover, burnHandover, dropHandover, sessKey, deviceOf } from "./signin.js";
 import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, wakeTest, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
 import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
-import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64 } from "./icons.js";
+import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64, ALERT_ICON_B64 } from "./icons.js";
 import { AMB_THEME } from "./statement-css.js";
 import { refusal, clip, WORDS } from "./words.js";
 import { PK_TTL, PK_ALGS, PK_ID_RE, PKT_RE, pkKey, pkdPrefix, pkdKey, b64u, unb64, mintChallenge, spendChallenge, readChallenge, clientOk, authOk, sigOk, wrapShape, handleOf } from "./passkey.js";
@@ -2104,7 +2104,11 @@ const worker = {
         if (p === "/all/push/test") return json(await wakeTest(env, "opush:" + id));   /* one banner, to this phone alone */
         const keys = pushKeys(b.keys);
         if (!keys) return json({ ok: false, error: "send the subscription's two keys" }, 400);
-        await env.STMT.put("opush:" + id, JSON.stringify({ endpoint: ep, keys, at: new Date().toISOString() }));
+        /* the kinds this phone turned off, which wakeOwner then never sends it */
+        if (b.off !== undefined && !(Array.isArray(b.off) && b.off.length <= OWNER_KINDS.length && b.off.every((k) => OWNER_KINDS.includes(k))))
+          return json({ ok: false, error: "send the kinds turned off as a list of kinds" }, 400);
+        const off = b.off && b.off.length ? { off: [...new Set(b.off)] } : {};
+        await env.STMT.put("opush:" + id, JSON.stringify({ endpoint: ep, keys, at: new Date().toISOString(), ...off }));
         return json({ ok: true, id });
       }
       if (p === "/all/sheet") {
@@ -2295,6 +2299,13 @@ const worker = {
       if (m !== "GET" && m !== "HEAD") return json({ ok: false, error: "method not allowed" }, 405);
       const bytes = bytesOf(p, p === "/icon-tab.png" ? TAB_ICON_PNG_B64 : ADMIN_TAB_ICON_PNG_B64);
       return new Response(bytes, { headers: Object.assign({}, HEADERS, {
+        "content-type": "image/png", "cache-control": "public, max-age=86400" }) });
+    }
+    /* Salt Admin's alerts, an icon a kind, and its mark for a phone's status bar: outside /all, as its icon is, and a drawing names nothing */
+    const al = /^[/]alert-([a-z]+)[.]png$/.exec(p);
+    if (al && Object.hasOwn(ALERT_ICON_B64, al[1])) {
+      if (m !== "GET" && m !== "HEAD") return json({ ok: false, error: "method not allowed" }, 405);
+      return new Response(bytesOf(p, ALERT_ICON_B64[al[1]]), { headers: Object.assign({}, HEADERS, {
         "content-type": "image/png", "cache-control": "public, max-age=86400" }) });
     }
     if (p === "/manifest.webmanifest") {

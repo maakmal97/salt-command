@@ -9,12 +9,14 @@
  *      a customer's listings and its alerts count read push: alone; no fixture road wakes Admin
  *   C  the worker: /all/sw.js behind both locks with Service-Worker-Allowed: /all; each kind its title, a tag and renotify; an unknown or missing
  *      payload the fixed banner; no name rides; a tap focuses an open Admin and tells it where, else opens it there
+ *   Which alerts, his own words, the icons and what comes first: each proved red by test/admin-alerts.mutations.json.
  *   D  the bell: asked from a tap alone, registers /all/sw.js at /all, files the subscription, says On, turns off, never touches a registration
  *      that is not Admin's, says On on opening when already subscribed, opens the place a banner names; not drawn on the test surface or the door */
 import vm from "node:vm";
 import { surface } from "./test-surface-harness.mjs";
 import { ADMIN_SW_JS, ADMIN_NEWS, ADMIN_FALLBACK } from "../stmt/admin-sw.js";
-import { listSubs, endpointId, wakeEveryone } from "../stmt/push.js";
+import { listSubs, endpointId, wakeEveryone, OWNER_KINDS, OWNER_LEVEL } from "../stmt/push.js";
+import { ALERT_ICON_B64 } from "../stmt/icons.js";
 import * as O from "../stmt/orders.js";
 import { richOwnerPage } from "./maker-act.mjs";
 
@@ -40,6 +42,25 @@ async function phone() {
   return { keys: { p256dh: b64u(pub), auth: b64u(auth) }, read, pub };
 }
 
+/* a browser's IndexedDB as Salt Admin uses it: one store, one record, answered a moment later. `box.v` is what it holds; `fault`: "open" cannot be
+   opened, "write" takes no write, "hang" never answers */
+function idbOf(box) {
+  const later = (f) => setTimeout(f, 0);
+  return { open() {
+    const q = {};
+    if (box.fault === "hang") return q;
+    later(() => {
+      if (box.fault === "open") return q.onerror && q.onerror();
+      q.result = { createObjectStore() {}, close() {}, transaction: (n, mode) => {
+        const x = { objectStore: () => ({ get: () => ({ get result() { return box.v; } }), put: (v) => { if (box.fault !== "write") box.v = JSON.parse(JSON.stringify(v)); return {}; } }) };
+        later(() => (box.fault === "write" && mode === "readwrite" ? x.onabort() : x.oncomplete())); return x;
+      } };
+      if (q.onupgradeneeded) q.onupgradeneeded();
+      q.onsuccess();
+    });
+    return q;
+  } };
+}
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ORDER = "20261019010000-ab1";
 
@@ -131,6 +152,37 @@ export async function run({ ok, pageWork }) {
     ok(s.store.values.has("opush:" + await endpointId(EC)), "an endpoint that merely failed (500) is counted as failed and kept");
     status[EC] = 201;
 
+    /* ---- WHICH ALERTS: a kind turned off on a phone is never sent to it ---- */
+    const badOff = [await sub({ endpoint: EC, keys: C.keys, off: ["hello"] }), await sub({ endpoint: EC, keys: C.keys, off: "rate" }), await sub({ endpoint: EC, keys: C.keys, off: new Array(9).fill("rate") })];
+    ok(badOff.every((x) => x.status === 400) && !JSON.parse(s.store.values.get("opush:" + await endpointId(EC))).off,
+      "a list of kinds turned off that names another kind, is no list or is too long is refused and files nothing: " + JSON.stringify(badOff.map((x) => x.status)));
+    await sub({ endpoint: EC, keys: C.keys, off: ["rate", "rate", "said"] });
+    ok(same(JSON.parse(s.store.values.get("opush:" + await endpointId(EC))).off, ["rate", "said"]), "the kinds a phone turned off are filed with its subscription, each once");
+    hits.length = 0; const offOne = await wake({ k: "said" });
+    ok(same(hits.map((x) => x.u), [EA]) && same(offOne.j, { ok: true, devices: 2, sent: 2, failed: 0 }), "a kind turned off on one phone rings the other alone: " + JSON.stringify([hits.map((x) => x.u), offOne.j]));
+    hits.length = 0; await wake({ k: "order" });
+    ok(hits.length === 2, "and every other kind still rings both: " + hits.length);
+    hits.length = 0; await sub({ endpoint: EA, keys: A.keys, off: ["said"] }); const offAll = await wake({ k: "said" });
+    ok(hits.length === 0 && offAll.j.sent === 2 && offAll.j.failed === 0, "turned off on every phone, nothing is sent and the Desk is not left to ring for it: " + JSON.stringify([hits.length, offAll.j]));
+    await sub({ endpoint: EA, keys: A.keys }); status[EA] = 500; hits.length = 0; const offFail = await wake({ k: "said" }); status[EA] = 201;
+    ok(hits.length === 1 && offFail.j.sent === 0 && offFail.j.failed === 1, "off on one phone and failed on the one that wants it counts as unreached, so the Desk rings: " + JSON.stringify(offFail.j));
+    await sub({ endpoint: EC, keys: C.keys });
+    ok(!("off" in JSON.parse(s.store.values.get("opush:" + await endpointId(EC)))), "filed again with none off, the phone hears every kind again");
+    /* ---- WHAT COMES FIRST ---- */
+    const urgent = {};
+    for (const k of OWNER_KINDS) { hits.length = 0; await wake({ k }); urgent[k] = hits[0].h.Urgency; }
+    ok(same(Object.keys(OWNER_LEVEL).sort(), [...OWNER_KINDS].sort()) && same(Object.keys(OWNER_LEVEL).filter((k) => OWNER_LEVEL[k] === 1).sort(), ["approve", "order", "pay"])
+      && OWNER_KINDS.every((k) => urgent[k] === (k === "rate" ? "normal" : "high")),
+      "every kind has its level, orders, payments and rows to approve first, and a rating alone goes at normal urgency: " + JSON.stringify(urgent));
+    /* ---- THE ICONS ---- */
+    const pic = async (n, method = "GET") => s.counter.fetch(new Request("https://counter.fixture.test/alert-" + n + ".png", { method }), s.env);
+    const sizeOf = (b) => [b.toString("latin1", 1, 4), b.readUInt32BE(16), b[25]], pics = {};
+    for (const k of OWNER_KINDS.concat("badge")) { const r = await pic(k); pics[k] = r.status === 200 && r.headers.get("content-type") === "image/png" ? sizeOf(Buffer.from(await r.arrayBuffer())) : r.status; }
+    ok(OWNER_KINDS.every((k) => same(pics[k], ["PNG", 192, 2])) && same(pics.badge, ["PNG", 96, 6]) && new Set(Object.values(ALERT_ICON_B64)).size === 9,
+      "each kind has an icon of its own at 192 px, and the status bar's mark is 96 px on clear, all served outside the gate: " + JSON.stringify(pics));
+    const noPic = await pic("constructor").catch((e) => ({ status: 200, why: e.message })), postPic = await pic("order", "POST");
+    ok(noPic.status !== 200 && postPic.status === 405, "a name that is no alert is no picture, and an icon answers GET alone: " + JSON.stringify([noPic.status, postPic.status]));
+
     /* ---- B (second half). THE CUSTOMER'S SIDE NEVER READS opush: ---- */
     const CU = "abcd-efgh", EU = "https://push.example/customer-u";
     await s.store.put("u:" + CU, JSON.stringify({ u: CU }));
@@ -216,10 +268,27 @@ export async function run({ ok, pageWork }) {
     for (const k of Object.keys(ADMIN_NEWS)) got[k] = await push({ k });
     const titles = { order: "New order", pay: "A customer says they paid", cancel: "A customer cancelled", said: "A customer wrote", rate: "A customer rated an order",
       take: "A customer took your price", pass: "A customer said no to your price", approve: "Rows to approve" };
-    ok(Object.keys(titles).every((k) => got[k] && got[k][0] === titles[k] && got[k][1].body === ADMIN_NEWS[k][1] && got[k][1].body.length > 10 && got[k][1].icon === "/icon-key.png"),
-      "each kind shows its own title, a body that says where to act, and the key icon: " + JSON.stringify(Object.keys(got).map((k) => [k, got[k] && got[k][0]])));
-    ok(Object.keys(titles).every((k) => got[k][1].tag === "admin-" + k) && new Set(Object.keys(titles).map((k) => got[k][1].tag)).size === 8 && Object.values(got).every((g) => g[1].renotify === true),
-      "each kind takes a tag of its own so it replaces itself, and every banner renotifies: " + JSON.stringify(Object.values(got).map((g) => g[1].tag)));
+    ok(Object.keys(titles).every((k) => got[k] && got[k][0] === titles[k] && got[k][1].body === ADMIN_NEWS[k][1] && got[k][1].body.length > 10 && got[k][1].icon === "/alert-" + k + ".png" && got[k][1].badge === "/alert-badge.png"),
+      "each kind shows its own title, a body that says where to act, its own icon and Salt Admin's mark for the status bar: " + JSON.stringify(Object.keys(got).map((k) => [k, got[k] && got[k][0]])));
+    ok(Object.keys(titles).every((k) => got[k][1].tag === "admin-" + k) && new Set(Object.keys(titles).map((k) => got[k][1].tag)).size === 8 && Object.keys(got).every((k) => got[k][1].renotify === (k !== "rate")),
+      "each kind takes a tag of its own so it replaces itself, and every banner but a rating's rings again: " + JSON.stringify(Object.values(got).map((g) => g[1].tag)));
+    ok(Object.keys(titles).every((k) => got[k][1].silent === (OWNER_LEVEL[k] === 3) && got[k][1].requireInteraction === (OWNER_LEVEL[k] === 1)) && got.test[1].silent === false && got.test[1].requireInteraction === false,
+      "an order, a payment and rows to approve stay until answered where the browser allows it, and a rating comes in silence: " + JSON.stringify(Object.keys(got).map((k) => [k, got[k][1].silent, got[k][1].requireInteraction])));
+    /* ---- HIS OWN WORDS, off this phone's store, with the site knowing nothing of them ---- */
+    const box = { v: { off: ["cancel", "nonsense"], words: { order: ["Order in", "Go and see"], pay: ["", "Check the bank"], said: ["x".repeat(80), "y".repeat(200)], zzz: ["a", "b"] } } };
+    Object.assign(ctx, { indexedDB: idbOf(box), clearTimeout });
+    const mine = { order: await push({ k: "order", o: ORDER }), pay: await push({ k: "pay" }), said: await push({ k: "said" }), take: await push({ k: "take" }) };
+    ok(mine.order[0] === "Order in" && mine.order[1].body === "Go and see" && mine.order[1].data.want === "#order/" + ORDER, "his own title and line are shown, and a tap still opens the order: " + JSON.stringify(mine.order));
+    ok(mine.pay[0] === titles.pay && mine.pay[1].body === "Check the bank" && mine.take[0] === titles.take, "a box left empty and a kind he has not worded keep the usual words: " + JSON.stringify([mine.pay[0], mine.take[0]]));
+    ok(mine.said[0].length === 60 && mine.said[1].body.length === 120, "a title is held to 60 letters and a line to 120: " + JSON.stringify([mine.said[0].length, mine.said[1].body.length]));
+    const tell = async (data) => { let p; const n = shown.length; handlers.message({ data, waitUntil: (x) => { p = x; } }); await p; return shown.length > n ? shown[shown.length - 1] : null; };
+    const trial = await tell({ salt: "show", k: "order" }), strays = [await tell({ salt: "show", k: "zzz" }), await tell({ k: "order" }), await tell(null)];
+    ok(trial && trial[0] === "Order in" && trial[1].tag === "admin-test" && trial[1].icon === "/alert-order.png" && trial[1].requireInteraction === false && trial[1].data.hash === "#shop/device" && strays.every((x) => x === null),
+      "asked to show one as it will come, the worker draws it under the test's own tag, and answers no other message: " + JSON.stringify([trial, strays]));
+    const faults = [], soon = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(["NOTHING IN 3 S"]), 3000))]);
+    for (const f of ["open", "hang"]) { box.fault = f; faults.push((await soon(push({ k: "order" })))[0]); }
+    ok(same(faults, [titles.order, titles.order]), "a store that cannot be opened, or never answers, still shows the banner in the usual words: " + JSON.stringify(faults));
+    delete box.fault; delete ctx.indexedDB;
     const withOrder = await push({ k: "order", o: ORDER }), otherOrder = await push({ k: "order", o: "20261019010000-ab2" });
     ok(withOrder[1].tag === "admin-order-" + ORDER && otherOrder[1].tag !== withOrder[1].tag && withOrder[1].data.hash === "#orders" && withOrder[1].data.want === "#order/" + ORDER,
       "a new order takes a tag of its own order, so two orders are two banners: " + JSON.stringify([withOrder[1].tag, otherOrder[1].tag]));
@@ -234,6 +303,10 @@ export async function run({ ok, pageWork }) {
       ctx.self.registration.pushManager = { subscribe: async (o) => { subs.push(o); return { endpoint: "https://push.example/again", toJSON: () => ({ keys: A.keys }) }; } };
       ctx.fetch = async (u, o) => { calls.push([u, o]); return { json: async () => ({ ok: true, key: "AAAA", configured: true }) }; };
       handlers.pushsubscriptionchange({ waitUntil: (x) => { p = x; } }); await p;
+      ctx.indexedDB = idbOf({ v: { off: ["rate"], words: {} } }); let p2;
+      handlers.pushsubscriptionchange({ waitUntil: (x) => { p2 = x; } }); await p2; delete ctx.indexedDB;
+      const again = JSON.parse(calls.splice(2)[1][1].body); subs.pop();
+      ok(same(again.off, ["rate"]), "and what he turned off goes with it, so a new address does not ring for it: " + JSON.stringify(again.off));
       ok(subs.length === 1 && subs[0].userVisibleOnly === true && calls.length === 2 && calls[1][0] === "/all/push/subscribe" && same(JSON.parse(calls[1][1].body), { endpoint: "https://push.example/again", keys: A.keys }),
         "a subscription the browser replaced is made again by the worker and filed with the site: " + JSON.stringify(calls.map((c) => c[0])));
     }
@@ -265,7 +338,7 @@ export async function run({ ok, pageWork }) {
     /* ---- D. THE BELL ---- */
     const KEYB = b64u(A.pub);
     const bell = async (opts = {}) => {
-      const st = { asked: 0, regs: [], subscribed: [], unsub: 0, sub: opts.sub || null, reg: null, listeners: [], order: [], inTap: [], tapping: false, perm: opts.perm || "default", answer: opts.answer || "granted" };
+      const st = { asked: 0, regs: [], subscribed: [], unsub: 0, sub: opts.sub || null, reg: null, listeners: [], order: [], inTap: [], tapping: false, told: [], perm: opts.perm || "default", answer: opts.answer || "granted" };
       /* stale: the phone's subscription was made with a key the site no longer publishes */
       const made = new Uint8Array(Buffer.from(KEYB, "base64url")); if (opts.stale) made[made.length - 1] ^= 1;
       const SUB = { endpoint: "https://push.example/admin-bell", options: { applicationServerKey: made.buffer }, toJSON: () => ({ keys: { p256dh: A.keys.p256dh, auth: A.keys.auth } }),
@@ -276,10 +349,11 @@ export async function run({ ok, pageWork }) {
       /* hang: the worker stays installing, so only the 15 s limit frees the switch */
       const stuck = () => ({ state: "installing", addEventListener: () => {} });
       const cold = (fresh) => fresh && (opts.redundant || opts.hang);
-      const REG = (scope, fresh) => ({ scope, installing: cold(fresh) ? (opts.hang ? stuck() : dying()) : null, waiting: null, active: cold(fresh) ? null : { state: "activated" },
+      const REG = (scope, fresh) => ({ scope, installing: cold(fresh) ? (opts.hang ? stuck() : dying()) : null, waiting: null, active: cold(fresh) ? null : { state: "activated", postMessage: (m) => st.told.push(m) },
         pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { if (opts.subFail) throw new Error("Registration failed - push service not available"); st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
+          if (opts.box) w.indexedDB = idbOf(opts.box);
           if (opts.want) w.localStorage.setItem("salt-admin-push", "1");
           w.PushManager = function PushManager() {};
           /* the order of the ask and the key's fetch, read back: the ask must come in the tap's own moment, before any wait */
@@ -414,6 +488,47 @@ export async function run({ ok, pageWork }) {
     ok(k4.state() === "On" && k4.asked === 0 && noteOf(k4) === "", "allowed again in the phone's settings, coming back to the page puts it back on and clears the line: " + JSON.stringify([k4.state(), noteOf(k4)]));
     const k6 = await bell({ perm: "granted", sub: true, want: true, fileFails: true });
     ok(k6.state() === "On" && /not checked with the site/.test(noteOf(k6)), "a phone still subscribed that cannot reach the site says On, and that it was not checked: " + JSON.stringify([k6.state(), noteOf(k6)]));
+    /* ---- WHICH ALERTS, AND IN WHAT WORDS ---- */
+    {
+      const box = { v: undefined }, g = await bell({ perm: "granted", sub: true, want: true, box }), D = g.p.d, val = () => D.getElementById("alertPickVal").textContent, say = () => D.getElementById("alertSay").textContent, told = () => D.getElementById("alertKindSay").textContent;
+      const settle = async (b = g) => { for (let i = 0; i < 4; i++) { await new Promise((r) => setTimeout(r, 15)); await b.p.work.quiet(); } };
+      await settle();
+      const off = await bell();
+      ok(off.p.d.getElementById("alertPickRow").hidden && !D.getElementById("alertPickRow").hidden && val() === "All 8", "Alerts and wording is offered once they are on, and says all 8 ring: " + val());
+      D.getElementById("alertPick").click(); await settle();
+      const sws = [...D.querySelectorAll('#alertSheet [data-act="alerts.kind"]')], sw = (k) => sws.find((x) => x.getAttribute("data-key") === k);
+      const heads = [...D.querySelectorAll("#alertSheet .amb-settings")].map((x) => [x.querySelector(".amb-settings__head").textContent, [...x.querySelectorAll("input")].map((i) => i.getAttribute("data-key"))]);
+      ok(same(heads, [["First, on a solid icon", ["order", "pay", "approve"]], ["Next", ["said", "take", "pass", "cancel"]], ["Without a sound", ["rate"]]]) && sws.length === OWNER_KINDS.length && sws.every((x) => x.checked && !x.disabled),
+        "the sheet lists every kind once, in the order they come, each with its switch on: " + JSON.stringify(heads));
+      const n0 = g.posts().length; sw("rate").click(); await settle();
+      const f1 = g.posts().slice(n0);
+      ok(f1.length === 1 && f1[0].route === "/all/push/subscribe" && same(f1[0].body.off, ["rate"]) && same(box.v.off, ["rate"]) && !sw("rate").checked && !sw("rate").disabled && val() === "7 of 8" && /is off on this phone/.test(told()),
+        "a switch turned off is kept on the phone and filed with its subscription, and the row says 7 of 8: " + JSON.stringify([f1.map((x) => x.body.off), box.v, val(), told()]));
+      sw("rate").click(); await settle();
+      ok(!("off" in g.posts().at(-1).body) && box.v.off.length === 0 && val() === "All 8", "turned on again, nothing is off and the site is told so: " + JSON.stringify([g.posts().at(-1).body.off, box.v.off]));
+      const T = D.getElementById("alertWordTitle"), L = D.getElementById("alertWordLine"), K = D.getElementById("alertWordKind"), go = D.querySelector('[data-act="alerts.word-save"]');
+      const pickKind = async (k) => { K.value = k; K.dispatchEvent(new g.p.w.Event("change")); await settle(); };
+      await pickKind("pay");
+      ok(T.value === "" && T.placeholder === titles.pay && L.placeholder === ADMIN_NEWS.pay[1], "a kind he has not worded shows the usual words behind the empty boxes: " + JSON.stringify([T.placeholder, L.placeholder]));
+      const n1 = g.posts().length; T.value = "  Money in  "; go.click(); await settle();
+      ok(same(box.v.words, { pay: ["Money in", ""] }) && same(g.told, [{ salt: "show", k: "pay" }]) && /^Saved[.]/.test(say()),
+        "Save and show it keeps the words on the phone and asks the worker for the banner: " + JSON.stringify([box.v.words, g.told, say()]));
+      ok(g.posts().length === n1 && !g.p.posts.some((x) => /Money in/.test(JSON.stringify(x))), "and the words are sent nowhere: " + (g.posts().length - n1));
+      await pickKind("order"); const other = T.value; await pickKind("pay");
+      ok(other === "" && T.value === "Money in", "each kind keeps its own words: " + JSON.stringify([other, T.value]));
+      sw("said").click(); await settle();
+      ok(same(box.v, { off: ["said"], words: { pay: ["Money in", ""] } }), "a switch changes no words: " + JSON.stringify(box.v));
+      go.click(); await settle();
+      ok(same(box.v.off, ["said"]), "and saving words turns nothing on: " + JSON.stringify(box.v));
+      box.fault = "write"; sw("take").click(); await settle();
+      ok(sw("take").checked && /would not keep/.test(told()), "a browser that will not keep the choice puts the switch back and says so: " + told());
+      const cbox = { v: undefined }, c = await bell({ perm: "granted", sub: true, want: true, box: cbox, fileFails: true });
+      await settle(c); c.p.d.getElementById("alertPick").click(); await settle(c);
+      const cs = c.p.d.querySelector('#alertSheet [data-key="rate"]'); cs.click(); await settle(c);
+      ok(cs.checked && same(cbox.v.off, []) && c.p.d.getElementById("alertKindSay").textContent.length > 0, "a choice the site did not take is put back on the phone too: " + JSON.stringify([cs.checked, cbox.v]));
+      c.p.d.querySelector('[data-act="alerts.close"]').click();
+      ok(!c.p.d.getElementById("alertSheet"), "Close takes the sheet away");
+    }
     /* ---- SEND A TEST ---- */
     const tb = (b) => b.p.d.getElementById("alertTest"), testsOf = (b) => b.posts().filter((x) => x.route === "/all/push/test");
     const q1 = await bell({ perm: "granted", sub: true, ua: DROID, standalone: true });
