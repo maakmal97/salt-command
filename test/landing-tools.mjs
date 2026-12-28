@@ -21,6 +21,7 @@
  *  16  land refuses notes with no title, or an em dash in the commit's body, before writing anything
  *  18  bump raises the version every screen shows off origin's, by the notes' kind, on the site, its carried copy and the Desk's screen
  *  19  bump refuses notes with no kind, writing nothing
+ *  20  land takes the page's policy, which the engine's sync writes where the switch has moved, as its own work, and still STOPS on a stray
  *  17  no build writes a folder since the Desk serves no face, so a file in public/fonts/ is a stray like any other
  */
 import { spawnSync } from "node:child_process";
@@ -249,6 +250,21 @@ export async function run({ ok }) {
     /* 11 */
     ok(l3.code === 0 && git(OB, "for-each-ref") === refs0 && git(OB, "rev-parse", "master") === osha && l3.out.includes("-eq '" + osha + "') { git -C \"" + W + "\" push origin " + sha + ":master }") && /Not pushed/.test(l3.out),
       "land never pushes: no ref of origin moves, and the push is printed guarded on its master with the landed sha: " + J([git(OB, "for-each-ref") === refs0, l3.out.split("\n").slice(-2)]));
+
+    /* 20: a desk whose tools are stand-ins, with the switch's one word moved and staged and nothing else */
+    const D = join(T, "d"), WRITES = (f) => "import { writeFileSync } from 'node:fs'; writeFileSync(new URL('../" + f + "', import.meta.url), 'written by the run\\n');\n";
+    git(T, "clone", "-q", OB, D);
+    for (const n of ["booksync", "geosync", "designsync", "ledger", "gate"]) put(join(D, "tools", n + ".mjs"), "\n");
+    put(join(D, "tools", "engine.mjs"), WRITES("public/_headers")); put(join(D, "tools", "build.mjs"), WRITES("public/desk.html"));
+    for (const f of ["public/_headers", "public/desk.html", "wrangler.jsonc", "src/c.js"]) put(join(D, f), "as it was\n");
+    git(D, "add", "-A"); git(D, "commit", "-q", "-m", "a desk");
+    const desk = git(D, "rev-parse", "HEAD"), moved = () => { git(D, "reset", "-q", "--hard", desk); put(join(D, "wrangler.jsonc"), "the one word moved\n"); git(D, "add", "wrangler.jsonc"); return node("land", [join(T, "lnotes.json"), "--repo", D]); };
+    const l20 = moved(), took = git(D, "show", "--name-only", "--format=", "HEAD").split("\n").sort();
+    put(join(D, "tools", "gate.mjs"), WRITES("src/c.js")); git(D, "add", "tools/gate.mjs"); git(D, "commit", "-q", "-m", "a gate that writes");
+    const l20s = (() => { const at = git(D, "rev-parse", "HEAD"); put(join(D, "wrangler.jsonc"), "moved again\n"); git(D, "add", "wrangler.jsonc"); const r = node("land", [join(T, "lnotes.json"), "--repo", D]); return { ...r, stood: git(D, "rev-parse", "HEAD") === at }; })();
+    ok(l20.code === 0 && J(took) === J(["master/changelog.json", "master/salt_command.html", "public/_headers", "public/desk.html", "stmt/version.js", "wrangler.jsonc"])
+      && l20s.code === 1 && /did not write changed under it: src\/c\.js\. A peer/.test(l20s.err) && l20s.stood,
+      "land takes the policy the engine's sync writes as its own work where the switch has moved, and STOPS on a file nobody named: " + J([l20.code, l20.err.trim().slice(0, 300), took, l20s.code, l20s.err.trim().slice(0, 300), l20s.stood]));
 
     /* 17 */
     const mine = new Set(["public/desk.html"]), changed = ["public/fonts/a.woff2", "src/x.js", "public/desk.html"];

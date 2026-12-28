@@ -19,7 +19,7 @@
  *   P7  one switch: the blocks of the master and the policy of public/_headers follow SALT_ENGINE, --check refuses either out of step, and back
  *       at both the files are the first ones to the byte. This checkout is in step now. The tools that read the page's text read it alike
  *   P8  a browser that runs no WebAssembly, that refuses the module or that refuses the instance shows the sentence and nothing else, and nothing of
- *       the Desk's own part of the script runs after it
+ *       the Desk's own part of the script runs after it. The page as it is served still looks for a newer build, and loads the one it finds
  *   P9  a refusal reads alike: the engine's own in the same words, a function of the page's own that throws heard as it threw, and every function
  *       asked with the wrong things answering alike or refusing in the same kind
  *   P10 the policy a render's cache serves (pxPolicy) is the one made afresh, on every book, under every override and with the Replay open, and
@@ -46,7 +46,7 @@ import { LETTERS, held } from "../engine/twins.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), ".."), MASTER = process.env.SALT_MASTER || join(REPO, "master", "salt_command.html");
 const J = JSON.stringify, MOVED = 70 * 864e5, AT = Date.parse("2026-10-16T04:00:00Z") + MOVED;   /* the day the frozen book was taken, moved on */
-const SAYS = "The Desk cannot open here: this browser does not run its engine, WebAssembly. Lockdown Mode turns it off.";
+const SAYS = "The Desk cannot open here: this browser does not run its engine, WebAssembly. Update the browser, or turn Lockdown Mode off.";
 
 /* the frozen book with every day in it moved on. Its market was switched off for the older sections: here it runs */
 const book = () => {
@@ -420,6 +420,24 @@ export async function run({ ok }) {
         const kids = [...p.w.document.body.children].filter((e) => e.tagName !== "SCRIPT"), text = drawn(p.w).replace(/<[^>]*>/g, "").trim(), ran = p.w.eval("(()=>{try{return typeof TODAY;}catch(e){return 'not run';}})()");
         ok(kids.length === 1 && kids[0].matches("p.amb-empty") && kids[0].textContent === SAYS && text === SAYS && p.errors.length > 0 && ran === "not run", `P8 a browser that ${say} shows the sentence and nothing else, and the Desk's own part is not run: ` + J([kids.map((e) => e.tagName + "." + e.className).slice(0, 5), text.slice(0, 160), p.errors.length, ran]));
       }
+      /* the page as it is served, with the look for a newer build at its head (tools/build.mjs): the worker's cache answers an opening with the page
+         it holds, so a refused one that did not look would stand there once more after it is mended */
+      const served = file("served.html", compiledPage(readFileSync(join(REPO, "public", "desk.html"), "utf8")));
+      const looks = async (id) => {
+        const asked = [], went = [], print = console.error;
+        console.error = (...a) => went.push(String((a[0] && a[0].message) || a[0]));
+        try {
+          const p = await open(served, (win) => {
+            Object.values(KINDS)[0](win);
+            win.WebSocket = class { send() {} close() {} };
+            win.fetch = async (u) => { asked.push(String(u)); return { ok: true, json: async () => ({ id: id || win.SALT_BUILD_ID, v: "v1" }) }; };
+          });
+          await new Promise((ok) => setTimeout(ok, 50));
+          return [asked.join(" "), went.filter((t) => /navigation/i.test(t)).length, drawn(p.w).replace(/<[^>]*>/g, "").trim() === SAYS];
+        } finally { console.error = print; }
+      };
+      const same = await looks(null), newer = await looks("another build");
+      ok(J(same) === J(["rev", 0, true]) && J(newer) === J(["rev", 1, true]), "P8 the page as it is served, its engine refused, asks once as it opens whether there is a newer build, and loads it only where there is: " + J([same, newer]));
     }
 
     /* ---- P13 ---- */

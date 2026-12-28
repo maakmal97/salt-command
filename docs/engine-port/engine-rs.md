@@ -54,8 +54,8 @@ made inside Cloudflare's runtime (27 Dec 2026).
 
 What is asked about stands on both sides, an object of the caller's and its twin in the engine's memory, and a call names the twins by where they lie. Nothing crosses
 as text but a word met for the first time. An object handed in and handed back is the caller's own again, one the call changed is written back into the caller's own,
-and one held in two places is one object in both. The road is the same for the Workers, for Node and for the page, so what was compared on real orders is what
-runs.
+and one held in two places is one object in both. The road is the same for the Workers, for Node and for the page, so it is the road real orders were compared
+on. The build at its end is the Workers' own; the page has another (below).
 
 **In a Worker and in Node nothing is trusted.** Every object handed over is looked at, down to the last, at every call, and what has changed since is sent. What was sent
 stands on for the next question. It is weighed when a stretch of work ends, and let go of where it has come to more than six megabytes; the live book takes two. A
@@ -79,9 +79,9 @@ A render's cache is the page's, and the engine keeps its own beside it under the
 the engine for it: a cost reads the walk of the book in view, and whoever asks first must be the same on both. So nothing asked of a book that is not in view may strike
 a cost: the status asks salt's heat under every book, and `marketHeat` reads the day's cover alone. A new word stays one side's own.
 
-What it costs, in Node (27 Dec 2026): the live book of 4,262 objects takes 9 to 14 ms to send and half a millisecond to look over; a small call on a row of it takes under
-a tenth of a microsecond in JavaScript, 0.8 at `wasm` and 1.9 at `both`. A view of twenty open entries takes 9 ms in JavaScript and 70 at `both` or at `wasm`, a booking
-3, 31 and 16, each working out what the next section says.
+What it costs, in Node (27 and 28 Dec 2026): the live book of 4,262 objects takes 9 to 14 ms to send and half a millisecond to look over; a small call on a row of it takes under
+a tenth of a microsecond in JavaScript, 0.8 at `wasm` and 1.9 at `both`. A view of twenty open entries takes 8 ms in JavaScript, 61 at `both` and 57 at `wasm`, a
+booking 3, 26 and 14, each working out what the next section says.
 
 ## On the page
 
@@ -90,7 +90,10 @@ JavaScript, and `public/_headers` carries `'wasm-unsafe-eval'` in `script-src`, 
 the one switch, and `node tools/engine.mjs --check`, in the gate, refuses any out of step. `test/engine-page.mjs` opens this page beside the same page on the
 JavaScript and compares every place of the Desk, to the letter.
 
-A browser that runs no WebAssembly (an iPhone in Lockdown Mode) is told so in a sentence, in place of a page with nothing on it.
+A browser that runs no WebAssembly (an iPhone in Lockdown Mode), that does not know the policy's word (before Firefox 102 or Safari 16, of 2022), or that will not
+start an engine this large on a page's own thread (before Chrome or Edge 115, of July 2023, or Samsung Internet 23, of October 2023; the bound was 4 KB until then and
+is 8 MB since) is told so in a sentence, in place of a page with nothing on it. That page goes on looking for a newer build, so a mended Desk comes to it by itself. No
+log shows it: who meets it has to say so. A browser from before 2021 may not read even the script that says it, and then shows a Desk that does nothing.
 
 **The page's own script stands in three parts** (28 Dec 2026): the engine, the book with the map, and the Desk's own code. A browser runs a part once it has come, so the
 engine is unpacked and opened and the book is read while the rest is on its way. The parts share one scope, so no name may stand in two of them. One that throws
@@ -138,9 +141,10 @@ The Worker's log says:
 | `engine both: N compared, D differ, X not compared, P passed over (this isolate)` | at 1, 10, 100 and each thousandth |
 | `engine wasm: entry <id>: booked by the Rust, N of its calls by the JavaScript` | at `wasm`, each first booking |
 | `engine wasm: a booking by the JavaScript as well: the same (n in this isolate)` | at `wasm`, the first and each hundredth; the same for `a view of N open`; `differs from the JavaScript's, which is given` is an error |
-| `engine: <export> answered by the JavaScript: <kind> (n in this isolate)` | at `wasm`, a call the Rust gave back and the kind of thing that could not be handed over, the first of each export and each hundredth. **None of these for fourteen days is what R9 waits for** |
+| `engine: <export> answered by the JavaScript: <kind> (n in this isolate)` | at `wasm`, a call the Rust gave back and the kind of thing that could not be handed over, the first of each export and each hundredth. **None of these, and none that says `differs`, for fourteen days is what R9 waits for** |
 
-A Worker asks the engine some two thousand things while it starts, where its log keeps nothing: those lines are said by its first request.
+A Worker asks the engine some two thousand things while it starts, where its log keeps nothing: those lines are said by its first request. Cloudflare keeps the log for
+seven days and no longer, so the fourteen are read once a week, each reading written on R9's pull request.
 
 No line ever says a value. **The wait was seven real orders with no difference** (his word of 27 Dec 2026: "No need for 7 days. 7 orders is enough"): seven
 entries of the kind `sales` first booked after v1750 went live, the version whose engine is this one, each with both of its lines and nought in the first, and no
@@ -161,7 +165,7 @@ opened, and a call's loops stop at seventeen million turns between them. Pricing
 
 | Command | What it asks |
 |---|---|
-| `node tools/section.mjs "R7: the Desk's page"` | the compiled page against today's, place by place and call by call; that no figure is older than the book; the switch, the block and the policy in step |
+| `node tools/section.mjs "R7: the Desk's page"` | the compiled page against the same page on the JavaScript, place by place and call by call; that no figure is older than the book; the switch, the block and the policy in step |
 | `node tools/section.mjs "Rust R8: a booking and a replay hold"` | a book held for a stretch: the JavaScript's own book to the letter, looked at once, and any other hand's writing caught |
 | `node tools/section.mjs "Rust R7 and R8: the road"` | the crossing at its edges: a memory that moves at every call, that ends or cannot be had, a book that cannot cross, a word that outlasts its call, figures and keys of an odd kind |
 | `node tools/section.mjs "Rust R6 to R8"` | the frozen book priced again and again on one instance, days of booking made up at random, every edge a review found, the two belts, and what the translator refuses |

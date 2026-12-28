@@ -191,10 +191,10 @@
   "replace": "compiled = {};"
  },
  {
-  "name": "P7 the page carries the engine and the policy will not have it",
+  "name": "P7 the policy says the word once more than the switch asks, wherever the switch stands",
   "file": "public/_headers",
-  "find": "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';",
-  "replace": "script-src 'self' 'unsafe-inline';"
+  "find": "; style-src 'self'",
+  "replace": " 'wasm-unsafe-eval'; style-src 'self'"
  },
  {
   "name": "P7 the extract does not know the page's loader",
@@ -219,6 +219,12 @@
   "file": "tools/engine-page.mjs",
   "find": "try{desk.engine();}catch(e){",
   "replace": "try{module=new WebAssembly.Module(unpack(BINARY,${bytes.length}));}catch(e){"
+ },
+ {
+  "name": "P8 a page whose engine is refused never looks for a mended one",
+  "file": "tools/engine-page.mjs",
+  "find": "window.SALT_CLOUD=true;throw e;}",
+  "replace": "throw e;}"
  },
  {
   "name": "P8 what was refused stops its own part of the script and no other",
