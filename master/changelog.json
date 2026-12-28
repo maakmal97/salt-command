@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1757",
+  "app": "v4.4.3",
+  "d": "28 Dec 2026",
+  "t": "AN AMEND ID REACHES THE ORDERS AT ONCE",
+  "n": [
+   "<b>AMEND ID.</b> Their open orders follow the new code at the approval, not at the next publish some minutes later. A tap on one in between no longer names the old code.",
+   "<b>LEDGER CHECK, SALT ADMIN.</b> While an order and its sale are not both on the new code, the check says Waiting for a name change, from which code to which, and looks again each minute. After 15 minutes it is a difference again.",
+   "<b>AN ORDER ACCEPTED THE SAME DAY.</b> It follows a change of code by itself, and no longer stays a difference until it is mended by hand.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1756",
   "app": "v4.4.2",
   "d": "28 Dec 2026",

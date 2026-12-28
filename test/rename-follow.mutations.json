@@ -1,0 +1,236 @@
+[
+ {
+  "name": "U1: a rename the map already holds is walked again",
+  "file": "src/orders.js",
+  "find": "later = bk.renames.filter((r) => r.seq > seal.fx)",
+  "replace": "later = bk.renames.filter((r) => true)"
+ },
+ {
+  "name": "U1: no rename is followed",
+  "file": "src/orders.js",
+  "find": "if (path.includes(users[u]) || ",
+  "replace": "if (false && "
+ },
+ {
+  "name": "U1: renames are walked as they are read",
+  "file": "src/orders.js",
+  "find": ".sort((x, y) => x.seq - y.seq)",
+  "replace": ""
+ },
+ {
+  "name": "U2: a map with no mark is trusted",
+  "file": "src/orders.js",
+  "find": "!Number.isInteger(seal.fx) || ",
+  "replace": ""
+ },
+ {
+  "name": "U2: a publish that could not read its mark is trusted",
+  "file": "src/orders.js",
+  "find": "if (!users || !seal || seal.v !== 1 || !Number.isInteger(seal.fx) || !Number.isInteger(seal.voids) || ",
+  "replace": "if (seal && !seal.voids) seal.voids = 0; if (!users || !seal || seal.v !== 1 || !Number.isInteger(seal.fx) || "
+ },
+ {
+  "name": "U2: another version of the map is trusted",
+  "file": "src/orders.js",
+  "find": "seal.v !== 1 || ",
+  "replace": ""
+ },
+ {
+  "name": "U2: a code no rename joins is replaced",
+  "file": "src/orders.js",
+  "find": "if (path.includes(users[u]) || walkRenames(users[u], before).includes(held(u)))",
+  "replace": "if (true)"
+ },
+ {
+  "name": "U2: a database that throws stops the map",
+  "file": "src/orders.js",
+  "find": "      .filter((r) => Number.isInteger(r.seq));\n  } catch { return []; }",
+  "replace": "      .filter((r) => Number.isInteger(r.seq));\n  } catch (e) { throw e; }"
+ },
+ {
+  "name": "U2: a store that throws stops the map",
+  "file": "src/orders.js",
+  "find": "return await env.SALT_QUEUE.get(k, \"json\"); } catch { return null; }",
+  "replace": "return await env.SALT_QUEUE.get(k, \"json\"); } catch (e) { throw e; }"
+ },
+ {
+  "name": "U3: a committed rename is dropped",
+  "file": "src/orders.js",
+  "find": "+ from + \"committed_at > ?1\"",
+  "replace": "+ from + \"committed_at > ?1 AND 0\""
+ },
+ {
+  "name": "U3: a rename the Book took back is followed",
+  "file": "src/orders.js",
+  "find": "renames: es.filter((e) => !e.voided_at)",
+  "replace": "renames: es.filter((e) => true)"
+ },
+ {
+  "name": "U3: a map made before an entry was taken back is trusted",
+  "file": "src/orders.js",
+  "find": " || bk.voids !== seal.voids",
+  "replace": ""
+ },
+ {
+  "name": "U3: a Book that does not answer is read as empty",
+  "file": "src/orders.js",
+  "find": "if (!bk || bk.voids",
+  "replace": "if (bk.voids"
+ },
+ {
+  "name": "U3: the Book is asked on every read",
+  "file": "src/orders.js",
+  "find": "if (!near.some((r) => r.seq > seal.fx) && !(near.length &&",
+  "replace": "if (!near.some((r) => r.seq >= seal.fx) && !(near.length &&"
+ },
+ {
+  "name": "U3: an older copy of the published map is trusted",
+  "file": "src/orders.js",
+  "find": " || walkRenames(users[u], before).includes(held(u))",
+  "replace": ""
+ },
+ {
+  "name": "U3: two maps that differ are not looked into",
+  "file": "src/orders.js",
+  "find": " && !(near.length && Object.keys(users).some((u) => held(u) && held(u) !== users[u]))",
+  "replace": ""
+ },
+ {
+  "name": "T1: the check never waits for a rename",
+  "file": "src/orders.js",
+  "find": "const rn = row ? null : await renamed(o, k), claimed",
+  "replace": "const rn = null, claimed"
+ },
+ {
+  "name": "T1: the wait is not flagged",
+  "file": "src/orders.js",
+  "find": "rename: true, what: claimed",
+  "replace": "what: claimed"
+ },
+ {
+  "name": "T1: a rename waits for ever",
+  "file": "src/orders.js",
+  "find": "now.getTime() - Date.parse(x.at) < TIEOUT_STALL_MS",
+  "replace": "true"
+ },
+ {
+  "name": "T1: a book behind its order is a difference",
+  "file": "src/orders.js",
+  "find": " || walkRenames(b, fresh).includes(a), said",
+  "replace": ", said"
+ },
+ {
+  "name": "T1: the change is said the wrong way round",
+  "file": "src/orders.js",
+  "find": ".includes(b) ? [a, b] : [b, a])",
+  "replace": ".includes(b) ? [b, a] : [a, b])"
+ },
+ {
+  "name": "T1: an order with no sale number is never found",
+  "file": "src/orders.js",
+  "find": "if (!joins(own, o.code)) return null;",
+  "replace": "return null;"
+ },
+ {
+  "name": "T2: a cancelled sale of its own is waited for",
+  "file": "src/orders.js",
+  "find": "return !sale.cancelled && (sale",
+  "replace": "return (sale"
+ },
+ {
+  "name": "T2: a cancelled sale at the moved key is waited for",
+  "file": "src/orders.js",
+  "find": " && !!idx.byKey.get(k) && !idx.byKey.get(k).cancelled;",
+  "replace": ";"
+ },
+ {
+  "name": "T2: another book's sale is waited for",
+  "file": "src/orders.js",
+  "find": "(sale.product || \"salt\") === (o.product || \"salt\") && at !== o.code",
+  "replace": "at !== o.code"
+ },
+ {
+  "name": "T2: two sales are read as one",
+  "file": "src/orders.js",
+  "find": "rows.get(k) === 1 &&",
+  "replace": "rows.get(k) >= 1 &&"
+ },
+ {
+  "name": "T2: any rename explains it",
+  "file": "src/orders.js",
+  "find": "at !== o.code && joins(o.code, at) ?",
+  "replace": "at !== o.code ?"
+ },
+ {
+  "name": "T3: a tap held for the sale is a second item",
+  "file": "src/orders.js",
+  "find": "await renamed(o, rowFor(o, ix).k)) continue;",
+  "replace": "false) continue;"
+ },
+ {
+  "name": "T4: an order with no sale number never follows",
+  "file": "src/orders.js",
+  "find": "(idx.rows.get(k) ? null : await renamedRow(o, k))",
+  "replace": "null"
+ },
+ {
+  "name": "T4: it follows with no rename to carry it",
+  "file": "src/orders.js",
+  "find": "if (!sale || !moves.some((_, i) => walkRenames(own, moves.slice(i)).includes(o.code)) || ",
+  "replace": "if (!sale || "
+ },
+ {
+  "name": "T4: a cancelled order holds the live one's sale",
+  "file": "src/orders.js",
+  "find": " || orders.some((x) => x.rid && x.rid === sale.rid)) return null;",
+  "replace": ") return null;"
+ },
+ {
+  "name": "T4: a code is walked from its first holder alone",
+  "file": "src/orders.js",
+  "find": "!moves.some((_, i) => walkRenames(own, moves.slice(i)).includes(o.code))",
+  "replace": "!walkRenames(own, moves).includes(o.code)"
+ },
+ {
+  "name": "T5: a cancelled order's tap is hidden",
+  "file": "src/orders.js",
+  "find": "o.ledgerKey && ROWED_ON_SITE.includes(o.status) && !rowFor",
+  "replace": "o.ledgerKey && !rowFor"
+ },
+ {
+  "name": "T5: a claim is told there is nothing to tap",
+  "file": "src/orders.js",
+  "find": "what: claimed ? [sayRenamed(rn), CLAIM_SAY] :",
+  "replace": "what: false ? [sayRenamed(rn), CLAIM_SAY] :"
+ },
+ {
+  "name": "W1: a rename waits six hours for its next check",
+  "file": "src/worker.js",
+  "find": "some((w) => w && w.rename)",
+  "replace": "some((w) => false)"
+ },
+ {
+  "name": "W1: every wait is checked each minute",
+  "file": "src/worker.js",
+  "find": "some((w) => w && w.rename)",
+  "replace": "some((w) => w)"
+ },
+ {
+  "name": "P1: a name change stands under Approve",
+  "file": "stmt/owner.js",
+  "find": "filter(function(f){ return !f.rename; })",
+  "replace": "filter(function(f){ return true; })"
+ },
+ {
+  "name": "P1: a name change has no head",
+  "file": "stmt/owner.js",
+  "find": "['renamed','Waiting for a name change'],",
+  "replace": ""
+ },
+ {
+  "name": "P1: the line says every order matches",
+  "file": "stmt/owner.js",
+  "find": "renamed.length?'No difference",
+  "replace": "false?'No difference"
+ }
+]
