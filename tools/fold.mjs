@@ -217,7 +217,7 @@ function skeleton(book, staged, p) {
 /* ovAmend, as the desk applies it, on a plain row */
 /* S1a-i: the row core of the booking law lives in engine/apply.mjs; these keep the names this file has always exported. */
 export const applyAmend = ENGINE_APPLY.applyAmend;
-/* S1a-ii: the plan is the engine's too; what it reads from disk and the clock comes in here, each read only when the plan asks */
+/* S1a-ii: the plan is the engine's too; what it takes from disk and the clock comes in here, read at each call, for the engine is handed the whole of it */
 export const planCtx = { today: TODAY, pinnedInMaster,
   get driftBooks() { return driftBooks(); }, get reward() { return rewardScheme(); }, get pricing() { return pricingSnapshotOf(); } };
 export function plan(book, staged, notes) { return ENGINE_APPLY.planBatch(book, staged, notes, planCtx); }

@@ -25,57 +25,57 @@
  },
  {
   "name": "a paid refund is matched by an edit",
-  "file": "engine/position.mjs",
-  "find": "r&&!r.paidOn&&r.party===p.party&&r.since===p.since&&+r.amount===+p.amount",
-  "replace": "r&&r.party===p.party&&r.since===p.since&&+r.amount===+p.amount"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!r.get(k::paidOn).t()\n                && ",
+  "replace": ""
  },
  {
   "name": "the day is not part of the name",
-  "file": "engine/position.mjs",
-  "find": "r.party===p.party&&r.since===p.since&&+r.amount===+p.amount",
-  "replace": "r.party===p.party&&+r.amount===+p.amount"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "since).same(p.get(k::since))\n                && r.get(k::",
+  "replace": ""
  },
  {
   "name": "the amount is not part of the name",
-  "file": "engine/position.mjs",
-  "find": "r.party===p.party&&r.since===p.since&&+r.amount===+p.amount",
-  "replace": "r.party===p.party&&r.since===p.since"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                && r.get(k::amount).n() == p.get(k::amount).n()\n",
+  "replace": ""
  },
  {
   "name": "an edit of two refunds is taken",
-  "file": "engine/apply.mjs",
-  "find": "      if (hit.length !== 1) { out.refused.push({ id: it.id, why: hit.length ?",
-  "replace": "      if (hit.length < 1) { out.refused.push({ id: it.id, why: hit.length ?"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "hit.len() != 1.0",
+  "replace": "hit.len() < 1.0"
  },
  {
   "name": "a kind the fold does not know is taken",
-  "file": "engine/apply.mjs",
-  "find": "if (!([\"refundPaid\", \"refundRemove\"].includes(r.kind))) { out.refused.push",
-  "replace": "if (false) { out.refused.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "!list![\"refundPaid\", \"refundRemove\"].includes(r.get(k::kind))",
+  "replace": "false"
  },
  {
   "name": "a paid edit needs no day",
-  "file": "engine/apply.mjs",
-  "find": "if (r.kind === \"refundPaid\" && !/^\\d{4}-\\d\\d-\\d\\d$/.test(String(r.paidOn || \"\"))) { out.refused.push",
-  "replace": "if (false) { out.refused.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "r.get(k::kind).is(s!(\"refundPaid\")) && !regex::test(r\"^\\d{4}-\\d\\d-\\d\\d$\", \"\", r.get(k::paidOn).or(|| EMPTY).text())",
+  "replace": "false"
  },
  {
   "name": "a paid edit writes no day",
-  "file": "engine/apply.mjs",
-  "find": "if (ed.kind === \"refundPaid\") { hit[0][0].paidOn = ed.paidOn;",
-  "replace": "if (ed.kind === \"refundPaid\") { hit[0][0].paidOn = null;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "ed.get(k::paidOn)",
+  "replace": "NULL"
  },
  {
   "name": "a removal takes the first refund",
-  "file": "engine/apply.mjs",
-  "find": "else book.customerRefunds.splice(hit[0][1], 1);",
-  "replace": "else book.customerRefunds.splice(0, 1);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": ".on(k::splice), hit.nth(0.0).nth(1.0).n()",
+  "replace": ", 0.0"
  },
  {
   "name": "a paid edit drops the note",
-  "file": "engine/apply.mjs",
-  "find": "if (ed.note) hit[0][0].note = (hit[0][0].note ? hit[0][0].note + \" \" : \"\") + ed.note; }",
-  "replace": "hit[0][0].note = ed.note; }"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                if ed.get(k::note).t() {\n                    hit.nth(0.0).nth(0.0).set(\n                        k::note,\n                        cat![if hit.nth(0.0).nth(0.0).get(k::note).t() { cat![hit.nth(0.0).nth(0.0).get(k::note), \" \"] } else { EMPTY }, ed.get(k::note)],\n                    );\n                }",
+  "replace": "\n                    hit.nth(0.0).nth(0.0).set(\n                        k::note,\n                        ed.get(k::note));"
  },
  {
   "name": "a compaction refuses any row an edit takes",

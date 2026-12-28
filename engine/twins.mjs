@@ -16,8 +16,9 @@
  * changes the book; between those looks, inside the render, a book object is taken as it stands. A question asked with no cache open trusts
  * nothing, as in a Worker. So no render, no recompute() and no bare question reads an older book than the page's, whatever a writer forgot. What
  * a page has been answered of one object of the book is kept as long as that trust lasts, and no longer (`face`). The cache is the engine's to
- * write in: its twin is the engine's own, and nothing of it is written back. When it is another one, or what was made beside the book has
- * grown past ROOM, all but the book is let go.
+ * write in: its twin is the engine's own, and nothing of it is written in the page's. It stands as long as the render, though the instance be let go of
+ * before: a cost worked out with its book in view is not the one another view gives. When the cache is another one, or, with none open, what was made
+ * beside the book has grown past ROOM, all but the book is let go.
  *
  * WHAT CANNOT CROSS is refused as NotCarried before anything runs: a cycle, a list with a hole or a key of its own, an object of a class or with a
  * hidden key, a symbol. So is a call that meets something of the language the engine does not hold, whose memory runs out or that meets any
@@ -65,8 +66,9 @@ const spoken = (b) => {
   return out + dec.decode(b.subarray(from));
 };
 
-/** What the engine asks of whatever runs it (rt/host.rs). `x()` answers its exports, `room(n)` there a place for n bytes of a text answer. */
-export const asked = (x, now, outside) => {
+/** What the engine asks of whatever runs it (rt/host.rs). `x()` answers its exports, `room(n)` there a place for n bytes of a text answer; `caught` is told
+ *  what stopped the machine in a step. */
+export const asked = (x, now, outside, caught = () => {}) => {
   const said = (p, n) => spoken(new Uint8Array(x().memory.buffer, p, n));
   const give = (s) => { const b = written(s), p = x().salt_room(b.length); new Uint8Array(x().memory.buffer, p, b.length).set(b); return b.length; };
   return {
@@ -76,7 +78,7 @@ export const asked = (x, now, outside) => {
     date: (p, n) => Date.parse(said(p, n)),
     lower: (p, n) => give(said(p, n).toLowerCase()),
     said: (t) => give(String(new Date(t))),
-    attempt: (step) => { try { x().salt_step(step); return 0; } catch { return 1; } },
+    attempt: (step) => { try { x().salt_step(step); return 0; } catch (e) { caught(e); return 1; } },
     outside: (no, p, n) => give(outside(no, n)),
   };
 };
@@ -180,10 +182,11 @@ export const unpack = (text, size) => {
 };
 
 /** The engine behind whatever asks it. `module()` answers the compiled module, `now()` the clock it is told, and `page`, where a page asks, what
- *  the note above says. */
-export function held(module, now, page = null) {
+ *  the note above says. `tell` hears of each call that could not be carried, in the words of its error. */
+export function held(module, now, page = null, tell = () => {}) {
   let numbers = null, cur = null, due = false, timed = false;   /* the exports by name; the instance that answers; whether what stands is to be weighed at the stretch's end; whether a call has read the clock or the zone */
   let edition = 1;                                                  /* the book as it stands, by a number that moves with any change in it */
+  let parted = null;                                                /* a render's cache, and what the instance let go of in the middle of that render had written there */
   /* an instance that cannot be opened, for want of memory say, is a call that cannot be carried */
   const road = () => {
     if (cur === null) try { cur = world(); } catch (e) { refuse(String((e && e.message) || e)); }
@@ -205,8 +208,9 @@ export function held(module, now, page = null) {
     let top = 0, base = 0, level = 0, whole = 0, mixed = false;     /* the end of all that stands, and of the book; 1 once a book stands; its size as first sent; some of it above what may go */
     let sent = 0;                                                   /* the objects sent, so that a look over the book can say whether it sent any */
     let oops = null, faulty = false;                                /* the last thing a function of the caller's threw; whether the instance is to answer no more */
+    let fault = "";                                                 /* what stopped the machine in this call and was no throw of the engine's own: such a throw ends in what cannot be reached */
 
-    const host = asked(() => X, now, (no, n) => called(no, n));
+    const host = asked(() => X, now, (no, n) => called(no, n), (e) => { const why = String((e && e.message) || e); if (!/unreachable/i.test(why)) fault = ": " + why; });
     for (const k of ["now", "date", "said"]) { const f = host[k]; host[k] = (a, b) => { timed = true; return f(a, b); }; }
     const X = new WebAssembly.Instance(module(), { host }).exports;
     const see = () => { const b = X.memory.buffer; U = new Uint32Array(b); D = new Float64Array(b); B = new Uint8Array(b); };
@@ -214,7 +218,10 @@ export function held(module, now, page = null) {
     /* nothing of the caller's stands */
     const forget = () => { at = new WeakMap(); book = new Map(); near = new Map(); texts = new Map(); labels = new Map(); extra = []; names = []; lasting = 0; fns = []; gen++; };
     const stood = () => { X.salt_stood(); if (!U.length) see(); top = U[seat + 2]; };
-    const over = () => { faulty = true; if (cur === me) cur = null; };
+    const over = () => { faulty = true; if (cur === me) cur = null; part(); };
+    /* a page's render goes on without what stands here, and nothing of it is trusted: what the engine has written in the render's cache, each thing of it put there
+       whole, is read out for the next twin of it */
+    const part = () => { const m = memo, t = m === null ? undefined : at.get(m); memo = null; trusts = false; if (t !== undefined) { if (!U.length) see(); news = null; parted = [m, fill({}, t.lo, THING)]; news = null; } };
 
     see();
     need(4 * ARGS);
@@ -345,7 +352,7 @@ export function held(module, now, page = null) {
       if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, era: booking ? era : -1, turn, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
       let keys = null, vals, a, n;
       sent++;
-      if (t.gen === 0) edition++;
+      if (t.gen === 0 || t.era === era) edition++;
       if (typeof x === "function") {
         a = X.salt_hold_outside(fns.push(x) - 1);
         keys = "function";
@@ -437,18 +444,17 @@ export function held(module, now, page = null) {
       }
       const s = page.state(), m = page.memo();
       try {
-        if (m === memo && top - base <= ROOM) { if (m !== null && s !== state) look(); } else {
+        if (m === memo && (m !== null || top - base <= ROOM)) { if (m !== null && s !== state) look(); } else {
           back();
           memo = m;
           trusts = false;
-          /* what the page keeps in it is its own affair: the engine begins on an empty one */
-          if (m) { look(); const lo = X.salt_hold_object(0); if (!U.length) see(); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, era: -1, turn: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
+          /* what the page keeps in it is its own affair: the engine begins on an empty one, or on what the instance before had written there */
+          if (m) { look(); const t = send(parted !== null && parted[0] === m ? parted[1] : {}, null); X.salt_own(THING, t.lo); t.own = true; near.set(t.lo, m); at.set(m, t); parted = null; }
         }
       } catch (e) {
         /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */
-        memo = null;
-        trusts = false;
         if (e instanceof WebAssembly.RuntimeError) { over(); refuse("no memory left"); }
+        part();
         drop();
         throw e;
       }
@@ -526,6 +532,7 @@ export function held(module, now, page = null) {
     /* ---- a call ---- */
 
     /* the engine asks one of the caller's functions: what it is handed, `n` values, lies on the desk, and there its answer goes */
+    const his = (e) => { const text = thrown(e); oops = { text, e }; return "t" + text; };
     const called = (no, n) => {
       if (!U.length) see();
       let r;
@@ -534,10 +541,14 @@ export function held(module, now, page = null) {
         copying = U[seat + 2 * n] !== 0;
         const a = [];
         try { for (let i = 0; i < n; i++) a.push(value(seat + 2 * i)); } finally { news = null; copying = false; }
-        r = fns[no](...a);
-      } catch (e) { const text = thrown(e); oops = { text, e }; return "t" + text; }
+        const f = fns[no];
+        r = f(...a);
+      } catch (e) { return his(e); }
       if (typeof r === "string") return "s" + r;
-      try { const t = ready(r); lay(0, r, t); return "p"; } catch (e) { if (e instanceof WebAssembly.RuntimeError) over(); return "t\u0004" + thrown(e); }
+      try { const t = ready(r); lay(0, r, t); return "p"; } catch (e) {
+        if (e instanceof WebAssembly.RuntimeError) { over(); return "t\u0004no memory left"; }
+        return e instanceof NotCarried ? "t\u0004" + e.message.replace(/^not carried: /, "") : his(e);
+      }
     };
     /* the first `n` of the arguments, each ready to be laid */
     const hand = (args, n) => {
@@ -552,12 +563,13 @@ export function held(module, now, page = null) {
     const go = (no, args, kids, n) => {
       for (let i = 0; i < n; i++) lay(i, args[i], kids[i]);
       let how;
+      fault = "";
       try { how = X.salt_ask(no, n); } catch (e) { over(); throw new NotCarried("not carried: " + thrown(e)); }
       if (!U.length) see();
       top = U[seat + 2];
       if (page === null) lasting = U[seat + 3];
       news = null;
-      if (how === 3 || faulty) { const why = how > 1 ? words().replace(/^\u0004/, "") : "a fault on the way"; over(); refuse(why); }
+      if (how === 3 || faulty) { const why = how > 1 ? words().replace(/^\u0004/, "") || "a fault of the engine's own" + fault : "a fault on the way"; over(); refuse(why); }
       return how;
     };
     /** `f` in a stretch of a Worker's work in which nothing but the engine writes into `things`: they are looked over whole here, what has changed in them is
@@ -614,7 +626,7 @@ export function held(module, now, page = null) {
   /* what could not cross names the export it was asked of */
   const ask = (no, args, n) => {
     try { return road().ask(no, args, n); } catch (e) {
-      if (e instanceof NotCarried) e.message = `engine ${[...exports()].find(([, its]) => its[0] === no)[0]}: ${e.message}`;
+      if (e instanceof NotCarried) { e.message = `engine ${[...numbers].find(([, its]) => its[0] === no)[0]}: ${e.message}`; tell(e.message); }
       throw e;
     }
   };

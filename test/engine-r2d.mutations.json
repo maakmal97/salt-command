@@ -1,40 +1,40 @@
 [
  {
   "name": "D1, D2, D3: the memo is called as a function again",
-  "file": "engine/snapshot.mjs",
-  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
-  "replace": "const viaMemo=(C,k,f)=>C.memo?C.memo(k,f):f();"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "    if !m.t() {\n        return f();\n    }\n    if js::is_in(k, m) {",
+  "replace": "    if !m.t() {\n        return f();\n    }\n    m.call(&[k]);\n    if js::is_in(k, m) {"
  },
  {
   "name": "D1, D2: the loans net is a function of the host's again",
-  "file": "engine/snapshot.mjs",
-  "find": "loanUnits:_isSalt?B.loanUnits:0,",
-  "replace": "loanUnits:_isSalt?B.loanDrawUnits():0,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "loanUnits) } else",
+  "replace": "loanDrawUnits).call(&[]) } else"
  },
  {
   "name": "D2: a reader reaches for a hook of the host's",
-  "file": "engine/snapshot.mjs",
-  "find": "function driftOf(C,p,code){return viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,()=>driftOfNow(C,p,code));}",
-  "replace": "function driftOf(C,p,code){return viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,()=>C.fn&&C.fn.driftOfNow?C.fn.driftOfNow(p,code):driftOfNow(C,p,code));}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "viaMemo(C, cat![\"drift|\", ownerOf(code).or(|| code), \"|\", p], &|| js::tidy(|| driftOfNow(C, p, code)))",
+  "replace": "{ viaMemo(C, cat![\"drift|\", ownerOf(code).or(|| code), \"|\", p], &|| { js::tidy(|| { if C.get(k::r#fn).t() && C.get(k::r#fn).get(k::driftOfNow).t() { C.get(k::r#fn).get(k::driftOfNow).call(&[p, code]) } else { driftOfNow(C, p, code) } }) }) }"
  },
  {
   "name": "D3: the memo keeps nothing",
-  "file": "engine/snapshot.mjs",
-  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
-  "replace": "const viaMemo=(C,k,f)=>f();"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "let m = C.get(k::memo);\n    if !m.t() {\n        return f();\n    }\n    if js::is_in(k, m) {\n        m.at(k)\n    } else {\n        {\n            let (t, t2) = (m, k);\n            let t3 = f();\n            t.put(t2, t3);\n            t3\n        }\n    }",
+  "replace": "f()"
  },
  {
   "name": "D3: the memo is written and never read",
-  "file": "engine/snapshot.mjs",
-  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
-  "replace": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (m[k]=f());};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if js::is_in(k, m) {\n        m.at(k)\n    } else {\n        {\n            let (t, t2) = (m, k);\n            let t3 = f();\n            t.put(t2, t3);\n            t3\n        }",
+  "replace": "{\n            let (t, t2) = (m, k);\n            let t3 = f();\n            t.put(t2, t3);\n            t3"
  },
  {
   "name": "D4: the Desk's inlined engine keeps nothing in the render's memo",
-  "file": "engine/snapshot.mjs",
+  "file": "engine-rs/src/port/snapshot.rs",
   "page": true,
-  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
-  "replace": "const viaMemo=(C,k,f)=>f();"
+  "find": "let m = C.get(k::memo);\n    if !m.t() {\n        return f();\n    }\n    if js::is_in(k, m) {\n        m.at(k)\n    } else {\n        {\n            let (t, t2) = (m, k);\n            let t3 = f();\n            t.put(t2, t3);\n            t3\n        }\n    }",
+  "replace": "f()"
  },
  {
   "name": "D4: the Desk hands in a memo function",
@@ -58,10 +58,10 @@
  },
  {
   "name": "D5: the board is struck on another book's cost",
-  "file": "engine/snapshot.mjs",
+  "file": "engine-rs/src/port/snapshot.rs",
   "page": true,
-  "find": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,p),policy(C,p)):null;",
-  "replace": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,C.B.defaultProd),policy(C,p)):null;"
+  "find": "p)), policy(C, p",
+  "replace": "C.get(k::B).get(k::defaultProd))), policy(C, p"
  },
  {
   "name": "D5: the Desk hands in its pxCost, a function, again",
@@ -70,27 +70,21 @@
  },
  {
   "name": "D6: a member of the book is called, unseen by any figure",
-  "file": "engine/snapshot.mjs",
-  "find": "loanUnits:_isSalt?B.loanUnits:0,",
-  "replace": "loanUnits:_isSalt?(typeof B.loanUnits==='function'?B.loanUnits():B.loanUnits):0,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "B.get(k::loanUnits)",
+  "replace": "if funcs::is(B.get(k::loanUnits)) { B.get(k::loanUnits).call(&[]) } else { B.get(k::loanUnits) }"
  },
  {
   "name": "D6: an exported reader calls its own parameter, unseen by any figure",
-  "file": "engine/snapshot.mjs",
-  "find": "function friendQuote(C,p,q){\n  if(!(q>0))return null;",
-  "replace": "function friendQuote(C,p,q){\n  if(typeof q==='function')q=q();\n  if(!(q>0))return null;"
- },
- {
-  "name": "D2: a reader is exported that the sweep never reaches",
-  "file": "engine/snapshot.mjs",
-  "find": "cardQuote,friendQuote,pricing};",
-  "replace": "cardQuote,friendQuote,pricing,costAgain:cost};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "p: V, q: V) -> V {\n    js::tidy(|| {\n        if",
+  "replace": "p: V, mut q: V) -> V {\n    js::tidy(|| {\n        if funcs::is(q) { q = q.call(&[]); }        if"
  },
  {
   "name": "D2: the calendar's lift reaches for a hook of the host's",
-  "file": "engine/snapshot.mjs",
-  "find": "  if(!C.today||!Array.isArray(marks))return [];",
-  "replace": "  if(!C.today||!Array.isArray(marks))return [];if(C.B.calendarHook)C.B.calendarHook();"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "];\n        }\n        let to",
+  "replace": "];\n        }\n        if C.get(k::B).get(k::calendarHook).t() { C.get(k::B).get(k::calendarHook).call(&[]); }        let to"
  },
  {
   "name": "D4: a function planted in the rules the Desk hands in",
@@ -99,9 +93,84 @@
  },
  {
   "name": "D5: the Desk's inlined engine keys the cost stack without the override's cost",
-  "file": "engine/snapshot.mjs",
+  "file": "engine-rs/src/port/snapshot.rs",
   "page": true,
-  "find": "return viaMemo(C,'pxCost|'+p+'|'+o.cost+'|'+o.shrink,",
-  "replace": "return viaMemo(C,'pxCost|'+p+'|'+o.shrink,"
+  "find": "p, \"|\", o.get(k::cost), \"|\", o.get(k::",
+  "replace": "p, \"|\", o.get(k::"
+ },
+ {
+  "name": "D2: a drift is asked of a hook of the host's",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "&|| js::tidy(|| driftOfNow(C, p, code))",
+  "replace": "&|| { let h = C.get(k::B).get(k::driftOf); if funcs::is(h) { h.call(&[p, code]) } else { js::tidy(|| driftOfNow(C, p, code)) } }"
+ },
+ {
+  "name": "D2: the calendar's lift calls a hook of the host's, unseen by any figure",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "        if !C.get(k::today).t() || !marks.is_arr() {\n            return list![];\n        }\n",
+  "replace": "        if !C.get(k::today).t() || !marks.is_arr() {\n            return list![];\n        }\n        if funcs::is(C.get(k::B).get(k::calendarHook)) {\n            C.get(k::B).get(k::calendarHook).call(&[]);\n        }\n"
+ },
+ {
+  "name": "D2: the loans net is read under a name the context does not hold",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "loanUnits: if _isSalt { B.get(k::loanUnits) } else { val!(0.0) },",
+  "replace": "loanUnits: if _isSalt { B.get(k::loanDrawUnits).or(|| B.get(k::loanUnits)) } else { val!(0.0) },"
+ },
+ {
+  "name": "D2: the engine exports a reader that the sweep never reaches",
+  "file": "engine-rs/src/port/mod.rs",
+  "find": "    (\"snapshot.cost\", 2, |a| snapshot::cost(js::arg(a, 0), js::arg(a, 1))),\n",
+  "replace": "    (\"snapshot.cost\", 2, |a| snapshot::cost(js::arg(a, 0), js::arg(a, 1))),\n    (\"snapshot.costAgain\", 2, |a| snapshot::cost(js::arg(a, 0), js::arg(a, 1))),\n"
+ },
+ {
+  "name": "D2: the crossing asks an object for a key it does not hold",
+  "file": "engine/twins.mjs",
+  "find": "      } else if (plain(Object.getPrototypeOf(x))) {\n        keys = Object.keys(x);",
+  "replace": "      } else if (plain(Object.getPrototypeOf(x))) {\n        if (x.toJSON) x = x.toJSON();\n        keys = Object.keys(x);"
+ },
+ {
+  "name": "D4: what the engine makes in a render is written in the Desk's memo",
+  "file": "engine/twins.mjs",
+  "page": true,
+  "find": "X.salt_own(THING, t.lo); ",
+  "replace": ""
+ },
+ {
+  "name": "D4: what the engine keeps in a render is let go at each call",
+  "file": "engine/twins.mjs",
+  "page": true,
+  "find": "        if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "        if (m === null && memo === null && top - base <= ROOM) {"
+ },
+ {
+  "name": "D4: a new memo of the Desk's is answered out of the last one's",
+  "file": "engine/twins.mjs",
+  "page": true,
+  "find": "        if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "        if (m && memo && m !== memo) { at.set(m, at.get(memo)); memo = m; }\n        if (m === memo && (m !== null || top - base <= ROOM)) {"
+ },
+ {
+  "name": "D6: the loans net is called where it is a function",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "loanUnits: if _isSalt { B.get(k::loanUnits) } else { val!(0.0) },",
+  "replace": "loanUnits: if _isSalt { let u = B.get(k::loanUnits); if funcs::is(u) { u.call(&[]) } else { u } } else { val!(0.0) },"
+ },
+ {
+  "name": "D6: a reader calls the size it is asked at, where that is a function",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "pub fn friendQuote(C: V, p: V, q: V) -> V {\n",
+  "replace": "pub fn friendQuote(C: V, p: V, q: V) -> V {\n    let q = if funcs::is(q) { q.call(&[]) } else { q };\n"
+ },
+ {
+  "name": "D6: the walk calls the loans net where it is a function, in a module of its own",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "I.get(k::loanUnits).n0() } else { 0.0 };",
+  "replace": "if funcs::is(I.get(k::loanUnits)) { I.get(k::loanUnits).call(&[]).n0() } else { I.get(k::loanUnits).n0() } } else { 0.0 };"
+ },
+ {
+  "name": "D6: a reader calls what it holds on a road no reading takes",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "pub fn friendQuote(C: V, p: V, q: V) -> V {\n    js::tidy(|| {\n        if !(q.n() > 0.0) {\n",
+  "replace": "pub fn friendQuote(C: V, p: V, q: V) -> V {\n    js::tidy(|| {\n        if !(q.n() > 0.0) {\n            if q.n() < 0.0 && funcs::is(C.get(k::over)) {\n                C.get(k::over).call(&[]);\n            }\n"
  }
 ]

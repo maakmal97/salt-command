@@ -241,9 +241,9 @@
   },
   {
     "name": "T1 the fold forgets what a payment was measured on",
-    "file": "engine/apply.mjs",
-    "find": "if (r.cash != null && Number.isFinite(+r.cash)) entry.pay.drafted = +r.cash;",
-    "replace": "if (false) entry.pay.drafted = +r.cash;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "!r.get(k::cash).nil() && r.get(k::cash).n().is_finite()",
+    "replace": "false"
   },
   {
     "name": "D1 This vendor's act is not the table's (review round 1: an act the D1 block never clicks, so the block runs to its own assertion)",

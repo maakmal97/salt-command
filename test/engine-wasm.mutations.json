@@ -1,231 +1,39 @@
 [
  {
-  "name": "W1 a switch set to nothing reads both",
+  "name": "W1 a name the crate has not is undefined in the caller's hand",
   "file": "engine/wasm.mjs",
-  "find": "const raw = String(setting || \"js\").trim();",
-  "replace": "const raw = String(setting || \"both\").trim();"
+  "find": "get: (_, k) => { throw new Error(`engine: no such export: ${String(k)}`); }",
+  "replace": "get: () => undefined"
  },
  {
-  "name": "W1 the js position makes the compiled engine anyway",
-  "file": "engine/wasm.mjs",
-  "find": "      if (mode !== \"wasm\") return body.apply(this, args);",
-  "replace": "      if (mode !== \"wasm\") { whole.engine(); return body.apply(this, args); }"
- },
- {
-  "name": "W1 a group's setting is every group's",
-  "file": "engine/wasm.mjs",
-  "find": "if (g === group && [\"js\"",
-  "replace": "if (g && [\"js\""
- },
- {
-  "name": "W1 a word the switch does not know is taken",
-  "file": "engine/wasm.mjs",
-  "find": "if (!raw.includes(\"=\")) return [\"js\", \"both\", \"wasm\"].includes(raw) ? raw : \"js\";",
-  "replace": "if (!raw.includes(\"=\")) return raw;"
- },
- {
-  "name": "W1 Node runs the JavaScript whatever answers in the live Worker",
-  "file": "engine/wasm.mjs",
-  "find": "?? env().SALT_ENGINE ?? own, group);",
-  "replace": "?? env().SALT_ENGINE, group);"
- },
- {
-  "name": "W1 Node compares where the Worker does, with nothing said",
-  "file": "engine/wasm-binary.node.mjs",
-  "find": ".replace(/\\bboth\\b/g, \"js\")",
+  "name": "W1 a face holds every module's exports",
+  "file": "engine/twins.mjs",
+  "find": "      if (mod !== module) continue;\n",
   "replace": ""
+ },
+ {
+  "name": "W1 what cannot cross does not say what was asked",
+  "file": "engine/twins.mjs",
+  "find": "if (e instanceof NotCarried) { e.message = ",
+  "replace": "if (false) { e.message = "
+ },
+ {
+  "name": "W1 what cannot cross is said with a word of it",
+  "file": "engine/twins.mjs",
+  "find": "refuse(\"a list with a hole, or a key of its own on what has none\")",
+  "replace": "refuse(\"a list with a hole, or a key of its own on what has none\" + x[0])"
+ },
+ {
+  "name": "W2 the list is the caller's to change",
+  "file": "engine/twins.mjs",
+  "find": "own[k] = /^[A-Z][A-Z0-9_]*$/.test(k) ? still(",
+  "replace": "own[k] = /^[A-Z][A-Z0-9_]*$/.test(k) ? ("
  },
  {
   "name": "W2 the crate takes a code under a pinned one at the wrong separator",
   "file": "engine-rs/src/port/pinned.rs",
   "find": "cat![p, \"-\"]",
   "replace": "cat![p, \"|\"]"
- },
- {
-  "name": "W2 the crate's list loses a code",
-  "file": "engine-rs/src/port/pinned.rs",
-  "find": "\"SP7-PUD\", \"CM6-HCM\"]",
-  "replace": "\"SP7-PUD\"]"
- },
- {
-  "name": "W3 both never compares",
-  "file": "engine/wasm.mjs",
-  "find": ": compared(name, export_, body, this, args, law);",
-  "replace": ": body.apply(this, args);"
- },
- {
-  "name": "W3 a difference is not counted",
-  "file": "engine/wasm.mjs",
-  "find": "const n = why ? tally(name) : 0;",
-  "replace": "const n = 0;"
- },
- {
-  "name": "W3 what the JavaScript alone changed is not looked for",
-  "file": "engine/wasm.mjs",
-  "find": "if (all) for (let i = 1; i < lent.met; i++) {",
-  "replace": "if (all) for (let i = 1; i < 0; i++) {"
- },
- {
-  "name": "W3 what the Rust alone changed is not looked at",
-  "file": "engine/wasm.mjs",
-  "find": "for (const [x, now] of out.left) {",
-  "replace": "for (const [x, now] of []) {"
- },
- {
-  "name": "W3 the comparison sorts keys",
-  "file": "engine/wasm.mjs",
-  "find": "for (const k of Object.keys(x)) { s += (any",
-  "replace": "for (const k of Object.keys(x).sort()) { s += (any"
- },
- {
-  "name": "W3 what cannot cross is thrown at the caller",
-  "file": "engine/wasm.mjs",
-  "find": "if (road) road.end(); lost(e); return body.apply(self, args); }",
-  "replace": "if (road) road.end(); lost(e); throw e; }"
- },
- {
-  "name": "W3 a call the compiled engine cannot run is a difference",
-  "file": "engine/wasm.mjs",
-  "find": "else why = { lost: call.lost || e }; }",
-  "replace": "else done(name, why = String(e)); }"
- },
- {
-  "name": "W3 a call that cannot cross is not counted",
-  "file": "engine/wasm.mjs",
-  "find": "const n = tally(name + \" not compared\");",
-  "replace": "const n = 0;"
- },
- {
-  "name": "W3 the same refusal in other words is a difference",
-  "file": "engine/wasm.mjs",
-  "find": "const alike = (a, b) => a === b || (a[0] === b[0] && (a[0] === \"\\u0003\" || (a[0] === \"\\u0001\" && !/^.Cannot read properties of /.test(a))));",
-  "replace": "const alike = (a, b) => a === b;"
- },
- {
-  "name": "W6 the shadow spends without end",
-  "file": "engine/wasm.mjs",
-  "find": "if (!afford() && pace !== \"always\") {",
-  "replace": "if (false) {"
- },
- {
-  "name": "W6 time gives the shadow nothing back",
-  "file": "engine/wasm.mjs",
-  "find": "Math.max(0, t - at) * EARNED",
-  "replace": "Math.max(0, t - at) * 0"
- },
- {
-  "name": "W6 a first booking waits on the allowance",
-  "file": "engine/wasm.mjs",
-  "find": "if (!afford() && pace !== \"always\") {",
-  "replace": "if (!afford()) {"
- },
- {
-  "name": "W6 a replay is compared",
-  "file": "engine/wasm.mjs",
-  "find": "    if (pace === \"never\") return body.apply(self, args);\n",
-  "replace": ""
- },
- {
-  "name": "W6 the suite spends the live shadow's allowance",
-  "file": "engine/wasm.mjs",
-  "find": "    if (!strict()) left -= CALL + LOOK * lent.met",
-  "replace": "    left -= CALL + LOOK * lent.met"
- },
- {
-  "name": "W6 a difference does not say its entry",
-  "file": "engine/wasm.mjs",
-  "find": "${whose ? \" at entry \" + whose : \"\"}",
-  "replace": ""
- },
- {
-  "name": "W6 a booking's own line leaves out what differed",
-  "file": "engine/wasm.mjs",
-  "find": "${c.differ - before.differ} differ, ${x} not",
-  "replace": "0 differ, ${x} not"
- },
- {
-  "name": "W6 the shadow does not say how much it compared",
-  "file": "engine/wasm.mjs",
-  "find": "if (compares % 1000 === 0 || /^10{0,2}$/.test(String(compares))) {",
-  "replace": "if (false) {"
- },
- {
-  "name": "W7 what the JavaScript had to answer is not said",
-  "file": "engine/wasm.mjs",
-  "find": "if (!strict() && due(n)) tell(\"warn\", `engine: ",
-  "replace": "if (false) tell(\"warn\", `engine: "
- },
- {
-  "name": "W7 every call the JavaScript answers is a line",
-  "file": "engine/wasm.mjs",
-  "find": "if (!strict() && due(n)) tell(\"warn\", `engine: ",
-  "replace": "if (!strict()) tell(\"warn\", `engine: "
- },
- {
-  "name": "W7 the line says what was asked about",
-  "file": "engine/wasm.mjs",
-  "find": ".split(/: | '| \\(/)[0];",
-  "replace": ";"
- },
- {
-  "name": "W7 a booking by the Rust is not said",
-  "file": "engine/wasm.mjs",
-  "find": "else if (how === \"always\" && modeOf(\"C\") === \"wasm\")",
-  "replace": "else if (how === \"\")"
- },
- {
-  "name": "W7 a replay says it was booked",
-  "file": "engine/wasm.mjs",
-  "find": "else if (how === \"always\" && modeOf(\"C\") === \"wasm\")",
-  "replace": "else if (modeOf(\"C\") === \"wasm\")"
- },
- {
-  "name": "W7 a booking's line leaves out what the JavaScript answered",
-  "file": "engine/wasm.mjs",
-  "find": "${fallen() - given} of its calls",
-  "replace": "${0} of its calls"
- },
- {
-  "name": "W7 what the JavaScript answered is counted as a difference",
-  "file": "engine/wasm.mjs",
-  "find": "[...counts].filter(([k]) => !k.endsWith(BACK))",
-  "replace": "[...counts]"
- },
- {
-  "name": "W8 what a Worker's start would say is said there, where nothing is kept",
-  "file": "engine/wasm.mjs",
-  "find": "if (clock()) console[how](line); else early.push([how, line]);",
-  "replace": "console[how](line);"
- },
- {
-  "name": "W8 the first request never says it",
-  "file": "engine/wasm.mjs",
-  "find": "for (const [how, line] of early.splice(0)) console[how](line);",
-  "replace": "early.splice(0);"
- },
- {
-  "name": "W8 every request says it again",
-  "file": "engine/wasm.mjs",
-  "find": "of early.splice(0)) console[how](line);",
-  "replace": "of early) console[how](line);"
- },
- {
-  "name": "W8 a call not compared is counted and never said",
-  "file": "engine/wasm.mjs",
-  "find": " else if (due(n)) tell(\"warn\", `engine both: ${name} not compared: ${kind(e)} (${n} in this isolate)`);",
-  "replace": ""
- },
- {
-  "name": "W8 one of its sort is said the first time alone",
-  "file": "engine/wasm.mjs",
-  "find": "const due = (n) => n === 1 || n % 100 === 0;",
-  "replace": "const due = (n) => n === 1;"
- },
- {
-  "name": "W8 how many were compared is not said at a thousandth",
-  "file": "engine/wasm.mjs",
-  "find": "if (compares % 1000 === 0 || /^10{0,2}$/.test(String(compares)))",
-  "replace": "if (/^10{0,2}$/.test(String(compares)))"
  },
  {
   "name": "W4 the lock names another compiler",
@@ -268,5 +76,41 @@
   "file": "package.json",
   "find": "\"workerd\": \"./engine/wasm-binary.worker.mjs\"",
   "replace": "\"worker\": \"./engine/wasm-binary.worker.mjs\""
+ },
+ {
+  "name": "W1 the pricing face handed on is a copy that refuses no name",
+  "file": "engine/pricing.mjs",
+  "find": "const PRICING_ENGINE = ENGINE.faces(\"pricing\");",
+  "replace": "const PRICING_ENGINE = { ...ENGINE.faces(\"pricing\") };"
+ },
+ {
+  "name": "W1 the snapshot's face handed on is a copy that refuses no name",
+  "file": "engine/snapshot.mjs",
+  "find": "const SNAPSHOT_ENGINE = ENGINE.faces(\"snapshot\");",
+  "replace": "const SNAPSHOT_ENGINE = { ...ENGINE.faces(\"snapshot\") };"
+ },
+ {
+  "name": "W6 a key met twice in a table goes without a word",
+  "file": "tools/rulesync.mjs",
+  "find": "return met.has(k) ? refuse(p, \"a key met twice in one table: JavaScript keeps the last, the engine the first\") : met.add(k);",
+  "replace": "return met.add(k);"
+ },
+ {
+  "name": "W6 an export may stand twice in the crate's list",
+  "file": "tools/words.mjs",
+  "find": "    if (met.has(name)) throw",
+  "replace": "    if (false) throw"
+ },
+ {
+  "name": "W6 an export may say fewer arguments than its line reads",
+  "file": "tools/words.mjs",
+  "find": "&& reads !== +many) throw",
+  "replace": "&& reads < +many) throw"
+ },
+ {
+  "name": "W6 an export may say more arguments than its line reads",
+  "file": "tools/words.mjs",
+  "find": "&& reads !== +many) throw",
+  "replace": "&& reads > +many) throw"
  }
 ]

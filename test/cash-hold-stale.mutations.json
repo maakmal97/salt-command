@@ -1,33 +1,33 @@
 [
  {
   "name": "an open order's hold is stale (the refusal he asked for)",
-  "file": "engine/stages.mjs",
-  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };",
-  "replace": "  if (false) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "!(o.get(k::writtenOff).t() || o.get(k::status).is(s!(\"done\")) || o.get(k::status).is(s!(\"cancelled\")) || o.get(k::status).is(s!(\"declined\")))",
+  "replace": "false"
  },
  {
   "name": "the money on its way to the row is not read",
-  "file": "engine/stages.mjs",
-  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
-  "replace": "  if (claim || ctx.live || ctx.named) return"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "r.t() && r.get(k::on).n() > 0.004 || ",
+  "replace": ""
  },
  {
   "name": "a claim of theirs waiting is ignored",
-  "file": "engine/stages.mjs",
-  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;\n  if ((r && r.on > 0.004)",
-  "replace": "  const claim = false;\n  if ((r && r.on > 0.004)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let claim: bool = o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) || o.get(k::claimed).n0() > 0.004;",
+  "replace": "let claim: bool = false;"
  },
  {
   "name": "a live yes of his is ignored",
-  "file": "engine/stages.mjs",
-  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
-  "replace": "  if ((r && r.on > 0.004) || claim || ctx.named) return"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "live).t() || ctx.get(k::",
+  "replace": ""
  },
  {
   "name": "the hold's own request mid-record is ignored",
-  "file": "engine/stages.mjs",
-  "find": "  if (ctx.request && ctx.request.response == null) return { status: 409, code: \"recording\"",
-  "replace": "  if (false) return { status: 409, code: \"recording\""
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "ctx.get(k::request).t() && ctx.get(k::request).get(k::response).nil()",
+  "replace": "false"
  },
  {
   "name": "the bridge without hold",
@@ -67,21 +67,21 @@
  },
  {
   "name": "the room is read with no rid",
-  "file": "engine/stages.mjs",
-  "find": "  const r = ctx.room(ledgerKeyOf(o), ridOwn(o));",
-  "replace": "  const r = ctx.room(ledgerKeyOf(o), null);"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "o), ridOwn(o)]);",
+  "replace": "o), NULL]);"
  },
  {
   "name": "no book read is stale",
-  "file": "engine/stages.mjs",
-  "find": "  if (!ctx.room) return { status: 503, code: \"unread\", error: \"the book could not be read, so the cash hold stands: try again in a minute\" };",
-  "replace": "  if (!ctx.room) return { stale: true, recorded: false };"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "status: 503.0, code: \"unread\", error: \"the book could not be read, so the cash hold stands: try again in a minute\"",
+  "replace": "stale: TRUE, recorded: FALSE"
  },
  {
   "name": "recorded ignores the request's answer",
-  "file": "engine/stages.mjs",
-  "find": "  return { stale: true, recorded: !!ctx.request };",
-  "replace": "  return { stale: true, recorded: false };"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "ctx.get(k::request).t() }",
+  "replace": "FALSE }"
  },
  {
   "name": "the hold takes any field",
@@ -127,15 +127,15 @@
  },
  {
   "name": "the claim read from the claimed figure alone",
-  "file": "engine/stages.mjs",
-  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;",
-  "replace": "  const claim = (+o.claimed || 0) > 0.004;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let claim: bool = o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) || o.get(k::claimed).n0() > 0.004;",
+  "replace": "let claim: bool = o.get(k::claimed).n0() > 0.004;"
  },
  {
   "name": "the claim read from waiting payments alone",
-  "file": "engine/stages.mjs",
-  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;",
-  "replace": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\");"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": " || o.get(k::claimed).n0() > 0.004",
+  "replace": ""
  },
  {
   "name": "the Desk reads no yes waiting at pay",
@@ -151,9 +151,9 @@
  },
  {
   "name": "written off read only as true",
-  "file": "engine/stages.mjs",
-  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\"",
-  "replace": "  if (!(o.writtenOff === true || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\""
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "(o.get(k::writtenOff).t()",
+  "replace": "(o.get(k::writtenOff) == TRUE"
  },
  {
   "name": "a write beside the reads",
@@ -181,15 +181,15 @@
  },
  {
   "name": "a declined order's hold is refused as an open one's, not closed",
-  "file": "engine/stages.mjs",
-  "find": " || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\"",
-  "replace": " || o.status === \"cancelled\")) return { status: 409, code: \"open\""
+  "file": "engine-rs/src/port/stages.rs",
+  "find": " || o.get(k::status).is(s!(\"declined\"))",
+  "replace": ""
  },
  {
   "name": "a declined order's hold is stale whatever is on its way",
-  "file": "engine/stages.mjs",
-  "find": "  if (!ctx.room) return { status: 503, code: \"unread\"",
-  "replace": "  if (o.status === \"declined\") return { stale: true, recorded: !!ctx.request };\n  if (!ctx.room) return { status: 503, code: \"unread\""
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        if !ctx.get(k::room",
+  "replace": "        if o.get(k::status).is(s!(\"declined\")) { return obj! { stale: TRUE, recorded: ctx.get(k::request).t() }; }        if !ctx.get(k::room"
  },
  {
   "name": "a practice order declined is refused as an open one",
@@ -301,9 +301,9 @@
  },
  {
   "name": "a payment on its way that names the order is not read",
-  "file": "engine/stages.mjs",
-  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
-  "replace": "  if ((r && r.on > 0.004) || claim || ctx.live) return"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "|| ctx.get(k::named).t() ",
+  "replace": ""
  },
  {
   "name": "the Desk names no payment on its way to the order",

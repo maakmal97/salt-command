@@ -27,12 +27,13 @@
  * 1.8 GB a run and the mutations, the least of them. So a killed run leaves nothing in the checkout, and none waits on a
  * run live here. The verdicts print in the file's order.
  *
- * A NEEDLE IN THE ENGINE (engine-rs/, or the pricing tables of engine/rules.mjs, which the crate carries) is compiled in its lane, into the Workers'
- * binary, which Node's tools and tests load too. With `page` beside it the needle is one the Desk's page must notice: it goes into the page's own binary
- * instead, or into what the page carries as text (engine/*.mjs, tools/engine-page.mjs), the lane's tools/engine.mjs writes the lane's master again, and the
- * run opens that one. The lanes of such needles are apart from the others': their engine is built the quick way (profile quick in engine-rs/Cargo.toml, a
- * second or two; the same answers, not the same bytes), their unmutated run first, and SALT_CRATE_LANE says so to the checks that hold the committed
- * binaries to their sources, which stand down there.
+ * A NEEDLE IN THE ENGINE (engine-rs/, or the pricing tables of engine/rules.mjs, which the crate carries) is compiled in its lane into every binary
+ * that carries the line, as a change that lands is: the Workers', which Node's tools and tests load too, and the Desk's page's own, the lane's
+ * tools/engine.mjs writing the lane's master again. A section that sets one beside the other is not red for their having parted. `page: true` breaks the
+ * page alone, its binary or what it carries as text (engine/*.mjs, tools/engine-page.mjs): one the page must notice beside an engine that stands. `page:
+ * false` breaks the Workers' alone: for a check that the two have not parted. The lanes of such needles are apart from the others': their engine is built
+ * the quick way (profile quick in engine-rs/Cargo.toml, the same answers, not the same bytes), their unmutated run first, and SALT_CRATE_LANE says so to
+ * the checks that hold the committed binaries to their sources, which stand down there.
  *
  * The .git file makes a lane a working tree of this checkout's git folder: a section may read git (check-ignore, ls-files), never write it.
  * Exit 1 when the unmutated run is not green, or a mutation proved nothing: every check stayed green (nobody noticed it), the engine did not compile
@@ -108,22 +109,30 @@ export async function withEdit(file, text, fn) {
   }
 }
 
+/** Which of the engine's two binaries is built again for a break in `file`: "engine", the Workers'; "page"; "both", where both carry the line; or null, where only
+ *  text moves. Throws where a break there would prove nothing. */
+export function builtFor(file, page) {
+  if (/^engine-rs\/src\/(?:port\/rules|rt\/words)\.rs$/.test(file)) throw new Error(`${file} is written again before the engine is built: break engine/rules.mjs, or the code that names the word`);
+  if (page && !/^(?:engine-rs\/|engine\/|tools\/engine(?:-page)?\.mjs$)/.test(file)) throw new Error("page is for a needle in what the page carries of the engine");
+  if (!/^(?:engine-rs\/|engine\/rules\.mjs$)/.test(file)) return null;
+  return page ? "page" : page !== false && /^engine(?:-rs\/src\/(?:rt\/.*|port\/(?:pricing|position|snapshot|rules|mod)\.rs)|\/rules\.mjs)$/.test(file) ? "both" : "engine";
+}
 /* a lane's page carries its engine again: the lane's own tool writes the lane's own master */
 export function carry(root) {
   const r = spawnSync(process.execPath, [join(root, "tools", "engine.mjs"), "--sync"], { cwd: root, encoding: "utf8" });
   if (r.status !== 0) throw new Error("the lane's page does not take its engine: " + String(r.stderr || r.stdout).trim().split("\n").slice(-3).join(" "));
 }
 /* A NEEDLE IN THE ENGINE. The mutated source is compiled in the lane, into the lane's own target folder, with the tables and the words it now names, and
-   the binary the run loads (engine-rs/pkg: the Workers', or the page's own, which the lane's master then carries) is the mutated one for that run only.
+   the binary the run loads (engine-rs/pkg: the Workers', the page's own, which the lane's master then carries, or both) is the mutated one for that run only.
    Everything is put back byte for byte after, so a later mutation in the same lane reads the engine as it stands. A source that does not compile is
    answered as a run that crashed, never as a red: a needle the compiler refuses proves nothing about a check. `which`: null where only the page's text moves. */
 export async function withEngine(root, file, text, fn, which, page) {
   const of = (...p) => join(root, ...p), wrote = [of("engine-rs", "src", "port", "rules.rs"), of("engine-rs", "src", "rt", "words.rs"), ...(page ? [of("master", "salt_command.html")] : [])];
-  const stood = [...wrote, ...(which ? [of("engine-rs", "pkg", BUILDS[which][0])] : [])].map((f) => [f, readFileSync(f)]);
+  const builds = which === "both" ? Object.keys(BUILDS) : which ? [which] : [], stood = [...wrote, ...builds.map((w) => of("engine-rs", "pkg", BUILDS[w][0]))].map((f) => [f, readFileSync(f)]);
   return withEdit(file, text, async () => {
     const t0 = Date.now();
     try {
-      if (which) try { settle(root); await quickly(root, which); } catch (e) { return { code: 1, res: null, lines: ["Error: the engine does not compile under it: " + e.message], s: (Date.now() - t0) / 1000 }; }
+      if (which) try { settle(root); for (const w of builds) await quickly(root, w); } catch (e) { return { code: 1, res: null, lines: ["Error: the engine does not compile under it: " + e.message], s: (Date.now() - t0) / 1000 }; }
       if (page) carry(root);
       const s = (Date.now() - t0) / 1000, r = await fn();
       r.rebuildS = s;
@@ -274,9 +283,7 @@ if (isMain) {
       const path = m.file ? resolve(REPO, m.file) : master;
       m.onMaster = !m.file || rel(path) === "master/salt_command.html";
       m.path = m.onMaster ? master : path;
-      /* the engine is built again for it: which of its two binaries, or null where only the page's text moves */
-      m.which = m.onMaster || !/^(?:engine-rs\/|engine\/rules\.mjs$)/.test(rel(path)) ? null : m.page ? "page" : "engine";
-      if (m.page && !/^(?:engine-rs\/|engine\/|tools\/engine(?:-page)?\.mjs$)/.test(rel(path))) stop(`refused: ${m.name}: page is for a needle in what the page carries of the engine`);
+      try { m.which = builtFor(rel(path), m.page); } catch (e) { stop(`refused: ${m.name}: ${e.message}`); }
       if (m.page && (opt.master || opt.book)) stop(`refused: ${m.name}: a needle with page runs on its lane's own master, never on --master or --book`);
       if (!m.onMaster && (rel(path).startsWith("..") || isAbsolute(rel(path)) || !existsSync(path))) stop(`refused: ${m.name}: ${m.file} is not a file in this checkout`);
       try { mutate(readFileSync(m.path, "utf8"), m); } catch (e) { stop("refused: " + e.message); }
@@ -330,7 +337,7 @@ if (isMain) {
     for (const list of [inCheckout.filter((m) => !m.which && !m.page), inCheckout.filter((m) => m.which || m.page)]) {
       if (!list.length) continue;
       const lanes = lanesFor(+opt.jobs || 0, cpus().length, freemem(), list.length), first = made, wait = before;
-      const whichs = [...new Set(list.map((m) => m.which).filter(Boolean))], paged = list.some((m) => m.page), builds = whichs.length > 0 || paged;
+      const whichs = [...new Set(list.flatMap((m) => (m.which === "both" ? Object.keys(BUILDS) : m.which || [])))], paged = list.some((m) => m.page || m.which === "both"), builds = whichs.length > 0 || paged;
       made += lanes;
       process.setMaxListeners(process.getMaxListeners() + lanes);   /* each lane's withEdit holds an exit listener while its run is out */
       console.log(`checkout mutations, ${lanes} at a time${low ? ", below normal" : ""}, each lane on its own copy of this checkout in ${tmp}, green there unmutated first${builds ? ", its engine built there" : ""}`);
@@ -339,7 +346,7 @@ if (isMain) {
         ...(process.env.SALT_BOOK === frozenBook ? { SALT_BOOK: join(root, rel(frozenBook)) } : {}) });
       const out = pool(list.map((m) => (root) => {
         const file = join(root, rel(m.path)), text = mutate(readFileSync(file, "utf8"), m), go = () => run(envIn(root), root);
-        return m.which || m.page ? withEngine(root, file, text, go, m.which, m.page === true) : withEdit(file, text, go);
+        return m.which || m.page ? withEngine(root, file, text, go, m.which, m.page === true || m.which === "both") : withEdit(file, text, go);
       }), lanes, async (k) => {
         await wait;
         const n = first + k, mutDirs = new Set(list.map((m) => rel(m.path).split("/")[0]));

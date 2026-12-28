@@ -157,8 +157,8 @@
  },
  {
   "name": "the fallback record rides into the ledger row",
-  "file": "engine/apply.mjs",
-  "find": "delete row.rids; delete row.booked_seq; delete row.tap_fallback;   /* the tap's bookkeeping, not part of the row */",
-  "replace": "delete row.rids; delete row.booked_seq;   /* the tap's bookkeeping, not part of the row */"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "row.delete(k::tap_fallback);",
+  "replace": ""
  }
 ]

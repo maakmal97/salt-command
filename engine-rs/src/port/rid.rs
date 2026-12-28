@@ -32,7 +32,7 @@ pub fn ridOf(prefix: V, n: V) -> V {
     cat![prefix, text::pad_start(n.text(), 3.0, s!("0"))]
 }
 
-/// the closure is made here from the largest number the rows hold, so what crosses, and is compared, is a figure and a word (R5)
+/// the closure is made here from the largest number the rows hold, so what crosses is a figure and a word (R5)
 pub fn nextRid(rows: V, prefix: V) -> V {
     let max: f64 = ridMax(rows, prefix);
     funcs::new(Box::new(move |a: &[V]| -> V {

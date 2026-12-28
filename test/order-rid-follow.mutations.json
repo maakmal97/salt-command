@@ -1,27 +1,27 @@
 [
 {
 "name": "R1: a live rid is never read first",
-"file": "engine/stages.mjs",
-"find": "  if (r) return { row: r, k: POSITION_ENGINE.ovKey(r), by: \"rid\" };",
-"replace": "  if (false) return { row: r, k: POSITION_ENGINE.ovKey(r), by: \"rid\" };"
+"file": "engine-rs/src/port/stages.rs",
+"find": "r.t() {\n        return",
+"replace": "false {\n        return"
 },
 {
 "name": "R1: a rid naming a cancelled row is read as the order's row",
-"file": "engine/stages.mjs",
-"find": "return r && !r.cancelled && (r.product || \"salt\")",
-"replace": "return r && (r.product || \"salt\")"
+"file": "engine-rs/src/port/stages.rs",
+"find": "        && !r.get(k::cancelled).t()\n",
+"replace": ""
 },
 {
 "name": "R1: a rid naming another book's row is taken",
-"file": "engine/stages.mjs",
-"find": "&& (r.product || \"salt\") === ((o && o.product) || \"salt\") && !!o.code",
-"replace": "&& !!o.code"
+"file": "engine-rs/src/port/stages.rs",
+"find": "r.get(k::product).or(|| s!(\"salt\")).same(o.and(|| o.get(k::product)).or(|| s!(\"salt\")))\n        && ",
+"replace": ""
 },
 {
 "name": "R1: a placed order is counted as owing a rid",
-"file": "engine/stages.mjs",
-"find": "!o.test && ![\"cancelled\", \"declined\", \"placed\"].includes(o.status)",
-"replace": "!o.test && ![\"cancelled\", \"declined\"].includes(o.status)"
+"file": "engine-rs/src/port/stages.rs",
+"find": "declined\", \"placed\"",
+"replace": "declined\""
 },
 {
 "name": "R2: a reader looks the row up by key alone again",
@@ -169,9 +169,9 @@
 },
 {
 "name": "R8: a stage entry carries no rid",
-"file": "engine/stages.mjs",
-"find": "const ridFor = (o) => (o && typeof o.rid === \"string\" && /^[a-z]\\d{1,6}$/i.test(o.rid) ? o.rid : null);",
-"replace": "const ridFor = (o) => null;"
+"file": "engine-rs/src/port/stages.rs",
+"find": "if o.t() && o.get(k::rid).is_text() && regex::test(r\"^[a-z]\\d{1,6}$\", \"i\", o.get(k::rid)) {\n        o.get(k::rid)\n    } else {\n        NULL\n    }",
+"replace": "NULL"
 },
 {
 "name": "R8: rowRoom reads money on its way at the tap's key only",
@@ -181,9 +181,9 @@
 },
 {
 "name": "R8: a claim takes the order's own key",
-"file": "engine/stages.mjs",
-"find": "    const lk = rowKeyFor(o, { byRid });",
-"replace": "    const lk = ledgerKeyOf(o);"
+"file": "engine-rs/src/port/stages.rs",
+"find": "rowKeyFor(o, obj! { byRid }",
+"replace": "ledgerKeyOf(o"
 },
 {
 "name": "R9: the backfill is never dry",
@@ -223,9 +223,9 @@
 },
 {
 "name": "M1: a rid naming another party's row is the order's",
-"file": "engine/stages.mjs",
-"find": " && !!o.code && POSITION_ENGINE.ownerCode(r.customer) === o.code ? r : null;",
-"replace": " ? r : null;"
+"file": "engine-rs/src/port/stages.rs",
+"find": "    && o.get(k::code).t()\n        && position::ownerCode(r.get(k::customer)).same(o.get(k::code))\n    ",
+"replace": ""
 },
 {
 "name": "M2: a Correction naming a cancelled row's rid is refused, not drafted on the key's live row",
@@ -241,15 +241,15 @@
 },
 {
 "name": "L5: Received's guard reads the order's own key",
-"file": "engine/stages.mjs",
-"find": "onRows[(ctx.rowKey || ledgerKeyOf)(o)]",
-"replace": "onRows[ledgerKeyOf(o)]"
+"file": "engine-rs/src/port/stages.rs",
+"find": "ctx.get(k::rowKey).or(|| funcs::new(Box::new(move |a: &[V]| -> V { ledgerKeyOf(js::arg(a, 0)) }))).call(&[o]",
+"replace": "ledgerKeyOf(o"
 },
 {
 "name": "L6: keyClash takes the order's own row for its twin",
-"file": "engine/stages.mjs",
-"find": " && !(o.rid && s.rid === o.rid)) || null;",
-"replace": ") || null;"
+"file": "engine-rs/src/port/stages.rs",
+"find": " && !(o.get(k::rid).t() && s.get(k::rid).same(o.get(k::rid)))",
+"replace": ""
 },
 {
 "name": "L7: the minute's check stamps while an order waits",
@@ -274,5 +274,11 @@
 "file": "src/orders.js",
 "find": "        if (opts.readOnly) continue;   /* item 3A (Fable's L8): a dry backfill reads, and lets go of nothing */\n",
 "replace": ""
-}
+},
+ {
+  "name": "R2: a reader in the engine looks the row up by its key alone",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "sets::map_get(idx.get(k::byKey), k).or(|| NULL)",
+  "replace": "sets::map_get(idx.get(k::byKey), ledgerKeyOf(o)).or(|| NULL)"
+ }
 ]

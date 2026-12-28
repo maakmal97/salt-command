@@ -90,6 +90,14 @@ export function named(root = REPO) {
     const text = readFileSync(join(src, f), "utf8").replace(/^macro_rules! \w+ \{$[\s\S]*?^\}$/gm, "");
     try { read(tokens(text), found); } catch (e) { throw new Error(`${f}: ${e.message}`); }
   }
+  /* the exports: a name stands once, and beside it how many arguments its line reads, since engine/twins.mjs hands over no more */
+  const mod = readFileSync(join(src, "port", "mod.rs"), "utf8"), met = new Set();
+  for (const [, name, many, line] of mod.slice(mod.indexOf("pub static EXPORTS")).matchAll(/\("([\w-]+\.\w+)", (\d+), (.*)\),$/gm)) {
+    const reads = Math.max(0, ...[...line.matchAll(/js::arg\(a, (\d+)\)/g)].map((m) => +m[1] + 1));
+    if (met.has(name)) throw new Error(`port/mod.rs: ${name} stands twice among the exports, and the last would answer for both`);
+    if (!line.startsWith("crate::hand::") && reads !== +many) throw new Error(`port/mod.rs: ${name} says ${many} arguments and reads ${reads}`);
+    met.add(name);
+  }
   /* `s!(position::TRIP_RE)`: a constant's text */
   for (const c of found.asked) { if (!found.consts.has(c)) throw new Error("words: no constant text " + c); found.words.add(found.consts.get(c)); }
   return found;
@@ -106,6 +114,7 @@ const isName = (w) => /^[A-Za-z_]\w*$/.test(w) && w !== "_";
 export function listed({ keys, words }) {
   const theirs = [...keys].filter((w) => !INBORN.includes(w) && !ROW.includes(w)).sort(), rest = [...words].filter((w) => !keys.has(w) && w !== "" && !INBORN.includes(w)).sort();
   const all = ["", ...INBORN, ...ROW, ...theirs, ...rest], number = new Map(all.map((w, i) => [w, i]));
+  if (number.size !== all.length) throw new Error("words: a word would stand twice, and one word is one number: " + JSON.stringify(all.filter((w, i) => number.get(w) !== i)));
   const order = all.map((w, i) => [Buffer.from(w), i]).sort((a, b) => Buffer.compare(a[0], b[0])).map((x) => x[1]);
   const rows = (xs, n) => { const out = []; for (let i = 0; i < xs.length; i += n) out.push("    " + xs.slice(i, i + n).join(", ") + ","); return out; };
   return ["//! Every key and word the engine's code names, written by tools/words.mjs: a word's place here is its atom's number.", "",

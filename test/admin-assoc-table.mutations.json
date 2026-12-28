@@ -373,9 +373,9 @@
  },
  {
   "name": "the Desk words a partner's refusal otherwise",
-  "file": "engine/stages.mjs",
-  "find": "(heldWords(fl.held) || \"the floor\") + \" of \" + rm(fl.floor)",
-  "replace": "(heldWords(fl.held) ? \"the partner floor\" : \"the floor\") + \" of \" + rm(fl.floor)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "oneoff::heldWords(fl.get(k::held)).or(|| s!(\"the floor\"))",
+  "replace": "if oneoff::heldWords(fl.get(k::held)).t() { s!(\"the partner floor\") } else { s!(\"the floor\") }"
  },
  {
   "name": "the drafter words a partner's flag otherwise",

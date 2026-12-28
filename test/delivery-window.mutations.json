@@ -109,9 +109,9 @@
  },
  {
   "name": "the pending row carries the window",
-  "file": "engine/stages.mjs",
-  "find": "    + \". Nothing paid and nothing handed over yet.\";",
-  "replace": "    + (order.slot ? \", slot \" + order.slot : \"\") + \". Nothing paid and nothing handed over yet.\";"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        \". Nothing paid and",
+  "replace": "        if order.get(k::slot).t() { cat![\", slot \", order.get(k::slot)] } else { EMPTY },        \". Nothing paid and"
  },
  {
   "name": "Salt Admin says no span",

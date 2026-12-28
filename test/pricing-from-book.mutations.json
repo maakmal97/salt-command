@@ -1,141 +1,141 @@
 [
  {
   "name": "the page's sales are not the book's",
-  "file": "engine/book-inputs.mjs",
-  "find": "sales: book.sales || [], purchases:",
-  "replace": "sales: [], purchases:"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::sales).or(|| list![])",
+  "replace": "list![]"
  },
  {
   "name": "the purchases are left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "purchases: book.purchases || [], opening:",
-  "replace": "purchases: [], opening:"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::purchases).or(|| list![])",
+  "replace": "list![]"
  },
  {
   "name": "the opening is left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "opening: book.PROD_OPENING || {}, statedStockBy: {}",
-  "replace": "opening: {}, statedStockBy: {}"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::PROD_OPENING).or(|| obj! {})",
+  "replace": "obj! {}"
  },
  {
   "name": "a loan out repaid counts in full",
-  "file": "engine/book-inputs.mjs",
-  "find": "(l.repaid || []).reduce((a, x) => a + (+x.kg || 0), 0)).toFixed(2);",
-  "replace": "0).toFixed(2);"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "l.get(k::repaid).or(|| list![]).sum(&|a, x, _| a + x.get(k::kg).n0(), 0.0)",
+  "replace": "0.0"
  },
  {
   "name": "a settled loan still counts",
-  "file": "engine/book-inputs.mjs",
-  "find": "const loanLeft = (l) => (!l || l.status === \"settled\") ? 0 :",
-  "replace": "const loanLeft = (l) => (!l) ? 0 :"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "|| l.get(k::status).is(s!(\"settled\")) ",
+  "replace": ""
  },
  {
   "name": "a loan before the opening counts",
-  "file": "engine/book-inputs.mjs",
-  "find": "(l.preOpening || l.direction === \"in\" ? 0 : loanLeft(l))",
-  "replace": "(l.direction === \"in\" ? 0 : loanLeft(l))"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "preOpening).t() || l.get(k::",
+  "replace": ""
  },
  {
   "name": "loans in are added, not taken off",
-  "file": "engine/book-inputs.mjs",
-  "find": "loanUnits: loanOutUnits(loans) - loanInUnits(loans),",
-  "replace": "loanUnits: loanOutUnits(loans) + loanInUnits(loans),"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "- loanInUnits(loans",
+  "replace": "+ loanInUnits(loans"
  },
  {
   "name": "the default book is not salt",
-  "file": "engine/book-inputs.mjs",
-  "find": "export const DEFAULT_PROD = \"salt\";",
-  "replace": "export const DEFAULT_PROD = \"\";"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": ": V = s!(\"salt\")",
+  "replace": ": V = EMPTY"
  },
  {
   "name": "the default book is read off the book",
-  "file": "engine/book-inputs.mjs",
-  "find": "defaultProd: DEFAULT_PROD, refunds",
-  "replace": "defaultProd: book.DEFAULT_PROD, refunds"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "defaultProd: DEFAULT_PROD",
+  "replace": "defaultProd: book.get(k::DEFAULT_PROD)"
  },
  {
   "name": "the refunds are left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "refunds: book.customerRefunds || [],",
-  "replace": "refunds: [],"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::customerRefunds).or(|| list![])",
+  "replace": "list![]"
  },
  {
   "name": "the counts are left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "counts: book.COUNTS || [],",
-  "replace": "counts: [],"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::COUNTS).or(|| list![])",
+  "replace": "list![]"
  },
  {
   "name": "the self-use log is left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "selfUseLog: book.selfUseLog || [],",
-  "replace": "selfUseLog: [],"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::selfUseLog).or(|| list![])",
+  "replace": "list![]"
  },
  {
   "name": "the supplier receivable is left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "supplierReceivable: book.supplierReceivable !== undefined ? book.supplierReceivable : null,",
-  "replace": "supplierReceivable: null,"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "if !book.get(k::supplierReceivable).is_undef() { book.get(k::supplierReceivable) } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "the partners are left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "partners: book.partners || [],",
-  "replace": "partners: [],"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::partners).or(|| list![])",
+  "replace": "list![]"
  },
  {
   "name": "the tiers are left out",
-  "file": "engine/book-inputs.mjs",
-  "find": "tierOf: book.TIER_OF || {},",
-  "replace": "tierOf: {},"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "book.get(k::TIER_OF).or(|| obj! {})",
+  "replace": "obj! {}"
  },
  {
   "name": "today is the UTC day",
-  "file": "engine/book-inputs.mjs",
-  "find": "new Date(+now + 8 * 36e5).toISOString().slice(0, 10)",
-  "replace": "new Date(+now).toISOString().slice(0, 10)"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "now + 8.0 * 3600000.0",
+  "replace": "now"
  },
  {
   "name": "the clock is ignored",
-  "file": "engine/book-inputs.mjs",
-  "find": "SNAPSHOT_ENGINE.pricing(B, PRICING_RULES, klToday(now), over)",
-  "replace": "SNAPSHOT_ENGINE.pricing(B, PRICING_RULES, klToday(Date.parse(\"2026-10-16T04:00:00Z\")), over)"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "f64, over: V) -> V {\n    js::tidy(|| {\n        let over = over.given(|| NULL);\n        let B = inputsFromBook(book);\n        let byProduct = snapshot::pricing(B, *rules::whole, klToday(now",
+  "replace": "V, over: V) -> V {\n    js::tidy(|| {\n        let over = over.given(|| NULL);\n        let B = inputsFromBook(book);\n        let byProduct = snapshot::pricing(B, *rules::whole, klToday(js::date_parse(s!(\"2026-10-16T04:00:00Z\"))"
  },
  {
   "name": "the sizes are the first book's of none",
-  "file": "engine/book-inputs.mjs",
-  "find": "return { sizes: first ? first.sizes : null, byProduct };",
-  "replace": "return { sizes: null, byProduct };"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "if first.t() { first.get(k::sizes) } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "the differ compares nothing",
-  "file": "engine/book-inputs.mjs",
-  "find": "if (r8(x[k]) === r8(y[k])) continue;",
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "if r8(x.at(k)).same(r8(y.at(k))) {\n                    continue;\n                }",
   "replace": "continue;"
  },
  {
   "name": "the differ is exact to the last place",
-  "file": "engine/book-inputs.mjs",
-  "find": "typeof x === \"number\" ? Math.round(x * 1e8) / 1e8 : x));\n  const out = [];",
-  "replace": "typeof x === \"number\" ? x : x));\n  const out = [];"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "V::num(js::round(x.n() * 100000000.0) / 100000000.0)",
+  "replace": "x"
  },
  {
   "name": "the differ names no customers",
-  "file": "engine/book-inputs.mjs",
-  "find": "if ([\"cards\", \"lift\", \"suggest\", \"align\"].includes(k) && x[k]",
-  "replace": "if (false && x[k]"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "list![\"cards\", \"lift\", \"suggest\", \"align\"].includes(k)",
+  "replace": "false"
  },
  {
   "name": "the differ names every customer",
-  "file": "engine/book-inputs.mjs",
-  "find": "codes.slice(0, 5).join(\", \") + (codes.length > 5 ? \", ...\" : \"\")",
-  "replace": "codes.join(\", \")"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "slice(0.0, 5.0).join(s!(\", \")),\n                        if codes.len() > 5.0 { s!(\", ...\") } else { EMPTY }",
+  "replace": "join(s!(\", \"))"
  },
  {
   "name": "the differ ignores a book on one side",
-  "file": "engine/book-inputs.mjs",
-  "find": "if (!x || !y) { out.push(p + \" (missing on one side)\"); continue; }",
-  "replace": "if (!x || !y) continue;"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "                out.push(cat![p, \" (missing on one side)\"]);\n",
+  "replace": ""
  },
  {
   "name": "the parity check ignores the sizes",
@@ -181,45 +181,45 @@
  },
  {
   "name": "the engine ignores the supplied cache",
-  "file": "engine/snapshot.mjs",
-  "find": "const C0={B,R,today,over,memo:B.memo,W:",
-  "replace": "const C0={B,R,today,over,W:"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "memo: B.get(k::memo), ",
+  "replace": ""
  },
  {
-  "name": "the cache is never kept",
-  "file": "engine/book-inputs.mjs",
-  "find": "memo: Object.create(null),",
-  "replace": "memo: new Proxy({}, { has: () => false, set: () => true }),"
+  "name": "a context made of a book comes with no cache",
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "memo: obj! {},",
+  "replace": "memo: NULL,"
  },
  {
   "name": "the opening has no default",
-  "file": "engine/book-inputs.mjs",
-  "find": "opening: book.PROD_OPENING || {}",
-  "replace": "opening: book.PROD_OPENING"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "PROD_OPENING).or(|| obj! {})",
+  "replace": "PROD_OPENING)"
  },
  {
   "name": "the quotes have no default",
-  "file": "engine/book-inputs.mjs",
-  "find": "quotes: book.QUOTES || {}",
-  "replace": "quotes: book.QUOTES"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "QUOTES).or(|| obj! {})",
+  "replace": "QUOTES)"
  },
  {
   "name": "the roster has no default",
-  "file": "engine/book-inputs.mjs",
-  "find": "roster: book.roster || [],",
-  "replace": "roster: book.roster,"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "roster).or(|| list![])",
+  "replace": "roster)"
  },
  {
   "name": "the tiers have no default",
-  "file": "engine/book-inputs.mjs",
-  "find": "tierOf: book.TIER_OF || {},",
-  "replace": "tierOf: book.TIER_OF,"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "TIER_OF).or(|| obj! {})",
+  "replace": "TIER_OF)"
  },
  {
   "name": "the book order has no default",
-  "file": "engine/book-inputs.mjs",
-  "find": "prodOrder: book.PROD_ORDER || []",
-  "replace": "prodOrder: book.PROD_ORDER"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "PROD_ORDER).or(|| list![])",
+  "replace": "PROD_ORDER)"
  },
  {
   "name": "the stamp is read as UTC",
@@ -239,11 +239,11 @@
   "find": "if (stamped === null && !equal(x)) {",
   "replace": "if (!equal(x)) {"
  },
- {"name":"suppliers left off the cards in the engine","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"},
+ {"name":"suppliers left off the cards in the engine","file":"engine-rs/src/port/snapshot.rs","find":"id, rev)\n            }","replace":"id, rev) && !id.starts(s!(\"S\"))            }"},
  {"name": "the strike is not read", "file": "tools/pricing-parity.mjs", "find": "const struck = struckMoment(led);", "replace": "const struck = null;"},
  {"name": "a strike with no figures behind it falls back to the stamp", "file": "tools/pricing-parity.mjs", "find": "  stamped = struck !== null ? struck : stampMoment(led && led.stamped);", "replace": "  stamped = stampMoment(led && led.stamped) ?? struck;"},
  {"name": "any words read as a strike", "file": "tools/pricing-parity.mjs", "find": "&& /^\\d{4}-\\d\\d-\\d\\dT/.test(at) ? Date.parse(at) : NaN;", "replace": "? 1 : NaN;"},
  {"name": "midnight passing as the figures are struck is a difference", "file": "tools/pricing-parity.mjs", "find": "if (struck !== null && !equal(x)) {", "replace": "if (false) {"},
  {"name": "the strike may be read an hour back", "file": "tools/pricing-parity.mjs", "find": "const ROLL = 10 * 60000;", "replace": "const ROLL = 60 * 60000;"},
- {"name": "the module that prices from the book reads something of node", "file": "engine/book-inputs.mjs", "find": "import { twin } from \"./wasm.mjs\";", "replace": "import { twin } from \"./wasm.mjs\";\nimport { basename } from \"node:path\"; void basename;"}
+ {"name": "the module that prices from the book reads something of node", "file": "engine/book-inputs.mjs", "find": "import { faces } from \"./wasm.mjs\";", "replace": "import { faces } from \"./wasm.mjs\";\nimport { basename } from \"node:path\"; void basename;"}
 ]

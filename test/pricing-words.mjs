@@ -50,7 +50,7 @@ export async function run({ ok }) {
   /* ---- Salt Admin, the Worker's refusals and the drafter's flags: every sentence in the source ---- */
   const { OWNER_JS } = await import("../stmt/owner.js");
   const files = { "stmt/owner.js": OWNER_JS };
-  for (const f of ["src/maker-inputs.js", "src/drafter.js", "engine/apply.mjs", "stmt/words.js"]) files[f] = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  for (const f of ["src/maker-inputs.js", "src/drafter.js", "engine-rs/src/port/apply.rs", "stmt/words.js"]) files[f] = readFileSync(new URL("../" + f, import.meta.url), "utf8");
   const bad = [];
   for (const [f, text] of Object.entries(files)) for (const lit of literals(text)) {
     if (FORBID.test(lit)) bad.push(f + ": " + lit.slice(0, 90));

@@ -25,81 +25,81 @@
  },
  {
   "name": "T2 no line between the card's sizes",
-  "file": "engine/pricing.mjs",
-  "find": "return S[i-1][1]+(S[i][1]-S[i-1][1])*(q-S[i-1][0])/(S[i][0]-S[i-1][0]);",
-  "replace": "return S[i][1];"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "return js::add(\n                        S.nth(i - 1.0).nth(1.0),\n                        (S.nth(i).nth(1.0).n() - S.nth(i - 1.0).nth(1.0).n()) * (q.n() - S.nth(i - 1.0).nth(0.0).n())\n                            / (S.nth(i).nth(0.0).n() - S.nth(i - 1.0).nth(0.0).n())",
+  "replace": "return\n                        S.nth(i).nth(1.0"
  },
  {
   "name": "T2 to the whole number, not his 5",
-  "file": "engine/pricing.mjs",
-  "find": "-(T.lot-lot)*q)/to+1e-9)*to;",
-  "replace": "-(T.lot-lot)*q)+1e-9);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ": f64 = P.get(k::LADDER).get(k::round).get(k::to).n();\n    js::round(\n        (tierCard(P.get(k::tierRule), q).n() * js::add(T.get(k::lot), t.get(k::over)).n() / T.get(k::card).get(k::at).n() - (T.get(k::lot).n() - lot) * q.n())\n            / to\n            + 1e-9,\n    ) * to",
+  "replace": " = P.get(k::LADDER).get(k::round).get(k::to);\n    js::round(\n tierCard(P.get(k::tierRule), q).n() * js::add(T.get(k::lot), t.get(k::over)).n() / T.get(k::card).get(k::at).n() - (T.get(k::lot).n() - lot) * q.n()\n            + 1e-9,\n    )"
  },
  {
   "name": "T3 no guard at all",
-  "file": "engine/pricing.mjs",
-  "find": "if(tr)return tierGuard(partnerTotal(q,C,P),R.tiers.list.filter(t=>t.over<=tr.over).sort((a,b)=>a.over-b.over).map(t=>heldTotal(q,P,t,R.tiers.lot)),+R.tiers.gap||0);",
-  "replace": "if(tr)return heldTotal(q,P,tr,R.tiers.lot);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "return tierGuard(\n                V::num(partnerTotal(q, C, P)),\n                R.get(k::tiers)\n                    .get(k::list)\n                    .filter(&|t, _| t.get(k::over).le(tr.get(k::over)))\n                    .sort(&|a, b| a.get(k::over).n() - b.get(k::over).n())\n                    .map(&|t, _| V::num(heldTotal(q, P, t, R.get(k::tiers).get(k::lot).n()))),\n                V::num(R.get(k::tiers).get(k::gap).n0",
+  "replace": "return\n                V::num(heldTotal(q, P, tr, R.get(k::tiers).get(k::lot).n"
  },
  {
   "name": "T4 the gap added whether or not it is needed",
-  "file": "engine/pricing.mjs",
-  "find": "p=Math.max(v,p+gap);}",
-  "replace": "p=v+gap;}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "V::num(js::max(v.n(), js::add(p, gap).n())",
+  "replace": "js::add(v, gap"
  },
  {
   "name": "T5 the grid on the tier's %",
-  "file": "engine/pricing.mjs",
-  "find": "else if(tierAt(R,d))ps=qs.map(q=>quoteAt(q,C,P,d));",
-  "replace": "else if(tierAt(R,d))ps=qs.map(q=>quoteAt(q,C,P,tierAt(R,d).pct));"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "d));\n        } else if R",
+  "replace": "tierAt(R, d).get(k::pct)));\n        } else if R"
  },
  {
   "name": "T6 an unpriced rung passed over",
-  "file": "engine/pricing.mjs",
-  "find": "for(const v of own){if(p==null||!isFinite(p)||v==null||!isFinite(v))return null;",
-  "replace": "for(const v of own){if(p==null||!isFinite(p))return null;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if p.nil() || !p.n().is_finite() || v.nil() || !v.n().is_finite() {\n                return NULL;\n            }\n            p = V::num(js::max(v.n()",
+  "replace": "let v: f64 = v.n(); if p.nil() || !p.n().is_finite() {\n                return NULL;\n            }\n            p = V::num(js::max(v"
  },
  {
   "name": "T6 a lift not carried up",
-  "file": "engine/pricing.mjs",
-  "find": "p=Math.max(v,p+gap);}",
-  "replace": "p=Math.max(v,partner+gap);}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::add(p, gap).",
+  "replace": "js::add(partner, gap)."
  },
  {
   "name": "T7 a tier on a board with no band",
-  "file": "engine/pricing.mjs",
-  "find": "const T=R&&R.band&&R.tiers;",
-  "replace": "const T=R&&R.tiers||(R?{card:1,list:[{k:\"rm100\",over:1,pct:0}]}:null);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "band)).and(|| R.get(k::tiers)",
+  "replace": "tiers)).or(|| if R.t() { obj! { card: 1.0, list: list![obj! { k: \"rm100\", over: 1.0, pct: 0.0 }] } } else { NULL }"
  },
  {
   "name": "T7 a word that is none taken",
-  "file": "engine/pricing.mjs",
-  "find": "function markOk(v,R){return driftOk(v,R)||!!tierAt(R,v);}",
-  "replace": "function markOk(v,R){return driftOk(v,R)||typeof v===\"string\";}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "    let _r = js::Region::new();\n    driftOk(v, R) || tierAt(R, v).t",
+  "replace": "\n    driftOk(v, R) || v.is_text"
  },
  {
   "name": "T8 the card struck on the bare %",
-  "file": "engine/snapshot.mjs",
-  "find": "function markOf(dr){return dr?dr.tier||dr.d:0;}",
-  "replace": "function markOf(dr){return dr?dr.d:0;}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "tier).or(|| dr.get(k::d)",
+  "replace": "d"
  },
  {
   "name": "T8 Align reads one on a tier",
-  "file": "engine/snapshot.mjs",
-  "find": "if(isPartner(C,who)||(driftOf(C,p,who)||{}).tier)return null;",
-  "replace": "if(isPartner(C,who))return null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "|| driftOf(C, p, who).or(|| obj! {}).get(k::tier).t() ",
+  "replace": ""
  },
  {
   "name": "T8 the tier not named beside the %",
-  "file": "engine/snapshot.mjs",
-  "find": "tier?{tier:tier.k}:{});",
-  "replace": "{});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if tier.t() { obj! { tier: tier.get(k::k) } } else { obj! {} ",
+  "replace": "obj! {"
  },
  {
   "name": "T8 the grid beside the card without the tier",
-  "file": "engine/pricing.mjs",
-  "find": "held=typeof mk===\"number\"||tierAt(R,mk)?mk:null;",
-  "replace": "held=typeof mk===\"number\"?mk:null;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "|| tierAt(R, mk).t() ",
+  "replace": ""
  },
  {
   "name": "T9 the sealed list with no grid for a tier",
@@ -163,9 +163,9 @@
  },
  {
   "name": "T11 the fold refuses a tier",
-  "file": "engine/apply.mjs",
-  "find": "PRICING_ENGINE.markOk(v, ruleOf(p));",
-  "replace": "PRICING_ENGINE.driftOk(v, ruleOf(p));"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "pricing::markOk(",
+  "replace": "pricing::driftOk("
  },
  {
   "name": "T11 the drafter refuses a tier",
@@ -181,86 +181,86 @@
  },
  {
   "name": "T12 a tier moves with the day",
-  "file": "engine/pricing.mjs",
-  "find": "map(t=>heldTotal(q,P,t,R.tiers.lot))",
-  "replace": "map(t=>heldTotal(q,P,t,R.tiers.lot)*((P.dynamic||{}).f||1))"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "get(k::lot).n())",
+  "replace": "get(k::lot).n()) * js::n_or(P.get(k::dynamic).or(|| obj! {}).get(k::f), || 1.0)"
  },
  {
   "name": "T12 a tier follows the lot",
-  "file": "engine/pricing.mjs",
-  "find": "map(t=>heldTotal(q,P,t,R.tiers.lot))",
-  "replace": "map(t=>heldTotal(q,P,t,Math.min(R.tiers.lot,tierLot(C))))"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "R.get(k::tiers).get(k::lot).n(",
+  "replace": "js::min(R.get(k::tiers).get(k::lot).n(), tierLot(C)"
  },
  {
   "name": "T13 a cheaper lot comes off once, not a unit at a time",
-  "file": "engine/pricing.mjs",
-  "find": "-(T.lot-lot)*q)/to",
-  "replace": "-(T.lot-lot))/to"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ") - lot) * q.n()",
+  "replace": ") - lot)"
  },
  {
   "name": "T13 over the price held",
-  "file": "engine/pricing.mjs",
-  "find": "Math.min(held,Math.max(",
-  "replace": "Math.max(0,Math.max("
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "min(held.n(), js",
+  "replace": "max(0.0, js"
  },
  {
   "name": "T13 under the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "Math.max(heldTotal(q,P,t,lot),Math.ceil(floorTotal(q,C,P)/to-1e-9)*to)",
-  "replace": "heldTotal(q,P,t,lot)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ": f64 = P.get(k::LADDER).get(k::round).get(k::to).n();\n        let held = quoteAt(q, C, P, k);\n        let lot: f64 = tierLot(C);\n        if held.nil() || !lot.is_finite() {\n            return NULL;\n        }\n        V::num(js::fix(js::min(held.n(), js::max(heldTotal(q, P, t, lot), js::ceil(floorTotal(q, C, P, UNDEF, UNDEF) / to - 1e-9) * to",
+  "replace": " = P.get(k::LADDER).get(k::round).get(k::to);\n        let held = quoteAt(q, C, P, k);\n        let lot: f64 = tierLot(C);\n        if held.nil() || !lot.is_finite() {\n            return NULL;\n        }\n        V::num(js::fix(js::min(held.n(), heldTotal(q, P, t, lot"
  },
  {
   "name": "T13 the latest lot read, not the unsold ones",
-  "file": "engine/pricing.mjs",
-  "find": "return C.floorCost?+C.floorCost.rate:+C.landed;",
-  "replace": "return +C.landed;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "   if C.get(k::floorCost).t() {\n        C.get(k::floorCost).get(k::rate).n()\n    } else {\n        C.get(k::landed).n()\n    }",
+  "replace": "C.get(k::landed).n()"
  },
  {
   "name": "T14 a half goes down",
-  "file": "engine/pricing.mjs",
-  "find": "<=Math.abs(at(m)-level)+1e-9?t:m",
-  "replace": "<Math.abs(at(m)-level)-1e-9?t:m"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "= js::abs(at(m).n() - level) +",
+  "replace": " js::abs(at(m).n() - level) -"
  },
  {
   "name": "T14 the order read a unit, not on the size card",
-  "file": "engine/pricing.mjs",
-  "find": "return goods/tierCard(R,q)*R.tiers.card.at;",
-  "replace": "return goods/q;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "V, goods: f64) -> f64 {\n    let _r = js::Region::new();\n    goods / tierCard(R, q).n() * R.get(k::tiers).get(k::card).get(k::at).n()",
+  "replace": "f64, goods: f64) -> f64 {\n    goods / q"
  },
  {
   "name": "T15 the Ceiling under their own price",
-  "file": "engine/held.mjs",
-  "find": "Math.max(w.ceiling, isNum(own) ? own : 0)",
-  "replace": "w.ceiling"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "js::fix(js::max(w.get(k::ceiling).n(), if isNum(own) { own.n() } else { 0.0 }),",
+  "replace": "w.get(k::ceiling).fix("
  },
  {
   "name": "T12 sold under what the goods cost",
-  "file": "engine/pricing.mjs",
-  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
-  "replace": "return +up(r*q).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::max(up(r.n() * q.n()), up(costTotal(q, C, P, UNDEF, UNDEF)",
+  "replace": "up(r.n() * q.n("
  },
  {
   "name": "T13 the COGS alone read, not the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "Math.ceil(floorTotal(q,C,P)/to-1e-9)*to)).toFixed(2)",
-  "replace": "Math.ceil(costTotal(q,C,P)/to-1e-9)*to)).toFixed(2)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "ceil(floorTotal(",
+  "replace": "ceil(costTotal("
  },
  {
   "name": "T15 a -R account read on its own",
-  "file": "engine/held.mjs",
-  "find": "const who = typeof code === \"string\" ? POSITION_ENGINE.ownerCode(code) : null;",
-  "replace": "const who = typeof code === \"string\" ? code : null;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "position::ownerCode(code) ",
+  "replace": "code "
  },
  {
   "name": "T16 the scale counted on a tier",
-  "file": "engine/snapshot.mjs",
-  "find": "const pc=markOf(driftOf(C,p,s.customer));",
-  "replace": "const pc=(driftOf(C,p,s.customer)||{d:0}).d;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "markOf(driftOf(C, p, s.get(k::customer))",
+  "replace": "driftOf(C, p, s.get(k::customer)).or(|| obj! { d: 0.0 }).get(k::d"
  },
  {
   "name": "T16 the size warning struck on a tier's %",
-  "file": "engine/snapshot.mjs",
-  "find": "const d=driftOf(C,p,h.code),pc=markOf(d);",
-  "replace": "const d=driftOf(C,p,h.code),pc=d?d.d:0;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "let pc = markOf(d)",
+  "replace": "let pc = if d.t() { d.get(k::d) } else { val!(0.0) }"
  }
 ]

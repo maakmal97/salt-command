@@ -4,5 +4,5 @@
 import * as ENGINE from "./wasm.mjs";
 import NAMES_ENGINE from "./names.mjs";
 /* a pattern crosses as its source */
-const POSITION_ENGINE = { ...NAMES_ENGINE, ...ENGINE.faces("position", { TRIP_RE: { back: (source) => new RegExp(source) } }), now: ENGINE.now, setNow: ENGINE.setNow };
+const POSITION_ENGINE = Object.assign(ENGINE.faces("position", { TRIP_RE: { back: (source) => new RegExp(source) } }), NAMES_ENGINE, { now: ENGINE.now, setNow: ENGINE.setNow });
 export default POSITION_ENGINE;

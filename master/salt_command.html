@@ -8835,8 +8835,9 @@ const ENGINE=(function(){
  * changes the book; between those looks, inside the render, a book object is taken as it stands. A question asked with no cache open trusts
  * nothing, as in a Worker. So no render, no recompute() and no bare question reads an older book than the page's, whatever a writer forgot. What
  * a page has been answered of one object of the book is kept as long as that trust lasts, and no longer (`face`). The cache is the engine's to
- * write in: its twin is the engine's own, and nothing of it is written back. When it is another one, or what was made beside the book has
- * grown past ROOM, all but the book is let go.
+ * write in: its twin is the engine's own, and nothing of it is written in the page's. It stands as long as the render, though the instance be let go of
+ * before: a cost worked out with its book in view is not the one another view gives. When the cache is another one, or, with none open, what was made
+ * beside the book has grown past ROOM, all but the book is let go.
  *
  * WHAT CANNOT CROSS is refused as NotCarried before anything runs: a cycle, a list with a hole or a key of its own, an object of a class or with a
  * hidden key, a symbol. So is a call that meets something of the language the engine does not hold, whose memory runs out or that meets any
@@ -8884,8 +8885,9 @@ const spoken = (b) => {
   return out + dec.decode(b.subarray(from));
 };
 
-/** What the engine asks of whatever runs it (rt/host.rs). `x()` answers its exports, `room(n)` there a place for n bytes of a text answer. */
-const asked = (x, now, outside) => {
+/** What the engine asks of whatever runs it (rt/host.rs). `x()` answers its exports, `room(n)` there a place for n bytes of a text answer; `caught` is told
+ *  what stopped the machine in a step. */
+const asked = (x, now, outside, caught = () => {}) => {
   const said = (p, n) => spoken(new Uint8Array(x().memory.buffer, p, n));
   const give = (s) => { const b = written(s), p = x().salt_room(b.length); new Uint8Array(x().memory.buffer, p, b.length).set(b); return b.length; };
   return {
@@ -8895,7 +8897,7 @@ const asked = (x, now, outside) => {
     date: (p, n) => Date.parse(said(p, n)),
     lower: (p, n) => give(said(p, n).toLowerCase()),
     said: (t) => give(String(new Date(t))),
-    attempt: (step) => { try { x().salt_step(step); return 0; } catch { return 1; } },
+    attempt: (step) => { try { x().salt_step(step); return 0; } catch (e) { caught(e); return 1; } },
     outside: (no, p, n) => give(outside(no, n)),
   };
 };
@@ -8999,10 +9001,11 @@ const unpack = (text, size) => {
 };
 
 /** The engine behind whatever asks it. `module()` answers the compiled module, `now()` the clock it is told, and `page`, where a page asks, what
- *  the note above says. */
-function held(module, now, page = null) {
+ *  the note above says. `tell` hears of each call that could not be carried, in the words of its error. */
+function held(module, now, page = null, tell = () => {}) {
   let numbers = null, cur = null, due = false, timed = false;   /* the exports by name; the instance that answers; whether what stands is to be weighed at the stretch's end; whether a call has read the clock or the zone */
   let edition = 1;                                                  /* the book as it stands, by a number that moves with any change in it */
+  let parted = null;                                                /* a render's cache, and what the instance let go of in the middle of that render had written there */
   /* an instance that cannot be opened, for want of memory say, is a call that cannot be carried */
   const road = () => {
     if (cur === null) try { cur = world(); } catch (e) { refuse(String((e && e.message) || e)); }
@@ -9024,8 +9027,9 @@ function held(module, now, page = null) {
     let top = 0, base = 0, level = 0, whole = 0, mixed = false;     /* the end of all that stands, and of the book; 1 once a book stands; its size as first sent; some of it above what may go */
     let sent = 0;                                                   /* the objects sent, so that a look over the book can say whether it sent any */
     let oops = null, faulty = false;                                /* the last thing a function of the caller's threw; whether the instance is to answer no more */
+    let fault = "";                                                 /* what stopped the machine in this call and was no throw of the engine's own: such a throw ends in what cannot be reached */
 
-    const host = asked(() => X, now, (no, n) => called(no, n));
+    const host = asked(() => X, now, (no, n) => called(no, n), (e) => { const why = String((e && e.message) || e); if (!/unreachable/i.test(why)) fault = ": " + why; });
     for (const k of ["now", "date", "said"]) { const f = host[k]; host[k] = (a, b) => { timed = true; return f(a, b); }; }
     const X = new WebAssembly.Instance(module(), { host }).exports;
     const see = () => { const b = X.memory.buffer; U = new Uint32Array(b); D = new Float64Array(b); B = new Uint8Array(b); };
@@ -9033,7 +9037,10 @@ function held(module, now, page = null) {
     /* nothing of the caller's stands */
     const forget = () => { at = new WeakMap(); book = new Map(); near = new Map(); texts = new Map(); labels = new Map(); extra = []; names = []; lasting = 0; fns = []; gen++; };
     const stood = () => { X.salt_stood(); if (!U.length) see(); top = U[seat + 2]; };
-    const over = () => { faulty = true; if (cur === me) cur = null; };
+    const over = () => { faulty = true; if (cur === me) cur = null; part(); };
+    /* a page's render goes on without what stands here, and nothing of it is trusted: what the engine has written in the render's cache, each thing of it put there
+       whole, is read out for the next twin of it */
+    const part = () => { const m = memo, t = m === null ? undefined : at.get(m); memo = null; trusts = false; if (t !== undefined) { if (!U.length) see(); news = null; parted = [m, fill({}, t.lo, THING)]; news = null; } };
 
     see();
     need(4 * ARGS);
@@ -9164,7 +9171,7 @@ function held(module, now, page = null) {
       if (fresh) at.set(x, t = { lo: 0, tag: 0, gen: booking ? 0 : gen, era: booking ? era : -1, turn, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
       let keys = null, vals, a, n;
       sent++;
-      if (t.gen === 0) edition++;
+      if (t.gen === 0 || t.era === era) edition++;
       if (typeof x === "function") {
         a = X.salt_hold_outside(fns.push(x) - 1);
         keys = "function";
@@ -9256,18 +9263,17 @@ function held(module, now, page = null) {
       }
       const s = page.state(), m = page.memo();
       try {
-        if (m === memo && top - base <= ROOM) { if (m !== null && s !== state) look(); } else {
+        if (m === memo && (m !== null || top - base <= ROOM)) { if (m !== null && s !== state) look(); } else {
           back();
           memo = m;
           trusts = false;
-          /* what the page keeps in it is its own affair: the engine begins on an empty one */
-          if (m) { look(); const lo = X.salt_hold_object(0); if (!U.length) see(); X.salt_own(THING, lo); near.set(lo, m); at.set(m, { lo, tag: THING, gen, era: -1, turn: 0, own: true, path: 0, now: null, keys: null, vals: null, kids: null }); }
+          /* what the page keeps in it is its own affair: the engine begins on an empty one, or on what the instance before had written there */
+          if (m) { look(); const t = send(parted !== null && parted[0] === m ? parted[1] : {}, null); X.salt_own(THING, t.lo); t.own = true; near.set(t.lo, m); at.set(m, t); parted = null; }
         }
       } catch (e) {
         /* a book sent in part answers nothing: all of it goes, and the next question sends it from the start */
-        memo = null;
-        trusts = false;
         if (e instanceof WebAssembly.RuntimeError) { over(); refuse("no memory left"); }
+        part();
         drop();
         throw e;
       }
@@ -9345,6 +9351,7 @@ function held(module, now, page = null) {
     /* ---- a call ---- */
 
     /* the engine asks one of the caller's functions: what it is handed, `n` values, lies on the desk, and there its answer goes */
+    const his = (e) => { const text = thrown(e); oops = { text, e }; return "t" + text; };
     const called = (no, n) => {
       if (!U.length) see();
       let r;
@@ -9353,10 +9360,14 @@ function held(module, now, page = null) {
         copying = U[seat + 2 * n] !== 0;
         const a = [];
         try { for (let i = 0; i < n; i++) a.push(value(seat + 2 * i)); } finally { news = null; copying = false; }
-        r = fns[no](...a);
-      } catch (e) { const text = thrown(e); oops = { text, e }; return "t" + text; }
+        const f = fns[no];
+        r = f(...a);
+      } catch (e) { return his(e); }
       if (typeof r === "string") return "s" + r;
-      try { const t = ready(r); lay(0, r, t); return "p"; } catch (e) { if (e instanceof WebAssembly.RuntimeError) over(); return "t\u0004" + thrown(e); }
+      try { const t = ready(r); lay(0, r, t); return "p"; } catch (e) {
+        if (e instanceof WebAssembly.RuntimeError) { over(); return "t\u0004no memory left"; }
+        return e instanceof NotCarried ? "t\u0004" + e.message.replace(/^not carried: /, "") : his(e);
+      }
     };
     /* the first `n` of the arguments, each ready to be laid */
     const hand = (args, n) => {
@@ -9371,12 +9382,13 @@ function held(module, now, page = null) {
     const go = (no, args, kids, n) => {
       for (let i = 0; i < n; i++) lay(i, args[i], kids[i]);
       let how;
+      fault = "";
       try { how = X.salt_ask(no, n); } catch (e) { over(); throw new NotCarried("not carried: " + thrown(e)); }
       if (!U.length) see();
       top = U[seat + 2];
       if (page === null) lasting = U[seat + 3];
       news = null;
-      if (how === 3 || faulty) { const why = how > 1 ? words().replace(/^\u0004/, "") : "a fault on the way"; over(); refuse(why); }
+      if (how === 3 || faulty) { const why = how > 1 ? words().replace(/^\u0004/, "") || "a fault of the engine's own" + fault : "a fault on the way"; over(); refuse(why); }
       return how;
     };
     /** `f` in a stretch of a Worker's work in which nothing but the engine writes into `things`: they are looked over whole here, what has changed in them is
@@ -9433,7 +9445,7 @@ function held(module, now, page = null) {
   /* what could not cross names the export it was asked of */
   const ask = (no, args, n) => {
     try { return road().ask(no, args, n); } catch (e) {
-      if (e instanceof NotCarried) e.message = `engine ${[...exports()].find(([, its]) => its[0] === no)[0]}: ${e.message}`;
+      if (e instanceof NotCarried) { e.message = `engine ${[...numbers].find(([, its]) => its[0] === no)[0]}: ${e.message}`; tell(e.message); }
       throw e;
     }
   };
@@ -9500,7 +9512,7 @@ const binary=()=>module||(module=new WebAssembly.Module(unpack(BINARY,908691)));
 /* THE ENGINE'S CLOCK, its one read of the present: the device's, unless `setNow` has fixed it (a number of milliseconds, a Date or an ISO instant
    with its zone, since one without is read in the host's; null sets it going again). It answers what stood there before, so a test puts it back.
    Never outside a test: an isolate serves many requests, so a set clock would hold for all of them (the R2 (c) section refuses a setNow(
-   outside engine/ and test/). engine/position.mjs hands both on. */
+   outside engine/ and test/, but in the tools that hold two engines to one instant). engine/position.mjs hands both on. */
 let fixed = null;
 const now = () => (fixed != null ? fixed : Date.now());
 function setNow(t) {
@@ -9510,8 +9522,11 @@ function setNow(t) {
   return was;
 }
 
+/* A call the engine could not carry is an error of its caller's, who may catch it and say nothing. So the log hears of it, by the export's name and the kind of
+   thing it was and never by what was asked about: the first of each, and each hundredth. The suite, which asks such things by the thousand, is spared it. */
+const heard = new Map(), tell = (why) => { const n = (heard.get(why) || 0) + 1; heard.set(why, n); if (!strict() && (n === 1 || n % 100 === 0)) console.error(`${why} (${n} of these so far)`); };
 /* what the engine asks of the page it runs on, where it runs on one (engine/twins.mjs) */
-const compiled = held(binary, now, globalThis.ENGINE_PAGE);
+const compiled = held(binary, now, globalThis.ENGINE_PAGE, tell);
 /** The instance's own exports, made on the first call that needs it; whether one stands; and what the engine exports, as "module.name". */
 const engine = () => compiled.engine();
 const made = () => compiled.made();
@@ -9520,7 +9535,7 @@ const exported = () => [...compiled.exports().keys()];
 /** `f`, in which nothing writes into `things` but the calls it makes of the engine (one booking, or a replay of many): they are looked over once and
  *  not again at each call. The suite (SALT_ENGINE_STRICT) looks all the same, and throws where another hand has written. */
 const holding = (things, f) => compiled.hold(things, f, strict());
-const strict = () => String(globalThis.SALT_ENGINE_STRICT ?? (typeof process !== "undefined" && process.env && process.env.SALT_ENGINE_STRICT) ?? "") === "1";
+const strict = () => String(globalThis.SALT_ENGINE_STRICT ?? globalThis.process?.env?.SALT_ENGINE_STRICT ?? "") === "1";
 
 /* a name asked of a face that the crate does not export is refused where it is asked for, never `undefined` in some caller's hand */
 const NONE = new Proxy({}, { get: (_, k) => { throw new Error(`engine: no such export: ${String(k)}`); } });
@@ -9538,7 +9553,7 @@ return {faces,now,setNow,engine};
  * credits. Written in engine-rs/src/port/position.rs, asked here and on the Desk's page by the same names (engine/wasm.mjs). How a place's name is
  * read and what the names' vault keeps stay JavaScript's, for Salt Admin's page carries them (engine/names.mjs), and are handed on with the clock. */
 /* a pattern crosses as its source */
-const POSITION_ENGINE = { ...NAMES_ENGINE, ...ENGINE.faces("position", { TRIP_RE: { back: (source) => new RegExp(source) } }), now: ENGINE.now, setNow: ENGINE.setNow };
+const POSITION_ENGINE = Object.assign(ENGINE.faces("position", { TRIP_RE: { back: (source) => new RegExp(source) } }), NAMES_ENGINE, { now: ENGINE.now, setNow: ENGINE.setNow });
 /* ==== END ENGINE position ==== */
 /* ==== ENGINE measure: generated from engine/measure.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/measure.mjs: WAVE 1 OF THE DESK'S DATA.
@@ -9898,12 +9913,12 @@ return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPS
 /* ==== ENGINE pricing: generated from engine/pricing.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/pricing.mjs: THE PRICING ENGINE: the cost stack, the Floor, the ladder, the tiers and the boards. Written in
  * engine-rs/src/port/pricing.rs, asked here and on the Desk's page by the same names (engine/wasm.mjs), so nothing outside it prices anything. */
-const PRICING_ENGINE = { ...ENGINE.faces("pricing") };
+const PRICING_ENGINE = ENGINE.faces("pricing");
 /* ==== END ENGINE pricing ==== */
 /* ==== ENGINE snapshot: generated from engine/snapshot.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/snapshot.mjs: the costs, margins and boards a price list is struck on, of a book and its rules handed over whole. Written in
  * engine-rs/src/port/snapshot.rs, asked here and on the Desk's page by the same names (engine/wasm.mjs). */
-const SNAPSHOT_ENGINE = { ...ENGINE.faces("snapshot") };
+const SNAPSHOT_ENGINE = ENGINE.faces("snapshot");
 /* ==== END ENGINE snapshot ==== */
 </script>
 <script>
@@ -14944,8 +14959,8 @@ function boundaryPanel(b){
     </tbody></table></div>`;
 }
 /* ============ THE WALK IS A MODULE ============
-   recompute() and the transaction helpers above it are one-line wrappers. The bodies
-   live in engine/position.mjs, inlined near the top of this script by tools/engine.mjs. What the
+   recompute() and the transaction helpers above it are one-line wrappers. The bodies are in
+   the engine (engine-rs/src/port/position.rs), compiled and inlined near the top of this script by tools/engine.mjs. What the
    desk contributes is posInputs(): the product's rows and the five facts the walk reads. */
 /* posInputs takes the book, so stockCostFor can walk a book that is not in view; left out,
    it is the book in view, as it always was. wavgBuyPrev is the view's and only values goodwill, which
@@ -14953,9 +14968,9 @@ function boundaryPanel(b){
 /* THE CONTEXT THE ENGINE'S READERS TAKE (engine/snapshot.mjs). Built once, on first use, of getters, so each read is the live
    binding at the call and nothing is copied. W is the walk of the book in view that recompute() last made; its stockCost goes through
    stockCostFor, the per-recompute cache. The clock is TODAY and the override is pxOver: both the desk's. Every member is
-   data, and the engine calls none of the desk's functions: memo is RENDER_MEMO itself (null outside a render or a held task), which the engine reads
-   and writes by key as renderMemo does, and loanUnits is the loans net as a figure. A test
-   that needs a late payer, or a count of what a render made, drives the book or reads the memo (test/engine-r2d.mjs). */
+   data, and the engine calls none of the desk's functions: memo is RENDER_MEMO itself (null outside a render or a held task), which names the render the
+   engine is asked in, for what it keeps of one is the engine's own and no key of it is written here; and loanUnits is the loans net as a figure. A test
+   that needs a late payer, or a count of what a render made, drives the book or hands in a memo of its own (test/memo-watch.mjs). */
 /* THE PRICE BAND'S VERSION 2: his market switch and re-anchored points, the book's MARKET document, written only by an entry he
    approves. A book that has never had one (every book before his first switch or point) renders no MARKET const, so the page reads it here: absent is on. */
 const MARKET_BOOK=typeof MARKET!=='undefined'&&MARKET&&typeof MARKET==='object'&&!Array.isArray(MARKET)?MARKET:{};   /* one object, replaced in place by bookApply */

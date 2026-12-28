@@ -1,423 +1,423 @@
 [
  {
   "name": "R1 a point dated the day itself kept as the day began",
-  "file": "engine/snapshot.mjs",
-  "find": ".filter(a=>!before||!a.from||String(a.from)<String(day))",
-  "replace": ".filter(a=>!before||!a.from||String(a.from)<=String(day))"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "text().lt(day.text",
+  "replace": "text().le(day.text"
  },
  {
   "name": "R2 the day as it began read from the day's own memo",
-  "file": "engine/snapshot.mjs",
-  "find": "'rule|'+p+'|'+day+(before?'|before':'')",
-  "replace": "'rule|'+p+'|'+day"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": ", if before.t() { s!(\"|before\") } else { EMPTY }",
+  "replace": ""
  },
  {
   "name": "A1 the dynamic day's scale lost",
-  "file": "engine/snapshot.mjs",
-  "find": "return {dynamic:{f:dynamicOf(C,p,t).f}};",
-  "replace": "return {dynamic:{f:1}};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "dynamicOf(C, p, t).get(k::f) } };",
+  "replace": "1.0 } };"
  },
  {
   "name": "A1 today's scale for every dynamic day",
-  "file": "engine/snapshot.mjs",
-  "find": "return {dynamic:{f:dynamicOf(C,p,t).f}};",
-  "replace": "return {dynamic:{f:dynamicOf(C,p,todayISO(C)).f}};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "t).get(k::f) } };",
+  "replace": "todayISO(C)).get(k::f) } };"
  },
  {
   "name": "A1 a dynamic day read as a market day",
-  "file": "engine/snapshot.mjs",
-  "find": "if(dynamicOn(C,p,t))return {dynamic:",
-  "replace": "if(false)return {dynamic:"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "dynamicOn(C, p, t) {\n                    ",
+  "replace": "false {\n                    "
  },
  {
   "name": "A1 the first market day's move for every day",
-  "file": "engine/snapshot.mjs",
-  "find": "(w.log||[]).filter(x=>x.day===t)[0]",
-  "replace": "(w.log||[]).filter(x=>x.day<=t)[0]"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "get(k::day).same",
+  "replace": "get(k::day).le"
  },
  {
   "name": "A1 the market's move dropped",
-  "file": "engine/snapshot.mjs",
-  "find": "k!=null?{market:k}:{}",
-  "replace": "{}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "\n                    if !k.nil() { obj! { market: k } } else { obj! {} ",
+  "replace": "obj! {"
  },
  {
   "name": "A1 the day's price test dropped",
-  "file": "engine/snapshot.mjs",
-  "find": "k!=null?{market:k}:{},tt?{test:{q:tt.q,rm:tt.rm}}:{});",
-  "replace": "k!=null?{market:k}:{},{});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "\n                    if tt.t() { obj! { test: obj! { q: tt.get(k::q), rm: tt.get(k::rm) } } } else { obj! {} ",
+  "replace": "\n                    obj! {"
  },
  {
   "name": "A1 today's price test for every day",
-  "file": "engine/snapshot.mjs",
-  "find": "tt=testOn(C,p,t);",
-  "replace": "tt=testOf(C,p);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "testOn(C, p, t);",
+  "replace": "testOf(C, p);"
  },
  {
   "name": "A1 the test's sum lost",
-  "file": "engine/snapshot.mjs",
-  "find": "{market:k}:{},tt?{test:{q:tt.q,rm:tt.rm}}:{});",
-  "replace": "{market:k}:{},tt?{test:{q:tt.q,rm:0}}:{});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "tt.get(k::rm) } } } else { obj! {} },\n                ]",
+  "replace": "0.0 } } } else { obj! {} },\n                ]"
  },
  {
   "name": "A10 a book with no align rule read",
-  "file": "engine/snapshot.mjs",
-  "find": "A=R&&R.band&&R.align;if(!A||!A.from||!PRICING_ENGINE.pctBook(R))return null;",
-  "replace": "A=R&&R.band&&(R.align||{from:'2026-11-29'});if(!A||!A.from||!PRICING_ENGINE.pctBook(R))return null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "R.get(k::align))",
+  "replace": "R.get(k::align).or(|| obj! { from: \"2026-11-29\" }))"
  },
  {
   "name": "A10 a book with no % read",
-  "file": "engine/snapshot.mjs",
-  "find": "A=R&&R.band&&R.align;if(!A||!A.from||!PRICING_ENGINE.pctBook(R))return null;",
-  "replace": "A=R&&R.band&&R.align;if(!A||!A.from)return null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "A.get(k::from).t() || !pricing::pctBook(R) ",
+  "replace": "A.get(k::from).t() "
  },
  {
   "name": "A10 a partner read",
-  "file": "engine/snapshot.mjs",
-  "find": "if(isPartner(C,who)||(driftOf(C,p,who)||{}).tier)return null;",
-  "replace": "if((driftOf(C,p,who)||{}).tier)return null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "isPartner(C, who) || ",
+  "replace": ""
  },
  {
   "name": "A5 the resale account read as its own customer",
-  "file": "engine/snapshot.mjs",
-  "find": "const who=ownerOf(code)||code;\n  return viaMemo(C,'align|'+who+'|'+p,()=>{",
-  "replace": "const who=code;\n  return viaMemo(C,'align|'+who+'|'+p,()=>{"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "ownerOf(code).or(|| code);\n        viaMemo",
+  "replace": "code;\n        viaMemo"
  },
  {
   "name": "A5 a one-off counted",
-  "file": "engine/snapshot.mjs",
-  "find": "pbPriced(x)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date",
-  "replace": "pbPriced(x)&&!(+x.coverUnits>0)&&x.date"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                                && !x.get(k::oneOff).t()\n",
+  "replace": ""
  },
  {
   "name": "A5 a sale a reward covered counted",
-  "file": "engine/snapshot.mjs",
-  "find": "pbPriced(x)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date",
-  "replace": "pbPriced(x)&&!x.oneOff&&x.date"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                                && !(x.get(k::coverUnits).n() > 0.0)\n",
+  "replace": ""
  },
  {
   "name": "A5 a cancelled order counted",
-  "file": "engine/snapshot.mjs",
-  "find": "POSITION_ENGINE.ownsCode(who,x.customer)&&pbPriced(x)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date",
-  "replace": "POSITION_ENGINE.ownsCode(who,x.customer)&&!x.oneOff&&!(+x.coverUnits>0)&&x.date"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                                && pbPriced(x)\n                                &",
+  "replace": "                                &"
  },
  {
   "name": "A5 the oldest order read",
-  "file": "engine/snapshot.mjs",
-  "find": ".sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).pop();\n    if(!s)return null;",
-  "replace": ".sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).shift();\n    if(!s)return null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "s = arrays::pop(",
+  "replace": "s = arrays::shift("
  },
  {
   "name": "A5 the earlier row of a day read",
-  "file": "engine/snapshot.mjs",
-  "find": ".sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).pop();\n    if(!s)return null;",
-  "replace": ".sort((a,b)=>a.date<=b.date?1:-1).shift();\n    if(!s)return null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                            } else {\n                                0.0\n                            }\n                        }),\n                );\n                if !s.t() {\n                    return NULL;\n                }\n                let d = s.get(k::date).text();",
+  "replace": "                            } else {\n                                -1.0\n                            }\n                        }),\n                );\n                if !s.t() {\n                    return NULL;\n                }\n                let d = s.get(k::date).text();"
  },
  {
   "name": "A6 today's level for every order",
-  "file": "engine/snapshot.mjs",
-  "find": "P=policy(C,p,true),L=levelOn(C,p,d),g=",
-  "replace": "P=policy(C,p,true),L=levelOn(C,p,todayISO(C)),g="
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "levelOn(C, p, d)",
+  "replace": "levelOn(C, p, todayISO(C))"
  },
  {
   "name": "A6 no level at all",
-  "file": "engine/snapshot.mjs",
-  "find": "const Pt=Object.assign({},P,L),lo0=",
-  "replace": "const Pt=Object.assign({},P),lo0="
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "objects::merge(&[P, L",
+  "replace": "objects::merge(&[P"
  },
  {
   "name": "A4 their own % read as nought",
-  "file": "engine/snapshot.mjs",
-  "find": "isFinite(dr.d)?dr.d:0)*100);",
-  "replace": "isFinite(dr.d)?0:0)*100);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "dr.get(k::d).n() ",
+  "replace": "0.0 "
  },
  {
   "name": "A2 the run's first % past the price",
-  "file": "engine/snapshot.mjs",
-  "find": "const from=firstAt(v=>v>paid-0.01),",
-  "replace": "const from=firstAt(v=>v>paid+0.01),"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": ") > paid - 0.01)",
+  "replace": ") > paid + 0.01)"
  },
  {
   "name": "A2 the run runs into the next price",
-  "file": "engine/snapshot.mjs",
-  "find": "past=firstAt(v=>v>=paid+0.01),",
-  "replace": "past=firstAt(v=>v>=paid+5.01),"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": ">= paid + 0.01);",
+  "replace": ">= paid + 5.01);"
  },
  {
   "name": "A2 the run's last % one too far",
-  "file": "engine/snapshot.mjs",
-  "find": "fits=from<past?[from,past-1]:null;",
-  "replace": "fits=from<past?[from,past]:null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "from, past - 1.0",
+  "replace": "from, past"
  },
  {
   "name": "A2 a run of one % lost",
-  "file": "engine/snapshot.mjs",
-  "find": "fits=from<past?[from,past-1]:null;",
-  "replace": "fits=from<past-1?[from,past-1]:null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "past { list![from",
+  "replace": "past - 1.0 { list![from"
  },
  {
   "name": "A9 a price under the band read at its lowest",
-  "file": "engine/snapshot.mjs",
-  "find": "fits=from<past?[from,past-1]:null;",
-  "replace": "fits=from<=past?[from,Math.max(from,past-1)]:null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": " past { list![from, past - 1.0",
+  "replace": "= past { list![from, js::max(from, past - 1.0)"
  },
  {
   "name": "A3 the run's low end not in the run",
-  "file": "engine/snapshot.mjs",
-  "find": "inFit=!!fits&&cur>=fits[0]&&cur<=fits[1],",
-  "replace": "inFit=!!fits&&cur>fits[0]&&cur<=fits[1],"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "cur >= fits.nth(",
+  "replace": "cur > fits.nth("
  },
  {
   "name": "A3 the run's high end not in the run",
-  "file": "engine/snapshot.mjs",
-  "find": "inFit=!!fits&&cur>=fits[0]&&cur<=fits[1],",
-  "replace": "inFit=!!fits&&cur>=fits[0]&&cur<fits[1],"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "cur <= fits.nth(",
+  "replace": "cur < fits.nth("
  },
  {
   "name": "A3 a % in the run moved to its low end",
-  "file": "engine/snapshot.mjs",
-  "find": "const to=!fits?null:inFit?cur:cur<fits[0]?",
-  "replace": "const to=!fits?null:inFit?fits[0]:cur<fits[0]?"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "{\n                    V::num(cur",
+  "replace": "{\n                    fits.nth(0.0"
  },
  {
   "name": "A4 from under the run, a step past its nearest multiple of 5",
-  "file": "engine/snapshot.mjs",
-  "find": "f0=fits?Math.ceil(fits[0]/5)*5+0:0,",
-  "replace": "f0=fits?Math.ceil(fits[0]/5)*5+5:0,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "0.0).n() / 5.0) * 5.0 + 0",
+  "replace": "0.0).n() / 5.0) * 5.0 + 5"
  },
  {
   "name": "A4 from over the run, a step short of its nearest multiple of 5",
-  "file": "engine/snapshot.mjs",
-  "find": "f1=fits?Math.floor(fits[1]/5)*5+0:0;",
-  "replace": "f1=fits?Math.floor(fits[1]/5)*5-5:0;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "1.0).n() / 5.0) * 5.0 + 0",
+  "replace": "1.0).n() / 5.0) * 5.0 - 5"
  },
  {
   "name": "A4 from under the run, its end and never a multiple of 5",
-  "file": "engine/snapshot.mjs",
-  "find": "cur<fits[0]?(f0<=f1?f0:fits[0]):",
-  "replace": "cur<fits[0]?(fits[0]):"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                    if f0 <= f1 {\n                        V::num(f0)\n                    } else {\n                        fits.nth(0.0)\n                    }",
+  "replace": "\n                        fits.nth(0.0)"
  },
  {
   "name": "A4 from over the run, its end and never a multiple of 5",
-  "file": "engine/snapshot.mjs",
-  "find": ":(f0<=f1?f1:fits[1]);",
-  "replace": ":(fits[1]);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                } else if f0 <= f1 {\n                    V::num(f1)\n",
+  "replace": ""
  },
  {
   "name": "A4 from under a run with no multiple of 5, a % outside it",
-  "file": "engine/snapshot.mjs",
-  "find": "cur<fits[0]?(f0<=f1?f0:fits[0]):",
-  "replace": "cur<fits[0]?(f0):"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                    if f0 <= f1 {\n                        V::num(f0)\n                    } else {\n                        fits.nth(0.0)\n                    }",
+  "replace": "\n                        V::num(f0)"
  },
  {
   "name": "A4 from over a run with no multiple of 5, a % outside it",
-  "file": "engine/snapshot.mjs",
-  "find": ":(f0<=f1?f1:fits[1]);",
-  "replace": ":(f1);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if f0 <= f1 {\n                    V::num(f1)\n                } else {\n                    fits.nth(1.0",
+  "replace": "{\n                    V::num(f1"
  },
  {
   "name": "A4 from under the run sent to its far side",
-  "file": "engine/snapshot.mjs",
-  "find": "const to=!fits?null:inFit?cur:cur<fits[0]?",
-  "replace": "const to=!fits?null:inFit?cur:cur>fits[0]?"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "cur < fits.nth(0",
+  "replace": "cur > fits.nth(0"
  },
  {
   "name": "A7 a Median stamp at another size read",
-  "file": "engine/snapshot.mjs",
-  "find": "const stamp=(v,sq)=>+v>0&&isFinite(+v)&&Math.abs(+sq-q)<=0.0004?+v:null,",
-  "replace": "const stamp=(v,sq)=>+v>0&&isFinite(+v)?+v:null,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "f64| -> V {\n                    if v > 0.0 && v.is_finite() && js::abs(sq - q) <= 0.0004 {\n                        V::num(v)\n                    } else {\n                        NULL\n                    }\n                };\n                let med = stamp(s.get(k::medRM).n(), s.get(k::medQty).n());\n                let list = stamp(s.get(k::listRM).n(), if s.get(k::listQty).n() > 0.0 { s.get(k::listQty).n() } else { q",
+  "replace": "V| -> V {\n                    if v > 0.0 && v.is_finite() {\n                        V::num(v)\n                    } else {\n                        NULL\n                    }\n                };\n                let med = stamp(s.get(k::medRM).n(), s.get(k::medQty));\n                let list = stamp(s.get(k::listRM).n(), if s.get(k::listQty).n() > 0.0 { s.get(k::listQty) } else { V::num(q)"
  },
  {
   "name": "A8 a card stamp with no size of its own not read",
-  "file": "engine/snapshot.mjs",
-  "find": "list=stamp(s.listRM,+s.listQty>0?s.listQty:q);",
-  "replace": "list=stamp(s.listRM,s.listQty);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if s.get(k::listQty).n() > 0.0 { s.get(k::listQty).n() } else { q }",
+  "replace": "s.get(k::listQty).n()"
  },
  {
   "name": "A7 the day as it began never tried",
-  "file": "engine/snapshot.mjs",
-  "find": "const own=[false,true].map(b=>",
-  "replace": "const own=[false].map(b=>"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "FALSE, TRUE].map",
+  "replace": "FALSE].map"
  },
  {
   "name": "A7 the day as it stands never tried",
-  "file": "engine/snapshot.mjs",
-  "find": "const own=[false,true].map(b=>",
-  "replace": "const own=[true].map(b=>"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "FALSE, TRUE].map",
+  "replace": "TRUE].map"
  },
  {
   "name": "A7 the day's curve built on today's points",
-  "file": "engine/snapshot.mjs",
-  "find": "Object.assign({},P,{tierRule:ruleOn(C,p,d,b)},L));",
-  "replace": "Object.assign({},P,L));"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "objects::merge(&[P, obj! { tierRule: ruleOn(C, p, d, b) }, L])",
+  "replace": "objects::merge(&[P, L])"
  },
  {
   "name": "A7 the day's curve without the day's level",
-  "file": "engine/snapshot.mjs",
-  "find": "Object.assign({},P,{tierRule:ruleOn(C,p,d,b)},L));",
-  "replace": "Object.assign({},P,{tierRule:ruleOn(C,p,d,b)}));"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "p, d, b) }, L]))",
+  "replace": "p, d, b) }]))"
  },
  {
   "name": "A7 the Median stamp never held against the day",
-  "file": "engine/snapshot.mjs",
-  "find": "const then=med==null?own[0]:own.filter(Pol=>Math.abs(setAt(Pol)-med)<0.01)[0]||null;",
-  "replace": "const then=own[0];"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "setAt = move |Pol: V| -> V {\n                    js::tidy(|| {\n                        let w = pricing::driftAt(V::num(q), K_, Pol, val!(0.0));\n                        if w.t() {\n                            w.get(k::set)\n                        } else {\n                            NULL\n                        }\n                    })\n                };\n                let then = if med.nil() { own.nth(0.0) } else { own.filter(&|Pol, _| js::abs(setAt(Pol).n() - med.n()) < 0.01).nth(0.0).or(|| NULL) }",
+  "replace": "then = own.nth(0.0)"
  },
  {
   "name": "A7 any Median within 20 taken as the day's",
-  "file": "engine/snapshot.mjs",
-  "find": "own.filter(Pol=>Math.abs(setAt(Pol)-med)<0.01)[0]||null;",
-  "replace": "own.filter(Pol=>Math.abs(setAt(Pol)-med)<20)[0]||null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "0.01).nth(0.0).or",
+  "replace": "20.0).nth(0.0).or"
  },
  {
   "name": "A8 the card stamp never read",
-  "file": "engine/snapshot.mjs",
-  "find": "const paidCard=list!=null&&Math.abs(list-paid)<0.01;",
-  "replace": "const paidCard=false;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "!list.nil() && js::abs(list.n() - paid) < 0.01",
+  "replace": "false"
  },
  {
   "name": "A8 a card not paid read as paid",
-  "file": "engine/snapshot.mjs",
-  "find": "const paidCard=list!=null&&Math.abs(list-paid)<0.01;",
-  "replace": "const paidCard=list!=null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": " && js::abs(list.n() - paid) < 0.01",
+  "replace": ""
  },
  {
   "name": "A8 the card check passes a price a step away",
-  "file": "engine/snapshot.mjs",
-  "find": "const gives=(Pol,i)=>{const v=quote(Pol,i);return v!=null&&Math.abs(v-paid)<0.01;};",
-  "replace": "const gives=(Pol,i)=>{const v=quote(Pol,i);return v!=null&&Math.abs(v-paid)<40;};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "0.01\n                }",
+  "replace": "40.0\n                }"
  },
  {
   "name": "A8 the card held against today's curve",
-  "file": "engine/snapshot.mjs",
-  "find": "(paidCard&&!gives(then,cur))?'look':'move';",
-  "replace": "(paidCard&&!gives(Pt,cur))?'look':'move';"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "gives(then, cur)",
+  "replace": "gives(Pt, cur)"
  },
  {
   "name": "A3 a point from the run is a move",
-  "file": "engine/snapshot.mjs",
-  "find": "inFit||Math.abs(to-cur)<=1?'keep':",
-  "replace": "inFit||Math.abs(to-cur)<=0?'keep':"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "n() - cur) <= 1.",
+  "replace": "n() - cur) <= 0."
  },
  {
   "name": "A3 two points from the run kept",
-  "file": "engine/snapshot.mjs",
-  "find": "inFit||Math.abs(to-cur)<=1?'keep':",
-  "replace": "inFit||Math.abs(to-cur)<=2?'keep':"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "n() - cur) <= 1.",
+  "replace": "n() - cur) <= 2."
  },
  {
   "name": "A3 the point measured to the run's near end",
-  "file": "engine/snapshot.mjs",
-  "find": "inFit||Math.abs(to-cur)<=1?'keep':",
-  "replace": "inFit||Math.abs((cur<fits[0]?fits[0]:fits[1])-cur)<=1?'keep':"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "abs(to.n() - cur",
+  "replace": "abs((if cur < fits.nth(0.0).n() { fits.nth(0.0).n() } else { fits.nth(1.0).n() }) - cur"
  },
  {
   "name": "A8 a look before a keep",
-  "file": "engine/snapshot.mjs",
-  "find": "const state=!fits?'none':inFit||Math.abs(to-cur)<=1?'keep':!then||(paidCard&&!gives(then,cur))?'look':'move';",
-  "replace": "const state=!fits?'none':!then||(paidCard&&!gives(then,cur))?'look':inFit||Math.abs(to-cur)<=1?'keep':'move';"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "inFit || js::abs(to.n() - cur) <= 1.0 {\n                    s!(\"keep\")\n                } else if !then.t() || paidCard && !gives(then, cur) {\n                    s!(\"look",
+  "replace": "!then.t() || paidCard && !gives(then, cur) { s!(\"look\")                } else if inFit || js::abs(to.n() - cur) <= 1.0 {\n                    s!(\"keep"
  },
  {
   "name": "A7 a Median that differs offered as a move",
-  "file": "engine/snapshot.mjs",
-  "find": "'keep':!then||(paidCard&&!gives(then,cur))?'look':'move';",
-  "replace": "'keep':(paidCard&&then&&!gives(then,cur))?'look':'move';"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "!then.t() || paidCard",
+  "replace": "paidCard && then.t()"
  },
  {
   "name": "A10 an order of the rule's own day marked old",
-  "file": "engine/snapshot.mjs",
-  "find": "old:d<String(A.from)},",
-  "replace": "old:d<=String(A.from)},"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "lt(A.get(k::from",
+  "replace": "le(A.get(k::from"
  },
  {
   "name": "A10 no order marked old",
-  "file": "engine/snapshot.mjs",
-  "find": "old:d<String(A.from)},",
-  "replace": "old:false},"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "d.lt(A.get(k::from).text())",
+  "replace": "FALSE"
  },
  {
   "name": "A4 the row's id dropped",
-  "file": "engine/snapshot.mjs",
-  "find": "rid:s.rid||null,date:d,",
-  "replace": "rid:null,date:d,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "s.get(k::rid).or(|| NULL)",
+  "replace": "NULL"
  },
  {
   "name": "A4 the order's day not the row's",
-  "file": "engine/snapshot.mjs",
-  "find": "rid:s.rid||null,date:d,qty:q,",
-  "replace": "rid:s.rid||null,date:todayISO(C),qty:q,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "| NULL), date: d",
+  "replace": "| NULL), date: todayISO(C)"
  },
  {
   "name": "A8 the card stamp not carried",
-  "file": "engine/snapshot.mjs",
-  "find": "list!=null?{list:list}:{},state==='look'",
-  "replace": "{},state==='look'"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                       if !list.nil() { obj! { list } } else { obj! {} ",
+  "replace": "obj! {"
  },
  {
   "name": "A7 every look called a card",
-  "file": "engine/snapshot.mjs",
-  "find": "state==='look'?{why:!then?'median':'card'}:{}",
-  "replace": "state==='look'?{why:'card'}:{}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if !then.t() { s!(\"median\") } else { s!(\"card\") }",
+  "replace": "\"card\""
  },
  {
   "name": "A8 every look called a Median",
-  "file": "engine/snapshot.mjs",
-  "find": "state==='look'?{why:!then?'median':'card'}:{}",
-  "replace": "state==='look'?{why:'median'}:{}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if !then.t() { s!(\"median\") } else { s!(\"card\") }",
+  "replace": "\"median\""
  },
  {
   "name": "A7 why on a row that is no look",
-  "file": "engine/snapshot.mjs",
-  "find": "state==='look'?{why:!then?'median':'card'}:{}",
-  "replace": "{why:!then?'median':'card'}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                       if state.is(s!(\"look\")) { obj! { why: if !then.t() { s!(\"median\") } else { s!(\"card\") } } } else { obj! {",
+  "replace": "obj! { why: if !then.t() { s!(\"median\") } else { s!(\"card\") "
  },
  {
   "name": "A5 the account not said",
-  "file": "engine/snapshot.mjs",
-  "find": "s.customer!==who?{on:s.customer}:{});",
-  "replace": "{});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                       if !s.get(k::customer).same(who) { obj! { on: s.get(k::customer) } } else { obj! {} ",
+  "replace": "obj! {"
  },
  {
   "name": "A5 the account said on a customer's own order",
-  "file": "engine/snapshot.mjs",
-  "find": "s.customer!==who?{on:s.customer}:{});",
-  "replace": "{on:s.customer});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                       if !s.get(k::customer).same(who) { obj! { on: s.get(k::customer) } } else { obj! {}",
+  "replace": "obj! { on: s.get(k::customer)"
  },
  {
   "name": "A10 a map on a book with no align rule",
-  "file": "engine/snapshot.mjs",
-  "find": "if(!R||!R.band||!R.align||!R.align.from||!PRICING_ENGINE.pctBook(R))return null;\n  const out={};",
-  "replace": "if(!R||!R.band||!PRICING_ENGINE.pctBook(R))return null;\n  const out={};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "R.get(k::align).t() || !R.get(k::align).get(k::from).t() || !",
+  "replace": ""
  },
  {
   "name": "A10 a map on a book with no %",
-  "file": "engine/snapshot.mjs",
-  "find": "if(!R||!R.band||!R.align||!R.align.from||!PRICING_ENGINE.pctBook(R))return null;\n  const out={};",
-  "replace": "if(!R||!R.band||!R.align||!R.align.from)return null;\n  const out={};"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": ").get(k::from).t() || !pricing::pctBook(R) ",
+  "replace": ").get(k::from).t() "
  },
  {
   "name": "A10 a customer with no reading in the map",
-  "file": "engine/snapshot.mjs",
-  "find": "const a=alignOf(C,p,id);if(a)out[id]=a;",
-  "replace": "const a=alignOf(C,p,id);out[id]=a;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "            if a.t() {\n                out.put(id, a);\n            }",
+  "replace": "\n                out.put(id, a);"
  },
  {
   "name": "A11 the snapshot carries no readings",
-  "file": "engine/snapshot.mjs",
-  "find": "(al=>al?{align:al}:{})(alignMap(C,p,ids)),",
-  "replace": "{},"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "funcs::new(Box::new(move |a: &[V]| -> V {\n                            let al = js::arg(a, 0);\n                            // each customer's reading off their newest order, for Salt Admin's list; nothing prices from it\n                            if al.t() {\n                                obj! { align: al }\n                            } else {\n                                obj! {}\n                            }\n                        }))\n                        .call(&[alignMap(C, p, ids)]),\n                        funcs::new(Box::new(move |a: &[V]| -> V {\n                            let t = js::arg(a, 0);",
+  "replace": "obj! {},                        funcs::new(Box::new(move |a: &[V]| -> V {\n                            let t = js::arg(a, 0);\n                            // each customer's reading off their newest order, for Salt Admin's list; nothing prices from it"
  },
  {
   "name": "A11 the snapshot carries a null under a rule with no align",
-  "file": "engine/snapshot.mjs",
-  "find": "(al=>al?{align:al}:{})(alignMap(C,p,ids)),",
-  "replace": "(al=>({align:al}))(alignMap(C,p,ids)),"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                            if al.t() {\n                                obj! { align: al }\n                            } else {\n                                obj! {}",
+  "replace": "\n                                obj! { align: al"
  },
  {
   "name": "A11 two snapshots' readings not compared",
-  "file": "engine/book-inputs.mjs",
-  "find": "[\"cards\", \"lift\", \"suggest\", \"align\"]",
-  "replace": "[\"cards\", \"lift\", \"suggest\"]"
+  "file": "engine-rs/src/port/book_inputs.rs",
+  "find": "suggest\", \"align\"",
+  "replace": "suggest\""
  },
  {
   "name": "C2 the tier-set route does not hand a list on",

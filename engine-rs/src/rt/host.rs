@@ -67,7 +67,7 @@ pub fn outside(no: u32, args: &[u8]) -> &'static [u8] { let n = unsafe { out::ou
    cannot be carried, nothing for an Error */
 static mut THROWN: Vec<u8> = Vec::new();
 /* whether the machine stopped because the engine threw. Where it stopped for anything else (a fault of the port's own, the stack's end)
-   nothing of the engine's may catch it: it goes out to the host, which answers with the JavaScript */
+   nothing of the engine's may catch it: it goes out to the host, which refuses the call by name */
 static mut SAID: bool = false;
 pub fn thrown() -> &'static mut Vec<u8> { unsafe { &mut *std::ptr::addr_of_mut!(THROWN) } }
 /// `throw new Error(text)`: the text is left for whoever catches it, and the machine stops here.

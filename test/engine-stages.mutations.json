@@ -1,32 +1,38 @@
 [
  {
   "name": "a stage function mutates the order it is handed",
-  "file": "engine/stages.mjs",
-  "find": "const handed = Object.assign({}, o, { movedOn: still ? o.movedOn : dayOf(o, at), moved: qty });   /* plan version 4: or the day of the sale */",
-  "replace": "const handed = Object.assign(o, { movedOn: still ? o.movedOn : dayOf(o, at), moved: qty });   /* plan version 4: or the day of the sale */"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": " objects::merge(&[o,",
+  "replace": " objects::assign_all(o, &["
  },
  {
   "name": "Accept's floor refusal is removed",
-  "file": "engine/stages.mjs",
-  "find": "if (price != null && price < fl.floor - 0.005)",
-  "replace": "if (false)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "!price.nil() && price.n() < fl.get(k::floor).n() - 0.005",
+  "replace": "false"
  },
  {
   "name": "a claim is allocated to the newest row first",
-  "file": "engine/position.mjs",
-  "find": "const rows=mine.filter(out1).sort(byDate).concat(",
-  "replace": "const rows=mine.filter(out1).sort((a,b)=>byDate(b,a)).concat("
+  "file": "engine-rs/src/port/position.rs",
+  "find": "a0, a1| byDate(a0, a1)).",
+  "replace": "a, b| byDate(b, a))."
  },
  {
   "name": "an early handover no longer redates its row",
-  "file": "engine/stages.mjs",
-  "find": "const was = moved > 0 ? redateFrom(order, date) : \"\";",
-  "replace": "const was = \"\";"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let was = if moved > 0.0 { redateFrom(order, date) } else { EMPTY };",
+  "replace": "let was = EMPTY;"
  },
  {
   "name": "Accept drafts at the placed total when he set another",
-  "file": "engine/stages.mjs",
-  "find": ", price != null ? { total: price, asked: +(+o.total).toFixed(2) } : {});",
-  "replace": ", {});"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if !price.nil() { obj! { total: price, asked: js::fix(o.get(k::total).n(), 2) } } else { obj! {} ",
+  "replace": "obj! {"
+ },
+ {
+  "name": "a stage reads the clock where it was handed a moment that is no Date",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        dates::from(now.or(|| position::now()))\n",
+  "replace": "        dates::from(position::now())\n"
  }
 ]

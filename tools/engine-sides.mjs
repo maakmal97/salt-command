@@ -52,6 +52,13 @@ export function fnOf(mods, name) {
   return m && (m.default && k in m.default ? m.default[k] : m[k]);
 }
 
+/** Why a comparison with the engine of `folder` would say nothing: this checkout's binary is not its sources', or the two are one binary. [] where they can part. */
+export async function idle(folder = null) {
+  const { lockFaults } = await import("./wasm.mjs"), of = (d) => readFileSync(resolve(d, "engine-rs", "pkg", "salt_engine.wasm")), said = lockFaults(REPO);
+  if (folder && !byJs && of(folder).equals(of(REPO))) said.push("the other engine is this one's binary, byte for byte");
+  return said;
+}
+
 /* ---- an outcome ---- */
 
 /** What a call did: what it gave, or what it threw by its kind and its words. */
@@ -88,6 +95,11 @@ const RUNTIME = /"threw":"(?:(TypeError): (?!Cannot read properties of )|(Syntax
 const level = (text) => text.replace(RUNTIME, '"threw":"$1$2"');
 /** Whether two texts tell of one outcome. */
 export const alike = (a, b) => a === b || level(a) === level(b);
+/** Whether the other engine answers by the JavaScript it still has, as one from before that went does where the word is set. */
+export const byJs = process.env.SALT_ENGINE === "js";
+/** What this engine alone refused as something of the language that no compiled engine carries, in its own words; "" where it refused nothing, or the other did too.
+ *  It is no difference from the JavaScript, which goes on where this one stops: the askers count it and say it. Of two compiled engines it is a difference like any other */
+export const refusal = (mine, theirs) => { const said = (t) => (/engine \S+: not carried: (?:[^"\\]|\\.)*/.exec(t) || [""])[0]; return said(theirs) ? "" : said(mine).slice(0, 120); };
 /** Where two texts part, with a little of each. */
 export function apart(a, b, [one, other] = ["this engine", "the other"]) {
   [a, b] = [level(a), level(b)];

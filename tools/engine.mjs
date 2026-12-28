@@ -1,21 +1,20 @@
-/* engine.mjs: keep the engine inlined in the master equal to the engine module.
+/* engine.mjs: keep what the Desk's page carries of the engine equal to its source.
  *
  * WHY A COPY EXISTS AT ALL. The desk is one self-contained page: it opens from disk, loads
- * nothing, and the build fails on any external script. So the desk cannot import
- * engine/pricing.mjs at runtime. It carries the file's text instead, between two markers, and
- * this tool is what puts it there and what proves it is still there unchanged.
+ * nothing, and the build fails on any external script. So the desk cannot import engine/ at
+ * runtime. It carries each file's text instead, between two markers, and this tool is what
+ * puts it there and what proves it is still there unchanged.
  *
- *   node tools/engine.mjs --sync    write engine/pricing.mjs into the master between the markers
- *   node tools/engine.mjs --check   exit 1 if the block in the master is not the module
+ *   node tools/engine.mjs --sync    write the engine's blocks into the master between the markers
+ *   node tools/engine.mjs --check   exit 1 if a block in the master is not its source
  *
- * THE MODULE IS THE SOURCE. Edit engine/pricing.mjs, run --sync, build. An edit inside the
- * markers in the master is overwritten by the next --sync and fails --check in CI until then.
- * The transformation is the module's import lines and its final `export default`, dropped because the
- * desk's script is classic, not a module. Nothing else is rewritten, so what the tests import is byte
- * for byte what the desk runs.
+ * THE ENGINE IS engine-rs/, compiled. What prices, walks and books is edited there (engine-rs/src/port) and built by node tools/wasm.mjs --build; then this
+ * tool, then the build. engine/pricing.mjs, position.mjs and snapshot.mjs are faces that ask it, and one block more, `wasm`, is the engine itself, in the
+ * build of it that is made for a page, with the road to it (tools/engine-page.mjs). public/_headers must let the page compile WebAssembly, and --check
+ * refuses one that does not. The rest of engine/ that the page carries is JavaScript, and is edited where it is.
  *
- * THE ENGINE IS COMPILED, from engine-rs. pricing, position and snapshot are faces that ask it, and one block more, `wasm`, is the engine itself with
- * the road to it (tools/engine-page.mjs). public/_headers must let the page compile WebAssembly, and --check refuses one that does not. */
+ * An edit inside the markers in the master is overwritten by the next --sync and fails --check in CI until then. A file goes in as it is, less its import
+ * lines and its final `export default`, for the desk's script is classic, not a module: what the tests import is byte for byte what the desk runs. */
 import { readFileSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

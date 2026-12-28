@@ -1,57 +1,57 @@
 [
   {
     "name": "L1 the sum never held",
-    "file": "engine/pricing.mjs",
-    "find": "one:Math.min(hi,Math.max(lo,near))",
-    "replace": "one:near"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "js::min(hi, js::max(lo, near))",
+    "replace": "near"
   },
   {
     "name": "L1 the top end not held",
-    "file": "engine/pricing.mjs",
-    "find": "one:Math.min(hi,Math.max(lo,near))",
-    "replace": "one:Math.max(lo,near)"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "min(hi, js::max(lo, near)",
+    "replace": "max(lo, near"
   },
   {
     "name": "L1 the bottom end not held",
-    "file": "engine/pricing.mjs",
-    "find": "one:Math.min(hi,Math.max(lo,near))",
-    "replace": "one:Math.min(hi,near)"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "js::max(lo, near)",
+    "replace": "near"
   },
   {
     "name": "L1 the sum cut down to its 5",
-    "file": "engine/pricing.mjs",
-    "find": "Math.round(raw/to+1e-9)*to",
-    "replace": "Math.floor(raw/to+1e-9)*to"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "fix(js::round(raw",
+    "replace": "fix(js::floor(raw"
   },
   {
     "name": "L1 a half goes down",
-    "file": "engine/pricing.mjs",
-    "find": "Math.round(raw/to+1e-9)*to",
-    "replace": "Math.round(raw/to-1e-9)*to"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "round(raw / to +",
+    "replace": "round(raw / to -"
   },
   {
     "name": "L1 held said where the sum rounds onto the top",
-    "file": "engine/pricing.mjs",
-    "find": "held:near>hi+1e-9?'top'",
-    "replace": "held:near>=hi-1e-9?'top'"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "near > hi + 1e-9",
+    "replace": "near >= hi - 1e-9"
   },
   {
     "name": "L1 held said where the sum rounds onto the bottom",
-    "file": "engine/pricing.mjs",
-    "find": "near<lo-1e-9?'bottom'",
-    "replace": "near<=lo+1e-9?'bottom'"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "near < lo - 1e-9",
+    "replace": "near <= lo + 1e-9"
   },
   {
     "name": "L1 the step never read from the rule",
-    "file": "engine/pricing.mjs",
-    "find": "to=+L.round>0?+L.round:5",
-    "replace": "to=5"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "if L.get(k::round).n() > 0.0 { L.get(k::round).n() } else { 5.0 }",
+    "replace": "5.0"
   },
   {
     "name": "L1 the ends never read from the rule",
-    "file": "engine/pricing.mjs",
-    "find": "const rm=+L.rm,",
-    "replace": "const rm=20,"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "L.get(k::rm).n();",
+    "replace": "20.0;"
   },
   {
     "name": "L1 the limit starts a day sooner than it shipped",
@@ -61,9 +61,9 @@
   },
   {
     "name": "L4 a sum inside the limit taken up to the next 5",
-    "file": "engine/pricing.mjs",
-    "find": "Math.round(raw/to+1e-9)*to",
-    "replace": "Math.ceil(raw/to-1e-9)*to"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "round(raw / to +",
+    "replace": "ceil(raw / to -"
   },
   {
     "name": "L1 the rule's limit 25 either way",
@@ -79,249 +79,249 @@
   },
   {
     "name": "L7 his point at 1 unit held whatever the scale",
-    "file": "engine/pricing.mjs",
-    "find": "by[q.toFixed(4)]=[q,pr/q/s0]",
-    "replace": "by[q.toFixed(4)]=[q,pr/q/s]"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "q, pr / q / s0])",
+    "replace": "q, pr / q / s])"
   },
   {
     "name": "L6 any size's point is the rule's centre",
-    "file": "engine/pricing.mjs",
-    "find": "filter(x=>(+x[0]).toFixed(4)==='1.0000'&&+x[2]>0",
-    "replace": "filter(x=>+x[2]>0"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "js::fixed(x.nth(0.0).n(), 4).is(s!(\"1.0000\")) && ",
+    "replace": ""
   },
   {
     "name": "L6 a point with no price is the rule's centre",
-    "file": "engine/pricing.mjs",
-    "find": "&&+x[2]>0&&isFinite(+x[2]))[0]",
-    "replace": ")[0]"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": " && x.nth(2.0).n() > 0.0 && x.nth(2.0).n().is_finite()",
+    "replace": ""
   },
   {
     "name": "L6 with no point the rule's centre is 120",
-    "file": "engine/pricing.mjs",
-    "find": "return pt?+pt[2]:one;",
-    "replace": "return pt?+pt[2]:120;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "else {\n        one",
+    "replace": "else {\n        120.0"
   },
   {
     "name": "L5 the limit starts a day late",
-    "file": "engine/snapshot.mjs",
-    "find": "&&String(t)>=String(L.from)?L:null;",
-    "replace": "&&String(t)>String(L.from)?L:null;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "ge(L.get(k::from",
+    "replace": "gt(L.get(k::from"
   },
   {
     "name": "L5 the limit on every day of the rule",
-    "file": "engine/snapshot.mjs",
-    "find": "&&dynamicOn(C,p,t)&&String(t)>=String(L.from)?L:null;",
-    "replace": "&&dynamicOn(C,p,t)?L:null;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "&& t.text().ge(L.get(k::from).text()) ",
+    "replace": ""
   },
   {
     "name": "L5 the limit before the rule's own first day",
-    "file": "engine/snapshot.mjs",
-    "find": "&&dynamicOn(C,p,t)&&String(t)>=String(L.from)?L:null;",
-    "replace": "&&String(t)>=String(L.from)?L:null;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "dynamicOn(C, p, t) && ",
+    "replace": ""
   },
   {
     "name": "L5 a limit of 0 limits",
-    "file": "engine/snapshot.mjs",
-    "find": "L&&L.from&&+L.rm>0&&dynamicOn(C,p,t)",
-    "replace": "L&&L.from&&dynamicOn(C,p,t)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "L.get(k::rm).n() > 0.0 && ",
+    "replace": ""
   },
   {
     "name": "L5 a limit with no day limits",
-    "file": "engine/snapshot.mjs",
-    "find": "L&&L.from&&+L.rm>0&&dynamicOn(C,p,t)",
-    "replace": "L&&+L.rm>0&&dynamicOn(C,p,t)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "from).t() && L.get(k::",
+    "replace": ""
   },
   {
     "name": "L15 a past day read on today's centre",
-    "file": "engine/snapshot.mjs",
-    "find": "one=L?dynamicCentre(C,p,t):+D.one||125;",
-    "replace": "one=L?dynamicCentre(C,p,todayISO(C)):+D.one||125;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "dynamicCentre(C, p, t",
+    "replace": "dynamicCentre(C, p, todayISO(C)"
   },
   {
     "name": "L15 a past day's band read at today's scale",
-    "file": "engine/snapshot.mjs",
-    "find": "function policyOnDay(C,p,P,t){return dynamicOn(C,p,t)?Object.assign({},P,{dynamic:{f:dynamicOf(C,p,t).f}}):P;}",
-    "replace": "function policyOnDay(C,p,P,t){return dynamicOn(C,p,t)?Object.assign({},P,{dynamic:{f:dynamicOf(C,p,todayISO(C)).f}}):P;}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "t).get(k::f) } }]",
+    "replace": "todayISO(C)).get(k::f) } }]"
   },
   {
     "name": "L10 the replay quotes every day at scale 1",
-    "file": "engine/snapshot.mjs",
-    "find": "const x=PRICING_ENGINE.driftAt(q,K,Object.assign({},P0,{dynamic:{f:d.f}}),0);memo[key]",
-    "replace": "const x=PRICING_ENGINE.driftAt(q,K,P0,0);memo[key]"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "objects::merge(&[P0, obj! { dynamic: obj! { f: d.get(k::f) } }])",
+    "replace": "P0"
   },
   {
     "name": "L2 the centre always 125",
-    "file": "engine/snapshot.mjs",
-    "find": "one=L?dynamicCentre(C,p,t):+D.one||125;",
-    "replace": "one=+D.one||125;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if L.t() { dynamicCentre(C, p, t) } else { js::or_n(D.get(k::one).n(), || 125.0) }",
+    "replace": "js::or_n(D.get(k::one).n(), || 125.0)"
   },
   {
     "name": "L2 the sum not limited",
-    "file": "engine/snapshot.mjs",
-    "find": "const lim=L?PRICING_ENGINE.dayLimit(L,one,v):null;",
-    "replace": "const lim=null;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if L.t() { pricing::dayLimit(L, V::num(one), v) } else { NULL }",
+    "replace": "NULL"
   },
   {
     "name": "L3 the base limited and the adders left out",
-    "file": "engine/snapshot.mjs",
-    "find": "const lim=L?PRICING_ENGINE.dayLimit(L,one,v):null;",
-    "replace": "const lim=L?PRICING_ENGINE.dayLimit(L,one,+base.toFixed(2)):null;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "v) } else { NULL",
+    "replace": "base.fix(2)) } else { NULL"
   },
   {
     "name": "L2 the scale struck on 125",
-    "file": "engine/snapshot.mjs",
-    "find": "f:+(lim.one/one).toFixed(6)",
-    "replace": "f:+(lim.one/125).toFixed(6)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": ":one).n() / one,",
+    "replace": ":one).n() / 125.0,"
   },
   {
     "name": "L3 the scale to three places, so 100 would quote 95",
-    "file": "engine/snapshot.mjs",
-    "find": "f:+(lim.one/one).toFixed(6)",
-    "replace": "f:+(lim.one/one).toFixed(3)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "one).n() / one, 6",
+    "replace": "one).n() / one, 3"
   },
   {
     "name": "L2 the scale struck on the sum",
-    "file": "engine/snapshot.mjs",
-    "find": "f:+(lim.one/one).toFixed(6)",
-    "replace": "f:+(v/one).toFixed(6)"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "lim.get(k::one).n()",
+    "replace": "v"
   },
   {
     "name": "L2 the sum carried as the limited price",
-    "file": "engine/snapshot.mjs",
-    "find": "raw:v,centre:one,",
-    "replace": "raw:lim.one,centre:one,"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "v,\n                            centre",
+    "replace": "lim.get(k::one),\n                            centre"
   },
   {
     "name": "L2 the centre carried as 125",
-    "file": "engine/snapshot.mjs",
-    "find": "raw:v,centre:one,",
-    "replace": "raw:v,centre:+D.one||125,"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "one,\n                            lo",
+    "replace": "js::or_n(D.get(k::one).n(), || 125.0),\n                            lo"
   },
   {
     "name": "L6 a point from a later day read early",
-    "file": "engine/snapshot.mjs",
-    "find": "||(a.from&&String(a.from)>String(t)))return;",
-    "replace": ")return;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "    || a.get(k::from).t() && a.get(k::from).text().gt(t.text())\n        ",
+    "replace": ""
   },
   {
     "name": "L6 the first of two with one stamp",
-    "file": "engine/snapshot.mjs",
-    "find": "k[1]>=best.k[1]",
-    "replace": "k[1]>best.k[1]"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "ge(best.get().get",
+    "replace": "gt(best.get().get"
   },
   {
     "name": "L6 the earlier stamp of two on a day",
-    "file": "engine/snapshot.mjs",
-    "find": "k[1]>=best.k[1]",
-    "replace": "k[1]<=best.k[1]"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "ge(best.get().get",
+    "replace": "le(best.get().get"
   },
   {
     "name": "L6 an earlier day's point over a later",
-    "file": "engine/snapshot.mjs",
-    "find": "k[0]>best.k[0]||",
-    "replace": "k[0]<best.k[0]||"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "gt(best.get().get",
+    "replace": "lt(best.get().get"
   },
   {
     "name": "L6 a half-unit point as the centre",
-    "file": "engine/snapshot.mjs",
-    "find": "(+a.q).toFixed(4)!=='1.0000'||",
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "js::fixed(a.get(k::q).n(), 4).is(s!(\"1.0000\"))\n            || !",
     "replace": ""
   },
   {
     "name": "L6 a point with no multiple is the centre",
-    "file": "engine/snapshot.mjs",
-    "find": "||!(+a.x>0)||!isFinite(+a.x)",
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "!(a.get(k::x).n() > 0.0)\n            || !a.get(k::x).n().is_finite()\n            || ",
     "replace": ""
   },
   {
     "name": "L6 with no priced point the centre is 120",
-    "file": "engine/snapshot.mjs",
-    "find": "+best.a.price:+D.one||125;",
-    "replace": "+best.a.price:120;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "js::or_n(D.get(k::one).n(), || 125.0)\n    ",
+    "replace": "120.0\n    "
   },
   {
     "name": "L2 the policy carries no sum and no ends",
-    "file": "engine/snapshot.mjs",
-    "find": "d.lo!=null?{raw:d.raw,centre:d.centre,lo:d.lo,hi:d.hi,held:d.held,step:d.step}:{});}",
-    "replace": "{});}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if !d.get(k::lo).nil() {\n            obj! { raw: d.get(k::raw), centre: d.get(k::centre), lo: d.get(k::lo), hi: d.get(k::hi), held: d.get(k::held), step: d.get(k::step) }\n        } else {\n            obj! {}\n        ",
+    "replace": "obj! {"
   },
   {
     "name": "L13 what is said of the day leaves the limit out",
-    "file": "engine/snapshot.mjs",
-    "find": "d.lo!=null?{centre:d.centre,lo:d.lo,hi:d.hi}:{});}",
-    "replace": "{});}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if !d.get(k::lo).nil() { obj! { centre: d.get(k::centre), lo: d.get(k::lo), hi: d.get(k::hi) } } else { obj! {} ",
+    "replace": "obj! {"
   },
   {
     "name": "L13 the snapshot's market says the 1 unit and the scale alone",
-    "file": "engine/snapshot.mjs",
-    "find": "m.dynamic?{dynamic:dynamicSaid(m.dynamic)}:{})}:{})(marketOf(C,p))",
-    "replace": "m.dynamic?{dynamic:{one:m.dynamic.one,f:m.dynamic.f}}:{})}:{})(marketOf(C,p))"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "dynamicSaid(m.get(k::dynamic))",
+    "replace": "obj! { one: m.get(k::dynamic).get(k::one), f: m.get(k::dynamic).get(k::f) }"
   },
   {
     "name": "L9 an end that held the sum not said",
-    "file": "engine/snapshot.mjs",
-    "find": "d.lo==null?'':d.held?",
-    "replace": "d.lo==null?'':false?"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "d.get(k::held).t()",
+    "replace": "false"
   },
   {
     "name": "L9 held with adders leaves the sum out",
-    "file": "engine/snapshot.mjs",
-    "find": "(n?two(d.raw)+' in all, held':'Held')",
-    "replace": "('Held')"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if n { cat![two(d.get(k::raw).n()), \" in all, held\"] } else { s!(\"Held\") }",
+    "replace": "\"Held\""
   },
   {
     "name": "L9 held with no adder says the base twice",
-    "file": "engine/snapshot.mjs",
-    "find": "(n?two(d.raw)+' in all, held':'Held')",
-    "replace": "('RM '+two(d.raw)+' in all, held')"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if n { cat![two(d.get(k::raw).n()), \" in all, held\"] } else { s!(\"Held\") }",
+    "replace": "cat![\"RM \", two(d.get(k::raw).n()), \" in all, held\"]"
   },
   {
     "name": "L9 the held price said as the sum",
-    "file": "engine/snapshot.mjs",
-    "find": "' at the limit of '+grp(d.one)+'.'",
-    "replace": "' at the limit of '+grp(d.raw)+'.'"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": ", grp(d.get(k::one",
+    "replace": ", grp(d.get(k::raw"
   },
   {
     "name": "L9 the nearest 5 said where the sum is the price",
-    "file": "engine/snapshot.mjs",
-    "find": ":Math.abs(d.raw-d.one)>0.004?",
-    "replace": ":true?"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if js::abs(d.get(k::raw).n() - d.get(k::one).n()) > 0.004 {\n                    cat![\n                        \" \",\n                        if n { cat![two(d.get(k::raw).n()), \" in all, \"] } else { EMPTY },\n                        grp(d.get(k::one).n()),\n                        \" to the nearest \",\n                        js::or_n(d.get(k::step).n(), || 5.0),\n                        \".\",\n                    ]\n                } else {\n                    EMPTY",
+    "replace": "{\n                    cat![\n                        \" \",\n                        if n { cat![two(d.get(k::raw).n()), \" in all, \"] } else { EMPTY },\n                        grp(d.get(k::one).n()),\n                        \" to the nearest \",\n                        js::or_n(d.get(k::step).n(), || 5.0),\n                        \".\",\n                    ]"
   },
   {
     "name": "L9 the nearest 5 never said",
-    "file": "engine/snapshot.mjs",
-    "find": ":Math.abs(d.raw-d.one)>0.004?",
-    "replace": ":false?"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "js::abs(d.get(k::raw).n() - d.get(k::one).n()) > 0.004",
+    "replace": "false"
   },
   {
     "name": "L9 rounded with adders leaves the sum out",
-    "file": "engine/snapshot.mjs",
-    "find": "(n?two(d.raw)+' in all, ':'')",
-    "replace": "('')"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if n { cat![two(d.get(k::raw).n()), \" in all, \"] } else { EMPTY }",
+    "replace": "EMPTY"
   },
   {
     "name": "L9 rounded with no adder says the base twice",
-    "file": "engine/snapshot.mjs",
-    "find": "(n?two(d.raw)+' in all, ':'')",
-    "replace": "('RM '+two(d.raw)+' in all, ')"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "                       if n { cat![two(d.get(k::raw).n()), \" in all, \"] } else { EMPTY }",
+    "replace": "cat![\"RM \", two(d.get(k::raw).n()), \" in all, \"]"
   },
   {
     "name": "L9 the step always said as 5",
-    "file": "engine/snapshot.mjs",
-    "find": "' to the nearest '+(+d.step||5)+'.'",
-    "replace": "' to the nearest 5.'"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "\",\n                        js::or_n(d.get(k::step).n(), || 5.0),\n                        \"",
+    "replace": "5"
   },
   {
     "name": "L8 switched off says nothing of the limit",
-    "file": "engine/snapshot.mjs",
-    "find": "' at 1 unit, '+base+'.'+lim(false);",
-    "replace": "' at 1 unit, '+base+'.';"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "\".\", lim(false)]",
+    "replace": "\".\"]"
   },
   {
     "name": "L9 the reason says nothing of the limit",
-    "file": "engine/snapshot.mjs",
-    "find": "+lim(parts.length>1);",
-    "replace": ";"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": ",\n            lim(parts.len() > 1.0)",
+    "replace": ""
   },
   {
     "name": "L11.1 the Desk's scale line leaves the limit out",
@@ -373,10 +373,10 @@
   },
   {
     "name": "L11.1 the Desk's reason leaves the limit out",
-    "file": "engine/snapshot.mjs",
+    "file": "engine-rs/src/port/snapshot.rs",
     "page": true,
-    "find": "+lim(parts.length>1);",
-    "replace": ";"
+    "find": ",\n            lim(parts.len() > 1.0)",
+    "replace": ""
   },
   {
     "name": "L12.1 Salt Admin never reads the limit",
@@ -470,27 +470,27 @@
   },
   {
     "name": "L14.2 today's base struck on 125",
-    "file": "engine/pricing.mjs",
-    "find": "return dayLimit(L,centre,+(dayBase(centre,dy.blend,anchor)",
-    "replace": "return dayLimit(L,centre,+(dayBase(125,dy.blend,anchor)"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "add(dayBase(centre",
+    "replace": "add(dayBase(val!(125.0)"
   },
   {
     "name": "L14.1 today's demand and stock left out",
-    "file": "engine/pricing.mjs",
-    "find": "dayBase(centre,dy.blend,anchor)+dy.demand+dy.stock).toFixed(2));",
-    "replace": "dayBase(centre,dy.blend,anchor)).toFixed(2));"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "js::add(js::add(dayBase(centre, dy.get(k::blend), anchor), dy.get(k::demand)), dy.get(k::stock)",
+    "replace": "dayBase(centre, dy.get(k::blend), anchor"
   },
   {
     "name": "L14.2 a snapshot with no parts read as a quiet day",
-    "file": "engine/pricing.mjs",
-    "find": "||typeof dy.demand!=='number'||typeof dy.stock!=='number'||!('blend' in dy))return null;",
-    "replace": ")return null;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "|| !dy.get(k::demand).is_num() || !dy.get(k::stock).is_num() || !js::is_in(s!(\"blend\"), dy) ",
+    "replace": ""
   },
   {
     "name": "L14.5 no lot in the window reads a base of nought",
-    "file": "engine/pricing.mjs",
-    "find": "return blend!=null?centre*blend/anchor:centre;",
-    "replace": "return blend!=null?centre*blend/anchor:0;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        centre\n",
+    "replace": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        V::num(0.0)\n"
   },
   {
     "name": "L14.5 the walk's hold never said",
@@ -572,39 +572,39 @@
   },
   {
     "name": "L16.1 a line starts the day after its own",
-    "file": "engine/pricing.mjs",
-    "find": "String(t)>=String(s.from)&&",
-    "replace": "String(t)>String(s.from)&&"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "ge(s.get(k::from",
+    "replace": "gt(s.get(k::from"
   },
   {
     "name": "L16.1 a line on every day",
-    "file": "engine/pricing.mjs",
-    "find": "String(t)>=String(s.from)&&",
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "t.text().ge(s.get(k::from).text()) && ",
     "replace": ""
   },
   {
     "name": "L16.1 the last line written wins",
-    "file": "engine/pricing.mjs",
-    "find": "&&String(s.from)>=String(b.from))b=",
-    "replace": ")b="
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "&& s.get(k::from).text().ge(b.get().get(k::from).text()) ",
+    "replace": ""
   },
   {
     "name": "L16.1 a line loses the step it does not name",
-    "file": "engine/pricing.mjs",
-    "find": "b=Object.assign({},b,s)",
-    "replace": "b=s"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "objects::merge(&[b.get(), s])",
+    "replace": "s"
   },
   {
     "name": "L16.2 the snapshot reads the first limit on every day",
-    "file": "engine/snapshot.mjs",
-    "find": "L=D&&PRICING_ENGINE.limitOn(D.limit,t);",
-    "replace": "L=D&&D.limit;"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "    js::tidy(|| {\n        let D = dynamicRule(C, p);\n        let L = D.and(|| pricing::limitOn(D.get(k::limit), t));\n        if L.t() && L.get(k::from).t() && L.get(k::rm).n() > 0.0 && dynamicOn(C, p, t) && t.text().ge(L.get(k::from).text()) {\n            L\n        } else {\n            NULL\n        }\n    })",
+    "replace": "\n        let D = dynamicRule(C, p);\n        let L = D.and(|| D.get(k::limit));\n        if L.t() && L.get(k::from).t() && L.get(k::rm).n() > 0.0 && dynamicOn(C, p, t) && t.text().ge(L.get(k::from).text()) {\n            L\n        } else {\n            NULL\n        }"
   },
   {
     "name": "L16.2 the snapshot reads today's limit on a past day",
-    "file": "engine/snapshot.mjs",
-    "find": "L=D&&PRICING_ENGINE.limitOn(D.limit,t);",
-    "replace": "L=D&&PRICING_ENGINE.limitOn(D.limit,'2099-01-01');"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "get(k::limit), t",
+    "replace": "get(k::limit), s!(\"2099-01-01\")"
   },
   {
     "name": "L16.4 the drafter's ends read the first limit",
@@ -614,9 +614,9 @@
   },
   {
     "name": "L16.4 the drafter's quote held by the first limit",
-    "file": "engine/pricing.mjs",
-    "find": "const L=limitOn(R&&R.dynamic&&R.dynamic.limit,t);",
-    "replace": "const L=R&&R.dynamic&&R.dynamic.limit;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "js::tidy(|| {\n        let L = limitOn(R.and(|| R.get(k::dynamic)).and(|| R.get(k::dynamic).get(k::limit)), t);\n        if !L.t() || !(L.get(k::rm).n() > 0.0) || !dy.t() || !dy.get(k::demand).is_num() || !dy.get(k::stock).is_num() || !js::is_in(s!(\"blend\"), dy) {\n            return NULL;\n        }\n        let sup = R.get(k::band).and(|| R.get(k::band).get(k::ceiling)).and(|| R.get(k::band).get(k::ceiling).get(k::supplier));\n        let anchor: f64 = if sup.t() && sup.get(k::total).n() > 0.0 { sup.get(k::total).n() } else { 700.0 };\n        dayLimit(L, centre, js::add(js::add(dayBase(centre, dy.get(k::blend), anchor), dy.get(k::demand)), dy.get(k::stock)).fix(2))\n    }",
+    "replace": "    let L = R.and(|| R.get(k::dynamic)).and(|| R.get(k::dynamic).get(k::limit));\n        if !L.t() || !(L.get(k::rm).n() > 0.0) || !dy.t() || !dy.get(k::demand).is_num() || !dy.get(k::stock).is_num() || !js::is_in(s!(\"blend\"), dy) {\n            return NULL;\n        }\n        let sup = R.get(k::band).and(|| R.get(k::band).get(k::ceiling)).and(|| R.get(k::band).get(k::ceiling).get(k::supplier));\n        let anchor: f64 = if sup.t() && sup.get(k::total).n() > 0.0 { sup.get(k::total).n() } else { 700.0 };\n        dayLimit(L, centre, js::add(js::add(dayBase(centre, dy.get(k::blend), anchor), dy.get(k::demand)), dy.get(k::stock)).fix(2)"
   },
   {
     "name": "L16.4 the drafter reads the limit of the day he asked",

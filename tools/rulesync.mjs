@@ -38,6 +38,7 @@ export function written(text) {
     if (ts.isBinaryExpression(n)) return ["cat![", joined(n), "]"];
     if (ts.isCallExpression(n) && n.expression.getText() === "Number" && n.arguments.length === 1) return `cat![${joined(n.arguments[0]).join(", ")}].n()`;
     if (ts.isArrayLiteralExpression(n)) return n.elements.length ? ["list![", n.elements.map(value), "]"] : "list![]";
+    if (ts.isObjectLiteralExpression(n)) n.properties.reduce((met, p) => { const k = p.name && p.name.text; return met.has(k) ? refuse(p, "a key met twice in one table: JavaScript keeps the last, the engine the first") : met.add(k); }, new Set());
     if (ts.isObjectLiteralExpression(n)) return n.properties.length ? ["obj! {", n.properties.map((p) => (ts.isPropertyAssignment(p) ? [key(p.name) + ": ", value(p.initializer)]
       : ts.isShorthandPropertyAssignment(p) ? (named(p.name) === p.name.text ? p.name.text : [p.name.text + ": ", named(p.name)]) : refuse(p, "a part of an object not known"))), "}"] : "obj! {}";
     return refuse(n, "worked out, and a table holds what is written in it");

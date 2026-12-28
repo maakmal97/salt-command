@@ -56,6 +56,7 @@ import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
 import { holding } from "../engine/wasm.mjs";
+import { NotCarried } from "../engine/twins.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
 /* the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
 import { OrderBook, ORDER_TABLES, ORDER_TABLE_SQL, DUMP_KIND } from "./ob/orderbook.js";
@@ -731,22 +732,23 @@ export class Book {
   viewOf(evs) { return this.replay(evs, false) || this.replay(evs, true); }
   replay(evs, copies) {
     const { book: base, derived } = this.baseBook(), booked = [], stuck = [];
-    let book = base;
+    let book = base, short = false;
     const all = () => {
       for (const e of evs) {
         const on = copies ? structuredClone(book) : book;
         let r;
-        try { r = bookEntry(on, JSON.parse(e.item), lawCtx(derived, e.day), JSON.parse(e.rids)); } catch (err) { if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; }
+        try { r = bookEntry(on, JSON.parse(e.item), lawCtx(derived, e.day), JSON.parse(e.rids)); } catch (err) { if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; short ||= err instanceof NotCarried; }
         if (r.ok) { book = on; booked.push(e.draft_id); } else stuck.push({ id: e.draft_id, why: r.why });
       }
       if (booked.length) sortBook(book);
-      return { book, derived, booked, stuck };
+      return { book, derived, booked, stuck, short };
     };
     /* the one book is held for all of them: nothing here writes into it but the engine */
     return copies ? all() : holding([base, derived.PRICING, derived.REWARD, derived.TERMS], all);
   }
 
-  /* the view's `/read` text, or null with no open entry; memoised on the load's moment and the open entries' seqs */
+  /* the view's `/read` text, or null with no open entry; memoised on the load's moment and the open entries' seqs. A view that is `short`, an entry left out of it because the
+     engine could not be asked (no memory to be had, say) and not because the law refused it, answers this once and is not kept: the next read works it out again */
   viewFor(snap) {
     const evs = this.events();
     if (!evs.length) { this.memo = null; return null; }
@@ -756,8 +758,9 @@ export class Book {
     for (const [k, v] of Object.entries(view.book)) { if (Array.isArray(v)) { arrays[k] = v.length; if (v.length) rows[k] = v; } else state[k] = v; }
     state[ARRAYS] = arrays; Object.assign(state, view.derived);
     const text = JSON.stringify({ ok: true, v: snap.v, stamped: snap.stamped, at: snap.at, rev: snap.rev || 0, derivedRev: snap.derived_rev || 0, rows, state, booked: view.booked, stuck: view.stuck.map((s) => s.id) });
-    this.memo = { key, text, view };
-    return this.memo;
+    const memo = { key, text, view };
+    if (!view.short) this.memo = memo;
+    return memo;
   }
 
   /* BOOK THE ENTRIES OF ONE TAP (a trip is one call: every item or none). One synchronous transaction, nothing awaited. The answers:

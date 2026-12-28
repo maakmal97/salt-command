@@ -1,45 +1,45 @@
 [
  {
   "name": "floorTotal stops rounding: it returns the total to 2 places",
-  "file": "engine/pricing.mjs",
-  "find": "return +(Math.ceil(t/to-1e-6)*to).toFixed(2);",
-  "replace": "return +t.toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::ceil(t / to - 0.000001) * to",
+  "replace": "t"
  },
  {
   "name": "floorTotal rounds to the NEAREST five, so it goes down as often as up",
-  "file": "engine/pricing.mjs",
-  "find": "return +(Math.ceil(t/to-1e-6)*to).toFixed(2);",
-  "replace": "return +(Math.round(t/to)*to).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "ceil(t / to - 0.000001",
+  "replace": "round(t / to"
  },
  {
   "name": "floorTotal rounds up to the next ten, a literal where the policy's multiple should be read",
-  "file": "engine/pricing.mjs",
-  "find": "return +(Math.ceil(t/to-1e-6)*to).toFixed(2);",
-  "replace": "return +(Math.ceil(t/10-1e-6)*10).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "to - 0.000001) * to",
+  "replace": "10.0 - 0.000001) * 10.0"
  },
  {
   "name": "floorTotal ignores the policy's floorTo and always takes the fallback",
-  "file": "engine/pricing.mjs",
-  "find": "to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;",
-  "replace": "to=FLOOR_TO_FALLBACK;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if P.t() && P.get(k::floorTo).n() > 0.0 { P.get(k::floorTo).n() } else { FLOOR_TO_FALLBACK }",
+  "replace": "FLOOR_TO_FALLBACK"
  },
  {
   "name": "costTotal loses a place: it is no longer the total to 2 places",
-  "file": "engine/pricing.mjs",
-  "find": "if(named!=null&&named>t)t=named;\n  return +t.toFixed(2);",
-  "replace": "if(named!=null&&named>t)t=named;\n  return +t.toFixed(1);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ";\n    }\n    t.fix(2",
+  "replace": ";\n    }\n    t.fix(1"
  },
  {
   "name": "costTotal itself rounds up to the five, so the cost readers measure the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "if(named!=null&&named>t)t=named;\n  return +t.toFixed(2);",
-  "replace": "if(named!=null&&named>t)t=named;\n  return Math.ceil(t/5)*5;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "}\n    t.fix(2)\n}",
+  "replace": "}\n    js::ceil(t.n() / 5.0) * 5.0\n}"
  },
  {
   "name": "a partner on a book with no schedule is quoted the cost to 2 places again, not the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "if(r==null)return +priceFloor(q,C,P).toFixed(2);",
-  "replace": "if(r==null)return +costTotal(q,C,P).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "fix(priceFloor(q, C, P",
+  "replace": "fix(costTotal(q, C, P, UNDEF, UNDEF"
  },
  {
   "name": "the partner's sealed list is the cost to 2 places, not his price",
@@ -49,9 +49,9 @@
  },
  {
   "name": "the drafter's floor reads the cost to 2 places, not the Floor",
-  "file": "engine/held.mjs",
-  "find": "const x = PRICING_ENGINE.floorTotal(qty, C, snap.inputs.policy);",
-  "replace": "const x = PRICING_ENGINE.costTotal(qty, C, snap.inputs.policy);"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "pricing::floorTotal",
+  "replace": "pricing::costTotal"
  },
  {
   "name": "the desk's floorTotal wrapper (the snapshot's floors, the board) reads the cost to 2 places",
@@ -101,9 +101,9 @@
  },
  {
   "name": "the drafter's floor carries the Floor as its cost too",
-  "file": "engine/held.mjs",
-  "find": "cost: isNum(cost) ? +cost.toFixed(2) : null,",
-  "replace": "cost: +x.toFixed(2),"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "if isNum(V::num(cost)) { V::num(js::fix(cost, 2)) } else { NULL }",
+  "replace": "js::fix(x, 2)"
  },
  {
   "name": "the flag calls the Floor what the order costs to take out again",

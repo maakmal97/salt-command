@@ -1,80 +1,80 @@
 [
  {
   "name": "the Floor rate ignores the share",
-  "file": "engine/pricing.mjs",
-  "find": "floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)",
-  "replace": "floorEx:+(exRate/(1-crd)).toFixed(6)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "floorEx: js::fix(exRate * (1.0 + nrs) ",
+  "replace": "floorEx: js::fix(exRate "
  },
  {
   "name": "floorTotal never reads the Floor rate",
-  "file": "engine/pricing.mjs",
-  "find": "const per=eff!=null?eff:(C&&C.floorEx!=null?C.floorEx:null);",
-  "replace": "const per=eff!=null?eff:null;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if C.t() && !C.get(k::floorEx).nil() {\n        C.get(k::floorEx)\n    } else ",
+  "replace": ""
  },
  {
   "name": "the Ceiling is struck on the new Floor",
-  "file": "engine/pricing.mjs",
-  "find": "ceil=+(bc!=null?bc:cx*fb).toFixed(4)",
-  "replace": "ceil=+(bc!=null?bc:cx*fl).toFixed(4)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "cx * fb) }).fix(",
+  "replace": "cx * fl) }).fix("
  },
  {
    "name": "the Set Price is struck on the new Floor",
-   "file": "engine/pricing.mjs",
-   "find": "const medTop=cv?curveRate(cv.median,q)*cv.s*q:fb*m",
-   "replace": "const medTop=cv?curveRate(cv.median,q)*cv.s*q:fl*m"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "else { fb * m };",
+   "replace": "else { fl * m };"
  },
  {
   "name": "a held % is struck on the new Floor",
-  "file": "engine/pricing.mjs",
-  "find": "R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k)",
-  "replace": "R.ends?fl*driftMultiple(q,R,k):fl*m*(1+k)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "fb * driftMultiple(q, R, k).n()\n                    } else {\n                        fb",
+  "replace": "fl * driftMultiple(q, R, k).n()\n                    } else {\n                        fl"
  },
  {
   "name": "floorBase is the new Floor",
-  "file": "engine/pricing.mjs",
-  "find": "function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}",
-  "replace": "function floorBase(q,C,P){return floorTotal(q,C,P);}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if !C.get(k::effEx).nil() { C.get(k::effEx) } else { C.get(k::eff) }",
+  "replace": "UNDEF"
  },
  {
   "name": "a gift is not counted",
-  "file": "engine/snapshot.mjs",
-  "find": "if(s.goodwill){gifts+=q;return;}",
-  "replace": "if(s.goodwill){return;}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if s.get(k::goodwill).t() {\n                gifts.set(js::add(gifts.get(), q));\n                return;",
+  "replace": "if s.get(k::goodwill).t() {\n                return;"
  },
  {
   "name": "a written-off row is not counted",
-  "file": "engine/snapshot.mjs",
-  "find": "if(s.defaulted&&!(at&&POSITION_ENGINE.writeOffDay(s,lock,true)>=at)){off+=q;return;}",
-  "replace": "if(s.defaulted&&!(at&&POSITION_ENGINE.writeOffDay(s,lock,true)>=at)){return;}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                off.set(js::add(off.get(), q));\n",
+  "replace": ""
  },
  {
   "name": "reward cover is not counted",
-  "file": "engine/snapshot.mjs",
-  "find": "gifts+=Math.min(q,Math.max(0,+s.coverUnits||0));",
-  "replace": ";"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "            gifts.set(js::add(gifts.get(), js::min(q.n(), js::max(0.0, s.get(k::coverUnits).n0()))));\n",
+  "replace": ""
  },
  {
   "name": "a cancelled row is counted",
-  "file": "engine/snapshot.mjs",
-  "find": "    if(s.cancelled)return;\n    if(s.goodwill){gifts+=q;return;}",
-  "replace": "    if(s.goodwill){gifts+=q;return;}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "            if s.get(k::cancelled).t() {\n                return;\n            }\n",
+  "replace": ""
  },
  {
   "name": "gifts and write-offs stay among the paid-for units",
-  "file": "engine/snapshot.mjs",
-  "find": "paid=(+C.W.soldUnits||0)-later-gifts-off;",
-  "replace": "paid=(+C.W.soldUnits||0)-later;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": " - gifts.get().n() - off.get().n()",
+  "replace": ""
  },
  {
   "name": "a unit settled in kind is counted as lost",
-  "file": "engine/snapshot.mjs",
-  "find": "if(s.defaulted&&!(at&&POSITION_ENGINE.writeOffDay(s,lock,true)>=at)){off+=q;return;}",
-  "replace": "if(s.defaulted&&!(at&&POSITION_ENGINE.writeOffDay(s,lock,true)>=at)){off+=q;return;}if(s.rebate){gifts+=+s.rebateKg||0;}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "}\n            gifts.set",
+  "replace": "}\n            if s.get(k::rebate).t() { gifts.set(js::add(gifts.get(), s.get(k::rebateKg).n0())); }            gifts.set"
  },
  {
   "name": "the shortfall counts whatever the rule says",
-  "file": "engine/snapshot.mjs",
-  "find": "(K.shortfall?short:0)",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if K_.get(k::shortfall).t() { V::num(short) } else { val!(0.0) }",
   "replace": "short"
  },
  {
@@ -85,15 +85,15 @@
  },
  {
   "name": "the snapshot hands the stack no share",
-  "file": "engine/snapshot.mjs",
-  "find": "Object.assign(nr?{nrs:nr}:{},cr&&cr.share>0?{credit:cr}:{},{prod:p",
-  "replace": "Object.assign({},cr&&cr.share>0?{credit:cr}:{},{prod:p"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if nr.t() { obj! { nrs: nr } } else { obj! {} },",
+  "replace": "obj! {},"
  },
  {
   "name": "a rate a caller states no longer wins",
-  "file": "engine/pricing.mjs",
-  "find": "const per=eff!=null?eff:(C&&C.floorEx!=null?C.floorEx:null);",
-  "replace": "const per=(C&&C.floorEx!=null?C.floorEx:eff);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "!eff.nil() {\n        eff\n    } else if C.t() && !C.get(k::floorEx).nil() {\n        C.get(k::floorEx)\n    } else {\n        NULL",
+  "replace": "C.t() && !C.get(k::floorEx).nil() {\n        C.get(k::floorEx)\n    } else {\n        eff"
  },
  {
   "name": "the page hands the engine no units sold",
@@ -103,20 +103,20 @@
  },
  {
    "name": "a discount's place is struck toward the COGS Floor, not the Floor",
-   "file": "engine/pricing.mjs",
-   "find": "band?bandTop(s.p,lw,hi,k):R.ends?",
-   "replace": "band?bandTop(s.p,up(fb),hi,k):R.ends?"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "num(lw), V::num(",
+   "replace": "num(up(fb)), V::num("
  },
  {
   "name": "2: a partner pays the Floor again, so the share moves his price",
-  "file": "engine/pricing.mjs",
-  "find": "if(d==='partner')return partnerTotal(q,C,P);",
-  "replace": "if(d==='partner')return +F.toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "partnerTotal(q, C, P));",
+  "replace": "js::fix(F, 2));"
  },
  {
   "name": "2: his guard reads the Floor, so the share lifts a partner over his schedule",
-  "file": "engine/pricing.mjs",
-  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
-  "replace": "return +Math.max(up(r*q),up(floorTotal(q,C,P))).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ", up(costTotal(q",
+  "replace": ", up(floorTotal(q"
  }
 ]

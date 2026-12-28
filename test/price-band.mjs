@@ -151,8 +151,9 @@ export async function run({ ok }) {
   const OLD = { "CA4-SJ": 0.3, "CA5-SEN": 0.3, "CA6-SET": 0.3, "CAY4-DAM": 0.1, "CB8-SEG": 0.1, "CD4-DAM": 0.1, "CH6-SET": -0.15, "CI4-OKR": -0.15, "CK4-SEN": -0.2,
     "CM6-PJ": -0.25, "CR3-DAM": -0.1, "CS11-AMP": 0.2, "CS6-PER": -0.05, "CZ4-MK": -0.15, "CZ5-TM": -0.25 };
   const codes = Object.keys(OLD), c0 = codes[0], f0 = OLD[c0];
-  ok(R.band && R.band.carry === undefined && Object.keys(TR).every((b) => !(TR[b].band && TR[b].band.carry)) && E.heldPct === undefined && E.carryClash === undefined,
-    "no rule holds a carry-over table and the engine holds no reader of one: " + JSON.stringify([Object.keys(R.band), typeof E.heldPct, typeof E.carryClash]));
+  const readers = (await import("../engine/wasm.mjs")).exported().filter((n) => /\.(heldPct|carryClash)$/.test(n));
+  ok(R.band && R.band.carry === undefined && Object.keys(TR).every((b) => !(TR[b].band && TR[b].band.carry)) && readers.length === 0,
+    "no rule holds a carry-over table and the engine holds no reader of one: " + JSON.stringify([Object.keys(R.band), readers]));
   const FB = frozenBook(), NOW = Date.parse("2026-11-10T04:00:00Z");
   const inBook = codes.filter((c) => (FB.roster || []).includes(c));
   const lifts = (tierOf) => pricingFromBook(Object.assign({}, FB, { TIER_OF: tierOf }), NOW).byProduct.salt;

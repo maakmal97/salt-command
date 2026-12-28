@@ -14,14 +14,15 @@
  *   node tools/engine-fuzz.mjs [--against <revision or folder>] [--rounds 200] [--seed 20261215] [--book ledger/book.json] [--only snapshot.] [--show]
  *
  * The other engine is the one this branch left master at, unless another is named; --page takes this checkout's own as the Desk's page carries it, for the
- * three modules that has. An engine from before the JavaScript went (docs/engine-port/engine-rs.md) answers by it where SALT_ENGINE=js is set.
+ * three modules that has. An engine from before the JavaScript went (docs/engine-port/engine-rs.md) answers by it where SALT_ENGINE=js is set; what this one
+ * then refuses alone, as a value no compiled engine carries, is counted and said (NOT ASKED OF BOTH), and beside a compiled one it is a difference.
  *
  * A function with neither a recipe nor a recorded call fails the run, so none is written without being asked: give it one in RECIPES. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInThisContext } from "node:vm";
-import { REPO, alike, apart, did, engineIn, fnOf, folderOf, functions, pageBuild, since, tell } from "./engine-sides.mjs";
+import { REPO, alike, apart, byJs, did, engineIn, fnOf, folderOf, functions, idle, pageBuild, refusal, since, tell } from "./engine-sides.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 
@@ -90,7 +91,7 @@ const orderOf = (s, i, more = {}) => ({ id: "2031-01-02T01:00:0" + (i % 10) + ".
 /* how to call a function from a book: a list of argument lists. `x` is the round's snapshot context, and of each product its policy and cost */
 export const RECIPES = {
   "pinned.isPinned": (book) => [...new Set(strings(book))].map((s) => [s]).concat([[null], [undefined], [7], [{}]]),
-  /* R5, group A */
+  /* the rid, the order of the rows, what a Correction expects, the one-off */
   "rid.ridMax": (b) => [[b.sales, "s"], [b.purchases, "p"], [b.sales, "p"], [rowsOf(b), "s"], [null, "s"], ["ab", "s"], [[{ rid: "s0012" }, { rid: "s" }, { rid: "s1x" }], "s"]],
   "rid.ridOf": () => ["s", "p", "l", "", null, undefined].flatMap((p) => [0, 1, 7, 42, 999, 1000, 123456, -3, 1.5, NaN, "12", null, undefined].map((n) => [p, n])),
   "rid.reservedRids": (b) => [[{ approved: rowsOf(b).slice(0, 30).map((r) => ({ row: { rids: [r.rid, 5, null] } })) }], [null], [{ approved: "x" }], [{ approved: [null, 5, { row: null }] }]],
@@ -298,18 +299,26 @@ const timed = (f) => {
 };
 
 /** The run: `other`, the second engine by its modules (tools/engine-sides.mjs). `only`, a prefix of the functions' names or a pattern. Answers how many calls were
- *  made, every one that parted (`faults`), the functions with no call to make (`missing`), and what one of the two could not be asked (`left`). */
-export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = resolve(REPO, "ledger", "book.json"), changes = 12, only = "", show = false, most = 10 } = {}) {
+ *  made, every one that parted (`faults`), the functions with no call to make (`missing`), and, where the other answers by its JavaScript (`js`), what could not
+ *  be compared (`left`): what this engine alone refused, and what one of the two never came back from. */
+export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = resolve(REPO, "ledger", "book.json"), changes = 12, only = "", show = false, most = 10, js = byJs } = {}) {
   const mine = await engineIn(REPO), names = await functions();
   const census = JSON.parse(readFileSync(resolve(REPO, "docs", "engine-port", "census.json"), "utf8"));
   const book = JSON.parse(readFileSync(bookFile, "utf8")), corpus = JSON.parse(readFileSync(CORPUS, "utf8"));
   const missing = names.filter((n) => !RECIPES[n] && !(corpus[n] && corpus[n].length));
   /* what both have: a function that is new here has nobody to be compared with */
   const asked = names.filter((n) => (only instanceof RegExp ? only.test(n) : n.startsWith(only)) && typeof fnOf(other, n) === "function");
+  const alone = names.filter((n) => (only instanceof RegExp ? only.test(n) : n.startsWith(only)) && other[n.slice(0, n.indexOf("."))] && typeof fnOf(other, n) !== "function");
+  let none = 0;
   const theirOwn = other.rid ? new Map([[mine.rid.nextRid, other.rid.nextRid], [mine.sort.sortBook, other.sort.sortBook], [mine.pinned.isPinned, other.pinned.isPinned]]) : new Map(), ourOwn = new Map([...theirOwn.keys()].map((f) => [f, f]));
   const r = rng(seed), faults = [], left = {};
   let calls = 0, again = 0;
   applied = 0;
+  /* a constant is asked of nobody: each both have is said once */
+  for (const n of (await import("../engine/wasm.mjs")).exported().filter((k) => !names.includes(k) && (only instanceof RegExp ? only.test(k) : k.startsWith(only)))) {
+    const [a, b] = [mine, other].map((side) => { const v = fnOf(side, n); return tell(v instanceof RegExp ? v.source : v); });
+    if (b !== "undefined" && a !== b) faults.push(`the constant ${n}, ${apart(a, b)}`);
+  }
   try { for (let round = 0; round < rounds && faults.length < most; round++) {
     const b = round === 0 ? book : mutateBook(book, census, r, changes), named = roundOf(b, mine), rows = rowsOf(b), C = named.C;
     for (const side of [mine, other]) side.position.default.setNow?.(named.now);
@@ -323,11 +332,12 @@ export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = re
         const heard = [], a = copyOf(args, { ours, own, heard }), f = fnOf(side, name), out = did(() => (round > 0 ? timed(() => f(...a)) : f(...a)));
         return { out, text: tell([out, a, heard], names) };
       });
+      if (said.every(({ out }) => /^Error: engine \S+: not carried: /.test(out.threw || ""))) none++;
       if (alike(said[0].text, said[1].text)) return;
-      /* a value no book holds may ask for something of the language that no compiled engine carries, or walk for ever: that is said, and is no difference. A call as
-         it was made may not */
-      const why = said.map(({ out }) => /^Error: (?:engine \S+: (not carried: [^]*)|(never came back))$/.exec(out.threw || "")).find(Boolean);
-      if (why && round > 0) { const k = `${name}: ${(why[1] || why[2]).slice(0, 90)}`; left[k] = (left[k] || 0) + 1; return; }
+      /* a value no book holds may ask for something of the language that no compiled engine carries, or walk for longer than one of the two has: beside the JavaScript that
+         is said, and is no difference. A call as it was made may not, and nor may one of two compiled engines alone */
+      const why = js && round > 0 && (refusal(said[0].out.threw || "", said[1].out.threw || "") || (said.some(({ out }) => out.threw === "Error: " + LATE) ? `${name}: ${LATE}` : ""));
+      if (why) { left[why] = (left[why] || 0) + 1; return; }
       faults.push(`round ${round} (seed ${seed}) ${name}, ${apart(said[0].text, said[1].text)}${show ? "\n    called with " + tell(args, known[0]) : ""}`);
     };
     for (const name of asked) {
@@ -340,15 +350,19 @@ export async function fuzz({ other, rounds = 200, seed = 20261215, bookFile = re
     const ends = [tell(shared), tell(theirs)];
     if (!alike(...ends)) faults.push(`round ${round} (seed ${seed}): what its calls shared was left otherwise, ${apart(...ends)}`);
   } } finally { for (const side of [mine, other]) side.position.default.setNow?.(null); }
-  return { calls, recorded: again, rounds, seed, changed: applied, asked, missing, faults, left };
+  return { calls, none, alone, recorded: again, rounds, seed, changed: applied, asked, missing, faults, left };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const page = process.argv.includes("--page"), where = page ? "its own build for the page" : arg("--against", null) || since();
-  const res = await fuzz({ other: page ? await pageBuild() : await engineIn(folderOf(where)), rounds: Number(arg("--rounds", 200)), seed: Number(arg("--seed", 20261215)), bookFile: resolve(REPO, arg("--book", "ledger/book.json")), only: arg("--only", ""), show: process.argv.includes("--show"), most: Number(arg("--most", 10)) });
+  const folder = page ? null : folderOf(where), why = await idle(folder);
+  if (why.length) { console.log("NOTHING TO COMPARE: " + why.join("; ")); process.exit(1); }
+  const res = await fuzz({ other: page ? await pageBuild() : await engineIn(folder), rounds: Number(arg("--rounds", 200)), seed: Number(arg("--seed", 20261215)), bookFile: resolve(REPO, arg("--book", "ledger/book.json")), only: arg("--only", ""), show: process.argv.includes("--show"), most: Number(arg("--most", 10)) });
   console.log(`${res.calls} calls (${res.recorded} of them recorded ones) of ${res.asked.length} functions, here and at ${where}, over ${res.rounds} books with ${res.changed} values changed (seed ${res.seed})`);
   for (const m of res.missing) console.log(`NO CALL FOR ${m}: give it a recipe (RECIPES in this file)`);
   for (const [k, n] of Object.entries(res.left)) console.log(`NOT ASKED OF BOTH ${n} x ${k}`);
   for (const f of res.faults) console.log("DIFF " + f);
-  process.exit(res.missing.length || res.faults.length ? 1 : 0);
+  if (!res.calls || res.none === res.calls) console.log("NOTHING WAS ASKED, or nothing answered");
+  if (res.alone.length) console.log("ONE SIDE ALONE HAS " + res.alone.join(", "));
+  process.exit(!res.calls || res.none === res.calls || res.missing.length || res.faults.length ? 1 : 0);
 }

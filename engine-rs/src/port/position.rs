@@ -2341,8 +2341,8 @@ pub fn txUnpaidSince(s: V) -> V {
 /// RUST R2 (c): ONE CLOCK. Every read of the present inside the engine goes through now(), the wall clock's milliseconds unless setNow has fixed it (a number
 /// of milliseconds, a Date or an ISO instant with its zone, since one without is read in the host's; null gives the wall clock back; a figure past the last day
 /// a Date can hold is refused). Nothing but a test sets it: in a Worker one isolate serves many requests, so a set clock would hold for all of them (the R2 (c)
-/// section refuses a setNow( outside engine/ and test/). The compiled engine keeps no clock of its own: its host hands it this one figure. A caller that passes
-/// its own instant is read as before.
+/// section refuses a setNow( outside engine/ and test/, but in the tools that hold two engines to one instant). The engine keeps no clock of its own: its host
+/// hands it this one figure. A caller that passes its own instant is read as before.
 pub fn now() -> V {
     V::num(host::now())
 }

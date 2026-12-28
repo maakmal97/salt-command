@@ -1,45 +1,45 @@
 [
  {
   "name": "a friend's order counts only strictly over the Median",
-  "file": "engine/position.mjs",
-  "find": "if(friendRow(gate,row))return medStamped(row)&&+row.total>=+row.medRM-0.005;",
-  "replace": "if(friendRow(gate,row))return medStamped(row)&&+row.total>+row.medRM+0.005;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "= row.get(k::medRM).n() -",
+  "replace": " row.get(k::medRM).n() +"
  },
  {
   "name": "a friend row ignores the friend day",
-  "file": "engine/position.mjs",
-  "find": "ownerCode(row.customer)===gate.id&&typeof row.date==='string'&&row.date>=gate.friend;",
-  "replace": "ownerCode(row.customer)===gate.id&&typeof row.date==='string';"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "        && row.get(k::date).ge(gate.get(k::friend))\n",
+  "replace": ""
  },
  {
   "name": "a friend row is any associate's -R",
-  "file": "engine/position.mjs",
-  "find": "isBucket(row.customer)&&ownerCode(row.customer)===gate.id&&",
-  "replace": "isBucket(row.customer)&&"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "    let _r = js::Region::new();\n    gate.t()\n        && gate.get(k::friend).t()\n        && row.t()\n        && isBucket(row.get(k::customer))\n        && ownerCode(row.get(k::customer)).same(gate.get(k::id",
+  "replace": "\n    gate.t()\n        && gate.get(k::friend).t()\n        && row.t()\n        && isBucket(row.get(k::customer"
  },
  {
   "name": "the walk lists no friend's order left out",
-  "file": "engine/position.mjs",
-  "find": "if(medStamped(s)&&friendRow(gate,s))gatedFriend.push(s.rid);",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    if medStamped(s) && friendRow(gate, s) {\n                        gatedFriend.push(s.get(k::rid));\n                    }\n",
   "replace": ""
  },
  {
   "name": "friendAt reads only a book with a Median",
-  "file": "engine/pricing.mjs",
-  "find": "if(!I||!I.cost||!I.policy||!I.policy.tierRule||!(qty>0))return null;\n  let v=null;",
-  "replace": "if(!I||!I.cost||!I.policy||!I.policy.tierRule||!I.policy.tierRule.drift||!(qty>0))return null;\n  let v=null;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "tierRule).t() || !",
+  "replace": "tierRule).t() || !I.get(k::policy).get(k::tierRule).get(k::drift).t() || !"
  },
  {
   "name": "his -R is held to the friend price before the friend day",
-  "file": "engine/held.mjs",
-  "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
-  "replace": "if (!fd || !partnerResale(book, product, code)) return fl;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "on.is_text() || !on.t() || on.lt(fd) || !",
+  "replace": ""
  },
  {
   "name": "his -R keeps the Floor from the friend day",
-  "file": "engine/held.mjs",
-  "find": "    return isNum(mid) && mid > 0 ? Object.assign({}, fl, { floor: +Math.max(mid, isNum(fl.priced) ? fl.priced : fl.floor).toFixed(2), held: \"friend\", trueFloor: fl.floor }) : fl;",
-  "replace": "    return fl;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "if isNum(mid) && mid.n() > 0.0 {\n                objects::merge(&[\n                    fl,\n                    obj! {\n                        floor: js::fix(js::max(mid.n(), if isNum(fl.get(k::priced)) { fl.get(k::priced).n() } else { fl.get(k::floor).n() }), 2),\n                        held: \"friend\",\n                        trueFloor: fl.get(k::floor),\n                    },\n                ])\n            } else {\n                fl\n            }",
+  "replace": "fl"
  },
  {
   "name": "priceFor quotes his card on a friend's order",
@@ -55,27 +55,27 @@
  },
  {
   "name": "the words name no friend price",
-  "file": "engine/oneoff.mjs",
-  "find": "mark === \"friend\" ? \"their friend price\" : null",
-  "replace": "null"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "    } else if mark.is(s!(\"friend\")) {\n        s!(\"their friend price\")\n",
+  "replace": ""
  },
  {
   "name": "his reading reads the code, not the account the order books to",
-  "file": "engine/stages.mjs",
-  "find": "customer: typeof opts.party === \"string\" && opts.party ? opts.party : code,",
-  "replace": "customer: code,"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if opts.get(k::party).is_text() && opts.get(k::party).t() { opts.get(k::party) } else { code }",
+  "replace": "code"
  },
  {
   "name": "the verdict hands his reading no account",
-  "file": "engine/stages.mjs",
-  "find": "med: opts.med, day: opts.day, party: opts.party });",
-  "replace": "med: opts.med, day: opts.day });"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": ", party: opts.get(k::party)",
+  "replace": ""
  },
  {
   "name": "his reading says no order is a friend's",
-  "file": "engine/stages.mjs",
-  "find": "under ? { under: true } : {}, friend ? { friend: true } : {});",
-  "replace": "under ? { under: true } : {});"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": ", if friend { obj! { friend: TRUE } } else { obj! {} }",
+  "replace": ""
  },
  {
   "name": "a resize refills at his card on a friend's order",
@@ -141,15 +141,15 @@
  },
  {
   "name": "the fold's STALE line names a friend's order as his own",
-  "file": "engine/apply.mjs",
-  "find": "(rid, ord) => (walk.gatedFriend || []).includes(rid)",
-  "replace": "(rid, ord) => false"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "walk.get(k::gatedFriend).or(|| list![]).includes(rid)",
+  "replace": "false"
  },
  {
   "name": "an undated -R row is held to the friend price",
-  "file": "engine/held.mjs",
-  "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
-  "replace": "if (!fd || on < fd || !partnerResale(book, product, code)) return fl;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "!on.is_text() || !on.t() || ",
+  "replace": ""
  },
  {
   "name": "an R2 reading's history mixes his own buying",
@@ -159,9 +159,9 @@
  },
  {
   "name": "restateTap holds an agreed friend's order to the Floor",
-  "file": "engine/stages.mjs",
-  "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
-  "replace": "onRow ? (onRow.date || null) : \"2000-01-01\");"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "dayOf(o, if ackOf(o).t() { dates::from(ackOf(o)) } else { at })",
+  "replace": "s!(\"2000-01-01\")"
  },
  {
   "name": "a Correction's flag reads its row as undated",

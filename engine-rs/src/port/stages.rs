@@ -688,9 +688,6 @@ pub fn orderKeyFor(code: V, date: V, total: V, product: V, delivery: V) -> V {
     position::ovKey(obj! { customer: code, date, total, delivery, product })
 }
 
-/// the Kuala Lumpur day as the eight-hour shift the engine uses elsewhere, not toLocaleDateString's language
-/// and zone tables. Equal on every instant from 1982 to the year 9999 (Malaysia has kept UTC+8 since 01 Jan 1982 and has no summer time); an instant
-/// that is no date reads "Invalid Date", as toLocaleDateString's did.
 /// the instant a stage is dated: the caller's own (a Date, or what new Date reads), else the engine's one clock
 pub fn atOf(now: V) -> V {
     if dates::is(now) {
@@ -700,6 +697,8 @@ pub fn atOf(now: V) -> V {
     }
 }
 
+/// the Kuala Lumpur day, as the eight-hour shift the engine uses elsewhere: right on every instant from 1982 to the year 9999 (Malaysia has kept UTC+8
+/// since 01 Jan 1982 and has no summer time). An instant that is no date reads "Invalid Date"
 pub fn klDate(now: V) -> V {
     let t: f64 = dates::get_time(atOf(now));
     if t.is_nan() {

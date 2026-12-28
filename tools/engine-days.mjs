@@ -23,7 +23,7 @@ import E from "../engine/position.mjs";
 import PR from "../engine/pricing.mjs";
 import RULES from "../engine/rules.mjs";
 import { DRIFT_BOOKS } from "../src/book.js";
-import { REPO, alike, apart, did, engineIn, folderOf, since, tell } from "./engine-sides.mjs";
+import { REPO, alike, apart, byJs, did, engineIn, folderOf, idle, refusal, since, tell } from "./engine-sides.mjs";
 import { planCtx } from "./fold.mjs";
 
 /** A side that books: the engine of a folder, with the Book's own booking over it. */
@@ -309,45 +309,46 @@ function run(road, d, by, minted) {
   const own = structuredClone(road === "direct" ? { direct: d.direct } : { book: d.book, staged: d.staged, notes: d.notes, renames: d.renames }), out = did(() => roads[road]({ ...own, ctx: d.ctx, minted }, by));
   return { r: out.gave, text: tell({ out, ...own }) };
 }
-/* a value of an odd type may ask for something of the language that no compiled engine carries: that side refuses it and the other goes on, and there is nothing to
-   compare. It is counted, and is no difference */
-const REFUSED = /engine \S+: not carried: /, refused = (a, b) => REFUSED.test(a) !== REFUSED.test(b);
-function differs(d, other, out = {}) {
+/* what this engine alone refuses as a value it does not carry, asked beside one that answers by its JavaScript (`js`): there is nothing to compare. It is counted by its
+   words, and is no difference; beside another compiled engine it is one */
+const leave = (out, why) => { out.left = (out.left || 0) + 1; (out.why ||= {})[why] = (out.why[why] || 0) + 1; return true; };
+function differs(d, other, out = {}, js = byJs) {
   let minted = null;
   for (const road of Object.keys(roads)) {
     const [a, b] = [HERE, other].map((by) => run(road, d, by, minted));
     if (road === "taps" && Array.isArray(b.r)) minted = b.r.map((x) => (x.gave && x.gave.minted) || []);
     if (alike(a.text, b.text)) continue;
-    if (refused(a.text, b.text)) out.left++; else return { road, why: apart(a.text, b.text) };
+    const why = js && refusal(a.text, b.text);
+    if (why) leave(out, why); else return { road, why: apart(a.text, b.text) };
   }
   return null;
 }
 
 /* ---- the least day that still differs ---- */
-function least(d, other) {
+function least(d, other, js) {
   let cur = d;
-  for (let again = true; again;) { again = false; for (let i = 0; i < cur.staged.approved.length && cur.staged.approved.length > 1; i++) { const t = { ...cur, staged: { ...cur.staged, approved: cur.staged.approved.filter((_, k) => k !== i) } }; if (differs(t, other)) { cur = t; again = true; break; } } }
+  for (let again = true; again;) { again = false; for (let i = 0; i < cur.staged.approved.length && cur.staged.approved.length > 1; i++) { const t = { ...cur, staged: { ...cur.staged, approved: cur.staged.approved.filter((_, k) => k !== i) } }; if (differs(t, other, {}, js)) { cur = t; again = true; break; } } }
   return cur;
 }
 
-/** Days from `from` on, until `seconds` have gone or `count` are done, each booked here and by `other` (`bookerIn`). Answers how many, what they held and every
- *  one that differed. */
-export function days({ other, seed = 1, from = 0, count = Infinity, seconds = 20, odd = false, show = 3 } = {}) {
-  const out = { days: 0, entries: 0, booked: 0, refused: 0, differ: 0, left: 0, told: [] }, t0 = performance.now();
+/** Days from `from` on, until `seconds` have gone or `count` are done, each booked here and by `other` (`bookerIn`). Answers how many, what they held, every
+ *  one that differed, and, where the other answers by its JavaScript (`js`), what was left out (`left`) and in which words this engine refused it (`why`). */
+export function days({ other, seed = 1, from = 0, count = Infinity, seconds = 20, odd = false, show = 3, js = byJs } = {}) {
+  const out = { days: 0, entries: 0, booked: 0, refused: 0, differ: 0, left: 0, why: {}, told: [] }, t0 = performance.now();
   SEED = seed; ODDER = odd;
   for (let n = from; out.days < count && performance.now() - t0 < seconds * 1000; n++) {
-    const d = theDay(n), x = differs(d, other, out); out.days++; out.entries += d.staged.approved.length;
+    const d = theDay(n), x = differs(d, other, out, js); out.days++; out.entries += d.staged.approved.length;
     const c = structuredClone({ b: d.book, s: d.staged, n: d.notes }), p = did(() => HERE.apply.planBatch(c.b, c.s, c.n, d.ctx)).gave;   /* a day the law cannot read at all: its throw was compared */
     if (p) { out.booked += p.items.length; out.refused += p.refused.length; }
-    if (x && ++out.differ <= show) { const l = least(d, other), y = differs(l, other) || x; out.told.push(`day ${n} of seed ${seed} (the ${d.name} book), road ${y.road}, ${y.why}\n    today ${d.ctx.today}, entries: ${tell(l.staged.approved).slice(0, 1800)}`); }
+    if (x && ++out.differ <= show) { const l = least(d, other, js), y = differs(l, other, {}, js) || x; out.told.push(`day ${n} of seed ${seed} (the ${d.name} book), road ${y.road}, ${y.why}\n    today ${d.ctx.today}, entries: ${tell(l.staged.approved).slice(0, 1800)}`); }
   }
   return out;
 }
 
 /** Stretches of `len` entries on one held book, until `seconds` have gone or `count` are done, each booked by `other` an entry at a time and here on a book held for
  *  all of them: how many entries, how many were booked on a row an earlier one made, and each stretch that answered or left the book otherwise. */
-export function stretches({ other = HERE, seed = 1, from = 0, count = Infinity, seconds = 20, len = 25, odd = false, guard = false, show = 3 } = {}) {
-  const was = globalThis.SALT_ENGINE_STRICT, out = { stretches: 0, entries: 0, booked: 0, onNew: 0, differ: 0, left: 0, told: [] }, t0 = performance.now();
+export function stretches({ other = HERE, seed = 1, from = 0, count = Infinity, seconds = 20, len = 25, odd = false, guard = false, show = 3, js = byJs } = {}) {
+  const was = globalThis.SALT_ENGINE_STRICT, out = { stretches: 0, entries: 0, booked: 0, onNew: 0, differ: 0, left: 0, why: {}, told: [] }, t0 = performance.now();
   SEED = seed; ODDER = odd;
   const book = (by, b, it, ctx) => { const r = did(() => by.bookEntry(b, it, ctx, null)), g = r.gave; return g ? { ok: g.ok, minted: g.minted, effects: g.effects, why: g.why } : r; };
   try {
@@ -370,7 +371,9 @@ export function stretches({ other = HERE, seed = 1, from = 0, count = Infinity, 
       const lost = did(() => HERE.holding([ours, d.ctx.pricing, d.ctx.reward, null], () => { for (const it of items) all.push(book(HERE, ours, structuredClone(it), d.ctx)); })).threw;
       out.stretches++; out.entries += items.length;
       const a = tell({ said: all, book: ours }), b = tell({ said: one, book: theirs });
-      if (!lost && refused(a, b)) out.left++; else if ((lost || !alike(a, b)) && ++out.differ <= show) out.told.push(`stretch ${n} of seed ${seed} (the ${d.name} book, ${items.length} entries): ${lost || apart(a, b, ["held for all", "an entry at a time"])}`);
+      if (!lost && alike(a, b)) continue;
+      const why = !lost && js && refusal(a, b);
+      if (why) leave(out, why); else if (++out.differ <= show) out.told.push(`stretch ${n} of seed ${seed} (the ${d.name} book, ${items.length} entries): ${lost || apart(a, b, ["held for all", "an entry at a time"])}`);
     }
   } finally { globalThis.SALT_ENGINE_STRICT = was; }
   return out;
@@ -378,12 +381,17 @@ export function stretches({ other = HERE, seed = 1, from = 0, count = Infinity, 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const argv = process.argv.slice(2), flag = (n) => argv.includes("--" + n), opt = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 ? argv[i + 1] : d; };
-  const one = opt("day", null), held = +opt("held", 0), named = opt("against", null), where = named || (held ? null : since()), other = where ? await bookerIn(folderOf(where)) : HERE;
+  const one = opt("day", null), held = +opt("held", 0), named = opt("against", null), where = named || (held ? null : since()), folder = where ? folderOf(where) : null, why = await idle(folder);
+  if (why.length) { console.log("NOTHING TO COMPARE: " + why.join("; ")); process.exit(1); }
+  const other = where ? await bookerIn(folder) : HERE;
   const how = { other, seconds: one == null ? +(argv[0] ?? 20) || 20 : Infinity, seed: +(argv[1] ?? 1) || 1, odd: flag("odd"), show: +opt("show", 3), ...(one == null ? {} : { from: +one, count: 1 }) };
   const r = held ? stretches({ ...how, len: held, guard: flag("guard") }) : days(how);
-  const left = ({ left: n }) => (n ? `, ${n} left out for a value one of the two does not carry` : "");
+  const left = ({ left: n }) => (n ? `, ${n} left out for a value this engine does not carry` : "");
   for (const t of r.told) console.log("DIFFERS: " + t + "\n");
   if (held) console.log(`${r.stretches} stretches of ${held}, ${r.entries} entries (${r.booked} booked, ${r.onNew} of them on a row the stretch made), held for all of them and, ${where ? "at " + where : "here"}, one at a time: ${r.differ} differ${left(r)}`);
   else console.log(`${r.days} days, ${r.entries} entries (${r.booked} booked, ${r.refused} refused), here and at ${where}: ${r.differ} days differ${left(r)}`);
-  process.exit(r.differ ? 1 : 0);
+  for (const [why, n] of Object.entries(r.why)) console.log(`REFUSED HERE ALONE ${n} x ${why}`);
+  const all = held ? r.stretches : r.days;
+  if (r.left * 20 > all) console.log("TOO MUCH LEFT OUT to say that they do not differ");
+  process.exit(r.differ || !all || r.left * 20 > all ? 1 : 0);
 }

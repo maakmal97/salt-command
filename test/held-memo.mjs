@@ -12,12 +12,12 @@
  *   K6  one bare recompute() adds exactly one SALT_PERF recompute, and a bare eachBook() one a live book
  *   K7  every pxCost|, tierAt| and suggest| key a held recompute() or allActions() asks of the engine names the book in
  *       view at the call, for each live book in view: the engine's cost stack reads the walk in view (snapCtx().W), so a key naming
- *       another book would hold that book's price off the wrong walk for the rest of the task
+ *       another book would hold that book's price off the wrong walk for the rest of the task. The three kinds are withheld from the
+ *       engine, so that each call that asks for one makes it and is heard
  * Every assertion is red under its own mutation (test/held-memo.mutations.json). Invented codes only.
- * The engine's memo is RENDER_MEMO itself, handed in as data, so K1 and K7 count what the engine asks and makes by
- * watching that object (test/memo-watch.mjs), not by wrapping a memo function: in a window it can be heard in (listening). */
+ * K1 and K7 hear what the engine makes in a memo handed in for the Desk's (test/memo-watch.mjs); the rest is read off the page as it stands. */
 import { openMaster } from "../tools/payload.mjs";
-import { MEMO_WATCH, listening } from "./memo-watch.mjs";
+import { MEMO_WATCH } from "./memo-watch.mjs";
 
 const AT = Date.UTC(2026, 10, 20, 4, 0, 0);   /* 20 Nov 2026, 12:00 in Kuala Lumpur, for Date.now() and every new Date() alike */
 const pin = (win) => {
@@ -32,13 +32,12 @@ const READS = ["globals", "PRICE_TIERS", "railCounts", "allActions", "bookBand",
 
 export async function run({ ok }) {
   const { w } = await openMaster(process.env.SALT_MASTER || undefined, { before: pin });
-  const heard = await listening(w, { before: pin });
   const J = JSON.stringify;
   /* a read that throws is a failed check, never a crash: tools/section.mjs counts a crash as proving nothing */
-  const rd = (e, win = w) => { try { return JSON.parse(String(win.eval("JSON.stringify(" + e + ")"))); } catch (x) { return { threw: String((x && x.message) || x) }; } };
+  const rd = (e) => { try { return JSON.parse(String(w.eval("JSON.stringify(" + e + ")"))); } catch (x) { return { threw: String((x && x.message) || x) }; } };
   try {
     /* the rig: the market walks counted through the context's memo, a plain call to swap in for taskMemo, and every kept read dropped */
-    for (const win of new Set([w, heard.w])) win.eval(MEMO_WATCH + `;window.__hm={made:{},plain:function(f){return f();},
+    w.eval(MEMO_WATCH + `;window.__hm={made:{},plain:function(f){return f();},
       market:function(){var o={},m=window.__hm.made;Object.keys(m).forEach(function(k){if(k.indexOf('market|')===0)o[k]=m[k];});return o;},
       fresh:function(){RENDER_MEMO=null;SESSION_MEMO=null;railCounts._c=null;},
       bands:function(){return liveBooks().filter(function(p){var R=TIER_RULE[p];return !!(R&&R.band&&R.market&&R.market.since);});}};`);
@@ -46,7 +45,7 @@ export async function run({ ok }) {
     /* K1: the market walk, counted */
     const k1 = rd(`(function(){
       var H=window.__hm,keep=taskMemo,out={books:H.bands()};
-      var undo=__memoWatch(null,function(k){H.made[k]=(H.made[k]||0)+1;});
+      var undo=__memoWatch(function(k){H.made[k]=(H.made[k]||0)+1;});
       try{
         if(out.books.length)setProd(out.books[0]);
         out.day=TODAY.toISOString().slice(0,10);out.key='market|'+PROD+'|'+out.day;
@@ -56,7 +55,7 @@ export async function run({ ok }) {
         finally{taskMemo=keep;}
         H.fresh();H.made={};allActions();out.all=H.market();
       }finally{undo();taskMemo=keep;H.fresh();}
-      return out;})()`, heard.w);
+      return out;})()`);
     const mk = (p) => "market|" + p + "|" + k1.day;
     ok(Array.isArray(k1.books) && k1.books.length >= 1 && J(k1.held) === J({ [k1.key]: 1 }) && !!k1.plain && k1.plain[k1.key] > 1,
       "K1: a bare recompute() makes the book's market walk once, where with no memo held it made it more than once: " + J({ key: k1.key, held: k1.held, plain: k1.plain, threw: k1.threw }));
@@ -165,12 +164,13 @@ export async function run({ ok }) {
     /* K7: the book-named engine keys, each against the book in view at its call (a string prefix, never a regexp across the eval) */
     const k7 = rd(`(function(){
       var H=window.__hm,keepP=PROD,out={views:[],recompute:0,allActions:0,held:0,books:{},kinds:{},off:[]},task='';
+      var kindOf=function(k){return ['pxCost','tierAt','suggest'].filter(function(x){return k.indexOf(x+'|')===0;})[0];};
       var undo=__memoWatch(function(k){
-        var kind=['pxCost','tierAt','suggest'].filter(function(x){return k.indexOf(x+'|')===0;})[0];
+        var kind=kindOf(k);
         if(kind){var parts=k.split('|'),book=kind==='suggest'?parts[2]:parts[1];
           if(task){out[task]++;if(RENDER_MEMO!==null)out.held++;}
           out.kinds[kind]=(out.kinds[kind]||0)+1;out.books[book]=1;
-          if(book!==PROD&&out.off.length<5)out.off.push(kind+' names '+book+' while '+PROD+' is in view, in '+(task||'setProd'));}});
+          if(book!==PROD&&out.off.length<5)out.off.push(kind+' names '+book+' while '+PROD+' is in view, in '+(task||'setProd'));}},kindOf);
       try{
         liveBooks().forEach(function(p){
           setProd(p);out.views.push(PROD);
@@ -179,9 +179,9 @@ export async function run({ ok }) {
         });
       }finally{undo();setProd(keepP);H.fresh();}
       out.books=Object.keys(out.books).sort();
-      return out;})()`, heard.w);
+      return out;})()`);
     ok(Array.isArray(k7.views) && k7.views.length >= 2 && Array.isArray(k7.off) && k7.off.length === 0 && k7.allActions > 0 && k7.held === k7.recompute + k7.allActions
       && (k7.kinds || {}).pxCost > 0 && (k7.kinds || {}).tierAt > 0 && Array.isArray(k7.books) && k7.books.length >= 2,
       "K7: every pxCost|, tierAt| and suggest| key a held recompute() or allActions() asks of the engine, for each live book in view, names the book in view at the call: " + J(k7));
-  } finally { heard.shut(); try { w.close(); } catch (e) { /* best effort */ } }
+  } finally { try { w.close(); } catch (e) { /* best effort */ } }
 }

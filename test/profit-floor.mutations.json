@@ -7,122 +7,122 @@
  },
  {
   "name": "oil and rice on their measured share",
-  "file": "engine/snapshot.mjs",
-  "find": "if(+S.fixed>0&&isFinite(+S.fixed))return {share:+(+S.fixed).toFixed(6),fixed:true};",
-  "replace": "if(+S.fixed>0&&isFinite(+S.fixed))return nrsShare(C,p);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "obj! { share: js::fix(S.get(k::fixed).n(), 6), fixed: TRUE }",
+  "replace": "nrsShare(C, p)"
  },
  {
   "name": "credit added to the Floor's rate, not taken off the price",
-  "file": "engine/pricing.mjs",
-  "find": "floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)",
-  "replace": "floorEx:+(exRate*(1+nrs)*(1+crd)).toFixed(6)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "/ (1.0 - crd), 6) ",
+  "replace": "* (1.0 + crd), 6) "
  },
  {
   "name": "credit dropped from the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)",
-  "replace": "floorEx:+(exRate*(1+nrs)).toFixed(6)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": " / (1.0 - crd), 6) ",
+  "replace": ", 6) "
  },
  {
   "name": "credit on effEx too",
-  "file": "engine/pricing.mjs",
-  "find": "effEx:exRate,delPerOrder:",
-  "replace": "effEx:+(exRate/(1-crd)).toFixed(6),delPerOrder:"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "exRate,\n                delPerOrder",
+  "replace": "js::fix(exRate / (1.0 - crd), 6),\n                delPerOrder"
  },
  {
   "name": "credit unweighted by the goods",
-  "file": "engine/snapshot.mjs",
-  "find": "w+=g;wd+=g*Math.max(0,dn(t.pOn)-dn(held[0].d));n++;",
-  "replace": "w+=1;wd+=Math.max(0,dn(t.pOn)-dn(held[0].d));n++;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "g);\n            wd.set(wd.get() + g *",
+  "replace": "1.0);\n            wd.set(wd.get() +"
  },
  {
   "name": "credit counts a row paid on a day assumed",
-  "file": "engine/snapshot.mjs",
-  "find": "if(!t.fullPaid||!t.pOn||(t.pSrc!=='stated'&&t.pSrc!=='trail'))return;",
-  "replace": "if(!t.fullPaid||!t.pOn)return;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "|| !t.get(k::pSrc).is(s!(\"stated\")) && !t.get(k::pSrc).is(s!(\"trail\")) ",
+  "replace": ""
  },
  {
   "name": "credit reads live, not at the shrink's measuring day",
-  "file": "engine/snapshot.mjs",
-  "find": "const A=nrsAnchor(C,p),by=A?A.at:todayISO(C);",
-  "replace": "const by=todayISO(C);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "A = nrsAnchor(C, p);\n        let by = if A.t() { A.get(k::at) } else { todayISO(C) }",
+  "replace": "by = todayISO(C)"
  },
  {
   "name": "credit counts a gift and a reward",
-  "file": "engine/snapshot.mjs",
-  "find": "if(!s0||s0.cancelled||s0.goodwill||s0.rewardOf||s0.defaulted)return;\n    const s=asAt",
-  "replace": "if(!s0||s0.cancelled||s0.defaulted)return;\n    const s=asAt"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "goodwill).t() || s0.get(k::rewardOf).t() || s0.get(k::",
+  "replace": ""
  },
  {
   "name": "paid ahead read as negative days",
-  "file": "engine/snapshot.mjs",
-  "find": "wd+=g*Math.max(0,dn(t.pOn)-dn(held[0].d))",
-  "replace": "wd+=g*(dn(t.pOn)-dn(held[0].d))"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "js::max(0.0, dn(",
+  "replace": "( dn("
  },
  {
   "name": "delivery charged on every order, not the delivered share",
-  "file": "engine/snapshot.mjs",
-  "find": "return +(hand+(del>0?del*delShare(C,p).v:0)).toFixed(2);",
-  "replace": "return +(hand+del).toFixed(2);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "(if del > 0.0 { del * delShare(C, p).get(k::v).n() } else { 0.0 })",
+  "replace": "del"
  },
  {
   "name": "delivery and handling never reach the policy",
-  "file": "engine/snapshot.mjs",
-  "find": "perOrder:demandPerOrder(C,p), floorTo",
-  "replace": "perOrder:0, floorTo"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "demandPerOrder(C, p)",
+  "replace": "0.0"
  },
  {
   "name": "the Median struck on the Floor's rate",
-  "file": "engine/pricing.mjs",
-  "find": "function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}",
-  "replace": "function floorBase(q,C,P){return floorTotal(q,C,P,C.floorEx!=null?C.floorEx:(C.effEx!=null?C.effEx:C.eff));}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "P, if !C.get(k::",
+  "replace": "P, if !C.get(k::floorEx).nil() { C.get(k::floorEx) } else if !C.get(k::"
  },
  {
   "name": "the fixed share worded as unpaid units",
-  "file": "engine/pricing.mjs",
-  "find": "out.push(C.nrsFixed?'a fixed '+pc(C.nrs)+' shrink':",
-  "replace": "out.push(false?'':"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "C.get(k::nrsFixed).t() {\n            cat![\"a fixed \", pc(C.get(k::nrs).n()), \" shrink\"]",
+  "replace": "false { EMPTY"
  },
  {
   "name": "the drafter's Floor carries no words",
-  "file": "engine/held.mjs",
-  "find": "adds: PRICING_ENGINE.floorAdds(C) || null,",
-  "replace": "adds: null,"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "pricing::floorAdds(C, UNDEF).or(|| NULL)",
+  "replace": "NULL"
  },
  {
   "name": "delivery and handling in COGS too",
-  "file": "engine/pricing.mjs",
-  "find": "let t=(per*q+del+(P.timePerOrder||0))+(P.minPerUnit||0)*q;",
-  "replace": "let t=(per*q+del+(P.timePerOrder||0)+(+P.perOrder||0))+(P.minPerUnit||0)*q;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "per * q.n() + del, P.get(k::timePerOrder).or(|| 0.0",
+  "replace": "js::add(per * q.n() + del, P.get(k::timePerOrder).or(|| 0.0)), P.get(k::perOrder).n0("
  },
  {
   "name": "delivery and handling left off the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "+(eff==null&&P&&+P.perOrder>0?+P.perOrder:0)",
-  "replace": "+0"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "(if eff.nil() && P.t() && P.get(k::perOrder).n() > 0.0 { P.get(k::perOrder).n() } else { 0.0 })",
+  "replace": "0.0"
  },
  {
   "name": "credit reads a row as it stands today",
-  "file": "engine/snapshot.mjs",
-  "find": "const s=asAt(s0,by),t=POSITION_ENGINE.txDates(s);",
-  "replace": "const s=s0,t=POSITION_ENGINE.txDates(s);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "s = asAt(s0, by)",
+  "replace": "s = s0"
  },
  {
   "name": "credit counts a handover after the measure",
-  "file": "engine/snapshot.mjs",
-  "find": "held.some(x=>!x.dated||!x.d||String(x.d)>=by)",
-  "replace": "held.some(x=>!x.dated||!x.d)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": " || x.get(k::d).text().ge(by)",
+  "replace": ""
  },
  {
   "name": "credit counts a write-off",
-  "file": "engine/snapshot.mjs",
-  "find": "if(!s0||s0.cancelled||s0.goodwill||s0.rewardOf||s0.defaulted)return;",
-  "replace": "if(!s0||s0.cancelled||s0.goodwill||s0.rewardOf)return;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "|| s0.get(k::defaulted).t() ",
+  "replace": ""
  },
  {
   "name": "credit counts an undated handover",
-  "file": "engine/snapshot.mjs",
-  "find": "held.some(x=>!x.dated||!x.d||String(x.d)>=by)",
-  "replace": "held.some(x=>!x.d||String(x.d)>=by)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "dated).t() || !x.get(k::",
+  "replace": ""
  }
 ]

@@ -63,6 +63,7 @@ const asking :Workerd.Worker = ( modules = [ ${listed} ], compatibilityDate = "$
   const child = spawn(createRequire(import.meta.url)("workerd").default, ["serve", "--control-fd=3", resolve(dir, "config.capnp")], { stdio: ["ignore", "ignore", "pipe", "pipe"] });
   let complaint = "";
   child.stderr.on("data", (d) => { complaint += d; });
+  let back = () => {};
   try {
     const port = await new Promise((done, fail) => {
       let said = "";
@@ -73,6 +74,7 @@ const asking :Workerd.Worker = ( modules = [ ${listed} ], compatibilityDate = "$
     });
     const ask = async (what) => { const r = await fetch(`http://127.0.0.1:${port}/`, { method: "POST", body: JSON.stringify(what) }), t = await r.text(); if (!r.ok) throw new Error(`workerd answered ${r.status}: ${t.slice(0, 200)} ${complaint.slice(0, 600)}`); return JSON.parse(t); };
     const out = { ...(await ask({ book })), calls: 0, refused: 0, digits: 0, faults: [] }, mods = await engineIn(REPO), named = roundOf(book, mods), was = mods.position.default.setNow(named.now);
+    back = () => mods.position.default.setNow(was);
     for (const [name, texts] of Object.entries(all)) for (let i = 0; i < texts.length;) {
       const part = [];
       for (let size = 0; i < texts.length && (!part.length || size + texts[i].length < 4e6); size += texts[i++].length) part.push(texts[i]);
@@ -85,9 +87,8 @@ const asking :Workerd.Worker = ( modules = [ ${listed} ], compatibilityDate = "$
         if (near(here, there[k])) out.digits++; else out.faults.push(`${name}, ${apart(there[k], here, ["workerd", "Node"])}`);
       });
     }
-    mods.position.default.setNow(was);
     return out;
-  } finally { child.removeAllListeners("exit"); child.kill(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { back(); child.removeAllListeners("exit"); child.kill(); rmSync(dir, { recursive: true, force: true }); }
 }
 
 /* THE FIGURES THE LANGUAGE LEAVES TO THE RUNTIME, a power and a logarithm, as four of the engine's exports take them: a thousand calls of each on

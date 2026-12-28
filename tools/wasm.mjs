@@ -13,11 +13,10 @@
  *   node tools/wasm.mjs --tests        CI: the crate's own tests, on each build of TESTS below
  *   node tools/wasm.mjs --tests --breaks [list]   those tests under each break of test/engine-crate.mutations.json, or of another list, each on its own:
  *                                      every one must turn one red
- *   node tools/wasm.mjs --pull <run>   fetch CI's binaries from a run's artifact "salt-engine-wasm" with gh, refused unless the run names these sources
  *
  * A CHANGE TO A RULE: the Rust in engine-rs/src/port, or a figure in engine/rules.mjs; this tool's --build; node tools/engine.mjs --sync, which puts the
  * page's build in the master; npm run build. */
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, cpSync, rmSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, cpSync, rmSync, statSync, utimesSync } from "node:fs";
 import { resolve, dirname, relative, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
@@ -80,7 +79,7 @@ export function lockFaults(root = REPO) {
   const lock = JSON.parse(readFileSync(lockFile, "utf8"));
   const f = [];
   if (lock.toolchain !== toolchain(crate)) f.push(`the lock was built with ${lock.toolchain}, the crate fixes ${toolchain(crate)}`);
-  if (lock.sources !== sourcesHash(crate)) f.push("the crate's sources are not the ones its binaries were built from: build on a branch, then node tools/wasm.mjs --pull <run>");
+  if (lock.sources !== sourcesHash(crate)) f.push("the crate's sources are not the ones its binaries were built from: node tools/wasm.mjs --build, then node tools/engine.mjs --sync, then npm run build");
   for (const which of Object.keys(BUILDS)) {
     const bin = pkg(root, which), name = "engine-rs/pkg/" + BUILDS[which][0];
     if (!existsSync(bin)) f.push(name + " is missing");
@@ -95,7 +94,9 @@ function cargo(args, cwd = CRATE) {
 /* build into its own target folder, so a lane or a reproduce never reads another build's output */
 export function build({ root = REPO, which = "engine", features = [], targetDir } = {}) {
   const crate = join(root, "engine-rs"), [, dir, how] = BUILDS[which];
-  const td = targetDir || join(crate, "target");
+  const td = targetDir || join(crate, "target"), now = new Date();
+  /* cargo goes by a file's time: a source put back with its old time would be answered by the build before it */
+  utimesSync(join(crate, "src", "lib.rs"), now, now);
   cargo(["build", ...how, "--locked", "--target", TARGET, "--target-dir", td, ...(features.length ? ["--features", features.join(",")] : [])], crate);
   return join(td, TARGET, dir, "salt_engine.wasm");
 }
@@ -118,12 +119,12 @@ export function quickly(root, which) {
   });
 }
 /* cargo test in a copy of the crate or in the crate itself: { said, out } */
-function crateTests(crate, features) {
+function crateTests(crate, features, limit = 1200000) {
   return new Promise((done) => {
     const p = spawn("cargo", ["test", "--locked", "--lib", ...(features.length ? ["--features", features.join(",")] : [])], { cwd: crate, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { out += d; });
-    const late = setTimeout(() => { out += "\nit never ended\n"; spawnSync("pkill", ["-P", String(p.pid)]); p.kill(); }, 120000);
+    const late = setTimeout(() => { out += "\nit never ended\n"; spawnSync("pkill", ["-P", String(p.pid)]); p.kill(); }, limit);
     p.on("error", (e) => { clearTimeout(late); done({ said: "nothing", out: String(e) }); });
     p.on("close", (code) => { clearTimeout(late); done({ said: testSaid(code, out), out }); });
   });
@@ -131,20 +132,31 @@ function crateTests(crate, features) {
 const buildName = (t) => (t.length ? t.join(",") : "as it ships");
 async function runTests() {
   let bad = 0;
-  for (const t of TESTS) { const r = await crateTests(CRATE, t); if (r.said !== "green") { bad++; console.log(r.out.trim()); } console.log(`the crate's tests, ${buildName(t)}: ${r.said === "green" ? /^test result: ok\. (\d+ passed)/m.exec(r.out)[1] : r.said}`); }
+  /* every test that is written is run: one whose module is named no more would go without a word (one of them is not the loud build's) */
+  const written = sourceFiles().filter((f) => f.endsWith(".rs")).reduce((n, f) => n + (readFileSync(join(CRATE, f), "utf8").match(/^\s*#\[test\]/gm) || []).length, 0);
+  for (const t of TESTS) { const r = await crateTests(CRATE, t), n = +(/^test result: ok\. (\d+) passed/m.exec(r.out) || [])[1], due = written - (t.includes("loud") ? 1 : 0); if (r.said === "green" && n !== due) r.said = `${n} ran of the ${due} that are written`; if (r.said !== "green") { bad++; console.log(r.out.trim()); } console.log(`the crate's tests, ${buildName(t)}: ${r.said === "green" ? /^test result: ok\. (\d+ passed)/m.exec(r.out)[1] : r.said}`); }
   return bad;
 }
 async function runBreaks(file) {
   /* section.mjs reads BUILDS here, so it is asked for only when this module has run */
   const { mutate, pool } = await import("./section.mjs"), list = JSON.parse(readFileSync(file, "utf8")), tmp = mkdtempSync(join(tmpdir(), "salt-crate-"));
+  if (!list.length) throw new Error("no breaks in " + file);
   let bad = 0;
+  /* how long a lane may take: five times what it took unmutated, its first build in that, and never under two minutes */
+  const may = new Map();
   process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
   const runs = pool(list.map((m) => async (crate) => {
     const f = join(crate, relative(CRATE, resolve(REPO, m.file))), was = readFileSync(f, "utf8"), said = [];
     writeFileSync(f, mutate(was, m));
-    try { for (const t of testsOf(m)) { const r = await crateTests(crate, t); said.push([t, r.said, (r.out.split("\n").find((l) => /panicked at|signal: |never ended|^error/.test(l)) || "").trim()]); } } finally { writeFileSync(f, was); }
+    try { for (const t of testsOf(m)) { const r = await crateTests(crate, t, may.get(crate)); said.push([t, r.said, (r.out.split("\n").find((l) => /panicked at|signal: |never ended|^error/.test(l)) || "").trim()]); } } finally { writeFileSync(f, was); }
     return said;
-  }), 4, (n) => { const to = join(tmp, "lane" + n); cpSync(CRATE, to, { recursive: true, filter: (p) => p !== join(CRATE, "target") && p !== join(CRATE, "pkg") }); return to; });
+  }), 4, async (n) => {
+    const to = join(tmp, "lane" + n), t0 = Date.now();
+    cpSync(CRATE, to, { recursive: true, filter: (p) => p !== join(CRATE, "target") && p !== join(CRATE, "pkg") });
+    for (const t of TESTS) if ((await crateTests(to, t)).said !== "green") throw new Error(`lane ${n} is not green unmutated, so no break proves anything`);
+    may.set(to, Math.max(120000, 5 * (Date.now() - t0)));
+    return to;
+  });
   for (const [i, m] of list.entries()) {
     const said = await runs[i], red = said.every(([, s]) => s === "red");
     if (!red) bad++;
@@ -162,7 +174,9 @@ function writeLock(root = REPO) {
 export function buildAndLock(root = REPO) {
   mkdirSync(join(root, "engine-rs", "pkg"), { recursive: true });
   settle(root);
+  const was = sourcesHash(join(root, "engine-rs"));
   for (const which of Object.keys(BUILDS)) copyFileSync(build({ root, which }), pkg(root, which));
+  if (sourcesHash(join(root, "engine-rs")) !== was) throw new Error("the crate was written in while it was built: no lock is written, build again");
   return writeLock(root);
 }
 
@@ -178,28 +192,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const lock = buildAndLock();
     for (const which of Object.keys(BUILDS)) console.log(`built engine-rs/pkg/${BUILDS[which][0]}: ${lock[KEYS[which][1]]} bytes, ${lock[KEYS[which][0]].slice(0, 12)}`);
   } else if (mode === "--reproduce") {
-    const lock = JSON.parse(readFileSync(LOCK, "utf8")), f = lockFaults(), OUT = process.env.SALT_WASM_OUT;
+    const lock = JSON.parse(readFileSync(LOCK, "utf8")), f = lockFaults(), own = mkdtempSync(join(tmpdir(), "salt-engine-reproduce-"));
+    process.on("exit", () => rmSync(own, { recursive: true, force: true }));
     for (const which of Object.keys(BUILDS)) {
-      const out = build({ which, targetDir: join(tmpdir(), "salt-engine-reproduce") }), fresh = binaryHash(out), was = String(lock[KEYS[which][0]]);
+      const out = build({ which, targetDir: own }), fresh = binaryHash(out), was = String(lock[KEYS[which][0]]);
       if (fresh !== was) f.push(`this build's ${BUILDS[which][0]} is ${fresh.slice(0, 12)}, the lock names ${was.slice(0, 12)}`);
-      if (OUT) { mkdirSync(OUT, { recursive: true }); copyFileSync(out, join(OUT, BUILDS[which][0])); }
     }
-    if (OUT) writeFileSync(join(OUT, "sources"), sourcesHash() + "\n");
     if (f.length) fail(f.join("\n"));
     console.log(`ok: CI's builds are the committed binaries, byte for byte (${lock.bytes} and ${lock.pageBytes} bytes)`);
   } else if (mode === "--tests" && (arg === undefined || arg === "--breaks")) {
     /* not awaited here: section.mjs, which the breaks ask for, waits for this module to have run */
     runTests().then((bad) => (bad ? fail("the crate's own tests are not green") : arg ? runBreaks(process.argv[4] || join(REPO, "test", "engine-crate.mutations.json")) : 0)).then((bad) => { if (bad) process.exitCode = 1; });
-  } else if (mode === "--pull") {
-    if (!arg) fail("usage: node tools/wasm.mjs --pull <run id>");
-    const dir = join(tmpdir(), "salt-engine-pull-" + arg);
-    rmSync(dir, { recursive: true, force: true });
-    execFileSync("gh", ["run", "download", String(arg), "-n", "salt-engine-wasm", "-D", dir], { cwd: REPO, stdio: "inherit" });
-    /* the run names the sources it built from; a run of other sources is refused, never locked against these */
-    const built = existsSync(join(dir, "sources")) ? readFileSync(join(dir, "sources"), "utf8").trim() : null;
-    if (built !== sourcesHash()) fail(`run ${arg} built ${built ? "sources " + built.slice(0, 12) : "no named sources"}, this checkout's are ${sourcesHash().slice(0, 12)}: pull the run of this commit`);
-    for (const which of Object.keys(BUILDS)) copyFileSync(join(dir, BUILDS[which][0]), pkg(REPO, which));
-    const lock = writeLock();
-    console.log(`pulled run ${arg}: ${lock.bytes} bytes, ${lock.binary.slice(0, 12)}, and the page's ${lock.pageBytes}, ${lock.page.slice(0, 12)}; then node tools/engine.mjs --sync and npm run build (the desk's build id reads the binary since 20 Dec 2026) and commit engine-rs/pkg, tools/wasm.lock.json and public/ with the change`);
-  } else fail("usage: node tools/wasm.mjs --check | --build | --reproduce | --tests [--breaks [<list>]] | --pull <run>");
+  } else fail("usage: node tools/wasm.mjs --check | --build | --reproduce | --tests [--breaks [<list>]]");
 }
