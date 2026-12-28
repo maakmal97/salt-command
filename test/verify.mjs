@@ -47161,7 +47161,7 @@ await (async () => {
   const gone = ["TIER_NAMES", "levelAt", "levelShapeOk", "tier1Ask", "tier1Anchors", "tier1Walk", "tierProposal", "ruleProposal", "cardTier", "heldLevel", "custTier", "tierPill"];
   const word = (w) => new RegExp("\\b" + w + "\\b");
   const master = readFileSync(FROZEN_MASTER, "utf8");
-  const files = ["pricing", "rules", "snapshot", "position", "apply"].map((n) => [n, readFileSync(join(REPO, "engine", n + ".mjs"), "utf8")]);
+  const files = ["pricing", "rules", "snapshot", "position", "names", "apply"].map((n) => [n, readFileSync(join(REPO, "engine", n + ".mjs"), "utf8")]);
   const named = [["the master", master]].concat(files.map(([n, s]) => ["engine/" + n, s]), [["tools/book", readFileSync(join(REPO, "tools", "book.mjs"), "utf8")],
     ["tools/fold", readFileSync(join(REPO, "tools", "fold.mjs"), "utf8")], ["src/drafter", readFileSync(join(REPO, "src", "drafter.js"), "utf8")],
     ["src/maker-inputs", readFileSync(join(REPO, "src", "maker-inputs.js"), "utf8")]]);

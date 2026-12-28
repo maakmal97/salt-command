@@ -2046,7 +2046,7 @@ name of several places none of which is where the words after the comma say, are
 held against a second source (GeoNames and OpenStreetMap) and the district it is listed under (`d` in the file, not given to the desk);
 `tools/placelist.mjs` prints what the two put apart. A point on the
 shore that rounds into the sea takes the nearest district within 1.3 km (`SHORE`). Coverage's third view is Sabah and Sarawak. **A locality typed by hand files in the list's spelling** (13 Dec 2026, his word): `geoWhere` gives the point's
-locality through `placeCanon` (`engine/position.mjs`), the first of `placeNames` (his list, the areas, the districts, then
+locality through `placeCanon` (`engine/names.mjs`), the first of `placeNames` (his list, the areas, the districts, then
 the filed localities) sharing its place key, else its own words tidied by `placeShape` (spaces closed, Kg, Tmn, Bdr, Jln,
 Sg, Bkt and Bt spelled out, each word capitalised, a short word typed in capitals kept); the Desk Worker puts every
 point it accepts into the same spelling (`vaultLocalityPoint`, `src/vault-locality.js`), whatever page sent it. The place

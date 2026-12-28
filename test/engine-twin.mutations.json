@@ -30,6 +30,12 @@
   "replace": "    registered.set(name,"
  },
  {
+  "name": "T1 a word of the modules is another in the crate",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "pub const ONE_OFF_CLEARED: V = s!(\"No longer outside its price, so the one-off mark comes off this row.\");",
+  "replace": "pub const ONE_OFF_CLEARED: V = ONE_OFF_BAD;"
+ },
+ {
   "name": "T2 the memory of a call is not given back",
   "file": "engine-rs/src/rt/hold.rs",
   "find": "    heap::reset(f.heap);\n    funcs::truncate(f.funcs);\n",
@@ -50,13 +56,13 @@
  {
   "name": "T3 the generated law rolls the shelf by a unit more",
   "file": "engine-rs/src/port/apply.rs",
-  "find": "            js::objects::set(book, k::STATED_STOCK, V::num(to));",
-  "replace": "            js::objects::set(book, k::STATED_STOCK, V::num(to + 1.0));"
+  "find": "book.set(k::STATED_STOCK, to);",
+  "replace": "book.set(k::STATED_STOCK, to + 1.0);"
  },
  {
   "name": "T3 a row that an entry makes on a held book is nobody's",
   "file": "engine/twins.mjs",
-  "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;\n",
+  "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : 6)] = BOTH;\n",
   "replace": ""
  },
  {
@@ -99,7 +105,7 @@
   "name": "T5 a hidden link is taken for a write on a constant",
   "file": "engine-rs/src/rt/objects.rs",
   "find": "pub fn hide(x: V, v: V) -> V { super::stays(v); unsafe",
-  "replace": "pub fn hide(x: V, v: V) -> V { barrier(0, v); unsafe"
+  "replace": "pub fn hide(x: V, v: V) -> V { barrier(who(T_OBJ, 0), v); unsafe"
  },
  {
   "name": "T5 the compiled engine keeps a clock of its own",
@@ -126,10 +132,16 @@
   "replace": "None => UNDEF }"
  },
  {
-  "name": "T5 the language's own refusals are thrown in the Rust's words",
+  "name": "T5 the language's own refusals are handed back as not carried",
   "file": "engine/twins.mjs",
-  "find": "            if (text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse(\"the language's own refusal: \" + text.slice(1));\n",
-  "replace": ""
+  "find": "          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
+  "replace": "          if (text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse(\"the language's own refusal\");\n          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);"
+ },
+ {
+  "name": "T5 one that quotes the source is handed back",
+  "file": "engine/twins.mjs",
+  "find": "          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
+  "replace": "          if (text !== null && !(oops !== null && oops.text === text) && / is not a function$/.test(text)) refuse(\"the language's own refusal\");\n          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);"
  },
  {
   "name": "T5 a Map walked as a list answers with no place",
@@ -144,9 +156,45 @@
   "replace": "};"
  },
  {
-  "name": "T5 a frozen row is written to",
+  "name": "T5 what will not be written in is found out as it is written",
   "file": "engine/twins.mjs",
-  "find": "            if (all !== null) for (const [x] of all) if (!takes(x)) refuse(\"an object that will not be written in is changed\");\n",
+  "find": "for (const [x, now] of all) tried(x, now); ",
+  "replace": ""
+ },
+ {
+  "name": "T5 only a frozen object is tried first",
+  "file": "engine/twins.mjs",
+  "find": "if (Object.isExtensible(to) && Object.keys(own).every((k) => own[k].writable && (own[k].configurable || (list && k === \"length\")))) return;",
+  "replace": "if (!Object.isFrozen(to)) return;"
+ },
+ {
+  "name": "T5 a setter hears what it is told twice",
+  "file": "engine/twins.mjs",
+  "find": "  for (const k in own) if (own[k].set) own[k] = { ...own[k], set() { /* what it does is done once, when it is written */ } };\n",
+  "replace": ""
+ },
+ {
+  "name": "T5 what takes no new key is tried on a thing that does",
+  "file": "engine/twins.mjs",
+  "find": "  if (!Object.isExtensible(to)) Object.preventExtensions(like);\n",
+  "replace": ""
+ },
+ {
+  "name": "T5 what has no prototype is tried on a thing that has",
+  "file": "engine/twins.mjs",
+  "find": "Object.create(Object.getPrototypeOf(to))",
+  "replace": "{}"
+ },
+ {
+  "name": "T5 a list whose length is only read is not tried",
+  "file": "engine/twins.mjs",
+  "find": "own[k].writable && (own[k].configurable || (list && k === \"length\"))",
+  "replace": "(own[k].writable && own[k].configurable) || (list && k === \"length\")"
+ },
+ {
+  "name": "T5 a frozen Map is taken for what will not be written in",
+  "file": "engine/twins.mjs",
+  "find": "  if (from instanceof Set || from instanceof Map) return;\n",
   "replace": ""
  },
  {
@@ -172,6 +220,12 @@
   "file": "engine/wasm.mjs",
   "find": "return e.given ? handedBack(e.given, body, this, args) : body.apply(this, args);",
   "replace": "return body.apply(this, args);"
+ },
+ {
+  "name": "T6 a frozen list is grown by its length",
+  "file": "engine/twins.mjs",
+  "find": "if (to.length > from.length) to.length = from.length;",
+  "replace": "if (to.length !== from.length) to.length = from.length;"
  },
  {
   "name": "T6 at both the Rust asks the caller's function too",
@@ -344,8 +398,8 @@
  {
   "name": "T8 one that answers a figure has none",
   "file": "tools/rustgen.mjs",
-  "find": "this.wrap([\"js::region_page!();\", ...lines])",
-  "replace": "this.wrap(lines)"
+  "find": "    const body = !how.page ? this.wrap(lines) : ret === \"V\" ? `{ js::tidy(|| -> V ${this.wrap(lines)}) }` : this.wrap([\"let _r = js::Region::new();\", ...lines]);",
+  "replace": "    const body = !how.page ? this.wrap(lines) : ret === \"V\" ? `{ js::tidy(|| -> V ${this.wrap(lines)}) }` : this.wrap(lines);"
  },
  {
   "name": "T8 what a function is handed where nothing is said is not read",
@@ -392,8 +446,8 @@
  {
   "name": "T10 a render's cache opens and the book is not looked over",
   "file": "engine/twins.mjs",
-  "find": "        if (m) { look(); const lo",
-  "replace": "        if (m) { const lo"
+  "find": "if (m) { look(); const t",
+  "replace": "if (m) { const t"
  },
  {
   "name": "T10 the state moves inside a render and the book is not looked over",
@@ -404,8 +458,8 @@
  {
   "name": "T10 one render's cache is taken for another's",
   "file": "engine/twins.mjs",
-  "find": "if (m === memo && top - base <= ROOM) {",
-  "replace": "if (!m === !memo && top - base <= ROOM) {"
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "if (!m === !memo && (m !== null || top - base <= ROOM)) {"
  },
  {
   "name": "T10 the book is looked at again at every question",
@@ -500,7 +554,7 @@
  {
   "name": "T10 what a look sends does not count as a change in the book",
   "file": "engine/twins.mjs",
-  "find": "      if (t.gen === 0) edition++;\n",
+  "find": "      if (t.gen === 0 || t.era === era) edition++;\n",
   "replace": ""
  },
  {
@@ -542,7 +596,7 @@
  {
   "name": "T10 what the engine keeps in a render's cache is written in the page's own",
   "file": "engine/twins.mjs",
-  "find": "X.salt_own(THING, lo); ",
+  "find": "X.salt_own(THING, t.lo); ",
   "replace": ""
  },
  {
@@ -566,13 +620,13 @@
  {
   "name": "T10 a refusal of the language's own reaches a page as a call not carried",
   "file": "engine/twins.mjs",
-  "find": "          if (page === null) {\n            if (text !== null",
-  "replace": "          if (hear === null) {\n            if (text !== null"
+  "find": "          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
+  "replace": "          if (page !== null && text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse(\"the language's own refusal\");\n          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);"
  },
  {
   "name": "T10 what stands beside a page's book grows past an instance's room",
   "file": "engine/twins.mjs",
-  "find": "if (m === memo && top - base <= ROOM) {",
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
   "replace": "if (m === memo) {"
  },
  {
@@ -652,6 +706,48 @@
   "file": "engine/twins.mjs",
   "find": "rest: () => { if (top - base > KEEP) drop(); }",
   "replace": "rest: () => drop()"
+ },
+ {
+  "name": "T10 a row that came into the page's book from beside it changes unseen",
+  "file": "engine/twins.mjs",
+  "find": "if (t.gen === 0 || t.era === era) edition++;",
+  "replace": "if (t.gen === 0) edition++;"
+ },
+ {
+  "name": "T10 what a page was answered before its book was lost is answered still",
+  "file": "engine/twins.mjs",
+  "find": "memo = null; trusts = false; if (t !== undefined) {",
+  "replace": "memo = null; if (t !== undefined) {"
+ },
+ {
+  "name": "T10 what is read out of one render's cache goes into the next one's",
+  "file": "engine/twins.mjs",
+  "find": "parted !== null && parted[0] === m ? parted[1]",
+  "replace": "parted !== null ? parted[1]"
+ },
+ {
+  "name": "T10 a render whose instance is lost begins on an empty cache",
+  "file": "engine/twins.mjs",
+  "find": "send(parted !== null && parted[0] === m ? parted[1] : {}, null)",
+  "replace": "send({}, null)"
+ },
+ {
+  "name": "T10 a render's cache goes with a book that could not be sent",
+  "file": "engine/twins.mjs",
+  "find": "        part();\n        drop();\n",
+  "replace": "        memo = null;\n        drop();\n"
+ },
+ {
+  "name": "T10 a render's cache goes with the instance it stood in",
+  "file": "engine/twins.mjs",
+  "find": "if (cur === me) cur = null; part(); };",
+  "replace": "if (cur === me) cur = null; memo = null; };"
+ },
+ {
+  "name": "T10 what stands in a render's cache is let go of with the rest",
+  "file": "engine/twins.mjs",
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "if (m === memo && top - base <= ROOM) {"
  },
  {
   "name": "T12 an order's question is handed the whole index",

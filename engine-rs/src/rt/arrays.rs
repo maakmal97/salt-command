@@ -93,8 +93,6 @@ use super::words::k;
 pub fn push_to(x: V, v: V) -> f64 { push(list(x, k::push), v); len(x) as f64 }
 /// `x.push(...list)`
 pub fn push_from(x: V, list_: V) -> f64 { extend(list(x, k::push), list_); len(x) as f64 }
-/// `x.push(a, b)`
-pub fn push_all(x: V, vs: &[V]) -> f64 { list(x, k::push); for v in vs { push(x, *v); } len(x) as f64 }
 /// `[...x]`
 pub fn listed(x: V) -> V { let v = new(if x.is_arr() { len(x) } else { 4 }); extend(v, x); v }
 /// `x.length` of what is known to be a list

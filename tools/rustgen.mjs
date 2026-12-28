@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { formed } from "./rustform.mjs";
 
 const K = ts.SyntaxKind;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -181,6 +182,8 @@ function bindModule(M, all) {
     for (const p of strip(ret.expression).properties) {
       if (p.kind === K.ShorthandPropertyAssignment) put(p.name.text, { sym: p.name.sym });
       else if (p.kind === K.PropertyAssignment) put(p.name.text, strip(p.initializer).kind === K.Identifier ? { sym: strip(p.initializer).sym } : { node: strip(p.initializer) });
+      /* what it hands on of a module that stays JavaScript's (engine/names.mjs) is no export of its own */
+      else if (p.kind === K.SpreadAssignment && p.expression.sym?.kind === "import" && !MODULES.includes(p.expression.sym.from[0])) continue;
       else refuse(p, "an export in a form not known");
     }
   } else {
@@ -629,6 +632,9 @@ function falls(n) {
   }
 }
 
+/* whether a statement holds a way back of its own */
+function returns(n) { let yes = false; const visit = (x) => { if (isFn(x)) return; if (x.kind === K.ReturnStatement) yes = true; else ts.forEachChild(x, visit); }; visit(n); return yes; }
+
 /* ---------------------------------------------------------------- the writing */
 
 const RUST = new Set("abstract as async await become box break const continue do dyn else enum extern final fn for gen if impl in let loop macro match mod move mut override priv pub ref return static struct trait try type typeof unsafe unsized use virtual where while yield".split(" "));
@@ -667,8 +673,7 @@ const ROW = ("date qty rid total customer cash road cost note deliveredQty deliv
 /* what every object of the language answers to without holding it: the first words of all, so that asking whether a key is one is a comparison (rt/objects.rs) */
 const INBORN = ["__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__", "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf"];
 const OWN_KEYS = ["answer", "by", "length", "size", "push", "pop", "shift", "forEach", "map", "filter", "some", "every", "find", "findIndex", "reduce", "sort", "reverse", "join", "slice", "concat", "indexOf", "includes", "splice", "flatMap", "add",
-  "set", "get", "has", "delete", "getTime", "toISOString", "getUTCDay", "getUTCDate", "setUTCDate", "trim", "toLowerCase", "toUpperCase", "normalize", "split", "replace", "startsWith", "endsWith", "padStart", "charAt",
-  "charCodeAt", "toFixed", "fill"];
+  "set", "get", "has", "values", "getTime", "toISOString", "getUTCDay", "getUTCDate", "setUTCDate", "trim", "toLowerCase", "split", "replace", "startsWith", "toFixed", "fill"];
 
 class Rust {
   constructor(W) {
@@ -713,7 +718,7 @@ class Rust {
   /* ---- a value of one kind as another ---- */
   to(code, from, want) {
     if (from === want) return code;
-    if (from === "N") { if (want === "V") return `V::num(${bare(code)})`; return /^[\d.]+$/.test(code) ? String(Number(code) !== 0) : `js::t(${bare(code)})`; }
+    if (from === "N") { if (want === "V") return /^\(?-?[\d.e-]+\)?$/.test(code) ? `val!(${bare(code)})` : `V::num(${bare(code)})`; return /^[\d.]+$/.test(code) ? String(Number(code) !== 0) : `js::t(${bare(code)})`; }
     if (from === "B") { if (want === "V") return code === "true" ? "TRUE" : code === "false" ? "FALSE" : `V::bool(${bare(code)})`; return `js::nb(${bare(code)})`; }
     if (want === "N") return code === "UNDEF" ? "NAN" : code === "NULL" ? "0.0" : `${this.recv(code)}.n()`;
     return code === "UNDEF" || code === "NULL" ? "false" : `${this.recv(code)}.t()`;
@@ -872,7 +877,7 @@ class Rust {
   /* ---- operators ---- */
   unary(n) {
     const o = n.operator;
-    if (o === K.ExclamationToken) { const c = this.yes(n.operand); return c === "true" ? "false" : c === "false" ? "true" : `!${/^[\w:.!]+(\([^()]*\))?$|^\(/.test(c) ? c : `(${c})`}`; }
+    if (o === K.ExclamationToken) { const x = strip(n.operand); if (x.kind === K.PrefixUnaryExpression && x.operator === K.ExclamationToken) return this.yes(x.operand); const c = this.yes(n.operand); return c === "true" ? "false" : c === "false" ? "true" : `!${/^[\w:.!]+(\([^()]*\))?$|^\(/.test(c) ? c : `(${c})`}`; }
     if (o === K.MinusToken) return `(-${this.recv(this.num(n.operand))})`;
     if (o === K.PlusPlusToken || o === K.MinusMinusToken) {
       const d = o === K.PlusPlusToken ? "+" : "-", x = strip(n.operand);
@@ -937,7 +942,7 @@ class Rust {
         const c = this.recv(this.val(x));
         if (this.isUndef(l)) return say(`${c}.is_undef()`);
         if (l.kind === K.NullKeyword) return say(`${c}.is_null()`);
-        if (this.textOf(l) !== null) return say(`${c}.is(${this.textOf(l) === "" ? "EMPTY" : this.word(this.textOf(l))})`);
+        if (this.textOf(l) !== null) return say(`${c}.is(${bare(this.val(l))})`);
         return say(`(${c} == ${l.kind === K.TrueKeyword ? "TRUE" : "FALSE"})`);
       }
     }
@@ -1016,7 +1021,7 @@ class Rust {
   }
   binding(y, code, t) { const w = this.name(y), T = rep(t); return y.cell ? `let ${w}: &Cell<${T}> = &Cell::new(${code});` : `let ${y.writes.length ? "mut " : ""}${w}: ${T} = ${code};`; }
   inside(f, ret, lines) {
-    this.fnStack.push({ f, ret, loops: [], outs: [] });
+    this.fnStack.push({ f, ret, loops: [] });
     const b = f.node.body;
     if (b.kind === K.Block) { lines.push(...this.block(b.statements)); if (ret !== "U" && falls(b)) lines.push(ret === "V" ? "UNDEF" : refuse(b, "an end with nothing to answer")); }
     else lines.push(ret === "U" ? this.stand(b) : bare(this.ex(b, ret)));
@@ -1027,7 +1032,7 @@ class Rust {
   closure(f, sig, ret, how = {}) {
     const { names, lines } = this.opening(f, sig, how);
     this.inside(f, ret, lines);
-    const body = !how.page ? this.wrap(lines) : ret === "V" ? `{ js::tidy_page!(${this.wrap(lines)}) }` : this.wrap(["js::region_page!();", ...lines]);
+    const body = !how.page ? this.wrap(lines) : ret === "V" ? `{ js::tidy(|| -> V ${this.wrap(lines)}) }` : this.wrap(["let _r = js::Region::new();", ...lines]);
     return `${how.move ? "move " : ""}|${names.join(", ")}|${ret === "U" ? "" : " -> " + rep(ret)} ${body}`;
   }
   /* a function handed to one that only calls it, in the kinds that one gives and wants */
@@ -1172,7 +1177,10 @@ class Rust {
   }
   own(o, key) { const w = this.textOf(key); return w !== null ? `js::objects::has(${bare(this.val(o))}, ${this.k(w)})` : `js::objects::has(${bare(this.val(o))}, js::key_of(${bare(this.val(key))}))`; }
   pattern_(n) { n = strip(n); if (n.kind === K.RegularExpressionLiteral) return n; if (n.kind === K.Identifier && n.sym) { const t = this.W.follow({ sym: n.sym }), i = strip(t.sym?.init); if (t.sym?.kind === "const" && i?.kind === K.RegularExpressionLiteral) return i; } if (n.kind === K.PropertyAccessExpression) { const t = this.W.target(n), i = strip(t?.sym?.init); if (i?.kind === K.RegularExpressionLiteral) return i; } return null; }
-  regex(n) { const [, src, flags] = /^\/([\s\S]*)\/([a-z]*)$/.exec(n.text); if (/[^gi]/.test(flags)) refuse(n, "a pattern's flag not known"); if (!READABLE.test(src.replace(READS, ""))) refuse(n, "a pattern in a form the crate's matcher does not read (engine-rs/src/rt/regex.rs)"); const h = src.includes('"#') ? "##" : src.includes('"') ? "#" : ""; return `r${h}"${src}"${h}, "${flags}"`; }
+  regex(n) { const [src, flags] = this.patternOf(n), y = this.headed(n); return `${y ? this.name(y) : src}, "${flags}"`; }
+  patternOf(n) { const [, src, flags] = /^\/([\s\S]*)\/([a-z]*)$/.exec(n.text); if (/[^gi]/.test(flags)) refuse(n, "a pattern's flag not known"); if (!READABLE.test(src.replace(READS, ""))) refuse(n, "a pattern in a form the crate's matcher does not read (engine-rs/src/rt/regex.rs)"); const h = src.includes('"#') ? "##" : src.includes('"') ? "#" : ""; return [`r${h}"${src}"${h}`, flags]; }
+  /* the name a pattern goes by at its module's head, or null */
+  headed(n) { const [d] = up(n), y = d.kind === K.VariableDeclaration ? d.name.sym : null; return y && y.level && y.form === "regex" ? y : null; }
 
   method(n, c, some) {
     const m = c.name.text, base = strip(c.expression), a = n.arguments, D = (code, ret) => ({ code, ret });
@@ -1193,7 +1201,6 @@ class Rust {
     if (!METHOD[m] && !["reduce", "slice", "concat"].includes(m) && THEIRS.has(m)) refuse(n, `the language's own '${m}', which has no word here`);
     if (!METHOD[m] && !["reduce", "slice", "concat"].includes(m)) return D(`js::funcs::call(${bare(this.recv(this.val(base)))}.get(${this.k(m)}), &[${some()}])`);
     if (T !== "V") refuse(n, "a method of a number or a yes/no");
-    this.keys.add(m);
     if (base.kind === K.NewExpression && base.expression.text === "Array" && m === "fill") return D(`js::arrays::filled(${bare(this.num(base.arguments[0]))}, ${bare(this.val(a[0]))})`);
     /* one that is not there is refused before what the method is given is worked out */
     const x0 = bare(this.val(base)), x = t === "V" && !a.every((y) => this.quiet(y)) ? `js::on(${x0}, ${this.k(m)})` : x0, one = (i = 0) => bare(this.val(a[i])), text = () => (t === "text" ? x : `js::own(${x}, ${this.k(m)})`);
@@ -1354,7 +1361,6 @@ class Rust {
         if (s.label) refuse(s, "a label");
         const go = s.kind === K.ContinueStatement, L = this.fn.loops.findLast((l) => !go || !l.sw);
         if (!L) refuse(s, "a way out of a loop that is not here");
-        if (L.outs !== this.fn.outs.length) refuse(s, "a way out of a loop from inside a try");
         if (go) { L.go = true; return L.step ? `break 'n${L.id};` : `continue 'c${L.id};`; }
         L.out = true; return `break 'c${L.id};`;
       }
@@ -1366,29 +1372,32 @@ class Rust {
       default: refuse(s, `a statement not known (${K[s.kind]})`);
     }
   }
-  loop(more) { const L = { id: ++this.temp, outs: this.fn.outs.length, ...more }; this.fn.loops.push(L); return L; }
+  loop(more) { const L = { id: ++this.temp, ...more }; this.fn.loops.push(L); return L; }
   leave(s) {
-    const { ret, outs } = this.fn, v = s.expression ? (ret === "U" ? null : bare(this.ex(s.expression, ret))) : ret === "U" ? null : ret === "V" ? "UNDEF" : refuse(s, "a return with nothing in it");
+    const { ret } = this.fn, v = s.expression ? (ret === "U" ? null : bare(this.ex(s.expression, ret))) : ret === "U" ? null : ret === "V" ? "UNDEF" : refuse(s, "a return with nothing in it");
     const does = s.expression && ret === "U" ? this.stand(s.expression) + " " : "";
-    if (outs.length) { outs[outs.length - 1].used = true; return `{ ${does}${outs[outs.length - 1].name} = Some(${v ?? "()"}); return; }`; }
     return `${does}return${v === null ? "" : " " + v};`;
   }
   /* try { } catch { }: the body runs in the host's own try, and what it returns is carried out of it */
   attempt(s) {
     if (s.finallyBlock || s.catchClause.variableDeclaration?.name.sym?.refs.length) refuse(s, "a catch that reads what was thrown");
-    const out = { name: this.t1(), used: false }, ok = this.t1();
-    this.fn.outs.push(out);
-    const body = this.wrap(this.block(s.tryBlock.statements));
-    this.fn.outs.pop();
-    const kind = this.fn.ret === "U" ? "()" : rep(this.fn.ret), caught = this.block(s.catchClause.block.statements).filter((l) => !/^\/[*/]/.test(l) || l.length > 0);
-    const lines = [];
-    if (out.used) lines.push(`let mut ${out.name}: Option<${kind}> = None;`);
-    lines.push(`let ${ok} = js::host::attempt(|| ${body});`);
-    lines.push(`if !${ok} ${this.wrap(caught.length ? caught : [""])}`);
-    if (out.used) {
-      const back = (v) => { if (this.fn.outs.length) { const o = this.fn.outs[this.fn.outs.length - 1]; o.used = true; return `{ ${o.name} = Some(${v}); return; }`; } return this.fn.ret === "U" ? "return;" : `return ${v};`; };
-      lines.push(falls(s.tryBlock) ? `if let Some(v) = ${out.name} { ${back("v")} }` : `if let Some(v) = ${out.name} { ${back("v")} }${falls(s.catchClause.block) ? "" : " else { unreachable!() }"}`);
+    const falls_ = falls(s.tryBlock), answers = !falls_ || returns(s.tryBlock), mine = this.fn.loops, ret = this.fn.ret;
+    if (answers && ret === "V") {
+      /* a try that answers: what it answers, or what its catch does. One that may go on past its end says so by answering nothing */
+      this.fn.loops = [];
+      const lines = this.block(s.tryBlock.statements), end = s.catchClause.block.statements, back = end.length === 1 && end[0].kind === K.ReturnStatement && end[0].expression;
+      this.fn.loops = mine;
+      const asked = `js::host::trying(|| -> V ${this.wrap(falls_ ? [...lines, "UNDEF"] : lines)})`;
+      if (!falls_ && back && strip(back).kind === K.NullKeyword) return `return ${asked}.unwrap_or(NULL);`;
+      if (falls_ && !end.length) { const t = this.t1(); return `let ${t} = ${asked}.unwrap_or(UNDEF);\nif !${t}.is_undef() { return ${t}; }`; }
+      refuse(s, "a try in a form not known");
     }
+    if (answers) refuse(s, "a try that answers where no value is asked");
+    this.fn.loops = [];
+    const ok = this.t1(), body = this.wrap(this.block(s.tryBlock.statements));
+    this.fn.loops = mine;
+    const caught = this.block(s.catchClause.block.statements), lines = [`let ${ok} = js::host::attempt(|| ${body});`];
+    if (caught.length) lines.push(`if !${ok} ${this.wrap(caught)}`); else lines[0] = `js::host::attempt(|| ${body});`;
     return lines.join("\n");
   }
   count(s) {
@@ -1417,7 +1426,7 @@ class Rust {
     const L = this.loop({ sw: true }), t = this.t1(), lines = [`let ${t} = ${bare(this.val(s.expression))};`];
     let tests = [], cs = s.caseBlock.clauses, last = false;
     for (const c of cs) {
-      if (c.kind === K.DefaultClause) { if (c !== cs[cs.length - 1]) refuse(c, "a default that is not last"); last = true; } else { const w = this.textOf(c.expression); tests.push(w !== null ? `${t}.is(${this.word(w)})` : `js::same(${t}, ${bare(this.val(c.expression))})`); }
+      if (c.kind === K.DefaultClause) { if (c !== cs[cs.length - 1]) refuse(c, "a default that is not last"); last = true; } else { const w = this.textOf(c.expression); tests.push(w !== null ? `${t}.is(${bare(this.val(c.expression))})` : `js::same(${t}, ${bare(this.val(c.expression))})`); }
       if (!c.statements.length) continue;
       const body = this.block(c.statements), through = c.statements.every(falls);
       if (through && c !== cs[cs.length - 1]) refuse(c, "a case that runs into the next");
@@ -1590,12 +1599,12 @@ Object.assign(Rust.prototype, {
     const head = (names) => `pub fn ${this.fnName(f)}(${names.join(", ")})${ret === "U" ? "" : " -> " + rep(ret)}`;
     if (HAND[id]) return [...over, `${head([])} { ${bare(this.to(HAND[id][0], HAND[id][1], ret))} }`].join("\n");
     const { names, lines } = this.opening(f, sig);
-    /* what a function makes is given back when it returns, but for its answer. One that is handed a function is not written so: that function may
-       keep what it is told in a variable of its caller's */
-    const tidy = !f.params.some((q) => q.callable) && makes(this.T, this.W, f), whole = tidy && ret === "V" && walks(f.node.body), page = tidy && ret === "V" && !whole && left(this.W, f);
+    /* what a function makes is given back when it returns, but for its answer: where it goes round itself, and where it calls one that does, since what that
+       one left goes too. One that is handed a function is not written so: that function may keep what it is told in a variable of its caller's */
+    const tidy = !f.params.some((q) => q.callable) && makes(this.T, this.W, f), whole = tidy && ret === "V" && (walks(f.node.body) || left(this.W, f));
     if (tidy && ret !== "V") lines.unshift("let _r = js::Region::new();");
     this.inside(f, ret, lines);
-    return [...over, whole ? `${head(names)} { js::tidy(|| -> V ${this.wrap(lines)}) }` : page ? `${head(names)} { js::tidy_page!(${this.wrap(lines)}) }` : `${head(names)} ${this.wrap(lines)}`].join("\n");
+    return [...over, whole ? `${head(names)} { js::tidy(|| -> V ${this.wrap(lines)}) }` : `${head(names)} ${this.wrap(lines)}`].join("\n");
   },
   file(M) {
     this.M = M; this.temp = 0;
@@ -1604,7 +1613,7 @@ Object.assign(Rust.prototype, {
     for (const s of M.statements) {
       const over = this.said(s);
       if (s.kind === K.FunctionDeclaration) { out.push(this.item(s.fnInfo, over)); continue; }
-      if (s.kind === K.ExpressionStatement) { this.fnStack.push({ ret: "U", loops: [], outs: [] }); start.push(this.stand(s.expression)); this.fnStack.pop(); continue; }
+      if (s.kind === K.ExpressionStatement) { this.fnStack.push({ ret: "U", loops: [] }); start.push(this.stand(s.expression)); this.fnStack.pop(); continue; }
       if (s.kind !== K.VariableStatement) refuse(s, "a statement of the module's own not known");
       let told = over;
       for (const d of s.declarationList.declarations) {
@@ -1612,10 +1621,11 @@ Object.assign(Rust.prototype, {
         if (d.name.kind !== K.Identifier) { if (this.W.engineOf(d.initializer)) continue; refuse(d, "a pattern at the head of a module"); }
         const y = d.name.sym;
         if (y.fnInfo) { out.push(this.item(y.fnInfo, told)); told = []; continue; }
-        if (y.form === "alias" || y.form === "regex" || only(y)) { continue; }
+        if (y.form === "alias" || only(y)) { continue; }
+        if (y.form === "regex") { out.push([...told, `pub const ${this.name(y)}: &str = ${this.patternOf(strip(y.init))[0]};`].join("\n")); told = []; continue; }
         for (const n of y.writes) if (M.enclosing(n)) refuse(n, "a module's own name set by a function");   /* it would stand from one call to the next, and point at what the first had made */
         const w = this.name(y), T = R(y.type);
-        this.fnStack.push({ ret: "U", loops: [], outs: [] });
+        this.fnStack.push({ ret: "U", loops: [] });
         const init = d.initializer ? bare(this.ex(d.initializer, T)) : "UNDEF";
         this.fnStack.pop();
         if (y.form === "const") out.push([...told, `pub const ${w}: ${rep(T)} = ${init};`].join("\n"));
@@ -1634,22 +1644,28 @@ Object.assign(Rust.prototype, {
     const uses = [...this.W.mods.values()].filter((X) => X !== M && out.concat(start).some((t) => t.includes(X.rust + "::"))).map((X) => X.rust);
     return [`//! ${M.name}: engine/${M.name}.mjs, written in Rust by tools/rustgen.mjs. Edit the JavaScript, then \`node tools/rustgen.mjs --sync\`.`, "",
       ...(uses.length ? [`use super::{${uses.join(", ")}};`] : []),
-      "use crate::rt::{self as js, words::k, EMPTY, FALSE, NAN, NULL, TRUE, UNDEF, V};", "use crate::{key, s};", "use std::cell::Cell;", "",
+      "use crate::rt::{self as js, arrays, dates, funcs, host, json, objects, regex, sets, text, words::k, EMPTY, FALSE, NAN, NULL, TRUE, UNDEF, V};", "use crate::{cat, key, list, obj, s, spread, take, val};", "use std::cell::Cell;", "",
       ...out.filter(Boolean).flatMap((t) => [t, ""]),
       "/// What the module works out once, when the engine starts.", `pub fn start() ${this.wrap(start.length ? start : ["{}"])}`,
       ...(own.length ? ["/// What it keeps for one call alone: `v` in its place, and what stood there answered.", `pub fn own(v: [V; ${own.length}]) -> [V; ${own.length}] { unsafe { [${own.map((w, i) => `std::mem::replace(&mut ${w}, v[${i}])`).join(", ")}] } }`] : []), ""].join("\n");
   },
-  /* the functions the JavaScript may ask for, by name */
+  /* the functions the JavaScript may ask for, by name, and what a module exports that is none: asked for with nothing. The rule tables stay engine/rules.mjs's */
   exported() {
     /* beside its name, how many arguments an export reads: a page hands over no more (rt/hold.rs). MOST where it reads what it is given */
     /* the modules the Desk's page asks: its own build answers for these alone (engine-rs/Cargo.toml, feature page) */
     const out = [], MOST = 16, PAGE = ["pricing", "position", "snapshot"];
     for (const name of MODULES) {
-      const M = this.W.mods.get(name);
+      const M = this.W.mods.get(name), at = PAGE.includes(name) ? "    " : `    #[cfg(not(feature = "page"))] `;
       for (const [w, e] of M.exports) {
-        const t = this.W.follow(e), f = t.sym ? t.sym.fnInfo : isFn(t.node || {}) ? t.node.fnInfo : null;
+        const t = this.W.follow(e), f = t.sym ? t.sym.fnInfo : isFn(t.node || {}) ? t.node.fnInfo : null, z = t.sym;
+        if (!f && z && z.level && z.mod === M && name !== "rules" && ["const", "static", "regex"].includes(z.form)) {
+          this.M = { consts: new Set() };
+          if (z.form === "regex" && this.patternOf(strip(z.init))[1]) refuse(z.decl, "a pattern with a flag, handed on");
+          const held = z.form === "regex" ? `s!(${this.name(z)})` : z.form === "static" ? "*" + this.name(z) : bare(this.to(this.name(z), R(z.type), "V"));
+          if (z.form === "regex") this.words.add(/^\/([\s\S]*)\/$/.exec(strip(z.init).text)[1]);
+          out.push(`${at}("${name}.${w}", 0, |_| ${held}),`); continue;
+        }
         if (!f || SKIP.has(`${name}.${w}`) || WITHIN.has(`${name}.${w}`) || f.mod !== M) continue;
-        const at = PAGE.includes(name) ? "    " : `    #[cfg(not(feature = "page"))] `;
         if (BY_HAND[`${name}.${w}`]) { out.push(`${at}("${name}.${w}", ${MOST}, crate::hand::${BY_HAND[`${name}.${w}`]}),`); continue; }
         this.M = { consts: new Set() };
         const args = f.params.map((q, i) => {
@@ -1674,7 +1690,7 @@ Object.assign(Rust.prototype, {
     const own = [...this.W.mods.values()].flatMap((M) => { const n = /pub fn own\(v: \[V; (\d+)\]\)/.exec(files.get(`engine-rs/src/port/${M.rust}.rs`)); return n ? [[M.rust, +n[1]]] : []; });
     files.set("engine-rs/src/port/mod.rs", [`//! port: the engine's modules, each written in Rust from its JavaScript by tools/rustgen.mjs, and the functions the JavaScript may ask for.`, "",
       "#![allow(non_snake_case, non_upper_case_globals, unused_variables, unused_assignments, unused_imports, unused_mut, unused_parens, unused_braces, unreachable_code, static_mut_refs, clippy::all)]", "",
-      ...[...this.W.mods.values()].map((M) => `pub mod ${M.rust};`), "", "use crate::rt::{self as js, NAN, UNDEF, V};", "",
+      ...[...this.W.mods.values()].map((M) => `pub mod ${M.rust};`), "", "use crate::rt::{self as js, NAN, UNDEF, V};", "use crate::s;", "",
       "/// Each module's own tables and constants, in the order one needs another.", `pub fn start() { ${[...this.W.mods.values()].map((M) => `${M.rust}::start();`).join(" ")} }`,
       "/// What the modules keep for one call alone. A call takes it at its start and puts back at its end what stood there: it may itself have been",
       "/// made by a function of the caller's that another call is asking.",
@@ -1694,7 +1710,7 @@ Object.assign(Rust.prototype, {
   },
 });
 
-export function generate(read) { return new Rust(new World(read)).files(); }
+export function generate(read) { return formed(new Rust(new World(read)).files()); }
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {

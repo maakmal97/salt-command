@@ -463,27 +463,10 @@
  "[{\"qty\":1,\"total\":100,\"cash\":0,\"settledRM\":50},60,true,0]",
  "[{\"qty\":1,\"total\":100,\"delivery\":20,\"cash\":20},101,true,0]"
 ],
-"position.placeBare": [
- "[\"qqqton\"]",
- "[\"mkville\"]",
- "[\"altbusy\"]",
- "[\"quietham\"]",
- "[\"taman zedd heights\"]"
-],
-"position.placeCandidates": [
- "[\"Kampung Zedd Permai, Qqqville\"]"
-],
 "position.placeEntry": [
  "[{\"at\":\"2026-10-01T08:00:00.000Z\",\"places\":{\"CX1-ZED\":[3.1,101.7]}}]",
  "[{\"at\":\"2026-09-29T15:19:00.000Z\",\"places\":{\"CX1-ZED\":[3.13,101.72]}}]",
  "[{\"at\":\"2026-11-12T02:03:00.000Z\",\"party\":\"CX1-FIK\",\"places\":{\"CX1-FIK\":[3.1,101.71,\"ZorvenHill\"]}}]"
-],
-"position.placeKey": [
- "[\"Qqqton\"]",
- "[\"Mkville\"]",
- "[\"Altbusy\"]",
- "[\"Quietham\"]",
- "[\"Taman Zedd Heights\"]"
 ],
 "position.placeOf": [
  "[{\"sales\":[],\"code\":\"CA3-KP\",\"product\":\"salt\",\"least\":50,\"level\":\"\\u0000f0\"}]",
@@ -861,17 +844,6 @@
  "[[{\"rid\":\"a\",\"date\":\"2026-12-01\",\"receivedOn\":\"2026-12-01\",\"qty\":5,\"receivedQty\":5,\"total\":250,\"cash\":250,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\"},{\"rid\":\"b\",\"date\":\"2026-12-02\",\"receivedOn\":\"2026-12-02\",\"qty\":5,\"receivedQty\":5,\"total\":250,\"cash\":250,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\"}],8]",
  "[[{\"rid\":\"a\",\"date\":\"2026-12-01\",\"receivedOn\":\"2026-12-01\",\"qty\":10,\"receivedQty\":10,\"total\":500,\"cash\":500,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\",\"freight\":50},{\"rid\":\"b\",\"date\":\"2026-12-02\",\"receivedOn\":\"2026-12-02\",\"qty\":10,\"receivedQty\":10,\"total\":520,\"cash\":520,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\"}],20]",
  "[[{\"rid\":\"p1\",\"date\":\"2026-12-01\",\"receivedOn\":\"2026-12-01\",\"qty\":10,\"receivedQty\":10,\"total\":600,\"cash\":600,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\"},{\"rid\":\"p2\",\"date\":\"2026-12-05\",\"receivedOn\":\"2026-12-05\",\"qty\":10,\"receivedQty\":10,\"total\":500,\"cash\":500,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\"},{\"rid\":\"p3\",\"date\":\"2026-12-09\",\"receivedOn\":\"2026-12-09\",\"qty\":10,\"receivedQty\":10,\"total\":400,\"cash\":400,\"status\":\"paid\",\"handover\":\"collected\",\"supplier\":\"SUP\"}],30]"
-],
-"position.vaultMapMerge": [
- "[{\"CX1-ZED\":\"Invented A\"},{\"CX1-ZED\":\"Invented D\"},{\"CX1-ZED\":\"Invented A\",\"CX2-ZED\":\"Invented C\"}]",
- "[{\"_base\":{\"lat\":3.1,\"lng\":101.7,\"addr\":\"Invented B\"}},\"\\u0000r2\",{\"_base\":\"\\u0000r3\",\"CX7-ZED\":{\"lat\":3,\"lng\":102}}]",
- "[{\"CX1-ZED\":\"Invented A\",\"CX1-ZED-R\":\"Invented B\"},{\"CX2-ZED\":\"Invented A\",\"CX2-ZED-R\":\"Invented B\"},{\"CX1-ZED\":\"Invented A\",\"CX1-ZED-R\":\"Invented B\",\"CX2-ZED\":\"Invented C\"}]",
- "[{\"_base\":{\"lat\":3.1,\"lng\":101.7,\"addr\":\"Invented B\"},\"CX1-ZED\":{\"lat\":3.2,\"lng\":101.8}},{\"_base\":{\"addr\":\"Invented B\",\"lat\":3.1,\"lng\":101.7,\"src\":\"file\",\"at\":null},\"CX1-ZED\":{\"addr\":null,\"lat\":3.2,\"lng\":101.8,\"src\":\"file\",\"at\":null}},{\"_base\":{\"lat\":3.1,\"lng\":101.7,\"addr\":\"Invented B\"},\"CX1-ZED\":{\"lat\":3.2,\"lng\":101.8}}]",
- "[{\"CX1-ZED\":\"Invented local seed\",\"CX2-ZED\":\"Invented C\",\"CX4-ZED\":\"Invented F\",\"CX8-ZED\":\"Invented remote addition\"},{\"CX1-ZED\":\"Invented local seed\",\"CX2-ZED\":\"Invented C\",\"CX4-ZED\":\"Invented F\",\"CX8-ZED\":\"Invented remote addition\"},{\"CX1-ZED\":\"Invented local seed\",\"CX2-ZED\":\"Invented C\",\"CX4-ZED\":\"Invented F\",\"CX8-ZED\":\"Invented remote addition\"}]"
-],
-"position.vaultPendingOk": [
- "[{\"path\":\"/all/maker/inputs/hush-x\",\"body\":{\"at\":\"2026-10-05T08:00:00.000Z\"}}]",
- "[{\"path\":\"/all/maker/inputs/partner\",\"body\":{\"at\":\"2026-10-01T08:00:00.000Z\",\"code\":\"CX1-ZED\"}}]"
 ],
 "position.vendorDeliveries": [
  "[[{\"rid\":\"p095\",\"supplier\":\"SX9-ZED\",\"product\":\"salt\",\"date\":\"2026-11-20\",\"qty\":10,\"total\":500,\"cash\":0,\"status\":\"unpaid\",\"receivedQty\":2.125,\"receivedOn\":\"2026-11-21\"}],\"2026-12-05\",{\"key\":\"\\u0000f0\",\"marks\":[]}]",

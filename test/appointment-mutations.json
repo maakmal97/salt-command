@@ -19,7 +19,7 @@
   },
   {
     "name": "Retained appointment records require the strict appointment whitelist",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "if(appointment&&(Object.keys(record).some(k=>!['path','body'].includes(k))",
     "replace": "if(false&&(Object.keys(record).some(k=>!['path','body'].includes(k))"
   },
@@ -79,7 +79,7 @@
   },
   {
     "name": "Retained appointment code follows the [CS] prefix rule",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "||key==='id'&&TIP_ID.test(v)",
     "replace": "||key==='id'&&TIP_ID.test(v)\n      ||appointment&&key==='code'&&/^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/.test(v)"
   },

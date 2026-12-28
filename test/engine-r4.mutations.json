@@ -2,8 +2,8 @@
  {
   "name": "R4 the crate takes a code under a pinned one at the wrong separator",
   "file": "engine-rs/src/port/pinned.rs",
-  "find": "s!(\"-\")",
-  "replace": "s!(\"|\")"
+  "find": "cat![p, \"-\"]",
+  "replace": "cat![p, \"|\"]"
  },
  {
   "name": "R4 the recipe is lost",

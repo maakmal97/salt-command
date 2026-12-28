@@ -25,6 +25,8 @@ import { FACES, OPENS, SHUTS, compiledBlocks, pageRuns, policy } from "./engine-
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MASTER = resolve(REPO, "master", "salt_command.html");
 const ENGINES = [
+  /* how a place's name is read and what the names' vault keeps, which stay JavaScript (stmt/maker-geo.js carries them): before the position engine, that hands them on */
+  { name: "names", file: resolve(REPO, "engine", "names.mjs") },
   { name: "pricing", file: resolve(REPO, "engine", "pricing.mjs") },
   { name: "position", file: resolve(REPO, "engine", "position.mjs") },
   /* the QR encoder, because the desk draws one on the board sheet he hands a customer and
@@ -57,7 +59,7 @@ function blockFor(e, text = readFileSync(e.file, "utf8")) {
   const lines = src.replace(/\n+$/, "").split("\n").filter((l) => !/^import (?:\w+|\{ twin \}) from "\.\/\w+\.mjs";$/.test(l));
   const last = lines[lines.length - 1];
   /* the last line is the export, through the switch where the module is under it (engine/wasm.mjs): the page runs the module itself */
-  if (!/^export default (?:\w+|twin\("[A-C]", "\w+", \w+(?:, \[(?:"\w+"(?:, )?)+\])?\));$/.test(last)) {
+  if (!/^export default (?:\w+|twin\("[A-C]", "\w+", \w+(?:, \[(?:"\w+"(?:, )?)+\](?:, \w+)?)?\));$/.test(last)) {
     throw new Error(`engine/${e.name}.mjs must end with a single 'export default NAME;' line, found: ${last}`);
   }
   return BEGIN(e.name) + "\n" + lines.slice(0, -1).join("\n") + "\n" + END(e.name);

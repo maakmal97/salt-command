@@ -153,13 +153,13 @@ export async function run({ ok }) {
     /* W4: the binary is its crate, read with no Rust installed; W5: the Workers take the module by import, Node reads the file */
     const faults = process.env.SALT_CRATE_LANE === "1" ? [] : lockFaults();
     ok(faults.length === 0, "W4 engine-rs/pkg/salt_engine.wasm and its sources are tools/wasm.lock.json's" + (faults.length ? ": " + faults.join("; ") : ""));
-    /* the crate's own tests are CI's to run, where the compiler is: on the build as it ships, and on both with whatever is given back written over at once */
-    const ci = readFileSync(resolve(REPO, ".github/workflows/ci.yml"), "utf8"), loud = TESTS.filter((t) => t.includes("loud")), said4 = [
+    /* the crate's own tests are CI's to run, where the compiler is: on the build as it ships, and with whatever is given back written over at once */
+    const ci = readFileSync(resolve(REPO, ".github/workflows/ci.yml"), "utf8"), said4 = [
       testSaid(0, "running 4 tests\n\ntest result: ok. 4 passed; 0 failed"), testSaid(101, "running 4 tests\n\ntest result: FAILED. 3 passed; 1 failed\nerror: test failed, to rerun pass `--lib`"),
       testSaid(101, "running 5 tests\nerror: test failed, to rerun pass `--lib`\n\nCaused by:\n  process didn't exit successfully (signal: 11, SIGSEGV)"), testSaid(null, "running 4 tests\n\nit never ended\n"),
       testSaid(101, "error[E0425]: cannot find value\nerror: could not compile `salt-engine` (lib test)"), testSaid(0, "running 0 tests\n\ntest result: ok. 0 passed; 0 failed")];
-    ok(/^ +run: node tools\/wasm\.mjs --tests$/m.test(ci) && TESTS.length === 4 && ["", "page"].every((b) => TESTS.some((t) => t.join() === b)) && loud.length === 2 && loud.some((t) => t.includes("page")), "W4 CI runs the crate's own tests on each of its builds: " + JSON.stringify(TESTS));
-    ok(said4.join() === "green,red,red,red,nothing,nothing" && testsOf({}).length === 2 && testsOf({ page: true }).join() === "page,loud" && JSON.stringify(testsOf({ page: true, ships: true })) === '[["page"]]', "W4 a break of the crate is proved by a test that failed, fell over or never ended, and by nothing else: " + said4);
+    ok(/^ +run: node tools\/wasm\.mjs --tests$/m.test(ci) && JSON.stringify(TESTS) === '[[],["loud"]]', "W4 CI runs the crate's own tests as it ships and with what is given back written over: " + JSON.stringify(TESTS));
+    ok(said4.join() === "green,red,red,red,nothing,nothing" && JSON.stringify([testsOf({}), testsOf({ ships: true })]) === '[[["loud"]],[[]]]', "W4 a break of the crate is proved by a test that failed, fell over or never ended, and by nothing else: " + said4);
     const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
     const cond = pkg.imports && pkg.imports["#salt-engine-binary"];
     const workerFile = cond && cond.workerd && readFileSync(resolve(REPO, cond.workerd), "utf8");

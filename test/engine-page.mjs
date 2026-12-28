@@ -220,6 +220,8 @@ export async function run({ ok }) {
       }
       const names = [A, B].map((p) => Object.getOwnPropertyNames(p.w).filter((k) => k !== "__beside" && k !== "ENGINE_PAGE").sort().join(" "));
       ok(!off.length && n > 300, `P2 the page's three engines have the names, the kinds and the data of their modules, all ${n} and no more: ` + J(off.slice(0, 6)));
+      const lists = [unit, new WebAssembly.Module(readFileSync(join(REPO, "engine-rs", "pkg", "salt_engine.wasm")))].map((m) => J([...held(() => m, Date.now).exports()].filter(([k]) => FACES.some(([mod]) => k.startsWith(mod + "."))).map(([k, [, many]]) => [k, many])));
+      ok(lists[0] === lists[1] && lists[0].includes("position.TRIP_RE"), "P2 the page's build of the crate lists for the three modules all that the Workers' does, constants too: " + part(lists[1], lists[0]));
       ok(names[0] === names[1], "P2 the window holds the same names on both pages, the compiled one's ENGINE_PAGE apart: " + part(names[0], names[1]));
       const told = both(CLOCK), then = Date.parse("2026-12-20T04:00:00Z"), due = J([AT, true, null, then, false, then, AT, true]);
       ok(told.every((t) => t === due), "P2 the clock of each is the page's own, is held where setNow puts it and let go again, and the question that reads it is answered by it: " + J(told));
@@ -302,20 +304,21 @@ export async function run({ ok }) {
       both(SAY);
       const say = (name, k, args) => both(`__say(${name},${J(k)},${args})`), own = [
         ["ledgerAmendmentEntry", "[{at:'2026-12-25T04:00:00.000Z',row:{rid:'s1',customer:'ZT9-TST',date:'2026-12-20'},direction:'SELL',kind:'Nonsense',date:'2026-12-25'}]", "Error: This amendment kind is retired or unsupported."],
-        ["vaultRekeyMap", "[{'ZT9-TST':1,'ZT9-NEW':2},'ZT9-TST','ZT9-NEW']", "Error: The new code already holds a vault entry. Resolve it on Desk first."],
         ["setNow", "['no instant']", "Error: setNow: not an instant"],
         ["txStat", "[null]", "TypeError: Cannot read properties of null (reading 'cancelled')"],
       ].map(([k, args, want]) => [k, want, ...say("POSITION_ENGINE", k, args)]).filter(([, want, a, b]) => a !== want || b !== want);
       ok(!own.length, "P9 a refusal of the engine's own is said in the same words by both, and so is one of the language's: " + J(own));
-      const heard = both(`(()=>{const mine=new RangeError('the page said so'),asked=[],at=(f)=>{try{return POSITION_ENGINE.vaultPendingOk({path:'/all/maker/inputs/place',body:{geo:[1.5,2.5,'a word']}},w=>{asked.push(w);return f();});}catch(e){return e===mine?'the same one thrown':'another: '+e;}};
-        return JSON.stringify([at(()=>{throw mine;}),at(()=>true),at(()=>false),asked]);})()`);
-      ok(heard.every((h) => h === J(["the same one thrown", true, false, ["a word", "a word", "a word"]])), "P9 a function of the page's own is asked in its own words, and what it throws is heard as it threw it: " + J(heard));
+      const LOTS = "lot=(n,who)=>({rid:'p'+n,supplier:who,date:'2026-12-0'+n,qty:n,total:50*n,cash:50*n,receivedQty:n}),lots=[lot(1,'SQ1-SSS'),lot(2,'SQ2-SSS'),lot(3,'SQ1-SSS')]";
+      const heard = both(`(()=>{const mine=new RangeError('the page said so'),asked=[],${LOTS},at=(f)=>{try{return POSITION_ENGINE.vendorStats(lots,'2026-12-20',{key:p=>{asked.push([p.supplier,lots.includes(p)]);return f(p);}}).map(v=>[v.id,v.lots]);}catch(e){return e===mine?'the same one thrown':'another: '+e;}};
+        return JSON.stringify([at(()=>{throw mine;}),at(p=>p.supplier),at(()=>'all'),asked]);})()`);
+      const lots9 = ["SQ1-SSS", "SQ2-SSS", "SQ1-SSS"].map((s) => [s, true]);
+      ok(heard.every((h) => h === J(["the same one thrown", [["SQ1-SSS", 2], ["SQ2-SSS", 1]], [["all", 3]], [lots9[0], ...lots9, ...lots9]])), "P9 a function of the page's own is asked with the page's own rows, and what it throws is heard as it threw it: " + J(heard));
       /* and one that asks the engine a question of its own in the middle of the first: what is asked after it is answered as before */
       const asks = both(`(()=>{const row=(n,o)=>({rid:'s'+n,customer:'ZT9-TST',date:'2026-12-0'+n,qty:n,total:100*n,cash:10*n,...o}),rows=[row(1),row(2,{cash:200,deliveredQty:2,deliveredOn:'2026-12-12'}),row(3,{cancelled:true}),row(4,{deliveredQty:4,deliveredOn:'2026-12-14'}),row(5,{cash:500})];
         const stats=()=>rows.map(r=>JSON.stringify(POSITION_ENGINE.txStat(r))),was=stats();let n=0;
-        const yes=POSITION_ENGINE.vaultPendingOk({path:'/all/maker/inputs/place',body:{geo:[1.5,2.5,'a word']}},()=>{n++;return POSITION_ENGINE.txPaid(rows[1])===200&&POSITION_ENGINE.txStat(rows[2]).order==='Cancelled';});
+        const ${LOTS},yes=POSITION_ENGINE.vendorStats(lots.slice(0,1),'2026-12-20',{key:()=>{n++;return POSITION_ENGINE.txPaid(rows[1])===200&&POSITION_ENGINE.txStat(rows[2]).order==='Cancelled'?'as before':'otherwise';}})[0].id;
         const now=stats();return JSON.stringify([yes,n,new Set(was).size,now.filter((x,i)=>x!==was[i]).length,now]);})()`), [yes, n9, kinds, moved] = JSON.parse(asks[0]);
-      ok(asks[0] === asks[1] && yes === true && n9 === 1 && kinds === 5 && moved === 0, "P9 a function of the page's own that asks the engine in its turn is answered, and so is all that is asked after it: " + part(...asks));
+      ok(asks[0] === asks[1] && yes === "as before" && n9 === 1 && kinds === 5 && moved === 0, "P9 a function of the page's own that asks the engine in its turn is answered, and so is all that is asked after it: " + part(...asks));
       /* the wrong things, as an object goes and in an object's place. Handed a number, a text or a list where an object belongs the compiled engine may say it does not carry that, never answer otherwise */
       const WRONG = ["[]", "[null]", "[undefined,1]", "[{}]", "[{},{}]", "[{sales:5}]"], ODD = ["[5]", "['x']", "[[]]", "[[null]]"], off = [], gave = (t) => t.startsWith("gave ");
       let n = 0, threw = 0, left = 0;
