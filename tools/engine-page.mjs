@@ -18,6 +18,7 @@ import { LETTERS, unpack } from "../engine/twins.mjs";
 import PRICING from "../engine/pricing.mjs";
 import POSITION from "../engine/position.mjs";
 import SNAPSHOT from "../engine/snapshot.mjs";
+import NAMES from "../engine/names.mjs";
 import { modeIn } from "../engine/wasm.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -53,8 +54,9 @@ export const policy = (headers, on) => headers.replace(/^(\s*Content-Security-Po
 export function pageBlocks(had = "") {
   const made = {}, bytes = readFileSync(BINARY), twins = readFileSync(resolve(REPO, "engine", "twins.mjs"), "utf8").replace(/\r\n/g, "\n").replace(/^export /gm, "").replace(/\n+$/, "");
   for (const [mod, name, its] of FACES) {
-    const names = Object.keys(its).filter((k) => typeof its[k] === "function" && k !== "now" && k !== "setNow"), data = Object.keys(its).filter((k) => typeof its[k] !== "function").map((k) => k + ":" + said(its[k]));
-    made[mod] = `const ${name}=ENGINE_DESK.face(${JSON.stringify(mod)},${JSON.stringify(names.join(" "))}.split(" "),{${[...data, ...(its.setNow ? [CLOCK] : [])].join(",")}});`;
+    /* what it hands on of the names' module is that module's, which the master carries as it is */
+    const own = Object.keys(its).filter((k) => !(k in NAMES)), names = own.filter((k) => typeof its[k] === "function" && k !== "now" && k !== "setNow"), data = own.filter((k) => typeof its[k] !== "function").map((k) => k + ":" + said(its[k]));
+    made[mod] = `const ${name}=ENGINE_DESK.face(${JSON.stringify(mod)},${JSON.stringify(names.join(" "))}.split(" "),{${[...(own.length < Object.keys(its).length ? ["...NAMES_ENGINE"] : []), ...data, ...(its.setNow ? [CLOCK] : [])].join(",")}});`;
   }
   made[FACES[0][0]] = `let ENGINE_AT=null;   /* the instant the clock is set to, or nothing */
 /* what the engine asks of the page (engine/twins.mjs): the script below names them once the book stands */

@@ -38,14 +38,14 @@
  {
   "name": "W2 the crate takes a code under a pinned one at the wrong separator",
   "file": "engine-rs/src/port/pinned.rs",
-  "find": "s!(\"-\")",
-  "replace": "s!(\"|\")"
+  "find": "cat![p, \"-\"]",
+  "replace": "cat![p, \"|\"]"
  },
  {
   "name": "W2 the crate's list loses a code",
   "file": "engine-rs/src/port/pinned.rs",
-  "find": "s!(\"SP7-PUD\"), s!(\"CM6-HCM\")",
-  "replace": "s!(\"SP7-PUD\")"
+  "find": "\"SP7-PUD\", \"CM6-HCM\"]",
+  "replace": "\"SP7-PUD\"]"
  },
  {
   "name": "W3 both never compares",
@@ -240,10 +240,16 @@
   "replace": "        run: cd engine-rs && cargo test --locked\n"
  },
  {
-  "name": "W4 the page's build is not tested",
+  "name": "W4 the crate is not tested with what is given back written over",
   "file": "tools/wasm.mjs",
-  "find": "export const TESTS = [[], [\"page\"], [\"loud\"], [\"page\", \"loud\"]];",
-  "replace": "export const TESTS = [[], [\"loud\"]];"
+  "find": "export const TESTS = [[], [\"loud\"]];",
+  "replace": "export const TESTS = [[]];"
+ },
+ {
+  "name": "W4 a break of how much is worth clearing is run where all of it is cleared",
+  "file": "tools/wasm.mjs",
+  "find": "t.includes(\"loud\") === !m.ships);",
+  "replace": "t.includes(\"loud\"));"
  },
  {
   "name": "W4 a break that does not compile is taken for red",

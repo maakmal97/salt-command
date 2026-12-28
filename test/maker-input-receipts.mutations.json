@@ -109,19 +109,19 @@
   },
   {
     "name": "offset omitted from generated retained paths",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "|all\\/maker\\/inputs\\/(offset|trip-pay|trip-join)|vault\\/pair",
     "replace": "|all\\/maker\\/inputs\\/(trip-pay|trip-join)|vault\\/pair"
   },
   {
     "name": "offset arbitrary metadata admitted",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "if(/\\/offset$/.test(record.path)&&(Object.keys(record).some",
     "replace": "if(false&&(Object.keys(record).some"
   },
   {
     "name": "generated hush accepts invalid tip id",
-    "file": "engine/position.mjs",
+    "file": "engine/names.mjs",
     "find": "||key==='id'&&TIP_ID.test(v)",
     "replace": "||key==='id'"
   },

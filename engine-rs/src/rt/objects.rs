@@ -324,7 +324,5 @@ pub fn clone(x: V) -> V {
     go(x, met)
 }
 /* what sweep.rs asks: where its index stands and how much that takes (0 where it has none); and `settle` with the index kept, which says places */
-#[cfg(feature = "page")]
 pub fn index(x: V) -> (Addr, u32) { let o = obj(x); (o.index, (o.cap * 2).next_power_of_two() * 4) }
-#[cfg(feature = "page")]
 pub fn settle_whole(x: V, to: &dyn Fn(V) -> V, at: &dyn Fn(Addr) -> Addr) { let o = obj(x); let (index, scans) = (o.index, o.scans); settle(x, to, at); o.index = at(index); o.scans = scans; }

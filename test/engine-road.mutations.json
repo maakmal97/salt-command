@@ -120,10 +120,16 @@
   "replace": "x[s] = v; }"
  },
  {
-  "name": "X6 only what is frozen is known not to be written in",
+  "name": "X6 every key is taken out and put back where their order has moved",
   "file": "engine/twins.mjs",
-  "find": "if (!takes(x)) refuse(\"an object that will not be written in is changed\");",
-  "replace": "if (Object.isFrozen(x)) refuse(\"an object that will not be written in is changed\");"
+  "find": "  let n = 0;\n  for (const k of Object.keys(to)) if (k === now[n]) n++; else delete to[k];\n",
+  "replace": "  const was = Object.keys(to);\n  if (!was.every((k, i) => now[i] === k)) for (const k of was) delete to[k];\n"
+ },
+ {
+  "name": "X6 a key that will not go is left there unsaid",
+  "file": "engine/twins.mjs",
+  "find": "else delete to[k];",
+  "replace": "else Reflect.deleteProperty(to, k);"
  },
  {
   "name": "X7 a name of its own given to a list that stands is not seen",

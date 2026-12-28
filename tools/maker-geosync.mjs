@@ -5,10 +5,9 @@ import ts from "typescript";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, "stmt", "maker-geo.js");
-/* how a place's name is read, and what the names' vault keeps, come from the engine's own module: the Desk's page may carry that module compiled,
-   with no text of it to take (docs/engine-port/engine-rs.md) */
-const POSITION = resolve(ROOT, "engine", "position.mjs");
-export function makerGeoText(master, engine = readFileSync(POSITION, "utf8")) {
+/* how a place's name is read, and what the names' vault keeps, come from their own module, which the Desk carries too */
+const NAMES = resolve(ROOT, "engine", "names.mjs");
+export function makerGeoText(master, engine = readFileSync(NAMES, "utf8")) {
   const scripts = [...master.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]).join("\n");
   const treeOf = (text) => ts.createSourceFile("desk.js", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS), desk = treeOf(scripts), module = treeOf(engine);

@@ -9,6 +9,7 @@
 //!   heap     the memory of one call
 //!   atoms    interned text: every key, and every word the code names
 //!   text     strings, and numbers as text
+//!   forms    what the engine is written in: an object, a list and a text as they are laid out, and what is asked of a value as its own
 //!   objects  objects, their keys in the language's order
 //!   arrays   arrays and their methods
 //!   sets     Set, Map and WeakMap
@@ -25,6 +26,7 @@
 pub mod arrays;
 pub mod atoms;
 pub mod dates;
+pub mod forms;
 pub mod funcs;
 pub mod heap;
 pub mod hold;
@@ -41,7 +43,8 @@ pub mod words;
 
 pub use atoms::K;
 pub(crate) use crate::s;
-pub use heap::{stays, tidy, Region}; pub(crate) use heap::{region_page, tidy_page};
+pub use heap::{stays, tidy, Region};
+pub use forms::{add, fill, Table};
 pub use ops::*;
 use heap::Addr;
 
@@ -74,7 +77,7 @@ const FIRST_HEAP: u64 = (T_TEXT as u64) << 48;
 impl V {
     #[inline(always)] pub const fn heap(tag: u32, a: Addr) -> V { V((tag as u64) << 48 | a as u64) }
     #[inline(always)] pub const fn atom(id: u32) -> V { V((T_ATOM as u64) << 48 | id as u64) }
-    #[inline(always)] pub fn num(x: f64) -> V { V(x.to_bits()) }
+    #[inline(always)] pub const fn num(x: f64) -> V { V(x.to_bits()) }
     #[inline(always)] pub fn bool(b: bool) -> V { V(FALSE.0 | b as u64) }
     /// The tag, or 0xFFF8 and below for a number.
     #[inline(always)] pub const fn tag(self) -> u32 { (self.0 >> 48) as u32 }

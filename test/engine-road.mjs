@@ -100,13 +100,17 @@ export async function run({ ok }) {
 
     /* ---- X6 ---- */
     const bits = (hi, lo) => { const f = new Float64Array(1), u = new Uint32Array(f.buffer); u[0] = lo; u[1] = hi; return f[0]; };
-    const odd = [[0xfff90000, 1], [0xfff90000, 3], [0xfffa0000, 9], [0xfffb0000, 16], [0xfffc0000, 64], [0xfffd0000, 64], [0xfffe0000, 64], [0xffffffff, 0xffffffff]].map(([hi, lo]) => { const r = at("wasm", () => got(() => fn("position.vaultRekeyMap")({ [WHO]: bits(hi, lo) }, WHO, "ZZ2-BBB"))); return Object.is(r && r["ZZ2-BBB"], NaN); });
+    const odd = [[0xfff90000, 1], [0xfff90000, 3], [0xfffa0000, 9], [0xfffb0000, 16], [0xfffc0000, 64], [0xfffd0000, 64], [0xfffe0000, 64], [0xffffffff, 0xffffffff]].map(([hi, lo]) => { const r = at("wasm", () => got(() => fn("oneoff.markOf")({ side: "under", by: bits(hi, lo) }, "w"))); return Object.is(r && r.by, NaN); });
     const text = J({ rid: "s1", customer: WHO, date: "2026-12-27", total: 100, qty: 1 }).replace("{", '{"__proto__":{"paid":100},');
     const proto = (mode) => at(mode, () => got(() => { const r = fn("stages.stageAgainst")({ sales: [], state: {} }, { payload: { orderKey: `${WHO}|2026-12-27|100` } }, null, { status: "pending", row: text }, false).against.sales.at(-1); return [Reflect.ownKeys(r), Object.getPrototypeOf(r) === Object.prototype, r.paid === undefined]; }));
-    const stuck = (mode) => at(mode, () => { const b = { PLACED: Object.defineProperty({ [WHO]: 1, "ZZ2-BBB": 2 }, "ZZ0", { value: 3, enumerable: true, writable: true, configurable: false }) }; return [got(() => fn("position.renameInBook")(b, [[WHO, "ZZ1-NEW"]])), J(b)]; });
-    const six = { odd, proto: [proto("js"), proto("wasm")], stuck: [stuck("js"), stuck("wasm")] };
-    ok(odd.every(Boolean) && J(six.proto[0]) === J(six.proto[1]) && six.proto[0][0].includes("__proto__") && six.proto[0][1] && six.proto[0][2] && J(six.stuck[0]) === J(six.stuck[1]),
-      "X6 a figure of the caller's that is none is NaN whatever its bits, a key named __proto__ is read out of a text as a key, and an object with a key that will not go is left as the JavaScript leaves it: " + J(six));
+    const six = { odd, proto: [proto("js"), proto("wasm")] };
+    ok(odd.every(Boolean) && J(six.proto[0]) === J(six.proto[1]) && six.proto[0][0].includes("__proto__") && six.proto[0][1] && six.proto[0][2],
+      "X6 a figure of the caller's that is none is NaN whatever its bits, and a key named __proto__ is read out of a text as a key: " + J(six));
+    /* a key that will not go stands where it is while another goes from beside it, as the JavaScript leaves it; where it is the one to go nothing is written */
+    const stuck = (key) => ["js", "wasm"].map((mode) => at(mode, () => { const b = { PLACED: Object.defineProperty({ [WHO]: 1, "ZZ2-BBB": 2 }, key, { value: 3, enumerable: true, writable: true, configurable: false }) }, n = left(); return [got(() => fn("position.renameInBook")(b, [[WHO, "ZZ1-NEW"]])), J(b), left() - n]; }));
+    const beside6 = stuck("ZZ0"), itself6 = stuck(WHO);
+    ok(J(beside6[0]) === J(beside6[1]) && beside6[1][1] === J({ PLACED: { "ZZ2-BBB": 2, ZZ0: 3, "ZZ1-NEW": 1 } }), "X6 an object with a key that will not go is left as the JavaScript leaves it: " + J(beside6));
+    ok(itself6[0][0] === itself6[1][0] && /Cannot delete property 'ZZ1-AAA'/.test(itself6[1][0]) && itself6[1][1] === J({ PLACED: { [WHO]: 3, "ZZ2-BBB": 2 } }) && itself6[1][2] === 0, "X6 and where that is the key to go the engine says so in the language's words and leaves it as it was: " + J(itself6));
 
     /* and the runtime's own: a power that is no figure, by such bits. bandTop takes one */
     const power = (r) => { WebAssembly.Instance = function (m, i) { return new Instance(m, { host: { ...i.host, pow: r } }); }; try { return words(got(() => by(held(binary, () => P.now()))("pricing.bandTop", 100, 50, 200, 0.5))); } finally { WebAssembly.Instance = Instance; } };

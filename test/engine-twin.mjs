@@ -2,14 +2,16 @@
  * from engine/*.mjs by tools/rustgen.mjs, function for function, and answers under the switch of engine/wasm.mjs. Group A's own cases are in
  * test/engine-r5.mjs, the switch's in test/engine-wasm.mjs; the calls nobody wrote by hand are tools/engine-fuzz.mjs's.
  *   T1  the Rust is what the JavaScript says today; every export of the thirteen modules but the four that stay JavaScript is under the switch,
- *       in its own group, and known to the compiled engine; with the switch at js no call of any of them makes it
+ *       in its own group, and known to the compiled engine, and what they export that is no function is there to the letter; with the switch at js
+ *       no call of any of them makes it
  *   T2  a whole book is priced alike, byte for byte, a small one alike again and again, all on one instance, which grows by nothing; what one
  *       call made is not taken for what another did
  *   T3  booking days at random: planned, applied, refused, sorted, by each road the Book and the fold have, and one entry after another on a book held
  *       for all of them, both engines leaving the same book
  *   T4  a call inside a call: the engine's own isPinned asked by a rename, and a mint that asks the engine, spoil nothing of the call around them,
  *       nor does the call around them spoil what they were handed
- *   T5  what the language does at its edges the Rust does too, and what the crate does not hold the JavaScript answers, in its own words
+ *   T5  what the language does at its edges the Rust does too, its refusals in the same words but where those quote the source, and nothing written
+ *       where an object will not be; what the crate does not hold the JavaScript answers, in its own words
  *   T6  a function of the caller's is asked once, whatever becomes of the call, and is the caller's own again after it
  *   T7  a loop with no end and a memory with no room stop the compiled engine, not the Worker: the JavaScript answers, and an instance that has
  *       met either, or has grown too large, is asked nothing more
@@ -29,12 +31,12 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const J = JSON.stringify;
 const GROUPS = { A: ["pinned", "rid", "sort", "expect", "oneoff"], B: ["pricing", "position", "snapshot", "book-inputs"], C: ["held", "vault-check", "stages", "apply"] };
 const MODULES = Object.values(GROUPS).flat();
-/* the four that stay JavaScript: two hand back a closure the caller keeps, two are the engine's clock */
+/* the four that stay JavaScript: two hand back a closure the caller keeps, two are the engine's clock. What position.mjs hands on of names.mjs is that module's */
 const STAY = ["position.now", "position.setNow", "rid.nextRid", "rid.nextRidReserving"];
 const ID = (n) => `2026-12-20T0${n}:00:00.000Z`, WHO = "ZZ1-AAA";
 
 export async function run({ ok }) {
-  const W = await import("../engine/wasm.mjs"), M = {};
+  const W = await import("../engine/wasm.mjs"), NAMES = (await import("../engine/names.mjs")).default, M = {};
   for (const m of MODULES) M[m] = await import(`../engine/${m}.mjs`);
   const was = { mode: globalThis.SALT_ENGINE, strict: globalThis.SALT_ENGINE_STRICT };
   const put = (mode, strict) => { globalThis.SALT_ENGINE = mode; globalThis.SALT_ENGINE_STRICT = strict; };
@@ -64,12 +66,19 @@ export async function run({ ok }) {
     /* ---- T1 ---- */
     const synced = process.env.SALT_CRATE_LANE === "1" ? { status: 0 } : spawnSync(process.execPath, [join(REPO, "tools", "rustgen.mjs"), "--check"], { cwd: REPO, encoding: "utf8" });
     ok(synced.status === 0, "T1 engine-rs/src/port is what engine/ says today, written in Rust by tools/rustgen.mjs: " + ((synced.stderr || "") + (synced.stdout || "")).trim().slice(0, 300));
-    const off = [], known = new Set(W.compiled.exports().keys());
+    const off = [], known = W.compiled.exports(), stand1 = [];
     for (const [group, ms] of Object.entries(GROUPS)) for (const m of ms) {
       const its = { ...(M[m].default && typeof M[m].default === "object" ? M[m].default : {}), ...M[m] };
-      for (const [k, f] of Object.entries(its)) { const n = m + "." + k, r = W.registered.get(n); if (k !== "default" && typeof f === "function" && !(r && r.fn === f && r.group === group && known.has(n))) off.push(n); }
+      for (const [k, f] of Object.entries(its)) {
+        const n = m + "." + k, r = W.registered.get(n);
+        if (k === "default" || NAMES[k] === f) continue;
+        if (typeof f === "function") { if (!(r && r.fn === f && r.group === group && known.has(n))) off.push(n); } else stand1.push([n, f]);
+      }
     }
-    ok(J(off.sort()) === J(STAY) && known.size === W.registered.size && W.registered.size > 400, `T1 every export of the thirteen modules but the four that stay JavaScript is under the switch in its own group and known to the compiled engine, ${W.registered.size} in all: ` + J(off));
+    ok(J(off.sort()) === J(STAY) && known.size === W.registered.size + stand1.length && W.registered.size > 400, `T1 every export of the thirteen modules but the four that stay JavaScript is under the switch in its own group and known to the compiled engine, ${W.registered.size} in all: ` + J(off));
+    /* a table, a list, a figure or a word that a module exports is one of the crate's own as well: a pattern goes as its source */
+    const apart1 = stand1.map(([n, v]) => [n, v instanceof RegExp ? words(v.source) + v.flags : words(v), known.has(n) ? words(W.compiled.ask(known.get(n)[0], [], 0)) : "not there"]).filter(([, js, rust]) => js !== rust);
+    ok(stand1.length > 30 && apart1.length === 0, `T1 what they export that is no function, ${stand1.length} in all, stands in the compiled engine to the letter: ` + J(apart1.slice(0, 3)));
     /* asked of a fresh process, since an earlier section may have made the compiled engine: one recorded call of every export that has one JSON says */
     const calls = 'const W = await import("./engine/wasm.mjs"); for (const m of ' + J(MODULES) + ') await import("./engine/" + m + ".mjs");'
       + ' const all = JSON.parse((await import("node:fs")).readFileSync("test/fixtures/engine-calls.json", "utf8")); let n = 0;'
@@ -155,34 +164,50 @@ export async function run({ ok }) {
     const trip = "t1791900000100", ordered = () => world({ PRODUCTS: { salt: { id: "salt", name: "Salt", unit: "unit" }, oil: { id: "oil", name: "Oil", unit: "unit" } }, PROD_ORDER: ["salt", "oil"], sales: [{ customer: WHO, date: "2026-12-19", qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, rid: "s9001" }, { customer: WHO, date: "2026-12-19", product: "oil", qty: 2, total: 200, cost: 100, cash: 0, deliveredQty: 0, rid: "s9002", trip }] });
     const correction = (fields) => ({ approved: [{ id: ID(4), status: "approved", collection: "sales", row: {}, amends: "s9001", amendKind: "Correction", entry: { at: ID(4), payload: { mode: "amend", direction: "SELL", party: WHO, product: "salt", rid: "s9001", orderKey: WHO + "|2026-12-19|100", date: "2026-12-20", kind: "Correction", cash: 0, kg: 0, fields } } }] });
     const order5 = (key) => [world({ state: { OPEN: { byKey: { "K\u{1F600}": { rid: "s1" } } } } }), { payload: { orderKey: "other" } }, { status: "pending", entry: `{"payload":{"orderKey":"${key}"}}` }];
-    const frozenRow = () => { const b = world({ sales: rows5(), roster: [WHO] }); Object.freeze(b.sales[1]); return [b, { from: WHO, to: "ZZ1-NEW", pairs: [[WHO, "ZZ1-NEW"]] }]; };
     const EDGES = [
       /* the Rust answers these itself */
       [true, "a comparator that gives no figure", "pricing.walkSizes", () => [{ rungs: [1, 2, 3] }, [9, 8, 7, 6, 5, 4, 3, 2, 1, "x"]]],
-      [true, "a place that begins with an emoji", "position.placeCanon", () => ["\u{1F600} cafe", ["Kepong"]]],
-      [true, "a place with a character of two halves before a small letter", "position.placeShape", () => ["kampung \u{1F33E}sawah"]],
+      [true, "a reason that begins with an emoji", "oneoff.reasonOf", () => [{ oneOff: "\u{1F600} cafe,  a good reason" }]],
+      [true, "a character whose halves come of two texts", "rid.ridOf", () => ["s\ud83c", "\udf3esawah"]],
       [true, "a key one half raw and one half escaped", "stages.ackRowWanted", () => order5("K\ud83d\\ude00")],
       [true, "a day held in a list", "stages.klDate", () => [["2026-12-20"]]],
       [true, "an order corrected onto the trip of another book's", "apply.planBatch", () => [ordered(), correction({ trip }), null, { today: "2026-12-20" }]],
       [true, "the words of a figure that holds half a character", "apply.planBatch", () => [world(), { approved: [{ id: ID(1), status: "approved", collection: "tierset", row: { tiers: { [WHO]: { salt: { x: "a\ud800b" } } } }, entry: { at: ID(1), payload: {} } }] }, null, { today: "2026-12-20", driftBooks: ["salt"] }]],
       [true, "a Date the engine makes a copy of", "apply.applyBatch", () => [world({ sales: [{ rid: "s7", customer: WHO, date: "2026-12-19", qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, seen: new Date(5) }] }), { approved: [sale(1)] }, notes, { today: "2026-12-20", driftBooks: ["salt"], nextRid: M.rid.nextRid, sortBook: M.sort.sortBook, pinnedInMaster: () => false }]],
+      [true, "a pair that is none", "position.renameInBook", () => [{ roster: [WHO] }, [5]]],
+      [true, "a list as long as no figure says", "position.restockPlan", () => [{ rows: [{ date: "abc", qty: 1, total: 100, customer: WHO }], today: new Date("2026-12-01"), purchases: [], shelf: 5, sizes: [1], lots: [] }]],
+      [true, "a field of what is not there", "position.txStat", () => [null]],
+      [true, "a frozen Map, which is written in all the same", "stages.rowFor", () => [{ id: "o1", code: WHO, product: "salt", status: "accepted", ledgerKey: WHO + "|2026-12-01|100" }, { byKey: new Map([[WHO + "|2026-12-01|100", { rid: "s1" }]]) }, Object.freeze(new Map()), "a reader"]],
       /* the JavaScript answers these, in its own words */
-      [false, "a place named as something every object has", "position.placeKey", () => ["Constructor Park"]],
-      [false, "a pair that is none", "position.renameInBook", () => [{ roster: [WHO] }, [5]]],
-      [false, "a list as long as no figure says", "position.restockPlan", () => [{ rows: [{ date: "abc", qty: 1, total: 100, customer: WHO }], today: new Date("2026-12-01"), purchases: [], shelf: 5, sizes: [1], lots: [] }]],
+      [false, "a product named as something every object has", "position.rewardStep", () => [[{ rid: "s1", customer: WHO, date: "2026-12-01", qty: 1, total: 100, cash: 0, product: "constructor" }], "constructor"]],
       [false, "a Map where a list is walked", "sort.outOfOrder", () => [new Map([["a", { date: "2026-12-02" }], ["b", { date: "2026-12-01" }]])]],
       [false, "a list with a key of its own", "sort.sortRecords", () => [Object.assign(rows5(), { seen: 1 })]],
       [false, "a Date with a key of its own", "sort.dateOf", () => [{ date: Object.assign(new Date(5), { seen: 1 }) }]],
-      [false, "a row that is frozen", "apply.applyRename", frozenRow],
-      [false, "a book whose sales are no list", "sort.sortBook", () => [{ purchases: [], sales: 5 }]],
       [false, "a list with a hole and a key of its own, as many keys as places", "pricing.walkSizes", () => [{ rungs: [1] }, Object.assign([, 2], { seen: 1 })]],
       [false, "a row of a class", "sort.sortRecords", () => [[new (class Row { date = "2026-12-02"; day() { return this.date; } })(), { date: "2026-12-01" }]]],
     ];
     for (const [rust, what, name, make] of EDGES) { const r = ask(name, make); ok(r.same && r.own === rust && (!rust || !r.found), `T5 ${what}, ${name}, ${rust ? "by the Rust as by the JavaScript" : "is the JavaScript's to answer"}: ` + cut(r)); }
+    /* where the language quotes the source, the engine has none to quote, and says the rest */
+    const quoted5 = ask("sort.sortBook", () => [{ purchases: [], sales: 5 }]);
+    ok(quoted5.own && !quoted5.found && /TypeError: recs\.forEach is not a function"/.test(quoted5.js) && quoted5.rust === quoted5.js.replace("recs.", ""), "T5 a refusal that quotes the source is the Rust's to give, in the same words but those: " + cut(quoted5));
+    /* an object that will not be written in is known before anything is written: the refusal is the language's, and the caller's book is as it was, where the JavaScript leaves half of it changed */
+    const STUCK5 = { "a frozen row": (b) => Object.freeze(b.sales[1]), "a field that is only read": (b) => Object.defineProperty(b.sales[1], "customer", { value: WHO, writable: false }), "a field that a getter alone answers": (b) => Object.defineProperty(b.sales[1], "customer", { get: () => WHO }),
+      "a frozen row that inherits nothing": (b) => Object.freeze(Object.setPrototypeOf(b.sales[1], null)), "a map that takes no new key": (b) => { b.PLACED = Object.preventExtensions({ [WHO]: "Tawau" }); },
+      "a list whose length is only read": (b) => Object.defineProperty(b.sales, "length", { writable: false }) };
+    const lot5 = { ...sale(1), collection: "purchases", row: { date: "2026-12-20", supplier: "ZZ2-BBB", qty: 1, total: 60, cash: 0, receivedQty: 1 } }, two5 = () => ({ approved: [structuredClone(lot5), sale(2)] });
+    const grow5 = (b) => { const how = ctx4({ nextRid: M.rid.nextRid, sortBook: M.sort.sortBook }), st = two5(); M.apply.applyInto(b, M.apply.planBatch(b, st, notes, how), st, notes, how); }, name5 = (b) => M.apply.applyRename(b, { from: WHO, to: "ZZ1-NEW", pairs: [[WHO, "ZZ1-NEW"]] });
+    const stuck5 = Object.entries(STUCK5).map(([what, make]) => {
+      const [js, rust] = ["js", "wasm"].map((m) => { const b = world({ sales: rows5(), roster: [WHO] }), n = left(); make(b); const was = J(b); let r; try { at(m, () => (/length/.test(what) ? grow5 : name5)(b)); r = "gave"; } catch (e) { r = e.constructor.name + ": " + e.message; } return [r, J(b) === was, left() - n]; });
+      return [what, js[0] === rust[0] && /^TypeError: Cannot (assign to read only|set|add) property/.test(rust[0]), js[1], rust[1], js[2] + rust[2]];
+    });
+    ok(stuck5.every(([, same, js, rust, n]) => same && !js && rust && n === 0), "T5 a book with an object that will not be written in is refused in the language's words, and nothing of it is written: " + J(stuck5));
+    /* and one whose field answers by a getter and takes by a setter is written through it, once, and on the row itself */
+    const heard5 = [], through5 = at("wasm", () => { const b = world({ sales: rows5(), roster: [WHO] }), row = b.sales[1]; let to = WHO; Object.defineProperty(row, "customer", { get: () => to, set(v) { heard5.push([v, this === row]); if (this === row) to = v; }, enumerable: true, configurable: true }); name5(b); return b.sales.map((r) => r.customer); });
+    ok(J([through5, heard5]) === J([["ZZ1-NEW", "ZZ1-NEW"], [["ZZ1-NEW", true]]]), "T5 a field that takes by a setter is written through it, once: " + J([through5, heard5]));
     /* what the engine joins of two halves is one character where it lies, and so the same key as the whole one and equal to it: read off its own memory */
-    const whole5 = at("wasm", () => fn("position.placeShape")("kampung \u{1F33E}sawah")), X5 = W.engine(), u5 = new Uint32Array(X5.memory.buffer), a5 = u5[X5.salt_desk(16) >>> 2];
+    const whole5 = at("wasm", () => fn("rid.ridOf")("a rid of more than twenty-four letters \ud83c", "\udf3esawah")), X5 = W.engine(), u5 = new Uint32Array(X5.memory.buffer), a5 = u5[X5.salt_desk(16) >>> 2];
     const raw5 = Buffer.from(X5.memory.buffer, a5 + 16, u5[a5 >>> 2]).toString("hex"), lies5 = Buffer.from(whole5).toString("hex");
-    ok(whole5 === "Kampung \u{1F33E}sawah" && raw5 === lies5, "T5 two halves of a character that the engine lays side by side are one from there on: " + J([whole5, raw5, lies5]));
+    ok(whole5 === "a rid of more than twenty-four letters \u{1F33E}sawah" && raw5 === lies5, "T5 two halves of a character that the engine lays side by side are one from there on: " + J([whole5, raw5, lies5]));
     /* two texts read as days, where the clock is not at Greenwich's */
     const kl = 'globalThis.SALT_ENGINE = "js"; const W = await import("./engine/wasm.mjs"), P = (await import("./engine/position.mjs")).default;'
       + ' const say = (m) => { globalThis.SALT_ENGINE = m; return [["2026-12-27T00:00:00.000Z", "2026-12-18T00:00:00.000" + "1234567Z"], ["2026-01-02T04:00:00.000Z", "2026T10:00"], ["2026-01-02T04:00:00.000Z", "2026-01-01"]].map(([a, b]) => P.dayAge(new Date(a), b)); };'
@@ -209,9 +234,13 @@ export async function run({ ok }) {
     const quiet = (f) => { const [w, l] = [console.warn, console.log]; console.warn = console.log = () => {}; try { return f(); } finally { console.warn = w; console.log = l; } };
     const a6 = all3(() => tap(mint));
     ok(same3(a6) && /"asked":\[\[0,"s"\],1\]/.test(a6[0]) && /"rids":\["s901"\]/.test(a6[0]) && /"own":true,"keys":true/.test(a6[0]), "T6 the caller's mint is asked once at js, at both and at wasm, and is the caller's own again after it: " + J(a6));
-    /* the sales are frozen, so the row cannot be put in: known to the compiled engine's side only after the mint has been asked */
-    const n6 = left(), b6 = ["js", "wasm"].map((m) => tap(mint, (b) => Object.freeze(b.sales))(m));
-    ok(same3(b6) && /threw TypeError: /.test(b6[0]) && /"asked":\[\[0,"s"\],1\]/.test(b6[0]) && left() === n6 + 1, "T6 a call handed back after the mint was asked asks it nothing twice: " + J(b6));
+    /* the mint answers with a word of a class, which cannot cross: known to the compiled engine's side only after the mint has been asked */
+    const classy = (asked) => (rows, prefix) => { asked.push([rows.length, prefix]); return (n) => { asked.push(n); return new String(prefix + (900 + n)); }; };
+    const n6 = left(), b6 = ["js", "wasm"].map((m) => tap(classy)(m));
+    ok(same3(b6) && /"asked":\[\[0,"s"\],1\]/.test(b6[0]) && /"rids":\["s901"\]/.test(b6[0]) && left() === n6 + 1, "T6 a call handed back after the mint was asked asks it nothing twice: " + J(b6));
+    /* the sales are frozen, so the row cannot be put in: the engine's own refusal, in the language's words */
+    const n6b = left(), i6 = ["js", "wasm"].map((m) => tap(mint, (b) => Object.freeze(b.sales))(m));
+    ok(same3(i6) && /threw TypeError: Cannot add property 0, object is not extensible/.test(i6[0]) && /"asked":\[\[0,"s"\],1\]/.test(i6[0]) && left() === n6b, "T6 a refusal that comes after the mint was asked is the Rust's own, and the mint is asked nothing twice: " + J(i6));
     tap.own = new Error("the mint is empty");
     const c6 = all3(() => tap((asked) => () => { asked.push("mint"); throw tap.own; }));
     ok(same3(c6) && /threw its own/.test(c6[0]) && /"asked":\["mint"\]/.test(c6[0]), "T6 what the mint throws reaches the caller as itself: " + J(c6));
@@ -278,12 +307,12 @@ export async function run({ ok }) {
     const bad8 = FORMS.map(([body, why], i) => [body, why, said8[i]]).filter(([, why, said]) => !(said && said.includes(why)));
     ok(bad8.length === 0, `T8 the translator refuses ${FORMS.length} forms it does not know, each by its line and its reason: ` + J(bad8.slice(0, 3)));
     const seen8 = write("export function z(o, p) { return o.includes(p.z); }");
-    ok(/js::on\(o, k::includes\)/.test(seen8), "T8 a method of what may be nothing is refused before what it is handed is worked out: " + ((/pub fn z\([\s\S]{0,160}/.exec(seen8) || [seen8.slice(0, 200)])[0]));
-    /* on the page a function made inside another tidies up after itself, but where something outside it is told what it made: a name there has no barrier to see that */
+    ok(/o\.on\(k::includes\)\.includes\(p\.get\(k::z\)\)/.test(seen8), "T8 a method of what may be nothing is refused before what it is handed is worked out: " + ((/pub fn z\([\s\S]{0,160}/.exec(seen8) || [seen8.slice(0, 200)])[0]));
+    /* a function made inside another tidies up after itself, but where something outside it is told what it made: a name there has no barrier to see that */
     const GOES = "const l = []; for (const x of o) l.push([x, d]);", ENDS = [
-      [`const f = (d) => { ${GOES} return l.length > 1 ? l[0] : null; }; return [f(1), f(2)];`, "tidy_page", "one that goes round"],
-      [`const g = (d) => { ${GOES} return l; }, f = (d) => { const a = g(d); return a.length > 1 ? a[0] : null; }; return [f(1), f(2)];`, "tidy_page", "one that asks one that does"],
-      ["const f = (d) => { let n = 0; for (const x of o) n += [x, d].length; return n; }; return [f(1), f(2)];", "region_page", "one that answers a figure"],
+      [`const f = (d) => { ${GOES} return l.length > 1 ? l[0] : null; }; return [f(1), f(2)];`, "js::tidy", "one that goes round"],
+      [`const g = (d) => { ${GOES} return l; }, f = (d) => { const a = g(d); return a.length > 1 ? a[0] : null; }; return [f(1), f(2)];`, "js::tidy", "one that asks one that does"],
+      ["const f = (d) => { let n = 0; for (const x of o) n += [x, d].length; return n; }; return [f(1), f(2)];", "js::Region", "one that answers a figure"],
       ["const f = (d) => [o, d]; return [f(1), f(2)];", "", "one that makes its answer and no more"],
       [`let z = null; const f = (d) => { ${GOES} z = l; return l[0]; }; return [f(1), f(2), z];`, "", "one that sets a name outside it"],
       [`let z = null; const h = (l) => { z = l; return 1; }, f = (d) => { ${GOES} h(l); return l[0]; }; return [f(1), f(2), z];`, "", "one that asks one that does"],
@@ -291,17 +320,17 @@ export async function run({ ok }) {
       [`let z = null; const h = (l) => { z = l; return 1; }, f = (d, e = h([d])) => { ${GOES} return l[0]; }; return [f(1), f(2), z];`, "", "one that does where it is handed nothing"],
       [`let z = null; const h = (l) => { z = l; return 1; }, f = ({ d, e = h([d]) }) => { ${GOES} return l[0]; }; return [f(o), f(o), z];`, "", "one that does where a field is not there"],
       ["let z = null; const r = y(o, (l) => { z = l; }); return [r, z];", "", "one that tells a function the one around it was handed", `function y(o, tell) { const f = (d) => { ${GOES} tell(l); return l[0]; }; return [f(1), f(2)]; }`],
-    ], ends8 = write(ENDS.map(([body, , , before = ""], i) => `${before}\nexport function z${i}(o) { ${body} }`).join("\n")).split(/let f = (?=move \|)/).slice(1).map((t) => (/^move \|[^|]*\| -> \w+ \{\s*(?:js::(\w+)!)?/.exec(t) || [])[1] || "");
+    ], ends8 = write(ENDS.map(([body, , , before = ""], i) => `${before}\nexport function z${i}(o) { ${body} }`).join("\n")).split(/let f = (?=move \|)/).slice(1).map((t) => (/^move \|[^|]*\| -> \w+ \{\s*(?:let _r = )?(js::(?:tidy|Region)\b)?/.exec(t) || [])[1] || "");
     const off8 = ENDS.filter(([, end], i) => ends8[i] !== end).map(([, end, why]) => [why, end]);
-    ok(ends8.length === ENDS.length && off8.length === 0, "T8 a function inside another has an end of its own on the page where it keeps what it makes to itself, and nowhere else: " + J([ends8, off8]));
+    ok(ends8.length === ENDS.length && off8.length === 0, "T8 a function inside another has an end of its own where it keeps what it makes to itself, and nowhere else: " + J([ends8, off8]));
     /* and so does one handed to a function of the engine's: that one may write the answer into something older, which would hold all it was worked out of */
     const TOLD = [
-      ["(d) => { const l = o.map((x) => [x, d]); return l[0]; }", "tidy_page", "one that makes things on the way"],
-      ["(d) => o.filter((x) => x === d).length", "region_page", "one that answers a figure", 1],
+      ["(d) => { const l = o.map((x) => [x, d]); return l[0]; }", "js::tidy", "one that makes things on the way"],
+      ["(d) => o.filter((x) => x === d).length", "js::Region", "one that answers a figure", 1],
       ["(d) => o[d]", "", "one that makes nothing"],
       ["(d) => { z = [d]; return z; }", "", "one that sets a name outside it"],
     ], told8 = write("function y(m, k, f) { return (m[k] = f(k)); }\nfunction w(m, k, f) { let n = 0; n = f(k); return (m[k] = n + 1); }\n"
-      + TOLD.map(([f, , , n], i) => `export function z${i}(o) { let z = null; const m = {}; ${n ? "w" : "y"}(m, "a", ${f}); return [m, z]; }`).join("\n")).split(/&(?=\|d: V\|)/).slice(1).map((t) => (/^\|d: V\| -> \w+ \{\s*(?:js::(\w+)!)?/.exec(t) || [])[1] || "");
+      + TOLD.map(([f, , , n], i) => `export function z${i}(o) { let z = null; const m = {}; ${n ? "w" : "y"}(m, "a", ${f}); return [m, z]; }`).join("\n")).split(/&(?=\|d\|)/).slice(1).map((t) => (/^\|d\| \{?\s*(?:let _r = )?(js::(?:tidy|Region)\b)?/.exec(t) || [])[1] || "");
     const not8 = TOLD.filter(([, end], i) => told8[i] !== end).map(([, end, why]) => [why, end]);
     ok(told8.length === TOLD.length && not8.length === 0, "T8 and so has one handed to another function of the engine's: " + J([told8, not8]));
     /* what the module itself keeps between two calls would point at what the first one made */
@@ -441,10 +470,10 @@ export async function run({ ok }) {
     const words12 = JSON.parse(all12[0]), kinds12 = [words12[0].filter(([r]) => r && r[1]).length > 40, words12[0].filter(([, f]) => f && f[1] === "key" && f[2]).length > 40, words12[1].length === 1 && words12[1][0][1].length > 10, words12[0].slice(-12).join() === "undefined,undefined,undefined,given,given,undefined,undefined,undefined,undefined,given,given,undefined"];
     ok(all12[1] === all12[0] && all12[2] === all12[0] && kinds12.every(Boolean) && left() === n12, `T12 ${orders12.length} orders read their rows and a sale its reward word alike by both engines, the rows the caller's own, handed two places of the index and the unit's own rows: ` + J([kinds12, all12.map((x) => x === all12[0] || x.slice(0, 200)), left() - n12]));
     ok(objects(ix12) > 700 && Object.keys(met12).length === 4 && Object.values(met12).every((n) => n < 40), "T12 and one such question hands over a few objects, however large the index and the book: " + J([objects(ix12), met12]));
-    /* and an index whose places are kept in no Map is refused in the words the JavaScript refuses it in, never read as an empty one */
+    /* and an index whose places are kept in no Map is refused in the words the JavaScript refuses it in but for the source they quote, never read as an empty one */
     const ODD12 = { "a Set": () => new Set(["x"]), "a list": () => [1], "a word": () => "abc", "a figure": () => 5, "an object": () => ({ s001: 1 }) }, named12 = (over) => ({ id: "x", code: WHO, product: "salt", rid: "s001", ledgerKey: WHO + "|2026-11-18|1", ...over });
     const odd12 = Object.entries(ODD12).flatMap(([what, make]) => ["ridLive", "rowFor", "rowKeyFor"].flatMap((f) => ["byRid", "byKey"].map((place) => [`${f}, ${what} at ${place}`, ask("stages." + f, () => [named12(), { [place]: make() }])])));
-    const off12 = odd12.filter(([, r]) => !r.same || r.found), refused12 = odd12.filter(([, r]) => /is not a function/.test(r.js)).length;
+    const off12 = odd12.filter(([, r]) => r.rust !== r.js.replace(/(?<=TypeError: )[\w.]+\.(?=get is not a function)/, "") || !r.own || r.found), refused12 = odd12.filter(([, r]) => /is not a function/.test(r.js)).length;
     ok(off12.length === 0 && refused12 >= 20, `T12 an index kept in no Map is refused by both engines in the same words, ${refused12} of ${odd12.length} questions of five such: ` + J(off12.slice(0, 3).map(([what, r]) => what + ": " + cut(r))));
     /* a pass over every order as the return leg makes one, in a process of its own whose engine is counted: a wait after each question */
     const code12 = 'const Real = WebAssembly.Instance; let laid = 0; WebAssembly.Instance = function (m, i) { const x = new Real(m, i).exports, y = { ...x }; for (const k of ["object", "list", "pairs"]) y["salt_hold_" + k] = (...a) => { laid++; return x["salt_hold_" + k](...a); }; return { exports: y }; };'

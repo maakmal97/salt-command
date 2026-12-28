@@ -353,13 +353,14 @@ export function holding(things, f) {
  *  alone: the compiled engine asks this side for the time. `laws` says, for an export that crosses with something beside its arguments, what
  *  goes (`into`), how the JavaScript's answer is said to be compared (`out`), what the caller gets (`back`), how a question put to a function of
  *  the caller's is said to be compared (`asks`), and that its work is a change to what it is handed (`changes`); a list of names says the
- *  last alone. A module loaded a second time in one process, as a test may under a query, leaves the names and the clock to the first. */
-export function twin(group, module, exports, laws = {}) {
+ *  last alone. `on`: what the module hands on of another that stays JavaScript's (engine/names.mjs), which is itself too. A module loaded a second
+ *  time in one process, as a test may under a query, leaves the names and the clock to the first. */
+export function twin(group, module, exports, laws = {}, on = {}) {
   const out = {};
   if (Array.isArray(laws)) laws = Object.fromEntries(laws.map((k) => [k, { changes: true }]));
   if (exports.setNow) present ||= exports;
   for (const [key, body] of Object.entries(exports)) {
-    if (typeof body !== "function" || (exports.setNow && (key === "now" || key === "setNow"))) { out[key] = body; continue; }
+    if (typeof body !== "function" || on[key] === body || (exports.setNow && (key === "now" || key === "setNow"))) { out[key] = body; continue; }
     const name = module + "." + key, law = laws[key];
     /* its number in the compiled engine, and how many arguments it reads there */
     let its = null;

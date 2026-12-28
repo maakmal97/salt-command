@@ -12,8 +12,9 @@
  *   E5  NaN, Infinity and -0 cross the boundary as themselves, both ways
  *   E6  the both comparison sees NaN against null and -0 against 0 as differences
  *   E7  what JSON cannot say crosses all the same (a key there but undefined, a list's undefined, a lone surrogate, a text that begins as the
- *       wire's own marks do, a Date, a Set of rows), what cannot cross (a cycle, a list with a hole) is answered in JavaScript, and the Rust
- *       sort hands back the caller's own rows, a collection that did not move left as it was
+ *       wire's own marks do, a Date, a Set of rows), what cannot cross (a cycle, a list with a hole) is answered in JavaScript, what is no
+ *       function is named without the source it stands in, and the Rust sort hands back the caller's own rows, a collection that did not move
+ *       left as it was
  *   E8  the Worker runs all three groups by one word: wrangler.jsonc says it of each alike, and fetch, scheduled and the Book read it off
  *       env, keeping a setting already made
  * Every assertion is red under its own mutation (test/engine-r5.mutations.json), the crate's rebuilt in its lane. Invented codes only. */
@@ -24,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const J = JSON.stringify;
-const GROUP_A = ["rid.ridMax", "rid.reservedRids", "expect.recvOf", "expect.expectFault", "sort.dateOf", "sort.sortRecords", "sort.outOfOrder", "sort.sortBook",
+const GROUP_A = ["rid.ridMax", "rid.ridOf", "rid.reservedRids", "expect.recvOf", "expect.expectFault", "sort.dateOf", "sort.sortRecords", "sort.outOfOrder", "sort.sortBook",
   "oneoff.reasonOf", "oneoff.outsideBand", "oneoff.bandRefusal", "oneoff.markOf", "oneoff.markOk", "oneoff.heldWords", "oneoff.oneOffFlag"];
 
 export async function run({ ok }) {
@@ -42,7 +43,7 @@ export async function run({ ok }) {
     let made;
     {
       const code = 'const W = await import("./engine/wasm.mjs"); const rid = await import("./engine/rid.mjs"), ex = await import("./engine/expect.mjs"), so = await import("./engine/sort.mjs"), oo = await import("./engine/oneoff.mjs");'
-        + ' const before = W.made(); rid.nextRid([{ rid: "s1" }], "s")(1); rid.ridMax([], "s"); rid.reservedRids(null); ex.expectFault({ cash: 1 }, { cash: 1 }); ex.recvOf({ qty: 1 });'
+        + ' const before = W.made(); rid.nextRid([{ rid: "s1" }], "s")(1); rid.ridMax([], "s"); rid.ridOf("s", 1); rid.reservedRids(null); ex.expectFault({ cash: 1 }, { cash: 1 }); ex.recvOf({ qty: 1 });'
         + ' so.sortRecords([{ date: "2026-01-02" }, { date: "2026-01-01" }]); so.outOfOrder([]); so.dateOf({}); so.sortBook({ sales: [], purchases: [] });'
         + ' oo.outsideBand(10, { floor: 12, exact: true }, null); oo.reasonOf(null); oo.heldWords("partner"); oo.markOk(null); oo.markOf({ side: "under", by: 1 }, "w");'
         + ' oo.oneOffFlag({ why: "abc", side: "over", by: 1 }, null); oo.bandRefusal({ side: "over", by: 1, floor: 1, ceiling: 2 }, null, 1);'
@@ -145,7 +146,8 @@ export async function run({ ok }) {
     /* at both, strict: what crosses is compared, and what cannot is named. ridMax sends only each row's rid, so a row it could not send is no reason not to compare */
     const both7 = Object.fromEntries(Object.entries(probes).map(([k, f]) => [k, at("both", f)])), loop = { rid: "s7" }; loop.self = loop;
     const refusedAt = Object.keys(both7).filter((k) => /not carried/.test(both7[k])), sent = at("both", () => mods.rid.ridMax([loop], "s"));
-    ok(Object.values(e7).every((x) => x.js === x.wasm && !/^throws/.test(x.js)) && /TypeError: Cannot read properties of undefined/.test(e7.undefElement.wasm)
+    /* where the runtime quotes its own source the Rust names what is no function without it; the kind is the same, and so is all it wrote before */
+    ok(Object.entries(e7).every(([k, x]) => (k === "refuseLate" ? x.js.replace("recs.", "") : x.js) === x.wasm && !/^throws/.test(x.js)) && /TypeError: Cannot read properties of undefined/.test(e7.undefElement.wasm)
       && e7.undefAnswer.js === '["why","side","by"]true' && e7.undefNested.js === "[null,1]true2" && /"TypeError: recs\.\w+ is not a function"/.test(e7.refuseLate.js) && /"2026-01-01","2026-01-02"/.test(e7.refuseLate.js)
       && e7.undefKey.js === J(["it names the row's figures in a shape the desk does not make", false]) && J(ident) === J({ rec: true, book: true, moved: [3, 0] })
       && e7.words.js === "[]" && e7.wireText.js === '{"why":"\\u0000u","side":"under","by":1}' && J(refusedAt) === J(["hole", "cycle"]) && sent === 7,

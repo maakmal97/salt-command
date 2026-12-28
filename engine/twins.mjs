@@ -76,7 +76,7 @@ export const asked = (x, now, outside) => {
     log: Math.log,
     now: () => now(),
     date: (p, n) => Date.parse(said(p, n)),
-    text: (what, p, n) => { const s = said(p, n); return give(what === 0 ? s.normalize("NFD") : what === 1 ? s.normalize("NFC") : what === 2 ? s.toLowerCase() : s.toUpperCase()); },
+    lower: (p, n) => give(said(p, n).toLowerCase()),
     said: (t) => give(String(new Date(t))),
     attempt: (step) => { try { x().salt_step(step); return 0; } catch { return 1; } },
     outside: (no, p, n) => give(outside(no, n)),
@@ -84,23 +84,28 @@ export const asked = (x, now, outside) => {
 };
 
 /** What a call left in one of the caller's objects, written into that object: its keys in the order the call left them. What stands there
- *  already is not written again. */
+ *  already is not written again, and no key is taken out but one that is gone or comes later than it stood. */
 export function restore(to, from) {
   if (from instanceof Set) { to.clear(); for (const x of from) to.add(x); return; }
   if (from instanceof Map) { to.clear(); for (const [k, x] of from) to.set(k, x); return; }
   const put = (k) => { const x = to[k], y = from[k]; if (!Object.hasOwn(to, k) || !(Object.is(x, y) || (y instanceof Date && x instanceof Date && Object.is(+x, +y)))) to[k] = y; };
-  if (Array.isArray(to)) { if (to.length !== from.length) to.length = from.length; for (let i = 0; i < from.length; i++) put(i); return; }
-  const was = Object.keys(to), now = Object.keys(from);
-  if (!was.every((k, i) => now[i] === k)) for (const k of was) delete to[k];
+  if (Array.isArray(to)) { if (to.length > from.length) to.length = from.length; for (let i = 0; i < from.length; i++) put(i); return; }
+  const now = Object.keys(from);
+  let n = 0;
+  for (const k of Object.keys(to)) if (k === now[n]) n++; else delete to[k];
   for (const k of now) put(k);
 }
 
-/* whether all of it can be written: an object may be frozen, or hold a key that will not go, is only read, or answers by a getter */
-const takes = (x) => {
-  if (!Object.isExtensible(x)) return false;
-  const own = Object.getOwnPropertyDescriptors(x);
-  for (const k in own) if (!(own[k].writable && own[k].configurable) && !(k === "length" && Array.isArray(x))) return false;
-  return true;
+/* the same where an object may be frozen, or hold a key that will not go, is only read, or answers by a getter: it is tried on a stand-in first, and what the
+   language refuses there it refuses in its own words, before anything is written anywhere */
+const tried = (to, from) => {
+  if (from instanceof Set || from instanceof Map) return;
+  const own = Object.getOwnPropertyDescriptors(to), list = Array.isArray(to);
+  if (Object.isExtensible(to) && Object.keys(own).every((k) => own[k].writable && (own[k].configurable || (list && k === "length")))) return;
+  for (const k in own) if (own[k].set) own[k] = { ...own[k], set() { /* what it does is done once, when it is written */ } };
+  const like = Object.defineProperties(list ? [] : Object.create(Object.getPrototypeOf(to)), own);
+  if (!Object.isExtensible(to)) Object.preventExtensions(like);
+  restore(like, from);
 };
 
 /* ---- the binary as a page carries it: deflated (RFC 1951), six bits a letter ---- */
@@ -498,7 +503,7 @@ export function held(module, now, page = null) {
         near.set(lo, x);
         at.set(x, { lo, tag: hi, gen, era: -1, turn: 0, num: 0, own: false, path: 0, now: null, keys: null, vals: null, kids: null });
         /* a later call may change it, in a book it is not looked at in again before that book is let go of */
-        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;
+        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : 6)] = BOTH;
       } else (news ||= new Map()).set(lo, x);
       if (kind !== 3) fill(x, lo, hi);
       return x;
@@ -514,7 +519,6 @@ export function held(module, now, page = null) {
         for (let i = 0; i < n; i++) { const s = name(U[k + i]), v = value(from + 2 * i); if (s === "__proto__") Object.defineProperty(x, s, { value: v, writable: true, enumerable: true, configurable: true }); else x[s] = v; }
       }
       else for (let j = U[p + 1] >> 2, end = j + 4 * U[p + 2]; j < end; j += 4) {
-        if (U[j + 1] >>> 16 === WORD && U[j] === 9) continue;   /* a place whose key was deleted */
         if (U[p] === 2) x.set(value(j), value(j + 2)); else x.add(value(j));
       }
       return x;
@@ -607,13 +611,7 @@ export function held(module, now, page = null) {
         const how = go(no, args, hand(args, n), n);
         try {
           const lo = U[seat], hi = U[seat + 1], all = U[seat + 4] ? left() : null, text = how === 2 ? words() : null;
-          /* the language's own refusal quotes the source, and what stands behind the loader has it to quote. Nothing has been written yet, and
-             what will not be written to is known before anything is: the JavaScript body then meets it in its own place and its own words */
-          if (page === null) {
-            if (text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse("the language's own refusal: " + text.slice(1));
-            if (all !== null) for (const [x] of all) if (!takes(x)) refuse("an object that will not be written in is changed");
-          }
-          if (all !== null) { for (const [x, now] of all) restore(x, now); U[seat] = lo; U[seat + 1] = hi; }
+          if (all !== null) { for (const [x, now] of all) tried(x, now); for (const [x, now] of all) restore(x, now); U[seat] = lo; U[seat + 1] = hi; }
           if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);
           return value(seat);
         } finally { news = null; if (how === 1) X.salt_asked(); }

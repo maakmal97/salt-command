@@ -32,7 +32,5 @@ pub fn call(f: V, args: &[V]) -> V {
 pub fn count() -> usize { unsafe { MADE.len() } }
 pub fn truncate(n: usize) { unsafe { MADE.truncate(n); } }
 /// Whether it is the caller's, known by its number and holding nothing of the arena's (sweep.rs).
-#[cfg(feature = "page")]
 pub fn theirs(x: V) -> bool { is(x) && unsafe { (*at::<F>(x.addr())).outside == 1 } }
-#[cfg(feature = "page")]
 pub const HEAD: u32 = 16;

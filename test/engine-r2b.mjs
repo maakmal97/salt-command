@@ -9,7 +9,7 @@
  *   L2  klDate equals toLocaleDateString("en-CA", Kuala Lumpur) on each side of every Kuala Lumpur midnight from 1982 to 2100, every
  *       seven hours between, a number, a text instant, and an instant that is no date ("Invalid Date")
  *   L3  no localeCompare, toLocale*, Intl or normalize call is left under engine/, but the two place readers (placeKey and placeShape),
- *       whose Unicode normalisation is not a language table and goes with the place code's own stage
+ *       in engine/names.mjs, whose Unicode normalisation is not a language table and which stay JavaScript
  *   L4  at each of position.mjs's four sorts the engine answers as the engine with localeCompare did: txHandSteps for every sale of the frozen
  *       book, payDelays, lateOffer (and on its input reversed) for every party at four days, and claimAlloc for every party at four sums
  *       and three ready sets, each held to the sha256 the old engine gave (test/fixtures/r2b-before.json)
@@ -78,12 +78,10 @@ export async function run({ ok }) {
     .map(([w, l]) => [w, l.replace(/\/\*.*?\*\//g, "").replace(/^\s*\*.*$/, "").replace(/\/\/.*$/, "")])
     .filter(([, l]) => /\.(localeCompare|toLocale[A-Za-z]*|normalize)\(|\bIntl\./.test(l));
   const placeOnly = left.filter(([, l]) => /\.normalize\('NF[CD]'\)/.test(l)).map(([w]) => w);
-  const placeLines = readFileSync(join(REPO, "engine", "position.mjs"), "utf8").split("\n").map((l, i) => [i + 1, l])
+  const placeLines = readFileSync(join(REPO, "engine", "names.mjs"), "utf8").split("\n").map((l, i) => [i + 1, l])
     .filter(([, l]) => /^function place(Key|Shape)\(/.test(l)).map(([i]) => i);
-  const rest = left.filter(([w]) => !(placeOnly.includes(w) && placeLines.some((n) => { const at = +w.split(":")[1]; return at > n && at <= n + 4; })));
-  /* and the host's half of those two, which the compiled engine asks for by number: one line of engine/twins.mjs, its `text` */
-  const host = rest.filter(([w, l]) => w.startsWith("twins.mjs:") && /^\s*text: \(what, p, n\) => \{/.test(l)), other = rest.filter((x) => !host.includes(x));
-  ok(other.length === 0 && host.length === 1 && placeOnly.length === 2, "L3: no localeCompare, toLocale*, Intl or normalize call is left under engine/ but the two place readers' and the host's half of them: " + J({ rest: other.map(([w]) => w), host: host.map(([w]) => w), placeOnly }));
+  const rest = left.filter(([w]) => !(placeOnly.includes(w) && w.startsWith("names.mjs:") && placeLines.some((n) => { const at = +w.split(":")[1]; return at > n && at <= n + 4; })));
+  ok(rest.length === 0 && placeOnly.length === 2, "L3: no localeCompare, toLocale*, Intl or normalize call is left under engine/ but the two place readers': " + J({ rest: rest.map(([w]) => w), placeOnly }));
 
   /* L4 */
   const R = ((await import(join(REPO, "engine", "rules.mjs"))).default);

@@ -11,11 +11,13 @@ JavaScript back into the page and takes the word out of its policy.
 
 | Path | What it is |
 |---|---|
-| `engine-rs/src/port/*.rs` | The engine's modules, each written from `engine/<module>.mjs` by `tools/rustgen.mjs`, function for function under the same names. Never edited |
-| `engine-rs/src/rt/` | JavaScript's values, lists, objects, texts, dates, Sets and patterns, which the port is written in; the call's memory (`heap.rs`, `settle.rs`, and `sweep.rs` on the page alone); how a call crosses (`hold.rs`) |
+| `engine-rs/src/port/*.rs` | The engine's modules, each written from `engine/<module>.mjs` by `tools/rustgen.mjs` and laid out by `tools/rustform.mjs`, function for function under the same names. Never edited |
+| `engine-rs/src/rt/` | JavaScript's values, lists, objects, texts, dates, Sets and patterns, which the port is written in; the call's memory (`heap.rs`, `settle.rs`, `sweep.rs`); how a call crosses (`hold.rs`) |
 | `engine-rs/src/hand.rs` | The few functions written by hand, each named in `tools/rustgen.mjs` beside the JavaScript it answers for |
+| `engine-rs/src/laws.rs` | What must always hold of a book, asked of books made up at random (below, "The proofs") |
 | `engine-rs/src/jsnum.rs`, `jsdate.rs`, `v8sort.rs` | The language's figures, dates and sort, to the bit |
 | `engine/wasm.mjs` | The switch, the comparison at `both`, the live shadow's allowance and its log |
+| `engine/names.mjs` | A place's name as it is typed, and what the names' vault keeps: words and never a figure, which the Desk's page and Salt Admin's run as they stand. JavaScript's alone, as the QR encoder is |
 | `engine/twins.mjs` | The JavaScript half of the crossing, one for the Workers, Node and the page |
 | `engine-rs/pkg/salt_engine.wasm` | The binary of record for the Workers and Node: the whole engine |
 | `engine-rs/pkg/salt_page.wasm` | The page's: position, pricing and snapshot alone |
@@ -97,15 +99,18 @@ engine is unpacked and opened and the book is read while the rest is on its way.
 does not stop the next, so the third begins by naming the engine: where the engine was refused, nothing of the Desk runs. And no question is asked of a row before
 `applyOverlay()` has laid the rows out anew (`deskHeat`), or the book would be handed over twice as the page opens.
 
-**What a render leaves behind is cleared as it goes, on the page alone.** Nothing in the engine's memory is collected: what a function made goes when it returns, unless
-something older points at it. A render keeps its answers in one cache, older than all of them, so all that was made on the way to an answer stood to the render's end,
+## The memory of a call
+
+Nothing in the engine's memory is collected: what a function made goes when it returns, but for its answer and for what something older points at.
+
+**What an answer was made from goes as well**, on the page since 28 Dec 2026 and in the Workers' build since {{A}} ({{ADAY}}), so that both are one text and differ only
+in the modules they answer for. A render keeps its answers in one cache, older than all of them, so all that was made on the way to an answer stood to the render's end,
 and on a book fourteen months longer Pricing asked for more memory than an instance may have. So where such a function returns, what still counts is found, moved down to
 where the function began, and the rest given back (`engine-rs/src/rt/sweep.rs`): where the function made a megabyte, and at every such end once a question
-holds eight, since a question that asks a function for each customer leaves a little by each. The translator gives a function that only calls others one more such end
-(`tidy_page!`, `region_page!`), where neither it nor anything it asks sets a name outside it, and so it does one that is handed to another of the engine's: what a kept
-answer was made from goes before the answer is written where the render keeps it. A book twenty-eight months longer at today's pace is now drawn within 16 MB,
-and one of 16,000 sales and 440 customers within the 72 an instance may have. The Workers' build does none of this: there a call is one question and no cache outlives
-it, and its binary is the one compared on real orders.
+holds eight, since a question that asks a function for each customer leaves a little by each. The translator gives a function that only calls others one more such end,
+where neither it nor anything it asks sets a name outside it, and so it does one that is handed to another of the engine's: what a kept answer was made from goes before
+the answer is written where the render keeps it. A book twenty-eight months longer at today's pace is drawn within 16 MB, and one of 16,000 sales and 440 customers
+within the 72 an instance may have.
 
 ## The switch, and `both`
 
@@ -149,13 +154,18 @@ other line that says `differs`. It ended at {{COUNT}} orders, booked from {{FROM
 ## What is not carried
 
 Some things cannot cross, or are not held by this engine: a list with a hole or a key of its own, an object of a class or with a hidden key, a symbol, a cycle, a
-getter that throws, an object that would be changed and will not be written in, a name that every object inherits (`constructor`), a loop past its last turn, a memory
-past its line or one the runtime will not give, and the runtime's own refusals, whose words quote the JavaScript's source. Nothing has been written back by then, so in a
-Worker the JavaScript body answers, at `both` and at `wasm` alike, and the call is counted (`differences()`). At `both` in the suite it is a failure, so no test makes one
-unnamed. The page has no JavaScript body behind it: there such a call is an error like another. A getter is read once, as its object is handed over.
+getter that throws, a name that every object inherits (`constructor`), a loop past its last turn, a memory past its line or one the runtime will not give. Nothing has
+been written back by then, so in a Worker the JavaScript body answers, at `both` and at `wasm` alike, and the call is counted (`differences()`). At `both` in the suite
+it is a failure, so no test makes one unnamed. The page has no JavaScript body behind it: there such a call is an error like another. A getter is read once, as its
+object is handed over.
+
+**What the language refuses, the Rust refuses** (since {{A}}): a thing asked of nothing, a call of what is no function, a list too long. The words are the language's to the
+letter where they are fixed (`Cannot read properties of null (reading 'rid')`); where the runtime quotes its source they name the thing alone (`forEach is not a function`,
+not `recs.forEach`), and there the two are held alike by their kind. An object that will not be written in, being frozen or holding a key that is only read, is tried on a
+stand-in first: the refusal is the runtime's own, and nothing of the caller's has been written, where the JavaScript leaves the half it had done.
 
 Three belts hold the live Worker: the engine's memory stops at 72 MB of the 128 a Worker has, an instance that has grown past 48 answers no more calls and another is
-opened, and a call's loops stop at seventeen million turns between them. Pricing the whole live book takes 15 MB and 323,000.
+opened, and a call's loops stop at seventeen million turns between them. Pricing the whole live book takes 7 MB and 323,000.
 
 ## The proofs
 
@@ -170,8 +180,21 @@ opened, and a call's loops stop at seventeen million turns between them. Pricing
 | `node tools/engine-workerd.mjs` | the recorded calls again, inside Cloudflare's own runtime, by the modules and the binary the Worker imports (in the suite too) |
 | `npm run test:both` | the whole suite with every call of the engine compared, by hand before a cut-over |
 | `node tools/rustgen.mjs --check`, `node tools/wasm.mjs --check` | the Rust is the JavaScript's, and the binaries are the Rust's (the gate) |
-| `node tools/wasm.mjs --tests` | the crate's own tests, on the Workers' build and the page's: calls made up at random that make, sort, cut, copy and walk things, are handed to one another and refuse half way, each thing held beside a plain picture of it, with what is given back written over at once; and that what many small functions make does not stand to a question's end (CI) |
+| `node tools/wasm.mjs --tests` | the crate's own tests, as it ships and with whatever is given back written over at once (CI): calls made up at random that make, sort, cut, copy and walk things, are handed to one another and refuse half way, each thing held beside a plain picture of it; that what many small functions make does not stand to a question's end; and the three laws |
 
 Each break of `test/engine-twin.mutations.json`, `engine-r3`, `engine-r4`, `engine-r5`, `engine-wasm`, `engine-hold`, `engine-road` and `engine-page` turns its section
-red, with the crate rebuilt where the line is Rust. The breaks of the engine's memory (`test/engine-crate.mutations.json`) turn the crate's own tests red:
-`node tools/wasm.mjs --tests --breaks`, or those of a list of one's own after it.
+red, with the crate rebuilt where the line is Rust. The breaks of the engine's memory and of the three laws (`test/engine-crate.mutations.json`) turn the crate's own
+tests red: `node tools/wasm.mjs --tests --breaks`, or those of a list of one's own after it.
+
+**The three laws** (`engine-rs/src/laws.rs`) ask the booking law itself of books and entries made up at random, with a second book kept beside each on paper, in whole
+hundredths, by plain rules that borrow nothing from the engine. After every batch the book says what the paper says of each shelf and of each row.
+
+1. What stands on a shelf is what came in less what went out: sales and lots, what is restated, lent, lost and counted. It is never below nothing while nothing is
+   handed out that is not there: the engine books a handover past the shelf, and it is the drafter that flags one. A batch leaves the book its entries leave one at a
+   time, and what is left of the lots is the shelf.
+2. An undo gives the same book back, the newest step first, and so does a cancellation taken back. What stays by design: a refund an undone step raised, which is his to
+   close; and the two dates an undo clears and never brings back (paid in full, last handed over).
+3. A payment goes no further than its row has room for. One measured before other money reached its row is refused where it no longer fits, with all of its batch; one
+   that he approved past the room is booked, and the rest is owed back; one on a cancelled row is refused.
+
+Each draws 300 books at a run; `SEED=1 SEEDS=3000` before the command draws more, and a failure names its seed.

@@ -1,4 +1,4 @@
-//! The Desk's page alone: of what a function made and something older was made to point at, only what still counts is kept.
+//! Of what a function made and something older was made to point at, only what still counts is kept.
 //!
 //! A render keeps its answers in one cache, which is older than all of them. So a function that writes an answer there pins its region (heap.rs),
 //! and everything it made on the way would stand to the render's end: of one customer's card eighteen megabytes, of which a few thousand bytes are
@@ -10,8 +10,6 @@
 //!
 //! Each eight bytes are one bit: set where they count. A thing's new place is where the first that counts of its chunk goes, and the bits set
 //! below its own. Everything a chunk holds moves down together, into the lowest room that takes it whole, so nothing lands on what has yet to move.
-//!
-//! In a Worker a call is one question and no cache outlives it, so its build does without this.
 
 use super::super::*;
 use super::{at as ptr, reset, Addr, Mark, CHUNKS, CUR, DEEP, DEPTH, MADE, OPEN, TOP};

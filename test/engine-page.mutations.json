@@ -21,7 +21,7 @@
   "name": "P2 a function is left off the page's face",
   "file": "tools/engine-page.mjs",
   "find": "k !== \"now\" && k !== \"setNow\"), data",
-  "replace": "k !== \"now\" && k !== \"setNow\" && k !== \"vaultRekeyMap\"), data"
+  "replace": "k !== \"now\" && k !== \"setNow\" && k !== \"txStat\"), data"
  },
  {
   "name": "P2 a pattern among the data goes in as any other",
@@ -46,6 +46,13 @@
   "file": "tools/engine-page.mjs",
   "find": "()=>POSITION_ENGINE.now(),window.ENGINE_PAGE);",
   "replace": "()=>Date.now(),window.ENGINE_PAGE);"
+ },
+ {
+  "name": "P2 a constant is left off the page's build of the crate",
+  "file": "engine-rs/src/port/mod.rs",
+  "page": true,
+  "find": "    (\"position.LIGHT_DAYS\", 0,",
+  "replace": "    #[cfg(not(feature = \"page\"))] (\"position.LIGHT_DAYS\", 0,"
  },
  {
   "name": "P3 the loader throws where nothing is drawn by it",
@@ -273,18 +280,18 @@
   "replace": ""
  },
  {
-  "name": "P12 a function that goes round only through others has no region of its own",
+  "name": "P12 a function gives back nothing of what it made",
   "file": "engine-rs/src/rt/heap.rs",
   "page": true,
-  "find": "macro_rules! tidy_page { ($body:block) => { $crate::rt::tidy(|| -> $crate::rt::V { $body }) } }",
-  "replace": "macro_rules! tidy_page { ($body:block) => { $body } }"
+  "find": "{ let r = Region::new(); let v = f(); r.close(v) }",
+  "replace": "{ f() }"
  },
  {
   "name": "P12 a function inside another leaves all it made to the one around it",
   "file": "engine-rs/src/port/position.rs",
   "page": true,
-  "find": "let pausedOn = move |day: V| -> V { js::tidy_page!({",
-  "replace": "let pausedOn = move |day: V| -> V { std::convert::identity::<V>({"
+  "find": "let pausedOn = move |day: V| -> V {\n            js::tidy(|| {",
+  "replace": "let pausedOn = move |day: V| -> V {\n            std::convert::identity::<V>({"
  },
  {
   "name": "P13 the book is not cut from the engine",

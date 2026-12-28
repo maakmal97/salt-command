@@ -26,7 +26,7 @@ pub fn string(v: V) -> V {
         T_ATOM | T_TEXT => v,
         T_ARR => arrays::join(v, s!(",")),
         /* an object that holds a key of its own by either name is asked by it, and what the name holds is no function */
-        T_OBJ => if objects::has(v, K(atoms::word("toString"))) || objects::has(v, K(atoms::word("valueOf"))) { host::not_carried(&["an object's own word for itself"]) } else { s!("[object Object]") },
+        T_OBJ => if objects::has(v, crate::key!("toString")) || objects::has(v, crate::key!("valueOf")) { host::not_carried(&["an object's own word for itself"]) } else { s!("[object Object]") },
         T_MORE => match v.kind() { dates::DATE => dates::said(v), sets::SET => s!("[object Set]"), sets::MAP => s!("[object Map]"), _ => host::not_carried(&["a function's own text"]) },
         _ => text::of_number(v.f()),
     }
@@ -53,20 +53,12 @@ pub fn is_object(v: V) -> bool { v.is_null() || (v.tag() >= T_ARR && v.kind() !=
 
 /* ---- `||`, `&&`, `??`, and a value that may not be there ---- */
 
-/// `a || b`
-#[inline(always)] pub fn or(a: V, b: impl FnOnce() -> V) -> V { if a.t() { a } else { b() } }
-/// `a && b`
-#[inline(always)] pub fn and(a: V, b: impl FnOnce() -> V) -> V { if a.t() { b() } else { a } }
-/// `a ?? b`
-#[inline(always)] pub fn nn(a: V, b: impl FnOnce() -> V) -> V { if a.nil() { b() } else { a } }
 /// `a || b`, both figures
 #[inline(always)] pub fn or_n(a: f64, b: impl FnOnce() -> f64) -> f64 { if t(a) { a } else { b() } }
 /// `+(a || b)`, `b` a figure
 #[inline(always)] pub fn n_or(a: V, b: impl FnOnce() -> f64) -> f64 { if a.t() { a.n() } else { b() } }
 /// `+(a || 0)`
 #[inline] pub fn n_or0(a: V) -> f64 { if a.is_num() { or0(a.f()) } else if a.t() { a.n() } else { 0.0 } }
-/// `a && b`, both figures
-#[inline(always)] pub fn and_n(a: f64, b: impl FnOnce() -> f64) -> f64 { if t(a) { b() } else { a } }
 /// `+(a && b)`, `b` a figure
 #[inline(always)] pub fn n_and(a: V, b: impl FnOnce() -> f64) -> f64 { if a.t() { b() } else { a.n() } }
 /// A parameter's or a pattern's default: `(a = b)`
@@ -87,10 +79,6 @@ pub fn item(x: V, i: u32) -> V {
 #[inline(always)] pub fn figure(v: V, name: K) -> f64 { if v.is_num() { v.f() } else { no_call(v, name) } }
 /// A text's own method asked of any value.
 #[inline(always)] pub fn own(v: V, name: K) -> V { if v.is_text() { v } else { no_call(v, name) } }
-/// The decimals `toFixed` is asked for.
-pub fn places(d: f64) -> usize { let d = if d != d { 0.0 } else { d.trunc() }; if !(0.0..=100.0).contains(&d) { fail("\u{2}toFixed() digits argument must be between 0 and 100"); } d as usize }
-/// The second place of `slice`: not given is the end.
-pub fn end(v: V) -> f64 { if v.is_undef() { f64::INFINITY } else { v.n() } }
 
 /* ---- operators ---- */
 
@@ -104,16 +92,6 @@ pub fn end(v: V) -> f64 { if v.is_undef() { f64::INFINITY } else { v.n() } }
 pub fn same(a: V, b: V) -> bool {
     if a.is_num() && b.is_num() { return a.f() == b.f(); }
     a.0 == b.0 || (a.is_text() && b.is_text() && text::eq(a, b))
-}
-/// `a == b`
-pub fn alike(a: V, b: V) -> bool {
-    if a.nil() || b.nil() { return a.nil() && b.nil(); }
-    let kind = |v: V| if v.is_num() { 0 } else if v.is_text() { 1 } else if v.is_bool() { 2 } else { 3 };
-    let (x, y) = (kind(a), kind(b));
-    if x == y { return same(a, b); }
-    if x == 3 { return alike(prim(a, false), b); }
-    if y == 3 { return alike(a, prim(b, false)); }
-    a.n() == b.n()
 }
 /* ToPrimitive: a Date asked for no kind in particular answers its text, asked for a number its time; any other object its text */
 fn prim(v: V, number: bool) -> V {

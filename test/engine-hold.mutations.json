@@ -128,14 +128,14 @@
  {
   "name": "H8 a row the engine makes in a stretch is nobody's: what a later entry changes in it stays there",
   "file": "engine/twins.mjs",
-  "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;\n",
+  "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : 6)] = BOTH;\n",
   "replace": ""
  },
  {
   "name": "H8 the row the engine makes in a stretch is marked in another word of its head",
   "file": "engine/twins.mjs",
-  "find": "(hi === LIST ? 3 : hi === THING ? 6 : 7)] = BOTH;",
-  "replace": "(hi === LIST ? 3 : hi === THING ? 7 : 7)] = BOTH;"
+  "find": "(hi === LIST ? 3 : 6)] = BOTH;",
+  "replace": "(hi === LIST ? 3 : 5)] = BOTH;"
  },
  {
   "name": "H9 what goes on the record is worked out once",

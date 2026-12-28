@@ -109,25 +109,25 @@
  },
  {
   "name": "U7 the page keeps a long note",
-  "file": "engine/position.mjs",
+  "file": "engine/names.mjs",
   "find": "record.body.note.length<=300);",
   "replace": "record.body.note.length<=301);"
  },
  {
   "name": "U7 the page keeps another key",
-  "file": "engine/position.mjs",
+  "file": "engine/names.mjs",
   "find": "&&Object.keys(record.body).length===5&&['at','product','date','kg','note']",
   "replace": "&&Object.keys(record.body).length>=5&&['at','product','date','kg','note']"
  },
  {
   "name": "U7 the page keeps units of nought",
-  "file": "engine/position.mjs",
+  "file": "engine/names.mjs",
   "find": "&&record.body.kg>0\n",
   "replace": "&&record.body.kg>=0\n"
  },
  {
   "name": "U7 U11 the page keeps no units out at all",
-  "file": "engine/position.mjs",
+  "file": "engine/names.mjs",
   "find": "record.path==='/all/maker/inputs/nonrev')return",
   "replace": "record.path==='/all/maker/inputs/nonrev-x')return"
  },

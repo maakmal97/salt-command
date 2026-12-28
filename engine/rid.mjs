@@ -20,10 +20,14 @@ export function ridMax(rows, prefix) {
   }
   return max;
 }
-/* the closure is made here from the largest number the rows hold, so what crosses, and is compared, is a figure (R5) */
+/* a rid by its number: three figures at the least */
+export function ridOf(prefix, n) {
+  return `${prefix}${String(n).padStart(3, "0")}`;
+}
+/* the closure is made here from the largest number the rows hold, so what crosses, and is compared, is a figure and a word (R5) */
 export function nextRid(rows, prefix) {
   const max = ridMax(rows, prefix);
-  return (n) => `${prefix}${String(max + n).padStart(3, "0")}`;
+  return (n) => ridOf(prefix, max + n);
 }
 
 /* S4b: THE RIDS A BATCH ALREADY HOLDS. A row the tap booked carries the rids it minted (row.rids) and the fold copies them; a row it did not book is minted by the
@@ -39,4 +43,4 @@ export function nextRidReserving(mint, staged) {
 /* R5 of docs/plan-engine-rust.html: under the switch of engine/wasm.mjs, group A. The two that hand back a function stay JavaScript's.
    ridMax reads only each row's rid, so only that crosses: a row of sales is a kilobyte, its rid a few bytes */
 const ridOnly = (rows) => (Array.isArray(rows) ? rows.map((r) => (r && typeof r === "object" && !Array.isArray(r) ? { rid: r.rid } : r)) : rows);
-({ ridMax, reservedRids } = twin("A", "rid", { ridMax, reservedRids }, { ridMax: { into: (rows, prefix) => [ridOnly(rows), prefix] } }));
+({ ridMax, ridOf, reservedRids } = twin("A", "rid", { ridMax, ridOf, reservedRids }, { ridMax: { into: (rows, prefix) => [ridOnly(rows), prefix] } }));
