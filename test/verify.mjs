@@ -47172,7 +47172,7 @@ await (async () => {
   /* HIS DECISION: salt is a Set Price and a per-customer %, and no book is priced by a named level. What remains is the Set Price
      row at code T2 (row zero is load bearing: the phone, the mirror and the suite read [0]) and the word guards that keep a level word from a
      customer. The names below are searched as whole words, so a longer name that merely contains one does not trip it. */
-  const E = (await import("../engine/pricing.mjs")).default;
+  const exports = (await import("../engine/wasm.mjs")).exported();
   const gone = ["TIER_NAMES", "levelAt", "levelShapeOk", "tier1Ask", "tier1Anchors", "tier1Walk", "tierProposal", "ruleProposal", "cardTier", "heldLevel", "custTier", "tierPill"];
   const word = (w) => new RegExp("\\b" + w + "\\b");
   const master = readFileSync(FROZEN_MASTER, "utf8");
@@ -47183,7 +47183,7 @@ await (async () => {
   const left = named.flatMap(([n, s]) => gone.filter((w) => word(w).test(s)).map((w) => n + ": " + w));
   ok(left.length === 0, "the master, the engine, the fold, the drafter and Salt Admin's inputs define or call no TIER_NAMES, levelAt, levelShapeOk, tier1Ask, level proposal or level pill: " + JSON.stringify(left));
   ok(!/tierpill/i.test(master) && !/tierpill/i.test(deskLayerCss()), "and the desk has no level pill and no rule for one");
-  ok(gone.every((w) => typeof E[w] === "undefined"), "and the pricing engine exports none of them");
+  ok(exports.length > 400 && !exports.some((n) => gone.includes(n.split(".")[1])), "and the engine exports none of them, of " + exports.length + " names");
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
   try {

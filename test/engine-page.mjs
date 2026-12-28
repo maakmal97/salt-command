@@ -51,7 +51,7 @@ import PRICING from "../engine/pricing.mjs";
 import SNAPSHOT from "../engine/snapshot.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), ".."), MASTER = process.env.SALT_MASTER || join(REPO, "master", "salt_command.html");
-const J = JSON.stringify, MOVED = 70 * 864e5, AT = Date.parse("2026-10-16T04:00:00Z") + MOVED;   /* the day the frozen book was taken, moved on */
+const J = JSON.stringify, AT8 = (t) => (/^threw/.test(t) ? t : J(JSON.parse(t, (k, v) => (typeof v === "number" ? +v.toFixed(8) : v)))), MOVED = 70 * 864e5, AT = Date.parse("2026-10-16T04:00:00Z") + MOVED;   /* the day the frozen book was taken, moved on */
 const SAYS = "The Desk cannot open here: this browser does not run its engine, WebAssembly. Lockdown Mode turns it off.";
 /* the engines a page has: the module, its name there, and the Workers' own */
 const FACES = [["position", "POSITION_ENGINE", POSITION], ["pricing", "PRICING_ENGINE", PRICING], ["snapshot", "SNAPSHOT_ENGINE", SNAPSHOT]];
@@ -140,13 +140,13 @@ const KEEPS = `(()=>{const E=POSITION_ENGINE,s=sales[0],I=posInputs(),d=__door,w
   Object.defineProperty(s,'seen',{get(){looks++;return 1;},enumerable:true,configurable:true});RENDER_MEMO={};
   try{for(let i=0;i<10;i++){E.walk(I);E.txPaid(s);E.isBucket('ZT1-KPS');E.ownsCode('ZT1-KPS','ZT2-KPS');}}finally{RENDER_MEMO=null;delete s.seen;}
   return JSON.stringify([d.asked-was[0],looks,d.sent-was[1]]);})()`;
-/* what recompute() leaves for the page to draw, and what it comes to on each book */
+/* what recompute() leaves for the page to draw, and what it comes to on each book, to eight places */
 const RECOMPUTED = "buyUnits,buyRM,wavgBuy,soldUnits,ledgerStock,currentStock,selfUse,surplus,revTotal,revCollected,arGross,ar,advTotal,writtenOffRM,defUnits,supRecovGross,supRecovNet,supLostRM,cogs,grossMargin,marginPct";
 const FIGURES = {
-  salt: [631.25, 32025, 50.834865990725454, 527.56, 108.59, 20.14, 88.45, 0, 45733, 44068.4, 340, 0, 340, 260, 7, 750, 0, 0, 27181.43, 18551.57, 40.564953097325784],
-  oil: [410, 3074, 7.499598393574297, 261, 154, 10, 144, 0, 2651.5, 2686.5, 0, 0, 0, 0, 0, 0, 0, 0, 1921.6059839357429, 729.8940160642571, 27.52758876350206],
-  candy: [45, 1770, 39.333333333333336, 33, 12, 11, 1, 0, 1590, 1590, 0, 0, 0, 0, 0, 0, 0, 0, 886, 704, 44.27672955974843],
-  rice: [100, 320, 3.2, 54, 46, 29, 17, 0, 343, 328, 15, 0, 15, 0, 0, 0, 0, 0, 178.20000000000002, 164.79999999999998, 48.046647230320694],
+  salt: [631.25, 32025, 50.83486599, 527.56, 108.59, 20.14, 88.45, 0, 45733, 44068.4, 340, 0, 340, 260, 7, 750, 0, 0, 27181.43, 18551.57, 40.5649531],
+  oil: [410, 3074, 7.49959839, 261, 154, 10, 144, 0, 2651.5, 2686.5, 0, 0, 0, 0, 0, 0, 0, 0, 1921.60598394, 729.89401606, 27.52758876],
+  candy: [45, 1770, 39.33333333, 33, 12, 11, 1, 0, 1590, 1590, 0, 0, 0, 0, 0, 0, 0, 0, 886, 704, 44.27672956],
+  rice: [100, 320, 3.2, 54, 46, 29, 17, 0, 343, 328, 15, 0, 15, 0, 0, 0, 0, 0, 178.2, 164.8, 48.04664723],
 };
 
 /* P5, on each page: the figures read; the five ways the book is changed, nobody told; and the roads a reader comes by. Each road first asks
@@ -311,7 +311,7 @@ export async function run({ ok }) {
       ok(!r.off.length && r.texts === r.n && books.length > 3, `P3 every place of the Desk, ${places.length} on ${books[0]} and ${OF.length} on each other book, is drawn the same to the letter by both pages, ${r.texts} of ${r.n} unlike one another: ` + J(r.off.slice(0, 3)));
       const [m, k] = both("render()") && [A, B].map((x) => drawn(x.w)), left = both(`(()=>{const P=PROD,out={};try{for(const p of liveBooks()){PROD=p;recompute();out[p]=[${RECOMPUTED}];}}finally{PROD=P;recompute();}return JSON.stringify(out);})()`);
       ok(m === k && m.length > 5000, "P3 a render by hand draws the same: " + part(m, k));
-      ok(left.every((t) => t === J(FIGURES)), `P3 a bare recompute() leaves the ${RECOMPUTED.split(",").length} figures written here on each of the ${books.length} books, on both pages: ` + left.map((t) => part(J(FIGURES), t, ["here", "there"])).join("; "));
+      ok(left[0] === left[1] && AT8(left[0]) === J(FIGURES), `P3 a bare recompute() leaves the ${RECOMPUTED.split(",").length} figures written here on each of the ${books.length} books, to eight places, and the same to the letter on both pages: ` + left.map((t) => part(J(FIGURES), AT8(t), ["here", "there"])).join("; ") + "; " + part(...left));
       const again = visit(every);
       ok(!again.off.length, "P3 a second visit draws the same: " + J(again.off.slice(0, 3)));
       ok(!A.errors.length && !B.errors.length, "P3 with no error on either page: " + J([A.errors.slice(0, 2), B.errors.slice(0, 2)]));

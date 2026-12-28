@@ -135,7 +135,7 @@ export async function run({ ok }) {
     /* and the runtime's own: a power that is no figure, by such bits. bandTop takes one */
     const power = (r) => { WebAssembly.Instance = function (m, i) { return new Instance(m, { host: { ...i.host, pow: r } }); }; try { return got(() => alone("pricing.bandTop", 100, 50, 200, 0.5)); } finally { WebAssembly.Instance = Instance; } };
     const powers = tell([Math.pow, () => bits(0xfff6ffff, 0xfff6ffff), () => bits(0xfffb0000, 16), () => bits(0xffffffff, 0xffffffff)].map(power));
-    ok(powers === "[141.4213562373095,NaN,NaN,NaN]", "X6 and so is one of the runtime's own making: " + powers);
+    ok(powers === `[${100 * Math.SQRT2},NaN,NaN,NaN]`, "X6 and so is one of the runtime's own making: " + powers);
 
     /* ---- X7 ---- */
     const seven = (() => { const l = [], row = { cash: 5, amend: l }, ask = () => got(() => P.txPaid(row)), r = [ask()]; l.date = "2026-12-01"; r.push(ask()); delete l.date; r.push(ask()); return r; })();

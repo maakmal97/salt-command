@@ -24,5 +24,11 @@
   "file": "engine-rs/src/port/position.rs",
   "find": "pub fn lateOffer",
   "replace": "pub fn levelAt() -> V { NULL }pub fn lateOffer"
+ },
+ {
+  "name": "the engine exports a levelAt again",
+  "file": "engine-rs/src/port/mod.rs",
+  "find": "    (\"pricing.driftWalk\", 4, ",
+  "replace": "    (\"pricing.levelAt\", 1, |a| js::arg(a, 0)),\n    (\"pricing.driftWalk\", 4, "
  }
 ]
