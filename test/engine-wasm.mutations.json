@@ -234,6 +234,30 @@
   "replace": "\"toolchain\": \"1.96.0\""
  },
  {
+  "name": "W4 CI runs the crate's tests on the one build",
+  "file": ".github/workflows/ci.yml",
+  "find": "        run: node tools/wasm.mjs --tests\n",
+  "replace": "        run: cd engine-rs && cargo test --locked\n"
+ },
+ {
+  "name": "W4 the page's build is not tested",
+  "file": "tools/wasm.mjs",
+  "find": "export const TESTS = [[], [\"page\"], [\"loud\"], [\"page\", \"loud\"]];",
+  "replace": "export const TESTS = [[], [\"loud\"]];"
+ },
+ {
+  "name": "W4 a break that does not compile is taken for red",
+  "file": "tools/wasm.mjs",
+  "find": "/could not compile|^error: (?!test failed|process didn)/m.test(out) ? \"nothing\"",
+  "replace": "/could not compile|^error: (?!test failed|process didn)/m.test(out) ? \"red\""
+ },
+ {
+  "name": "W4 no test at all is green",
+  "file": "tools/wasm.mjs",
+  "find": "/^test result: ok\\. [1-9]/m",
+  "replace": "/^test result: ok\\. /m"
+ },
+ {
   "name": "W5 the Workers' condition is misnamed",
   "file": "package.json",
   "find": "\"workerd\": \"./engine/wasm-binary.worker.mjs\"",

@@ -9,7 +9,7 @@ not yet: it goes over with group B.
 | Path | What it is |
 |---|---|
 | `engine-rs/src/port/*.rs` | The engine's modules, each written from `engine/<module>.mjs` by `tools/rustgen.mjs`, function for function under the same names. Never edited |
-| `engine-rs/src/rt/` | JavaScript's values, lists, objects, texts, dates, Sets and patterns, which the port is written in; the call's memory (`heap.rs`); how a call crosses (`hold.rs`) |
+| `engine-rs/src/rt/` | JavaScript's values, lists, objects, texts, dates, Sets and patterns, which the port is written in; the call's memory (`heap.rs`, `settle.rs`, and `sweep.rs` on the page alone); how a call crosses (`hold.rs`) |
 | `engine-rs/src/hand.rs` | The few functions written by hand, each named in `tools/rustgen.mjs` beside the JavaScript it answers for |
 | `engine-rs/src/jsnum.rs`, `jsdate.rs`, `v8sort.rs` | The language's figures, dates and sort, to the bit |
 | `engine/wasm.mjs` | The switch, the comparison at `both`, the live shadow's allowance and its log |
@@ -69,7 +69,8 @@ beside that: it throws where another hand has written.
 
 **On the page the book is trusted, inside a render and nowhere else.** It is looked over whole when a render's cache opens and whenever `bookDirty()` has moved the book's
 state. Between those looks a row of the book is taken as it stands, and what was asked of one row is not asked twice. A question asked with no render open trusts nothing.
-So a writer that forgets `bookDirty()` costs no more than it does today: the next render reads the row as it is.
+So a writer that forgets `bookDirty()` costs no more than it does today: the next render reads the row as it is. What was asked of a word, or of two, is kept as well,
+fifty thousand answers a function, so that a pass over every row of a long book is there for the next pass.
 
 A render's cache is the page's, and the engine keeps its own beside it under the same words. One word was written by both, a book's cost (`pxCost|`), so the page asks
 the engine for it: a cost reads the walk of the book in view, and whoever asks first must be the same on both. So nothing asked of a book that is not in view may strike
@@ -87,6 +88,21 @@ the one switch, and `node tools/engine.mjs --check`, in the gate, refuses any ou
 compares every place of the Desk with today's, to the letter.
 
 A browser that runs no WebAssembly (an iPhone in Lockdown Mode) is told so in a sentence, in place of a page with nothing on it.
+
+**The page's own script stands in three parts** (28 Dec 2026): the engine, the book with the map, and the Desk's own code. A browser runs a part once it has come, so the
+engine is unpacked and opened and the book is read while the rest is on its way. The parts share one scope, so no name may stand in two of them. One that throws
+does not stop the next, so the third begins by naming the engine: where the engine was refused, nothing of the Desk runs. And no question is asked of a row before
+`applyOverlay()` has laid the rows out anew (`deskHeat`), or the book would be handed over twice as the page opens.
+
+**What a render leaves behind is cleared as it goes, on the page alone.** Nothing in the engine's memory is collected: what a function made goes when it returns, unless
+something older points at it. A render keeps its answers in one cache, older than all of them, so all that was made on the way to an answer stood to the render's end,
+and on a book fourteen months longer Pricing asked for more memory than an instance may have. So where such a function returns, what still counts is found, moved down to
+where the function began, and the rest given back (`engine-rs/src/rt/sweep.rs`): where the function made a megabyte, and at every such end once a question
+holds eight, since a question that asks a function for each customer leaves a little by each. The translator gives a function that only calls others one more such end
+(`tidy_page!`, `region_page!`), where neither it nor anything it asks sets a name outside it, and so it does one that is handed to another of the engine's: what a kept
+answer was made from goes before the answer is written where the render keeps it. A book twenty-eight months longer at today's pace is now drawn within 16 MB,
+and one of 16,000 sales and 440 customers within the 72 an instance may have. The Workers' build does none of this: there a call is one question and no cache outlives
+it, and its binary is the one compared on real orders.
 
 ## The switch, and `both`
 
@@ -151,6 +167,8 @@ opened, and a call's loops stop at seventeen million turns between them. Pricing
 | `node tools/engine-workerd.mjs` | the recorded calls again, inside Cloudflare's own runtime, by the modules and the binary the Worker imports (in the suite too) |
 | `npm run test:both` | the whole suite with every call of the engine compared, by hand before a cut-over |
 | `node tools/rustgen.mjs --check`, `node tools/wasm.mjs --check` | the Rust is the JavaScript's, and the binaries are the Rust's (the gate) |
+| `node tools/wasm.mjs --tests` | the crate's own tests, on the Workers' build and the page's: calls made up at random that make, sort, cut, copy and walk things, are handed to one another and refuse half way, each thing held beside a plain picture of it, with what is given back written over at once; and that what many small functions make does not stand to a question's end (CI) |
 
 Each break of `test/engine-twin.mutations.json`, `engine-r3`, `engine-r4`, `engine-r5`, `engine-wasm`, `engine-hold`, `engine-road` and `engine-page` turns its section
-red, with the crate rebuilt where the line is Rust.
+red, with the crate rebuilt where the line is Rust. The breaks of the engine's memory (`test/engine-crate.mutations.json`) turn the crate's own tests red:
+`node tools/wasm.mjs --tests --breaks`, or those of a list of one's own after it.

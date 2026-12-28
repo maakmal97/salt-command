@@ -324,6 +324,66 @@
   "replace": "const keys = [...this.keys].filter((w) => !INBORN.includes(w)).sort()"
  },
  {
+  "name": "T8 a function that sets a name outside it has an end of its own",
+  "file": "tools/rustgen.mjs",
+  "find": "(y.writes || []).some((w) => w.pos >= f.node.pos && w.end <= f.node.end) || ",
+  "replace": ""
+ },
+ {
+  "name": "T8 one that asks a function that sets a name outside it has one too",
+  "file": "tools/rustgen.mjs",
+  "find": " || (y.fnInfo && !keeps(W, y.fnInfo, met))",
+  "replace": ""
+ },
+ {
+  "name": "T8 one that only asks one that goes round has none",
+  "file": "tools/rustgen.mjs",
+  "find": "(walks(f.node.body) || left(this.W, f)) && keeps(this.W, f)",
+  "replace": "walks(f.node.body) && keeps(this.W, f)"
+ },
+ {
+  "name": "T8 one that answers a figure has none",
+  "file": "tools/rustgen.mjs",
+  "find": "this.wrap([\"js::region_page!();\", ...lines])",
+  "replace": "this.wrap(lines)"
+ },
+ {
+  "name": "T8 what a function is handed where nothing is said is not read",
+  "file": "tools/rustgen.mjs",
+  "find": "visit(f.node);   /* what it is handed where nothing is said, too */",
+  "replace": "visit(f.node.body);"
+ },
+ {
+  "name": "T8 a function that tells one the one around it was handed has an end of its own",
+  "file": "tools/rustgen.mjs",
+  "find": "if (y.callable || (y.writes || [])",
+  "replace": "if ((y.writes || [])"
+ },
+ {
+  "name": "T8 a name of the module's own may be set by a function",
+  "file": "tools/rustgen.mjs",
+  "find": "        for (const n of y.writes) if (M.enclosing(n)) refuse(n, \"a module's own name set by a function\");",
+  "replace": "       "
+ },
+ {
+  "name": "T8 one handed to another function has no end of its own",
+  "file": "tools/rustgen.mjs",
+  "find": "page: own && s.ret !== \"U\" && makes(this.T, this.W, own) && keeps(this.W, own)",
+  "replace": "page: false"
+ },
+ {
+  "name": "T8 one handed over that sets a name outside it has an end of its own",
+  "file": "tools/rustgen.mjs",
+  "find": "makes(this.T, this.W, own) && keeps(this.W, own)",
+  "replace": "makes(this.T, this.W, own)"
+ },
+ {
+  "name": "T8 one handed over that makes nothing has one too",
+  "file": "tools/rustgen.mjs",
+  "find": "makes(this.T, this.W, own) && keeps(this.W, own)",
+  "replace": "keeps(this.W, own)"
+ },
+ {
   "name": "T10 a page's book is trusted with no cache open",
   "file": "engine/twins.mjs",
   "find": "          memo = m;\n          trusts = false;\n",
@@ -464,7 +524,7 @@
  {
   "name": "T10 the words asked about are kept without end",
   "file": "engine/twins.mjs",
-  "find": "if (++many > 5000) { one.clear();",
+  "find": "if (++many > 50000) { one.clear();",
   "replace": "if (++many > 1e9) { one.clear();"
  },
  {

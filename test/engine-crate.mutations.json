@@ -1,0 +1,364 @@
+[
+ {
+  "name": "an older list's parts straight after it are taken for its own",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "if !(own && inside) && cap > 0 && data >= low",
+  "replace": "if !inside && cap > 0 && data >= low"
+ },
+ {
+  "name": "an older thing's parts straight after it are taken for its own",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "if !(own && inside) && cap > 0 && slots >= low",
+  "replace": "if !inside && cap > 0 && slots >= low"
+ },
+ {
+  "name": "an empty one's place is any other's",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "if cap == 0 && a != 0 { self.at(x.addr()) + head } else { self.at(a) }",
+  "replace": "self.at(a)"
+ },
+ {
+  "name": "a Set or Map whose keys moved keeps its old index",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "    for x in keyed { sets::reindex(x); }\n",
+  "replace": ""
+ },
+ {
+  "name": "a list's elements are not followed",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "                for x in arrays::items(v) { self.ask(*x); }\n",
+  "replace": ""
+ },
+ {
+  "name": "a thing's values are not followed",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "                for i in 0..objects::len(v) { self.ask(objects::val_at(v, i)); }\n",
+  "replace": ""
+ },
+ {
+  "name": "a Map's keys are not followed",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "{ self.ask(k); self.ask(x); }",
+  "replace": "{ self.ask(x); }"
+ },
+ {
+  "name": "a Map's values are not followed",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "{ self.ask(k); self.ask(x); }",
+  "replace": "{ self.ask(k); }"
+ },
+ {
+  "name": "a thing's index is not counted",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "                if index >= low { self.counts(index, size); }\n",
+  "replace": ""
+ },
+ {
+  "name": "what is kept outside the arena is moved",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "{ b.fixed = true; }",
+  "replace": "{ b.fixed = false; }"
+ },
+ {
+  "name": "a function of the engine's is moved past",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "_ if funcs::theirs(v) =>",
+  "replace": "_ if funcs::is(v) =>"
+ },
+ {
+  "name": "what was written to is forgotten",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "    l.push(holder);\n",
+  "replace": ""
+ },
+ {
+  "name": "an older thing written to is not read",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "    for h in roots() { if !s.meet(h, false) { return None; } }\n",
+  "replace": ""
+ },
+ {
+  "name": "one written to is not pointed anew",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "if i < known && s.met[..i].contains(&x) { continue; }",
+  "replace": "if i < known { continue; }"
+ },
+ {
+  "name": "one written to twice is pointed anew twice",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "        if i < known && s.met[..i].contains(&x) { continue; }\n",
+  "replace": ""
+ },
+ {
+  "name": "a region forgets for the one around it",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "if h.addr() < low && !l[",
+  "replace": "if h.addr() > low && !l["
+ },
+ {
+  "name": "a call's own region begins where another's log ends",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "from: l.len() }; }",
+  "replace": "from: 0 }; }"
+ },
+ {
+  "name": "a chunk's things are laid past its room",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "        while to + size > chunks[c].end { #[cfg(feature = \"loud\")] past.push((to, chunks[c].end)); c += 1; to = chunks[c].start; }\n",
+  "replace": ""
+ },
+ {
+  "name": "the answer is where it was",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "    let v = s.moved(v);\n    let (mut src",
+  "replace": "    let (mut src"
+ },
+ {
+  "name": "a text is counted short",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "T_TEXT => self.counts(a, text::room(v)),",
+  "replace": "T_TEXT => self.counts(a, 16),"
+ },
+ {
+  "name": "a date is not counted",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "dates::DATE => self.counts(a, dates::HEAD),",
+  "replace": "dates::DATE => {}"
+ },
+ {
+  "name": "a question inside another takes the other's things for its own",
+  "file": "engine-rs/src/rt/hold.rs",
+  "page": true,
+  "find": "#[cfg(feature = \"page\")] if unsafe { !RUNNING.is_empty() } { host::keep(); }",
+  "replace": ""
+ },
+ {
+  "name": "what the call keeps is moved at its end",
+  "file": "engine-rs/src/rt/hold.rs",
+  "page": true,
+  "find": "{ heap::stays(UNDEF); host::his_now(); }",
+  "replace": "{ host::his_now(); }"
+ },
+ {
+  "name": "a pinned region is given back",
+  "file": "engine-rs/src/rt/heap.rs",
+  "find": "if t <= held { OPEN[i].pinned = true;",
+  "replace": "if t <= held && i == 0 { OPEN[i].pinned = true;"
+ },
+ {
+  "name": "an older thing's new elements are not told",
+  "file": "engine-rs/src/rt/arrays.rs",
+  "find": "    pin(who(T_ARR, x.addr()), data);\n",
+  "replace": ""
+ },
+ {
+  "name": "an older thing's new fields are not told",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "    pin(who(T_OBJ, a), slots);\n",
+  "replace": ""
+ },
+ {
+  "name": "an older thing's new index is not told",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "    pin(who(T_OBJ, a), ix);\n",
+  "replace": ""
+ },
+ {
+  "name": "a Map's new rows are not told",
+  "file": "engine-rs/src/rt/sets.rs",
+  "find": "    pin(who(T_MORE, x.addr()), rows);\n",
+  "replace": ""
+ },
+ {
+  "name": "a Map's new value is not told",
+  "file": "engine-rs/src/rt/sets.rs",
+  "find": "barrier(who(T_MORE, x.addr()), v); unsafe { (*row(tab(x), i))[1] = v; } x }",
+  "replace": "unsafe { (*row(tab(x), i))[1] = v; } x }"
+ },
+ {
+  "name": "a new key is not told",
+  "file": "engine-rs/src/rt/sets.rs",
+  "find": "    barrier(who(T_MORE, x.addr()), b);\n",
+  "replace": ""
+ },
+ {
+  "name": "a new field's value is not told",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "    barrier(who(T_OBJ, a), v);\n",
+  "replace": ""
+ },
+ {
+  "name": "a new element is not told",
+  "file": "engine-rs/src/rt/arrays.rs",
+  "find": "    barrier(who(T_ARR, x.addr()), v);\n    unsafe { *cell(x, n) = v; }",
+  "replace": "    unsafe { *cell(x, n) = v; }"
+ },
+ {
+  "name": "an element set is not told",
+  "file": "engine-rs/src/rt/arrays.rs",
+  "find": "    barrier(who(T_ARR, x.addr()), v);\n    unsafe { *cell(x, i) = v; }",
+  "replace": "    unsafe { *cell(x, i) = v; }"
+ },
+ {
+  "name": "the squeeze of an answer leaves a part behind",
+  "file": "engine-rs/src/rt/settle.rs",
+  "find": "arrays::items(v).iter().all(|x| self.gather(*x))",
+  "replace": "true"
+ },
+ {
+  "name": "the squeeze of an answer moves what holds a function",
+  "file": "engine-rs/src/rt/settle.rs",
+  "find": "_ => v.kind() == dates::DATE && self.one(a, 16, 0),",
+  "replace": "_ => self.one(a, 16, 0),"
+ },
+ {
+  "name": "the mark stays raised after a question inside another",
+  "file": "engine-rs/src/rt/hold.rs",
+  "find": "if heap::stands() != ALL { unsafe { host::keep_to(",
+  "replace": "if false { unsafe { host::keep_to(",
+  "page": true
+ },
+ {
+  "name": "what the outer one made is called the caller's",
+  "file": "engine-rs/src/rt/hold.rs",
+  "find": "host::keep(); }\n    let f = Frame",
+  "replace": "host::keep(); host::his_now(); }\n    let f = Frame",
+  "page": true
+ },
+ {
+  "name": "what is handed over is not the caller's",
+  "file": "engine-rs/src/rt/hold.rs",
+  "find": "heap::stays(UNDEF); host::his_now(); }",
+  "replace": "heap::stays(UNDEF); }",
+  "page": true
+ },
+ {
+  "name": "the mark goes back though all of it stands",
+  "file": "engine-rs/src/rt/hold.rs",
+  "find": "if heap::stands() != ALL { unsafe { host::keep_to(",
+  "replace": "if true { unsafe { host::keep_to(",
+  "page": true
+ },
+ {
+  "name": "what many small functions make stands to the question's end",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "ships": true,
+  "find": " || since(unsafe { OPEN[0].m }) > MUCH",
+  "replace": ""
+ },
+ {
+  "name": "nothing a function made is cleared",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "ships": true,
+  "find": "let done = if b.fixed { None }",
+  "replace": "let done = if true { None }"
+ },
+ {
+  "name": "nothing is cleared inside a question",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "ships": true,
+  "find": "    if made < if last || since(unsafe { OPEN[0].m }) > MUCH { LAST } else { WORTH } { return None; }\n",
+  "replace": "    if !last || made < LAST { return None; }\n"
+ },
+ {
+  "name": "nothing is cleared as a question ends",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "ships": true,
+  "find": "{ shut(DEPTH, v) } else { v } } }",
+  "replace": "{ v } else { v } } }"
+ },
+ {
+  "name": "a short question is measured as a function inside one",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "ships": true,
+  "find": "if made < if last || since(",
+  "replace": "if made < if since("
+ },
+ {
+  "name": "a function that answers a figure leaves what it made",
+  "file": "engine-rs/src/rt/heap.rs",
+  "page": true,
+  "ships": true,
+  "find": "if DEPTH < DEEP && OPEN[DEPTH].pinned { sweep::shut(DEPTH, super::UNDEF); }",
+  "replace": "{}"
+ },
+ {
+  "name": "an answer too large to squeeze is left with all beside it",
+  "file": "engine-rs/src/rt/heap.rs",
+  "page": true,
+  "ships": true,
+  "find": "else { #[cfg(feature = \"page\")] return sweep::shut(depth, v); #[cfg(not(feature = \"page\"))] return v };",
+  "replace": "else { return v };"
+ },
+ {
+  "name": "a function of the caller's is not counted",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "_ if funcs::theirs(v) => self.counts(a, funcs::HEAD),",
+  "replace": "_ if funcs::theirs(v) => {}"
+ },
+ {
+  "name": "of many written to all but the last are forgotten",
+  "file": "engine-rs/src/rt/sweep.rs",
+  "page": true,
+  "find": "    own.dedup();\n",
+  "replace": "    own.clear();\n"
+ },
+ {
+  "name": "a key put before others is entered as if none had moved",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "if to == n { enter(o, k, n as u32); } else { build(a); }",
+  "replace": "enter(o, k, to as u32);"
+ },
+ {
+  "name": "undefined comes out of a sort as null",
+  "file": "engine-rs/src/rt/arrays.rs",
+  "find": "done.get(i as usize).copied().unwrap_or(UNDEF)",
+  "replace": "done.get(i as usize).copied().unwrap_or(NULL)"
+ },
+ {
+  "name": "what is hidden with an object is not kept",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "pub fn hide(x: V, v: V) -> V { super::stays(v); ",
+  "replace": "pub fn hide(x: V, v: V) -> V { "
+ },
+ {
+  "name": "a refusal caught leaves its regions open",
+  "file": "engine-rs/src/rt/host.rs",
+  "page": true,
+  "find": "    heap::set_depth(deep);\n",
+  "replace": ""
+ },
+ {
+  "name": "a copied object forgets which keys it may hold",
+  "file": "engine-rs/src/rt/objects.rs",
+  "find": "    c.mask = o.mask;\n",
+  "replace": ""
+ }
+]

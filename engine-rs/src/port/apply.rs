@@ -639,13 +639,13 @@ pub fn planBatch(book: V, staged: V, _notes: V, ctx: V) -> V { js::tidy(|| -> V 
         /* S4b: A ROW THE TAP BOOKED CARRIES THE RIDS IT MINTED (row.rids). A rid already on the book, or named twice in this batch, is a replay: the same wording as the
                twin guard, so the replay check clears the handoff. The prefix names the list (s sales, p purchases, l loans). */
         if r.get(k::rids).is_arr() && r.get(k::rids).get(k::length).t() {
-            let holder = move |rid: V| -> V {
+            let holder = move |rid: V| -> V { js::tidy_page!({
                 for c in js::arrays::Iter::of(js::arrays::of(&[s!("sales"), s!("purchases"), s!("loans")])) {
                     let x: V = js::arrays::find(js::or(js::at(book, c), || js::arrays::new(0)), &|y: V, _: f64| -> bool { y.t() && js::same(y.get(k::rid), rid) });
                     if x.t() { return x; }
                 }
                 return NULL;
-            };
+            }) };
             let held: V = js::arrays::find(r.get(k::rids), &|rid: V, _: f64| -> bool { holder(rid).t() });
             if held.t() {
                 /* S4d: the rid is a replay only when the row under it IS this row (party, date, qty, total). Another row under it means the fold minted that rid
@@ -1423,12 +1423,15 @@ pub fn assocFold(book: V, eb: V, code: V, day: V, touched: V, c: V, unitMoves: V
         js::arrays::push_to(js::on(c.get(k::moves), k::push), js::cat(&[s!("partner: "), touched.get(k::rid), s!(" of "), position::ownerCode(touched.get(k::customer)), s!(" carries no Median stamp at its size, so it counts nothing toward "), code, s!("'s reward")]));
     }
     /* and a unit whose order the gate now leaves out says why (Fable's review), never that its payment was undone */
-    rewardFollow(book, code, walk.get(k::crossings), &|a0: V| -> bool { mine(a0) }, touched, day, c, unitMoves, s!("reward"), Some(&|rid: V, ord: V| -> V {
+    rewardFollow(book, code, walk.get(k::crossings), &|a0: V| -> bool { mine(a0) }, touched, day, c, unitMoves, s!("reward"), Some(&|rid: V, ord: V| -> V { js::tidy_page!({
         let ord: f64 = ord.n();
         if js::arrays::includes(js::or(walk.get(k::gatedFriend), || js::arrays::new(0)), rid) { s!("its order sits under the day's Median, which counts nothing for a partner's order for a friend") } else { if js::arrays::includes(js::or(walk.get(k::gated), || js::arrays::new(0)), rid) { s!("its order sits at or under the day's Median, which counts nothing for a partner") } else { if js::arrays::includes(js::or(walk.get(k::unstamped), || js::arrays::new(0)), rid) { s!("its order carries no Median stamp at its size, which counts nothing for a partner") } else { if (js::or(walk.get(k::gated), || js::arrays::new(0)).get(k::length).t() || js::or(walk.get(k::unstamped), || js::arrays::new(0)).get(k::length).t()) && (crossesUngated(eb, code, rid) >= ord) { s!("an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step") } else { s!("its payment was undone, or its order was changed or cancelled") } } } }
-    }));
+    }) }));
     /* a loyalty unit raised while they were a customer still goes with its order (Fable's review): the delivery alone, no walk to flag it by */
-    rewardFollow(book, code, NULL, &|s: V| -> bool { !(!(((s.t() && s.get(k::rewardOf).t()) && s.get(k::loyal).t()) && js::same(position::ownerCode(s.get(k::customer)), code))) }, touched, day, c, unitMoves, s!("loyalty"), None);
+    rewardFollow(book, code, NULL, &|s: V| -> bool {
+        js::region_page!();
+        !(!(((s.t() && s.get(k::rewardOf).t()) && s.get(k::loyal).t()) && js::same(position::ownerCode(s.get(k::customer)), code)))
+    }, touched, day, c, unitMoves, s!("loyalty"), None);
 }
 
 /* a row carries the day's Median at its own size (medRM, medQty; the drafter's stamp) */
@@ -1476,10 +1479,10 @@ pub fn loyalFold(book: V, eb: V, code: V, day: V, touched: V, c: V, unitMoves: V
         js::arrays::push_to(book.get(k::sales), row);
         js::arrays::push_to(js::on(c.get(k::moves), k::push), js::cat(&[s!("loyalty unit: "), row.get(k::rid), s!(", 1 unit to "), code, s!(" at "), V::num(cost), s!(", for "), cr.get(k::rid)]));
     }
-    let why = move |rid: V| -> V {
+    let why = move |rid: V| -> V { js::tidy_page!({
         let r: V = js::arrays::find(walk.get(k::rows), &|x: V, _: f64| -> bool { js::same(x.get(k::rid), rid) });
         return if !r.t() { s!("its payment was undone or the order cancelled") } else { if r.get(k::why).is(s!("under")) { s!("the order is now under their price") } else { if r.get(k::why).t() { js::cat(&[s!("they were paused that day ("), r.get(k::why), s!(")")]) } else { s!("it counts once more") } } };
-    };
+    }) };
     rewardFollow(book, code, walk.get(k::crossings), &|a0: V| -> bool { mine(a0) }, touched, day, c, unitMoves, s!("loyalty"), Some(&|a0: V, _: V| -> V { why(a0) }));
 }
 

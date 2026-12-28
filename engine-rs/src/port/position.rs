@@ -78,10 +78,10 @@ pub fn rewardScheme(book: V, product: V) -> V {
     return if ((A.get(k::times).n() > 0.0) && A.get(k::since).is_text()) && js::regex::test(r"^\d{4}-\d{2}-\d{2}$", "", A.get(k::since)) { js::objects::lit(&[k::times, k::since], &[V::num(A.get(k::times).n()), A.get(k::since)]) } else { NULL };
 }
 
-pub fn rewardStep(purchases: V, day: V, times: f64) -> V {
+pub fn rewardStep(purchases: V, day: V, times: f64) -> V { js::tidy_page!({
     let lc: V = latestCogs(purchases, js::or(day, || UNDEF));
     return if lc.t() && (lc.get(k::rate).n() > 0.0) { js::objects::lit(&[k::rate, k::step], &[V::num(lc.get(k::rate).n()), V::num(js::fix(lc.get(k::rate).n() * times, 2))]) } else { NULL };
-}
+}) }
 
 /* the switch's rid: the newest the count read when the openings were taken (the least upTo of them, a later opening being a party who became an
    associate since); null before the switch */
@@ -116,7 +116,7 @@ pub fn r3In(link: V, day: V) -> bool {
 
 /* the associate a row counts for in its referee's first week, or null: their introducer, an associate with an opening on the book (a departed
    one keeps it, as their own rows wait on their return in rewardAccount) */
-pub fn r3Of(book: V, s: V) -> V {
+pub fn r3Of(book: V, s: V) -> V { js::tidy_page!({
     let state: V = js::or(js::and(book, || book.get(k::state)), || js::objects::new(0));
     if !s.t() || !s.get(k::customer).is_text() { return NULL; }
     let link: V = r3Link(state, s.get(k::customer));
@@ -125,7 +125,7 @@ pub fn r3Of(book: V, s: V) -> V {
     /* a row dated on or after its introducer's stand-down counts for nobody's step (standDown) */
     let off: V = standDown(book.get(k::sales), link.get(k::by));
     return if off.t() && js::ge(s.get(k::date), off) { NULL } else { link.get(k::by) };
-}
+}) }
 
 pub fn friendDay(state: V) -> V {
     let R: V = js::and(state, || state.get(k::REWARD));
@@ -360,7 +360,7 @@ pub fn writeOffDay(s: V, lock: V, exact: V) -> V { js::tidy(|| -> V {
     let held: V = txHandSteps(s);
     let first: V = if js::t(js::arrays::length(held)) && js::nth(held, 0.0).get(k::d).t() { js::nth(held, 0.0).get(k::d).text() } else { NULL };
     let corr: V = js::arrays::filter(js::or(s.get(k::amend), || js::arrays::new(0)), &|a: V, _: f64| -> bool { (((a.t() && !(a.get(k::undone).t())) && a.get(k::kind).is(s!("Correction"))) && a.get(k::date).t()) && (!first.t() || js::ge(a.get(k::date).text(), first)) });
-    let days = move |rows: V| -> V { js::arrays::sort_text(js::arrays::map(rows, &|a: V, _: f64| -> V { a.get(k::date).text() })) };
+    let days = move |rows: V| -> V { js::tidy_page!({ js::arrays::sort_text(js::arrays::map(rows, &|a: V, _: f64| -> V { a.get(k::date).text() })) }) };
     if exact.t() {
         let set: V = days(js::arrays::filter(corr, &|a: V, _: f64| -> bool { a.get(k::was).t() && js::objects::has(a.get(k::was), k::defaulted) }));
         if js::t(js::arrays::length(set)) { return js::nth(set, js::arrays::length(set) - 1.0); }
@@ -404,7 +404,7 @@ pub fn loyaltyWalk(book: V, id: V, today: V) -> V { js::tidy(|| -> V {
     let offDay = move |s: V| -> V { writeOffDay(s, V::num(lock), UNDEF) };
     let offs: V = js::arrays::sort_text(js::arrays::filter(js::arrays::map(js::arrays::filter(mine, &|s: V, _: f64| -> bool { s.get(k::defaulted).t() }), &|a0: V, _: f64| -> V { offDay(a0) }), &|a0: V, _: f64| -> bool { a0.t() }));
     /* why they are paused on a day: their delays as they stood that day, one settled later read as still open on it */
-    let pausedOn = move |day: V| -> V {
+    let pausedOn = move |day: V| -> V { js::tidy_page!({
         if js::t(js::arrays::length(offs)) && js::le(js::nth(offs, 0.0), day) { return s!("writeoff"); }
         let ds: V = js::arrays::filter(js::arrays::map(payDelays(mine, id, day, rules), &|x: V, _: f64| -> V {
             if js::le(x.get(k::on).text(), day) { return x; }
@@ -413,7 +413,7 @@ pub fn loyaltyWalk(book: V, id: V, today: V) -> V { js::tidy(|| -> V {
         }), &|a0: V, _: f64| -> bool { a0.t() });
         let st: V = lateOffer(ds, rules);
         return if st.get(k::late).t() && (st.get(k::run).n() < need) { s!("late") } else { EMPTY };
-    };
+    }) };
     let rows: V = js::arrays::new(0);
     js::arrays::for_each(mine, &|s: V, _: f64| {
         if ((((((!js::or(s.get(k::product), || s!("salt")).is(s!("salt")) || s.get(k::goodwill).t()) || s.get(k::rebate).t()) || (s.get(k::coverUnits).n() > 0.0)) || s.get(k::rewardOf).t()) || s.get(k::loyal).t()) || s.get(k::cancelled).t()) || s.get(k::defaulted).t() { return; }
@@ -716,11 +716,11 @@ pub fn loanRepaid(l: V) -> V { js::tidy(|| -> V {
 }) }
 
 /* what of a cash loan is out of the till: while open, what was lent less the cash back; once settled, only what their sales cleared */
-pub fn loanCashOut(l: V) -> V {
+pub fn loanCashOut(l: V) -> V { js::tidy_page!({
     if !l.t() || !l.get(k::form).is(s!("cash")) { return V::num(0.0); }
     let r: V = loanRepaid(l);
     return if l.get(k::status).is(s!("settled")) { r.get(k::sales) } else { V::num(js::fix(js::max(0.0, js::or0(l.get(k::valueRM).n()) - r.get(k::cash).n()), 2)) };
-}
+}) }
 
 /* the day a cash loan's sales start to count, or null where the rule does not reach it */
 pub fn loanSalesFrom(l: V, state: V) -> V {
@@ -729,7 +729,7 @@ pub fn loanSalesFrom(l: V, state: V) -> V {
     return if js::gt(l.get(k::date), LOAN_SALES().get(k::since)) { l.get(k::date) } else { LOAN_SALES().get(k::since) };
 }
 
-pub fn loanSaleRow(s: V, code: V) -> V {
+pub fn loanSaleRow(s: V, code: V) -> V { js::tidy_page!({
     if (!s.t() || !s.get(k::customer).is_text()) || !js::same(ownerCode(s.get(k::customer)), code) { return NULL; }
     if ((((s.get(k::cancelled).t() || s.get(k::defaulted).t()) || s.get(k::goodwill).t()) || s.get(k::loyal).t()) || s.get(k::rewardOf).t()) || s.get(k::total).nil() { return NULL; }
     let d: V = txDates(s);
@@ -744,7 +744,7 @@ pub fn loanSaleRow(s: V, code: V) -> V {
     let uc: V = txUnitCost(s, NULL);
     let row: V = js::objects::lit(&[k::rid, k::day, k::book], &[js::or(s.get(k::rid), || NULL), d.get(k::pOn), js::or(s.get(k::product), || s!("salt"))]);
     return if uc.nil() { { let t_28 = js::objects::copy(row, 1); js::objects::set(t_28, k::uncosted, TRUE); t_28 } } else { { let t_29 = js::objects::copy(row, 1); js::objects::set(t_29, k::margin, V::num(js::fix(rm - (q * uc.n()), 2))); t_29 } };
-}
+}) }
 
 /* every cash loan the rule reaches, with what their sales have earned toward it; book is the engine's {state, sales} or the book itself */
 pub fn loanSales(book: V) -> V { js::tidy(|| -> V {
@@ -1612,7 +1612,7 @@ pub const SALE_FULL_DAYS: f64 = 4.0;
 
 pub fn saleLadder(days: f64) -> f64 { return if days >= SALE_FULL_DAYS { 1.0 } else { if days >= 3.0 { 0.75 } else { if days >= 2.0 { 0.5 } else { if days >= 1.0 { 0.25 } else { 0.0 } } } }; }
 
-pub fn saleProvSince(s: V) -> V { return js::or(js::and(s, || js::or(txUnpaidSince(s), || s.get(k::date))), || NULL); }
+pub fn saleProvSince(s: V) -> V { js::tidy_page!({ return js::or(js::and(s, || js::or(txUnpaidSince(s), || s.get(k::date))), || NULL); }) }
 
 pub fn saleProvRate(s: V, days: f64) -> f64 { return if s.t() && s.get(k::defaulted).t() { 1.0 } else { saleLadder(days) }; }
 
@@ -1808,12 +1808,12 @@ pub fn lotShort(p: V, marks: V) -> f64 {
 /* ON TIME, once known: the goods-received day against the expected day (`expectedOn`) on a lot that has landed, else the newest
    mark's word; unknown (null) otherwise. THE DATES WIN: two days he set and the goods
    kept say more than a tap, so a mark speaks only where a day is missing. */
-pub fn lotOnTime(p: V, marks: V) -> V {
+pub fn lotOnTime(p: V, marks: V) -> V { js::tidy_page!({
     if ((p.t() && (poRecvUnits(p).n() > 0.0001)) && p.get(k::expectedOn).t()) && p.get(k::receivedOn).t() { return V::bool(js::le(js::arrays::slice(p.get(k::receivedOn).text(), 0.0, 10.0), js::arrays::slice(p.get(k::expectedOn).text(), 0.0, 10.0))); }
     let m: V = if p.t() { lotMark(marks, p.get(k::rid)) } else { NULL };
     if m.t() && m.get(k::onTime).is_bool() { return m.get(k::onTime); }
     return NULL;
-}
+}) }
 
 /* ONE ROW A VENDOR A BOOK. The Desk passes one book's lots (pPurch(PROD)) and gets its Sourcing rows exactly as before:
    one a supplier, every figure the one supplierStats worked out on the page. Salt Admin passes every book's lots and gets
@@ -1912,7 +1912,7 @@ pub fn vendorDeliveries(lots: V, today: V, opts: V) -> V { js::tidy(|| -> V {
     let T: V = if js::dates::is(today) { today } else { js::dates::from(today) };
     let days: f64 = if !o.get(k::days).nil() { o.get(k::days).n() } else { 90.0 };
     let since: V = dayIso(dayNo(js::dates::to_iso(T)) - days);
-    let tally = move |L: V| -> V {
+    let tally = move |L: V| -> V { js::tidy_page!({
         let leads: V = js::arrays::sort(js::arrays::filter(js::arrays::map(L, &|a0: V, _: f64| -> V { lotLead(a0) }), &|n: V, _: f64| -> bool { !n.nil() }), &|a: V, b: V| -> f64 {
             let a: f64 = a.n();
             let b: f64 = b.n();
@@ -1923,7 +1923,7 @@ pub fn vendorDeliveries(lots: V, today: V, opts: V) -> V { js::tidy(|| -> V {
         let live: V = js::arrays::filter(L, &|p: V, _: f64| -> bool { poLive(p) });
         let q: V = js::arrays::map(js::arrays::filter(js::arrays::map(L, &|p: V, _: f64| -> V { lotMark(marks, p.get(k::rid)) }), &|x: V, _: f64| -> bool { ((x.t() && x.get(k::quality).n().is_finite()) && (x.get(k::quality).n() >= 1.0)) && (x.get(k::quality).n() <= 5.0) }), &|x: V, _: f64| -> V { V::num(x.get(k::quality).n()) });
         return js::objects::lit(&[k::lots, k::lead, k::leadOf, k::onTime, k::timed, k::short, k::ordered, k::quality, k::marked, k::cancelled, k::never], &[L.get(k::length), if js::t(js::arrays::length(leads)) { if js::t(js::rem(js::arrays::length(leads), 2.0)) { js::nth(leads, h) } else { V::num(js::fix(js::add(js::nth(leads, h - 1.0), js::nth(leads, h)).n() / 2.0, 1)) } } else { NULL }, V::num(js::arrays::length(leads)), V::num(js::arrays::length(js::arrays::filter(timed, &|a0: V, _: f64| -> bool { a0.t() }))), V::num(js::arrays::length(timed)), V::num(js::fix(js::arrays::reduce_n(live, &|a: f64, p: V, _: f64| -> f64 { a + lotShort(p, marks) }, 0.0), 4)), V::num(js::fix(js::arrays::reduce_n(live, &|a: f64, p: V, _: f64| -> f64 { a + js::or0(p.get(k::qty).n()) }, 0.0), 4)), if js::t(js::arrays::length(q)) { V::num(js::fix(js::arrays::reduce(q, &|a: V, x: V, _: f64| -> V { js::add(a, x) }, V::num(0.0)).n() / js::arrays::length(q), 1)) } else { NULL }, V::num(js::arrays::length(q)), V::num(js::arrays::length(js::arrays::filter(L, &|p: V, _: f64| -> bool { p.get(k::cancelled).t() }))), V::num(js::arrays::length(js::arrays::filter(L, &|p: V, _: f64| -> bool { p.get(k::defaulted).t() && !(p.get(k::cancelled).t()) })))]);
-    };
+    }) };
     let by: V = js::objects::new(0);
     js::arrays::for_each(js::or(lots, || js::arrays::new(0)), &|p: V, _: f64| {
         if !p.t() { return; }
@@ -2043,6 +2043,7 @@ pub fn coverStats(S: V) -> V { js::tidy(|| -> V {
     let today: V = if js::dates::is(S.get(k::today)) { S.get(k::today) } else { js::dates::from(S.get(k::today)) };
     let rows: V = js::or(S.get(k::pricedSales), || js::arrays::new(0));
     let win = move |n: f64| -> f64 {
+        js::region_page!();
         let from: V = js::dates::new(js::dates::get_time(today) - (n * MS));
         return js::fix(js::figure(js::arrays::reduce(js::arrays::filter(rows, &|s: V, _: f64| -> bool { js::ge(js::dates::from(s.get(k::date)), from) }), &|a: V, s: V, _: f64| -> V { js::add(a, txPhys(s)) }, V::num(0.0)), k::toFixed), 2);
     };
@@ -2219,15 +2220,18 @@ pub fn restockPlan(S: V) -> V { js::tidy(|| -> V {
     let dues: V = js::arrays::map(js::arrays::filter(js::or(S.get(k::dues), || js::arrays::new(0)), &|x: V, _: f64| -> bool { (x.t() && x.get(k::date).t()) && (x.get(k::units).n() > 0.0) }), &|x: V, _: f64| -> V {
         js::objects::lit(&[k::date, k::units, k::id, k::off], &[x.get(k::date), V::num(x.get(k::units).n()), js::or(x.get(k::id), || NULL), V::num(js::max(1.0, -ageOf(x.get(k::date))))])
     });
-    let run = move |a: f64, b: f64| -> f64 { js::arrays::reduce_n(days, &|s: f64, d: V, k: f64| -> f64 { s + (d.get(k::units).n() * js::max(0.0, js::min(k + 1.0, b) - js::max(k, a))) }, 0.0) };
-    let named = move |a: f64, b: f64| -> V {
-        js::arrays::reduce(js::arrays::filter(dues, &|x: V, _: f64| -> bool { (x.get(k::off).n() > a) && (x.get(k::off).n() <= b) }), &|s: V, x: V, _: f64| -> V { js::add(s, x.get(k::units)) }, V::num(0.0))
+    let run = move |a: f64, b: f64| -> f64 {
+        js::region_page!();
+        js::arrays::reduce_n(days, &|s: f64, d: V, k: f64| -> f64 { s + (d.get(k::units).n() * js::max(0.0, js::min(k + 1.0, b) - js::max(k, a))) }, 0.0)
     };
-    let demand = move |a: f64, b: f64| -> V {
+    let named = move |a: f64, b: f64| -> V { js::tidy_page!({
+        js::arrays::reduce(js::arrays::filter(dues, &|x: V, _: f64| -> bool { (x.get(k::off).n() > a) && (x.get(k::off).n() <= b) }), &|s: V, x: V, _: f64| -> V { js::add(s, x.get(k::units)) }, V::num(0.0))
+    }) };
+    let demand = move |a: f64, b: f64| -> V { js::tidy_page!({
         let r: f64 = run(a, b);
         let m: V = named(a, b);
         return js::objects::lit(&[k::run, k::named, k::r#use, k::by], &[r2(V::num(r)), r2(m), r2(V::num(js::max(r, m.n()))), if m.n() > r { s!("named") } else { s!("run") }]);
-    };
+    }) };
     /* ---- the reorder point ---- */
     let safety: f64 = (1.65 * sigma) * js::sqrt(lead + review);
     let cover: V = div(safety, base);
@@ -2237,7 +2241,7 @@ pub fn restockPlan(S: V) -> V { js::tidy(|| -> V {
     let reorderUnits: V = demand(0.0, rDays).get(k::r#use);
     let free: f64 = js::fix(js::or0(S.get(k::free).n()), 2);
     /* ---- when the free inventory reaches the reorder point, and when it runs out, on the run rate ---- */
-    let reach = move |lvl: V| -> V {
+    let reach = move |lvl: V| -> V { js::tidy_page!({
         if free <= js::add(lvl, V::num(1e-9)).n() { return V::num(0.0); }
         let mut c: V = V::num(0.0);
         {
@@ -2253,7 +2257,7 @@ pub fn restockPlan(S: V) -> V { js::tidy(|| -> V {
             }
         }
         return NULL;
-    };
+    }) };
     let reachD: V = reach(reorderUnits);
     let coverD: V = reach(V::num(0.0));
     let dayISO = move |d: V| -> V { if d.nil() { NULL } else { iso(js::dates::new(js::dates::get_time(today) + (js::ceil(d.n()) * MS))) } };
@@ -2321,9 +2325,9 @@ pub fn restockPlan(S: V) -> V { js::tidy(|| -> V {
         }
         walkMix(seen, tiers, need, cnt, div, perDay, cands, r2, leakDay, d28, 0.0, 0.0, 0.0);
     }
-    let best = move |l: V| -> V {
+    let best = move |l: V| -> V { js::tidy_page!({
         js::or(js::nth(js::arrays::sort(js::arrays::slice(l, 0.0, f64::INFINITY), &|a: V, b: V| -> f64 { js::or_n(a.get(k::score).n() - b.get(k::score).n(), || a.get(k::qty).n() - b.get(k::qty).n()) }), 0.0), || NULL)
-    };
+    }) };
     let smallest = move |t: V| -> V { price(js::max(1.0, js::ceil((need.n() - 1e-9) / t.get(k::qty).n())) * t.get(k::qty).n(), t) };
     let mut lot: V = best(cands);
     /* nothing fits under the 28-day cap: the smallest lot that covers the need, marked as overstock */
@@ -3194,12 +3198,12 @@ pub fn vaultRekeyMap(map: V, from: V, to: V) -> V { js::tidy(|| -> V {
 pub fn vaultPendingOk(record: V, publicWord: V) -> V { js::tidy(|| -> V {
     let publicWord: V = js::given(publicWord, || js::funcs::new(Box::new(move |_: &[V]| -> V { FALSE })));
     let object = move |v: V| -> V { js::and(js::and(v, || V::bool(js::is_object(v))), || V::bool(!v.is_arr())) };
-    let envelope = move |v: V| -> V {
+    let envelope = move |v: V| -> V { js::tidy_page!({
         js::and(js::and(js::and(object(v), || V::bool(js::arrays::every(js::objects::keys_of(v), &|k: V, _: f64| -> bool { js::arrays::includes(js::arrays::of(&[s!("v"), s!("salt"), s!("iv"), s!("ct"), s!("it")]), k) }))), || V::bool(js::is_n(v.get(k::v), 1.0))), || V::bool(js::arrays::every(js::arrays::of(&[s!("salt"), s!("iv"), s!("ct")]), &|k: V, _: f64| -> bool { js::at(v, k).is_text() && js::regex::test(r"^[A-Za-z0-9+/]+={0,2}$", "", js::at(v, k)) })))
-    };
-    let pair = move |v: V| -> V {
+    }) };
+    let pair = move |v: V| -> V { js::tidy_page!({
         js::and(js::and(js::and(object(v), || V::bool(js::arrays::every(js::objects::keys_of(v), &|k: V, _: f64| -> bool { js::arrays::includes(js::arrays::of(&[s!("names"), s!("places")]), k) }))), || envelope(v.get(k::names))), || if v.get(k::places).is_null() { TRUE } else { envelope(v.get(k::places)) })
-    };
+    }) };
     let fields: V = js::arrays::of(&[s!("at"), s!("expectedRevision"), s!("names"), s!("places"), s!("pair"), s!("code"), s!("kind"), s!("parent"), s!("geo"), s!("tiers"), s!("vault"), s!("addrVault"), s!("from"), s!("to"), s!("product"), s!("party"), s!("date"), s!("qty"), s!("total"), s!("cash"), s!("delivery"), s!("freight"), s!("hand"), s!("deliveredQty"), s!("receivedQty"), s!("stream"), s!("associate"), s!("assoc"), s!("downstream"), s!("trip"), s!("level"), s!("tier"), s!("unit"), s!("form"), s!("direction"), s!("amount"), s!("loan"), s!("rid"), s!("movedUnits"), s!("fields"), s!("sameDay"), s!("handover"), s!("cost"), s!("settledRM"), s!("settledKg"), s!("rebateKg"), s!("coverUnits"), s!("coverRM"), s!("agreedOn"), s!("paidOn"), s!("deliveredOn"), s!("receivedOn"), s!("id"), s!("until"), s!("cancelledOn"), s!("unpriced"), s!("cancelled"), s!("pending"), s!("inTransit"), s!("defaulted"), s!("rebate"), s!("goodwill"), s!("hide"), s!("orderCode"), s!("second"), s!("extras"), s!("cover"), s!("shares"), s!("rids"), s!("undo"), s!("introducer"), s!("expect"), s!("expectedOn"), s!("by")]);
     let enumWords: V = js::arrays::of(&[s!("customer"), s!("supplier"), s!("reseller"), s!("referral"), s!("downstream"), s!("bucket"), s!("cash"), s!("goods"), s!("in"), s!("out"), s!("SELL"), s!("BUY"), s!("Correction"), s!("Fulfilment"), s!("Cancellation"), s!("Payment"), s!("Receipt"), s!("Default"), s!("R1"), s!("R2"), s!("R3"), s!("salt"), s!("oil"), s!("candy"), s!("rice"), s!("ricejelly"), s!("gas"), s!("flour"), s!("delivered"), s!("collected"), s!("Ambassador"), s!("Titanium"), s!("Platinum"), s!("Gold"), s!("Silver"), s!("A"), s!("T1"), s!("T2"), s!("T3"), s!("T4"), s!("small"), s!("mid"), s!("big"), s!("pct"), s!("band"), s!("rm90"), s!("rm100"), s!("rm110"), s!("rm120"), s!("rm130"), s!("rm140"), s!("rm150")]);
     let house: V = js::and(js::and(object(record), || V::bool(record.get(k::path).is_text())), || V::bool(js::regex::test(r"\/house-sizes$", "", record.get(k::path))));
@@ -3275,7 +3279,10 @@ pub fn vaultMapMerge(base: V, intended: V, latest: V, reviewed: V) -> V { js::ti
         }
         return value;
     }
-    let same = move |left: V, right: V| -> bool { js::same(js::json::stringify(stable(left)), js::json::stringify(stable(right))) };
+    let same = move |left: V, right: V| -> bool {
+        js::region_page!();
+        js::same(js::json::stringify(stable(left)), js::json::stringify(stable(right)))
+    };
     let result: V = clone(latest);
     let conflicts: V = js::arrays::new(0);
     let changed: V = js::arrays::filter(js::arrays::listed(js::sets::set_of({ let t_100 = js::arrays::new(2); js::arrays::extend(t_100, js::objects::keys_of(base)); js::arrays::extend(t_100, js::objects::keys_of(intended)); t_100 })), &|key: V, _: f64| -> bool { (js::objects::has(base, js::key_of(key)) != js::objects::has(intended, js::key_of(key))) || !(same(js::at(base, key), js::at(intended, key))) });

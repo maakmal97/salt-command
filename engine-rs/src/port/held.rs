@@ -63,7 +63,7 @@ pub fn floorFor(book: V, product: V, qty: V) -> V { js::tidy(|| -> V {
    `code`, the account a figure is typed for. A customer on one of his tiers is held their price while the band moves with the day, so on a
    soft day their own price may stand over that day's Ceiling, and on a high day under its -100% post: for them the Ceiling is never under their price, nor
    `low` over it, so an order at the price he set them is neither asked about as over the band nor refused as under it. His -R account reads its owner's. */
-pub fn bandFor(book: V, product: V, qty: V, code: V) -> V {
+pub fn bandFor(book: V, product: V, qty: V, code: V) -> V { js::tidy_page!({
     let snap: V = js::and(js::and(book.get(k::pricing), || book.get(k::pricing).get(k::byProduct)), || js::at(book.get(k::pricing).get(k::byProduct), js::or(product, || s!("salt"))));
     let I: V = js::and(snap, || snap.get(k::inputs));
     let P: V = js::and(I, || I.get(k::policy));
@@ -78,7 +78,7 @@ pub fn bandFor(book: V, product: V, qty: V, code: V) -> V {
     });
     if !t_5 { return NULL; }
     if let Some(v) = t_4 { return v; } else { unreachable!() }
-}
+}) }
 
 /* WHAT A PRICE THE APP ITSELF QUOTED, OR A SALE ALREADY MADE AND PUT RIGHT, IS HELD TO: the figure heldFor answers with, except where the
    Floor stands on the unsold lots, whose cost no price reads: there it is the Floor without them (`priced`). A figure he types today is asked under
@@ -87,12 +87,12 @@ pub fn quotedFloor(fl: V) -> V { if (fl.t() && !(fl.get(k::held).t())) && isNum(
 
 /* the least a customer's own card may be at a size, the lower of the Floor and the band's -100% post: on salt's
    three curves a deep discount sits under the Floor, while under about 5 units the low curve sits over it, and a partner's card is his own schedule, never under COGS. `code` is the account, whose tier's price is never over it (bandFor) */
-pub fn leastFor(book: V, product: V, qty: V, code: V) -> V {
+pub fn leastFor(book: V, product: V, qty: V, code: V) -> V { js::tidy_page!({
     let fl: V = floorFor(book, product, qty);
     let b: V = bandFor(book, product, qty, code);
     if !fl.t() { return NULL; }
     return if b.t() && isNum(b.get(k::low)) { V::num(js::min(b.get(k::low).n(), fl.get(k::floor).n())) } else { fl.get(k::floor) };
-}
+}) }
 
 /* WHAT A FIGURE TYPED FOR THIS ACCOUNT IS HELD TO AT A SIZE. floorFor's answer, the Floor, except a partner's own
    account, held to his card at EVERY size, over the Floor as well as under it (Fable's review: a figure under his own price is asked, in his
@@ -109,7 +109,7 @@ pub fn leastFor(book: V, product: V, qty: V, code: V) -> V {
 /* today in Kuala Lumpur off the engine's one clock (POSITION_ENGINE.now), the wall clock unless a test fixes it */
 pub fn klToday() -> V { js::arrays::slice(js::dates::to_iso(js::dates::from(js::add(position::now(), V::num(8.0 * 3600000.0)))), 0.0, 10.0) }
 
-pub fn heldFor(book: V, product: V, qty: V, code: V, day: V) -> V {
+pub fn heldFor(book: V, product: V, qty: V, code: V, day: V) -> V { js::tidy_page!({
     let fl: V = floorFor(book, product, qty);
     if !fl.t() || !code.is_text() { return fl; }
     let owner: V = position::ownerCode(code);
@@ -125,7 +125,7 @@ pub fn heldFor(book: V, product: V, qty: V, code: V, day: V) -> V {
     if !(js::arrays::includes(js::or(js::and(snap, || snap.get(k::partners)), || js::arrays::new(0)), owner)) { return fl; }
     let card: V = pricing::cardAt(book.get(k::pricing), owner, js::or(product, || s!("salt")), qty).get(k::card);
     return if isNum(card) && (card.n() > 0.0) { js::objects::merge(&[fl, js::objects::lit(&[k::floor, k::held, k::trueFloor], &[V::num(js::fix(card.n(), 2)), s!("partner"), fl.get(k::floor)])]) } else { fl };
-}
+}) }
 
 /* A PARTNER'S -R ACCOUNT KEEPS THE FLOOR, so nothing books under it unasked. One sealed list
    serves his own orders and his orders for a friend, and from about 6 units his card, his partner price, is under the Floor. True where `code` is a
@@ -142,14 +142,14 @@ pub fn partnerResale(book: V, product: V, code: V) -> bool {
    the pending row appended, and the open-order snapshot carrying it in the engine's own ledgerRow shape, which is
    what that snapshot's entries are. Nothing else is guessed at: whatever else moves before it lands shows as a
    difference, and the row waits under Approve. */
-pub fn withPending(book: V, row: V) -> V {
+pub fn withPending(book: V, row: V) -> V { js::tidy_page!({
     let key: V = position::ovKey(row);
     let state: V = js::objects::merge(&[js::or(book.get(k::state), || js::objects::new(0))]);
     let open: V = js::objects::merge(&[js::or(state.get(k::OPEN), || js::objects::new(0))]);
     js::objects::set(open, k::byKey, js::objects::merge(&[js::or(open.get(k::byKey), || js::objects::new(0)), { let t_6 = js::objects::new(1); let t_7 = key.text(); js::put(t_6, t_7, js::objects::assign_all(position::ledgerRow(row, s!("S"), s!("salt")), &[js::objects::lit(&[k::key], &[key])])); t_6 }]));
     js::objects::set(state, k::OPEN, open);
     return js::objects::merge(&[book, js::objects::lit(&[k::sales, k::state], &[js::arrays::concat(js::or(book.get(k::sales), || js::arrays::new(0)), &[js::arrays::of(&[row])]), state])]);
-}
+}) }
 
 /// What the module works out once, when the engine starts.
 pub fn start() { {} }

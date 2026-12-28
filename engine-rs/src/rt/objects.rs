@@ -4,7 +4,7 @@
 //! once an object of many keys has been scanned often enough to be worth one.
 
 use super::atoms::{self, NOT};
-use super::heap::{alloc, at, barrier, named, pin, Addr};
+use super::heap::{alloc, at, barrier, named, pin, who, Addr};
 use super::*;
 
 #[repr(C)]
@@ -80,7 +80,7 @@ fn build(a: Addr) {
     let o = unsafe { &mut *at::<Obj>(a) };
     let size = (o.cap * 2).next_power_of_two();
     let ix = alloc(size * 4);
-    pin(a, ix);
+    pin(who(T_OBJ, a), ix);
     unsafe { std::ptr::write_bytes(at::<u32>(ix), 0, size as usize); }
     o.index = ix;
     for i in 0..o.len { enter(o, K(unsafe { *keys(o).add(i as usize) }), i); }
@@ -154,7 +154,7 @@ fn grow(a: Addr, want: u32) {
     let o = unsafe { &mut *at::<Obj>(a) };
     let cap = (want.max(o.cap * 2).max(4) + 1) & !1;
     let slots = alloc(cap * 12);
-    pin(a, slots);
+    pin(who(T_OBJ, a), slots);
     unsafe {
         std::ptr::copy_nonoverlapping(keys(o), at::<u32>(slots), o.len as usize);
         std::ptr::copy_nonoverlapping(vals(o), at::<V>(slots + cap * 4), o.len as usize);
@@ -170,7 +170,7 @@ pub fn set(x: V, k: K, v: V) {
     let a = x.addr();
     let o = obj(x);
     if o.no != 0 { hold::touched(&mut o.no, x); }
-    barrier(a, v);
+    barrier(who(T_OBJ, a), v);
     if let Some(i) = place(a, k) { unsafe { *vals(o).add(i) = v; } return; }
     if k == PROTO { language(x, k); }
     add(a, k, v);
@@ -323,3 +323,8 @@ pub fn clone(x: V) -> V {
     }
     go(x, met)
 }
+/* what sweep.rs asks: where its index stands and how much that takes (0 where it has none); and `settle` with the index kept, which says places */
+#[cfg(feature = "page")]
+pub fn index(x: V) -> (Addr, u32) { let o = obj(x); (o.index, (o.cap * 2).next_power_of_two() * 4) }
+#[cfg(feature = "page")]
+pub fn settle_whole(x: V, to: &dyn Fn(V) -> V, at: &dyn Fn(Addr) -> Addr) { let o = obj(x); let (index, scans) = (o.index, o.scans); settle(x, to, at); o.index = at(index); o.scans = scans; }

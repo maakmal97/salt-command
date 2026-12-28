@@ -1027,7 +1027,8 @@ class Rust {
   closure(f, sig, ret, how = {}) {
     const { names, lines } = this.opening(f, sig, how);
     this.inside(f, ret, lines);
-    return `${how.move ? "move " : ""}|${names.join(", ")}|${ret === "U" ? "" : " -> " + rep(ret)} ${this.wrap(lines)}`;
+    const body = !how.page ? this.wrap(lines) : ret === "V" ? `{ js::tidy_page!(${this.wrap(lines)}) }` : this.wrap(["js::region_page!();", ...lines]);
+    return `${how.move ? "move " : ""}|${names.join(", ")}|${ret === "U" ? "" : " -> " + rep(ret)} ${body}`;
   }
   /* a function handed to one that only calls it, in the kinds that one gives and wants */
   handOver(node, sig, ret, how) {
@@ -1089,7 +1090,8 @@ class Rust {
     if (!arg) return "None";
     const s = this.callableSig(c), l = strip(arg);
     if (l.kind === K.Identifier && l.sym?.callable) { const o = l.sym.callable.optional, w = this.name(l.sym); return o === c.optional ? w : o ? `js::called(${w})` : `Some(${w})`; }
-    const f = `&${this.handOver(arg, s.params, s.ret, {})}`;
+    /* on the page what it makes goes as it answers, before the one it is handed to can write that answer into something older */
+    const own = isFn(l) ? l.fnInfo : null, f = `&${this.handOver(arg, s.params, s.ret, { page: own && s.ret !== "U" && makes(this.T, this.W, own) && keeps(this.W, own) })}`;
     return c.optional ? `Some(${f})` : f;
   }
 
@@ -1465,7 +1467,7 @@ class Rust {
   local(f) {
     const w = this.name(f.sym), ret = this.retOf(f), sig = f.params.map((q) => (q.callable ? null : this.sigType(q)));
     if (!f.sym.refs.length) return "";
-    if (!f.rec) return `let ${w} = ${this.closure(f, sig, ret, { move: true })};`;
+    if (!f.rec) return `let ${w} = ${this.closure(f, sig, ret, { move: true, page: ret !== "U" && makes(this.T, this.W, f) && (walks(f.node.body) || left(this.W, f)) && keeps(this.W, f) })};`;
     const { names, lines } = this.opening(f, sig);
     this.inside(f, ret, lines);
     const kinds = [], held = f.lift.map((y) => {
@@ -1510,6 +1512,49 @@ function walks(n) {
   ts.forEachChild(n, (x) => { yes ||= walks(x); });
   return yes;
 }
+/* whether anything a function calls goes round, however far down */
+function round(W, f, met = new Set()) {
+  if (f.round !== undefined) return f.round;
+  if (met.has(f)) return false;
+  met.add(f);
+  if (walks(f.node.body)) return f.round = true;
+  let yes = false;
+  const visit = (n) => { if (yes) return; if (n.kind === K.CallExpression) { const g = W.fnOf(n.expression); if (g && round(W, g, met)) { yes = true; return; } } ts.forEachChild(n, visit); };
+  visit(f.node.body);
+  return met.size > 1 && !yes ? yes : f.round = yes;
+}
+/* whether a function that does not go round itself is left something by one that does, and answers something else */
+function left(W, f) {
+  let yes = false;
+  const own = (n) => { n = strip(n); return n.kind === K.CallExpression && W.fnOf(n.expression) ? n.arguments : null; };
+  const visit = (n) => {
+    if (yes) return;
+    if (n.kind === K.ReturnStatement && n.expression) { const args = own(n.expression); if (args) { args.forEach(visit); return; } }
+    if (n.kind === K.CallExpression) { const g = W.fnOf(n.expression); if (g && R(g.ret) === "V" && round(W, g)) { yes = true; return; } }
+    ts.forEachChild(n, visit);
+  };
+  const body = f.node.body, args = body.kind === K.Block ? null : own(body);
+  if (args) args.forEach(visit); else visit(body);
+  return yes;
+}
+/* whether a function made inside another keeps what it makes to itself: neither it nor any function it asks sets a name of the one it stands in, which no barrier sees */
+function keeps(W, f, met = new Set()) {
+  if (met.has(f)) return true;
+  met.add(f);
+  if (f.params.some((q) => q.callable)) return false;
+  const own = (y) => y.decl.pos >= f.node.pos && y.decl.end <= f.node.end;
+  let yes = true;
+  const visit = (n) => {
+    if (!yes) return;
+    if (n.kind === K.Identifier && n.sym && !n.sym.level && n.sym.decl && !own(n.sym)) {
+      const y = n.sym;
+      if (y.callable || (y.writes || []).some((w) => w.pos >= f.node.pos && w.end <= f.node.end) || (y.fnInfo && !keeps(W, y.fnInfo, met))) { yes = false; return; }
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(f.node);   /* what it is handed where nothing is said, too */
+  return yes;
+}
 /* whether a function's own body makes anything in the arena */
 function makes(T, W, f) {
   let yes = false;
@@ -1547,10 +1592,10 @@ Object.assign(Rust.prototype, {
     const { names, lines } = this.opening(f, sig);
     /* what a function makes is given back when it returns, but for its answer. One that is handed a function is not written so: that function may
        keep what it is told in a variable of its caller's */
-    const tidy = !f.params.some((q) => q.callable) && makes(this.T, this.W, f), whole = tidy && ret === "V" && walks(f.node.body);
+    const tidy = !f.params.some((q) => q.callable) && makes(this.T, this.W, f), whole = tidy && ret === "V" && walks(f.node.body), page = tidy && ret === "V" && !whole && left(this.W, f);
     if (tidy && ret !== "V") lines.unshift("let _r = js::Region::new();");
     this.inside(f, ret, lines);
-    return [...over, whole ? `${head(names)} { js::tidy(|| -> V ${this.wrap(lines)}) }` : `${head(names)} ${this.wrap(lines)}`].join("\n");
+    return [...over, whole ? `${head(names)} { js::tidy(|| -> V ${this.wrap(lines)}) }` : page ? `${head(names)} { js::tidy_page!(${this.wrap(lines)}) }` : `${head(names)} ${this.wrap(lines)}`].join("\n");
   },
   file(M) {
     this.M = M; this.temp = 0;
@@ -1568,6 +1613,7 @@ Object.assign(Rust.prototype, {
         const y = d.name.sym;
         if (y.fnInfo) { out.push(this.item(y.fnInfo, told)); told = []; continue; }
         if (y.form === "alias" || y.form === "regex" || only(y)) { continue; }
+        for (const n of y.writes) if (M.enclosing(n)) refuse(n, "a module's own name set by a function");   /* it would stand from one call to the next, and point at what the first had made */
         const w = this.name(y), T = R(y.type);
         this.fnStack.push({ ret: "U", loops: [], outs: [] });
         const init = d.initializer ? bare(this.ex(d.initializer, T)) : "UNDEF";

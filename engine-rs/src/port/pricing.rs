@@ -186,7 +186,7 @@ pub fn ladderCogs(q: f64, C: V) -> f64 {
    what a size costs to take out; the margin on price slides with size on the same supplier taper
    the markup used, pinned at anchorG on anchorQ and clamped between gLo and gHi. A LADDER with
    no anchorG keeps the markup road. */
-pub fn ladderMargin(q: f64, P: V) -> V {
+pub fn ladderMargin(q: f64, P: V) -> V { js::tidy_page!({
     let LADDER: V = P.get(k::LADDER);
     if LADDER.get(k::anchorG).nil() { return NULL; }
     let lo: V = LADDER.get(k::at).get(k::lo);
@@ -196,7 +196,7 @@ pub fn ladderMargin(q: f64, P: V) -> V {
     let b: f64 = if true && !T.get(k::b).nil() { T.get(k::b).n() } else { 0.0 };
     let g: f64 = LADDER.get(k::anchorG).n() * js::pow(x / LADDER.get(k::anchorQ).n(), b);
     return V::num(js::min(if !LADDER.get(k::gHi).nil() { LADDER.get(k::gHi).n() } else { 0.9 }, js::max(if !LADDER.get(k::gLo).nil() { LADDER.get(k::gLo).n() } else { 0.0 }, g)));
-}
+}) }
 
 /* the house rounding, and it is UP. A floor is never rounded. */
 pub fn ladderRound(v: f64, LADDER: V) -> f64 {
@@ -364,7 +364,7 @@ pub fn floorBase(q: V, C: V, P: V) -> f64 { return floorTotal(q, C, P, if !C.get
 /* The reference prices at any size. The floor is exact, because rounding a floor down would put
    it under itself; the ask rounds UP to the ten, which is the house rule. MARGIN IS STRUCK ON THE
    LOT COST AND THE MARKUP ON COGS, and the two bases are meant to be different numbers. */
-pub fn priceLadder(q: V, C: V, P: V, opts: V) -> V {
+pub fn priceLadder(q: V, C: V, P: V, opts: V) -> V { js::tidy_page!({
     let LADDER: V = P.get(k::LADDER);
     let cogs: f64 = ladderCogs(q.n(), C);
     let lot: f64 = lotCost(q.n(), C, opts);
@@ -418,7 +418,7 @@ pub fn priceLadder(q: V, C: V, P: V, opts: V) -> V {
     js::objects::set(out.get(k::ask), k::under, V::num(js::fix(js::max(0.0, fl - out.get(k::ask).get(k::total).n()), 2)));
     js::objects::set(out, k::ceiling, at(LADDER.get(k::ceiling), true));
     return out;
-}
+}) }
 
 /* ============ ONE ROW: THE SET PRICE ============
    A book has the Floor, its Set Price and the Ceiling, and the board's one
@@ -426,7 +426,7 @@ pub fn priceLadder(q: V, C: V, P: V, opts: V) -> V {
    the Worker and the suite read [0] and choose by code, so renaming the code would break every one of them to say what the
    name already says. There is no second row. */
 pub fn ladderRow(sizes: V, C: V, P: V) -> V { js::tidy(|| -> V {
-    let col = move |k: V| -> V {
+    let col = move |k: V| -> V { js::tidy_page!({
         js::arrays::map(sizes, &|q: V, _: f64| -> V {
             let mut t_1: Option<V> = None;
             let t_2 = js::host::attempt(|| {
@@ -436,7 +436,7 @@ pub fn ladderRow(sizes: V, C: V, P: V) -> V { js::tidy(|| -> V {
             if !t_2 { return NULL; }
             if let Some(v) = t_1 { return v; } else { unreachable!() }
         })
-    };
+    }) };
     return js::arrays::of(&[js::objects::lit(&[k::code, k::name, k::dflt, k::who, k::prices], &[s!("T2"), s!("Median Price"), TRUE, s!("what a stranger is quoted, the least any customer but a partner pays"), col(s!("ask"))])]);
 }) }
 
@@ -639,13 +639,13 @@ pub fn dayBase(centre: V, blend: V, anchor: f64) -> V { return if !blend.nil() {
 /* THE DAY'S 1 UNIT STRUCK AGAIN ON ANOTHER CENTRE, from what a policy carries of the day (dynamicCarried: the blend, demand and stock, each as rounded
    there, so a sum on a half step can read a step apart from the day's own): the drafter's reading of a new point at 1 unit, which becomes the centre.
    R is the rule and t the day whose limit holds it (the point's own); null where it has no limit or the policy carries none of the three. */
-pub fn dayLimitOn(R: V, centre: V, dy: V, t: V) -> V {
+pub fn dayLimitOn(R: V, centre: V, dy: V, t: V) -> V { js::tidy_page!({
     let L: V = limitOn(js::and(js::and(R, || R.get(k::dynamic)), || R.get(k::dynamic).get(k::limit)), t);
     if ((((!L.t() || !(L.get(k::rm).n() > 0.0)) || !dy.t()) || !dy.get(k::demand).is_num()) || !dy.get(k::stock).is_num()) || !(js::is_in(s!("blend"), dy)) { return NULL; }
     let sup: V = js::and(js::and(R.get(k::band), || R.get(k::band).get(k::ceiling)), || R.get(k::band).get(k::ceiling).get(k::supplier));
     let anchor: f64 = if sup.t() && (sup.get(k::total).n() > 0.0) { sup.get(k::total).n() } else { 700.0 };
     return dayLimit(L, centre, js::fix(js::figure(js::add(js::add(dayBase(centre, dy.get(k::blend), anchor), dy.get(k::demand)), dy.get(k::stock)), k::toFixed), 2));
-}
+}) }
 
 pub fn dynCentre(R: V) -> f64 {
     let _r = js::Region::new();
@@ -654,13 +654,13 @@ pub fn dynCentre(R: V) -> f64 {
     return if pt.t() { js::nth(pt, 2.0).n() } else { one };
 }
 
-pub fn bandCeiling(q: V, R: V, f: f64) -> V {
+pub fn bandCeiling(q: V, R: V, f: f64) -> V { js::tidy_page!({
     let B: V = js::and(js::and(R, || R.get(k::band)), || R.get(k::band).get(k::ceiling));
     let s: f64 = bandScale(R) * (if (f > 0.0) && f.is_finite() { f } else { 1.0 });
     if (!B.t() || !(q.n() > 0.0)) || !(s > 0.0) { return NULL; }
     let r: V = curveRate(B.get(k::rates), q);
     return if r.nil() { NULL } else { V::num((r.n() * s) * q.n()) };
-}
+}) }
 
 /* the typed supplier's price over `per`: what every reference curve on a band is scaled by (1 while he types 700 for 12.5 at 56) */
 pub fn bandScale(R: V) -> f64 {
@@ -775,11 +775,11 @@ pub fn markOk(v: V, R: V) -> bool {
     return driftOk(v, R) || !(!(tierAt(R, v).t()));
 }
 
-pub fn markPct(v: V, R: V) -> V {
+pub fn markPct(v: V, R: V) -> V { js::tidy_page!({
     if driftOk(v, R) { return V::num(v.n()); }
     let t: V = tierAt(R, v);
     return if t.t() { t.get(k::pct) } else { NULL };
-}
+}) }
 
 /* what a customer at card.at a unit pays for q: a straight line in size between the card's sizes, the end sizes' rates beyond them */
 pub fn tierCard(R: V, q: V) -> V { js::tidy(|| -> V {
@@ -825,7 +825,7 @@ pub fn tierLot(C: V) -> f64 { return if C.get(k::floorCost).t() { C.get(k::floor
 
 /* HOW LOW HE CAN GO at q for a customer on t: the same tier over what the unsold lots cost now, never under the Floor and never over the price held.
    His alone to see, and no quote reads it. */
-pub fn tierLow(q: V, C: V, P: V, k: V) -> V {
+pub fn tierLow(q: V, C: V, P: V, k: V) -> V { js::tidy_page!({
     let t: V = tierAt(js::and(P, || P.get(k::tierRule)), k);
     if !t.t() || !(q.n() > 0.0) { return NULL; }
     let to: f64 = P.get(k::LADDER).get(k::round).get(k::to).n();
@@ -833,7 +833,7 @@ pub fn tierLow(q: V, C: V, P: V, k: V) -> V {
     let lot: f64 = tierLot(C);
     if held.nil() || !lot.is_finite() { return NULL; }
     return V::num(js::fix(js::min(held.n(), js::max(heldTotal(q, P, t, lot), js::ceil((floorTotal(q, C, P, UNDEF, UNDEF) / to) - 1e-9) * to)), 2));
-}
+}) }
 
 /* THE GUARD, on order totals at one size: from the partner's price up, each tier is its own price or `gap` over the tier under it, whichever is
    higher. `own` is each tier's own price, lowest first; null where any is unpriced. */
@@ -1123,14 +1123,14 @@ pub fn suggestPct(sig: V, ratios: V, S: V, A: V, O: V) -> V { js::tidy(|| -> V {
     let n = move |k: V, v: f64| -> f64 { if !js::at(s, k).nil() { js::at(s, k).n() } else { v } };
     let o: V = js::or(O, || js::objects::new(0));
     let lim: V = js::objects::lit(&[k::min, k::max], &[if !o.get(k::min).nil() { V::num(o.get(k::min).n()) } else { V::num(LIFT_MIN) }, if !o.get(k::max).nil() { V::num(o.get(k::max).n()) } else { V::num(LIFT_MAX) }]);
-    let medOf = move |l: V| -> V {
+    let medOf = move |l: V| -> V { js::tidy_page!({
         let r: V = js::arrays::sort(js::arrays::slice(js::arrays::filter(js::or(l, || js::arrays::new(0)), &|v: V, _: f64| -> bool { v.is_num() && v.n().is_finite() }), -n(s!("recent"), 5.0), f64::INFINITY), &|a: V, b: V| -> f64 {
             let a: f64 = a.n();
             let b: f64 = b.n();
             a - b
         });
         return if js::t(js::arrays::length(r)) { if js::t(js::rem(js::arrays::length(r), 2.0)) { js::nth(r, (js::arrays::length(r) - 1.0) / 2.0) } else { V::num(js::add(js::nth(r, (js::arrays::length(r) / 2.0) - 1.0), js::nth(r, js::arrays::length(r) / 2.0)).n() / 2.0) } } else { NULL };
-    };
+    }) };
     if js::or0(x.get(k::settled).n()) < n(s!("minSettled"), 3.0) { return js::objects::lit(&[k::pct, k::paidOver, k::risk, k::good], &[V::num(0.0), V::num(0.0), V::num(0.0), V::num(0.0)]); }
     let rs: V = js::arrays::sort(js::arrays::slice(js::arrays::filter(js::or(ratios, || js::arrays::new(0)), &|v: V, _: f64| -> bool { (v.is_num() && v.n().is_finite()) && (v.n() > 0.0) }), -n(s!("recent"), 5.0), f64::INFINITY), &|a: V, b: V| -> f64 {
         let a: f64 = a.n();
@@ -1312,12 +1312,12 @@ pub fn quoteGrid(C: V, P: V, d: V) -> V { js::tidy(|| -> V {
     if !G.t() { return NULL; }
     let qs: V = gridSizes(G);
     let mut ps: V = UNDEF;
-    let read = move |w: V, fixed: bool| -> V {
+    let read = move |w: V, fixed: bool| -> V { js::tidy_page!({
         js::arrays::map(qs, &|q: V, _: f64| -> V {
             let x: V = js::arrays::find(w, &|r: V, _: f64| -> bool { js::abs(r.get(k::q).n() - q.n()) < 0.009 });
             return if (x.t() && !x.get(k::p).nil()) && x.get(k::p).n().is_finite() { V::num(js::fix(js::figure(if !x.get(k::low).nil() { x.get(k::p) } else { cardPrice(NULL, priceFloor(q, C, P), x.get(k::p), V::bool(fixed)) }, k::toFixed), 2)) } else { NULL };
         })
-    };
+    }) };
     if d.is(s!("partner")) { ps = js::arrays::map(qs, &|q: V, _: f64| -> V { quoteAt(q, C, P, d) }); } else if tierAt(R, d).t() { ps = js::arrays::map(qs, &|q: V, _: f64| -> V { quoteAt(q, C, P, d) }); } else if R.get(k::drift).t() { ps = read(driftWalk(walkSizes(R, qs), C, P, d), false); } else if R.get(k::fixed).t() { ps = read(fixedWalk(walkSizes(R, qs), C, P, d), true); } else { ps = js::arrays::map(qs, &|q: V, _: f64| -> V { quoteAt(q, C, P, d) }); }
     if !(ps.get(k::length).t()) || js::arrays::some(ps, &|p: V, _: f64| -> bool { (p.nil() || !(p.n().is_finite())) || !(p.n() > 0.0) }) { return NULL; }
     let g: V = js::objects::lit(&[k::min, k::step, k::max, k::p], &[G.get(k::min), G.get(k::step), G.get(k::max), ps]);
@@ -1366,7 +1366,7 @@ pub fn cardAt(pricing: V, code: V, product: V, qty: V) -> V { js::tidy(|| -> V {
     return js::objects::lit(&[k::card, k::cardNote], &[NULL, js::cat(&[qty, s!(" unit is not a size on their board, so there is no card at it")])]);
 }) }
 
-pub fn quoteOff(snap: V, code: V, qty: V) -> V {
+pub fn quoteOff(snap: V, code: V, qty: V) -> V { js::tidy_page!({
     let I: V = js::and(snap, || snap.get(k::inputs));
     if ((!I.t() || !(I.get(k::cost).t())) || !(I.get(k::policy).t())) || !(qty.n() > 0.0) { return NULL; }
     let R: V = js::or(I.get(k::policy).get(k::tierRule), || NULL);
@@ -1381,12 +1381,12 @@ pub fn quoteOff(snap: V, code: V, qty: V) -> V {
     });
     if !t_12 { return NULL; }
     if let Some(v) = t_11 { return v; } else { unreachable!() }
-}
+}) }
 
 /* HIS DECISION: THE DAY'S MEDIAN AT A SIZE, READ OFF THE PRICING SNAPSHOT: quoteAt at nought on the snapshot's own inputs, its policy
    carrying the day's market move and price test, on a book whose rule is a Set Price (`drift`, salt); null otherwise. The drafter stamps it on every
    salt sale (medRM, medQty, as it stamps listRM), and a partner's row counts toward his reward only over it (the position engine's overMedian). */
-pub fn medianAt(pricing: V, product: V, qty: V) -> V {
+pub fn medianAt(pricing: V, product: V, qty: V) -> V { js::tidy_page!({
     let snap: V = js::and(js::and(pricing, || pricing.get(k::byProduct)), || js::at(pricing.get(k::byProduct), product));
     let I: V = js::and(snap, || snap.get(k::inputs));
     if ((((!I.t() || !(I.get(k::cost).t())) || !(I.get(k::policy).t())) || !(I.get(k::policy).get(k::tierRule).t())) || !(I.get(k::policy).get(k::tierRule).get(k::drift).t())) || !(qty.n() > 0.0) { return NULL; }
@@ -1397,12 +1397,12 @@ pub fn medianAt(pricing: V, product: V, qty: V) -> V {
     });
     if !t_14 { return NULL; }
     if let Some(v) = t_13 { return v; } else { unreachable!() }
-}
+}) }
 
 /* HIS DECISION: A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. quoteAt at nought on the snapshot's own inputs on any book with a
    tier rule: on salt, a Set Price book, the day's Median (medianAt's figure); on a stated board (oil, candy, rice, gas), which has no Median, the
    board's own price at nought. null where the book cannot be priced. The drafter holds a partner's -R row to it from the scheme's friend day. */
-pub fn friendAt(pricing: V, product: V, qty: V) -> V {
+pub fn friendAt(pricing: V, product: V, qty: V) -> V { js::tidy_page!({
     let snap: V = js::and(js::and(pricing, || pricing.get(k::byProduct)), || js::at(pricing.get(k::byProduct), product));
     let I: V = js::and(snap, || snap.get(k::inputs));
     if (((!I.t() || !(I.get(k::cost).t())) || !(I.get(k::policy).t())) || !(I.get(k::policy).get(k::tierRule).t())) || !(qty.n() > 0.0) { return NULL; }
@@ -1410,7 +1410,7 @@ pub fn friendAt(pricing: V, product: V, qty: V) -> V {
     let t_16 = js::host::attempt(|| { v = quoteAt(qty, costStack(I.get(k::cost)), I.get(k::policy), V::num(0.0)); });
     if !t_16 { return NULL; }
     return if (!v.nil() && v.n().is_finite()) && (v.n() > 0.0) { v } else { NULL };
-}
+}) }
 
 /// What the module works out once, when the engine starts.
 pub fn start() { {} }
