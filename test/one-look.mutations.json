@@ -124,5 +124,11 @@
     "name": "O5.3 a nought is shown",
     "find": "if(c.hidden!==!n)c.hidden=!n;",
     "replace": ""
+  },
+  {
+    "name": "O3.2 the Desk's shell drawn as a document, where Ambient's pane casts none",
+    "file": "master/salt_command.html",
+    "find": "<main class=\"amb-screen amb-screen--docked\" id=\"deskcol\"",
+    "replace": "<main class=\"amb-screen amb-screen--docked amb-doc\" id=\"deskcol\""
   }
 ]

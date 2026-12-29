@@ -40,7 +40,7 @@ const LAYER = `
 body{margin:0;padding:36px 20px 80px;font-size:var(--amb-text-callout);line-height:1.6}
 .w{max-width:1080px;margin:0 auto}
 .eyebrow{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);font-weight:600;margin:0 0 6px}
-h1{margin:0 0 8px;font-size:var(--amb-text-title1);font-weight:700;line-height:1.15}
+h1{margin:0 0 8px;font-size:var(--amb-text-title1);font-weight:var(--amb-weight-title);line-height:1.15}
 .sub{color:var(--amb-ink-2);font-size:var(--amb-text-subhead);margin:0 0 22px}
 .warn{border:1px solid var(--amb-line);border-radius:var(--amb-radius-lg);padding:14px 18px;
   background:var(--amb-surface);color:var(--amb-ink-2);font-size:var(--amb-text-subhead);margin:0 0 24px}
@@ -60,7 +60,7 @@ h1{margin:0 0 8px;font-size:var(--amb-text-title1);font-weight:700;line-height:1
   background:var(--amb-surface);padding:18px 20px 20px;display:flex;flex-direction:column;gap:2px}
 .card.done{background:none;border-style:dashed;border-color:var(--amb-line-field)}
 .card.hide{display:none}
-.who{font-size:var(--amb-text-title3);font-weight:700;margin:0}
+.who{font-size:var(--amb-text-title3);font-weight:var(--amb-weight-title);margin:0}
 .un{font-family:var(--amb-font-mono);font-size:var(--amb-text-subhead);color:var(--amb-ink-2);margin:2px 0 0}
 .site{display:flex;align-items:center;min-height:var(--amb-tap);font-size:var(--amb-text-footnote);
   color:var(--amb-accent);word-break:break-all;text-decoration:underline;text-underline-offset:3px}

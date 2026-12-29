@@ -76,5 +76,17 @@
   "file": "test/jsdom-answers.mjs",
   "find": "@media not all and (pointer: coarse) { #notCoarse { order: 1; } }",
   "replace": "@media not all and (pointer: fine) { #notCoarse { order: 1; } }"
+ },
+ {
+  "name": "J14 the rule that holds at jsdom's 48em height asks 49em, as a shorter window would answer it (Ambient 0.8.0)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-height: 48em) { #h48em { order: 1; } }",
+  "replace": "@media (min-height: 49em) { #h48em { order: 1; } }"
+ },
+ {
+  "name": "J15 the guard lets a width in em through, which no rewrite answers (Ambient 0.8.0)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "(?:min|max)-width\\s*:\\s*[\\d.]+px|",
+  "replace": "(?:min|max)-width\\s*:\\s*[\\d.]+(?:px|em)|"
  }
 ]

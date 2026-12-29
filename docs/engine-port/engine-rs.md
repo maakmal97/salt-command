@@ -1,7 +1,7 @@
 # The engine in Rust, as it stands
 
 What prices, books and reads the book is one Rust crate, `engine-rs/`, compiled to WebAssembly: the same text for the Desk's Worker, the tools, the folds, the suite and
-the Desk's page. It was JavaScript until v1764 (29 Dec 2026). Git keeps that, and the version before is the last that holds both. How it came to be, stage by stage:
+the Desk's page. It was JavaScript until v1765 (29 Dec 2026). Git keeps that, and the version before is the last that holds both. How it came to be, stage by stage:
 `docs/plan-engine-rust.html`.
 
 **There is no switch any more.** What goes wrong is mended here, or the version that brought it is taken back whole.
