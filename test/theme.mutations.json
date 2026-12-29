@@ -169,8 +169,8 @@
  },
  {
   "name": "T5.1 the Desk asks before it is live",
-  "find": "  if(!cloudMode())return;\n  THEME.settle('');",
-  "replace": "  THEME.settle('');\n  if(!cloudMode())return;"
+  "find": "    bookMissed();return;}\n  THEME.settle('');",
+  "replace": "    THEME.settle('');bookMissed();return;}\n  THEME.settle('');"
  },
  {
   "name": "T5.1 the Desk does not stand on Slate",

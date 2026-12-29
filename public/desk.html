@@ -723,7 +723,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="b36fa2759ded7a09";
+var SALT_BUILD_ID="c356d87ebfb82e9c";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -738,6 +738,7 @@ var SALT_WAKE_MS=3000;
     SALT_REV_MS=ms;
     if(timer){clearInterval(timer);timer=setInterval(tick,SALT_REV_MS);}
   }
+  function calm(){var late=false;try{late=typeof BOOK_ASK==='string'&&BOOK_ASK!=='';}catch(e){}pace(sockUp&&!late?60000:10000);}
   function ping(){
     var s=sock;
     if(!s)return;
@@ -766,7 +767,7 @@ var SALT_WAKE_MS=3000;
         var m=null;try{m=JSON.parse(e.data);}catch(x){}
         if(!m)return;
         if(m.k==='hello'){
-          sockUp=true;pace(60000);
+          sockUp=true;calm();
           clearInterval(pingT);pingT=setInterval(ping,45000);
           if(sockRe){sockRe=false;tick();}
         }else if(m.k==='rev')tick();
@@ -821,16 +822,23 @@ var SALT_WAKE_MS=3000;
     idleT=setInterval(recheck,2000);
     document.addEventListener('focusout',function(){setTimeout(recheck,0);},true);
   }
+  function twice(id){var n=Date.now();try{var w=(sessionStorage.getItem('saltFreshFor')||'').split(' ');if(w[0]===id&&n-w[1]<10000)return true;sessionStorage.setItem('saltFreshFor',id+' '+n);}catch(e){}return false;}
   function tick(){
     if(!window.SALT_CLOUD||document.visibilityState!=='visible')return;
     if(klDay()!==dayAt){if(idle())saltFresh(); else offer(null,'New day');return;}
+    try{if(typeof bookLate==='function')bookLate();}catch(e){}
     fetch('rev',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-      try{if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);}catch(e){}
+      var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}
+      if(read&&read.then)read.then(calm,calm);
       if(!j||!j.id||j.id===SALT_BUILD_ID)return;
-      if(idle())saltFresh(); else offer(j.v);
-    }).catch(function(){});
+      function go(){if(twice(j.id))return pace(10000);if(idle())saltFresh(); else offer(j.v);}
+      if(read&&read.then)read.then(go,go); else go();
+    },function(){try{if(typeof bookAsk==='function')bookAsk(null);}catch(e){}calm();}).catch(function(){});
   }
-  window.addEventListener('load',function(){if(!timer){timer=setInterval(tick,SALT_REV_MS);tick();}connect();});
+  var began=false,loaded=false;
+  function begin(){if(began||!loaded||!window.SALT_CLOUD)return;began=true;tick();connect();}
+  window.saltOnline=begin;
+  window.addEventListener('load',function(){loaded=true;if(!timer)timer=setInterval(tick,SALT_REV_MS);begin();});
   window.addEventListener('pageshow',shown);
   /* The wake reads what the load and the pollers read: the build first, then Approve's drafts and the site's orders,
    which the rail's counts need. Never into a hidden page (the wake is kept for its return), and never for a desk holding
@@ -6542,7 +6550,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.7.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v4.7.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13475,7 +13483,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1762","app":"v4.7.0","d":"29 Dec 2026","t":"A DELIVERY SAYS WHERE TO LEAVE IT, AND COSTS 2 A KM FROM WHERE YOU ARE","n":["<b>WHERE TO LEAVE IT IS ASKED ON EVERY DELIVERY.</b> On Salt Counter a customer's new delivery cannot be reviewed until it says exactly where to leave the order if you do not meet them in person. It is kept with their saved spot, so it is typed once, and sealed on their phone with the address. Salt Admin shows it under Delivery address once unlocked.","<b>THE CHARGE IS 2 A KM ONE WAY, 3 AT PEAK.</b> It was 2 a km there and back. Peak is Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. A time window that touches those hours is at peak, and ASAP goes by when you agree it. Customers read this before they order, and the figure when you confirm.","<b>SALT ADMIN MEASURES BY ITSELF.</b> Open a placed delivery with the app unlocked and it reads where you are and fills the charge, with no tap. Your own figure always wins. Your phone asks to share its location: choose Allow. It measures again on a tap of Agree when the last reading is over ten minutes old.","<b>THE FIGURE YOU SEE IS THE FIGURE SENT.</b> If peak begins or ends while the card is open, the first tap on Agree shows the new charge and sends nothing.","<b>A CHANGED ORDER IS AGREED AT ITS OWN PRICE.</b> Where a customer changed the size while its card was open on Salt Admin, the goods could stay at the old size's figure. They now start again at the order's own. This fault was older than this version."]}];
+const evolution=[{"v":"v1763","app":"v4.7.1","d":"29 Dec 2026","t":"THE DESK OPENS ON THE LAST LIVE FIGURES, AND ASKS FOR NEW ONES AT ONCE","n":["<b>OPENING.</b> The Desk asks for the live Book the moment it knows it is online. Until now the first ask went out too early to count, and every open waited for the next one ten seconds later: about 14 seconds in all.","<b>REFRESHING.</b> A refresh opens on the last live figures this device saw, with their time, and not on last night's. The new ones replace them when they land.","<b>A NEW VERSION.</b> The Desk finishes reading the Book before it loads a new version, so the figures are not lost on the way.","<b>THE WORDS.</b> While it waits the Desk says of when its figures are, and Not live. Live is said over the live Book alone.","<b>A LOST CONNECTION.</b> An ask lost to the network is made again in ten seconds, not a minute, and one that hangs is given up within a minute.","<b>THE STANDING TABLE</b> a session closes with counts what was booked since midnight, and gives its time. It read the night's copy all day."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13643,7 +13651,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='29 Dec 2026, 17:16 KL';
+const LAST_UPDATED='29 Dec 2026, 18:31 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -13783,8 +13791,8 @@ function countedFor(pr){return SNAPSHOT_ENGINE.countedFor(snapCtx().B,pr||PROD);
 const ovKey=t=>POSITION_ENGINE.ovKey(t);   // shared with the phone and the drafter
 /* THE BOOK SERVED AT REQUEST TIME, AND THE PAGE TAKING IT. When /rev says the Book's revision moved (it says one only with the flag on), the page fetches /book/page as its
    own no-store request, keyed, and swaps the answer in over the book baked into it, in place (every list and document is a const the rest of the page holds, so the arrays and objects are emptied and refilled, the two
-   primitives are BOOK_STATED and BOOK_MARK), then rebuilds. The baked book stays as the fallback: an answer that is not a whole book, an older Book than this page was built with, or a failure changes nothing, and a failure is
-   tried again after a minute. A queued entry the served view already holds (BOOKED_IDS, the drafts it replayed) is skipped by the overlay, so a sale is never counted twice; the entry itself stays in the queue. The lists and
+   primitives are BOOK_STATED and BOOK_MARK), then rebuilds. The baked book stays as the fallback: an answer that is not a whole book, an older Book than this page was built with, or a failure changes nothing; a Book that
+   answered badly is tried again after a minute, and a read the network lost at the next look. A queued entry the served view already holds (BOOKED_IDS, the drafts it replayed) is skipped by the overlay, so a sale is never counted twice; the entry itself stays in the queue. The lists and
    documents named here are the book's own keys less NOTES (the suite pins them to ledger/book.json), and the lists the overlay rebuilds (BASE_*) are refilled, not the live ones. */
 const BOOK_LISTS={PROD_ORDER,COUNTS,contacts,selfUseLog,lostDemand,loans,customerRefunds,roster,associates,partners,INTRODUCTIONS,ONE_OFFS,purchases,sales};
 const BOOK_DOCS={PRODUCTS,opening,PROD_OPENING,COUNT_ON,supplierReceivable,PLACED,TIER_OF,PEOPLE,AWARDS,QUOTES,CASH_COUNT_RETIRED,PRICE_SET,COST_RULE,REWARD_OPEN};
@@ -13826,23 +13834,95 @@ function bookTrimQueue(){
   queueCleared+=before-queue.length;queueStuck=qStuckCount(queue,refusedAts);
   try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
 }
-/* bookRefusedRev: the revision a Book was refused at: a refusal is the same answer until the revision moves, so it is not fetched again (a transport failure is, after a minute) */
+/* bookRefusedRev: the revision a Book was refused at: a refusal is the same answer until the revision moves, so it is not fetched again (a read the network lost is, at the next look) */
 let bookBusy=false,bookFailAt=0,bookRefusedRev=null;
-async function bookFetch(rev){
+/* THE LAST LIVE BOOK, KEPT ON THIS DEVICE, AND THE TIME THE FIGURES ARE GOOD TO (29 Dec 2026, his word: a refresh went back to last night's figures and waited again).
+   BOOK_SEEN is the moment the Book was last known to say what is on screen (0: only the book built into the page has been drawn, which is good to its own mark, BOOK_BAKED). BOOK_ASK is what the
+   Desk waits on: 'checking' until the live Book has answered, 'no answer' after an ask that got none, '' once it is live and on a desk with no write key, which asks for nothing.
+   The answer of /book/page is kept in IndexedDB (salt-book), behind the write key as the read is, never in localStorage (a megabyte beside the held queue) nor in the service worker's cache.
+   `seen` names the builds the kept book may be drawn on: the one that read it and the one /rev named then. The book built into any other may be newer, and nothing in either says which is.
+   A KEPT BOOK IS ONLY DRAWN: it sets no BOOK_REV, so the live Book is always asked for and replaces it whole; it trims no queue and writes nothing. */
+let BOOK_SEEN=0,BOOK_ASK='',bookSeenFor='',bookOn=null;
+/* the time in Kuala Lumpur, with its day where that is not today and its year where that is not this one */
+const klAt=ms=>{const s=t=>new Date(t+8*36e5).toISOString(),d=s(ms),n=s(Date.now());
+  return (d.slice(0,10)===n.slice(0,10)?'':d.slice(8,10)+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d.slice(5,7)-1]+(d.slice(0,4)===n.slice(0,4)?'':' '+d.slice(0,4))+', ')+d.slice(11,16)+' KL';};
+const bookWhen=()=>{const at=BOOK_SEEN||Date.parse(BOOK_BAKED);return at?klAt(at):LAST_UPDATED;};   /* a mark that is no date: the version's stamp */
+function deskFigures(){
+  if(!BOOK_SEEN&&!BOOK_ASK)return;
+  const el=document.querySelector('#meta .dhupd'),say='updated '+bookWhen()+(BOOK_ASK?', '+BOOK_ASK:'');
+  if(el&&el.textContent!==say)el.textContent=say;
+  renderRole();if(document.getElementById('deskAppbar'))deskBar();
+}
+const bookKeeps=()=>{try{return typeof SALT_BUILD_ID==='string'&&!!saltWriteKey()&&typeof indexedDB!=='undefined';}catch(e){return false;}};   /* a browser may throw on the name alone */
+/* one pass over the store: `fn` is handed it and may answer a function that reads the results. Null when it cannot be opened, is refused or takes two seconds: nothing waits on a store that hangs */
+function bookStore(mode,fn){return new Promise(res=>{let r;setTimeout(()=>res(null),2000);try{r=indexedDB.open('salt-book',1);}catch(e){return res(null);}
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore('kept');}catch(e){}};r.onerror=()=>res(null);
+  r.onsuccess=()=>{const db=r.result,end=v=>{try{db.close();}catch(e){}res(v);};
+    try{const tx=db.transaction('kept',mode),got=fn(tx.objectStore('kept'));tx.oncomplete=()=>end(got?got():true);tx.onerror=tx.onabort=()=>end(null);}catch(e){end(null);}};});}
+/* the Book says what is on screen, by a read (`j`, its answer) or by /rev naming the revision held: `id` is the build /rev named. Written once a minute, or at once for a build not yet named */
+async function bookSeen(id,j){
+  BOOK_SEEN=Date.now();const was=bookSeenFor;BOOK_ASK='';deskFigures();
+  if(!bookKeeps())return;
+  const now=String(id||SALT_BUILD_ID)+' '+Math.floor(BOOK_SEEN/60000);if(!j&&now===was)return;bookSeenFor=now;
+  await bookStore('readwrite',st=>{if(j)st.put(j,'book');st.put({v:1,rev:BOOK_REV,at:BOOK_SEEN,builds:[SALT_BUILD_ID,String(id||SALT_BUILD_ID)]},'seen');});
+}
+function bookMissed(){if(!saltWriteKey())return;BOOK_ASK='no answer';deskFigures();}
+/* /rev's answer (null: it had none), from the page's poll (tools/build.mjs). Resolves once what the next page opens on is kept, so a reload for a new build goes back to nothing older */
+async function bookAsk(j){
+  if(!saltWriteKey())return;
+  if(!j||j.rev===undefined||j.rev===null)return bookMissed();
+  if(j.rev===BOOK_REV)return bookSeen(j.id);
+  if(!BOOK_ASK){BOOK_ASK='checking';deskFigures();}   /* the Book has moved on from what is on screen */
+  /* ONE READ, AND EVERY LOOK WAITS FOR IT (a return to the app and the socket's hello look within a moment of each other): a second look that settled at once reloaded the page over the first one's
+     read. It then asks again, so a build only it was told of is named. Ten seconds and no more: a read that hangs holds no new build back. */
+  const mine=!bookOn;
+  if(mine)bookOn=Promise.race([bookFetch(j.rev,j.id),new Promise(r=>setTimeout(r,10000))]).then(ok=>{bookOn=null;return ok;});
+  if(!await bookOn)return bookMissed();
+  if(!mine)return j.rev<BOOK_REV?bookSeen(j.id):bookAsk(j);
+}
+/* a look is about to be taken and the last answer is over a minute and a half old (the phone was away, or the network says nothing): the figures are not Live until it answers */
+function bookLate(){if(BOOK_SEEN&&!BOOK_ASK&&Date.now()-BOOK_SEEN>90000){BOOK_ASK='checking';deskFigures();}}
+/* true when the kept book was drawn in place of the one built in: it is this build's, whole, no older, and no live answer has landed */
+function bookKeptTake(k){
+  const b=k&&k.book,s=k&&k.seen;
+  if(!b||!s||s.v!==1||BOOK_REV!==null||!saltWriteKey())return false;
+  if(!Array.isArray(s.builds)||s.builds.indexOf(SALT_BUILD_ID)<0||s.rev!==b.rev||typeof s.at!=='number'||!(s.at<=Date.now()))return false;
+  if(bookApply(b))return false;
+  BOOK_SEEN=s.at;return true;
+}
+let deskOpened;const DESK_OPENED=new Promise(r=>{deskOpened=r;});
+/* THE FIRST DRAW, on the kept book where there is one. It waits a quarter of a second at most: a store slower than that is taken when it answers, if the live Book has not. With no write key or no
+   store the Desk opens at once, as it always did. */
+function bookKeptOpen(open){
+  if(saltWriteKey()&&location.protocol!=='file:')BOOK_ASK='checking';
+  let shut=false;const go=()=>{if(shut)return;shut=true;try{open();deskFigures();}finally{deskOpened();}};
+  if(!bookKeeps())return go();
+  setTimeout(go,250);
+  bookStore('readonly',st=>{const b=st.get('book'),s=st.get('seen');return ()=>({book:b.result,seen:s.result});}).then(k=>{
+    const taken=bookKeptTake(k);
+    if(taken&&shut){applyOverlay();render();deskFigures();}
+    go();});
+}
+/* an ask with an end: on a connection that died a fetch never answers, and what waits on it would wait until the Desk was opened again */
+function within(ms,ask){const cut=new AbortController(),t=setTimeout(()=>cut.abort(),ms);return ask(cut.signal).finally(()=>clearTimeout(t));}
+async function bookFetch(rev,id){
   if(bookBusy||Date.now()-bookFailAt<60000||(rev!==undefined&&rev===bookRefusedRev))return false;
   if(!saltWriteKey())return false;   /* the Book's view is the whole ledger: only a desk holding the write key can read it */
   bookBusy=true;
-  try{
-    const r=await fetch('book/page',{cache:'no-store',headers:qHeaders()});
+  let got=false;
+  try{ return await within(60000,async signal=>{
+    const r=await fetch('book/page',{cache:'no-store',headers:qHeaders(),signal});
+    if((r.status===401||r.status===403)&&bookKeeps())bookStore('readwrite',st=>{st.clear();});   /* the key is refused, so this device keeps no Book */
     if(!r.ok){bookFailAt=Date.now();return false;}
-    const j=await r.json();
+    const j=await r.json();got=true;
     if(bookApply(j)){bookRefusedRev=Number.isInteger(j.rev)?j.rev:rev;return false;}
     BOOK_REV=Number.isInteger(j.rev)?j.rev:rev;bookRefusedRev=null;
     try{bookTrimQueue();}catch(e){}
     try{applyOverlay();}catch(e){}
     try{render();}catch(e){}
-    return true;
-  }catch(e){bookFailAt=Date.now();return false;}
+    await bookSeen(id,j);
+    return true;});
+  }catch(e){if(got||(e&&e.name==='SyntaxError'))bookFailAt=Date.now();return false;}   /* a Book that answered badly waits its minute; a network that lost the read is asked again at the next look */
   finally{bookBusy=false;}
 }
 function applyOverlay(){
@@ -24119,9 +24199,12 @@ function renderRecovery(){
    nothing is posted. */
 async function qInit(){
   if(location.protocol==='file:')return;
-  try{ const r=await fetch('queue/ping',{cache:'no-store'});
-    const j=r.ok?await r.json():{};
-    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();}
+  try{ const j=await within(20000,async signal=>{const r=await fetch('queue/ping',{cache:'no-store',signal});return r.ok?await r.json():{};});
+    await DESK_OPENED;   /* nothing of the cloud's is drawn on a Desk that has not opened */
+    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;
+      /* THE FIRST LOOK FOR THE LIVE BOOK IS HERE, not at the page's load: the load comes first, and a look taken there found no cloud and waited for the ten-second poll (until 29 Dec 2026) */
+      try{if(window.saltOnline)window.saltOnline();}catch(e){}
+      renderQueue();renderRole();await vaultLoad();}
   }catch(e){}
 }
 /* ---- name vault, same route ----------------------------------------------
@@ -25296,7 +25379,8 @@ const deskPhone=()=>!!(PHONE_MQ&&PHONE_MQ.matches);
 function idBack(){const b=document.getElementById(deskPhone()?'deskMore':'idBtn');if(b)b.focus();}
 function deskKick(){
   const k=document.getElementById('deskKick'),r=document.getElementById('deskRole'),c=document.getElementById('deskClock');if(!k||!r)return;
-  const f=document.querySelector('#deskStatus [data-heat]'),say=r.textContent.trim()+(c&&c.textContent&&!r.classList.contains('amb-status__live--off')?' '+c.textContent:'')+(f&&!f.hidden?'. Supply tight.':'');
+  const f=document.querySelector('#deskStatus [data-heat]'),say=BOOK_ASK?'Updated '+bookWhen()+', '+BOOK_ASK:   /* figures that are not the live Book's say how old they are, never Live */
+    r.textContent.trim()+(c&&c.textContent&&!r.classList.contains('amb-status__live--off')?' '+c.textContent:'')+(f&&!f.hidden?'. Supply tight.':'');
   if(k.textContent!==say)k.textContent=say;
 }
 let DESK_BAR=[false,0,0,''],DESK_MENU_H='';
@@ -25322,7 +25406,7 @@ function deskBar(cloud,wait,rows,al){
       +'<a class="amb-menu__item" data-more="approve" href="admin" target="_blank" rel="noopener">'+g('check')+'Approve on Salt Admin, '+rows+'</a>':'')
     +row('names','key','Names and IDs')
     +row('theme','sun','Theme, '+THEME.say())
-    +'<button type="button" class="amb-menu__item" data-more="updated" data-amb-open="phSheet" data-ph="noticed">'+g('clock')+'Updated '+esc(LAST_UPDATED.replace(/ KL$/,''))+'</button>';
+    +'<button type="button" class="amb-menu__item" data-more="updated" data-amb-open="phSheet" data-ph="noticed">'+g('clock')+'Updated '+esc((BOOK_SEEN||BOOK_ASK?bookWhen():LAST_UPDATED).replace(/ KL$/,''))+'</button>';
   if(DESK_MENU_H!==h||!menu.firstChild){DESK_MENU_H=h;menu.innerHTML=h;}
 }
 /* a width crossed: the phone's sheet goes with the phone, and the part is drawn again in the width's own builder */
@@ -25658,10 +25742,11 @@ function renderRole(){
   /* HIS COMMENT: the status is a dot and a word on the line under the name, not a
      pill beside it. The long form rides in the title. On a phone the word goes while the desk is
      live, because the dot says so; a read-only desk keeps its word at every width. */
-  el.className='amb-status__live dhrole '+(live?'live':'amb-status__live--off ro');
+  const old=live&&!!BOOK_ASK;   /* the Desk is up, and its figures are not the live Book's: the row beside it says of when */
+  el.className='amb-status__live dhrole '+(live&&!old?'live':'amb-status__live--off ro');
   el.title=live?'Cloud desk. A tap queues the entry, the drafter measures it within seconds, and an approval folds and deploys on arrival. Names arrive sealed and need the passphrase.'
     :'No queue server answered, so nothing typed here can be saved.';
-  el.innerHTML='<span class="amb-chip__dot"></span><span class="amb-status__word">'+(live?'Live':'Read only')+'</span>';
+  el.innerHTML='<span class="amb-chip__dot"></span><span class="amb-status__word">'+(old?'Not live':live?'Live':'Read only')+'</span>';
   try{deskMood();}catch(e){}
 }
 function renderProvBar(){
@@ -25715,24 +25800,30 @@ if(QUEUE_COMMITTED&&queue.length){
    entry was still sitting there. The screen was checked, which is the only reason this was
    caught: the flag was right and the notice was not. */
 queueStuck=qStuckCount(queue,refusedAts);
-try{qInit().then(()=>{   // ask the Worker whether it answers; nothing is posted (item 4 step E1)
+const deskStart=()=>qInit().then(()=>{   // ask the Worker whether it answers; nothing is posted (item 4 step E1)
   /* WHAT NEEDS THE CLOUD WAITS FOR THE CLOUD. The desk only learns it is the cloud desk in
      the ping's answer, which lands after every line below has run, so the one read on load
      and a cold open on Site orders or Approve (the banner opens desk#orders) both took the laptop's road
      and read nothing. They run here instead, once the answer is in; the part on screen is opened again
      so it draws the cloud's card. */
-  if(!cloudMode())return;
+  if(!cloudMode()){
+    /* a ping lost to a phone's waking network is sent again, or the Desk asked for nothing until it was opened again */
+    if(location.protocol!=='file:'){const again=()=>{if(document.hidden)setTimeout(again,10000);else deskStart();};again.background=true;setTimeout(again,10000);}
+    bookMissed();return;}
   THEME.settle('');   /* the theme kept in the cloud, or the ask where none is kept anywhere */
   warmSoon();   /* F3: the desk now knows it is the cloud, a new key for every kept read: counted once it settles, not on the first tap */
   /* THE RAIL KNOWS BEFORE APPROVE IS OPENED. One read on load: cloud only, and only where a
      write key is already stored, so a stranger with the URL is neither prompted nor served anything new. */
   ordAlertDraw();   /* the rail's alerts, drawn once the desk knows it is the cloud */
-  if(saltWriteKey()){apLoad(true);ordLoad(true);expLoad(true);hushLoad(true);}});}catch(e){}
+  if(saltWriteKey()){apLoad(true);ordLoad(true);expLoad(true);hushLoad(true);}});
+try{deskStart();}catch(e){}
+bookKeptOpen(()=>{
 applyOverlay();                            // uncommitted entries fold in before anything is drawn
 /* a fresh open still lands on Today (the desk opens on what to do), but an
    address that names a tab is honoured, which is what lets a reload resume in place. */
 recompute();
 (function(){const h=ordWakeAddr((location.hash||'').slice(1));switchTab(VIEW_OF[h]?h:'today');})();
+});
 /* the one read on load is in qInit's answer above: cloudMode() is false on every line here */
 window.addEventListener('hashchange',()=>{
   const h=ordWakeAddr((location.hash||'').slice(1));

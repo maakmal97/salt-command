@@ -18,6 +18,7 @@
  *   node tools/drafts.mjs --from-queue [file]  draft the drained cloud queue file (or the file named), so it passes the same gate
  *   node tools/drafts.mjs --approve <id>... --by "..."   record a decision taken away from the phone
  *   node tools/drafts.mjs --approved           the approved, uncommitted rows the run should fold in (none while D1 book_source reads book: nothing folds then, S5f-3)
+ *   node tools/drafts.mjs --open               what the Book holds open since the night's closing, for tools/standing.mjs, read-only
  *   node tools/drafts.mjs --committed <id>...  mark rows as folded into the master
  *   --local                                    act on the local D1 rather than the remote one
  */
@@ -381,6 +382,20 @@ export function approvedRows(rows) {
   });
 }
 
+/* What the Book holds open: approved and not yet closed by the night's compaction, in the order it booked them, with the moment of the last closing. ONE STATEMENT, so a closing cannot land between
+   the two and read as nothing booked since an older one. Read only, for tools/standing.mjs, whose copy of the book is git's and a day old. The rows are printed whole: they are the tool's to read,
+   never a log's. */
+export const OPEN_SQL = "SELECT c.at AS closed,d.id,d.collection,d.entry,d.row,d.reasoning,d.flags,d.amends,d.amend_kind,d.decided_at,d.decided_by "
+  + "FROM (SELECT MAX(committed_at) AS at FROM draft WHERE status='approved') c LEFT JOIN draft d ON d.status='approved' AND d.committed_at IS NULL "
+  + "ORDER BY json_extract(CASE WHEN json_valid(d.row) THEN d.row ELSE '{}' END,'$.booked_seq'), d.drafted_at";
+export const openAnswer = (rows, source) => ({ ok: true, source, closed: rows.length ? rows[0].closed : null, open: rows.filter((r) => r.id != null).map(({ closed: _, ...r }) => r) });
+function open() {
+  const src = readSource(WHERE);
+  if (!src.mode) { fail("could not read book_source: " + src.error); return; }
+  const rows = query(OPEN_SQL);
+  if (rows) console.log(JSON.stringify(openAnswer(rows, src.mode)));
+}
+
 /* ---- committed ----------------------------------------------------------------------- */
 function committed() {
   const i = argv.indexOf("--committed");
@@ -468,6 +483,7 @@ if (isMain) {
   else if (has("--clear-suite-notices")) clearSuiteNotices();
   else if (has("--approve")) approve();
   else if (has("--approved")) approved();
+  else if (has("--open")) open();
   else if (has("--committed")) committed();
   else if (has("--list") || argv.filter((a) => a !== "--local" && a !== "--all").length === 0) list();
   else { console.log("unknown mode. See the header of tools/drafts.mjs for the four."); process.exit(2); }

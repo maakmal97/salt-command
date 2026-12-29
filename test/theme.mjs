@@ -173,7 +173,7 @@ export async function run({ ok }) {
   const X = await desk();
   try {
     const checked = X.sheet() && X.sheet().querySelector("[name=themeMood]:checked").value;
-    ok(!X.early && J(X.first) === J(["slate", null]) && !!X.sheet() && checked === "slate" && /if\(!cloudMode\(\)\)return;\s*THEME\.settle\(''\);/.test(master), "T5.1 the Desk asks once it is live and never before, standing on Slate until then: " + J([X.early, X.first, checked]));
+    ok(!X.early && J(X.first) === J(["slate", null]) && !!X.sheet() && checked === "slate" && /if\(!cloudMode\(\)\)\{\n[^\n]*\n[^\n]*\n\s*bookMissed\(\);return;\}\s*THEME\.settle\(''\);/.test(master), "T5.1 the Desk asks once it is live and never before, standing on Slate until then: " + J([X.early, X.first, checked]));
     X.pick("flare", "dark"); X.done(); await until(() => X.ls() && X.ls().due === false);
     ok(J(X.on()) === J(["flare", "dark"]) && J(X.sent) === J([["GET", "k", null], ["POST", "k", { mood: "flare", mode: "dark" }]]) && J(X.ls()) === J({ mood: "flare", mode: "dark", at: LATER, who: "", due: false }) && X.w.eval("deskScheme()") === "dark",
       "T5.2 the choice is kept on the device and sent with the write key, and what the Desk draws in is the theme's own light or dark: " + J([X.on(), X.sent, X.ls()]));

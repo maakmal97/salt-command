@@ -1,0 +1,326 @@
+[
+ {
+  "name": "F1 the ping's answer calls nobody",
+  "file": "public/desk.html",
+  "find": "      try{if(window.saltOnline)window.saltOnline();}catch(e){}\n",
+  "replace": ""
+ },
+ {
+  "name": "F1 the look is taken at the load alone, as it was",
+  "file": "public/desk.html",
+  "find": "  window.saltOnline=begin;\n",
+  "replace": ""
+ },
+ {
+  "name": "F1 a look is taken each time it is called",
+  "file": "public/desk.html",
+  "find": "if(began||!loaded||!window.SALT_CLOUD)return;began=true;",
+  "replace": "if(!loaded||!window.SALT_CLOUD)return;"
+ },
+ {
+  "name": "F1 the socket waits as it did",
+  "file": "public/desk.html",
+  "find": "began=true;tick();connect();}",
+  "replace": "began=true;tick();}"
+ },
+ {
+  "name": "F1 the look asks nothing",
+  "file": "public/desk.html",
+  "find": "began=true;tick();connect();}",
+  "replace": "began=true;connect();}"
+ },
+ {
+  "name": "F2 nothing is kept",
+  "file": "public/desk.html",
+  "find": "    await bookSeen(id,j);\n",
+  "replace": "    await bookSeen(id);\n"
+ },
+ {
+  "name": "F2 the kept book is not drawn first",
+  "file": "public/desk.html",
+  "find": "    const taken=bookKeptTake(k);",
+  "replace": "    const taken=false;"
+ },
+ {
+  "name": "F2 the kept book gives no time",
+  "file": "public/desk.html",
+  "find": "  BOOK_SEEN=s.at;return true;",
+  "replace": "  return true;"
+ },
+ {
+  "name": "F2 the kept book passes for the live one",
+  "file": "public/desk.html",
+  "find": "  BOOK_SEEN=s.at;return true;",
+  "replace": "  BOOK_SEEN=s.at;BOOK_REV=s.rev;return true;"
+ },
+ {
+  "name": "F2 a store that hangs holds the Desk",
+  "file": "public/desk.html",
+  "find": "  setTimeout(go,250);\n",
+  "replace": ""
+ },
+ {
+  "name": "F2 the store's own limit is all that frees it",
+  "file": "public/desk.html",
+  "find": "  setTimeout(go,250);\n",
+  "replace": "  setTimeout(go,60000);\n"
+ },
+ {
+  "name": "F3 any build's",
+  "file": "public/desk.html",
+  "find": "||s.builds.indexOf(SALT_BUILD_ID)<0||",
+  "replace": "||"
+ },
+ {
+  "name": "F3 a time to come",
+  "file": "public/desk.html",
+  "find": "||!(s.at<=Date.now()))return false;",
+  "replace": ")return false;"
+ },
+ {
+  "name": "F3 another revision's",
+  "file": "public/desk.html",
+  "find": "||s.rev!==b.rev||typeof",
+  "replace": "||typeof"
+ },
+ {
+  "name": "F3 a shape to come",
+  "file": "public/desk.html",
+  "find": "if(!b||!s||s.v!==1||BOOK_REV",
+  "replace": "if(!b||!s||BOOK_REV"
+ },
+ {
+  "name": "F3 a refused book is taken",
+  "file": "public/desk.html",
+  "find": "  if(bookApply(b))return false;\n",
+  "replace": "  bookApply(b);\n"
+ },
+ {
+  "name": "F3 over a live answer",
+  "file": "public/desk.html",
+  "find": "||BOOK_REV!==null||!saltWriteKey())return false;",
+  "replace": "||!saltWriteKey())return false;"
+ },
+ {
+  "name": "F4 the reload does not wait",
+  "file": "public/desk.html",
+  "find": "if(read&&read.then)read.then(go,go); else go();",
+  "replace": "go();"
+ },
+ {
+  "name": "F4 the reload goes before the book is kept",
+  "file": "public/desk.html",
+  "find": "    await bookSeen(id,j);\n",
+  "replace": "    bookSeen(id,j);\n"
+ },
+ {
+  "name": "F4 the kept book is not named for the new build",
+  "file": "public/desk.html",
+  "find": "builds:[SALT_BUILD_ID,String(id||SALT_BUILD_ID)]",
+  "replace": "builds:[SALT_BUILD_ID,SALT_BUILD_ID]"
+ },
+ {
+  "name": "F4 a kept book is named for a new build only by a read",
+  "file": "public/desk.html",
+  "find": "  if(j.rev===BOOK_REV)return bookSeen(j.id);",
+  "replace": "  if(j.rev===BOOK_REV)return;"
+ },
+ {
+  "name": "F4 a failed read holds the new build",
+  "file": "public/desk.html",
+  "find": "if(read&&read.then)read.then(go,go); else go();",
+  "replace": "if(read&&read.then)read.then(function(){if(!BOOK_ASK)go();}); else go();"
+ },
+ {
+  "name": "F5 the words never wait",
+  "file": "public/desk.html",
+  "find": "  if(saltWriteKey()&&location.protocol!=='file:')BOOK_ASK='checking';\n",
+  "replace": ""
+ },
+ {
+  "name": "F5 Live over figures that are not",
+  "file": "public/desk.html",
+  "find": "say=BOOK_ASK?'Updated '+bookWhen()+', '+BOOK_ASK:",
+  "replace": "say=false?'Updated '+bookWhen()+', '+BOOK_ASK:"
+ },
+ {
+  "name": "F5 the built-in book dated by the version",
+  "file": "public/desk.html",
+  "find": "return at?klAt(at):LAST_UPDATED;",
+  "replace": "return LAST_UPDATED;"
+ },
+ {
+  "name": "F5 a miss is not said",
+  "file": "public/desk.html",
+  "find": "BOOK_ASK='no answer';deskFigures();}",
+  "replace": "}"
+ },
+ {
+  "name": "F5 live never clears the wait",
+  "file": "public/desk.html",
+  "find": "const was=bookSeenFor;BOOK_ASK='';deskFigures();",
+  "replace": "const was=bookSeenFor;deskFigures();"
+ },
+ {
+  "name": "F5 a refused key keeps the book",
+  "file": "public/desk.html",
+  "find": "if((r.status===401||r.status===403)&&bookKeeps())",
+  "replace": "if(false)"
+ },
+ {
+  "name": "F5 a desk with no key opens the store",
+  "file": "public/desk.html",
+  "find": "&&!!saltWriteKey()&&typeof indexedDB!=='undefined';}catch(e){return false;}};",
+  "replace": "&&typeof indexedDB!=='undefined';}catch(e){return false;}};"
+ },
+ {
+  "name": "F5 the row says Live over figures that are not",
+  "file": "public/desk.html",
+  "find": "  const old=live&&!!BOOK_ASK;",
+  "replace": "  const old=false;"
+ },
+ {
+  "name": "F5 the row's word is not drawn again as the Book answers",
+  "file": "public/desk.html",
+  "find": "  renderRole();if(document.getElementById('deskAppbar'))deskBar();",
+  "replace": "  deskKick();if(document.getElementById('deskAppbar'))deskBar();"
+ },
+ {
+  "name": "F1 a failed look is not said",
+  "file": "public/desk.html",
+  "find": "    },function(){try{if(typeof bookAsk==='function')bookAsk(null);}catch(e){}calm();}).catch",
+  "replace": "    },function(){calm();}).catch"
+ },
+ {
+  "name": "F4 the same build is loaded over and over",
+  "file": "public/desk.html",
+  "find": "if(w[0]===id&&n-w[1]<10000)return true;",
+  "replace": ""
+ },
+ {
+  "name": "F4 a build that came back old is never tried again",
+  "file": "public/desk.html",
+  "find": "if(w[0]===id&&n-w[1]<10000)return true;",
+  "replace": "if(w[0]===id)return true;"
+ },
+ {
+  "name": "F6 the socket's hello slows a Desk that waits",
+  "file": "public/desk.html",
+  "find": "pace(sockUp&&!late?60000:10000);}",
+  "replace": "pace(sockUp?60000:10000);}"
+ },
+ {
+  "name": "F6 the pace is not judged again once the Book answers",
+  "file": "public/desk.html",
+  "find": "      if(read&&read.then)read.then(calm,calm);\n",
+  "replace": ""
+ },
+ {
+  "name": "F6 a revision left out passes for the one held",
+  "file": "public/desk.html",
+  "find": "  if(!j||j.rev===undefined||j.rev===null)return bookMissed();",
+  "replace": "  if(!j)return bookMissed();if(j.rev===undefined||j.rev===null)return;"
+ },
+ {
+  "name": "F6 a lost ping is not sent again",
+  "file": "public/desk.html",
+  "find": "setTimeout(again,10000);}\n    bookMissed();return;}",
+  "replace": "}\n    bookMissed();return;}"
+ },
+ {
+  "name": "F6 a second look settles at once",
+  "file": "public/desk.html",
+  "find": "  if(!await bookOn)return bookMissed();",
+  "replace": "  if(!mine)return;if(!await bookOn)return bookMissed();"
+ },
+ {
+  "name": "F6 a second look does not name its build",
+  "file": "public/desk.html",
+  "find": "  if(!mine)return j.rev<BOOK_REV?bookSeen(j.id):bookAsk(j);\n",
+  "replace": ""
+ },
+ {
+  "name": "F6 the figures stay Live while the Book moves on",
+  "file": "public/desk.html",
+  "find": "  if(!BOOK_ASK){BOOK_ASK='checking';deskFigures();}   /* the Book has moved on",
+  "replace": "  /* the Book has moved on"
+ },
+ {
+  "name": "F6 hours old and Live",
+  "file": "public/desk.html",
+  "find": "    try{if(typeof bookLate==='function')bookLate();}catch(e){}\n",
+  "replace": ""
+ },
+ {
+  "name": "F6 a read that hangs holds the new build",
+  "file": "public/desk.html",
+  "find": "new Promise(r=>setTimeout(r,10000))",
+  "replace": "new Promise(r=>setTimeout(r,1e7))"
+ },
+ {
+  "name": "F6 a read that hangs is never given up",
+  "file": "public/desk.html",
+  "find": "within(60000,",
+  "replace": "within(1e8,"
+ },
+ {
+  "name": "F6 the first draw waits for a slow store",
+  "file": "public/desk.html",
+  "find": "  setTimeout(go,250);\n",
+  "replace": "  setTimeout(go,2500);\n"
+ },
+ {
+  "name": "F6 a slow store's book is not drawn",
+  "file": "public/desk.html",
+  "find": "    if(taken&&shut){applyOverlay();render();deskFigures();}\n",
+  "replace": ""
+ },
+ {
+  "name": "F6 a throw on the store's name leaves the Desk blank",
+  "file": "public/desk.html",
+  "find": "typeof indexedDB!=='undefined';}catch(e){return false;}};",
+  "replace": "typeof indexedDB!=='undefined';}catch(e){throw e;}};"
+ },
+ {
+  "name": "F6 a ping that hangs is never given up",
+  "file": "public/desk.html",
+  "find": "within(20000,",
+  "replace": "within(1e8,"
+ },
+ {
+  "name": "F6 a lost look keeps the socket's pace",
+  "file": "public/desk.html",
+  "find": "bookAsk(null);}catch(e){}calm();}).catch",
+  "replace": "bookAsk(null);}catch(e){}}).catch"
+ },
+ {
+  "name": "F6 a ping is sent out of sight",
+  "file": "public/desk.html",
+  "find": "if(document.hidden)setTimeout(again,10000);else deskStart();",
+  "replace": "deskStart();"
+ },
+ {
+  "name": "F6 a read lost waits a minute",
+  "file": "public/desk.html",
+  "find": "if(got||(e&&e.name==='SyntaxError'))bookFailAt=Date.now();",
+  "replace": "bookFailAt=Date.now();"
+ },
+ {
+  "name": "F6 a look told of less than the read brought reads again",
+  "file": "public/desk.html",
+  "find": "return j.rev<BOOK_REV?bookSeen(j.id):bookAsk(j);",
+  "replace": "return bookAsk(j);"
+ },
+ {
+  "name": "F6 a mark that is no date is said with no time",
+  "file": "public/desk.html",
+  "find": "return at?klAt(at):LAST_UPDATED;",
+  "replace": "return at?klAt(at):'';"
+ },
+ {
+  "name": "F4 the old build come back waits the socket's minute",
+  "file": "public/desk.html",
+  "find": "if(twice(j.id))return pace(10000);",
+  "replace": "if(twice(j.id))return;"
+ }
+]

@@ -104,20 +104,14 @@
  {
   "name": "the poll never asks for the Book",
   "file": "tools/build.mjs",
-  "find": "  \"      try{if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);}catch(e){}\",\n",
+  "find": "  \"      var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}\",\n",
   "replace": ""
  },
  {
   "name": "the poll asks after it judges the build",
   "file": "tools/build.mjs",
-  "find": "  \"      try{if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);}catch(e){}\",\n  '      if(!j||!j.id||j.id===SALT_BUILD_ID)return;',",
-  "replace": "  '      if(!j||!j.id||j.id===SALT_BUILD_ID)return;',\n  \"      try{if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);}catch(e){}\","
- },
- {
-  "name": "the poll asks when the revision is the one it has",
-  "file": "tools/build.mjs",
-  "find": "&&j.rev!==BOOK_REV)bookFetch(j.rev);",
-  "replace": "&&j.rev===BOOK_REV)bookFetch(j.rev);"
+  "find": "  \"      var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}\",\n  '      if(read&&read.then)read.then(calm,calm);',\n  '      if(!j||!j.id||j.id===SALT_BUILD_ID)return;',",
+  "replace": "  '      if(!j||!j.id||j.id===SALT_BUILD_ID)return;',\n  \"      var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}\",\n  '      if(read&&read.then)read.then(calm,calm);',"
  },
  {
   "name": "the stock stays the baked one",
@@ -206,14 +200,14 @@
  {
   "name": "the fetch may be cached",
   "file": "master/salt_command.html",
-  "find": "fetch('book/page',{cache:'no-store',headers:qHeaders()})",
-  "replace": "fetch('book/page',{headers:qHeaders()})"
+  "find": "{cache:'no-store',headers:qHeaders(),signal}",
+  "replace": "{headers:qHeaders(),signal}"
  },
  {
   "name": "the fetch carries no key",
   "file": "master/salt_command.html",
-  "find": "fetch('book/page',{cache:'no-store',headers:qHeaders()})",
-  "replace": "fetch('book/page',{cache:'no-store'})"
+  "find": "{cache:'no-store',headers:qHeaders(),signal}",
+  "replace": "{cache:'no-store',signal}"
  },
  {
   "name": "the revision is not recorded",
@@ -242,8 +236,8 @@
  {
   "name": "the poll is not guarded",
   "file": "tools/build.mjs",
-  "find": "  \"      try{if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);}catch(e){}\",",
-  "replace": "  \"      if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);\","
+  "find": "  \"      var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}\",",
+  "replace": "  \"      var read=null;if(typeof bookAsk==='function')read=bookAsk(j);\","
  },
  {
   "name": "the queue is not judged after a swap",
@@ -292,5 +286,17 @@
   "file": "src/worker.js",
   "find": "await Promise.race([bookRevOf(env), new Promise((done) => setTimeout(() => done(null), 1500))])",
   "replace": "await bookRevOf(env)"
+ },
+ {
+  "name": "a read the network lost waits the minute",
+  "file": "master/salt_command.html",
+  "find": "if(got||(e&&e.name==='SyntaxError'))bookFailAt=Date.now();",
+  "replace": "bookFailAt=Date.now();"
+ },
+ {
+  "name": "an answer that is not JSON is asked for at every look",
+  "file": "master/salt_command.html",
+  "find": "if(got||(e&&e.name==='SyntaxError'))bookFailAt=Date.now();",
+  "replace": "if(got)bookFailAt=Date.now();"
  }
 ]

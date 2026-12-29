@@ -28,7 +28,8 @@ import { openMaster, opened } from "./payload.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /* reachable only once something has loaded it: the page guards each use */
-export const LOADED_LATER = { Chart: "public/assets/chart.umd.js, loaded by ensureChart when a chart is first drawn" };
+export const LOADED_LATER = { Chart: "public/assets/chart.umd.js, loaded by ensureChart when a chart is first drawn",
+  SALT_BUILD_ID: "the build's own block (tools/build.mjs), on the built page alone; bookKeeps asks for it by typeof first" };
 /* out of reach on a statements page on purpose. stmt/owner.js is spliced into Salt Admin's page only, so the customer page
    names four of its helpers, each called only behind `act`, which is set as `view&&actWant` with `view=!!(OWNER&&body.byMaster)`:
    never for a customer. Salt Admin's own page needs none. */
