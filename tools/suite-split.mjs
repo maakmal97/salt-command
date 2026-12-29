@@ -10,11 +10,10 @@
  * test/tmp are kept in one shard, so two never share it at once. The rest are packed longest first into the emptiest shard.
  *
  * PACKED BY MEASURED COST, ON A RUNNER TOO. Last run's timings (test/.suite-times.json) are this machine's
- * and gitignored, so a runner has none, and text length is a poor measure of time. test/suite-costs.json is a
- * runner's timings by section title, committed: titles already in verify.mjs and whole milliseconds, nothing from the
+ * and gitignored, so a runner has none, and text length is a poor measure of time. test/suite-costs.json is the
+ * laptop's timings by section title, committed: titles already in verify.mjs and whole milliseconds, nothing from the
  * book. A section costs this machine's last time, else the committed cost, else its length at the rate the costed
- * sections run. A stale file only packs less evenly: the parts of a run say how far apart they ended. Refresh it from a
- * green CI run, whose parts each say their sections' times in the log, with --write-costs --from-run <id>.
+ * sections run. Refresh the file after a full run with --write-costs; a stale one only packs less evenly.
  *
  * The totals are the sum of the shards', and a section count short of the headings in verify.mjs fails the run, which is what
  * the suite's own floor check does in one process; that check stands down in a shard (SUITE_SHARD) because a shard runs part.
@@ -49,11 +48,10 @@
  *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on the owner's word for that run
  *   node tools/suite-split.mjs --part 2/3      the build phase and the second of three shards (CI, one runner a part)
  *   node tools/suite-split.mjs --tier notes    the Notes sections alone (ci.yml's job notes, a change touching only Notes)
- *   node tools/suite-split.mjs --write-costs --from-run <id>   test/suite-costs.json from a CI run's parts; runs nothing
- *   node tools/suite-split.mjs --write-costs   the same from this machine's last run
+ *   node tools/suite-split.mjs --write-costs   test/suite-costs.json from this machine's last run; runs nothing
  */
 import { readFileSync, writeFileSync, rmSync, readdirSync, statSync } from "node:fs";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { cpus, totalmem, freemem, setPriority, constants } from "node:os";
@@ -291,43 +289,13 @@ export function costsFrom(blocks, times) {
   return out;
 }
 
-/* A RUNNER'S TIMINGS, BY ITS LOG. A part prints a line a section; costsFromRun reads the parts of one run back, its jobs
-   and a job's log handed in, and answers no costs, only why, unless every part passed and between them timed every section. */
-const TIMED = "[time] ";
-export const timesSaid = (blocks, times) => Object.entries(costsFrom(blocks, times)).map(([t, ms]) => `${TIMED}${ms} ms ${t}`);
-export function costsFromRun(blocks, jobs, log) {
-  const times = {};
-  for (const j of (jobs || []).filter((x) => /^tests \(\d+\)$/.test(x.name))) {
-    if (j.conclusion !== "success") return { why: `${j.name} did not pass in that run` };
-    for (const l of String(log(j.id)).split(/\r?\n/)) {
-      const m = /\[time\] (\d+) ms (.+)$/.exec(l);
-      if (m) times[m[2]] = +m[1];
-    }
-  }
-  const costs = costsFrom(blocks, times), left = blocks.filter((b) => !(b.title in costs));
-  return left.length ? { why: `${left.length} of ${blocks.length} sections have no time in that run, "${left[0].title.slice(0, 60)}" the first` } : { costs };
-}
-
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const low = belowNormal();   /* first, before anything is started: every shard inherits it */
   const { text, past, costs } = inputs();
 
   if (process.argv.includes("--write-costs")) {
-    const suite = readSuite(text), at = process.argv.indexOf("--from-run");
-    if (at >= 0) {
-      const id = process.argv[at + 1] || "";
-      const gh = (path) => { const r = spawnSync("gh", ["api", path], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); if (r.status !== 0) throw new Error(String(r.stderr || r.error).trim().slice(0, 200)); return r.stdout; };
-      let got;
-      try {
-        if (!/^\d+$/.test(id)) throw new Error("--from-run takes the number of a CI run");
-        got = costsFromRun(suite.blocks, JSON.parse(gh(`repos/{owner}/{repo}/actions/runs/${id}/jobs?per_page=100`)).jobs, (j) => gh(`repos/{owner}/{repo}/actions/jobs/${j}/logs`));
-      } catch (e) { got = { why: e.message }; }
-      if (!got.costs) { console.log("  FAIL  test/suite-costs.json is left as it is: " + got.why); process.exit(1); }
-      writeFileSync(COSTS, JSON.stringify(got.costs, null, 1) + "\n");
-      console.log(`test/suite-costs.json: ${Object.keys(got.costs).length} sections, from CI run ${id}`);
-      process.exit(0);
-    }
+    const suite = readSuite(text);
     const out = suite ? costsFrom(suite.blocks, past) : {};
     const n = Object.keys(out).length, of = suite ? suite.blocks.length : 0;
     if (!suite || n * 2 < of) { console.log(`  FAIL  this machine has timings for ${n} of ${of} sections: run npm test first`); process.exit(1); }
@@ -375,7 +343,6 @@ if (isMain) {
   }
   if (sections < want) broken.push(`${want - sections} section(s) never ran`);
   try { writeFileSync(TIMES, JSON.stringify({ ...past, ...times }, null, 1)); } catch (e) { /* timings are a convenience */ }
-  if (part) console.log(["::group::What each section took, for --write-costs --from-run", ...timesSaid(blocks, times), "::endgroup::"].join("\n"));
   console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`
     + ` (${results.length} processes: ${((t1 - t0) / 1000).toFixed(1)} s alone, then ${((t2 - t1) / 1000).toFixed(1)} s side by side)`);
   if (broken.length) console.log("  FAIL  a shard did not finish: " + broken.join(", "));
