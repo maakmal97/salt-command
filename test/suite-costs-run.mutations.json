@@ -1,0 +1,11 @@
+[
+ { "name": "the reader takes a part that failed", "file": "tools/suite-split.mjs",
+   "find": "if (j.conclusion !== \"success\") return",
+   "replace": "if (!j.conclusion) return" },
+ { "name": "a section with no time is written as if it had one", "file": "tools/suite-split.mjs",
+   "find": "return left.length ? { why:",
+   "replace": "return left.length > 1 ? { why:" },
+ { "name": "the reader wants the line at its start, before GitHub's own time", "file": "tools/suite-split.mjs",
+   "find": "const m = /\\[time\\] (\\d+) ms (.+)$/.exec(l);",
+   "replace": "const m = /^\\[time\\] (\\d+) ms (.+)$/.exec(l);" }
+]

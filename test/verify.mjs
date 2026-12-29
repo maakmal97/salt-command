@@ -11253,8 +11253,8 @@ await (async () => {
 section("A runner packs the suite by the committed costs, three shards, never more than its cores less one; one part a runner");
 await (async () => {
   /* Fold 5.8 of the streamlining plan. tools/suite-split.mjs packed by last run's timings, which are the laptop's and
-     gitignored, so a runner packed by text length. test/suite-costs.json is the laptop's timings by section title,
-     committed; a section it lacks is costed by its length at the rate the costed ones run, and a machine's own last run
+     gitignored, so a runner packed by text length. test/suite-costs.json is a runner's timings by section title,
+     committed (the laptop's until Dec 2026, which left a part two minutes over the others); a section it lacks is costed by its length at the rate the costed ones run, and a machine's own last run
      wins over it. Both packings are weighed here against the file, read and costed by this section, not by the tool.
      Each assertion was proved red by its own mutation, one at a time. */
   const S = await import("../tools/suite-split.mjs");
@@ -11271,7 +11271,7 @@ await (async () => {
   const covered = blocks.filter((b) => has(b.title)).length;
   ok(blocks.length > 0 && covered > 0 && three.file < three.length,
     `with no timings of its own, a runner packs the heaviest of three shards lighter by the committed costs than by text length: ${sec(three.file)} against ${sec(three.length)}`
-    + ` (two shards: ${sec(two.file)} against ${sec(two.length)}; ${covered} of ${blocks.length} sections costed; laptop seconds)`);
+    + ` (two shards: ${sec(two.file)} against ${sec(two.length)}; ${covered} of ${blocks.length} sections costed)`);
 
   /* a section the file lacks, and a machine's own last run */
   const syn = [{ title: "a", text: "x".repeat(1000) }, { title: "b", text: "x".repeat(3000) }, { title: "fresh", text: "x".repeat(2000) }];
@@ -11285,6 +11285,17 @@ await (async () => {
   /* the writer: sections verify.mjs has, in its order, whole tens of milliseconds, nothing else */
   const w = S.costsFrom(syn, { gone: 50, fresh: 1234.4, a: 3, b: "slow" });
   ok(JSON.stringify(w) === JSON.stringify({ a: 10, fresh: 1230 }), "--write-costs keeps only the sections verify.mjs has, in its order, in whole tens of milliseconds: " + JSON.stringify(w));
+
+  /* and from a CI run: a part says a line a section, GitHub puts its own time before each, and the reader wants every
+     part green and every section timed, or it answers why and no costs (test/suite-costs-run.mutations.json) */
+  const logOf = (t) => S.timesSaid(syn, t).map((l) => "2026-12-29T05:00:00.0000000Z " + l).join("\r\n");
+  const logs = { 1: logOf({ a: 512 }), 2: logOf({ b: 1504 }), 3: logOf({ fresh: 990 }) };
+  const ran = (over = {}) => [1, 2, 3].map((i) => ({ id: i, name: `tests (${i})`, conclusion: "success", ...(over[i] || {}) }));
+  const cr = { whole: S.costsFromRun(syn, ran(), (i) => logs[i]), red: S.costsFromRun(syn, ran({ 2: { conclusion: "failure" } }), (i) => logs[i]),
+    untimed: S.costsFromRun(syn, ran(), (i) => (i === 3 ? "" : logs[i])) };
+  ok(JSON.stringify(cr.whole) === JSON.stringify({ costs: { a: 510, b: 1500, fresh: 990 } }), "--from-run reads the parts' own lines, whatever GitHub writes before them: " + JSON.stringify(cr.whole));
+  ok(!cr.red.costs && /tests \(2\) did not pass/.test(cr.red.why) && !cr.untimed.costs && /1 of 3 sections have no time/.test(cr.untimed.why),
+    "and writes nothing from a run with a red part, or one that left a section untimed: " + JSON.stringify([cr.red, cr.untimed]));
 
   /* the shard count: three asked, three on four cores and two on two; unasked, the slice: four workers
      and about 7 GB a job, and a suite shard counts as 1.75 GB under the 2 GB heap, so FOUR shards on the

@@ -235,7 +235,7 @@ ledger, Engine prices) still have no baseline: only one push run in the 40 befor
   in place (`JSDOM_MODE` "fast") against this lane's tree without it, both on 31.0.1. Full suite on the one tree (1e132cf4), summed per-section CPU over 1,052
   sections: 1,671.9 s with the patch, 1,629.5 s without (-2.5%, n=1 each; about 70 s of another session's Edge shoot ran beside the run with it, 7 s beside the
   one without). Against the upgrade's quiet B1 (a93ac6b3) the run without it read +4.2%: that is v1584's larger tree, not the retirement.
-- Repack the suite's costs (`node tools/suite-split.mjs --write-costs`): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
+- Repack the suite's costs (`node tools/suite-split.mjs --write-costs --from-run <id>`, off a green CI run): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
   Kept out of the upgrade so CI after differed from CI before by jsdom alone; done 04 Dec 2026 in the jsdom-fast lane, from a quiet full run after the retirement.
 - `window.matchMedia` is still a stub in `tools/payload.mjs:77`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
   It did: 31.1.0, 31.2.0 and 31.3.0 (read 25 Dec 2026) each have their own, answering for 1024x768, and the canary's last check is red on
