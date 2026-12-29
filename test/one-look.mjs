@@ -55,9 +55,11 @@ export async function run({ ok }) {
        (test/desk-redesign.mjs R10.4 reads each one drawn), so the layer casts nothing on a card: the shadow a card casts is the one Ambient's
        pane rule sets, which no rule of the Desk's changes, and a pane inside a pane is flattened by the layer's one rule for it */
     const inner = top(":is(.card,.pend,details.rcard) :is(.card,.chartbox,.apcal,.apside)");
-    const paneCasts = [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && !r.media && sel(r).split(",").some((s) => /\.amb-pane$/.test(s.trim())) && r.style.boxShadow).map((r) => r.style.boxShadow);
-    ok(casts.every((b) => /^none( !important)?$/.test(b)) && paneCasts.length > 0 && paneCasts.every((b) => b === "var(--amb-shadow-card)") && /box-shadow: none/.test(inner),
-      "O3.2 a card casts Ambient's pane's shadow alone on the Desk, as on Salt Admin and the Counter, the layer none of its own, and a pane inside a pane none: " + J([casts, paneCasts, inner]));
+    const paneCasts = [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && !r.media && !/^\.amb-doc /.test(sel(r)) && sel(r).split(",").some((s) => /\.amb-pane$/.test(s.trim())) && r.style.boxShadow).map((r) => r.style.boxShadow);
+    /* Ambient 0.8.0 flattens a pane inside a document (.amb-doc) alone, and the Desk is a working shell: no element of it wears the class */
+    const inDoc = d.querySelectorAll(".amb-doc").length;
+    ok(casts.every((b) => /^none( !important)?$/.test(b)) && paneCasts.length > 0 && paneCasts.every((b) => b === "var(--amb-shadow-card)") && inDoc === 0 && /box-shadow: none/.test(inner),
+      "O3.2 a card casts Ambient's pane's shadow alone on the Desk, as on Salt Admin and the Counter, the layer none of its own, and a pane inside a pane none: " + J([casts, paneCasts, inDoc, inner]));
     /* no element wears .wrap, so the Desk has no wrap or bar top variable of its own; a phone's gutter is Ambient's screen's own (the safe area each side), and the Desk's layer
        restates neither. A card keeps the Counter's 16px padding.
        That 16px is Ambient's own step (--amb-space-4) on every side at every width, with no

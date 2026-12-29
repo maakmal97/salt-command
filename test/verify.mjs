@@ -46726,7 +46726,7 @@ await (async () => {
   await (await import("./counter-b-bar.mjs")).run({ ok, pageWork });
 })();
 
-section("Counter Batch C: the Desk's headings at 700 and its labels at 600, with no spaced capitals (P1)");
+section("Counter Batch C: the Desk's headings at Ambient's title weight and its labels at 600, with no spaced capitals (P1)");
 await (async () => {
   await (await import("./counter-c-labels.mjs")).run({ ok });
 })();

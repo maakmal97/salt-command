@@ -23,11 +23,11 @@ import { JSDOM } from "jsdom";
    `envAtZero`: jsdom 31 computes a declaration holding an env() with no fallback to its initial value (pinned below), so a 16px gutter
    written as calc(16px + env(safe-area-inset-left)) read as no gutter where Chromium draws 16px. Each env() with no fallback is given
    `, 0px`, so it computes as Chromium does at an inset of 0; only a hyphenated name is matched, so a page script's env(x) is never touched.
-   `answeredOnly`: a rewrite answers `(min|max)-width: Npx` and leaves `(min|max)-height: Npx` to jsdom's 768px window, pinned below; any
-   other feature on the window's size or shape (range syntax, an em, rem or calc() length, device-width, aspect-ratio, orientation) would be
+   `answeredOnly`: a rewrite answers `(min|max)-width: Npx` and leaves `(min|max)-height: Npx`, and `Nem` (Ambient 0.8.0 asks one), to jsdom's 768px
+   window, 48em, both pinned below; any other feature on the window's size or shape (range syntax, an em width, a rem or calc() length, device-width, aspect-ratio, orientation) would be
    answered for jsdom's 1024x768 with no check knowing, so the rewrite throws on the page instead, naming each such feature. */
 export const envAtZero = (text) => text.replace(/\benv\(\s*([a-z]+(?:-[a-z]+)+)\s*\)/gi, "env($1, 0px)");
-const GEOMETRY = /width|height|aspect-ratio|orientation/i, PLAIN = /^\s*(min|max)-(width|height)\s*:\s*[\d.]+px\s*$/;   /* case-sensitive, as the four rewrites are: `(MIN-WIDTH: 720PX)` is refused, not passed unanswered */
+const GEOMETRY = /width|height|aspect-ratio|orientation/i, PLAIN = /^\s*(?:(?:min|max)-width\s*:\s*[\d.]+px|(?:min|max)-height\s*:\s*[\d.]+(?:px|em))\s*$/;   /* case-sensitive, as the four rewrites are: `(MIN-WIDTH: 720PX)` is refused, not passed unanswered */
 const groups = (q) => { const out = []; let depth = 0, from = 0;
   for (let i = 0; i < q.length; i++) { if (q[i] === "(") { if (depth++ === 0) from = i + 1; } else if (q[i] === ")" && depth > 0 && --depth === 0) out.push(q.slice(from, i)); }
   return out; };
@@ -42,11 +42,13 @@ export const answeredOnly = (text, who, ok) => { const u = unanswered(text);
 
 /* each media rule sets `order: 1` on its own element only while its query holds; every element starts at `order: 0`, so a query that
    fails reads 0 and a dead read (an empty string) fails both ways */
-export const CANARY = `#w1024, #w1025, #h768, #h769, #hover, #fine, #light, #motion, #forced, #print, #screen, #notCoarse { order: 0; }
+export const CANARY = `#w1024, #w1025, #h768, #h769, #h48em, #h49em, #hover, #fine, #light, #motion, #forced, #print, #screen, #notCoarse { order: 0; }
 @media (min-width: 1024px) { #w1024 { order: 1; } }
 @media (min-width: 1025px) { #w1025 { order: 1; } }
 @media (min-height: 768px) { #h768 { order: 1; } }
 @media (min-height: 769px) { #h769 { order: 1; } }
+@media (min-height: 48em) { #h48em { order: 1; } }
+@media (min-height: 49em) { #h49em { order: 1; } }
 @media (hover: hover) { #hover { order: 1; } }
 @media (pointer: fine) { #fine { order: 1; } }
 @media (prefers-color-scheme: light) { #light { order: 1; } }
@@ -65,7 +67,7 @@ export const CANARY = `#w1024, #w1025, #h768, #h769, #hover, #fine, #light, #mot
 @container (min-width: 0px) { #cSized { order: 1; } }
 @container amb (min-width: 0px) { #cNamed { order: 1; } }`;
 
-const BODY = '<div id="w1024"></div><div id="w1025"></div><div id="h768"></div><div id="h769"></div><div id="hover"></div><div id="fine"></div>'
+const BODY = '<div id="w1024"></div><div id="w1025"></div><div id="h768"></div><div id="h769"></div><div id="h48em"></div><div id="h49em"></div><div id="hover"></div><div id="fine"></div>'
   + '<div id="light"></div><div id="motion"></div><div id="forced"></div><div id="print"></div><div id="screen"></div><div id="notCoarse"></div>'
   + '<div id="tok"></div><div id="zero"></div><div id="envBare"></div><div id="envFall"></div><div id="box"><div id="cSized"></div><div id="cNamed"></div></div>'
   + '<div hidden><p><button id="inHidden">hidden</button></p></div><button id="shown">shown</button>';
@@ -80,6 +82,9 @@ export async function run({ ok }) {
     const height = [cs("h768", "order"), cs("h769", "order")];
     ok(height[0] === "1" && height[1] === "0",
       "jsdom 31 answers a height feature for a 768px window, (min-height: 768px) holding and (min-height: 769px) not: every phone the width rewrites read is 768px tall, so the served Counter's and Salt Admin's 9 (min-height: 640px) blocks apply and its 1 (max-height: 479.98px) block does not, in the Phone frame section and test/counter-tablet.mjs alike: " + JSON.stringify(height));
+    const heightEm = [cs("h48em", "order"), cs("h49em", "order")];
+    ok(heightEm[0] === "1" && heightEm[1] === "0" && unanswered("@media (min-height: 36em) {").length === 0 && unanswered("@media (min-width: 36em) {").length === 1,
+      "jsdom 31 answers a height feature in em against the same 768px window at 16px, (min-height: 48em) holding and (min-height: 49em) not, so the width rewrites leave Ambient's one (min-height: 36em) block to it and still refuse a width in em: " + JSON.stringify(heightEm));
     ok(cs("hover", "order") === "1",
       "jsdom 31 answers (hover: hover) as a laptop: the served Counter's and Salt Admin's 6 (hover: hover) blocks apply in every read the width rewrites make, phones included, and the Desk's (hover:none) block never does: " + cs("hover", "order"));
     ok(cs("fine", "order") === "1",
