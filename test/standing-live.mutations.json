@@ -1,0 +1,158 @@
+[
+ {
+  "name": "L1 replayed on git's own copy",
+  "file": "tools/standing.mjs",
+  "find": "const out = structuredClone(book), held",
+  "replace": "const out = book, held"
+ },
+ {
+  "name": "L1 the rows' rids are minted anew",
+  "file": "tools/standing.mjs",
+  "find": "law.stagedItem(r, r.decided_at, r.decided_by), law.lawCtx(derived, day(r)), mine);",
+  "replace": "law.stagedItem({ ...r, row: JSON.stringify({ ...parsed(r.row), rids: undefined }) }, r.decided_at, r.decided_by), law.lawCtx(derived, day(r)), null);"
+ },
+ {
+  "name": "L2 a sale git holds is booked again",
+  "file": "tools/standing.mjs",
+  "find": "    if (mine.length && there === mine.length) continue;",
+  "replace": ""
+ },
+ {
+  "name": "L2 an approval not booked is replayed",
+  "file": "tools/standing.mjs",
+  "find": "if (booked_seq == null) { unbooked++; continue; }",
+  "replace": ""
+ },
+ {
+  "name": "L3 D1 not read passes",
+  "file": "tools/standing.mjs",
+  "find": "if (open.error) return { error: \"D1 not read: \" + open.error };",
+  "replace": "if (open.error) return { book, booked: 0, unbooked: 0 };"
+ },
+ {
+  "name": "L3 any source",
+  "file": "tools/standing.mjs",
+  "find": "if (open.source !== \"book\") return",
+  "replace": "if (false) return"
+ },
+ {
+  "name": "L3 no time from git",
+  "file": "tools/standing.mjs",
+  "find": "if (!gitAt) return",
+  "replace": "if (false) return"
+ },
+ {
+  "name": "L3 a later closing",
+  "file": "tools/standing.mjs",
+  "find": "if (open.closed && Date.parse(open.closed) > gitAt) return",
+  "replace": "if (false) return"
+ },
+ {
+  "name": "L3 an entry that may be in it is booked",
+  "file": "tools/standing.mjs",
+  "find": "(!mine.length && !(Date.parse(r.decided_at) > gitAt))",
+  "replace": "false"
+ },
+ {
+  "name": "L3 a sale is judged by the clock too",
+  "file": "tools/standing.mjs",
+  "find": "(!mine.length && !(Date.parse(r.decided_at) > gitAt))",
+  "replace": "!(Date.parse(r.decided_at) > gitAt)"
+ },
+ {
+  "name": "L3 a refusal is passed over",
+  "file": "tools/standing.mjs",
+  "find": "if (!a.ok) return { error: \"entry \" + r.id + \" would not book again: \" + String(a.why).slice(0, 120) };",
+  "replace": "if (!a.ok) continue;"
+ },
+ {
+  "name": "L3 no answer reads as nothing booked",
+  "file": "tools/standing.mjs",
+  "find": "return { error: \"no rows in its answer\" };",
+  "replace": "return { ok: true, source: \"book\", open: [] };"
+ },
+ {
+  "name": "L3 a warning before the answer is read as it",
+  "file": "tools/standing.mjs",
+  "find": "r.out.slice(r.out.indexOf(\"{\\\"ok\\\"\"), r.out.lastIndexOf(\"}\") + 1)",
+  "replace": "r.out.slice(r.out.indexOf(\"{\"), r.out.lastIndexOf(\"}\") + 1)"
+ },
+ {
+  "name": "L4 git's copy passes for current",
+  "file": "tools/standing.mjs",
+  "find": "\", NOT CURRENT: \" + at.error",
+  "replace": "\"\""
+ },
+ {
+  "name": "L4 the head gives no time",
+  "file": "tools/standing.mjs",
+  "find": "  return [\"| Line | State\" + asOf(s.at).replace(/\\|/g, \"/\") + \" |\"",
+  "replace": "  return [\"| Line | State |\""
+ },
+ {
+  "name": "L4 figures not current exit 0",
+  "file": "tools/standing.mjs",
+  "find": "((s.at && s.at.error) || (s.queue &&",
+  "replace": "((s.queue &&"
+ },
+ {
+  "name": "L4 the clock is not Kuala Lumpur's",
+  "file": "tools/standing.mjs",
+  "find": "new Date(ms + 8 * 3600000); return d",
+  "replace": "new Date(ms); return d"
+ },
+ {
+  "name": "L5 the page's refusal is passed over",
+  "file": "tools/standing.mjs",
+  "find": "  return no ? { git: gitAt, error: no } :",
+  "replace": "  return c.error ? { git: gitAt, error: no } :"
+ },
+ {
+  "name": "L5 the book is never put on the page",
+  "file": "tools/standing.mjs",
+  "find": "const no=bookApply(j);if(!no)applyOverlay();return no;",
+  "replace": "return null;"
+ },
+ {
+  "name": "L5 the moment is the one the table is drawn",
+  "file": "tools/standing.mjs",
+  "find": "live: asked, booked",
+  "replace": "live: Date.now(), booked"
+ },
+ {
+  "name": "L6 the approved rows are read for the open ones",
+  "file": "tools/standing.mjs",
+  "find": "open: readOpen(r.open) }",
+  "replace": "open: readOpen(r.approved) }"
+ },
+ {
+  "name": "L6 what is closed is read as open",
+  "file": "tools/drafts.mjs",
+  "find": "LEFT JOIN draft d ON d.status='approved' AND d.committed_at IS NULL ",
+  "replace": "LEFT JOIN draft d ON d.status='approved' "
+ },
+ {
+  "name": "L6 a pending row is read as open",
+  "file": "tools/drafts.mjs",
+  "find": "LEFT JOIN draft d ON d.status='approved' AND d.committed_at IS NULL ",
+  "replace": "LEFT JOIN draft d ON d.status<>'rejected' AND d.committed_at IS NULL "
+ },
+ {
+  "name": "L6 in the order they were drafted",
+  "file": "tools/drafts.mjs",
+  "find": "\"ORDER BY json_extract(CASE WHEN json_valid(d.row) THEN d.row ELSE '{}' END,'$.booked_seq'), d.drafted_at\";",
+  "replace": "\"ORDER BY d.drafted_at\";"
+ },
+ {
+  "name": "L6 nothing open loses the last closing",
+  "file": "tools/drafts.mjs",
+  "find": "c LEFT JOIN draft d ON",
+  "replace": "c JOIN draft d ON"
+ },
+ {
+  "name": "L1 the day is the approval's",
+  "file": "tools/standing.mjs",
+  "find": "law.klDay(Math.max(Date.parse(r.decided_at), Date.parse(open.closed) || 0));",
+  "replace": "law.klDay(Date.parse(r.decided_at));"
+ }
+]

@@ -61,7 +61,7 @@
   },
   {
     "name": "D4.1 the read-only desk says Live",
-    "find": "(live?'Live':'Read only')",
+    "find": "(old?'Not live':live?'Live':'Read only')",
     "replace": "('Live')"
   },
   {

@@ -73,6 +73,9 @@ Never store a real name, password, token, key or local user path in this file.
 ## The Book and its switches
 - The Book is the source of the ledger. Git's `ledger/book.json` is its daily export, D1's mirror stands still, and `drafts.mjs --approve`, `update.mjs` and
   `d1.mjs --seed` refuse (`tools/source-flag.mjs`, failing closed).
+- Git's copy is a day old by midnight, so nothing reads it for today's figures: `tools/standing.mjs` replays on it what the Book has booked since (`drafts.mjs --open`), gives the moment, and says
+  NOT CURRENT and exits 1 where it cannot.
+- A Desk holding the write key keeps the last live book on its device (IndexedDB `salt-book`) and opens on it: `docs/DESK.md`, "The first look, and the book the device keeps".
 - A load of the Book is an import only (`?import=1`, the `book-hand-edit` skill, lost with the computer: the tracked steps are
   `docs/DESK.md`, "A load is an import"). `SALT_BOOK_KEY` is one value on the Worker and in GitHub, with no laptop
   copy: an import from the laptop sets a fresh one in both.
