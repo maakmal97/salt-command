@@ -231,7 +231,7 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .strow > .stadd { margin-inline-start: 0; }
 @container amb (max-width: 359.98px) { .strow > .stadd { flex: 1 1 100%; } }
 .strow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2) var(--amb-space-3); }
-.stfig { font-size: var(--amb-text-title2); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stfig { font-size: var(--amb-text-title2); line-height: 1.15; font-weight: var(--amb-weight-title); font-variant-numeric: tabular-nums; }
 .stadd { margin-inline-start: auto; }
 .bkline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2) var(--amb-space-3); }
 .bkline__t { font-size: var(--amb-text-subhead); }
@@ -322,7 +322,7 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .oband__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-3); }
 .oband__what { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
 .oband__point { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
-.oband__sum { margin-inline-start: auto; font-size: var(--amb-text-title3); }
+.oband__sum { margin-inline-start: auto; font-size: var(--amb-text-title3); font-weight: var(--amb-weight-title); }
 .oband__foot .mtile { display: inline-grid; justify-items: center; gap: var(--amb-space-1); }
 .oband__foot .mq { font-size: var(--amb-text-footnote); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* the Bill: a row's name and, under it, what it says; the total heavier, what is owed in the stop colour */
