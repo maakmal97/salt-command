@@ -336,18 +336,6 @@
   "replace": "const others = E.claimAlloc(rows,"
  },
  {
-  "name": "the Desk's read carries no rate",
-  "file": "src/worker.js",
-  "find": "    { const d = PRICING_RULES.RULES.delivery; body.deliveryFee = { rmPerKm: d.rmPerKm, trips: d.trips, roundTo: d.roundTo, minRm: d.minRm, maxRm: d.maxRm }; }\n",
-  "replace": ""
- },
- {
-  "name": "Salt Admin's review read drops the rate",
-  "file": "stmt/maker.js",
-  "find": "rows, roadFactor, deliveryFee, readAt:",
-  "replace": "rows, roadFactor, readAt:"
- },
- {
   "name": "the queue's keys are read one after another",
   "file": "src/drafter.js",
   "find": "const KV_AT_ONCE = 6;",
@@ -418,5 +406,11 @@
   "file": "src/drafter.js",
   "find": "out.push(...await Promise.all(names.slice(i, i + KV_AT_ONCE).map((n) => kv.get(n))));",
   "replace": "out.push(...(await Promise.all(names.slice(i, i + KV_AT_ONCE).map((n) => kv.get(n)))).reverse());"
+ },
+ {
+  "name": "the review read carries no Counter hours",
+  "file": "stmt/maker.js",
+  "find": "roadFactor, hours: hoursCfg, readAt:",
+  "replace": "roadFactor, readAt:"
  }
 ]

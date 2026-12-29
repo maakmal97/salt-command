@@ -22,7 +22,7 @@
  *  10  his answers and his reasons that use the new words pass siteWords, and the locks still refuse
  *  11  what the order's card says they see follows: Placed, Confirmed, Declined, off the page's own words
  *  12  the practice accounts show the new words on their orders, and their feature names carry none of the old */
-import { startAt, basketAdd, toSheet } from "./counter-b-kit.mjs";
+import { startAt, basketAdd, toSheet, leaveAt } from "./counter-b-kit.mjs";
 import { webcrypto } from "node:crypto";
 import vm from "node:vm";
 
@@ -209,7 +209,7 @@ export async function run({ ok }) {
     /* a spot is a name and an address */
     L.d.getElementById("spAdd").click();
     for (const [id, v] of [["spName", "Old market"], ["spAddr", "12 Jalan Old market"]]) { const x = L.d.getElementById(id); x.value = v; x.dispatchEvent(new L.w.Event("input", { bubbles: true })); }
-    L.d.getElementById("spUse").click();
+    L.d.getElementById("spUse").click(); leaveAt(L.d);
     const formText = t(L.d.getElementById("osheet"));
     L.d.getElementById("oGo").click();
     const checkText = t(L.d.getElementById("osheet")), delRow = [...L.d.querySelectorAll("#osheet .amb-setting")].find((r) => t(r.querySelector(".amb-setting__name")) === "Delivery");   /* the check's rows are the system's settings */

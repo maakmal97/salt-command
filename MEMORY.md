@@ -89,7 +89,7 @@ Never store a real name, password, token, key or local user path in this file.
 
 ## The Rust engine
 - **What prices, books and reads the book is `engine-rs/`, compiled**: one engine for the Desk's Worker, the tools, the folds, the suite and the Desk's page. The JavaScript it
-  was written from went at v1762 (29 Dec 2026), on his word of 29 Dec 2026: "7 real bookings since the switch and old engine goes", counted in orders and "Asap"
+  was written from went at v1763 (29 Dec 2026), on his word of 29 Dec 2026: "7 real bookings since the switch and old engine goes", counted in orders and "Asap"
   (seven made, every booking on them the same on both). `engine/<module>.mjs` are faces that hand on its exports; `engine/rules.mjs` still sets the pricing
   tables. How it is changed, crossed and proved: `docs/engine-port/engine-rs.md`.
 - **After any edit to `engine-rs/` or `engine/rules.mjs`**: `node tools/wasm.mjs --build`, `node tools/engine.mjs --sync`, `npm run build`. The gate refuses a step left out.

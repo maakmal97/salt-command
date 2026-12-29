@@ -22,12 +22,12 @@ import { hoursStatus } from "../stmt/hours.js";
 import { unionByAt, pruneCommitted } from "../tools/drain.mjs";
 import { NAME_STOPWORDS, NAME_COLLISIONS, areaNameSet, publishedLocalities } from "../tools/book.mjs";
 import { opened } from "../tools/payload.mjs";
-import { startAt, basketAdd, toSheet, sizeRow, emptyBasket, SLIP_PUB } from "./counter-b-kit.mjs";   /* plan version 8: how an order starts */
+import { startAt, basketAdd, toSheet, sizeRow, emptyBasket, SLIP_PUB, leaveAt } from "./counter-b-kit.mjs";   /* plan version 8: how an order starts */
 /* a delivery's Where to is a saved spot: Add a spot, a preset name, the area, Use this spot */
 /* a spot is a name and an address; the name is the order's place, so it carries the place an older check names */
 const spotAddTo = (d, w, place) => { d.getElementById("spAdd").click();
   const type = (id, v) => { const x = d.getElementById(id); x.value = v; x.dispatchEvent(new w.Event("input", { bubbles: true })); };
-  type("spName", String(place).slice(0, 24)); type("spAddr", "12 Jalan " + place); d.getElementById("spUse").click(); };
+  type("spName", String(place).slice(0, 24)); type("spAddr", "12 Jalan " + place); d.getElementById("spUse").click(); leaveAt(d, w); };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
@@ -15718,7 +15718,7 @@ await (async () => {
   const C9 = await import("../tools/stmt-crypto.mjs");
   const { webcrypto: wc9 } = await import("node:crypto");
   const { JSDOM: JD9 } = await import("jsdom");
-  const ONE = "Delivery is charged by distance. We tell you the charge when we confirm your order, before you pay, and you can cancel then at no cost.";
+  const ONE = "You pay the price shown plus delivery, charged by distance from where we are: 2 a km, or 3 a km at peak hours, Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. A time window that touches those hours is charged at peak, and ASAP goes by when we confirm. We tell you the charge when we confirm your order, before you pay, and you can cancel then at no cost.";
   ok(PG.DELIVERY === ONE, "the sentence is the plan's, word for word");
   /* the guest's board is retired with the links */
   const u = "abcd-efgh", pass = "fixture-pass-s49", ck = await C9.contentKey("test-secret", u);
@@ -49421,7 +49421,7 @@ await (async () => {
   await (await import("./admin-ac-km.mjs")).run({ ok, pageWork });
 })();
 
-section("Salt Admin: Charge by distance on the Agree step, from where he is, else his base, at 2 a km there and back");
+section("Salt Admin: Charge by distance on the Agree step, from where he is by itself, else his base, at 2 a km one way and 3 at peak");
 await (async () => {
   await (await import("./admin-fee-distance.mjs")).run({ ok, pageWork });
 })();

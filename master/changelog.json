@@ -1,7 +1,7 @@
 [
  {
-  "v": "v1762",
-  "app": "v4.6.2",
+  "v": "v1763",
+  "app": "v4.7.1",
   "d": "29 Dec 2026",
   "t": "ONE ENGINE, AND IT IS THE RUST ONE",
   "n": [
@@ -10,6 +10,19 @@
    "<b>A CHANGE TO A RULE IS MADE ONCE,</b> and every surface gets it.",
    "<b>STATEMENTS ARE QUICK AGAIN.</b> Since the switch the longest took the server 70 thousandths of a second to write, where it had taken 3. It takes 5 now, and no figure on it moves.",
    "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
+  "v": "v1762",
+  "app": "v4.7.0",
+  "d": "29 Dec 2026",
+  "t": "A DELIVERY SAYS WHERE TO LEAVE IT, AND COSTS 2 A KM FROM WHERE YOU ARE",
+  "n": [
+   "<b>WHERE TO LEAVE IT IS ASKED ON EVERY DELIVERY.</b> On Salt Counter a customer's new delivery cannot be reviewed until it says exactly where to leave the order if you do not meet them in person. It is kept with their saved spot, so it is typed once, and sealed on their phone with the address. Salt Admin shows it under Delivery address once unlocked.",
+   "<b>THE CHARGE IS 2 A KM ONE WAY, 3 AT PEAK.</b> It was 2 a km there and back. Peak is Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. A time window that touches those hours is at peak, and ASAP goes by when you agree it. Customers read this before they order, and the figure when you confirm.",
+   "<b>SALT ADMIN MEASURES BY ITSELF.</b> Open a placed delivery with the app unlocked and it reads where you are and fills the charge, with no tap. Your own figure always wins. Your phone asks to share its location: choose Allow. It measures again on a tap of Agree when the last reading is over ten minutes old.",
+   "<b>THE FIGURE YOU SEE IS THE FIGURE SENT.</b> If peak begins or ends while the card is open, the first tap on Agree shows the new charge and sends nothing.",
+   "<b>A CHANGED ORDER IS AGREED AT ITS OWN PRICE.</b> Where a customer changed the size while its card was open on Salt Admin, the goods could stay at the old size's figure. They now start again at the order's own. This fault was older than this version."
   ]
  },
  {

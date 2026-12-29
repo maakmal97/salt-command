@@ -6,7 +6,7 @@
  *   N2  a practice account on the practice surface: the order is sent, with no spot and no /slip asked of the server
  *   N3  with no key on any ask, nothing is sent and the refusal reads as a sentence, naming no fault of their location
  * Each check is proved red by its own mutation (test/counter-deliver-nokey.mutations.json). */
-import { startAt } from "./counter-b-kit.mjs";
+import { startAt, leaveAt } from "./counter-b-kit.mjs";
 import { webcrypto } from "node:crypto";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { landingPage } from "../stmt/page.js";
@@ -62,6 +62,7 @@ async function drive({ keys, test = false }) {
     await wait(() => !!d.getElementById("spName"));
     for (const [id, v] of [["spName", "Shop"], ["spAddr", UNIT + ", Veloria"]]) { const x = d.getElementById(id); x.value = v; x.dispatchEvent(new w.Event("input", { bubbles: true })); }   /* a spot is a name and an address */
     d.getElementById("spUse").click();
+    await wait(() => !!d.getElementById("oLeave")); leaveAt(d);
     await wait(() => !d.getElementById("spUse") && d.getElementById("oGo") && !(d.getElementById("oGo").getAttribute("aria-disabled") === "true"));
     d.getElementById("oGo").click();
     await wait(() => !!d.getElementById("oPlace"));

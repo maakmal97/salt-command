@@ -8,14 +8,14 @@
   {
     "name": "the last good read is not remembered",
     "file": "stmt/owner.js",
-    "find": "            chip.kept={value:chip.value,other:chip.other}; win.kept=win.value;\n",
+    "find": "            chip.kept={value:chip.value,other:chip.other,m:chip.m,dist:chip.dist,of:chip.distFor,hand:chip.hand}; win.kept=win.value;\n",
     "replace": "            win.kept=win.value;\n"
   },
   {
     "name": "the figure typed under Other is not put back",
     "file": "stmt/owner.js",
-    "find": "            chip.value=k.value; chip.other=k.other; delete chip.dist;\n",
-    "replace": "            chip.value=k.value; delete chip.dist;\n"
+    "find": "            chip.value=k.value; chip.other=k.other; chip.m=k.m;",
+    "replace": "            chip.value=k.value; chip.m=k.m;"
   },
   {
     "name": "a time that failed stays ticked",

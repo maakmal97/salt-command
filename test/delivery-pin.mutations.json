@@ -194,8 +194,8 @@
  {
   "name": "The location read on the delivery is kept as a saved spot",
   "file": "stmt/page.js",
-  "find": "      if(p){ spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true});",
-  "replace": "      if(p){ var hs0={id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p}; spotsWrite((spotsRead()||[]).concat([hs0])); spotPick(hs0);"
+  "find": "      if(p){ var typed=draft.leave; spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true});",
+  "replace": "      if(p){ var typed=draft.leave, hs0={id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p}; spotsWrite((spotsRead()||[]).concat([hs0])); spotPick(hs0);"
  },
  {
   "name": "A refusal on the delivery says nothing",
@@ -206,8 +206,8 @@
  {
   "name": "The location on the delivery is read but never picked",
   "file": "stmt/page.js",
-  "find": "      if(p){ spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true});",
-  "replace": "      if(p){"
+  "find": "      if(p){ var typed=draft.leave; spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true});",
+  "replace": "      if(p){ var typed=draft.leave;"
  },
  {
   "name": "a location answer lands on another sheet",

@@ -1237,8 +1237,6 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     try { body = await res.json(); } catch (error) { return json({ ok: false, error: "The rows waiting could not be read." }, 503); }
     /* the road factor the fee by distance is measured with, so Salt Admin says the same distance; a figure, never a point */
     body.roadFactor = PRICING_RULES.RULES.delivery.roadFactor;
-    /* the rate Charge by distance works with on the Agree step; figures, never a point */
-    { const d = PRICING_RULES.RULES.delivery; body.deliveryFee = { rmPerKm: d.rmPerKm, trips: d.trips, roundTo: d.roundTo, minRm: d.minRm, maxRm: d.maxRm }; }
     try {
       const book = await withRefunds(env.SALT_LEDGER, await readBook(env.SALT_LEDGER));
       if (!book.version) throw new Error("the mirror is being seeded");

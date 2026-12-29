@@ -130,5 +130,7 @@
  {"name": "13 their link is not offered", "file": "stmt/owner.js", "find": "      if(gc){ var gl=el('a'", "replace": "      if(false){ var gl=el('a'"},
  {"name": "13 the address says the whole link", "file": "stmt/owner.js", "find": "bodyRow(aLine('Address',LINKS.plain(addr)));", "replace": "bodyRow(aLine('Address',addr));"},
  {"name": "13 a pasted link draws no card", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "card.textContent=''; card.hidden=!c; return;"},
- {"name": "13 the card stays when the words are no link", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "if(!c) return; card.textContent=''; card.hidden=false;"}
+ {"name": "13 the card stays when the words are no link", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "if(!c) return; card.textContent=''; card.hidden=false;"},
+ {"name": "3b where to leave it is not shown", "file": "stmt/owner.js", "find": "bodyRow(aLine('If you do not meet them, leave it',leave||'Not said: ask them in Messages'));", "replace": ""},
+ {"name": "5b a line not given says nothing", "file": "stmt/owner.js", "find": "leave||'Not said: ask them in Messages'", "replace": "leave"}
 ]
