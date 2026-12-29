@@ -40,9 +40,9 @@
  * and the simplest, 2.2 min slower than eight.
  * `npm run test:serial` is the one-process road, on its own 4 GB heap.
  *
- * ONE PART A RUNNER IN CI. A two-core runner asked for three shards runs two fighting over its cores, so CI runs three
- * runners, each with --part i/3: the build phase, then shard i of the same three-way packing, in one process. A part packs
- * by the committed costs alone, never a machine's own times, so all three cut the suite alike and the parts cover it once.
+ * ONE PART A RUNNER IN CI, each with --part i/n: the build phase, then shard i of the same n-way packing, cut again across
+ * --jobs processes. ci.yml runs four and cloud-commit.yml three. A part packs by the committed costs alone, never a
+ * machine's own times, so every runner cuts the suite alike and the parts cover it once.
  *
  *   node tools/suite-split.mjs                 the slice: four shards, fewer when free memory is short, below normal
  *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on the owner's word for that run
@@ -143,7 +143,7 @@ export const NOTES = ["The word he banned", "Phase 7b: the pay sheet asks the ba
 export const NOTES_HOLD = "The Notes step and the Notes tier are CLAUDE.md's";
 export const NOTES_TIER = [...NOTES, NOTES_HOLD];
 /* Tiers by path or domain, asked by --tier alone: for fast local iteration, and job notes in CI. Never by the
-   environment: a tier run inside job tests would pass all three parts on a run that never ran the suite, which
+   environment: a tier run inside job tests would pass every part on a run that never ran the suite, which
    tools/suite-proved.mjs reads as the whole. */
 export const TIERS = {
   docs: (b) => /mutation needle|workflow|banned|copy|glossary|surface-words|CLAUDE\.md|waits for what it checks|frees its windows/i.test(b.title + " " + b.text.slice(0, 240)),
@@ -153,12 +153,12 @@ export const TIERS = {
   desk: (b) => /desk|b5 of #62|design|theme|tide|chart|rail|ambient|perf:|round 7|s1 1\.12|fold 3\.2/i.test(b.title),
   engine: (b) => /engine|pric|floor|band|loyalty|reward|fold|ledger|book|d1|refund|lot/i.test(b.title),
 };
-/* a tier never goes beside --part: a part is a third of the whole suite, which tools/suite-proved.mjs reads as such */
+/* a tier never goes beside --part: a part is a share of the whole suite, which tools/suite-proved.mjs reads as such */
 export function tierFor(argv) {
   const ti = argv.indexOf("--tier");
   const raw = ti >= 0 ? String(argv[ti + 1] || "") : "";
   if (!raw || raw === "full") return null;
-  if (argv.indexOf("--part") >= 0) return { bad: raw + " beside --part, which runs a third of the whole suite and never a tier" };
+  if (argv.indexOf("--part") >= 0) return { bad: raw + " beside --part, which runs a share of the whole suite and never a tier" };
   return Object.prototype.hasOwnProperty.call(TIERS, raw) ? raw : { bad: raw };
 }
 /* the Notes tier runs every section it names or none: one missing, or a title naming two, is a throw */

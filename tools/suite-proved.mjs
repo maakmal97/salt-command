@@ -1,12 +1,12 @@
 /* tools/suite-proved.mjs: WHETHER CI HAS ALREADY RUN THE WHOLE SUITE ON THE TREE CHAIN PROVED LIVE.
  *
  * WHY ("Yes, skip duplicate run"). A code change ran the suite three times: on the
- * laptop before the number is taken, in ci.yml on the pull request (verify and three test parts), and in
+ * laptop before the number is taken, in ci.yml on the pull request (verify and the test parts), and in
  * cloud-commit.yml's job `suite` after the merge deployed. A pull request merges only level with master,
- * so the squash commit's tree is the head's, and the third run repeated the second, three runners each time.
+ * so the squash commit's tree is the head's, and the third run repeated the second, every runner of it.
  *
- * WHAT COUNTS AS PROVED, AND NOTHING LOOSER. A ci.yml run concluded success whose jobs `verify`, `tests (1)`,
- * `tests (2)` and `tests (3)` each concluded success (a run whose tests stood down is green but proves
+ * WHAT COUNTS AS PROVED, AND NOTHING LOOSER. A ci.yml run concluded success whose job `verify` and every
+ * part of job `tests` (CI_JOBS) each concluded success (a run whose tests stood down is green but proves
  * nothing), on a commit H whose tree is the tree of the commit C chain proved. H is C itself or the head of
  * a pull request into master that C came from. A pull request's run tests the merge of H into master as it
  * stood then, not H, so H must also hold every parent of C: master before C landed then lies inside H, and
@@ -24,7 +24,7 @@
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const CI_JOBS = ["verify", "tests (1)", "tests (2)", "tests (3)"];
+export const CI_JOBS = ["verify", "tests (1)", "tests (2)", "tests (3)", "tests (4)"];
 const SHA = /^[0-9a-f]{40}$/;
 
 /** `get(path)` answers the parsed JSON of a GitHub REST path or throws; `also` names jobs the run must have passed beside
@@ -77,7 +77,7 @@ export async function proveTree({ repo, sha, get, also = [] }) {
         if (short.length) { why.push("CI run " + r.id + " did not pass " + short.join(", ")); continue; }
         return {
           proved: true, run: r.id, url: r.html_url || "", head: h, event: r.event,
-          text: "CI run " + r.id + " (" + r.event + ") passed verify and all three test parts" + also.map((n) => " and " + n).join("") + " on " + h + ", whose tree " + tree + " is the tree of " + sha,
+          text: "CI run " + r.id + " (" + r.event + ") passed verify and every test part" + also.map((n) => " and " + n).join("") + " on " + h + ", whose tree " + tree + " is the tree of " + sha,
         };
       }
       if (!runs.workflow_runs.length) why.push("no green CI run on " + h.slice(0, 8));

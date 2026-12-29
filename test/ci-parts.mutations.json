@@ -1,0 +1,8 @@
+[
+ { "name": "the matrix loses the fourth part, which then never runs", "file": ".github/workflows/ci.yml",
+   "find": "        part: [1, 2, 3, 4]", "replace": "        part: [1, 2, 3]" },
+ { "name": "suite-proved never asks about the fourth part", "file": "tools/suite-proved.mjs",
+   "find": "\"tests (3)\", \"tests (4)\"];", "replace": "\"tests (3)\"];" },
+ { "name": "ci.yml cuts three parts for four runners", "file": ".github/workflows/ci.yml",
+   "find": "run: npm test -- --part ${{ matrix.part }}/4 --jobs 3", "replace": "run: npm test -- --part ${{ matrix.part }}/3 --jobs 3" }
+]

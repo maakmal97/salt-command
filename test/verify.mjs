@@ -10799,8 +10799,8 @@ await (async () => {
 section("Job suite stands down when CI has already passed the whole suite on the tree chain proved");
 await (async () => {
   /* His yes: "Yes, skip duplicate run". A pull request merges only level with master, so the squash
-     commit's tree is the head's, and ci.yml has already run verify and all three test parts on it. tools/suite-proved.mjs
-     is driven here against an invented GitHub: proved only by a green ci.yml run whose four jobs each passed, on a commit
+     commit's tree is the head's, and ci.yml has already run verify and every test part on it. tools/suite-proved.mjs
+     is driven here against an invented GitHub: proved only by a green ci.yml run whose every job in CI_JOBS passed, on a commit
      with the proved tree that holds every parent of it; anything else, an API error included, runs the suite. Then the
      CLI against a local server standing in for the API, and the workflow's wiring. Each assertion was proved red by its
      own mutation, one at a time. */
@@ -10824,7 +10824,7 @@ await (async () => {
   const prove = (edit, sha = C) => { const w = base(); if (edit) edit(w); return proveTree({ repo: R, sha, get: getOf(w) }); };
   const v = {
     full: await prove(),
-    stoodDown: await prove((w) => { w[`repos/${R}/actions/runs/101/jobs?per_page=100`] = jobs({ "tests (1)": "skipped", "tests (2)": "skipped", "tests (3)": "skipped" }); }),
+    stoodDown: await prove((w) => { w[`repos/${R}/actions/runs/101/jobs?per_page=100`] = jobs(Object.fromEntries(CI_JOBS.slice(1).map((n) => [n, "skipped"]))); }),
     partRed: await prove((w) => { w[`repos/${R}/actions/runs/101/jobs?per_page=100`] = jobs({ "tests (2)": "failure" }); }),
     verifyRed: await prove((w) => { w[`repos/${R}/actions/runs/101/jobs?per_page=100`] = jobs({ verify: "failure" }); }),
     moved: await prove((w) => { w[`repos/${R}/commits/${H}`].commit.tree.sha = T2; }),
@@ -10843,7 +10843,7 @@ await (async () => {
   /* ci.yml's own ask adds job door: a run that passed the suite and not door proves nothing to it, and cloud-commit's asks never read door */
   const doorAt = async (door, also) => { const w = base(); if (door) w[`repos/${R}/actions/runs/101/jobs?per_page=100`].jobs.push({ name: "door", conclusion: door }); return proveTree({ repo: R, sha: C, get: getOf(w), also }); };
   const withDoor = [await doorAt("success", ["door"]), await doorAt("failure", ["door"]), await doorAt("skipped", ["door"]), await doorAt("", ["door"]), await doorAt("failure")];
-  ok(JSON.stringify(withDoor.map((x) => x.proved)) === "[true,false,false,false,true]" && /all three test parts and door on /.test(withDoor[0].text) && /did not pass door$/.test(withDoor[1].text) && !/door/.test(withDoor[4].text),
+  ok(JSON.stringify(withDoor.map((x) => x.proved)) === "[true,false,false,false,true]" && /every test part and door on /.test(withDoor[0].text) && /did not pass door$/.test(withDoor[1].text) && !/door/.test(withDoor[4].text),
     "asked with door, only a run that passed door too proves the tree, and asked without it door is never read: " + JSON.stringify(withDoor.map((x) => x.text.slice(0, 70))));
   const pushOn = (stood) => prove((w) => {
     w[`repos/${R}/commits/${C}/pulls?per_page=100`] = [];
@@ -10858,7 +10858,7 @@ await (async () => {
   ok(JSON.stringify(got) === JSON.stringify({ full: "101@b", stoodDown: "run", partRed: "run", verifyRed: "run", moved: "run", lacksParent: "run", otherBase: "run",
     otherBranch: "run", runOtherBase: "run", branchToRelease: "run", retargeted: "run", eventsUnread: "run", apiDown: "run", fold: "run", noSha: "run", pushOnC: "202@c", pushStoodDown: "run",
     notesRun: "run" }),
-    "only a green CI run that passed verify and all three parts, on a commit with this tree holding every parent, stands the suite down: " + JSON.stringify(got));
+    "only a green CI run that passed verify and every part, on a commit with this tree holding every parent, stands the suite down: " + JSON.stringify(got));
   ok(/did not pass tests \(1\), tests \(2\), tests \(3\)/.test(v.stoodDown.text) && /did not answer/.test(v.apiDown.text) && /101/.test(v.full.text) && v.full.url === "https://example.invalid/runs/101",
     "and says why in words: " + [v.stoodDown.text, v.apiDown.text].join(" | "));
 
@@ -11126,8 +11126,8 @@ await (async () => {
   const testsJob = ci.slice(Math.max(0, ci.search(/^  tests:$/m)));
   ok(/^    outputs:\n      covered: \$\{\{ steps\.chain\.outputs\.covered \}\}$/m.test(ci.slice(0, ci.search(/^  tests:$/m)))
      && /^  tests:\n    needs: verify\n    if: "!cancelled\(\) && needs\.verify\.outputs\.covered != '1' && needs\.verify\.outputs\.proved == '' && needs\.verify\.outputs\.notes != '1'"$/m.test(testsJob)
-     && /^      - name: Tests\n        run: npm test -- --part \$\{\{ matrix\.part \}\}\/3 --jobs 2$/m.test(testsJob) && (ci.match(/needs\.verify\.outputs\.covered/g) || []).length === 1,
-     "CI's tests, three parts in their own job, stand down only when the guard says cloud-commit is testing the push, the pull request passed it all on this tree or the change touches only Notes, and run after a red check");
+     && /^      - name: Tests\n        run: npm test -- --part \$\{\{ matrix\.part \}\}\/4 --jobs 3$/m.test(testsJob) && (ci.match(/needs\.verify\.outputs\.covered/g) || []).length === 1,
+     "CI's tests, four parts in their own job, stand down only when the guard says cloud-commit is testing the push, the pull request passed it all on this tree or the change touches only Notes, and run after a red check");
   ok(/^- name: Is cloud-commit testing this push\?\n\s+id: chain\n\s+if: github\.event_name == 'push'\n/.test(guard)
      && guard.includes("GH_TOKEN: ${{ github.token }}") && /\n\s+covered=0\n/.test(guard)
      && guard.includes("zero=$(printf '%040d' 0)") && guard.includes('[ "$BEFORE" != "$zero" ]')
@@ -11366,35 +11366,44 @@ await (async () => {
   ok(dres.res === null && JSON.stringify(dsaid) === JSON.stringify(["  [" + dn + "] " + longT.slice(0, 50) + ": " + fatal, "  [" + dn + "] did not finish (exit 134), in its section: " + longT]),
     "a shard that dies of an empty heap says V8's line under its section and is named dead in it, in full: " + JSON.stringify(dsaid));
 
-  /* every suite step asks for three, and the file reaches the runner; cloud-commit.yml holds two, job
+  /* ci.yml's suite step runs four parts and cloud-commit.yml's two run three, and the file reaches the runner; there, job
      suite-early beside chain and job suite after it, of which a run starts one on the sha chain proved (that section's table),
      and ci.yml's job notes runs the Notes sections alone, in place of job tests, on a change touching only Notes */
   const runs = (f) => (readFileSync(join(REPO, ".github", "workflows", f), "utf8").replace(/\r\n/g, "\n").match(/^\s+run: npm (?:test|run test)\b.*$/gm) || []).map((l) => l.trim());
   const ignored = spawnSync("git", ["check-ignore", "-q", "test/suite-costs.json"], { cwd: REPO }).status;
-  const PART = "run: npm test -- --part ${{ matrix.part }}/3 --jobs 2";
-  ok(JSON.stringify(runs("ci.yml")) === JSON.stringify([PART, "run: npm test -- --tier notes --jobs 2"]) && JSON.stringify(runs("cloud-commit.yml")) === JSON.stringify([PART, PART]) && ignored === 1,
-    "ci.yml runs the suite once as three parts, or the Notes sections alone, and cloud-commit.yml in two jobs, beside chain and after it, each as three parts, and git does not ignore the cost file: " + JSON.stringify([runs("ci.yml"), runs("cloud-commit.yml"), ignored]));
+  const PART = "run: npm test -- --part ${{ matrix.part }}/3 --jobs 2", FOUR = PART.replace("/3 --jobs 2", "/4 --jobs 3");
+  ok(JSON.stringify(runs("ci.yml")) === JSON.stringify([FOUR, "run: npm test -- --tier notes --jobs 2"]) && JSON.stringify(runs("cloud-commit.yml")) === JSON.stringify([PART, PART]) && ignored === 1,
+    "ci.yml runs the suite once as four parts, or the Notes sections alone, and cloud-commit.yml in two jobs, beside chain and after it, each as three parts, and git does not ignore the cost file: " + JSON.stringify([runs("ci.yml"), runs("cloud-commit.yml"), ignored]));
 
-  /* --part i/n, one runner a part. Three parts cover every section once between them, the build
+  /* what a runner is asked for, a matrix holds and suite-proved wants green are one list: a part missing from the matrix never
+     runs, and one missing from CI_JOBS is never asked about */
+  const { CI_JOBS } = await import("../tools/suite-proved.mjs");
+  const matrix = (/^        part: \[([\d, ]+)\]$/m.exec(readFileSync(join(REPO, ".github", "workflows", "ci.yml"), "utf8").replace(/\r\n/g, "\n")) || [])[1];
+  ok(matrix === "1, 2, 3, 4" && JSON.stringify(CI_JOBS) === JSON.stringify(["verify", ...matrix.split(", ").map((i) => `tests (${i})`)]),
+    "ci.yml's matrix holds every part its step cuts, and suite-proved asks for each by name: " + JSON.stringify([matrix, CI_JOBS]));
+
+  /* --part i/n, one runner a part. The parts cover every section once between them, the build
      phase in each, cut alike by the committed costs; a malformed part is refused before anything runs. */
   const parse = { two: S.partFor(["--part", "2/3"]), none: S.partFor(["--jobs", "3"]), zero: S.partFor(["--part", "0/3"]), over: S.partFor(["--part", "4/3"]), many: S.partFor(["--part", "1/11"]), word: S.partFor(["--part", "x"]) };
   ok(JSON.stringify(parse) === JSON.stringify({ two: { i: 2, n: 3 }, none: null, zero: { bad: "0/3" }, over: { bad: "4/3" }, many: { bad: "1/11" }, word: { bad: "x" } }),
     "--part reads i/n with 1 <= i <= n <= 10 and names anything else as bad: " + JSON.stringify(parse));
-  const cut = () => S.plan(inp.text, { jobs: 3, past: {}, costs: inp.costs });
+  for (const n of [3, 4]) {
+  const cut = () => S.plan(inp.text, { jobs: n, past: {}, costs: inp.costs });
   const p1 = cut(), p2 = cut();
   const seen = new Map();
   for (const sh of p1 ? p1.shards : []) for (const b of sh.blocks) seen.set(b.k, (seen.get(b.k) || 0) + 1);
   const rest = blocks.filter((b) => !(p1 ? p1.serial : []).some((x) => x.k === b.k));
   ok(p1 && rest.length > 0 && rest.every((b) => seen.get(b.k) === 1) && seen.size === rest.length
      && JSON.stringify(p1.shards.map((x) => x.blocks.map((b) => b.k))) === JSON.stringify(p2.shards.map((x) => x.blocks.map((b) => b.k))),
-    "three parts cut by the committed costs cover every section outside the build phase exactly once, and cut alike every time: " + rest.length + " sections");
-  /* and a part with --jobs beside it is cut again across the runner's two cores, every section of the part once */
-  const sub = p1 ? S.partShards(p1.shards[0], ["--part", "1/3", "--jobs", "2"], 2, p1.cost) : [];
-  const alone = p1 ? S.partShards(p1.shards[0], ["--part", "1/3"], 2, p1.cost) : [];
+    n + " parts cut by the committed costs cover every section outside the build phase exactly once, and cut alike every time: " + rest.length + " sections");
+  /* and a part with --jobs beside it is cut again across the runner's cores less one, two at least, every section of the part once */
+  const sub = p1 ? S.partShards(p1.shards[0], ["--part", "1/" + n, "--jobs", String(n - 1)], n === 3 ? 2 : 4, p1.cost) : [];
+  const alone = p1 ? S.partShards(p1.shards[0], ["--part", "1/" + n], n === 3 ? 2 : 4, p1.cost) : [];
   const keys = (bl) => bl.map((b) => b.k).sort((a, b) => a - b).join(",");
-  ok(p1 && sub.length === 2 && sub.every((x) => x.blocks.length > 0) && keys(sub.flatMap((x) => x.blocks)) === keys(p1.shards[0].blocks)
+  ok(p1 && sub.length === n - 1 && sub.every((x) => x.blocks.length > 0) && keys(sub.flatMap((x) => x.blocks)) === keys(p1.shards[0].blocks)
      && alone.length === 1 && alone[0] === p1.shards[0],
-    "a part given --jobs 2 runs as two processes holding every section of the part once, and without --jobs as one: " + sub.map((x) => x.blocks.length).join(" + ") + " sections");
+    `a part of ${n} given --jobs ${n - 1} runs as as many processes holding every section of the part once, and without --jobs as one: ` + sub.map((x) => x.blocks.length).join(" + ") + " sections");
+  }
   const refused = spawnSync(process.execPath, [join(REPO, "tools", "suite-split.mjs"), "--part", "4/3"], { cwd: REPO, encoding: "utf8", timeout: 30000 });
   ok(refused.status === 1 && /FAIL  --part takes i\/n/.test(refused.stdout) && !/packing/.test(refused.stdout),
     "a malformed --part is refused before anything is packed or run: exit " + refused.status + " " + String(refused.stdout).trim().slice(0, 120));

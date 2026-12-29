@@ -150,7 +150,7 @@ jobs:
       # lists together. It fails toward running: a first push, a compare that errors, or a push of
       # 300 files or more (the API's cap) reads as not covered. The token is the run's own, read only.
       # THE OTHER DIRECTION: cloud-commit's job suite stands down when a run of this workflow
-      # passed verify and all three parts of job tests on the tree it deployed (tools/suite-proved.mjs). A run
+      # passed verify and every part of job tests on the tree it deployed (tools/suite-proved.mjs). A run
       # where this guard stood Tests down proves nothing there, so the two never both stand down on one tree.
       - name: Is cloud-commit testing this push?
         id: chain
@@ -173,7 +173,7 @@ jobs:
 
       # A MERGE IS NOT TESTED A SECOND TIME. A pull request merges level with master, so the squash commit's tree
       # is its head's, and the pull request's own run has just passed everything here on it. tools/suite-proved.mjs, which stands
-      # cloud-commit's suite down on the same proof, asks for a ci.yml run that passed verify, all three test parts AND door on that
+      # cloud-commit's suite down on the same proof, asks for a ci.yml run that passed verify, every test part AND door on that
       # tree, on a commit holding every parent of this one. Found, `proved` names it and jobs tests and door stand down; the run's
       # summary names it too. Anything else runs them as before: a merge master moved under, a commit pushed with no pull request, and
       # any API error or doubt, since the tool writes the output only when proved and this step may fail without failing verify.
@@ -195,7 +195,7 @@ jobs:
       # 300 paths or more, or any path outside the four reads as not Notes, and a moved file counts its old path too, so
       # a file moved out of src/ is code. A run that stood job tests down passes no part of it, so tools/suite-proved.mjs
       # never counts it as the whole suite. It replaces the docs tier of pull requests, which ran inside
-      # job tests, passed all three parts on a run that never ran the suite, and missed the Counter's pay-code scan.
+      # job tests, passed every part on a run that never ran the suite, and missed the Counter's pay-code scan.
       - name: Does this change touch only Notes?
         id: notes
         if: github.event_name == 'push' || github.event_name == 'pull_request'
@@ -250,10 +250,10 @@ jobs:
           fi
           echo "public/ matches the master at $after."
 
-  # ONE PART A RUNNER, as cloud-commit's job suite. A private
-  # repo's runners have two cores, so three shards in one job run as two
-  # fighting over them (up to 11.3 min). Three runners each run a third, cut the same way by
-  # tools/suite-split.mjs --part and packed by test/suite-costs.json. It stands down only when the
+  # ONE PART A RUNNER. A public repo's runners are free and have four cores, so four runners each run a quarter in
+  # three processes, cut the same way by tools/suite-split.mjs --part and packed by test/suite-costs.json. Private again,
+  # they have two cores, which --jobs 3 is cut down to, and every runner is billed: go back to three parts then, as
+  # cloud-commit's suite still runs. tools/suite-proved.mjs names every part (CI_JOBS), so the two move together. It stands down only when the
   # guard in verify says cloud-commit is testing this push, a pull request's run already passed it all on this tree (`proved`), or the change touches only Notes (job notes); a red check in verify still runs it. It runs the whole suite, never a tier.
   tests:
     needs: verify
@@ -262,8 +262,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
-    # BOUNDED: a checkout, npm ci and a third of the suite; 20 is a hang guard.
+        part: [1, 2, 3, 4]
+    # BOUNDED: a checkout, npm ci and a quarter of the suite; 20 is a hang guard.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -273,7 +273,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Tests
-        run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
+        run: npm test -- --part ${{ matrix.part }}/4 --jobs 3
 
   # THE ORDER TESTS A SECOND TIME, THROUGH THE DESK'S DOOR: every section that drives the Counter's order
   # book through test/orderbook-harness.mjs runs again against the Desk's Book behind OrdersDoor (test/door-register.mjs), the harness
@@ -284,7 +284,7 @@ jobs:
     needs: verify
     if: "needs.verify.outputs.notes != '1' && needs.verify.outputs.proved == '' && !cancelled()"
     runs-on: ubuntu-latest
-    # BOUNDED: a checkout, npm ci and about two hundred sections, 86 s on three shards in the cloud container and about two minutes on two; 15 is a hang guard.
+    # BOUNDED: a checkout, npm ci and about two hundred sections, 86 s on three shards in the cloud container; 15 is a hang guard.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -294,11 +294,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: The order tests through the door
-        run: node tools/door-run.mjs --jobs 2
+        run: node tools/door-run.mjs --jobs 3
 
   # THE NOTES SECTIONS ON ONE RUNNER (fix 6): what CLAUDE.md runs on the laptop for a Notes push,
   # named by title in tools/suite-split.mjs (TIERS.notes, the list the suite holds to CLAUDE.md's). A job of its
-  # own and never a part of job tests, so no run passes the three parts without the whole suite.
+  # own and never a part of job tests, so no run passes every part without the whole suite.
   notes:
     needs: verify
     if: "!cancelled() && needs.verify.outputs.notes == '1'"
