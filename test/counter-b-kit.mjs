@@ -21,7 +21,11 @@ export function addSpot(d, w, place, name = 0) {
   type("spName", String(place).slice(0, 24));
   type("spAddr", "12 Jalan " + place);
   d.getElementById("spUse").click();
+  leaveAt(d, w);
 }
+/* every new delivery of theirs says where to leave it if nobody meets them */
+export const LEAVE = "On the rack by the door";
+export function leaveAt(d, w = d.defaultView, line = LEAVE) { const x = d.getElementById("oLeave"); if (!x) return; x.value = line; x.dispatchEvent(new w.Event("input", { bubbles: true })); }
 export const until = async (f, n = 300) => { for (let i = 0; i < n && !f(); i++) await new Promise((r) => setTimeout(r, 15)); return f(); };
 
 /* salt on a grid from 0.5 to 25 in quarters, a unit at 100 to 5 units and 98 above, its board on it; oil on a board alone */

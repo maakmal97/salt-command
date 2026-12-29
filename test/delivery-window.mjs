@@ -3,7 +3,7 @@
  * override), a closed day rolling it to its next open one; a window partly inside says the part inside. The Worker takes
  * what the page offers (one rule, stmt/window.js, carried to the page as text), the order keeps the window and its span,
  * Salt Admin's card says it, and no ledger entry carries it. Every assertion was proved red by its own mutation. */
-import { startAt } from "./counter-b-kit.mjs";
+import { startAt, leaveAt } from "./counter-b-kit.mjs";
 import { webcrypto } from "node:crypto";
 /* a delivery seals its address to the slip key, so this Counter files one */
 const SLIP_PUB = await (async () => { const k = await webcrypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]); const j = await webcrypto.subtle.exportKey("jwk", k.publicKey); return { kty: j.kty, crv: j.crv, x: j.x, y: j.y }; })();
@@ -160,7 +160,7 @@ export async function run({ ok }) {
     /* the area lives in a spot, picked through Add a spot, so the window is chosen first and the spot after */
     d.getElementById("spAdd").click(); await new Promise((r) => setTimeout(r, 60));
     for (const [id, v] of [["spName", "Home"], ["spAddr", "12 Jalan Taman Contoh"]]) { d.getElementById(id).value = v; d.getElementById(id).dispatchEvent(new w.Event("input", { bubbles: true })); }
-    d.getElementById("spUse").click(); await new Promise((r) => setTimeout(r, 60));
+    d.getElementById("spUse").click(); await new Promise((r) => setTimeout(r, 60)); leaveAt(d);
     d.getElementById("oGo").click();
     const check = d.getElementById("osheet").textContent;
     ok(check.includes(W.EN["sh.winRow"]) && /between 09:00 and 10:00/.test(check), "the check says the delivery time and its span: " + check.slice(0, 240));

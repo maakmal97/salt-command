@@ -909,6 +909,30 @@ A week's count said what Home was used for: paying, ordering, asking. So Home le
   `test/admin-fee-distance.mjs`; `test/admin-place.mjs` U5b; `test/counter-c-spots.mjs` 14; `test/order-as-them-page.mjs` B12b, B12c;
   `test/order-why-plain.mjs` W4.
 
+### Where to leave it, and what a delivery costs (29 Dec 2026)
+
+- His word: "Make sure Salt Counter users know when they put for delivery, they have to include where exactly to leave the delivered order, if not
+  seen in person. Then the cost of purchase, is the quoted price + delivery charge (which is RM2/km, but 1.5x higher during peak hours), from where I
+  am. Salt Admin, shall be allowed to use my location always." His answers: peak is weekdays 07:00 to 10:00 and 17:00 to 20:00; the distance is one way.
+- **Where to leave it** (`leaveField`, `#oLeave`) stands under the spots on every new delivery of theirs, and Review waits for it (`sh.whyLeave`, two
+  letters or more, 140 at most). It is kept with the saved spot on this phone at Review, so it is typed once a spot, and a spot never takes the line of
+  the one picked before it. On the check it is `sh.leaveRow`. It says as much of a door as the address, so **it is sealed inside the pin** (`leave`),
+  never in the clear: only Salt Admin's Delivery address says it, after the unlock ("Not said: ask them in Messages" on a pin without one), and the
+  staff page, which opens no pin, never does. Order as them asks it and does not wait for it; a change carries no pin, so `sh.amendNoPt` asks for it in
+  Messages. `PIN_MAX` is 6,144: the longest name, address and line at three bytes a letter.
+- **The charge has one home, `stmt/fee.js`** (`FEE`, `feePeakFor`, `feeOf`): 2 a km one way, 3 at peak, by road, to 0.50. An order for a window is at
+  peak if any part of the window inside the Counter's hours is; ASAP goes by the moment he agrees. The words a customer reads (`deliv`,
+  `help.delivA`, `sh.plusDeliv`) say those figures, and the suite holds them to `FEE`. The figure itself is told when he confirms, as before, so
+  neither side's location is shown to the other. `RULES.delivery`'s `rmPerKm`, `trips`, `roundTo`, `minRm` and `maxRm` are read by nothing since; its
+  `roadFactor` still is. The review read carries the Counter's hours (`hours`), so a window is judged alike whichever screen he came from.
+- **Salt Admin measures by itself** (`distWrap._auto`): a placed delivery's card, open with the vault unlocked and no charge chosen, reads where he is
+  and fills the charge with no tap, between two exact points only (his fix to 300 m; never their area or a spot placed roughly, which wait for the
+  button). It never fills from his base by itself, never over a charge of his own, and measures again after ten minutes or a changed address; the
+  same figure leaves Agree standing, and Agree tapped on an older measurement, or on one whose figures failed, measures first. The charge follows the
+  window he answers with, and where peak began or ended since, the tap on Agree sends nothing and shows the new charge first (`feeMoved`). A page cannot grant itself the location: his phone asks once, and he allows it.
+- Tests: `test/admin-fee-distance.mjs`; `test/counter-c-spots.mjs` 15 to 18; `test/counter-c-pin-seal.mjs` 2b, 6; `test/admin-ac-spot.mjs` 3b, 5b;
+  `test/bundled-page.mjs` 4; the hours on the read, `test/admin-trips.mjs`.
+
 ### Links in messages and locations (27 Dec 2026, his "I want location to allow link embed and link in messages are shortened and hyperlinked")
 
 - **One reading, `engine/links.mjs`**, carried to `stmt/links.js` by `tools/linksite.mjs --sync` and into each page's script as its own source
@@ -1125,8 +1149,8 @@ one is gone (each Cancel asks in a Sheet of its own, below); a refusal those ord
 the sheet at that size** (S4 4.8, rows of the plain ledger), and the list says **"Prices as at 24 Sep 2026, 11:59" (C17: every Counter date DD Mon YYYY, a weekday only before a due date)**
 in Kuala Lumpur off its own `at`; a list sealed without one keeps "For the week of". **One delivery sentence**
 (`DELIVERY` in `stmt/page.js`, S4 4.9) wherever the charge is explained: Prices, a delivery's check and a guest's
-board: "Delivery is charged by distance. We tell you the charge when we confirm your order, before you pay, and you
-can cancel then at no cost."
+board: the price shown plus delivery, its rate and peak hours, and that we tell them the charge when we confirm, before
+they pay, when they can cancel at no cost (`deliv`, since 29 Dec 2026).
 
 **A RETRY LANDS ONCE** (24 Sep 2026). Every move the page sends carries a request id it mints per
 tap (per review, per payment, per line, per withdrawal, per rail; S10 10.4), kept with that move until
@@ -3906,7 +3930,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.cancel-rest` | An agreed or ready order with goods out and some left | Asks, then closes the order at what was handed over, as Finish at fewer units does; anything paid above it opens as a refund. |
 | `order.fee` | Order card (key: the order id), placed for delivery | The delivery charge, one select beside Goods (22 Oct 2026): Choose (nothing chosen, nothing sent), 0, 10, 15 or Other. A choice reads the figures again. |
 | `order.fee-other-amount` | Order card (key: the order id), placed for delivery | His own delivery charge,, shown once Other is chosen. |
-| `order.fee-distance` | Order card (key: the order id), placed for delivery | Charge by distance (19 Dec 2026, his word: "2 per km x 2 for a return trip"): reads where his phone is, once and fresh (else his filed base), measures by road to their spot, filed place or area, and fills Other with the Desk's rate, there and back, to 0.50. Its line says the distance and the rate, never a point; nothing is sent until Agree. |
+| `order.fee-distance` | Order card (key: the order id), placed for delivery | Charge by distance (19 Dec 2026; one way, and half as much again at peak, since 29 Dec 2026): reads where his phone is, once and fresh (else his filed base), measures by road to their spot, filed place or area, and fills Other with `stmt/fee.js`'s charge, to 0.50. The card does it by itself from his own location, so the tap measures again. Its line says the distance and the rate, never a point; nothing is sent until Agree. |
 | `order.window` | Order card (key: the order id), placed for delivery with no time asked | When, one select across both columns (22 Oct 2026): theirs first (ASAP, needing no day, or the window they chose), then every window ahead, each with its own day; a choice other than theirs goes to them for their yes. |
 | `order.handed` | Order card (key: the order id), ready | Records the handover of every unit left (the full quantity). Part of them, or a finish at fewer, is the Change sheet's. |
 | `order.handpaid` | Order card (key: the order id), Ready with nothing handed over yet, told or not, and money owed, as Paid is offered, and not an order whose first handover would move its row's day (19 Dec 2026, his pick of the redundant steps review) | Handed over and paid, X: holds every unit and exactly what the order owes ten seconds with its Undo, as Paid's cash is, then sends both to the Desk's one road (`handpaid`), which books one row that settles the order and wakes them once, Order complete. Any other figure is Handed over, then Paid. |

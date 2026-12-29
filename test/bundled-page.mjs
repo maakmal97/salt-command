@@ -59,6 +59,10 @@ export async function run({ ok, pageWork }) {
       let km = null, err = "";
       try { km = o.w.__owner("haversineKm({lat:3.1,lng:101.7},{lat:3.2,lng:101.8})"); } catch (e) { err = e && e.message; }
       ok(typeof km === "number" && km > 15 && km < 16, "3 on his bundled page the one distance measures: " + JSON.stringify([km, err]));
+      /* and the delivery charge (stmt/fee.js), carried beside it: a window at peak, one off it, and what 10 km come to */
+      let f = null; err = "";
+      try { f = o.w.__owner("[feePeakFor('2026-12-31T16','16:00-20:00',0,FEE),feePeakFor('2026-12-31T12','',0,FEE),feeOf(10,true,FEE),feeOf(10,false,FEE)]"); } catch (e) { err = e && e.message; }
+      ok(JSON.stringify(f) === "[true,false,30,20]", "4 and the delivery charge is worked on it: " + JSON.stringify([f, err]));
     } finally { o.w.close(); }
   } catch (e) { ok(false, "the bundled page stopped on an error: " + (e && e.stack)); }
   finally { B.done(); process.off("unhandledRejection", onErr); process.off("uncaughtException", onErr); }

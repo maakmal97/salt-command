@@ -80,7 +80,7 @@ async function fixture() {
   };
   const deskGet = async (path) => (await desk.fetch(new Request("https://desk" + path, { headers: { "X-Counter-Maker-Key": key } }), deskEnv, { waitUntil() {} })).json();
   const drafts = () => db.prepare("SELECT id,status,amends,amend_kind,entry FROM draft WHERE status='pending' ORDER BY id").all().map((r) => ({ ...r, entry: JSON.parse(r.entry) }));
-  return { db, D1, hooks, call, deskGet, deskEnv, drafts, mirror: () => readBook(D1) };
+  return { db, D1, hooks, stmt: env.STMT, call, deskGet, deskEnv, drafts, mirror: () => readBook(D1) };
 }
 
 export async function run({ ok, pageWork }) {
@@ -93,8 +93,8 @@ export async function run({ ok, pageWork }) {
   const r0 = await f.deskGet("/_internal/maker/drafts");
   /* the Desk's read carries the road factor its fee by distance is measured with, so Salt Admin says that distance */
   ok(r0.roadFactor === 1.3, "the Desk's read carries the road factor the fee is measured with: " + r0.roadFactor);
-  /* and the rate Charge by distance works with on the Agree step, figures only */
-  ok(J(r0.deliveryFee) === J({ rmPerKm: 2, trips: 2, roundTo: 0.5, minRm: 0, maxRm: null }), "the Desk's read carries the rate Charge by distance works with: " + J(r0.deliveryFee));
+  /* the rate is Salt Admin's own (stmt/fee.js), so no second one comes with the read */
+  ok(!("deliveryFee" in r0), "the Desk's read carries no rate of its own for Charge by distance: " + J(r0.deliveryFee));
   const trip0 = mine(r0.trips, "CX9-ZED")[0] || {};
   ok(trip0.trip === T && trip0.owed === 271 && trip0.paid === 0 && trip0.handedLines === 0 && trip0.waiting === 0
     && J((trip0.lines || []).map((l) => [l.rid, l.product, l.qty, l.total, l.delivery, l.owed, l.left])) === J([["zt1", "salt", 1, 110, 10, 120, 1], ["zt2", "oil", 10, 116, 0, 116, 10], ["zt3", "rice", 5, 35, 0, 35, 5]]),
@@ -115,10 +115,14 @@ export async function run({ ok, pageWork }) {
   ok(J(mine(r0.sameDay, "CX4-ZED").map((t) => t.rids)) === J([["vt1", "vt2", "vt3"]]),
     "a row left beside a trip of its buyer's day (a join that landed in part) is offered with that trip's rows: " + J(mine(r0.sameDay, "CX4-ZED")));
 
+  const hrs = { schedule: { days: [1, 2, 3, 4, 5, 6, 7].map(() => ({ open: "10:00", close: "20:00" })) } };
+  await f.stmt.put("maker:hours", J(hrs));
   const rv = await f.call("/all/maker/review");
+  await f.stmt.delete("maker:hours");
   ok(rv.status === 200 && J(mine(rv.j.trips, "CX9-ZED")) === J([trip0]) && mine(rv.j.sameDay, "CX8-ZED").length === 1 && !("tripsError" in rv.j),
     "Salt Admin's review read carries them as the Desk read them, and no failure: " + J({ status: rv.status, error: rv.j.error, tripsError: rv.j.tripsError }));
-  ok(J(rv.j.deliveryFee) === J(r0.deliveryFee) && rv.j.roadFactor === 1.3, "and Salt Admin's review read passes the rate on as the Desk read it: " + J(rv.j.deliveryFee));
+  ok(rv.j.roadFactor === 1.3 && !("deliveryFee" in rv.j), "and Salt Admin's review read passes the road factor on, and no rate: " + J([rv.j.roadFactor, rv.j.deliveryFee]));
+  ok(J(rv.j.hours) === J(hrs), "with the Counter's hours, which the charge judges a window by: " + J(rv.j.hours));
 
   /* A2. THE QUEUE, READ TOGETHER. A key an entry stays in the store until the book is exported, so a day of orders was a
      round trip a key each time Salt Admin opened. Ten keys: two amendments no draft holds, one drafted and rejected, seven new orders. */

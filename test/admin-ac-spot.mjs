@@ -4,6 +4,7 @@
  *      spot not kept is a 404
  *   2  on a delivery that carries one, the card says Their spot, Sealed, with Unlock, and reads nothing until the one unlock
  *   3  unlocked, it opens the seal under 'salt-pin v1' with the slip key and draws the spot's name, its floor or unit, and Maps at the point
+ *   3b, 5b  where to leave it if nobody meets them, or that they did not say
  *   4  the lock takes the opened spot off the page and seals the card again; a tap that closes a claim's slip leaves it, and a redraw of the
  *      card neither fetches it nor opens it again (Fable's review)
  *   5  a unit sealed alone draws no Maps; a practice order's spot, never filed, offers no Unlock
@@ -45,7 +46,7 @@ export async function run({ ok, pageWork }) {
   ok(puts.length === 1, "the Desk's read still files the spot for another 30 days");
 
   const fix = await slipFixture();
-  const sealed = { [IDP]: await pinSeal(fix.pub, { lat: 3.15, lng: 101.71, label: "Back door", unit: "Unit 12, floor 3" }),
+  const sealed = { [IDP]: await pinSeal(fix.pub, { lat: 3.15, lng: 101.71, label: "Back door", unit: "Unit 12, floor 3", leave: "With the guard, Gate Zarvo" }),
     [IDU]: await pinSeal(fix.pub, { unit: "Unit 7", src: "unit" }),
     [IDL]: await pinSeal(fix.pub, { link: "https://maps.app.goo.gl/AbCdEf123", src: "link", label: "Gate" }),
     [IDM]: await pinSeal(fix.pub, { link: "https://maps.apple/p/ZzYy99", src: "link" }),
@@ -78,6 +79,7 @@ export async function run({ ok, pageWork }) {
     const opened = gate && gate.querySelector("[data-maker-pin]"), maps = opened && opened.querySelector("a[data-spot-maps]");
     ok(!!opened && /Name\s*Back door/.test(t(opened)) && /Floor or unit\s*Unit 12, floor 3/.test(t(opened)) && !!maps && /3\.15,101\.71/.test(maps.getAttribute("href")) && pinReads() === 1,
       "unlocked, the card opens their spot: its name, its floor or unit and Maps at the point: " + t(opened) + " " + (maps && maps.getAttribute("href")));
+    ok(!!opened && /If you do not meet them, leave it\s*With the guard, Gate Zarvo/.test(t(opened)), "3b and where they asked us to leave it if nobody meets them: " + t(opened));
     /* 4 */
     await click(byAct(d, "nav.orders"));
     const kept = gateOf("ord-sp") && gateOf("ord-sp").querySelector("[data-maker-pin]");
@@ -94,6 +96,7 @@ export async function run({ ok, pageWork }) {
     C = await open("ord-su");
     const U7 = C && C.querySelector("[data-pin-gate] [data-maker-pin]");
     ok(!!U7 && /Floor or unit\s*Unit 7/.test(t(U7)) && !U7.querySelector("a[data-spot-maps]"), "a unit sealed alone is read with no Maps: " + t(U7));
+    ok(!!U7 && /leave it\s*Not said: ask them in Messages/.test(t(U7)), "5b a spot sealed with no such line says to ask them: " + t(U7));
     C = await open("ord-sx");
     ok(!!C && !C.querySelector("[data-pin-gate]") && /A practice spot is never filed/.test(t(C)), "a practice order's spot offers no Unlock");
     /* 6 (his report that the exact location did not work): a short link they shared is opened on Salt Admin for its point */

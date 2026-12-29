@@ -911,7 +911,8 @@
   exact spot the customer shared on that order, opened on the device (`ordPinPoint`, 10 Oct 2026, `docs/STATEMENTS.md`),
   else the party's exact point in `vault-addr` (a `-R` bucket's associate's when it has none), else its
   `PLACED` locality, said as about a kilometre out (`RULES.delivery.localityFallback`, his answer at
-  design); `haversineKm` times `roadFactor` at `rmPerKm`, rounded to `roundTo`.
+  design); `haversineKm` times `roadFactor` at `rmPerKm`, rounded to `roundTo`. Both offers have left the Desk: Salt Admin's Charge by
+  distance works the charge with its own rate, `stmt/fee.js` (29 Dec 2026, `docs/STATEMENTS.md`, "Where to leave it").
   Only with the vault open on the phone (`feeOpen`), and on the card only once it is on screen
   (opened on the phone, or beside the list at 1080px); `lockVault` drops every offer, so an unlock
   reads again. On the card the figure fills Other on a trip's first order alone, and once that order

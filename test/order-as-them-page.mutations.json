@@ -254,5 +254,6 @@
  {"name": "Order as them offers his own location", "file": "stmt/page.js", "find": "    if(!act){\n      /* a spot with its address alone", "replace": "    if(true){\n      /* a spot with its address alone"},
  {"name": "Order as them's spot editor offers his own location", "file": "stmt/page.js", "find": "      if(!act){ var here=el('button','amb-pill amb-pill--quiet',tw('sh.pinHere')); here.type='button'; here.id='oPinHere';", "replace": "      if(true){ var here=el('button','amb-pill amb-pill--quiet',tw('sh.pinHere')); here.type='button'; here.id='oPinHere';"},
  {"name": "Order as them's waiting line tells him to use a location", "file": "stmt/page.js", "find": "tw(act?'sp.whyThem':'sp.why')", "replace": "tw('sp.why')"},
- {"name": "a state and its words in one are said twice on the row", "file": "stmt/page.js", "find": "if(why&&why.indexOf(stateWord(o))===0){ sub=el('span');", "replace": "if(false){ sub=el('span');"}
+ {"name": "a state and its words in one are said twice on the row", "file": "stmt/page.js", "find": "if(why&&why.indexOf(stateWord(o))===0){ sub=el('span');", "replace": "if(false){ sub=el('span');"},
+ {"name": "B11 Order as them waits for where to leave it", "file": "stmt/page.js", "find": "&&!act&&leaveCut(draft.leave)", "replace": "&&leaveCut(draft.leave)"}
 ]
