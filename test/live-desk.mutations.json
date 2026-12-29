@@ -332,7 +332,7 @@
  {
   "name": "the poll stays at ten seconds on hello",
   "file": "tools/build.mjs",
-  "find": "sockUp=true;pace(60000);",
+  "find": "sockUp=true;calm();",
   "replace": "sockUp=true;"
  },
  {

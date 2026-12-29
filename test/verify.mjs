@@ -1244,12 +1244,12 @@ await (async () => {
          "a library that 404'd is not requested a second time");
     }
     /* the badge is the master's own, and names no laptop server or launcher (the laptop desk is retired).
-       The badge is Ambient's live mark in the status, its word Live or Read only */
-    ok(html.includes("(live?'Live':'Read only')") && !/serve_desk|Open Salt Command\.bat/.test(html), "cloud badge present, naming no laptop server");
+       The badge is Ambient's live mark in the status, its word Live, Not live (its figures are not the live Book's) or Read only */
+    ok(html.includes("(old?'Not live':live?'Live':'Read only')") && !/serve_desk|Open Salt Command\.bat/.test(html), "cloud badge present, naming no laptop server");
     /* the master's own qInit: a cloud answer reads the vault; no
        heartbeat and no plaintext directory read is left for a server that answers with no cloud. And it
        posts nothing: no qPayload, no qPost, and no fetch on the page names a write to the queue or the vault */
-    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();}")
+    ok(/if\(j\.ok&&j\.cloud\)\{qSyncState='server';window\.SALT_CLOUD=true;[^}]*window\.saltOnline\(\);\}catch\(e\)\{\}\s*renderQueue\(\);renderRole\(\);await vaultLoad\(\);\}/.test(html)
       && !/bioLoad|qHeartbeat|queue\/ping\?state=/.test(html), "cloud loads the encrypted vault, with no laptop heartbeat or directory read");
     ok(!/function qPayload|function qPost|function qFlush|function qCloudQueue/.test(html)
       && !/fetch\('(queue|vault|vault\/addr|vault\/pair|expected)',\{method:'POST'/.test(html) && !/fetch\('vault\/inputs\//.test(html) && !/'vault\/inputs\/'\+/.test(html),
@@ -43846,6 +43846,8 @@ await (async () => {
     const got = Object.fromEntries(Object.entries(st.books).map(([p, b]) => [p, { shelf: b.shelf, free: b.free, credit: b.credit, writtenOff: b.writtenOff }]));
     ok(JSON.stringify(got) === JSON.stringify(want) && st.watermark === rdSt("QUEUE_COMMITTED"),
       "each live book is read under its own view, as the desk shows it, with the watermark: " + JSON.stringify({ got, want }));
+    /* what the Book has booked since git's copy, replayed on it: their mutations, ./standing-live.mutations.json */
+    await (await import("./standing-live.mjs")).run({ ok, w: wSt });
   } finally { try { wSt.close(); } catch (e) { /* best effort */ } }
 
   /* the counts, on rows made here: Pending is the engine's own label, nothing paid and nothing moved */
@@ -51681,6 +51683,12 @@ await (async () => {
 section("Book S5d: the Desk page reads the Book at request time, flag book_page shipped off");
 await (async () => {
   await (await import("./book-page.mjs")).run({ ok });
+})();
+
+section("The Desk's first look for the live Book, and the Book it keeps: opened in the order a phone opens it");
+await (async () => {
+  /* its mutations: ./desk-first-check.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./desk-first-check.mjs")).run({ ok, root: REPO });
 })();
 
 section("Book S5f-1: the source flag, book_source shipped d1");

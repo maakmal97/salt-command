@@ -154,6 +154,8 @@ const PWA_BLOCK = [
   '    SALT_REV_MS=ms;',
   '    if(timer){clearInterval(timer);timer=setInterval(tick,SALT_REV_MS);}',
   '  }',
+  /* a minute between looks only while the socket is up AND the Desk is not waiting on the Book: a first look lost to a phone's network left it on old figures for that minute */
+  "  function calm(){var late=false;try{late=typeof BOOK_ASK==='string'&&BOOK_ASK!=='';}catch(e){}pace(sockUp&&!late?60000:10000);}",
   '  function ping(){',
   '    var s=sock;',
   '    if(!s)return;',
@@ -182,7 +184,7 @@ const PWA_BLOCK = [
   '        var m=null;try{m=JSON.parse(e.data);}catch(x){}',
   '        if(!m)return;',
   "        if(m.k==='hello'){",
-  '          sockUp=true;pace(60000);',
+  '          sockUp=true;calm();',
   '          clearInterval(pingT);pingT=setInterval(ping,45000);',
   '          if(sockRe){sockRe=false;tick();}',
   "        }else if(m.k==='rev')tick();",
@@ -242,17 +244,28 @@ const PWA_BLOCK = [
   '    idleT=setInterval(recheck,2000);',
   "    document.addEventListener('focusout',function(){setTimeout(recheck,0);},true);",
   '  }',
+  /* one build judged twice within ten seconds is the cached shell come back (no network for the new one): the next look tries again */
+  "  function twice(id){var n=Date.now();try{var w=(sessionStorage.getItem('saltFreshFor')||'').split(' ');if(w[0]===id&&n-w[1]<10000)return true;sessionStorage.setItem('saltFreshFor',id+' '+n);}catch(e){}return false;}",
   '  function tick(){',
   "    if(!window.SALT_CLOUD||document.visibilityState!=='visible')return;",
   "    if(klDay()!==dayAt){if(idle())saltFresh(); else offer(null,'New day');return;}",
+  "    try{if(typeof bookLate==='function')bookLate();}catch(e){}",
   "    fetch('rev',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){",
-  /* /rev answers the Book's revision beside the build id once the flag is on; a revision this page has not read has it fetch the Book as its own request (bookFetch, in the master) */
-  "      try{if(j&&j.rev!==undefined&&typeof bookFetch==='function'&&j.rev!==BOOK_REV)bookFetch(j.rev);}catch(e){}",
+  /* /rev answers the Book's revision beside the build id: bookAsk (in the master) reads the Book when it is not the one on screen, and keeps it. A NEW BUILD WAITS FOR THAT READ: the
+     reload used to cut it off, so an open after a version waited twice, and the page it loaded began from last night's figures. A read that fails still reloads. */
+  "      var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}",
+  '      if(read&&read.then)read.then(calm,calm);',
   '      if(!j||!j.id||j.id===SALT_BUILD_ID)return;',
-  '      if(idle())saltFresh(); else offer(j.v);',
-  '    }).catch(function(){});',
+  '      function go(){if(twice(j.id))return pace(10000);if(idle())saltFresh(); else offer(j.v);}',
+  '      if(read&&read.then)read.then(go,go); else go();',
+  "    },function(){try{if(typeof bookAsk==='function')bookAsk(null);}catch(e){}calm();}).catch(function(){});",
   '  }',
-  "  window.addEventListener('load',function(){if(!timer){timer=setInterval(tick,SALT_REV_MS);tick();}connect();});",
+  /* THE FIRST LOOK AND THE LIVE SOCKET WAIT FOR BOTH the page's load and the ping's answer (qInit in the master calls saltOnline), whichever comes second. Until 29 Dec 2026 they ran at the load
+     alone, before the ping had answered: both returned at once, so the live Book was not asked for until the poll came round, ten seconds on, and the socket not until the page was left and come back to. */
+  '  var began=false,loaded=false;',
+  '  function begin(){if(began||!loaded||!window.SALT_CLOUD)return;began=true;tick();connect();}',
+  '  window.saltOnline=begin;',
+  "  window.addEventListener('load',function(){loaded=true;if(!timer)timer=setInterval(tick,SALT_REV_MS);begin();});",
   "  window.addEventListener('pageshow',shown);",
   '  /* The wake reads what the load and the pollers read: the build first, then Approve\'s drafts and the site\'s orders,',
   '   which the rail\'s counts need. Never into a hidden page (the wake is kept for its return), and never for a desk holding',

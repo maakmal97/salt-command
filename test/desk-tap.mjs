@@ -199,7 +199,7 @@ const NAMED = {
   chartTried: "the chart library's own state; placeDrawn waits for it", chartWait: "the chart library's own state; placeDrawn waits for it",
   tdOpen: OPEN, mkRepOpen: OPEN,
   CK_CAL_TRIED: "when the load last asked, never drawn; what it brought is in the key", MK_QUOTES_TRIED: "when the load last asked, never drawn; what it brought is in the key",
-  DESK_BAR: SHELL, DESK_LIVE_H: SHELL, DESK_MENU_H: SHELL, idOpen: SHELL, deskNameCheck: SHELL, deskNameRun: SHELL,
+  BOOK_ASK: SHELL, BOOK_SEEN: SHELL, DESK_BAR: SHELL, DESK_LIVE_H: SHELL, DESK_MENU_H: SHELL, idOpen: SHELL, deskNameCheck: SHELL, deskNameRun: SHELL,
   phRemind: "the phone's sheet, which stands outside the places", phSaid: "the phone's sheet, which stands outside the places",
   ORD_PIN: "the spots on Coverage, drawn by pinDraw, which the map asks for on every tap", vaultPlaces: "read by the spots alone; an unlock and a lock both draw again", vaultSlipKey: "read by the spots alone; an unlock and a lock both draw again",
   PB_USERS: "read by the printed board as it is made, never by the page", PB_SITE: "read by the printed board as it is made, never by the page",

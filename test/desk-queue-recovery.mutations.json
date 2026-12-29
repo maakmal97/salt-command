@@ -56,8 +56,8 @@
  },
  {
   "name": "Item 4 step E1: the boot posts after a load that cleared an entry",
-  "find": "try{qInit().then(()=>{   // ask the Worker whether it answers; nothing is posted (item 4 step E1)",
-  "replace": "try{qInit().then(()=>{if(queueCleared&&qSyncState==='server')try{fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});}catch(e){}"
+  "find": "const deskStart=()=>qInit().then(()=>{   // ask the Worker whether it answers; nothing is posted (item 4 step E1)",
+  "replace": "const deskStart=()=>qInit().then(()=>{if(queueCleared&&qSyncState==='server')try{fetch('queue',{method:'POST',headers:qHeaders(),body:JSON.stringify({queue})}).catch(function(){});}catch(e){}"
  },
  {
   "name": "Item 4 step E1: a Discard drops nothing",

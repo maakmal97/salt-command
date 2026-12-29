@@ -1,7 +1,7 @@
 [
  {
-  "v": "v1763",
-  "app": "v4.7.1",
+  "v": "v1764",
+  "app": "v4.7.2",
   "d": "29 Dec 2026",
   "t": "ONE ENGINE, AND IT IS THE RUST ONE",
   "n": [
@@ -10,6 +10,20 @@
    "<b>A CHANGE TO A RULE IS MADE ONCE,</b> and every surface gets it.",
    "<b>STATEMENTS ARE QUICK AGAIN.</b> Since the switch the longest took the server 70 thousandths of a second to write, where it had taken 3. It takes 5 now, and no figure on it moves.",
    "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
+  "v": "v1763",
+  "app": "v4.7.1",
+  "d": "29 Dec 2026",
+  "t": "THE DESK OPENS ON THE LAST LIVE FIGURES, AND ASKS FOR NEW ONES AT ONCE",
+  "n": [
+   "<b>OPENING.</b> The Desk asks for the live Book the moment it knows it is online. Until now the first ask went out too early to count, and every open waited for the next one ten seconds later: about 14 seconds in all.",
+   "<b>REFRESHING.</b> A refresh opens on the last live figures this device saw, with their time, and not on last night's. The new ones replace them when they land.",
+   "<b>A NEW VERSION.</b> The Desk finishes reading the Book before it loads a new version, so the figures are not lost on the way.",
+   "<b>THE WORDS.</b> While it waits the Desk says of when its figures are, and Not live. Live is said over the live Book alone.",
+   "<b>A LOST CONNECTION.</b> An ask lost to the network is made again in ten seconds, not a minute, and one that hangs is given up within a minute.",
+   "<b>THE STANDING TABLE</b> a session closes with counts what was booked since midnight, and gives its time. It read the night's copy all day."
   ]
  },
  {

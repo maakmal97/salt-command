@@ -512,9 +512,9 @@ export async function runR2({ ok }) {
       const win = { SALT_CLOUD: true, getComputedStyle: (e) => e.style, addEventListener: (type, fn) => { if (type === "load") t.onLoad = fn; } };
       const fetchStub = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ id: "NEWID", v: "v9" }) });
       new Function("window", "document", "fetch", "setInterval", "setTimeout", "location", "navigator", "SALT_REV_MS", "SALT_BUILD_ID", "saltFresh",
-        "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", tickSrc)(
+        "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", "sessionStorage", tickSrc)(
         win, doc, fetchStub, (f, ms) => { t.intervals.push([f, ms]); return t.intervals.length; }, (f) => { t.timeouts.push(f); return t.timeouts.length; },
-        {}, {}, 10000, "OLDID", () => { t.fresh++; }, [], "server", () => { }, () => "", "", false);
+        {}, {}, 10000, "OLDID", () => { t.fresh++; }, [], "server", () => { }, () => "", "", false, { getItem: () => null, setItem() { } });   /* its own: Node has one for the process */
       t.start = async () => { t.onLoad(); await flush(); };
       t.twoSeconds = () => t.intervals.filter(([, ms]) => ms === 2000).forEach(([f]) => f());
       t.drain = () => { const q = t.timeouts.splice(0); q.forEach((f) => f()); };

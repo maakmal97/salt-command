@@ -8,12 +8,16 @@
  * did not, since a phone's own key keeps what it sent. Staged and the tree are git's. A read that fails says so in its
  * line and never reads as nothing, and the tool then exits 1; a fetch that failed or an origin that could not be read
  * is such a read, except under --offline.
+ * THE BOOK IS THE LIVE ONE'S (29 Dec 2026). Git's copy moves once a night, and the table read it all day and gave no time, so a count or a sale booked at 08:00 was missing from every table until the
+ * next midnight. What the Book has booked since is read from D1 (drafts.mjs --open) and replayed on git's copy by the Book's own bookEntry, in its order, as its own view is; the head names the moment
+ * the figures are good to. Where that cannot be done whole, the figures are git's, the head says NOT CURRENT with git's time and the reason, and the tool exits 1.
  *
  *   node tools/standing.mjs             the table, in markdown, for this checkout's master (SALT_MASTER reads another)
- *   node tools/standing.mjs --offline   no Cloudflare and no fetch: the queue line says it was not read
+ *   node tools/standing.mjs --offline   no Cloudflare and no fetch: the queue line says it was not read, and the head that the book is git's
  *   node tools/standing.mjs --json      the figures behind the table
  */
 import { spawn, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -33,6 +37,55 @@ export function bookState(w) {
   w.eval("setProdView(" + JSON.stringify(was) + ")");
   return { books, pending: pendingOf(w.eval("sales"), w.eval("POSITION_ENGINE.txStat")),
     undated: undatedOf(w.eval("sales"), w.eval("purchases")), watermark: ev("QUEUE_COMMITTED") };
+}
+
+/* ---- what the Book has booked since git's copy of it ---- */
+export function readOpen(r) {
+  if (r.status !== 0) return { error: why(r) };
+  try { const j = JSON.parse(r.out.slice(r.out.indexOf("{\"ok\""), r.out.lastIndexOf("}") + 1)); if (Array.isArray(j.open)) return j; } catch (e) { /* no answer of its own */ }
+  return { error: "no rows in its answer" };
+}
+const parsed = (s, d) => { try { return s == null ? d : JSON.parse(s); } catch (e) { return d; } };
+/** git's `book` with the open entries on it: {book, booked, unbooked}, or {error} and never a part of them. `open` is readOpen's, `gitAt` the moment (ms) git's copy was written, `law` the Book's own functions */
+export function caughtUp(open, gitAt, book, derived, law) {
+  if (open.error) return { error: "D1 not read: " + open.error };
+  if (open.source !== "book") return { error: "D1 book_source reads " + open.source };
+  if (!gitAt) return { error: "git did not say when its copy was written" };
+  if (open.closed && Date.parse(open.closed) > gitAt) return { error: "the Book has closed its entries since, and their export is not in this checkout" };
+  const out = structuredClone(book), held = new Set(["sales", "purchases", "loans"].flatMap((c) => (book[c] || []).map((x) => x && x.rid)));
+  let booked = 0, unbooked = 0;
+  /* the law's day is the one it was booked on: an entry still open was booked after the last closing, however long before it was approved */
+  const day = (r) => law.klDay(Math.max(Date.parse(r.decided_at), Date.parse(open.closed) || 0));
+  for (const r of open.open) {
+    const { rids, booked_seq } = parsed(r.row, null) || {};
+    if (booked_seq == null) { unbooked++; continue; }   /* approved and not booked: the Book does not hold it yet either */
+    const mine = Array.isArray(rids) ? rids : [], there = mine.filter((x) => held.has(x)).length;
+    if (mine.length && there === mine.length) continue;   /* tapped as the export was made, and in it */
+    /* an entry that mints no row leaves nothing to know it by, so one decided before git's copy was written may be in it or not */
+    if (there || (!mine.length && !(Date.parse(r.decided_at) > gitAt))) return { error: "entry " + r.id + " may or may not be in git's copy" };
+    let a;
+    try { a = law.bookEntry(out, law.stagedItem(r, r.decided_at, r.decided_by), law.lawCtx(derived, day(r)), mine); }
+    catch (e) { a = { ok: false, why: String((e && e.message) || e) }; }
+    if (!a.ok) return { error: "entry " + r.id + " would not book again: " + String(a.why).slice(0, 120) };
+    booked++;
+  }
+  if (booked) law.sortBook(out);
+  return { book: out, booked, unbooked };
+}
+/** the live book put on the page `w`, which takes it as it takes the Book's own answer: whole, or with a reason. Answers the head's `at`; `asked` is the moment (ms) before the reads began */
+export function bringUp(w, open, gitAt, asked, book, derived, law) {
+  const c = caughtUp(open, gitAt, book, derived, law);
+  const no = c.error || w.eval("(j=>{const no=bookApply(j);if(!no)applyOverlay();return no;})").call(w, { ok: true, book: c.book, booked: [] });
+  return no ? { git: gitAt, error: no } : { git: gitAt, live: asked, booked: c.booked, unbooked: c.unbooked };
+}
+const klSay = (ms) => { const d = new Date(ms + 8 * 3600000); return d.toISOString().slice(11, 16) + " MYT " + String(d.getUTCDate()).padStart(2, "0") + " " + "JanFebMarAprMayJunJulAugSepOctNovDec".slice(d.getUTCMonth() * 3, d.getUTCMonth() * 3 + 3); };
+/** the head's words: what book the figures are, and the moment they are good to. `at`: {git, live, booked, unbooked, error, offline} */
+export function asOf(at) {
+  if (!at) return "";
+  const git = at.git ? "git's copy of " + klSay(at.git) : "git's copy, its time not read";
+  if (at.offline) return ", " + git + ": what was booked since was not read";
+  if (at.error) return ", " + git.replace("git's copy", "GIT'S COPY") + ", NOT CURRENT: " + at.error;
+  return ", the Book at " + klSay(at.live) + ": " + git + " and " + plural(at.booked, "entry", "entries") + " booked since" + (at.unbooked ? ", with " + at.unbooked + " approved and not yet booked" : "");
 }
 
 /* ---- the queue, from the tools' own reads: {status, out} in, a count or {error} out ---- */
@@ -88,6 +141,13 @@ export async function runTool(file, args, run = runOnce) {
   return r;
 }
 
+/* every read, side by side, each under its own name */
+const READS = { list: ["drafts.mjs", "--list"], approved: ["drafts.mjs", "--approved"], queue: ["drain.mjs", "--status"], open: ["drafts.mjs", "--open"] };
+export async function readAll(run) {
+  const r = Object.fromEntries(await Promise.all(Object.entries(READS).map(async ([k, [file, ...args]]) => [k, await runTool(file, args, run)])));
+  return { queue: { list: readList(r.list), approved: readApproved(r.approved), queue: readQueue(r.queue) }, open: readOpen(r.open) };
+}
+
 /* ---- the tree, from git ---- */
 /* THE END ALONE IS STRIPPED. A full trim took the leading space of the first porcelain line (" M file"), so the first
    changed file lost its first letter under slice(3). */
@@ -133,25 +193,30 @@ export function table(s) {
   const rows = [["Shelf", shelf], ["Live credit", byBook(s.book.books, "credit")], ["Written off", byBook(s.book.books, "writtenOff")],
     ["Pending orders", s.book.pending.length + (s.book.pending.length ? " (" + s.book.pending.join(", ") + ")" : "")],
     ["Undated rows", String(s.book.undated)], ["Queue, drafts, staged", queue + "; " + staged], ["Tree", tree]];
-  return ["| Line | State |", "|---|---|"].concat(rows.map(([k, v]) => "| " + k + " | " + String(v).replace(/\|/g, "/") + " |")).join("\n");
+  return ["| Line | State" + asOf(s.at).replace(/\|/g, "/") + " |", "|---|---|"].concat(rows.map(([k, v]) => "| " + k + " | " + String(v).replace(/\|/g, "/") + " |")).join("\n");
 }
 
-/* THE EXIT. 1 when a read failed: a queue read, or, unless --offline, the fetch or origin itself (the tree line then
+/* THE EXIT. 1 when the figures are not the live Book's, or a read failed: a queue read, or, unless --offline, the fetch or origin itself (the tree line then
    says "as last fetched" or "origin not read", and a green exit beside it read as level). --offline reads neither and is 0. */
-export const exitOf = (s, offline) => ((s.queue && [s.queue.list, s.queue.approved, s.queue.queue].some((x) => x.error))
+export const exitOf = (s, offline) => ((s.at && s.at.error) || (s.queue && [s.queue.list, s.queue.approved, s.queue.queue].some((x) => x.error))
   || (!offline && (!s.tree.fetched || s.tree.ahead == null)) ? 1 : 0);
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const argv = process.argv.slice(2), offline = argv.includes("--offline");
   const fetched = !offline && spawnSync("git", ["fetch", "-q", "origin"], { cwd: REPO }).status === 0;
-  const reads = offline ? null : Promise.all([runTool("drafts.mjs", ["--list"]), runTool("drafts.mjs", ["--approved"]), runTool("drain.mjs", ["--status"])]);
+  const asked = Date.now(), reads = offline ? null : readAll();
   const { openMaster } = await import("./payload.mjs");
-  const { w } = await openMaster();
+  const { w } = await openMaster(), got = await reads, git0 = Date.parse(git("log", "-1", "--format=%cI", "--", "ledger/book.json") || "") || 0;
+  let at = { git: git0, offline };
+  if (!offline) {
+    const file = (f) => JSON.parse(readFileSync(resolve(REPO, "ledger", f), "utf8"));
+    const law = { ...await import("../src/book.js"), ...await import("../src/book-tap.js"), ...await import("../engine/sort.mjs") };
+    at = process.env.SALT_MASTER ? { git: git0, error: "SALT_MASTER names another master" } : bringUp(w, got.open, git0, asked, file("book.json"), file("ledger.json").ledger, law);
+  }
   const book = bookState(w);
   w.close();
-  const queue = reads && await reads.then(([l, a, d]) => ({ list: readList(l), approved: readApproved(a), queue: readQueue(d) }));
-  const state = { book, queue, tree: treeState(git, fetched) };
+  const state = { at, book, queue: got && got.queue, tree: treeState(git, fetched) };
   console.log(argv.includes("--json") ? JSON.stringify(state, null, 1) : table(state));
   process.exit(exitOf(state, offline));
 }

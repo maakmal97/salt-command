@@ -148,6 +148,10 @@ export async function run({ ok }) {
     const failed = await w.eval("bookFetch(6)"), again = await w.eval("bookFetch(6)");
     ok(failed === false && w.eval("BOOK_REV") === 5 && again === false && calls.length === 2, "a failure keeps the book it had and the revision it had, and the next ask waits a minute: " + calls.length + " calls");
     w.eval("bookFailAt=0;bookBusy=false");
+    const n0 = calls.length, bad = (e) => ({ ok: true, status: 200, json: async () => { throw e; } });
+    answer = bad(new TypeError("network error")); await w.eval("bookFetch(6)"); answer = bad(new SyntaxError("not JSON")); await w.eval("bookFetch(6)"); const read2 = calls.length - n0; await w.eval("bookFetch(6)");
+    ok(read2 === 2 && calls.length === n0 + 2 && w.eval("BOOK_REV") === 5, "a read the network lost is asked again at the next look, and an answer that is not JSON waits the minute: " + (calls.length - n0) + " calls");
+    w.eval("bookFailAt=0;bookBusy=false");
     answer = { ok: true, status: 200, json: async () => ({ ok: true, rev: 9, booked: [], book: stale }) };
     const nBefore = calls.length;
     const refusedFetch = await w.eval("bookFetch(9)");
@@ -167,7 +171,7 @@ export async function run({ ok }) {
 
   /* the poll and the shell */
   const bsrc = readFileSync(join(REPO, "tools", "build.mjs"), "utf8");
-  ok(/try\{if\(j&&j\.rev!==undefined&&typeof bookFetch==='function'&&j\.rev!==BOOK_REV\)bookFetch\(j\.rev\);\}catch\(e\)\{\}/.test(bsrc) && bsrc.indexOf("bookFetch(j.rev)") < bsrc.indexOf("j.id===SALT_BUILD_ID)return"), "the cloud script's poll asks for the Book when /rev's revision is one this page has not read, before it judges the build, and a throw there (a page that failed before its lets existed) never keeps it from judging the build");
+  ok(bsrc.split("var read=null;try{if(typeof bookAsk==='function')read=bookAsk(j);}catch(e){}").length === 2 && bsrc.indexOf("read=bookAsk(j)") < bsrc.indexOf("j.id===SALT_BUILD_ID)return"), "the cloud script's poll hands /rev's answer to bookAsk before it judges the build, and a throw there (a page that failed before its lets existed) never keeps it from judging the build");
   const { keeps } = await import("./desk-live-reads.mjs");
   ok(!(await keeps("/book/page")) && !(await keeps("/rev")) && !(await keeps("/desk")) && !(await keeps("/booking")) && await keeps("/icon-192.png"), "the service worker never caches /book, /desk or a path that merely begins with the word, and still keeps an icon");
 }
