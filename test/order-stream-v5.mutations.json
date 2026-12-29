@@ -1,7 +1,7 @@
 [
- {"name": "a collection names a trip", "file": "engine/stages.mjs", "find": "  if (!o || o.mode !== \"deliver\" || typeof o.sheet", "replace": "  if (!o || typeof o.sheet"},
- {"name": "a cancelled line keeps the delivery", "file": "engine/stages.mjs", "find": "  && x.mode === \"deliver\" && ![\"cancelled\", \"declined\"].includes(x.status))).sort(", "replace": "  && x.mode === \"deliver\")).sort("},
- {"name": "another account's line is on the trip", "file": "engine/stages.mjs", "find": "(orders || []).filter((x) => x && x.id !== o.id && x.u === o.u && x.sheet === o.sheet", "replace": "(orders || []).filter((x) => x && x.id !== o.id && x.sheet === o.sheet"},
+ {"name": "a collection names a trip", "file": "engine-rs/src/port/stages.rs", "find": "mode).is(s!(\"deliver\")) || !o.get(k::", "replace": ""},
+ {"name": "a cancelled line keeps the delivery", "file": "engine-rs/src/port/stages.rs", "find": "                        && !list![\"cancelled\", \"declined\"].includes(x.get(k::status))\n", "replace": ""},
+ {"name": "another account's line is on the trip", "file": "engine-rs/src/port/stages.rs", "find": "                        && x.get(k::u).same(o.get(k::u))\n", "replace": ""},
  {"name": "another line's charge is taken", "file": "src/orders.js", "find": "    if (oneDay && leadHere && lead.id !== o.id && (+agreed.delivery || 0) > 0.004)", "replace": "    if (false)"},
  {"name": "a sibling's pending day is not read", "file": "src/orders.js", "find": "    for (const x of lines) if (oneDay && x.id !== o.id) { const day = await pendingDay(env, x); if (day && day !== rowDay) oneDay = false; }\n", "replace": ""},
  {"name": "the book's rows of the trip are not read", "file": "src/orders.js", "find": "    let oneDay = !(book.sales || []).some((s) => s && s.trip === trip && !s.cancelled && s.date !== rowDay);", "replace": "    let oneDay = true;"},

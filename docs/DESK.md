@@ -1108,9 +1108,10 @@ shown at all when a line was.
 
 | Path | Rule |
 |---|---|
-| `engine-rs/src/port/*.rs`, `engine-rs/src/rt/words.rs` | GENERATED from the engine's modules by `tools/rustgen.mjs --sync`, then built by `tools/wasm.mjs --build`; never edit them. The JavaScript is the source until R9 (`docs/engine-port/engine-rs.md`) |
-| `engine/wasm.mjs`, `engine/twins.mjs` | The ONE switch between the JavaScript engine and the Rust, and the ONE way a call crosses, in a Worker, in Node and on the page. A module of the engine hands its exports to `twin` on its last lines, once |
-| `tools/engine-page.mjs` | The page's three modules as the compiled engine, written into the master by `tools/engine.mjs --sync` when group B is at `wasm`, with `'wasm-unsafe-eval'` in `public/_headers`; both follow the switch and neither is edited by hand |
+| `engine-rs/src/port/*.rs`, `engine/rules.mjs` | The ONE source of what prices, books and reads the book, and of the tables it prices by. After an edit: `tools/wasm.mjs --build`, `tools/engine.mjs --sync`, `npm run build` (`docs/engine-port/engine-rs.md`) |
+| `engine-rs/src/port/rules.rs`, `engine-rs/src/rt/words.rs` | GENERATED, the first from `engine/rules.mjs` by `tools/rulesync.mjs`, the second from the crate's own sources by `tools/words.mjs`; `tools/wasm.mjs --build` runs both. Never edit them |
+| `engine/wasm.mjs`, `engine/twins.mjs` | The ONE loader of the compiled engine, and the ONE way a call crosses, in a Worker, in Node and on the page. The other `engine/<module>.mjs` it answers for are faces: they hand on their exports by name and hold no rule |
+| `tools/engine-page.mjs` | The engine as the page carries it, written into the master by `tools/engine.mjs --sync`; `public/_headers` must let the page run it (`'wasm-unsafe-eval'`), and `--check` refuses one that does not |
 | `engine/qr.mjs` | The ONE QR encoder (byte mode, level M, versions 1 to 10), inlined into the master; `tools/qr.mjs` re-exports it; `qrRectSvg` draws RECTANGLES, a stroked symbol does not scan |
 | `stmt/qr.js` | GENERATED from `engine/qr.mjs` by `tools/qrsync.mjs --sync`; never edit it |
 | `engine/device.mjs` | The ONE reading of a device and browser and its way to notifications and to saving the app; inlined into the master, the Counter carries its own words for the same codes (`nfy.<code>` in `stmt/words.js`) |

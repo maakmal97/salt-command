@@ -151,9 +151,9 @@
  },
  {
   "name": "Desk: Amend on a completed order refused",
-  "file": "engine/stages.mjs",
-  "find": "if (!AGREED_ON_SITE.includes(o.status) && o.status !== \"done\") return { status: 409, error: \"this order is \" + o.status + \", so its figures are not amended\" };",
-  "replace": "if (!AGREED_ON_SITE.includes(o.status)) return { status: 409, error: \"this order is \" + o.status + \", so its figures are not amended\" };"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "site\n        if !AGREED_ON_SITE.includes(o.get(k::status)) && !o.get(k::status).is(s!(\"done\")) ",
+  "replace": "site\n        if !AGREED_ON_SITE.includes(o.get(k::status)) "
  },
  {
   "name": "ledger road: a completed order's row changes alone",
@@ -193,9 +193,9 @@
  },
  {
   "name": "Fable 1: a close at what is out restamps the row's day",
-  "file": "engine/stages.mjs",
-  "find": "movedOn: still ? o.movedOn : dayOf(o, at), moved: qty",
-  "replace": "movedOn: klDate(at), moved: qty"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if still.t() { o.get(k::movedOn) } else { dayOf(o, at) }",
+  "replace": "klDate(at)"
  },
  {
   "name": "Fable 1: a close at what is out writes a handover on the order",

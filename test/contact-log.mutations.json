@@ -1,165 +1,165 @@
 [
   {
     "name": "W3 a rid is let through",
-    "file": "engine/position.mjs",
-    "find": "if(Object.keys(p).includes('rid'))return word+' never carries a rid; a mark names its lot as lot.';",
-    "replace": "if(false)return word+' never carries a rid; a mark names its lot as lot.';"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "p.keys().includes(s!(\"rid\"))",
+    "replace": "false"
   },
   {
     "name": "W2 money keys let through",
-    "file": "engine/position.mjs",
-    "find": "if(keys.some(k=>CONTACT_MONEY.test(k)))return word+' carries no cash, units, total or price.';",
-    "replace": "if(false)return word+' carries no cash, units, total or price.';"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "if keys.some(&|k, _| regex::test(CONTACT_MONEY, \"i\", k)) {",
+    "replace": "if false {"
   },
   {
     "name": "W2 price is not a money key",
-    "file": "engine/position.mjs",
-    "find": "|total|price|rate|",
-    "replace": "|total|rate|"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "price|rate|amount",
+    "replace": "rate|amount"
   },
   {
     "name": "W4 a field with no place is let through",
-    "file": "engine/position.mjs",
-    "find": "if(keys.some(k=>!own.includes(k)))return",
-    "replace": "if(false)return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "keys.some(&|k, _| !own.includes(k))",
+    "replace": "false"
   },
   {
     "name": "W6 a party off the roster",
-    "file": "engine/position.mjs",
-    "find": "||!roster.includes(p.party)||isBucket(p.party))return",
-    "replace": "||isBucket(p.party))return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "!roster.on(k::includes).includes(p.get(k::party)) || ",
+    "replace": ""
   },
   {
     "name": "W6 a resale account as the party",
-    "file": "engine/position.mjs",
-    "find": "!roster.includes(p.party)||isBucket(p.party))return",
-    "replace": "!roster.includes(p.party))return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "|| isBucket(p.get(k::party)) ",
+    "replace": ""
   },
   {
     "name": "W5 301 characters stand",
-    "file": "engine/position.mjs",
-    "find": "p.note.length>CONTACT_WORDS))return",
-    "replace": "p.note.length>CONTACT_WORDS+1))return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "n() > CONTACT_WORDS",
+    "replace": "n() > CONTACT_WORDS + 1.0"
   },
   {
     "name": "W5 words that are not text",
-    "file": "engine/position.mjs",
-    "find": "(typeof p.note!=='string'||p.note.length>CONTACT_WORDS)",
-    "replace": "(p.note.length>CONTACT_WORDS)"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "(!p.get(k::note).is_text() || p.get(k::note).get(k::length).n() > CONTACT_WORDS)",
+    "replace": "p.get(k::note).get(k::length).n() > CONTACT_WORDS"
   },
   {
     "name": "W5 a note with no words",
-    "file": "engine/position.mjs",
-    "find": "if(!words.trim())return 'A note needs its words.';",
-    "replace": "if(false)return 'A note needs its words.';"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "if !words.trim().t()",
+    "replace": "if false"
   },
   {
     "name": "W7 a day that is not a day (ruary)",
-    "file": "engine/position.mjs",
-    "find": "&&new Date(p.next+'T00:00:00Z').toISOString().slice(0,10)===p.next))return",
-    "replace": "))return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "\n                    && dates::to_iso(dates::from(cat![p.get(k::next), \"T00:00:00Z\"])).slice(0.0, 10.0).same(p.get(k::next))",
+    "replace": ""
   },
   {
     "name": "W8 any lot will do",
-    "file": "engine/position.mjs",
-    "find": "lots.find(x=>x&&x.rid===p.lot)",
-    "replace": "lots.find(x=>x)"
+    "file": "engine-rs/src/port/position.rs",
+    "find": " && x.get(k::rid).same(p.get(k::lot))",
+    "replace": ""
   },
   {
     "name": "W9 the lot's vendor read as written, not by owner code",
-    "file": "engine/position.mjs",
-    "find": "if(ownerCode(lot.supplier)!==p.party)return",
-    "replace": "if(lot.supplier!==p.party)return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "ownerCode(lot.get(k::supplier)",
+    "replace": "lot.get(k::supplier"
   },
   {
     "name": "W9 the lot's vendor not asked",
-    "file": "engine/position.mjs",
-    "find": "if(ownerCode(lot.supplier)!==p.party)return \"That lot was bought from another vendor. Mark it from that vendor's page.\";",
-    "replace": "if(false)return \"That lot was bought from another vendor. Mark it from that vendor's page.\";"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "!ownerCode(lot.get(k::supplier)).same(p.get(k::party))",
+    "replace": "false"
   },
   {
     "name": "W12 on time of any kind",
-    "file": "engine/position.mjs",
-    "find": "if(given(p.onTime)&&typeof p.onTime!=='boolean')return",
-    "replace": "if(false)return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "given(p.get(k::onTime)) && !p.get(k::onTime).is_bool()",
+    "replace": "false"
   },
   {
     "name": "W10 a quality of 6",
-    "file": "engine/position.mjs",
-    "find": "p.quality>=1&&p.quality<=5))return",
-    "replace": "p.quality>=1&&p.quality<=6))return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "5.0)\n            {",
+    "replace": "6.0)\n            {"
   },
   {
     "name": "W10 a quality not whole",
-    "file": "engine/position.mjs",
-    "find": "typeof p.quality==='number'&&Number.isInteger(p.quality)&&",
-    "replace": "typeof p.quality==='number'&&"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "js::whole(p.get(k::quality)) && ",
+    "replace": ""
   },
   {
     "name": "W11 units short below nought",
-    "file": "engine/position.mjs",
-    "find": "p.short>=0&&p.short<=(+lot.qty||0)",
-    "replace": "p.short>=-1&&p.short<=(+lot.qty||0)"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "short).n() >= 0.",
+    "replace": "short).n() >= -1."
   },
   {
     "name": "W11 units short over the lot",
-    "file": "engine/position.mjs",
-    "find": "p.short>=0&&p.short<=(+lot.qty||0)",
-    "replace": "p.short>=0"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "0 && p.get(k::short).n() <= lot.get(k::qty).n0()",
+    "replace": "0"
   },
   {
     "name": "W13 a mark that says nothing",
-    "file": "engine/position.mjs",
-    "find": "if(!given(p.onTime)&&!given(p.quality)&&!given(p.short)&&!words.trim())return",
-    "replace": "if(false)return"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "!given(p.get(k::onTime)) && !given(p.get(k::quality)) && !given(p.get(k::short)) && !words.trim().t()",
+    "replace": "false"
   },
   {
     "name": "F1 a mark short dropped from the row",
-    "file": "engine/position.mjs",
-    "find": "if(p.short!=null)row.short=p.short;",
-    "replace": "if(false)row.short=p.short;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "!p.get(k::short).nil()",
+    "replace": "false"
   },
   {
     "name": "D1 the row's day is the UTC day",
-    "file": "engine/position.mjs",
-    "find": "date=klDayOf(at);",
-    "replace": "date=String(at).slice(0,10);"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "date = klDayOf(at",
+    "replace": "date = at.text().slice(0.0, 10.0"
   },
   {
     "name": "D1 the draft row carries no kind",
-    "file": "engine/position.mjs",
-    "find": "function contactDraftRow(at,p){return Object.assign({kind:p.kind},contactRow(p,at));}",
-    "replace": "function contactDraftRow(at,p){return contactRow(p,at);}"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "   objects::assign_all(obj! { kind: p.get(k::kind) }, &[contactRow(p, at)]",
+    "replace": "contactRow(p, at"
   },
   {
     "name": "W1 a mark names its lot as rid",
-    "file": "engine/position.mjs",
-    "find": "mark&&given(lot)?{lot}:{}",
-    "replace": "mark&&given(lot)?{rid:lot}:{}"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "lot } } else { obj",
+    "replace": "rid: lot } } else { obj"
   },
   {
     "name": "F7 the plan does not run the check",
-    "file": "engine/apply.mjs",
-    "find": ": E.contactFault(said, { roster: book.roster || [], purchases: book.purchases || [] });",
-    "replace": ": \"\";"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "position::contactFault(said, obj! { roster: book.get(k::roster).or(|| list![]), purchases: book.get(k::purchases).or(|| list![]) })",
+    "replace": "EMPTY"
   },
   {
     "name": "F7 the plan does not ask the row's kind",
-    "file": "engine/apply.mjs",
-    "find": "how !== (r.kind === \"lotMark\" ? \"delivery\" : \"note\")",
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "!how.same(if r.get(k::kind).is(s!(\"lotMark\")) { s!(\"delivery\") } else { s!(\"note\") })",
     "replace": "false"
   },
   {
     "name": "F1 the plan files the draft row whole",
-    "file": "engine/apply.mjs",
-    "find": "entry.contact = E.contactRow(said, at);",
-    "replace": "entry.contact = { ...r };"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "position::contactRow(said, at)",
+    "replace": "obj! { ..r }"
   },
   {
     "name": "F6 a replay is filed again",
-    "file": "engine/apply.mjs",
-    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
-    "replace": "book.contacts.push({ ...cr });"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "       if !book\n            .get(k::contacts)\n            .some(&|x, _| x.t() && x.get(k::at).same(cr.get(k::at)) && x.get(k::how).same(cr.get(k::how)) && x.get(k::party).same(cr.get(k::party)))\n        {\n            book.get(k::contacts).on(k::push).push(obj! { ..cr });\n        }",
+    "replace": "book\n            .get(k::contacts)\n            .on(k::push).push(obj! { ..cr });"
   },
   {
     "name": "F8 the contact log is not compared when an edit folds",
@@ -324,9 +324,9 @@
   },
   {
     "name": "F10 the plan keeps the tap's bookkeeping in the row",
-    "file": "engine/apply.mjs",
-    "find": "const { how, date, at, rids, booked_seq, tap_fallback, ...said } = r;",
-    "replace": "const { how, date, at, ...said } = r;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "rids, booked_seq, tap_fallback, .",
+    "replace": "."
   },
   {
     "name": "N3 accents not folded",
@@ -383,23 +383,22 @@
     "replace": "sent.at=new Date().toISOString();"
   },
   {
-    "name": "M1 a pricing reader nets a delivery mark's units short off the units received",
-    "file": "engine/position.mjs",
-    "page": true,
-    "find": "function poRecvUnits(p){\n  /* A CANCELLED LOT IS NOT A LOT.",
-    "replace": "function poRecvUnits(p){var s=lotShort(p,contacts);return s>0?Math.max(0,poRecvUnits0(p)-s):poRecvUnits0(p);}\nfunction poRecvUnits0(p){\n  /* A CANCELLED LOT IS NOT A LOT."
+    "name": "M1 the page hands the engine a marked lot with its units short taken off what came",
+    "file": "master/salt_command.html",
+    "find": "get purchases(){return purchases;}",
+    "replace": "get purchases(){return purchases.map(p=>{const s=POSITION_ENGINE.lotShort(p,contacts);return s>0?Object.assign({},p,{receivedQty:Math.max(0,POSITION_ENGINE.poRecvUnits(p)-s)}):p;});}"
   },
   {
     "name": "F2 a note also writes a loan",
-    "file": "engine/apply.mjs",
-    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
-    "replace": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr }); book.loans = (book.loans || []).concat([{ date: cr.date, party: cr.party, direction: \"in\", form: \"cash\", valueKg: null, valueRM: 1, status: \"open\", product: null, note: null }]);"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "    } else if it.get(k::edit",
+    "replace": "        book.set( k::loans, book.get(k::loans).or(|| list![]).on(k::concat).concat(&[list![obj! { date: cr.get(k::date), party: cr.get(k::party), direction: \"in\", form: \"cash\", valueKg: NULL, valueRM: 1.0, status: \"open\", product: NULL, note: NULL, }]]), );    } else if it.get(k::edit"
   },
   {
     "name": "F2 a note also moves a state document",
-    "file": "engine/apply.mjs",
-    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
-    "replace": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr }); book.STATED_STOCK = (+book.STATED_STOCK || 0) + 1;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "    } else if it.get(k::edit",
+    "replace": "        book.set(k::STATED_STOCK, book.get(k::STATED_STOCK).n0() + 1.0);    } else if it.get(k::edit"
   },
   {
     "name": "N5 the refusal says what matched",
@@ -487,9 +486,9 @@
   },
   {
     "name": "F3 a filed mark carries its lot as a rid",
-    "file": "engine/apply.mjs",
-    "find": "book.contacts.push({ ...cr });",
-    "replace": "book.contacts.push(cr.lot ? { ...cr, rid: cr.lot } : { ...cr });"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "push(obj! { ..cr",
+    "replace": "push(if cr.get(k::lot).t() { obj! { ..cr, rid: cr.get(k::lot) } } else { obj! { ..cr }"
   },
   {
     "name": "N7 a reason never goes once the vault opens",

@@ -1,8 +1,8 @@
 [
  {
   "name": "the Add ID dependency order is dropped",
-  "file": "engine/apply.mjs",
-  "find": "rows = ordered.concat(waiting);",
-  "replace": "rows = rows.slice();"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "ordered.concat(&[waiting]",
+  "replace": "rows.slice(0.0, f64::INFINITY"
  }
 ]

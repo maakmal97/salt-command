@@ -1,69 +1,69 @@
 [
   {
     "name": "counting the last lot whole (MYR 45.25)",
-    "file": "engine/position.mjs",
-    "find": "const L=lotOf(x),take=Math.min(L.units,need),f=take/L.units;",
-    "replace": "const L=lotOf(x),take=L.units,f=1;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "let take: f64 = js::min(L.get(k::units).n(), need);\n            let f: f64 = take / L.get(k::units).n();",
+    "replace": "let take: f64 = L.get(k::units).n();\n            let f: f64 = 1.0;"
   },
   {
     "name": "taking the oldest lot first",
-    "file": "engine/position.mjs",
-    "find": "for(const x of live){",
-    "replace": "for(const x of live.slice().reverse()){"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "in live.iter() {",
+    "replace": "in arrays::reverse(live.slice(0.0, f64::INFINITY)).iter() {"
   },
   {
     "name": "ignoring the minimum (MYR 94)",
-    "file": "engine/position.mjs",
-    "find": "min=+((PRICING_RULES.COST_MIN||{})[book])||0;",
-    "replace": "min=0;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "rules::COST_MIN.at(book).n0()",
+    "replace": "0.0"
   },
   {
     "name": "short of the minimum, the newest lot alone",
-    "file": "engine/position.mjs",
-    "find": "return {p:n.p,rid:n.p.rid||null,date:n.date,quote:+quote.toFixed(6)",
-    "replace": "if(need>0.0001)return {p:n.p,rid:n.p.rid||null,date:n.date,quote:n.quote,freight:n.freight,units:n.units,rate:n.rate};return {p:n.p,rid:n.p.rid||null,date:n.date,quote:+quote.toFixed(6)"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "        obj! {\n            p",
+    "replace": "        if need > 0.0001 { return obj! { p: n.get(k::p), rid: n.get(k::p).get(k::rid).or(|| NULL), date: n.get(k::date), quote: n.get(k::quote), freight: n.get(k::freight), units: n.get(k::units), rate: n.get(k::rate), }; }        obj! {\n            p"
   },
   {
     "name": "a lot after the day is counted",
-    "file": "engine/position.mjs",
-    "find": "if(onOrBefore&&d&&d>onOrBefore)return;",
-    "replace": ";"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "            if onOrBefore.t() && d.t() && d.gt(onOrBefore) {\n                return;\n            }\n",
+    "replace": ""
   },
   {
     "name": "a defaulted, cancelled or pending lot is counted (read by its receivedQty, not the engine's live test)",
-    "file": "engine/position.mjs",
-    "find": "if(!p||!poLive(p)||!(poRecvUnits(p)>0.0001)",
-    "replace": "if(!p||!(+(p.receivedQty!=null?p.receivedQty:p.qty)>0)"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "poLive(p)\n                || !(poRecvUnits(p).n() > 0.0001",
+    "replace": "((if !p.get(k::receivedQty).nil() { p.get(k::receivedQty).n() } else { p.get(k::qty).n() }) > 0.0"
   },
   {
     "name": "a partly landed lot is read over its whole quantity",
-    "file": "engine/position.mjs",
-    "find": "u=Math.min(+p.qty,poRecvUnits(p));return {p:p,date:x.date",
-    "replace": "u=+p.qty;return {p:p,date:x.date"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "js::min(p.get(k::qty).n(), poRecvUnits(p).n());\n            ",
+    "replace": "p.get(k::qty).n();\n            "
   },
   {
     "name": "on one day the earlier in the list is the newer",
-    "file": "engine/position.mjs",
-    "find": "return x<y?1:x>y?-1:b.i-a.i;",
-    "replace": "return x<y?1:x>y?-1:a.i-b.i;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "\n                b.get(k::i).n() - a",
+    "replace": "\n                a.get(k::i).n() - b"
   },
   {
     "name": "a book COST_MIN does not name has a minimum",
-    "file": "engine/position.mjs",
-    "find": "min=+((PRICING_RULES.COST_MIN||{})[book])||0;",
-    "replace": "min=+((PRICING_RULES.COST_MIN||{})[book])||10;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "rules::COST_MIN.at(book).n0(",
+    "replace": "js::or_n(rules::COST_MIN.at(book).n(), || 10.0"
   },
   {
     "name": "the answer at the minimum carries lots",
-    "file": "engine/position.mjs",
-    "find": "units:n.units,rate:n.rate};",
-    "replace": "units:n.units,rate:n.rate,lots:[]};"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "k::rate),\n            }",
+    "replace": "k::rate),\n                lots: list![],            }"
   },
   {
     "name": "a blend takes another book's lots",
-    "file": "engine/position.mjs",
-    "find": "if((x.p.product||'salt')!==book)continue;",
-    "replace": ";"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "            if !x.get(k::p).get(k::product).or(|| s!(\"salt\")).same(book) {\n                continue;\n            }\n",
+    "replace": ""
   },
   {
     "name": "candy's minimum is not his figure",
@@ -73,22 +73,22 @@
   },
   {
     "name": "the snapshot drops the lots",
-    "file": "engine/snapshot.mjs",
-    "find": "x.lots?{lots:x.lots}:{}",
-    "replace": "{}"
+    "file": "engine-rs/src/port/snapshot.rs",
+    "find": "if x.get(k::lots).t() { obj! { lots: x.get(k::lots) } } else { obj! {} ",
+    "replace": "obj! {"
   },
   {
     "name": "the cost stack drops the lots",
-    "file": "engine/pricing.mjs",
-    "find": "Array.isArray(LC.lots)?{lots:LC.lots}:{}",
-    "replace": "{}"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "if LC.get(k::lots).is_arr() { obj! { lots: LC.get(k::lots) } } else { obj! {} ",
+    "replace": "obj! {"
   },
   {
-    "name": "the Desk binds the other rules table (the old rule, no error)",
-    "file": "engine/position.mjs",
+    "name": "the minimum is read off the wrong rules table (the old rule, no error)",
+    "file": "engine-rs/src/port/position.rs",
     "page": true,
-    "find": "min=+((PRICING_RULES.COST_MIN||{})[book])||0;",
-    "replace": "min=+((RULES.COST_MIN||{})[book])||0;"
+    "find": "let min: f64 = rules::COST_MIN.at(book).n0();",
+    "replace": "let min: f64 = rules::RULES.get(k::COST_MIN).or(|| obj! {}).at(book).n0();"
   },
   {
     "name": "the Desk's Floor line keeps the latest purchase",
@@ -161,9 +161,9 @@
   },
   {
     "name": "floorFor does not say the units counted",
-    "file": "engine/held.mjs",
-    "find": "newest: C.latest && Array.isArray(C.latest.lots) && isNum(C.latest.units) ? +C.latest.units : null",
-    "replace": "newest: null"
+    "file": "engine-rs/src/port/held.rs",
+    "find": "if C.get(k::latest).t() && C.get(k::latest).get(k::lots).is_arr() && isNum(C.get(k::latest).get(k::units)) {\n                            V::num(C.get(k::latest).get(k::units).n())\n                        } else {\n                            NULL\n                        }",
+    "replace": "NULL"
   },
   {
     "name": "the drafter says the newest 10 unit",
@@ -191,9 +191,9 @@
   },
   {
     "name": "an undated lot sorts as the newest",
-    "file": "engine/position.mjs",
-    "find": "const x=a.date||'',y=b.date||'';",
-    "replace": "const x=a.date||'~',y=b.date||'~';"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "EMPTY);\n            let y = b.get(k::date).or(|| EMPTY",
+    "replace": "s!(\"~\"));\n            let y = b.get(k::date).or(|| s!(\"~\")"
   },
   {
     "name": "a second copy of the cost arithmetic, another shape",
@@ -206,5 +206,11 @@
     "file": "tools/product.mjs",
     "find": "  if (+min[from] > 0 && !(+min[to] > 0))\n",
     "replace": "  if (false)\n"
-  }
+  },
+ {
+  "name": "another module of the engine works a cost out of a lot's quote and freight",
+  "file": "engine-rs/src/port/held.rs",
+  "find": "pub fn quotedFloor(fl: V) -> V {\n",
+  "replace": "pub fn quotedFloor(fl: V) -> V {\n    let landed = (fl.get(k::total).n() + fl.get(k::freight).n0()) / fl.get(k::units).n();\n"
+ }
 ]

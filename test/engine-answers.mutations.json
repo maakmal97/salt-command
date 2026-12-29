@@ -1,0 +1,374 @@
+[
+ {
+  "name": "giftEntry: a gift handed over in part is filed as handed over whole",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "payload: obj! { mode: \"gift\", product, party, qty, date, kg: movedUnits, handover, note },",
+  "replace": "payload: obj! { mode: \"gift\", product, party, qty, date, kg: qty, handover, note },"
+ },
+ {
+  "name": "loanEntry: a loan in units carries no units under kg",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "cash: NULL,\n            kg: if cash { NULL } else { amount },",
+  "replace": "cash: NULL,\n            kg: NULL,"
+ },
+ {
+  "name": "loanEntry: a cash loan's line does not say it is cash",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "\" in cash \",",
+  "replace": "\" \","
+ },
+ {
+  "name": "renameEntry: a renamed party loses its point",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "payload: obj! { mode: \"rename\", from, to, geo },",
+  "replace": "payload: obj! { mode: \"rename\", from, to, geo: NULL },"
+ },
+ {
+  "name": "stockCountEntry: a stock count carries no units under kg",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "kg: qty,",
+  "replace": "kg: NULL,"
+ },
+ {
+  "name": "rebateOffsetEntry: a second offset forgets what the first settled",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "settledRM: js::add(sale.get(k::settledRM).n0(), rm).fix(2),",
+  "replace": "settledRM: rm.fix(2),"
+ },
+ {
+  "name": "marketEditEntry: a point outside the band is filed with no word of it",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "cat![\"Re-anchor the Median: \", price, \" at \", q, \" unit\", if why.t() { cat![\", outside the band: \", why] } else { EMPTY }]",
+  "replace": "cat![\"Re-anchor the Median: \", price, \" at \", q, \" unit\", EMPTY]"
+ },
+ {
+  "name": "undoSame: an undo off by four sen passes for the same",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::abs(x.n() - y.n()) < 0.00005",
+  "replace": "js::abs(x.n() - y.n()) < 0.05"
+ },
+ {
+  "name": "rewardCut: the switch's cut is the newest opening, not the least",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "V::num(js::min_of(ups))",
+  "replace": "V::num(js::max_of(ups))"
+ },
+ {
+  "name": "priceOf: a price of nought is taken on an order",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if !t.is_num() || !t.finite() || !(t.n() > 0.0) || t.n() > 1000000.0 {",
+  "replace": "if !t.is_num() || !t.finite() || !(t.n() >= 0.0) || t.n() > 1000000.0 {"
+ },
+ {
+  "name": "priceOf: a price over a million is taken on an order",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if !t.is_num() || !t.finite() || !(t.n() > 0.0) || t.n() > 1000000.0 {",
+  "replace": "if !t.is_num() || !t.finite() || !(t.n() > 0.0) || t.n() > 10000000.0 {"
+ },
+ {
+  "name": "chargeOf: a delivery charge under nought is taken",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if b.t() && b.get(k::delivery).is_num() && b.get(k::delivery).finite() && b.get(k::delivery).n() >= 0.0 {",
+  "replace": "if b.t() && b.get(k::delivery).is_num() && b.get(k::delivery).finite() && b.get(k::delivery).n() >= -100.0 {"
+ },
+ {
+  "name": "keyGivenBack: a redate he rejects does not give the order its key back",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if (entry.get(k::status).is(s!(\"Close\")) || entry.get(k::redate).t()) && entry.get(k::payload).t() && entry.get(k::payload).get(k::orderKey).t() {",
+  "replace": "if (entry.get(k::status).is(s!(\"Close\"))) && entry.get(k::payload).t() && entry.get(k::payload).get(k::orderKey).t() {"
+ },
+ {
+  "name": "lateHistory: with no figure stated, two on time clear a late payer, not three",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let need = if terms.get(k::lateResetRepeat).is_num() { terms.get(k::lateResetRepeat) } else { val!(3.0) };",
+  "replace": "let need = if terms.get(k::lateResetRepeat).is_num() { terms.get(k::lateResetRepeat) } else { val!(2.0) };"
+ },
+ {
+  "name": "redateFrom: a handover on the row's own day moves the row",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if regex::test(r\"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\", \"\", date.or(|| EMPTY)) && date.gt(rowOn) {",
+  "replace": "if regex::test(r\"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\", \"\", date.or(|| EMPTY)) && date.ge(rowOn) {"
+ },
+ {
+  "name": "orderRow: an order is read against a cancelled row of the same key",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "sales.find(&|s, _| s.t() && !s.get(k::cancelled).t() && position::ovKey(s).same(k))",
+  "replace": "sales.find(&|s, _| s.t() && position::ovKey(s).same(k))"
+ },
+ {
+  "name": "medOf: the median of an even list is the upper of the two",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "} else {\n                V::num(js::add(s.nth(m - 1.0), s.nth(m)).n() / 2.0)",
+  "replace": "} else {\n                s.nth(m)"
+ },
+ {
+  "name": "fellRunning: a margin that fell by a little counts as not falling",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if !(w.nth(i).n() < w.nth(i + 1.0).n() - 0.005) {",
+  "replace": "if !(w.nth(i).n() < w.nth(i + 1.0).n() - 0.5) {"
+ },
+ {
+  "name": "landingsOf: a lot stated received on a day lands on its one step's earlier day",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "&& out.len() == 1.0",
+  "replace": "&& out.len() == 2.0"
+ },
+ {
+  "name": "marginDay: the margin a day counts goodwill rows",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "pbPriced(s)\n            && !s.get(k::goodwill).t()",
+  "replace": "pbPriced(s)\n            "
+ },
+ {
+  "name": "marketPace: a pace exactly at the slow line is not slow",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "} else if ratio <= js::or_n(P.get(k::slow).n(), || 0.75) + 1e-9 {",
+  "replace": "} else if ratio <= js::or_n(P.get(k::slow).n(), || 0.75) - 1e-9 {"
+ },
+ {
+  "name": "buyerProfile: loyal at the very last day",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "let loyal: bool = rows.len() >= R.get(k::loyalOrders).n() && sinceLast <= R.get(k::loyalWithinDays).n();",
+  "replace": "let loyal: bool = rows.len() >= R.get(k::loyalOrders).n() && sinceLast < R.get(k::loyalWithinDays).n();"
+ },
+ {
+  "name": "buyerProfile: an order of exactly the big size is not big",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "let bigShare: f64 = rows.filter(&|s, _| s.get(k::qty).n() >= R.get(k::bigFrom).n() - 0.0001).len() / rows.len();",
+  "replace": "let bigShare: f64 = rows.filter(&|s, _| s.get(k::qty).n() > R.get(k::bigFrom).n() + 0.0001).len() / rows.len();"
+ },
+ {
+  "name": "shrinkRate: samples given count as shrink",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "js::max(0.0, C.get(k::W).get(k::selfUse).n() - sampleUnits(C, p)) / h",
+  "replace": "js::max(0.0, C.get(k::W).get(k::selfUse).n()) / h"
+ },
+ {
+  "name": "coverStats: a book quiet for a fortnight reads as never running out",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "let rate: f64 = if rate14 > 0.0 { rate14 } else { rate28 };",
+  "replace": "let rate: f64 = if rate14 > 0.0 { rate14 } else { rate14 };"
+ },
+ {
+  "name": "refundOnCancel: two refunds within a unit of money are taken for one",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "|| r.get(k::party).same(party) && js::abs(r.get(k::amount).n0() - amt) < 0.011 && r.get(k::since).or(|| NULL).same(since))",
+  "replace": "|| r.get(k::party).same(party) && js::abs(r.get(k::amount).n0() - amt) < 1.1 && r.get(k::since).or(|| NULL).same(since))"
+ },
+ {
+  "name": "commitments: what is promised is said at the row's whole total",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "rm: txPendRM(s),",
+  "replace": "rm: s.get(k::total),"
+ },
+ {
+  "name": "buyTaper: two tiers fit no line",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if pts.len() < 2.0 {",
+  "replace": "if pts.len() < 3.0 {"
+ },
+ {
+  "name": "ladderMargin: with no high stated the margin is held at a half",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if !LADDER.get(k::gHi).nil() { LADDER.get(k::gHi).n() } else { 0.9 },",
+  "replace": "if !LADDER.get(k::gHi).nil() { LADDER.get(k::gHi).n() } else { 0.5 },"
+ },
+ {
+  "name": "onGrid: the grid's own largest size is off it",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "q.n() >= G.get(k::min).n() - 1e-9 && q.le(js::add(G.get(k::max), 1e-9)) && js::abs(k - js::round(k)) < 0.000001 && sizeOk(q, G)",
+  "replace": "q.n() >= G.get(k::min).n() - 1e-9 && q.lt(G.get(k::max)) && js::abs(k - js::round(k)) < 0.000001 && sizeOk(q, G)"
+ },
+ {
+  "name": "autoDrift: a late flag weighs six tenths",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "} else {\n                    0.5",
+  "replace": "} else {\n                    0.6"
+ },
+ {
+  "name": "sayLift: a figure under the Set Price is said as a lift",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "cat![js::fix(-v.n() * 100.0, 2), \"% off\"]",
+  "replace": "cat![js::fix(-v.n() * 100.0, 2), \"% lift\"]"
+ },
+ {
+  "name": "seedStep: the first step's words",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "note: cat![\"as booked\", if row.get(k::date).t() { EMPTY } else { s!(\", pending and undated\") }],",
+  "replace": "note: cat![\"as booked\", if row.get(k::date).t() { EMPTY } else { s!(\", undated\") }],"
+ },
+ {
+  "name": "seedStep: a pending row that has no date is seeded as if it had one",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "note: cat![\"as booked\", if row.get(k::date).t() { EMPTY } else { s!(\", pending and undated\") }],",
+  "replace": "note: cat![\"as booked\", EMPTY],"
+ },
+ {
+  "name": "partyOwedRM: what a party owes on no rows at all is refused, not nothing",
+  "file": "engine-rs/src/port/position.rs",
+  "find": ".or(|| list![])\n            .filter(&|s, _| s.t() && ownsCode(party, s.get(k::customer)) && !s.get(k::cancelled).t() && !s.get(k::goodwill).t() && !s.get(k::defaulted).t())",
+  "replace": ".filter(&|s, _| s.t() && ownsCode(party, s.get(k::customer)) && !s.get(k::cancelled).t() && !s.get(k::goodwill).t() && !s.get(k::defaulted).t())"
+ },
+ {
+  "name": "a restated sale keeps its old cost",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            row.set(k::cost, js::fix(position::txUnitCost(row, UNDEF).n() * pay.get(k::newQty).n(), 2));\n        }",
+  "replace": "        }"
+ },
+ {
+  "name": "a correction leaves its one-off mark behind",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                        entry.get(k::pay).set(k::oneOff, pay.get(k::oneOff));\n                    }",
+  "replace": "                    }"
+ },
+ {
+  "name": "a one-off mark of no one's making is taken",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if !pay.get(k::oneOff).is_null() && !oneoff::markOk(pay.get(k::oneOff)) {",
+  "replace": "if false {"
+ },
+ {
+  "name": "lost demand is appended nowhere",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                entry.set(k::append, s!(\"lostDemand\"));\n                entry.get(k::does).push(s!(\"append to lostDemand; touches no stock and no cash\"));",
+  "replace": "                entry.get(k::does).push(s!(\"append to lostDemand; touches no stock and no cash\"));"
+ },
+ {
+  "name": "what a loan was repaid before is forgotten",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "let paid: f64 = loan.get(k::repaid).or(|| list![]).sum(&|a, x, _| a + js::or0(if cashL { x.get(k::rm).n() } else { x.get(k::kg).n() }), 0.0)",
+  "replace": "let paid: f64 = 0.0"
+ },
+ {
+  "name": "an undated modification is taken",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "// the order was agreed. The drafter refuses a movement with no date; this gate now does too.\n                    if !pay.get(k::date).t() {",
+  "replace": "// the order was agreed. The drafter refuses a movement with no date; this gate now does too.\n                    if false {"
+ },
+ {
+  "name": "the notes' cost never reaches the row",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            it.get(k::target).set(k::cost, n.get(k::cost).n());\n        }",
+  "replace": "        }"
+ },
+ {
+  "name": "the notes' words never reach the row",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            it.get(k::target).set(k::note, cat![n.get(k::rowNote).text(), \" \", it.get(k::target).get(k::note).or(|| EMPTY)]);\n        }",
+  "replace": "        }"
+ },
+ {
+  "name": "a sale short of credit keeps its paid day",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "    row.delete(k::paidOn);\n                }",
+  "replace": "}"
+ },
+ {
+  "name": "a tier taken off stays on the book",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                    now.delete(p.key());\n                }",
+  "replace": "                }"
+ },
+ {
+  "name": "an unknown collection is passed over",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                out.get(k::refused).on(k::push).push(obj! { id: it.get(k::id), why: cat![\"unknown collection \", it.get(k::collection)] });\n                continue;",
+  "replace": "                continue;"
+ },
+ {
+  "name": "a cancelled lot has no day",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if pay.get(k::date).t() {\n                row.set(k::cancelledOn, pay.get(k::date));\n            }\n            return;",
+  "replace": "return;"
+ },
+ {
+  "name": "a lot received whole is still on its way",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "    row.delete(k::inTransit);\n            } else {",
+  "replace": "} else {"
+ },
+ {
+  "name": "a defaulted lot is still pending",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "row.delete(k::receivedOn);\n            row.delete(k::pending);\n            return;",
+  "replace": "return;"
+ },
+ {
+  "name": "a claim received names no order",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "            entry.set(k::orderId, o.get(k::id));\n            obj! { entry, shown: obj! { amount: inc } }",
+  "replace": "            obj! { entry, shown: obj! { amount: inc } }"
+ },
+ {
+  "name": "the newest referral week is not the newest",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "w.get(k::orders).n() > 0.0 || w.get(k::since).same(all.reduce(&|m, x, _| if x.get(k::since).gt(m) { x.get(k::since) } else { m }, EMPTY))",
+  "replace": "w.get(k::orders).n() > 0.0 || w.get(k::since).same(all.reduce(&|m, x, _| if !x.get(k::since).gt(m) { x.get(k::since) } else { m }, EMPTY))"
+ },
+ {
+  "name": "a movement's step carries no cost",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "        step.set(k::cost, js::fix(position::txUnitCost(row, UNDEF).n() * pay.get(k::kg).n(), 2));\n    }",
+  "replace": "    }"
+ },
+ {
+  "name": "the amount over the Ceiling is said to the whole figure",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "return obj! { side: \"over\", by: js::fix(total.n() - ceiling.n(), 2), floor, ceiling };",
+  "replace": "return obj! { side: \"over\", by: js::fix(total.n() - ceiling.n(), 0), floor, ceiling };"
+ },
+ {
+  "name": "the Floor is held to the whole figure",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "let floor: f64 = js::fix(fl.get(k::floor).n(), 2);",
+  "replace": "let floor: f64 = js::fix(fl.get(k::floor).n(), 0);"
+ },
+ {
+  "name": "the Ceiling is held to the whole figure",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "if band.t() && band.get(k::ceiling).n().is_finite() && band.get(k::ceiling).n() > 0.0 { V::num(js::fix(band.get(k::ceiling).n(), 2)) } else { NULL };",
+  "replace": "if band.t() && band.get(k::ceiling).n().is_finite() && band.get(k::ceiling).n() > 0.0 { V::num(js::fix(band.get(k::ceiling).n(), 0)) } else { NULL };"
+ },
+ {
+  "name": "the price typed under a partner's is read to the whole figure",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "let typed: f64 = js::fix(out.get(k::floor).n() - out.get(k::by).n(), 2);",
+  "replace": "let typed: f64 = js::fix(out.get(k::floor).n() - out.get(k::by).n(), 0);"
+ },
+ {
+  "name": "the loss under a partner's price is said to the whole figure",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "V::num(js::fix(fl.get(k::cost).n() - typed, 2))",
+  "replace": "V::num(js::fix(fl.get(k::cost).n() - typed, 0))"
+ },
+ {
+  "name": "the crate's list gives another code for one it pins",
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": "pub static PINNED_CODES: js::Table = js::Table::of(|| list![\"CJ4-OKR\", \"SA5-BTR\", \"SP7-PUD\", \"CM6-HCM\"]);",
+  "replace": "pub static PINNED_CODES: js::Table = js::Table::of(|| list![\"CJ4-OKR\", \"SA5-BTR\", \"SP7-PUD\", \"CM6-HCN\"]);"
+ },
+ {
+  "name": "floorTotal: the Floor is rounded down",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::fix(js::ceil(t / to - 0.000001) * to, 2)",
+  "replace": "js::fix(js::floor(t / to + 0.000001) * to, 2)"
+ },
+ {
+  "name": "a Map handed over is refused, so that calls on record are not carried",
+  "file": "engine/twins.mjs",
+  "find": "} else if (isSet(x) || isMap(x)) {",
+  "replace": "} else if (isSet(x)) {"
+ },
+ {
+  "name": "klToday: the day turns eight milliseconds early",
+  "file": "engine-rs/src/port/held.rs",
+  "find": "js::add(position::now(), 8.0 * 3600000.0)",
+  "replace": "js::add(position::now(), 8.0 * 3600001.0)"
+ },
+ {
+  "name": "loyaltyWalk: with no day named, the day turns an hour early",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "js::add(now(), 8.0 * 3600000.0)",
+  "replace": "js::add(now(), 9.0 * 3600000.0)"
+ }
+]

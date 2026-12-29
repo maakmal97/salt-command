@@ -1,57 +1,57 @@
 [
  {
   "name": "a total under the Floor is not outside the band",
-  "file": "engine/oneoff.mjs",
-  "find": "if (total < floor - 0.005) return { side: \"under\", by: +(floor - total).toFixed(2), floor, ceiling };",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "    if total.n() < floor - 0.005 {\n        return obj! { side: \"under\", by: js::fix(floor - total.n(), 2), floor, ceiling };\n    }",
   "replace": ""
  },
  {
   "name": "a total over the Ceiling is not outside the band",
-  "file": "engine/oneoff.mjs",
-  "find": "if (ceiling != null && total > ceiling + 0.005) return { side: \"over\", by: +(total - ceiling).toFixed(2), floor, ceiling };",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "    if !ceiling.nil() && total.gt(js::add(ceiling, 0.005)) {\n        return obj! { side: \"over\", by: js::fix(total.n() - ceiling.n(), 2), floor, ceiling };\n    }",
   "replace": ""
  },
  {
   "name": "the ask under the Floor drops underFloor",
-  "file": "engine/oneoff.mjs",
-  "find": "out.side === \"under\" ? { underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact } } : {},",
-  "replace": "{},"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "            if out.get(k::side).is(s!(\"under\")) {\n                obj! { underFloor: TRUE, floor: obj! { rm: fl.get(k::floor), at: fl.get(k::at), exact: fl.get(k::exact) } }\n            } else {\n                obj! {}\n            ",
+  "replace": "\n                obj! {"
  },
  {
   "name": "the ask says nothing of what it means in figures",
-  "file": "engine/oneoff.mjs",
-  "find": "\": a loss of \" + rm(out.by) + \" on this order\")",
-  "replace": "\"\")"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "cat![\": a loss of \", rm(out.get(k::by).n()), \" on this order\"]",
+  "replace": "EMPTY"
  },
  {
   "name": "the ask carries no figures",
-  "file": "engine/oneoff.mjs",
-  "find": "{ outside: { side: out.side, by: out.by, floor: out.floor, ceiling: out.ceiling }, error });",
-  "replace": "{ error });"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "outside: obj! { side: out.get(k::side), by: out.get(k::by), floor: out.get(k::floor), ceiling: out.get(k::ceiling) }, ",
+  "replace": ""
  },
  {
   "name": "a reason of one character passes",
-  "file": "engine/oneoff.mjs",
-  "find": "t.length >= 3 && t.length <= 120",
-  "replace": "t.length >= 1 && t.length <= 120"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "length).n() >= 3",
+  "replace": "length).n() >= 1"
  },
  {
   "name": "a reason of any length passes",
-  "file": "engine/oneoff.mjs",
-  "find": "t.length >= 3 && t.length <= 120",
-  "replace": "t.length >= 3"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "t.get(k::length).n() <= 120.0\n        && ",
+  "replace": ""
  },
  {
   "name": "a reason is not trimmed",
-  "file": "engine/oneoff.mjs",
-  "find": "const t = typeof b.oneOff === \"string\" ? b.oneOff.trim() : null;",
-  "replace": "const t = typeof b.oneOff === \"string\" ? b.oneOff : null;"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "oneOff).trim() }",
+  "replace": "oneOff) }"
  },
  {
   "name": "a reason that is no line is taken as none",
-  "file": "engine/oneoff.mjs",
-  "find": "return lineOk(t) ? { why: t } : { error: ONE_OFF_BAD };",
-  "replace": "return lineOk(t) ? { why: t } : { why: null };"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "error: ONE_OFF_BAD",
+  "replace": "why: NULL"
  },
  {
   "name": "the mark is not put on the entry at Accept",
@@ -97,9 +97,9 @@
  },
  {
   "name": "a book with no band has a Ceiling to ask about",
-  "file": "engine/held.mjs",
-  "find": "if (!P || !P.tierRule || !P.tierRule.band || !I.cost || !(isNum(qty) && qty > 0)) return null;",
-  "replace": "if (!P || !P.tierRule || !I.cost || !(isNum(qty) && qty > 0)) return null;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "P.get(k::tierRule).get(k::band).t() || !",
+  "replace": ""
  },
  {
   "name": "an offer for their yes drops his reason",
@@ -127,15 +127,15 @@
  },
  {
   "name": "an amendment outside the band is not asked",
-  "file": "engine/stages.mjs",
-  "find": "if (out && !ro.why && !undoing) {",
-  "replace": "if (out && !ro.why && undoing) {"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": ".t() && !undoing",
+  "replace": ".t() && undoing"
  },
  {
   "name": "the amendment's ask drops underFloor",
-  "file": "engine/stages.mjs",
-  "find": "r.underFloor ? { underFloor: true } : {}); }",
-  "replace": "{}); }"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if r.get(k::underFloor).t() { obj! { underFloor: TRUE } } else { obj! {} ",
+  "replace": "obj! {"
  },
  {
   "name": "the Desk's tap drops the amendment's figures",
@@ -145,33 +145,33 @@
  },
  {
   "name": "the Correction carries no mark",
-  "file": "engine/stages.mjs",
-  "find": "  if (mark !== undefined) entry.payload.oneOff = mark;",
-  "replace": ""
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "mark.is_undef() {",
+  "replace": "mark.is_undef() && false {"
  },
  {
   "name": "a row back inside the band keeps its mark",
-  "file": "engine/stages.mjs",
-  "find": "(!marked || marked.oneOff ? null : undefined);",
-  "replace": "(undefined);"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "                } else if !marked.t() || marked.get(k::oneOff).t() {\n                    NULL\n",
+  "replace": ""
  },
  {
   "name": "an unmarked row inside the band is cleared all the same",
-  "file": "engine/stages.mjs",
-  "find": "(!marked || marked.oneOff ? null : undefined);",
-  "replace": "(null);"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if !marked.t() || marked.get(k::oneOff).t() {\n                    NULL\n                } else {\n                    UNDEF",
+  "replace": "{\n                    NULL"
  },
  {
   "name": "a book with no band is refused under its Floor again",
-  "file": "engine/oneoff.mjs",
-  "find": "  if (!fl || !fl.exact || typeof total !== \"number\" || !Number.isFinite(total)) return null;",
-  "replace": "  if (!band || !fl || !fl.exact || typeof total !== \"number\" || !Number.isFinite(total)) return null;"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "fl.t() || !fl.get",
+  "replace": "band.t() || !fl.t() || !fl.get"
  },
  {
   "name": "a book with no band carries no mark on an amendment",
-  "file": "engine/stages.mjs",
-  "find": "      mark = out ? (ro.why ? markOf(out, ro.why) : undefined) : (!marked || marked.oneOff ? null : undefined);",
-  "replace": "      mark = band && out ? (ro.why ? markOf(out, ro.why) : undefined) : (!marked || marked.oneOff ? null : undefined);"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "mark = if out.t(",
+  "replace": "mark = if band.t() && out.t("
  },
  {
   "name": "the amendment's card has no One-off flag",
@@ -193,32 +193,32 @@
  },
  {
   "name": "the fold does not put the mark on the row",
-  "file": "engine/apply.mjs",
-  "find": "else row.oneOff = { why: pay.oneOff.why, side: pay.oneOff.side, by: pay.oneOff.by };",
-  "replace": "else void 0;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                row.set(k::oneOff, obj! { why: pay.get(k::oneOff).get(k::why), side: pay.get(k::oneOff).get(k::side), by: pay.get(k::oneOff).get(k::by) });\n",
+  "replace": ""
  },
  {
   "name": "the fold does not take the mark off",
-  "file": "engine/apply.mjs",
-  "find": "if (pay.oneOff === null) delete row.oneOff;",
-  "replace": "if (pay.oneOff === null) void 0;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                row.delete(k::oneOff);\n",
+  "replace": ""
  },
  {
   "name": "the fold takes a mark of any shape",
-  "file": "engine/apply.mjs",
-  "find": "else if (!markOk(pay.oneOff)) throw new Error(\"the one-off mark on this correction is not one the desk makes\");",
-  "replace": "else if (false) throw new Error(\"the one-off mark on this correction is not one the desk makes\");"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if !oneoff::markOk(pay.get(k::oneOff))",
+  "replace": "if false"
  },
  {
   "name": "the fold marks a purchase",
-  "file": "engine/apply.mjs",
-  "find": "    if (dir !== \"BUY\" && pay.oneOff !== undefined) {",
-  "replace": "    if (pay.oneOff !== undefined) {"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "\n        if !dir.is(s!(\"BUY\")) && !",
+  "replace": "\n        if !"
  },
  {
   "name": "the step forgets the mark it replaced",
-  "file": "engine/apply.mjs",
-  "find": "      if (dir !== \"BUY\" && pay.oneOff !== undefined && before.oneOff) step.oneOffWas = before.oneOff;",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            if !dir.is(s!(\"BUY\")) && !pay.get(k::oneOff).is_undef() && before.get(k::oneOff).t() {\n                step.set(k::oneOffWas, before.get(k::oneOff));\n            }\n",
   "replace": ""
  },
  {

@@ -56,8 +56,9 @@ export const CHECKS = [
   ["the statement's seal on the page is engine/stmt-seal.mjs", ["tools/sealsite.mjs", "--check"]],
   /* src/ob/ is the order book and its siblings, carried from stmt/ after the syncs that write them */
   ["the order code in src/ob is stmt's", ["tools/ordersync.mjs", "--check"]],
-  /* both are read with no Rust installed: the crate's source against engine/, then the binary against the crate */
-  ["the engine in Rust is engine/, as the translator writes it", ["tools/rustgen.mjs", "--check"]],
+  /* read with no Rust installed: what tools write of the crate's sources, then the binaries against the crate */
+  ["the engine's pricing tables are engine/rules.mjs", ["tools/rulesync.mjs", "--check"]],
+  ["the engine's words are the ones its code names", ["tools/words.mjs", "--check"]],
   ["the compiled engine is its crate", ["tools/wasm.mjs", "--check"]],
   ["the extract is the book", ["tools/ledger.mjs", "--check"]],
 ];

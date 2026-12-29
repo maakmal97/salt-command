@@ -46,5 +46,23 @@
     "file": "src/drafter.js",
     "find": "if (made && made.meta && made.meta.changes) lots.push(Object.assign({}, d.row, { _draft: at }));",
     "replace": "if (made && made.meta && made.meta.changes) {}"
+  },
+  {
+    "name": "an entry the engine could not work out stops the pass",
+    "file": "src/drafter.js",
+    "find": "if (!(e instanceof NotCarried)) throw e;\n",
+    "replace": "throw e;\n"
+  },
+  {
+    "name": "whatever goes wrong with one entry is filed as its refusal",
+    "file": "src/drafter.js",
+    "find": "      if (!(e instanceof NotCarried)) throw e;\n",
+    "replace": ""
+  },
+  {
+    "name": "an entry set aside gives up what it was admitted to",
+    "file": "src/drafter.js",
+    "find": "if (!d.again && POSITION_ENGINE.inputConsumesResource(entry)",
+    "replace": "if (POSITION_ENGINE.inputConsumesResource(entry)"
   }
 ]

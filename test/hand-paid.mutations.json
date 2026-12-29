@@ -1,87 +1,87 @@
 [
   {
     "name": "H1 the entry carries no units",
-    "file": "engine/stages.mjs",
-    "find": "entry.payload.kg = left; entry.payload.handover = how;",
-    "replace": "entry.payload.handover = how;"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "        entry.get(k::payload).set(k::kg, left);\n",
+    "replace": ""
   },
   {
     "name": "H1 the entry carries no handover word",
-    "file": "engine/stages.mjs",
-    "find": "entry.payload.kg = left; entry.payload.handover = how;",
-    "replace": "entry.payload.kg = left;"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "        entry.get(k::payload).set(k::handover, how);\n",
+    "replace": ""
   },
   {
     "name": "H1 the site hears the cash alone",
-    "file": "engine/stages.mjs",
-    "find": "site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),",
-    "replace": "site: Object.assign({ cash: { amount: rm } }, rid ? { rid } : {}),"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "handover: obj! { units: o.get(k::qty).n(), mode: o.get(k::mode) }, ",
+    "replace": ""
   },
   {
     "name": "H1 the site hears what is left, not the whole size",
-    "file": "engine/stages.mjs",
-    "find": "site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),",
-    "replace": "site: Object.assign({ handover: { units: left - 1, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "o.get(k::qty).n(), mode",
+    "replace": "left - 1.0, mode"
   },
   {
     "name": "H1 a delivery says collected",
-    "file": "engine/stages.mjs",
-    "find": "const how = o.mode === \"deliver\" ? \"delivered\" : \"collected\", books = entry.party, rm = +entry.payload.cash;",
-    "replace": "const how = \"collected\", books = entry.party, rm = +entry.payload.cash;"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "if o.get(k::mode).is(s!(\"deliver\")) { s!(\"delivered\") } else { s!(\"collected\") };",
+    "replace": "s!(\"collected\");"
   },
   {
     "name": "H2 part of the units taken",
-    "file": "engine/stages.mjs",
-    "find": "if (typeof qty !== \"number\" || !Number.isFinite(qty) || Math.abs(qty - (+o.qty)) > 0.0004) return { error: \"handed over and paid hands over the whole order, \"",
-    "replace": "if (typeof qty !== \"number\") return { error: \"handed over and paid hands over the whole order, \""
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "|| !qty.finite() || js::abs(qty.n() - o.get(k::qty).n()) > 0.0004 ",
+    "replace": ""
   },
   {
     "name": "H2 another figure taken",
-    "file": "engine/stages.mjs",
-    "find": "if (Math.abs(amount - due) > 0.004) return { status: 409, error: \"handed over and paid takes the \"",
-    "replace": "if (false) return { status: 409, error: \"handed over and paid takes the \""
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "js::abs(amount.n() - due) > 0.004",
+    "replace": "false"
   },
   {
     "name": "H2 an order all handed over taken",
-    "file": "engine/stages.mjs",
-    "find": "if (o.closed || !(left > 0.0004)) return { status: 409, error: \"every unit is handed over already: record the cash with Paid\" };",
-    "replace": "if (o.closed) return { status: 409, error: \"every unit is handed over already: record the cash with Paid\" };"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "|| !(left > 0.0004) ",
+    "replace": ""
   },
   {
     "name": "H2 a closed order taken",
-    "file": "engine/stages.mjs",
-    "find": "if (o.closed || !(left > 0.0004)) return { status: 409, error: \"every unit is handed over already: record the cash with Paid\" };",
-    "replace": "if (!(left > 0.0004)) return { status: 409, error: \"every unit is handed over already: record the cash with Paid\" };"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "o.get(k::closed).t() || ",
+    "replace": ""
   },
   {
     "name": "H2 a handover untold taken",
-    "file": "engine/stages.mjs",
-    "find": "if ((+o.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };",
-    "replace": "if ((+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "o.get(k::moved).n0() > 0.0004 || ",
+    "replace": ""
   },
   {
     "name": "H2 a claim waiting taken",
-    "file": "engine/stages.mjs",
-    "find": "if ((+o.claimed || 0) > 0.004 || (o.payments || []).some((p) => p && p.claim === \"waiting\")) return { status: 409, error: \"a payment they say they sent waits on this order: answer it first\" };",
-    "replace": "if (false) return { status: 409, error: \"a payment they say they sent waits on this order: answer it first\" };"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "o.get(k::claimed).n0() > 0.004 || o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\")))",
+    "replace": "false"
   },
   {
     "name": "H2 their payment unqueued taken",
-    "file": "engine/stages.mjs",
-    "find": "if ((+o.paid || 0) - own > (+q.paid || 0) + 0.004) return",
-    "replace": "if (false) return"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "o.get(k::paid).n0() - own > q.get(k::paid).n0() + 0.004",
+    "replace": "false"
   },
   {
     "name": "H2 nothing owed said as another figure",
-    "file": "engine/stages.mjs",
-    "find": "if (!(due > 0.004)) return { status: 409, error: \"nothing is owed on this order: record the handover alone\" };",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "        if !(due > 0.004) {\n            return obj! { status: 409.0, error: \"nothing is owed on this order: record the handover alone\" };\n        }",
     "replace": ""
   },
   {
     "name": "H2 a redate taken",
-    "file": "engine/stages.mjs",
-    "find": "if (redateFrom(Object.assign({}, o, { movedOn: day, moved: +o.qty }), day)) return",
-    "replace": "if (false) return"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "redateFrom(objects::merge(&[o, obj! { movedOn: day, moved: o.get(k::qty).n() }]), day).t()",
+    "replace": "false"
   },
   {
     "name": "H3 the drafter takes any handover word",
@@ -91,27 +91,27 @@
   },
   {
     "name": "H4 the plan drops the word",
-    "file": "engine/apply.mjs",
-    "find": "if (it.amendKind === \"Fulfilment\" && entry.pay.kg > 0.009 && E.HANDOVER.includes(pay.handover)) entry.pay.handover = pay.handover;",
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "                    if it.get(k::amendKind).is(s!(\"Fulfilment\"))\n                        && entry.get(k::pay).get(k::kg).n() > 0.009\n                        && position::HANDOVER.includes(pay.get(k::handover))\n                    {\n                        entry.get(k::pay).set(k::handover, pay.get(k::handover));\n                    }\n",
     "replace": ""
   },
   {
     "name": "H4 the plan carries the word on a step that moves no goods",
-    "file": "engine/apply.mjs",
-    "find": "if (it.amendKind === \"Fulfilment\" && entry.pay.kg > 0.009 && E.HANDOVER.includes(pay.handover)) entry.pay.handover = pay.handover;",
-    "replace": "if (it.amendKind === \"Fulfilment\" && E.HANDOVER.includes(pay.handover)) entry.pay.handover = pay.handover;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "entry.get(k::pay).get(k::kg).n() > 0.009\n                        && ",
+    "replace": ""
   },
   {
     "name": "H4 the row is not told the word",
-    "file": "engine/apply.mjs",
-    "find": "if ((+pay.kg || 0) > 0.009 && E.HANDOVER.includes(pay.handover)) row.handover = pay.handover;",
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "    if pay.get(k::kg).n0() > 0.009 && position::HANDOVER.includes(pay.get(k::handover)) {\n        row.set(k::handover, pay.get(k::handover));\n    }\n",
     "replace": ""
   },
   {
     "name": "H4 a step of cash alone writes the word",
-    "file": "engine/apply.mjs",
-    "find": "if ((+pay.kg || 0) > 0.009 && E.HANDOVER.includes(pay.handover)) row.handover = pay.handover;",
-    "replace": "if (E.HANDOVER.includes(pay.handover)) row.handover = pay.handover;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "pay.get(k::kg).n0() > 0.009 && position",
+    "replace": "position"
   },
   {
     "name": "H5 the Counter reads it as cash alone",
@@ -307,9 +307,9 @@
   },
   {
     "name": "H2 a handover told and taken back taken",
-    "file": "engine/stages.mjs",
-    "find": "if ((+o.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };",
-    "replace": "if ((+o.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "|| q.get(k::moved).n0() > 0.0004 ",
+    "replace": ""
   },
   {
     "name": "H5 a handover told and taken back taken",
@@ -319,51 +319,51 @@
   },
   {
     "name": "H2 a written-off order taken",
-    "file": "engine/stages.mjs",
-    "find": "if (o.writtenOff || o.test || o.imported === true) return",
-    "replace": "if (o.test || o.imported === true) return"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "writtenOff).t() || o.get(k::test",
+    "replace": "test"
   },
   {
     "name": "H2 a practice order taken",
-    "file": "engine/stages.mjs",
-    "find": "if (o.writtenOff || o.test || o.imported === true) return",
-    "replace": "if (o.writtenOff || o.imported === true) return"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "test).t() || o.get(k::",
+    "replace": ""
   },
   {
     "name": "H2 an older sale's order taken",
-    "file": "engine/stages.mjs",
-    "find": "if (o.writtenOff || o.test || o.imported === true) return",
-    "replace": "if (o.writtenOff || o.test) return"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "|| o.get(k::imported) == TRUE ",
+    "replace": ""
   },
   {
     "name": "H2 units on the row taken",
-    "file": "engine/stages.mjs",
-    "find": "if (r && (+r.out || 0) > 0.0004) return",
-    "replace": "if (false) return"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "r.t() && r.get(k::out).n0() > 0.0004",
+    "replace": "false"
   },
   {
     "name": "H2 a rejected step taken",
-    "file": "engine/stages.mjs",
-    "find": "if (rej || rejMove) return { status: 409,",
-    "replace": "if (false) return { status: 409,"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "rej.t() || rejMove.t()",
+    "replace": "false"
   },
   {
     "name": "H2 a rejected handover taken",
-    "file": "engine/stages.mjs",
-    "find": "if (rej || rejMove) return { status: 409,",
-    "replace": "if (rej) return { status: 409,"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "|| rejMove.t() {",
+    "replace": "{"
   },
   {
     "name": "H2 the rejected row not offered again",
-    "file": "engine/stages.mjs",
-    "find": "if (rej && (+rej.entry.payload.kg || 0) > 0.009 && Math.abs(+rej.entry.payload.cash - amount) < 0.005) return { again: \"cash\" };",
+    "file": "engine-rs/src/port/stages.rs",
+    "find": "        if rej.t()\n            && rej.get(k::entry).get(k::payload).get(k::kg).n0() > 0.009\n            && js::abs(rej.get(k::entry).get(k::payload).get(k::cash).n() - amount.n()) < 0.005\n        {\n            return obj! { again: \"cash\" };\n        }\n",
     "replace": ""
   },
   {
     "name": "H1 the request id not sent",
-    "file": "engine/stages.mjs",
-    "find": "site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),",
-    "replace": "site: { handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } },"
+    "file": "engine-rs/src/port/stages.rs",
+    "find": " objects::assign_all(\n                obj! { handover: obj! { units: o.get(k::qty).n(), mode: o.get(k::mode) }, cash: obj! { amount: rm } },\n                &[if rid.t() { obj! { rid } } else { obj! {} }],\n            )",
+    "replace": "\n                obj! { handover: obj! { units: o.get(k::qty).n(), mode: o.get(k::mode) }, cash: obj! { amount: rm } }"
   },
   {
     "name": "H10 a lost answer not sent again",

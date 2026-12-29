@@ -1,21 +1,21 @@
 [
  {
   "name": "the list forgets a code the master quotes",
-  "file": "engine/pinned.mjs",
-  "find": "[\"CJ4-OKR\", \"SA5-BTR\", \"SP7-PUD\", \"CM6-HCM\"]",
-  "replace": "[\"SA5-BTR\", \"SP7-PUD\", \"CM6-HCM\"]"
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": "\"CJ4-OKR\", \"SA5-",
+  "replace": "\"SA5-"
  },
  {
   "name": "a non-string is looked up",
-  "file": "engine/pinned.mjs",
-  "find": "typeof code === \"string\" && PINNED_CODES",
-  "replace": "PINNED_CODES"
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": "   code.is_text() && ",
+  "replace": ""
  },
  {
   "name": "a rename's new place is not filed",
-  "file": "engine/apply.mjs",
-  "find": "if (rn.geo) { book.PLACED = book.PLACED || {}; book.PLACED[rn.to] = rn.geo; }\n}",
-  "replace": "if (false && rn.geo) { book.PLACED = book.PLACED || {}; book.PLACED[rn.to] = rn.geo; }\n}"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if rn.get(k::geo",
+  "replace": "if false && rn.get(k::geo"
  },
  {
   "name": "the law pins nothing",
@@ -301,15 +301,15 @@
  },
  {
   "name": "a pinned code does not carry its bucket",
-  "file": "engine/pinned.mjs",
-  "find": "code === p || code.startsWith(p + \"-\")",
-  "replace": "code === p"
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": " || code.on(k::startsWith).starts(cat![p, \"-\"])",
+  "replace": ""
  },
  {
   "name": "a pinned code carries any longer code",
-  "file": "engine/pinned.mjs",
-  "find": "code.startsWith(p + \"-\")",
-  "replace": "code.startsWith(p)"
+  "file": "engine-rs/src/port/pinned.rs",
+  "find": "on(k::startsWith).starts(cat![p, \"-\"]",
+  "replace": "starts(p"
  },
  {
   "name": "the roster export drops his own Access login",

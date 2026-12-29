@@ -7,15 +7,15 @@
  },
  {
   "name": "U1 the entry carries another word than nonrev",
-  "file": "engine/position.mjs",
-  "find": "payload:{mode:'loss',product,date,kg,why:'nonrev',note}};",
-  "replace": "payload:{mode:'loss',product,date,kg,why:'other',note}};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "nonrev\", note },",
+  "replace": "other\", note },"
  },
  {
   "name": "U1 the entry names a party",
-  "file": "engine/position.mjs",
-  "find": "return {at,type:'LOSS',party:'non-revenue',",
-  "replace": "return {at,type:'LOSS',party:'CX1-ZED',"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "party: \"non-revenue",
+  "replace": "party: \"CX1-ZED"
  },
  {
   "name": "U2 a later day is taken",
@@ -133,21 +133,21 @@
  },
  {
   "name": "U8 the fold draws the shelf before its count",
-  "file": "engine/apply.mjs",
-  "find": "if (!explains && +r.kg > 0.009) out.moves.push",
-  "replace": "if (+r.kg > 0.009) out.moves.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if !explains && r",
+  "replace": "if r"
  },
  {
   "name": "U8 the fold holds the count's own day to the shelf",
-  "file": "engine/apply.mjs",
-  "find": "const explains = !!counted && String(lday) <= counted;",
-  "replace": "const explains = !!counted && String(lday) < counted;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "text().le(counted",
+  "replace": "text().lt(counted"
  },
  {
   "name": "U8 a count earlier in the batch is not the count",
-  "file": "engine/apply.mjs",
-  "find": "const batchCounts = out.items.filter((e) => e.count && e.count.product === lp);",
-  "replace": "const batchCounts = [];"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "out.get(k::items).filter(&|e, _| e.get(k::count).t() && e.get(k::count).get(k::product).same(lp))",
+  "replace": "list![]"
  },
  {
   "name": "U10 Stock by book draws no Units out row",
@@ -229,9 +229,9 @@
  },
  {
   "name": "U8 a count earlier in the batch than the book's COUNT_ON does not stand: the later of the two is read",
-  "file": "engine/apply.mjs",
-  "find": "const counted = batchCounts.length ? String(batchCounts[batchCounts.length - 1].count.date)\n        : ((book.COUNT_ON || {})[lp] ? String(book.COUNT_ON[lp]) : null);",
-  "replace": "const counted = [(book.COUNT_ON || {})[lp] || null].concat(batchCounts.map((e) => e.count.date)).filter(Boolean).map(String).sort().pop() || null;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if js::t(batchCounts.len()) {\n                    batchCounts.nth(batchCounts.len() - 1.0).get(k::count).get(k::date).text()\n                } else if book.get(k::COUNT_ON).or(|| obj! {}).at(lp).t() {\n                    book.get(k::COUNT_ON).at(lp).text()\n                } else {\n                    NULL\n                }",
+  "replace": "arrays::pop( list![book.get(k::COUNT_ON).or(|| obj! {}).at(lp).or(|| NULL)] .concat(&[batchCounts.map(&|e, _| e.get(k::count).get(k::date))]) .filter(&|a0, _| a0.t()) .map(&|a0, _| a0.text()) .sort_text(), ) .or(|| NULL)"
  },
  {
   "name": "U14 a 409 queued twin keeps units out to retry",
@@ -247,8 +247,8 @@
  },
  {
   "name": "U8 of two counts in a batch the first in the list stands",
-  "file": "engine/apply.mjs",
-  "find": "String(batchCounts[batchCounts.length - 1].count.date)",
-  "replace": "String(batchCounts[0].count.date)"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "batchCounts.len() - 1",
+  "replace": "0"
  }
 ]

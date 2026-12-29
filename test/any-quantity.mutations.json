@@ -9,5 +9,17 @@
  {"name": "the Worker takes an off-step ask over the max", "file": "stmt/orders.js", "find": "(past || q <= g.max + 1e-9) && Math.abs(k - Math.round(k)) < 1e-6", "replace": "(past || q <= g.max + 1e-9) && (past || Math.abs(k - Math.round(k)) < 1e-6)"},
  {"name": "the Worker takes a size under the first", "file": "stmt/orders.js", "find": "return q >= g.min - 1e-9 && (past", "replace": "return (past"},
  {"name": "the Worker ignores the step", "file": "stmt/orders.js", "find": "if (stepsOk(g) && !onStep(qty, g, past)) return Array.isArray(g.multiples)", "replace": "if (false) return Array.isArray(g.multiples)"},
- {"name": "the page's Negotiate takes any size over the max", "file": "stmt/page.js", "find": "+q<=ASK_CAP&&Math.abs(k-Math.round(k))<1e-6&&sizeOk(g,q); }", "replace": "+q<=ASK_CAP; }"}
+ {"name": "the page's Negotiate takes any size over the max", "file": "stmt/page.js", "find": "+q<=ASK_CAP&&Math.abs(k-Math.round(k))<1e-6&&sizeOk(g,q); }", "replace": "+q<=ASK_CAP; }"},
+ {
+  "name": "a word the language has for every object passes for a product",
+  "file": "stmt/orders.js",
+  "find": "/^[a-z]{1,20}$/.test(s) && !(s in {});",
+  "replace": "/^[a-z]{1,20}$/.test(s);"
+ },
+ {
+  "name": "a group order takes a product by its letters alone",
+  "file": "stmt/orders.js",
+  "find": "if (!productWord(String(body.product || \"\")))",
+  "replace": "if (!/^[a-z]{1,20}$/.test(String(body.product || \"\")))"
+ }
 ]

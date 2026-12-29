@@ -3,13 +3,14 @@
   "name": "a RULES number changes in the engine module",
   "file": "engine/rules.mjs",
   "find": "creditCeilingRM:250,",
-  "replace": "creditCeilingRM:251,"
+  "replace": "creditCeilingRM:251,",
+  "page": false
  },
  {
-   "name": "salt's set-multiple changes inside the master's inlined block (the snapshot moves, and the page leaves the module)",
-   "file": "master/salt_command.html",
-   "find": "median:{rates:[[0.5,140],",
-   "replace": "median:{rates:[[0.5,145],"
+  "name": "salt's set-multiple changes inside the master's inlined block (the snapshot moves, and the page leaves the module)",
+  "file": "master/salt_command.html",
+  "find": "median:{rates:[[0.5,140],",
+  "replace": "median:{rates:[[0.5,145],"
  },
  {
   "name": "a table is defined a second time in the master's own script (in a block, so the page still loads)",
@@ -21,7 +22,8 @@
   "name": "PRICE's retail cut-off changes in the engine module",
   "file": "engine/rules.mjs",
   "find": "retailTo:6.25,",
-  "replace": "retailTo:6.26,"
+  "replace": "retailTo:6.26,",
+  "page": false
  },
  {
   "name": "LADDER's floor changes inside the master's inlined block",

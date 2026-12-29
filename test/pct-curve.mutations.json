@@ -1,45 +1,45 @@
 [
   {
     "name": "a discount is read off the high end",
-    "file": "engine/pricing.mjs",
-    "find": "const end=endPair(x.k<0?R.ends.low:R.ends.high);if(!end)return m;",
-    "replace": "const end=endPair(R.ends.high);if(!end)return m;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "if x.get(k::k).n() < 0.0 { R.get(k::ends).get(k::low) } else { R.get(k::ends).get(k::high) }",
+    "replace": "R.get(k::ends).get(k::high)"
   },
   {
     "name": "the step is no longer an equal share: the position is squared",
-    "file": "engine/pricing.mjs",
-    "find": "return m+x.t*(end[1]+s*(end[0]-end[1])-m);",
-    "replace": "return m+x.t*x.t*(end[1]+s*(end[0]-end[1])-m);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "(js::add(end.nth(1",
+    "replace": "x.get(k::t).n() * (js::add(end.nth(1"
   },
   {
     "name": "the end curves lose the Set Price's shape (s held at one half)",
-    "file": "engine/pricing.mjs",
-    "find": "s=Math.abs(mA-mB)<1e-9?0:(m-mB)/(mA-mB);",
-    "replace": "s=0.5;"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": ": f64 = if js::t(pts.len()) { pts.nth(0.0).nth(1.0).n() } else { m.n() };\n        let mB: f64 = if js::t(pts.len()) { pts.nth(pts.len() - 1.0).nth(1.0).n() } else { m.n() };\n        let s: f64 = if js::abs(mA - mB) < 1e-9 { 0.0 } else { (m.n() - mB) / (mA - mB) }",
+    "replace": " = if js::t(pts.len()) { pts.nth(0.0).nth(1.0) } else { m };\n        let mB = if js::t(pts.len()) { pts.nth(pts.len() - 1.0).nth(1.0) } else { m };\n        let s: f64 = 0.5"
   },
   {
     "name": "the walk reads the old law, the multiple times (1 + %)",
-    "file": "engine/pricing.mjs",
-    "find": "band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k)",
-    "replace": "band?bandTop(s.p,lw,hi,k):fb*m*(1+k)"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "if R.get(k::ends).t() {\n                        fb * driftMultiple(q, R, k).n()\n                    } else ",
+    "replace": ""
   },
   {
     "name": "the stated board's share is not taken",
-    "file": "engine/pricing.mjs",
-    "find": "let x=down(p*shareAt(r.q,R,k)), lo=up(r.floor);",
-    "replace": "let x=down(p), lo=up(r.floor);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": " * shareAt(r.get(k::q), R, k)",
+    "replace": ""
   },
   {
     "name": "the stated board's walk lets the rate rise with size",
-    "file": "engine/pricing.mjs",
-    "find": "if(prevD<Infinity&&x/r.q>prevD+1e-9)x=Math.max(lo,Math.min(x,down(prevD*r.q)));",
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "                if prevD.get() < f64::INFINITY && x / r.get(k::q).n() > prevD.get() + 1e-9 {\n                    x = js::max(lo, js::min(x, down(prevD.get() * r.get(k::q).n())));\n                }",
     "replace": ""
   },
   {
     "name": "quoteGrid on a stated board ignores the %",
-    "file": "engine/pricing.mjs",
-    "find": "else if(R.fixed)ps=read(fixedWalk(walkSizes(R,qs),C,P,d),true);",
-    "replace": "else if(R.fixed)ps=read(fixedWalk(walkSizes(R,qs),C,P,0),true);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "C, P, d), true);",
+    "replace": "C, P, val!(0.0)), true);"
   },
   {
     "name": "oil loses pct",
@@ -49,9 +49,9 @@
   },
   {
     "name": "pctBook names only a Set Price",
-    "file": "engine/pricing.mjs",
-    "find": "function pctBook(R){return !!(R&&(R.drift||R.pct));}",
-    "replace": "function pctBook(R){return !!(R&&R.drift);}"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "(R.get(k::drift).t() || R.get(k::pct).t()",
+    "replace": "R.get(k::drift).t("
   },
   {
     "name": "the price list keeps the board for a held %",
@@ -121,9 +121,9 @@
   },
   {
     "name": "the note describes the price again",
-    "file": "engine/pricing.mjs",
-    "find": "if(hit)return {card:hit[1],cardNote:\"their price at \"+qty+\" unit\"};",
-    "replace": "if(hit)return {card:hit[1],cardNote:\"the board, one price for everybody\"};"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "), cardNote: cat![\"their price at \", qty, \" unit\"]",
+    "replace": "), cardNote: \"the board, one price for everybody\""
   },
   {
     "name": "the stepper stops at the old +30 whatever the catalog says",
@@ -145,8 +145,8 @@
   },
   {
     "name": "3: a partner on a board pays the Floor again, not his schedule",
-    "file": "engine/pricing.mjs",
-    "find": "if(d==='partner')return partnerTotal(q,C,P);",
-    "replace": "if(d==='partner')return +F.toFixed(2);"
+    "file": "engine-rs/src/port/pricing.rs",
+    "find": "partnerTotal(q, C, P));",
+    "replace": "js::fix(F, 2));"
   }
 ]

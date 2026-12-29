@@ -1,39 +1,39 @@
 [
  {
   "name": "the Ceiling is three times the COGS Floor again",
-  "file": "engine/pricing.mjs",
-  "find": "bc=band?bandCeiling(q,R,dynF(P)):null",
-  "replace": "bc=null"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if band { bandCeiling(q, R, dynF(P)) } else { NULL }",
+  "replace": "NULL"
  },
  {
    "name": "the Ceiling's curve is flat between its points",
-   "file": "engine/pricing.mjs",
-   "find": "if(!(q>pts[0][0]))return pts[0][1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}",
-   "replace": "if(!(q>pts[0][0]))return pts[0][1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1];}"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "js::add(a.nth(1.0), (b.nth(1.0).n() - a.nth(1.0).n()) * js::log(q.n() / a.nth(0.0).n()) / js::log(b.nth(0.0).n() / a.nth(0.0).n()));\n                }\n                i += 1.0;\n            }\n        }\n        pts",
+   "replace": "a.nth(1.0);\n                }\n                i += 1.0;\n            }\n        }\n        pts"
  },
  {
    "name": "the Ceiling slides in size, not in the log of size",
-   "file": "engine/pricing.mjs",
-   "find": "if(!(q>pts[0][0]))return pts[0][1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}",
-   "replace": "if(!(q>pts[0][0]))return pts[0][1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "js::log(q.n() / a.nth(0.0).n()) / js::log(b.nth(0.0).n() / a.nth(0.0).n()));\n                }\n                i += 1.0;\n            }\n        }\n        pts",
+   "replace": "(q.n() - a.nth(0.0).n()) / (b.nth(0.0).n() - a.nth(0.0).n()));\n                }\n                i += 1.0;\n            }\n        }\n        pts"
  },
  {
    "name": "the Ceiling ignores the supplier's price",
-   "file": "engine/pricing.mjs",
-   "find": "return r==null?null:r*s*q;",
-   "replace": "return r==null?null:r*q;"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "num(r.n() * s * q",
+   "replace": "num(r.n() * q"
  },
  {
   "name": "the Ceiling's total is not taken down to 5",
-  "file": "engine/pricing.mjs",
-  "find": "ceiling:+(band?hi:ceil).toFixed(2)",
-  "replace": "ceiling:+(ceil).toFixed(2)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if band { hi } else { ceil }",
+  "replace": "ceil"
  },
  {
   "name": "the Ceiling may sit under the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "hi=Math.max(down(ceil),lo)",
-  "replace": "hi=down(ceil)"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::max(down(ceil), lo",
+  "replace": "down(ceil"
  },
  {
    "name": "the Ceiling's last point is 90 a unit",
@@ -55,81 +55,81 @@
  },
  {
   "name": "salt's range is the old one",
-  "file": "engine/pricing.mjs",
-  "find": "function liftRange(R){return R&&R.band?{min:BAND_MIN,max:BAND_MAX}:{min:LIFT_MIN,max:LIFT_MAX};}",
-  "replace": "function liftRange(R){return {min:LIFT_MIN,max:LIFT_MAX};}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if R.t() && R.get(k::band).t() {\n        obj! { min: BAND_MIN, max: BAND_MAX }\n    } else {\n        obj! { min: LIFT_MIN, max: LIFT_MAX }",
+  "replace": "    obj! { min: LIFT_MIN, max: LIFT_MAX"
  },
  {
   "name": "every book takes the band's range",
-  "file": "engine/pricing.mjs",
-  "find": "function liftRange(R){return R&&R.band?{min:BAND_MIN,max:BAND_MAX}:{min:LIFT_MIN,max:LIFT_MAX};}",
-  "replace": "function liftRange(R){return {min:BAND_MIN,max:BAND_MAX};}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if R.t() && R.get(k::band).t() {\n        obj! { min: BAND_MIN, max: BAND_MAX }\n    } else {\n        obj! { min: LIFT_MIN, max: LIFT_MAX }",
+  "replace": "    obj! { min: BAND_MIN, max: BAND_MAX"
  },
  {
   "name": "the range in words has no plus sign",
-  "file": "engine/pricing.mjs",
-  "find": "return {pct:a+'% to +'+b+'%',plain:a+' to +'+b,num:g.min+' to '+g.max};",
-  "replace": "return {pct:a+'% to '+b+'%',plain:a+' to +'+b,num:g.min+' to '+g.max};"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "cat![a, \"% to +\"",
+  "replace": "cat![a, \"% to \""
  },
  {
   "name": "a place on the band is a straight line, not an even percentage step",
-  "file": "engine/pricing.mjs",
-  "find": "return end>0?M*Math.pow(end/M,t):M;",
-  "replace": "return end>0?M+(end-M)*t:M;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "V::num(M.n() * js::pow(end / M.n(), t)",
+  "replace": "js::add(M, (end - M.n()) * t"
  },
  {
   "name": "a discount is read on the Ceiling's side",
-  "file": "engine/pricing.mjs",
-  "find": "const end=k<0?lo:hi, t=Math.min(1,Math.abs(k));",
-  "replace": "const end=hi, t=Math.min(1,Math.abs(k));"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if k.n() < 0.0 { lo.n() } else { hi.n() }",
+  "replace": "hi.n()"
  },
  {
   "name": "bandPct is not held at the ends",
-  "file": "engine/pricing.mjs",
-  "find": "return (price<M?-1:1)*Math.min(1,Math.max(0,t));",
-  "replace": "return (price<M?-1:1)*Math.max(0,t);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "min(1.0, js::max(0.0, t)",
+  "replace": "max(0.0, t"
  },
  {
   "name": "bandPct reads a straight line",
-  "file": "engine/pricing.mjs",
-  "find": "const t=Math.log(price/M)/Math.log(end/M);",
-  "replace": "const t=(price-M)/(end-M);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::log(price.n() / M.n()) / js::log(end /",
+  "replace": "(price.n() - M.n()) / (end -"
  },
  {
    "name": "the walk prices a % on the old curve",
-   "file": "engine/pricing.mjs",
-   "find": "band?bandTop(s.p,lw,hi,k):R.ends?",
-   "replace": "R.ends?"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "band {\n                        bandTop(s.get(k::p), V::num(lw), V::num(hi), k).n()\n                    } else if ",
+   "replace": ""
  },
  {
    "name": "the band is struck on the exact Median, not the one quoted",
-   "file": "engine/pricing.mjs",
-   "find": "band?bandTop(s.p,lw,hi,k):R.ends?",
-   "replace": "band?bandTop(fb*m,lw,hi,k):R.ends?"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "bandTop(s.get(k::p",
+   "replace": "bandTop(V::num(fb * m"
  },
  {
   "name": "the snapshot judges a held figure on the old range",
-  "file": "engine/snapshot.mjs",
-  "find": "hand=PRICING_ENGINE.markPct(h,R);",
-  "replace": "hand=PRICING_ENGINE.markPct(h,{});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "pricing::markPct(h, R",
+  "replace": "pricing::markPct(h, obj! {}"
  },
  {
   "name": "a salt figure sent as pct is taken",
-  "file": "engine/pricing.mjs",
-  "find": "function unitOk(R,u){return R&&R.band?u==='band':(u==='pct'||u==='band');}",
-  "replace": "function unitOk(R,u){return u==='pct'||u==='band';}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if R.t() && R.get(k::band).t() {\n        u.is(s!(\"band\"))\n    } else {\n        u.is(s!(\"pct\")) || u.is(s!(\"band\"))\n    }",
+  "replace": "    u.is(s!(\"pct\")) || u.is(s!(\"band\"))"
  },
  {
   "name": "a board's figure with no unit is taken",
-  "file": "engine/pricing.mjs",
-  "find": "function unitOk(R,u){return R&&R.band?u==='band':(u==='pct'||u==='band');}",
-  "replace": "function unitOk(R,u){return R&&R.band?u==='band':true;}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "u.is(s!(\"pct\")) || u.is(s!(\"band\"))",
+  "replace": "true"
  },
  {
   "name": "salt's unit is pct",
-  "file": "engine/pricing.mjs",
-  "find": "function unitOf(R){return R&&R.band?'band':'pct';}",
-  "replace": "function unitOf(R){return 'pct';}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if R.t() && R.get(k::band).t() {\n        s!(\"band\")\n    } else {\n        s!(\"pct\")\n    }",
+  "replace": "    s!(\"pct\")"
  },
  {
   "name": "the tier-set road does not read the unit",
@@ -157,15 +157,15 @@
  },
  {
   "name": "the fold judges a figure on the widest range",
-  "file": "engine/apply.mjs",
-  "find": "PRICING_ENGINE.markOk(v, ruleOf(p));",
-  "replace": "PRICING_ENGINE.driftOk(v);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "markOk(v, ruleOf(p)",
+  "replace": "driftOk(v, UNDEF"
  },
  {
   "name": "the fold files a salt figure sent as pct",
-  "file": "engine/apply.mjs",
-  "find": ": !PRICING_ENGINE.unitOk(ruleOf(p), it.row && it.row.unit) ? (ruleOf(p).band",
-  "replace": ": !PRICING_ENGINE.unitOk({}, it.row && it.row.unit) ? (ruleOf(p).band"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "unitOk(ruleOf(p)",
+  "replace": "unitOk(obj! {}"
  },
  {
   "name": "Salt Admin's stepper stops at 30",
@@ -181,45 +181,45 @@
  },
  {
    "name": "a lift may sit under the Median where the Ceiling holds it",
-   "file": "engine/pricing.mjs",
-   "find": "if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;}",
-   "replace": "if(band)p=k<=BAND_MIN+1e-9?lw:p;}"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "if k.n() > 0.0 {\n                        V::num(js::max(p.n(), s.get(k::p).n()))\n                    } else ",
+   "replace": ""
  },
  {
    "name": "-100% takes the margin lift and can sit 5 over the Floor",
-   "file": "engine/pricing.mjs",
-   "find": "if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;}",
-   "replace": "if(band)p=k>0?Math.max(p,s.p):p;}"
+   "file": "engine-rs/src/port/pricing.rs",
+   "find": "<= BAND_MIN + 1e-9 {\n                        V::num(lw)\n                    } else if k.n() ",
+   "replace": ""
  },
  {
   "name": "the suggestion ignores where their sales sat on the band",
-  "file": "engine/pricing.mjs",
-  "find": "base=pm!=null?Math.max(0,pm):paidOver;",
-  "replace": "base=paidOver;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if !pm.nil() { js::max(0.0, pm.n()) } else { paidOver }",
+  "replace": "paidOver"
  },
  {
   "name": "a place under the Median lowers the suggestion",
-  "file": "engine/pricing.mjs",
-  "find": "base=pm!=null?Math.max(0,pm):paidOver;",
-  "replace": "base=pm!=null?pm:paidOver;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ": f64 = if !pm.nil() { js::max(0.0, pm.n()) } else { paidOver };\n        let step: f64 = n(s!(\"step\"), 0.05);\n        let pct: f64 = js::min(lim.get(k::max).n(), js::max(lim.get(k::min).n(), js::round((base + risk",
+  "replace": " = if !pm.nil() { pm } else { V::num(paidOver) };\n        let step: f64 = n(s!(\"step\"), 0.05);\n        let pct: f64 = js::min(lim.get(k::max).n(), js::max(lim.get(k::min).n(), js::round((js::add(base, risk).n()"
  },
  {
   "name": "the suggestion is held to the old range whatever it is handed",
-  "file": "engine/pricing.mjs",
-  "find": "lim={min:o.min!=null?+o.min:LIFT_MIN,max:o.max!=null?+o.max:LIFT_MAX};",
-  "replace": "lim={min:LIFT_MIN,max:LIFT_MAX};"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if !o.get(k::min).nil() { V::num(o.get(k::min).n()) } else { V::num(LIFT_MIN) },\n            max: if !o.get(k::max).nil() { V::num(o.get(k::max).n()) } else { V::num(LIFT_MAX) }",
+  "replace": "LIFT_MIN,\n            max: LIFT_MAX"
  },
  {
   "name": "the suggestion reads the highest place, not the median",
-  "file": "engine/pricing.mjs",
-  "find": "return r.length?(r.length%2?r[(r.length-1)/2]:(r[r.length/2-1]+r[r.length/2])/2):null;};",
-  "replace": "return r.length?r[r.length-1]:null;};"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "if js::t(js::rem(r.len(), 2.0)) {\n                        r.nth((r.len() - 1.0) / 2.0)\n                    } else {\n                        V::num(js::add(r.nth(r.len() / 2.0 - 1.0), r.nth(r.len() / 2.0)).n() / 2.0)\n                    }",
+  "replace": "r.nth(r.len() - 1.0)"
  },
  {
   "name": "the drop note says 0% of a customer already on the book",
-  "file": "engine/apply.mjs",
-  "find": "${fresh ? \"stays on the Median Price at 0%\" : \"keeps the figure it held\"}",
-  "replace": "stays on the Median Price at 0%"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "\",\n                if fresh.t() { s!(\"stays on the Median Price at 0%\") } else { s!(\"keeps the figure it held\") }",
+  "replace": "stays on the Median Price at 0%\""
  },
  {
    "name": "the carry-over table is back in the rule",
@@ -229,15 +229,15 @@
  },
  {
   "name": "the engine still exports a reader of the table",
-  "file": "engine/pricing.mjs",
-  "find": "bandPct:bandPct,driftWalk:driftWalk,",
-  "replace": "bandPct:bandPct,heldPct:function(R,c,v){return v;},driftWalk:driftWalk,"
+  "file": "engine-rs/src/port/mod.rs",
+  "find": "    (\"pricing.driftWalk\", 4, ",
+  "replace": "    (\"pricing.heldPct\", 3, |a| V::bool(js::arg(a, 0).t() && js::arg(a, 1).t() && js::arg(a, 2).t())),\n    (\"pricing.driftWalk\", 4, "
  },
  {
   "name": "the snapshot reads a held figure at another place",
-  "file": "engine/snapshot.mjs",
-  "find": "h=(C.B.tierOf[who]||{})[p],",
-  "replace": "h=((C.B.tierOf[who]||{})[p]>0.05?+((C.B.tierOf[who]||{})[p]+0.19).toFixed(2):(C.B.tierOf[who]||{})[p]<-0.01&&(C.B.tierOf[who]||{})[p]>-0.3?+((C.B.tierOf[who]||{})[p]+0.01).toFixed(2):(C.B.tierOf[who]||{})[p]),"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p)",
+  "replace": "if C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p).n() > 0.05 { V::num(js::add(C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p), 0.19).fix(2)) } else if C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p).n() < -0.01 && C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p).n() > -0.3 { V::num(js::add(C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p), 0.01).fix(2)) } else { C.get(k::B).get(k::tierOf).at(who).or(|| obj! {}).at(p) }"
  },
  {
   "name": "the tier-set road refuses the figure the customer holds",
@@ -265,32 +265,32 @@
  },
  {
   "name": "the fold refuses the figure the customer holds",
-  "file": "engine/apply.mjs",
-  "find": "      const oldTs = pairs.filter(",
-  "replace": "      if (pairs.some((x) => x[2] !== null && ((book.TIER_OF || {})[x[0]] || {})[x[1]] === x[2])) { out.refused.push({ id: it.id, why: \"old\" }); continue; }\n      const oldTs = pairs.filter("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                let oldTs = pairs",
+  "replace": "                if pairs .some(&|x, _| !x.nth(2.0).is_null() && book.get(k::TIER_OF).or(|| obj! {}).at(x.nth(0.0)).or(|| obj! {}).at(x.nth(1.0)).same(x.nth(2.0))) { out.get(k::refused).on(k::push).push(obj! { id: it.get(k::id), why: \"old\" }); continue; }                let oldTs = pairs"
  },
  {
   "name": "a rename of a customer holding a figure is refused",
-  "file": "engine/apply.mjs",
-  "find": "      const pinned = pairs.map(",
-  "replace": "      if (((book.TIER_OF || {})[r.from] || {}).salt != null) { out.refused.push({ id: it.id, why: \"held\" }); continue; }\n      const pinned = pairs.map("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                let pinned = pairs",
+  "replace": "                if !book.get(k::TIER_OF).or(|| obj! {}).at(r.get(k::from)).or(|| obj! {}).get(k::salt).nil() { out.get(k::refused).on(k::push).push(obj! { id: it.get(k::id), why: \"held\" }); continue; }                let pinned = pairs"
  },
  {
   "name": "an Add ID at a positive figure is refused",
-  "file": "engine/apply.mjs",
-  "find": "      entry.roster = { code: r.code",
-  "replace": "      if (Object.values(rtKept).some((v) => v > 0.05)) { out.refused.push({ id: it.id, why: \"old\" }); continue; }\n      entry.roster = { code: r.code"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                entry.set(\n                    k::roster",
+  "replace": "                if rtKept.values().some(&|v, _| v.n() > 0.05) { out.get(k::refused).on(k::push).push(obj! { id: it.get(k::id), why: \"old\" }); continue; }                entry.set(\n                    k::roster"
  },
  {
   "name": "a rename leaves a keyed figure under the old code",
-  "file": "engine/position.mjs",
-  "find": "if(!Array.isArray(v)&&map.has(k)){v[map.get(k)]=v[k];delete v[k];n++;}",
-  "replace": "if(false){v[map.get(k)]=v[k];delete v[k];n++;}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!v.is_arr() && sets::has(map, k)",
+  "replace": "false"
  },
  {
   "name": "3: a partner is the band's -100% again, not his schedule",
-  "file": "engine/pricing.mjs",
-  "find": "if(d==='partner')return partnerTotal(q,C,P);",
-  "replace": "if(d==='partner')return +F.toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "partnerTotal(q, C, P));",
+  "replace": "js::fix(F, 2));"
  }
 ]

@@ -5,5 +5,8 @@
  {"name":"width ignores the slice","file":"tools/section.mjs","find":"Math.min(jobs > 0 ? jobs : SLICE, cores - 1)","replace":"Math.min(jobs > 0 ? jobs : Infinity, cores - 1)"},
  {"name":"width ignores --jobs","file":"tools/section.mjs","find":"Math.max(1, Math.min(jobs > 0 ? jobs : SLICE, cores - 1)) : 1;","replace":"Math.max(1, Math.min(SLICE, cores - 1)) : 1;"},
  {"name":"section.mjs never lowers itself","file":"tools/section.mjs","find":"const low = belowNormal();   /* first, before anything is started: every run this starts inherits it */","replace":"const low = false;"},
- {"name":"a break in the suite's own text is run from this checkout, where it was never made","file":"tools/section.mjs","find":"root ? held(root) : [suite, block]","replace":"[suite, block]"}
+ {"name":"a break in the suite's own text is run from this checkout, where it was never made","file":"tools/section.mjs","find":"root ? held(root) : [suite, block]","replace":"[suite, block]"},
+ {"name":"a break in what both binaries carry is built into the Workers' alone","file":"tools/section.mjs","find":"return page ? \"page\" : page !== false && ","replace":"return page ? \"page\" : page === true && "},
+ {"name":"a break asked of the Workers' alone is built into both","file":"tools/section.mjs","find":"page !== false && /^engine","replace":"/^engine"},
+ {"name":"a break in a file that is written again before the build is taken","file":"tools/section.mjs","find":"  if (/^engine-rs\\/src\\/(?:port\\/rules|rt\\/words)\\.rs$/.test(file)) throw","replace":"  if (false) throw"}
 ]

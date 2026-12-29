@@ -59,6 +59,7 @@ export { bindBook, wayBound };
 import PRICING_ENGINE from "../engine/pricing.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { markOk, oneOffFlag, ONE_OFF_CLEARED } from "../engine/oneoff.mjs";
+import { NotCarried } from "../engine/twins.mjs";
 import { expectFault } from "../engine/expect.mjs";
 import { admitInput, checkInputAdmission, finishInputAdmission, queueWithdrawalKey } from "./input-admission.js";
 
@@ -2423,12 +2424,20 @@ export async function runDrafter(env, { now = () => new Date().toISOString(), mi
     if (already.has(at)) { out.already++; continue; }
     if (staleLot.has(at)) continue;
     const saleFault = queueSaleFault(entry);
-    const admission = saleFault ? {} : await admitInput(env.SALT_LEDGER, entry, book, "drafter");
-    const reservationFault = saleFault || admission.error || POSITION_ENGINE.entryReservationFault(entry, reservedEntries, book);
-    let d = reservationFault ? { skip: reservationFault } : draftRow(entry, entry.payload && entry.payload.undo != null
-      ? await withRefunds(env.SALT_LEDGER, await withDraftLots(env.SALT_LEDGER, book)) : await withDraftLots(env.SALT_LEDGER, book));
-    const tf = !d.skip && d.row && d.row.trip ? await tripCheck(env.SALT_LEDGER, book, d.row, [], d.flags, !!(entry && entry.orderId)) : null;
-    if (tf) d = { skip: tf };
+    let admission = {}, d;
+    /* AN ENTRY THE ENGINE COULD NOT WORK OUT (NotCarried, engine/twins.mjs) IS SET ASIDE like one the law refuses, and those after it are drafted. It is
+       asked about again at every pass, whatever of the balance it was admitted to still its own, and drafts as soon as it can be. */
+    try {
+      if (!saleFault) admission = await admitInput(env.SALT_LEDGER, entry, book, "drafter");
+      const reservationFault = saleFault || admission.error || POSITION_ENGINE.entryReservationFault(entry, reservedEntries, book);
+      d = reservationFault ? { skip: reservationFault } : draftRow(entry, entry.payload && entry.payload.undo != null
+        ? await withRefunds(env.SALT_LEDGER, await withDraftLots(env.SALT_LEDGER, book)) : await withDraftLots(env.SALT_LEDGER, book));
+      const tf = !d.skip && d.row && d.row.trip ? await tripCheck(env.SALT_LEDGER, book, d.row, [], d.flags, !!(entry && entry.orderId)) : null;
+      if (tf) d = { skip: tf };
+    } catch (e) {
+      if (!(e instanceof NotCarried)) throw e;
+      d = { skip: "this could not be worked out, so nothing is drafted of it yet, and it is tried again: " + e.message, again: true };
+    }
     if (d.skip) {
       if (await env.SALT_LEDGER.prepare(
         "SELECT id FROM maker_request WHERE id=?1 AND operation='queue-withdraw'"
@@ -2440,7 +2449,7 @@ export async function runDrafter(env, { now = () => new Date().toISOString(), mi
          VALUES (?1,?2,?3,?4,?5,?6)`
       ).bind(at, JSON.stringify(entry), d.skip,
         (entry && entry.party) || null, "cloud-drafter", now()).run();
-      if (POSITION_ENGINE.inputConsumesResource(entry) && !admission.error)
+      if (!d.again && POSITION_ENGINE.inputConsumesResource(entry) && !admission.error)
         await finishInputAdmission(env.SALT_LEDGER, at, "rejected");
       continue;
     }

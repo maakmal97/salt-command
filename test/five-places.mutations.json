@@ -1,69 +1,69 @@
 [
  {
   "name": "P1 a gift counted",
-  "file": "engine/position.mjs",
-  "find": "&&!s.rebate&&!s.goodwill&&!s.rewardOf",
-  "replace": "&&!s.rebate&&!s.rewardOf"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !s.get(k::goodwill).t()\n",
+  "replace": ""
  },
  {
   "name": "P1 a rebate counted",
-  "file": "engine/position.mjs",
-  "find": "&&!s.rebate&&!s.goodwill&&!s.rewardOf",
-  "replace": "&&!s.goodwill&&!s.rewardOf"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !s.get(k::rebate).t()\n",
+  "replace": ""
  },
  {
   "name": "P1 a reward counted",
-  "file": "engine/position.mjs",
-  "find": "&&!s.rebate&&!s.goodwill&&!s.rewardOf",
-  "replace": "&&!s.rebate&&!s.goodwill"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !s.get(k::rewardOf).t()\n                    && !",
+  "replace": "                    && !"
  },
  {
   "name": "P1 a one-off counted",
-  "file": "engine/position.mjs",
-  "find": "      &&!s.oneOff&&!(+s.coverUnits>0)&&",
-  "replace": "      &&!(+s.coverUnits>0)&&"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !s.get(k::oneOff).t()\n",
+  "replace": ""
  },
  {
   "name": "P1 a covered unit counted",
-  "file": "engine/position.mjs",
-  "find": "      &&!s.oneOff&&!(+s.coverUnits>0)&&",
-  "replace": "      &&!s.oneOff&&"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !(s.get(k::coverUnits).n() > 0.0)\n",
+  "replace": ""
  },
  {
   "name": "P1 a cancelled row counted",
-  "file": "engine/position.mjs",
-  "find": "&&!(+s.coverUnits>0)&&txStat(s).order!=='Cancelled')",
-  "replace": "&&!(+s.coverUnits>0))"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !txStat(s).get(k::order).is(s!(\"Cancelled\"))\n",
+  "replace": ""
  },
  {
   "name": "P1 the resale account read too",
-  "file": "engine/position.mjs",
-  "find": "&&s.customer===code&&s.date&&s.total>0",
-  "replace": "&&ownerCode(s.customer)===code&&s.date&&s.total>0"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "s.get(k::customer).same(code",
+  "replace": "ownerCode(s.get(k::customer)).same(code"
  },
  {
   "name": "P1 an order under 50 a unit read",
-  "file": "engine/position.mjs",
-  "find": "read=rows.filter(r=>r.level>=least);",
-  "replace": "read=rows;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": ".filter(&|r, _| r.get(k::level).ge(least))",
+  "replace": ""
  },
  {
   "name": "P1 the highest read off one still owed",
-  "file": "engine/position.mjs",
-  "find": "read.filter(r=>r.full).reduce",
-  "replace": "read.reduce"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "filter(&|r, _| r.get(k::full).t()).",
+  "replace": ""
  },
  {
   "name": "P1 the first of equals, not the newest",
-  "file": "engine/position.mjs",
-  "find": "!m||r.level>=m.level?r:m",
-  "replace": "!m||r.level>m.level?r:m"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "level).ge(m.get(",
+  "replace": "level).gt(m.get("
  },
  {
   "name": "P1 the oldest order read",
-  "file": "engine/position.mjs",
-  "find": "last:out(read[read.length-1])",
-  "replace": "last:out(read[0])"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "read.len() - 1.0",
+  "replace": "0.0"
  },
  {
   "name": "P2 the highest names the tier",

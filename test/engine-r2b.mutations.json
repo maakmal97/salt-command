@@ -1,68 +1,128 @@
 [
  {
   "name": "L1: textOrder puts a shorter text first",
-  "file": "engine/position.mjs",
-  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
-  "replace": "function textOrder(a,b){return a.length-b.length||(a<b?-1:a>b?1:0);}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "if a.lt(b) {\n        -1.0\n    } else if a.gt(b) {\n        1.0\n    } else {\n        0.0\n    }\n",
+  "replace": "js::or_n(a.get(k::length).n() - b.get(k::length).n(), || { if a.lt(b) {\n        -1.0\n    } else if a.gt(b) {\n        1.0\n    } else {\n        0.0\n    }\n})"
  },
  {
   "name": "L1: textOrder reads two texts as equal",
-  "file": "engine/position.mjs",
-  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
-  "replace": "function textOrder(a,b){return a<b?-1:0;}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "    } else if a.gt(b) {\n        1.0\n",
+  "replace": ""
  },
  {
   "name": "L2: klDate shifts seven hours",
-  "file": "engine/stages.mjs",
-  "find": "new Date(t + 8 * 36e5).toISOString().slice(0, 10)",
-  "replace": "new Date(t + 7 * 36e5).toISOString().slice(0, 10)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "dates::new(t + 8",
+  "replace": "dates::new(t + 7"
  },
  {
   "name": "L2: an instant that is no date throws",
-  "file": "engine/stages.mjs",
-  "find": "return isNaN(t) ? \"Invalid Date\" : new Date(",
-  "replace": "return new Date("
- },
- {
-  "name": "L3: textOrder reads the language tables again",
-  "file": "engine/position.mjs",
-  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
-  "replace": "function textOrder(a,b){return a.localeCompare(b);}"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "    if t.is_nan() {\n        s!(\"Invalid Date\")\n    } else {\n        dates::to_iso(dates::new(t + 8.0 * 3600000.0)).slice(0.0, 10.0)\n    }",
+  "replace": "\n        dates::to_iso(dates::new(t + 8.0 * 3600000.0)).slice(0.0, 10.0)"
  },
  {
   "name": "L4: txHandSteps walks its steps newest first",
-  "file": "engine/position.mjs",
-  "find": "  steps.sort((a,b)=>textOrder(a.d,b.d));\n  const held=[]",
-  "replace": "  steps.sort((a,b)=>textOrder(b.d,a.d));\n  const held=[]"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "steps.sort(&|a, b| textOrder(a.get(k::d), b",
+  "replace": "steps.sort(&|a, b| textOrder(b.get(k::d), a"
  },
  {
   "name": "L4: payDelays reads a trail newest first",
-  "file": "engine/position.mjs",
-  "find": ".sort((a,b)=>textOrder(a.d,b.d));\n      let days=0",
-  "replace": ".sort((a,b)=>textOrder(b.d,a.d));\n      let days=0"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "a.get(k::d), b.get(k::d)));\n                ",
+  "replace": "b.get(k::d), a.get(k::d)));\n                "
  },
  {
   "name": "L4: lateOffer reads its delays by the day paid alone, newest first",
-  "file": "engine/position.mjs",
-  "find": ".sort((a,b)=>textOrder(String(a.on),String(b.on))||",
-  "replace": ".sort((a,b)=>textOrder(String(b.on),String(a.on))||"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "a.get(k::on).text(), b",
+  "replace": "b.get(k::on).text(), a"
  },
  {
   "name": "L4: claimAlloc settles the newest row first",
-  "file": "engine/position.mjs",
-  "find": "const byDate=(a,b)=>textOrder(String(a.date||'9999'),String(b.date||'9999'));",
-  "replace": "const byDate=(a,b)=>textOrder(String(b.date||'9999'),String(a.date||'9999'));"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "a.get(k::date).or(|| s!(\"9999\")).text(), b",
+  "replace": "b.get(k::date).or(|| s!(\"9999\")).text(), a"
  },
  {
   "name": "L5: tripLines orders a trip by id backwards",
-  "file": "engine/stages.mjs",
-  "find": ".sort((a, b) => POSITION_ENGINE.textOrder(String(a.id), String(b.id))) : [o]);",
-  "replace": ".sort((a, b) => POSITION_ENGINE.textOrder(String(b.id), String(a.id))) : [o]);"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "a.get(k::id).text(), b.get(k::id).text()))\n        ",
+  "replace": "b.get(k::id).text(), a.get(k::id).text()))\n        "
  },
  {
-  "name": "L3: textOrder reads Intl's collator",
-  "file": "engine/position.mjs",
-  "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}",
-  "replace": "function textOrder(a,b){return new Intl.Collator('en').compare(a,b);}"
+  "name": "L1: two texts are compared by their bytes, so by their characters' numbers",
+  "file": "engine-rs/src/rt/text.rs",
+  "find": "wide(x).cmp(&wide(y))",
+  "replace": "x.cmp(y)"
+ },
+ {
+  "name": "L2: klDate turns the day a millisecond early",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "dates::to_iso(dates::new(t + 8.0 * 3600000.0)).slice(0.0, 10.0)",
+  "replace": "dates::to_iso(dates::new(t + 8.0 * 3600000.0 + 1.0)).slice(0.0, 10.0)"
+ },
+ {
+  "name": "L3: an engine file sorts by localeCompare",
+  "file": "engine/measure.mjs",
+  "find": "const MEASURE_ENGINE=(function(){",
+  "replace": "const inOrder=(a,b)=>a.localeCompare(b);\nconst MEASURE_ENGINE=(function(){"
+ },
+ {
+  "name": "L3: an engine file makes a collator of Intl's",
+  "file": "engine/measure.mjs",
+  "find": "const MEASURE_ENGINE=(function(){",
+  "replace": "const inOrder=new Intl.Collator('en').compare;\nconst MEASURE_ENGINE=(function(){"
+ },
+ {
+  "name": "L3: an engine file normalises a text outside the two place readers",
+  "file": "engine/measure.mjs",
+  "find": "const MEASURE_ENGINE=(function(){",
+  "replace": "const plain=s=>s.normalize('NFD');\nconst MEASURE_ENGINE=(function(){"
+ },
+ {
+  "name": "L3: the crossing makes small letters in the host's own language",
+  "file": "engine/twins.mjs",
+  "find": "lower: (p, n) => give(said(p, n).toLowerCase()),",
+  "replace": "lower: (p, n) => give(said(p, n).toLocaleLowerCase()),"
+ },
+ {
+  "name": "L3: small letters are read off Rust's own table",
+  "file": "engine-rs/src/rt/text.rs",
+  "find": "new(&bytes(v).to_ascii_lowercase())",
+  "replace": "new(String::from_utf8_lossy(bytes(v)).to_lowercase().as_bytes())"
+ },
+ {
+  "name": "L3: the crossing answers a ninth question, the host's zone",
+  "file": "engine/twins.mjs",
+  "find": "now: () => now(),",
+  "replace": "now: () => now(),\n    zone: () => new Date(0).getTimezoneOffset(),"
+ },
+ {
+  "name": "L3: the crate names a ninth question for its host",
+  "file": "engine-rs/src/rt/host.rs",
+  "find": "        pub fn now() -> f64;",
+  "replace": "        pub fn now() -> f64;\n        pub fn zone() -> f64;"
+ },
+ {
+  "name": "L3: the crate works a logarithm out by itself",
+  "file": "engine-rs/src/rt/host.rs",
+  "find": "figure(unsafe { out::log(x) })",
+  "replace": "figure(x.ln())"
+ },
+ {
+  "name": "L3: the crossing answers another logarithm than Math's own",
+  "file": "engine/twins.mjs",
+  "find": "    log: Math.log,",
+  "replace": "    log: (x) => Math.log2(x) * Math.LN2,"
+ },
+ {
+  "name": "L3: textOrder asks the host for small letters first",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "pub fn textOrder(a: V, b: V) -> f64 {\n    if a.lt(b) {",
+  "replace": "pub fn textOrder(a: V, b: V) -> f64 {\n    let (a, b) = (host::lower(a.text()), host::lower(b.text()));\n    if a.lt(b) {"
  }
 ]

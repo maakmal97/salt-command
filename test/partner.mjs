@@ -151,18 +151,18 @@ export async function run({ ok }) {
   /* 7. THE WORDS (plan step 5; Fable's reviews): no file the Desk, the two Workers, Salt Admin's page or the price list run says a partner pays the
      Floor or cost, the Desk's own master included; and every one says "pays their partner price", Salt Admin's words, never "pays the partner price" */
   const ROOT = import.meta.dirname + "/../";
-  const filesIn = (dir) => fs.readdirSync(ROOT + dir).filter((f) => /\.m?js$/.test(f)).map((f) => dir + "/" + f);
-  const guarded = ["engine", "src", "stmt"].flatMap(filesIn).concat(["tools/pricelist.mjs", "master/salt_command.html"]);
+  const filesIn = (dir) => fs.readdirSync(ROOT + dir).filter((f) => /\.(?:m?js|rs)$/.test(f)).map((f) => dir + "/" + f);
+  const guarded = ["engine", "engine-rs/src/port", "src", "stmt"].flatMap(filesIn).concat(["tools/pricelist.mjs", "master/salt_command.html"]);
   /* the master under test is the run's own copy where it has one (SALT_MASTER), as openMaster reads it */
   const pathOf = (f) => (f === "master/salt_command.html" && process.env.SALT_MASTER ? process.env.SALT_MASTER : ROOT + f);
   /* and never "pays the friend price"; the words are "their friend price" */
   const OLD = /\bpays? (?:the Floor|cost|the partner price|the friend price)\b|\bpartner(?:'s)? (?:card |price )?is the Floor\b|\bquot\w* (?:\w+ ){0,3}at (?:the floor|cost)\b/i;
-  /* Fable's review: a file is read as one run of text, its lines joined (a comment's leading * dropped) so a phrase over two lines is read, and the
+  /* Fable's review: a file is read as one run of text, its lines joined (a comment's leading * or // dropped) so a phrase over two lines is read, and the
      master's BOOK block, his rows and their notes, is data and is left out */
   const cutBook = (t) => { const a = t.indexOf("/* ==== BOOK: generated from"), b = t.indexOf("/* ==== END BOOK ==== */"); return a >= 0 && b > a ? t.slice(0, a) + t.slice(b) : t; };
   const saidIn = (name, text) => {
     let t = name === "master/salt_command.html" ? cutBook(text) : text;
-    t = t.replace(/\n[ \t]*\*(?!\/)[ \t]?/g, "\n").replace(/\s+/g, " ");
+    t = t.replace(/\n[ \t]*(?:\*(?!\/)|\/\/[\/!]?)[ \t]?/g, "\n").replace(/\s+/g, " ");
     const out = [], re = new RegExp(OLD.source, "gi");
     for (let m = re.exec(t); m; m = re.exec(t)) out.push(name + ": ..." + t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 10) + "...");
     return out;

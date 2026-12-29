@@ -1,8 +1,8 @@
 [
  {
   "name": "R2: ledgerKeyOf returns the raw key",
-  "file": "engine/stages.mjs",
-  "find": "export let ledgerKeyOf = (order) => POSITION_ENGINE.ovRekey(order && order.ledgerKey, order && order.product) || null;",
-  "replace": "export let ledgerKeyOf = (order) => (order && order.ledgerKey) || null;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "   position::ovRekey(order.and(|| order.get(k::ledgerKey)), order.and(|| order.get(k::product)",
+  "replace": "order.and(|| order.get(k::ledgerKey"
  }
 ]

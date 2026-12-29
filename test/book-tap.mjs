@@ -9,7 +9,7 @@
  *      booked it differently; an entry the new base can no longer take is left out of the view and named `stuck`, and a tap then falls back
  *   5  the verbs answer on the live Book alone, a Book behind the mirror falls back, and void takes an open entry back
  *   8  the view is replayed on one book, not a copy an entry, and is what the copies gave; an entry that throws half way or is refused leaves nothing it wrote
- *   9  what goes on the record is worked out by both engines, each on a book of its own, and the log says so; what goes on file is the entry as it was booked
+ *   9  a tap works the booking out once, on one copy of the book; what goes on file is the entry as it was booked
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -18,7 +18,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { objectState } from "./orderbook-harness.mjs";
 import { frozenBook } from "./frozen.mjs";
 import { Book, bookEntry, canon, lawCtx, DRIFT_BOOKS, FOLD_ONLY } from "../src/book.js";
-import { engineMode } from "../engine/wasm.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const V = "v1252", AT_STAMP = "27 Oct 2026, 10:00 KL";
@@ -336,12 +335,10 @@ export async function run({ ok }) {
   const copyOf = globalThis.structuredClone, textOf = JSON.stringify, whole = (v) => v && typeof v === "object" && Array.isArray(v.sales) && Array.isArray(v.purchases); let copies = 0, got8;
   globalThis.structuredClone = (v, o) => { if (whole(v)) copies++; return copyOf(v, o); };
   JSON.stringify = function (v, ...a) { if (whole(v)) copies++; return textOf.call(JSON, v, ...a); };
-  /* read as the Worker reads it: the suite's own strictness compares every call, and each one compared carries the whole book */
+  /* read as the Worker reads it: the suite's own strictness looks the whole book over at every call */
   const strict8 = globalThis.SALT_ENGINE_STRICT; globalThis.SALT_ENGINE_STRICT = "0";
   try { N8.b.memo = null; got8 = N8.b.viewOf(N8.b.events()); } finally { globalThis.structuredClone = copyOf; JSON.stringify = textOf; if (strict8 === undefined) delete globalThis.SALT_ENGINE_STRICT; else globalThis.SALT_ENGINE_STRICT = strict8; }
-  /* one is allowed: with group A at `both` the sort at the end runs on a copy and on the book, and they are compared */
-  const spare = process.env.SALT_ENGINE && /both/.test(process.env.SALT_ENGINE) ? 1 : 0;
-  ok(taps8.every((r) => r.ok && r.booked) && copies <= spare, "a view of fourteen open entries copies the book for none of them, so a read does not slow with each: " + copies);
+  ok(taps8.every((r) => r.ok && r.booked) && copies === 0, "a view of fourteen open entries copies the book for none of them, so a read does not slow with each: " + copies);
   ok(got8.booked.length === 11 && got8.booked.join() === want8.booked.join() && got8.stuck.map((x) => x.id).join() === want8.stuck.join() && want8.stuck.join() === [at8(3), at8(12), at8(13)].join() && JSON.stringify(got8.book) === JSON.stringify(want8.book),
     "and it is, to the byte and in its order, each entry booked on its own copy, the three refused left out with nothing written: " + JSON.stringify([got8.booked.length, got8.stuck]));
   ok(/after the payment was measured/.test((got8.stuck[1] || {}).why) && /no row on the book matches/.test((got8.stuck[2] || {}).why), "each refused in the law's own words: " + JSON.stringify(got8.stuck.slice(1)));
@@ -355,35 +352,31 @@ export async function run({ ok }) {
   const v8 = await X8.read(), w8 = byCopies(X8.b.baseBook().book, X8.b.events());
   ok(v8.booked.join() === [at8(1), at8(4)].join() && v8.stuck.join() === [at8(2), at8(3), at8(5)].join() && v8.state.STATED_STOCK === 7 && w8.book.STATED_STOCK === 7 && JSON.stringify(x8.book) === JSON.stringify(w8.book),
     "an entry that throws half way leaves nothing it wrote: both sales stand, the stock is 10 less their 3 and neither count's figure, and the two counts and the refused payment are named stuck: " + JSON.stringify([v8.booked, v8.stuck, v8.state.STATED_STOCK]));
+  /* the law's refusals are its word on the book as it stands, so that view is kept. One read while no engine is to be had names every entry stuck, and the next read has them again */
+  const kept8 = X8.b.memo; await X8.read();
+  const Open8 = WebAssembly.Instance; let none8; N8.b.memo = null;
+  const { default: ROWS8 } = await import("../engine/position.mjs"); try { ROWS8.editEntry("x"); } catch { /* the engine that stood is given up with this question */ }
+  WebAssembly.Instance = function () { throw new RangeError("no memory to be had"); };
+  try { none8 = await N8.read(); } finally { WebAssembly.Instance = Open8; }
+  const back8 = await N8.read();
+  ok(!!kept8 && X8.b.memo === kept8 && none8.booked.length === 0 && none8.stuck.length === 14 && back8.booked.join() === got8.booked.join() && back8.stuck.length === 3 && N8.b.memo !== null,
+    "a view whose entries the law refused is kept, and one an engine could not be had for is not: " + JSON.stringify([!!kept8, X8.b.memo === kept8, none8.booked.length, none8.stuck.length, back8.booked.length, back8.stuck.length]));
   /* the plan writes nothing, whatever it says: every entry of both runs planned on a book nothing can write to */
   const freeze = (v) => { if (v && typeof v === "object" && !Object.isFrozen(v)) { Object.freeze(v); Object.values(v).forEach(freeze); } return v; };
   const wrote = []; for (const [B, on] of [[N8, got8.book], [X8, x8.book]]) { const still = freeze(copyOf(on));
     for (const e of B.b.events()) { try { ENG.planBatch(still, { approved: [JSON.parse(e.item)] }, { version: "the tap", rows: { [e.draft_id]: { what: "", note: "" } } }, lawCtx({ ...derived8, PRICING: pricing8 }, e.day)); } catch (err) { wrote.push(e.draft_id + ": " + err.message); } } }
   ok(wrote.length === 0, "and the plan of an entry never writes on the book, taken or refused: " + JSON.stringify(wrote));
-  /* once more by the other engine, where there is one (9, below) */
-  const engines = ["A", "B", "C"].every((g) => engineMode(g) !== "js") ? 2 : 1;
-  ok(plays === 2 * engines, "and two that throw cost one second replay, not one each: " + JSON.stringify([plays, engines]));
+  ok(plays === 2, "and two that throw cost one second replay, not one each: " + plays);
   ok(x8.stuck.length === 3 && [0, 2].every((i) => /COUNT_ON|undefined/.test(x8.stuck[i].why)) && /no row on the book matches/.test(x8.stuck[1].why), "each with the reason it threw or was refused: " + JSON.stringify(x8.stuck));
 
-  /* 9: WHAT GOES ON THE RECORD IS WORKED OUT BY BOTH ENGINES until the JavaScript is gone (`twice`, engine/wasm.mjs): the booking and the view it is booked on, each whole. Three taps on a Book of
-     their own, the second's row undated: the plan dates it from its entry. What is counted is the copies of the whole book, for each working out makes its own. */
-  const was9 = [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT], say9 = [console.log, console.warn, console.error], nine = {};
-  for (const mode of ["js", "both", "wasm"]) {
-    const lines = [], undated = sale(IDN(2), 1, undefined, { pending: true, cash: 0, deliveredQty: 0 }); undated.entry = { at: IDN(2), payload: { mode: "new", date: T(6) } };
-    let copies9 = 0; const E9 = mk(); await E9.load();
-    globalThis.SALT_ENGINE = mode; globalThis.SALT_ENGINE_STRICT = "0"; globalThis.structuredClone = (v, o) => { if (whole(v)) copies9++; return copyOf(v, o); };
-    console.log = console.warn = console.error = (t) => { if (/^engine/.test(String(t))) lines.push(String(t)); else say9[0](t); };
-    try {
-      const out = []; for (const it of [sale(IDN(1), 2, T(2)), undated, count(IDN(3), 9, T(5))]) out.push(E9.b.tap({ items: [it], day: T(2), v: V }));
-      const file = E9.os.db.prepare("SELECT item FROM booked ORDER BY seq").all().map((r) => JSON.parse(r.item).row.date);
-      nine[mode] = { copies: copies9, handed: "date" in undated.row && undated.row.date !== undefined, file, lines, gave: textOf([out, await E9.read()]) };
-    } finally { globalThis.structuredClone = copyOf; [console.log, console.warn, console.error] = say9; [globalThis.SALT_ENGINE, globalThis.SALT_ENGINE_STRICT] = was9; if (was9[0] === undefined) delete globalThis.SALT_ENGINE; if (was9[1] === undefined) delete globalThis.SALT_ENGINE_STRICT; }
-  }
-  const alone9 = nine.both.lines.filter((l) => /by the Rust alone/.test(l)).map((l) => l.replace(/^engine both: /, ""));
-  ok(nine.js.lines.length === 0 && nine.js.copies === 3 && nine.both.copies === 6 && nine.wasm.copies === 6 && nine.both.gave === nine.js.gave && nine.wasm.gave === nine.js.gave && !/differs/.test(nine.both.lines.concat(nine.wasm.lines).join()),
-    "9: each booking is worked out by both engines, each on a copy of its own, and all three settings give the same Book: " + JSON.stringify([nine.js.copies, nine.both.copies, nine.wasm.copies, nine.js.gave === nine.both.gave, nine.js.gave === nine.wasm.gave]));
-  ok(JSON.stringify(alone9) === JSON.stringify(["a booking by the Rust alone: the same, 0 of its calls by the JavaScript", "a view of 1 open by the Rust alone: the same, 0 of its calls by the JavaScript", "a booking by the Rust alone: the same, 0 of its calls by the JavaScript",
-    "a view of 2 open by the Rust alone: the same, 0 of its calls by the JavaScript", "a booking by the Rust alone: the same, 0 of its calls by the JavaScript", "a view of 3 open by the Rust alone: the same, 0 of its calls by the JavaScript"]),
-    "and the log says of each booking and of each view that the Rust alone comes to the same: " + JSON.stringify(alone9));
-  ok(["js", "both", "wasm"].every((m) => nine[m].handed === false && nine[m].file.join() === [T(2), T(6), T(5)].join()), "what goes on file is the entry as it was booked, dated where the plan dated it, and the item handed in is as it was: " + JSON.stringify([nine.js.file, nine.js.handed, nine.both.handed, nine.wasm.handed]));
+  /* 9: A TAP BOOKS ON ONE COPY OF THE BOOK, and what goes on file is the entry as it was booked. Three taps on a Book of their own, the second's row undated: the plan dates it from
+     its entry, on the copy, so the item handed in is as it was. */
+  const undated = sale(IDN(2), 1, undefined, { pending: true, cash: 0, deliveredQty: 0 }); undated.entry = { at: IDN(2), payload: { mode: "new", date: T(6) } };
+  let copies9 = 0; const E9 = mk(); await E9.load();
+  const strict9 = globalThis.SALT_ENGINE_STRICT; globalThis.SALT_ENGINE_STRICT = "0"; globalThis.structuredClone = (v, o) => { if (whole(v)) copies9++; return copyOf(v, o); };
+  let out9; try { out9 = [sale(IDN(1), 2, T(2)), undated, count(IDN(3), 9, T(5))].map((it) => E9.b.tap({ items: [it], day: T(2), v: V })); }
+  finally { globalThis.structuredClone = copyOf; if (strict9 === undefined) delete globalThis.SALT_ENGINE_STRICT; else globalThis.SALT_ENGINE_STRICT = strict9; }
+  const file9 = E9.os.db.prepare("SELECT item FROM booked ORDER BY seq").all().map((r) => JSON.parse(r.item).row.date), handed9 = "date" in undated.row && undated.row.date !== undefined;
+  ok(out9.every((r) => r && r.ok) && copies9 === 3, "9: a tap books on one copy of the book: " + JSON.stringify([out9.map((r) => r && (r.ok || r.why)), copies9]));
+  ok(handed9 === false && file9.join() === [T(2), T(6), T(5)].join(), "what goes on file is the entry as it was booked, dated where the plan dated it, and the item handed in is as it was: " + JSON.stringify([file9, handed9]));
 }

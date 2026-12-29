@@ -218,19 +218,19 @@ export async function run({ ok }) {
   ];
   const GENERATED = ["stmt/maker-geo.js"];   /* the map's points, one line of data */
   const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l.replace(/(^|[^:"'`\\])\/\/.*$/, "$1")).join("\n");
-  const files = [["engine", ".mjs"], ["src", ".js"], ["stmt", ".js"], ["tools", ".mjs"]].flatMap(([d, x]) => readdirSync(join(REPO, d)).filter((f) => f.endsWith(x)).map((f) => d + "/" + f));
+  const files = [["engine", ".mjs"], ["engine-rs/src", ".rs"], ["engine-rs/src/port", ".rs"], ["src", ".js"], ["stmt", ".js"], ["tools", ".mjs"]].flatMap(([d, x]) => readdirSync(join(REPO, d)).filter((f) => f.endsWith(x)).map((f) => d + "/" + f));
   const hits = [];
   for (const f of files) {
-    if (f === "engine/position.mjs" || GENERATED.includes(f)) continue;   /* latestCogs itself, the one copy */
+    if (f === "engine-rs/src/port/position.rs" || GENERATED.includes(f)) continue;   /* latestCogs itself, the one copy */
     strip(readFileSync(join(REPO, f), "utf8")).split("\n").forEach((l, i) => { if (COST(l) && !EXEMPT.some((e) => l.includes(e))) hits.push(f + ":" + (i + 1)); });
   }
   const m = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const own = m.replace(/\/\* ==== ENGINE (\w+):[\s\S]*?\/\* ==== END ENGINE \1 ==== \*\//g, "").replace(/\/\* ==== BOOK[\s\S]*?\/\* ==== END BOOK ==== \*\//, "");
   strip(own).split("\n").forEach((l, i) => { if (COST(l) && !EXEMPT.some((e) => l.includes(e))) hits.push("master:" + (i + 1)); });
-  const pos = strip(readFileSync(join(REPO, "engine", "position.mjs"), "utf8")).split("\n").filter((l) => /\(\+p\.total\+fr\)\/u/.test(l)).length;
-  const shapes = ["x=(+lot.total+(+lot.freight||0))/lot.qty", "r=(freight + total) / units", "(+p.total+fr)/u", "((+p.total||0)+(+p.freight||0))/q", "(Number(p.total)+Number(p.freight))/u", "+p.total/u+(+p.freight||0)/u"];
+  const pos = strip(readFileSync(join(REPO, "engine-rs", "src", "port", "position.rs"), "utf8")).split("\n").filter((l) => /\(p\.get\(k::total\)\.n\(\) \+ fr\) \/ u/.test(l)).length;
+  const shapes = ["x=(+lot.total+(+lot.freight||0))/lot.qty", "r=(freight + total) / units", "(+p.total+fr)/u", "((+p.total||0)+(+p.freight||0))/q", "(Number(p.total)+Number(p.freight))/u", "+p.total/u+(+p.freight||0)/u", "js::fix((lot.get(k::total).n() + lot.get(k::freight).n0()) / u, 4)"];
   ok(files.length > 40 && hits.length === 0 && pos === 1 && shapes.every(COST) && !COST("const lot=+LC.quote/+LC.units;") && strip("a=1; // (+p.total+p.freight)/u") === "a=1; ",
-    "L7: no file but the position engine works out a cost from a lot's quote and freight (" + files.length + " files and the master's own script read, six shapes caught): " + (hits.join(", ") || "none"));
+    "L7: no file but the position engine works out a cost from a lot's quote and freight (" + files.length + " files and the master's own script read, seven shapes caught): " + (hits.join(", ") || "none"));
 
   /* L8: a book COST_MIN does not name is said so when opened */
   const tmp8 = join(REPO, "test", "tmp", "small-lot-product-" + process.pid + "-" + Date.now());

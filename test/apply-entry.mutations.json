@@ -1,80 +1,80 @@
 [
  {
   "name": "the per-entry roll is skipped",
-  "file": "engine/apply.mjs",
-  "find": "const from = book.STATED_STOCK, to = r2(from - out + inn); book.STATED_STOCK = to; rolls.push",
-  "replace": "const from = book.STATED_STOCK, to = r2(from - out + inn); rolls.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                book.set(k::STATED_STOCK, to);\n",
+  "replace": ""
  },
  {
   "name": "the salt fallback rate is read once, before the batch, not before the entry",
-  "file": "engine/apply.mjs",
-  "find": "stockCost: stockCostOf(book), nextRid: nextRidFor",
-  "replace": "stockCost: (ctx.staged.zzSc === undefined ? (ctx.staged.zzSc = stockCostOf(book)) : ctx.staged.zzSc), nextRid: nextRidFor"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "stockCostOf(book)",
+  "replace": "if ctx.get(k::staged).get(k::zzSc).is_undef() { { let t = ctx.get(k::staged); let t2 = stockCostOf(book); t.set(k::zzSc, t2); t2 } } else { ctx.get(k::staged).get(k::zzSc) }"
  },
  {
   "name": "a move is attributed to no entry",
-  "file": "engine/apply.mjs",
-  "find": "MOVE_OF.get(m) === it.id",
-  "replace": "MOVE_OF.get(m) === undefined"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "m).same(it.get(k::id)",
+  "replace": "m).is_undef("
  },
  {
   "name": "the batch is booked newest entry first",
-  "file": "engine/apply.mjs",
-  "find": "  for (const it of p.items) {\n    const r = applyEntry(",
-  "replace": "  for (const it of p.items.slice().reverse()) {\n    const r = applyEntry("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "];\n        for it in p.get(k::items",
+  "replace": "];\n        for it in arrays::reverse(p.get(k::items).slice(0.0, f64::INFINITY)"
  },
  {
   "name": "every entry is handed the whole plan's moves",
-  "file": "engine/apply.mjs",
-  "find": "moves: movesOf(p, it), reward: ctx.reward || null, today: ctx.today || null, pricing: ctx.pricing || null });\n    moves.push",
-  "replace": "moves: p.moves, reward: ctx.reward || null, today: ctx.today || null, pricing: ctx.pricing || null });\n    moves.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "moves: movesOf(p, it",
+  "replace": "moves: p.get(k::moves"
  },
  {
   "name": "the roll note starts from the last roll's figure",
-  "file": "engine/apply.mjs",
-  "find": "const from = rs[0].from, counted",
-  "replace": "const from = rs[rs.length - 1].from, counted"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "from = rs.nth(0.",
+  "replace": "from = rs.nth(rs.len() - 1."
  },
  {
   "name": "the note names the last roll, not the count that stands",
-  "file": "engine/apply.mjs",
-  "find": "const to = counted ? (prod === \"salt\" ? book.STATED_STOCK : (book.PROD_OPENING || {})[prod].stated) : rs[rs.length - 1].to;",
-  "replace": "const to = rs[rs.length - 1].to;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": " if counted {\n                if prod.is(s!(\"salt\")) {\n                    book.get(k::STATED_STOCK)\n                } else {\n                    book.get(k::PROD_OPENING).or(|| obj! {}).at(prod).get(k::stated)\n                }\n            } else {\n                rs.nth(rs.len() - 1.0).get(k::to)\n            }",
+  "replace": "\n                rs.nth(rs.len() - 1.0).get(k::to)"
  },
  {
   "name": "a rename already applied no longer carries a later row",
-  "file": "engine/apply.mjs",
-  "find": "    for (const rn of renames) E.renameInBook(book, rn.pairs);   /* a rename already applied",
-  "replace": "    /* a rename already applied"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            for rn in renames.iter() {\n                position::renameInBook(book, rn.get(k::pairs));\n            }\n",
+  "replace": ""
  },
  {
   "name": "a rename is held to the end of the batch",
-  "file": "engine/apply.mjs",
-  "find": "      applyRename(book, rn);\n      renames.push(rn);",
-  "replace": "      renames.push(rn);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                applyRename(book, rn);\n",
+  "replace": ""
  },
  {
   "name": "each entry writes its own roll note",
-  "file": "engine/apply.mjs",
-  "find": "const byProd = {};\n  for (const m of entryMoves) {",
-  "replace": "const byProd = {};\n  for (const m of entryMoves.slice(0, 1)) {"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "entryMoves.iter(",
+  "replace": "entryMoves.slice(0.0, 1.0).iter("
  },
  {
   "name": "a refused trip row leaves its siblings in the plan",
-  "file": "engine/apply.mjs",
-  "find": "  if (held.size) {",
-  "replace": "  if (false) {"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "js::t(sets::count(held))",
+  "replace": "false"
  },
  {
   "name": "a batch leaves QUEUE_COMMITTED where it was",
-  "file": "engine/apply.mjs",
-  "find": "  if (newest && newest > (book.QUEUE_COMMITTED || \"\")) book.QUEUE_COMMITTED = newest;\n  sortBook(book);\n  return { book, plan: p, folded, newest, moves, renames };",
-  "replace": "  sortBook(book);\n  return { book, plan: p, folded, newest, moves, renames };"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "        if newest.t() && newest.gt(book.get(k::QUEUE_COMMITTED).or(|| EMPTY)) {\n            book.set(k::QUEUE_COMMITTED, newest);\n        }\n",
+  "replace": ""
  },
  {
   "name": "the roll is skipped",
-  "file": "engine/apply.mjs",
-  "find": "for (const prod of Object.keys(byProd)) {",
-  "replace": "for (const prod of []) {"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "byProd.keys().iter",
+  "replace": "list![].iter"
  }
 ]

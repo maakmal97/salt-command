@@ -4,7 +4,7 @@
 //! taken off the top of the arena, and the call's end puts the top back. Two things keep a long call small:
 //!
 //!   Region   a function that answers a figure or a yes/no leaves nothing behind but that answer, so what it made is given back when it
-//!            returns (the translator writes `let _r = Region::new();` at the top of such a function)
+//!            returns (`let _r = Region::new();` at the top of such a function)
 //!   barrier  unless something older was made to point at something the function made: the write that did so pins every region opened
 //!            between the two, and a pinned region gives nothing back
 //!

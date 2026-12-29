@@ -1,69 +1,69 @@
 [
  {
   "name": "the gate is out of the walk",
-  "file": "engine/position.mjs",
-  "find": "      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);if(medStamped(s)&&friendRow(gate,s))gatedFriend.push(s.rid);return;}\n",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                if !overMedian(gate, s) {\n                    (if medStamped(s) { gated } else { unstamped }).push(s.get(k::rid));\n                    if medStamped(s) && friendRow(gate, s) {\n                        gatedFriend.push(s.get(k::rid));\n                    }\n                    return;\n                }\n",
   "replace": ""
  },
  {
   "name": "a row at the Median exactly counts",
-  "file": "engine/position.mjs",
-  "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
-  "replace": "  return medStamped(row)&&+row.total>=+row.medRM-0.005;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": " row.get(k::medRM).n() +",
+  "replace": "= row.get(k::medRM).n() -"
  },
  {
   "name": "an unstamped row counts",
-  "file": "engine/position.mjs",
-  "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
-  "replace": "  return !medStamped(row)||+row.total>+row.medRM+0.005;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "\n    medStamped(row) &&",
+  "replace": "\n    !medStamped(row) ||"
  },
  {
   "name": "a stamp at another size counts",
-  "file": "engine/position.mjs",
-  "find": "function medStamped(row){return !!row&&+row.medRM>0&&Math.abs(+row.medQty-+row.qty)<=0.0004;}",
-  "replace": "function medStamped(row){return !!row&&+row.medRM>0;}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "0 && js::abs(row.get(k::medQty).n() - row.get(k::qty).n()) <= 0.0004",
+  "replace": "0"
  },
  {
   "name": "the day is ignored",
-  "file": "engine/position.mjs",
-  "find": "  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;",
-  "replace": "  if(!row)return true;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "|| !row.get(k::date).is_text() || !row.get(k::date).t() || row.get(k::date).lt(gate.get(k::since)) ",
+  "replace": ""
  },
  {
   "name": "an undated row is judged",
-  "file": "engine/position.mjs",
-  "find": "  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;",
-  "replace": "  if(!row||(typeof row.date==='string'&&row.date<gate.since))return true;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!row.get(k::date).is_text() || !row.get(k::date).t() ||",
+  "replace": "row.get(k::date).is_text() &&"
  },
  {
   "name": "the gate falls on non-partners",
-  "file": "engine/position.mjs",
-  "find": "  return (state.partners||[]).includes(id)?{since:P.since,friend:friendDay(state),id}:null;",
-  "replace": "  return {since:P.since,friend:friendDay(state),id};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "    if state.get(k::partners).or(|| list![]).includes(id) {\n        obj! { since: P.get(k::since), friend: friendDay(state), id }\n    } else {\n        NULL",
+  "replace": "\n        obj! { since: P.get(k::since), friend: friendDay(state), id"
  },
  {
   "name": "a referee's first-week row is not gated",
-  "file": "engine/position.mjs",
-  "find": "      if(!overMedian(gate,s)){",
-  "replace": "      if(!r3&&!overMedian(gate,s)){"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "overMedian(gate,",
+  "replace": "r3.t() && !overMedian(gate,"
  },
  {
   "name": "his reading ignores the gate",
-  "file": "engine/stages.mjs",
-  "find": "  const under = !!gate && !E.overMedian(gate, probe), friend",
-  "replace": "  const under = false && !E.overMedian(gate, probe), friend"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "gate.t() && !position",
+  "replace": "false && !position"
  },
  {
   "name": "an order under the Median still adds its margin",
-  "file": "engine/stages.mjs",
-  "find": "  const margin = under ? 0 : two(goods - qty * unitCost),",
-  "replace": "  const margin = two(goods - qty * unitCost),"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if under { 0.0 } else { two(goods - qty * unitCost) }",
+  "replace": "two(goods - qty * unitCost)"
  },
  {
   "name": "the verdict hands his reading no Median",
-  "file": "engine/stages.mjs",
-  "find": "  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day, party: opts.party });",
-  "replace": "  const r = rewardReading(book, code, { qty, goods, unitCost, party: opts.party });"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "med: opts.get(k::med), day: opts.get(k::day), ",
+  "replace": ""
  },
  {
   "name": "Accept passes no Median",
@@ -83,51 +83,51 @@
  },
  {
   "name": "the fold says nothing of an unstamped row",
-  "file": "engine/apply.mjs",
-  "find": "    c.moves.push(`partner: ${touched.rid} of",
-  "replace": "    void (`partner: ${touched.rid} of"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "touched) {\n        c.get(k::moves).on(k::push)",
+  "replace": "touched) {\n        list![]"
  },
  {
   "name": "the reading promises a cross at the Median",
-  "file": "engine/stages.mjs",
-  "find": "reaches: reaches && !under,",
-  "replace": "reaches: reaches,"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": ": if reaches { V::bool(!under) } else { FALSE }",
+  "replace": ""
  },
  {
   "name": "a referee's first week counts at the Median on his card",
-  "file": "engine/stages.mjs",
-  "find": "=== link.by && E.overMedian(E.partnerGate(book, link.by), probe)",
-  "replace": "=== link.by"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if position::r3Of(book, probe).same(link.get(k::by)) {\n                    V::bool(position::overMedian(position::partnerGate(book, link.get(k::by)), probe))\n                } else {\n                    FALSE\n                }",
+  "replace": "V::bool( position::r3Of(book, probe).same(link.get(k::by)))"
  },
  {
   "name": "an order at Accept hands r3For no figures",
-  "file": "engine/stages.mjs",
-  "find": "+opts.qty > 0 && Number.isFinite(+opts.goods) ? { qty: +opts.qty, total: +opts.goods, medRM: opts.med, medQty: +opts.qty } : null) };",
-  "replace": "null) };"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if opts.get(k::qty).n() > 0.0 && opts.get(k::goods).n().is_finite() {\n                        obj! { qty: opts.get(k::qty).n(), total: opts.get(k::goods).n(), medRM: opts.get(k::med), medQty: opts.get(k::qty).n() }\n                    } else {\n                        NULL\n                    }",
+  "replace": "NULL"
  },
  {
   "name": "the fold says a referee's row at the Median counts",
-  "file": "engine/apply.mjs",
-  "find": "    const nil = !E.overMedian(E.partnerGate(eb, link.by), touched);",
-  "replace": "    const nil = false;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "!position::overMedian(position::partnerGate(eb, link.get(k::by)), touched)",
+  "replace": "false"
  },
  {
   "name": "the fold says the unstamped line only once paid",
-  "file": "engine/apply.mjs",
-  "find": "unstampedFor(eb, gate, code, touched)",
-  "replace": "(walk.unstamped || []).includes(touched.rid)"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "unstampedFor(eb, gate, code, touched",
+  "replace": "walk.get(k::unstamped).or(|| list![]).on(k::includes).includes(touched.get(k::rid)"
  },
  {
   "name": "the mint's line skips a referee's row",
-  "file": "engine/apply.mjs",
-  "find": "  return E.ownerCode(s.customer) === code || E.r3Of(eb, s) === code;",
-  "replace": "  return E.ownerCode(s.customer) === code;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": " || position::r3Of(eb, s).same(code)",
+  "replace": ""
  },
  {
   "name": "a unit the gate leaves out is said to have lost its payment",
-  "file": "engine/apply.mjs",
-  "find": ": (walk.gated || []).includes(rid)\n    ? \"its order sits at or under the day's Median",
-  "replace": ": false && (walk.gated || []).includes(rid)\n    ? \"its order sits at or under the day's Median"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if walk.get(k::gated)",
+  "replace": "if false && walk.get(k::gated)"
  },
  {
   "name": "the preview's reading takes no Median",
@@ -137,9 +137,9 @@
  },
  {
   "name": "a reading with no day stands as before the day",
-  "file": "engine/stages.mjs",
-  "find": "opts.day : (gate ? gate.since : null),",
-  "replace": "opts.day : \"1970-01-01\","
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if gate.t() {\n                gate.get(k::since)\n            } else {\n                NULL",
+  "replace": "{ s!(\"1970-01-01\")"
  },
  {
   "name": "the derived REWARD document drops the partner day",
@@ -149,50 +149,50 @@
  },
  {
   "name": "a unit after an earlier order fell to the gate is said to have lost its payment",
-  "file": "engine/apply.mjs",
-  "find": "    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord\n    ? \"an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step\"\n",
-  "replace": ""
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "&& crossesUngated(eb, code, rid) >= ord",
+  "replace": "&& false"
  },
  {
   "name": "a unit beside a routine gated order says an earlier order counts nothing",
-  "file": "engine/apply.mjs",
-  "find": "((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord",
-  "replace": "((walk.gated || []).length || (walk.unstamped || []).length)"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "\n                    && crossesUngated(eb, code, rid) >= ord",
+  "replace": ""
  },
  {
   "name": "the gate is blamed wherever the walk with the gate off crosses at all (the count compare put back to a boolean)",
-  "file": "engine/apply.mjs",
+  "file": "engine-rs/src/port/apply.rs",
   "find": "crossesUngated(eb, code, rid) >= ord",
-  "replace": "crossesUngated(eb, code, rid) > 0"
+  "replace": "crossesUngated(eb, code, rid) > 0.0"
  },
  {
   "name": "the reason is never told the unit's place",
-  "file": "engine/apply.mjs",
-  "find": "because ${whyOf(s.rewardOf, held[s.rewardOf])}",
-  "replace": "because ${whyOf(s.rewardOf)}"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "held.at(s.get(k::rewardOf)))",
+  "replace": "UNDEF)"
  },
  {
   "name": "the fallback names only a payment undone",
-  "file": "engine/apply.mjs",
-  "find": "    : \"its payment was undone, or its order was changed or cancelled\");",
-  "replace": "    : \"its payment was undone\");"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": ", or its order was changed or cancelled",
+  "replace": ""
  },
  {
   "name": "stand counts the flagged unit's place, not every live unit on the order",
-  "file": "engine/apply.mjs",
-  "find": "${stands(stand[s.rewardOf])}",
-  "replace": "${stands(held[s.rewardOf])}"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "stands(stand.at(",
+  "replace": "stands(held.at("
  },
  {
   "name": "crossesUngated answers whether, not how often (its count put back to the old boolean)",
-  "file": "engine/apply.mjs",
-  "find": "  return !w || w.error ? 0 : (w.crossings || []).filter((x) => x.rid === rid).length;",
-  "replace": "  return !!w && !w.error && (w.crossings || []).some((x) => x.rid === rid);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "w.get(k::crossings).or(|| list![]).filter(&|x, _| x.get(k::rid).same(rid)).len()",
+  "replace": "js::nb(w.get(k::crossings).or(|| list![]).some(&|x, _| x.get(k::rid).same(rid)))"
  },
  {
   "name": "stand counts a cancelled unit too",
-  "file": "engine/apply.mjs",
-  "find": "  for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;",
-  "replace": "  for (const s of book.sales.filter(mine)) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "live.iter() {\n        stand",
+  "replace": "book.get(k::sales).filter(&|x, _| mine(x)).iter() {\n        stand"
  }
 ]

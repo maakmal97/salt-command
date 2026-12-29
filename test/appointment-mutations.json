@@ -25,21 +25,21 @@
   },
   {
     "name": "Native fold applies an existing-customer appointment",
-    "file": "engine/apply.mjs",
-    "find": "if (rr.appoint) {",
-    "replace": "if (false && rr.appoint) {"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "rr.get(k::appoint",
+    "replace": "false && rr.get(k::appoint"
   },
   {
     "name": "Appointments do not create downstream money rows",
-    "file": "engine/apply.mjs",
-    "find": "if (rr.appoint) {",
-    "replace": "if (rr.appoint) { book.sales.push({ rid: \"appointment-mutation\", customer: rr.code, product: \"salt\", date: \"2099-10-05\", qty: 0, total: 0, cash: 0 });"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "            book.set(k::associates",
+    "replace": "            book.get(k::sales).on(k::push).push(obj! { rid: \"appointment-mutation\", customer: rr.get(k::code), product: \"salt\", date: \"2099-10-05\", qty: 0.0, total: 0.0, cash: 0.0, });            book.set(k::associates"
   },
   {
     "name": "Appointments do not overwrite an existing customer's place",
-    "file": "engine/apply.mjs",
-    "find": "if (rr.geo) { book.PLACED = book.PLACED || {}; book.PLACED[rr.code] = rr.geo; }",
-    "replace": "if (rr.geo || rr.appoint) { book.PLACED = book.PLACED || {}; book.PLACED[rr.code] = rr.geo || [0, 0]; }"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "{\n            book.set(k::PLACED, book.get(k::PLACED).or(|| obj! {}));\n            book.get(k::PLACED).put(rr.get(k::code), rr.get(k::geo",
+    "replace": "|| rr.get(k::appoint).t() {\n            book.set(k::PLACED, book.get(k::PLACED).or(|| obj! {}));\n            book.get(k::PLACED).put(rr.get(k::code), rr.get(k::geo).or(|| list![0.0, 0.0]"
   },
   {
     "name": "Appointment preserves an existing statement account",

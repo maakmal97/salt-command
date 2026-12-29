@@ -104,50 +104,50 @@
  {
   "name": "the engine imports the drafter again",
   "file": "engine/apply.mjs",
-  "find": "import { nextRidReserving, nextRid } from \"./rid.mjs\";",
-  "replace": "import { nextRidReserving, nextRid } from \"./rid.mjs\";\nimport { CORRECT_TEXT as _x } from \"../src/drafter.js\";"
+  "find": "import { faces } from \"./wasm.mjs\";",
+  "replace": "import { faces } from \"./wasm.mjs\";\nimport { CORRECT_TEXT as _x } from \"../src/drafter.js\";"
  },
  {
   "name": "the fold mints a booked row's rid afresh",
-  "file": "engine/apply.mjs",
-  "find": "const forced = src && src.row && Array.isArray(src.row.rids) ? src.row.rids.slice() : null;",
-  "replace": "const forced = null;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if src.t() && src.get(k::row).t() && src.get(k::row).get(k::rids).is_arr() { src.get(k::row).get(k::rids).slice(0.0, f64::INFINITY) } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "the fold's mint ignores the rids staged rows carry",
-  "file": "engine/apply.mjs",
-  "find": "const nextRid = nextRidReserving(ctx.nextRid, staged), sortBook",
-  "replace": "const nextRid = ctx.nextRid, sortBook"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "let nextRid = rid::nextRidReserving(ctx.get(k::nextRid), staged);",
+  "replace": "let nextRid = ctx.get(k::nextRid);"
  },
  {
   "name": "a stale rid held by another row is a replay",
-  "file": "engine/apply.mjs",
-  "find": "if (alike) { out.refused.push",
-  "replace": "if (true) { out.refused.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "alike.t() {\n                        out",
+  "replace": "true {\n                        out"
  },
  {
   "name": "a stale booking keeps its rids",
-  "file": "engine/apply.mjs",
-  "find": "        delete r.rids; delete r.tap_fallback;   /* booked_seq stays",
-  "replace": "        delete r.tap_fallback;   /* booked_seq stays"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                    r.delete(k::rids);\n",
+  "replace": ""
  },
  {
   "name": "two staged rows may name one rid",
-  "file": "engine/apply.mjs",
-  "find": "r.rids.forEach((rid) => bookedRids.add(rid));",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                r.get(k::rids).for_each(&|rid, _| {\n                    sets::add(bookedRids, rid);\n                });\n",
   "replace": ""
  },
  {
   "name": "the notes' cost moves a booked purchase",
-  "file": "engine/apply.mjs",
-  "find": "&& !isBooked(src)) row.cost = +n.cost;",
-  "replace": ") row.cost = +n.cost;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "&& !isBooked(src) ",
+  "replace": ""
  },
  {
   "name": "the tap's bookkeeping stays on the row",
-  "file": "engine/apply.mjs",
-  "find": "delete row.rids; delete row.booked_seq; delete row.tap_fallback;   /*",
-  "replace": "delete row.tap_fallback;   /*"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "        row.delete(k::rids);\n        row.delete(k::booked_seq);\n        // the",
+  "replace": "        // the"
  },
  {
   "name": "the fold reads booked rows in drafted order",
@@ -229,21 +229,21 @@
  },
  {
   "name": "an amendment is judged a replay by a rid",
-  "file": "engine/apply.mjs",
-  "find": "const alike = !it.amends && under &&",
-  "replace": "const alike = under &&"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "(if !it.get(k::amends).t() { under } else { FALSE })",
+  "replace": "under"
  },
  {
   "name": "a stale booking loses booked_seq and so the drafter's cost",
-  "file": "engine/apply.mjs",
-  "find": "        delete r.rids; delete r.tap_fallback;   /* booked_seq stays",
-  "replace": "        delete r.rids; delete r.tap_fallback; delete r.booked_seq;   /* booked_seq stays"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "// booked_seq stays: it is what keeps the drafter's cost standing for a row that was booked, and the fold strips it from the row it writes\n                    r.delete(k::tap_fallback",
+  "replace": "r.delete(k::tap_fallback);                    // booked_seq stays: it is what keeps the drafter's cost standing for a row that was booked, and the fold strips it from the row it writes\n                    r.delete(k::booked_seq"
  },
  {
   "name": "the view copies the book for every entry again",
   "file": "src/book.js",
-  "find": "const view = () => this.replay(evs, false) || this.replay(evs, true);",
-  "replace": "const view = () => this.replay(evs, true);"
+  "find": "viewOf(evs) { return this.replay(evs, false) || this.replay(evs, true); }",
+  "replace": "viewOf(evs) { return this.replay(evs, true); }"
  },
  {
   "name": "a throw half way keeps what it wrote",
@@ -260,14 +260,14 @@
  {
   "name": "the reason an entry threw is lost",
   "file": "src/book.js",
-  "find": "if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) }; }",
-  "replace": "if (!copies) return null; r = { ok: false, why: \"\" }; }"
+  "find": "if (!copies) return null; r = { ok: false, why: String((err && err.message) || err) };",
+  "replace": "if (!copies) return null; r = { ok: false, why: \"\" };"
  },
  {
   "name": "the view hands back documents the law wrote on",
   "file": "src/book.js",
-  "find": "      if (booked.length) sortBook(book);\n      return { book, derived, booked, stuck };\n",
-  "replace": "      if (booked.length) sortBook(book);\n      derived.REWARD.at = 1;\n      return { book, derived, booked, stuck };\n"
+  "find": "  viewOf(evs) { return this.replay(evs, false) || this.replay(evs, true); }\n",
+  "replace": "  viewOf(evs) { const v = this.replay(evs, false) || this.replay(evs, true); v.derived.REWARD.at = 1; return v; }\n"
  },
  {
   "name": "the first throw is taken for a refusal",
@@ -277,15 +277,15 @@
  },
  {
   "name": "a payment refused for money that came since has moved its row first",
-  "file": "engine/apply.mjs",
-  "find": "        if (pf) { out.refused.push({ id: it.id, why: `the ${it.amendKind.toLowerCase()} on ${it.amends} was refused: ${pf}` }); continue; }",
-  "replace": "        if (pf) { hits[0].cash = 999; out.refused.push({ id: it.id, why: `the ${it.amendKind.toLowerCase()} on ${it.amends} was refused: ${pf}` }); continue; }"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "pf.t() {\n                        out",
+  "replace": "pf.t() {\n                        hits.nth(0.0).set(k::cash, 999.0);                        out"
  },
  {
   "name": "an amendment naming no row takes a unit off the stock first",
-  "file": "engine/apply.mjs",
-  "find": "      if (hits.length !== 1) { out.refused.push(",
-  "replace": "      if (hits.length !== 1) { book.STATED_STOCK -= 1; out.refused.push("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "hits.len() != 1.0 {\n",
+  "replace": "hits.len() != 1.0 {\n                    book.set(k::STATED_STOCK, book.get(k::STATED_STOCK).n() - 1.0);"
  },
  {
   "name": "the view worked again after a throw is not sorted",
@@ -295,21 +295,15 @@
  },
  {
   "name": "the plan writes on the row it reads",
-  "file": "engine/apply.mjs",
-  "find": "        const pf = E.payFault(simOf(hits[0]), entry.pay.cash, dir !== \"BUY\", entry.pay.drafted);",
-  "replace": "        hits[0].seen = true;\n        const pf = E.payFault(simOf(hits[0]), entry.pay.cash, dir !== \"BUY\", entry.pay.drafted);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                    let pf = position",
+  "replace": "                    hits.nth(0.0).set(k::seen, V::num(hits.nth(0.0).get(k::seen).n0() + 1.0));\n                    let pf = position"
  },
  {
-  "name": "the view is worked out by one engine alone",
+  "name": "9 a booking copies the book twice",
   "file": "src/book.js",
-  "find": "return evs.length ? twice(\"a view\", view, ` of ${evs.length} open`) : view(); }",
-  "replace": "return view(); }"
- },
- {
-  "name": "a booking is worked out by one engine alone",
-  "file": "src/book.js",
-  "find": "({ next, own, r } = twice(\"a booking\", on));",
-  "replace": "({ next, own, r } = on());"
+  "find": "const next = structuredClone(book), own = structuredClone(it);",
+  "replace": "const next = structuredClone(structuredClone(book)), own = structuredClone(it);"
  },
  {
   "name": "the plan writes on the item handed in",
@@ -322,5 +316,23 @@
   "file": "src/book.js",
   "find": "planned.push({ it: own,",
   "replace": "planned.push({ it,"
+ },
+ {
+  "name": "9 the plan dates the caller's own item",
+  "file": "src/book.js",
+  "find": "const next = structuredClone(book), own = structuredClone(it);",
+  "replace": "const next = structuredClone(book), own = it;"
+ },
+ {
+  "name": "a view cut short by an engine that could not be had is kept",
+  "file": "src/book.js",
+  "find": "if (!view.short) this.memo = memo;",
+  "replace": "this.memo = memo;"
+ },
+ {
+  "name": "a view whose entry threw for a reason of the law's is worked out at every read",
+  "file": "src/book.js",
+  "find": "short ||= err instanceof NotCarried;",
+  "replace": "short = true;"
  }
 ]

@@ -1,189 +1,189 @@
 [
  {
   "name": "a handover on the measure's own day is counted",
-  "file": "engine/snapshot.mjs",
-  "find": "String(s.deliveredOn||s.date||'')>=at?rest:0",
-  "replace": "String(s.deliveredOn||s.date||'')>at?rest:0"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "EMPTY).text().ge",
+  "replace": "EMPTY).text().gt"
  },
  {
   "name": "a later part of a handover made on the measure's own day is counted",
-  "file": "engine/snapshot.mjs",
-  "find": "t+(String(a.date)>=at?+a.kg:0)",
-  "replace": "t+(String(a.date)>at?+a.kg:0)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "date).text().ge(at",
+  "replace": "date).text().gt(at"
  },
  {
   "name": "units handed over after the measure stay in the units paid for",
-  "file": "engine/snapshot.mjs",
-  "find": "paid=(+C.W.soldUnits||0)-later-gifts-off",
-  "replace": "paid=(+C.W.soldUnits||0)-gifts-off"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "later.get() - gifts",
+  "replace": "gifts"
  },
  {
   "name": "a row is read as it stands now, not as at the measure",
-  "file": "engine/snapshot.mjs",
-  "find": "    const q=heldBefore(s,at);",
-  "replace": "    const q=POSITION_ENGINE.txPhys(s);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "heldBefore(s, at",
+  "replace": "position::txPhys(s"
  },
  {
   "name": "a row booked whole after the measure is counted",
-  "file": "engine/snapshot.mjs",
-  "find": "+(rest>0.0001&&String(s.deliveredOn||s.date||'')>=at?rest:0);",
-  "replace": ";"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "\n            + (if rest > 0.0001 && s.get(k::deliveredOn).or(|| s.get(k::date)).or(|| EMPTY).text().ge(at) { rest } else { 0.0 })",
+  "replace": ""
  },
  {
   "name": "units taken back after the measure leave at once",
-  "file": "engine/snapshot.mjs",
-  "find": "t+(String(a.date)>=at?+a.kg:0)",
-  "replace": "t+(String(a.date)>=at&&+a.kg>0?+a.kg:0)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "ge(at) { a.get(k",
+  "replace": "ge(at) && a.get(k::kg).n() > 0.0 { a.get(k"
  },
  {
   "name": "a handover undone after the measure leaves at once",
-  "file": "engine/snapshot.mjs",
-  "find": "return Math.max(0,phys-since+undone);",
-  "replace": "return Math.max(0,phys-since);"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "since + undone))",
+  "replace": "since))"
  },
  {
   "name": "a handover undone before the measure still counts",
-  "file": "engine/snapshot.mjs",
-  "find": "typeof a.undone==='string'&&a.undone>=at&&String(a.date)<at",
-  "replace": "typeof a.undone==='string'&&String(a.date)<at"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "undone).ge(at) && a.get(k::",
+  "replace": ""
  },
  {
   "name": "an undone flag with no day counts as standing",
-  "file": "engine/snapshot.mjs",
-  "find": "typeof a.undone==='string'&&a.undone>=at&&String(a.date)<at",
-  "replace": "String(a.undone)>=at&&String(a.date)<at"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "is_text() && a.get(k::undone",
+  "replace": "text("
  },
  {
   "name": "a handover made and undone after the measure counts",
-  "file": "engine/snapshot.mjs",
-  "find": "typeof a.undone==='string'&&a.undone>=at&&String(a.date)<at",
-  "replace": "typeof a.undone==='string'&&a.undone>=at"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "&& a.get(k::date).text().lt(at) ",
+  "replace": ""
  },
  {
   "name": "a write-off after the measure is counted at once",
-  "file": "engine/snapshot.mjs",
-  "find": "if(s.defaulted&&!(at&&POSITION_ENGINE.writeOffDay(s,lock,true)>=at)){off+=q;return;}",
-  "replace": "if(s.defaulted){off+=q;return;}"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "&& !(at.t() && position::writeOffDay(s, lock, TRUE).ge(at)) ",
+  "replace": ""
  },
  {
   "name": "a write-off on the measure's own day is counted",
-  "file": "engine/snapshot.mjs",
-  "find": "POSITION_ENGINE.writeOffDay(s,lock,true)>=at)",
-  "replace": "POSITION_ENGINE.writeOffDay(s,lock,true)>at)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "lock, TRUE).ge(at",
+  "replace": "lock, TRUE).gt(at"
  },
  {
   "name": "a cancelled row's later units stay in the units paid for",
-  "file": "engine/snapshot.mjs",
-  "find": "    later+=POSITION_ENGINE.txPhys(s)-q; ",
-  "replace": "    if(!s.cancelled)later+=POSITION_ENGINE.txPhys(s)-q; "
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "           later.set(later.get() + (position::txPhys(s).n() - q.n())); // off the walk's soldUnits, which counts a cancelled row's units too\n",
+  "replace": "if !s.get(k::cancelled).t() { later.set(later.get() + (position::txPhys(s).n() - q.n())); // off the walk's soldUnits, which counts a cancelled row's units too\n}"
  },
  {
   "name": "the book's own lock is not read",
-  "file": "engine/snapshot.mjs",
-  "find": "lock=(C.R.RULES||{}).lockDays;",
-  "replace": "lock=4;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "let lock = C.get(k::R).get(k::RULES).or(|| obj! {}).get(k::lockDays);",
+  "replace": "let lock = V::num(4.0);"
  },
  {
   "name": "a count is no measure",
-  "file": "engine/snapshot.mjs",
-  "find": "[['count',queued||last(C.B.counts)],",
-  "replace": "[['count',queued],"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": ".or(|| last(C.get(k::B).get(k::counts)))",
+  "replace": ""
  },
  {
   "name": "a recorded loss is no measure",
-  "file": "engine/snapshot.mjs",
-  "find": "['loss',last(C.B.selfUseLog)]",
-  "replace": "['loss',null]"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "last(C.get(k::B).get(k::selfUseLog))",
+  "replace": "NULL"
  },
  {
   "name": "a landed lot is no measure",
-  "file": "engine/snapshot.mjs",
-  "find": "['lot',lc&&lc.date?String(lc.date):null]",
-  "replace": "['lot',null]"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if lc.t() && lc.get(k::date).t() { lc.get(k::date).text() } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "the oldest statement is the measure, not the newest",
-  "file": "engine/snapshot.mjs",
-  "find": "x[1]&&(!a||x[1]>a.at)",
-  "replace": "x[1]&&(!a||x[1]<a.at)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "gt(a.get(k::at))",
+  "replace": "lt(a.get(k::at))"
  },
  {
   "name": "a tie on one day names the lot",
-  "file": "engine/snapshot.mjs",
-  "find": "x[1]&&(!a||x[1]>a.at)",
-  "replace": "x[1]&&(!a||x[1]>=a.at)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "gt(a.get(k::at))",
+  "replace": "ge(a.get(k::at))"
  },
  {
   "name": "another book's count measures salt",
-  "file": "engine/snapshot.mjs",
-  "find": "mine=r=>r&&(r.product||dp)===p&&r.date&&",
-  "replace": "mine=r=>r&&r.date&&"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "product).or(|| dp).same(p)).and(|| r.get(k::",
+  "replace": ""
  },
  {
   "name": "a count or loss dated ahead of today is a measure",
-  "file": "engine/snapshot.mjs",
-  "find": "&&r.date&&(!now||String(r.date)<=now);",
-  "replace": "&&r.date;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": ".and(|| if !now.t() { TRUE } else { V::bool(r.get(k::date).text().le(now)) })",
+  "replace": ""
  },
  {
   "name": "a lot dated ahead of today is a measure",
-  "file": "engine/snapshot.mjs",
-  "find": "POSITION_ENGINE.latestCogs(pPurch(C.B,p),now)",
-  "replace": "POSITION_ENGINE.latestCogs(pPurch(C.B,p))"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "now) } else { NULL",
+  "replace": "UNDEF) } else { NULL"
  },
  {
   "name": "a count queued on the page is no measure",
-  "file": "engine/snapshot.mjs",
-  "find": "const queued=now&&C.B.statedStockBy&&C.B.statedStockBy[p]!=null?now:null;",
-  "replace": "const queued=null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if now.t() && C.get(k::B).get(k::statedStockBy).t() && !C.get(k::B).get(k::statedStockBy).at(p).nil() { now } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "another book's queued count measures salt",
-  "file": "engine/snapshot.mjs",
-  "find": "C.B.statedStockBy[p]!=null?now:null;",
-  "replace": "Object.keys(C.B.statedStockBy).length?now:null;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "!C.get(k::B).get(k::statedStockBy).at(p).nil(",
+  "replace": "js::t(C.get(k::B).get(k::statedStockBy).keys().len()"
  },
  {
   "name": "the reading does not say its day",
-  "file": "engine/snapshot.mjs",
-  "find": "paid:+paid.toFixed(2)},A||{});",
-  "replace": "paid:+paid.toFixed(2)},{});"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "A.or(|| obj! {})",
+  "replace": "obj! {}"
  },
  {
   "name": "the share reads live again",
-  "file": "engine/snapshot.mjs",
-  "find": "const A=nrsAnchor(C,p), at=A?A.at:null,",
-  "replace": "const A=nrsAnchor(C,p), at=null,"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if A.t() { A.get(k::at) } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "a write-off's day ignores the fold's stamp",
-  "file": "engine/position.mjs",
-  "find": "  if(s.defaultedOn)return String(s.defaultedOn);\n  const held=txHandSteps(s),first=",
-  "replace": "  const held=txHandSteps(s),first="
+  "file": "engine-rs/src/port/position.rs",
+  "find": "        if s.get(k::defaultedOn).t() {\n            return s.get(k::defaultedOn).text();\n        }\n",
+  "replace": ""
  },
  {
   "name": "a write-off's day forgets the lock where none is given",
-  "file": "engine/position.mjs",
-  "find": "dayNo(first)+(lock!=null?+lock:4)",
-  "replace": "dayNo(first)+(lock!=null?+lock:0)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "lock.n() } else { 4",
+  "replace": "lock.n() } else { 0"
  },
  {
   "name": "a write-off's day ignores the lock it is given",
-  "file": "engine/position.mjs",
-  "find": "dayNo(first)+(lock!=null?+lock:4)",
-  "replace": "dayNo(first)+4"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "(if !lock.nil() { lock.n() } else { 4.0 })",
+  "replace": "4.0"
  },
  {
   "name": "the cost stack drops the day",
-  "file": "engine/pricing.mjs",
-  "find": "I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{}",
-  "replace": "{}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "&& I.get(k::nrs).get(k::at).t() {\n                        obj! { nrsAt: I.get(k::nrs).get(k::at).text(), nrsBy: I.get(k::nrs).get(k::by).or(|| NULL) }\n                    } else {\n                        obj! {}",
+  "replace": "{\n                        obj! {}\n                    } else {\n                        FALSE"
  },
  {
   "name": "the cost stack drops what measured it",
-  "file": "engine/pricing.mjs",
-  "find": "nrsBy:I.nrs.by||null}",
-  "replace": "nrsBy:null}"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "I.get(k::nrs).get(k::by).or(|| NULL)",
+  "replace": "NULL"
  },
  {
   "name": "the Desk's words name no measure",
@@ -211,50 +211,50 @@
  },
  {
   "name": "a write-off's day reads an undone Correction",
-  "file": "engine/position.mjs",
-  "find": "filter(a=>a&&!a.undone&&a.kind==='Correction'&&a.date&&(!first||String(a.date)>=first));",
-  "replace": "filter(a=>a&&a.kind==='Correction'&&a.date&&(!first||String(a.date)>=first));"
+  "file": "engine-rs/src/port/position.rs",
+  "find": " {\n            a.t() && !a.get(k::undone).t() && a.get(k::kind).is(s!(\"Correction\")) && a.get(k::date).t() && (!first.t() || a.get(k::date).text().ge(first))\n        }",
+  "replace": "\n            a.t() && a.get(k::kind).is(s!(\"Correction\")) && a.get(k::date).t() && (!first.t() || a.get(k::date).text().ge(first))"
  },
  {
   "name": "the loyalty walk's day is the oldest Correction",
-  "file": "engine/position.mjs",
-  "find": "    if(steps.length)return steps[steps.length-1];",
-  "replace": "    if(steps.length)return steps[0];"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "steps.len() - 1.",
+  "replace": "0."
  },
  {
   "name": "the share dates a write-off as the loyalty walk does",
-  "file": "engine/snapshot.mjs",
-  "find": "POSITION_ENGINE.writeOffDay(s,lock,true)>=at)",
-  "replace": "POSITION_ENGINE.writeOffDay(s,lock)>=at)"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "lock, TRUE).ge(at",
+  "replace": "lock, UNDEF).ge(at"
  },
  {
   "name": "the step that names the flag is not read",
-  "file": "engine/position.mjs",
-  "find": "    if(set.length)return set[set.length-1];\n",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "            if js::t(set.len()) {\n                return set.nth(set.len() - 1.0);\n            }\n",
   "replace": ""
  },
  {
   "name": "the first step that named the flag is read, not the last",
-  "file": "engine/position.mjs",
-  "find": "    if(set.length)return set[set.length-1];",
-  "replace": "    if(set.length)return set[0];"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "nth(set.len() - 1",
+  "replace": "nth(0"
  },
  {
   "name": "a Correction that moved units can be the day",
-  "file": "engine/position.mjs",
-  "find": "corr.filter(a=>!(Math.abs(+a.kg||0)>0.0001)&&a.undoes==null)",
-  "replace": "corr.filter(a=>a.undoes==null)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!(js::abs(a.get(k::kg).n0()) > 0.0001) && ",
+  "replace": ""
  },
  {
   "name": "an undo's own step can be the day",
-  "file": "engine/position.mjs",
-  "find": "corr.filter(a=>!(Math.abs(+a.kg||0)>0.0001)&&a.undoes==null)",
-  "replace": "corr.filter(a=>!(Math.abs(+a.kg||0)>0.0001))"
+  "file": "engine-rs/src/port/position.rs",
+  "find": " && a.get(k::undoes).nil()",
+  "replace": ""
  },
  {
   "name": "the newest plain Correction is the day, not the oldest",
-  "file": "engine/position.mjs",
-  "find": "    if(plain.length)return plain[0];",
-  "replace": "    if(plain.length)return plain[plain.length-1];"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "return plain.nth(0",
+  "replace": "return plain.nth(plain.len() - 1"
  }
 ]

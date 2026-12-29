@@ -97,9 +97,9 @@
  },
  {
   "name": "the engine takes any trip id, and on a lot",
-  "file": "engine/position.mjs",
-  "find": "  if(f.trip!=null&&(!isSale||!TRIP_RE.test(String(f.trip))))",
-  "replace": "  if(false)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!f.get(k::trip).nil() && (!isSale.t() || !regex::test(TRIP_RE, \"\", f.get(k::trip).text()))",
+  "replace": "false"
  },
  {
   "name": "the drafter lets a row join another buyer's trip",
@@ -115,15 +115,15 @@
  },
  {
   "name": "the fold does not hold a trip set across one batch together",
-  "file": "engine/apply.mjs",
-  "find": "        if (dir === \"SELL\" && tripOn != null && (",
-  "replace": "        if (false && ("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "dir.is(s!(\"SELL\"))\n                        && !tripOn.nil()",
+  "replace": "false"
  },
  {
   "name": "the fold reads a correction's own trip only",
-  "file": "engine/apply.mjs",
-  "find": "const tripOn = fields.trip !== undefined ? fields.trip : simOf(hits[0]).trip;",
-  "replace": "const tripOn = fields.trip;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "if !fields.get(k::trip).is_undef() { fields.get(k::trip) } else { simOf(hits.nth(0.0)).get(k::trip) }",
+  "replace": "fields.get(k::trip)"
  },
  {
   "name": "a join beside a trip mints a new one",

@@ -1,4 +1,7 @@
-//! port: the engine's modules, each written in Rust from its JavaScript by tools/rustgen.mjs, and the functions the JavaScript may ask for.
+//! port: the engine's modules, and what may be asked for from outside.
+//!
+//! EXPORTS names every function and constant the faces hand on (engine/*.mjs, by engine/wasm.mjs), with how many arguments it takes, nought for a constant.
+//! A new one is a line here and a name in its face. `page` is the Desk's page's own build, which answers for pricing, position and snapshot alone.
 
 #![allow(non_snake_case, non_upper_case_globals, unused_variables, unused_assignments, unused_imports, unused_mut, unused_parens, unused_braces, unreachable_code, static_mut_refs, clippy::all)]
 

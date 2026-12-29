@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1762",
+  "app": "v4.6.2",
+  "d": "29 Dec 2026",
+  "t": "ONE ENGINE, AND IT IS THE RUST ONE",
+  "n": [
+   "<b>THE OLD ENGINE IS OUT.</b> Prices, the book, orders and folds are worked out once, by the Rust engine, on the server and on the Desk. Until now each booking was worked out by both and compared.",
+   "<b>THE CHECKS MOVED WITH IT.</b> 1,383 deliberate faults now stand in the Rust's own lines, and each was seen to turn its check red.",
+   "<b>A CHANGE TO A RULE IS MADE ONCE,</b> and every surface gets it.",
+   "<b>STATEMENTS ARE QUICK AGAIN.</b> Since the switch the longest took the server 70 thousandths of a second to write, where it had taken 3. It takes 5 now, and no figure on it moves.",
+   "<b>NOTHING ELSE MOVES.</b> No price, amount, count or order changes."
+  ]
+ },
+ {
   "v": "v1761",
   "app": "v4.6.1",
   "d": "29 Dec 2026",

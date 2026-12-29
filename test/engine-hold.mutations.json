@@ -20,8 +20,8 @@
  {
   "name": "H2 a booking holds nothing",
   "file": "src/book.js",
-  "find": "() => holding([book, ctx.pricing, ctx.reward], () => bookOne(book, item, ctx, forced))",
-  "replace": "() => bookOne(book, item, ctx, forced)"
+  "find": "holding([book, ctx.pricing, ctx.reward], () => bookOne(book, item, ctx, forced))",
+  "replace": "bookOne(book, item, ctx, forced)"
  },
  {
   "name": "H2 what was held is trusted after its stretch",
@@ -32,14 +32,8 @@
  {
   "name": "H3 the guard looks and says nothing",
   "file": "engine/twins.mjs",
-  "find": "      if (!ok) throw new Strayed(",
-  "replace": "      if (false) throw new Strayed("
- },
- {
-  "name": "H3 what the guard finds is taken for what cannot cross, and the JavaScript answers",
-  "file": "engine/twins.mjs",
-  "find": "if (page !== null || e instanceof NotCarried || e instanceof Strayed) throw e;",
-  "replace": "if (page !== null || e instanceof NotCarried) throw e;"
+  "find": "      if (!ok) throw new Error(\"engine: what is held",
+  "replace": "      if (false) throw new Error(\"engine: what is held"
  },
  {
   "name": "H3 the guard takes a row the engine has put there as it stands",
@@ -78,28 +72,10 @@
   "replace": "  if (p.refused.length) return { ok: false, why: p.refused.map((x) => x.why).join(\"; \") };\n  book.sales[0].tapped = 1;\n  const minted = []"
  },
  {
-  "name": "H4 what is held is trusted after the JavaScript has answered",
-  "file": "engine/wasm.mjs",
-  "find": "fell(name, e); whole.loose(); return e.given",
-  "replace": "fell(name, e); return e.given"
- },
- {
-  "name": "H5 a book is held while group A writes into it as JavaScript",
-  "file": "engine/wasm.mjs",
-  "find": "  if (inside || modeOf(\"A\") !== \"wasm\" || modeOf(\"B\")",
-  "replace": "  if (inside || modeOf(\"B\")"
- },
- {
-  "name": "H5 a book is held while group B is compared",
-  "file": "engine/wasm.mjs",
-  "find": " || modeOf(\"B\") !== \"wasm\" || modeOf(\"C\") !== \"wasm\") return f();",
-  "replace": " || modeOf(\"C\") !== \"wasm\") return f();"
- },
- {
-  "name": "H5 a book is held while group C writes into it as JavaScript",
-  "file": "engine/wasm.mjs",
-  "find": " || modeOf(\"B\") !== \"wasm\" || modeOf(\"C\") !== \"wasm\") return f();",
-  "replace": " || modeOf(\"B\") !== \"wasm\") return f();"
+  "name": "H4 an object of a class crosses as a plain one",
+  "file": "engine/twins.mjs",
+  "find": "} else if (plain(Object.getPrototypeOf(x))) {",
+  "replace": "} else if (!isDate(x) && !isSet(x) && !isMap(x)) {"
  },
  {
   "name": "H6 a book that cannot cross stops the stretch",
@@ -112,6 +88,18 @@
   "file": "engine/twins.mjs",
   "find": "throw e; held = false; } finally { booking = false; deep--; }\n      trusts = held;",
   "replace": "throw e; held = false; } finally { booking = false; if (held) deep--; }\n      trusts = held;"
+ },
+ {
+  "name": "H6 what large questions leave where nothing is held is kept",
+  "file": "engine/twins.mjs",
+  "find": "        if (top - base > ROOM) drop();\n        if (!due)",
+  "replace": "        if (!due)"
+ },
+ {
+  "name": "H6 an engine that is gone is asked all the same",
+  "file": "engine/twins.mjs",
+  "find": "const over = () => { faulty = true; if (cur === me) cur = null; part(); };",
+  "replace": "const over = () => { faulty = true; part(); };"
  },
  {
   "name": "H7 what an earlier stretch held is taken as it stood in the next",
@@ -136,59 +124,5 @@
   "file": "engine/twins.mjs",
   "find": "(hi === LIST ? 3 : 6)] = BOTH;",
   "replace": "(hi === LIST ? 3 : 5)] = BOTH;"
- },
- {
-  "name": "H9 what goes on the record is worked out once",
-  "file": "engine/wasm.mjs",
-  "find": "  if (inside || doubled || mode === \"js\" ||",
-  "replace": "  if (mode || inside || doubled || mode === \"js\" ||"
- },
- {
-  "name": "H9 the second working out is by the same engine",
-  "file": "engine/wasm.mjs",
-  "find": "second = by(mode === \"both\" ? \"wasm\" : \"js\");",
-  "replace": "second = by(null);"
- },
- {
-  "name": "H9 with the groups apart it is worked out twice",
-  "file": "engine/wasm.mjs",
-  "find": " || !all.every((m) => m === mode)) return f();\n  const by",
-  "replace": ") return f();\n  const by"
- },
- {
-  "name": "H9 at wasm the Rust's is given where the two part",
-  "file": "engine/wasm.mjs",
-  "find": "  const given = why ? js : first;",
-  "replace": "  const given = first;"
- },
- {
-  "name": "H9 a difference is not said",
-  "file": "engine/wasm.mjs",
-  "find": "    if (why) tell(\"error\", mode === \"both\" ?",
-  "replace": "    if (why) mine; else if (why) tell(\"error\", mode === \"both\" ?"
- },
- {
-  "name": "H9 the suite is not told",
-  "file": "engine/wasm.mjs",
-  "find": "  if (why && strict()) differs(what + more, why);\n",
-  "replace": ""
- },
- {
-  "name": "H9 one that threw beside one that answered is the same",
-  "file": "engine/wasm.mjs",
-  "find": "    if (!js.e !== !rust.e) why =",
-  "replace": "    if (!js.e !== !rust.e) why = null; else if (false) why ="
- },
- {
-  "name": "H9 the clock goes on between the two",
-  "file": "engine/wasm.mjs",
-  "find": "  const still = present ? present.setNow(present.now()) : null;\n  let first",
-  "replace": "  const still = null;\n  let first"
- },
- {
-  "name": "H9 one inside another is worked out again",
-  "file": "engine/wasm.mjs",
-  "find": "  if (inside || doubled || mode === \"js\" ||",
-  "replace": "  if (inside || mode === \"js\" ||"
  }
 ]

@@ -19,15 +19,15 @@
   },
   {
     "name": "rejected registration passes the verifier",
-    "file": "engine/vault-check.mjs",
-    "find": "|| ![\"pending\", \"approved\"].includes(draft.status)",
+    "file": "engine-rs/src/port/vault_check.rs",
+    "find": "        || !list![\"pending\", \"approved\"].includes(draft.get(k::status))\n",
     "replace": ""
   },
   {
     "name": "incomplete outbox authorizes selection",
-    "file": "engine/vault-check.mjs",
-    "find": "|| !outbox || outbox.id !== draft.id || outbox.state !== \"complete\"\n    || typeof outbox.completed_at !== \"string\" || !Number.isFinite(Date.parse(outbox.completed_at)))",
-    "replace": "|| !outbox || outbox.id !== draft.id)"
+    "file": "engine-rs/src/port/vault_check.rs",
+    "find": "        || !outbox.get(k::state).is(s!(\"complete\"))\n        || !outbox.get(k::completed_at).is_text()\n        || !js::date_parse(outbox.get(k::completed_at)).is_finite()\n",
+    "replace": ""
   },
   {
     "name": "duplicate registration codes not excluded",
@@ -49,27 +49,27 @@
   },
   {
     "name": "dependent trade planned ahead of registration",
-    "file": "engine/apply.mjs",
-    "find": "const next = waiting.findIndex((item) => !(dependencies.get(item.id) || []).some((id) => !applied.has(id)));",
-    "replace": "const next = 0;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "waiting.find_index(&|item, _| !sets::map_get(dependencies, item.get(k::id)).or(|| list![]).some(&|id, _| !sets::has(applied, id)))",
+    "replace": "0.0"
   },
   {
     "name": "trade proceeds when approved registration plan is refused",
-    "file": "engine/apply.mjs",
-    "find": "if (failedDependency) {",
-    "replace": "if (false && failedDependency) {"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "failedDependency.t",
+    "replace": "false && failedDependency.t"
   },
   {
     "name": "fold silently omits a refused dependency row",
-    "file": "engine/apply.mjs",
-    "find": "out.refused.push({ id: it.id, why: dependencyFaults.get(it.id) });",
-    "replace": "/* mutation: omit explicit refusal */"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "                out.get(k::refused).on(k::push).push(obj! { id: it.get(k::id), why: sets::map_get(dependencyFaults, it.get(k::id)) });",
+    "replace": ""
   },
   {
     "name": "changed outbox entry not matched to draft",
-    "file": "engine/vault-check.mjs",
-    "find": "if (!object(entry) || !object(queued) || !object(row) || !sameJson(entry, queued)) return null;",
-    "replace": "if (!object(entry) || !object(queued) || !object(row)) return null;"
+    "file": "engine-rs/src/port/vault_check.rs",
+    "find": "|| !sameJson(entry, queued) ",
+    "replace": ""
   },
   {
     "name": "pending Add ID allows trade approval",
@@ -79,21 +79,21 @@
   },
   {
     "name": "existing Maker trades acquire a new fold prerequisite",
-    "file": "engine/apply.mjs",
-    "find": "if (!partyCodes.length) continue;",
-    "replace": "if (false && !partyCodes.length) continue;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "!js::t(partyCodes",
+    "replace": "false && !js::t(partyCodes"
   },
   {
     "name": "legacy hand-fold trades acquire the Counter prerequisite",
-    "file": "engine/apply.mjs",
-    "find": "if (![\"sales\", \"purchases\"].includes(item.collection)\n      || item.entry?.payload?.mode !== \"new\" || !item.entry?.makerRequest) continue;",
-    "replace": "if (![\"sales\", \"purchases\"].includes(item.collection) || item.entry?.payload?.mode !== \"new\") continue;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "                || !({\n                    let t3 = item.get(k::entry);\n                    if t3.nil() {\n                        UNDEF\n                    } else {\n                        t3.get(k::makerRequest)\n                    }\n                })\n                .t()\n",
+    "replace": ""
   },
   {
     "name": "Maker purchase amendments acquire the new-trade prerequisite",
-    "file": "engine/apply.mjs",
-    "find": "|| item.entry?.payload?.mode !== \"new\" || !item.entry?.makerRequest) continue;",
-    "replace": "|| !item.entry?.makerRequest) continue;"
+    "file": "engine-rs/src/port/apply.rs",
+    "find": "                || !({\n                    let t = {\n                        let t2 = item.get(k::entry);\n                        if t2.nil() {\n                            UNDEF\n                        } else {\n                            t2.get(k::payload)\n                        }\n                    };\n                    if t.nil() {\n                        UNDEF\n                    } else {\n                        t.get(k::mode)\n                    }\n                })\n                .is(s!(\"new\"))\n",
+    "replace": ""
   },
   {
     "name": "verified suppliers cannot be selected for purchases",

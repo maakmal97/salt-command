@@ -157,6 +157,9 @@ function stmtRows(party,o){
        carries a FLAG, never coverRM, and the row's own total stays goods plus delivery, the cover never added in. What is
        owed is untouched, txOwed less the money. A gift and a cancelled order carry none, counting in nothing. */
     const cover=(!gift&&st.order!=='Cancelled'&&+s.coverUnits>0&&+s.coverRM>0)?1:0;
+    /* the rows of one trip share its one delivery, said once on the row that carries it. Asked of a row on a trip alone, and with that trip's rows alone:
+       what is handed over is looked at row by row, so the whole list, asked for each row, grew with the rows times the book. */
+    const trip=s.trip?POSITION_ENGINE.tripRows(sales.filter(x=>x.trip===s.trip),s).length:0;
     /* THE ROW CARRIES ITS OWN rid. Nothing on the document prints it, but without it a
        statement row cannot be traced back to the book row it came from, and any check over these
        figures has to match on party, date and quantity: CH4-MAL has two orders on one day of one
@@ -171,8 +174,7 @@ function stmtRows(party,o){
       writtenOff:gift?0:writtenOff,
       defaultUncharged:s.defaulted&&!gift?Math.max(0,balance-writtenOff):0,
       unit:s.qty>0?+((s.total)/s.qty).toFixed(2):0,delivery:+(s.delivery||0),   /* the rate is on the goods */
-      /* the rows of one trip share its one delivery, said once on the row that carries it */
-      ...(POSITION_ENGINE.tripRows(sales,s).length>1?{tripN:POSITION_ENGINE.tripRows(sales,s).length}:{}),
+      ...(trip>1?{tripN:trip}:{}),
       cover:cover,
       paidCash:paidCash,inKind:inKind,got:got,inKindUnits:inKindUnits,
       /* PENDING COUNTS NOWHERE, on a statement as everywhere else. An order

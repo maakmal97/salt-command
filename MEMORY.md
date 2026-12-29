@@ -88,23 +88,14 @@ Never store a real name, password, token, key or local user path in this file.
 | `ORDER_HOME` | both wrangler files, the same word | `shadow` | `book` only on his typed go. Now the Counter's own store serves the orders and the Desk copies it nightly |
 
 ## The Rust engine
-- **The Rust answers alone since v1760 (29 Dec 2026)**: in the Desk's Worker, in the tools, the folds and the suite, and on the Desk's page. Fourteen modules of `engine/`,
-  all that prices and books, are in it (`engine-rs/`), written from the JavaScript by `tools/rustgen.mjs`; `measure.mjs`, the measures drawn from their answers, stays
-  JavaScript. The JavaScript is still the source a rule is changed in, and answers for the few things that cannot be handed over. How it is made, crossed and proved:
-  `docs/engine-port/engine-rs.md`.
-- **After any edit to `engine/*.mjs`**: `node tools/rustgen.mjs --sync`, `node tools/wasm.mjs --build`, `node tools/engine.mjs --sync`, `npm run build`. The gate
-  refuses a step left out.
-- **The way back**: `SALT_ENGINE` at `js` in `wrangler.jsonc`, `node tools/engine.mjs --sync` (which puts the page's JavaScript back and takes its word out of
-  `public/_headers`), a build and the next version. Node reads that same word, so the suite and the folds go back with it.
-- His words: "No need for 7 days. 7 orders is enough" (27 Dec 2026); and on 28 Dec 2026, asked whether the Rust engine is switched on for the live Desk and order bookings,
-  the Desk's security setting with it, once seven real orders match with no difference: "Yes." Seven real orders were booked at `both` with no difference (28 Dec 2026, 09:37
-  to 28 Dec 2026, 23:59), then all three groups went over in one version.
-- **R9's first half is v1761 (29 Dec 2026)**: the engine in the form that stays, its memory cleared as it works in the Workers' build too. Both binaries moved there. A change
-  of the engine's after it moves them again, and the second half's work is then to be taken over that change first.
-- **Left: R9's second half**, the JavaScript's own bodies taken out. It waits for the plan's fourteen quiet days, to 12 Jan 2027, which his words did not name. Quiet means no line
-  of the engine's in the Desk Worker's log that says `differs` or `answered by the JavaScript`, and no page that says it cannot run: no log shows that one, so he is
-  asked. The log keeps seven days, so it is read once a week and each reading written on R9's pull request. Each booking has its own line there: `engine wasm: entry <id>`.
-- Until R9 a booking and the Book's view are worked out by both engines, whole, and compared before one goes on the record (`twice`, `engine/wasm.mjs`).
+- **What prices, books and reads the book is `engine-rs/`, compiled**: one engine for the Desk's Worker, the tools, the folds, the suite and the Desk's page. The JavaScript it
+  was written from went at v1762 (29 Dec 2026), on his word of 29 Dec 2026: "7 real bookings since the switch and old engine goes", counted in orders and "Asap"
+  (seven made, every booking on them the same on both). `engine/<module>.mjs` are faces that hand on its exports; `engine/rules.mjs` still sets the pricing
+  tables. How it is changed, crossed and proved: `docs/engine-port/engine-rs.md`.
+- **After any edit to `engine-rs/` or `engine/rules.mjs`**: `node tools/wasm.mjs --build`, `node tools/engine.mjs --sync`, `npm run build`. The gate refuses a step left out.
+- **No switch is left**: `SALT_ENGINE` is read by nothing but the tools that set an older engine beside this one. The way back is the version before, which holds both.
+- What cannot be handed to it is refused with an error that begins `engine <module>.<function>: not carried:`, and nothing has been written. One in the Desk Worker's log (the
+  first of each kind and each hundredth) is a fault to look into.
 
 ## S0b backup
 - R2 `salt-d1-backup`: each night the D1 tables and the Book, each hour the Counter's orders, all sealed to `BACKUP_PUBLIC_JWK`. The key,

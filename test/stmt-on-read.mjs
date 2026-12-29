@@ -1,7 +1,7 @@
 /* test/stmt-on-read.mjs: A STATEMENT SEALED AS IT IS READ (docs/plan-statement-on-read.md), the Desk, the Counter and the publish together.
  * The real Book, the Desk's Worker and the Counter's Worker, wired as live over stubbed stores, on the frozen book with invented accounts.
  *   R1  one set of rules: the Desk's builder writes the document the tool writes, every account of the frozen book at three moments, the day's
- *       turn among them, and its term, stages and marks are the tool's
+ *       turn among them, and its term, stages and marks are the tool's; and it never hands the engine every sale there is
  *   R2  the keys: the pair is the same on every run, the record's private half opens under the content key alone and matches the public half filed,
  *       the seal opens for its own account, stamp and day and for no other, and for neither a slip's nor a backup's label
  *   R3  the road: kv answers the build id as it always did; cloud answers the account's own statement at the Book's own revision; shadow builds it,
@@ -32,6 +32,7 @@ import { buildLive, sealLive, stmtDay } from "../src/stmt-live.js";
 import { bindBook } from "../src/book-read.js";
 import STMT_SEAL from "../engine/stmt-seal.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
+import POSITION from "../engine/position.mjs";
 import * as C from "../tools/stmt-crypto.mjs";
 import * as M from "../tools/make_statements.mjs";
 import { mintSession } from "../stmt/orders.js";
@@ -59,6 +60,15 @@ export async function run({ ok }) {
       if (J(mine) === J({ doc: want ? { ...want, buildId: BUILD + ".1" } : null })) { same++; if (want) docs++; } else differ.push(c + " " + at);
     }
     ok(codes.length > 30 && docs > 90 && !differ.length, "R1 the Desk writes the document the tool writes, for every account at three moments: " + J({ same, docs, differ: differ.slice(0, 3) }));
+    /* a row of somebody else's that counts how often it is read: a statement hands the engine the rows of its own trips and never the whole list of sales */
+    const looks = (alone, onTrip, whole) => {
+      const b = frozenBook(), row = (rid, more) => b.sales.push({ rid, customer: A, date: "2026-10-01", qty: 1, total: 100, cash: 40, deliveredQty: 1, product: "salt", ...more }), trip = "t1759622400000"; let n = 0;
+      b.roster.push(A); Object.defineProperty(b.sales[0], "seen", { get() { n++; return 1; }, enumerable: true, configurable: true });
+      for (let i = 0; i < alone; i++) row("s9" + (100 + i)); for (let i = 0; i < onTrip; i++) row("s9" + (200 + i), { trip });
+      const { doc } = buildLive(b, [], A, "aaaa-2222", BUILD + ".1", new Date("2026-10-14T04:00:00Z")); if (whole) POSITION.tripRows(b.sales, { trip }); return doc ? n : "no document";
+    };
+    const read = [looks(2, 0), looks(40, 0), looks(40, 3), looks(0, 2, true)];
+    ok(J(read) === "[0,0,0,1]", "R1 a statement never hands the engine every sale there is, however many rows the account has, on a trip or not (the last is one such ask, seen): " + J(read));
     const R = PRICING_RULES.RULES;
     ok(R.holdDays === M.holdTerm() && J({ hide: R.hideDays, lock: R.lockDays, window: R.lateWindowDays }) === J(M.stageDays()), "R1 its term and stages are the master's, as the tool reads them: " + J([R.holdDays, M.holdTerm(), M.stageDays()]));
     ok(stmtDay(new Date("2026-10-14T15:59:59Z")) === "2026-10-14" && stmtDay(new Date("2026-10-14T16:00:00Z")) === "2026-10-15" && stmtDay(new Date("2026-10-14T16:00:00Z")) === M.klToday(new Date("2026-10-14T16:00:00Z")), "R1 the day turns at midnight in Kuala Lumpur, as the tool's does");
