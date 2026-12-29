@@ -12,14 +12,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FROM = join("engine", "rules.mjs"), TO = join("engine-rs", "src", "port", "rules.rs"), WIDE = 160;
-const K = ts.SyntaxKind;
 
 /** The module's text written in Rust. */
 export function written(text) {
+  /* asked for as a table is written, never as this file loads: tools/wasm.mjs imports it, and CI's job for the crate installs no package */
+  const ts = createRequire(import.meta.url)("typescript"), K = ts.SyntaxKind;
   const file = ts.createSourceFile("rules.mjs", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS), tables = [], plain = new Map(), whole = [];
   const refuse = (n, why) => { throw new Error(`engine/rules.mjs:${file.getLineAndCharacterOfPosition(n.getStart()).line + 1}: ${why}: ${n.getText().slice(0, 80)}`); };
   const word = (s) => JSON.stringify(s).replace(/\\u([0-9a-f]{4})/g, "\\u{$1}").replace(/[\u007f-\u00a0\u2000-\u206f\ufeff]/g, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`);

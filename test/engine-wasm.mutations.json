@@ -124,5 +124,17 @@
   "file": "tools/wasm.mjs",
   "find": "(m.asked ? [ASKED] : TESTS",
   "replace": "(m.asked ? [TESTS[1]] : TESTS"
+ },
+ {
+  "name": "W4 the tool CI's job for the crate runs wants a package as it starts",
+  "file": "tools/rulesync.mjs",
+  "find": "import { createRequire } from \"node:module\";\n",
+  "replace": "import { createRequire } from \"node:module\";\nimport \"typescript\";\n"
+ },
+ {
+  "name": "W4 the asking that tool starts wants a package as it starts",
+  "file": "tools/engine-fuzz.mjs",
+  "find": "import { runInThisContext } from \"node:vm\";\n",
+  "replace": "import { runInThisContext } from \"node:vm\";\nimport \"typescript\";\n"
  }
 ]

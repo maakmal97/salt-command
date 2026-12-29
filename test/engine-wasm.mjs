@@ -4,17 +4,17 @@
  *       the export and the kind of thing it was, never by a word of it
  *   W2  every party code in the book, each pinned code with what sits under it, and the edges are answered by the rule
  *   W4  the binaries and the crate's sources are the lock's, read with no Rust installed; CI runs the crate's own tests on both their builds, and a break of
- *       the crate is proved by a test that failed and by nothing else
+ *       the crate is proved by a test that failed and by nothing else; that job installs no package, and what it runs starts without one
  *   W5  the Workers import the compiled module, every other runtime reads the file
  *   W6  what the crate's tables and its list of words are written by refuses what the engine would read otherwise than the source says it
  *   R3  the crate's numbers, dates, text and JSON are Node's
  *   R4  the page's build answers as the Workers' does on changed books, and every function of the engine has a recipe or a recorded call
  * Proved red by test/engine-wasm.mutations.json, engine-r3.mutations.json and engine-r4.mutations.json, some of whose needles are in the crate itself
  * (tools/section.mjs builds a lane's binary for them). Invented codes only. */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { FROZEN_BOOK } from "./frozen.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,6 +63,14 @@ export async function run({ ok }) {
   ok(/^ +run: node tools\/wasm\.mjs --tests$/m.test(ci) && JSON.stringify(TESTS) === '[[],["loud"]]', "W4 CI runs the crate's own tests as it ships and with what is given back written over: " + JSON.stringify(TESTS));
   ok(said4.join() === "green,red,red,red,nothing,nothing" && JSON.stringify([testsOf({}), testsOf({ ships: true }), testsOf({ asked: true })]) === '[[["loud"]],[[]],[["asked"]]]', "W4 a break of the crate is proved by a test that failed, fell over or never ended, and by nothing else: " + said4);
   ok(loud4.join() === "green,red,red,nothing,nothing" && ASKED.length === 1, "W4 and so is one of what a module gives back too soon, by an export the engine built loud answers otherwise: " + loud4);
+  /* the job installs no package: what it runs is started where none stands, the tool and the asking it starts */
+  const far = mkdtempSync(join(tmpdir(), "salt-bare-")), starts = [];
+  try {
+    mkdirSync(join(far, "tools"));
+    for (const f of readdirSync(join(REPO, "tools")).filter((f) => f.endsWith(".mjs"))) copyFileSync(join(REPO, "tools", f), join(far, "tools", f));
+    for (const f of ["wasm.mjs", "engine-fuzz.mjs"]) starts.push(await import(pathToFileURL(join(far, "tools", f)).href).then(() => "starts", (e) => String(e.message).split(" imported from")[0]));
+  } finally { rmSync(far, { recursive: true, force: true }); }
+  ok(starts.join() === "starts,starts", "W4 CI's job for the crate installs no package, and what it runs starts without one: " + starts.join("; "));
   const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
   const cond = pkg.imports && pkg.imports["#salt-engine-binary"];
   const workerFile = cond && cond.workerd && readFileSync(resolve(REPO, cond.workerd), "utf8");
