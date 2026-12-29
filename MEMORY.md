@@ -1,9 +1,9 @@
 # Salt Command: operational memory
 
-The project is private: a live simulation run by beta testers (his word of 26 Dec 2026). The repository has been private on GitHub since
-27 Dec 2026. Standing facts only: Workers, endpoints, migrations, switches and known reds. What a version did is in `master/changelog.json`, how a
-thing works is in `docs/`, and the rules are in `CLAUDE.md`. **A live switch is read from Cloudflare before it is acted on**: a value written here is the
-last one recorded.
+The project is private: a live simulation run by beta testers (his word of 26 Dec 2026). The repository is public on GitHub since
+29 Dec 2026, for free Actions minutes (private from 27 Dec 2026 until then). Standing facts only: Workers, endpoints, migrations, switches and known
+reds. What a version did is in `master/changelog.json`, how a thing works is in `docs/`, and the rules are in `CLAUDE.md`. **A live switch is read from
+Cloudflare before it is acted on**: a value written here is the last one recorded.
 Never store a real name, password, token, key or local user path in this file.
 
 ## Workers
