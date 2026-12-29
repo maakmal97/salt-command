@@ -14,7 +14,7 @@
  * runner's timings by section title, committed: titles already in verify.mjs and whole milliseconds, nothing from the
  * book. A section costs this machine's last time, else the committed cost, else its length at the rate the costed
  * sections run. A stale file only packs less evenly: the parts of a run say how far apart they ended. Refresh it from a
- * green CI run, whose parts each say their sections' times in the log, with --write-costs --from-run <id>.
+ * green CI runs, whose parts each say their sections' times in the log, with --write-costs --from-run <id>,<id>,<id>.
  *
  * The totals are the sum of the shards', and a section count short of the headings in verify.mjs fails the run, which is what
  * the suite's own floor check does in one process; that check stands down in a shard (SUITE_SHARD) because a shard runs part.
@@ -49,7 +49,7 @@
  *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on the owner's word for that run
  *   node tools/suite-split.mjs --part 2/3      the build phase and the second of three shards (CI, one runner a part)
  *   node tools/suite-split.mjs --tier notes    the Notes sections alone (ci.yml's job notes, a change touching only Notes)
- *   node tools/suite-split.mjs --write-costs --from-run <id>   test/suite-costs.json from a CI run's parts; runs nothing
+ *   node tools/suite-split.mjs --write-costs --from-run <id>,<id>   test/suite-costs.json from CI runs' parts; runs nothing
  *   node tools/suite-split.mjs --write-costs   the same from this machine's last run
  */
 import { readFileSync, writeFileSync, rmSync, readdirSync, statSync } from "node:fs";
@@ -307,6 +307,9 @@ export function costsFromRun(blocks, jobs, log) {
   const costs = costsFrom(blocks, times), left = blocks.filter((b) => !(b.title in costs));
   return left.length ? { why: `${left.length} of ${blocks.length} sections have no time in that run, "${left[0].title.slice(0, 60)}" the first` } : { costs };
 }
+/* A section's middle time over several runs, the lower of two: about half of GitHub's machines ran three processes 1.5 times
+   slower than the rest (29 Dec 2026), so one run's times carry its machines' luck, and a cut made by them came out uneven. */
+export const middleCosts = (runs) => Object.fromEntries(Object.keys(runs[0]).map((t) => [t, runs.map((r) => r[t]).sort((a, b) => a - b)[(runs.length - 1) >> 1]]));
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
@@ -316,16 +319,17 @@ if (isMain) {
   if (process.argv.includes("--write-costs")) {
     const suite = readSuite(text), at = process.argv.indexOf("--from-run");
     if (at >= 0) {
-      const id = process.argv[at + 1] || "";
+      const ids = String(process.argv[at + 1] || "").split(",");
       const gh = (path) => { const r = spawnSync("gh", ["api", path], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); if (r.status !== 0) throw new Error(String(r.stderr || r.error).trim().slice(0, 200)); return r.stdout; };
       let got;
       try {
-        if (!/^\d+$/.test(id)) throw new Error("--from-run takes the number of a CI run");
-        got = costsFromRun(suite.blocks, JSON.parse(gh(`repos/{owner}/{repo}/actions/runs/${id}/jobs?per_page=100`)).jobs, (j) => gh(`repos/{owner}/{repo}/actions/jobs/${j}/logs`));
+        if (!ids.every((id) => /^\d+$/.test(id))) throw new Error("--from-run takes the numbers of CI runs, a comma between them");
+        const runs = ids.map((id) => costsFromRun(suite.blocks, JSON.parse(gh(`repos/{owner}/{repo}/actions/runs/${id}/jobs?per_page=100`)).jobs, (j) => gh(`repos/{owner}/{repo}/actions/jobs/${j}/logs`)));
+        got = runs.find((r) => !r.costs) || { costs: middleCosts(runs.map((r) => r.costs)) };
       } catch (e) { got = { why: e.message }; }
       if (!got.costs) { console.log("  FAIL  test/suite-costs.json is left as it is: " + got.why); process.exit(1); }
       writeFileSync(COSTS, JSON.stringify(got.costs, null, 1) + "\n");
-      console.log(`test/suite-costs.json: ${Object.keys(got.costs).length} sections, from CI run ${id}`);
+      console.log(`test/suite-costs.json: ${Object.keys(got.costs).length} sections, from ${ids.length} CI run${ids.length === 1 ? "" : "s"}: ${ids.join(", ")}`);
       process.exit(0);
     }
     const out = suite ? costsFrom(suite.blocks, past) : {};

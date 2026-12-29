@@ -11296,6 +11296,8 @@ await (async () => {
   ok(JSON.stringify(cr.whole) === JSON.stringify({ costs: { a: 510, b: 1500, fresh: 990 } }), "--from-run reads the parts' own lines, whatever GitHub writes before them: " + JSON.stringify(cr.whole));
   ok(!cr.red.costs && /tests \(2\) did not pass/.test(cr.red.why) && !cr.untimed.costs && /1 of 3 sections have no time/.test(cr.untimed.why),
     "and writes nothing from a run with a red part, or one that left a section untimed: " + JSON.stringify([cr.red, cr.untimed]));
+  const mid = [S.middleCosts([{ a: 30, b: 9 }, { a: 10, b: 9 }, { a: 200, b: 1 }]), S.middleCosts([{ a: 40 }, { a: 10 }, { a: 30 }, { a: 20 }]), S.middleCosts([{ a: 7 }])];
+  ok(JSON.stringify(mid) === JSON.stringify([{ a: 30, b: 9 }, { a: 20 }, { a: 7 }]), "several runs give each section its middle time, the lower of two, so one slow machine moves no cost: " + JSON.stringify(mid));
 
   /* the shard count: three asked, three on four cores and two on two; unasked, the slice: four workers
      and about 7 GB a job, and a suite shard counts as 1.75 GB under the 2 GB heap, so FOUR shards on the

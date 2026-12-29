@@ -7,5 +7,8 @@
    "replace": "return left.length > 1 ? { why:" },
  { "name": "the reader wants the line at its start, before GitHub's own time", "file": "tools/suite-split.mjs",
    "find": "const m = /\\[time\\] (\\d+) ms (.+)$/.exec(l);",
-   "replace": "const m = /^\\[time\\] (\\d+) ms (.+)$/.exec(l);" }
+   "replace": "const m = /^\\[time\\] (\\d+) ms (.+)$/.exec(l);" },
+ { "name": "several runs give the slowest machine's time", "file": "tools/suite-split.mjs",
+   "find": "[(runs.length - 1) >> 1]]));",
+   "replace": "[runs.length - 1]]));" }
 ]
