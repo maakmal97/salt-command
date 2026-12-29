@@ -18,8 +18,8 @@ import { refusal } from "./words.js";
 import { slipShape, slipId, SLIP_ID_RE } from "./slip.js";
 
 export const PIN_TTL = 30 * 86400;
-/* the ciphertext's base64, at most: a point and its accuracy, or a link, sealed, is a few hundred characters */
-export const PIN_MAX = 4096;
+/* the ciphertext's base64, at most: a name, an address of 1,000 characters and where to leave it (140), at three bytes a character, sealed */
+export const PIN_MAX = 6144;
 export const pinKey = (u, id) => "pin:" + u + ":" + id;
 export const PIN_ID_RE = SLIP_ID_RE;
 

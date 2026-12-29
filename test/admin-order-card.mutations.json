@@ -26,8 +26,8 @@
  {
   "name": "a redraw while the read is out asks again",
   "file": "stmt/owner.js",
-  "find": "          if(!pv||pv.key!==key) pv=makerPv[order.id]={key:key,payload:payload,p:refs(",
-  "replace": "          pv=makerPv[order.id]={key:key,payload:payload,p:refs("
+  "find": "          if(!pv||pv.key!==key) pv=makerPv[order.id]={key:key,of:orderOf,payload:payload,p:refs(",
+  "replace": "          pv=makerPv[order.id]={key:key,of:orderOf,payload:payload,p:refs("
  },
  {
   "name": "a delivery with no charge chosen reads",

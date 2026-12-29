@@ -42,6 +42,7 @@ import { slotSpan, slotNext, WINDOWS } from "./window.js";
 import { openParts } from "./hours.js";
 import { PLACE_LINK_JS } from "./place-link.js";
 import GEO_ENGINE from "./geo.js";
+import { FEE, feePeak, feePeakFor, feeRate, feeOf } from "./fee.js";
 import DEVICE_ENGINE from "./device.js";
 import LOOK_ENGINE from "./look.js";
 import LINK_ENGINE from "./links.js";
@@ -1034,9 +1035,9 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       .replace("__OWNER__", () => JSON.stringify(owner || null).replace(/</g, "\\u003c"))
       /* the owner's script travels only on his route. A function replacement, so nothing in
          it is read as a $ pattern. */
-      /* and with it the one distance (stmt/geo.js, engine/geo.mjs), carried as it is, so no customer's page carries it (Fable) */
+      /* and with it the one distance (stmt/geo.js, engine/geo.mjs) and the delivery charge (stmt/fee.js), carried as they are, so no customer's page carries it (Fable) */
       /* and the kit's helpers, the server's own function as its source (amb, stmt/page.js ambKit) */
-      .replace("/*__OWNER_JS__*/", () => (owner ? String(GEO_ENGINE.haversineKm) + "\nvar amb=(" + String(ambKit) + ")(esch,Object.keys(PSYM),PFAM);\n" + OWNER_JS : ""))
+      .replace("/*__OWNER_JS__*/", () => (owner ? String(GEO_ENGINE.haversineKm) + "\nvar FEE=" + JSON.stringify(FEE) + ";\n" + [feePeak, feePeakFor, feeRate, feeOf].map(String).join("\n") + "\nvar amb=(" + String(ambKit) + ")(esch,Object.keys(PSYM),PFAM);\n" + OWNER_JS : ""))
       /* the test surface: the shim at the head of the script's scope, the door that signs itself in, and Salt Admin's practice mode;
          on a real page each marker is taken out, leaving the script it always was */
       .replace("/*__TS__*/", () => (test ? TEST_SHIM.replace("__TCFG__", JSON.stringify({ base: String(test.base || ""), owner: !!owner, u: test.u || "", pw: TEST_PASS })) : ""))
@@ -1117,7 +1118,7 @@ const CLIENT_JS = `
 (function(){/*__TS__*/
   /* A delivery's sheet showed no Review: THE BUNDLER'S __name, DOING NOTHING. wrangler bundles the Worker with
      esbuild's keepNames, which writes __name(f, "f") inside every function that declares a named function or names an arrow, and this page
-     carries some Worker functions as their own source (slotSpan, slotNext and openParts for the windows, and the one distance on his page). Each
+     carries some Worker functions as their own source (slotSpan, slotNext and openParts for the windows, and the one distance and the delivery charge on his page). Each
      arrived calling a __name the page never had, so every delivery sheet threw at its windows and drew neither When nor Review. */
   var __name=function(f){ return f; };
   /* THE TICKET INVALIDATES A FLOW THAT IS NO LONGER WANTED. A submit takes
@@ -3368,6 +3369,7 @@ const CLIENT_JS = `
     } else if(draft.slot==null) draft.slot='';
     /* the exact spot is asked afresh on every sheet and kept nowhere; an amendment keeps the order's own */
     draft.pin=null; draft.pinMsg=''; draft.pinPlace=''; draft.pinQ=''; draft.pinPend=false; draft.pinBusy=false; pinTurn++; draft.pinKept=!!(amend&&amend.pinned);
+    draft.leave=''; draft.leaveOf='';
     draft.spot=null; draft.spotEdit=null; draft.hereBusy=false; draft.hereMsg=''; draft.hereFail=false; hereTurn++;   /* Counter Batch C: no spot picked on opening */
     draft.startPlace=sp;   /* except the saved spot a To your last place or an Order again names */
     draft.ownSlot=amend&&amend.slot&&amend.slotSpan?{slot:amend.slot, span:amend.slotSpan}:null;
@@ -3697,6 +3699,8 @@ const CLIENT_JS = `
     /* a new delivery is always a spot, Order as them included (one kept for that order alone) */
     if(draft.mode==='deliver'&&!draft.amend&&!draft.spot) return [tw(act?'sp.whyThem':'sp.why'),'.ospots input,#spHere,#spAdd'];
     if(draft.mode==='deliver'&&String(draft.place||'').trim().length<2&&!draft.pin&&!draft.pinKept) return [tw('sh.whyWhere'),'#oWhere'];
+    /* and where to leave it if nobody meets us (his word of 29 Dec 2026), on every new delivery of theirs; optional on Order as them */
+    if(draft.mode==='deliver'&&!draft.amend&&!act&&leaveCut(draft.leave).length<LEAVE_MIN) return [tw('sh.whyLeave'),'#oLeave'];
     if(draft.mode!=='deliver'&&draft.when==='day'&&!wantOk(draft.wantBy)) return [tw('sh.whyWhen',{n:WANT_DAYS}),'#oWant'];
     return ['',''];
   }
@@ -3799,7 +3803,8 @@ const CLIENT_JS = `
   var hereTurn=0;
   function spotHere(){
     if(!geoCan()){ draft.hereMsg=hereWhy('none'); draft.hereFail=true; sheetDraw(); return; }
-    var turn=++hereTurn;
+    leaveKeep();   /* the line typed for the spot picked stays with it */
+    var turn=++hereTurn, was=draft.leave;   /* and one typed while the phone answers is this place's */
     draft.hereBusy=true; draft.hereFail=false; draft.hereMsg=tw('sh.pinWait'); sheetDraw();
     geoRead(function(p,why){
       if(turn!==hereTurn) return;
@@ -3807,7 +3812,7 @@ const CLIENT_JS = `
       /* off the delivery it is let go for good, a silence (wait) included, so an Allow tapped later never replaces the spot picked meanwhile
          when they come back from the check or from I will collect */
       if(!osh||draft.step!=='form'||draft.mode!=='deliver'){ hereTurn++; draft.hereMsg=''; draft.hereFail=false; return; }
-      if(p){ spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true}); var rough=pinRough(p); draft.hereMsg=rough||tw('sh.pinOk'); draft.hereFail=!!rough; }
+      if(p){ var typed=draft.leave; spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true}); if(typed!==was) draft.leave=typed; var rough=pinRough(p); draft.hereMsg=rough||tw('sh.pinOk'); draft.hereFail=!!rough; }
       else { draft.hereMsg=hereWhy(why); draft.hereFail=true; }
       sheetDraw(); });
   }
@@ -3828,19 +3833,42 @@ const CLIENT_JS = `
   function spotOk(s){ return !!s&&typeof s.id==='string'&&typeof s.label==='string'&&spotCut(s.label,24).length>=2&&(spotAddrOf(s).length>=5||spotPt(s.pt)); }
   function spotsRead(){
     try{ var v=JSON.parse(localStorage.getItem(spotKey())||'[]');
-      return (Array.isArray(v)?v:[]).filter(spotOk).slice(0,SPOT_MAX).map(function(s){ return {id:s.id, label:spotCut(s.label,24), addr:spotAddrOf(s), pt:spotPt(s.pt)?s.pt:null}; }); }
+      return (Array.isArray(v)?v:[]).filter(spotOk).slice(0,SPOT_MAX).map(function(s){ return {id:s.id, label:spotCut(s.label,24), addr:spotAddrOf(s), pt:spotPt(s.pt)?s.pt:null, leave:leaveCut(s.leave)}; }); }
     catch(e){ return null; }
   }
   function spotsWrite(L){ try{ localStorage.setItem(spotKey(),JSON.stringify(L.slice(0,SPOT_MAX))); return true; }catch(e){ return false; } }
+  /* WHERE TO LEAVE IT IF WE DO NOT MEET THEM, asked on every new delivery beside where it is going. It is kept with the saved spot on this phone,
+     so it is typed once a spot, and sealed with the spot at Place: it says as much of a door as the address does, so it never travels in the clear */
+  var LEAVE_MAX=140, LEAVE_MIN=2;
+  function leaveCut(v){ return spotCut(typeof v==='string'?v:'',LEAVE_MAX); }
+  function leaveKeep(){
+    var s=draft.spot, v=leaveCut(draft.leave); if(!s||v.length<LEAVE_MIN) return;
+    s.leave=v;
+    if(act||s.once) return;
+    var L=spotsRead(), hit=false; if(!L) return;
+    L.forEach(function(x){ if(x.id===s.id&&x.leave!==v){ x.leave=v; hit=true; } });
+    if(hit) spotsWrite(L);
+  }
+  function leaveField(){
+    var li=el('input','amb-input'); li.id='oLeave'; li.type='text'; li.maxLength=LEAVE_MAX; li.value=draft.leave||''; li.autocomplete='off'; li.required=!act;
+    li.placeholder=tw('sh.leavePh'); li.setAttribute('data-k','leave');
+    li.addEventListener('input',function(){ draft.leave=li.value; formFoot(); });
+    var h=el('span','amb-field__hint',tw(act?'sh.leaveHintThem':'sh.leaveHint')); h.id='oLeaveHint'; li.setAttribute('aria-describedby','oLeaveHint');
+    return ambField(tw('sh.leave'),'oLeave',li,h);
+  }
   function spotCut(s,n){ return String(s||'').split(' ').filter(function(x){ return !!x; }).join(' ').slice(0,n).trim(); }
   var DOT=' '+String.fromCharCode(183)+' ';
   /* a long address, a pasted link most of all, is said in its first 60 characters on the list */
   function spotDetail(s){ var far=roughFar(s.pt); return far?tw('sp.rough',{far:far}):s.pt?tw('sp.exact'):s.addr.length>60?s.addr.slice(0,59)+String.fromCharCode(8230):s.addr; }
-  function spotPick(s){ draft.spot={id:s.id, label:s.label, addr:s.addr||'', pt:s.pt||null, once:!!s.once}; draft.place=s.label; draft.pin=s.pt||null; }
+  function spotPick(s){ if(draft.spot&&draft.spot.id!==s.id&&!s.once) leaveKeep(); draft.spot={id:s.id, label:s.label, addr:s.addr||'', pt:s.pt||null, once:!!s.once, leave:leaveCut(s.leave)}; draft.place=s.label; draft.pin=s.pt||null;
+    /* the spot's own line. What they typed stands while the spot is the same one, their location read again, or no spot was picked yet; another
+       spot never takes the line of the one before it */
+    if(draft.leaveOf!==s.id&&!(s.once&&s.label===tw('sp.hereName')&&draft.leaveOf==='here')&&(draft.leaveOf||!leaveCut(draft.leave))) draft.leave=draft.spot.leave;
+    draft.leaveOf=s.once&&s.label===tw('sp.hereName')?'here':s.id; }
   function spotOpen(s){
     /* the form's read and any editor's read before it are let go: their answers, late, land nowhere (the review's H3 and M4) */
     hereTurn++; draft.hereBusy=false; draft.hereMsg=''; draft.hereFail=false; pinTurn++; draft.pinBusy=false;
-    draft.spotEdit={id:s?s.id:'', label:s?s.label:tw('sp.nameDef'), addr:s?s.addr||'':'', once:!!(s&&s.once)};
+    draft.spotEdit={id:s?s.id:'', label:s?s.label:tw('sp.nameDef'), addr:s?s.addr||'':'', once:!!(s&&s.once), leave:s?(draft.spot&&draft.spot.id===s.id?leaveCut(draft.leave):leaveCut(s.leave)):''};
     draft.pin=s&&s.pt||null; draft.pinMsg=''; draft.step='spot'; sheetDraw();
   }
   /* a field of the system: its label, the native control carrying the system's class, and its hint */
@@ -3946,7 +3974,7 @@ const CLIENT_JS = `
     go.addEventListener('click',function(){
       if(spotWhy(E)) return;
       var pt=draft.pin&&spotPt(draft.pin)?draft.pin:null;
-      var s={id:E.id||mintRid(), label:spotCut(E.label,24), addr:pt?'':spotCut(E.addr,ADDR_MAX), pt:pt};
+      var s={id:E.id||mintRid(), label:spotCut(E.label,24), addr:pt?'':spotCut(E.addr,ADDR_MAX), pt:pt, leave:leaveCut(E.leave)};
       /* kept on this phone by itself; Order as them keeps none on his */
       var kept=false;
       var L=act?null:spotsRead();   /* a store that cannot be read is not written: the spot serves this order alone */
@@ -3963,6 +3991,7 @@ const CLIENT_JS = `
     var s=draft.spot, label=s&&s.label||'', addr=s&&s.addr||'', p=null;
     if(draft.pin){ p=Object.assign({},draft.pin); if(label) p.label=label; }
     else if(addr){ p={addr:addr, src:'addr'}; if(label) p.label=label; }
+    var lv=leaveCut(draft.leave); if(p&&lv) p.leave=lv;
     return p;
   }
   function pinSeal(p){ return slipSeal(SLIPKEY,new TextEncoder().encode(JSON.stringify(Object.assign({v:1, at:new Date().toISOString()},p))),'salt-pin v1'); }
@@ -4052,7 +4081,7 @@ const CLIENT_JS = `
     if(SL&&SL.length===1&&!draft.spot) spotPick(SL[0]);
     /* To your last place and Order again pick the one saved spot at that place, once; a tap that promised nothing picks nothing */
     if(SL&&draft.startPlace){ var hit=!draft.spot?SL.filter(function(s){ return s.label===draft.startPlace; }):[]; if(hit.length===1) spotPick(hit[0]); draft.startPlace=''; }
-    if(SL){ slipKeyLoad(); B.appendChild(spotList(SL)); }   /* a spot's address or point is sealed at Place, so the key is asked for here too */
+    if(SL){ slipKeyLoad(); B.appendChild(spotList(SL)); B.appendChild(leaveField()); }   /* a spot's address or point is sealed at Place, so the key is asked for here too */
     else if(draft.mode==='deliver'){
       var wi=el('input','amb-input'); wi.id='oWhere'; wi.type='text'; wi.maxLength=60; wi.value=draft.place||''; wi.autocomplete='off';
       wi.placeholder=tw('sh.wherePh'); wi.setAttribute('data-k','where');
@@ -4146,6 +4175,7 @@ const CLIENT_JS = `
      was shown; the request id is minted with it, and a retry of Place is the same order under the same id */
   function reviewSheet(){
     var qs=quotes(); if(!qs.length||formWhy()) return;
+    if(draft.mode==='deliver'&&!draft.pool&&!draft.amend) leaveKeep();
     var ff=!!(assoc&&draft.forFriend);
     /* V4b: a line a product, each its own request id; two or more share the sheet's id, which Place sends with each */
     draft.check={lines:qs.map(function(qt){ return {product:qt.p.product, unit:qt.p.unit||'unit', q:qt.q, total:qt.total, rate:qt.unit, rid:mintRid(), over:!!qt.over,
@@ -4302,6 +4332,7 @@ const CLIENT_JS = `
     if(cco.any){ checkRow(tw(act?'sh.actCredit':'sh.credit'),'- '+rm(cco.c)); checkRow(tw(act?'sh.actPays':'sh.youPay'),rm(cco.pay),c.mode==='deliver'?tw('sh.youPayDeliv'):''); }
     checkRow(tw(act?'sh.actHow':'sh.how'),c.mode==='deliver'?tw('sh.deliveredTo',{p:c.place}):tw(!act?'sh.youCollect':actMsg&&actMsg.way==='last'?'sh.msgLast':'sh.actCollect'));
     if(c.mode==='deliver'&&(c.pin||c.pinKept)) checkRow(tw(c.pin&&c.pin.src==='addr'?'sp.addrRow':c.pin&&c.pin.src==='unit'?'od.sealed':'sh.pinRow'),tw('sh.pinShared'));
+    if(c.mode==='deliver'&&c.pin&&c.pin.leave) checkRow(tw('sh.leaveRow'),c.pin.leave);
     if(c.mode==='deliver') checkRow(tw('sh.delivery'),tw('sh.setOnConfirm'));
     if(!c.pool&&c.mode==='deliver') checkRow(tw('sh.winRow'),c.slot&&c.span?tw('sh.winCheck',{d:ymdDay(winDay(c.slot)), a:winPart(c.span,0), b:winPart(c.span,1)}):tw('sh.soon'));
     else if(!c.pool) checkRow(tw('sh.wantBy'),c.wantBy?ymdDay(c.wantBy):tw('sh.soon'));

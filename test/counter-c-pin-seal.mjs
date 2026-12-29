@@ -9,13 +9,14 @@
  *   2  an address with no point seals as src 'addr' with the name, and the check says Address
  *   4  an address over 1,000 is cut before sealing
  *   3, 5  none: every spot has an address or a point, and the key arriving after the step opened has no check
- *   6  at the longest name and address the seal is under PIN_MAX and both shapes are taken by the Worker
+ *   2b where to leave it seals with either, and is never in the clear
+ *   6  at the longest name, address and leaving line the seal is under PIN_MAX and both shapes are taken by the Worker
  *   7  an amendment carrying a spot is refused; one without keeps the order's
  *   8  an order whose spot is sealed says Spot or unit, Sealed under Details
  *   9  a saved spot picked from the list, the step never opened, is sealed (the key asked for with the list), and one read back
  *      from an older store ({place, unit}) or holding more than the step allows is read as an address and cut first */
 import { webcrypto } from "node:crypto";
-import { startAt } from "./counter-b-kit.mjs";
+import { startAt, leaveAt } from "./counter-b-kit.mjs";
 const U = "pnab-cdeh", PASS = "fixture-pass-seal-03";
 const S = webcrypto.subtle, enc = new TextEncoder();
 const b64 = (u8) => Buffer.from(u8).toString("base64");
@@ -73,7 +74,7 @@ export async function run({ ok }) {
   };
   const type = (A, id, v) => { const x = A.d.getElementById(id); if (!x) return; x.value = v; x.dispatchEvent(new A.w.Event("input", { bubbles: true })); };
   /* one order through the sheet: a new spot named Shop, its address or its exact spot if asked; returns what Place sent */
-  const place = async (A, { addr = "", here = false, link = "" } = {}) => {
+  const place = async (A, { addr = "", here = false, link = "", leave = "With the guard at Gate Zarvo" } = {}) => {
     const { d } = A;
     await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
@@ -83,6 +84,7 @@ export async function run({ ok }) {
     if (addr) type(A, "spAddr", addr);
     if (link) { type(A, "spAddr", link); await wait(() => !!d.getElementById("oPinOff")); }
     d.getElementById("spUse").click();
+    await wait(() => !!d.getElementById("oLeave")); leaveAt(d, A.w, leave);
     await wait(() => !d.getElementById("spUse") && !(d.getElementById("oGo").getAttribute("aria-disabled") === "true"));
     d.getElementById("oGo").click();
     const check = d.getElementById("osheet").textContent;
@@ -104,6 +106,10 @@ export async function run({ ok }) {
     const B = await drive(); closeAll.push(B);
     const long = "Unit 12A, Block Q, Level 3, Wisma Zarvo Tower East, ".repeat(25);   /* the address is kept to 1,000 (the one place field plan, D1) */
     const r2 = await place(B, { addr: "12 Jalan Zarvo, Taman Veloria" });
+    /* where to leave it says as much of a door as the address: sealed beside it, never in the clear */
+    ok(r1.got && r1.got.leave === "With the guard at Gate Zarvo" && r2.got && r2.got.leave === "With the guard at Gate Zarvo" && r2.check.includes("With the guard at Gate Zarvo")
+      && ![r1, r2].some((r) => /guard|leave/i.test(J(Object.assign({}, r.sent, { pin: undefined })))),
+      "where to leave it is on the check and seals with the spot, a point or an address, never in the clear: " + J([r1.got && r1.got.leave, r2.got && r2.got.leave]));
     ok(r2.got && r2.got.src === "addr" && r2.got.label === "Shop" && r2.got.addr === "12 Jalan Zarvo, Taman Veloria" && !("lat" in r2.got) && !/Zarvo/.test(J(Object.assign({}, r2.sent, { pin: undefined }))) && r2.check.includes(W.EN["sp.addrRow"]),
       "an address with no point seals as src addr with the name, never in the clear, and the check says Address: " + J(r2.got));
     const r4 = await place(B, { addr: long });
@@ -111,10 +117,10 @@ export async function run({ ok }) {
     /* ---- 6 ---- */
     const most = await seal(pub, { v: 1, at: "2026-10-20T05:00:00.000Z", lat: -33.123456789, lng: -151.123456789, acc: 99999, src: "gps", link: "https://maps.app.goo.gl/" + "A".repeat(40),
       label: "N".repeat(24), addr: "A".repeat(1000) }, "salt-pin v1");
-    const unitOnly = await seal(pub, { v: 1, at: "2026-10-20T05:00:00.000Z", label: "N".repeat(24), addr: "A".repeat(1000), src: "addr" }, "salt-pin v1");
+    const unitOnly = await seal(pub, { v: 1, at: "2026-10-20T05:00:00.000Z", label: "\u0e01".repeat(24), addr: "\u0e01".repeat(1000), leave: "\u0e01".repeat(140), src: "addr" }, "salt-pin v1");   /* three bytes a character */
     const t1 = await P.takePin({ product: "salt", pin: most }), t2 = await P.takePin({ product: "salt", pin: unitOnly });
-    ok(most.ct.length <= P.PIN_MAX && P.pinShape(most) && P.pinShape(unitOnly) && t1.pin && t2.pin && !t1.code && !t2.code,
-      "at the longest name and address the seal is under PIN_MAX, and the Worker takes both shapes: " + most.ct.length);
+    ok(most.ct.length <= P.PIN_MAX && unitOnly.ct.length <= P.PIN_MAX && P.pinShape(most) && P.pinShape(unitOnly) && t1.pin && t2.pin && !t1.code && !t2.code,
+      "at the longest name, address and leaving line the seal is under PIN_MAX, and the Worker takes both shapes: " + [most.ct.length, unitOnly.ct.length]);
     /* ---- 7 ---- */
     const env = { ORDERBOOK: {}, COUNTER_MAKER_KEY: "k".repeat(40), DESK_MAKER: { fetch: async () => new Response(J({ ok: true }), { status: 200 }) } };
     const am = await M.customerAmend(env, U, "20261020050000-ss1", { product: "salt", qty: 2, mode: "deliver", place: "", rid: "a".repeat(32), pin: unitOnly });
@@ -139,7 +145,7 @@ export async function run({ ok }) {
     F.w.localStorage.setItem("salt-spots:" + U, J([{ id: "t1", label: "N".repeat(40), place: "Veloria", unit: "U".repeat(1200) }]));
     await startAt(F.d); F.d.querySelector('#osheet [data-k="mode:1"]').click();
     await wait(() => !!F.d.querySelector('#osheet [data-k="spot:0"]'));
-    F.d.querySelector('#osheet [data-k="spot:0"]').click();
+    F.d.querySelector('#osheet [data-k="spot:0"]').click(); leaveAt(F.d);
     await wait(() => !!F.d.getElementById("oGo") && !(F.d.getElementById("oGo").getAttribute("aria-disabled") === "true"));
     await wait(() => F.keyed.n > 0); await new Promise((r) => setTimeout(r, 30));   /* the key, so Place can seal */
     F.d.getElementById("oGo").click(); F.d.getElementById("oPlace").click();

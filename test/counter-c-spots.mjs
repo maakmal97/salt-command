@@ -20,8 +20,13 @@
  *   11 a spot kept in the older shape (an area and a floor or unit) is read back with them as its address
  *   12 a new spot's name comes filled as Home
  *   13 a link no reader takes is kept whole as the address, over 200 characters, and they are told we will open it
- *   14 a placed collection changed to a delivery says how to give its exact spot, since a change carries none */
-import { open, ord, done, ago, txt, startAt } from "./counter-b-kit.mjs";
+ *   14 a placed collection changed to a delivery says how to give its exact spot, since a change carries none
+ * WHERE TO LEAVE IT IF WE DO NOT MEET THEM (his word of 29 Dec 2026):
+ *   15 a new delivery asks it under the spots, says why, and Review waits for it, a tap on Review going to the field
+ *   16 it is on the check and kept with its spot on this phone, so the next delivery there comes with it filled
+ *   17 a spot never takes the line of the one picked before it, and each keeps its own
+ *   18 (the review) a line typed while their location is read stays, and one typed for a spot is kept when another is tapped */
+import { open, ord, done, ago, txt, startAt, leaveAt, LEAVE } from "./counter-b-kit.mjs";
 import { EN } from "../stmt/words.js";
 
 const KEY = "salt-spots:abcd-efgh";
@@ -35,11 +40,12 @@ export async function run({ ok, pageWork }) {
   const list = (p) => [...p.d.querySelectorAll("#osheet .ospot")].map((r) => ({ label: txt(r.querySelector(".amb-option__title")), on: r.querySelector("input").checked, edit: r.querySelector(".ospot__edit").getAttribute("aria-label") }));
   const review = (p) => p.d.getElementById("oGo");
   const typeIn = (p, id, v) => { const x = p.d.getElementById(id); x.value = v; x.dispatchEvent(new p.w.Event("input", { bubbles: true })); };
-  const add = async (p, { name = "Home", addr = "12 Jalan Veloria" } = {}) => {
+  const add = async (p, { name = "Home", addr = "12 Jalan Veloria", leave = LEAVE } = {}) => {
     const go = p.d.getElementById("spAdd"); if (!go) return false;
     go.click(); await p.settle();
     typeIn(p, "spName", name); if (addr) typeIn(p, "spAddr", addr); await p.settle();
     p.d.getElementById("spUse").click(); await p.settle();
+    if (leave) { leaveAt(p.d, p.w, leave); await p.settle(); }
     return true;
   };
   const stored = (p, k = KEY) => { try { return JSON.parse(p.w.localStorage.getItem(k) || "[]"); } catch (e) { return "unreadable"; } };
@@ -74,6 +80,7 @@ export async function run({ ok, pageWork }) {
     /* ---- 5 ---- */
     await close(A); await sheet(A);
     const fresh = list(A);
+    leaveAt(A.d); await A.settle();
     review(A).click(); await A.settle();
     const chk = txt(A.d.getElementById("osheet"));
     ok(fresh.length === 1 && fresh[0].on && /Address/.test(chk) && /Shared, sealed/.test(chk) && !/Jalan/.test(chk),
@@ -187,6 +194,55 @@ export async function run({ ok, pageWork }) {
       ok(!!chg && !before && !!F.d.getElementById("oWhere") && txt(F.d.getElementById("oAmendNoPt")) === EN["sh.amendNoPt"],
         "14 a collection changed to a delivery asks its area and says how to give the exact spot: " + JSON.stringify([!!chg, before, txt(F.d.getElementById("oAmendNoPt"))]));
       await close(F);
+    }
+    /* ---- 15 to 17: where to leave it ---- */
+    {
+      const G = await page({ orders: [ord("s5", "done", ago(300))] });
+      G.w.localStorage.setItem(KEY, JSON.stringify([{ id: "g1", label: "Home", addr: "12 Jalan Veloria" }]));
+      await sheet(G);
+      const f = G.d.getElementById("oLeave"), lab = f && G.d.querySelector('label[for="oLeave"]'), foot = () => txt(G.d.querySelector("#osheet .ototal"));
+      const shut = [review(G).getAttribute("aria-disabled"), foot()];
+      typeIn(G, "oLeave", "b"); const two = review(G).getAttribute("aria-disabled");
+      review(G).click(); await G.settle();
+      const at = G.d.activeElement && G.d.activeElement.id, stays = !G.d.getElementById("oPlace");
+      ok(f && f.required && txt(lab) === "Where to leave it" && txt(G.d.getElementById("oLeaveHint")) === EN["sh.leaveHint"] && /do not meet you in person/.test(EN["sh.leaveHint"])
+        && shut[0] === "true" && shut[1].includes(EN["sh.whyLeave"]) && two === "true" && at === "oLeave" && stays,
+        "15 a new delivery asks where to leave it if we do not meet them, and Review waits for it and goes to it: " + JSON.stringify([txt(lab), shut, two, at, stays]));
+      leaveAt(G.d, G.w, "  With the guard,  Gate Zarvo "); await G.settle();
+      const opens = review(G).getAttribute("aria-disabled") !== "true";
+      review(G).click(); await G.settle();
+      const row = [...G.d.querySelectorAll("#osheet .amb-setting")].find((r) => txt(r.querySelector(".amb-setting__name")) === EN["sh.leaveRow"]);
+      const kept = stored(G)[0];
+      await close(G); await sheet(G);
+      const again = G.d.getElementById("oLeave").value;
+      ok(opens && row && txt(row.querySelector(".amb-setting__value")) === "With the guard, Gate Zarvo" && kept.leave === "With the guard, Gate Zarvo" && again === kept.leave && review(G).getAttribute("aria-disabled") !== "true",
+        "16 it stands on the check, is kept with its spot, and the next delivery there comes with it filled: " + JSON.stringify([opens, row && txt(row), kept, again]));
+      await add(G, { name: "Shop", addr: "3 Jalan Orlen", leave: "" });
+      const other = G.d.getElementById("oLeave").value, waits = review(G).getAttribute("aria-disabled") === "true";
+      leaveAt(G.d, G.w, "Behind the counter"); review(G).click(); await G.settle();
+      const each = stored(G).map((s) => [s.label, s.leave]);
+      G.d.querySelector('#osheet [data-k="back"]').click(); await G.settle();
+      G.d.querySelectorAll('#osheet input[name="ospot"]')[0].click(); await G.settle();
+      const back = G.d.getElementById("oLeave").value;
+      ok(other === "" && waits && JSON.stringify(each) === JSON.stringify([["Home", "With the guard, Gate Zarvo"], ["Shop", "Behind the counter"]]) && back === "With the guard, Gate Zarvo",
+        "17 another spot never takes the line of the one before it, and each keeps its own: " + JSON.stringify([other, waits, each, back]));
+      await close(G);
+      /* ---- 18 ---- */
+      G.w.localStorage.setItem(KEY, JSON.stringify([{ id: "g1", label: "Home", addr: "12 Jalan Veloria" }]));
+      let yes = null; Object.defineProperty(G.w.navigator, "geolocation", { configurable: true, value: { getCurrentPosition(y) { yes = y; } } });
+      await sheet(G); typeIn(G, "oLeave", "By the lift");
+      G.d.getElementById("spHere").click(); await G.settle(); typeIn(G, "oLeave", "With the guard");
+      yes?.({ coords: { latitude: 3.1, longitude: 101.7, accuracy: 10 } }); await G.settle();
+      const here = [G.d.getElementById("oLeave").value, review(G).getAttribute("aria-disabled") !== "true"];
+      await close(G);
+      G.w.localStorage.setItem(KEY, JSON.stringify([{ id: "g1", label: "Home", addr: "12 Jalan Veloria", leave: stored(G)[0].leave }, { id: "g2", label: "Work", addr: "9 Jalan Orlen" }]));
+      const pickSpot = async (i) => { G.d.querySelectorAll('#osheet input[name="ospot"]')[i].click(); await G.settle(); return G.d.getElementById("oLeave").value; };
+      await sheet(G); const home = await pickSpot(0); typeIn(G, "oLeave", "By the stairs"); const work = await pickSpot(1), home2 = await pickSpot(0);
+      typeIn(G, "oLeave", "W"); await pickSpot(1); const home3 = await pickSpot(0); await close(G);
+      await sheet(G); typeIn(G, "oLeave", "With my neighbour"); const first = await pickSpot(0);
+      ok(JSON.stringify([here, home, work, home2, home3, first]) === JSON.stringify([["With the guard", true], "By the lift", "", "By the stairs", "By the stairs", "With my neighbour"]),
+        "18 a line typed while their location is read stays, and one typed for a spot is there when they come back to it, a half-typed one never kept over it, and one typed before any spot is picked stands: " + JSON.stringify([here, home, work, home2, home3, first]));
+      await close(G);
     }
   } finally { for (const p of pages) try { p.close(); } catch (e) { /* closed */ } }
 }

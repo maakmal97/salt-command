@@ -3441,6 +3441,9 @@ export const OWNER_JS = `
       body.setAttribute('data-maker-pin','');
       /* a spot is a name and its typed address, or a point; one filed before carried a floor or unit */
       if(label) bodyRow(aLine('Name',label));
+      /* where they asked us to leave it if we do not meet them */
+      var leave=typeof p.leave==='string'?p.leave.slice(0,140):'';
+      bodyRow(aLine('If you do not meet them, leave it',leave||'Not said: ask them in Messages'));
       if(addr) bodyRow(aLine('Address',LINKS.plain(addr)));
       /* the link they gave, the place it names and which map it is (their own choice of place, beside the point read from it) */
       var gave=typeof p.url==='string'?p.url:typeof p.link==='string'?p.link:'', gl0=gave?LINKS.parts(gave)[0]:null, gc=gl0&&gl0.href?LINKS.card(gl0.href):null;
@@ -8459,7 +8462,7 @@ export const OWNER_JS = `
   }
   function kmPaint(node,order){
     var k=ordKm(order);
-    node.textContent=!k?'':k.area?'Distance about '+Math.round(k.km)+' km, area':'Distance '+(Math.round(k.km*10)/10).toFixed(1)+' km';
+    node.textContent=!k?'':k.area?'Distance from your base about '+Math.round(k.km)+' km, area':'Distance from your base '+(Math.round(k.km*10)/10).toFixed(1)+' km';
   }
   /* WHERE A DELIVERY GOES, for Charge by distance: their shared spot opened here (it must be opened, and carry a point, before a figure
      is offered), else their filed point, else their locality (said as about); {wait} names what is missing */
@@ -8469,39 +8472,35 @@ export const OWNER_JS = `
   function ordPoint(order){
     var v=makerVault&&makerVault.places, code=codeOfUser(order.u), loc=makerPlaced[code], spot=order.pin?makerSpotOpened[order.u+'/'+order.pin]:null, ok=ptOk;
     if(order.pin&&!spot) return {wait:'Their delivery address has not opened here yet, so there is no point to measure to. Tap again once it shows, or choose the charge.'};
-    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot); return {pt:{lat:+spot.lat,lng:+spot.lng}, to:'their spot'+(far?' (their phone placed it only roughly, within about '+far+')':'')}; }
+    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot); return {pt:{lat:+spot.lat,lng:+spot.lng}, rough:!!far, to:'their spot'+(far?' (their phone placed it only roughly, within about '+far+')':'')}; }
     if(spot&&spot.src==='addr') return {wait:'Their address has no point yet: place it under Delivery address, then tap again.'};
     if(spot&&spot.src!=='unit') return {wait:'Their link has not opened to a point yet. Tap again in a few minutes, or choose the charge.'};
     if(v&&ok(v[code])) return {pt:{lat:+v[code].lat,lng:+v[code].lng}, to:'their filed place'};
-    if(Array.isArray(loc)&&isFinite(loc[0])&&isFinite(loc[1])) return {pt:{lat:+loc[0],lng:+loc[1]}, to:'their area', area:true};
+    if(Array.isArray(loc)&&isFinite(loc[0])&&isFinite(loc[1])) return {pt:{lat:+loc[0],lng:+loc[1]}, to:'their area', area:true, rough:true};
     return {wait:'No point for them yet: file their place, then tap again.'};
   }
   /* where he is, read once and fresh, else his base point in the places vault: done(point, how), how 'here', 'base', or 'rough' where the phone
      placed him only to more than a kilometre (a laptop's or an indoor fix), which is measured from the base too, or 'denied' where the phone told
      the page no (the line then says how to allow it on this device), or 'wait' where 20 seconds pass with no answer (its question
      most likely still open); done(null, how) when no base stands */
-  var HERE_ROUGH_M=1000;
+  var HERE_ROUGH_M=1000, HERE_NEAR_M=300, FEE_OLD_MS=600000;
+  function hereCan(){ var g=null; try{ g=navigator.geolocation; }catch(e){} return !!g&&typeof g.getCurrentPosition==='function'; }
   function hisPoint(done){
     var b=makerVault&&makerVault.places&&makerVault.places._base, base=ptOk(b)?{lat:+b.lat,lng:+b.lng}:null;
-    var fin=false, guard=0; function hisEnd(p,how){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,how); }
+    var fin=false, guard=0; function hisEnd(p,how,acc){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,how,acc); }
     var g=null; try{ g=navigator.geolocation; }catch(e){}
     if(!g||typeof g.getCurrentPosition!=='function'){ hisEnd(base,'base'); return; }
     guard=setTimeout(function(){ hisEnd(base,'wait'); },20000);
     try{ g.getCurrentPosition(function(pos){ var c=pos&&pos.coords, a=c?+c.latitude:NaN, n=c?+c.longitude:NaN, acc=c?+c.accuracy:NaN;
-        if(!ptOk({lat:a,lng:n})) hisEnd(base,'base'); else if(isFinite(acc)&&acc>HERE_ROUGH_M) hisEnd(base,'rough'); else hisEnd({lat:a,lng:n},'here'); },
+        if(!ptOk({lat:a,lng:n})) hisEnd(base,'base'); else if(isFinite(acc)&&acc>HERE_ROUGH_M) hisEnd(base,'rough'); else hisEnd({lat:a,lng:n},'here',isFinite(acc)?acc:0); },
       function(err){ hisEnd(base,err&&err.code===1?'denied':'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}); }catch(e){ hisEnd(base,'base'); }
   }
-  /* the Desk's rate (RULES.delivery off the review read): the road km times the trips at a km, to the nearest step, held to the minimum and the cap */
-  function feeByKm(km,rule){
-    var x=km*(+rule.trips||1)*rule.rmPerKm;
-    x=Math.round(x/rule.roundTo)*rule.roundTo;
-    if(x<rule.minRm) x=rule.minRm;
-    if(rule.maxRm!=null&&x>rule.maxRm) x=rule.maxRm;
-    return Math.round(x*100)/100;
-  }
+  /* the charge itself is stmt/fee.js's (FEE, feeOf, feePeakFor), carried into this page as its source: so much a km, one way, more at peak hours */
   function kmRepaint(){
     var os=(makerData&&makerData.orders)||[];
     [].forEach.call(document.querySelectorAll('[data-km]'),function(n){ var o=os.filter(function(x){ return x.id===n.getAttribute('data-km'); })[0]; if(o) kmPaint(n,o); });
+    /* a spot opened, a place filed or the vault unlocked may give the Agree step the point it waited for */
+    [].forEach.call(document.querySelectorAll('[data-fee-auto]'),function(n){ if(n._auto) n._auto(); });
   }
   /* WHAT THE GOODS COST, under Goods, "Cost 36,
      incl. freight": a figure that does not add up has no line of its own. The Desk's trade reading (the engine's latestCogs, the latest purchase's quote and trip freight over its units, through the
@@ -8905,6 +8904,9 @@ export const OWNER_JS = `
            delivery charge (none chosen until he chooses) and the one choice of when, ASAP needing no day and each window carrying its own */
         /* the four figures under their head, then Agree as a settings list (Goods, Delivery, When) and its one pill */
         var figs=part('The figures','ofigsec');
+        /* they changed the order since its figures were read: the goods start again at the order's own, never the earlier size's */
+        var orderOf=[order.product||'salt',order.qty,order.total,order.mode].join('|'), had=makerQuotes[order.id]||makerPv[order.id];
+        if(had&&had.of!==orderOf){ delete makerQuotes[order.id]; delete makerPv[order.id]; }
         var quote=makerQuotes[order.id]||(makerPv[order.id]&&makerPv[order.id].payload)||{}, form=el('div','oagree amb-stack');
         var sheetOrders=((makerData&&makerData.orders)||[]).filter(function(o){ return order.sheet&&o.u===order.u&&o.sheet===order.sheet&&o.status!=='cancelled'&&o.status!=='declined'; });
         /* a taken offer the book has no row for is agreed at its own terms: every figure is drawn and none can be changed */
@@ -9009,6 +9011,10 @@ export const OWNER_JS = `
           /* the pill says the one sum it sends, the goods and the delivery together, so it fits its half of the row; the terms stand above it */
           var accept=makerButton(row3,[(askOpen?'Offer them, ':yes?'Ask them, ':'Agree, ')+rmShort((+q.result.quote||0)+(+q.result.delivery||0)),yes?'order.send-yes':'order.accept'],function(){
             var s=makerQuotes[order.id]; if(!s||!s.hash) return;
+            /* measured over ten minutes ago with the vault open: he may have moved, so it is measured again before anything is sent */
+            if((chip.m||chip.distStale)&&distWrap){ if(chip.redo){ chip.redo=false; chip.tried=0; } distWrap._auto(); if(chip.reading) return; }
+            /* peak hours began or ended since it was measured: the new charge is shown and read first, and nothing is sent by this tap */
+            if(feeMoved()) return;
             /* version 2: a raise or another window goes to them as an offer, for their yes; never on a sheet, which the Desk refuses. An answer to
                their ask carries no window: Negotiate's offer holds the goods and the charge alone */
             if(yes){ var ob={total:s.total,delivery:s.delivery,qty:s.qty,mode:s.mode,hash:s.offerHash};             if(s.mode==='deliver'&&wv&&!askOpen) ob.slot=wv;
@@ -9027,8 +9033,11 @@ export const OWNER_JS = `
         function makerPlacedRevert(){
           var k=chip.kept||{value:'',other:''}, said=[];
           if(chip.value!==k.value||(chip.value==='other'&&chip.other!==k.other)){
-            chip.value=k.value; chip.other=k.other; delete chip.dist;
-            var dsay=card.querySelector('[data-fee-distance]'); if(dsay) dsay.textContent='';
+            chip.value=k.value; chip.other=k.other; chip.m=k.m; chip.dist=k.dist; chip.distFor=k.of; chip.hand=k.hand;
+            /* what it measured is thrown away: a tap on Agree measures again, never a redraw, which would ask the phone at every poll. A line to an
+               address since changed is not put back, for the same reason */
+            chip.redo=true; if(chip.dist&&chip.distFor!==feeFor(order)){ delete chip.m; delete chip.dist; chip.distStale=true; }
+            var dsay=card.querySelector('[data-fee-distance]'); if(dsay) dsay.textContent=feeLine();
             if(feeSel) feeSel.value=chip.value;
             if(otherField){ otherField.value=chip.other; otherField.closest('label').hidden=chip.value!=='other'; }
             said.push('That charge did not save. '+(chip.value===''?'No charge is chosen.':(chip.value==='other'?chip.other:chip.value)+' is still chosen.'));
@@ -9049,15 +9058,15 @@ export const OWNER_JS = `
           delete makerQuotes[order.id];
           makerPlacedSay('Reading the figures.');
           var pv=makerPv[order.id];
-          if(!pv||pv.key!==key) pv=makerPv[order.id]={key:key,payload:payload,p:refs('/all/maker/orders/'+encodeURIComponent(order.id)+'/preview',payload)};
+          if(!pv||pv.key!==key) pv=makerPv[order.id]={key:key,of:orderOf,payload:payload,p:refs('/all/maker/orders/'+encodeURIComponent(order.id)+'/preview',payload)};
           pv.p.then(function(result){
             if(makerPv[order.id]===pv) delete makerPv[order.id];
             if(turn!==previewTurn||!card.isConnected) return;
             if(refill){ var given=result&&result.terms&&result.terms.total; if(typeof given!=='number'){ makerPlacedSay('Their price for that size did not come back: type the goods.',true); return; }
               payload.total=given; total.value=String(given); refillGoods=false; key=makerPlacedKey(); }
-            makerQuotes[order.id]={total:payload.total,delivery:payload.delivery,qty:payload.qty,mode:payload.mode,prepay:payload.prepay,hash:result.hash,offerHash:result.offerHash,result:result,key:key,sig:sig};
+            makerQuotes[order.id]={total:payload.total,delivery:payload.delivery,qty:payload.qty,mode:payload.mode,prepay:payload.prepay,hash:result.hash,offerHash:result.offerHash,result:result,key:key,sig:sig,of:orderOf};
             if(payload.oneOff) makerQuotes[order.id].oneOff=payload.oneOff;
-            chip.kept={value:chip.value,other:chip.other}; win.kept=win.value;
+            chip.kept={value:chip.value,other:chip.other,m:chip.m,dist:chip.dist,of:chip.distFor,hand:chip.hand}; win.kept=win.value;
             makerPlacedShow(makerQuotes[order.id]);
           }).catch(function(error){
             if(makerPv[order.id]===pv) delete makerPv[order.id];
@@ -9079,6 +9088,8 @@ export const OWNER_JS = `
         quoteStart=function(){
           var held=makerQuotes[order.id];
           if(held&&held.sig===sig&&held.key===makerPlacedKey()) makerPlacedShow(held); else makerPlacedRead();
+          /* once the card is on the page, which it is not yet here */
+          if(!feeMoved()&&distWrap) Promise.resolve().then(distWrap._auto);
         };
         if(deliver||wayAllowed){
           /* the delivery charge is chosen where the order is agreed, 0, 10, 15 or the owner's own
@@ -9091,56 +9102,101 @@ export const OWNER_JS = `
           });
           dsel.value=chip.value;
           dsel.addEventListener('change',function(){
-            chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';
+            chip.value=dsel.value; delete chip.dist; delete chip.distStale; delete chip.m; chip.hand=true; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';
             if(otherField) otherField.closest('label').hidden=chip.value!=='other';
             makerPlacedInvalidate(); makerPlacedRead();
           });
           feeWrap=makerRow(form,'Delivery',dsel); feeWrap.classList.add('oagree__fee'); feeSel=dsel;
           otherField=makerField(form,['Other','order.fee-other-amount'],'number',chip.other);
           otherField.closest('label').classList.add('oagree__wide'); otherField.closest('label').hidden=chip.value!=='other';
-          otherField.addEventListener('input',function(){ chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent=''; makerPlacedInvalidate(); });
+          otherField.addEventListener('input',function(){ chip.other=otherField.value; delete chip.dist; delete chip.distStale; delete chip.m; chip.hand=true; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent=''; makerPlacedInvalidate(); });
           otherField.addEventListener('change',makerPlacedRead);
-          /* CHARGE BY DISTANCE. One tap reads where the owner is, once and fresh (the owner's base in the places vault when the phone will not say), measures to their
-           point as the card's Distance does (ordPoint), and fills Other with the figure feeByKm works off the Desk's rate; the figures then read themselves
-           and nothing is sent until the owner's Agree, so the owner's own figure still wins. The points stay on this page: the line says the distance and the rate, never a point. */
-          distWrap=el('div','oagree__wide oagree__dist');
+          /* CHARGE BY DISTANCE, from where he is (his word of 29 Dec 2026: Salt Admin may always use his location). The card measures by itself, with no
+             tap, as soon as it is open with the vault unlocked, their point known and no charge chosen: it reads where he is, once and fresh, measures to
+             their point as the card's Distance does (ordPoint), and fills Other with the charge (stmt/fee.js). By itself it fills from his own location
+             alone, and to an exact point (never their area, nor a spot their phone placed roughly); a phone that will not say, or places him to
+             no better than 300 m, is told so, and the button, which measures again, takes his base then. His own figure always wins, and
+             nothing is sent until his Agree. The points stay on this page: the line says the distance and the rate, never a point. */
+          distWrap=el('div','oagree__wide oagree__dist'); distWrap.setAttribute('data-fee-auto','');
           var distBtn=aPill('Charge by distance','order.fee-distance',order.id,true,true), distSay=el('p','amb-field__hint');
           distSay.setAttribute('role','status'); distSay.setAttribute('data-fee-distance','');
           /* the line belongs to where it measured to: their spot or place changed since (an amended order), and it says so rather than stand */
-          var distFor=function(o){ return [o.u,o.pin||'',o.place||'',o.mode||''].join('|'); };
-          if(chip.dist&&chip.distFor!==distFor(order)){ delete chip.dist; chip.distStale=true; }
-          distSay.textContent=chip.dist||(chip.distStale?'Their address changed since this charge was measured. Tap again to measure it.':'');
+          if(chip.dist&&chip.distFor!==feeFor(order)){ delete chip.dist; delete chip.m; chip.distStale=true; chip.tried=0; }
+          distSay.textContent=feeLine();
+          if(chip.reading){ distBtn.disabled=true; distSay.textContent='Reading your location.'; }
           distWrap.appendChild(distBtn); distWrap.appendChild(distSay); form.appendChild(distWrap);
           distBtn.addEventListener('click',function(){
-            var rule=makerData&&makerData.deliveryFee, f=makerData&&makerData.roadFactor;
-            if(!rule||!(typeof f==='number'&&f>0)){ distSay.textContent='The rate did not come with the Desk’s read. Choose the charge.'; return; }
             if(!makerVault){ distSay.textContent='Unlock to open their spot, then tap again.'; vaultAsk(distBtn); return; }
-            var ask=chip.ask=(chip.ask||0)+1;
-            distBtn.disabled=true; distSay.textContent='Reading your location.';
-            hisPoint(function(from,how){
-              distBtn.disabled=false;
-              /* the phone may answer up to 20 s later: a charge chosen or typed since, or another tap, stands, and nothing is written */
-              if(chip.ask!==ask) return;
-              /* and the card may have been drawn again meanwhile: the figure goes to the card on the page, through its own controls, so its own read follows */
-              var live=card.isConnected?card:[].filter.call(document.querySelectorAll('[data-maker-card]'),function(c){ return c.getAttribute('data-maker-card')===String(order.id); })[0];
-              var lb=live&&live.querySelector('[data-act="order.fee-distance"]'), ls=live&&live.querySelector('[data-fee-distance]');
-              if(lb) lb.disabled=false;
-              if(!lb||!ls||lb.closest('[hidden]')) return;
-              var cur=((makerData&&makerData.orders)||[]).filter(function(x){ return x.id===order.id; })[0]||order, to=ordPoint(cur);
-              /* a phone that told this page no is given its own way to allow it (the device engine's), so a tap again measures from where he is */
-              var allow=how==='denied'?' To measure from where you are: '+DEVICE.say(DEVICE.LOCATE[DEVICE.locateWay(DEVD)],DEVD,'Salt Admin'):'';
-              if(!from){ ls.textContent=how==='rough'?'Your phone placed you only roughly and no base is filed. Choose the charge.':how==='wait'?'Your phone gave no answer and no base is filed. If it asks to share your location, tap Allow, then tap again, or choose the charge.':'Your phone did not share its location and no base is filed. Choose the charge.'+allow; return; }
-              if(to.wait){ ls.textContent=to.wait; return; }
-              var km=haversineKm(from,to.pt)*f, fee=feeByKm(km,rule), trips=+rule.trips||1;
-              var line=vTwo(fee)+': '+(to.area?'about '+Math.round(km):(Math.round(km*10)/10).toFixed(1))+' km by road from '
-                +(how==='here'?'where you are':how==='rough'?'your base (your phone placed you only roughly)':how==='denied'?'your base (your phone did not share its location)':how==='wait'?'your base (your phone gave no answer in 20 seconds)':'your base')+' to '+to.to
-                +', '+(trips===2?'there and back':trips===1?'one way':trips+' trips')+' at '+vTwo(rule.rmPerKm)+' a km.'+allow;
-              var lsel=live.querySelector('[data-act="order.fee"]'), loth=live.querySelector('[data-act="order.fee-other-amount"]');
-              if(!lsel||!loth) return;
-              loth.value=String(fee); loth.dispatchEvent(new Event('input',{bubbles:true}));
-              lsel.value='other'; lsel.dispatchEvent(new Event('change',{bubbles:true}));
-              chip.dist=line; chip.distFor=distFor(cur); delete chip.distStale; ls.textContent=line;
-            });
+            feeMeasure(false);
+          });
+          distWrap._auto=function(){
+            if(!card.isConnected||card.closest('[hidden]')||document.hidden||!makerVault||termsMode!=='deliver'||follower||took||chip.hand||chip.reading) return;
+            /* no charge yet, or one measured ten minutes ago or to an address since changed: he may have moved, so it is measured again */
+            var old=chip.distStale||chip.m&&Date.now()-chip.m.at>FEE_OLD_MS;
+            if(chip.value!==''&&!old||chip.tried&&Date.now()-chip.tried<FEE_OLD_MS) return;
+            var goes=ordPoint(order); if(!hereCan()||!(makerData&&makerData.roadFactor>0)||goes.wait||goes.rough) return;
+            chip.tried=Date.now(); feeMeasure(true);
+          };
+        }
+        function feeFor(o){ return [o.u,o.pin||'',o.place||'',o.mode||''].join('|'); }
+        function feeLine(){ return chip.dist||(chip.distStale?'Their address changed since this charge was measured. Tap again to measure it.':''); }
+        /* the charge of the distance measured, as things stand now: by the window he answers with (the part of it inside the Counter's hours, the
+           span the Worker writes on it), else theirs, else this moment */
+        function feeNow(){
+          var m=chip.m, w=(makerWin[order.id]||{}).value||'', sp=w?slotSpan(w,makerData&&makerData.hours||null,Date.now()):null;
+          var span=sp?mwPad(Math.floor(sp.from/60))+':'+mwPad(sp.from%60)+'-'+mwPad(Math.floor(sp.to/60))+':'+mwPad(sp.to%60):w?'':order.slotSpan;
+          var peak=feePeakFor(w||order.slot,span,Date.now(),FEE), fee=feeOf(m.km,peak,FEE);
+          return {fee:fee, line:vTwo(fee)+': '+(m.area?'about '+Math.round(m.km):(Math.round(m.km*10)/10).toFixed(1))+' km by road from '+m.from+' to '+m.to
+            +', at '+vTwo(feeRate(peak,FEE))+' a km'+(peak?', peak hours':'')+'.'+m.allow};
+        }
+        /* it goes to the card on the page, through its own controls, so its own read of the figures follows */
+        function feePut(live){
+          var n=feeNow(), lsel=live.querySelector('[data-act="order.fee"]'), loth=live.querySelector('[data-act="order.fee-other-amount"]'), ls=live.querySelector('[data-fee-distance]'), keep=chip.m, was=dirty.makerReview;
+          if(!lsel||!loth||!ls) return;
+          /* measured again and come to the same: the line alone is new, and Agree is not taken from under his thumb */
+          if(lsel.value==='other'&&chip.value==='other'&&chip.other!==''&&Number(chip.other)===n.fee){ chip.hand=false; chip.dist=n.line; chip.distFor=keep.of; ls.textContent=n.line; return; }
+          loth.value=String(n.fee); loth.dispatchEvent(new Event('input',{bubbles:true}));
+          lsel.value='other'; lsel.dispatchEvent(new Event('change',{bubbles:true}));
+          chip.m=keep; chip.hand=false; chip.dist=n.line; chip.distFor=keep.of; ls.textContent=n.line;
+          dirty.makerReview=was;   /* no touch of his: the page goes on following the orders */
+        }
+        /* a measured charge follows the window he chooses, and the clock on an order wanted ASAP: true when it moved, and the figures are read again.
+           Never on an offer they took or a sheet's later order, whose charge is settled and has no control here */
+        function feeMoved(){
+          if(took||follower||!feeSel||!chip.m||chip.value!=='other'||termsMode!=='deliver'||feeNow().fee===Number(chip.other)) return false;
+          feePut(card); return true;
+        }
+        function feeMeasure(auto){
+          var f=makerData&&makerData.roadFactor;
+          if(!(typeof f==='number'&&f>0)){ distSay.textContent='The road factor did not come with the Desk’s read. Choose the charge.'; return; }
+          var ask=chip.ask=(chip.ask||0)+1;
+          chip.reading=true; distBtn.disabled=true; distSay.textContent='Reading your location.';
+          hisPoint(function(from,how,acc){
+            chip.reading=false; distBtn.disabled=false;
+            /* and the card may have been drawn again meanwhile: the figure goes to the card on the page */
+            var all=[].filter.call(document.querySelectorAll('[data-maker-card]'),function(c){ return c.getAttribute('data-maker-card')===String(order.id); }), live=all.filter(function(c){ return !c.closest('[hidden]'); })[0]||all[0];
+            var lb=live&&live.querySelector('[data-act="order.fee-distance"]'), ls=live&&live.querySelector('[data-fee-distance]');
+            if(lb) lb.disabled=false;
+            /* the phone may answer up to 20 s later: a charge chosen or typed since, or another tap, stands, and nothing is written */
+            if(chip.ask!==ask) return;
+            if(!lb||!ls||lb.closest('[hidden]')){ chip.tried=0; return; }   /* shut meanwhile: it measures again when it is next opened */
+            var cur=((makerData&&makerData.orders)||[]).filter(function(x){ return x.id===order.id; })[0]||order, to=ordPoint(cur);
+            /* a phone that told this page no is given its own way to allow it (the device engine's), so a tap again measures from where he is */
+            var allow=how==='denied'?' To measure from where you are: '+DEVICE.say(DEVICE.LOCATE[DEVICE.locateWay(DEVD)],DEVD,'Salt Admin'):'';
+            if(auto&&how==='here'&&acc>HERE_NEAR_M) how='rough';
+            if(auto&&how!=='here'){
+              var had=chip.value!=='';
+              ls.textContent=(chip.dist?chip.dist+' It could not be measured again: ':had?'Their address changed since this charge was measured, and it could not be measured again: ':'No charge is filled in: ')
+                +(how==='rough'?'your phone placed you only roughly.':how==='wait'?'your phone gave no answer.':how==='denied'?'your phone did not share its location.':'your phone could not place itself.')
+                +(had?'':' Tap Charge by distance to measure anyway, or choose the charge.')+allow; return; }
+            if(!from){ ls.textContent=how==='rough'?'Your phone placed you only roughly and no base is filed. Choose the charge.':how==='wait'?'Your phone gave no answer and no base is filed. If it asks to share your location, tap Allow, then tap again, or choose the charge.':'Your phone did not share its location and no base is filed. Choose the charge.'+allow; return; }
+            /* the vault locked while the phone was answering: their exact point is gone, and by itself it never fills to a rougher one */
+            if(auto&&(to.wait||to.rough)){ chip.tried=0; ls.textContent=feeLine(); return; }
+            if(to.wait){ ls.textContent=to.wait; return; }
+            chip.m={km:haversineKm(from,to.pt)*f, area:!!to.area, to:to.to, allow:allow, at:Date.now(), of:feeFor(cur),
+              from:how==='here'?'where you are':how==='rough'?'your base (your phone placed you only roughly)':how==='denied'?'your base (your phone did not share its location)':how==='wait'?'your base (your phone gave no answer in 20 seconds)':'your base'};
+            delete chip.distStale;
+            feePut(live);
           });
         }
         /* THE FIGURES STAND UNDER THE CHARGE, above the time. They were drawn after the whole Delivery time fieldset, 1,270px down a phone's
@@ -9174,7 +9230,7 @@ export const OWNER_JS = `
           wopts.forEach(function(opt){ var op=el('option','',opt[1]); op.value=opt[0]; op.selected=win.value===opt[0]; ws.appendChild(op); });
           ws.value=win.value;
           /* a window decides whether Accept goes to them for their yes, so a change reads the figures again */
-          ws.addEventListener('change',function(){ win.value=ws.value; if(win.value) win.day=win.value.slice(0,10); makerPlacedInvalidate(); makerPlacedRead(); });
+          ws.addEventListener('change',function(){ win.value=ws.value; if(win.value) win.day=win.value.slice(0,10); if(feeMoved()) return; makerPlacedInvalidate(); makerPlacedRead(); });
           winDraw=function(){ ws.value=win.value; };
           whenWrap=makerRow(form,'When',ws); whenWrap.classList.add('oagree__wide');
           win.showHint=el('p','amb-field__hint',order.slot?'They chose '+String(order.slotSpan||'').replace('-',' to ')+'; another asks them.'
@@ -9197,7 +9253,7 @@ export const OWNER_JS = `
           if(otherField) otherField.closest('label').hidden=termsMode!=='deliver'||chip.value!=='other';
           if(whenWrap) whenWrap.hidden=termsMode!=='deliver';
           if(win.showHint) win.showHint.hidden=termsMode!=='deliver';
-          makerPlacedInvalidate(); makerPlacedRead();
+          makerPlacedInvalidate(); makerPlacedRead(); if(distWrap) distWrap._auto();
         });
         quantity.addEventListener('input',function(){
           /* a size that is not the order's has no figure until the Desk answers their price for it; put back, the figure is the order's again */
