@@ -1,7 +1,7 @@
 # The engine in Rust, as it stands
 
 What prices, books and reads the book is one Rust crate, `engine-rs/`, compiled to WebAssembly: the same text for the Desk's Worker, the tools, the folds, the suite and
-the Desk's page. It was JavaScript until v1765 (29 Dec 2026). Git keeps that, and the version before is the last that holds both. How it came to be, stage by stage:
+the Desk's page. It was JavaScript until v1765 (30 Dec 2026). Git keeps that, and the version before is the last that holds both. How it came to be, stage by stage:
 `docs/plan-engine-rust.html`.
 
 **There is no switch any more.** What goes wrong is mended here, or the version that brought it is taken back whole.
@@ -208,7 +208,7 @@ hundredths, by plain rules that borrow nothing from the engine. After every batc
 
 Each draws 300 books at a run; `SEED=1 SEEDS=3000` before the command draws more, and a failure names its seed.
 
-## What went with the JavaScript (29 Dec 2026)
+## What went with the JavaScript (30 Dec 2026)
 
 1,413 needles stood on the JavaScript's lines. 1,383 are on the Rust's own now, each seen red there; 10 are on the JavaScript that is left, the faces and the
 Desk's page; 20 were retired, because what they broke cannot be written any more:
