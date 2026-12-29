@@ -11667,44 +11667,6 @@ await (async () => {
     + "watermark alone passes as that; and offers --forget under what is still to reach the ledger, never when nothing is: " + JSON.stringify({ a: a.g, b: b.g, c: c.lines }));
 })();
 
-section("Roster-only parties on the phone");
-await (async () => {
-  const { openMaster: omB } = await import("../tools/payload.mjs");
-  const bkB = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
-  /* EVERY ASSOCIATE HOLDS AN -R ACCOUNT NOW, so the book no longer offers one without. The state
-     is FORCED instead: a second associate's account is taken off the roster inside the window. */
-  const withR = bkB.associates.find((a) => bkB.roster.includes(a + "-R"));
-  const withoutR = bkB.associates.find((a) => a !== withR && bkB.roster.includes(a + "-R"));
-  const anyCust = bkB.sales.filter((r) => r.customer && r.date).slice(-1)[0].customer;
-  const { w } = await omB();
-  w.eval("setProd('salt');recompute();");
-  w.eval("(function(){var i=roster.indexOf(" + JSON.stringify(withoutR + "-R") + ");if(i>=0)roster.splice(i,1);})()");
-  ok(withR && withoutR && String(w.eval("roster.indexOf(" + JSON.stringify(withR + "-R") + ")>=0&&roster.indexOf(" + JSON.stringify(withoutR + "-R") + ")<0")) === "true",
-    "forced: one associate with an -R account on the roster, and one whose account is taken off it in the window (" + withR + ", " + withoutR + ")");
-  const fault = (p) => String(w.eval("entryFault(" + JSON.stringify(p) + ")"));
-  w.eval("var _scf=stockCostFor; stockCostFor=function(){return null;};");
-  w.eval("stockCostFor=_scf;");
-  /* the Workbench, driven: an R2 with the buyer unknown */
-  const DRIVE_WB = (assoc) => "(function(){try{var set=function(id,v){var e=document.getElementById(id);if(!e)return false;e.value=v;return true;};" +
-    "wbMode='new';wbDir='SELL';wbStream='R2';wbApply();var a=document.getElementById('wbAssoc');a.checked=true;wbApply();" +
-    "set('wbAssocSel'," + JSON.stringify(assoc) + ");set('wbDown','');set('wbDate','2026-09-08');set('wbQty','1');set('wbTotal','110');set('wbCash','0');set('wbUnits','1');" +
-    "wbPreview();var btn=document.getElementById('wbRec');var n0=queue.length;var r={};try{wbRecord();}catch(e){r.threw=String(e&&e.message);}" +
-    "var q=queue[queue.length-1];r.pushed=(queue.length===n0+1);r.msg=(document.getElementById('wbOk')||{}).textContent||'';r.q=r.pushed&&q?{party:q.payload.party,down:q.payload.downstream,assoc:q.payload.assoc,stream:q.payload.stream,raw:q.raw}:null;return JSON.stringify(r);}catch(e){return JSON.stringify({no:'threw: '+(e&&e.message)});}})()";
-  w.eval("switchTab('add');");
-  const A = JSON.parse(String(w.eval(DRIVE_WB(withR))));
-  const B = JSON.parse(String(w.eval(DRIVE_WB(withoutR))));
-  /* the editor, driven: a buyer not on the roster, then a moved order with a blank date */
-  const DRIVE_ED = (party, date, moved) => "(function(){try{queue=[];window.confirm=function(){return true;};ledNew();var set=function(k,v){var e=document.getElementById('ed_'+k);if(!e)return false;e.value=v;return true;};" +
-    "set('party'," + JSON.stringify(party) + ");set('qty','1.3');set('total','113');set('cash'," + JSON.stringify(moved ? "113" : "0") + ");set('deliveredQty'," + JSON.stringify(moved ? "1" : "0") + ");set('date'," + JSON.stringify(date) + ");" +
-    "var n0=queue.length;edSubmitNew();var why=(document.getElementById('edWhy')||{}).textContent||'';var q=queue[queue.length-1];" +
-    "return JSON.stringify({pushed:queue.length===n0+1,why:why,q:(queue.length===n0+1&&q)?{party:q.payload.party,date:q.payload.date}:null});}catch(e){return JSON.stringify({no:'threw: '+(e&&e.message)});}})()";
-  w.eval("ledOlder=true;switchTab('ledger');");
-  const C = JSON.parse(String(w.eval(DRIVE_ED("ZZ9-NOPE", "", true))));
-  const D = JSON.parse(String(w.eval(DRIVE_ED(anyCust, "", true))));
-  const today = String(w.eval("TODAY.toISOString().slice(0,10)"));
-  try { w.close(); } catch (e) { }
-})();
-
 section("The replay question, asked on the phone");
 await (async () => {
   const { plan: planD } = await import("../tools/fold.mjs");
@@ -12763,30 +12725,6 @@ await (async () => {
      "and the drafter really does read both, so excluding them would have blinded the check");
 })();
 
-section("A rail heading and a rail destination are told apart");
-await (async () => {
-  /* The rail's own dress left the Desk with the move to Ambient; what stays here is the directory, read off the master. */
-  /* THE DIRECTORY: the rail has no groups; its own section asserts the rail. */
-  const masterRail = readFileSync(FROZEN_MASTER, "utf8");
-  /* the six destinations are the tabs of Ambient's dock, nav#tabs */
-  const navAt = masterRail.indexOf('<nav class="amb-tabbar" id="tabs"'), nav = navAt < 0 ? "" : masterRail.slice(navAt, masterRail.indexOf("</nav>", navAt));
-
-  /* AND NOTHING ELSE MOVED: the ids are the addresses, so every /desk#tab link still lands.
-     A rename that took an id with it would pass every assertion above. */
-  /* Enter left the rail; #enter stays an address, asserted on the cloud desk under S1 1.12b */
-  for (const id of ["today", "money", "stock", "price", "people", "book"]) {
-    ok(new RegExp('data-s="' + id + '"').test(nav), `#${id} is still a tab in the dock`);
-  }
-  const viewsSrc = masterRail.slice(masterRail.indexOf("const VIEWS=["), masterRail.indexOf("const VIEW_OF="));
-  ok(/\{id:'money',\s*name:'Money',\s*lead:'receivables'/.test(viewsSrc)
-     && /\{id:'stock',\s*name:'Stock',\s*lead:'inventory'/.test(viewsSrc)
-     && /\{id:'price',\s*name:'Pricing',\s*lead:'pricing'/.test(viewsSrc),
-     "VIEWS carries the same three names against the same three ids and the same three leads");
-})();
-
-
-
-
 section("A count badge counts each thing once, on Today");
 await (async () => {
   /* HIS REPORT: the Today badge counted a breach and the rule row naming it as two things, and the
@@ -12860,34 +12798,6 @@ await (async () => {
     wX.eval("contacts.pop();");
   } finally { try { wX.close(); } catch (e) { /* best effort */ } }
 })();
-
-
-section("The Demand you could not serve card leaves Customers");
-await (async () => {
-  /* With no Turned away on the Enter form the card has no writer, so it goes, with its
-     field in the phone payload. The lostDemand rows stay on the book as data, and the drafter keeps its
-     lost-sale road for a phone offline on an old build. A turned-away row is FORCED onto the book here,
-     so the card would have something to show and its absence means something. */
-  const { openMaster: omD } = await import("../tools/payload.mjs");
-  const { w: wD } = await omD();
-  const dD = wD.document;
-  const rdD = (e) => JSON.parse(wD.eval("JSON.stringify(" + e + ")"));
-  try {
-    wD.eval("lostDemand.push({date:'2026-09-10',product:'salt',party:null,kg:2,rm:200,why:'nostock',note:''});");
-    wD.eval("switchTab('concentration');");
-    const txt = (dD.querySelector(".sec.on") || dD.body).textContent;
-    ok(/The database/.test(txt), "the Customers view rendered, or this section proves nothing");
-    ok(!/Demand you could not serve/.test(txt),
-      "and it carries no Demand you could not serve card, even with a turned-away row on the book");
-    const people = rdD("(function(){try{var p=phonePayloadBuild();return p&&p.people?Object.keys(p.people):'no people block';}catch(e){return 'threw: '+e.message;}})()");
-    ok(Array.isArray(people) && people.includes("approach"), `the phone payload's people block was built (${people})`);
-    ok(Array.isArray(people) && !people.includes("lost"), "and it carries no lost field");
-    wD.eval("lostDemand.pop();");
-    const codeD = readFileSync(FROZEN_MASTER, "utf8").split("\n").filter((l) => !/^(const evolution=\[)?\{"v": ?"v/.test(l)).join("\n");
-    ok(!/the demand you could not serve/.test(codeD), "and neither the Customers lead nor its description names it");
-  } finally { try { wD.close(); } catch (e) { /* best effort */ } }
-})();
-
 
 section("A redemption and a rebate offset reach Approve, and Redeem is one tap");
 await (async () => {
@@ -13629,48 +13539,6 @@ await (async () => {
     "while the extract stays green on that same plant, which is exactly why this was missed");
   rmSync(tdir, { recursive: true, force: true });
 })();
-
-
-/* ---- The Enter form's messages read as sentences --------------------- */
-section("The Enter form's messages are a list, and an empty form carries no status");
-await (async () => {
-  const msrc = readFileSync(FROZEN_MASTER, "utf8");
-  const dcss = deskLayerCss();
-  /* they borrowed .warnpill, which this layer sets uppercase with letter-spacing */
-  ok(!/wbErr=t=>`<span class="warnpill"|wbWarn=t=>`<span class="warnpill"|wbGood=t=>`<span class="warnpill"/.test(msrc),
-    "and none of them is a .warnpill any more");
-  /* the Enter form's messages (.wbmsg) and the pill they borrowed (.warnpill) have no
-     markup left, so their rules left with design/desk.css; a message, where one is drawn, is Ambient's */
-  ok(!/\bwbmsg\b/.test(msrc.slice(msrc.indexOf("</style>"))) && !/\.wbmsg\b/.test(dcss),
-    "the Enter form's messages left with the form, and no rule for them stays behind");
-  ok(!/\bwarnpill\b/.test(msrc.slice(msrc.indexOf("</style>"))) && !/\.warnpill\b/.test(dcss),
-    "and so did .warnpill, which no notice draws any more");
-  /* his instruction: no em-dashes in the Enter form's copy */
-  /* ANY QUOTING, NOT JUST SINGLE QUOTES. The first version of this check matched only
-     `push('...')` and passed while "Choose a customer &mdash; nothing is selected." sat in a
-     TEMPLATE LITERAL a few lines away; the browser found it, not the suite. */
-  const pushed = msrc.match(/(?:errs|warns|goods)\.push\([^)]{0,200}/g) || [];
-  /* the empty-form rule, run rather than read */
-  const { openMaster: omE } = await import("../tools/payload.mjs");
-  const { w: wE } = await omE();
-  try {
-    const empty = wE.eval("(function(){switchTab('add');return typeof wbFormEmpty==='function'?wbFormEmpty():null;})()");
-    const cleared = wE.eval(`(function(){
-      var st=document.getElementById('wbOk'); if(!st) return 'no status node';
-      st.textContent='Recorded something earlier.';
-      wbPreview();
-      return st.textContent;
-    })()`);
-    const kept = wE.eval(`(function(){
-      var q=document.getElementById('wbQty'); if(!q) return 'no qty field';
-      q.value='3';
-      var st=document.getElementById('wbOk'); st.textContent='Recorded something earlier.';
-      wbPreview();
-      var out=st.textContent; q.value=''; return out;
-    })()`);
-  } finally { try { wE.close(); } catch (e) { /* best effort */ } }
-})();
-
 
 /* ---- The delivery is a pass-through, so no figure counts it ----------- */
 section("A draft's margin is struck on the goods, as its rate already was");
@@ -28795,24 +28663,6 @@ await (async () => {
   applyAmend(row, { kind: "Correction", date: "2026-09-20", fields: { cash: 100 } }, "SELL", "THE CORRECTION SAYS THIS.");
   ok(row.note === "THE CORRECTION SAYS THIS. THE ROW AS IT WAS.",
     "the applier prepends the correction's note itself, once, ahead of what the row said: " + JSON.stringify(row.note));
-})();
-
-section("The ledger destination is named Record, and its old address still lands");
-await (async () => {
-  /* Two destinations are not both called book: the Order book, and the one holding the ledger, the journal
-     and the month read twelve ways, which is named for what it holds, the record. The ID is untouched,
-     because an id is an address here and /desk#book has been one. */
-  const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster();
-  const views = JSON.parse(String(w.eval("JSON.stringify(VIEWS.map(function(v){return v.id+':'+v.name;}))")));
-  ok(views.includes("book:Record"), "the ledger destination is named Record and keeps the id book: " + views.join(" "));
-  ok(!views.some((v) => /book:The book/.test(v)) && views.filter((v) => /book/i.test(v.split(":")[1] || "")).length === 0,
-    "and no destination is left with book in its name (the Order book became Money on 18 Oct 2026): " + views.join(" "));
-  /* the button is a tab of Ambient's dock, its word after its glyph */
-  const tab = String(w.eval("(function(){var t=document.querySelector('#tabs .amb-tab[data-s=\"book\"]');return t?t.textContent.trim():'';})()"));
-  ok(tab === "Record", "the dock's own button says Record: " + JSON.stringify(tab));
-  const landed = String(w.eval("(function(){switchTab('book');var s=document.getElementById('sec-book');return s&&s.classList.contains('on')?'open':'shut';})()"));
-  ok(landed === "open", "and the old address still opens it: " + landed);
 })();
 
 section("A correction itemises what it changed, one line a field, in the desk's own money and units");

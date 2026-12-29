@@ -60,7 +60,8 @@ export async function run({ ok, master }) {
   const opt = /\n\.amb-segment__opt \{[^}]*\}/.exec(html);
   /* Ambient's own stylesheet is Ambient's to keep (its pressed tab's underline is a 2px ::after); the layers of the Desk are read without it */
   const own = html.replace(/\/\* ==== DESIGN ambient:[\s\S]*?\/\* ==== END DESIGN ambient ==== \*\//, "");
-  const lower = [...own.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*(?:\.dpart|\.dparts|\.amb-segment__opt)[^{}]*)\{([^}]*)\}/g)]
+  /* the lookbehind starts a match only where a run of plain text starts: without it the scan retried from every letter, 60 s for the same 12 matches */
+  const lower = [...own.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?<![^{}])([^{}]*(?:\.dpart|\.dparts|\.amb-segment__opt)[^{}]*)\{([^}]*)\}/g)]
     .filter((m) => /min-height\s*:\s*(?!\s)(?!44px|var\(--tap\)|var\(--amb-tap\))/.test(m[2]) || /(?:^|;)\s*height\s*:/.test(m[2]));
   ok(opt && /min-height:\s*var\(--amb-tap\)/.test(opt[0]) && lower.length === 0,
     "each part is 44px tall (--amb-tap) in the stylesheet the Desk serves, and no layer lowers it: " + JSON.stringify(lower.map((m) => m[0].slice(0, 120))));
