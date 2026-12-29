@@ -1,0 +1,8 @@
+[
+ { "name": "job tests waits for the quick sections", "file": ".github/workflows/ci.yml",
+   "find": "  tests:\n    needs: verify\n", "replace": "  tests:\n    needs: [verify, quick]\n" },
+ { "name": "a quick title that names no section", "file": "tools/suite-split.mjs",
+   "find": "export const QUICK = [\"S3 fix: no function is declared twice\"", "replace": "export const QUICK = [\"S3 fix: no function is written twice\"" },
+ { "name": "a quick run that lost a section goes ahead", "file": "tools/suite-split.mjs",
+   "find": "const NAMED = { notes: NOTES_TIER, quick: QUICK };", "replace": "const NAMED = { notes: NOTES_TIER };" }
+]

@@ -298,6 +298,24 @@ jobs:
       - name: The order tests through the door
         run: node tools/door-run.mjs --jobs 3
 
+  # A RED PUSH SAYS SO IN ITS FIRST MINUTE. The sections that turned half the red pull requests of 24 to 28 Dec 2026, each a
+  # read of the files and none over a few seconds (tools/suite-split.mjs, QUICK), on a runner of their own that nothing waits
+  # for. They run in job tests as well, which alone counts as the whole suite, so this job is never the proof of anything.
+  quick:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, npm ci and seven sections of seconds; 5 is a hang guard.
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: The sections that go red most
+        run: npm test -- --tier quick --jobs 3
+
   # THE NOTES SECTIONS ON ONE RUNNER (fix 6): what CLAUDE.md runs on the laptop for a Notes push,
   # named by title in tools/suite-split.mjs (TIERS.notes, the list the suite holds to CLAUDE.md's). A job of its
   # own and never a part of job tests, so no run passes every part without the whole suite.

@@ -13,7 +13,7 @@
  * and gitignored, so a runner has none, and text length is a poor measure of time. test/suite-costs.json is a
  * runner's timings by section title, committed: titles already in verify.mjs and whole milliseconds, nothing from the
  * book. A section costs this machine's last time, else the committed cost, else its length at the rate the costed
- * sections run. A stale file only packs less evenly: the parts of a run say how far apart they ended. Refresh it from a
+ * sections run. A stale file only packs less evenly: the parts of a run say how far apart they ended. Refresh it from
  * green CI runs, whose parts each say their sections' times in the log, with --write-costs --from-run <id>,<id>,<id>.
  *
  * The totals are the sum of the shards', and a section count short of the headings in verify.mjs fails the run, which is what
@@ -144,12 +144,19 @@ export const NOTES = ["The word he banned", "Phase 7b: the pay sheet asks the ba
    is the push that checks it: a CLAUDE.md-only edit runs job notes alone */
 export const NOTES_HOLD = "The Notes step and the Notes tier are CLAUDE.md's";
 export const NOTES_TIER = [...NOTES, NOTES_HOLD];
-/* Tiers by path or domain, asked by --tier alone: for fast local iteration, and job notes in CI. Never by the
+/* what turned a pull request red most, for a price of seconds: ci.yml's job quick says it before the suite has started. A section
+   that never goes red leaves the list, and one that keeps going red joins it if it is as cheap. */
+export const QUICK = ["S3 fix: no function is declared twice", "Rust R2 (c): one clock inside the engine", "S13 13.3: every word the Counter draws",
+  "S13 13.3: the table names no product", "Cloudflare route: a failed wrangler read", "Every mutation needle", "The word he banned"];
+/* a tier that names its sections runs every one it names or none */
+const NAMED = { notes: NOTES_TIER, quick: QUICK };
+/* Tiers by path or domain, asked by --tier alone: for fast local iteration, and jobs notes and quick in CI. Never by the
    environment: a tier run inside job tests would pass every part on a run that never ran the suite, which
    tools/suite-proved.mjs reads as the whole. */
 export const TIERS = {
   docs: (b) => /mutation needle|workflow|banned|copy|glossary|surface-words|CLAUDE\.md|waits for what it checks|frees its windows/i.test(b.title + " " + b.text.slice(0, 240)),
   notes: (b) => NOTES_TIER.some((t) => b.title.startsWith(t)),
+  quick: (b) => QUICK.some((t) => b.title.startsWith(t)),
   admin: (b) => /salt admin|admin|maker|vault|access|queue/i.test(b.title),
   counter: (b) => /counter|statement|stmt|order stream|pay|slip|remind|hours|pool/i.test(b.title),
   desk: (b) => /desk|b5 of #62|design|theme|tide|chart|rail|ambient|perf:|round 7|s1 1\.12|fold 3\.2/i.test(b.title),
@@ -163,12 +170,12 @@ export function tierFor(argv) {
   if (argv.indexOf("--part") >= 0) return { bad: raw + " beside --part, which runs a share of the whole suite and never a tier" };
   return Object.prototype.hasOwnProperty.call(TIERS, raw) ? raw : { bad: raw };
 }
-/* the Notes tier runs every section it names or none: one missing, or a title naming two, is a throw */
+/* a tier of named sections runs every one or none: one missing, or a title naming two, is a throw */
 export function filterTier(blocks, tier) {
   if (!tier || tier === "full") return blocks;
-  const picked = blocks.filter(TIERS[tier]);
-  if (tier === "notes" && picked.length !== NOTES_TIER.length)
-    throw new Error(`--tier notes picked ${picked.length} sections, not the ${NOTES_TIER.length} it names: ${NOTES_TIER.filter((t) => picked.filter((b) => b.title.startsWith(t)).length !== 1).join(" | ")}`);
+  const picked = blocks.filter(TIERS[tier]), names = NAMED[tier];
+  if (names && picked.length !== names.length)
+    throw new Error(`--tier ${tier} picked ${picked.length} sections, not the ${names.length} it names: ${names.filter((t) => picked.filter((b) => b.title.startsWith(t)).length !== 1).join(" | ")}`);
   return picked;
 }
 

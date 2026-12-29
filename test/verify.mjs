@@ -11206,6 +11206,13 @@ await (async () => {
      && /^    needs: verify$/m.test(ciJob("notes")) && /^      - name: The Notes sections\n        run: npm test -- --tier notes --jobs 2$/m.test(ciJob("notes")),
     "job notes runs the Notes sections on a change touching only Notes, and job tests the whole suite otherwise, never both: " + JSON.stringify(jobsTable));
   const S = await import("../tools/suite-split.mjs");
+  /* job quick, on a pull request alone: nothing waits for it, its list names one section each, and tests runs them all the same */
+  const quick = ciJob("quick"), all = (S.readSuite(S.inputs({ own: false }).text) || { blocks: [] }).blocks;
+  let lost = null;
+  try { S.filterTier(all.filter((b) => !b.title.startsWith(S.QUICK[0])), "quick"); } catch (e) { lost = e.message; }
+  ok(S.QUICK.every((t) => all.filter((b) => b.title.startsWith(t)).length === 1) && S.filterTier(all, "quick").length === S.QUICK.length && /picked 6 sections, not the 7 it names: S3 fix/.test(lost || "")
+     && ciIf("quick") === "github.event_name == 'pull_request'" && !/^    needs:/m.test(quick) && !/^    needs:.*quick/m.test(ci) && /--tier quick /.test(quick),
+    "job quick runs the seven sections it names, or refuses, on every pull request, and no job waits for it: " + JSON.stringify([S.QUICK.length, ciIf("quick"), lost]));
   /* and no tier reaches job tests: a tier is asked by --tier alone, never beside --part, and no
      workflow names one in the environment */
   const was = process.env.SALT_SUITE_TIER;
@@ -11215,7 +11222,7 @@ await (async () => {
   const beside = S.tierFor(["--tier", "notes", "--part", "1/3"]);
   ok(fromEnv === null && S.tierFor(["--tier", "notes"]) === "notes" && ![ci, cc].some((t) => /SALT_SUITE_TIER/.test(t)) && !/--tier/.test(ciJob("tests"))
      && !!beside && typeof beside.bad === "string" && /beside --part/.test(beside.bad),
-    "a tier is asked by --tier alone, never by the environment nor beside --part, and job tests, whose three green parts are read as the whole suite, runs none: " + JSON.stringify(beside));
+    "a tier is asked by --tier alone, never by the environment nor beside --part, and job tests, whose green parts are read as the whole suite, runs none: " + JSON.stringify(beside));
 })();
 
 section("The Notes step and the Notes tier are CLAUDE.md's");
@@ -11388,8 +11395,8 @@ await (async () => {
   const runs = (f) => (readFileSync(join(REPO, ".github", "workflows", f), "utf8").replace(/\r\n/g, "\n").match(/^\s+run: npm (?:test|run test)\b.*$/gm) || []).map((l) => l.trim());
   const ignored = spawnSync("git", ["check-ignore", "-q", "test/suite-costs.json"], { cwd: REPO }).status;
   const PART = "run: npm test -- --part ${{ matrix.part }}/3 --jobs 2", FOUR = PART.replace("/3 --jobs 2", "/4 --jobs 3");
-  ok(JSON.stringify(runs("ci.yml")) === JSON.stringify([FOUR, "run: npm test -- --tier notes --jobs 2"]) && JSON.stringify(runs("cloud-commit.yml")) === JSON.stringify([PART, PART]) && ignored === 1,
-    "ci.yml runs the suite once as four parts, or the Notes sections alone, and cloud-commit.yml in two jobs, beside chain and after it, each as three parts, and git does not ignore the cost file: " + JSON.stringify([runs("ci.yml"), runs("cloud-commit.yml"), ignored]));
+  ok(JSON.stringify(runs("ci.yml")) === JSON.stringify([FOUR, "run: npm test -- --tier quick --jobs 3", "run: npm test -- --tier notes --jobs 2"]) && JSON.stringify(runs("cloud-commit.yml")) === JSON.stringify([PART, PART]) && ignored === 1,
+    "ci.yml runs the suite once as four parts with the quick sections beside it, or the Notes sections alone, and cloud-commit.yml in two jobs, beside chain and after it, each as three parts, and git does not ignore the cost file: " + JSON.stringify([runs("ci.yml"), runs("cloud-commit.yml"), ignored]));
 
   /* what a runner is asked for, a matrix holds and suite-proved wants green are one list: a part missing from the matrix never
      runs, and one missing from CI_JOBS is never asked about */
