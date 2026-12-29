@@ -1,0 +1,303 @@
+[
+ {
+  "manifest": "amend-held.mutations.json",
+  "name": "H2b: an open amendment never asks the order to have followed its row",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if earlier.some(&|x, _| openOnly(x, book)) {",
+  "replace": "if false {"
+ },
+ {
+  "manifest": "admin-undo.mutations.json",
+  "name": "the size is held only to what the order holds out",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "js::max(o.get(k::moved).n0(), js::or0(moved)) - 0.0004",
+  "replace": "o.get(k::moved).n0() - 0.0004"
+ },
+ {
+  "manifest": "admin-undo.mutations.json",
+  "name": "a settled order is restated while a claim waits",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) {\n            return NULL;\n        }\n        let told = ",
+  "replace": "let told = "
+ },
+ {
+  "manifest": "order-follows-row.mutations.json",
+  "name": "a claim waiting does not hold the order",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) {\n            return NULL;\n        }\n        let qty: f64 = ",
+  "replace": "let qty: f64 = "
+ },
+ {
+  "manifest": "cash-hold-stale.mutations.json",
+  "name": "a claim of theirs waiting is ignored",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let claim: bool = o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) || o.get(k::claimed).n0() > 0.004;",
+  "replace": "let claim: bool = false;"
+ },
+ {
+  "manifest": "cash-hold-stale.mutations.json",
+  "name": "the claim read from the claimed figure alone",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let claim: bool = o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) || o.get(k::claimed).n0() > 0.004;",
+  "replace": "let claim: bool = o.get(k::claimed).n0() > 0.004;"
+ },
+ {
+  "manifest": "engine-stages.mutations.json",
+  "name": "an early handover no longer redates its row",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let was = if moved > 0.0 { redateFrom(order, date) } else { EMPTY };",
+  "replace": "let was = EMPTY;"
+ },
+ {
+  "manifest": "partner-friend.mutations.json",
+  "name": "restateTap holds an agreed friend's order to the Floor",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "dayOf(o, if ackOf(o).t() { dates::from(ackOf(o)) } else { at })",
+  "replace": "s!(\"2000-01-01\")"
+ },
+ {
+  "manifest": "friend-roads.mutations.json",
+  "name": "F4 restateTap reads an order for a friend with no row on today, not its Accept's day",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "dayOf(o, if ackOf(o).t() { dates::from(ackOf(o)) } else { at })",
+  "replace": "dayOf(o, at)"
+ },
+ {
+  "manifest": "partner-held.mutations.json",
+  "name": "restateTap reads the Floor again",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if onRow.t() { onRow.get(k::customer) } else { partyOnBook(o, o.get(k::code)) },\n                if onRow.t() { onRow.get(k::date).or(|| NULL) } else { dayOf(o, if ackOf(o).t() { dates::from(ackOf(o)) } else { at }) },",
+  "replace": "NULL,\n                UNDEF,"
+ },
+ {
+  "manifest": "order-changes-v4.mutations.json",
+  "name": "V2b: their credit comes down too",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "let paid = if has.get(k::paid).t() { body.get(k::paid) } else",
+  "replace": "let paid = if has.get(k::paid).t() { V::num(body.get(k::paid).n() - o.get(k::credit).n0()) } else"
+ },
+ {
+  "manifest": "floor-nrs.mutations.json",
+  "name": "a gift is not counted",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if s.get(k::goodwill).t() {\n                gifts.set(js::add(gifts.get(), q));\n                return;",
+  "replace": "if s.get(k::goodwill).t() {\n                return;"
+ },
+ {
+  "manifest": "floor-nrs.mutations.json",
+  "name": "a written-off row is not counted",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                off.set(js::add(off.get(), q));\n",
+  "replace": ""
+ },
+ {
+  "manifest": "floor-nrs.mutations.json",
+  "name": "the snapshot hands the stack no share",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if nr.t() { obj! { nrs: nr } } else { obj! {} },",
+  "replace": "obj! {},"
+ },
+ {
+  "manifest": "floor-nrs-anchor.mutations.json",
+  "name": "the book's own lock is not read",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "let lock = C.get(k::R).get(k::RULES).or(|| obj! {}).get(k::lockDays);",
+  "replace": "let lock = V::num(4.0);"
+ },
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "name": "D11 dynamicOf keeps nothing",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "viaMemo(C, cat![\"dyn|\", p, \"|\", t], ",
+  "replace": "viaMemo(obj! {}, cat![\"dyn|\", p, \"|\", t], "
+ },
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "name": "D11 coverOn keeps nothing",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "viaMemo(C, cat![\"cover|\", p, \"|\", t], ",
+  "replace": "viaMemo(obj! {}, cat![\"cover|\", p, \"|\", t], "
+ },
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "name": "D15 the margin at scale 1, not today's",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "(x.n() * fT - c) * ",
+  "replace": "(x.n() - c) * "
+ },
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "name": "D17 a dynamic day lifts nothing",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if js::abs(f.n() - 1.0) > 1e-9 {\n                            obj! { dynamic: obj! { f } }",
+  "replace": "if false {\n                            obj! { dynamic: obj! { f } }"
+ },
+ {
+  "manifest": "median-dynamic.mutations.json",
+  "name": "D2 no lot reads a base of nought",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        centre\n",
+  "replace": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        V::num(0.0)\n"
+ },
+ {
+  "manifest": "median-limit.mutations.json",
+  "name": "L14.5 no lot in the window reads a base of nought",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        centre\n",
+  "replace": "V::num(centre.n() * blend.n() / anchor)\n    } else {\n        V::num(0.0)\n"
+ },
+ {
+  "manifest": "price-band-market.mutations.json",
+  "name": "the shelf takes no lot",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "shelf.set(js::add(shelf.get(), l.nth(1.0)));",
+  "replace": "shelf.set(js::add(shelf.get(), V::num(0.0)));"
+ },
+ {
+  "manifest": "price-band-market.mutations.json",
+  "name": "the target is not held",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "clampN(js::add(sp, if acts { pc.get(k::pts) } else { val!(0.0) }).n(), lo, hi)",
+  "replace": "js::add(sp, if acts { pc.get(k::pts) } else { val!(0.0) }).n()"
+ },
+ {
+  "manifest": "price-band-market.mutations.json",
+  "name": "the moved Median keeps no running rate",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "rM.set(z.get(k::rate).n());\n                mM.set(z.get(k::mg));",
+  "replace": "rM.set(f64::INFINITY);\n                mM.set(V::num(-f64::INFINITY));"
+ },
+ {
+  "manifest": "price-band-market.mutations.json",
+  "name": "the snapshot carries no move",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if m.t() {\n                                obj! {\n                                    market: objects::assign_all(",
+  "replace": "if false {\n                                obj! {\n                                    market: objects::assign_all("
+ },
+ {
+  "manifest": "price-band-customers.mutations.json",
+  "name": "C8 the suggestion reads the test's sales",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                            && !inTest(x).t()\n",
+  "replace": ""
+ },
+ {
+  "manifest": "price-band-customers.mutations.json",
+  "name": "C10 the snapshot says no test",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "if t.t() {\n                                obj! { test: ",
+  "replace": "if false {\n                                obj! { test: "
+ },
+ {
+  "manifest": "align.mutations.json",
+  "name": "A7 the day's curve built on today's points",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "objects::merge(&[P, obj! { tierRule: ruleOn(C, p, d, b) }, L])",
+  "replace": "objects::merge(&[P, L])"
+ },
+ {
+  "manifest": "align.mutations.json",
+  "name": "A5 the earlier row of a day read",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                            } else {\n                                0.0\n                            }\n                        }),\n                );\n                if !s.t() {\n                    return NULL;\n                }\n                let d = s.get(k::date).text();",
+  "replace": "                            } else {\n                                -1.0\n                            }\n                        }),\n                );\n                if !s.t() {\n                    return NULL;\n                }\n                let d = s.get(k::date).text();"
+ },
+ {
+  "manifest": "lift-pct.mutations.json",
+  "name": "the running rate is the target each time: nothing keeps it from rising",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "let rate: f64 = js::min(r, top / q.n());",
+  "replace": "let rate: f64 = top / q.n();"
+ },
+ {
+  "manifest": "lift-pct.mutations.json",
+  "name": "the walk drops the margin lift: 12.5 unit comes down to the 960 the multiple alone gives, and a margin falls across the grid",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "                if mg.n() > -f64::INFINITY {\n                    p = js::max(p, up(js::add(fb, mg).fix(2)));\n                }\n",
+  "replace": ""
+ },
+ {
+  "manifest": "assoc-reward-walk.mutations.json",
+  "name": "the account keeps the old count",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                earned = walk.get(k::earned);\n",
+  "replace": ""
+ },
+ {
+  "manifest": "contact-log.mutations.json",
+  "name": "W2 money keys let through",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "if keys.some(&|k, _| regex::test(CONTACT_MONEY, \"i\", k)) {",
+  "replace": "if false {"
+ },
+ {
+  "manifest": "loans-by-sales.mutations.json",
+  "name": "E4 a sale reaches a loan lent after it",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                            if r.get(k::day).lt(x.get(k::from)) {\n                                break 'turn;\n                            }\n",
+  "replace": ""
+ },
+ {
+  "manifest": "loyalty-walk.mutations.json",
+  "name": "no scheme still walks",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "let sch = loyalScheme(book);\n        if !sch.t() {\n            return NULL;",
+  "replace": "let sch = loyalScheme(book);\n        if !sch.t() {\n            return obj! { walks: FALSE };"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "name": "a unit after an earlier order fell to the gate is said to have lost its payment",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "&& crossesUngated(eb, code, rid) >= ord",
+  "replace": "&& false"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "name": "a unit beside a routine gated order says an earlier order counts nothing",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "\n                    && crossesUngated(eb, code, rid) >= ord",
+  "replace": ""
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "name": "the gate is blamed wherever the walk with the gate off crosses at all (the count compare put back to a boolean)",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "crossesUngated(eb, code, rid) >= ord",
+  "replace": "crossesUngated(eb, code, rid) > 0.0"
+ },
+ {
+  "manifest": "partner-reward.mutations.json",
+  "name": "crossesUngated answers whether, not how often (its count put back to the old boolean)",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "w.get(k::crossings).or(|| list![]).filter(&|x, _| x.get(k::rid).same(rid)).len()",
+  "replace": "js::nb(w.get(k::crossings).or(|| list![]).some(&|x, _| x.get(k::rid).same(rid)))"
+ },
+ {
+  "manifest": "loyalty-fold.mutations.json",
+  "name": "a customer made an associate keeps the unit waiting",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            s.t() && s.get(k::rewardOf).t() && s.get(k::loyal).t() && position::ownerCode(s.get(k::customer)).same(code)\n",
+  "replace": "            false\n"
+ },
+ {
+  "manifest": "loyalty-fold.mutations.json",
+  "name": "STALE gives no reason",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "js::called(whyOf)(s.get(k::rewardOf), held.at(s.get(k::rewardOf))),",
+  "replace": "\"its payment was undone\","
+ },
+ {
+  "manifest": "maker-registration.mutations.json",
+  "name": "legacy hand-fold trades acquire the Counter prerequisite",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                || !({\n                    let t3 = item.get(k::entry);\n                    if t3.nil() {\n                        UNDEF\n                    } else {\n                        t3.get(k::makerRequest)\n                    }\n                })\n                .t()\n",
+  "replace": ""
+ },
+ {
+  "manifest": "maker-registration.mutations.json",
+  "name": "Maker purchase amendments acquire the new-trade prerequisite",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                || !({\n                    let t = {\n                        let t2 = item.get(k::entry);\n                        if t2.nil() {\n                            UNDEF\n                        } else {\n                            t2.get(k::payload)\n                        }\n                    };\n                    if t.nil() {\n                        UNDEF\n                    } else {\n                        t.get(k::mode)\n                    }\n                })\n                .is(s!(\"new\"))\n",
+  "replace": ""
+ }
+]
