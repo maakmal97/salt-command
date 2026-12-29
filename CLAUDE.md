@@ -43,9 +43,10 @@ sign-ins, chats and orders are private, and no write is harmless.
    - The suite searches the public desk, comments and version notes included, for every directory name and place, and every tracked file for a local path:
      illustrate with codes and invented words.
 
-3. **The project is private, and nothing real is committed** (his word of 26 Dec 2026). GitHub has had this repository private since 27 Dec 2026: read its
-   setting (`gh api repos/maakmal97/salt-command --jq .visibility`) before relying on it. Either way no real name, key or password, and nothing that points
-   to a tester, is ever committed, in any form, hashed included.
+3. **The project is private, and nothing real is committed** (his word of 26 Dec 2026). The repository itself is public on GitHub since 29 Dec 2026, for
+   free Actions minutes (his word that day), its run logs and pull requests with it: read its setting (`gh api repos/maakmal97/salt-command --jq
+   .visibility`) before relying on it. Either way no real name, key or password, and nothing that points to a tester, is ever committed, in any form,
+   hashed included.
 
 4. **No third-party loads at runtime.** Inline CSS and JS, no CDN; the build fails on an external `src`, `url(` or `@import`. CSP is self-only. No surface
    carries a font: Ambient draws in each device's own face.
