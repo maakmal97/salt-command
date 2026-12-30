@@ -184,5 +184,89 @@
     "file": "stmt/owner.js",
     "find": "function replyWantApply(){ var id=replyWant; replyWant=null; if(id&&inChat()) replyOpen(id); }",
     "replace": "function replyWantApply(){ replyWant=null; }"
+  },
+  {
+    "name": "D1 the tag is not read",
+    "file": "stmt/sw.js",
+    "find": "a.tag && a.tag === b.tag || x.order",
+    "replace": "x.order"
+  },
+  {
+    "name": "D1 the order is not read",
+    "file": "stmt/sw.js",
+    "find": "x.order && x.order === y.order || ",
+    "replace": ""
+  },
+  {
+    "name": "D1 the sheet is not read",
+    "file": "stmt/sw.js",
+    "find": "x.sheet && x.sheet === y.sheet || ",
+    "replace": ""
+  },
+  {
+    "name": "D1 the thread is not read",
+    "file": "stmt/sw.js",
+    "find": " || x.thread && y.thread);",
+    "replace": ");"
+  },
+  {
+    "name": "D1 a tap clears everything",
+    "file": "stmt/sw.js",
+    "find": "if (sameNews(n, b)) b.close();",
+    "replace": "b.close();"
+  },
+  {
+    "name": "D1 the one tapped waits on the list",
+    "file": "stmt/sw.js",
+    "find": "  n.close();\n  return Promise",
+    "replace": "  return Promise"
+  },
+  {
+    "name": "D1 the Counter's banner drops its sheet",
+    "file": "stmt/sw.js",
+    "find": "to.sheet = n.s;",
+    "replace": "to.sheet = '';"
+  },
+  {
+    "name": "D2 Salt Admin's banner drops its sheet",
+    "file": "stmt/admin-sw.js",
+    "find": "{ sheet: n.s } : {})",
+    "replace": "{} : {})"
+  },
+  {
+    "name": "D2 Salt Admin's tap closes its own alone",
+    "file": "stmt/admin-sw.js",
+    "find": "e.waitUntil(clearNews(e.notification));",
+    "replace": "e.notification.close();"
+  },
+  {
+    "name": "D3 the Desk's tap closes its own alone",
+    "file": "public/sw.js",
+    "find": "e.waitUntil(clearNews(e.notification));",
+    "replace": "e.notification.close();"
+  },
+  {
+    "name": "D3 the Desk's tap clears every tag",
+    "file": "public/sw.js",
+    "find": "if (n.tag && b.tag === n.tag) b.close();",
+    "replace": "b.close();"
+  },
+  {
+    "name": "D4 a move's wake drops the sheet",
+    "file": "stmt/orders.js",
+    "find": "onSheet(wakeOf(ev, order, done), order);",
+    "replace": "wakeOf(ev, order, done);"
+  },
+  {
+    "name": "D4 the sealed news drops the sheet",
+    "file": "stmt/push.js",
+    "find": "if (o && sheetId(news.s)) out.s = news.s;",
+    "replace": ""
+  },
+  {
+    "name": "D4 any word passes as a sheet",
+    "file": "stmt/push.js",
+    "find": "typeof s === \"string\" && SHEET_RE.test(s) ? s : \"\"",
+    "replace": "s || \"\""
   }
 ]

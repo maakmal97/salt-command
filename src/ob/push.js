@@ -134,16 +134,22 @@ async function listUnder(env, prefix) {
 /* Step 1b: WHAT A SEALED WAKE CARRIES, { k, o } and, where the kind has them, the case
    its body is chosen by (`v`), his own text (`t`: his line on the order, or his reason at Decline or Cancel, cut to
    200 characters, which siteWords checked on the desk before it reached here) and his line's moment (`m`), which
-   names its own banner. Nothing else rides: the service worker's words are its own. */
+   names its own banner. An order placed on a sheet carries the sheet's id (`s`), so a tap on one of its banners clears the sheet's others
+   (CLEAR_JS, stmt/sw.js). Nothing else rides: the service worker's words are its own. */
+export const SHEET_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const sheetId = (s) => (typeof s === "string" && SHEET_RE.test(s) ? s : "");
+/* the news of an order, with the sheet it was placed on where it has one */
+export const onSheet = (news, order) => (news && news.o && order && sheetId(order.sheet) ? Object.assign({}, news, { s: order.sheet }) : news);
 export function sealedNews(news, o) {
   const out = { k: news.k, o };
   if (CASES.includes(news.v)) out.v = news.v;
   if (TEXT_KINDS.includes(news.k) && typeof news.t === "string" && news.t.trim()) out.t = clip(news.t.trim(), TEXT_MAX);
   if (LINE_KINDS.includes(news.k) && typeof news.m === "string" && /^[0-9TZ:.-]{10,30}$/.test(news.m)) out.m = news.m;
+  if (o && sheetId(news.s)) out.s = news.s;
   return out;
 }
 /** Wake every phone one customer has subscribed. Never throws: a banner is not worth an error path.
-    `news` is { k, o, v?, t?, m? } (sealedNews): a kind the service worker has words for (NEWS in stmt/sw.js), and the
+    `news` is { k, o, v?, t?, m?, s? } (sealedNews): a kind the service worker has words for (NEWS in stmt/sw.js), and the
     order a tap opens. */
 export async function wakeCustomer(env, u, news, opts) { return wake(env, u, "salt-order", news, opts); }
 /* AND EVERY PHONE ON THE SITE, for a notice that is for everybody. Same send, same clearing
@@ -233,8 +239,8 @@ export async function wakeTest(env, name) {
 /* ---- SALT ADMIN'S OWN BANNERS --------------------------------
    The owner's app has its own subscriptions, filed at opush:<hash of the endpoint>, a prefix that is NOT push:, so no customer
    listing, no per-account count and no Sign out everywhere ever reads them. The sender is the one above (the site's own VAPID pair,
-   sealFor, pruning on 404 and 410); what differs is the payload, which is { k, o } and nothing else: a kind and, when the Desk
-   knows it, an order id. The words are admin-sw.js's; no name, code, amount or product rides. */
+   sealFor, pruning on 404 and 410); what differs is the payload, which is { k, o, s } and nothing else: a kind and, when it is
+   known, an order id and the id of the sheet it was placed on. The words are admin-sw.js's; no name, code, amount or product rides. */
 export const OWNER_KINDS = ["order", "pay", "cancel", "said", "rate", "take", "pass", "approve"];
 /* WHAT COMES FIRST, SET BY THE KIND ALONE (his "prioritised automatically", 28 Dec 2026), and the one copy of it: 1 is money or a decision
    he is waited on for, 2 is news that wants reading, 3 is silent. The worker (admin-sw.js) draws and sounds a banner by it, and here a 3
@@ -250,13 +256,13 @@ export const OWNER_ORDER_RE = /^[A-Za-z0-9_-]{1,40}$/;
 export async function wakeOwner(env, news, opts) {
   const none = { ok: true, devices: 0, sent: 0, failed: 0 };
   try {
-    const k = news && news.k, o = news && typeof news.o === "string" && OWNER_ORDER_RE.test(news.o) ? news.o : "";
+    const k = news && news.k, o = news && typeof news.o === "string" && OWNER_ORDER_RE.test(news.o) ? news.o : "", s = o ? sheetId(news.s) : "";
     if (!OWNER_KINDS.includes(k)) return { ok: false, error: "an unknown kind", devices: 0, sent: 0, failed: 0 };
     const key = await signingKey(env), pub = env.STMT_VAPID_PUBLIC_KEY;
     const subs = await listUnder(env, "opush:");
     if (!subs.length) return none;
     if (!key || !pub) return { ok: false, error: "push is not configured", devices: subs.length, sent: 0, failed: 0 };
-    const text = JSON.stringify(o ? { k, o } : { k });
+    const text = JSON.stringify(s ? { k, o, s } : o ? { k, o } : { k });
     const topic = "a-" + k + (o ? "-" + (await endpointId(o)).slice(0, 16) : "");
     const tokens = await tokensFor(env, key, subs);
     const ms = opts && Number.isFinite(opts.deadlineMs) && opts.deadlineMs > 0 ? opts.deadlineMs : 0;

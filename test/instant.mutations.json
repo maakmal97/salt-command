@@ -14,13 +14,13 @@
  {
   "name": "I3 the nudge leaves before the ring",
   "file": "stmt/orderbook.js",
-  "find": "    if (kinds.length) this.ringThen(kinds, oid, nudge);",
-  "replace": "    if (kinds.length) { this.ringThen(kinds, oid, false); if (nudge) this.nudgeDesk(oid); }"
+  "find": "    if (kinds.length) this.ringThen(kinds, oid, nudge, out.order);",
+  "replace": "    if (kinds.length) { this.ringThen(kinds, oid, false, out.order); if (nudge) this.nudgeDesk(oid); }"
  },
  {
   "name": "I3 the ring names no order",
   "file": "stmt/orderbook.js",
-  "find": "this.ringOne(o ? { k: r.k, o } : { k: r.k })",
+  "find": "this.ringOne(o ? onSheet({ k: r.k, o }, order) : { k: r.k })",
   "replace": "this.ringOne({ k: r.k })"
  },
  {
@@ -154,5 +154,6 @@
   "file": "src/worker.js",
   "find": "  if (Array.isArray(only)) console.log(\"orders pass (nudge): \"",
   "replace": "  if (false) console.log(\"orders pass (nudge): \""
- }
+ },
+ {"name":"I3a the ring drops the sheet","file":"stmt/orderbook.js","find":"onSheet({ k: r.k, o }, order)","replace":"{ k: r.k, o }"}
 ]

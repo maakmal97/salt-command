@@ -13,7 +13,7 @@
  {"name":"record drops the keys","file":"stmt/worker.js","find":"JSON.stringify({ endpoint: ep, keys, at: new Date().toISOString(), ...off })","replace":"JSON.stringify({ endpoint: ep, at: new Date().toISOString(), ...off })"},
  {"name":"filed under push:","file":"stmt/worker.js","find":"await env.STMT.put(\"opush:\" + id,","replace":"await env.STMT.put(\"push:admin:\" + id,"},
  {"name":"sent never counted","file":"stmt/push.js","find":"devices--; }\n      else if (r.ok || r.status === 201) sent++;","replace":"devices--; }\n      else if (false) sent++;"},
- {"name":"payload carries a name","file":"stmt/push.js","find":"const text = JSON.stringify(o ? { k, o } : { k });","replace":"const text = JSON.stringify({ k, o, name: \"Zed Tester\" });"},
+ {"name":"payload carries a name","file":"stmt/push.js","find":"const text = JSON.stringify(s ? { k, o, s } : o ? { k, o } : { k });","replace":"const text = JSON.stringify({ k, o, name: \"Zed Tester\" });"},
  {"name":"topic is the whole hash","file":"stmt/push.js","find":"(o ? \"-\" + (await endpointId(o)).slice(0, 16) : \"\")","replace":"(o ? \"-\" + (await endpointId(o)) : \"\")"},
  {"name":"bare topic carries a hash","file":"stmt/push.js","find":"(o ? \"-\" + (await endpointId(o)).slice(0, 16) : \"\")","replace":"(\"-\" + (await endpointId(o)).slice(0, 16))"},
  {"name":"vapid key not sent","file":"stmt/push.js","find":"Authorization: `vapid t=${tokens.get(origin)}, k=${pub}` };\n      if (body) Object.assign(headers, { \"Content-Encoding\"","replace":"Authorization: `vapid t=${tokens.get(origin)}, k=x` };\n      if (body) Object.assign(headers, { \"Content-Encoding\""},
@@ -84,5 +84,7 @@
  {"name":"a test may be sent without a gap","file":"stmt/push.js","find":"if (rec.tested && Date.now() - Date.parse(rec.tested) < TEST_GAP_MS)","replace":"if (false)"},
  {"name":"a dead record is kept after a test","file":"stmt/push.js","find":"{ await env.STMT.delete(name); return Object.assign(none, { gone: 1 }); }","replace":"return Object.assign(none, { gone: 1 });"},
  {"name":"the Counter's test reads Admin's record","file":"stmt/worker.js","find":"return json(await wakeTest(env, \"push:\" + u + \":\" + await endpointId(ep)));","replace":"return json(await wakeTest(env, \"opush:\" + await endpointId(ep)));"},
- {"name":"the worker drops a replaced subscription","file":"stmt/admin-sw.js","find":"    if (!s) return null;\n","replace":"    return null;\n"}
+ {"name":"the worker drops a replaced subscription","file":"stmt/admin-sw.js","find":"    if (!s) return null;\n","replace":"    return null;\n"},
+ {"name":"owner-wake drops the sheet","file":"stmt/worker.js","find":"{ k: b.k, o: b.o, s: b.s }","replace":"{ k: b.k, o: b.o }"},
+ {"name":"Salt Admin's wake seals any word as a sheet","file":"stmt/push.js","find":"s = o ? sheetId(news.s) : \"\";","replace":"s = o ? String(news.s || \"\") : \"\";"}
 ]

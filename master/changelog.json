@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1770",
+  "app": "v5.3.0",
+  "d": "30 Dec 2026",
+  "t": "A TAP CLEARS WHAT IT ANSWERS",
+  "n": [
+   "<b>ONE TAP, ALL OF IT.</b> Tapping a notification takes it out of the phone's list, and every other one about the same order goes with it. Orders placed together on one sheet go together.",
+   "<b>ON SALT COUNTER AND SALT ADMIN ALIKE.</b> On Salt Counter, a tap on a message of the account's chat clears the chat's others too. Notifications about another order or another sheet stay until they are tapped.",
+   "<b>ON AN IPHONE.</b> An iPhone keeps every notification of one order in its list where Android keeps the newest. The older ones now go with the tap.",
+   "<b>ON THE DESK.</b> A tap clears every notification of the same kind.",
+   "<b>FROM NOW ON.</b> A notification already on a phone does not know its sheet, so a tap on it clears its own order's alone."
+  ]
+ },
+ {
   "v": "v1769",
   "app": "v5.2.1",
   "d": "30 Dec 2026",

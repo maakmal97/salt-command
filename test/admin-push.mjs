@@ -133,6 +133,12 @@ export async function run({ ok, pageWork }) {
       "a wake is sent to each subscription under opush: and reports devices and sent: " + JSON.stringify([sent, hits.length]));
     ok(reads.length === 2 && reads.every((r) => same(r, { k: "pay", o: ORDER })),
       "what is sealed to each phone is { k, o } and nothing else, read back with the phone's own keys: " + JSON.stringify(reads));
+    hits.length = 0;
+    const SHEET = "sheet-0123456789abcdef";
+    await wake({ k: "pay", o: ORDER, s: SHEET }); const withS = await Promise.all(hits.map((x) => (x.u === EA ? A : B).read(x.body))); hits.length = 0;
+    const badS = await wake({ k: "pay", o: ORDER, s: "a name" }), lessS = await Promise.all(hits.map((x) => (x.u === EA ? A : B).read(x.body)));
+    ok(withS.length === 2 && withS.every((r) => same(r, { k: "pay", o: ORDER, s: SHEET })) && badS.status === 200 && lessS.length === 2 && lessS.every((r) => same(r, { k: "pay", o: ORDER })),
+      "a wake that names the order's sheet seals it beside the order, and anything that is no sheet's id is left out: " + JSON.stringify([withS, lessS]));
     ok(hits.every((x) => /^a-pay-[0-9a-f]{16}$/.test(x.h.Topic) && x.h.Topic.length <= 32 && x.h["Content-Encoding"] === "aes128gcm"),
       "each wake takes a topic of its kind and order within the push service's 32 characters: " + JSON.stringify(hits.map((x) => x.h.Topic)));
     ok(hits.every((x) => /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=admin-push-public$/.test(x.h.Authorization)),

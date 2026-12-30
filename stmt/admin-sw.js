@@ -6,7 +6,7 @@
  * customer's worker never sees them. It answers only a page's opening (to the network, or with the offline page below where there is
  * none) and caches nothing.
  *
- * THE WAKE CARRIES { k, o }: a kind, and an order id when the Desk knows it, sealed to this phone. The words are this file's own and name
+ * THE WAKE CARRIES { k, o, s }: a kind, and an order id and its sheet's where they are known, sealed to this phone. The words are this file's own and name
  * no customer, code, amount or product: a kind tells him where to act, never what or how much. HE MAY WRITE HIS OWN WORDS for a kind
  * (Settings, This device, Alerts), kept in this phone's own store and read here at the banner, so they never reach the site. Unknown or missing payload is the fixed
  * Something needs you. One kind replaces itself (a tag per kind, and per order where an order is named).
@@ -14,7 +14,7 @@
  * WHAT COMES FIRST IS MARKED BY ITSELF, by the kind's level (OWNER_LEVEL, push.js): a 1 has the solid icon and, on a computer, stays until it
  * is answered; a 2 rings; a 3 comes in silence. A phone's own list order is Android's or Apple's to decide, and no page can set it.
  *
- * A TAP opens Salt Admin where the kind is answered: an open Admin window is told where to go and focused, else one is opened there.
+ * A TAP clears its banner and every other of the same order or sheet (CLEAR_JS, stmt/sw.js), and opens Salt Admin where the kind is answered: an open Admin window is told where to go and focused, else one is opened there.
  * A WAKE THAT NAMES AN ORDER OPENS THAT ORDER (Customers, Messages holds account threads only),
  * at the part of its card the kind is about, by the
  * page's own wants (stmt/owner.js addrOf): #order/<id> its card, #money/<id> its Money received, #reply/<id> its reply box. A wake with no order
@@ -25,6 +25,7 @@
  */
 import { ambPage, OFFLINE_CSP, b64Of } from "./maintenance.js";
 import { OWNER_KINDS, OWNER_LEVEL } from "./push.js";
+import { CLEAR_JS } from "./sw.js";
 
 /* the kinds the Desk may send, each: title, body, the place a tap opens, the want it opens with no order named, and the want of the order a wake names */
 export const ADMIN_NEWS = {
@@ -89,7 +90,7 @@ export function adminSwScript() {
 var OFF = '${b64Of(ADMIN_OFFLINE_HTML)}', OFF_CSP = ${JSON.stringify(OFFLINE_CSP)};
 var NEWS = ${JSON.stringify(ADMIN_NEWS).replace(/</g, "\\u003c")}, FALL = ${JSON.stringify(ADMIN_FALLBACK).replace(/</g, "\\u003c")};
 var LEVEL = ${JSON.stringify(OWNER_LEVEL)};
-${ALERT_STORE_JS}
+${ALERT_STORE_JS}${CLEAR_JS}
 self.addEventListener('install', function(){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
 /* Chromium browsers, Samsung Internet's install mark and Chrome's own Install among them, offer
@@ -116,7 +117,8 @@ function banner(n, kept, trial){
     body: mine[1] || w[1], tag: trial ? 'admin-test' : k ? 'admin-' + k + (o ? '-' + o : '') : 'admin-update',
     renotify: level < 3, silent: level === 3, requireInteraction: level === 1 && !trial,
     icon: LEVEL[k] ? '/alert-' + k + '.png' : '/icon-key.png', badge: '/alert-badge.png',
-    data: trial ? { hash: '#shop/device', want: '', order: '' } : { hash: w[2], want: k ? (o && w[4] ? '#' + w[4] + '/' + o : w[3]) : '', order: o }
+    data: Object.assign(trial ? { hash: '#shop/device', want: '', order: '' } : { hash: w[2], want: k ? (o && w[4] ? '#' + w[4] + '/' + o : w[3]) : '', order: o },
+      o && typeof n.s === 'string' && n.s ? { sheet: n.s } : {})
   });
 }
 /* A SUBSCRIPTION THE BROWSER REPLACED OR TOOK AWAY IS MADE AGAIN HERE, with no page open. A sign-in that has lapsed answers with a
@@ -137,7 +139,7 @@ function file(s, off){
   return fetch('/all/push/subscribe', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
 }
 self.addEventListener('notificationclick', function(e){
-  e.notification.close();
+  e.waitUntil(clearNews(e.notification));
   var d = e.notification.data || {}, hash = typeof d.hash === 'string' ? d.hash : '', want = typeof d.want === 'string' ? d.want : '';
   /* a banner the worker before the wants showed, tapped after this one took over (Opus's review): its order and its place say which part */
   if (typeof d.want !== 'string' && typeof d.order === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(d.order))

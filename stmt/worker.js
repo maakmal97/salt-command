@@ -52,7 +52,7 @@ import LOOK_ENGINE from "./look.js";
 import TALLY_ENGINE from "./tally.js";
 import { getMany } from "./kvbulk.js";
 import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointAt, unpoint, devPrefix, mintHandover, burnHandover, dropHandover, sessKey, deviceOf } from "./signin.js";
-import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, wakeTest, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
+import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, wakeTest, onSheet, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
 import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
 import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64, ALERT_ICON_B64 } from "./icons.js";
 import { AMB_THEME } from "./statement-css.js";
@@ -1287,8 +1287,8 @@ export async function handleDesk(request, env, p, m) {
     const push = await wakeEveryone(env);
     return json(Object.assign({ ok: true }, rec, { push }));
   }
-  /* THE DESK WAKES SALT ADMIN. { k, o? }: a kind from the list and, when the
-     Desk knows it, an order id; sealed to each subscription filed under opush: and nothing else. Answers { ok, devices, sent, failed }, which
+  /* THE DESK WAKES SALT ADMIN. { k, o?, s? }: a kind from the list and, when it is
+     known, an order id and its sheet's (anything that is no sheet's id is left out, never refused); sealed to each subscription filed under opush: and nothing else. Answers { ok, devices, sent, failed }, which
      the Desk reads to decide whether it must ring its own banner instead. Called by the Desk alone, on its key: no fixture road comes here. */
   if (p === "/desk/owner-wake") {
     if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
@@ -1298,7 +1298,7 @@ export async function handleDesk(request, env, p, m) {
     /* the Book's ring sends the order book's deadline as `ms`, a whole number of milliseconds up to a minute, so a
        wake rung at a move has ended, sent or failed, by then, as it had when the Counter's own object rang (RING_MS); the Desk's own wake sends none */
     const ms = wakeDeadline(b);
-    const r = await wakeOwner(env, { k: b.k, o: b.o }, ms ? { deadlineMs: ms } : undefined);
+    const r = await wakeOwner(env, { k: b.k, o: b.o, s: b.s }, ms ? { deadlineMs: ms } : undefined);
     return json(r, r.ok ? 200 : 502);
   }
   /* and tells an open Salt Admin that a row was drafted, a kind to the owner's sockets alone (ownerTell) */
@@ -2460,7 +2460,7 @@ const worker = {
           if (!chaseDue(orders, now)) continue;
           /* S10: the mark is read and written in one step, where the orders live (markChased); S12: it is the slot's */
           if (!(await markChased(env, u, slot))) { held++; continue; }
-          const r = await wakeCustomer(env, u, { k: "due", o: orders[orders.length - 1].id });
+          const r = await wakeCustomer(env, u, onSheet({ k: "due", o: orders[orders.length - 1].id }, orders[orders.length - 1]));
           if (r.sent) woke++; else quiet++;
         }
         if (woke || held || quiet) console.log("chase: " + JSON.stringify({ slot, woke, held, quiet }));
@@ -2475,7 +2475,7 @@ const worker = {
           const fresh = [];
           for (const o of orders) if (await markRateAsk(env, u, o.id)) fresh.push(o);
           if (!fresh.length) continue;
-          const r = await wakeCustomer(env, u, { k: "rate", o: fresh[0].id });
+          const r = await wakeCustomer(env, u, onSheet({ k: "rate", o: fresh[0].id }, fresh[0]));
           rated.add(u);   /* one wake a customer a slot: the reminder passes them by */
           if (r.sent) asked++; else rateQuiet++;
         }

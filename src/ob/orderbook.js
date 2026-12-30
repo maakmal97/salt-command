@@ -58,7 +58,7 @@ import { BOOK_NAME, OPEN_STATES, LAST_PLACED, LAST_TOUCHED, LAST_SAID, LAST_THEI
   applyEvent, marksOf, wakes, isClaimId, decideAccountClaim, decideClaimDesk, rateAskable, THREAD_ID, isThreadId, decideThread, RID_RE,
   isPoolId, decidePoolOpen, decidePoolJoin, decidePoolClose, joinLive, poolUnits, POOL_SHOWN_DAYS, claimWaits, isAdvance, graceOver, SESSION_TTL, OWNER_TELL_KINDS } from "./orders.js";
 import { TEST_USERS, TEST_FRESH } from "./testusers.js";
-import { wakeOwner } from "./push.js";
+import { wakeOwner, onSheet } from "./push.js";
 
 export { BOOK_NAME };
 const MARKS = { last: LAST_PLACED, touched: LAST_TOUCHED, said: LAST_SAID, theirs: LAST_THEIRS };
@@ -300,7 +300,7 @@ export class OrderBook {
     const kinds = out && out.ok && !out.again && !out.none && !TEST_USERS.includes(u) ? ringKinds(before, this.ringMarks()) : [];
     const nudge = nudgesDesk(op, args, out);
     const oid = out && out.order && typeof out.order.id === "string" && TABLE(out.order.id) === "ord" ? out.order.id : "";
-    if (kinds.length) this.ringThen(kinds, oid, nudge);
+    if (kinds.length) this.ringThen(kinds, oid, nudge, out.order);
     else if (nudge) this.nudgeDesk(oid);
     return Response.json(out);
   }
@@ -480,12 +480,12 @@ export class OrderBook {
   ringOne(payload) {
     try { return Promise.resolve(this.ties.ring(payload, { deadlineMs: RING_MS })).catch(() => null); } catch (e) { return Promise.resolve(null); }
   }
-  ringThen(kinds, o, nudge) {
+  ringThen(kinds, o, nudge, order) {
     this.ringing = (this.ringing || 0) + 1; this.ringingAt = Date.now();
     const job = (async () => {
       const t0 = Date.now();
       try {
-        const res = await Promise.all(kinds.map((r) => this.ringOne(o ? { k: r.k, o } : { k: r.k })));
+        const res = await Promise.all(kinds.map((r) => this.ringOne(o ? onSheet({ k: r.k, o }, order) : { k: r.k })));
         const rang = kinds.filter((r, i) => res[i] && res[i].ok && res[i].sent > 0);
         if (rang.length) this.setMeta(RUNG, JSON.stringify(rungAfter(this.rung(), rang, this.meta(LAST_THEIRS))));
         /* said when a device was there to ring, so a Salt Admin with none logs nothing a move */

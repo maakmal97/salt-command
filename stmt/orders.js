@@ -57,7 +57,7 @@
  */
 import { PAY_ACCOUNTS } from "./pay.js";
 import { isDown } from "./paystate.js";
-import { wakeCustomer } from "./push.js";
+import { wakeCustomer, onSheet, SHEET_RE } from "./push.js";
 import { idOf, liveProof, sessKey } from "./signin.js";
 import { sessionToken } from "./wire.js";
 import { refusal, clip } from "./words.js";
@@ -80,7 +80,6 @@ export const MAX_OPEN = 5;
 /* V4b: ONE SHEET, SEVERAL PRODUCTS, ONE ORDER A PRODUCT (his Q3), placed together under
    the sheet's id. A sheet counts once against MAX_OPEN, so a line joining a sheet already open is never the sixth; it
    carries one line a product, and no more lines than the limit. */
-export const SHEET_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const openCount = (open) => new Set((open || []).map((o) => (o && o.sheet) || (o && o.id))).size;
 /* the states from which the ledger already holds a row, so a later step has something to
    amend, and the states in which money may be paid. Acknowledged is the line between them. */
@@ -1956,8 +1955,10 @@ function handedWake(order, o) {
 /* THE WAKE A MOVE SENDS, { k, o }: its kind (S12 12.2) and the order a tap opens, or null for none. Read off the event
    and the order it folded into: a payment the book carried back is "paid", else
    the goods it carried back; a handover names what was handed over; his state, its news; his line, a reply; and a
-   payment of theirs that completes the order, complete. A handover of nothing still wakes, with no kind, as it did. */
-export function wakes(ev, order, done) {
+   payment of theirs that completes the order, complete. A handover of nothing still wakes, with no kind, as it did.
+   An order placed on a sheet adds the sheet's id (`s`, onSheet). */
+export const wakes = (ev, order, done) => onSheet(wakeOf(ev, order, done), order);
+function wakeOf(ev, order, done) {
   const o = (order && order.id) || "";
   if (ev.kind === "import") return null;   /* an older sale's order is born told and wakes nobody */
   if (ev.kind === "ledger") return ev.paid !== undefined ? { k: "paid", o } : handedWake(order, o);

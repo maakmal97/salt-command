@@ -1781,7 +1781,7 @@ never titled by a payment's, and `public/sw.js` takes news as a title only in le
 **Notifications.** The page polls the customer's orders every ten seconds while it is on screen;
 a hidden page's tick reads nothing, and its return re-reads the account and the orders.
 For a closed page the site has its own Web Push pair. **The banner is a plain sentence of its kind, in his words** (S12
-12.2, his decision D4 of 24 Sep 2026; his sentences of 28 Sep 2026, Step 1b): each move sends `{k, o}`, a kind and the order's id, with the case its body is chosen by (`v`, `payCase`: owed, waiting on his Received, or paid) and, on his line or his reason at Decline or Cancel, his text (`t`, cut to 200, checked by `siteWords` on the desk), derived
+12.2, his decision D4 of 24 Sep 2026; his sentences of 28 Sep 2026, Step 1b): each move sends `{k, o}`, a kind and the order's id (and its sheet's, `s`), with the case its body is chosen by (`v`, `payCase`: owed, waiting on his Received, or paid) and, on his line or his reason at Decline or Cancel, his text (`t`, cut to 200, checked by `siteWords` on the desk), derived
 by `wakes` in `stmt/orders.js` off the event and the order it folded into, sealed
 for that one phone by `sealFor` in `stmt/push.js` (RFC 8291 aes128gcm, WebCrypto, one record), and
 the service worker at `/sw.js` shows the kind's title and body from `news.*` in `stmt/words.js`: confirmed (pay now on
@@ -1803,6 +1803,13 @@ kind's place, the order's want (`stmt/admin-sw.js`): `#order/<id>` its card, `#m
 Approve), and a customer's line the newest line waiting on him (`#said/new`: an account's thread or an order's conversation, both in Customers, Messages). A Salt Admin page from
 before the want reads the place alone, and a banner the old worker showed, tapped after the new one took over, is given the want its order and place name.
 Something needs you opens Needs you. Needs you's order line opens its conversation and two payments at Money received. `test/notify-landing.mjs`.
+**A TAP CLEARS WHAT IT ANSWERS** (his word of 30 Dec 2026), on Salt Counter and Salt Admin by one copy (`CLEAR_JS` in `stmt/sw.js`): the banner tapped, and every
+other in the phone's list under its tag, about its order, about an order placed on the same sheet, or, on the Counter, about the account's thread. Anything else
+stays. A wake carries the sheet's id (`s`, `onSheet` in `stmt/push.js`) sealed beside the order's; an order placed alone carries none. Where the wake names no
+order (the Desk's minute pass, rows to approve, and on Salt Admin a customer's line on their thread or a claim on their account) the tag alone says what
+goes with it, so two customers' lines go together on an iPhone, as they already share one banner on Android; Needs you lists each. An iPhone replaces no banner by its tag (WebKit bug 258922, open when read
+on 30 Dec 2026), so banners of one order stack there, which is why a tap closes them all. The Desk's worker clears by tag alone, since its banners name no order. A
+phone that cannot list its banners (an early iOS 16) closes the one tapped, as before. Not yet seen on a phone: verified in the workers' own handlers alone.
 A tap opens the Counter at `#o=<id>`; a Counter page already open (never a guest board or Salt Admin in
 another tab) is sent a message instead, re-reads its orders, patching only what changed, and opens that one,
 or, its session lapsed, keeps it until the phone is back in (reopened from its memory, S3 3.5, or signed in
