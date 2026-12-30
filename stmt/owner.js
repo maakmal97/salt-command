@@ -2234,7 +2234,7 @@ export const OWNER_JS = `
     if(doorGoing) return;
     doorGoing=true;
     if(doorTimer){ clearInterval(doorTimer); doorTimer=null; }
-    /* the vault needs nothing here: it locks as the page hides (makerVaultLock), and on a fresh open it was never open */
+    if(makerVault||makerVaultTurn) makerVaultLock();   /* names inside their thirty minutes, or still being read, go before the door comes; on a fresh open the vault was never asked */
     document.body.classList.add('ended');
     /* the review's L4: a Leave that hangs never holds the page; the door comes within 3 seconds whatever it answers */
     var went=false, go=function(){ if(went) return; went=true; location.replace('/admin'); };
@@ -2698,8 +2698,12 @@ export const OWNER_JS = `
      non-extractable for deriveBits. The password itself is read from its field, the field cleared, and the string never kept. Nothing here is sent, logged or
      written to localStorage, sessionStorage, IndexedDB or a cookie, and every read and write is the ciphertext road it was: makerVaultOpen and makerVaultSeal are
      as they were, the one change being that they take the held base key where they took the password. THE LOCK lets all of it go together: the keys, the names
-     and places, every slip picture (its blob: URL revoked) and the Sheet with whatever was typed in it, on a page hidden, on ended(), on a lapse (lapseHooks, in
-     the customer's view) and on an explicit Lock; the page then shows codes again. An unlock still being read when the lock comes lands on nothing. */
+     and places, every slip picture (its blob: URL revoked) and the Sheet with whatever was typed in it, thirty minutes after the unlock, on ended(), on a lapse
+     (lapseHooks, in the customer's view) and on an explicit Lock; the page then shows codes again. An unlock still being read when the lock comes lands on nothing.
+     THIRTY MINUTES (his word of 30 Dec 2026): the page hidden and come back to keeps what is open until VAULT_OPEN_MS after the unlock, on screen or not, and a
+     reload or a page the phone dropped starts locked, since nothing is kept past this page's memory. Hidden while shut, or while an unlock is still being read,
+     it locks at once as it always did, and the Sheet comes down with what was typed either way. */
+  var VAULT_OPEN_MS=1800000, makerVaultAt=0, makerVaultT=null;
   var makerVault=null, makerVaultTurn=0, vaultBusy=false, vaultBack=null,
       vaultSheetEl=document.getElementById('vaultSheet'), vaultPass=document.getElementById('vaultPass'),
       vaultSay=document.getElementById('vaultSay'), vaultGo=document.getElementById('vaultGo');
@@ -2712,6 +2716,7 @@ export const OWNER_JS = `
   }
   function makerVaultLock(){
     makerVaultTurn++; makerVault=null;
+    clearInterval(makerVaultT); makerVaultT=null;
     makerSpotGen++; makerSpotOpened={}; document.querySelectorAll('[data-maker-pin]').forEach(function(node){ node.remove(); });
     pairDrafts.forEach(function(d){ d.clear(); });
     backupLet();   /* a Backup check still running stops, its key and copy let go */
@@ -2719,7 +2724,13 @@ export const OWNER_JS = `
     chatRecEnd(true);   /* chat step 5: a recording stops with the lock (the sign-in ending locks too), kept ready in its box */
     makerVaultNotify(); if(makerSlipDraw) makerSlipDraw();
   }
-  document.addEventListener('visibilitychange',function(){ if(document.hidden) makerVaultLock(); });
+  /* read off the clock and not a timer's length, since a phone asleep stops its timers; a clock put back past the unlock reads as due */
+  function makerVaultDue(){ var held=Date.now()-makerVaultAt; return held<0||held>=VAULT_OPEN_MS; }
+  function makerVaultLapse(){ if(makerVault&&makerVaultDue()){ makerVaultLock(); bioPrefetch(); } }
+  function makerVaultHide(){ if(!makerVault||vaultBusy||makerVaultDue()) makerVaultLock(); else vaultShut(true); }
+  /* come back to, a charge by distance that waited for the page to show is measured (kmRepaint) */
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){ makerVaultHide(); return; } makerVaultLapse(); if(makerVault) kmRepaint(); });
+  window.addEventListener('pageshow',makerVaultLapse);
   lapseHooks.push(makerVaultLock);
   /* the vault's two envelopes, read as Add ID reads them: the names, and with a revision the pair that holds the places beside them */
   async function makerVaultRead(){
@@ -2747,6 +2758,7 @@ export const OWNER_JS = `
     }
     if(turn!==makerVaultTurn) return false;
     makerVault={base:base, names:names, places:places, slip:slip};
+    makerVaultAt=Date.now(); clearInterval(makerVaultT); makerVaultT=setInterval(makerVaultLapse,10000);
     makerVaultNotify(); if(makerSlipDraw) makerSlipDraw();
     return true;
   }
@@ -2967,8 +2979,8 @@ export const OWNER_JS = `
      signature with the face or the finger; the vault opens on the password it unseals, through makerVaultUnlock exactly as a typed one. Turned down, the Sheet asks for the
      password, with Use face or fingerprint to try again. A sealed password that no longer opens (the vault's password changed), a phone the Worker no longer knows, and a
      passkey the Counter no longer keeps or that is no longer the admin account's are forgotten, and the Sheet says to turn it on again. Off forgets it on this phone and has
-     the Worker drop this phone's share; the passkey itself is the Counter's, so nothing here ever asks the passkey store to drop it. THE LOCK IS UNCHANGED: the vault shuts
-     whenever the page hides, and the next Unlock asks the face again; a lock while the face is asked lands on nothing, since the unlock starts only once the passkey has
+     the Worker drop this phone's share; the passkey itself is the Counter's, so nothing here ever asks the passkey store to drop it. THE LOCK IS THE ONE UNLOCK'S: the vault shuts
+     thirty minutes after it opened, and the next Unlock asks the face again; a lock while the face is asked lands on nothing, since the unlock starts only once the passkey has
      answered. Between the password and the Save tap the password is held in this closure alone (bioHeld), let go when the Sheet comes down, the vault locks or the save ends.
      A phone that keeps a passkey of its own for names (v 1 and v 2) forgets it as the page opens: its passkey dropped where the browser can
      (signalUnknownCredential), its share dropped from the Worker, and the next Sheet says why. */
@@ -3065,8 +3077,8 @@ export const OWNER_JS = `
   }
   /* what a save leaves behind when it ends early: the password it held */
   function bioLetGo(lock){
-    /* a lock (the page hidden) while the passkey is being asked leaves the save running: a phone's own passkey sheet can hide the page, and the passkey answers only after the face
-       or the finger; the Sheet still comes down and the vault still locks. Closing the Sheet ends it. */
+    /* a page hidden, or a lock, while the passkey is being asked leaves the save running: a phone's own passkey sheet can hide the page, and the passkey answers only after the face
+       or the finger; the Sheet still comes down. Closing the Sheet ends it. */
     if(lock&&bioBusy&&bioMode==='save'){ bioHidMid=true; return; }
     bioHeld='';
     if(bioMode){ bioMode=null; bioDraw(); }
@@ -3392,7 +3404,7 @@ export const OWNER_JS = `
     return crypto.subtle.decrypt({name:'AES-GCM',iv:makerFrom64(sealed.iv)},aes,makerFrom64(sealed.ct));
   }
   /* THE DELIVERY ADDRESS, their sealed spot, opened here after the one unlock. Sealed while shut, with Unlock; open, the Address (the spot's name), its floor or unit and Maps from the point, each from the
-     seal and nothing stored but in page memory (the Name, then the Address as they typed it, with Maps searching it): the opened part carries data-maker-pin, and makerVaultLock (the lock, a hidden page, a lapse)
+     seal and nothing stored but in page memory (the Name, then the Address as they typed it, with Maps searching it): the opened part carries data-maker-pin, and makerVaultLock (the lock, a lapse)
      takes it off and lets the held copy go. A unit alone has no Maps. makerFileSpot files it as their place from here too. */
   async function makerFileSpot(code,p){
     var label=makerGeo.locality(+p.lat,+p.lng);
@@ -3521,7 +3533,7 @@ export const OWNER_JS = `
         var j=await refs('/all/maker/pins/'+order.u+'/'+order.pin);
         if(generation!==makerSpotGen||!makerVault) return;
         var b=await makerSealedOpen(makerVault.slip,j.pin,'salt-pin v1');
-        if(generation!==makerSpotGen||!makerVault||document.hidden) return;
+        if(generation!==makerSpotGen||!makerVault) return;
         var p=null; try{ p=JSON.parse(new TextDecoder().decode(b)); }catch(e){ p=null; }
         if(!p||typeof p!=='object') throw new Error('It holds nothing this page reads.');
         /* what this page notes on an opened spot is this page's alone, never the seal's to say */
@@ -3540,11 +3552,11 @@ export const OWNER_JS = `
         /* one that is only near them is asked once more by the place its link names, and taken where that is a door */
         if(p.near){
           var ln=null; try{ ln=await pointPlace(p.url); }catch(e){ ln=null; }
-          if(generation!==makerSpotGen||!makerVault||document.hidden) return;
+          if(generation!==makerSpotGen||!makerVault) return;
           if(ln&&!ln.near) p=Object.assign({},p,{lat:ln.lat, lng:ln.lng, town:ln.town||'', near:false});
         }else if(gl&&!(isFinite(p.lat)&&isFinite(p.lng))){
           var lp=null; try{ lp=await pointPlace(gl); }catch(e){ lp=null; }
-          if(generation!==makerSpotGen||!makerVault||document.hidden) return;
+          if(generation!==makerSpotGen||!makerVault) return;
           if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', near:lp.near===true, url:p.url||gl});
           else { landed=false; p=Object.assign({},p,{missAt:Date.now()}); }
         }
@@ -3558,7 +3570,7 @@ export const OWNER_JS = `
     box._draw();
   }
   /* THE SLIP of a claim: sealed until the page holds the slip key (the one unlock, above), a thumbnail once it does, and the thumbnail is the control that enlarges
-     it. The picture is a blob: URL, let go on the lock, on a page hidden, and when its card closes; the ciphertext is fetched only once there is a key to open it. */
+     it. The picture is a blob: URL, let go on the lock and when its card closes; the ciphertext is fetched only once there is a key to open it. */
   function makerSlipControl(parent,u,id,key){
     var box=el('div','maker-slipbox'), note=el('p','amb-field__hint msg'); parent.appendChild(box);
     note.setAttribute('role','status');
@@ -3597,7 +3609,7 @@ export const OWNER_JS = `
         if(generation!==makerSlipGeneration) return;
         if(!sealedSlip||sealedSlip.v!==1) throw new Error('This slip cannot be read.');
         var bytes=await makerSealedOpen(privateKey,sealedSlip,'salt-slip v1');
-        if(generation!==makerSlipGeneration||!parent.isConnected||!inClaims()||document.hidden) return;
+        if(generation!==makerSlipGeneration||!parent.isConnected||!inClaims()) return;
         var url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
         if(generation!==makerSlipGeneration){ URL.revokeObjectURL(url); return; }
         makerSlipUrls.push(url); slipPaint(url);
@@ -4027,7 +4039,7 @@ export const OWNER_JS = `
   /* A PHOTO FROM A CUSTOMER. Their phone sealed it to the slip key, the site keeps the ciphertext
      30 days (stmt/photo.js) and the line names it by id. Sealed while the vault is shut ("Photo. Unlock to see it.", with Unlock); once it is open the
      ciphertext is read from /all/maker/pics/<u>/<id>, opened with the slip key under 'salt-photo v1' (so a slip or a spot never opens as one), and drawn from a
-     blob: URL held in this page's memory alone, once the picture has decoded, so it takes its room as it is drawn. The lock (and a page hidden, a lapse) lets
+     blob: URL held in this page's memory alone, once the picture has decoded, so it takes its room as it is drawn. The lock (and a lapse) lets
      every one go, its URL revoked, as a slip's is. One deleted inside its minutes, or past its 30 days, says it is no longer kept. View opens it large in a
      sheet of its own. Nothing of it is written anywhere. */
   var chatPics={}, chatPicGen=0, chatPicSh=null, CHAT_PIC_FRESH=5*60*1000;
@@ -4069,7 +4081,7 @@ export const OWNER_JS = `
     var mine=function(){ return gen===chatPicGen&&chatPics[id]===p; };
     try{
       var bytes=await chatSealedBytes(line,id,u,key,'photo');
-      if(!mine()||document.hidden) return;
+      if(!mine()) return;
       url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
       var im=new Image(); im.src=url;
       if(im.decode) await im.decode();
@@ -13627,7 +13639,7 @@ export const OWNER_JS = `
    stmt/backup-open.js: one copy with the Desk's seal and the laptop's tool). What it shows is a table's name, its rows and one word.
    NOTHING OPENED LEAVES THIS PHONE: no request carries the key file, the private key or a row; nothing is kept in storage or written to the
    console; the private key is a CryptoKey that cannot be exported, made for one check and let go. The key file is held while the Sheet is
-   open (a lock leaves it, since choosing a file can hide the page) and dropped when it closes. A lock or a hidden page aborts a fetch
+   open (a lock leaves it, since choosing a file can hide the page) and dropped when it closes. A lock aborts a fetch
    still on its way and lets the check go (backupLet): a copy already being opened finishes unseen, and a late answer lands on nothing (bkGen). */
   var backupEngine=${BACKUP_OPEN_JS};
   var BACKUP_KINDS=[['backup','Decisions'],['bookexport','Book'],['orderexport','Orders']], BACKUP_CAP=24*1048576, BACKUP_KEY_MAX=8192;   /* the phone's cap, under the Desk's 32 MB: opening holds the copy about four times over (the largest measured copy is 9.2 MB) */

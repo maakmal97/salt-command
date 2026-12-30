@@ -514,7 +514,7 @@ export async function runR2({ ok }) {
       new Function("window", "document", "fetch", "setInterval", "setTimeout", "location", "navigator", "SALT_REV_MS", "SALT_BUILD_ID", "saltFresh",
         "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", "sessionStorage", tickSrc)(
         win, doc, fetchStub, (f, ms) => { t.intervals.push([f, ms]); return t.intervals.length; }, (f) => { t.timeouts.push(f); return t.timeouts.length; },
-        {}, {}, 10000, "OLDID", () => { t.fresh++; }, [], "server", () => { }, () => "", "", false, { getItem: () => null, setItem() { } });   /* its own: Node has one for the process */
+        {}, { serviceWorker: { addEventListener: (type, fn) => { t.sw = fn; } } }, 10000, "OLDID", () => { t.fresh++; }, [], "server", () => { }, () => "", "", false, { getItem: () => null, setItem() { } });   /* its own: Node has one for the process */
       t.start = async () => { t.onLoad(); await flush(); };
       t.twoSeconds = () => t.intervals.filter(([, ms]) => ms === 2000).forEach(([f]) => f());
       t.drain = () => { const q = t.timeouts.splice(0); q.forEach((f) => f()); };
@@ -587,6 +587,22 @@ export async function runR2({ ok }) {
         [FIELD({ value: "a", defaultValue: "a" }), { ...FIELD({ tagName: "SELECT", type: "select-one" }), options: opts(1, 1), selectedIndex: 1 }, { ...FIELD({ tagName: "SELECT", type: "select-one" }), options: opts(0, -1), selectedIndex: 0 }]]]) {
       const t = rig(); t.fields = [].concat(field); await t.start();
       ok(t.fresh === 1 && t.chips === 0, what + " does not hold the reload: " + JSON.stringify({ chips: t.chips, fresh: t.fresh }));
+    }
+    /* names open for their thirty minutes: a reload would lock them, so a new build waits for the lock; a sign-in that has ended does not */
+    {
+      const G = globalThis; let on = true, locks = 0, drew = 0;
+      Object.assign(G, { namesShown: () => on, lockVault: () => { on = false; locks++; }, renderReveal: () => { drew++; }, render: () => { drew++; } });
+      try {
+        const t = rig(); await t.start(); for (let i = 0; i < 4; i++) t.twoSeconds();
+        const held = [t.fresh, t.chips]; on = false; t.twoSeconds(); t.twoSeconds();
+        ok(JSON.stringify(held) === "[0,1]" && t.fresh === 1, "names open hold the reload under the chip, and once they lock the build loads: " + JSON.stringify({ held, fresh: t.fresh }));
+        const s = rig(); s.navopen = true; on = true; s.sw({ data: { salt: "signin" } });
+        ok(locks === 1 && drew === 2 && on === false && s.chips === 1 && s.fresh === 0, "a sign-in that has ended locks names at once, even where the page cannot reload yet: " + JSON.stringify({ locks, drew, chips: s.chips }));
+        const swSrc = (block.match(/if\('serviceWorker' in navigator\)\{[\s\S]*?\n\}/) || [""])[0]; let took = null, loads = 0;
+        new Function("navigator", "window", "document", "saltFresh", swSrc)({ serviceWorker: { addEventListener: (type, fn) => { if (type === "controllerchange") took = fn; } } }, { addEventListener() { } }, { addEventListener() { } }, () => { loads++; });
+        on = true; took(); took(); const open = loads; on = false; took();
+        ok(open === 0 && loads === 1, "a new service worker does not reload over open names, and does once they are locked: " + JSON.stringify([open, loads]));
+      } finally { for (const k of ["namesShown", "lockVault", "renderReveal", "render"]) delete G[k]; }
     }
     {
       const t = rig(); await t.start();

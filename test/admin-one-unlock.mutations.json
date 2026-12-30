@@ -270,10 +270,70 @@
   "replace": "makerSlipClose(); chatPicsGo();"
  },
  {
-  "name": "a page hidden does not lock",
+  "name": "a page hidden locks at once, as it did",
   "file": "stmt/owner.js",
-  "find": "if(document.hidden) makerVaultLock();",
-  "replace": "if(false) makerVaultLock();"
+  "find": "if(!makerVault||vaultBusy||makerVaultDue()) makerVaultLock(); else vaultShut(true);",
+  "replace": "makerVaultLock();"
+ },
+ {
+  "name": "a page hidden while shut locks nothing, its Sheet left up",
+  "file": "stmt/owner.js",
+  "find": "if(!makerVault||vaultBusy||makerVaultDue()) makerVaultLock(); else vaultShut(true);",
+  "replace": "if(makerVault) vaultShut(true);"
+ },
+ {
+  "name": "a password half typed stays in the Sheet as the page hides with names open",
+  "file": "stmt/owner.js",
+  "find": "makerVaultLock(); else vaultShut(true); }",
+  "replace": "makerVaultLock(); }"
+ },
+ {
+  "name": "coming back thirty minutes on does not lock",
+  "file": "stmt/owner.js",
+  "find": "return; } makerVaultLapse(); if(makerVault) kmRepaint();",
+  "replace": "return; }"
+ },
+ {
+  "name": "a password typed again as the page hides opens names behind it",
+  "file": "stmt/owner.js",
+  "find": "if(!makerVault||vaultBusy||makerVaultDue())",
+  "replace": "if(!makerVault||makerVaultDue())"
+ },
+ {
+  "name": "a page restored thirty minutes on does not lock",
+  "file": "stmt/owner.js",
+  "find": "  window.addEventListener('pageshow',makerVaultLapse);\n",
+  "replace": ""
+ },
+ {
+  "name": "a page on screen never looks at its clock",
+  "file": "stmt/owner.js",
+  "find": " makerVaultT=setInterval(makerVaultLapse,10000);",
+  "replace": ""
+ },
+ {
+  "name": "the thirty minutes are an hour",
+  "file": "stmt/owner.js",
+  "find": "VAULT_OPEN_MS=1800000",
+  "replace": "VAULT_OPEN_MS=3600000"
+ },
+ {
+  "name": "the thirty minutes are twenty",
+  "file": "stmt/owner.js",
+  "find": "VAULT_OPEN_MS=1800000",
+  "replace": "VAULT_OPEN_MS=1200000"
+ },
+ {
+  "name": "a clock put back holds names open",
+  "file": "stmt/owner.js",
+  "find": "return held<0||held>=VAULT_OPEN_MS;",
+  "replace": "return held>=VAULT_OPEN_MS;"
+ },
+ {
+  "name": "a slip that comes while the page is hidden is dropped",
+  "file": "stmt/owner.js",
+  "find": "||!parent.isConnected||!inClaims()) return;",
+  "replace": "||!parent.isConnected||!inClaims()||document.hidden) return;"
  },
  {
   "name": "ended() does not lock",

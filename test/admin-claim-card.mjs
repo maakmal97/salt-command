@@ -98,7 +98,9 @@ export async function run({ ok, pageWork }) {
     const d = p.d;
     let hidden = false;
     Object.defineProperty(d, "hidden", { get: () => hidden, configurable: true });
-    const lockByHide = async () => { hidden = true; d.dispatchEvent(new p.w.Event("visibilitychange")); hidden = false; await p.work.quiet(); };
+    const hide = async () => { hidden = true; d.dispatchEvent(new p.w.Event("visibilitychange")); hidden = false; await p.work.quiet(); };
+    /* hidden thirty minutes after the unlock, by the page's own clock */
+    const lockByHide = async () => { const now = p.w.Date.now; p.w.Date.now = () => now.call(p.w.Date) + 1800000; await hide(); p.w.Date.now = now; };
     const thumb = () => p.in("claim.slip");
     await p.enter();
     ok(slipReads(p) === 0 && keyReads(p) === 0, "listing the claims asks for no slip and no key");
@@ -122,9 +124,11 @@ export async function run({ ok, pageWork }) {
       "another claim opened draws its slip from the key the page holds, with no passphrase asked and the key not fetched again, and the picture of the card closed is revoked: "
       + JSON.stringify(p.urls));
     const before = p.urls.revoked.length;
+    await hide();
+    ok(p.urls.revoked.length === before && !!p.in("claim.slip"), "a page hidden inside the thirty minutes keeps the picture");
     await lockByHide();
     ok(p.urls.revoked.length === before + 1 && p.urls.revoked.includes("blob:fixture-2") && !p.in("claim.slip") && !!p.in("vault.unlock") && /Unlock names and places to see the slip on this phone[.]/.test(p.card(C2).textContent),
-      "a page hidden revokes the picture and drops the key: the card says to unlock again");
+      "a page hidden thirty minutes on revokes the picture and drops the key: the card says to unlock again");
     const reads = slipReads(p);
     await p.tap("claim.open", C2); await p.tap("claim.open", C2);
     ok(!p.in("claim.slip") && !!p.in("vault.unlock") && slipReads(p) === reads, "and a card opened after that asks for the unlock again and fetches nothing");

@@ -394,5 +394,17 @@
   "file": "stmt/page.js",
   "find": "    pkJust=null;   /* the passkey used before the lock is read again at the next sign-in (pkGone) */\n",
   "replace": ""
+ },
+ {
+  "name": "names stay open as the door comes",
+  "file": "stmt/owner.js",
+  "find": "    if(makerVault||makerVaultTurn) makerVaultLock();",
+  "replace": ""
+ },
+ {
+  "name": "an unlock still being read outlives the door",
+  "file": "stmt/owner.js",
+  "find": "    if(makerVault||makerVaultTurn) makerVaultLock();",
+  "replace": "    if(makerVault) makerVaultLock();"
  }
 ]

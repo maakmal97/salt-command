@@ -46,7 +46,7 @@ opening it here, with the passphrase, in his own terminal.
    conversation.
 
 4. **Close up.** Say it plainly: the name is in the vault, sealed, and in the laptop's directory; the desk shows it after the
-   passphrase, hiding it again when the app leaves the foreground. Nothing was committed, because nothing in the repo changed.
+   passphrase, hiding it again thirty minutes on. Nothing was committed, because nothing in the repo changed.
 
 ## Seeding the names: recovery only
 

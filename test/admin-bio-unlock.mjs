@@ -145,6 +145,8 @@ export async function run({ ok, pageWork }) {
     p.typeIn = async (pass) => { p.field().value = pass; await p.tap(p.go()); };
     p.hide = async () => { Object.defineProperty(d, "hidden", { configurable: true, get: () => true }); d.dispatchEvent(new p.w.Event("visibilitychange")); await p.work.quiet();
       Object.defineProperty(d, "hidden", { configurable: true, get: () => false }); };
+    /* hidden thirty minutes after the unlock, by the page's own clock */
+    p.hideLong = async () => { const now = p.w.Date.now; p.w.Date.now = () => now.call(p.w.Date) + 1800000; await p.hide(); p.w.Date.now = now; };
     p.lock = async () => { if (p.open()) await p.tap(d.getElementById("vaultSwitch")); };
     p.names = () => d.getElementById("vaultSwitch");
     p.setUp = async () => { await p.tap(p.sw()); await p.typeIn(PASS); await p.tap(p.pill()); };
@@ -220,8 +222,9 @@ export async function run({ ok, pageWork }) {
     + p.routes(s0).join(" | "));
   ok(p.open() && p.sheet.hidden && p.wire.slice(reads).some((x) => x.startsWith("/all/maker/vault GET")) && !p.carries(PASS),
     "the face opens names with no Sheet and no password typed, the vault read as a typed password reads it: " + p.wire.slice(reads).map((x) => x.split(" ")[0]).join(" | "));
-  await p.hide();
-  ok(!p.open() && !!p.rec(), "the page hidden locks names as ever, and keeps the sealed password for the next face");
+  await p.hide(); const heldOpen = p.open();
+  await p.hideLong();
+  ok(heldOpen && !p.open() && !!p.rec(), "the page hidden keeps names open for thirty minutes, then locks them, and keeps the sealed password for the next face");
   /* none ready: the one a lock would fetch refused, so the next tap fetches one first and asks the passkey once it comes */
   await p.tap(p.names());
   p.bio.refuseChallenge = true; await p.lock(); p.bio.refuseChallenge = false;
@@ -341,7 +344,7 @@ export async function run({ ok, pageWork }) {
   /* going to the Counter hides this page, which lets the password go; turned on again, it saves with the passkey saved there */
   const npId = nw.add(OWNER);
   await np.hide();
-  ok(np.sheet.hidden && !np.open() && !np.sw().checked, "going to the Counter hides this page: names lock, the Sheet comes down, and Face or fingerprint stays Off");
+  ok(np.sheet.hidden && np.open() && !np.sw().checked, "going to the Counter hides this page: names stay open, the Sheet comes down, and Face or fingerprint stays Off");
   await np.setUp();
   ok(!!np.rec() && np.rec().c === npId && np.sheet.hidden && np.sw().checked, "turned on again once a passkey is saved on the Counter, Save saves with it");
 
@@ -370,10 +373,10 @@ export async function run({ ok, pageWork }) {
   h.st.held = true;
   await h.tap(h.pill());
   await h.hide();
-  const lockedMid = !h.open() && h.sheet.hidden;
+  const shutMid = h.open() && h.sheet.hidden;
   h.st.release(); await h.work.quiet();
-  ok(lockedMid && !!h.rec() && (await unsealShared(h.rec(), h.filed().share)) === PASS && !h.open() && h.msg() === "Face or fingerprint now opens names on this phone.",
-    "the page hidden while the passkey is asked (a phone's passkey sheet can hide it) locks names, and the save the face then answers is kept: " + h.msg());
+  ok(shutMid && !!h.rec() && (await unsealShared(h.rec(), h.filed().share)) === PASS && h.open() && h.msg() === "Face or fingerprint now opens names on this phone.",
+    "the page hidden while the passkey is asked (a phone's passkey sheet can hide it) brings the Sheet down with names left open, and the save the face then answers is kept: " + h.msg());
   /* a save the page hid during that then fails lets the password go, and says so; the next Sheet asks for the password plainly */
   const hf = await open();
   await hf.tap(hf.sw()); await hf.typeIn(PASS);
@@ -383,7 +386,7 @@ export async function run({ ok, pageWork }) {
   hf.st.release(); await hf.work.quiet();
   hf.bio.refuseLink = 0;
   const hfSaid = hf.msg();
-  await hf.tap(hf.names());
+  await hf.lock(); await hf.tap(hf.names());
   ok(hf.rec() === null && hf.W.phones().length === 0 && hfSaid === "Not saved: the page was hidden. Turn Face or fingerprint on again." && hf.st.gets.length === 1
     && hf.d.getElementById("vaultT").textContent === "Unlock names and places" && shown(hf.field()) && !shown(hf.pill()) && hf.go().textContent === "Unlock",
     "a save the page hid during that the Worker then refuses lets the password go and says so, and the next Sheet asks for the password plainly, with no Save left: " + hfSaid);
@@ -397,7 +400,7 @@ export async function run({ ok, pageWork }) {
     ho.st.held = true;
     await ho.tap(ho.pill());
     await ho.hide();
-    await ho.tap(ho.names());
+    await ho.lock(); await ho.tap(ho.names());
     const hoUp = !ho.sheet.hidden;
     ho.st.release(way === "the link refused" ? undefined : "NotAllowedError"); await ho.work.quiet();
     ho.bio.refuseLink = 0;
@@ -411,7 +414,7 @@ export async function run({ ok, pageWork }) {
   const g = await open();
   await g.tap(g.sw()); await g.typeIn(PASS);
   await g.hide();
-  await g.tap(g.names());
+  await g.lock(); await g.tap(g.names());
   ok(g.st.gets.length === 0 && g.d.getElementById("vaultT").textContent === "Unlock names and places" && shown(g.field()) && !shown(g.pill()) && g.rec() === null,
     "the page hidden before Save lets the password go: the next Sheet asks for it plainly, with no Save left to tap");
 

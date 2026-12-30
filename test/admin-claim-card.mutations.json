@@ -156,16 +156,16 @@
   "replace": "else slipSealed();"
  },
  {
-  "name": "a page hidden does not lock the slip",
+  "name": "a page hidden thirty minutes on does not lock the slip",
   "file": "stmt/owner.js",
-  "find": "document.addEventListener('visibilitychange',function(){ if(document.hidden) makerVaultLock(); });",
-  "replace": "document.addEventListener('visibilitychange',function(){ if(false) makerVaultLock(); });"
+  "find": "document.addEventListener('visibilitychange',function(){ if(document.hidden){ makerVaultHide(); return; } makerVaultLapse(); if(makerVault) kmRepaint(); });",
+  "replace": "document.addEventListener('visibilitychange',function(){});"
  },
  {
   "name": "the lock leaves the card unsealed",
   "file": "stmt/owner.js",
-  "find": "    makerVaultNotify(); if(makerSlipDraw) makerSlipDraw();\n  }\n  document.addEventListener('visibilitychange'",
-  "replace": "    makerVaultNotify();\n  }\n  document.addEventListener('visibilitychange'"
+  "find": "    makerVaultNotify(); if(makerSlipDraw) makerSlipDraw();\n  }\n  /* read off the clock",
+  "replace": "    makerVaultNotify();\n  }\n  /* read off the clock"
  },
  {
   "name": "a card closed leaves its picture unrevoked",

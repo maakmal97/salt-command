@@ -274,7 +274,7 @@ function alertRow() {
 }
 function vaultSheet() {
   /* the names Sheet is the system's, a field and its two answers, Unlock the solid one */
-  const body = '<div class="amb-sheet__body"><p class="amb-basis" id="vaultBasis">One password shows names, places and slips on this phone until the page hides.</p>'
+  const body = '<div class="amb-sheet__body"><p class="amb-basis" id="vaultBasis">One password shows names, places and slips on this phone for 30 minutes.</p>'
     /* face or fingerprint, shown where this phone has saved it (Use, quiet, beside the password) or while it is being saved (Save, Finish: the one solid pill) */
     + '<button type="button" class="amb-pill amb-pill--quiet amb-pill--block" id="vaultBio" data-act="vault.bio" hidden>Use face or fingerprint</button>'
     /* the vault's password is digits only, so a phone shows its number pad (inputmode; pattern says digits to a browser that reads it), still masked */

@@ -534,13 +534,14 @@ export async function run({ ok, pageWork }) {
       const lines12 = lines();
       await click(q(lines12[0], '[data-act="chat.photo-view"]'));
       const url = q(lines12[0], "img.amb-msg__pic") && q(lines12[0], "img.amb-msg__pic").getAttribute("src");
-      Object.defineProperty(d, "hidden", { configurable: true, get: () => true });
-      d.dispatchEvent(new p.w.Event("visibilitychange"));
-      Object.defineProperty(d, "hidden", { configurable: true, get: () => false });
+      const hide12 = (ms) => { const now = p.w.Date.now; p.w.Date.now = () => now.call(p.w.Date) + ms; Object.defineProperty(d, "hidden", { configurable: true, get: () => true });
+        d.dispatchEvent(new p.w.Event("visibilitychange")); Object.defineProperty(d, "hidden", { configurable: true, get: () => false }); p.w.Date.now = now; };
+      hide12(0); const kept12 = !p.urls.revoked.includes(url) && !!d.getElementById("chatPicSheet");
+      hide12(1800000);
       await p.work.quiet();
       const after = lines();
-      ok(!!url && p.urls.revoked.includes(url) && !d.getElementById("chatPicSheet") && J(words(after[0])) === J(["Photo. Unlock to see it.", "#amb-lock"]) && !q(after[0], "img"),
-        "C12 the lock shuts the sheet, lets the picture go (its URL revoked) and seals the line again: " + J([url, p.urls.revoked, words(after[0])]));
+      ok(!!url && kept12 && p.urls.revoked.includes(url) && !d.getElementById("chatPicSheet") && J(words(after[0])) === J(["Photo. Unlock to see it.", "#amb-lock"]) && !q(after[0], "img"),
+        "C12 a page hidden keeps the picture for thirty minutes, and then the lock shuts the sheet, lets the picture go (its URL revoked) and seals the line again: " + J([url, p.urls.revoked, words(after[0])]));
     } finally { p.w.close(); }
   }
 }

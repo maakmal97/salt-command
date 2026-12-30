@@ -295,7 +295,7 @@ export async function run({ ok, pageWork }) {
     let skew = 0, vis = "visible", work;
     const vc = new VirtualConsole();
     vc.on("jsdomError", (e) => { const m = String((e && e.message) || e); if (/navigation/i.test(m)) { st.nav.push(m); if (!st.navAt) st.navAt = Date.now(); } });
-    const dom = new JSDOM(P.landingPage("", "nown", { master: "fixture-master", accounts: [], door }), { url: "https://site.test/all" + query, runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc,
+    const dom = new JSDOM(P.landingPage("", "nown", { master: "fixture-master", accounts: [], door }).replace("  function fmtWhen(v){", "  window.__owner=function(s){return eval(s);};\n  function fmtWhen(v){"), { url: "https://site.test/all" + query, runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc,
       beforeParse(win) {
         try { Object.defineProperty(win, "crypto", { value: webcrypto, configurable: true }); } catch (e) { win.crypto = webcrypto; }
         win.scrollTo = () => {}; win.HTMLElement.prototype.scrollIntoView = function () {};
@@ -354,6 +354,15 @@ export async function run({ ok, pageWork }) {
     const g5 = await owner({ query: "?from=admin" });
     await g5.hide(); await g5.restored(301000);
     ok(g5.of("/all/leave").length === 1, "G: so does a page the browser brings back from its cache after five minutes away");
+    /* names inside their thirty minutes go as the door comes, and so does an unlock still being read */
+    const OPEN = "makerVaultTurn++; makerVault={base:null,names:{},places:{},slip:null}; makerVaultAt=Date.now(); 1";
+    const g9 = await owner({ query: "?from=admin" });
+    g9.W.__owner(OPEN); await g9.hide(); const stays = g9.W.__owner("!!makerVault");
+    await g9.show(301000);
+    ok(stays === true && g9.of("/all/leave").length === 1 && g9.W.__owner("!!makerVault") === false, "G: names open as he leaves are locked when the door comes, five minutes on");
+    const g10 = await owner({ query: "?from=admin", keep: { status: 401 } });
+    g10.W.__owner("makerVaultTurn=1; 1"); await g10.tick();
+    ok(g10.of("/all/leave").length === 1 && g10.W.__owner("makerVaultTurn") > 1, "G: an unlock still being read as the door comes lands on nothing");
     const g3 = await owner({ navType: "reload" });
     ok(g3.of("/all/leave").length === 0 && !g3.D.body.classList.contains("ended"), "G: a reload is not an open: the page stays");
     /* the review's M2: a keep the key has outlived, answered 401 or by Access's redirect, takes the page back to the door while in view */
