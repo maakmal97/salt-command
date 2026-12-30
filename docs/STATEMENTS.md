@@ -951,6 +951,11 @@ A week's count said what Home was used for: paying, ordering, asking. So Home le
   phone's map. The link goes with the point, inside the seal (`pt.url`), never in the clear. Salt Admin, after the one unlock, says the Place and offers
   Their link beside Maps, and a map link pasted in any of its place fields draws the same row (data-act `<field>.map`). A spot sealed before has no link
   and reads as it did.
+- **Its plus code** (30 Dec 2026, his word: "When they give a link ... auto get the plus code"). An opened spot with a point says Plus code, with Copy the
+  plus code under it (`spot.plus`): ten digits worked out on the page from the point. In Kuala Lumpur, Putrajaya and Selangor within 0.4 degrees of the city it
+  is said short, with the town the link itself names where its code is that very one, else the point's district and state (`makerGeo.town`); anywhere else
+  whole, since a short code opens rightly only near the town beside it. A full Google link their phone could not read,
+  kept whole as the address, is opened as a short one is. How a link with no figures gets its point: `docs/DESK.md`, One place field.
 - Tests: `test/chat-links.mjs`; `test/admin-ac-spot.mjs` 13.
 
 ### Counter Batch C: saved spots, the sealed name and unit, the confirm time, Help, the sliders (his answers of 20 Oct 2026)
@@ -3296,6 +3301,7 @@ link on the device (`makerGeo.link`; `test/admin-place.mjs` holds every shape, t
 link (`maps.app.goo.gl`, `goo.gl/maps`), Apple's short link (`maps.apple/p/...`) or an Apple link with only a place id is opened on
 the Counter Worker, `POST /all/maker/geo/open {url}` (`stmt/place.js` `mapsOpen`): redirects followed manually, a hop at a time, only
 Google's and Apple's hosts ever fetched, an Apple place page read for its `place:location` meta tags; his yes to Apple of 26 Oct 2026.
+A Google page with no figures is asked of Google's embed page, one fetch more (30 Dec 2026).
 Typing three letters or more in Place asks `POST /all/maker/geo/search {q}` (`placeSearch`), which sends only the words to Photon
 (photon.komoot.io, OpenStreetMap; his choice of 26 Oct 2026), held to Malaysia and Singapore, and answers five places, each a name,
 where it is and its point; a row tapped fills Place. Both routes are POST of the one field, behind `/all`'s two locks; nothing is kept.

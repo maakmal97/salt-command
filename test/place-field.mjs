@@ -4,6 +4,8 @@
  *   R2  two figures apart by a space alone are a pin
  *   R3  a full plus code reads to its cell's centre, and a short one is read from Kuala Lumpur, across a degree line too
  *   R4  the Counter's reader and Salt Admin's give the Desk's reading on every case
+ *   R5  a Google link with no figures reads by the plus code or the degrees it names, a short code only in the states a reading from
+ *       Kuala Lumpur reaches and never from the link's view; Selangor's north and every other state are left for Google to answer
  *   L1  a point on a listed locality files with that locality, one outside every district with none, and Salt Admin's copy agrees with the Desk
  *   A1  on Add ID a point put in Where fills Locality and says so, and a locality he typed himself stands */
 import { webcrypto } from "node:crypto";
@@ -49,9 +51,22 @@ export async function run({ ok, pageWork }) {
     ok(near(full, 37.4220625, -122.0840625, 2e-6) && full.src === "pin" && near(shortKl, 3.15, 101.7, 2e-4) && shortKl.addr === "Kuala Lumpur"
       && near(shortSouth, 2.93, 101.69, 2e-4) && reader("CWC8+R") === null,
       "R3 a full plus code reads to its cell, and a short one from Kuala Lumpur, across a degree line too: " + J([full, kl, shortKl, south2, shortSouth]));
+    /* R5: codes of the test's own hand. Petaling side 3.1, 101.6; the north coast 3.77, 100.99, which a reading from the city puts at 2.77, 101.99; Kota Kinabalu 5.98, 116.09 */
+    const G = (words) => "https://maps.google.com/?q=" + encodeURIComponent(words) + "&entry=gps", pj = encode(3.1, 101.6).slice(4), coast = encode(3.77, 100.99).slice(4), kk = encode(5.98, 116.09);
+    const linkPj = reader(G(pj + " Petaling Jaya, Selangor")), linkKl = reader(G(kl.slice(4) + " Kuala Lumpur, Malaysia")), linkFull = reader(G(kk)), linkDms = reader(G("3\u00b008'50.0\"N 101\u00b041'13.2\"E")),
+      linkCoast = reader(G(coast + " Sabak, Selangor")), linkFar = reader(G(kk.slice(4) + " Kota Kinabalu, Sabah")),
+      linkView = reader("https://www.google.com/maps/place/" + encodeURIComponent(kk.slice(4)) + "+Kota+Kinabalu,+Sabah/@5.99,116.1,15z");
+    ok(near(linkPj, 3.1, 101.6, 2e-4) && linkPj.addr === pj + " Petaling Jaya, Selangor" && near(linkKl, 3.15, 101.7, 2e-4) && near(linkFull, 5.98, 116.09, 2e-4) && near(linkDms, 3.147222, 101.687),
+      "R5a a Google link with no figures reads by its plus code, short or full, or its degrees: " + J([linkPj, linkKl, linkFull, linkDms]));
+    ok(!!linkCoast && linkCoast.lat === null && !!linkFar && linkFar.lat === null && !!linkView && linkView.lat === null,
+      "R5b a short code past the city's reach is no point, and the link's view, close by or not, never places it: " + J([linkCoast, linkFar, linkView]));
+    /* the review's own: Selangor's far north (3.68) and south tip (2.598) read a degree out from the city; a view elsewhere places no code; spaces make no code full */
+    const V = (z) => "https://www.google.com/maps/place/" + encodeURIComponent(kk.slice(4)) + "+Kota+Kinabalu,+Sabah/@4.2,108.9," + z,
+      out = [G(encode(3.68, 101.52).slice(4) + " Hulu Bernam, Selangor"), G(encode(2.598, 101.706).slice(4) + " Sepang, Selangor"), V("6z"), "https://maps.google.com/?q=%20%20%20%20" + encodeURIComponent(kk.slice(4) + " Kota Kinabalu")].map(reader);
+    ok(out.every((r) => r && r.lat === null && r.lng === null), "R5c what could be a degree out, a view elsewhere and a code led by spaces give no point: " + J(out));
     /* R4 */
     const cases = [...["3°08'50.0\"N 101°41'13.2\"E", "3.1472° N, 101.6869° E", "3.1390 101.6869", "849VCWC8+R9", kl.slice(4) + " Kuala Lumpur", south2.slice(4)],
-      "https://waze.com/ul?ll=3.123456,101.654321", "https://maps.app.goo.gl/AbC123", "Jalan Contoh 12"];
+      G(pj + " Petaling Jaya, Selangor"), G(coast + " Sabak, Selangor"), "https://waze.com/ul?ll=3.123456,101.654321", "https://maps.app.goo.gl/AbC123", "Jalan Contoh 12"];
     const differ = cases.filter((s) => J(reader(s)) !== J(deskRead(s)) || J(geo.link(s)) !== J(deskRead(s)));
     ok(differ.length === 0, "R4 the Counter's reader and Salt Admin's give the Desk's reading on every case" + (differ.length ? ": " + J(differ) : ""));
     /* L1 */

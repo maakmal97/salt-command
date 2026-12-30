@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1768",
+  "app": "v5.2.0",
+  "d": "30 Dec 2026",
+  "t": "A LINK GIVES ITS PLUS CODE",
+  "n": [
+   "<b>THE PLUS CODE, BY ITSELF.</b> On Salt Admin, a delivery address opened on its order now says its plus code, with Copy the plus code under it, whichever link, pin or place the customer gave.",
+   "<b>LINKS THAT SAID NO POINT.</b> A Google Maps link that leads to a plus code or a named place with no figures now opens to its point, so Maps, Charge by distance and File as their place work from it. A full Google link kept as the address is opened too.",
+   "<b>NEVER A GUESS.</b> A short plus code that could be read in the wrong place is asked of Google, and gives no point if Google does not answer. Away from the city the code is said whole, so it opens at the right place from anywhere.",
+   "<b>LOCK MEANS LOCKED.</b> Locking while an address was being placed or filed could bring it back on screen. It now stays sealed."
+  ]
+ },
+ {
   "v": "v1767",
   "app": "v5.1.0",
   "d": "30 Dec 2026",

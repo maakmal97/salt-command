@@ -9,5 +9,12 @@
  {"replace":"const r=areaOf(lat,lng),d=r.district;if(!d)return 'Nowhere';","find":"const r=areaOf(lat,lng),d=r.district;if(!d)return null;","name":"L1 a point outside every district gets a locality","file":"master/salt_command.html"},
  {"replace":"locality:function(){return null;},","find":"locality:localityFor,","name":"L1 Salt Admin's copy works out no locality","file":"stmt/maker-geo.js"},
  {"replace":"","find":"if(locality.value.trim()&&locality.value!==auto) return;","name":"A1 a locality he typed is written over","file":"stmt/owner.js"},
- {"replace":"","find":"where.addEventListener('change',function(){ clearTimeout(timer); fill(); });","name":"A1 a point put in Where is not told","file":"stmt/owner.js"}
+ {"replace":"","find":"where.addEventListener('change',function(){ clearTimeout(timer); fill(); });","name":"A1 a point put in Where is not told","file":"stmt/owner.js"},
+ {"name": "R5 a link's plus code is not read", "file": "stmt/place-link.js", "find": "c=d?null:plusPoint(t)", "replace": "c=null"},
+ {"name": "R5 a link's degrees are not read", "file": "stmt/place-link.js", "find": "const d=dmsPoint(t),c=", "replace": "const d=null,c="},
+ {"name": "R5 any state is read from Kuala Lumpur", "file": "stmt/place-link.js", "find": "if(/^", "replace": "if(true||/^"},
+ {"name": "R5 the north coast reads inland", "file": "stmt/place-link.js", "find": "&&sel))", "replace": "))"},
+ {"name": "R5 Selangor's north and south read a degree out", "file": "stmt/place-link.js", "find": "sel=c.lat>=2.9&&c.lat<=3.58&&", "replace": "sel="},
+ {"name": "R5 the view's centre stands for a code", "file": "stmt/place-link.js", "find": "p=p||(coded?null:view);", "replace": "p=p||view;"},
+ {"name": "R5 spaces make a code full", "file": "stmt/place-link.js", "find": "[^+\\\\s]{8}", "replace": "[^+]{8}"}
 ]

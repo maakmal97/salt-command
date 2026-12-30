@@ -98,7 +98,7 @@
  {
   "name": "a shared short link is never opened on Salt Admin",
   "file": "stmt/owner.js",
-  "find": "          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng});\n",
+  "find": "          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', url:p.url||gl});\n",
   "replace": ""
  },
  {
@@ -132,5 +132,17 @@
  {"name": "13 a pasted link draws no card", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "card.textContent=''; card.hidden=!c; return;"},
  {"name": "13 the card stays when the words are no link", "file": "stmt/owner.js", "find": "card.textContent=''; card.hidden=!c; if(!c) return;", "replace": "if(!c) return; card.textContent=''; card.hidden=false;"},
  {"name": "3b where to leave it is not shown", "file": "stmt/owner.js", "find": "bodyRow(aLine('If you do not meet them, leave it',leave||'Not said: ask them in Messages'));", "replace": ""},
- {"name": "5b a line not given says nothing", "file": "stmt/owner.js", "find": "leave||'Not said: ask them in Messages'", "replace": "leave"}
+ {"name": "5b a line not given says nothing", "file": "stmt/owner.js", "find": "leave||'Not said: ask them in Messages'", "replace": "leave"},
+ {"name": "14 the plus code is not said", "file": "stmt/owner.js", "find": "        bodyRow(aLine('Plus code',plus));\n", "replace": ""},
+ {"name": "14 the plus code is not copied", "file": "stmt/owner.js", "find": "navigator.clipboard.writeText(plus).then(", "replace": "Promise.resolve().then("},
+ {"name": "14 the link's own town is dropped", "file": "stmt/owner.js", "find": "town:lp.town||''", "replace": "town:''"},
+ {"name": "14 the code is a cell off", "file": "stmt/owner.js", "find": "+90e6)/125), ln=", "replace": "+90e6)/125)+1, ln="},
+ {"name": "14 a full link kept as the address is not opened", "file": "stmt/owner.js", "find": "var gl=typeof p.link==='string'?p.link:p.src==='addr'&&typeof p.addr==='string'?", "replace": "var gl=typeof p.link==='string'?p.link:false?"},
+ {"name": "14 a full Google link with no figures is not opaque", "file": "stmt/owner.js", "find": "/[?&](ftid|cid)=|!1s0x|%2B/i.test(u.href)", "replace": "false"},
+ {"name": "14 a point with no code in its link says no town", "file": "stmt/owner.js", "find": "at=makerGeo.town(lat,lng),", "replace": "at='',"},
+ {"name": "14 a short code is said far from the city", "file": "stmt/owner.js", "find": "    if(Math.abs(lat-3.139)>0.4||Math.abs(lng-101.687)>0.4||!near(at)) return c;\n", "replace": ""},
+ {"name": "14 any town a link claims is said", "file": "stmt/owner.js", "find": "(near(town)?town:at)", "replace": "(town||at)"},
+ {"name": "14 the seal's own marks are taken", "file": "stmt/owner.js", "find": "        delete p.town; delete p.missAt; delete p.placed; delete p.filed;\n", "replace": ""},
+ {"name": "15 a lock does not stop Use this point", "file": "stmt/owner.js", "find": "          if(generation!==makerSpotGen||!makerVault) return;   /* locked", "replace": "          /* locked"},
+ {"name": "16 a lock does not stop the filed spot's redraw", "file": "stmt/owner.js", "find": "await makerFileSpot(code,p); if(shut()) return;", "replace": "await makerFileSpot(code,p);"}
 ]

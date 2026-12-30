@@ -110,6 +110,32 @@ export async function run({ ok, pageWork }) {
   ok(LONG.length > 400 && !!lr && lr.lat === 3.0976 && lr.lng === 101.712656 && !huge.ok && /did not lead to a point/.test(huge.error),
     "W6 a short link whose answer runs past 400 characters opens to its point, and one past 2,000 is still refused: " + JSON.stringify([LONG.length, r.ok, huge.ok]));
 
+  /* W10: a Google page with no figures, asked of Google's own embed page by its plus code or its place's id. The codes and ids are invented; the answer's shape is
+     the embed page's own, read 30 Dec 2026 */
+  const EMBED = "https://www.google.com/maps/embed?pb=", said = (name, lat, lng) => ({ body: 'initEmbed([null,[["0x31cc000000000001:0x2","' + name + '",[' + lat + "," + lng + "]]]]);" });
+  const CODE = "https://maps.google.com/?q=X3JV%2B5M+Kota+Kinabalu,+Sabah&entry=gps", CODE_ASK = EMBED + "!1m2!2m1!1sX3JV%2B5M%20Kota%20Kinabalu%2C%20Sabah";
+  const open = async (table, url) => { const g = fake(table), o = await mapsOpen(url, g); return { o, n: g.calls.map((c) => c.url), at: o.ok ? geo.link(o.location) : null }; };
+  const byCode = await open({ "https://maps.app.goo.gl/Pin01": { to: CODE }, [CODE_ASK]: said("X3JV+5M, Kota Kinabalu, Sabah, Malaysia", 5.9804375, 116.0941875) }, "https://maps.app.goo.gl/Pin01");
+  ok(!!byCode.at && byCode.at.lat === 5.980438 && byCode.at.lng === 116.094188 && byCode.at.addr === "X3JV+5M Kota Kinabalu, Sabah" && byCode.n.length === 2 && byCode.n[1] === CODE_ASK,
+    "W10a a short link that lands on a plus code alone is asked of Google by that code, and its point rides back on the link: " + JSON.stringify(byCode));
+  const ID = "0x31cc37d12d669c1f:0x9e3afdd17c8a9056", idSaid = said("Kedai Zqor \\\"A\\\", Kuala Lumpur", 3.1574693, 101.7115639), idAsk = EMBED + "!1m3!3m2!1m1!1s" + ID;
+  const ids = [await open({ [idAsk]: idSaid }, "https://maps.google.com/?q=Kedai+Zqor&ftid=" + ID), await open({ [idAsk]: idSaid }, "https://www.google.com/maps/place/Kedai+Zqor/data=!4m2!3m1!1s" + ID),
+    await open({ [EMBED + "!1m3!3m2!1m1!4s1234567"]: idSaid }, "https://www.google.com/maps?cid=1234567")];
+  ok(ids.every((x) => x.at && x.at.lat === 3.157469 && x.at.lng === 101.711564 && x.n.length === 1),
+    "W10b a full Google link naming a place by its ftid, its data or its cid opens to the point Google gives: " + JSON.stringify(ids));
+  const other = await open({ "https://maps.app.goo.gl/Pin01": { to: CODE }, [CODE_ASK]: said("Kota Kinabalu, Sabah, Malaysia", 5.9, 116.0) }, "https://maps.app.goo.gl/Pin01"),
+    mute = await open({ "https://maps.app.goo.gl/Pin01": { to: CODE } }, "https://maps.app.goo.gl/Pin01");
+  ok([other, mute].every((x) => x.o.ok && x.o.location === new URL(CODE).href && x.at.lat === null && x.n.length === 2),
+    "W10c an answer headed by anything but that code, or none, gives no point and the link goes back as it came: " + JSON.stringify([other, mute]));
+  const has = await open({ "https://maps.app.goo.gl/Pin02": { to: "https://www.google.com/maps/place/Kedai/@3.1,101.6,17z/data=!3m1!1s" + ID } }, "https://maps.app.goo.gl/Pin02"),
+    refusedG = []; for (const x of ["https://www.google.com/maps/search/Kedai+Zqor", "https://www.google.com/maps/dir/A/B/data=!1s" + ID, "https://www.google.com/search?q=x&ftid=" + ID]) refusedG.push(await open({}, x));
+  ok(has.n.length === 1 && has.o.ok && refusedG.every((x) => !x.o.ok && x.o.status === 400 && x.n.length === 0),
+    "W10d a page with figures asks nothing more, and a Google link that names no one place is refused unfetched: " + JSON.stringify([has, refusedG]));
+  const far = await open({ [CODE_ASK]: said("X3JV+5M, Kota Kinabalu, Sabah, Malaysia", 5.9804375, 116.0941875) }, "https://www.google.com/maps/place/X3JV%2B5M+Kota+Kinabalu,+Sabah/@4.2,108.9,6z");
+  let odd = null; try { odd = await open({}, "https://maps.google.com/?q=X3JV%2B5M+" + "a".repeat(151) + encodeURIComponent("\u{1F9C2}") + "b"); } catch (e) { odd = String(e); }
+  ok(!!far.at && far.at.lat === 5.980438 && far.n.length === 1 && !!odd.o && odd.o.ok && odd.at.lat === null,
+    "W10e a code seen from far off is asked of Google rather than read off the view, and a pair of letters at the cut breaks nothing: " + JSON.stringify([far, odd]));
+
   /* W4 (no rest nor memory left by an earlier section) */
   placeSearchForget();
   const PHOTON = (w) => "https://photon.komoot.io/api/?q=" + encodeURIComponent(w) + "&limit=8&lang=en&lat=3.139&lon=101.687&bbox=99.6,0.8,119.3,7.4";

@@ -7,6 +7,9 @@
  *    links likewise; an Apple place page with a place id and no coordinate is read for its place:location meta tags. Only those hosts are ever fetched: any other host, scheme, port or a credential is
  *    refused before a fetch is made, and every hop is checked again, so this is never a door to anywhere else. The answer
  *    is a full link the page reads as it reads any link (makerGeo.link).
+ *    A Google page that names a place and carries no figures (a dropped pin's plus code, a place's ftid or cid) is asked of
+ *    Google's own embed page, one fetch more, at an address built here from the code or the id alone; the point it answers
+ *    rides back on the link as ll. With no answer the link goes back as it came, and the page reads what it can.
  * 2. placeSearch: the words he types, sent to Photon (photon.komoot.io, OpenStreetMap's search built for search as you
  *    type), held to Malaysia and Singapore, five places back, each a name, where it is and its
  *    point. Only the words travel: no code, name, order or account.
@@ -42,13 +45,44 @@ export function mapsKind(u) {
 const pairIn = (s) => { const m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(String(s || "")); return m ? [+m[1], +m[2]] : null; };
 const okPoint = (p) => !!p && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && (p[0] || p[1]);
 /* a Google maps page, or an Apple page carrying its point, is where a hop ends */
+const GOOGLE = /^(www\.|maps\.)?google\.(com|com?\.[a-z]{2}|[a-z]{2})$/;
 function landed(u) {
   const h = u.hostname.toLowerCase();
-  if (/^(www\.|maps\.)?google\.(com|com?\.[a-z]{2}|[a-z]{2})$/.test(h)) return true;
+  if (GOOGLE.test(h)) return true;
   /* a Waze link carrying its point is a landing too, as the Desk's
      one-hop follower took it; it is never fetched, only answered */
   if (/(^|\.)waze\.com$/.test(h) && okPoint(pairIn(u.searchParams.get("ll")))) return true;
   return h === "maps.apple.com" && ["coordinate", "ll", "sll"].some((k) => okPoint(pairIn(u.searchParams.get(k))));
+}
+/* WHAT A GOOGLE PAGE WITH NO FIGURES IS ASKED BY: a short plus code with its town, a cid or a feature id, as the embed page takes each;
+   null where the page carries figures already, or names nothing that is one place alone (words by themselves may be several) */
+const PLUS_SHORT = /^\s*([23456789CFGHJMPQRVWX]{4,6}\+[23456789CFGHJMPQRVWX]{2,3})[\s,]+\S/i;
+export function googleAsks(u) {
+  const h = u.hostname.toLowerCase(), get = (k) => u.searchParams.get(k);
+  if (!GOOGLE.test(h) || !(h.startsWith("maps.") || /^\/maps(\/|$)/.test(u.pathname)) || /^\/maps\/(dir|embed)(\/|$)/.test(u.pathname)) return null;
+  let path = u.pathname; try { path = decodeURIComponent(path.replace(/\+/g, " ")); } catch (e) { /* read as it is */ }
+  const segs = path.split("/"), named = ["q", "query", "destination", "daddr"].map(get).concat(segs.filter((x, i) => segs[i - 1] === "place" || segs[i - 1] === "search"));
+  if (/!3d-?\d/.test(path + u.search) || named.concat(get("ll"), get("center")).some((x) => okPoint(pairIn(x)))) return null;
+  const words = named.find((x) => PLUS_SHORT.test(x || ""));
+  if (words) return { pb: "!1m2!2m1!1s" + encodeURIComponent(Array.from(words.replace(/[!*\s]+/g, " ").trim()).slice(0, 160).join("").replace(/\p{Cs}/gu, "")), code: PLUS_SHORT.exec(words)[1].toUpperCase() };
+  if (/\/@-?\d/.test(path)) return null;   /* a view stands for a place, never for a code, whose cell may be anywhere in it */
+  const cid = /^[0-9]{1,20}$/.exec(get("cid") || ""), id = /^(0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})$/i.exec(get("ftid") || "") || /!1s(0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})/i.exec(path + u.search);
+  if (id && !/^0x0+:/i.test(id[1])) return { pb: "!1m3!3m2!1m1!1s" + id[1] };
+  return cid ? { pb: "!1m3!3m2!1m1!4s" + cid[0] } : null;
+}
+/* the link with the point Google's embed page gives for it, or as it came. A code's answer must be headed by that very code */
+const ASK_MS = 5000;
+async function pointed(fetchFn, u) {
+  const ask = googleAsks(u);
+  if (!ask) return u.href;
+  try {
+    const res = await fetchFn("https://www.google.com/maps/embed?pb=" + ask.pb, { method: "GET", redirect: "manual", headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(ASK_MS) });
+    if (res.status !== 200) { if (res.body) await res.body.cancel(); return u.href; }
+    const m = /\["0x[0-9a-f]+:0x[0-9a-f]+","((?:[^"\\]|\\.)*)",\[(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]/.exec((await res.text()).slice(0, PAGE_BYTES));
+    if (!m || !okPoint([+m[2], +m[3]]) || (ask.code && !m[1].toUpperCase().startsWith(ask.code))) return u.href;
+    const to = new URL(u.href); to.searchParams.set("ll", m[2] + "," + m[3]);
+    return to.href;
+  } catch (e) { return u.href; }
 }
 async function hop(fetchFn, u) {
   const res = await fetchFn(u.href, { method: "GET", redirect: "manual", headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(TIMEOUT) });
@@ -67,11 +101,11 @@ async function applePage(fetchFn, u) {
   return { location: "https://maps.apple.com/?ll=" + lat + "," + lng + (title ? "&q=" + encodeURIComponent(title) : "") };
 }
 export async function mapsOpen(url, fetchFn) {
-  let u = clean(url);
-  if (!u || !mapsKind(u)) return { ok: false, status: 400, error: "Only a Google Maps or Apple Maps link is opened here." };
+  let u = clean(url, HOP_MAX);
+  if (!u || !(mapsKind(u) ? url.length <= LINK_MAX : googleAsks(u))) return { ok: false, status: 400, error: "Only a Google Maps or Apple Maps link is opened here." };
   try {
     for (let i = 0; i <= MAX_HOPS; i++) {
-      if (landed(u)) return { ok: true, location: u.href };
+      if (landed(u)) return { ok: true, location: await pointed(fetchFn, u) };
       const kind = mapsKind(u);
       if (!kind) break;
       let next = null;

@@ -723,7 +723,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="2b7cfe74ca340fc5";
+var SALT_BUILD_ID="7046afef50225b9a";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6812,7 +6812,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.1.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.2.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13766,7 +13766,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1767","app":"v5.1.0","d":"30 Dec 2026","t":"THE NEXT STEP HEADS THE LIST","n":["<b>OUT AND PAID, APART.</b> On Salt Admin, Orders, Open no longer files goods out and money in under one head. Goods to go on a paid order stand under Paid, hand over; goods gone with money owed under Out, collect payment. A row of the book that is paid and not handed over now says Paid, never Out.","<b>WHAT TO DO NEXT, IN ORDER.</b> To do and Open on Orders, and To do on Needs you, stand under the next step: Confirm payment, Paid, hand over, Out, collect payment, New, agree or offer, Reply, Send again, Hand over, Get ready, then purchases, records and accounts, and last what waits on somebody else. The two lists use the same words in the same order. On Orders the late come first, then the longest waiting; on Needs you the largest sum.","<b>WHAT IS NOT YET APPROVED.</b> A row with a move waiting under Approve stands under that head, so an unapproved payment never says hand over.","<b>THE SAME AS BEFORE.</b> No count, no move, no figure and no part an order is filed under has changed. Salt Counter has no counterpart: a customer's order already shows its own next step."]}];
+const evolution=[{"v":"v1768","app":"v5.2.0","d":"30 Dec 2026","t":"A LINK GIVES ITS PLUS CODE","n":["<b>THE PLUS CODE, BY ITSELF.</b> On Salt Admin, a delivery address opened on its order now says its plus code, with Copy the plus code under it, whichever link, pin or place the customer gave.","<b>LINKS THAT SAID NO POINT.</b> A Google Maps link that leads to a plus code or a named place with no figures now opens to its point, so Maps, Charge by distance and File as their place work from it. A full Google link kept as the address is opened too.","<b>NEVER A GUESS.</b> A short plus code that could be read in the wrong place is asked of Google, and gives no point if Google does not answer. Away from the city the code is said whole, so it opens at the right place from anywhere.","<b>LOCK MEANS LOCKED.</b> Locking while an address was being placed or filed could bring it back on screen. It now stays sealed."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13934,7 +13934,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='30 Dec 2026, 17:36 KL';
+const LAST_UPDATED='30 Dec 2026, 19:16 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -24309,7 +24309,18 @@ function mapsLink(text){
       const c=pair(x);if(c){p=p||c;return;}
       if(!addr&&(segs[i-1]==='place'||segs[i-1]==='search'))addr=words(x);
     });
-    p=p||view;
+    /* A LINK WITH NO FIGURES NAMES ITS PLACE, a dropped pin by its degrees or its plus code (30 Dec 2026). A short code is read from
+       Kuala Lumpur, and only where its own words end in a state that reading reaches; never from the link's view, which may stand anywhere.
+       Selangor's north and its south tip lie past it and would read a whole degree out, so what could be either is refused (30 Dec 2026). Any other is
+       Google's to answer (stmt/place.js googleAsks), and the view's own centre never stands in for a code */
+    let coded=false;
+    ['q','query','destination','daddr'].map(q).concat(segs.filter((x,i)=>segs[i-1]==='place'||segs[i-1]==='search')).forEach(t=>{
+      if(p||!t)return;
+      const d=dmsPoint(t),c=d?null:plusPoint(t);if(d){p=pt(d.lat,d.lng);return;}if(!c)return;coded=true;
+      const w=String(c.addr||'').replace(/,?\s*malaysia$/i,''),sel=c.lat>=2.9&&c.lat<=3.58&&!(c.lng>101.8&&c.lat>3.35);
+      if(/^\s*[^+\s]{8}\+/.test(t)||/(kuala lumpur|putrajaya)$/i.test(w)||(/selangor$/i.test(w)&&sel))p=pt(c.lat,c.lng);
+    });
+    p=p||(coded?null:view);
     ['q','query','destination','daddr'].forEach(k=>{if(!addr)addr=words(q(k));});
   }else if(src==='waze'){
     const to=/^ll\.(.+)$/.exec(q('to')||''),gh=/^\/ul\/h([0-9b-hjkmnp-z]{4,12})\/?$/i.exec(u.pathname),lo=q('lon')||q('lng');

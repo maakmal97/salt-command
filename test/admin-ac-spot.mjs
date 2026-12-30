@@ -15,6 +15,8 @@
  *   12 a friend's order shows their spot and never offers to file it as the associate's place; their own order does
  *  13 (27 Dec 2026) a map link sealed with the point is drawn as the place it names and which map it opens, beside Maps; the link shared short says its
  *     map too; an address holding a link says it short; and a map link pasted in Place it is a card that opens it
+ *  14 (30 Dec 2026) a link that opens to a plus code alone gives the point, and the card says the plus code with the link's own town and copies it; a point
+ *     with no such words says it with its district and state; a full Google link kept whole as their address is opened too
  * The real ECDH, HKDF and AES-GCM run in the page (the harness's webcrypto). Drawn by the maker harness (test/maker-act.mjs). */
 import { webcrypto } from "node:crypto";
 import { richOwnerPage, byAct, slipFixture } from "./maker-act.mjs";
@@ -23,7 +25,7 @@ import { readPin } from "../stmt/pin.js";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const b64 = (v) => Buffer.from(v).toString("base64");
-const IDF = "8".repeat(32), U = "abcd-efgh", IDP = "a".repeat(32), IDU = "b".repeat(32), IDX = "c".repeat(32), IDL = "d".repeat(32), IDM = "e".repeat(32), IDA = "f".repeat(32), IDW = "9".repeat(32), IDK = "7".repeat(32);
+const IDF = "8".repeat(32), U = "abcd-efgh", IDP = "a".repeat(32), IDU = "b".repeat(32), IDX = "c".repeat(32), IDL = "d".repeat(32), IDM = "e".repeat(32), IDA = "f".repeat(32), IDW = "9".repeat(32), IDK = "7".repeat(32), IDG = "6".repeat(32), IDH = "5".repeat(32), IDJ = "4".repeat(32), IDV = "3".repeat(32);
 /* a spot sealed as their phone seals it (stmt/page.js pinSeal): an ephemeral pair, ECDH with his public half, HKDF under 'salt-pin v1', AES-GCM */
 async function pinSeal(pubJwk, value) {
   const S = webcrypto.subtle, E = { name: "ECDH", namedCurve: "P-256" };
@@ -53,13 +55,17 @@ export async function run({ ok, pageWork }) {
     [IDA]: await pinSeal(fix.pub, { addr: "12 Jalan Lirau, Block B", src: "addr", label: "Home" }),
     [IDW]: await pinSeal(fix.pub, { addr: "Gate https://share.invented.test/p/QwErTy", src: "addr", label: "Gate" }),
     [IDK]: await pinSeal(fix.pub, { lat: 3.139, lng: 101.6869, src: "link", label: "Cafe", url: "https://www.google.com/maps/place/Kedai+Veloria/@3.139,101.6869,17z" }),
+    [IDJ]: await pinSeal(fix.pub, { lat: 3.74, lng: 115.46, src: "pin", label: "Far", town: "Zqor, Selangor", filed: true }),
+    [IDV]: await pinSeal(fix.pub, { lat: 3.1471875, lng: 101.7150625, src: "link", label: "Near", town: "Kota Kinabalu", url: "https://maps.google.com/?q=4PW8%2BV2+Kota+Kinabalu&ll=3.1471875,101.7150625" }),
+    [IDG]: await pinSeal(fix.pub, { link: "https://maps.app.goo.gl/PlusOnly1", src: "link", label: "Gate" }),
+    [IDH]: await pinSeal(fix.pub, { addr: "https://maps.google.com/?q=Kedai+Zqor&ftid=0x31cc000000000001:0x2", src: "addr", label: "Shop" }),
     [IDF]: await pinSeal(fix.pub, { lat: 3.2, lng: 101.6, label: "Their friend's gate" }) };
   const base = { u: U, product: "salt", delivery: 10, msgs: [], history: [], payments: [], paid: 0, mode: "deliver", place: "Lirau", qty: 1, total: 50, status: "acknowledged", at: "2026-10-10T02:00:00.000Z" };
   const orders = [{ ...base, id: "ord-sp", pin: IDP }, { ...base, id: "ord-su", pin: IDU }, { ...base, id: "ord-sx", pin: IDX, test: true }, { ...base, id: "ord-sl", pin: IDL },
-    { ...base, id: "ord-sm", pin: IDM }, { ...base, id: "ord-sa", pin: IDA }, { ...base, id: "ord-sw", pin: IDW }, { ...base, id: "ord-sk", pin: IDK }, { ...base, id: "ord-sf", pin: IDF, forFriend: true }];
-  let geoFail = false;
+    { ...base, id: "ord-sm", pin: IDM }, { ...base, id: "ord-sa", pin: IDA }, { ...base, id: "ord-sw", pin: IDW }, { ...base, id: "ord-sk", pin: IDK }, { ...base, id: "ord-sj", pin: IDJ }, { ...base, id: "ord-sv", pin: IDV }, { ...base, id: "ord-sg", pin: IDG }, { ...base, id: "ord-sh", pin: IDH }, { ...base, id: "ord-sf", pin: IDF, forFriend: true }];
+  let geoFail = false, geoTo = "https://www.google.com/maps/place/Gate/@3.0738,101.7255,17z";
   const p = await richOwnerPage({ pageWork, slip: true, review: (j) => ({ ...j, orders: (j.orders || []).concat(orders) }),
-    extra: (route) => { if (route === "/all/maker/geo/open") return geoFail ? { ok: false, error: "The link did not lead to a point." } : { ok: true, location: "https://www.google.com/maps/place/Gate/@3.0738,101.7255,17z" };
+    extra: (route) => { if (route === "/all/maker/geo/open") return geoFail ? { ok: false, error: "The link did not lead to a point." } : { ok: true, location: geoTo };
       const m = /^\/all\/maker\/pins\/[^/]+\/([0-9a-f]{32})$/.exec(route); return m ? (sealed[m[1]] ? { ok: true, pin: sealed[m[1]] } : undefined) : undefined; } });
   try {
     await p.work.quiet();
@@ -113,6 +119,27 @@ export async function run({ ok, pageWork }) {
     await click(byAct(d, "order.open", "ord-sm")); await click(byAct(d, "order.open", "ord-sm"));
     ok(!!SM && /could not be opened to a point just now/.test(t(SM)) && !SM.querySelector("a[data-spot-maps]") && firstGeo === 2 && geoN() === 2 && t(SM.querySelector("a[data-spot-link]")) === "Their link, in Apple Maps" && SM.querySelector("a[data-spot-link]").getAttribute("href") === "https://maps.apple/p/ZzYy99",
       "7 a link that will not open says so with no Maps, still offers their own link, and a redraw does not open it again: " + t(SM) + " geo " + firstGeo + "/" + geoN());
+    /* 14: 4PW8+V2 worked by hand on the code's letters, 2 as 0 to X as 19: latitude 4, W, V is 2 * 0.05 + 18 * 0.0025 + 17 * 0.000125 = 0.147125, longitude P, 8, 2
+       is 14 * 0.05 + 6 * 0.0025 = 0.715; from 3 and 101, plus half a cell: 3.1471875, 101.7150625 */
+    geoFail = false; geoTo = "https://maps.google.com/?q=4PW8%2BV2+Zqor+Jaya,+Selangor&entry=gps";
+    const copied = []; Object.defineProperty(p.w.navigator, "clipboard", { value: { writeText: async (x) => { copied.push(x); } }, configurable: true });
+    C = await open("ord-sg");
+    const SG = C && C.querySelector("[data-pin-gate] [data-maker-pin]"), sgMaps = SG && SG.querySelector("a[data-spot-maps]");
+    await click(gateOf("ord-sg") && byAct(gateOf("ord-sg"), "spot.plus", "ord-sg"));
+    ok(!!SG && /Plus code\s*4PW8\+V2 Zqor Jaya, Selangor/.test(t(SG)) && !!sgMaps && /3\.14719,101\.71506/.test(sgMaps.getAttribute("href")) && !/could not be opened/.test(t(gateOf("ord-sg")))
+      && JSON.stringify(copied) === JSON.stringify(["4PW8+V2 Zqor Jaya, Selangor"]) && /Plus code copied\./.test(t(gateOf("ord-sg"))),
+      "14a a link that opens to a plus code alone gives Maps at its point, says the plus code with its own town, and copies it: " + JSON.stringify([t(gateOf("ord-sg")), sgMaps && sgMaps.getAttribute("href"), copied]));
+    geoTo = "https://maps.google.com/?q=Kedai+Zqor&ftid=0x31cc000000000001:0x2&ll=3.1471875,101.7150625";
+    C = await open("ord-sh");
+    const SH = C && C.querySelector("[data-pin-gate] [data-maker-pin]"), shSent = p.wire.filter((x) => /geo\/open/.test(x.route || x.url || String(x))).length;
+    ok(!!SH && /Plus code\s*4PW8\+V2 Kuala Lumpur(?!,)/.test(t(SH)) && !!SH.querySelector("a[data-spot-maps]") && t(SH.querySelector("a[data-spot-link]")) === "Their link, in Google Maps" && !byAct(gateOf("ord-sh"), "spot.place", "ord-sh"),
+      "14b a full Google link kept as their address is opened too, and a point with no code in its link says its district and state: " + t(gateOf("ord-sh")) + " " + shSent);
+    /* 14c: 3.74, 115.46 by hand: 93.74 is 4 * 20 + 13 + 14 * 0.05 + 16 * 0.0025, 295.46 is 14 * 20 + 15 + 9 * 0.05 + 4 * 0.0025, so 6P MQ PF R6 +22 (90 + 3.74, 180 + 115.46) */
+    C = await open("ord-sj"); const SJ = gateOf("ord-sj"), sjSaid = t(SJ), sjFile = !!byAct(SJ, "spot.file", "ord-sj");
+    C = await open("ord-sv"); const svSaid = t(gateOf("ord-sv"));
+    ok(/Plus code6PMQPFR6\+22Copy/.test(sjSaid) && sjFile && /Plus code4PW8\+V2 Kuala LumpurCopy/.test(svSaid),
+      "14c far from the city the code is said whole, and a town or a mark the seal claims for itself is never taken: " + JSON.stringify([sjSaid, svSaid]));
+    geoFail = true;
     /* 13 */
     C = await open("ord-sk");
     const SK = C && C.querySelector("[data-pin-gate] [data-maker-pin]"), skL = SK && SK.querySelector("a[data-spot-link]"), skM = SK && SK.querySelector("a[data-spot-maps]");
@@ -174,5 +201,17 @@ export async function run({ ok, pageWork }) {
     const SP = gateOf("ord-sp");
     ok(!!SFopen && /Their friend's gate/.test(t(SFopen)) && !byAct(SF, "spot.file", "ord-sf") && !!SP && !!byAct(SP, "spot.file", "ord-sp"),
       "12 a friend's order shows their spot and never offers to file it as the associate's place; their own order does: " + JSON.stringify([t(SF), t(SP)]));
+    /* 16: a lock while File as their place is on its way: the filing stands, and the card stays sealed */
+    C = await open("ord-sp"); await unlock(gateOf("ord-sp"));
+    const g16 = gateOf("ord-sp"), had16 = p.posts.filter((x) => x.route === "/all/maker/inputs/place").length, file16 = byAct(g16, "spot.file", "ord-sp");
+    if (file16) file16.click(); await new Promise((r) => setTimeout(r, 0)); byAct(gateOf("ord-sp"), "vault.lock").click(); await p.work.quiet();
+    ok(!!file16 && !d.querySelector("[data-maker-pin]") && /Sealed/.test(t(gateOf("ord-sp"))) && !/Back door/.test(d.body.textContent),
+      "16 a lock while their place is being filed leaves the spot sealed: " + had16 + " " + t(gateOf("ord-sp")));
+    C = await open("ord-sw"); await unlock(gateOf("ord-sw"));
+    /* 15: a lock while a placed point is being read brings nothing opened back */
+    C = await open("ord-sw");
+    const gW = gateOf("ord-sw"), pinW = byAct(gW, "spot.place", "ord-sw"); pinW.value = "3.0738, 101.7255";
+    byAct(gW, "spot.place.use", "ord-sw").click(); byAct(gW, "vault.lock").click(); await p.work.quiet();
+    ok(!d.querySelector("[data-maker-pin]") && /Sealed/.test(t(gateOf("ord-sw"))), "15 a lock while Use this point reads leaves the spot sealed: " + t(gateOf("ord-sw")));
   } finally { p.w.close(); }
 }
