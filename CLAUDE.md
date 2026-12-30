@@ -25,7 +25,7 @@ sign-ins, chats and orders are private, and no write is harmless.
 
      | Block | Source | Sync |
      |---|---|---|
-     | `ENGINE` | `engine/pricing.mjs`, `position.mjs`, `qr.mjs` | `node tools/engine.mjs --sync` |
+     | `ENGINE` | `engine-rs/` and `engine/rules.mjs`, compiled first by `node tools/wasm.mjs --build`; `engine/names.mjs`, `qr.mjs` and the rest of the page's own modules | `node tools/engine.mjs --sync` |
      | `BOOK` | `ledger/book.json` | `node tools/booksync.mjs --sync` |
      | `GEO` | `geo/*.json` | `node tools/geosync.mjs --sync` |
      | `DESIGN` | `design/ambient/`, then `design/desk/*.css`, `base` first | `node tools/designsync.mjs --sync` |
@@ -34,7 +34,9 @@ sign-ins, chats and orders are private, and no write is harmless.
      first, and the gate refuses a master whose version the changelog lacks.
    - **A fold edits `ledger/book.json`, never rows in the master**: write it with `writeBookFile` (one row per line), then `node tools/booksync.mjs --sync`
      and `node tools/ledger.mjs`, in that order (the extract reads the master).
-   - **One pricing engine.** Nothing outside the master prices anything: two engines drift. A view never changes a pricing rule; report it.
+   - **One pricing engine.** It is `engine-rs/`, compiled, the same for the Worker, the tools, the folds and the page, and nothing else prices or books
+     anything: two engines drift. A rule is changed in `engine-rs/src/port`, a pricing table in `engine/rules.mjs` (`docs/engine-port/engine-rs.md`). A view
+     never changes a pricing rule; report it.
 
 2. **Plaintext names never reach the cloud or the repo; the encrypted vault may.**
    - `/bio` is refused and stores nothing. `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`.
@@ -154,6 +156,7 @@ The ones a session breaks most easily. Every one: `docs/DESK.md`, "Files that ca
 ```bash
 npm install               # once
 npm run build             # master -> public/desk.html, after any master edit
+node tools/wasm.mjs --build   # after any edit to engine-rs/ or engine/rules.mjs, then engine.mjs --sync and the build
 npm run dev               # build, then wrangler dev: IT BINDS THE LIVE KV
 node tools/section.mjs "<title>"   # one section: WHAT A SESSION RUNS
 npm test                  # the full run, in shards (tools/suite-split.mjs): GITHUB'S, never a session's
@@ -184,6 +187,6 @@ node tools/standing.mjs   # the closing table (--offline skips Cloudflare and th
   - **Display-only** (markup and CSS of what a surface shows, touching nothing that prices, books, folds, routes or holds money): grep `test/` for every
     class, id and phrase the change moves, prove each new check red (`tools/section.mjs --mutations`), pass the touched sections and the gate. Measure a
     design fix on every surface at 390 (touch), 1180, 1440 and 1920. A Notes path in the same push adds the Notes sections.
-  - **Full** (everything else: `engine/`, `src/`, `stmt/`, `master/`, `ledger/`, `statements/`, `tools/`, `test/`, `.claude/`, `.github/`,
+  - **Full** (everything else: `engine/`, `engine-rs/`, `src/`, `stmt/`, `master/`, `ledger/`, `statements/`, `tools/`, `test/`, `.claude/`, `.github/`,
     `wrangler*.jsonc`, `public/_headers` and `package*.json` among them): every section that covers the change, older ones that rely on the same behaviour
     included, green here, and the gate. The full run is GitHub's.
