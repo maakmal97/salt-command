@@ -3746,6 +3746,9 @@ const CLIENT_JS = `
     var p={lat:r.lat, lng:r.lng, src:r.src==='pin'?'pin':'link'}, u=p.src==='link'?LINKS.parts(t).filter(function(x){ return x.href&&LINKS.card(x.href); })[0]:null;
     /* the link itself goes with the point, sealed with it, so what opens on either side is the place they chose and not only its figures */
     if(u&&u.href.length<=600) p.url=u.href;
+    /* a point that is only near them says so by its link, so with none, or with words of theirs beside it (their door, as they typed it), all of it
+       goes whole for us to place */
+    if(r.near&&(!p.url||LINKS.parts(t).some(function(x){ return !x.href&&/[A-Za-z0-9]/.test(x.text); }))) return null;
     return p;
   }
   /* the phone's location, read once, fresh, and kept nowhere: done(point) or done(null, why); why is 'denied' where the page was told no (the

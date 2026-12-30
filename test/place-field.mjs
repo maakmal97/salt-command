@@ -64,8 +64,18 @@ export async function run({ ok, pageWork }) {
     const V = (z) => "https://www.google.com/maps/place/" + encodeURIComponent(kk.slice(4)) + "+Kota+Kinabalu,+Sabah/@4.2,108.9," + z,
       out = [G(encode(3.68, 101.52).slice(4) + " Hulu Bernam, Selangor"), G(encode(2.598, 101.706).slice(4) + " Sepang, Selangor"), V("6z"), "https://maps.google.com/?q=%20%20%20%20" + encodeURIComponent(kk.slice(4) + " Kota Kinabalu")].map(reader);
     ok(out.every((r) => r && r.lat === null && r.lng === null), "R5c what could be a degree out, a view elsewhere and a code led by spaces give no point: " + J(out));
+    /* R6: a view is near them and no door unless a street or two across; a route is its destination, never its start nor its middle */
+    const M = "https://www.google.com/maps/", nearly = ["@3.1,101.6,12z", "@3.1,101.6", "search/cafe/@3.1,101.6,18z", "place/Kuala+Lumpur/@3.1,101.6,11z", "@3.1,101.6,5000m", "@?api=1&map_action=map&center=3.1,101.6", "?ll=3.1,101.6&z=12&q=cafe"].map((x) => reader(M + x)),
+      there = ["@3.1,101.6,17z", "@3.1,101.6,566m", "@3.1,101.6,3a,75y", "place/P/@3.1,101.6,11z/data=!3d3.2!4d101.7", "?q=3.1,101.6", "?ll=3.1,101.6&z=17", "?q=Kedai&ll=3.1,101.6"].map((x) => reader(M + x));
+    ok(nearly.every((r) => r && r.lat === 3.1 && r.near === true) && there.every((r) => r && r.lat !== null && !("near" in r)) && there[3].lat === 3.2,
+      "R6a a point off a wide view, a search or a map's centre says near, and a close view or a place's own pin does not: " + J([nearly, there]));
+    const to = ["dir/3.2,101.7/3.05,101.5/@3.1,101.6,12z", "dir//3.05,101.5/", "dir/A/3.2,101.7/3.05,101.5", "?saddr=3.2,101.7&daddr=3.05,101.5&ll=3.1,101.6"].map((x) => reader(M + x)),
+      lost = ["dir/Kedai+A/Kedai+B/@3.1,101.6,12z", "dir/3.2,101.7/", "dir/3.2,101.7//@3.1,101.6,12z", "?saddr=3.2,101.7&daddr=Kedai+B&ll=3.1,101.6"].map((x) => reader(M + x)),
+      byCode = reader(M + "dir/3.2,101.7/" + encodeURIComponent(kl.slice(4)) + "+Kuala+Lumpur/@4,102,9z");
+    ok(to.every((r) => near(r, 3.05, 101.5) && !r.near) && lost.every((r) => r && r.lat === null) && near(byCode, 3.15, 101.7, 2e-4),
+      "R6b a route gives its destination, by figures or by a code, and no point where that is only words or missing: " + J([to, lost, byCode]));
     /* R4 */
-    const cases = [...["3°08'50.0\"N 101°41'13.2\"E", "3.1472° N, 101.6869° E", "3.1390 101.6869", "849VCWC8+R9", kl.slice(4) + " Kuala Lumpur", south2.slice(4)],
+    const cases = [M + "@3.1,101.6,12z", M + "dir/3.2,101.7/3.05,101.5/@3.1,101.6,12z", ...["3°08'50.0\"N 101°41'13.2\"E", "3.1472° N, 101.6869° E", "3.1390 101.6869", "849VCWC8+R9", kl.slice(4) + " Kuala Lumpur", south2.slice(4)],
       G(pj + " Petaling Jaya, Selangor"), G(coast + " Sabak, Selangor"), "https://waze.com/ul?ll=3.123456,101.654321", "https://maps.app.goo.gl/AbC123", "Jalan Contoh 12"];
     const differ = cases.filter((s) => J(reader(s)) !== J(deskRead(s)) || J(geo.link(s)) !== J(deskRead(s)));
     ok(differ.length === 0, "R4 the Counter's reader and Salt Admin's give the Desk's reading on every case" + (differ.length ? ": " + J(differ) : ""));

@@ -29,6 +29,7 @@
  *       way and the asking again go, and the same rows keep the arrows' choice; U13 nothing found, never held; U15 a refusal not asked again; U16 a
  *       field off the page asks nothing; U17 the field holds sixty searches; U18 an ended sign-in draws nothing
  * Drawn by the maker harness (test/maker-act.mjs). */
+import { webcrypto } from "node:crypto";
 import fs from "fs";
 import { richOwnerPage, byAct, wakeForms } from "./maker-act.mjs";
 import DEVICE from "../engine/device.mjs";
@@ -135,6 +136,21 @@ export async function run({ ok, pageWork }) {
   let odd = null; try { odd = await open({}, "https://maps.google.com/?q=X3JV%2B5M+" + "a".repeat(151) + encodeURIComponent("\u{1F9C2}") + "b"); } catch (e) { odd = String(e); }
   ok(!!far.at && far.at.lat === 5.980438 && far.n.length === 1 && !!odd.o && odd.o.ok && odd.at.lat === null,
     "W10e a code seen from far off is asked of Google rather than read off the view, and a pair of letters at the cut breaks nothing: " + JSON.stringify([far, odd]));
+
+  /* W10f: the shapes of Google's answer, read of thirty places on 30 Dec 2026: a listed place's own number after its point, a house's number at its head, neither for an area */
+  const zqor = "https://maps.google.com/?q=Zqor&ftid=" + ID, head = (name, tail) => ({ body: '[["' + ID + '","' + name + '",[3.13,101.68]' + tail + ',"x"]' }),
+    nearOf = async (name, tail) => { const x = await open({ [idAsk]: head(name, tail) }, zqor); return x.at && x.at.lat === 3.13 ? x.o.near === true : null; };
+  const areas = [await nearOf("Zqor, Kuala Lumpur, Malaysia", ""), await nearOf("Zqor City Centre, 50000 Kuala Lumpur", ""), await nearOf("Jln Zqor, Malaysia", ""), await nearOf("50000 Kuala Lumpur, Malaysia", ""), await nearOf("43000, Selangor, Malaysia", "")],
+    doors = [await nearOf("Kedai Zqor, Kuala Lumpur", ',"1234567"'), await nearOf("10, Jalan Zqor, Kuala Lumpur", ""), await nearOf("12A-3, Jalan Zqor, Kuala Lumpur", ""), await nearOf("No. 7, Jalan Zqor", ""), await nearOf("Lot 5, Jalan Zqor", "")];
+  ok(areas.every((x) => x === true) && doors.every((x) => x === false) && byCode.o.near === undefined,
+    "W10f a town, a postcode or a street is answered as near, and a listed place, a house by its number and a plus code are not: " + JSON.stringify([areas, doors, byCode.o]));
+
+  /* W10g: a route's end named by a code, and a place named in a wide view, are asked too, and a wide view's own middle is dropped for the answer */
+  const routed = await open({ [CODE_ASK]: said("X3JV+5M, Kota Kinabalu, Sabah, Malaysia", 5.9804375, 116.0941875) }, "https://maps.google.com/?saddr=3.1,101.6&daddr=X3JV%2B5M+Kota+Kinabalu,+Sabah&ll=4,108&z=7"),
+    viewed = await open({ [idAsk]: head("Kedai Zqor, Kuala Lumpur", ',"1234567"') }, "https://www.google.com/maps/place/Kedai+Zqor/@3.1,101.6,12z/data=!4m2!3m1!1s" + ID),
+    zoomed = await open({ [idAsk]: head("Kedai Zqor, Kuala Lumpur", ',"1234567"') }, zqor + "&z=12");
+  ok(routed.at && routed.at.lat === 5.980438 && !routed.at.near && [viewed, zoomed].every((x) => x.at && x.at.lat === 3.13 && !x.at.near && !x.o.near && x.n.length === 1),
+    "W10g a route's end and a place seen from far off are asked of Google by their own name, and its answer is no view: " + JSON.stringify([routed, viewed, zoomed]));
 
   /* W4 (no rest nor memory left by an earlier section) */
   placeSearchForget();
@@ -329,13 +345,13 @@ export async function run({ ok, pageWork }) {
   } finally { globalThis.fetch = real; placeSearchForget(); }
 
   /* U1 to U4: Salt Admin's Place field */
-  const searched = [], opened = [];
+  const searched = [], opened = []; let nearPlace = false;
   const p = await richOwnerPage({ pageWork, extra: (route, body) => {
     if (route === "/all/maker/points") return { ok: true, points: { v: 1, list: [] }, examples: [] };
     if (route === "/all/maker/geo/search") { searched.push(body); return { ok: true, places: [
       { name: "Pavilion Kuala Lumpur", where: "Bukit Bintang, Kuala Lumpur", lat: 3.14915, lng: 101.71295 },
       { name: "Pavilion Damansara Heights", where: "Damansara Heights, Kuala Lumpur", lat: 3.146, lng: 101.66333 }] }; }
-    if (route === "/all/maker/geo/open") { opened.push(body); return { ok: true, location: "https://maps.apple.com/?ll=3.1488291,101.7134266&q=Pavilion%20Kuala%20Lumpur" }; }
+    if (route === "/all/maker/geo/open") { opened.push(body); return { ok: true, location: "https://maps.apple.com/?ll=3.1488291,101.7134266&q=Pavilion%20Kuala%20Lumpur", ...(nearPlace ? { near: true } : {}) }; }
     return undefined;
   } });
   try {
@@ -370,6 +386,11 @@ export async function run({ ok, pageWork }) {
     byAct(p.d, "points.add").click(); await new Promise((d) => setTimeout(d, 30)); await p.work.quiet();
     ok(JSON.stringify(opened) === JSON.stringify([{ url: "https://maps.apple/p/AbC.dEf" }]) && [...p.d.querySelectorAll("#makerPoints [data-point]")].map(t).join() === "C4"
       && /3[.]14883, 101[.]71343/.test(t(p.d.getElementById("makerPoints"))), "Add point with an Apple short link opens it on the Worker and adds its point");
+    /* U20: an area is no collection point */
+    nearPlace = true; byAct(p.d, "points.code").value = "B7"; place().value = "https://maps.apple/p/AbC.dEf";
+    byAct(p.d, "points.add").click(); await new Promise((d) => setTimeout(d, 30)); await p.work.quiet(); nearPlace = false;
+    ok([...p.d.querySelectorAll("#makerPoints [data-point]")].map(t).join() === "C4" && /That link shows an area, not a place/.test(t(p.d.getElementById("makerPointsMessage"))),
+      "U20 a link that shows an area is no collection point, and says so: " + t(p.d.getElementById("makerPointsMessage")));
     /* Use my location beside the field, and the same field on Add ID,
        Amend ID and a filed place */
     const asked = [];
@@ -429,6 +450,36 @@ export async function run({ ok, pageWork }) {
     ok(/That place cannot be filed beside a point[.] Choose another from the list[.]/.test(said9) && !/could not do that/.test(said9),
       "U9 the Desk's locality refusal says so on Place on the map: " + said9);
   } catch (e) { ok(false, "U8 stopped on an error: " + (e && e.message)); } finally { q.w.close(); }
+
+  /* U19, on a page of its own: a refused save is kept and sent again as it was */
+  let areaTo = "";
+  const r19 = await richOwnerPage({ pageWork, slip: true, extra: (route) => route === "/all/maker/geo/expand" ? { ok: true, location: areaTo, near: true } : undefined });
+  try {
+    await r19.work.quiet();
+    const click = async (e) => { if (e) e.click(); await r19.work.quiet(); }; await wakeForms(r19.d, r19.work);
+    const pf = [...r19.d.querySelectorAll("#makerInputs section.maker-input")].find((x) => x.querySelector("h3").textContent === "Place on the map");
+    await click(pf && byAct(pf, "vault.unlock")); const pass = byAct(r19.d, "vault.passphrase"); if (pass) pass.value = r19.slipPass; await click(byAct(r19.d, "vault.open"));
+    const who = pf && byAct(pf, "record.place.party"), link = pf && byAct(pf, "record.place.link"), loc = pf && byAct(pf, "record.place.locality");
+    if (who && who.options.length > 1) who.value = who.options[1].value;
+    if (loc) loc.value = "Bandar Tun Razak, Kuala Lumpur";
+    /* U19: a link that shows an area is never filed as their point */
+    areaTo = "https://maps.google.com/?ll=3.13,101.68";
+    const sent19 = r19.posts.filter((x) => x.route === "/all/maker/inputs/place").length;
+    if (link) { link.value = "https://maps.app.goo.gl/Area01"; link.dispatchEvent(new r19.w.Event("input", { bubbles: true })); }
+    await click(pf && byAct(pf, "record.place.send"));
+    const said19 = pf ? [...pf.querySelectorAll('[role="status"]')].map(t).join(" / ") : "", none19 = r19.posts.filter((x) => x.route === "/all/maker/inputs/place").length === sent19;
+    areaTo = "https://maps.google.com/?q=Zqor+Jaya&ll=3.13,101.68";
+    if (link) { link.value = "https://maps.app.goo.gl/Area02"; link.dispatchEvent(new r19.w.Event("input", { bubbles: true })); }
+    await click(pf && byAct(pf, "record.place.send"));
+    const kept19 = r19.posts.filter((x) => x.route === "/all/maker/inputs/place").at(-1), env19 = kept19 && kept19.body.addrVault; let had19 = null;
+    try {
+      const key = await webcrypto.subtle.deriveKey({ name: "PBKDF2", salt: Buffer.from(env19.salt, "base64"), iterations: 150000, hash: "SHA-256" },
+        await webcrypto.subtle.importKey("raw", new TextEncoder().encode(r19.slipPass), "PBKDF2", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      had19 = JSON.parse(new TextDecoder().decode(await webcrypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(env19.iv, "base64") }, key, Buffer.from(env19.ct, "base64"))))[who.value];
+    } catch (e) { had19 = String(e); }
+    ok(/That link shows an area, not a place[.] Drop a pin on the spot and paste its link[.]/.test(said19) && none19 && had19 && had19.addr === "Zqor Jaya" && had19.lat === null && had19.lng === null,
+      "U19 a link that shows an area is refused with no words of its own, and filed as its words alone, never as their point: " + JSON.stringify([said19, none19, had19]));
+  } catch (e) { ok(false, "U19 stopped on an error: " + (e && e.message)); } finally { r19.w.close(); }
 
   /* U10 to U18: THE FIELD ASKS AGAIN FOR HIM. While the
      Worker says Photon rests, the field waits the rest out and asks again; a search with no answer is asked again 3, 8 and 16 seconds on;

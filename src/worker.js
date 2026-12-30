@@ -2313,7 +2313,7 @@ async function handleGeoExpand(request) {
   try { b = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400); }
   const out = await mapsOpen(b && b.url, fetch);
   if (!out.ok) return json({ ok: false, error: out.error }, out.status || 502);
-  return json({ ok: true, location: out.location });
+  return json({ ok: true, location: out.location, ...(out.near ? { near: true } : {}) });
 }
 
 /* THE LEDGER STORE, READ ONLY.

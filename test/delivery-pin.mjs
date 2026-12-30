@@ -144,9 +144,11 @@ export async function run({ ok }) {
   ok(short && short.link === "https://maps.app.goo.gl/AbCdEf123" && !("lat" in short), "a short Google link, which only a redirect opens, is kept as the link for the desk");
   /* the page reads with the Desk's own mapsLink, which reads a plain http map link's
      point as it reads an https one; nothing is fetched from a point, so the http case left this list. A short link must still be https. */
-  const none = ["https://example.com/maps/@3.1,101.6,15z", "https://www.google.com/maps/place/Somewhere", "Jalan 1", "https://waze.com/ul/h", "http://maps.app.goo.gl/AbCdEf123"]
+  const none = ["https://example.com/maps/@3.1,101.6,15z", "https://www.google.com/maps/place/Somewhere", "Jalan 1", "https://waze.com/ul/h", "http://maps.app.goo.gl/AbCdEf123",
+    "https://www.google.com/maps/@3.1,101.6,12z/data=" + "k".repeat(700),
+    "Unit 12, 7 Jalan Lirau https://www.google.com/maps/@3.1,101.6,12z"]
     .filter((u) => pinRead(u) !== null);
-  ok(none.length === 0, "a link of any other site, a short link not over https, or a link with no point in it reads as nothing: " + JSON.stringify(none));
+  ok(none.length === 0, "a link of any other site, a short link not over https, a link with no point in it, or a wide view whose link is too long to go with it or stands beside a typed address, reads as nothing: " + JSON.stringify(none));
   /* what phones share, read as served */
   const shared = [
     ["https://maps.apple.com/?ll=3.0738,101.7255&q=Dropped%20Pin", 3.0738, 101.7255],

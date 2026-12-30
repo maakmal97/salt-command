@@ -152,8 +152,8 @@
  {
   "name": "their shared spot passed over for their filed place",
   "file": "stmt/owner.js",
-  "find": "    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot);",
-  "replace": "    if(false){ var far=spotFarOf(spot);"
+  "find": "    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot), near=spot.near===true;",
+  "replace": "    if(false){ var far=spotFarOf(spot), near=spot.near===true;"
  },
  {
   "name": "an address with no point measured to their filed place",
@@ -212,8 +212,8 @@
  {
   "name": "M5: a rough spot of theirs said as exact",
   "file": "stmt/owner.js",
-  "find": "    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot);",
-  "replace": "    if(spot&&spot.src!=='unit'&&ok(spot)){ var far='';"
+  "find": "    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot), near=spot.near===true;",
+  "replace": "    if(spot&&spot.src!=='unit'&&ok(spot)){ var far='', near=spot.near===true;"
  },
  {
   "name": "M5: a rough spot of theirs said in tenths too fine",
@@ -224,8 +224,8 @@
  {
   "name": "The second review: a rough spot of theirs offered for filing as their place",
   "file": "stmt/owner.js",
-  "find": "if(hasPt&&fileable&&!same&&!rough&&!(held&&held.filed)){",
-  "replace": "if(hasPt&&fileable&&!same&&!(held&&held.filed)){"
+  "find": "if(hasPt&&fileable&&!same&&!rough&&!area&&!(held&&held.filed)){",
+  "replace": "if(hasPt&&fileable&&!same&&!area&&!(held&&held.filed)){"
  },
  {
   "name": "The second review: a rough spot's Delivery address says nothing of it",
@@ -430,5 +430,19 @@
   "file": "stmt/owner.js",
   "find": "chip.tried=0; ls.textContent=feeLine(); return; }",
   "replace": "chip.tried=0; ls.textContent=chip.dist||''; return; }"
- }
+ },
+ {
+  "name": "a link's point lands and the charge is not told",
+  "file": "stmt/owner.js",
+  "find": "makerSpotOpened[order.u+'/'+order.pin]=p; if(landed) kmRepaint();",
+  "replace": "makerSpotOpened[order.u+'/'+order.pin]=p; if(landed&&!gl) kmRepaint();"
+ },
+ {
+  "name": "a link that would not open is never asked again",
+  "file": "stmt/owner.js",
+  "find": "if(held&&!(held.missAt&&Date.now()-held.missAt>300000)){",
+  "replace": "if(held){"
+ },
+ {"name": "an area is charged to by itself", "file": "stmt/owner.js", "find": "rough:!!far||near,", "replace": "rough:!!far,"},
+ {"name": "an area's distance is said to the tenth", "file": "stmt/owner.js", "find": "area:near, rough", "replace": "area:false, rough"}
 ]

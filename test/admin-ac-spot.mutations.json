@@ -98,7 +98,7 @@
  {
   "name": "a shared short link is never opened on Salt Admin",
   "file": "stmt/owner.js",
-  "find": "          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', url:p.url||gl});\n",
+  "find": "          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', near:lp.near===true, url:p.url||gl});\n",
   "replace": ""
  },
  {
@@ -119,11 +119,11 @@
   "find": "      }else if(p.src==='addr'&&addr){",
   "replace": "      }else if(false){"
  },
- {"replace":"if(false){","find":"if(!hasPt&&p.src==='addr'&&addr){","name":"9 an address with no point offers no Place it","file":"stmt/owner.js"},
+ {"replace":"if(false){","find":"if(area||!hasPt&&p.src==='addr'&&addr){","name":"9 an address with no point offers no Place it","file":"stmt/owner.js"},
  {"replace":"kmRepaint();","find":"makerSpotOpened[order.u+'/'+order.pin]=placed; kmRepaint(); adSpotPaint(placed);","name":"9 the point placed is not kept for the card","file":"stmt/owner.js"},
  {"replace":"var draft=await makerPairPrepare(makerVaultBase(),function(maps){ maps.places[code]=Object.assign({},filed,{addr:null}); },null);","find":"var draft=await makerPairPrepare(makerVaultBase(),function(maps){ maps.places[code]=filed; },null);","name":"10 their words are not filed with the point","file":"stmt/owner.js"},
  {"replace":"var body={at:new Date().toISOString(),places:{}}; body.places[code]=[+p.lat,+p.lng,label];","find":"var body={at:new Date().toISOString(),places:{}}; body.places[code]=coords;","name":"10 the exact point goes in the clear","file":"stmt/owner.js"},
- {"replace":"if(false){","find":"if(hasPt&&fileable&&!same&&!rough&&!(held&&held.filed)){","name":"10 File as their place is not drawn","file":"stmt/owner.js"},
+ {"replace":"if(false){","find":"if(hasPt&&fileable&&!same&&!rough&&!area&&!(held&&held.filed)){","name":"10 File as their place is not drawn","file":"stmt/owner.js"},
  {"replace":"var their=null,","find":"var their=LINKS.parts(addr).filter(function(x){ return x.href; })[0],","name":"11 their link is searched as words","file":"stmt/owner.js"},
  {"name":"12 a friend's spot is offered for filing","file":"stmt/owner.js","find":"fileable=!!code&&!order.forFriend&&!/-R$/.test(code)","replace":"fileable=!!code&&!/-R$/.test(code)"},
  {"name": "13 the place their link names is not said", "file": "stmt/owner.js", "find": "if(gc&&gc.place) bodyRow(aLine('Place',gc.place));", "replace": ""},
@@ -142,7 +142,14 @@
  {"name": "14 a point with no code in its link says no town", "file": "stmt/owner.js", "find": "at=makerGeo.town(lat,lng),", "replace": "at='',"},
  {"name": "14 a short code is said far from the city", "file": "stmt/owner.js", "find": "    if(Math.abs(lat-3.139)>0.4||Math.abs(lng-101.687)>0.4||!near(at)) return c;\n", "replace": ""},
  {"name": "14 any town a link claims is said", "file": "stmt/owner.js", "find": "(near(town)?town:at)", "replace": "(town||at)"},
- {"name": "14 the seal's own marks are taken", "file": "stmt/owner.js", "find": "        delete p.town; delete p.missAt; delete p.placed; delete p.filed;\n", "replace": ""},
+ {"name": "14 the seal's own marks are taken", "file": "stmt/owner.js", "find": "        delete p.town; delete p.missAt; delete p.placed; delete p.filed; delete p.near;\n", "replace": ""},
  {"name": "15 a lock does not stop Use this point", "file": "stmt/owner.js", "find": "          if(generation!==makerSpotGen||!makerVault) return;   /* locked", "replace": "          /* locked"},
- {"name": "16 a lock does not stop the filed spot's redraw", "file": "stmt/owner.js", "find": "await makerFileSpot(code,p); if(shut()) return;", "replace": "await makerFileSpot(code,p);"}
+ {"name": "16 a lock does not stop the filed spot's redraw", "file": "stmt/owner.js", "find": "await makerFileSpot(code,p); if(shut()) return;", "replace": "await makerFileSpot(code,p);"},
+ {"name": "17 a sealed link is not read again", "file": "stmt/owner.js", "find": "Math.abs(lr.lng-p.lng)>0.0005)) p.near=true;", "replace": "Math.abs(lr.lng-p.lng)>0.0005)) p.near=false;"},
+ {"name": "17 a route's start is their door", "file": "stmt/owner.js", "find": "(lr.near||lr.lat==null||Math.abs(lr.lat-p.lat)>0.0005||Math.abs(lr.lng-p.lng)>0.0005)", "replace": "(lr.near||lr.lat==null)"},
+ {"name": "17 an area is filed as their place", "file": "stmt/owner.js", "find": "&&!rough&&!area&&", "replace": "&&!rough&&"},
+ {"name": "17 an opened area is a door", "file": "stmt/owner.js", "find": "if(read.near||opened.near) got.near=true;", "replace": ""},
+ {"name": "17b another area is taken as the place", "file": "stmt/owner.js", "find": "          if(at.near){ note.textContent=NEAR_LINK; return; }\n", "replace": ""},
+ {"name": "17b no way to place it on the card", "file": "stmt/owner.js", "find": "if(area||!hasPt&&p.src==='addr'&&addr){", "replace": "if(!hasPt&&p.src==='addr'&&addr){"},
+ {"name": "17c a route stays at its start", "file": "stmt/owner.js", "find": "if(ln&&!ln.near) p=", "replace": "if(false) p="}
 ]

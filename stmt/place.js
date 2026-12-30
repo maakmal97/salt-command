@@ -57,32 +57,38 @@ function landed(u) {
 /* WHAT A GOOGLE PAGE WITH NO FIGURES IS ASKED BY: a short plus code with its town, a cid or a feature id, as the embed page takes each;
    null where the page carries figures already, or names nothing that is one place alone (words by themselves may be several) */
 const PLUS_SHORT = /^\s*([23456789CFGHJMPQRVWX]{4,6}\+[23456789CFGHJMPQRVWX]{2,3})[\s,]+\S/i;
+/* a route is read by where it ends and never by its map (mapsLink), so its point rides back as its destination */
+const isRoute = (u) => u.searchParams.has("saddr") || u.searchParams.has("daddr");
 export function googleAsks(u) {
   const h = u.hostname.toLowerCase(), get = (k) => u.searchParams.get(k);
   if (!GOOGLE.test(h) || !(h.startsWith("maps.") || /^\/maps(\/|$)/.test(u.pathname)) || /^\/maps\/(dir|embed)(\/|$)/.test(u.pathname)) return null;
   let path = u.pathname; try { path = decodeURIComponent(path.replace(/\+/g, " ")); } catch (e) { /* read as it is */ }
   const segs = path.split("/"), named = ["q", "query", "destination", "daddr"].map(get).concat(segs.filter((x, i) => segs[i - 1] === "place" || segs[i - 1] === "search"));
-  if (/!3d-?\d/.test(path + u.search) || named.concat(get("ll"), get("center")).some((x) => okPoint(pairIn(x)))) return null;
+  if (/!3d-?\d/.test(path + u.search) || named.concat(isRoute(u) ? [] : [get("ll"), get("center")]).some((x) => okPoint(pairIn(x)))) return null;
   const words = named.find((x) => PLUS_SHORT.test(x || ""));
   if (words) return { pb: "!1m2!2m1!1s" + encodeURIComponent(Array.from(words.replace(/[!*\s]+/g, " ").trim()).slice(0, 160).join("").replace(/\p{Cs}/gu, "")), code: PLUS_SHORT.exec(words)[1].toUpperCase() };
-  if (/\/@-?\d/.test(path)) return null;   /* a view stands for a place, never for a code, whose cell may be anywhere in it */
+  /* a close view stands for a place, never for a code, whose cell may be anywhere in it; a wide one stands for nothing, so the place's own id is asked */
+  if (/\/@-?\d[^/]*,(1[7-9]|2\d)(\.\d+)?z/.test(path)) return null;
   const cid = /^[0-9]{1,20}$/.exec(get("cid") || ""), id = /^(0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})$/i.exec(get("ftid") || "") || /!1s(0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})/i.exec(path + u.search);
   if (id && !/^0x0+:/i.test(id[1])) return { pb: "!1m3!3m2!1m1!1s" + id[1] };
   return cid ? { pb: "!1m3!3m2!1m1!4s" + cid[0] } : null;
 }
-/* the link with the point Google's embed page gives for it, or as it came. A code's answer must be headed by that very code */
-const ASK_MS = 5000;
+/* the link with the point Google's embed page gives for it, or as it came. A code's answer must be headed by that very code.
+   NEAR, NOT THERE: a listed place's answer carries its own number after the point and a house's is headed by its number; a town, a postcode, a street or
+   a neighbourhood has neither, and its one point is a centre and no door, so it goes out as near (some 50 places read, 30 Dec 2026). A postcode may stand
+   at the head alone ("43000, Selangor"), so a house's number is four figures at most */
+const ASK_MS = 5000, HOUSE = /^\s*(?:(?:no|lot)\.?\s*)?\d{1,4}[a-z]?(?:[-/]\d{1,4}[a-z]?)*\s*,/i;
 async function pointed(fetchFn, u) {
   const ask = googleAsks(u);
-  if (!ask) return u.href;
+  if (!ask) return { location: u.href };
   try {
     const res = await fetchFn("https://www.google.com/maps/embed?pb=" + ask.pb, { method: "GET", redirect: "manual", headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(ASK_MS) });
-    if (res.status !== 200) { if (res.body) await res.body.cancel(); return u.href; }
-    const m = /\["0x[0-9a-f]+:0x[0-9a-f]+","((?:[^"\\]|\\.)*)",\[(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]/.exec((await res.text()).slice(0, PAGE_BYTES));
-    if (!m || !okPoint([+m[2], +m[3]]) || (ask.code && !m[1].toUpperCase().startsWith(ask.code))) return u.href;
-    const to = new URL(u.href); to.searchParams.set("ll", m[2] + "," + m[3]);
-    return to.href;
-  } catch (e) { return u.href; }
+    if (res.status !== 200) { if (res.body) await res.body.cancel(); return { location: u.href }; }
+    const m = /\["0x[0-9a-f]+:0x[0-9a-f]+","((?:[^"\\]|\\.)*)",\[(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\](,"\d+")?/.exec((await res.text()).slice(0, PAGE_BYTES));
+    if (!m || !okPoint([+m[2], +m[3]]) || (ask.code && !m[1].toUpperCase().startsWith(ask.code))) return { location: u.href };
+    const to = new URL(u.href); to.searchParams.set(isRoute(u) ? "destination" : "ll", m[2] + "," + m[3]); to.searchParams.delete("z");
+    return { location: to.href, ...(ask.code || m[4] || HOUSE.test(m[1]) ? {} : { near: true }) };
+  } catch (e) { return { location: u.href }; }
 }
 async function hop(fetchFn, u) {
   const res = await fetchFn(u.href, { method: "GET", redirect: "manual", headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(TIMEOUT) });
@@ -105,7 +111,7 @@ export async function mapsOpen(url, fetchFn) {
   if (!u || !(mapsKind(u) ? url.length <= LINK_MAX : googleAsks(u))) return { ok: false, status: 400, error: "Only a Google Maps or Apple Maps link is opened here." };
   try {
     for (let i = 0; i <= MAX_HOPS; i++) {
-      if (landed(u)) return { ok: true, location: await pointed(fetchFn, u) };
+      if (landed(u)) return { ok: true, ...await pointed(fetchFn, u) };
       const kind = mapsKind(u);
       if (!kind) break;
       let next = null;
