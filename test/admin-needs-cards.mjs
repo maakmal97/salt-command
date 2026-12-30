@@ -59,16 +59,16 @@ export async function run({ ok, pageWork }) {
       "a resting card shows one small quiet pill, a to-do's one control (a Watch card has none, Ambient 0.7.5), its second choice (Decline, Show a code, Record payment) left to the opened card, and a card whose one way was a ghost (Record payment, for a customer with no account to message) shows it the same: " + J(one));
     await click(btns("c:abcd-efgh:c-1")[0]);
     const asking = card("c:abcd-efgh:c-1");
-    /* the row that asks is drawn as the To-do card over its group's rows, and Cancel puts the row back */
-    const rowsOf = (u) => u && u.matches("ul.amb-list--card.nrows") ? [...u.children].map((x) => x.getAttribute("data-need")) : null, was = [...asking.closest("section.ngroup").querySelectorAll("[data-need]")].map((c) => c.getAttribute("data-need")), at = was.indexOf("c:abcd-efgh:c-1");
+    /* the row that asks is drawn as the To-do card among its step's rows, and Cancel puts the row back */
+    const rowsOf = (u) => u && u.matches("ul.amb-list--card.nrows") ? [...u.children].map((x) => x.getAttribute("data-need")) : null, was = [...asking.closest("section.nstep").querySelectorAll("[data-need]")].map((c) => c.getAttribute("data-need")), at = was.indexOf("c:abcd-efgh:c-1");
     /* the review's M1: the card that asks keeps its place in the list: the rows ranked before it on one card over it, the rows after it on another under it */
-    ok(at > 0 && at < was.length - 1 && J(rowsOf(asking.previousElementSibling)) === J(was.slice(0, at)) && J(rowsOf(asking.nextElementSibling)) === J(was.slice(at + 1)),
+    ok(at === 1 && was.length === 3 && J(rowsOf(asking.previousElementSibling)) === J(was.slice(0, at)) && J(rowsOf(asking.nextElementSibling)) === J(was.slice(at + 1)),
       "a row that asks keeps its place: the rows before it on a card over it, the rows after it on a card under it: " + J([at, rowsOf(asking.previousElementSibling), rowsOf(asking.nextElementSibling)]));
     /* the review's M2: a row's tap is described by its second line (the age, the state's word, the figure), which its name leaves out */
     const o1n = card("o:ord-p1"), o1s = o1n.querySelector(".amb-row__sub"), o1d = o1n.querySelector(".need-tap").getAttribute("aria-describedby"), rowsNow = [...d.querySelectorAll("#nlist li[data-need]")];
     ok(!!o1d && o1s.id === o1d && d.querySelectorAll('[id="' + o1d + '"]').length === 1 && /Due|Overdue/.test(t(o1s)) && /200/.test(t(o1s)) && rowsNow.length >= 10 && rowsNow.filter((c) => c.querySelector(".need-tap")).every((c) => c.querySelector(".need-tap").getAttribute("aria-describedby") === c.querySelector(".amb-row__sub").id),
       "a row's tap is described by its own second line, the state and the figure in it: " + t(o1s));
-    ok(asking.matches("section.ngroup > article.amb-task.ntask") && asking.classList.contains("need--grow") && !!asking.querySelector(".nbody .nask") && J(btns("c:abcd-efgh:c-1").map(t)) === J(["Yes", "Cancel"]),
+    ok(asking.matches("section.ngroup > section.nstep > article.amb-task.ntask") && asking.classList.contains("need--grow") && !!asking.querySelector(".nbody .nask") && J(btns("c:abcd-efgh:c-1").map(t)) === J(["Yes", "Cancel"]),
       "a money tap grows its card to ask once, Yes and Cancel both under the body: " + J(btns("c:abcd-efgh:c-1").map(t)));
     await click(byAct(asking, "need.ask-no"));
     ok(!card("c:abcd-efgh:c-1").classList.contains("need--grow") && card("c:abcd-efgh:c-1").matches("ul.amb-list--card > li.amb-row") && btns("c:abcd-efgh:c-1").length === 1, "and Cancel puts it back to its row and one pill");

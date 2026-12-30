@@ -2159,8 +2159,8 @@ conversation moved into Customers > Messages: an order's thread opens there from
   Ended** (`part.orders.todo`, `.open`, `.done`, `.ended`), To do carrying the count of what waits on him (`.salt-segment__count`). **To do is every order that
   waits on him, whatever its stage** (a placed one, a payment they say they sent, a stage he rejected, a question, a request to send again; a declined order
   with such a request stands there too); an order is in exactly one part (`ordPartFor`), and cash held for it marks it without moving it, so its card and its Undo
-  stay. Open lists **Agreed, Ready and Out or paid** each under its own head, a month a head in Done and Ended, and To do's Orders and each sheet (a sheet's
-  orders at one stage, two or more, stand under "Sheet", its reference and its delivery). **The More group is split up** (his answer D of 18 Nov 2026): Ledger check stands in every place's bar beside Approve (`bar.ledger`: a tick while the Desk's last tie-out was
+  stay. To do and Open list each **next step** under its own head (below, 30 Dec 2026), a month a head in Done and Ended, and each sheet (a sheet's
+  orders at one step, two or more, stand under "Sheet", its reference, its delivery and the step, straight after that step's own head). **The More group is split up** (his answer D of 18 Nov 2026): Ledger check stands in every place's bar beside Approve (`bar.ledger`: a tick while the Desk's last tie-out was
   clean, the count of differences while it was not, read with the page and at most every ten minutes after, never a check of its own; `#orders/ledger` kept), Group orders is a
   part of Settings (`#shop/group`, the old `#orders/group` landing there), and Payments they sent has no row: its part and `#orders/payments` stay, opened by Needs you's payment
   cards, his alerts and the test surface's Payments place. From 960px a place's parts are underlined tabs (`amb-segment--tabs`) and every place's bar carries the live word, the
@@ -2171,6 +2171,15 @@ conversation moved into Customers > Messages: an order's thread opens there from
   when it waits on him and ember when late, the total, the move as a lit ghost that asks once and sends what it sent) and, from 1080px, one plain table
   (Code, Book, Way, Units, Waiting, Total, move), drawn one at a time; the row's `aria-label` reads out every book. The Way is a word, never a row's id. The
   move is a ghost on a list; the one filled pill lives in the open order.
+  **The next step heads the list (30 Dec 2026, his word: "Separate out or paid" and "make it easier for my brain to focus what to do next"):** Orders' To do and Open, and
+  Needs you's To do, stand under one table of heads in one order, `STEPS` in `stmt/owner.js`: Confirm payment; Paid, hand over; Out, collect payment; New, agree or
+  offer; Reply; Send again; Hand over; Get ready; Receive goods; Pay the vendor; Set records right; Sort accounts; then what waits on others (Offered, their yes; Waits under Approve; Out and
+  paid; Ordered; On the way; Goods part received; Practice). `ordStep` reads an order, a row of the book, an order of several books, a same day and a purchase off its goods and
+  its money; a card of Needs you names its own (`step`, else its kind's, `NEED_STEP`). Only a head with something under it is drawn, and none says a count. An order paid in full with goods to go is under Paid, hand over
+  even while it is only agreed (its move is then Ready). A row of the book has no Ready, so it goes from agreed to Hand over. A row,
+  order of several books or same day with a move waiting under Approve stands under Waits under Approve, never under Paid, hand over, since its payment is not yet approved; an offer they have asked about stands under Reply. Cash held for ten seconds moves no row. Within a step Orders
+  puts the late first, then the longest waiting; Needs you the largest sum first, then the oldest. To do's purchases stand under their own steps, no longer ahead of the sales. Pending and FYI have no heads.
+  The parts, the counts, the moves and what each sends are unchanged, and the Counter has none of it: a customer's order shows its own next step.
   **The counts (2 Dec 2026, his word):** To do and Open say how many orders they hold, Done and Ended carry no figure and are dimmed only while empty
   (`ordSegPaint`); the Orders count on the bar stays every open order (his rule of 3 Nov 2026) with the book's live rows, trips and same days, but a site order
   open by its status is counted only where the list files it, To do or Open (`ordFiled`, the part `drawMaker` files by): an order written off on the book is
@@ -3976,7 +3985,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `part.needs.pending` | The head under Needs you (tab: Pending, with its count) | Shows the Pending group: what the customer owes or must answer. Reads nothing; address `#needs/pending`. |
 | `part.needs.fyi` | The head under Needs you (tab: FYI, with its count) | Shows the FYI group: notices with nothing to tap. Reads nothing; address `#needs/fyi`. |
 | `part.orders.todo` | The Segment under Orders (tab: To do, with its count) | Shows every order that waits on him: a placed one, a payment they say they sent, a stage he rejected, a question of theirs, a request to send again. |
-| `part.orders.open` | The Segment under Orders (tab: Open) | Shows the live orders that wait on nothing, Agreed, Ready and Out or paid each under its own head, and every row of the book at its stage. |
+| `part.orders.open` | The Segment under Orders (tab: Open) | Shows the live orders that wait on nothing, each under the head of its next step (`STEPS`), and every row of the book with them. |
 | `part.orders.done` | The Segment under Orders (tab: Done) | Shows the orders handed over and closed, a month to a head. |
 | `part.orders.ended` | The Segment under Orders (tab: Ended) | Shows the declined, cancelled and written-off orders that wait on nothing, a month to a head. |
 | `bar.ledger` | Every place's hero, Ledger check, beside Approve (Orders' alone on a phone), with a tick while the Desk's last tie-out was clean and the count of differences while it was not | Goes to Orders > Ledger check (`#orders/ledger`), the mini ledger: Open orders, Pending orders, the latest 20 orders and Check now. It runs no check itself. |
@@ -4219,7 +4228,7 @@ the same thing, this table is the word; a new card takes its word from here, and
 | His yes to an order | Accept | Agree (button), Agreed (stage) |
 | Goods ready | Ready to deliver, Ready to collect | Ready |
 | Goods out | Handed over | Handed over |
-| Money in | Received | Received (button), Out or paid (stage) |
+| Money in | Received | Received (button), Paid, hand over (step) |
 | A drafted row his to decide | Approve, under Order book | Approve, under Orders |
 | What waits on him | Waiting on you | Needs you |
 
@@ -4377,7 +4386,7 @@ it.
   container's width; narrower, what is open takes the page.
 - **Live sockets are a hint, never the record** (Speed Wave 2 L2, 21 Oct 2026): `/live` and `/all/live` upgrade to the order book's WebSocket, proof at the handshake (the subprotocol carries the session; the book is given the username and reads no KV), kinds and ids only (no figure, name or word), a socket message never moves the book, and the polls stay as the net at a minute. Log out, device sign out and Sign out everywhere close the account's sockets (`unlive`). Mechanism: `docs/STATEMENTS.md`.
 - **On Salt Admin a book is its typed Product tag**, its name in its hue (his answer of 22 Oct 2026, reversing his word of 12 Oct for Salt Admin alone);
-  the Counter keeps its marks and no product word. Needs you groups are **To do, Pending and FYI**, money first; a card is one shape with one pill, its
+  the Counter keeps its marks and no product word. Needs you groups are **To do, Pending and FYI**, To do under the next step's heads (`STEPS`), money first within each; a card is one shape with one pill, its
   why and second choice in the open card beside the list from 860px; **no text wraps on Salt Admin's Needs you** (an ellipsis at most).
 
 ## Moved from CLAUDE.md, 19 Nov 2026: Statements site (the order's stages to the last publish)

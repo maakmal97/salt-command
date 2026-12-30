@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1767",
+  "app": "v5.1.0",
+  "d": "30 Dec 2026",
+  "t": "THE NEXT STEP HEADS THE LIST",
+  "n": [
+   "<b>OUT AND PAID, APART.</b> On Salt Admin, Orders, Open no longer files goods out and money in under one head. Goods to go on a paid order stand under Paid, hand over; goods gone with money owed under Out, collect payment. A row of the book that is paid and not handed over now says Paid, never Out.",
+   "<b>WHAT TO DO NEXT, IN ORDER.</b> To do and Open on Orders, and To do on Needs you, stand under the next step: Confirm payment, Paid, hand over, Out, collect payment, New, agree or offer, Reply, Send again, Hand over, Get ready, then purchases, records and accounts, and last what waits on somebody else. The two lists use the same words in the same order. On Orders the late come first, then the longest waiting; on Needs you the largest sum.",
+   "<b>WHAT IS NOT YET APPROVED.</b> A row with a move waiting under Approve stands under that head, so an unapproved payment never says hand over.",
+   "<b>THE SAME AS BEFORE.</b> No count, no move, no figure and no part an order is filed under has changed. Salt Counter has no counterpart: a customer's order already shows its own next step."
+  ]
+ },
+ {
   "v": "v1766",
   "app": "v5.0.2",
   "d": "30 Dec 2026",

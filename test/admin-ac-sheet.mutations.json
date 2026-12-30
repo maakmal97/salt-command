@@ -8,8 +8,8 @@
  {
   "name": "the group does not hold its stage",
   "file": "stmt/owner.js",
-  "find": "var o=e.order, sk=o&&o.sheet?o.u+'|'+o.sheet+'|'+e.stage:'';",
-  "replace": "var o=e.order, sk=o&&o.sheet?o.u+'|'+o.sheet:'';"
+  "find": "return live&&o&&o.sheet?o.u+'|'+o.sheet+'|'+ordStep(e):'';",
+  "replace": "return live&&o&&o.sheet?o.u+'|'+o.sheet:'';"
  },
  {
   "name": "no delivery on the sheet",

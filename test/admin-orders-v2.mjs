@@ -2,7 +2,7 @@
  * Display and markup only: no route, request body, price, booking or stored shape changes. What is proved here, each check red under its own mutation
  * (test/admin-orders-v2.mutations.json):
  *   O1  the parts are ONE Segment of exactly four tabs in order, To do, Open, Done, Ended, each with its act, To do carrying its count
- *   O2  Open lists Agreed, Ready and Out or paid each under its own head, one list a head
+ *   O2  Open lists each next step under its own head, what is out apart from what is paid, one list a head; O13 the step of every kind of entry
  *   O3  an order of several books folds to its first tag and a +N, and its row's aria-label reads out every book
  *   O4  no visible text on the list is a row's id (a book row's Way is a word, Out, never s182), on a phone and in the table
  *   O5  a move is a lit ghost and never a filled pill, still asks once and sends exactly what it sent (the body, the request id)
@@ -76,8 +76,8 @@ export async function run({ ok, pageWork }) {
     await p.enter("open");
     const heads = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"]')].map((s) => t(s.querySelector(":scope > h2.amb-section")));
     const lists = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"]')].map((s) => s.querySelectorAll(":scope > ul.amb-list").length);
-    ok(J(heads) === J(["Agreed", "Ready", "Out or paid"]) && lists.every((n) => n === 1),
-      "Open lists Agreed, Ready and Out or paid each under its own head, and one list a head: " + J([heads, lists]));
+    ok(J(heads) === J(["Out, collect payment", "Hand over", "Get ready"]) && lists.every((n) => n === 1),
+      "Open lists each next step under its own head, and one list a head: " + J([heads, lists]));
     /* O3 */
     const trip = d.querySelector('[data-act="order.open"][data-key="trip:' + TRIP.trip + '"]'), tripRow = trip && trip.closest(".ordcard");
     ok(!!trip && trip.querySelectorAll(".amb-thumb").length === 1 && t(trip.querySelector(".omore")) === "+1"
@@ -122,6 +122,40 @@ export async function run({ ok, pageWork }) {
 ok(!d.querySelector("#makerOrderList table") && d.querySelectorAll("#makerOrderList ul.amb-list").length > 0, "below 960px the list is Ambient's rows, never a table");
   } catch (e) { ok(false, "admin-orders-v2 stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 
+  /* O13: the step each kind of entry waits for, read by the page's own ordStep, and what leads within a step */
+  p = await open({ probe: true, review: () => ({ orders: [
+    { ...base, id: "z-new", status: "ready", moved: 1, at: ago(5) }, { ...base, id: "z-old", status: "ready", moved: 1, at: ago(50) },
+    { ...base, id: "z-paid", status: "ready", paid: 100, at: ago(9) }, { ...base, id: "z-ready", status: "ready", at: ago(90) }],
+    trips: [], rows: [ROW, { ...ROW, rid: "s183", party: "CX3-ZED", key: "k183", paid: 80, owed: 0, handed: 0, left: 2 }] }) });
+  try {
+    const d = p.d, step = p.w.__owner("ordStep"), o = (x) => ({ order: { ...base, id: "q", status: "ready", ...x } }), g = (x) => ({ stage: "paid", row: { left: 1, owed: 80, paid: 0, ...x } });
+    const two = [{ rid: "a" }, { rid: "b" }], claim = [{ at: ago(1), amount: 5, claim: "waiting" }], asked = [{ by: "customer", at: ago(1), text: "When?" }];
+    const held = { from: "accept", state: "offered", offer: { total: 110, delivery: 0, until: "2099-01-01T00:00:00.000Z" } };
+    const table = {
+      "out, owing": [o({ moved: 1 }), "collect"], "out, part paid": [o({ moved: 1, paid: 40 }), "collect"], "paid at Ready": [o({ paid: 100 }), "hand"], "paid while Agreed": [o({ status: "acknowledged", paid: 100 }), "hand"],
+      "their credit pays it": [o({ credit: 100 }), "hand"], "out and paid": [o({ moved: 1, paid: 100 }), "settled"], "Ready": [o({}), "give"], "Ready, nothing to pay": [o({ total: 0 }), "give"], "part paid, part out": [o({ qty: 2, moved: 1, paid: 40 }), "give"],
+      "Agreed": [o({ status: "acknowledged" }), "prep"], "placed": [o({ status: "placed" }), "agree"], "says they paid": [o({ moved: 1, payments: claim, msgs: asked }), "confirm"], "asked": [o({ msgs: asked }), "reply"],
+      "to send again": [o({ status: "declined", again: ["x"] }), "again"], "practice": [o({ test: true }), "practice"], "cash with no order": [{ order: null }, "held"],
+      "row out": [g({ left: 0 }), "collect"], "row paid": [g({ owed: 0, paid: 80 }), "hand"], "row agreed": [g({}), "give"], "a gift's row": [g({ owed: 0 }), "give"],
+      "trip out": [{ trip: { lines: two, handedLines: 2, owed: 5, paid: 0 } }, "collect"], "trip part out": [{ trip: { lines: two, handedLines: 1, owed: 5, paid: 0 } }, "give"], "trip paid": [{ trip: { lines: two, handedLines: 1, owed: 0, paid: 5 } }, "hand"],
+      "row paid, waiting under Approve": [g({ owed: 0, paid: 80, waiting: 1 }), "approve"], "trip waiting": [{ trip: { lines: two, handedLines: 1, owed: 0, paid: 5, waiting: 1 } }, "approve"],
+      "offered": [o({ status: "placed", price: held }), "theirs"], "offered, and asked": [o({ status: "placed", price: held, msgs: asked }), "reply"],
+      "taken, and asked": [o({ status: "placed", price: { ...held, state: "taken" }, msgs: asked }), "reply"], "same day waiting": [{ day: { lines: two, handedLines: 1, owed: 0, paid: 5, waiting: 1 } }, "approve"],
+      "same day out": [{ day: { lines: two, handedLines: 2, owed: 5, paid: 0 } }, "collect"],
+      "lot late": [{ stage: "lottodo", lot: { rid: "p1", oweUnits: 2, oweRM: 5 } }, "receive"], "lot to pay": [{ stage: "lottodo", lot: { rid: "p1", oweUnits: 0, oweRM: 5 } }, "pay"], "lot on the way": [{ stage: "onway", lot: { rid: "p1" } }, "onway"]
+    };
+    const wrong = Object.entries(table).filter(([, [e, want]]) => step(e) !== want).map(([k, [e, want]]) => [k, step(e), want]);
+    ok(!wrong.length, "O13 every kind of entry waits for the step its goods and its money put it at: " + J(wrong));
+    const why = p.w.__owner("ordFacts")({ id: "q", stage: "placed", ...table["offered, and asked"][0] }).why;
+    ok(why === "Asked a question", "O13 an offer they have asked about gives the question as its reason, as its head Reply does: " + why);
+    await p.enter("open");
+    const secs = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"]')].map((s) => [t(s.querySelector("h2")), [...s.querySelectorAll("[data-order]")].map((r) => r.getAttribute("data-order"))]);
+    ok(J(secs) === J([["Paid, hand over", ["row:s183", "z-paid"]], ["Out, collect payment", ["z-old", "z-new", "row:s182"]], ["Hand over", ["z-ready"]]]),
+      "O13 what is paid and what is out stand apart, the late then the longest waiting first: " + J(secs));
+    const paidRow = d.querySelector('[data-order="row:s183"] .amb-row__sub');
+    ok(/^Paid · 2 units/.test(t(paidRow)), "O13 a book row paid and not handed over says Paid, never Out: " + t(paidRow));
+  } catch (e) { ok(false, "O13 stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
+
   /* from 960px: the same rows, the queue beside the record, never a table */
   p = await open({ before: wideAt });
   try {
@@ -132,8 +166,8 @@ ok(!d.querySelector("#makerOrderList table") && d.querySelectorAll("#makerOrderL
       && split.children[0].contains(d.getElementById("makerOrderList")) && split.children[1].contains(d.getElementById("makerReview")) && !!d.getElementById("ordnone"),
     "from 960px the list is the same rows and the open order the second pane of one split, never a table");
     const groups = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"] > h2.amb-section')].map((h) => t(h));
-    ok(J(groups) === J(["Agreed", "Ready", "Out or paid"]) && !d.querySelector("#makerOrderList [class*='salt-']"),
-      "its group heads are Agreed, Ready and Out or paid, each over its own list: " + J(groups));
+    ok(J(groups) === J(["Out, collect payment", "Hand over", "Get ready"]) && !d.querySelector("#makerOrderList [class*='salt-']"),
+      "its group heads are the next steps, each over its own list: " + J(groups));
     const out1 = byAct(d, "order.open", "ord-out1"), r1 = out1 && out1.closest(".ordcard");
     ok(!!r1 && out1.tagName === "A" && out1.classList.contains("amb-row__main") && r1.classList.contains("amb-row") && t(out1.querySelector(".ocode")) === "CX1-ZED"
       && /^Out · 1 unit · /.test(t(out1.querySelector(".amb-row__sub"))) && out1.querySelector(".amb-row__sub").classList.contains("amb-neg") && t(r1.querySelector(".amb-row__amount")) === "100"

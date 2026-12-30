@@ -130,5 +130,35 @@
   "file": "stmt/owner.js",
   "find": "var NEED_PART={todo:'now', pending:'soon', fyi:'watch'};",
   "replace": "var NEED_PART={todo:'now', pending:'watch', fyi:'soon'};"
+ },
+ {
+  "name": "To do has no steps",
+  "file": "stmt/owner.js",
+  "find": "var k=s[0]==='now'?i.step:'';",
+  "replace": "var k='';"
+ },
+ {
+  "name": "Pending has a step's head",
+  "file": "stmt/owner.js",
+  "find": "var k=s[0]==='now'?i.step:'';",
+  "replace": "var k=s[0]!=='watch'?i.step:'';"
+ },
+ {
+  "name": "Needs you's steps stand in the order they were found",
+  "file": "stmt/owner.js",
+  "find": ".sort(function(a,b){ return stepRank(a)-stepRank(b); }).forEach(function(k){",
+  "replace": ".forEach(function(k){"
+ },
+ {
+  "name": "goods paid for stand among the orders to agree",
+  "file": "stmt/owner.js",
+  "find": "{who:r.party, step:'hand', head:",
+  "replace": "{who:r.party, head:"
+ },
+ {
+  "name": "a step to send again stands among the orders to agree",
+  "file": "stmt/owner.js",
+  "find": "step:'again', practice:t,",
+  "replace": "practice:t,"
  }
 ]

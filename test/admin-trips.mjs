@@ -277,12 +277,12 @@ export async function run({ ok, pageWork }) {
     await p.tap("nav.orders");
     const card = p.card("trip:" + T), rowEl = p.d.querySelector('[data-act="order.open"][data-key="trip:' + T + '"]');
     const text = (n) => (n && n.textContent || "").replace(/\s+/g, " ").trim();
-    /* the order of several books is one row under Agreed in Open, the first book's tag and a +2, all three read out in its aria-label */
+    /* the order of several books is one row under Hand over in Open, the first book's tag and a +2, all three read out in its aria-label */
     const rowBox = rowEl && rowEl.closest(".ordcard");
-    ok(!!rowEl && rowEl.closest("section[data-in]").getAttribute("data-in") === "orders.open" && rowEl.closest("section").getAttribute("aria-label") === "Agreed"
+    ok(!!rowEl && rowEl.closest("section[data-in]").getAttribute("data-in") === "orders.open" && rowEl.closest("section").getAttribute("aria-label") === "Hand over"
       && rowEl.querySelectorAll(".amb-thumb").length === 1 && text(rowEl.querySelector(".omore")) === "+2"
       && /Salt, Oil, Rice|Salt, Rice, Oil|Oil, Salt, Rice/.test(rowEl.getAttribute("aria-label")) && text(rowBox.querySelector(".amb-row__amount")) === "271",
-      "the order of several books is one row under Agreed, the first book's tag and a +2, and what it comes to: " + text(rowEl) + " | " + (rowBox && rowEl.getAttribute("aria-label")));
+      "the order of several books is one row under Hand over, the first book's tag and a +2, and what it comes to: " + text(rowEl) + " | " + (rowBox && rowEl.getAttribute("aria-label")));
     /* the marks stand in the tile column, so the line is not squeezed into 84px and the figure keeps the right */
     const tags = rowEl && rowEl.querySelector(".amb-thumb"), what = rowEl && rowEl.querySelector(".amb-row__sub");
     ok(!!tags && !!what && !what.querySelector(".amb-chip") && /^One order/.test(text(what)),
@@ -363,9 +363,9 @@ export async function run({ ok, pageWork }) {
     await p.tap("nav.orders");
     /* the part and, in Open, the stage's head it stands under */
     const inOf = (k) => { const r = p.d.querySelector('[data-act="order.open"][data-key="' + k + '"]'), sec = r && r.closest("section[data-in]"); return sec ? sec.getAttribute("data-in") + (sec.getAttribute("data-in") === "orders.open" ? "/" + sec.getAttribute("aria-label") : "") : null; };
-    ok(inOf("trip:" + T) === "orders.open/Agreed" && inOf("trip:" + TH.trip) === "orders.open/Out or paid" && inOf("trip:" + TD.trip) === "orders.done",
-      "a trip is listed at its stage: untouched under Agreed, collected and owing under Delivered, paid in full under Done: " + J([inOf("trip:" + T), inOf("trip:" + TH.trip), inOf("trip:" + TD.trip)]));
-    ok(inOf("day:yd1+yd2") === "orders.open/Out or paid", "a same-day group is listed at its stage too: " + inOf("day:yd1+yd2"));
+    ok(inOf("trip:" + T) === "orders.open/Hand over" && inOf("trip:" + TH.trip) === "orders.open/Out, collect payment" && inOf("trip:" + TD.trip) === "orders.done",
+      "a trip is listed at its next step: untouched under Hand over, collected and owing under Out, collect payment, paid in full under Done: " + J([inOf("trip:" + T), inOf("trip:" + TH.trip), inOf("trip:" + TD.trip)]));
+    ok(inOf("day:yd1+yd2") === "orders.open/Hand over", "a same-day group is listed at its next step too, its lines not all handed over: " + inOf("day:yd1+yd2"));
     await p.tap("part.orders.done");
     const doneN = [...p.d.querySelectorAll("#makerOrderList .ordrow")].filter((r) => r.closest("[data-in]").getAttribute("data-in") === "orders.done").length;
     ok(new RegExp("^[0-9,.]+ settled on " + doneN + " done orders? shown, the newest first[.]$").test(text0(p.d.getElementById("makerReviewStatus"))) && doneN >= 1,

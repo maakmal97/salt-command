@@ -32,8 +32,8 @@
  {
   "name": "Open has no stage heads",
   "file": "stmt/owner.js",
-  "find": "else if(part==='open') putGroup('stage:'+e.stage,ORD_HEAD[e.stage]||'Open',e);",
-  "replace": "else if(part==='open') putGroup('stage:open','Open',e);"
+  "find": "}else if(live) putGroup('step:'+step,stepHead(step),e).step=step;",
+  "replace": "}else if(live) putGroup('step:open','Open',e).step=step;"
  },
  {
   "name": "an order of several books has no +N",
@@ -50,7 +50,7 @@
  {
   "name": "a book row's Way is its id",
   "file": "stmt/owner.js",
-  "find": "f.way={confirmed:'Agreed',ready:'Ready',paid:'Out',done:WORD.handedOver}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');",
+  "find": "f.way={confirmed:'Agreed',ready:'Ready',paid:+r.left>0.0005?'Paid':'Out',done:WORD.handedOver}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');",
   "replace": "f.way=r.rid;"
  },
  {
@@ -92,7 +92,7 @@
  {
   "name": "a group has no head",
   "file": "stmt/owner.js",
-  "find": "sec.appendChild(el('h2','amb-section amb-section--quiet',g.head)); sec.appendChild(ul); return sec;",
+  "find": "sec.appendChild(el('h2','amb-section'+(g.step&&!g.sheet?'':' amb-section--quiet'),g.head)); sec.appendChild(ul); return sec;",
   "replace": ";sec.appendChild(ul); return sec;"
  },
  {
@@ -148,5 +148,47 @@
   "file": "stmt/owner.js",
   "find": "' waits on you'+(theirs>0.004?'':' across '+plural(n,'order'))",
   "replace": "' waits on you across '+plural(n,'order')"
+ },
+ {
+  "name": "what is out and what is paid are one step again",
+  "file": "stmt/owner.js",
+  "find": "return out?(owed>0.004?'collect':'settled'):",
+  "replace": "return out||owed<=0.004&&paid>0.004?'collect':"
+ },
+ {
+  "name": "the newest leads a step",
+  "file": "stmt/owner.js",
+  "find": "a[0]-b[0]||(a[1]===b[1]?0:a[1]-b[1])",
+  "replace": "a[0]-b[0]||(a[1]===b[1]?0:b[1]-a[1])"
+ },
+ {
+  "name": "what is late does not lead its step",
+  "file": "stmt/owner.js",
+  "find": "return [ordLateNow(e)?0:1,ordSince(e),i,e];",
+  "replace": "return [0,ordSince(e),i,e];"
+ },
+ {
+  "name": "a payment they say they sent waits as a question",
+  "file": "stmt/owner.js",
+  "find": "if(ordPays(o).length) return 'confirm';\n",
+  "replace": ""
+ },
+ {
+  "name": "a payment not yet approved says hand over",
+  "file": "stmt/owner.js",
+  "find": "if(g&&+g.waiting>0) return 'approve';",
+  "replace": ""
+ },
+ {
+  "name": "a question on an offer waits on them",
+  "file": "stmt/owner.js",
+  "find": "'agree':orderAsked(o)?'reply':o.price",
+  "replace": "'agree':o.price"
+ },
+ {
+  "name": "an offer they asked about says it waits on them",
+  "file": "stmt/owner.js",
+  "find": "orderAsked(o)?'Asked a question':held?'Offered, their yes':",
+  "replace": "held?'Offered, their yes':orderAsked(o)?'Asked a question':"
  }
 ]

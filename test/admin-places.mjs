@@ -169,13 +169,13 @@ export async function run({ ok, pageWork }) {
     const stage = {};
     for (const [part] of PARTS.orders) { await p.tap("part.orders." + part); stage[part] = rows(); }
     /* what waits on him is in To do (the declined order with a request to send again too), the rest of the live ones in Open, a cancelled or declined one that waits on nothing in Ended */
-    ok(stage.todo === "ord-p1,ord-p2,ord-p3,ord-p4,ord-a1,ord-a2,ord-x1" && stage.open === "ord-g1,ord-r1,ord-r2,ord-r3"
+    ok(stage.todo === "ord-a1,ord-p1,ord-p2,ord-p3,ord-a2,ord-x1,ord-p4" && stage.open === "ord-r1,ord-r2,ord-r3,ord-g1"
       && stage.done === "" && stage.ended === "ord-c1,ord-c2" && stage.approve === "" && stage.payments === "" && stage.ledger === "",
     "an order is a row in the one part it stands at, a declined or cancelled one in Ended, and none in two: " + JSON.stringify(stage));
-    /* and in Open an agreed order stands under Agreed and a ready one under Ready, the stage each is filed at */
+    /* and in Open an agreed order stands under Get ready and a ready one under Hand over, the next step of each */
     await p.tap("part.orders.open");
     const heads = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"]')].map((x) => x.getAttribute("aria-label") + ":" + [...x.querySelectorAll("[data-order]")].map((r) => r.getAttribute("data-order")).join("+")).join(" ");
-    ok(heads === "Agreed:ord-g1 Ready:ord-r1+ord-r2+ord-r3", "Open files an agreed order under Agreed and a ready one under Ready: " + heads);
+    ok(heads === "Hand over:ord-r1+ord-r2+ord-r3 Get ready:ord-g1", "Open files a ready order under Hand over and an agreed one under Get ready: " + heads);
     const empty = await drawn({ pageWork, review: () => ({ ok: true, orders: [], drafts: [], refused: [], queue: [] }) });
     try {
       await empty.tap("nav.orders");

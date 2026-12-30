@@ -84,8 +84,7 @@ const OWED = { owedMoney: [{ party: "CX1-ZED", rm: 150, since: "2026-09-20", due
 owedGoods: [{ party: "CX2-ZED", rid: "row-1", key: "CX2-ZED|2026-10-05|99|oil", product: "oil", units: 1.5, date: "2026-10-05" }] };
 /* the cards with money first, the largest sum first (an order's total, a payment's sum; the two 100 orders by age), then the rest
    oldest first, the cards with no age last in the order they are built */
-const NOW_KEYS = ["p:ord-a1", "o:ord-p1", "o:ord-p3", "o:ord-p2", "c:" + U1 + ":c-1", "c:" + U1 + ":c-2", "g:row-1", "s", "u:/all/maker/inputs/loan", "m:" + U1, "k:" + U3,
-  "a:ord-a2", "a:ord-x1", "x:0", "q:q-2", "n:" + U2];
+const NOW_KEYS = ["p:ord-a1", "c:" + U1 + ":c-1", "c:" + U1 + ":c-2", "g:row-1", "o:ord-p1", "o:ord-p3", "o:ord-p2", "m:" + U1, "a:ord-a2", "a:ord-x1", "u:/all/maker/inputs/loan", "x:0", "q:q-2", "s", "k:" + U3, "n:" + U2];
 /* Pending: money owed past term (150) and his offer waiting on their yes (110) */
 const SOON_KEYS = ["$:CX1-ZED", "f:ord-p4"];
 const PRACTICE_KEYS = ["m:" + PRACTICE, "c:" + PRACTICE + ":c-x", "o:ex-1"];
@@ -197,14 +196,14 @@ export async function run({ ok, pageWork }) {
     const sevOrder = ["now", "soon", "watch"];
     ok(order2.every((s, i) => i === 0 || sevOrder.indexOf(order2[i - 1]) <= sevOrder.indexOf(s)),
       "To do comes before Pending and Pending before FYI: " + JSON.stringify(order2));
-    ok(same(p.keys("now"), NOW_KEYS), "within To do the cards with money come first, the largest sum first (the two 100 orders by age), then the rest oldest first, none with no age before one with: " + JSON.stringify(p.keys("now")));
+    ok(same(p.keys("now"), NOW_KEYS), "To do goes a step at a time (test/admin-needs-groups.mjs), within each the largest sum first (the two 100 orders by age), then the oldest, none with no age before one with: " + JSON.stringify(p.keys("now")));
     ok(same(p.keys("soon"), SOON_KEYS), "within Pending the larger sum first: " + JSON.stringify(p.keys("soon")));
-    /* a group has no heading, its word is its part's tab; every group is drawn and the part he is in alone shows, the rest hidden, the practice line last */
+    /* a group has no heading of its own, its word is its part's tab (To do's steps have theirs); every group is drawn and the part he is in alone shows, the rest hidden, the practice line last */
     const heads = [...d.querySelectorAll("#nlist .nsev")];
-    ok(heads.map((h) => h.textContent).join() === "Practice: 3" && !d.querySelector("#nlist h2, #nlist .ngroup .nsev, #nlist .ngroup h2")
-      && same([...d.querySelectorAll("#nlist > section.ngroup")].map((g) => [g.getAttribute("data-sev"), g.getAttribute("aria-label"), g.hidden, !g.querySelector("h2, .amb-section")]), [["now", "To do", false, true], ["soon", "Pending", true, true], ["watch", "FYI", true, true]])
+    ok(heads.map((h) => h.textContent).join() === "Practice: 3" && !d.querySelector("#nlist .ngroup .nsev, #nlist .ngroup > h2") && [...d.querySelectorAll("#nlist h2")].every((h) => h.parentElement.matches("section.nstep"))
+      && same([...d.querySelectorAll("#nlist > section.ngroup")].map((g) => [g.getAttribute("data-sev"), g.getAttribute("aria-label"), g.hidden, !g.querySelector(":scope > h2, :scope > .amb-section")]), [["now", "To do", false, true], ["soon", "Pending", true, true], ["watch", "FYI", true, true]])
       && same([...d.querySelectorAll("#nlist > details")].map((x) => x.getAttribute("data-sev")), ["practice"]) && !d.querySelector("#nlist [data-act='need.fold.soon'], #nlist [data-act='need.fold.watch']"),
-    "each group is a section with no heading and no count, To do showing and Pending and FYI hidden behind their tabs, never folded, and the practice line stands last: " + heads.map((h) => h.textContent).join());
+    "each group is a section with no heading of its own and no count, To do showing and Pending and FYI hidden behind their tabs, never folded, and the practice line stands last: " + heads.map((h) => h.textContent).join());
     /* the parts are the three groups: To do, Pending, FYI, each a tab of the head with the count of its cards (practice apart), To do pressed on entering */
     const partTabs = [...d.querySelectorAll('#mHome .aparts[data-place="needs"] [data-part]')];
     ok(same(partTabs.map((b) => [b.getAttribute("data-part"), b.getAttribute("data-act"), b.firstChild.textContent.trim(), b.querySelector(".amb-segment__count").textContent, b.getAttribute("aria-pressed")]),

@@ -6,7 +6,7 @@
  *   B  Salt Admin's review read drops a row a live site order holds (by its key), and keeps one whose site order ended
  *   B2 an order amended to a new figure holds its row at that figure's key until the Desk moves its ledgerKey, and an order whose
  *      key is still on the book hides nothing else
- *   C  the page: a row under its stage with its figure; a site order paid or handed in full under Out or paid; the row card's handover,
+ *   C  the page: a row under its stage with its figure; a site order paid in full under Paid, hand over; the row card's handover,
  *      payment, change and cancel, each Record's own ledger-amend; Done paged fifty at a time
  *   D  his answer: a cancel once goods are out cancels the rest, closing the order at what was handed over (a row's at the Desk's closeAt, a
  *      site order's by the close Finish at fewer units sends), anything paid above it a refund
@@ -220,20 +220,20 @@ export async function run({ ok, pageWork }) {
   try {
     await p.tap("nav.orders");
     const rowOf = (k) => p.d.querySelector('[data-act="order.open"][data-key="' + k + '"]');
-    /* Open lists a row under its stage's head, Agreed, Ready or Out or paid */
+    /* Open lists a row under its next step's head */
     const headOf = (k) => { const r = rowOf(k), sec = r && r.closest("section[data-in]"); return sec ? sec.getAttribute("data-in") + "/" + sec.getAttribute("aria-label") : null; };
-    ok(headOf("row:fa1") === "orders.open/Agreed" && /110$/.test(text(rowOf("row:fa1").closest(".ordcard").querySelector(".amb-row__amount")))
-      && headOf("row:fp1") === "orders.open/Out or paid",
-    "a row of the book is a row under its stage, Agreed or Out or paid, with its figure: " + text(rowOf("row:fa1")));
+    ok(headOf("row:fa1") === "orders.open/Hand over" && /110$/.test(text(rowOf("row:fa1").closest(".ordcard").querySelector(".amb-row__amount")))
+      && headOf("row:fp1") === "orders.open/Paid, hand over",
+    "a row of the book is a row under its next step, with its figure: " + text(rowOf("row:fa1")));
     const seen = (n) => { for (let e = n; e; e = e.parentElement) if (e.hidden) return false; return !!n; };
     await p.tap("part.orders.open");
-    ok(seen(rowOf("row:fp1")) && seen(rowOf("o-pay")) && headOf("row:fp1") === "orders.open/Out or paid" && headOf("o-pay") === "orders.open/Out or paid" && headOf("row:fa1") === "orders.open/Agreed",
-      "Open shows Out or paid with its own orders, a row of the book and a site order, and Agreed's under their own head: " + J([headOf("row:fp1"), headOf("o-pay"), headOf("row:fa1")]));
-    ok(headOf("o-pay") === "orders.open/Out or paid",
-      "a site order paid in full and not handed over is under Out or paid: " + headOf("o-pay"));
+    ok(seen(rowOf("row:fp1")) && seen(rowOf("o-pay")) && headOf("row:fp1") === "orders.open/Paid, hand over" && headOf("o-pay") === "orders.open/Paid, hand over" && headOf("row:fa1") === "orders.open/Hand over",
+      "Open shows what is paid and to hand over, a row of the book and a site order, and what is only agreed under its own head: " + J([headOf("row:fp1"), headOf("o-pay"), headOf("row:fa1")]));
+    ok(headOf("o-pay") === "orders.open/Paid, hand over",
+      "a site order paid in full and not handed over is under Paid, hand over: " + headOf("o-pay"));
     ok(["To do", "Open", "Done", "Ended"].every((w) => [...p.d.querySelectorAll('.aparts[data-place="orders"] [data-part]')].some((b) => b.firstChild.textContent === w))
-      && ["Agreed", "Out or paid"].every((w) => [...p.d.querySelectorAll('section[data-in="orders.open"] > h2')].some((h) => text(h) === w)),
-      "the parts read To do, Open, Done and Ended, and Open's heads read Agreed, Ready and Out or paid, the order's own steps (his yes of 25 Oct 2026, his answers of 31 Oct 2026)");
+      && ["Hand over", "Paid, hand over"].every((w) => [...p.d.querySelectorAll('section[data-in="orders.open"] > h2')].some((h) => text(h) === w)),
+      "the parts read To do, Open, Done and Ended, and Open's heads read the next step (his word of 30 Dec 2026)");
     const done = () => [...p.d.querySelectorAll('[data-act="order.open"]')].filter((b) => b.closest("[data-in]").getAttribute("data-in") === "orders.done").length;
     const n0 = done();
     await p.tap("orders.more", "done");

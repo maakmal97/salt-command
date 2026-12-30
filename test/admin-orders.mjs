@@ -124,8 +124,9 @@ export async function run({ ok, pageWork }) {
     const stage = {};
     for (const part of ["todo", "open", "done", "ended"]) { await byAct(d, "part.orders." + part).click(); await p.work.quiet(); stage[part] = p.rowsShown().join(); }
     /* To do holds every order that waits on him (a placed one, a payment they say they sent, a stage he rejected, a question, a request to
-       send again), so a declined order with such a request stands there; Open holds the live orders that wait on nothing, Done and Ended the closed ones */
-    ok(stage.todo === "ord-p1,ord-p2,ord-p3,ord-p4,ord-a1,ord-a2,ord-x1,ex-1" && stage.open === "ord-r1,ord-r2,ord-r3" && stage.done === "" && stage.ended === "",
+       send again), so a declined order with such a request stands there; Open holds the live orders that wait on nothing, Done and Ended the closed ones.
+       To do reads by the next step: the payment, the placed (the late one first), the two to send again, his offer on their yes, the practice one last */
+    ok(stage.todo === "ord-a1,ord-p3,ord-p1,ord-p2,ord-a2,ord-x1,ord-p4,ex-1" && stage.open === "ord-r1,ord-r2,ord-r3" && stage.done === "" && stage.ended === "",
     "each part of Orders lists a row for the orders that stand in it, what waits on him in To do: " + JSON.stringify(stage));
     const all = Object.values(stage).join().split(",").filter(Boolean);
     ok(all.length === 11 && new Set(all).size === all.length, "and every order is in exactly one part, none in two: " + all.join());
@@ -177,7 +178,7 @@ export async function run({ ok, pageWork }) {
       "a payment they say they sent and a stage he rejected say which in copper, and a payment's move is Received: " + JSON.stringify(["ord-a1", "ord-a2"].map((id) => [why(id), pillOf(id)])));
     /* a move that sends asks once, in a line under its row (the `.oask` li, the question, Yes and Not now), and sends nothing yet */
     {
-      const todo = p.rowsShown(), asker = todo.find((id) => ["Withdraw", "Ready", "Handed"].includes(pillOf(id)));
+      const todo = p.rowsShown(), asker = todo.find((id) => ["Withdraw", "Handed"].includes(pillOf(id)));
       p.posts.length = 0;
       if (asker) { byAct(d, "order.move", asker).click(); await p.work.quiet(); }
       const ask = asker && d.querySelector('#makerOrderList .oask[data-rowof="' + asker + '"]');

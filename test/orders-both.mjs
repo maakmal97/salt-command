@@ -19,7 +19,7 @@
  *       figure, so Send again sets them from it
  *   O1  the filters All, Sales and Purchases, each counted for the part in view, and what each narrows the list to
  *   O2  each row's second line ends with Sale or Purchase after its reason, and its link says the side first; O2b the side is its own last span, kept whole while the words before it take the ellipsis
- *   O3  Open's heads a step at a time, a purchase's beside a sale's, a row under its head dropping the stage word; a lot waiting under Approve is not listed
+ *   O3  Open's heads a step at a time, a purchase's after the sales he can move, a row under its head dropping the stage word; a lot waiting under Approve is not listed
  *   O4  the find field takes any code on either side; a vendor page's Their orders opens Orders found by its code
  *   O5  a purchase row carries the pace once goods or money has moved
  *   O6  To do's line says what is his to pay beside what waits on him; Open's the purchases to come
@@ -380,7 +380,7 @@ export async function run({ ok, pageWork }) {
       const purch = await choose("purchases"), sales = await choose("sales"), pressed = [...d.querySelectorAll("#ofil button[data-f]")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("data-f"));
       await choose("all");
       await toOrders(p, "open"); const openBar = bar();
-      ok(J(todoBar) === J(["all:All:10:orders.side-all", "sales:Sales:7:orders.side-sales", "purchases:Purchases:3:orders.side-purchases"]) && J(purch) === J(["lot:p070", "lot:p071", "lot:p073"])
+      ok(J(todoBar) === J(["all:All:10:orders.side-all", "sales:Sales:7:orders.side-sales", "purchases:Purchases:3:orders.side-purchases"]) && J(purch) === J(["lot:p070", "lot:p073", "lot:p071"])
         && sales.length === 7 && sales.every((x) => !/^lot:/.test(x)) && J(pressed) === J(["sales"]) && J(openBar.map((x) => x.split(":")[2])) === J(["6", "3", "3"]),
       "O1 the filters All, Sales and Purchases are counted for the part in view and narrow the list to that side: " + J({ todoBar, purch, sales, pressed, openBar }));
       await toOrders(p, "todo");
@@ -390,10 +390,10 @@ export async function run({ ok, pageWork }) {
       ok(sideOk && p70.sub === "Late · 12.5 units due 24 Nov · Purchase" && /amb-neg/.test(p70.tone) && p71.sub === "To pay · Purchase" && /^Collect 2 units( · |$)/.test(s1.sub)
         && p70.aria === "Purchase, SD5-NOR, Salt, 12.5 units, Late, 650",
       "O2 a purchase's second line ends with Purchase, once, and a sale's names no side (26 Dec 2026), after its reason (Late in the loss colour), and its link says the side first: " + J({ p70, p71: p71.sub, s1: s1.sub, sideOk }));
-      /* review round 1: the canvas OrdersPhone lists To do's purchases first, Late and To pay over the sales */
+      /* his word of 30 Dec 2026: the next step heads the list, a purchase's Receive goods (the late one first) and Pay the vendor after the sales' own steps, and his offer on their yes last */
       const todoIds = todo.map((r) => r.id);
-      ok(J(todoIds.slice(0, 3)) === J(["lot:p070", "lot:p071", "lot:p073"]) && todoIds.length === 10 && todoIds.slice(3).every((x) => !/^lot:/.test(x)),
-        "O7 To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them: " + J(todoIds));
+      ok(J(todoIds) === J(["ord-a1", "ord-p1", "ord-p2", "ord-p3", "ord-a2", "ord-x1", "lot:p070", "lot:p073", "lot:p071", "ord-p4"]) && J(heads(d, "todo")) === J(["Confirm payment", "New, agree or offer", "Send again", "Receive goods", "Pay the vendor", "Offered, their yes"]),
+        "O7 To do heads its purchases by their own steps, goods then money, after the sales' and before what waits on them: " + J(todoIds));
       /* the side never gives way: it is its own span, last, which the site layer keeps whole while the words before it take the ellipsis (a row is narrow at 390, and the side was cut off) */
       const subs = [...d.querySelectorAll("#makerOrderList li.ordcard .amb-row__sub")], cs = (n) => p.w.getComputedStyle(n);
       const pinned = subs.length > 0 && subs.every((s) => { const w = s.firstElementChild, sd = s.lastElementChild; const lot = /^lot:/.test(s.closest("li.ordcard").getAttribute("data-rowof")); return (lot ? s.children.length === 2 && sd.className === "ordsub__side" && sd.textContent === " · Purchase" : s.children.length === 1) && w.className === "ordsub__what"
@@ -401,14 +401,14 @@ export async function run({ ok, pageWork }) {
       ok(pinned, "O2b the side is a purchase's own last span, and nothing on the line is cut to an ellipsis: " + J(subs.slice(0, 2).map((s) => [s.className, [...s.children].map((c) => c.className + "|" + c.textContent + "|" + cs(c).flexShrink + "|" + cs(c).overflowX)])));
       const hs = heads(d, "open"), under = (h) => [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"][aria-label="' + h + '"] li.ordcard')].map((r) => r.getAttribute("data-rowof") + "|" + t(r.querySelector(".amb-row__sub")));
       const anyWaiting = !!d.querySelector('#makerOrderList [data-rowof^="lot:"][data-rowof*="2026-12-04"]') || [...d.querySelectorAll("#makerOrderList li.ordcard")].some((r) => /^lot:(null|$)/.test(r.getAttribute("data-rowof")));
-      ok(J(hs) === J(["Ordered", "On the way", "Ready", "Goods part received"]) && J(under("Ordered")) === J(["lot:p072|30 units · expected 09 Dec · Purchase"])
+      ok(J(hs) === J(["Hand over", "Ordered", "On the way", "Goods part received"]) && J(under("Ordered")) === J(["lot:p072|30 units · expected 09 Dec · Purchase"])
         && J(under("On the way")) === J(["lot:p074|40 units · expected 05 Dec · Purchase"]) && J(under("Goods part received")) === J(["lot:p075|4 of 12 units · expected 12 Dec · Purchase"])
-        && under("Ready").length === 3 && !anyWaiting,
-      "O3 Open's heads go a step at a time, a purchase's beside a sale's (Ordered, On the way, Ready, Goods part received), each row under its head without the stage word; a lot waiting under Approve is not listed: "
+        && under("Hand over").length === 3 && !anyWaiting,
+      "O3 Open's heads go a step at a time, a purchase's after a sale's (Hand over, then Ordered, On the way, Goods part received), each row under its head without the stage word; a lot waiting under Approve is not listed: "
         + J({ hs, ordered: under("Ordered"), onway: under("On the way"), part: under("Goods part received") }));
       const find = async (v, part) => { const q = d.getElementById("oq"); put(p, q, v); await q2(p); return rows(d, part).map((r) => r.id); };
       const f1 = await find("sd5-nor", "todo"), f2 = await find(" CX1-ZED ", "open"); await find("", "open");
-      ok(J(f1) === J(["lot:p070"]) && J(f2) === J(["lot:p072", "ord-r1", "ord-r2", "ord-r3"]) && d.getElementById("oq").getAttribute("placeholder") === "A code",
+      ok(J(f1) === J(["lot:p070"]) && J(f2) === J(["ord-r1", "ord-r2", "ord-r3", "lot:p072"]) && d.getElementById("oq").getAttribute("placeholder") === "A code",
         "O4 the find field takes a code on either side, case and spaces aside, a sale's and a purchase's alike: " + J({ f1, f2 }));
       await toOrders(p, "todo"); const f3 = await find("SD5-NOR", "todo"); await find("", "todo");
       const pace = (id, part) => { const r = rows(d, part).find((x) => x.id === id); return r && r.pace ? [...r.pace.querySelectorAll("progress")].map((g) => g.getAttribute("value") + "/" + g.getAttribute("max")) : null; };
