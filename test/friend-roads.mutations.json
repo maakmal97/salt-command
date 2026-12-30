@@ -61,9 +61,9 @@
  },
  {
   "name": "F4 restateTap reads an order for a friend with no row on today, not its Accept's day",
-  "file": "engine/stages.mjs",
-  "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
-  "replace": "onRow ? (onRow.date || null) : dayOf(o, at));"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "dayOf(o, if ackOf(o).t() { dates::from(ackOf(o)) } else { at })",
+  "replace": "dayOf(o, at)"
  },
  {
   "name": "F2 a refused take is marked again each time the minute's pass follows it",

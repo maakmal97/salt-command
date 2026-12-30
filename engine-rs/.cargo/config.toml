@@ -1,4 +1,4 @@
 # The engine's memory never grows past 72 MB: a Worker has 128 MB for everything it holds, and is stopped at its line with no say. Pricing the
-# whole book takes 15. A call that would need more is not carried, and the JavaScript answers it (rt/heap.rs, engine/twins.mjs).
+# whole book takes 15. A call that would need more is refused as not carried (rt/heap.rs, engine/twins.mjs).
 [target.wasm32-unknown-unknown]
 rustflags = ["-C", "link-arg=--max-memory=75497472"]

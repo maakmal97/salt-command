@@ -1,81 +1,81 @@
 [
  {
   "name": "a payment undone leaves its cash",
-  "file": "engine/position.mjs",
-  "find": "f.cash=+((+row.cash||0)-m.cash).toFixed(2);",
-  "replace": "f.cash=+(+row.cash||0).toFixed(2);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": " - m.get(k::cash).n()",
+  "replace": ""
  },
  {
   "name": "a payment undone keeps the day it was paid",
-  "file": "engine/position.mjs",
-  "find": "if(f.cash!=null&&row.paidOn&&txPaid(Object.assign({},row,f))<txOwed(row)-0.009)f.paidOn=null;",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "            if !f.get(k::cash).nil() && row.get(k::paidOn).t() && txPaid(objects::merge(&[row, f])).n() < txOwed(row) - 0.009 {\n                f.set(k::paidOn, NULL);\n            }",
   "replace": ""
  },
  {
   "name": "a handover undone to none keeps its day and way",
-  "file": "engine/position.mjs",
-  "find": "if(f.deliveredQty<=0.0009){if(row.deliveredOn)f.deliveredOn=null;if(row.handover)f.handover=null;}",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                if f.get(k::deliveredQty).n() <= 0.0009 {\n                    if row.get(k::deliveredOn).t() {\n                        f.set(k::deliveredOn, NULL);\n                    }\n                    if row.get(k::handover).t() {\n                        f.set(k::handover, NULL);\n                    }\n                }\n",
   "replace": ""
  },
  {
   "name": "a Correction undone clears what it replaced",
-  "file": "engine/position.mjs",
-  "find": "keys.forEach(k=>{f[k]=m.was[k]===undefined?null:m.was[k];});",
-  "replace": "keys.forEach(k=>{f[k]=null;});"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "if m.get(k::was).at(k).is_undef() { NULL } else { m.get(k::was).at(k) }",
+  "replace": "NULL"
  },
  {
   "name": "an older move may be undone",
-  "file": "engine/position.mjs",
-  "find": "if(i!=null&&i!==m.i)return {fault:",
-  "replace": "if(false)return {fault:"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!i.nil() && !i.same(m.get(k::i))",
+  "replace": "false"
  },
  {
   "name": "a change of party is undone by the sheet",
-  "file": "engine/position.mjs",
-  "find": "if(!keys.length||keys.some(k=>!UNDO_FIELDS.includes(k)))return",
-  "replace": "if(!keys.length)return"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "|| keys.some(&|k, _| !UNDO_FIELDS.includes(k)) ",
+  "replace": ""
  },
  {
   "name": "a Correction that kept no record reads as one that did",
-  "file": "engine/position.mjs",
-  "find": "was:a.was&&typeof a.was==='object'?Object.assign({},a.was):null,undone:!!a.undone",
-  "replace": "was:a.was&&typeof a.was==='object'?Object.assign({},a.was):{total:1},undone:!!a.undone"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "]) } else { NULL",
+  "replace": "]) } else { obj! { total: 1.0 }"
  },
  {
   "name": "an undone step is still a move",
-  "file": "engine/position.mjs",
-  "find": "const live=rowMoves(row).filter(m=>!m.undone);",
-  "replace": "const live=rowMoves(row);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": ".filter(&|m, _| !m.get(k::undone).t())",
+  "replace": ""
  },
  {
   "name": "an undo's own step is a move",
-  "file": "engine/position.mjs",
-  "find": "if(!i||!a||a.undoes!=null)return;",
-  "replace": "if(!i||!a)return;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "|| !a.get(k::undoes).nil() ",
+  "replace": ""
  },
  {
   "name": "the handover walk reads an undone step",
-  "file": "engine/position.mjs",
-  "find": "a&&a.date&&!a.undone&&((a.kind==='Fulfilment'",
-  "replace": "a&&a.date&&((a.kind==='Fulfilment'"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                    && !a.get(k::undone).t()\n",
+  "replace": ""
  },
  {
   "name": "the late-payer walk reads an undone payment",
-  "file": "engine/position.mjs",
-  "find": "filter(a=>a&&!a.undone&&+a.cash>0.0001)",
-  "replace": "filter(a=>a&&+a.cash>0.0001)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "!a.get(k::undone).t() && a.get(k::cash",
+  "replace": "a.get(k::cash"
  },
  {
   "name": "the day paid reads an undone payment",
-  "file": "engine/position.mjs",
-  "find": "const am=(s.amend||[]).filter(a=>a&&!a.undone);",
-  "replace": "const am=s.amend||[];"
+  "file": "engine-rs/src/port/position.rs",
+  "find": ".filter(&|a, _| a.t() && !a.get(k::undone).t())",
+  "replace": ""
  },
  {
   "name": "the leak's units sold read an undone handover",
-  "file": "engine/snapshot.mjs",
-  "find": "if(st.kind!=='Fulfilment'||st.undone||!(k>0))return;",
-  "replace": "if(st.kind!=='Fulfilment'||!(k>0))return;"
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "st.get(k::undone).t() || ",
+  "replace": ""
  },
  {
   "name": "the Desk's ledger card replays an undone step",
@@ -85,45 +85,45 @@
  },
  {
   "name": "the fold leaves the undone step unmarked",
-  "file": "engine/apply.mjs",
-  "find": "if (undo) row.amend[undo.i] = Object.assign({}, row.amend[undo.i], { undone: pay.date || true });",
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            if undo.t() {\n                row.get(k::amend).put(undo.get(k::i), objects::merge(&[row.get(k::amend).at(undo.get(k::i)), obj! { undone: pay.get(k::date).or(|| TRUE) }]));\n            }\n",
   "replace": ""
  },
  {
   "name": "an undo's step carries the units it undoes",
-  "file": "engine/apply.mjs",
-  "find": "kg: undo ? 0 : (Math.abs(moved) > 0.0009 ? moved : 0)",
-  "replace": "kg: undo ? moved : (Math.abs(moved) > 0.0009 ? moved : 0)"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "val!(0.0)\n                } ",
+  "replace": "V::num(moved)\n                } "
  },
  {
   "name": "a Correction keeps no record of what it replaced",
-  "file": "engine/apply.mjs",
-  "find": "      if (!(k === \"cash\" && keptCash)) was[k] = was0;\n",
-  "replace": "\n"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "            if !(k.is(s!(\"cash\")) && keptCash) {\n                was.put(k, was0);\n            }\n",
+  "replace": ""
  },
  {
   "name": "an undo does not say what it took back",
-  "file": "engine/apply.mjs",
-  "find": "if (dir !== \"BUY\" && (tookCash > 0.004 || tookUnits > 0.0004)) step.took =",
-  "replace": "if (false) step.took ="
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "!dir.is(s!(\"BUY\")) && (tookCash > 0.004 || tookUnits > 0.0004)",
+  "replace": "false"
  },
  {
   "name": "the writer takes other figures for an undo",
-  "file": "engine/apply.mjs",
-  "find": "if (undo && !E.undoSame(undo.fields, f)) throw",
-  "replace": "if (false) throw"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "undo.t() && !position::undoSame(undo.get(k::fields), f)",
+  "replace": "false"
  },
  {
   "name": "the plan takes any undo",
-  "file": "engine/apply.mjs",
-  "find": "if (u.fault || !E.undoSame(u.fields, fields)) { out.refused.push",
-  "replace": "if (false) { out.refused.push"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "u.get(k::fault).t() || !position::undoSame(u.get(k::fields), fields)",
+  "replace": "false"
  },
  {
   "name": "the plan measures the undo on the book, not the batch",
-  "file": "engine/apply.mjs",
-  "find": "E.undoOf(simOf(hits[0]), pay.undo)",
-  "replace": "E.undoOf(hits[0], pay.undo)"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "undoOf(simOf(hits.nth(0.0)",
+  "replace": "undoOf(hits.nth(0.0"
  },
  {
   "name": "the drafter drafts an older move's undo",
@@ -241,27 +241,27 @@
  },
  {
   "name": "restateOrder carries the order's own figures for an undo",
-  "file": "engine/stages.mjs",
-  "find": "    entry.payload.fields = Object.assign({}, u.fields);\n",
-  "replace": "\n"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "            entry.get(k::payload).set(k::fields, objects::merge(&[u.get(k::fields)]));",
+  "replace": ""
  },
  {
   "name": "restateOrder forgets the step it undoes",
-  "file": "engine/stages.mjs",
-  "find": "    entry.payload.undo = u.i;\n",
-  "replace": "\n"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "            entry.get(k::payload).set(k::undo, u.get(k::i));",
+  "replace": ""
  },
  {
   "name": "restateOrder takes other figures for an undo",
-  "file": "engine/stages.mjs",
-  "find": "    if (Math.abs(figs.qty - +back.qty) > 0.0004 || Math.abs(figs.total - +back.total) > 0.004 || Math.abs(figs.delivery - (+back.delivery || 0)) > 0.004)",
-  "replace": "    if (false)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "js::abs(figs.get(k::qty).n() - back.get(k::qty).n()) > 0.0004\n                || js::abs(figs.get(k::total).n() - back.get(k::total).n()) > 0.004\n                || js::abs(figs.get(k::delivery).n() - back.get(k::delivery).n0()) > 0.004",
+  "replace": "false"
  },
  {
   "name": "the site is not told a restate is an undo",
-  "file": "engine/stages.mjs",
-  "find": "restate: Object.assign({}, figs, wayMoves ? { mode } : {}, undone != null ? { undo: true } : { tell: true })",
-  "replace": "restate: Object.assign({}, figs, wayMoves ? { mode } : {}, { tell: true })"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if !undone.nil() { obj! { undo: TRUE } } else { obj! { tell: TRUE }",
+  "replace": "obj! { tell: TRUE"
  },
  {
   "name": "the undo fix takes back more units than the book did",
@@ -487,33 +487,33 @@
  },
  {
   "name": "a row on a trip takes the order's delivery away",
-  "file": "engine/stages.mjs",
-  "find": "const delivery = row.trip ? +(+(o.delivery || 0)).toFixed(2) : +(+(row.delivery || 0)).toFixed(2);\n  if (!(qty > 0)",
-  "replace": "const delivery = +(+(row.delivery || 0)).toFixed(2);\n  if (!(qty > 0)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if row.get(k::trip).t() { js::fix(js::n_or0(o.get(k::delivery)), 2) } else { js::fix(js::n_or0(row.get(k::delivery)), 2) };\n        /",
+  "replace": "js::fix(js::n_or0(row.get(k::delivery)), 2);\n        /"
  },
  {
   "name": "the size is held only to what the order holds out",
-  "file": "engine/stages.mjs",
-  "find": "if (qty < Math.max(+o.moved || 0, +moved || 0) - 0.0004) return null;",
-  "replace": "if (qty < (+o.moved || 0) - 0.0004) return null;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "js::max(o.get(k::moved).n0(), js::or0(moved)) - 0.0004",
+  "replace": "o.get(k::moved).n0() - 0.0004"
  },
  {
   "name": "an order not agreed takes its row's figures",
-  "file": "engine/stages.mjs",
-  "find": "if (!o || !row || !AGREED_ON_SITE.includes(o.status)) return null;",
-  "replace": "if (!o || !row) return null;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "|| !AGREED_ON_SITE.includes(o.get(k::status)) ",
+  "replace": ""
  },
  {
   "name": "a row past the site's bounds is restated",
-  "file": "engine/stages.mjs",
-  "find": " || qty > 1000000 || total > 1000000 || delivery > 1000000) return null;",
-  "replace": ") return null;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "|| qty > 1000000.0 || total > 1000000.0 || delivery > 1000000.0 ",
+  "replace": ""
  },
  {
   "name": "a closed order's size is restated",
-  "file": "engine/stages.mjs",
-  "find": "  if (o.closed && Math.abs(qty - +o.qty) > 0.0004) return null;   /* closed at",
-  "replace": "  if (false) return null;   /* closed at"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "it\n        if o.get(k::closed).t() && js::abs(qty - o.get(k::qty).n()) > 0.0004",
+  "replace": "it\n        if false"
  },
  {
   "name": "a trip row's delivery is sent to one order",
@@ -535,39 +535,39 @@
  },
  {
   "name": "an order not settled takes the book's figures whole",
-  "file": "engine/stages.mjs",
-  "find": "  if (!o || !row || o.status !== \"done\") return null;",
-  "replace": "  if (!o || !row) return null;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "|| !o.get(k::status).is(s!(\"done\")) ",
+  "replace": ""
  },
  {
   "name": "a settled order is restated over a move the book has not heard",
-  "file": "engine/stages.mjs",
-  "find": "  if ((+o.paid || 0) > (+told.paid || 0) + 0.004 || (+o.moved || 0) > (+told.moved || 0) + 0.0004) return null;\n  const qty",
-  "replace": "  const qty"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        if o.get(k::paid).n0() > told.get(k::paid).n0() + 0.004 || o.get(k::moved).n0() > told.get(k::moved).n0() + 0.0004 {\n            return NULL;\n        }\n",
+  "replace": ""
  },
  {
   "name": "a settled order is restated while a claim waits",
-  "file": "engine/stages.mjs",
-  "find": "  if ((o.payments || []).some((p) => p && p.claim === \"waiting\")) return null;\n  const told",
-  "replace": "  const told"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if o.get(k::payments).or(|| list![]).some(&|p, _| p.t() && p.get(k::claim).is(s!(\"waiting\"))) {\n            return NULL;\n        }\n        let told = ",
+  "replace": "let told = "
  },
  {
   "name": "a settled order's money is not compared",
-  "file": "engine/stages.mjs",
-  "find": "\n    && Math.abs(paid - (+o.paid || 0)) < 0.004 && Math.abs(moved - (+o.moved || 0)) < 0.0004) return null;",
-  "replace": ") return null;"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "            && js::abs(paid - o.get(k::paid).n0()) < 0.004\n            && js::abs(moved - o.get(k::moved).n0()) < 0.0004\n",
+  "replace": ""
  },
  {
   "name": "a settled order past the bounds is restated",
-  "file": "engine/stages.mjs",
-  "find": "  if (qty > 1000000 || total > 1000000 || delivery > 1000000 || paid > 1000000 || moved > qty + 0.0004) return null;",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        if qty > 1000000.0 || total > 1000000.0 || delivery > 1000000.0 || paid > 1000000.0 || moved > qty + 0.0004 {\n            return NULL;\n        }",
   "replace": ""
  },
  {
   "name": "a settled trip row's delivery is the order's",
-  "file": "engine/stages.mjs",
-  "find": "  const delivery = row.trip ? +(+(o.delivery || 0)).toFixed(2) : +(+(row.delivery || 0)).toFixed(2);\n  const paid",
-  "replace": "  const delivery = +(+(row.delivery || 0)).toFixed(2);\n  const paid"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if row.get(k::trip).t() { js::fix(js::n_or0(o.get(k::delivery)), 2) } else { js::fix(js::n_or0(row.get(k::delivery)), 2) };\n        let",
+  "replace": "js::fix(js::n_or0(row.get(k::delivery)), 2);\n        let"
  },
  {
   "name": "the order book takes the book's figures on an order not settled",

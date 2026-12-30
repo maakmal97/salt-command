@@ -442,10 +442,10 @@
  },
  {
   "name": "C2.1b a customer on one of the five is suggested a %",
-  "file": "engine/snapshot.mjs",
+  "file": "engine-rs/src/port/snapshot.rs",
   "page": true,
-  "find": "if(!R||!R.drift||(driftOf(C,p,code)||{}).tier)return null;",
-  "replace": "if(!R||!R.drift)return null;"
+  "find": "|| driftOf(C, p, code).or(|| obj! {}).get(k::tier).t() ",
+  "replace": ""
  },
  {
   "name": "C2.1b the line says % alone once one is on a price",

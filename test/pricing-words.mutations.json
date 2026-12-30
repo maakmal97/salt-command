@@ -35,9 +35,9 @@
  },
  {
   "name": "the fold's count line says drift again",
-  "file": "engine/apply.mjs",
-  "find": "(book said ${r.was}, difference ${r.drift})",
-  "replace": "(book said ${r.was}, drift ${r.drift})"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "difference \",\n                    r",
+  "replace": "drift \",\n                    r"
  },
  {
   "name": "the printed board card says drift again",

@@ -1,219 +1,219 @@
 [
  {
   "name": "E1 a partner may not borrow",
-  "file": "engine/position.mjs",
-  "find": "const st=state||{};return (st.associates||[]).includes(code)||(st.partners||[]).includes(code);",
-  "replace": "const st=state||{};return (st.associates||[]).includes(code);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": " || st.get(k::partners).or(|| list![]).includes(code)",
+  "replace": ""
  },
  {
   "name": "E1 a -R account listed as an associate may borrow",
-  "file": "engine/position.mjs",
-  "find": "if(typeof code!=='string'||!code||isBucket(code))return false;\n  const st=state||{};",
-  "replace": "if(typeof code!=='string'||!code)return false;\n  const st=state||{};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "|| isBucket(code) ",
+  "replace": ""
  },
  {
   "name": "E1 the rule is two to one",
-  "file": "engine/position.mjs",
-  "find": "const LOAN_SALES={times:3,since:'2026-12-21'};",
-  "replace": "const LOAN_SALES={times:2,since:'2026-12-21'};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "times: 3.0, since",
+  "replace": "times: 2.0, since"
  },
  {
   "name": "E2 a friends' order counts nothing",
-  "file": "engine/position.mjs",
-  "find": "if(!s||typeof s.customer!=='string'||ownerCode(s.customer)!==code)return null;",
-  "replace": "if(!s||typeof s.customer!=='string'||s.customer!==code)return null;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "ownerCode(s.get(k::customer)).same(code",
+  "replace": "s.get(k::customer).same(code"
  },
  {
   "name": "E2 a rebate's part is not taken off",
-  "file": "engine/position.mjs",
-  "find": "if(rm<0.009&&q<1e-9)return null;}\n  const uc=txUnitCost(s,null)",
-  "replace": "if(rm<0.009&&q<1e-9)return null;rm=+s.total||0;q=+s.qty||0;}\n  const uc=txUnitCost(s,null)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "        }\n        let uc",
+  "replace": "            rm = s.get(k::total).n0(); q = s.get(k::qty).n0();        }\n        let uc"
  },
  {
   "name": "E2 an order counts unpaid",
-  "file": "engine/position.mjs",
-  "find": "const d=txDates(s);if(!d.fullPaid||!d.pOn)return null;",
-  "replace": "const d=txDates(s);d.pOn=d.pOn||s.date;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "if !d.get(k::fullPaid).t() || !d.get(k::pOn).t() {\n            return NULL;\n        }",
+  "replace": "d.set(k::pOn, d.get(k::pOn).or(|| s.get(k::date)));"
  },
  {
   "name": "E2 a defaulted order counts",
-  "file": "engine/position.mjs",
-  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
-  "replace": "if(s.cancelled||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "defaulted).t()\n            || s.get(k::",
+  "replace": ""
  },
  {
   "name": "E2 a goodwill order counts",
-  "file": "engine/position.mjs",
-  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
-  "replace": "if(s.cancelled||s.defaulted||s.loyal||s.rewardOf||s.total==null)return null;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "goodwill).t()\n            || s.get(k::",
+  "replace": ""
  },
  {
   "name": "E2 a loyalty order counts",
-  "file": "engine/position.mjs",
-  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
-  "replace": "if(s.cancelled||s.defaulted||s.goodwill||s.rewardOf||s.total==null)return null;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "loyal).t()\n            || s.get(k::",
+  "replace": ""
  },
  {
   "name": "E2 a reward order counts",
-  "file": "engine/position.mjs",
-  "find": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.rewardOf||s.total==null)return null;",
-  "replace": "if(s.cancelled||s.defaulted||s.goodwill||s.loyal||s.total==null)return null;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "rewardOf).t()\n            || s.get(k::",
+  "replace": ""
  },
  {
   "name": "E2 an order with no cost is not listed",
-  "file": "engine/position.mjs",
-  "find": "return uc==null?{...row,uncosted:true}:{...row,margin:+(rm-q*uc).toFixed(2)};",
-  "replace": "return uc==null?null:{...row,margin:+(rm-q*uc).toFixed(2)};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "obj! { ..row, uncosted: TRUE }",
+  "replace": "NULL"
  },
  {
   "name": "E2 earned at two to one",
-  "file": "engine/position.mjs",
-  "find": "const earned=Math.floor(Math.max(0,x.margin)/x.times*100+1e-6)/100;",
-  "replace": "const earned=Math.floor(Math.max(0,x.margin)/(x.times-1)*100+1e-6)/100;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "x.get(k::times).n() ",
+  "replace": "(x.get(k::times).n() - 1.0) "
  },
  {
   "name": "E5 earned rounds to the nearest cent",
-  "file": "engine/position.mjs",
-  "find": "const earned=Math.floor(Math.max(0,x.margin)/x.times*100+1e-6)/100;",
-  "replace": "const earned=+(Math.max(0,x.margin)/x.times).toFixed(2);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "floor(js::max(0.0, x.get(k::margin).n()) / x.get(k::times).n() * 100.0 + 0.000001) / 100.0",
+  "replace": "fix(js::max(0.0, x.get(k::margin).n()) / x.get(k::times).n(), 2)"
  },
  {
   "name": "E2 what is still to sell is the amount left",
-  "file": "engine/position.mjs",
-  "find": "need:+(left*x.times).toFixed(2)",
-  "replace": "need:+left.toFixed(2)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "left * x.get(k::times).n()",
+  "replace": "left"
  },
  {
   "name": "E3 a loan from before the rule counts from its own day",
-  "file": "engine/position.mjs",
-  "find": "return l.date>LOAN_SALES.since?l.date:LOAN_SALES.since;",
-  "replace": "return l.date;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "   if l.get(k::date).gt(LOAN_SALES.get(k::since)) {\n        l.get(k::date)\n    } else {\n        LOAN_SALES.get(k::since)\n    }",
+  "replace": "l.get(k::date)"
  },
  {
   "name": "E3 a sale counts on the day it was placed",
-  "file": "engine/position.mjs",
-  "find": "row={rid:s.rid||null,day:d.pOn,",
-  "replace": "row={rid:s.rid||null,day:s.date,"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "d.get(k::pOn), book",
+  "replace": "s.get(k::date), book"
  },
  {
   "name": "E4 a sale reaches a loan lent after it",
-  "file": "engine/position.mjs",
-  "find": "if(r.day<x.from)continue;\n        if(m>=x.cap-0.005)",
-  "replace": "if(m>=x.cap-0.005)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                            if r.get(k::day).lt(x.get(k::from)) {\n                                break 'turn;\n                            }\n",
+  "replace": ""
  },
  {
   "name": "E4 what is over a full loan never passes on",
-  "file": "engine/position.mjs",
-  "find": "carry={...r,v:+(r.v-room).toFixed(2)};break;}",
-  "replace": "carry=null;break;}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "obj! { ..r, v: js::fix(r.get(k::v).n() - room, 2) }",
+  "replace": "NULL"
  },
  {
   "name": "E4 the newest loan takes first",
-  "file": "engine/position.mjs",
-  "find": "list.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.date<b.date?-1:a.date>b.date?1:",
-  "replace": "list.sort((a,b)=>a.from<b.from?1:a.from>b.from?-1:a.date<b.date?1:a.date>b.date?-1:"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "-1.0\n                } else if a.get(k::from).gt(b.get(k::from)) {\n                    1.0\n                } else if a.get(k::date).lt(b.get(k::date)) {\n                    -1.0\n                } else if a.get(k::date).gt(b.get(k::date)) {\n                    ",
+  "replace": "1.0 } else if a.get(k::from).gt(b.get(k::from)) {                    -1.0\n                } else if a.get(k::date).lt(b.get(k::date)) {\n                    1.0\n                } else if a.get(k::date).gt(b.get(k::date)) {\n                    -"
  },
  {
   "name": "E4 a loan takes past three times what it can clear",
-  "file": "engine/position.mjs",
-  "find": "if(r.v>room){m=x.cap;",
-  "replace": "if(false){m=x.cap;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "r.get(k::v).n() > room",
+  "replace": "false"
  },
  {
   "name": "E5 cash back leaves the cap whole",
-  "file": "engine/position.mjs",
-  "find": "const cap=+(times*(settled?r.sales:Math.max(0,lent-r.cash))).toFixed(2);",
-  "replace": "const cap=+(times*(settled?r.sales:Math.max(0,lent))).toFixed(2);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "lent - r.get(k::cash).n())",
+  "replace": "lent)"
  },
  {
   "name": "E5 a clearing already taken is credit again",
-  "file": "engine/position.mjs",
-  "find": "Math.min(x.owed,earned-x.taken)",
-  "replace": "Math.min(x.owed,earned)"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "earned - x.get(k::taken).n()",
+  "replace": "earned"
  },
  {
   "name": "E5 a sale under cost takes nothing off",
-  "file": "engine/position.mjs",
-  "find": "m=+(m+r.v).toFixed(2);x.rows.push(r.rid);\n      }",
-  "replace": "m=+(m+Math.max(0,r.v)).toFixed(2);x.rows.push(r.rid);\n      }"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "r.get(k::v)).fix",
+  "replace": "js::max(0.0, r.get(k::v).n())).fix"
  },
  {
   "name": "E9 a loss after a loan is full comes off the loan",
-  "file": "engine/position.mjs",
-  "find": "if(m>=x.cap-0.005){carry=r;break;}",
-  "replace": "if(m>=x.cap-0.005&&r.v>=0){carry=r;break;}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "cap).n() - 0.005 ",
+  "replace": "cap).n() - 0.005 && r.get(k::v).n() >= 0.0 "
  },
  {
   "name": "E9 a loan with nothing to clear takes a loss",
-  "file": "engine/position.mjs",
-  "find": "if(m>=x.cap-0.005){carry=r;break;}",
-  "replace": "if(m>=x.cap-0.005&&x.cap>0.005){carry=r;break;}"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "cap).n() - 0.005 ",
+  "replace": "cap).n() - 0.005 && x.get(k::cap).n() > 0.005 "
  },
  {
   "name": "E5 the share is of what was lent",
-  "file": "engine/position.mjs",
-  "find": "Math.min(1,+(untaken/x.owed).toFixed(4))",
-  "replace": "Math.min(1,+(untaken/x.lent).toFixed(4))"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "/ x.get(k::owed)",
+  "replace": "/ x.get(k::lent)"
  },
  {
   "name": "E6 a loan settled by sales gives back what it took",
-  "file": "engine/position.mjs",
-  "find": "const cap=+(times*(settled?r.sales:",
-  "replace": "const cap=+(times*(settled?0:"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "r.get(k::sales).n() ",
+  "replace": "0.0 "
  },
  {
   "name": "E6 a loan settled in cash takes margin",
-  "file": "engine/position.mjs",
-  "find": "const cap=+(times*(settled?r.sales:",
-  "replace": "const cap=+(times*(settled?lent:"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "r.get(k::sales).n() ",
+  "replace": "lent "
  },
  {
   "name": "E6 a loan in is reached",
-  "file": "engine/position.mjs",
-  "find": "if(!l||l.form!=='cash'||l.direction==='in'||l.preOpening||",
-  "replace": "if(!l||l.form!=='cash'||l.preOpening||"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "direction).is(s!(\"in\")) || l.get(k::",
+  "replace": ""
  },
  {
   "name": "E6 an opening loan is reached",
-  "file": "engine/position.mjs",
-  "find": "if(!l||l.form!=='cash'||l.direction==='in'||l.preOpening||",
-  "replace": "if(!l||l.form!=='cash'||l.direction==='in'||"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "l.get(k::preOpening).t() || ",
+  "replace": ""
  },
  {
   "name": "E6 a day that is no day is reached",
-  "file": "engine/position.mjs",
-  "find": "if(typeof l.date!=='string'||!DAY_RE.test(l.date))return null;\n  return l.date>LOAN_SALES.since",
-  "replace": "if(typeof l.date!=='string')return null;\n  return l.date>LOAN_SALES.since"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "|| !regex::test(DAY_RE, \"\", l.get(k::date)) ",
+  "replace": ""
  },
  {
   "name": "E7 a settled loan holds nothing out",
-  "file": "engine/position.mjs",
-  "find": "return l.status==='settled'?r.sales:",
-  "replace": "return l.status==='settled'?0:"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "        if l.get(k::status).is(s!(\"settled\")) {\n            r.get(k::sales)\n",
+  "replace": "        if l.get(k::status).is(s!(\"settled\")) {\n            val!(0.0)\n"
  },
  {
   "name": "E7 a clearing by sales comes back to the till",
-  "file": "engine/position.mjs",
-  "find": "+Math.max(0,(+l.valueRM||0)-r.cash).toFixed(2);",
-  "replace": "+Math.max(0,(+l.valueRM||0)-r.cash-r.sales).toFixed(2);"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "k::cash).n()), 2",
+  "replace": "k::cash).n() - r.get(k::sales).n()), 2"
  },
  {
   "name": "E8 a clearing carries no mark",
-  "file": "engine/position.mjs",
-  "find": "qty:null,total:null,cash:null,note,...(bySales?{by:'sales'}:{})}};",
-  "replace": "qty:null,total:null,cash:null,note}};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "            ..if bySales { obj! { by: \"sales\" } } else { obj! {} },\n",
+  "replace": ""
  },
  {
   "name": "E8 a clearing reads as a repayment",
-  "file": "engine/position.mjs",
-  "find": "raw:raw===undefined?(bySales?'Cleared '",
-  "replace": "raw:raw===undefined?(false?'Cleared '"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "bySales {\n                cat",
+  "replace": "false {\n                cat"
  },
  {
   "name": "E8 a goods repayment is marked by sales",
-  "file": "engine/position.mjs",
-  "find": "const cash=form==='cash',bySales=cash&&by==='sales';",
-  "replace": "const cash=form==='cash',bySales=by==='sales';"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "bool = cash && by",
+  "replace": "bool = by"
  },
  {
   "name": "M1 a clearing takes what is owed, not what is earned",
@@ -265,27 +265,27 @@
  },
  {
   "name": "G1 clearings on their way are credit again",
-  "file": "engine/position.mjs",
-  "find": "const credit=Math.max(0,ls.untaken-held);",
-  "replace": "const credit=ls.untaken;"
+  "file": "engine-rs/src/port/position.rs",
+  "find": ": f64 = js::max(0.0, ls.get(k::untaken).n() - held);\n                if p.get(k::rm).n() > credit + 0.005 {\n                    return cat![\n                        \"This clears \",\n                        p.get(k::rm).n0(),\n                        \" against \",\n                        js::fix(credit,",
+  "replace": " = ls.get(k::untaken);\n                if p.get(k::rm).n() > js::add(credit, 0.005).n() {\n                    return cat![\n                        \"This clears \",\n                        p.get(k::rm).n0(),\n                        \" against \",\n                        credit.fix("
  },
  {
   "name": "G1 cash on its way takes the credit",
-  "file": "engine/position.mjs",
-  "find": "e.payload.loan===p.loan&&e.payload.by==='sales'?n+(+e.payload.rm||0):n,0);\n      const credit",
-  "replace": "e.payload.loan===p.loan?n+(+e.payload.rm||0):n,0);\n      const credit"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "    && e.get(k::payload).get(k::by).is(s!(\"sales\"))\n                        ",
+  "replace": ""
  },
  {
   "name": "G1 another word is admitted",
-  "file": "engine/position.mjs",
-  "find": "if(p.by!=null&&p.by!=='sales')return 'A repayment is in cash or goods, or cleared by their sales.';",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "            if !p.get(k::by).nil() && !p.get(k::by).is(s!(\"sales\")) {\n                return s!(\"A repayment is in cash or goods, or cleared by their sales.\");\n            }\n",
   "replace": ""
  },
  {
   "name": "G1 a goods loan is cleared by sales at admission",
-  "file": "engine/position.mjs",
-  "find": "const ls=cash?loanSalesOf(book,p.loan):null;",
-  "replace": "const ls=loanSalesOf(book,p.loan)||{untaken:99};"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "if cash { loanSalesOf(book, p.get(k::loan)) } else { NULL }",
+  "replace": "loanSalesOf(book, p.get(k::loan)).or(|| obj! { untaken: 99.0 })"
  },
  {
   "name": "D1 a clearing over what is earned drafts",
@@ -325,39 +325,39 @@
  },
  {
   "name": "F1 the fold lends to a customer",
-  "file": "engine/apply.mjs",
-  "find": "if (!E.loanParty(book, r.party)) { out.refused.push(",
-  "replace": "if (false) { out.refused.push("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "!position::loanParty(book, r.get(k::party))",
+  "replace": "false"
  },
  {
   "name": "F1 the fold's resource entry drops by sales",
-  "file": "engine/apply.mjs",
-  "find": "rm: r.rm, ...(r.by === \"sales\" ? { by: \"sales\", date: r.date } : {}) } } : it.entry;",
-  "replace": "rm: r.rm } } : it.entry;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": ",\n                        ..if r.get(k::by).is(s!(\"sales\")) { obj! { by: \"sales\", date: r.get(k::date) } } else { obj! {} }",
+  "replace": ""
  },
  {
   "name": "F1 the fold's resource entry drops the day",
-  "file": "engine/apply.mjs",
-  "find": "{ by: \"sales\", date: r.date }",
-  "replace": "{ by: \"sales\" }"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": ", date: r.get(k::date)",
+  "replace": ""
  },
  {
   "name": "F1 the fold takes another word",
-  "file": "engine/apply.mjs",
-  "find": "if (r.by != null && !bySales) { out.refused.push(",
-  "replace": "if (false) { out.refused.push("
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "!r.get(k::by).nil() && !bySales",
+  "replace": "false"
  },
  {
   "name": "F1 the line is written unmarked",
-  "file": "engine/apply.mjs",
-  "find": "{ date: rp.date, rm: rp.rm, ...(rp.by === \"sales\" ? { by: \"sales\" } : {}) }",
-  "replace": "{ date: rp.date, rm: rp.rm }"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": ", ..if rp.get(k::by).is(s!(\"sales\")) { obj! { by: \"sales\" } } else { obj! {} }",
+  "replace": ""
  },
  {
   "name": "F1 the planned repayment is unmarked",
-  "file": "engine/apply.mjs",
-  "find": "rm: cashL ? amt : null, settles, ...(bySales ? { by: \"sales\" } : {}) };",
-  "replace": "rm: cashL ? amt : null, settles };"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "                        ..if bySales { obj! { by: \"sales\" } } else { obj! {} },\n",
+  "replace": ""
  },
  {
   "name": "K1 the cash flow sends a settled loan's clearing back to the till",
@@ -567,9 +567,9 @@
  },
  {
   "name": "G1 a clearing dated before their sales count is admitted",
-  "file": "engine/position.mjs",
-  "find": "if(typeof p.date==='string'&&p.date<ls.from)return",
-  "replace": "if(false)return"
+  "file": "engine-rs/src/port/position.rs",
+  "find": "p.get(k::date).is_text() && p.get(k::date).lt(ls.get(k::from))",
+  "replace": "false"
  },
  {
   "name": "D1 a clearing dated before their sales count drafts",

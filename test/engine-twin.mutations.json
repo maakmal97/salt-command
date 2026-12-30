@@ -1,39 +1,33 @@
 [
  {
-  "name": "T1 a refusal is reworded in the JavaScript alone",
-  "file": "engine/apply.mjs",
-  "find": "of its open refunds is no longer owed; remove it in",
-  "replace": "of its open refunds is owed no longer; remove it in"
+  "name": "T1 a module loaded again has a clock of its own",
+  "file": "engine/position.mjs",
+  "find": "now: ENGINE.now, setNow: ENGINE.setNow });",
+  "replace": "now: () => fixed ?? Date.now(), setNow: (t) => { const was = fixed; ENGINE.setNow(t); fixed = t; return was; } });\nlet fixed = null;"
  },
  {
-  "name": "T1 a module goes under another group's switch",
-  "file": "engine/vault-check.mjs",
-  "find": "} = twin(\"C\", \"vault-check\", {",
-  "replace": "} = twin(\"B\", \"vault-check\", {"
+  "name": "T1 a face holds every module's exports",
+  "file": "engine/twins.mjs",
+  "find": "      if (mod !== module) continue;\n",
+  "replace": ""
  },
  {
-  "name": "T1 the switch at js makes the compiled engine",
-  "file": "engine/wasm.mjs",
-  "find": "      if (mode !== \"wasm\") return body.apply(this, args);",
-  "replace": "      if (mode !== \"wasm\") { whole.engine(); return body.apply(this, args); }"
+  "name": "T1 a face hands two exports out under each other's names",
+  "file": "engine/expect.mjs",
+  "find": "export const { expectFault, recvOf } = faces(\"expect\");",
+  "replace": "export const { expectFault: recvOf, recvOf: expectFault } = faces(\"expect\");"
  },
  {
-  "name": "T1 a module loaded again takes over the clock",
-  "file": "engine/wasm.mjs",
-  "find": "  if (exports.setNow) present ||= exports;",
-  "replace": "  if (exports.setNow) present = exports;"
- },
- {
-  "name": "T1 a module loaded again takes over the names",
-  "file": "engine/wasm.mjs",
-  "find": "    if (!registered.has(name)) registered.set(name,",
-  "replace": "    registered.set(name,"
- },
- {
-  "name": "T1 a word of the modules is another in the crate",
+  "name": "T1 a word the engine says is another",
   "file": "engine-rs/src/port/oneoff.rs",
   "find": "pub const ONE_OFF_CLEARED: V = s!(\"No longer outside its price, so the one-off mark comes off this row.\");",
   "replace": "pub const ONE_OFF_CLEARED: V = ONE_OFF_BAD;"
+ },
+ {
+  "name": "T1 a constant is the caller's to change",
+  "file": "engine/twins.mjs",
+  "find": "still(back ? back(put([])) : put([]))",
+  "replace": "(back ? back(put([])) : put([]))"
  },
  {
   "name": "T2 the memory of a call is not given back",
@@ -54,7 +48,14 @@
   "replace": "    if n > FEW { o.scans"
  },
  {
-  "name": "T3 the generated law rolls the shelf by a unit more",
+  "name": "T2 the page's Floor is rounded down",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::fix(js::ceil(t / to - 0.000001) * to, 2)",
+  "replace": "js::fix(js::floor(t / to + 0.000001) * to, 2)",
+  "page": true
+ },
+ {
+  "name": "T4 the law rolls the shelf by a unit more",
   "file": "engine-rs/src/port/apply.rs",
   "find": "book.set(k::STATED_STOCK, to);",
   "replace": "book.set(k::STATED_STOCK, to + 1.0);"
@@ -63,6 +64,60 @@
   "name": "T3 a row that an entry makes on a held book is nobody's",
   "file": "engine/twins.mjs",
   "find": "        if (kind !== 3) U[(lo >> 2) + (hi === LIST ? 3 : 6)] = BOTH;\n",
+  "replace": ""
+ },
+ {
+  "name": "T3 a key a batch takes out stays in the caller's own row",
+  "file": "engine/twins.mjs",
+  "find": "if (k === now[n]) n++; else delete to[k];",
+  "replace": "if (k === now[n]) n++;"
+ },
+ {
+  "name": "T3 what compares two engines tells of nothing",
+  "file": "tools/engine-days.mjs",
+  "find": "if (alike(a.text, b.text)) continue;",
+  "replace": "continue;"
+ },
+ {
+  "name": "T3 what is no figure cannot cross",
+  "file": "engine/twins.mjs",
+  "find": "else { U[j] = 0; U[j + 1] = 0x7ff80000; } return;",
+  "replace": "else refuse(\"what is no figure\"); return;"
+ },
+ {
+  "name": "T3 what one of two compiled engines alone refuses in a day is left out",
+  "file": "tools/engine-days.mjs",
+  "find": "const why = js && refusal(a.text, b.text);",
+  "replace": "const why = refusal(a.text, b.text);"
+ },
+ {
+  "name": "T3 what one of two compiled engines alone refuses in a held stretch is left out",
+  "file": "tools/engine-days.mjs",
+  "find": "const why = !lost && js && refusal(a, b);",
+  "replace": "const why = !lost && refusal(a, b);"
+ },
+ {
+  "name": "T3 what one of two compiled engines alone refuses of a function is left out",
+  "file": "tools/engine-fuzz.mjs",
+  "find": "const why = js && round > 0 && (",
+  "replace": "const why = round > 0 && ("
+ },
+ {
+  "name": "T3 a recorded call that this engine alone refuses is left out",
+  "file": "tools/engine-fuzz.mjs",
+  "find": "const why = js && round > 0 && (",
+  "replace": "const why = js && ("
+ },
+ {
+  "name": "T3 what the engine that has its JavaScript refuses is left out",
+  "file": "tools/engine-sides.mjs",
+  "find": "return said(theirs) ? \"\" : said(mine).slice(0, 120);",
+  "replace": "return (said(mine) || said(theirs)).slice(0, 120);"
+ },
+ {
+  "name": "T3 an engine set beside itself is taken for a proof",
+  "file": "tools/engine-sides.mjs",
+  "find": "  if (folder && !byJs && of(folder).equals(of(REPO))) said.push(\"the other engine is this one's binary, byte for byte\");\n",
   "replace": ""
  },
  {
@@ -90,6 +145,18 @@
   "replace": ""
  },
  {
+  "name": "T5 half of a character crosses as what no text holds",
+  "file": "engine/twins.mjs",
+  "find": "  if (!LONE.test(s)) return enc.encode(s);\n",
+  "replace": "  return enc.encode(s);\n"
+ },
+ {
+  "name": "T5 half of a character is taken for a space",
+  "file": "engine-rs/src/rt/text.rs",
+  "find": "char::from_u32(*c as u32).is_some_and(jsnum::js_space)",
+  "replace": "char::from_u32(*c as u32).map_or(true, jsnum::js_space)"
+ },
+ {
   "name": "T5 a raw half and an escaped one stay two",
   "file": "engine-rs/src/rt/json.rs",
   "find": "{ high = u; } else { self.halves(); } }",
@@ -110,8 +177,8 @@
  {
   "name": "T5 the compiled engine keeps a clock of its own",
   "file": "engine/wasm.mjs",
-  "find": "  if (exports.setNow) present ||= exports;\n",
-  "replace": ""
+  "find": "held(binary, now, globalThis.ENGINE_PAGE, tell)",
+  "replace": "held(binary, () => Date.now(), globalThis.ENGINE_PAGE, tell)"
  },
  {
   "name": "T5 a hole beside a key of its own crosses unsaid",
@@ -132,13 +199,13 @@
   "replace": "None => UNDEF }"
  },
  {
-  "name": "T5 the language's own refusals are handed back as not carried",
+  "name": "T5 the language's own refusals are said as what is not carried",
   "file": "engine/twins.mjs",
   "find": "          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
   "replace": "          if (text !== null && !(oops !== null && oops.text === text) && KINDS.some(([c]) => text[0] === c)) refuse(\"the language's own refusal\");\n          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);"
  },
  {
-  "name": "T5 one that quotes the source is handed back",
+  "name": "T5 one that quotes a source is said as what is not carried",
   "file": "engine/twins.mjs",
   "find": "          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
   "replace": "          if (text !== null && !(oops !== null && oops.text === text) && / is not a function$/.test(text)) refuse(\"the language's own refusal\");\n          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);"
@@ -210,16 +277,28 @@
   "replace": "(b.len() == 10 || b.last()"
  },
  {
-  "name": "T6 the caller's function comes back wearing its ear",
-  "file": "engine/wasm.mjs",
-  "find": "  return call.ears.get(j) || j;",
-  "replace": "  return j;"
+  "name": "T6 a function handed back is not the caller's own",
+  "file": "engine/twins.mjs",
+  "find": "      if (own !== undefined) return own;\n",
+  "replace": "      if (own !== undefined) return typeof own === \"function\" ? (...a) => own(...a) : own;\n"
  },
  {
-  "name": "T6 a call handed back asks the mint again",
-  "file": "engine/wasm.mjs",
-  "find": "return e.given ? handedBack(e.given, body, this, args) : body.apply(this, args);",
-  "replace": "return body.apply(this, args);"
+  "name": "T6 what a function answers that cannot cross is taken for no answer",
+  "file": "engine/twins.mjs",
+  "find": "return e instanceof NotCarried ? \"t\\u0004\" + e.message.replace(/^not carried: /, \"\") : his(e);",
+  "replace": "lay(0, undefined, null); return \"p\";"
+ },
+ {
+  "name": "T6 a function of the caller's is asked twice",
+  "file": "engine/twins.mjs",
+  "find": "        r = f(...a);\n",
+  "replace": "        r = f(...a);\n        r = f(...a);\n"
+ },
+ {
+  "name": "T6 a function handed in is asked as one of the engine's own list",
+  "file": "engine/twins.mjs",
+  "find": "        const f = fns[no];\n        r = f(...a);\n",
+  "replace": "        r = fns[no](...a);\n"
  },
  {
   "name": "T6 a frozen list is grown by its length",
@@ -228,22 +307,10 @@
   "replace": "if (to.length !== from.length) to.length = from.length;"
  },
  {
-  "name": "T6 at both the Rust asks the caller's function too",
-  "file": "engine/twins.mjs",
-  "find": "r = hear !== null ? hear(fns[no], a) : theirs(fns[no], a);",
-  "replace": "r = theirs(fns[no], a);"
- },
- {
   "name": "T6 what the mint threw reaches the caller as another error",
   "file": "engine/twins.mjs",
   "find": "          if (text !== null) throw oops !== null && oops.text === text ? oops.e : error(text);",
   "replace": "          if (text !== null) throw error(text);"
- },
- {
-  "name": "T6 a fault of the listening's reaches the caller",
-  "file": "engine/wasm.mjs",
-  "find": "for (const f of back) try { f(); } catch { /* the caller never feels the listening */ } };",
-  "replace": "for (const f of back) f(); };"
  },
  {
   "name": "T6 an object of the arguments a function gives back reaches the engine as a copy of it",
@@ -252,10 +319,10 @@
   "replace": "try { if (r !== null && typeof r === \"object\") r = structuredClone(r); const t = ready(r); lay(0, r, t); return \"p\"; }"
  },
  {
-  "name": "T6 a getter that throws is a fault of the comparison's",
-  "file": "engine/wasm.mjs",
-  "find": "if (strict()) { if (!(e && e.getter)) differs(",
-  "replace": "if (strict()) { differs("
+  "name": "T6 what a getter threw reaches the caller in the road's words",
+  "file": "engine/twins.mjs",
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        throw e;\n      }\n      return kids;",
+  "replace": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        if (page === null && !(e instanceof NotCarried)) refuse(thrown(e));\n        throw e;\n      }\n      return kids;"
  },
  {
   "name": "T7 a loop may turn for ever",
@@ -272,38 +339,14 @@
  {
   "name": "T7 an instance that ran out of room is kept",
   "file": "engine/twins.mjs",
-  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        /* nothing here throws of itself",
-  "replace": "        if (e instanceof WebAssembly.RuntimeError) refuse(\"no memory left\");\n        /* nothing here throws of itself"
- },
- {
-  "name": "T8 a function held as a value is handed on",
-  "file": "tools/rustgen.mjs",
-  "find": "refuse(node, R(this.T.of(l)) !== \"V\" ? \"not a function\" : \"a function held as a value, handed on bare: write what it is asked, (x) => f(x)\");",
-  "replace": "return { f: \"&|x| x\", ret: \"V\" };"
- },
- {
-  "name": "T8 a pattern is not looked at",
-  "file": "tools/rustgen.mjs",
-  "find": "if (!READABLE.test(src.replace(READS, \"\"))) refuse(",
-  "replace": "if (src === null) refuse("
- },
- {
-  "name": "T8 a loop's counter moved in its body is not looked at",
-  "file": "tools/rustgen.mjs",
-  "find": "if (y.writes.some((w) => w.pos >= y.loop.statement.pos && w.end <= y.loop.statement.end)) refuse(",
-  "replace": "if (!y.writes) refuse("
- },
- {
-  "name": "T8 a method's receiver is not asked first",
-  "file": "tools/rustgen.mjs",
-  "find": "x = t === \"V\" && !a.every((y) => this.quiet(y)) ? `js::on(${x0}, ${this.k(m)})` : x0",
-  "replace": "x = x0"
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        throw e;\n      }\n      return kids;",
+  "replace": "        if (e instanceof WebAssembly.RuntimeError) refuse(\"no memory left\");\n        throw e;\n      }\n      return kids;"
  },
  {
   "name": "T9 the Workers' runtime alone is asked for another logarithm",
   "file": "engine/twins.mjs",
   "find": "    log: Math.log,\n",
-  "replace": "    log: (x) => (globalThis.navigator && navigator.userAgent === \"Cloudflare-Workers\" ? Math.log(x) * (1 + 2 ** -51) : Math.log(x)),\n"
+  "replace": "    log: (x) => (globalThis.navigator && navigator.userAgent === \"Cloudflare-Workers\" ? Math.log(x) * (1 + x * 2 ** -30) : Math.log(x)),\n"
  },
  {
   "name": "T9 the crate takes a logarithm of its own",
@@ -314,14 +357,8 @@
  {
   "name": "T2 an answer that lies in what the call made is never closed",
   "file": "engine/twins.mjs",
-  "find": "        } finally { news = null; if (how === 1) X.salt_asked(); }\n      } catch (e) {",
-  "replace": "        } finally { news = null; }\n      } catch (e) {"
- },
- {
-  "name": "T2 at both an answer that lies in what the call made is never closed",
-  "file": "engine/twins.mjs",
-  "find": "        } finally { news = null; if (how === 1) X.salt_asked(); }\n      },",
-  "replace": "        } finally { news = null; }\n      },"
+  "find": "        } finally { news = null; if (how === 1) X.salt_asked(); }",
+  "replace": "        } finally { news = null; }"
  },
  {
   "name": "T2 a key of one call's own making is known by its number in the next",
@@ -373,69 +410,9 @@
  },
  {
   "name": "T8 the fields of a row are numbered by their letters",
-  "file": "tools/rustgen.mjs",
-  "find": "const keys = [...ROW, ...[...this.keys].filter((w) => !INBORN.includes(w) && !ROW.includes(w)).sort()]",
-  "replace": "const keys = [...this.keys].filter((w) => !INBORN.includes(w)).sort()"
- },
- {
-  "name": "T8 a function that sets a name outside it has an end of its own",
-  "file": "tools/rustgen.mjs",
-  "find": "(y.writes || []).some((w) => w.pos >= f.node.pos && w.end <= f.node.end) || ",
-  "replace": ""
- },
- {
-  "name": "T8 one that asks a function that sets a name outside it has one too",
-  "file": "tools/rustgen.mjs",
-  "find": " || (y.fnInfo && !keeps(W, y.fnInfo, met))",
-  "replace": ""
- },
- {
-  "name": "T8 one that only asks one that goes round has none",
-  "file": "tools/rustgen.mjs",
-  "find": "(walks(f.node.body) || left(this.W, f)) && keeps(this.W, f)",
-  "replace": "walks(f.node.body) && keeps(this.W, f)"
- },
- {
-  "name": "T8 one that answers a figure has none",
-  "file": "tools/rustgen.mjs",
-  "find": "    const body = !how.page ? this.wrap(lines) : ret === \"V\" ? `{ js::tidy(|| -> V ${this.wrap(lines)}) }` : this.wrap([\"let _r = js::Region::new();\", ...lines]);",
-  "replace": "    const body = !how.page ? this.wrap(lines) : ret === \"V\" ? `{ js::tidy(|| -> V ${this.wrap(lines)}) }` : this.wrap(lines);"
- },
- {
-  "name": "T8 what a function is handed where nothing is said is not read",
-  "file": "tools/rustgen.mjs",
-  "find": "visit(f.node);   /* what it is handed where nothing is said, too */",
-  "replace": "visit(f.node.body);"
- },
- {
-  "name": "T8 a function that tells one the one around it was handed has an end of its own",
-  "file": "tools/rustgen.mjs",
-  "find": "if (y.callable || (y.writes || [])",
-  "replace": "if ((y.writes || [])"
- },
- {
-  "name": "T8 a name of the module's own may be set by a function",
-  "file": "tools/rustgen.mjs",
-  "find": "        for (const n of y.writes) if (M.enclosing(n)) refuse(n, \"a module's own name set by a function\");",
-  "replace": "       "
- },
- {
-  "name": "T8 one handed to another function has no end of its own",
-  "file": "tools/rustgen.mjs",
-  "find": "page: own && s.ret !== \"U\" && makes(this.T, this.W, own) && keeps(this.W, own)",
-  "replace": "page: false"
- },
- {
-  "name": "T8 one handed over that sets a name outside it has an end of its own",
-  "file": "tools/rustgen.mjs",
-  "find": "makes(this.T, this.W, own) && keeps(this.W, own)",
-  "replace": "makes(this.T, this.W, own)"
- },
- {
-  "name": "T8 one handed over that makes nothing has one too",
-  "file": "tools/rustgen.mjs",
-  "find": "makes(this.T, this.W, own) && keeps(this.W, own)",
-  "replace": "keeps(this.W, own)"
+  "file": "tools/words.mjs",
+  "find": "const all = [\"\", ...INBORN, ...ROW, ...theirs, ...rest]",
+  "replace": "const all = [\"\", ...INBORN, ...ROW.concat(theirs).sort(), ...rest]"
  },
  {
   "name": "T10 a page's book is trusted with no cache open",
@@ -488,7 +465,7 @@
  {
   "name": "T10 no answer of a row is kept",
   "file": "engine/twins.mjs",
-  "find": "        if (cur === w && w.stands(a) === of) keep(rows, a, r);\n",
+  "find": "      if (cur === w && w.stands(a) === of) keep(rows, a, r);\n",
   "replace": ""
  },
  {
@@ -558,6 +535,18 @@
   "replace": ""
  },
  {
+  "name": "T10 a row that came into the page's book from beside it changes unseen",
+  "file": "engine/twins.mjs",
+  "find": "if (t.gen === 0 || t.era === era) edition++;",
+  "replace": "if (t.gen === 0) edition++;"
+ },
+ {
+  "name": "T10 what a page was answered before its book was lost is answered still",
+  "file": "engine/twins.mjs",
+  "find": "memo = null; trusts = false; if (t !== undefined) {",
+  "replace": "memo = null; if (t !== undefined) {"
+ },
+ {
   "name": "T10 what the engine writes in the book does not count as a change in it",
   "file": "engine/twins.mjs",
   "find": "        at.get(x).vals = null;\n        edition++;\n",
@@ -600,6 +589,36 @@
   "replace": ""
  },
  {
+  "name": "T10 what is read out of one render's cache goes into the next one's",
+  "file": "engine/twins.mjs",
+  "find": "parted !== null && parted[0] === m ? parted[1]",
+  "replace": "parted !== null ? parted[1]"
+ },
+ {
+  "name": "T10 a render whose instance is lost begins on an empty cache",
+  "file": "engine/twins.mjs",
+  "find": "send(parted !== null && parted[0] === m ? parted[1] : {}, null)",
+  "replace": "send({}, null)"
+ },
+ {
+  "name": "T10 a render's cache goes with a book that could not be sent",
+  "file": "engine/twins.mjs",
+  "find": "        part();\n        drop();\n",
+  "replace": "        memo = null;\n        drop();\n"
+ },
+ {
+  "name": "T10 a render's cache goes with the instance it stood in",
+  "file": "engine/twins.mjs",
+  "find": "if (cur === me) cur = null; part(); };",
+  "replace": "if (cur === me) cur = null; memo = null; };"
+ },
+ {
+  "name": "T10 what stands in a render's cache is let go of with the rest",
+  "file": "engine/twins.mjs",
+  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
+  "replace": "if (m === memo && top - base <= ROOM) {"
+ },
+ {
   "name": "T10 a getter that asks about its own row is taken for a cycle",
   "file": "engine/twins.mjs",
   "find": "if (t.path === deep + 1) refuse(\"a cycle\");",
@@ -614,8 +633,8 @@
  {
   "name": "T10 what a getter threw reaches a page in the road's words",
   "file": "engine/twins.mjs",
-  "find": "if (page !== null || e instanceof NotCarried || e instanceof Strayed) throw e;",
-  "replace": "if (e instanceof NotCarried || e instanceof Strayed) throw e;"
+  "find": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        throw e;\n      }\n      return kids;",
+  "replace": "        if (e instanceof WebAssembly.RuntimeError) { over(); refuse(\"no memory left\"); }\n        if (page !== null && !(e instanceof NotCarried)) refuse(thrown(e));\n        throw e;\n      }\n      return kids;"
  },
  {
   "name": "T10 a refusal of the language's own reaches a page as a call not carried",
@@ -680,14 +699,8 @@
  {
   "name": "T11 a Date set to another day is taken as it was",
   "file": "engine/twins.mjs",
-  "find": "return Object.is(+x, t.vals) && Reflect.ownKeys(x).length === 0 ? t : send(x, t); }",
-  "replace": "return t; }"
- },
- {
-  "name": "T9 what a call's own preparation asks of the engine is compared as a call",
-  "file": "engine/wasm.mjs",
-  "find": "  const within = inside;\n  inside = true;\n  try { return law.into",
-  "replace": "  const within = inside;\n  try { return law.into"
+  "find": "return Object.is(+x, t.vals) && Reflect.ownKeys(x).length === 0 ? t : send(x, t);",
+  "replace": "return t;"
  },
  {
   "name": "T10 a row that has left the page's book is taken as it stood",
@@ -706,48 +719,6 @@
   "file": "engine/twins.mjs",
   "find": "rest: () => { if (top - base > KEEP) drop(); }",
   "replace": "rest: () => drop()"
- },
- {
-  "name": "T10 a row that came into the page's book from beside it changes unseen",
-  "file": "engine/twins.mjs",
-  "find": "if (t.gen === 0 || t.era === era) edition++;",
-  "replace": "if (t.gen === 0) edition++;"
- },
- {
-  "name": "T10 what a page was answered before its book was lost is answered still",
-  "file": "engine/twins.mjs",
-  "find": "memo = null; trusts = false; if (t !== undefined) {",
-  "replace": "memo = null; if (t !== undefined) {"
- },
- {
-  "name": "T10 what is read out of one render's cache goes into the next one's",
-  "file": "engine/twins.mjs",
-  "find": "parted !== null && parted[0] === m ? parted[1]",
-  "replace": "parted !== null ? parted[1]"
- },
- {
-  "name": "T10 a render whose instance is lost begins on an empty cache",
-  "file": "engine/twins.mjs",
-  "find": "send(parted !== null && parted[0] === m ? parted[1] : {}, null)",
-  "replace": "send({}, null)"
- },
- {
-  "name": "T10 a render's cache goes with a book that could not be sent",
-  "file": "engine/twins.mjs",
-  "find": "        part();\n        drop();\n",
-  "replace": "        memo = null;\n        drop();\n"
- },
- {
-  "name": "T10 a render's cache goes with the instance it stood in",
-  "file": "engine/twins.mjs",
-  "find": "if (cur === me) cur = null; part(); };",
-  "replace": "if (cur === me) cur = null; memo = null; };"
- },
- {
-  "name": "T10 what stands in a render's cache is let go of with the rest",
-  "file": "engine/twins.mjs",
-  "find": "if (m === memo && (m !== null || top - base <= ROOM)) {",
-  "replace": "if (m === memo && top - base <= ROOM) {"
  },
  {
   "name": "T12 an order's question is handed the whole index",
@@ -776,13 +747,13 @@
  {
   "name": "T12 a word that hangs on the whole walk is asked of the unit's own rows alone",
   "file": "engine/stages.mjs",
-  "find": "(now === \"cross\" || !row ? book : {",
-  "replace": "(!row ? book : {"
+  "find": "(now === \"cross\" || !row || !book ? book : {",
+  "replace": "(!row || !book ? book : {"
  },
  {
   "name": "T12 a sale's reward word is handed the whole book",
   "file": "engine/stages.mjs",
-  "find": "(now === \"cross\" || !row ? book : {",
+  "find": "(now === \"cross\" || !row || !book ? book : {",
   "replace": "(true ? book : {"
  }
 ]

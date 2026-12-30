@@ -25,6 +25,12 @@ export function liveEnv(extra = {}) {
 }
 export const frozenBook = () => JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
 export const liveBook = () => JSON.parse(readFileSync(LIVE_BOOK, "utf8"));
+/* the frozen book so many days on, every day in it moved alike. Its market was switched off for the older sections: here it runs */
+export const laterBook = (days) => {
+  const b = JSON.parse(readFileSync(FROZEN_BOOK, "utf8").replace(/(?<!\d)20\d\d-\d\d-\d\d(?!\d)/g, (d) => new Date(Date.parse(d + "T00:00:00Z") + days * 864e5).toISOString().slice(0, 10)));
+  delete b.MARKET;
+  return b;
+};
 
 if (!process.env.SALT_BOOK) process.env.SALT_BOOK = FROZEN_BOOK;
 if (!process.env.SALT_MASTER) {

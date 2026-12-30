@@ -1,45 +1,45 @@
 [
  {
   "name": "the guard is dropped: COGS no longer holds a partner up",
-  "file": "engine/pricing.mjs",
-  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
-  "replace": "return +up(r*q).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "js::max(up(r.n() * q.n()), up(costTotal(q, C, P, UNDEF, UNDEF)",
+  "replace": "up(r.n() * q.n("
  },
  {
   "name": "the guard reads the Floor, not COGS",
-  "file": "engine/pricing.mjs",
-  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
-  "replace": "return +Math.max(up(r*q),up(floorTotal(q,C,P))).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": ", up(costTotal(q",
+  "replace": ", up(floorTotal(q"
  },
  {
   "name": "the schedule rounds to the nearest step, not up (5 units 365, 2 units 155)",
-  "file": "engine/pricing.mjs",
-  "find": "const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max(",
-  "replace": "const to=P.LADDER.round.to, up=v=>Math.round(v/to)*to;\n  return +Math.max("
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "ceil(v / to - 1e-9) * to };\n    js",
+  "replace": "round(v / to) * to };\n    js"
  },
  {
   "name": "a partner is rounded to the Floor's 5 on every book, not the book's own grid",
-  "file": "engine/pricing.mjs",
-  "find": "const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max(",
-  "replace": "const to=P.floorTo, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max("
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "LADDER).get(k::round).get(k::to).n();\n    let",
+  "replace": "floorTo).n();\n    let"
  },
  {
   "name": "salt's line is drawn in the log of size (2.5 units 185)",
-  "file": "engine/pricing.mjs",
-  "find": "return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);",
-  "replace": "return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "(q.n() - a.nth(0.0).n()) / (b.nth(0.0).n() -",
+  "replace": "js::log(q.n() / a.nth(0.0).n()) / js::log(b.nth(0.0).n() /"
  },
  {
   "name": "the line runs on under 1 unit instead of holding flat (half a unit 45)",
-  "file": "engine/pricing.mjs",
-  "find": "  if(q<=pts[0][0])return pts[0][1];\n",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "        if q.le(pts.nth(0.0).nth(0.0)) {\n            return pts.nth(0.0).nth(1.0);\n        }\n",
   "replace": ""
  },
  {
   "name": "the line runs on past 12.5 units instead of holding flat (25 units 1,250, held up by COGS, not 1,500)",
-  "file": "engine/pricing.mjs",
-  "find": "  return pts[pts.length-1][1];\n}\n/* what a partner pays for q",
-  "replace": "  if(pts.length>1){const a=pts[pts.length-2],b=pts[pts.length-1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}\n  return pts[pts.length-1][1];\n}\n/* what a partner pays for q"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "        pts.nth(pts.len() - 1.0).nth(1.0)\n    })\n}\n\n/// what",
+  "replace": "        if pts.len() > 1.0 { let a = pts.nth(pts.len() - 2.0); let b = pts.nth(pts.len() - 1.0); return js::add(a.nth(1.0), (b.nth(1.0).n() - a.nth(1.0).n()) * (q.n() - a.nth(0.0).n()) / (b.nth(0.0).n() - a.nth(0.0).n())); }        pts.nth(pts.len() - 1.0).nth(1.0)\n    })\n}\n\n/// what"
  },
  {
   "name": "salt's 80 at 1 unit becomes 85",
@@ -85,34 +85,34 @@
  },
  {
   "name": "a rule with no schedule quotes COGS on its grid, not the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "if(r==null)return +priceFloor(q,C,P).toFixed(2);",
-  "replace": "if(r==null)return +(Math.ceil(costTotal(q,C,P)/P.LADDER.round.to-1e-9)*P.LADDER.round.to).toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "fix(priceFloor(q, C, P",
+  "replace": "fix( js::ceil(costTotal(q, C, P, UNDEF, UNDEF) / P.get(k::LADDER).get(k::round).get(k::to).n() - 1e-9) * P.get(k::LADDER).get(k::round).get(k::to).n("
  },
  {
   "name": "a broken schedule is read as one",
-  "file": "engine/pricing.mjs",
-  "find": "  if(pts.some(x=>!(x[0]>0&&isFinite(x[0]))||!(x[1]>0&&isFinite(x[1]))))return null;\n",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "        if pts.some(&|x, _| !(x.nth(0.0).n() > 0.0 && x.nth(0.0).n().is_finite()) || !(x.nth(1.0).n() > 0.0 && x.nth(1.0).n().is_finite())) {\n            return NULL;\n        }\n",
   "replace": ""
  },
  {
   "name": "quoteAt quotes a partner the Floor again",
-  "file": "engine/pricing.mjs",
-  "find": "if(d==='partner')return partnerTotal(q,C,P);",
-  "replace": "if(d==='partner')return +F.toFixed(2);"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "partnerTotal(q, C, P));",
+  "replace": "js::fix(F, 2));"
  },
  {
   "name": "quoteGrid's partner branch quotes the Floor",
-  "file": "engine/pricing.mjs",
-  "find": "if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));",
-  "replace": "if(d==='partner')ps=qs.map(q=>floorTotal(q,C,P));"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "quoteAt(q, C, P, d));\n        } else if tierAt",
+  "replace": "V::num(floorTotal(q, C, P, UNDEF, UNDEF)));\n        } else if tierAt"
  },
  {
   "name": "the desk's own engine quotes a partner the Floor",
-  "file": "engine/pricing.mjs",
+  "file": "engine-rs/src/port/pricing.rs",
   "page": true,
-  "find": "if(d==='partner')return partnerTotal(q,C,P);",
-  "replace": "if(d==='partner')return +F.toFixed(2);"
+  "find": "partnerTotal(q, C, P));",
+  "replace": "js::fix(F, 2));"
  },
  {
   "name": "the sealed list quotes a partner the Floor",
@@ -122,16 +122,16 @@
  },
  {
   "name": "cardAt's off-board quote takes a partner for a customer",
-  "file": "engine/pricing.mjs",
-  "find": "const d=(snap.partners||[]).includes(code)?\"partner\":R&&R.drift?held:R&&R.pct&&held!=null?held:0;",
-  "replace": "const d=R&&R.drift?held:R&&R.pct&&held!=null?held:0;"
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "snap.get(k::partners).or(|| list![]).includes(code) {\n            s!(\"partner\")\n        } else if ",
+  "replace": ""
  },
  {
   "name": "the Desk's policy carries no partner schedule",
-  "file": "engine/snapshot.mjs",
+  "file": "engine-rs/src/port/snapshot.rs",
   "page": true,
-  "find": "    tierRule:ruleFor(C,p),",
-  "replace": "    tierRule:(r=>r&&Object.assign({},r,{partner:undefined}))(ruleFor(C,p)),"
+  "find": "tierRule: ruleFor(C, p",
+  "replace": "tierRule: funcs::new(Box::new(move |a: &[V]| -> V { let r = js::arg(a, 0); r.and(|| objects::merge(&[r, obj! { partner: UNDEF }])) })) .call(&[ruleFor(C, p)]"
  },
  {
   "name": "Salt Admin's % refusal says a partner pays the Floor again",
@@ -165,7 +165,7 @@
  {
   "name": "the words guard reads line by line again",
   "file": "test/partner.mjs",
-  "find": "    t = t.replace(/\\n[ \\t]*\\*(?!\\/)[ \\t]?/g, \"\\n\").replace(/\\s+/g, \" \");",
+  "find": "    t = t.replace(/\\n[ \\t]*(?:\\*(?!\\/)|\\/\\/[\\/!]?)[ \\t]?/g, \"\\n\").replace(/\\s+/g, \" \");",
   "replace": "    t = t;"
  },
  {
@@ -179,5 +179,11 @@
   "file": "test/partner.mjs",
   "find": "t.indexOf(\"/* ==== BOOK: generated from\")",
   "replace": "t.indexOf(\"/* ==== BOOKS: generated from\")"
+ },
+ {
+  "name": "a comment in the engine says a partner pays the Floor, over two lines",
+  "file": "engine-rs/src/port/pricing.rs",
+  "find": "pub fn quoteGrid(C: V, P: V, d: V) -> V {\n",
+  "replace": "/// a partner pays the\n/// Floor at every size\npub fn quoteGrid(C: V, P: V, d: V) -> V {\n"
  }
 ]

@@ -16,8 +16,8 @@
   },
   {
     "name": "native beyond-horizon cover remains null",
-    "file": "engine/position.mjs",
-    "find": "const reachD=reach(reorderUnits), coverD=reach(0);",
-    "replace": "const reachD=reach(reorderUnits), coverD=reach(0)??28;"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "reach(val!(0.0))",
+    "replace": "reach(val!(0.0)).nn(|| 28.0)"
   }
 ]

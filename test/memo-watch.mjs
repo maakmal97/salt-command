@@ -1,30 +1,23 @@
-/* test/memo-watch.mjs (docs/plan-engine-rust.html): WATCHING THE ENGINE'S MEMO ON THE DESK, AS DATA.
- * The Desk hands the engine its render's memo as the object itself (snapCtx().memo is RENDER_MEMO, null outside a render or a held
- * task), and the engine reads and writes it by key. A section that counts what the engine asks of the memo, or what it makes, watches
- * that object. Evaluated in a window, MEMO_WATCH defines
- *   window.__memoWatch(ask, make, skip)   ask(key) on each key the engine asks for, make(key) on each key it makes (a figure computed),
- *                                         skip(key) true for a key it is to keep nothing of (made fresh at every ask). Returns undo().
- * The watch reads the memo the Desk itself hands in (snapCtx's own getter), never RENDER_MEMO beside it, so a Desk that hands in the wrong object
- * is seen. While that is null the engine is handed an object that keeps nothing, so every ask is a make, as a call with no memo computes fresh;
- * otherwise the object handed in is read and written through a Proxy, one per memo object, so the render keeps what it keeps.
- * Nothing here runs the engine's work for it: a Proxy's traps see keys and values, and the engine computes as it does on the page.
- *
- * THE COMPILED ENGINE keeps the render's memo on its own side and asks nothing of the object, so a section that listens takes its window by listening(). */
-import { openMaster } from "../tools/payload.mjs";
-
-/** The window the engine can be heard in: `w` where the page carries the engine's JavaScript, else another on the same master with the JavaScript put back in it,
- *  the source the compiled engine is written from. `shut()` closes it where it is another. */
-export async function listening(w, opts = {}) {
-  if (!w.ENGINE_PAGE) return { w, shut() {} };
-  const other = (await openMaster(process.env.SALT_MASTER || undefined, { ...opts, modules: true })).w;
-  return { w: other, shut() { try { other.close(); } catch { /* best effort */ } } };
-}
-export const MEMO_WATCH = `window.__memoWatch=function(ask,make,skip){
-  var C=snapCtx(),d=Object.getOwnPropertyDescriptor(C,'memo'),seen=new WeakMap();
-  var none=new Proxy({},{has:function(t,k){if(ask)ask(k);return false;},set:function(t,k){if(make)make(k);return true;}});
+/* test/memo-watch.mjs (docs/plan-engine-rust.html): WATCHING WHAT THE ENGINE MAKES IN A MEMO ON THE DESK, AS DATA.
+ * The Desk hands the engine its render's memo as the object itself (snapCtx().memo is RENDER_MEMO, null outside a render or a held task). The engine
+ * keeps its own beside that one and writes nothing back (engine/twins.mjs), so nothing is heard there; that it does keep it as long as the Desk holds
+ * the object is D4's of test/engine-r2d.mjs. A memo that is any other object crosses as any object does: it is sent whole at each call, and each key
+ * the engine made in it is written back. So the watch hands in one of its own for each memo the Desk holds, empty at first as the engine's is.
+ * Evaluated in a window, MEMO_WATCH defines
+ *   window.__memoWatch(make, skip)   make(key) on each key the engine makes (a figure computed), as the call that made it ends; skip(key) true for a key
+ *                                    the engine is to find nothing of, so that it is made again at every call that asks for it. Returns undo().
+ * WHAT THE ENGINE ASKS of a memo cannot be heard, and what skip() withholds stands in for it: each call that asks for such a key makes it, so it is
+ * heard once a call, with the page as it stood at that call.
+ * The watch reads the memo the Desk itself hands in (snapCtx's own getter), never RENDER_MEMO beside it, so a Desk that hands in the wrong object is seen.
+ * While that is null the engine is handed an object that nobody keeps: what one call makes the next makes again, but within the one call it is made once,
+ * where with no memo at all the engine makes it at each asking. So what must never be worked out with none held is asked by make() itself, which finds
+ * RENDER_MEMO null. What the Desk keeps in its own memo (renderMemo) stays there and is not the watch's to hear. */
+export const MEMO_WATCH = `window.__memoWatch=function(make,skip){
+  var C=snapCtx(),d=Object.getOwnPropertyDescriptor(C,'memo'),kept=new WeakMap();
+  var hid=function(k){return !!skip&&skip(k);};
+  var own=function(){return new Proxy({},{ownKeys:function(t){return Reflect.ownKeys(t).filter(function(k){return !hid(k);});},
+    getOwnPropertyDescriptor:function(t,k){return hid(k)?undefined:Reflect.getOwnPropertyDescriptor(t,k);},
+    set:function(t,k,v){if(make)make(k);t[k]=v;return true;}});};
   Object.defineProperty(C,'memo',{configurable:true,enumerable:true,get:function(){
-    var R=d.get?d.get.call(C):d.value;if(!R)return none;var p=seen.get(R);
-    if(!p){p=new Proxy(R,{has:function(t,k){if(ask)ask(k);return !(skip&&skip(k))&&(k in t);},
-      set:function(t,k,v){if(make)make(k);if(!(skip&&skip(k)))t[k]=v;return true;}});seen.set(R,p);}
-    return p;}});
+    var R=d.get?d.get.call(C):d.value;if(!R)return own();if(!kept.has(R))kept.set(R,own());return kept.get(R);}});
   return function(){Object.defineProperty(C,'memo',d);};};`;

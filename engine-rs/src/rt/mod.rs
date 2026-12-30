@@ -1,10 +1,10 @@
-//! rt: JavaScript's values, for the engine's modules as tools/rustgen.mjs writes them in Rust.
+//! rt: JavaScript's values, which the engine's modules are written in.
 //!
-//! The engine is written in JavaScript's own terms: a row is an object any key of which may be absent, a figure may be a number or its
-//! text, `a || b` picks a value and `+x` reads one. Its Rust has to answer byte for byte what it answers today, in every branch, the ones
-//! no test reaches included. So the port keeps the language's values rather than restating each row as a struct: `V` is one value, sixty-
-//! four bits, copied like a number, and this module is what the language does to one. Where the translator can prove a figure is a
-//! number, a yes/no, it is a plain `f64` or `bool` in the Rust and none of this runs.
+//! The engine reads a book as JavaScript does: a row is an object any key of which may be absent, a figure may be a number or its text, `a || b`
+//! picks a value and `+x` reads one. It was JavaScript until R9 of docs/plan-engine-rust.html, and answers byte for byte what that answered, in every
+//! branch, the ones no test reaches included. So it keeps the language's values rather than restating each row as a struct: `V` is one value, sixty-four
+//! bits, copied like a number, and this module is what the language does to one. What is always a number or a yes/no is a plain `f64` or `bool`, and
+//! none of this runs.
 //!
 //!   heap     the memory of one call
 //!   atoms    interned text: every key, and every word the code names
@@ -113,7 +113,7 @@ impl V {
     #[inline] pub fn is(self, w: V) -> bool { self.0 == w.0 || (self.tag() == T_TEXT && text::eq(self, w)) }
 }
 
-/// What the translator knows about a figure is its Rust type; this is any of them as a value again.
+/// A plain figure, a yes or no, or a text of the crate's own, as a value again.
 pub trait ToV { fn v(self) -> V; }
 impl ToV for V { #[inline(always)] fn v(self) -> V { self } }
 impl ToV for f64 { #[inline(always)] fn v(self) -> V { V::num(self) } }

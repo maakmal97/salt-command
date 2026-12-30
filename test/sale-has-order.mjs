@@ -125,7 +125,7 @@ export async function run({ ok, pageWork }) {
   }
   /* T3 */
   {
-    const bad = { customer: CODE, date: "2026-11-06", product: "salt", total: 10, delivery: 0, rid: "s571", get qty() { throw new Error("unreadable"); } };
+    const bad = { customer: CODE, date: "2026-11-06", product: "salt", total: 10, delivery: 0, rid: "s571", qty: { toString: 1 } };   /* JSON can hold it: its key is read, and its size has no word for itself, so whatever asks for the size throws */
     let t; try { t = await tieOut(envOf([]), bookOf([bad]), NOW); } catch (e) { t = { thrown: String(e) }; }
     ok(t.ok === true && Array.isArray(t.orderless) && t.orderless.length === 0 && t.clean === true, "T3: a row the reading cannot read lists nothing and the tie-out still answers: " + J(t));
   }

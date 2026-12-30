@@ -71,15 +71,22 @@ export async function run({ ok }) {
     "a book with keys missing gives empty lists and objects");
   let thrown = null, ep = null; try { ep = pricingFromBook({}, FIXTURE_NOW); } catch (e) { thrown = e.message; }
   ok(!thrown && ep && ep.sizes === null && Object.keys(ep.byProduct).length === 0, "and pricing it is nothing, not a throw (in a Worker that would be a 500): " + (thrown || "none"));
-  /* the render's cache: the engine asks for it by key, and the same key answers from the cache */
-  /* R2 (d): the cache is data, so it is counted as data: a read of a key is an ask, a key written is the work done */
-  const counted = inputsFromBook(book); let asks = 0, ran = 0;
-  counted.memo = new Proxy(counted.memo, { has: (t, k) => { asks++; return k in t; }, set: (t, k, v) => { ran++; t[k] = v; return true; } });
-  /* counted where the JavaScript answers: the compiled engine is handed the cache's keys and values and never asks this object a thing */
-  const word = globalThis.SALT_ENGINE; globalThis.SALT_ENGINE = "js"; let viaCache;
-  try { viaCache = SNAPSHOT_ENGINE.pricing(counted, RULES, klToday(FIXTURE_NOW), null); } finally { if (word === undefined) delete globalThis.SALT_ENGINE; else globalThis.SALT_ENGINE = word; }
-  const noCache = SNAPSHOT_ENGINE.pricing({ ...inputsFromBook(book), memo: undefined }, RULES, klToday(FIXTURE_NOW), null);
-  ok(asks > 100 && ran < asks && r8(viaCache) === r8(noCache), "the engine asks the supplied cache by key (" + asks + " asks, " + (asks - ran) + " answered from it, the work done " + ran + " times) and the figures are the same with and without it");
+  const own = inputsFromBook(book).memo, other = inputsFromBook(book).memo;
+  ok(own && other && typeof own === "object" && own !== other && Object.keys(own).length === 0, "each context comes with a cache of its own, empty, so a pricing never reads what another left: " + JSON.stringify([own, other]));
+  /* the render's cache, by key: what is worked out for a key is written in it, what is found there is taken as it stands, and the figures are the same with one and without.
+     It is data, so it is watched as data: a key written is the work done */
+  const counted = inputsFromBook(book), kept = counted.memo; let ran = 0;
+  counted.memo = new Proxy(kept, { set: (t, k, v) => { ran++; t[k] = v; return true; } });
+  const priced = () => r8(SNAPSHOT_ENGINE.pricing(counted, RULES, klToday(FIXTURE_NOW), null)), first = priced(), made = ran, second = priced(), again = ran - made;
+  const noCache = r8(SNAPSHOT_ENGINE.pricing({ ...inputsFromBook(book), memo: undefined }, RULES, klToday(FIXTURE_NOW), null));
+  ok(made > 100 && again === 0 && Object.keys(kept).length === made && first === noCache && second === noCache,
+    "the engine writes in the supplied cache what it works out (" + made + " keys, none of them twice), works nothing out again where they stand (" + again + "), and the figures are the same with and without it");
+  const key = "unsoldFloor|salt", lots = kept[key];
+  for (const k of Object.keys(kept)) if (k !== key) delete kept[k];
+  if (lots) kept[key] = { ...lots, rate: lots.rate + 10 };
+  const moved = JSON.parse(priced()), plain = JSON.parse(noCache);
+  ok(!!lots && lots.rate > 0 && r8(moved.salt.floors) !== r8(plain.salt.floors) && Object.keys(plain).every((p) => p === "salt" || r8(moved[p]) === r8(plain[p])),
+    "and what stands in it is taken from it, not worked out: salt's unsold lots put 10 a unit dearer there move salt's floors and nothing of another book");
 
   /* 2: the figures */
   const got = pricingFromBook(book, FIXTURE_NOW);
@@ -91,7 +98,7 @@ export async function run({ ok }) {
   ok(r8(later.byProduct) !== r8(got.byProduct), "the clock is an input: forty days on, the figures that read the day (lock ages, drift) are not the same");
   const src = readFileSync(join(REPO, "engine", "book-inputs.mjs"), "utf8");
   const imports = [...src.matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
-  ok(imports.join() === "./snapshot.mjs,./rules.mjs,./wasm.mjs" && !/\bnode:|\brequire\(|process\./.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "the module imports engine files only (the snapshot, its rules and the switch to the Rust) and reads nothing of node, so a Worker can run it: " + imports.join());
+  ok(imports.join() === "./wasm.mjs" && !/\bnode:|\brequire\(|process\./.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "the module imports the engine's one loader and reads nothing of node, so a Worker can run it: " + imports.join());
 
   /* 3: the differ */
   const a = { salt: { stockCost: 1, floors: { 1: { floor: 5 } }, cards: { A: [[1, 10]], B: [[1, 11]] }, ladder: [] }, oil: { stockCost: 2 } };

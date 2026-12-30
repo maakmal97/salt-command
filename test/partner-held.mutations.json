@@ -1,21 +1,21 @@
 [
  {
   "name": "heldFor loses its partner branch: everyone is held to the Floor",
-  "file": "engine/held.mjs",
-  "find": "  if (!((book.state && book.state.partners) || []).includes(owner)) return fl;",
-  "replace": "  return fl;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "        if !book.get(k::state).and(|| book.get(k::state).get(k::partners)).or(|| list![]).includes(owner) {\n            return fl;\n        }",
+  "replace": "\n            return fl;"
  },
  {
   "name": "heldFor holds a party the snapshot still names a partner and the book no longer does",
-  "file": "engine/held.mjs",
-  "find": "  if (!((book.state && book.state.partners) || []).includes(owner)) return fl;\n",
+  "file": "engine-rs/src/port/held.rs",
+  "find": "        if !book.get(k::state).and(|| book.get(k::state).get(k::partners)).or(|| list![]).includes(owner) {\n            return fl;\n        }\n",
   "replace": ""
  },
  {
   "name": "heldFor lowers his -R account too",
-  "file": "engine/held.mjs",
-  "find": "  if (POSITION_ENGINE.isBucket(code)) {\n    const fd",
-  "replace": "  if (false) {\n    const fd"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "if position::isBucket(code)",
+  "replace": "if false"
  },
  {
   "name": "Accept reads the Floor again",
@@ -31,9 +31,9 @@
  },
  {
   "name": "restateTap reads the Floor again",
-  "file": "engine/stages.mjs",
-  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
-  "replace": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, null);"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if onRow.t() { onRow.get(k::customer) } else { partyOnBook(o, o.get(k::code)) },\n                if onRow.t() { onRow.get(k::date).or(|| NULL) } else { dayOf(o, if ackOf(o).t() { dates::from(ackOf(o)) } else { at }) },",
+  "replace": "NULL,\n                UNDEF,"
  },
  {
   "name": "Salt Admin's sale reading reads the Floor again",
@@ -60,21 +60,21 @@
  },
  {
   "name": "the ask names the Floor and a loss under his partner price",
-  "file": "engine/oneoff.mjs",
-  "find": "  const partner = out.side === \"under\" && !!fl && !!heldWords(fl.held) ? fl.held : null;",
-  "replace": "  const partner = null;"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "if out.get(k::side).is(s!(\"under\")) && fl.t() && heldWords(fl.get(k::held)).t() { fl.get(k::held) } else { NULL }",
+  "replace": "NULL"
  },
  {
   "name": "floorRefusal names the floor under his partner price",
-  "file": "engine/stages.mjs",
-  "find": "\" is under \" + (heldWords(fl.held) || \"the floor\") + \" of \" + rm(fl.floor)",
-  "replace": "\" is under the floor of \" + rm(fl.floor)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "\",\n                    oneoff::heldWords(fl.get(k::held)).or(|| s!(\"the floor\")),\n                    \"",
+  "replace": "the floor"
  },
  {
   "name": "the One-off flag names the Floor under his partner price",
-  "file": "engine/oneoff.mjs",
-  "find": "(heldWords(held) ? \" under \" + heldWords(held) : \" under the Floor\")",
-  "replace": "\" under the Floor\""
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "if heldWords(held).t() {\n                cat![\" under \", heldWords(held)]\n            } else {\n                s!(\" under the Floor\")\n            }",
+  "replace": "    s!(\" under the Floor\")"
  },
  {
   "name": "a new row's One-off flag is told no held mark",
@@ -108,57 +108,57 @@
  },
  {
   "name": "heldFor holds his card only under the Floor again",
-  "file": "engine/held.mjs",
-  "find": "  return isNum(card) && card > 0 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: \"partner\", trueFloor: fl.floor }) : fl;",
-  "replace": "  return isNum(card) && card > 0 && card < fl.floor - 0.005 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: \"partner\", trueFloor: fl.floor }) : fl;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "card.n() > 0.0 {",
+  "replace": "card.n() > 0.0 && card.n() < fl.get(k::floor).n() - 0.005 {"
  },
  {
   "name": "heldFor takes his card where the snapshot does not name him a partner",
-  "file": "engine/held.mjs",
-  "find": "  if (!((snap && snap.partners) || []).includes(owner)) return fl;\n",
+  "file": "engine-rs/src/port/held.rs",
+  "find": "        if !snap.and(|| snap.get(k::partners)).or(|| list![]).includes(owner) {\n            return fl;\n        }\n",
   "replace": ""
  },
  {
   "name": "heldFor holds to a card it cannot read, at 0",
-  "file": "engine/held.mjs",
-  "find": "  return isNum(card) && card > 0 ? Object.assign(",
-  "replace": "  return true ? Object.assign("
+  "file": "engine-rs/src/port/held.rs",
+  "find": "card = pricing::cardAt(book.get(k::pricing), owner, product.or(|| s!(\"salt\")), qty).get(k::card);\n        if isNum(card) && card.n() > 0.0 {\n            objects::merge(&[fl, obj! { floor: js::fix(card.n(), 2), held: \"partner\", trueFloor: fl.get(k::floor) }])\n        } else {\n            fl\n        }",
+  "replace": "card: f64 = pricing::cardAt(book.get(k::pricing), owner, product.or(|| s!(\"salt\")), qty).get(k::card).n();\n            objects::merge(&[fl, obj! { floor: js::fix(card, 2), held: \"partner\", trueFloor: fl.get(k::floor) }])"
  },
  {
   "name": "the ask says no loss under what the order costs",
-  "file": "engine/oneoff.mjs",
-  "find": "(loss != null ? \": a loss of \" + rm(loss) + \" on this order\" : \"\")",
-  "replace": "(\"\")"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "if !loss.nil() { cat![\": a loss of \", rm(loss.n()), \" on this order\"] } else { EMPTY }",
+  "replace": "EMPTY"
  },
  {
   "name": "the ask's loss is read against his price, not what the order costs",
-  "file": "engine/oneoff.mjs",
-  "find": "typed < fl.cost - 0.005 ? +(fl.cost - typed).toFixed(2) : null;",
-  "replace": "typed < out.floor - 0.005 ? +(out.floor - typed).toFixed(2) : null;"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "fl.get(k::cost).n() - 0.005 {\n        V::num(js::fix(fl.get(k::cost",
+  "replace": "out.get(k::floor).n() - 0.005 {\n        V::num(js::fix(out.get(k::floor"
  },
  {
   "name": "the ask's floor is his price, not the Floor",
-  "file": "engine/oneoff.mjs",
-  "find": "    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: partner, under: true } } : {},",
-  "replace": "    partner ? { held: { rm: out.floor, mark: partner, under: true } } : {},"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "floor: obj! {\n                        rm: if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor) } else { fl.get(k::floor) },\n                        at: fl.get(k::at),\n                        exact: fl.get(k::exact),\n                    },\n                    ",
+  "replace": ""
  },
  {
   "name": "the ask carries no held figure",
-  "file": "engine/oneoff.mjs",
-  "find": "    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: partner, under: true } } : {},",
-  "replace": "    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact } } : {},"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "                    held: obj! { rm: out.get(k::floor), mark: partner, under: TRUE },\n",
+  "replace": ""
  },
  {
   "name": "floorRefusal's floor is his price, not the Floor",
-  "file": "engine/stages.mjs",
-  "find": "      heldWords(fl.held) ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: fl.held, under: true } } : {});",
-  "replace": "      heldWords(fl.held) ? { held: { rm: fl.floor, mark: fl.held, under: true } } : {});"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "floor: obj! {\n                        rm: if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor) } else { fl.get(k::floor) },\n                        at: fl.get(k::at),\n                        exact: fl.get(k::exact),\n                    },\n                    ",
+  "replace": ""
  },
  {
   "name": "floorRefusal carries no held figure",
-  "file": "engine/stages.mjs",
-  "find": "      heldWords(fl.held) ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: fl.held, under: true } } : {});",
-  "replace": "      heldWords(fl.held) ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact } } : {});"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "                    held: obj! { rm: fl.get(k::floor), mark: fl.get(k::held), under: TRUE },\n",
+  "replace": ""
  },
  {
   "name": "the preview says nothing of what the goods are held to",
@@ -186,15 +186,15 @@
  },
  {
   "name": "restateTap reads the order's tick, not the row's account",
-  "file": "engine/stages.mjs",
-  "find": "const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code)",
-  "replace": "const fl = heldFor(book, o.product || \"salt\", figs.qty, partyOnBook(o, o.code)"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "               if onRow.t() { onRow.get(k::customer) } else { partyOnBook(o, o.get(k::code)) },\n                ",
+  "replace": "partyOnBook(o, o.get(k::code)),\n                "
  },
  {
   "name": "restateTap reads the bare code for an order whose row is not on the book",
-  "file": "engine/stages.mjs",
-  "find": "const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code)",
-  "replace": "const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : o.code"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "partyOnBook(o, o.get(k::code)) },\n                ",
+  "replace": "o.get(k::code) },\n                "
  },
  {
   "name": "Accept reads the bare code, not the party on the book",
@@ -262,27 +262,27 @@
  },
  {
   "name": "the ask says underFloor over the Floor",
-  "file": "engine/oneoff.mjs",
-  "find": "  if (partner && !(typed < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "    if partner.t() && !(typed < (if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor).n() } else { fl.get(k::floor).n() }) - 0.005) {\n        r.delete(k::underFloor);\n    }\n",
   "replace": ""
  },
  {
   "name": "the ask drops underFloor under the Floor too",
-  "file": "engine/oneoff.mjs",
-  "find": "  if (partner && !(typed < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
-  "replace": "  if (partner) delete r.underFloor;\n"
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "&& !(typed < (if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor).n() } else { fl.get(k::floor).n() }) - 0.005) ",
+  "replace": ""
  },
  {
   "name": "floorRefusal says underFloor over the Floor",
-  "file": "engine/stages.mjs",
-  "find": "    if (heldWords(fl.held) && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "        if oneoff::heldWords(fl.get(k::held)).t()\n            && !(price.n() < (if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor).n() } else { fl.get(k::floor).n() }) - 0.005)\n        {\n            r.delete(k::underFloor);\n        }\n",
   "replace": ""
  },
  {
   "name": "floorRefusal drops underFloor under the Floor too",
-  "file": "engine/stages.mjs",
-  "find": "    if (heldWords(fl.held) && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
-  "replace": "    if (heldWords(fl.held)) delete r.underFloor;\n"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "    && !(price.n() < (if !fl.get(k::trueFloor).nil() { fl.get(k::trueFloor).n() } else { fl.get(k::floor).n() }) - 0.005)\n        ",
+  "replace": ""
  },
  {
   "name": "a move between two strangers is checked again",
@@ -328,27 +328,27 @@
  },
  {
   "name": "partnerResale misses a -R account the snapshot alone names",
-  "file": "engine/held.mjs",
-  "find": " || ((snap && snap.partners) || []).includes(owner);\n}",
-  "replace": ";\n}"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "        || snap.and(|| snap.get(k::partners)).or(|| list![]).includes(owner)\n",
+  "replace": ""
  },
  {
   "name": "partnerResale misses a -R account the book alone names",
-  "file": "engine/held.mjs",
-  "find": "  return ((book && book.state && book.state.partners) || []).includes(owner) || ((snap",
-  "replace": "  return ((snap"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "   book.and(|| book.get(k::state)).and(|| book.get(k::state).get(k::partners)).or(|| list![]).includes(owner)\n        || ",
+  "replace": ""
  },
  {
   "name": "partnerResale reads a partner's own account as his resale",
-  "file": "engine/held.mjs",
-  "find": "  if (typeof code !== \"string\" || !POSITION_ENGINE.isBucket(code)) return false;",
-  "replace": "  if (typeof code !== \"string\") return false;"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "|| !position::isBucket(code) ",
+  "replace": ""
  },
  {
   "name": "a tier's own price refused under the post",
-  "file": "engine/held.mjs",
-  "find": "Math.min(w.low, isNum(own) ? own : w.low)",
-  "replace": "w.low"
+  "file": "engine-rs/src/port/held.rs",
+  "find": "js::fix(js::min(w.get(k::low).n(), if isNum(own) { own.n() } else { w.get(k::low).n() }),",
+  "replace": "w.get(k::low).fix("
  },
  {
   "name": "the amendment's least read with no account",

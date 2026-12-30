@@ -449,5 +449,85 @@
   "file": "engine-rs/src/port/apply.rs",
   "find": "js::add(before, pay.get(k::cash).n()).fix(2)",
   "replace": "js::fix(pay.get(k::cash).n(), 2)"
+ },
+ {
+  "name": "a counted repeat takes one more than its most",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "while j < self.s.len() && j - i < hi && self.fits(x, self.s[j]) { j += 1; }",
+  "replace": "while j < self.s.len() && j - i <= hi && self.fits(x, self.s[j]) { j += 1; }"
+ },
+ {
+  "name": "a class is read with its case where the pattern asks for either",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "(within(c) || (self.fold && c < 128 && (within(up(c)) || within((up(c) as u8).to_ascii_lowercase() as u16)))) != *not",
+  "replace": "within(c) != *not"
+ },
+ {
+  "name": "a letter is read with its case where the pattern asks for either",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "N::Unit(u) => *u == c || (self.fold && up(*u) == up(c)),",
+  "replace": "N::Unit(u) => *u == c,"
+ },
+ {
+  "name": "a class leaves out the last of its range",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "let within = |c: u16| set.iter().any(|(a, z)| *a <= c && c <= *z);",
+  "replace": "let within = |c: u16| set.iter().any(|(a, z)| *a <= c && (c < *z || a == z));"
+ },
+ {
+  "name": "a module writes a pattern of a form the matcher does not read",
+  "file": "engine-rs/src/port/oneoff.rs",
+  "find": "r\"[.]+$\"",
+  "replace": "r\"[.]+?$\""
+ },
+ {
+  "name": "a word is put together in a variable of its own from what a closed region made",
+  "file": "engine-rs/src/port/snapshot.rs",
+  "find": "                        o = cat![o, x.nth(i)];\n",
+  "replace": "                        js::tidy(|| { o = cat![o, x.nth(i)]; NULL });\n",
+  "asked": true
+ },
+ {
+  "name": "what a week's margin carries over is kept from a region that has closed",
+  "file": "engine-rs/src/port/position.rs",
+  "find": "                                carry = obj! { ..r, v: js::fix(r.get(k::v).n() - room, 2) };\n",
+  "replace": "                                js::tidy(|| { carry = obj! { ..r, v: js::fix(r.get(k::v).n() - room, 2) }; NULL });\n",
+  "asked": true
+ },
+ {
+  "name": "a dot, or a repeat of nothing, is read as its letter",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "            b'*' | b'+' | b'?' | b'{' | b'}' | b'.' => bad(),\n",
+  "replace": ""
+ },
+ {
+  "name": "a class the matcher does not know is read as its letter",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "            c if c.is_ascii_alphanumeric() => bad(),\n",
+  "replace": ""
+ },
+ {
+  "name": "a letter outside ASCII is read as its bytes",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "if c >= 0x80 { bad(); } ",
+  "replace": ""
+ },
+ {
+  "name": "what is left over of a pattern is not looked at",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "    if p.more() { bad(); }\n",
+  "replace": ""
+ },
+ {
+  "name": "a lazy repeat is read as a greedy one",
+  "file": "engine-rs/src/rt/regex.rs",
+  "find": "        if self.peek() == b'?' { bad(); }\n",
+  "replace": "        self.eat(b\"?\");\n"
+ },
+ {
+  "name": "a module asks the matcher for a flag it does not know",
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "regex::test(r\"^[a-z]\\d{1,6}$\", \"i\", o.get(k::rid))",
+  "replace": "regex::test(r\"^[a-z]\\d{1,6}$\", \"im\", o.get(k::rid))"
  }
 ]

@@ -1,12 +1,12 @@
-//! The few places of the engine written by hand in Rust, each named in tools/rustgen.mjs beside the JavaScript it answers for.
+//! What of the booking law crosses beside its arguments, and the one name of the engine counted in whole numbers wider than a figure holds.
 
 use crate::port::{apply, rid, sort};
 use crate::rt::{self as js, arrays, funcs, objects, sets, text, words::k, NULL, V};
 use crate::{key, s};
 
-/// A sheet's own trip (`tripOf` in engine/stages.mjs): sixteen digits off the sheet's id, read as one hexadecimal number where it is
-/// one, and as its characters folded otherwise. The JavaScript counts in BigInt; every step here is a remainder of the same whole
-/// number, so a hundred and twenty-eight bits hold it.
+/// A sheet's own trip (`tripOf` in stages.rs): sixteen digits off the sheet's id, read as one hexadecimal number where it is one,
+/// and as its characters folded otherwise. Every step is a remainder of the same whole number, so a hundred and twenty-eight bits
+/// hold it.
 pub fn trip_name(sheet: V) -> V {
     const LAST: u128 = 10_000_000_000_000_000;
     let b = text::bytes(sheet);
@@ -20,10 +20,10 @@ pub fn trip_name(sheet: V) -> V {
     text::new(format!("t{n:016}").as_bytes())
 }
 
-/* ---- THE BOOKING LAW'S EXPORTS (engine/apply.mjs), AS THEY CROSS. Two things a call of it needs are not in its arguments' own text: which
-   entry made each of a plan's moves (the weak tables MOVE_OF and PLANNED), which goes beside the plan as a list in the order of its moves,
-   or null for what is no plan; and the caller's own nextRid and sortBook, named "engine" where they are the engine's. The other half is the
-   last lines of engine/apply.mjs. ---- */
+/* ---- THE BOOKING LAW'S EXPORTS (port/apply.rs), AS THEY CROSS. Two things a call of it needs are not in what it is handed: which entry made
+   each of a plan's moves (the weak tables MOVE_OF and PLANNED), which goes beside the plan as a list in the order of its moves, or null for
+   what is no plan; and the caller's own nextRid and sortBook, named "engine" where they are the engine's. The other half is
+   engine/apply.mjs. ---- */
 
 /// A plan handed in, with the entry of each of its moves.
 fn tagged(plan: V, by: V) {

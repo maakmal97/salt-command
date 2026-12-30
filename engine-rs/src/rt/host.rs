@@ -67,7 +67,7 @@ pub fn outside(no: u32, args: &[u8]) -> &'static [u8] { let n = unsafe { out::ou
    cannot be carried, nothing for an Error */
 static mut THROWN: Vec<u8> = Vec::new();
 /* whether the machine stopped because the engine threw. Where it stopped for anything else (a fault of the port's own, the stack's end)
-   nothing of the engine's may catch it: it goes out to the host, which answers with the JavaScript */
+   nothing of the engine's may catch it: it goes out to the host, which refuses the call by name */
 static mut SAID: bool = false;
 pub fn thrown() -> &'static mut Vec<u8> { unsafe { &mut *std::ptr::addr_of_mut!(THROWN) } }
 /// `throw new Error(text)`: the text is left for whoever catches it, and the machine stops here.
@@ -110,7 +110,7 @@ pub fn tried(mut body: impl FnMut()) -> End {
     unsafe { if SAID { SAID = false; End::Threw } else { End::Fault } }
 }
 /// `try { ... }`: whether the body came through. What it made and changed before it threw stands, as in the language. What the engine does not
-/// carry is no error of the language's, so no `catch` of the engine's hears of it: it goes on out to the host, and the JavaScript answers.
+/// carry is no error of the language's, so no `catch` of the engine's hears of it: it goes on out to the host, which says which export was asked.
 pub fn attempt(body: impl FnMut()) -> bool {
     match tried(body) {
         End::Ran => true,
@@ -124,7 +124,7 @@ pub fn trying(mut body: impl FnMut() -> V) -> Option<V> {
     let mut said = UNDEF;
     if attempt(|| said = body()) { Some(said) } else { None }
 }
-/// The call asks for something of the language this engine does not hold: it is said, never guessed at, and the JavaScript answers.
+/// The call asks for something of the language this engine does not hold: it is said, never guessed at.
 #[cold]
 #[inline(never)]
 pub fn not_carried(parts: &[&str]) -> ! { fail(&(String::from("\u{4}") + &parts.concat())) }
@@ -132,7 +132,7 @@ pub fn not_carried(parts: &[&str]) -> ! { fail(&(String::from("\u{4}") + &parts.
 /* ---- a loop that does not end ---- */
 
 /// The turns one call's `while` and `for (;;)` loops may take between them, seventeen million. Pricing the whole book took 323,000 of them on 27 Dec 2026,
-/// a booking 200. A call past it is not carried, so a loop this engine would never leave ends in seconds and the JavaScript answers.
+/// a booking 200. A call past it is not carried, so a loop this engine would never leave ends in seconds.
 pub const TURNS: u32 = 1 << 24;
 static mut LEFT: u32 = TURNS;
 /// One turn of such a loop: the first line of its body.

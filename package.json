@@ -18,7 +18,6 @@
     "icons": "node tools/app-icons.mjs",
     "test": "node tools/suite-split.mjs",
     "test:serial": "node --max-old-space-size=4096 test/verify.mjs",
-    "test:both": "node tools/suite-both.mjs",
     "payload": "node tools/payload.mjs"
   },
   "devDependencies": {

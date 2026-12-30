@@ -1,39 +1,39 @@
 [
  {
   "name": "applyBatch mutates the book it is given",
-  "file": "engine/apply.mjs",
-  "find": "const book = structuredClone(book0), st = structuredClone(staged);",
-  "replace": "const book = book0, st = structuredClone(staged);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "objects::clone(book0)",
+  "replace": "book0"
  },
  {
   "name": "a new row's rid is minted twice over",
-  "file": "engine/apply.mjs",
-  "find": "it.append === \"sales\" ? \"s\" : \"p\")(1);",
-  "replace": "it.append === \"sales\" ? \"s\" : \"p\")(2);"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "}]).call(&[val!(1",
+  "replace": "}]).call(&[val!(2"
  },
  {
   "name": "applyBatch has no all-or-nothing gate",
-  "file": "engine/apply.mjs",
-  "find": "if (problems.length) return { ok: false, problems };\n  return Object.assign",
-  "replace": "return Object.assign"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "        if js::t(problems.len()) {\n            return obj! { ok: FALSE, problems };\n        }\n",
+  "replace": ""
  },
  {
   "name": "applyBatch does not clone the staged batch",
-  "file": "engine/apply.mjs",
-  "find": "st = structuredClone(staged);",
-  "replace": "st = staged;"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "objects::clone(staged)",
+  "replace": "staged"
  },
  {
   "name": "the replay twin refusal is removed",
-  "file": "engine/apply.mjs",
-  "find": "if (dup && !second) {",
-  "replace": "if (false && dup && !second) {"
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "dup.t() && !second",
+  "replace": "false && dup.t() && !second"
  },
  {
   "name": "planBatch ignores ctx.today",
-  "file": "engine/apply.mjs",
-  "find": "const TODAY = ctx.today,",
-  "replace": "const TODAY = \"2000-01-01\","
+  "file": "engine-rs/src/port/apply.rs",
+  "find": "ctx.get(k::today);",
+  "replace": "s!(\"2000-01-01\");"
  },
  {
   "name": "the working fold is given today's extract",

@@ -1,6 +1,8 @@
 [
  {"name": "R1 the Desk reads another term", "file": "src/stmt-live.js", "find": "holdTerm: () => RULES.holdDays", "replace": "holdTerm: () => RULES.holdDays + 1"},
  {"name": "R1 the Desk's day is UTC's", "file": "src/stmt-live.js", "find": "now.getTime() + 8 * 3600000", "replace": "now.getTime()"},
+ {"name": "R1 every row asks after its trip, on one or not, of the whole list", "file": "src/statement.js", "find": "const trip=s.trip?POSITION_ENGINE.tripRows(sales.filter(x=>x.trip===s.trip),s).length:0;", "replace": "const trip=POSITION_ENGINE.tripRows(sales,s).length;"},
+ {"name": "R1 a row on a trip hands over the whole list", "file": "src/statement.js", "find": "POSITION_ENGINE.tripRows(sales.filter(x=>x.trip===s.trip),s)", "replace": "POSITION_ENGINE.tripRows(sales,s)"},
  {"name": "R2 the private half goes to the Desk's store", "file": "tools/make_statements.mjs", "find": "sealKeys[rec.u] = pair.pub;", "replace": "sealKeys[rec.u] = Object.assign({}, pair.pub, pair.priv);"},
  {"name": "R2 the private half is in the record in the clear", "file": "tools/make_statements.mjs", "find": "rec.seal = Object.assign({ kid: await STMT_SEAL.kidOf(pair.pub) },", "replace": "rec.seal = Object.assign({ kid: await STMT_SEAL.kidOf(pair.pub), d: pair.priv.d },"},
  {"name": "R2 a run that proved no key files an empty map", "file": "tools/stmt-publish.mjs", "find": "  if (!Object.keys(accounts).length) return null;   /* a run that proved no key files none, and takes none away */\n", "replace": ""},

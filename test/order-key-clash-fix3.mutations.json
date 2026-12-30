@@ -25,8 +25,8 @@
 },
 {
 "name": "the restate tap never tests the key",
-"file": "engine/stages.mjs",
-"find": "    if (twin) return clashError(twin, \"change it to another figure, or change that sale instead\");",
+"file": "engine-rs/src/port/stages.rs",
+"find": "            if twin.t() {\n                return clashError(twin, s!(\"change it to another figure, or change that sale instead\"));\n            }\n",
 "replace": ""
 },
 {

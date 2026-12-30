@@ -61,9 +61,9 @@
  },
  {
   "name": "the engine says its pending row is not drafted for an imported order",
-  "file": "engine/stages.mjs",
-  "find": "const NO_ROW = (r, imported) => imported ?",
-  "replace": "const NO_ROW = (r, imported) => false ?"
+  "file": "engine-rs/src/port/stages.rs",
+  "find": "if imported.t() {",
+  "replace": "if false {"
  },
  {
   "name": "pendingDay asks the database for an imported order",

@@ -61,9 +61,9 @@ measurement of the desk.
 - **An engine change moves the desk's build id** (20 Dec 2026, after Rust R2 (a)). The build id reads every `engine/*.mjs` and the
   wasm binary's sha256, since the Worker bundles them and stages, apply, held and vault-check reach no page: an edit to any of them
   needs `npm run build`, moves `public/rev.json`, and runs the desk's Actions chain as a version; a binary from
-  `node tools/wasm.mjs --pull` or `--build` is followed by `npm run build` too. **An edit to one of the engine's own modules is
-  written in Rust as well** (27 Dec 2026): `node tools/rustgen.mjs --sync`, `node tools/wasm.mjs --build`, `node tools/engine.mjs
-  --sync`, then `npm run build`, or the gate refuses it (`docs/engine-port/engine-rs.md`). `stmt/place.js`, which `src/worker.js` imports
+  `node tools/wasm.mjs --build` is followed by `npm run build` too. **An edit to the engine is made in
+  `engine-rs/`, or in `engine/rules.mjs` for a pricing table** (30 Dec 2026): `node tools/wasm.mjs --build`, `node tools/engine.mjs --sync`, then
+  `npm run build`, or the gate refuses it (`docs/engine-port/engine-rs.md`). `stmt/place.js`, which `src/worker.js` imports
   straight, is read the same way. Proved red by
   `test/build-id-engine.mutations.json` on the section "Build — patches, scripts, no externals".
 - **Every order test runs twice** (One Object M3, 19 Dec 2026). `node tools/door-run.mjs` runs each section that builds an order

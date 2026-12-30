@@ -15,7 +15,7 @@
 {"name":"R1: a lowering is always held","file":"src/maker-inputs.js","find":"if (stops && reading.on > 0.004)","replace":"if (stops)"},
 {"name":"R2: a lowering is not held","file":"src/maker-inputs.js","find":"|| p.undo != null || lowers;","replace":"|| p.undo != null;"},
 {"name":"R2: the hold names cancelling","file":"src/maker-inputs.js","find":"lowers ? \"lowering what it holds paid.\" : \"cancelling.\"","replace":"lowers ? \"cancelling.\" : \"cancelling.\""},
-{"name":"E1: the step keeps no record","file":"engine/apply.mjs","find":"      if (!(k === \"cash\" && keptCash)) was[k] = was0;\n","replace":"\n"},
+{"name":"E1: the step keeps no record","file":"engine-rs/src/port/apply.rs","find":"            if !(k.is(s!(\"cash\")) && keptCash) {\n                was.put(k, was0);\n            }\n","replace":""},
 {"name":"R3: a lowering needs no cash read with","file":"src/maker-inputs.js","find":"const e = body.expect, now = POSITION_ENGINE.poCash(row), got = POSITION_ENGINE.poRecvUnits(row);","replace":"const now = POSITION_ENGINE.poCash(row), got = POSITION_ENGINE.poRecvUnits(row), e = body.expect || (lotDown ? { cash: now } : undefined);"},
 {"name":"R3: a stale cash is not checked","file":"src/maker-inputs.js","find":"if (lotDown && Math.abs(now - e.cash) > 0.004)","replace":"if (false)"},
 {"name":"R3: any Correction may name a cash","file":"src/maker-inputs.js","find":"} else if (body.expect !== undefined) return","replace":"} else if (false) return"},
@@ -24,6 +24,6 @@
 {"name":"L4: a refused lowering is kept to retry","file":"stmt/owner.js","find":"pending.body.expect!==undefined||","replace":""},
 {"name":"L4: paidOn is kept under the total","file":"stmt/owner.js","find":"if(cashThen<lotOwes-0.004) f.paidOn=null;","replace":""},
 {"name":"F3: Find opens a row over a waiting move","file":"stmt/owner.js","find":"if(one&&!editAfter&&","replace":"if(one&&"},
-{"name":"E2: the writer reads no expect","file":"engine/apply.mjs","find":"const ex = expectFault(row, pay.expect);","replace":"const ex = \"\";"},
-{"name":"E2: the plan reads no expect","file":"engine/apply.mjs","find":"const ex = expectFault(simOf(hits[0]), pay.expect);","replace":"const ex = \"\";"},
+{"name":"E2: the writer reads no expect","file":"engine-rs/src/port/apply.rs","find":"expect::expectFault(row, pay.get(k::expect))","replace":"EMPTY"},
+{"name":"E2: the plan reads no expect","file":"engine-rs/src/port/apply.rs","find":"expect::expectFault(simOf(hits.nth(0.0)), pay.get(k::expect))","replace":"EMPTY"},
 {"name":"R4: the draft stamps the paid figure, not the stored one","file":"src/maker-inputs.js","find":"...(lotDown ? { cash: +(+row.cash || 0).toFixed(2) } : {}),","replace":"...(lotDown ? { cash: +POSITION_ENGINE.poCash(row).toFixed(2) } : {}),"}]

@@ -54,6 +54,18 @@
   "replace": "        part();\n        drop();\n"
  },
  {
+  "name": "X2 an engine whose memory ended in a call's run is asked again",
+  "file": "engine/twins.mjs",
+  "find": "try { how = X.salt_ask(no, n); } catch (e) { over(); throw",
+  "replace": "try { how = X.salt_ask(no, n); } catch (e) { throw"
+ },
+ {
+  "name": "X2 what a call did before its memory ended is written",
+  "file": "engine/twins.mjs",
+  "find": "      if (how === 3 || faulty) { const why",
+  "replace": "      if (how === 3) for (const [x, now] of left()) restore(x, now);\n      if (how === 3 || faulty) { const why"
+ },
+ {
   "name": "X3 a book sent in part stays as it is",
   "file": "engine/twins.mjs",
   "find": "        part();\n        drop();\n",
@@ -76,6 +88,24 @@
   "file": "engine/twins.mjs",
   "find": "try { r = road(); } catch { /* each call then says so for itself */ } return r === null",
   "replace": "r = road(); return r === null"
+ },
+ {
+  "name": "X4 an engine that would not open is not asked for again",
+  "file": "engine/twins.mjs",
+  "find": "catch (e) { refuse(String((e && e.message) || e)); }",
+  "replace": "catch (e) { cur = { ask: () => refuse(\"no engine\"), hold: (t, f) => f(), rest() {}, exports: {}, stands: () => 0 }; refuse(String((e && e.message) || e)); }"
+ },
+ {
+  "name": "X4 a refusal says no name where no engine stands",
+  "file": "engine/twins.mjs",
+  "find": "if (e instanceof NotCarried) { e.message = ",
+  "replace": "if (e instanceof NotCarried && cur !== null) { e.message = "
+ },
+ {
+  "name": "X4 an engine is opened to name what was refused",
+  "file": "engine/twins.mjs",
+  "find": "if (e instanceof NotCarried) { e.message = ",
+  "replace": "if (e instanceof NotCarried && road()) { e.message = "
  },
  {
   "name": "X5 a key met for the first time goes with its call, whatever holds it",
@@ -144,6 +174,24 @@
   "replace": "        if (deep < 0) turn++;"
  },
  {
+  "name": "X9 what could not be sent is taken for sent",
+  "file": "engine/twins.mjs",
+  "find": "      if (vals === null || t.tag === MORE) return false;\n",
+  "replace": "      if (vals === null) return true;\n      if (t.tag === MORE) return false;\n"
+ },
+ {
+  "name": "X10 a refusal says twice that a thing was not carried",
+  "file": "engine/twins.mjs",
+  "find": "return e instanceof NotCarried ? \"t\\u0004\" + e.message.replace(/^not carried: /, \"\") : his(e);",
+  "replace": "return e instanceof NotCarried ? \"t\\u0004\" + e.message : his(e);"
+ },
+ {
+  "name": "X10 what a getter of the answer throws is taken for a refusal",
+  "file": "engine/twins.mjs",
+  "find": "return e instanceof NotCarried ? \"t\\u0004\" + e.message.replace(/^not carried: /, \"\") : his(e);",
+  "replace": "return \"t\\u0004\" + thrown(e).replace(/^\\u0001/, \"\").replace(/^not carried: /, \"\");"
+ },
+ {
   "name": "X10 a fault of the engine's own is refused with no reason",
   "file": "engine/twins.mjs",
   "find": "words().replace(/^\\u0004/, \"\") || \"a fault of the engine's own\"",
@@ -162,9 +210,33 @@
   "replace": "catch (e) { return 1; }"
  },
  {
-  "name": "X10 the log says no more of a fault than that it was one",
+  "name": "X11 what could not cross is told to nobody",
+  "file": "engine/twins.mjs",
+  "find": "${e.message}`; tell(e.message); }",
+  "replace": "${e.message}`; }"
+ },
+ {
+  "name": "X11 the log hears of a kind once and never again",
   "file": "engine/wasm.mjs",
-  "find": "return why && its === \"a fault of the engine's own\" ? `${its}: ${why}` : its; };",
-  "replace": "return its; };"
+  "find": "(n === 1 || n % 100 === 0)",
+  "replace": "n === 1"
+ },
+ {
+  "name": "X11 the log hears of each one",
+  "file": "engine/wasm.mjs",
+  "find": "(n === 1 || n % 100 === 0)",
+  "replace": "n > 0"
+ },
+ {
+  "name": "X11 the suite's own refusals are told to the log",
+  "file": "engine/wasm.mjs",
+  "find": "if (!strict() && (n",
+  "replace": "if ((n"
+ },
+ {
+  "name": "X11 the kinds are counted as one",
+  "file": "engine/wasm.mjs",
+  "find": "const n = (heard.get(why) || 0) + 1; heard.set(why, n);",
+  "replace": "const n = (heard.get(\"\") || 0) + 1; heard.set(\"\", n);"
  }
 ]

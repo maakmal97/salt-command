@@ -1,27 +1,27 @@
 [
   {
     "name": "the object's own lot is counted again (the match dropped)",
-    "file": "engine/position.mjs",
-    "find": "  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009&&!(sr&&p.supplier===sr.party&&p.date===sr.since))\n",
-    "replace": "  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009)\n"
+    "file": "engine-rs/src/port/position.rs",
+    "find": " {\n                p.t()\n                    && p.get(k::defaulted).t()\n                    && poCash(p) > 0.009\n                    && !(sr.t() && p.get(k::supplier).same(sr.get(k::party)) && p.get(k::date).same(sr.get(k::since)))\n            }",
+    "replace": "\n                p.t()\n                    && p.get(k::defaulted).t()\n                    && poCash(p) > 0.009"
   },
   {
     "name": "the loss is the agreed total, not the cash that left",
-    "file": "engine/position.mjs",
-    "find": "    .map(p=>({rid:p.rid||null,party:p.supplier||null,amount:+poCash(p).toFixed(2),since:p.date||null,writtenOffOn:p.defaultedOn||null}));\n",
-    "replace": "    .map(p=>({rid:p.rid||null,party:p.supplier||null,amount:+(+p.total).toFixed(2),since:p.date||null,writtenOffOn:p.defaultedOn||null}));\n"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "js::fix(poCash(p",
+    "replace": "js::fix(p.get(k::total).n("
   },
   {
     "name": "an unpaid default is a loss (the paid filter dropped)",
-    "file": "engine/position.mjs",
-    "find": "  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009&&!(sr&&p.supplier===sr.party&&p.date===sr.since))\n",
-    "replace": "  return (purchases||[]).filter(p=>p&&p.defaulted&&!(sr&&p.supplier===sr.party&&p.date===sr.since))\n"
+    "file": "engine-rs/src/port/position.rs",
+    "find": " {\n                p.t()\n                    && p.get(k::defaulted).t()\n                    && poCash(p) > 0.009\n                    && !(sr.t() && p.get(k::supplier).same(sr.get(k::party)) && p.get(k::date).same(sr.get(k::since)))\n            }",
+    "replace": "\n                p.t()\n                    && p.get(k::defaulted).t()\n                    && !(sr.t() && p.get(k::supplier).same(sr.get(k::party)) && p.get(k::date).same(sr.get(k::since)))"
   },
   {
     "name": "the walk hands the engine no object, so its lot is counted twice",
-    "file": "engine/position.mjs",
-    "find": "  W.supLost=supplierLosses(_B,_sr);\n",
-    "replace": "  W.supLost=supplierLosses(_B,null);\n"
+    "file": "engine-rs/src/port/position.rs",
+    "find": "supplierLosses(_B, _sr",
+    "replace": "supplierLosses(_B, NULL"
   },
   {
     "name": "the impairment leaves the lot out",
