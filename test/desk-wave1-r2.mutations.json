@@ -19,7 +19,8 @@
  {"name":"a field not shown holds the reload","file":"tools/build.mjs","find":"||!x.getClientRects().length)continue;","replace":")continue;"},
  {"name":"a disabled field holds the reload","file":"tools/build.mjs","find":"if(x.disabled||/^(hidden|","replace":"if(/^(hidden|"},
  {"name":"a hidden input holds the reload","file":"tools/build.mjs","find":"/^(hidden|button|submit|reset)$/","replace":"/^(button|submit|reset)$/"},
- {"name":"a new build reloads over open names","file":"tools/build.mjs","find":"if(typeof namesShown==='function'&&namesShown())return false;","replace":""},
+ {"name":"a new build reloads over open names","file":"tools/build.mjs","find":"try{if(namesShown())return false;}catch(e){}","replace":""},
  {"name":"a sign-in that ended leaves names open","file":"tools/build.mjs","find":"try{if(namesShown()){lockVault();renderReveal();render();}}catch(x){}","replace":""},
- {"name":"a new service worker reloads over open names","file":"tools/build.mjs","find":"if(typeof namesShown==='function'&&namesShown())return;","replace":""}
+ {"name":"a new service worker reloads over open names","file":"tools/build.mjs","find":"try{if(namesShown())return;}catch(e){}","replace":""},
+ {"name":"a page with no names to ask never loads the mended build","file":"tools/build.mjs","find":"try{if(namesShown())return false;}catch(e){}","replace":"if(namesShown())return false;"}
 ]

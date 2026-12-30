@@ -690,7 +690,7 @@ if('serviceWorker' in navigator){
   var _swFirst=true;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(_swFirst){_swFirst=false;return;}   // first claim after install is not an update
-    if(typeof namesShown==='function'&&namesShown())return;   // names open thirty minutes: the tick below offers the build instead
+    try{if(namesShown())return;}catch(e){}   // names open thirty minutes: the tick below offers the build instead
     saltFresh();
   });
   document.addEventListener('visibilitychange',function(){
@@ -716,7 +716,7 @@ if('serviceWorker' in navigator){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="3990b1fcffafaf84";
+var SALT_BUILD_ID="7f76b5481179fb41";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -779,7 +779,7 @@ var SALT_WAKE_MS=3000;
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
     if(document.body&&document.body.classList.contains('navopen'))return false;
-    if(typeof namesShown==='function'&&namesShown())return false;
+    try{if(namesShown())return false;}catch(e){}
     var d=document.querySelectorAll('[role="dialog"],[role="alertdialog"],dialog[open]');
     for(var i=0;i<d.length;i++){var e=d[i];if(e.hidden||(e.closest&&e.closest('[hidden]')))continue;var s=window.getComputedStyle(e);if(s.display!=='none'&&s.visibility!=='hidden')return false;}
     var f=document.querySelectorAll('input,textarea,select');

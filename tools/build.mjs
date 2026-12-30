@@ -98,7 +98,7 @@ const PWA_BLOCK = [
   '  var _swFirst=true;',
   "  navigator.serviceWorker.addEventListener('controllerchange',function(){",
   '    if(_swFirst){_swFirst=false;return;}   // first claim after install is not an update',
-  "    if(typeof namesShown==='function'&&namesShown())return;   // names open thirty minutes: the tick below offers the build instead",
+  "    try{if(namesShown())return;}catch(e){}   // names open thirty minutes: the tick below offers the build instead",
   '    saltFresh();',
   '  });',
   "  document.addEventListener('visibilitychange',function(){",
@@ -196,8 +196,9 @@ const PWA_BLOCK = [
   '    var a=document.activeElement;',
   '    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;',
   "    if(document.body&&document.body.classList.contains('navopen'))return false;",
-  /* a reload locks the names, which stay open thirty minutes from the reveal (vaultLapse in the master): the chip waits for the lock, or his tap */
-  "    if(typeof namesShown==='function'&&namesShown())return false;",
+  /* a reload locks the names, which stay open thirty minutes from the reveal (vaultLapse in the master): the chip waits for the lock, or his tap.
+     A page whose engine was refused stopped before it had names, and asking it throws: none are open there, and it still takes the mended build */
+  "    try{if(namesShown())return false;}catch(e){}",
   /* the Desk's sheets are <div role="dialog"> (the look choice, and any a part opens), not <dialog>, so the open test reads the role: a sheet
      holding only buttons has no field to hold the focus and was reloaded under him in two to four seconds */
   "    var d=document.querySelectorAll('[role=\"dialog\"],[role=\"alertdialog\"],dialog[open]');",

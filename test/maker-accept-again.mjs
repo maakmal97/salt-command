@@ -111,7 +111,7 @@ export async function run({ ok }) {
     /* a reason that went when it should have waited reads the figures and the Reason line goes: said as such, so the check is red with why rather than stopped */
     const stand = async (text) => { const r = line(); if (!r) return "no Reason line"; r.value = text; fire(r, "input"); go().click(); await new Promise((resolve) => setTimeout(resolve, 30)); return held(); };
     const shut = await stand(WHY);
-    win.__owner("makerVault={base:null,names:{'VQ8-ZZZ':'Quorbin Ylt Maxe (Tarn Vell)'},places:{},slip:null}");
+    win.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{'VQ8-ZZZ':'Quorbin Ylt Maxe (Tarn Vell)'},places:{},slip:null}");
     const named = await stand("Quorbin asked for it");
     ok(shut === "Open the vault to check the words." && named === "A name or place from your vault is in the reason." && of("preview").length === 1 && of("accept").length === 0,
       "a reason the vault holds sends nothing: shut, it waits; a name in it is refused; each said under Let it stand: " + JSON.stringify({ shut, named, previews: of("preview").length }));

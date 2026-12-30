@@ -19,7 +19,7 @@ const J = JSON.stringify;
 export async function run({ ok, pageWork }) {
   const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
   const NAMED = "A name or place from your vault is in the reason. Nothing was sent.";
-  const open = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}", shut = "makerVault=null;makerVaultNotify()";
+  const open = "makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}", shut = "makerVault=null;makerVaultNotify()";
   const q = await richOwnerPage({ pageWork, probe: true, bare: true,
     review: (j) => { j.orders.push({ ...base, id: "ord-t1", status: "done", mode: "collect", qty: 4, total: 400, moved: 4, paid: 400 }, { ...base, id: "ord-t2", status: "acknowledged", mode: "collect", qty: 1, total: 120 }); return j; } });
   try {

@@ -53,7 +53,7 @@ const PAGES = { ...VENDOR_PAGES, "SD5-NOR": { ...VENDOR_PAGES["SD5-NOR"], notes:
   { date: "2026-11-21", how: "delivery", lot: "p078", onTime: false, quality: 2, note: "Nothing came.", at: "2026-11-21T03:00:00.000Z" },
   { date: "2026-11-01", how: "note", next: null, note: "Asked for a quote.", at: "2026-11-01T02:00:00.000Z" }] } };
 const AMEND = "/all/maker/inputs/ledger-amend", EDIT = "/all/maker/inputs/edit";
-const VAULT = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
+const VAULT = "makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
 const q2 = async (p) => { await p.work.quiet(); await p.work.quiet(); };
 const open = async (pageWork, o = {}) => {
   const p = await richOwnerPage({ pageWork, probe: true, before: frozen, landing: o.landing, review: o.review,
@@ -266,7 +266,7 @@ export async function run({ ok, pageWork }) {
       put(p, note, "!!");
       const marks = !shown(gate);
       put(p, note, "Came late again.");
-      await p.w.__owner("makerVault={base:null,names:{},places:{},slip:null};makerVaultNotify()");
+      await p.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null};makerVaultNotify()");
       const opened = !shown(gate);
       ok(bare && above && cleared && marks && opened,
         "C6c Goods received draws the gate above its Note while the vault is shut and the note has words, and not with no words, a note of marks alone, nor with the vault open: " + J([bare, above, cleared, marks, opened]));

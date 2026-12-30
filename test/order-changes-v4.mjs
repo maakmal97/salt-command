@@ -172,7 +172,7 @@ export async function run({ ok, pageWork }) {
   const P = await richOwnerPage({ pageWork, review, extra: POINTS_ANSWER, probe: true });
   try {
     const d = P.d, w = P.w;
-    await P.w.__owner("makerVault={base:null,names:{},places:{},slip:null}");
+    await P.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}");
     const part = async (name) => { byAct(d, "part.orders." + name).click(); await P.work.quiet(); };
     const tapRow = async (id) => { const r = byAct(d, "order.open", id); if (r) r.click(); await P.work.quiet(); return !!r; };
     const cardOf = (id) => [...d.querySelectorAll("#makerReview [data-maker-card]")].find((c) => c.getAttribute("data-maker-card") === id) || null;

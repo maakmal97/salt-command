@@ -602,6 +602,10 @@ export async function runR2({ ok }) {
         new Function("navigator", "window", "document", "saltFresh", swSrc)({ serviceWorker: { addEventListener: (type, fn) => { if (type === "controllerchange") took = fn; } } }, { addEventListener() { } }, { addEventListener() { } }, () => { loads++; });
         on = true; took(); took(); const open = loads; on = false; took();
         ok(open === 0 && loads === 1, "a new service worker does not reload over open names, and does once they are locked: " + JSON.stringify([open, loads]));
+        /* a page whose engine was refused has the function and not what it reads, so asking it throws */
+        G.namesShown = () => { throw new ReferenceError("revealed"); };
+        const r = rig(); await r.start(); r.twoSeconds(); r.twoSeconds();
+        ok(r.fresh === 1, "a page whose script stopped before it had names still loads the new build: " + JSON.stringify({ fresh: r.fresh, chips: r.chips }));
       } finally { for (const k of ["namesShown", "lockVault", "renderReveal", "render"]) delete G[k]; }
     }
     {
