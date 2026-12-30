@@ -1241,6 +1241,7 @@ export function decideDesk(order, body, at) {
     /* AN ORDER FOLLOWS ITS ROW. A row moved between the associate's own code and their resale bucket takes
        its key with it and the side it books to, which the page pairs To pay now by: the desk states both (tellSite) */
     if (typeof m.forFriend === "boolean") c.forFriend = m.forFriend;
+    if (heldOk(m.wayHeld)) c.wayHeld = heldOf(m.wayHeld);
     /* the reward word from the book: given, or null to clear a cross that no longer holds; nothing else */
     if (m.rwd === "given" || m.rwd === null) c.rwd = m.rwd;
     for (const k of ["ack", "cancel", "close", "redate"]) if (m[k]) c[k] = String(m[k]).slice(0, 40);
@@ -1383,7 +1384,7 @@ export function decideDesk(order, body, at) {
     /* his tap and the book's change alike take the one rule (Fable's review: "corrected" says a step was taken back by mistake, untrue of a
        price cut on Record); an undo keeps its own corrected, in wakes */
     const tell = r.undo === true ? null : tellOf(order, q, t, d, m);
-    return { ev: Object.assign({ kind: "restate", at, qty: +q.toFixed(3), total: +t.toFixed(2), delivery: +d.toFixed(2) }, m !== order.mode ? { mode: m } : {}, r.undo === true ? { undo: true } : {},
+    return { ev: Object.assign({ kind: "restate", at, qty: +q.toFixed(3), total: +t.toFixed(2), delivery: +d.toFixed(2) }, m !== order.mode ? { mode: m } : {}, m !== order.mode && heldOk(r.held, m) ? { held: heldOf(r.held) } : {}, r.undo === true ? { undo: true } : {},
       tell ? { tell, was: wasOf(order) } : {}) };
   }
   /* what he handed over, in units, whichever way it went. It is its own step and its own
@@ -1552,6 +1553,9 @@ export function decideDesk(order, body, at) {
      order, as the Desk's own does: the fold raises the refund from what was paid. Held here so a retry,
      answered earlier from its request id, is never refused for the order having moved on */
   if (body && body.maker === true && status === "ready" && order.status !== "acknowledged") return { error: "only an acknowledged order can be marked ready", status: 409 };
+  /* A DELIVERY THAT CARRIES A CHARGE IS NOT READY TO COLLECT. Ready changed the way and left the charge standing, so the order's row, a delivery by its
+     charge, made it a delivery again within minutes and they were told twice. The way and its charge change together, in the Change sheet */
+  if (status === "ready" && order.mode === "deliver" && body && body.mode === "collect" && (+order.delivery || 0) > 0.004) return { error: READY_CHARGED, status: 409 };
   /* Step 2: THE PRICE HE SETS ON THIS ONE ORDER is sent at the acknowledgement alone, and at no
      other move: the desk checked it against the floor, and the site prices nothing, so it takes a positive figure to 2 dp */
   if (body && body.total !== undefined && status !== "acknowledged") return { error: "a price is set only when the order is acknowledged", status: 400 };
@@ -1619,7 +1623,7 @@ export function applyEvent(order, ev) {
   if (ev.kind === "popen" || ev.kind === "pjoin" || ev.kind === "pclose") return { order: foldPool(order, ev), done };   /* a group order */
   if (ev.kind === "status") {
     if (ev.replacement) order.replacement = ev.replacement;
-    if (ev.mode) order.mode = ev.mode;
+    if (ev.mode) { if (ev.mode !== order.mode) delete order.wayHeld; order.mode = ev.mode; }
     if (ev.qty !== undefined) order.qty = ev.qty;
     if (ev.clearSlot) { delete order.slot; delete order.slotSpan; }
     if (ev.clearWantBy) delete order.wantBy;
@@ -1763,6 +1767,7 @@ export function applyEvent(order, ev) {
     /* item 3A: set once, or moved from the rid it names (decideDesk weighed it; a replay over a moved order changes nothing) */
     if (typeof m.rid === "string" && (!order.rid || order.rid === m.ridWas)) order.rid = m.rid;
     if (typeof m.forFriend === "boolean") order.forFriend = m.forFriend;
+    if (m.wayHeld) order.wayHeld = m.wayHeld;
     if (m.rwd === "given") order.rwd = "given"; else if (m.rwd === null && order.rwd === "cross") delete order.rwd;   /* given is terminal */
     /* WHAT THE LEDGER HAS BEEN TOLD OF THE MONEY ONLY RISES (S10 10.2): the reconcile marks what it read, and the
        return leg may have raised the order to the book's figure in the same minute; lowered, the next pass would
@@ -1846,7 +1851,7 @@ export function applyEvent(order, ev) {
   } else if (ev.kind === "restate") {
     /* never `closed`: that record says the order was closed short, which the customer's page reads as such */
     order.qty = ev.qty; order.total = ev.total; order.delivery = ev.delivery;
-    if (ev.mode) order.mode = ev.mode;   /* the way, amended with the charge */
+    if (ev.mode) { order.mode = ev.mode; if (ev.held) order.wayHeld = ev.held; else delete order.wayHeld; }   /* the way, amended with the charge, and the drafted change it stands on */
     if (order.winOffer && order.winOffer.state === "offered" && !winStands(order)) order.winOffer = Object.assign({}, order.winOffer, { state: "void", voidAt: at });
     /* the newest told change, for their Bill; an undo, or a change that puts the order back as it was before the last one (a change
        he rejected), takes the line away rather than leave it saying what is no longer so (Fable's review) */
@@ -1870,6 +1875,7 @@ export function applyEvent(order, ev) {
   } else if (ev.kind === "handover") {
     /* a close at what is already out moves nothing, so the handover keeps its day and no handover is written */
     const moves = !(ev.close && order.movedOn && Math.abs(+ev.units - (+order.moved || 0)) < 0.0004);
+    if (order.wayHeld && ev.units > (+order.moved || 0) + 0.0004) order.wayHeld = Object.assign({}, order.wayHeld, { out: true });   /* goods gone out this way: while they are out, the change turned down since does not take it back */
     order.moved = +ev.units.toFixed(3);
     if (moves) {
       order.movedOn = onLive(order, at) ? order.on : klDay(at);   /* plan version 4: or the day of the sale he set */
@@ -2135,6 +2141,11 @@ function acceptOfferEv(order, f, at) {
     slot: f.slot || null, slotSpan: f.slot ? f.slotSpan : null, until: new Date(Date.parse(f.until)).toISOString(), product: order.product, qty, mode,
     termsChanged: true, wasQty: f.wasQty === undefined ? order.qty : f.wasQty, wasMode: f.wasMode === undefined ? order.mode : f.wasMode } } };
 }
+/* THE DRAFTED CHANGE AN ORDER'S WAY STANDS ON (src/orders.js wayOwed), the desk's bookkeeping and never the customer's: the tap's moment, the way
+   before it, the way it made. A way set by anything else takes it off */
+const heldOk = (h, now) => !!h && typeof h.at === "string" && Number.isFinite(Date.parse(h.at)) && MODES.includes(h.was) && MODES.includes(h.now) && (now === undefined || h.now === now);
+const heldOf = (h) => ({ at: h.at.slice(0, 40), was: h.was, now: h.now, ...(h.out === true ? { out: true } : {}) });
+export const READY_CHARGED = "this delivery carries a charge: make it a collection in the Change sheet first, then mark it ready";
 const NEXT = { acknowledged: ["placed"], ready: ["acknowledged", "placed"], done: ["ready", "acknowledged"],
   declined: OPEN_STATES, cancelled: OPEN_STATES };
 

@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1766",
+  "app": "v5.0.2",
+  "d": "30 Dec 2026",
+  "t": "FOUR OLDER FAULTS IN CHANGING AN ORDER",
+  "n": [
+   "<b>TAKING BACK GOODS OR MONEY</b> from the Change sheet reaches Approve. It was refused on every real order.",
+   "<b>A FINISHED ORDER CHANGED ON THE DAY IT WAS AGREED</b> is booked, on its own sale. Before, the customer was told and nothing was booked, and a day later the order went back. Where the book cannot tell which sale is the order's, the change is refused at once and nobody is told.",
+   "<b>A CHANGE BETWEEN COLLECT AND DELIVER, UNDONE OR REJECTED,</b> goes back with its way and its charge together. A change you reject is put back at the next minute, and until then that order takes no other change.",
+   "<b>READY TO COLLECT</b> is refused on a delivery that carries a charge: open Change and choose Collect first.",
+   "<b>NO PRICE RULE MOVES.</b> No order already on the book is altered."
+  ]
+ },
+ {
   "v": "v1765",
   "app": "v5.0.1",
   "d": "30 Dec 2026",

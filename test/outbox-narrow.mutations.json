@@ -110,7 +110,7 @@
  {
   "name": "The told mark moves on a book behind its token",
   "file": "src/orders.js",
-  "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await",
+  "find": "if (!failed.length && !opts.force && bookIsToken(book, v) && (await env.SALT_QUEUE.get(TOLD_REDO)) === redo) await",
   "replace": "if (!failed.length && !opts.force) await"
  },
  {

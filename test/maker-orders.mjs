@@ -274,7 +274,7 @@ export async function run({ ok }) {
 
     /* an acceptance order moves in its fixture alone */
     const realEvents = harness.db.prepare("SELECT COUNT(*) AS n FROM ev").get().n, realOrders = harness.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n;
-    const sqlBefore = sqls.length;
+    const sqlBefore = sqls.length, keysBefore = JSON.stringify([...queue.values]);
     const exReadyBody = { status: "ready", mode: "collect", point: "Z9", rid: rid(40) };
     const exReady = await move(exId, exReadyBody), exRetry = await move(exId, exReadyBody);
     const exChanged = await move(exId, { status: "cancelled", rid: exReadyBody.rid });
@@ -325,7 +325,7 @@ export async function run({ ok }) {
       && exState3.find((o) => o.id === exClaim).payments[0].claim === "notfound",
       "A reply, No reply needed and Not found work on an acceptance order, and its words are checked by siteWords.");
     ok(harness.db.prepare("SELECT COUNT(*) AS n FROM ev").get().n === realEvents && harness.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n === realOrders
-      && sqls.length === sqlBefore && queue.values.size === 1,
+      && sqls.length === sqlBefore && JSON.stringify([...queue.values]) === keysBefore && ![...queue.values.keys()].some((k) => k.startsWith("q:")),
       "Acceptance order moves write no real order event, order row, D1 statement or queue entry.");
     const exRefused = await Promise.all(shapes.map(([body]) => move(exId, body)));
     ok(exRefused.every((r) => r.status === 400) && (await exRefused[0].json()).error === "Send the action's immutable request id.", "The Counter refuses every malformed move on an acceptance order itself, where the Desk never sees it: "

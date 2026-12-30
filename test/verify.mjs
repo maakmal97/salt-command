@@ -49276,6 +49276,11 @@ await (async () => {
   await (await import("./amend-way.mjs")).run({ ok });
 })();
 
+section("Four older faults in how an order is changed: the take-back's road, a finished order's change, the way undone or rejected, Ready on a charged delivery");
+await (async () => {
+  await (await import("./order-change-faults.mjs")).run({ ok });
+})();
+
 section("One Change sheet on every agreed order");
 await (async () => {
   await (await import("./admin-change-sheet.mjs")).run({ ok, pageWork });
