@@ -104,8 +104,8 @@
   {
     "name": "O3 Open's heads are not a step at a time",
     "file": "stmt/owner.js",
-    "find": "['ordered','confirmed','onway','ready','partin','paid']",
-    "replace": "['confirmed','ready','paid']"
+    "find": "var rank=function(g){ return live?stepRank(g.step)*2+(g.sheet?1:0):0; };",
+    "replace": "var rank=function(g){ return 0; };"
   },
   {
     "name": "O4 the find takes no vendor's code",
@@ -132,10 +132,10 @@
     "replace": "var pay=0;"
   },
   {
-    "name": "O7 To do files its purchases after its sales",
+    "name": "O7 a purchase to pay stands under Receive goods",
     "file": "stmt/owner.js",
-    "find": "entries=lotsFirst.concat(entries);",
-    "replace": "entries=entries.concat(lotsFirst);"
+    "find": "?'approve':e.stage==='lottodo'?(+l.oweUnits>0.004?'receive':'pay'):e.stage;",
+    "replace": "?'approve':e.stage==='lottodo'?'receive':e.stage;"
   },
   {
     "name": "O8 Done adds the money paid on a purchase to the money the sales brought in",

@@ -143,7 +143,7 @@ export async function run({ ok, pageWork }) {
         && !afoot.querySelector('[data-act="acct.signout-all"]') && !!card.querySelector('.aend [data-act="acct.signout-all"]'),
         "F7 an account's Send a sign-in link and its answer are the card's foot, last; Sign out everywhere stays in the ends: " + (afoot ? afoot.className : "no card"));
       enter(d, "orders", "todo"); await p.work.quiet();
-      await click(d.querySelector('#makerOrderList [data-act="order.open"]'));
+      await click(d.querySelector('#makerOrderList [data-act="order.open"][data-key="ord-p1"]'));   /* a placed order, whose Decline stands in its ends */
       const oc = d.querySelector("#makerReview > .maker-card"), of = oc && oc.lastElementChild;
       /* the foot is Ambient's (amb-foot) and the stage's pill its pill */
       ok(!!of && of.classList.contains("amb-foot") && !!of.querySelector(".amb-pill") && !of.closest(".odecide, .ordend")

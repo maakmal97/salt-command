@@ -26,8 +26,8 @@
  {
   "name": "a row that asks stands over every row of its group",
   "file": "stmt/owner.js",
-  "find": "if(c.tagName!=='LI'){ rows=null; box.appendChild(c); return; }",
-  "replace": "if(c.tagName!=='LI'){ box.insertBefore(c, box.firstChild); return; }"
+  "find": "if(c.tagName!=='LI'){ rows=null; into.appendChild(c); return; }",
+  "replace": "if(c.tagName!=='LI'){ into.insertBefore(c, into.firstChild); return; }"
  },
  {
   "name": "a row's tap has no description",

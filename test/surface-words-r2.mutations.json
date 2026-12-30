@@ -146,8 +146,8 @@
  {
   "name": "a row paid and not whole is Delivered or paid again",
   "file": "stmt/owner.js",
-  "find": "paid:['verdigris','Out or paid','ticks']",
-  "replace": "paid:['verdigris','Delivered or paid','ticks']"
+  "find": "?['verdigris','Paid','tick']:ROW_STAGE",
+  "replace": "?['verdigris','Delivered or paid','tick']:ROW_STAGE"
  },
  {
   "name": "a finished row is Completed again",

@@ -608,7 +608,7 @@ const ADMIN_PARTS = {
   shop: [["all", "Settings"], ["hours", "Shop hours"], ["points", "Collection points"], ["seen", "What customers see"], ["help", "Their help"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* Pricing, Printed sizes and Desk reminders, came from Record */
 };
 /* THE PARTS ARE ONE SEGMENT OF FOUR, To do, Open, Done and Ended, To do carrying the count of what waits
-   on the owner; Open lists Agreed, Ready and Out or paid each under its own head. Approve has no control of its own: the bar's Approve reaches it, and #orders/approve still opens it.
+   on the owner; To do and Open each list the next step's heads (STEPS in stmt/owner.js: Paid, hand over; Out, collect payment; and the rest). Approve has no control of its own: the bar's Approve reaches it, and #orders/approve still opens it.
    Ledger check is the bar's, in every place (aHero), its part and its address #orders/ledger kept; Group orders is a
    part of Settings (#shop/group, the old #orders/group landing there); Payments they sent has no row here, its part and #orders/payments kept, since Needs you's payment
    cards, the owner's alerts and the test surface's Payments place open it. */

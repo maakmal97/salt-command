@@ -14,7 +14,7 @@
  *   W9   the trip card's button reads Hand over all, and Hand over as typed once a line holds a part
  *   W10  the Agree card's Insight on the window they chose is one sentence
  *   W11  an order's card and a row's card say the refund the book owes in one sentence
- *   W12  a row's stage chip is its tab's word: Out or paid, Done
+ *   W12  a row's stage chip is its head's first word or its tab's: Paid, Done
  *   W13  the refusal for a size to hide that is not on the board is a sentence with its apostrophe
  *   W14  the Desk's empty Associates Insight is one sentence
  *   W15  the Desk's unsent-entries grey line is one sentence in both of its states
@@ -131,10 +131,10 @@ export async function run({ ok, pageWork }) {
     const lines = [forRow, refundLine(order)];
     /* and in twenty words at most (it ran to 22: refund on this order ... or paid back by hand on the Desk) */
     ok(lines.every((s) => /^25[.]00 refund here is their credit/.test(s) && sentence(s, 20)), "W11: an order's card and a row's card say the refund the book owes in one sentence of twenty words at most: " + J(lines));
-    /* Out or paid is Open's head now, Done still its tab */
+    /* Paid opens its head on Open, Paid, hand over; Done still its tab */
     const tab = (id) => t(d.querySelector('[data-part="' + id + '"]')), chips = [chipFp, chipFz];
     const heads = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"] > h2')].map(t);
-    ok(J(chips) === J(["Out or paid", "Done"]) && heads.includes(chips[0]) && tab("done").startsWith(chips[1]),
+    ok(J(chips) === J(["Paid", "Done"]) && heads.some((h) => h.startsWith(chips[0] + ", ")) && tab("done").startsWith(chips[1]),
       "W12: a row's stage chip is its head's or tab's word: " + J({ chips, heads, tabs: [tab("done")] }));
     const refusal = p.w.__owner("plainRefusal")("A size to hide must be one of this book's board sizes.");
     ok(refusal === "Choose sizes from this book's printed list.", "W13: the refusal for a size to hide that is not on the board is a sentence with its apostrophe: " + J(refusal));

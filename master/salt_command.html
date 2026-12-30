@@ -6614,7 +6614,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.0.2">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.1.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13568,7 +13568,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1766","app":"v5.0.2","d":"30 Dec 2026","t":"FOUR OLDER FAULTS IN CHANGING AN ORDER","n":["<b>TAKING BACK GOODS OR MONEY</b> from the Change sheet reaches Approve. It was refused on every real order.","<b>A FINISHED ORDER CHANGED ON THE DAY IT WAS AGREED</b> is booked, on its own sale. Before, the customer was told and nothing was booked, and a day later the order went back. Where the book cannot tell which sale is the order's, the change is refused at once and nobody is told.","<b>A CHANGE BETWEEN COLLECT AND DELIVER, UNDONE OR REJECTED,</b> goes back with its way and its charge together. A change you reject is put back at the next minute, and until then that order takes no other change.","<b>READY TO COLLECT</b> is refused on a delivery that carries a charge: open Change and choose Collect first.","<b>NO PRICE RULE MOVES.</b> No order already on the book is altered."]}];
+const evolution=[{"v":"v1767","app":"v5.1.0","d":"30 Dec 2026","t":"THE NEXT STEP HEADS THE LIST","n":["<b>OUT AND PAID, APART.</b> On Salt Admin, Orders, Open no longer files goods out and money in under one head. Goods to go on a paid order stand under Paid, hand over; goods gone with money owed under Out, collect payment. A row of the book that is paid and not handed over now says Paid, never Out.","<b>WHAT TO DO NEXT, IN ORDER.</b> To do and Open on Orders, and To do on Needs you, stand under the next step: Confirm payment, Paid, hand over, Out, collect payment, New, agree or offer, Reply, Send again, Hand over, Get ready, then purchases, records and accounts, and last what waits on somebody else. The two lists use the same words in the same order. On Orders the late come first, then the longest waiting; on Needs you the largest sum.","<b>WHAT IS NOT YET APPROVED.</b> A row with a move waiting under Approve stands under that head, so an unapproved payment never says hand over.","<b>THE SAME AS BEFORE.</b> No count, no move, no figure and no part an order is filed under has changed. Salt Counter has no counterpart: a customer's order already shows its own next step."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13736,7 +13736,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='30 Dec 2026, 14:56 KL';
+const LAST_UPDATED='30 Dec 2026, 17:36 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

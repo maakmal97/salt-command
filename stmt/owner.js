@@ -7779,7 +7779,7 @@ export const OWNER_JS = `
     return !order.test&&(again||orderAsked(order));
   }
   var STAGE_OF={placed:'placed', acknowledged:'confirmed', ready:'ready', done:'done'};
-  /* the part an order is listed in: To do when it waits on him, else its stage's (Open for Agreed, Ready and Out or paid) */
+  /* the part an order is listed in: To do when it waits on him, else its stage's (Open for confirmed, ready and paid) */
   function ordPartFor(stage,waits){ return waits?'todo':ORD_PART_OF[stage]||'ended'; }
   /* THE PART THE LIST FILES A SITE ORDER IN, '' for none (a closed practice order).
      drawMaker files by it and ordOpenCount counts an open order by it, so the count and the list cannot part (else an order written off on the book, still ready on the Counter, is counted and listed under Ended) */
@@ -7894,18 +7894,48 @@ export const OWNER_JS = `
   /* THE LIST IS THE SYSTEM'S SETTINGS LIST BELOW 1080px AND ONE PLAIN TABLE FROM IT. An order is a row: the
      book's typed tag (the first and a +N for an order of several books) and the code over what it is and how long, copper when it waits on him and ember when late, the
      total, and the stage's move as a lit ghost (the one filled pill lives in the open order alone). The row is still the one link that opens the order (its act, its
-     data-key); the move still asks once and sends what it sent. A group is a head over ONE list: To do's Orders and each sheet, Open's Agreed, Ready and Out or paid, a
+     data-key); the move still asks once and sends what it sent. A group is a head over ONE list: the next step (STEPS) and each sheet in To do and Open, a
      month in Done and Ended. Only one drawing stands at a time (ordWide), so a control is never drawn twice. */
   var ORD_PART_OF={placed:'todo',confirmed:'open',ready:'open',paid:'open',done:'done',ended:'ended'};
-  var ORD_HEAD={confirmed:'Agreed',ready:'Ready',paid:'Out or paid'};
+  /* THE NEXT STEP HEADS THE LIST (his word of 30 Dec 2026: Out or paid apart, and what to do next in view). STEPS is the one table of heads, first to last, read by Orders' To do and
+     Open (ordStep) and by Needs you's To do (item's step), so the two say a step in the same words and the same order. What he can do stands first, money before goods; what waits on
+     somebody else after it. A head says where the order stands only where that is what tells two apart: Paid, hand over is money in and goods to go, Out, collect payment goods gone and money owed */
+  var STEPS=[['held','Cash held'],['confirm','Confirm payment'],['hand','Paid, hand over'],['collect','Out, collect payment'],['agree','New, agree or offer'],['reply','Reply'],['again','Send again'],
+    ['give','Hand over'],['prep','Get ready'],['receive','Receive goods'],['pay','Pay the vendor'],['records','Set records right'],['accounts','Sort accounts'],
+    ['theirs','Offered, their yes'],['approve','Waits under Approve'],['settled','Out and paid'],['ordered','Ordered'],['onway','On the way'],['partin','Goods part received'],['practice','Practice']];
+  function stepRank(k){ for(var i=0;i<STEPS.length;i++) if(STEPS[i][0]===k) return i; return STEPS.length; }
+  function stepHead(k){ var s=STEPS[stepRank(k)]; return s?s[1]:'Open'; }
+  /* goods all gone or not, money all in or not: the one reading of a site order, a row of the book, an order of several books and a buyer's same day */
+  function stepOf(out,owed,paid){ return out?(owed>0.004?'collect':'settled'):owed<=0.004&&paid>0.004?'hand':''; }
+  /* the step an entry of To do or Open waits for. What is paid for is to be handed over whether or not it is ready yet (its row's pill says which move comes next). It never reads the ten
+     seconds a cash is held, so the row stays beside its Undo. A move that waits under Approve is not yet so, though the Desk's figures count it: its row waits there, never under Paid, hand over */
+  function ordStep(e){
+    var o=e.order, g=e.row||e.trip||e.day, l=e.lot;
+    if(l) return lotHeld(l)?'approve':e.stage==='lottodo'?(+l.oweUnits>0.004?'receive':'pay'):e.stage;
+    if(g&&+g.waiting>0) return 'approve';
+    if(g) return stepOf(e.row?!(+g.left>0.0005):+g.handedLines>=g.lines.length,+g.owed||0,+g.paid||0)||'give';   /* a row of the book has no Ready: its next step is the handover */
+    if(!o) return 'held';
+    if(o.test&&!TESTING) return 'practice';
+    if(o.status==='placed') return !makerAccHeld(o)?'agree':orderAsked(o)?'reply':o.price.state==='offered'?'theirs':'approve';
+    if(ordPays(o).length) return 'confirm';
+    if(orderAsked(o)) return 'reply';
+    if(o.again&&o.again.length) return 'again';
+    return stepOf((+o.qty||0)>0&&(+o.moved||0)>=(+o.qty||0)-0.0005,ordDue(o),ordPaidAll(o))||(o.status==='ready'?'give':'prep');
+  }
+  /* within a step what is late leads, then the longest waiting: an order by the moment it was placed, a purchase by the day it is expected; no date goes last */
+  function ordLateNow(e){
+    if(e.lot) return e.lot.word==='Late';
+    if(e.order&&e.order.status==='placed') return !!(clockOf(e.order)||{}).late;
+    var g=e.order||e.row||e.trip||e.day; return !!g&&e.stage==='paid'&&!!ordLateAge(codeOfParty(e),e.order?ordDue(g):+g.owed||0);
+  }
+  function ordSince(e){ var g=e.order||e.row||e.trip||e.day, t=Date.parse(g?g.at||g.date:e.lot?e.lot.expectedOn||e.lot.date:''); return isFinite(t)?t:Infinity; }
   var ORD_WORD={todo:'To do',open:'Open',done:'Done',ended:'Ended'};
   var ORD_NONE={todo:'Nothing waits on you.',open:'No open orders.',done:'No done orders.',ended:'No ended orders.'};
   var ORD_MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
   /* ORDERS HOLDS BOTH SIDES, DRAWN TOGETHER AND STORED APART. A sale is a site order or a row of the book; a purchase is a lot of the Book, read off the vendors' list reading (vList, GET
      /all/maker/vendors) and never put into the order book. A lot waiting under Approve is Approve's, as a row to approve is, and is not listed. A lot is the entry lot:<rid>, filed in the part its
      reading names: To do (Late, Goods short, Goods received, unpaid), Open (Ordered, On the way, Goods part received), Done (Goods received and paid) and Ended (Cancelled, Never delivered); in Open each
-     stands under a head a step, Ordered beside Agreed, On the way beside Ready and Goods part received beside Out or paid. Every figure is the Desk's: this page adds up no lot. */
-  ORD_HEAD.ordered='Ordered'; ORD_HEAD.onway='On the way'; ORD_HEAD.partin='Goods part received';
+     stands under its own head, Ordered, On the way or Goods part received, after the sales he can move. Every figure is the Desk's: this page adds up no lot. */
   var LOT_OPEN={'Ordered':'ordered','On the way':'onway','Goods part received':'partin'};
   function ordLots(){ return ((vList&&vList.lots)||[]).filter(function(l){ return !!l&&typeof l.rid==='string'&&!!l.rid&&!l.waiting&&Object.prototype.hasOwnProperty.call(ORD_WORD,l.stage); }); }
   function lotStageOf(l){ return l.stage==='open'?LOT_OPEN[l.word]||'ordered':l.stage==='todo'?'lottodo':l.stage; }
@@ -7958,7 +7988,7 @@ export const OWNER_JS = `
     if(o){
       var held=makerAccHeld(o)&&o.price.state==='offered', sent=ordPays(o).reduce(function(s,p){ return s+(+p.amount||0); },0);
       f.tags=[o.product]; f.code=codeByUser(o.u); f.who=codeOfUser(o.u); f.way=ordWayWord(o,st); f.units=units(o.qty);
-      f.why=o.test?'Practice':makerCashHeld[e.id]?'Cash held':held?'Offered, their yes':orderAsked(o)?'Asked a question':ordPays(o).length?'Says sent '+rmShort(sent):o.again&&o.again.length?'Send again':o.againOf?orderRef(o.againOf)+' again':st==='placed'&&o.history&&o.history[0]&&o.history[0].by==='desk'?'You placed':'';   /* one he placed on their page */
+      f.why=o.test?'Practice':makerCashHeld[e.id]?'Cash held':orderAsked(o)?'Asked a question':held?'Offered, their yes':ordPays(o).length?'Says sent '+rmShort(sent):o.again&&o.again.length?'Send again':o.againOf?orderRef(o.againOf)+' again':st==='placed'&&o.history&&o.history[0]&&o.history[0].by==='desk'?'You placed':'';   /* one he placed on their page */
       f.placed=st==='placed'&&!f.why;
       f.total=(+o.total||0)+(+o.delivery||0); f.owed=Math.max(0,ordDue(o));
       /* an agreed order that has moved part way draws two lanes, goods then money, from the first movement until both are complete;
@@ -7972,7 +8002,7 @@ export const OWNER_JS = `
       /* a row of the book: the buyer's code, its book and units, the Desk's figures. Its way is a word, never the row's id. */
       var r=e.row;
       f.tags=[r.product]; f.code=r.party; f.who=r.party; f.units=units(r.qty);
-      f.way={confirmed:'Agreed',ready:'Ready',paid:'Out',done:WORD.handedOver}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');
+      f.way={confirmed:'Agreed',ready:'Ready',paid:+r.left>0.0005?'Paid':'Out',done:WORD.handedOver}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');
       f.why=r.waiting>0?'Waits under Approve':r.reward?REWARD_WORD[r.reward]:'';
       f.total=(+r.total||0)+(+r.delivery||0); f.owed=+r.owed||0;
       f.age=st==='done'||st==='ended'?ordDay(e):r.date?fmtWhen(r.date):'Undated';
@@ -8001,7 +8031,7 @@ export const OWNER_JS = `
     /* the Waiting cell: why it waits on him in copper, else what is still owed (ember when late), else how long */
     f.cell=f.why||(f.placed?'Placed':owes||f.age); f.cellTone=f.why||f.placed?'copper':owes&&f.late?'ember':'';
     /* the second line of a phone row */
-    var wu=f.way&&f.units?f.way+(/ |^Out$/.test(f.way)?' · ':' ')+f.units:f.way||f.units;
+    var wu=f.way&&f.units?f.way+(/ |^(Out|Paid)$/.test(f.way)?' · ':' ')+f.units:f.way||f.units;
     f.sub=f.why?[f.why,f.age].filter(Boolean).join(' · ')
       :f.placed?[f.way?f.way+' '+f.units:f.units,f.age].filter(Boolean).join(' · ')   /* its pill says Agree, so the line spends its room on what was asked for */
       :[wu,owes?(f.late?f.late+' late':owes):f.age].filter(Boolean).join(' · ');
@@ -8077,23 +8107,23 @@ export const OWNER_JS = `
     /* Yes while it asks, else the row's own move or the row, so focus is never dropped to the page after Not now or an answer */
     var n0=nodes[0], f=nodes.map(function(n){ return n.querySelector('[data-act="order.move-yes"]:not([disabled])'); }).filter(Boolean)[0]||(had?n0.querySelector('[data-act="order.move"]:not([hidden])')||n0.querySelector('.ordrow'):null); if(f&&f.focus) f.focus();
   }
-  /* the groups of one part: To do's Orders and each sheet, Open's three stages, a month in Done and Ended (a sheet's orders, two or more at one stage, stand under their own head) */
+  /* the groups of one part: in To do and Open the next step (ordStep), a month in Done and Ended (a sheet's orders, two or more at one step, stand under their own head, straight after that step's) */
   function ordGroups(part,pe){
     var out=[], idx={}, sheets={};
-    function putGroup(key,head,e,sheet){ var g=idx[key]; if(!g){ g=idx[key]={key:key, head:head, rows:[], sheet:!!sheet}; out.push(g); } g.rows.push(e); }
-    if(part==='todo'||part==='open') pe.forEach(function(e){ var o=e.order; if(o&&o.sheet) (sheets[o.u+'|'+o.sheet+'|'+e.stage]=sheets[o.u+'|'+o.sheet+'|'+e.stage]||[]).push(e); });
+    function putGroup(key,head,e,sheet){ var g=idx[key]; if(!g){ g=idx[key]={key:key, head:head, rows:[], sheet:!!sheet}; out.push(g); } g.rows.push(e); return g; }
+    var live=part==='todo'||part==='open', sheetKey=function(e){ var o=e.order; return live&&o&&o.sheet?o.u+'|'+o.sheet+'|'+ordStep(e):''; };
+    if(live) pe=pe.map(function(e,i){ return [ordLateNow(e)?0:1,ordSince(e),i,e]; }).sort(function(a,b){ return a[0]-b[0]||(a[1]===b[1]?0:a[1]-b[1])||a[2]-b[2]; }).map(function(x){ return x[3]; });
+    pe.forEach(function(e){ var k=sheetKey(e); if(k) (sheets[k]=sheets[k]||[]).push(e); });
     pe.forEach(function(e){
-      var o=e.order, sk=o&&o.sheet?o.u+'|'+o.sheet+'|'+e.stage:'';
+      var sk=sheetKey(e), step=live?ordStep(e):'';
       if(sk&&sheets[sk]&&sheets[sk].length>1){
         var os=sheets[sk].map(function(x){ return x.order; }).sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); }), first=os[0];
-        putGroup('sheet:'+sk,'Sheet '+orderRef(first.id)+' · '+(first.mode==='deliver'?rmShort(+first.delivery||0)+' delivery':rmShort(os.reduce(function(s,x){ return s+(+x.total||0); },0))+' goods')+(part==='open'?' · '+ORD_HEAD[e.stage]:''),e,true);
-      }else if(part==='todo') putGroup('orders','Orders',e);
-      else if(part==='open') putGroup('stage:'+e.stage,ORD_HEAD[e.stage]||'Open',e);
+        putGroup('sheet:'+sk,'Sheet '+orderRef(first.id)+' · '+(first.mode==='deliver'?rmShort(+first.delivery||0)+' delivery':rmShort(os.reduce(function(s,x){ return s+(+x.total||0); },0))+' goods')+' · '+stepHead(step),e,true).step=step;
+      }else if(live) putGroup('step:'+step,stepHead(step),e).step=step;
       else{ var mo=ordMonth(e); putGroup('m:'+mo,mo||'Undated',e); }
     });
     out.forEach(function(g){ if(g.sheet) g.rows.sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); }); });
-    /* Open's heads go a step at a time, a purchase's beside a sale's: Ordered and Agreed, On the way and Ready, Goods part received and Out or paid */
-    var rank=function(g){ return g.sheet?9:part==='open'?['ordered','confirmed','onway','ready','partin','paid'].indexOf(g.key.slice(6)):0; };
+    var rank=function(g){ return live?stepRank(g.step)*2+(g.sheet?1:0):0; };
     return out.map(function(g,i){ return [rank(g),i,g]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; }).map(function(x){ return x[2]; });
   }
   function ordListGroup(part,g){
@@ -8101,8 +8131,8 @@ export const OWNER_JS = `
     sec.setAttribute('data-in','orders.'+part); sec.setAttribute('aria-label',g.head);
     if(g.sheet) sec.setAttribute('data-sheet',g.rows[0].order.sheet);
     g.rows.forEach(function(e){ ordRowNodes(e).forEach(function(n){ ul.appendChild(n); }); });
-    /* To do is one group, whose head would say the title again (Orders): the reader has the section's name */
-    if(g.key!=='orders') sec.appendChild(el('h2','amb-section amb-section--quiet',g.head)); sec.appendChild(ul); return sec;
+    if(g.step) sec.setAttribute('data-step',g.step);
+    sec.appendChild(el('h2','amb-section'+(g.step&&!g.sheet?'':' amb-section--quiet'),g.head)); sec.appendChild(ul); return sec;
   }
   /* what each move asks, in the words the order card and Needs you use */
   function ordAskWords(o,main){
@@ -8414,10 +8444,7 @@ export const OWNER_JS = `
     (makerData.trips||[]).forEach(function(t){ bookEntry('trip:'+t.trip,'trip',t); });
     (makerData.sameDay||[]).forEach(function(t){ bookEntry('day:'+t.rids.join('+'),'day',t); });
     /* and every lot of the Book, off the vendors' list reading, filed where its reading puts it; the list carries those closed in the last 30 days, each shown */
-    /* review round 1: To do files its purchases (Late, Goods short, To pay) ahead of its sales, as the canvas OrdersPhone draws them; the other parts file them after, under their own heads or months */
-    var lotsFirst=[];
-    ordLots().forEach(function(l){ var st=lotStageOf(l), le={id:'lot:'+l.rid, lot:l, stage:st, parts:'orders.'+l.stage, waits:false}; if(st==='done'||st==='ended') closedAll[st]=(closedAll[st]||0)+1; if(l.stage==='todo') lotsFirst.push(le); else entries.push(le); });
-    entries=lotsFirst.concat(entries);
+    ordLots().forEach(function(l){ var st=lotStageOf(l), le={id:'lot:'+l.rid, lot:l, stage:st, parts:'orders.'+l.stage, waits:false}; if(st==='done'||st==='ended') closedAll[st]=(closedAll[st]||0)+1; entries.push(le); });
     ordEntries={}; entries.forEach(function(e){ ordEntries[e.id]=e; });
     ordSidePaint();
     if(status) paintOrdStatus();
@@ -8939,7 +8966,7 @@ export const OWNER_JS = `
         /* a sheet of several placed orders asks for the delivery charge once, on its first order (the Desk's ordPvDelivery):
            the others hide the chips and send nought */
         /* plan version 3, part 3d: the charge rides the sheet's first delivered line still standing, agreed or not, so a later line never asks it again */
-        /* Fable's review: read off every order (as the Desk's tripLines), not the open list, so a first line at Out or paid still carries it; and a
+        /* Fable's review: read off every order (as the Desk's tripLines), not the open list, so a first line out or paid still carries it; and a
            first line agreed on another day is another day's trip, so this line asks its own charge */
         var group=((makerData&&makerData.orders)||[]).filter(function(o){ return order.sheet&&o.u===order.u&&o.sheet===order.sheet&&o.mode==='deliver'&&o.status!=='cancelled'&&o.status!=='declined'; }).sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); });
         var lead0=group[0], leadAck=lead0?(lead0.history||[]).filter(function(h){ return h&&h.status==='acknowledged'; }).slice(-1)[0]:null;
@@ -9733,7 +9760,7 @@ export const OWNER_JS = `
      cancel a Cancellation; History and Undo are the row's. Every figure is the Desk's, as the row will stand once the moves waiting fold. */
   /* a unit the fold raised says which it is, on the row and its card */
   var REWARD_WORD={associate:'Associate reward', loyal:'Loyalty unit'};
-  var ROW_STAGE={confirmed:['brass','Agreed','tick'], paid:['verdigris','Out or paid','ticks'], done:['mist','Done','ticks'], ended:['mist','Ended','cross']};
+  var ROW_STAGE={confirmed:['brass','Agreed','tick'], paid:['verdigris','Out','ticks'], done:['mist','Done','ticks'], ended:['mist','Ended','cross']};
   /* THE ROAD AN ORDER CAME BY, the engine's ROADS word, on the row's card, a purchase's card and the trip's details */
   var ROAD_WORD={site:'Site order', admin:'Salt Admin entry', desk:'Desk entry', hand:'Hand fold', fold:'Fold-raised unit'};
   function roadWord(r){ return (r&&ROAD_WORD[r.road])||''; }
@@ -9744,7 +9771,7 @@ export const OWNER_JS = `
     title.appendChild(whoTag(el('span',null,r.party),r.party)); title.appendChild(document.createTextNode(' ')); title.appendChild(bookChip(r.product));
     title.appendChild(document.createTextNode(' '+units(r.qty)+', '+rm(r.total)+(r.delivery>0.004?' + '+rm(r.delivery):'')));
     card.appendChild(title);
-    var st=r.cancelled?['mist','Cancelled','cross']:r.writtenOff?['mist','Written off','cross']:ROW_STAGE[r.stage]||['mist',String(r.stage)], head=el('p','oband__head');
+    var st=r.cancelled?['mist','Cancelled','cross']:r.writtenOff?['mist','Written off','cross']:r.stage==='paid'&&+r.left>0.0005?['verdigris','Paid','tick']:ROW_STAGE[r.stage]||['mist',String(r.stage)], head=el('p','oband__head');
     head.appendChild(stageChip(st)); if(r.reward){ head.appendChild(document.createTextNode(' ')); head.appendChild(chip('verdigris',REWARD_WORD[r.reward])); }
     else if(roadWord(r)){ head.appendChild(document.createTextNode(' ')); var rc=chip('steel',roadWord(r)); rc.setAttribute('data-road',r.road); head.appendChild(rc); }
     card.appendChild(head);
@@ -11548,11 +11575,13 @@ export const OWNER_JS = `
   function goPlace(place, part){ return function(){ showPlace(place, part, {fresh:true, push:true}); }; }
   /* a card before it is drawn: where it ranks (sev, then age), the chip it answers to (kind), and how it is built. n is the order it was found
      in, which settles a tie. counts false is a card on screen that no longer waits on him. */
+  /* the step a to-do of a kind waits for where its card names none (STEPS) */
+  var NEED_STEP={payments:'confirm', orders:'agree', messages:'reply', rows:'records', accounts:'accounts'};
   function item(sev, kind, word, key, at, o, tweak){
     /* rm, the money the card is about (its figure), and tap, the money tap it waits on (confirm or agree), which the Insight sums */
     var full=function(){ return Object.assign({sev:sev, kind:kind, word:word, key:key, at:at||''}, o); };
     /* a purchase's card ranks by what is to pay (sortRm) and draws its own figure (fig), never Amount */
-    return {sev:sev, kind:kind, key:key, at:at||'', practice:!!o.practice, counts:o.counts!==false, n:needN++, rm:+o.rm>0?+o.rm:+o.sortRm>0?+o.sortRm:0, tap:o.tap||'', order:o.order||'', make:function(){
+    return {sev:sev, kind:kind, key:key, at:at||'', practice:!!o.practice, counts:o.counts!==false, n:needN++, rm:+o.rm>0?+o.rm:+o.sortRm>0?+o.sortRm:0, tap:o.tap||'', order:o.order||'', step:o.step||NEED_STEP[kind]||'records', make:function(){
       /* a to-do is a ROW on its group's card, its one way on a small pill at the row's end. It is drawn as the To-do card
          only while it asks (askBox grows it), Yes and Cancel under the question as before */
       var r=needRow(full());
@@ -12068,7 +12097,7 @@ export const OWNER_JS = `
     });
   }
   function goodsNeed(r){
-    return item('now','orders','To hand over','g:'+r.rid, r.date||'', {who:r.party, head:'Hand over to ', mark:r.product, what:units(r.units)+' paid, not handed over',
+    return item('now','orders','To hand over','g:'+r.rid, r.date||'', {who:r.party, step:'hand', head:'Hand over to ', mark:r.product, what:units(r.units)+' paid, not handed over',
       why:r.date?'Ordered '+fmtWhen(r.date)+'.':'', open:function(){ owedGo(r,'[data-amend]'); }}, function(c){
       var b=pill([WORD.handover,'need.owed-hand',r.rid]); b.addEventListener('click', function(){ owedGo(r,'[data-amend]'); }); c._add(b);
     });
@@ -12221,7 +12250,7 @@ export const OWNER_JS = `
       if(lotHeld(l)) return;   /* review round 1: a move on it waits under Approve, which the glance counts (To approve): no card here */
       var key='lot:'+l.rid, pay=owes&&!goods;
       out.push(item('now','purchases','Purchase',key, late&&l.expectedOn?l.expectedOn+'T00:00:00+08:00':'', {who:l.code, mark:l.book, late:late, lot:l, order:key,
-        fig:goods?['Goods due',units(l.oweUnits)]:owes?['To pay',rmShort(l.oweRM)]:null, sortRm:pay?+l.oweRM:0, tap:pay?'pay':'',
+        fig:goods?['Goods due',units(l.oweUnits)]:owes?['To pay',rmShort(l.oweRM)]:null, sortRm:pay?+l.oweRM:0, tap:pay?'pay':'', step:pay?'pay':'receive',
         head:pay?'Pay ':'Goods from ', rest:pay?' '+rmShort(l.oweRM):', '+units(l.oweUnits),
         what:late?'Overdue, expected '+fmtWhen(l.expectedOn):due?'Expected today':pay?'Goods received, '+rmShort(l.oweRM)+' to pay':l.word, open:orderOpener(key)}, function(c){
         if(!goods&&!owes) return;   /* nothing due either way: its title opens it */
@@ -12267,7 +12296,7 @@ export const OWNER_JS = `
         L.push(item('now','payments','Payment','p:'+o.id, first, {who:who, head:'Confirm ', rest:"'s "+rm(sum), what:'Says they paid', practice:t, open:function(){ openOrderAt(o.id,OPEN_AT.money); }, rm:sum, tap:'confirm', order:o.id}, function(c){ orderPayButton(c,o,pays); }));
       }
       if(o.again&&o.again.length) L.push(item('now','orders','Order','a:'+o.id, o.at, {who:who, head:'Send ', rest:"'s order again", mark:o.product, what:orderWhat(o),
-        why:'A step you rejected waits to be sent again.', practice:t, open:to, order:o.id}, function(c){ mainButton(c,'Review','need.review','a:'+o.id, to); }));
+        why:'A step you rejected waits to be sent again.', step:'again', practice:t, open:to, order:o.id}, function(c){ mainButton(c,'Review','need.review','a:'+o.id, to); }));
     });
     lotNeeds().forEach(function(x){ L.push(x); });
     var due=countNeed(); if(due) L.push(due);
@@ -12438,8 +12467,13 @@ export const OWNER_JS = `
       nlist.appendChild(box);
       /* the group's rows stand on one card (Ambient's list on a card); one that asks or speaks stands over it as its To-do card */
       /* the review's M1: a row that asks keeps its place: the card of rows ends at it and another begins after it */
-      var rows=null;
-      group.forEach(function(i){ var c=i.make(); if(c.tagName!=='LI'){ rows=null; box.appendChild(c); return; } if(!rows){ rows=el('ul','amb-list amb-list--card nrows'); box.appendChild(rows); } rows.appendChild(c); });
+      /* To do stands under the next step's heads, Orders' own words in Orders' own order (STEPS), the largest sum first within each as before; Pending and FYI ask nothing of him, so have none */
+      var steps={}; group.forEach(function(i){ var k=s[0]==='now'?i.step:''; (steps[k]=steps[k]||[]).push(i); });
+      Object.keys(steps).sort(function(a,b){ return stepRank(a)-stepRank(b); }).forEach(function(k){
+        var into=box, rows=null;
+        if(k){ into=el('section','nstep'); into.setAttribute('data-step',k); into.setAttribute('aria-label',stepHead(k)); into.appendChild(el('h2','amb-section',stepHead(k))); box.appendChild(into); }
+        steps[k].forEach(function(i){ var c=i.make(); if(c.tagName!=='LI'){ rows=null; into.appendChild(c); return; } if(!rows){ rows=el('ul','amb-list amb-list--card nrows'); into.appendChild(rows); } rows.appendChild(c); });
+      });
     });
     /* practice accounts leave Now, Soon and Watch for one folded line at the foot, which opens them in place */
     if(practiceList.length){

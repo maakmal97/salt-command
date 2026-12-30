@@ -1,7 +1,7 @@
 /* test/admin-orders-review.mjs: SALT ADMIN ORDERS, THE REVIEW (no UI/UX fault and no bug on the Orders page). What is proved
  * here, each check red under its own mutation (test/admin-orders-review.mutations.json):
  *   1  their credit his Agree spent (order.credit, kept apart from paid) is paid: the Bill has a Credit line and owes the rest, an order its credit
- *      settles stands under Out or paid, the stage's lead counts the rest owed, and a claim past the rest is Already recorded on the row's ask
+ *      settles stands under Paid, hand over, the stage's lead counts the rest owed, and a claim past the rest is Already recorded on the row's ask
  *   2  cash measured as the Desk's cashTap measures it, less their credit: cash past the rest says the excess is a refund to them
  *   3  while cash is held for an order its row offers no move, as its card shuts every control
  *   4  a Ready the Desk refused is said as refused on the row, never "Marked ready"
@@ -49,7 +49,7 @@ export async function run({ ok, pageWork }) {
 
     /* 1: credit */
     await part("open");
-    ok(inPart("ord-c1", "open") && inPart("ord-c2", "open") && headOf("ord-c1") === "Agreed" && headOf("ord-c2") === "Out or paid", "an order its credit settles stands under Out or paid, one it leaves owing under Agreed: "
+    ok(inPart("ord-c1", "open") && inPart("ord-c2", "open") && headOf("ord-c1") === "Get ready" && headOf("ord-c2") === "Paid, hand over", "an order its credit settles stands under Paid, hand over, one it leaves owing under Get ready: "
       + [headOf("ord-c1"), headOf("ord-c2")].join(", "));
     ok(/^950 owed on 6 open orders/.test(lead()), "Open's lead counts what credit leaves owed (75 on c1, nothing on c2, 75 on c4, 500, 100 and 200): " + lead());
     /* 7: focus after Not now */

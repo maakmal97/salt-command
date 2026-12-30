@@ -8,8 +8,8 @@
  {
   "name": "the group's rows stand on no card",
   "file": "stmt/owner.js",
-  "find": "rows=el('ul','amb-list amb-list--card nrows'); box.appendChild(rows);",
-  "replace": "rows=el('ul','amb-list nrows'); box.appendChild(rows);"
+  "find": "rows=el('ul','amb-list amb-list--card nrows'); into.appendChild(rows);",
+  "replace": "rows=el('ul','amb-list nrows'); into.appendChild(rows);"
  },
  {
   "name": "a row's note is never in the page",

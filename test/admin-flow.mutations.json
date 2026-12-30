@@ -92,8 +92,8 @@
  {
   "name": "Out or paid has no head",
   "file": "stmt/owner.js",
-  "find": "var ORD_HEAD={confirmed:'Agreed',ready:'Ready',paid:'Out or paid'};",
-  "replace": "var ORD_HEAD={confirmed:'Agreed',ready:'Ready'};"
+  "find": "['hand','Paid, hand over']",
+  "replace": "['hand','Out or paid']"
  },
  {
   "name": "page: the orders section hides Open",

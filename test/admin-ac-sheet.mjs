@@ -13,9 +13,10 @@ const extra = [
   { ...base, id: "ord-s1", mode: "deliver", place: "Lirau", total: 100, delivery: 10, sheet: "sh-9" },
   { ...base, id: "ord-s2", mode: "deliver", place: "Lirau", total: 50, delivery: 0, sheet: "sh-9", product: "oil" },
   { ...base, id: "ord-s3", mode: "collect", total: 70, delivery: 0 },
-  /* a sheet whose orders have parted: one agreed, one still placed */
+  /* a sheet whose orders have parted: one still placed, one agreed, one ready */
   { ...base, id: "ord-s4", mode: "collect", total: 40, delivery: 0, sheet: "sh-8" },
-  { ...base, id: "ord-s5", mode: "collect", total: 40, delivery: 0, sheet: "sh-8", status: "acknowledged" }
+  { ...base, id: "ord-s5", mode: "collect", total: 40, delivery: 0, sheet: "sh-8", status: "acknowledged" },
+ { ...base, id: "ord-s6", mode: "collect", total: 40, delivery: 0, sheet: "sh-8", status: "ready" }
 ];
 
 export async function run({ ok, pageWork }) {
@@ -31,13 +32,17 @@ export async function run({ ok, pageWork }) {
       "Needs you shows one card for the sheet, saying how many and the sum of both orders, none for its second order, and the lone order its own: " + said + " | " + fig);
     /* 1 */
     await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.todo"));
-    /* a sheet's orders at one stage stand under one head, Sheet and its reference with the delivery charge, each its own row */
+    /* a sheet's orders at one step stand under one head, Sheet and its reference with the delivery charge and the step, each its own row */
     const g = d.querySelector('#makerOrderList section[data-sheet="sh-9"]'), rows = g ? [...g.querySelectorAll("[data-order]")].map((r) => r.getAttribute("data-order")) : [];
     const head = g ? t(g.querySelector("h2.amb-section")) : "";
-    ok(!!g && JSON.stringify(rows.sort()) === JSON.stringify(["ord-s1", "ord-s2"]) && /^Sheet [A-Z0-9]{4}-[A-Z0-9]{3} \u00b7 10 delivery$/.test(head)
+    ok(!!g && JSON.stringify(rows.sort()) === JSON.stringify(["ord-s1", "ord-s2"]) && /^Sheet [A-Z0-9]{4}-[A-Z0-9]{3} \u00b7 10 delivery \u00b7 New, agree or offer$/.test(head)
       && g.querySelectorAll("ul.amb-list > .ordcard").length === 2
       && !d.querySelector('#makerOrderList [data-order="ord-s3"]').closest("section[data-sheet]") && !d.querySelector('#makerOrderList [data-order="ord-s4"]').closest("section[data-sheet]"),
       "a sheet's orders stand in one group under its reference and the sheet's delivery, each its own row; a lone order, or one whose sheet has moved on, stands alone: " + JSON.stringify([rows, head]));
+    await click(byAct(d, "part.orders.open"));
+    const parted = ["ord-s5", "ord-s6"].map((id) => { const r = d.querySelector('#makerOrderList [data-order="' + id + '"]'), s = r && r.closest("section[data-step]"); return s ? [s.getAttribute("data-step"), s.hasAttribute("data-sheet")] : null; });
+    ok(JSON.stringify(parted) === JSON.stringify([["prep", false], ["give", false]]), "two of a sheet at different steps in Open stand each under its own step: " + JSON.stringify(parted));
+    await click(byAct(d, "part.orders.todo"));
     /* 2 */
     await click(byAct(d, "order.open", "ord-s2"));
     const link = byAct(d, "order.sheet", "ord-s2");
