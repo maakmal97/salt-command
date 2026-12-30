@@ -172,6 +172,12 @@ async function counterSide(ok, O, OB, PU) {
   const ack = (u, id) => h.book.fetch(new Request("https://orderbook/desk", { method: "POST", body: J({ u, id, body: { status: "acknowledged", delivery: 0 } }) })).then((r) => r.json());
   const since = async (h0) => kindsOf(P, hits.slice(h0));
 
+  /* I3a: an order placed on a sheet rings with the sheet's id, so a tap on one banner clears the sheet's (stmt/sw.js CLEAR_JS) */
+  const hs = hits.length, SH = "sheet-0123456789abcdef";
+  const ps = (await place("nrff-cdef", { sheet: SH })).order; await settle();
+  const onSheet = await since(hs);
+  ok(onSheet.length === 2 && onSheet.every((x) => J(x) === J({ k: "order", o: ps.id, s: SH })), "I3a: a Place on a sheet rings Salt Admin with the order and its sheet: " + J(onSheet));
+
   /* I3 */
   let h0 = hits.length, n0 = nudges.length;
   const p1 = (await place(U[0])).order; await settle();

@@ -39,7 +39,7 @@ import { MAINT_KEY, maintSet, maintOf } from "./maintenance.js";
 import { readPin, takePin, keepPin } from "./pin.js";
 import { readPhoto, readPhotoOut, takeOutPhoto, keepPhotosOut, readKeys, PHOTO_BODY_MAX, PICS_MAX, DOC_MIN, DOC_MAX, VOICE_SEC_MAX } from "./photo.js";
 import { slipPub } from "./slip.js";
-import { wakeCustomer } from "./push.js";
+import { wakeCustomer, onSheet } from "./push.js";
 import { mapsOpen, placeSearch } from "./place.js";
 import { codeOf, MAKER_BY } from "./admins.js";
 import LINKS from "./links.js";
@@ -1188,7 +1188,7 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       if (tp.pin && !isTest(op.u)) await keepPin(env, op.u, tp.pin, result.order.pin);
       /* his answer C: their phone is told, in fixed words, once the order is recorded; a practice account wakes nobody, and a replay of the same
          request wakes nobody. Before the Accept (Fable's review of version 2): its banner, Order confirmed with the pay case, is the one they keep */
-      if (!isTest(op.u) && !result.again) await wakeCustomer(env, op.u, { k: "placed", o: result.order.id });
+      if (!isTest(op.u) && !result.again) await wakeCustomer(env, op.u, onSheet({ k: "placed", o: result.order.id }, result.order));
       /* plan version 2, his answer B: HIS PLACE IS HIS ACCEPT, agreed at the total the sheet showed (asPlaced); a replay agrees nothing again and
          answers what the order says, agreed once it has moved on */
       const reread = () => placeOrder(env, op.u, body, "desk");

@@ -14,7 +14,7 @@
  * quotation marks, under a tag of its own; his reason at Decline or Cancel is the body. A tap opens
  * the Counter at that order (#o=<id>, which the page reads), and a page already open is told to
  * re-read and open it, where focusing it alone showed whatever it drew last. The tag is the order's,
- * so a banner about one order never replaces another's. A wake with no
+ * so a banner about one order never replaces another's; a tap clears its order's and its sheet's (CLEAR_JS). A wake with no
  * payload, from a subscription filed before its keys were, keeps the fixed words below.
  *
  * THE ONE THING IT MAY READ IS THE NOTICE, because the notice is public: the page polls it
@@ -54,12 +54,29 @@ const SW_WORDS = { en: Object.fromEntries(Object.keys(WORDS.en).filter((k) => k.
    figure; Try again opens the same address afresh. It is answered only where the page's opening could not reach the Worker at all; any answer the Worker gives passes as before. */
 export const OFFLINE_HTML = ambPage(WORDS.en["off.title"], WORDS.en["off.h"], WORDS.en["off.text"], { href: "", text: WORDS.en["off.retry"] });
 
+/* A TAP CLEARS WHAT IT ANSWERS (his word of 30 Dec 2026), the one copy, in this worker and Salt Admin's (stmt/admin-sw.js): the banner tapped, and
+   every other still in the phone's list that stands for the same thing: the same tag (an iPhone replaces nothing by its tag, so banners of one
+   order stack there), the same order, an order placed on the same sheet, or, for his lines on the account's thread, any other of them. What is
+   about anything else stays. It never holds the tap up: a phone that cannot list its banners closes the one tapped, as before.
+   No backtick, no backslash. */
+export const CLEAR_JS = `
+function sameNews(a, b){
+  var x = a.data || {}, y = b.data || {};
+  return !!(a.tag && a.tag === b.tag || x.order && x.order === y.order || x.sheet && x.sheet === y.sheet || x.thread && y.thread);
+}
+function clearNews(n){
+  n.close();
+  return Promise.resolve().then(function(){ return self.registration.getNotifications(); })
+    .then(function(list){ list.forEach(function(b){ if (sameNews(n, b)) b.close(); }); }).catch(function(){});
+}
+`;
+
 export function swScript() {
   return `
 var NEWS = ${JSON.stringify(NEWS)}, W = ${JSON.stringify(SW_WORDS).replace(/</g, "\\u003c")};
 var OFF = '${b64Of(OFFLINE_HTML)}', OFF_CSP = ${JSON.stringify(OFFLINE_CSP)};
 var CASES = ${JSON.stringify(CASES)}, TEXT_KINDS = ${JSON.stringify(TEXT_KINDS)}, LINE_KINDS = ${JSON.stringify(LINE_KINDS)}, TEXT_MAX = ${TEXT_MAX}, PART_OF = ${JSON.stringify(PART_OF)};
-/* a banner word, in English */
+${CLEAR_JS}/* a banner word, in English */
 function nw(k){ return W.en[k] || ''; }
 /* Step 1b: THE BODY OF A KIND. His own text where the kind carries it (his line in quotation marks, his reason as it
    stands), else the case's sentence, else the kind's own, else Tap to open it */
@@ -86,6 +103,7 @@ self.addEventListener('push', function(e){
   var ag = !!(n && n.k === 'remind');
   var at = o && n && typeof n.k === 'string' && Object.prototype.hasOwnProperty.call(NEWS, n.k) ? (Object.prototype.hasOwnProperty.call(PART_OF, n.k) ? PART_OF[n.k] : n.v === 'owed' ? 'money' : '') : '';
   var to = { url: './' + (u ? '?u=' + encodeURIComponent(u) : '') + (o ? '#o=' + o + (at ? '/' + at : '') : th ? '#thread' : ag ? '#again' : ''), order: o, at: at, thread: th, again: ag };
+  if (o && typeof n.s === 'string' && n.s) to.sheet = n.s;
   e.waitUntil(Promise.resolve().then(function(){
     /* one banner a message of his (plan F1): his line takes its own tag, so a second line never replaces the first unseen */
     var m = n && LINE_KINDS.indexOf(n.k) >= 0 && typeof n.m === 'string' && /^[0-9TZ:.-]{10,30}$/.test(n.m) ? n.m : '';
@@ -107,7 +125,7 @@ self.addEventListener('push', function(e){
   }));
 });
 self.addEventListener('notificationclick', function(e){
-  e.notification.close();
+  e.waitUntil(clearNews(e.notification));
   var d = e.notification.data || {}, want = d.url || './';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
     for (var i = 0; i < list.length; i++) {

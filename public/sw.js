@@ -274,10 +274,16 @@ self.addEventListener("push", (e) => {
   })]));
 });
 
+/* A TAP CLEARS THE BANNER AND EVERY OTHER UNDER ITS TAG (his word of 30 Dec 2026): an iPhone replaces nothing by its tag, so the status
+   banners stack there. A phone that cannot list its banners closes the one tapped alone. */
+const clearNews = async (n) => {
+  n.close();
+  try { for (const b of await self.registration.getNotifications()) if (n.tag && b.tag === n.tag) b.close(); } catch (x) { /* the one tapped is closed */ }
+};
 /* Focus the desk if it is already open rather than opening a second copy of it, and take it to
    the view the banner names. */
 self.addEventListener("notificationclick", (e) => {
-  e.notification.close();
+  e.waitUntil(clearNews(e.notification));
   const want = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
     for (const c of list) {

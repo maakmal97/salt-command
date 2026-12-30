@@ -6614,7 +6614,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.2.1">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.3.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13568,7 +13568,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1769","app":"v5.2.1","d":"30 Dec 2026","t":"AN AREA IS NOT A DOOR","n":["<b>THE CHARGE FILLS FROM A LINK, BY ITSELF.</b> On Salt Admin, with the vault unlocked and location allowed, a delivery whose customer gave a Google Maps link now works out its distance and its charge with no tap, a link that leads only to a plus code included. A link that would not open at first fills them when it does.","<b>NEVER FROM AN AREA.</b> A link that shows only a town, a postcode, a street or a wide view of the map no longer fills a charge as if it were their door. The card says so and asks for a dropped pin; Charge by distance still measures to it on your tap, and says about.","<b>NOR FILED AS THEIR PLACE.</b> Such a link is not offered for filing on the order, and on Place on the map it is kept as its words alone, with no point.","<b>A ROUTE IS ITS DESTINATION.</b> A directions link was read at its start, or at the middle of its map. It is now read at where it ends."]}];
+const evolution=[{"v":"v1770","app":"v5.3.0","d":"30 Dec 2026","t":"A TAP CLEARS WHAT IT ANSWERS","n":["<b>ONE TAP, ALL OF IT.</b> Tapping a notification takes it out of the phone's list, and every other one about the same order goes with it. Orders placed together on one sheet go together.","<b>ON SALT COUNTER AND SALT ADMIN ALIKE.</b> On Salt Counter, a tap on a message of the account's chat clears the chat's others too. Notifications about another order or another sheet stay until they are tapped.","<b>ON AN IPHONE.</b> An iPhone keeps every notification of one order in its list where Android keeps the newest. The older ones now go with the tap.","<b>ON THE DESK.</b> A tap clears every notification of the same kind.","<b>FROM NOW ON.</b> A notification already on a phone does not know its sheet, so a tap on it clears its own order's alone."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13736,7 +13736,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='30 Dec 2026, 19:50 KL';
+const LAST_UPDATED='30 Dec 2026, 20:01 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
