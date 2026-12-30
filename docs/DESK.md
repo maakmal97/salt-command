@@ -880,6 +880,11 @@
   short one whose words end in Kuala Lumpur, Putrajaya or Selangor (its north and south tip refused: they would read a degree out), and leaves any
   other as no point. A code is never read from the link's view, which may stand anywhere. A Google feature id is
   never decoded for its point: the cell in it stood 80 m off one landmark and 2.5 km off another (measured 30 Dec 2026).
+  **Near, not there** (30 Dec 2026, the review of v1768): a point that only stands for an area carries `near: true`, and nothing is charged or filed to it
+  by itself. The opener says it where Google's answer has neither a listed place's own number after the point nor a house number at its head (every town,
+  postcode, street and neighbourhood of about 27 answers read that day); `mapsLink` says it of a point off a view wider than 17z or 1,000 m, off
+  any search's view, off `center` and off an `ll` whose `z` is under 17; Salt Admin then asks Google by the place's own id, where the link has one, before it settles for near. A route gives its destination alone, never its start nor its map's middle. A place filed from a near link (Place on the map,
+  Add ID, Amend ID) is its words alone, Shop's Add point refuses one, and the Counter sends an address typed beside one whole. Known and left: a full link that carries a town's own `!3d!4d` pin reads as exact.
 - **An agreed order is amended after Accept** (his decision of 06 Oct 2026): the units, the goods' price and the
   delivery charge of an acknowledged or ready order, one Correction for approval (`restateOrder` in `src/orders.js`,
   `POST /orders/<id>/restate`, the Counter's `/all/maker/orders/<id>/restate` under a request id). Refused: a

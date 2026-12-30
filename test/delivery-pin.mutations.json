@@ -128,7 +128,7 @@
  {
   "name": "the map's centre before the place",
   "file": "stmt/place-link.js",
-  "find": "p=p||(coded?null:view);",
+  "find": "if(!p&&!coded&&view){p=view;near=!close;}",
   "replace": "p=view||p;"
  },
  {
@@ -478,5 +478,7 @@
   "file": "stmt/page.js",
   "find": "function devLoc(){ return DEVD.kind==='computer'?word('dev.computer'):DEVD.kind==='tablet'?(IPAD?'iPad':word('dev.tablet')):word('dev.phone'); }",
   "replace": "function devLoc(){ return devIn(LANG); }"
- }
+ },
+ {"name": "a long wide view goes as their door", "file": "stmt/page.js", "find": "if(r.near&&(!p.url||", "replace": "if(r.near&&(false||"},
+ {"name": "an address typed beside a wide view is lost", "file": "stmt/page.js", "find": "LINKS.parts(t).some(function(x){ return !x.href&&/[A-Za-z0-9]/.test(x.text); })", "replace": "false"}
 ]

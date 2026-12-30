@@ -15,6 +15,13 @@
  {"name": "R5 any state is read from Kuala Lumpur", "file": "stmt/place-link.js", "find": "if(/^", "replace": "if(true||/^"},
  {"name": "R5 the north coast reads inland", "file": "stmt/place-link.js", "find": "&&sel))", "replace": "))"},
  {"name": "R5 Selangor's north and south read a degree out", "file": "stmt/place-link.js", "find": "sel=c.lat>=2.9&&c.lat<=3.58&&", "replace": "sel="},
- {"name": "R5 the view's centre stands for a code", "file": "stmt/place-link.js", "find": "p=p||(coded?null:view);", "replace": "p=p||view;"},
- {"name": "R5 spaces make a code full", "file": "stmt/place-link.js", "find": "[^+\\\\s]{8}", "replace": "[^+]{8}"}
+ {"name": "R5 the view's centre stands for a code", "file": "stmt/place-link.js", "find": "if(!p&&!coded&&view){p=view;near=!close;}", "replace": "p=p||view;"},
+ {"name": "R5 spaces make a code full", "file": "stmt/place-link.js", "find": "[^+\\\\s]{8}", "replace": "[^+]{8}"},
+ {"name": "R6 a wide view is a door", "file": "stmt/place-link.js", "find": "p=view;near=!close;", "replace": "p=view;"},
+ {"name": "R6 a search's view is a door", "file": "stmt/place-link.js", "find": "close=segs.indexOf('search')<0&&(", "replace": "close=("},
+ {"name": "R6 a map's centre is a door", "file": "stmt/place-link.js", "find": "near=!!p;", "replace": ""},
+ {"name": "R6 a route starts where it ends", "file": "stmt/place-link.js", "find": "stop=stops.length>1?stops[stops.length-1]:null;", "replace": "stop=stops.length>1?stops[0]:null;"},
+ {"name": "R6 a route is the middle of its map", "file": "stmt/place-link.js", "find": "      if(route)return;\\n", "replace": ""},
+ {"name": "R6 a route's only end is where it starts", "file": "stmt/place-link.js", "find": "stop=stops.length>1?", "replace": "stop=stops.length?"},
+ {"name": "R6 a wide ll is a door", "file": "stmt/place-link.js", "find": "near=!!p&&q('z')!=null&&!(+q('z')>=17);", "replace": ""}
 ]

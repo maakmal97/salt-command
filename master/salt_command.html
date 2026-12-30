@@ -6614,7 +6614,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.2.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.2.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13568,7 +13568,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1768","app":"v5.2.0","d":"30 Dec 2026","t":"A LINK GIVES ITS PLUS CODE","n":["<b>THE PLUS CODE, BY ITSELF.</b> On Salt Admin, a delivery address opened on its order now says its plus code, with Copy the plus code under it, whichever link, pin or place the customer gave.","<b>LINKS THAT SAID NO POINT.</b> A Google Maps link that leads to a plus code or a named place with no figures now opens to its point, so Maps, Charge by distance and File as their place work from it. A full Google link kept as the address is opened too.","<b>NEVER A GUESS.</b> A short plus code that could be read in the wrong place is asked of Google, and gives no point if Google does not answer. Away from the city the code is said whole, so it opens at the right place from anywhere.","<b>LOCK MEANS LOCKED.</b> Locking while an address was being placed or filed could bring it back on screen. It now stays sealed."]}];
+const evolution=[{"v":"v1769","app":"v5.2.1","d":"30 Dec 2026","t":"AN AREA IS NOT A DOOR","n":["<b>THE CHARGE FILLS FROM A LINK, BY ITSELF.</b> On Salt Admin, with the vault unlocked and location allowed, a delivery whose customer gave a Google Maps link now works out its distance and its charge with no tap, a link that leads only to a plus code included. A link that would not open at first fills them when it does.","<b>NEVER FROM AN AREA.</b> A link that shows only a town, a postcode, a street or a wide view of the map no longer fills a charge as if it were their door. The card says so and asks for a dropped pin; Charge by distance still measures to it on your tap, and says about.","<b>NOR FILED AS THEIR PLACE.</b> Such a link is not offered for filing on the order, and on Place on the map it is kept as its words alone, with no point.","<b>A ROUTE IS ITS DESTINATION.</b> A directions link was read at its start, or at the middle of its map. It is now read at where it ends."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13736,7 +13736,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='30 Dec 2026, 19:16 KL';
+const LAST_UPDATED='30 Dec 2026, 19:50 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -24099,15 +24099,24 @@ function mapsLink(text){
   const google=/^(www\.|maps\.)?google\.(com|com?\.[a-z]{2}|[a-z]{2})$/.test(h)&&(h.indexOf('maps.')===0||/^\/maps(\/|$)/.test(u.pathname));
   const src=google?'google':/(^|\.)waze\.com$/.test(h)?'waze':h==='maps.apple.com'?'apple':null;
   if(!src)return null;
-  let p=null,addr=null;
+  let p=null,addr=null,near=false;
   if(src==='google'){
     const pin=/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(u.pathname+u.search);   /* the place's own pin, before the view's centre */
     if(pin)p=pt(+pin[1],+pin[2]);
-    ['q','query','ll','destination','daddr','center'].forEach(k=>{if(!p)p=pair(q(k));});
-    let view=null;const segs=u.pathname.split('/').map(dec);
+    /* NEAR, NOT THERE (30 Dec 2026): a link that shows a map and no one place gives its view's centre, a point near them and never their door, so it
+       says near and nothing is charged or filed to it by itself; a view a street or two across (17z or closer) stands within the 300 m a
+       phone's own location is allowed. A ROUTE IS ITS DESTINATION: never where it starts, nor the middle of its map */
+    const segs=u.pathname.split('/').map(dec),dir=segs[1]==='maps'?segs.indexOf('dir'):-1,route=dir>0||!!(q('saddr')||q('daddr'));
+    ['q','query','destination','daddr'].forEach(k=>{if(!p)p=pair(q(k));});
+    if(!p&&!route){p=pair(q('ll'));near=!!p&&q('z')!=null&&!(+q('z')>=17);if(!p){p=pair(q('center'));near=!!p;}}
+    let view=null,close=false,stop=null;
+    if(dir>0){const cut=segs.findIndex((x,i)=>i>dir&&/^(@|data=|am=)/.test(x)),stops=segs.slice(dir+1,cut<0?segs.length:cut);
+      if(cut<0&&stops[stops.length-1]==='')stops.pop();
+      stop=stops.length>1?stops[stops.length-1]:null;p=p||pair(stop);}
     segs.forEach((x,i)=>{
-      const at=/^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(x);
-      if(at){view=view||pt(+at[1],+at[2]);return;}
+      if(route)return;
+      const at=/^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?)([zma]))?/.exec(x);
+      if(at){if(!view){view=pt(+at[1],+at[2]);close=segs.indexOf('search')<0&&(at[4]==='a'||(at[4]==='z'&&+at[3]>=17)||(at[4]==='m'&&+at[3]<=1000));}return;}
       const c=pair(x);if(c){p=p||c;return;}
       if(!addr&&(segs[i-1]==='place'||segs[i-1]==='search'))addr=words(x);
     });
@@ -24116,13 +24125,13 @@ function mapsLink(text){
        Selangor's north and its south tip lie past it and would read a whole degree out, so what could be either is refused (30 Dec 2026). Any other is
        Google's to answer (stmt/place.js googleAsks), and the view's own centre never stands in for a code */
     let coded=false;
-    ['q','query','destination','daddr'].map(q).concat(segs.filter((x,i)=>segs[i-1]==='place'||segs[i-1]==='search')).forEach(t=>{
+    ['q','query','destination','daddr'].map(q).concat(stop,segs.filter((x,i)=>segs[i-1]==='place'||segs[i-1]==='search')).forEach(t=>{
       if(p||!t)return;
       const d=dmsPoint(t),c=d?null:plusPoint(t);if(d){p=pt(d.lat,d.lng);return;}if(!c)return;coded=true;
       const w=String(c.addr||'').replace(/,?\s*malaysia$/i,''),sel=c.lat>=2.9&&c.lat<=3.58&&!(c.lng>101.8&&c.lat>3.35);
       if(/^\s*[^+\s]{8}\+/.test(t)||/(kuala lumpur|putrajaya)$/i.test(w)||(/selangor$/i.test(w)&&sel))p=pt(c.lat,c.lng);
     });
-    p=p||(coded?null:view);
+    if(!p&&!coded&&view){p=view;near=!close;}
     ['q','query','destination','daddr'].forEach(k=>{if(!addr)addr=words(q(k));});
   }else if(src==='waze'){
     const to=/^ll\.(.+)$/.exec(q('to')||''),gh=/^\/ul\/h([0-9b-hjkmnp-z]{4,12})\/?$/i.exec(u.pathname),lo=q('lon')||q('lng');
@@ -24132,7 +24141,7 @@ function mapsLink(text){
     ['ll','coordinate','q','sll','daddr'].forEach(k=>{if(!p)p=pair(q(k));});
     addr=words(q('address'))||words(q('q'))||words(q('name'));
   }
-  return {lat:p?p.lat:null,lng:p?p.lng:null,addr:before||addr||null,src:src};
+  const out={lat:p?p.lat:null,lng:p?p.lng:null,addr:before||addr||null,src:src};if(near)out.near=true;return out;
 }
 /* A POINT IN DEGREES, as Google copies a dropped pin (3°08'50.0"N 101°41'13.2"E)
    and some phones write one (3.1472° N, 101.6869° E): latitude and longitude, each with its letter, in either order */

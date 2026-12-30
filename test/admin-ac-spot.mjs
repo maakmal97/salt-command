@@ -25,7 +25,7 @@ import { readPin } from "../stmt/pin.js";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const b64 = (v) => Buffer.from(v).toString("base64");
-const IDF = "8".repeat(32), U = "abcd-efgh", IDP = "a".repeat(32), IDU = "b".repeat(32), IDX = "c".repeat(32), IDL = "d".repeat(32), IDM = "e".repeat(32), IDA = "f".repeat(32), IDW = "9".repeat(32), IDK = "7".repeat(32), IDG = "6".repeat(32), IDH = "5".repeat(32), IDJ = "4".repeat(32), IDV = "3".repeat(32);
+const IDF = "8".repeat(32), U = "abcd-efgh", IDP = "a".repeat(32), IDU = "b".repeat(32), IDX = "c".repeat(32), IDL = "d".repeat(32), IDM = "e".repeat(32), IDA = "f".repeat(32), IDW = "9".repeat(32), IDK = "7".repeat(32), IDG = "6".repeat(32), IDH = "5".repeat(32), IDJ = "4".repeat(32), IDV = "3".repeat(32), IDN = "2".repeat(32), IDO = "1".repeat(32), IDQ = "0".repeat(32);
 /* a spot sealed as their phone seals it (stmt/page.js pinSeal): an ephemeral pair, ECDH with his public half, HKDF under 'salt-pin v1', AES-GCM */
 async function pinSeal(pubJwk, value) {
   const S = webcrypto.subtle, E = { name: "ECDH", namedCurve: "P-256" };
@@ -59,13 +59,16 @@ export async function run({ ok, pageWork }) {
     [IDV]: await pinSeal(fix.pub, { lat: 3.1471875, lng: 101.7150625, src: "link", label: "Near", town: "Kota Kinabalu", url: "https://maps.google.com/?q=4PW8%2BV2+Kota+Kinabalu&ll=3.1471875,101.7150625" }),
     [IDG]: await pinSeal(fix.pub, { link: "https://maps.app.goo.gl/PlusOnly1", src: "link", label: "Gate" }),
     [IDH]: await pinSeal(fix.pub, { addr: "https://maps.google.com/?q=Kedai+Zqor&ftid=0x31cc000000000001:0x2", src: "addr", label: "Shop" }),
+    [IDN]: await pinSeal(fix.pub, { link: "https://maps.app.goo.gl/AreaOnly1", src: "link", label: "Area", near: false }),
+    [IDO]: await pinSeal(fix.pub, { lat: 3.2, lng: 101.7, src: "link", label: "Route", url: "https://www.google.com/maps/dir/3.2,101.7/3.05,101.5/@3.1,101.6,12z" }),
+    [IDQ]: await pinSeal(fix.pub, { lat: 3.1, lng: 101.6, src: "link", label: "View", url: "https://www.google.com/maps/@3.1,101.6,12z" }),
     [IDF]: await pinSeal(fix.pub, { lat: 3.2, lng: 101.6, label: "Their friend's gate" }) };
   const base = { u: U, product: "salt", delivery: 10, msgs: [], history: [], payments: [], paid: 0, mode: "deliver", place: "Lirau", qty: 1, total: 50, status: "acknowledged", at: "2026-10-10T02:00:00.000Z" };
   const orders = [{ ...base, id: "ord-sp", pin: IDP }, { ...base, id: "ord-su", pin: IDU }, { ...base, id: "ord-sx", pin: IDX, test: true }, { ...base, id: "ord-sl", pin: IDL },
-    { ...base, id: "ord-sm", pin: IDM }, { ...base, id: "ord-sa", pin: IDA }, { ...base, id: "ord-sw", pin: IDW }, { ...base, id: "ord-sk", pin: IDK }, { ...base, id: "ord-sj", pin: IDJ }, { ...base, id: "ord-sv", pin: IDV }, { ...base, id: "ord-sg", pin: IDG }, { ...base, id: "ord-sh", pin: IDH }, { ...base, id: "ord-sf", pin: IDF, forFriend: true }];
-  let geoFail = false, geoTo = "https://www.google.com/maps/place/Gate/@3.0738,101.7255,17z";
+    { ...base, id: "ord-sm", pin: IDM }, { ...base, id: "ord-sa", pin: IDA }, { ...base, id: "ord-sw", pin: IDW }, { ...base, id: "ord-sk", pin: IDK }, { ...base, id: "ord-sj", pin: IDJ }, { ...base, id: "ord-sv", pin: IDV }, { ...base, id: "ord-sg", pin: IDG }, { ...base, id: "ord-sh", pin: IDH }, { ...base, id: "ord-sn", pin: IDN }, { ...base, id: "ord-so", pin: IDO }, { ...base, id: "ord-sq", pin: IDQ }, { ...base, id: "ord-sf", pin: IDF, forFriend: true }];
+  let geoNear = false, geoFail = false, geoTo = "https://www.google.com/maps/place/Gate/@3.0738,101.7255,17z";
   const p = await richOwnerPage({ pageWork, slip: true, review: (j) => ({ ...j, orders: (j.orders || []).concat(orders) }),
-    extra: (route) => { if (route === "/all/maker/geo/open") return geoFail ? { ok: false, error: "The link did not lead to a point." } : { ok: true, location: geoTo };
+    extra: (route) => { if (route === "/all/maker/geo/open") return geoFail ? { ok: false, error: "The link did not lead to a point." } : { ok: true, location: geoTo, ...(geoNear ? { near: true } : {}) };
       const m = /^\/all\/maker\/pins\/[^/]+\/([0-9a-f]{32})$/.exec(route); return m ? (sealed[m[1]] ? { ok: true, pin: sealed[m[1]] } : undefined) : undefined; } });
   try {
     await p.work.quiet();
@@ -201,6 +204,20 @@ export async function run({ ok, pageWork }) {
     const SP = gateOf("ord-sp");
     ok(!!SFopen && /Their friend's gate/.test(t(SFopen)) && !byAct(SF, "spot.file", "ord-sf") && !!SP && !!byAct(SP, "spot.file", "ord-sp"),
       "12 a friend's order shows their spot and never offers to file it as the associate's place; their own order does: " + JSON.stringify([t(SF), t(SP)]));
+    /* 17: a link that shows an area and a view sealed at its middle: Maps still opens, the card says near, and none is filed */
+    geoFail = false; geoNear = true; geoTo = "https://maps.google.com/?q=Zqor+Jaya&ll=3.13,101.68"; const s17 = [];
+    for (const id of ["ord-sn", "ord-sq"]) { await open(id); const g = gateOf(id); s17.push([!!g.querySelector("a[data-spot-maps]"), /only near them\. Ask them for a dropped pin, or place it here\./.test(t(g)), !byAct(g, "spot.file", id)]); }
+    /* placed here: an area is refused, and the exact point he gives takes its place */
+    const put17 = async (v) => { const f17 = byAct(gateOf("ord-sn"), "spot.place", "ord-sn"); if (f17) f17.value = v; await click(byAct(gateOf("ord-sn"), "spot.place.use", "ord-sn")); return gateOf("ord-sn"); };
+    await open("ord-sn"); const no17 = t(await put17("https://maps.app.goo.gl/AreaOnly2")), yes17 = await put17("3.0738, 101.7255"), at17 = yes17.querySelector("a[data-spot-maps]");
+    ok(/That link shows an area, not a place/.test(no17) && !!at17 && /3\.0738,101\.7255/.test(at17.getAttribute("href")) && !/only near them/.test(t(yes17)) && !!byAct(yes17, "spot.file", "ord-sn"),
+      "17b a point that is only near them is placed on the card, never by another area: " + JSON.stringify([no17, t(yes17)]));
+    /* a route sealed at its start is read again to its end */
+    await open("ord-so"); const so17 = gateOf("ord-so"), soMaps = so17.querySelector("a[data-spot-maps]");
+    ok(!!soMaps && /3\.05,101\.5/.test(soMaps.getAttribute("href")) && !/only near them/.test(t(so17)), "17c a route their phone sealed at its start opens at its end: " + (soMaps && soMaps.getAttribute("href")));
+    geoNear = false; await open("ord-sk"); const g17 = gateOf("ord-sk");
+    ok(s17.every((x) => x.every(Boolean)) && !/only near them/.test(t(g17)) && !!byAct(g17, "spot.file", "ord-sk"),
+      "17 a point that is only near them says so and offers no filing, and a place's own link still files: " + JSON.stringify([s17, t(g17)]));
     /* 16: a lock while File as their place is on its way: the filing stands, and the card stays sealed */
     C = await open("ord-sp"); await unlock(gateOf("ord-sp"));
     const g16 = gateOf("ord-sp"), had16 = p.posts.filter((x) => x.route === "/all/maker/inputs/place").length, file16 = byAct(g16, "spot.file", "ord-sp");

@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1769",
+  "app": "v5.2.1",
+  "d": "30 Dec 2026",
+  "t": "AN AREA IS NOT A DOOR",
+  "n": [
+   "<b>THE CHARGE FILLS FROM A LINK, BY ITSELF.</b> On Salt Admin, with the vault unlocked and location allowed, a delivery whose customer gave a Google Maps link now works out its distance and its charge with no tap, a link that leads only to a plus code included. A link that would not open at first fills them when it does.",
+   "<b>NEVER FROM AN AREA.</b> A link that shows only a town, a postcode, a street or a wide view of the map no longer fills a charge as if it were their door. The card says so and asks for a dropped pin; Charge by distance still measures to it on your tap, and says about.",
+   "<b>NOR FILED AS THEIR PLACE.</b> Such a link is not offered for filing on the order, and on Place on the map it is kept as its words alone, with no point.",
+   "<b>A ROUTE IS ITS DESTINATION.</b> A directions link was read at its start, or at the middle of its map. It is now read at where it ends."
+  ]
+ },
+ {
   "v": "v1768",
   "app": "v5.2.0",
   "d": "30 Dec 2026",

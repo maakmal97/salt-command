@@ -3418,6 +3418,7 @@ export const OWNER_JS = `
   /* Fable's review of P4: the spot keeps its own generation, bumped by the lock alone (a tap that closes a claim's slip leaves it be), and the spot
      opened once is held here until the lock, so a redraw of the card (each poll) neither fetches nor opens it again */
   var makerSpotGen=0, makerSpotOpened={};
+  var NEAR_LINK='That link shows an area, not a place. Drop a pin on the spot and paste its link.';
   function makerSpotControl(parent,order){
     /* the spot is a settings group, its head and chip, a row a line it says, Maps and Lock as action rows, the one line under it */
     var box=el('div','amb-settings adspot'), note=el('p','amb-settings__foot msg adspot__note'), key=order.id, body=null;
@@ -3473,12 +3474,13 @@ export const OWNER_JS = `
       if(gc){ var gl=el('a','amb-action adspot__link','Their link, in '+gc.site); gl.href=gl0.href; gl.target='_blank'; gl.rel='noopener noreferrer'; gl.setAttribute('data-spot-link',''); bodyRow(gl); }
       /* a spot their phone placed only roughly says so here as in Charge by distance, and is not filed as
          their place, where every later order would measure to it as their door */
-      var rough=hasPt?spotFarOf(p):'';
+      var rough=hasPt?spotFarOf(p):'', area=hasPt&&p.near===true;
       if(rough) mark='Their phone placed this only roughly, within about '+rough+'. Ask them for a map link before filing it as their place.';
+      if(area) mark='Their link shows an area or a street, not their door, so this point is only near them. Ask them for a dropped pin, or place it here.';
       var lk=aAct(aBtn('Lock','amb-action','vault.lock','spot:'+key)); lk.addEventListener('click',function(){ makerVaultLock(); }); bodyRow(lk);
       /* NEEDS PLACING (D3): an address with no point is placed here once, from Maps' own link, figures, a place found or his location; the point
          measures this order's distance on this page and may then be filed as their place */
-      if(!hasPt&&p.src==='addr'&&addr){
+      if(area||!hasPt&&p.src==='addr'&&addr){
         var pin=actOn(el('input','amb-input'),'spot.place',key); pin.type='text';
         box.appendChild(sField('Place it',pin));
         placeAssist(pin,{id:'adspotPlace'+String(key).replace(/[^A-Za-z0-9]/g,''),act:'spot.place',keep:true});
@@ -3489,14 +3491,15 @@ export const OWNER_JS = `
           if(generation!==makerSpotGen||!makerVault) return;   /* locked meanwhile: nothing opened comes back */
           use.disabled=false;
           if(!at){ note.textContent='Paste the link Maps gives, two figures, or pick a place from the list.'; return; }
-          var placed=Object.assign({},p,{lat:at.lat,lng:at.lng,town:at.town||'',placed:true,missAt:0});
+          if(at.near){ note.textContent=NEAR_LINK; return; }
+          var placed=Object.assign({},p,{lat:at.lat,lng:at.lng,town:at.town||'',near:false,placed:true,missAt:0});
           makerSpotOpened[order.u+'/'+order.pin]=placed; kmRepaint(); adSpotPaint(placed);
         });
       }
       /* FILED FROM HERE: the point, theirs or placed, files as their place for the owner's Approve; the one
          road, which keeps the Desk's rule: never a friend's order, whose spot is no door of the associate's */
       var had=fileable&&makerVault&&makerVault.places&&makerVault.places[code], same=!!had&&had.lat!=null&&had.lng!=null&&haversineKm({lat:+had.lat,lng:+had.lng},{lat:+p.lat,lng:+p.lng})<0.05;
-      if(hasPt&&fileable&&!same&&!rough&&!(held&&held.filed)){
+      if(hasPt&&fileable&&!same&&!rough&&!area&&!(held&&held.filed)){
         var file=aAct(aBtn('File as their place','amb-action','spot.file',key)); bodyRow(file);
         file.addEventListener('click',async function(){
           var generation=makerSpotGen, shut=function(){ return generation!==makerSpotGen||!makerVault; };   /* locked meanwhile: the filing stands, and nothing opened comes back */
@@ -3522,16 +3525,27 @@ export const OWNER_JS = `
         var p=null; try{ p=JSON.parse(new TextDecoder().decode(b)); }catch(e){ p=null; }
         if(!p||typeof p!=='object') throw new Error('It holds nothing this page reads.');
         /* what this page notes on an opened spot is this page's alone, never the seal's to say */
-        delete p.town; delete p.missAt; delete p.placed; delete p.filed;
+        delete p.town; delete p.missAt; delete p.placed; delete p.filed; delete p.near;
+        /* a point their phone read off a link is read off it again here: one that stands for an area or a map's middle, or that this reading does
+           not find where the seal puts it (a route's start, as it was once read), is near them and no door */
+        if(p.src==='link'&&typeof p.url==='string'&&ptOk(p)){
+          var lr=null; try{ lr=makerGeo.link(p.url); }catch(e){ lr=null; }
+          if(lr&&!lr.short&&(lr.near||lr.lat==null||Math.abs(lr.lat-p.lat)>0.0005||Math.abs(lr.lng-p.lng)>0.0005)) p.near=true;
+        }
         /* a shared short link holds no point until it is opened, so it is
            opened here as Shop's points open one (pointPlace, /all/maker/geo/open, Google and Apple only, nothing kept) */
         var landed=true;
         /* a full map link their phone could not read came whole as the address, and is opened the same way */
         var gl=typeof p.link==='string'?p.link:p.src==='addr'&&typeof p.addr==='string'?(LINKS.parts(p.addr).filter(function(x){ return x.href&&LINKS.card(x.href); })[0]||{}).href||'':'';
-        if(gl&&!(isFinite(p.lat)&&isFinite(p.lng))){
+        /* one that is only near them is asked once more by the place its link names, and taken where that is a door */
+        if(p.near){
+          var ln=null; try{ ln=await pointPlace(p.url); }catch(e){ ln=null; }
+          if(generation!==makerSpotGen||!makerVault||document.hidden) return;
+          if(ln&&!ln.near) p=Object.assign({},p,{lat:ln.lat, lng:ln.lng, town:ln.town||'', near:false});
+        }else if(gl&&!(isFinite(p.lat)&&isFinite(p.lng))){
           var lp=null; try{ lp=await pointPlace(gl); }catch(e){ lp=null; }
           if(generation!==makerSpotGen||!makerVault||document.hidden) return;
-          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', url:p.url||gl});
+          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', near:lp.near===true, url:p.url||gl});
           else { landed=false; p=Object.assign({},p,{missAt:Date.now()}); }
         }
         makerSpotOpened[order.u+'/'+order.pin]=p; if(landed) kmRepaint();
@@ -6017,6 +6031,13 @@ export const OWNER_JS = `
       var full=makerGeo.link(expanded.location);
       if(!full||full.short)throw new Error('The short link did not lead to a map. Paste the full link.');
       reading=Object.assign({},full,{addr:reading.addr||full.addr});
+      if(expanded.near) reading.near=true;
+    }
+    /* a link that shows an area and no door is filed as its words alone, never as a point every later order would be charged to */
+    if(reading&&reading.near&&!expanded){ var door=null; try{ door=await pointPlace(value); }catch(e){ door=null; } if(door&&!door.near) reading=Object.assign({},reading,{lat:door.lat,lng:door.lng,near:false}); }
+    if(reading&&reading.near){
+      if(!reading.addr) throw new Error(NEAR_LINK);
+      reading=Object.assign({},reading,{lat:null,lng:null});
     }
     /* words no reader takes, an address typed and not picked or a link of another
        maker, are filed as the address alone, as he wrote them, for him to place later; nothing he types is refused for its form */
@@ -8497,7 +8518,7 @@ export const OWNER_JS = `
     var base=v._base, ok=function(p){ return !!p&&typeof p.lat==='number'&&typeof p.lng==='number'&&isFinite(p.lat)&&isFinite(p.lng); };
     if(!ok(base)) return null;
     var code=codeOfUser(order.u), spot=order.pin&&makerSpotOpened[order.u+'/'+order.pin], loc=makerPlaced[code], pt=null, area=false;
-    if(spot&&spot.src!=='unit'&&ok(spot)) pt=spot;
+    if(spot&&spot.src!=='unit'&&ok(spot)){ pt=spot; area=spot.near===true; }
     else if(ok(v[code])) pt=v[code];
     else if(Array.isArray(loc)&&isFinite(loc[0])&&isFinite(loc[1])){ pt={lat:+loc[0],lng:+loc[1]}; area=true; }
     if(!pt) return null;
@@ -8515,7 +8536,7 @@ export const OWNER_JS = `
   function ordPoint(order){
     var v=makerVault&&makerVault.places, code=codeOfUser(order.u), loc=makerPlaced[code], spot=order.pin?makerSpotOpened[order.u+'/'+order.pin]:null, ok=ptOk;
     if(order.pin&&!spot) return {wait:'Their delivery address has not opened here yet, so there is no point to measure to. Tap again once it shows, or choose the charge.'};
-    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot); return {pt:{lat:+spot.lat,lng:+spot.lng}, rough:!!far, to:'their spot'+(far?' (their phone placed it only roughly, within about '+far+')':'')}; }
+    if(spot&&spot.src!=='unit'&&ok(spot)){ var far=spotFarOf(spot), near=spot.near===true; return {pt:{lat:+spot.lat,lng:+spot.lng}, area:near, rough:!!far||near, to:'their spot'+(near?' (their link shows an area or a street, not their door)':far?' (their phone placed it only roughly, within about '+far+')':'')}; }
     if(spot&&spot.src==='addr') return {wait:'Their address has no point yet: place it under Delivery address, then tap again.'};
     if(spot&&spot.src!=='unit') return {wait:'Their link has not opened to a point yet. Tap again in a few minutes, or choose the charge.'};
     if(v&&ok(v[code])) return {pt:{lat:+v[code].lat,lng:+v[code].lng}, to:'their filed place'};
@@ -11250,7 +11271,7 @@ export const OWNER_JS = `
     if(h==='maps.app.goo.gl'||h==='goo.gl'&&/^[/]maps[/]/.test(u.pathname)||h==='maps.apple'&&/^[/]p[/]/.test(u.pathname)) return u.href;
     if(h==='maps.apple.com'&&u.searchParams.get('place-id')) return u.href;
     /* a full Google link with no figures, naming its place by a plus code or the place's own id */
-    var r=makerGeo.link(t); if(r&&r.src==='google'&&r.lat==null&&/[?&](ftid|cid)=|!1s0x|%2B/i.test(u.href)) return u.href;
+    var r=makerGeo.link(t); if(r&&r.src==='google'&&(r.lat==null||r.near)&&/[?&](ftid|cid)=|!1s0x|%2B/i.test(u.href)) return u.href;
     return null;
   }
   /* A POINT'S PLUS CODE, Google's own (Open Location Code, ten digits, a cell of about 14 m): worked out here, counted in millionths of a degree so
@@ -11275,9 +11296,10 @@ export const OWNER_JS = `
   async function pointPlace(text){
     var town=function(r,g){ var t=plusTown(r&&r.addr,g.lat,g.lng); if(t) g.town=t; return g; };
     var read=makerGeo.link(text), got=pointFigures(read);
-    if(got) return town(read,got);
-    var opaque=pointOpaque(text);
-    if(opaque){ var opened=await refs('/all/maker/geo/open',{url:opaque}); read=makerGeo.link(opened&&opened.location||''); got=pointFigures(read); if(got) return town(read,got); }
+    if(got&&!read.near) return town(read,got);
+    var opaque=pointOpaque(text), wide=got; if(wide){ wide.near=true; town(read,wide); }
+    if(opaque){ var opened=null; try{ opened=await refs('/all/maker/geo/open',{url:opaque}); }catch(e){ if(wide) return wide; throw e; } read=makerGeo.link(opened&&opened.location||''); got=pointFigures(read); if(got){ if(read.near||opened.near) got.near=true; return town(read,got); } }
+    if(wide) return wide;
     var two=String(text||'').split(',').map(function(x){ return x.trim(); });
     if(two.length!==2||!two[0]||!two[1]) return null;
     var lat=Number(two[0]), lng=Number(two[1]);
@@ -11319,6 +11341,7 @@ export const OWNER_JS = `
       add.disabled=false;
       if(!/^[A-Z][0-9]{1,2}$/.test(c)){ pointsSaid('A code is one capital letter and one or two digits, such as A2.'); return; }
       if(!place){ pointsSaid('Give the place as two figures, latitude then longitude, or paste a Maps link with a point.'); return; }
+      if(place.near){ pointsSaid(NEAR_LINK); return; }
       if(list.some(function(p){ return p.code===c; })){ pointsSaid('Point '+c+' is on the list already.'); return; }
       if(list.length>=20){ pointsSaid('Twenty points at most.'); return; }
       list.push({code:c,lat:place.lat,lng:place.lng}); makerPointsDraft=list; drawMakerPoints(); pointsSaid('Point '+c+' added. Save to keep it.');

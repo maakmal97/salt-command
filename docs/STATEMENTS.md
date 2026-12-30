@@ -928,7 +928,10 @@ A week's count said what Home was used for: paying, ordering, asking. So Home le
 - **Salt Admin measures by itself** (`distWrap._auto`): a placed delivery's card, open with the vault unlocked and no charge chosen, reads where he is
   and fills the charge with no tap, between two exact points only (his fix to 300 m; never their area or a spot placed roughly, which wait for the
   button). It never fills from his base by itself, never over a charge of his own, and measures again after ten minutes or a changed address; the
-  same figure leaves Agree standing, and Agree tapped on an older measurement, or on one whose figures failed, measures first. The charge follows the
+  same figure leaves Agree standing. A link of theirs is measured to as soon as it opens, one that names only a plus code included, and one that would not
+  open fills the charge when it later does; one that shows only an area or a street (`near`, `docs/DESK.md`, One place field) waits for the button, whose
+  line then says about and why, and is never offered for filing. A point their phone read off a link is read off it again on Salt Admin (`adSpotOpen`), so a
+  spot sealed before this is judged alike. Agree tapped on an older measurement, or on one whose figures failed, measures first. The charge follows the
   window he answers with, and where peak began or ended since, the tap on Agree sends nothing and shows the new charge first (`feeMoved`). A page cannot grant itself the location: his phone asks once, and he allows it.
 - Tests: `test/admin-fee-distance.mjs`; `test/counter-c-spots.mjs` 15 to 18; `test/counter-c-pin-seal.mjs` 2b, 6; `test/admin-ac-spot.mjs` 3b, 5b;
   `test/bundled-page.mjs` 4; the hours on the read, `test/admin-trips.mjs`.

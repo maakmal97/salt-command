@@ -24,6 +24,9 @@
  *  12  (the review) an offer they took is agreed at its own charge whatever the hour; a figures' read that fails leaves the charge following the
  *      window and the clock; a vault locked while the phone answers fills nothing; the fill never stops the page following the orders; and a tap on
  *      Agree an hour after it was measured measures again first
+ *  13  (his word of 30 Dec 2026) a link that names only a plus code is measured to by itself: the point, the distance and the charge, with no tap;
+ *      and one that would not open at first fills them when it does, asked again after five minutes
+ *      a link that shows only an area or a street is never charged to by itself, and on his tap its line says about and why
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { webcrypto } from "node:crypto";
 import GEO from "../engine/geo.mjs";
@@ -39,7 +42,7 @@ const NOON = Date.parse("2026-12-30T04:00:00Z"), BEFORE = Date.parse("2026-12-30
 /* the harness's invented places (test/maker-act.mjs slipFixture): his base and CX1-ZED's filed place, a tenth of a degree apart at 3.1 N */
 const BASE = { lat: 3.1, lng: 101.6 }, THEIRS = { lat: 3.1, lng: 101.7 }, HERE = { lat: 3.1, lng: 101.5 };
 const fee = (from, to = THEIRS, rate = 2) => Math.round(GEO.haversineKm(from, to) * 1.3 * rate / 0.5) * 0.5;
-const SPOT = { lat: 3.15, lng: 101.71 }, IDP = "a".repeat(32), IDA = "b".repeat(32), IDN = "c".repeat(32), IDR = "d".repeat(32);
+const SPOT = { lat: 3.15, lng: 101.71 }, IDP = "a".repeat(32), IDA = "b".repeat(32), IDN = "c".repeat(32), IDR = "d".repeat(32), IDL = "e".repeat(32);
 const b64 = (v) => Buffer.from(v).toString("base64");
 /* a spot sealed as their phone seals it (stmt/page.js pinSeal), as test/admin-ac-spot.mjs does: ECDH with his public half, HKDF under 'salt-pin v1', AES-GCM */
 async function pinSeal(pubJwk, value) {
@@ -70,14 +73,18 @@ export async function run({ ok, pageWork }) {
   const base = { u: "abcd-efgh", product: "salt", msgs: [], history: [], payments: [], paid: 0, qty: 1, total: 100, at: "2026-10-10T02:00:00.000Z" };
   const fix = await slipFixture();
   const sealed = { [IDP]: await pinSeal(fix.pub, { lat: SPOT.lat, lng: SPOT.lng, label: "Back door" }), [IDA]: await pinSeal(fix.pub, { addr: "12 Jalan Lirau", src: "addr", label: "Home" }),
-    [IDR]: await pinSeal(fix.pub, { lat: SPOT.lat, lng: SPOT.lng, acc: 2480, src: "gps", label: "My location" }) };
+    [IDR]: await pinSeal(fix.pub, { lat: SPOT.lat, lng: SPOT.lng, acc: 2480, src: "gps", label: "My location" }),
+    [IDL]: await pinSeal(fix.pub, { link: "https://maps.app.goo.gl/PlusOnly1", src: "link", label: "Gate" }) };
+  /* what their link leads to: 4PW8+V2, a code worked by hand in test/admin-ac-spot.mjs (14), is 3.1471875, 101.7150625; none while it will not open */
+  let linkTo = "", linkNear = false;
   const dl = { ...base, status: "placed", mode: "deliver", place: "Pudu", delivery: 0 };
   const extra = [{ ...dl, id: "ord-f1" }, { ...base, id: "ord-f2", status: "placed", mode: "collect", delivery: 0 },
     { ...dl, id: "ord-f3", pin: IDP }, { ...dl, id: "ord-f4", pin: IDA }, { ...dl, id: "ord-f5", pin: IDN }, { ...dl, id: "ord-f6", pin: IDR },
-    { ...dl, id: "ord-f7", slot: "2026-12-31T16", slotSpan: "16:00-20:00" }];
+    { ...dl, id: "ord-f7", slot: "2026-12-31T16", slotSpan: "16:00-20:00" }, { ...dl, id: "ord-f8", pin: IDL }];
   const draw = async (factor) => {
     const p = await richOwnerPage({ pageWork, slip: true, probe: true, review: (j) => ({ ...j, roadFactor: factor, orders: (j.orders || []).concat(extra) }),
-      extra: (route) => { const m = /^\/all\/maker\/pins\/[^/]+\/([0-9a-f]{32})$/.exec(route); return m ? (sealed[m[1]] ? { ok: true, pin: sealed[m[1]] } : { refuse: "That spot is not kept." }) : undefined; } });
+      extra: (route) => { if (route === "/all/maker/geo/open") return linkTo ? { ok: true, location: linkTo, near: linkNear } : { ok: false, error: "The link did not lead to a point." };
+        const m = /^\/all\/maker\/pins\/[^/]+\/([0-9a-f]{32})$/.exec(route); return m ? (sealed[m[1]] ? { ok: true, pin: sealed[m[1]] } : { refuse: "That spot is not kept." }) : undefined; } });
     await p.work.quiet();
     p.w.__owner("window.__now=" + NOON + "; Date.now=function(){ return window.__now; }; 1");
     return p;
@@ -273,6 +280,18 @@ export async function run({ ok, pageWork }) {
     p.w.__owner("window.__keep=makerVault.places['CX1-ZED']; delete makerVault.places['CX1-ZED']; makerPlaced['CX1-ZED']=[3.2,101.7,'Qelvor']; delete makerFee['ord-f1']; 1"); await at("ord-f1");
     ok(g.asks === 0 && read("ord-f1").sel === "" && read("ord-f1").line === "", "and so is their area, a kilometre or more from their door: " + J({ asks: g.asks, ...read("ord-f1") }));
     p.w.__owner("makerVault.places['CX1-ZED']=window.__keep; 1");
+    /* 13: a link of theirs that would not open, then does, with no tap of his on the charge */
+    g = phone(p, HERE); await at("ord-f8"); const shut = { asks: g.asks, ...read("ord-f8") };
+    linkTo = "https://maps.google.com/?q=4PW8%2BV2+Zqor+Jaya,+Selangor&entry=gps"; now(NOON + 6 * 60000); await at("ord-f8"); await p.work.quiet();
+    const gate = byAct(p.card("ord-f8"), "order.fee-distance").closest("[data-maker-card]").querySelector("[data-pin-gate]"), PLUS = { lat: 3.1471875, lng: 101.7150625 };
+    ok(shut.asks === 0 && shut.sel === "" && g.asks === 1 && read("ord-f8").sel === "other" && read("ord-f8").other === String(fee(HERE, PLUS)) && last("ord-f8").delivery === fee(HERE, PLUS) && sends("ord-f8").length === 0
+      && new RegExp("^" + fee(HERE, PLUS).toFixed(2) + ": " + (GEO.haversineKm(HERE, PLUS) * 1.3).toFixed(1) + " km by road from where you are to their spot, at 2.00 a km.$").test(read("ord-f8").line) && /4PW8\+V2/.test(t(gate)),
+      "a link that names only a plus code fills the distance and the charge by itself, once it opens: " + J([shut, g.asks, read("ord-f8"), t(gate)]));
+    /* and one that shows only an area never fills by itself, says so, and is measured to on his tap, said as about */
+    p.w.__owner("Object.keys(makerSpotOpened).forEach(function(k){ delete makerSpotOpened[k]; }); delete makerFee['ord-f8']; 1"); linkNear = true; now(NOON); g = phone(p, HERE); await at("ord-f8"); await p.work.quiet();
+    const wide = { asks: g.asks, ...read("ord-f8") }; await click(byAct(p.card("ord-f8"), "order.fee-distance", "ord-f8"));
+    ok(wide.asks === 0 && wide.sel === "" && wide.line === "" && read("ord-f8").other === String(fee(HERE, PLUS)) && /: about \d+ km by road from where you are to their spot \(their link shows an area or a street, not their door\), at/.test(read("ord-f8").line),
+      "a link that shows only an area is left to his tap, and its line says about and why: " + J([wide, read("ord-f8")]));
     /* the window: theirs at peak, one he answers with, and ASAP by the clock */
     g = phone(p, HERE); await at("ord-f7");
     ok(read("ord-f7").other === String(fee(HERE, THEIRS, 3)) && /, at 3\.00 a km, peak hours\.$/.test(read("ord-f7").line), "a window of theirs at peak is charged 3 a km, whatever the hour now: " + J(read("ord-f7")));
