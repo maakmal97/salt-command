@@ -862,8 +862,8 @@
   first choice under Who. On the laptop: `seed-vault.mjs --addr` (refused unless the passphrase
   opens the live names vault, and, short of `--force`, while the live places hold a code the file
   lacks or an entry with a later `at`) and `pull-vault.mjs --addr` over the data home's `salt_addr.json`.
-- **One place field** (his yes of 17 Nov 2026 to its plan, all five recommended answers; one step waits: `mapsOpen` reading `cid=`, `ftid=`
-  and Waze venue links, for a real link to read). `mapsLink` also reads two figures
+- **One place field** (his yes of 17 Nov 2026 to its plan, all five recommended answers; one step waits: Waze venue links, for a real one
+  to read). `mapsLink` also reads two figures
   apart by a space, a point in degrees, minutes and seconds in either order (`dmsPoint`) and a plus code (`plusPoint`: a full one, or a short
   one read from Kuala Lumpur, so within about 50 km of the city), each as `src: 'pin'`; `tools/maker-geosync.mjs` carries both to the Counter
   and Salt Admin. **The locality is worked out from the point** (`localityFor`, beside `placePicks`): the district the point stands in, the
@@ -872,8 +872,14 @@
   words no reader takes are filed as the address alone (`src: 'addr'`). On the Counter nothing is refused for its form: the spot's name comes
   as Home and a link no reader takes is kept whole as the address (`ADDR_MAX`, 1,000). Salt Admin's order card places such an address once
   (Place it, Use this point: the point held in page memory for that order's distance) and files any point as their place (`makerFileSpot`,
-  the same `/all/maker/inputs/place` as Place on the map, for his Approve). Not built: opening Google `cid=` links and Waze venue links on the
-  Worker, which waits on a real link of each kind.
+  the same `/all/maker/inputs/place` as Place on the map, for his Approve). Not built: opening Waze venue links on the Worker,
+  which waits on a real one.
+  **A Google link with no figures** (30 Dec 2026): a share can land on a page that names its place by a plus code or its own id alone. `mapsOpen` asks
+  Google's keyless embed page (`www.google.com/maps/embed?pb=`, `googleAsks`) by the code, the `ftid` or the `cid`, and the point rides back on the link
+  as `ll`; a code's answer must be headed by that code. With no answer `mapsLink` still reads a full code and a
+  short one whose words end in Kuala Lumpur, Putrajaya or Selangor (its north and south tip refused: they would read a degree out), and leaves any
+  other as no point. A code is never read from the link's view, which may stand anywhere. A Google feature id is
+  never decoded for its point: the cell in it stood 80 m off one landmark and 2.5 km off another (measured 30 Dec 2026).
 - **An agreed order is amended after Accept** (his decision of 06 Oct 2026): the units, the goods' price and the
   delivery charge of an acknowledged or ready order, one Correction for approval (`restateOrder` in `src/orders.js`,
   `POST /orders/<id>/restate`, the Counter's `/all/maker/orders/<id>/restate` under a request id). Refused: a

@@ -128,7 +128,7 @@
  {
   "name": "the map's centre before the place",
   "file": "stmt/place-link.js",
-  "find": "p=p||view;",
+  "find": "p=p||(coded?null:view);",
   "replace": "p=view||p;"
  },
  {

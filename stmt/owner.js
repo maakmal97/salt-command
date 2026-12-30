@@ -3453,6 +3453,13 @@ export const OWNER_JS = `
       if(gc&&gc.place) bodyRow(aLine('Place',gc.place));
       if(unit) bodyRow(aLine('Floor or unit',unit));
       if(hasPt){
+        /* the plus code of the point, read for him from whatever they gave, to paste into any map or to a driver */
+        var plus=plusSay(+p.lat,+p.lng,p.town||plusTown((makerGeo.link(gave)||{}).addr,+p.lat,+p.lng));
+        bodyRow(aLine('Plus code',plus));
+        var pc=aAct(aBtn('Copy the plus code','amb-action','spot.plus',key)); bodyRow(pc);
+        pc.addEventListener('click',function(){
+          try{ navigator.clipboard.writeText(plus).then(function(){ note.textContent='Plus code copied.'; },function(){ note.textContent='Copy failed.'; }); }catch(e){ note.textContent='Copy failed.'; }
+        });
         var a=el('a','amb-action adspot__maps'); a.href=spotHref(+p.lat,+p.lng); a.setAttribute('data-spot-maps','');
         if(/^https:/.test(a.getAttribute('href'))){ a.target='_blank'; a.rel='noopener'; }
         a.appendChild(document.createTextNode('Maps')); bodyRow(a);
@@ -3477,11 +3484,12 @@ export const OWNER_JS = `
         placeAssist(pin,{id:'adspotPlace'+String(key).replace(/[^A-Za-z0-9]/g,''),act:'spot.place',keep:true});
         var use=aPill('Use this point','spot.place.use',key,true,true); box.appendChild(use);
         use.addEventListener('click',async function(){
-          var at=null; use.disabled=true;
+          var at=null, generation=makerSpotGen; use.disabled=true;
           try{ at=await pointPlace(pin.value); }catch(e){ at=null; }
+          if(generation!==makerSpotGen||!makerVault) return;   /* locked meanwhile: nothing opened comes back */
           use.disabled=false;
           if(!at){ note.textContent='Paste the link Maps gives, two figures, or pick a place from the list.'; return; }
-          var placed=Object.assign({},p,{lat:at.lat,lng:at.lng,placed:true});
+          var placed=Object.assign({},p,{lat:at.lat,lng:at.lng,town:at.town||'',placed:true,missAt:0});
           makerSpotOpened[order.u+'/'+order.pin]=placed; kmRepaint(); adSpotPaint(placed);
         });
       }
@@ -3491,9 +3499,10 @@ export const OWNER_JS = `
       if(hasPt&&fileable&&!same&&!rough&&!(held&&held.filed)){
         var file=aAct(aBtn('File as their place','amb-action','spot.file',key)); bodyRow(file);
         file.addEventListener('click',async function(){
+          var generation=makerSpotGen, shut=function(){ return generation!==makerSpotGen||!makerVault; };   /* locked meanwhile: the filing stands, and nothing opened comes back */
           file.disabled=true; note.textContent='Filing their place.';
-          try{ await makerFileSpot(code,p); var h=makerSpotOpened[order.u+'/'+order.pin]; if(h) h.filed=true; adSpotPaint(h||Object.assign({},p,{filed:true})); note.textContent='Sent. It is their place once you approve it.'; }
-          catch(error){ file.disabled=false; refusal(note,error); }
+          try{ await makerFileSpot(code,p); if(shut()) return; var h=makerSpotOpened[order.u+'/'+order.pin]; if(h) h.filed=true; adSpotPaint(h||Object.assign({},p,{filed:true})); note.textContent='Sent. It is their place once you approve it.'; }
+          catch(error){ if(shut()) return; file.disabled=false; refusal(note,error); }
         });
       }
       note.textContent=(mark?mark+' ':'')+(same?'This is the place filed for them.':p.filed?'Sent. It is their place once you approve it.':!hasPt&&p.src==='addr'&&addr?'No point yet: place it to measure the distance.':'');
@@ -3512,13 +3521,17 @@ export const OWNER_JS = `
         if(generation!==makerSpotGen||!makerVault||document.hidden) return;
         var p=null; try{ p=JSON.parse(new TextDecoder().decode(b)); }catch(e){ p=null; }
         if(!p||typeof p!=='object') throw new Error('It holds nothing this page reads.');
+        /* what this page notes on an opened spot is this page's alone, never the seal's to say */
+        delete p.town; delete p.missAt; delete p.placed; delete p.filed;
         /* a shared short link holds no point until it is opened, so it is
            opened here as Shop's points open one (pointPlace, /all/maker/geo/open, Google and Apple only, nothing kept) */
         var landed=true;
-        if(typeof p.link==='string'&&!(isFinite(p.lat)&&isFinite(p.lng))){
-          var lp=null; try{ lp=await pointPlace(p.link); }catch(e){ lp=null; }
+        /* a full map link their phone could not read came whole as the address, and is opened the same way */
+        var gl=typeof p.link==='string'?p.link:p.src==='addr'&&typeof p.addr==='string'?(LINKS.parts(p.addr).filter(function(x){ return x.href&&LINKS.card(x.href); })[0]||{}).href||'':'';
+        if(gl&&!(isFinite(p.lat)&&isFinite(p.lng))){
+          var lp=null; try{ lp=await pointPlace(gl); }catch(e){ lp=null; }
           if(generation!==makerSpotGen||!makerVault||document.hidden) return;
-          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng});
+          if(lp) p=Object.assign({},p,{lat:lp.lat, lng:lp.lng, town:lp.town||'', url:p.url||gl});
           else { landed=false; p=Object.assign({},p,{missAt:Date.now()}); }
         }
         makerSpotOpened[order.u+'/'+order.pin]=p; if(landed) kmRepaint();
@@ -11236,14 +11249,35 @@ export const OWNER_JS = `
     var h=u.hostname.toLowerCase();
     if(h==='maps.app.goo.gl'||h==='goo.gl'&&/^[/]maps[/]/.test(u.pathname)||h==='maps.apple'&&/^[/]p[/]/.test(u.pathname)) return u.href;
     if(h==='maps.apple.com'&&u.searchParams.get('place-id')) return u.href;
+    /* a full Google link with no figures, naming its place by a plus code or the place's own id */
+    var r=makerGeo.link(t); if(r&&r.src==='google'&&r.lat==null&&/[?&](ftid|cid)=|!1s0x|%2B/i.test(u.href)) return u.href;
     return null;
+  }
+  /* A POINT'S PLUS CODE, Google's own (Open Location Code, ten digits, a cell of about 14 m): worked out here, counted in millionths of a degree so
+     no edge is lost to a fraction. A short code opens rightly only within half a degree of the town beside it, so it is said short in Kuala Lumpur,
+     Putrajaya and Selangor near the city alone, with the link's own town where its code is this very one, else the point's district and state; anywhere
+     else it is said whole, which opens at the point from anywhere */
+  function plusCode(lat,lng){
+    var A='23456789CFGHJMPQRVWX', la=Math.floor((Math.min(Math.round(lat*1e6),89999999)+90e6)/125), ln=Math.floor(((Math.round(lng*1e6)+180e6)%360e6)/125), out='';
+    for(var i=0;i<5;i++){ out=A.charAt(la%20)+A.charAt(ln%20)+out; la=Math.floor(la/20); ln=Math.floor(ln/20); }
+    return out.slice(0,8)+'+'+out.slice(8);
+  }
+  function plusTown(words,lat,lng){
+    var m=/^([2-9CFGHJMPQRVWX]{4}[+][2-9CFGHJMPQRVWX]{2})[ ,]+(.{2,80})$/i.exec(String(words||''));
+    return m&&m[1].toUpperCase()===plusCode(lat,lng).slice(4)?m[2]:'';
+  }
+  function plusSay(lat,lng,town){
+    var c=plusCode(lat,lng), at=makerGeo.town(lat,lng), near=function(t){ return /(kuala lumpur|putrajaya|selangor)(, malaysia)?$/i.test(t||''); };
+    if(Math.abs(lat-3.139)>0.4||Math.abs(lng-101.687)>0.4||!near(at)) return c;
+    return c.slice(4)+' '+(near(town)?town:at);
   }
   function pointFigures(reading){ return reading&&Number.isFinite(reading.lat)&&Number.isFinite(reading.lng)?{lat:Math.round(reading.lat*1e5)/1e5,lng:Math.round(reading.lng*1e5)/1e5}:null; }
   async function pointPlace(text){
-    var got=pointFigures(makerGeo.link(text));
-    if(got) return got;
+    var town=function(r,g){ var t=plusTown(r&&r.addr,g.lat,g.lng); if(t) g.town=t; return g; };
+    var read=makerGeo.link(text), got=pointFigures(read);
+    if(got) return town(read,got);
     var opaque=pointOpaque(text);
-    if(opaque){ var opened=await refs('/all/maker/geo/open',{url:opaque}); got=pointFigures(makerGeo.link(opened&&opened.location||'')); if(got) return got; }
+    if(opaque){ var opened=await refs('/all/maker/geo/open',{url:opaque}); read=makerGeo.link(opened&&opened.location||''); got=pointFigures(read); if(got) return town(read,got); }
     var two=String(text||'').split(',').map(function(x){ return x.trim(); });
     if(two.length!==2||!two[0]||!two[1]) return null;
     var lat=Number(two[0]), lng=Number(two[1]);

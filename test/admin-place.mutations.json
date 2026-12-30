@@ -109,5 +109,14 @@
  {"name":"U11 the credit is not kept with the places","file":"stmt/owner.js","find":"from:v&&v.from||''};","replace":"from:''};"},
  {"name":"U13 a map that finds nothing says nothing","file":"stmt/owner.js","find":"got.places.length?credit(got):'No place found. Paste a link instead.',got.from);","replace":"got.places.length?credit(got):'',got.from);"},
  {"name":"U5b a computer that could not place itself says so twice","file":"stmt/owner.js","find":":(off==='offDesk'?'':'Your '","replace":":(false?'':'Your '"},
- {"name":"U5b a refusal says no way to allow it","file":"stmt/owner.js","find":"'Location is blocked for this page. '+DEVICE.say(DEVICE.LOCATE[DEVICE.locateWay(DEVD)],DEVD,'Salt Admin')","replace":"'Location is blocked for this page.'"}
+ {"name":"U5b a refusal says no way to allow it","file":"stmt/owner.js","find":"'Location is blocked for this page. '+DEVICE.say(DEVICE.LOCATE[DEVICE.locateWay(DEVD)],DEVD,'Salt Admin')","replace":"'Location is blocked for this page.'"},
+ {"name": "W10 a landing with no figures is not asked", "file": "stmt/place.js", "find": "location: await pointed(fetchFn, u) }", "replace": "location: u.href }"},
+ {"name": "W10 an answer for another code is taken", "file": "stmt/place.js", "find": " || (ask.code && !m[1].toUpperCase().startsWith(ask.code))", "replace": ""},
+ {"name": "W10 a place's id in the page's data is not read", "file": "stmt/place.js", "find": " || /!1s(0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})/i.exec(path + u.search);", "replace": ";"},
+ {"name": "W10 a cid is not asked", "file": "stmt/place.js", "find": "  return cid ? { pb: \"!1m3!3m2!1m1!4s\" + cid[0] } : null;", "replace": "  return null;"},
+ {"name": "W10 a page with figures is asked too", "file": "stmt/place.js", "find": "  if (/\\/@-?\\d/.test(path)) return null;", "replace": ""},
+ {"name": "W10 a route is asked by its first place", "file": "stmt/place.js", "find": " || /^\\/maps\\/(dir|embed)(\\/|$)/.test(u.pathname)", "replace": ""},
+ {"name": "W10 the point does not ride back", "file": "stmt/place.js", "find": "to.searchParams.set(\"ll\", m[2] + \",\" + m[3]);", "replace": ""},
+ {"name": "W10 a code in a far view is not asked", "file": "stmt/place.js", "find": "  if (/!3d-?\\d/.test(path + u.search) || named", "replace": "  if (/!3d-?\\d/.test(path + u.search) || /\\/@/.test(path) || named"},
+ {"name": "W10 a pair of letters is cut in two", "file": "stmt/place.js", "find": "Array.from(words.replace(/[!*\\s]+/g, \" \").trim()).slice(0, 160).join(\"\").replace(/\\p{Cs}/gu, \"\")", "replace": "words.replace(/[!*\\s]+/g, \" \").trim().slice(0, 160)"}
 ]
