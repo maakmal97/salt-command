@@ -1,0 +1,47 @@
+[
+ {
+  "name": "leaving the app locks at once, as it did",
+  "find": "  if(vaultOpenT===null||(held>=0&&held<VAULT_OPEN_MS))return;",
+  "replace": "  if(vaultOpenT===null||(document.visibilityState!=='hidden'&&held>=0&&held<VAULT_OPEN_MS))return;"
+ },
+ {
+  "name": "nothing looks at the clock with the desk on screen",
+  "find": "vaultOpenT=setInterval(vaultLapse,10000);",
+  "replace": "vaultOpenT=0;"
+ },
+ {
+  "name": "coming back looks at no clock",
+  "find": "document.addEventListener('visibilitychange',vaultLapse);",
+  "replace": ""
+ },
+ {
+  "name": "the thirty minutes are an hour",
+  "find": "const VAULT_OPEN_MS=1800000;",
+  "replace": "const VAULT_OPEN_MS=3600000;"
+ },
+ {
+  "name": "the thirty minutes are twenty",
+  "find": "const VAULT_OPEN_MS=1800000;",
+  "replace": "const VAULT_OPEN_MS=1200000;"
+ },
+ {
+  "name": "a clock put back holds the names open",
+  "find": "(held>=0&&held<VAULT_OPEN_MS)",
+  "replace": "(held<VAULT_OPEN_MS)"
+ },
+ {
+  "name": "a passphrase half typed stays as the page hides",
+  "find": "if(document.visibilityState==='hidden'&&!namesShown())",
+  "replace": "if(false)"
+ },
+ {
+  "name": "a page restored looks at no clock",
+  "find": "window.addEventListener('pageshow',vaultLapse);",
+  "replace": ""
+ },
+ {
+  "name": "the panel does not say how long",
+  "find": "Open for 30 minutes, then they lock.",
+  "replace": ""
+ }
+]

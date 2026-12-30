@@ -846,7 +846,7 @@
   either and saves the places first; an envelope the Worker cannot parse answers 500 on `/vault`
   and `/vault/addr` alike, never none, so no save seals one entry over the rest. A re-key copies
   `vault-addr[from]` to `[to]` as the name is copied. `vaultReveal` opens every envelope on the one
-  passphrase it is given (names, places and the slip key) and `lockVault` clears them together.
+  passphrase it is given (names, places and the slip key) and `lockVault` clears them together, thirty minutes on by itself.
   **The slip key (F13)** is the vault's third envelope, KV `vault-key`: `{updated, vault, pub}`, the
   private half of an ECDH P-256 pair sealed by `vaultEncrypt`, the public half in the clear. Only
   `seed-vault.mjs --slip-key` writes it (it mints, proves a probe round-trips, refuses while a key is
@@ -2204,8 +2204,10 @@ a row naming no product being salt. What is keyed by product: `docs/PRODUCTS.md`
 ## Moved from CLAUDE.md, 19 Nov 2026: Names
 
 Codes by default; names only after a password. `tools/seed-vault.mjs` encrypts `salt_bio.json`
-with `$env:SALT_VAULT_PASS` (never a file) and pushes the ciphertext to the versioned vault pair in D1 (KV only while the Worker's authority is not the pair); the desk auto-locks on
-`visibilitychange`. **The vault is three envelopes under one passphrase; an address or an exact point
+with `$env:SALT_VAULT_PASS` (never a file) and pushes the ciphertext to the versioned vault pair in D1 (KV only while the Worker's authority is not the pair); the desk locks itself
+**thirty minutes after the reveal** (`vaultLapse`, his word of 30 Dec 2026), on screen or not, the app left and come back to included. The time is read off
+the clock, every ten seconds and as the page is come back to. Nothing is kept past the page's memory, so a reload starts locked, and the Desk's own reload
+for a new build waits, its chip up, while names are open (`idle` in `tools/build.mjs`); a sign-in that has ended locks them at once. **The vault is three envelopes under one passphrase; an address or an exact point
 lives only in the second**: names and places, both in the D1 vault pair (KV `vault` and `vault-addr` are recovery material only; a place is `{<code>: {addr, lat, lng,
 src, at}, _base}`), filed at Add ID and Amend ID from a Maps or Waze link read on the device, while
 `PLACED` keeps the locality to 0.01 degrees; and the slip key in `vault-key`, the private half of an

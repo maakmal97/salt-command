@@ -98,6 +98,7 @@ const PWA_BLOCK = [
   '  var _swFirst=true;',
   "  navigator.serviceWorker.addEventListener('controllerchange',function(){",
   '    if(_swFirst){_swFirst=false;return;}   // first claim after install is not an update',
+  "    try{if(namesShown())return;}catch(e){}   // names open thirty minutes: the tick below offers the build instead",
   '    saltFresh();',
   '  });',
   "  document.addEventListener('visibilitychange',function(){",
@@ -106,14 +107,6 @@ const PWA_BLOCK = [
   '    }',
   '  });',
   '}',
-  '/* Cloud privacy: on the phone names show only after the password and auto-hide the',
-  '   moment the app leaves the foreground. lockVault() drops the decrypted names, so',
-  '   returning shows codes until the password is re-entered. */',
-  "document.addEventListener('visibilitychange',function(){",
-  "  if(window.SALT_CLOUD&&document.visibilityState==='hidden'&&typeof lockVault==='function'){",
-  '    try{lockVault();if(typeof renderReveal==="function")renderReveal();if(typeof render==="function")render();}catch(e){}',
-  '  }',
-  '});',
   '/* FRESHNESS. The ledger is baked into this file at build time, so the phone is only',
   '   as current as its last load. This asks the Worker every ten seconds whether a newer',
   '   build has been deployed, and loads it when one has. It is a poll and not a push',
@@ -203,6 +196,9 @@ const PWA_BLOCK = [
   '    var a=document.activeElement;',
   '    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;',
   "    if(document.body&&document.body.classList.contains('navopen'))return false;",
+  /* a reload locks the names, which stay open thirty minutes from the reveal (vaultLapse in the master): the chip waits for the lock, or his tap.
+     A page whose engine was refused stopped before it had names, and asking it throws: none are open there, and it still takes the mended build */
+  "    try{if(namesShown())return false;}catch(e){}",
   /* the Desk's sheets are <div role="dialog"> (the look choice, and any a part opens), not <dialog>, so the open test reads the role: a sheet
      holding only buttons has no field to hold the focus and was reloaded under him in two to four seconds */
   "    var d=document.querySelectorAll('[role=\"dialog\"],[role=\"alertdialog\"],dialog[open]');",
@@ -285,7 +281,8 @@ const PWA_BLOCK = [
   '    }catch(e){}',
   '  }',
   "  try{if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){",
-  "    if(e&&e.data&&e.data.salt==='signin'){if(idle())saltFresh(); else offer(null,'Sign in again');return;}",
+  /* the sign-in has ended, so names go now and not at the end of their thirty minutes */
+  "    if(e&&e.data&&e.data.salt==='signin'){try{if(namesShown()){lockVault();renderReveal();render();}}catch(x){}if(idle())saltFresh(); else offer(null,'Sign in again');return;}",
   "    if(!e||!e.data||e.data.salt!=='wake'||wakeT)return;",
   '    wakeT=setTimeout(wake,SALT_WAKE_MS);',
   '  });}catch(e){}',

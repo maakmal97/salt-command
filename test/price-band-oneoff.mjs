@@ -321,7 +321,7 @@ export async function run({ ok, skip }) {
   });
   try {
     const win = browser.window, doc = win.document;
-    win.__owner("makerVault={base:null,names:{},places:{},slip:null}");
+    win.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}");
     const until = async (predicate) => { for (let i = 0; i < 300 && !predicate(); i++) await new Promise((resolve) => setTimeout(resolve, 10)); return !!predicate(); };
     const card = (id) => cardOf(doc, id);
     const fire = (node, type) => node.dispatchEvent(new win.Event(type, { bubbles: true }));

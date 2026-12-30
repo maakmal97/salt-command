@@ -18,7 +18,7 @@ const J = JSON.stringify;
 export async function run({ ok, pageWork }) {
   const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
   const NS = " Nothing was sent.", WHY_SAID = "Say why it is taken back, in one line." + NS, NAMED = "A name or place from your vault is in the reason." + NS;
-  const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
+  const vault = "makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
   const SAY_OVER = "20 over the Ceiling of 175 at 1 unit. Give a reason and it stands as a one-off.";
   const q = await richOwnerPage({ pageWork, probe: true, bare: true,
     review: (j) => {
@@ -43,7 +43,7 @@ export async function run({ ok, pageWork }) {
     const sheetOf = () => d.getElementById("ynSheet");
     const saidIn = (sh) => { const n = sh && sh.querySelector("#ynSay"); return n ? n.textContent : ""; };
     const set = (sh, act, v) => q.type(byAct(sh, act), String(v));
-    await w.__owner("makerVault={base:null,names:{},places:{},slip:null}");
+    await w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}");
 
     /* one case: the Sheet opened and filled, Send tapped with the hold on; then read what the hold says, taken off, Send tapped again, and what the card says after the check inside Send */
     const tryCase = async (id, o, fill) => {
@@ -88,7 +88,7 @@ export async function run({ ok, pageWork }) {
     const lowers = sentTo("ord-h1", "lower");
     ok(stillOpen && lowers.length === 1 && lowers[0].why === "paid twice by mistake" && lowers[0].paid === 60 && !sheetOf(),
       "H2: with the name out of the reason the same Sheet sends the take-back once and shuts: " + J([stillOpen, lowers, !sheetOf()]));
-    await w.__owner("makerVault={base:null,names:{},places:{},slip:null}");
+    await w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}");
 
     /* H3 */
     const alone = await tryCase("ord-h1", { total: 90 }, (sh) => { set(sh, "order.change-paid-so-far", 60); set(sh, "order.change-why", "paid twice by mistake"); });
@@ -138,7 +138,7 @@ export async function run({ ok, pageWork }) {
     const line6 = byAct(d, "order.amend-reason", "ord-h4"); q.type(line6, "rare lot, agreed by phone"); d.getElementById("ynGo").click(); await q.work.quiet();
     ok(stuck && oneOffs().length === 1 && oneOffs()[0].oneOff === "rare lot, agreed by phone" && !sheetOf(),
       "H6: the Reason sheet a one-off asks stays open with a name in the reason, says so in its foot and sends nothing; a clean reason sends and shuts it: " + J([r1, oneOffs()]));
-    await w.__owner("makerVault={base:null,names:{},places:{},slip:null}");
+    await w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}");
 
     /* H7 */
     await find("ord-h2");

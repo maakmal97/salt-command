@@ -1,15 +1,16 @@
-/* test/admin-one-unlock.mjs: ONE UNLOCK OPENS NAMES, PLACES AND THE SLIP KEY, EVERY PLACE READS IT, AND HIDING THE PAGE LOCKS THEM ALL (docs/STATEMENTS.md "The one unlock").
+/* test/admin-one-unlock.mjs: ONE UNLOCK OPENS NAMES, PLACES AND THE SLIP KEY, EVERY PLACE READS IT, AND THIRTY MINUTES ON IT LOCKS THEM ALL (docs/STATEMENTS.md "The one unlock").
  *
  * Add ID, Amend ID, Place on the map, an unsent entry and a claim's slip have no password field of their own: one Sheet, one field,
  * opens the names, the places and the slip key together, held on this device only; each of those places says Locked and offers the same Unlock until then, and
- * the lock lets every key, name, place and picture go on a page hidden, on ended(), on a lapse and on Lock. Each check is red under its own mutation
+ * the lock lets every key, name, place and picture go thirty minutes after the unlock, on ended(), on a lapse and on Lock. Each check is red under its own mutation
  * (test/admin-one-unlock.mutations.json, run with tools/section.mjs). What is proved here:
  *   A  locked: no form has a passphrase field of its own; Add ID, Amend ID, Place on the map, the unsent entry and the claim's slip say Locked with the one Unlock;
  *      a send from any of them is refused with no request; the Sheet refuses an empty password, closes on Escape, its close control and Not now, and keeps Tab inside
  *   B  unlock: a wrong password leaves the page locked with its field empty; the right one reads the names, the places and the key once each, closes the Sheet,
  *      clears the field, puts the name beside the code (and nothing beside a code with none), says whether a place is filed, draws the slip with no further prompt,
  *      and what Add ID, Amend ID, Place on the map and the unsent entry then send is only ciphertext and the short code, built from the held keys
- *   C  lock: a page hidden, ended(), a lapse and Lock each drop the names, the places, the keys and the picture (its blob URL revoked), read Locked everywhere, and
+ *   C  open thirty minutes: a page hidden and come back to inside them keeps the names, the key and the picture, and what was still being read as it hid is drawn
+ *   C  lock: thirty minutes on (hidden, or on screen), ended(), a lapse and Lock each drop the names, the places, the keys and the picture (its blob URL revoked), read Locked everywhere, and
  *      leave nothing to send with; a lock closes a Sheet with a half-typed password and clears it
  *   D  what leaves or stays: no request carries the password or a plaintext name or place; nothing is written to localStorage, sessionStorage, a cookie or
  *      IndexedDB by the unlock or the lock, and what a send keeps for a retry is ciphertext and codes; every key is imported or derived non-extractable and none is exported
@@ -263,7 +264,47 @@ export async function run({ ok, pageWork }) {
     "the password is a non-extractable PBKDF2 key, the slip key a non-extractable deriveBits key, every derived key non-extractable, and none is ever exported: "
     + JSON.stringify({ imports: L.imports.length, derives: L.derives.length, exports: L.exports.length }));
 
-  /* C. LOCK. A page hidden, ended(), a lapse and Lock each, on a page open on a name, a place, the key and a picture */
+  /* C. OPEN FOR THIRTY MINUTES (his word of 30 Dec 2026). The page's clock is moved by hand, and the page's own look at it (every ten seconds) is caught as it is set */
+  const MIN = 60000, clocked = (q) => {
+    const real = q.w.Date.now, every = q.w.setInterval; let skew = 0, hid = false; const looks = [];
+    q.w.Date.now = () => real.call(q.w.Date) + skew;
+    q.w.setInterval = (f, ms, ...a) => { if (ms === 10000) looks.push(f); return every.call(q.w, f, ms, ...a); };
+    Object.defineProperty(q.d, "hidden", { configurable: true, get: () => hid });
+    const turn = (on) => { hid = on; q.d.dispatchEvent(new q.w.Event("visibilitychange")); };
+    return { looks, pass: (ms) => { skew += ms; }, hide: () => turn(true), show: () => turn(false), look: () => looks.forEach((f) => f()) };
+  };
+  const onClaim = async (q) => { await wakeForms(q.d, q.work); await q.tap("nav.orders"); await q.tap("part.orders.payments"); if (!q.claim()) await q.tap("claim.open", CLAIM); };
+  const isOpen = (q) => q.names().length > 0 && q.state() === "Open on this phone" && !!q.d.querySelector("[data-maker-slip]") && q.urls.revoked.length === 0 && q.gates().every((g) => /^Names and places are open/.test(g.textContent));
+  const s = await open(), sc = clocked(s);
+  await onClaim(s); await s.unlockFrom(s.ask(s.claim()), PASS);
+  const opened = isOpen(s), vaultReads = s.wire.filter(isVault).length;
+  sc.hide(); await s.work.quiet(); const behind = isOpen(s);
+  sc.pass(29 * MIN); sc.show(); sc.look(); await s.work.quiet();
+  ok(opened && behind && isOpen(s) && s.wire.filter(isVault).length === vaultReads,
+    "a page hidden and come back to twenty-nine minutes after the unlock is still open on its names and its slip, with no password asked and the vault not read again: " + JSON.stringify([opened, behind, isOpen(s)]));
+  s.w.__owner("vaultSheetUp(null)"); byAct(s.d, "vault.passphrase").value = "half-typed"; sc.hide();
+  ok(s.d.getElementById("vaultSheet").hidden && s.d.getElementById("vaultPass").value === "" && isOpen(s), "a password half typed in the Sheet still goes as the page hides, with names open behind it");
+  sc.show(); sc.pass(MIN); sc.look(); await s.work.quiet();
+  ok(sc.looks.length === 1 && s.state() === "Locked" && s.names().length === 0 && !s.d.querySelector("[data-maker-slip]"),
+    "thirty minutes after the unlock, coming and going counted from the unlock alone, a page on screen locks by itself: " + JSON.stringify([sc.looks.length, s.state(), s.names().length]));
+  await s.unlockFrom(s.ask(s.claim()), PASS); const again = s.state(); sc.pass(-5 * MIN); sc.look();
+  ok(again === "Open on this phone" && s.state() === "Locked", "a phone's clock put back past the unlock locks");
+  /* the password typed again with names open (Face or fingerprint turned on), hidden while it is read: it locks, and the read lands on nothing */
+  await s.unlockFrom(s.ask(s.claim()), PASS); const was2 = isOpen(s) || s.state() === "Open on this phone";
+  s.w.__owner("vaultSheetUp(null)"); byAct(s.d, "vault.passphrase").value = PASS; byAct(s.d, "vault.open").click(); sc.hide(); await s.work.quiet(); sc.show(); await s.work.quiet();
+  ok(was2 && s.state() === "Locked" && s.names().length === 0, "a password being read again as the page hides locks at once and opens nothing behind it: " + s.state());
+  s.w.close();
+  /* a slip still being read as the page hides is drawn, not left at Opening the slip */
+  const r = await open(), rc = clocked(r); await onClaim(r);
+  const send = r.w.fetch; let let1; const gate = new Promise((res) => { let1 = res; });
+  r.w.fetch = (u, ...a) => (/^\/all\/maker\/slips\//.test(String(u)) ? gate.then(() => send(u, ...a)) : send(u, ...a));
+  r.ask(r.claim()).click(); byAct(r.d, "vault.passphrase").value = PASS; byAct(r.d, "vault.open").click();
+  for (let i = 0; i < 400 && r.state() !== "Open on this phone"; i++) await new Promise((res) => setTimeout(res, 5));
+  const waiting = /Opening the slip/.test(r.claim()?.textContent); rc.hide(); let1(); await r.work.quiet(); rc.show(); await r.work.quiet();
+  ok(waiting && isOpen(r) && !/Opening the slip/.test(r.claim()?.textContent), "a slip still being read as the page hides is drawn once it comes: " + JSON.stringify([waiting, isOpen(r)]));
+  r.w.close();
+
+  /* C. LOCK. Thirty minutes on, ended(), a lapse and Lock each, on a page open on a name, a place, the key and a picture */
   const locked = async (name, trigger) => {
     const q = await open();
     await wakeForms(q.d, q.work);   /* Record is retired; the forms are drawn on the first home that opens one */
@@ -289,7 +330,8 @@ export async function run({ ok, pageWork }) {
       name + ": no key is left, so a send is refused and the vault is not read");
     q.w.close();
   };
-  await locked("a page hidden", async (q) => { Object.defineProperty(q.d, "hidden", { configurable: true, get: () => true }); q.d.dispatchEvent(new q.w.Event("visibilitychange")); });
+  await locked("a page come back to thirty minutes on", async (q) => { const c = clocked(q); c.hide(); c.pass(30 * MIN); c.show(); });
+  await locked("a page restored thirty minutes on", async (q) => { const c = clocked(q); c.pass(30 * MIN); q.w.dispatchEvent(new q.w.Event("pageshow")); });
   await locked("ended()", async (q) => { q.lapse(true); await q.w.__owner("refs('/all/maker/bulletin')").catch(() => {}); });
   await locked("a lapse", async (q) => { q.w.__owner("lapsed()"); });
   await locked("Lock", async (q) => { q.d.getElementById("vaultSwitch").click(); });

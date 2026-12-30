@@ -205,7 +205,8 @@ export async function run({ ok }) {
     const unlockWith = (word) => { unlockBtn().click(); doc.getElementById("vaultPass").value = word; doc.getElementById("vaultGo").click(); };
     const thumb = () => inCard("claim.slip");
     const said = () => doc.querySelector("#makerClaims p.msg")?.textContent || "";
-    const lock = () => { visible = false; doc.dispatchEvent(new window.Event("visibilitychange")); visible = true; };
+    /* a page hidden thirty minutes on, by its own clock */
+    const lock = () => { const now = window.Date.now; window.Date.now = () => now.call(window.Date) + 1800000; visible = false; doc.dispatchEvent(new window.Event("visibilitychange")); visible = true; window.Date.now = now; };
     /* Payments they sent has no row on Orders; it is entered by its address, as Needs you's cards and his alerts enter it */
     const toPayments = () => { window.location.hash = "#orders/payments"; window.dispatchEvent(new window.Event("hashchange")); };
     doc.querySelector('[data-act="nav.orders"]').click();
@@ -285,7 +286,7 @@ export async function run({ ok }) {
       + JSON.stringify([missing, version, tampered]));
     /* the unlocked slip key stays while he moves between the parts of Orders, the picture is let go when Payments is left
        (the claim opened is shut with it, and opened again it draws its slip from the key with no passphrase). Since Phase 4b the unlock is the
-       page's, not Orders': it stays when Orders is left too, and goes only with the lock (a page hidden, the sign-in ended, a lapse, Lock) */
+       page's, not Orders': it stays when Orders is left too, and goes only with the lock (thirty minutes, the sign-in ended, a lapse, Lock) */
     slipMode = "ok";
     const keysAtUnlock = fetched.key;
     rowOf(0).click(); rowOf(0).click();

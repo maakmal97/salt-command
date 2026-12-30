@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1771",
+  "app": "v5.4.0",
+  "d": "30 Dec 2026",
+  "t": "NAMES STAY OPEN FOR THIRTY MINUTES",
+  "n": [
+   "<b>THIRTY MINUTES FROM THE UNLOCK.</b> Names and places shown on the Desk or on Salt Admin now stay open for 30 minutes, the app left and come back to included. Before, they locked the moment the app was left.",
+   "<b>THEN THEY LOCK BY THEMSELVES.</b> At 30 minutes they lock, on screen or not. Hide names on the Desk and Lock on Salt Admin still lock at once, and so does a sign-in that has ended.",
+   "<b>KEPT IN MEMORY ALONE.</b> Nothing opened is written to the phone, so a page that is reloaded, or that the phone has closed, starts locked. The Desk's own reload for a new build waits while names are open and offers the chip."
+  ]
+ },
+ {
   "v": "v1770",
   "app": "v5.3.0",
   "d": "30 Dec 2026",

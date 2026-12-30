@@ -221,7 +221,7 @@ export async function run({ ok, pageWork }) {
       f("units").value = "0.5"; f("note").value = "a sample for a shop"; f("send").click(); await p.work.quiet();
       const shut = [status(), sent().length, V("!!vaultSheetEl&&!vaultSheetEl.hidden")];
       V("vaultShut(true)");
-      V("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}; makerVaultNotify();"); await p.work.quiet();
+      V("makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}; makerVaultNotify();"); await p.work.quiet();
       f("note").value = "a sample for zaphod"; f("send").click(); await p.work.quiet();
       const hit = [status(), sent().length];
       f("note").value = "  a sample for a shop "; f("send").click(); await p.work.quiet();

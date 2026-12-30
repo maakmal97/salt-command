@@ -182,7 +182,7 @@
  {
   "name": "W19: the vault sheet lead is two sentences again (the second red fix)",
   "file": "stmt/page.js",
-  "find": "<p class=\"amb-basis\" id=\"vaultBasis\">One password shows names, places and slips on this phone until the page hides.</p>",
+  "find": "<p class=\"amb-basis\" id=\"vaultBasis\">One password shows names, places and slips on this phone for 30 minutes.</p>",
   "replace": "<p class=\"amb-basis\" id=\"vaultBasis\">One password opens names, places and slips. They are seen on this phone only, and lock again when the page is hidden.</p>"
  },
  {

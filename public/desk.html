@@ -690,6 +690,7 @@ if('serviceWorker' in navigator){
   var _swFirst=true;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(_swFirst){_swFirst=false;return;}   // first claim after install is not an update
+    try{if(namesShown())return;}catch(e){}   // names open thirty minutes: the tick below offers the build instead
     saltFresh();
   });
   document.addEventListener('visibilitychange',function(){
@@ -698,14 +699,6 @@ if('serviceWorker' in navigator){
     }
   });
 }
-/* Cloud privacy: on the phone names show only after the password and auto-hide the
-   moment the app leaves the foreground. lockVault() drops the decrypted names, so
-   returning shows codes until the password is re-entered. */
-document.addEventListener('visibilitychange',function(){
-  if(window.SALT_CLOUD&&document.visibilityState==='hidden'&&typeof lockVault==='function'){
-    try{lockVault();if(typeof renderReveal==="function")renderReveal();if(typeof render==="function")render();}catch(e){}
-  }
-});
 /* FRESHNESS. The ledger is baked into this file at build time, so the phone is only
    as current as its last load. This asks the Worker every ten seconds whether a newer
    build has been deployed, and loads it when one has. It is a poll and not a push
@@ -723,7 +716,7 @@ document.addEventListener('visibilitychange',function(){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="1aa9f46e91eeb3fc";
+var SALT_BUILD_ID="7f76b5481179fb41";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -786,6 +779,7 @@ var SALT_WAKE_MS=3000;
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
     if(document.body&&document.body.classList.contains('navopen'))return false;
+    try{if(namesShown())return false;}catch(e){}
     var d=document.querySelectorAll('[role="dialog"],[role="alertdialog"],dialog[open]');
     for(var i=0;i<d.length;i++){var e=d[i];if(e.hidden||(e.closest&&e.closest('[hidden]')))continue;var s=window.getComputedStyle(e);if(s.display!=='none'&&s.visibility!=='hidden')return false;}
     var f=document.querySelectorAll('input,textarea,select');
@@ -858,7 +852,7 @@ var SALT_WAKE_MS=3000;
     }catch(e){}
   }
   try{if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){
-    if(e&&e.data&&e.data.salt==='signin'){if(idle())saltFresh(); else offer(null,'Sign in again');return;}
+    if(e&&e.data&&e.data.salt==='signin'){try{if(namesShown()){lockVault();renderReveal();render();}}catch(x){}if(idle())saltFresh(); else offer(null,'Sign in again');return;}
     if(!e||!e.data||e.data.salt!=='wake'||wakeT)return;
     wakeT=setTimeout(wake,SALT_WAKE_MS);
   });}catch(e){}
@@ -6812,7 +6806,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.3.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.4.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13766,7 +13760,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1770","app":"v5.3.0","d":"30 Dec 2026","t":"A TAP CLEARS WHAT IT ANSWERS","n":["<b>ONE TAP, ALL OF IT.</b> Tapping a notification takes it out of the phone's list, and every other one about the same order goes with it. Orders placed together on one sheet go together.","<b>ON SALT COUNTER AND SALT ADMIN ALIKE.</b> On Salt Counter, a tap on a message of the account's chat clears the chat's others too. Notifications about another order or another sheet stay until they are tapped.","<b>ON AN IPHONE.</b> An iPhone keeps every notification of one order in its list where Android keeps the newest. The older ones now go with the tap.","<b>ON THE DESK.</b> A tap clears every notification of the same kind.","<b>FROM NOW ON.</b> A notification already on a phone does not know its sheet, so a tap on it clears its own order's alone."]}];
+const evolution=[{"v":"v1771","app":"v5.4.0","d":"30 Dec 2026","t":"NAMES STAY OPEN FOR THIRTY MINUTES","n":["<b>THIRTY MINUTES FROM THE UNLOCK.</b> Names and places shown on the Desk or on Salt Admin now stay open for 30 minutes, the app left and come back to included. Before, they locked the moment the app was left.","<b>THEN THEY LOCK BY THEMSELVES.</b> At 30 minutes they lock, on screen or not. Hide names on the Desk and Lock on Salt Admin still lock at once, and so does a sign-in that has ended.","<b>KEPT IN MEMORY ALONE.</b> Nothing opened is written to the phone, so a page that is reloaded, or that the phone has closed, starts locked. The Desk's own reload for a new build waits while names are open and offers the chip."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13934,7 +13928,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='30 Dec 2026, 20:01 KL';
+const LAST_UPDATED='30 Dec 2026, 20:12 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -20005,8 +19999,8 @@ async function slipOpen(sealed,info){
 }
 /* THE PHONE'S REVEAL. Decrypts the synced envelope with a passphrase typed here and
    held only in this tab, exactly as the legacy import did, but WITHOUT writing anything back
-   to plaintext: vaultNames is populated in memory and nothing is stored. The build already
-   wires visibilitychange -> lockVault in cloud mode, so leaving the app drops it.
+   to plaintext: vaultNames is populated in memory and nothing is stored. It stays open thirty
+   minutes (vaultLapse, below), the app left and come back to included.
    A WRONG PASSPHRASE IS INDISTINGUISHABLE FROM A CORRUPT BLOB at the crypto layer, because
    AES-GCM only reports that the tag did not verify. Both are reported as "that passphrase
    did not open it", which is the honest reading and the useful one. */
@@ -20032,6 +20026,7 @@ async function vaultReveal(pass){
     vaultSlipKey=slip&&typeof slip==='object'?slip:null;
     try{fillNameLookup(vaultNames);}catch(e){}
     revealed=true;                        /* the passphrase is not kept: it is not needed again */
+    vaultOpenAt=Date.now();clearInterval(vaultOpenT);vaultOpenT=setInterval(vaultLapse,10000);
     const shut=[places?'':'the places',slip===null?'the slip key':''].filter(Boolean);
     vaultRevealMsg=(shut.length?'The names are open; '+shut.join(' and ')+' did not open on this device.':'')
       +(slip==='unread'?(shut.length?' ':'')+'The slip key could not be read here.':'');vaultRevealBusy=false;
@@ -20107,8 +20102,21 @@ function deskNameLine(c){
     ?'<p class="amb-field__error deskname" role="status">The live desk shows '+c.hits.length+' of the '+c.checked+' names and places: '+c.hits.map(esc).join(', ')+'. Each comes out in the next version.'+skip+'</p>'
     :'<p class="amb-field__hint deskname" role="status">The live desk shows none of the '+c.checked+' names and places.'+skip+'</p>';
 }
-/* F14: the places go with the names, whatever locks them: the auto-lock on leaving the app, Hide names, any other; F13: the slip key too */
-function lockVault(){vaultNames={};vaultPlaces={};vaultSlipKey=null;revealed=false;deskNameRun++;deskNameCheck=null;try{fillNameLookup({});}catch(e){}
+/* THIRTY MINUTES FROM THE REVEAL (his word of 30 Dec 2026), then the names lock by themselves, on screen or not. Read off the clock and not a timer's
+   length, since a phone asleep stops its timers: looked at every ten seconds and as the page is come back to, and a clock put back past the reveal reads as due. A reload
+   starts locked, since nothing is kept past this page's memory, so the freshness block holds its own reload while names are open (idle, tools/build.mjs).
+   A passphrase half typed with the names shut goes as the page hides. */
+const VAULT_OPEN_MS=1800000;
+let vaultOpenAt=0,vaultOpenT=null;
+function vaultLapse(){
+  if(document.visibilityState==='hidden'&&!namesShown()){const p=document.getElementById('vrpass');if(p)p.value='';}
+  const held=Date.now()-vaultOpenAt;
+  if(vaultOpenT===null||(held>=0&&held<VAULT_OPEN_MS))return;
+  lockVault();vaultRevealMsg='';try{renderReveal();}catch(e){}render();
+}
+document.addEventListener('visibilitychange',vaultLapse);window.addEventListener('pageshow',vaultLapse);
+/* F14: the places go with the names, whatever locks them: the thirty minutes, Hide names, any other; F13: the slip key too */
+function lockVault(){clearInterval(vaultOpenT);vaultOpenT=null;vaultNames={};vaultPlaces={};vaultSlipKey=null;revealed=false;deskNameRun++;deskNameCheck=null;try{fillNameLookup({});}catch(e){}
   /* F1, F2: what the desk kept while the names were open goes with them: the kept To do list and band (their text carries ID()
      names), the rail's count, and every kept chart (its labels carry them). Every caller draws again at once. */
   try{SESSION_MEMO=null;railCounts._c=null;[...CHART_KEEP.keys()].forEach(chartLetGo);}catch(e){}
@@ -20196,7 +20204,7 @@ function renderReveal(){
     <p class="amb-muted">Read only on this device: a name is filed or changed on Salt Admin.</p>
     <div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Encrypted.</span>Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is the second lock, behind the Access login since 06 Oct 2026.</span></div>
     ${namesShown()
-      ? `<div class="idacts"><button type="button" id="vreveal" class="vbtn amb-pill amb-pill--sm amb-pill--quiet">Hide names</button></div>`
+      ? `<div class="idacts"><button type="button" id="vreveal" class="vbtn amb-pill amb-pill--sm amb-pill--quiet">Hide names</button></div><p class="amb-field__hint">Open for 30 minutes, then they lock.</p>`
       : `<div class="amb-field"><label class="amb-field__label" for="vrpass">Passphrase</label><div class="idacts"><span class="amb-peek"><input id="vrpass" class="amb-input" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="current-password"><button type="button" class="amb-peek__eye" aria-pressed="false" aria-label="Show the passphrase"><svg class="amb-icon" aria-hidden="true"><use href="#amb-eye"/></svg></button></span>
          <button type="button" id="vrgo" class="vbtn amb-pill amb-pill--sm"${vaultRevealBusy?' aria-disabled="true"':''}>${vaultRevealBusy?'Opening…':'Show names'}</button></div></div>`}
     ${vaultRevealMsg?`<p class="${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'amb-field__error':'amb-field__hint'}" role="status">${esc(vaultRevealMsg)}</p>`:''}

@@ -1254,7 +1254,6 @@ await (async () => {
     ok(!/function qPayload|function qPost|function qFlush|function qCloudQueue/.test(html)
       && !/fetch\('(queue|vault|vault\/addr|vault\/pair|expected)',\{method:'POST'/.test(html) && !/fetch\('vault\/inputs\//.test(html) && !/'vault\/inputs\/'\+/.test(html),
       "the Desk posts nothing to the queue, the vault or the restock day (item 4 step E1): no qPayload, qPost or qFlush, and no such POST on the page");
-    ok(html.includes("SALT_CLOUD&&document.visibilityState==='hidden'"), "cloud auto-hides names on background");
     ok(!/\bsrc\s*=\s*["']https?:\/\//i.test(html) && !/url\(\s*["']?https?:\/\//i.test(html), "no external resource loads");
 
     // every inline script must parse
@@ -1310,6 +1309,8 @@ await (async () => {
       ok(runIdle([], { activeElement: null, body, querySelectorAll: () => [{ hidden: false, style: { display: "block", visibility: "visible" } }] }) === false,
         "an open dialog still blocks it");
       ok(runIdle([], null) === false, "and a throw reads as not idle, never as idle");
+      const named = (on) => new Function("document", "window", "namesShown", idleSrc + "\nreturn idle();")(quiet, { getComputedStyle: (e) => e.style }, () => on);
+      ok(named(true) === false && named(false) === true, "names open for their thirty minutes hold the reload, which would lock them, and locked they do not");
     }
 
     /* THE TICK POSTS NOTHING (the Desk reads only and Salt Admin does every write). A tick over a held queue, a change owed and an empty mark asks
@@ -35691,8 +35692,8 @@ await (async () => {
       + "and the rail's Today count takes the order waiting on the site: " + JSON.stringify({ burst, held1, todayBadge, nowN }));
 
     w.SALT_WAKE_MS = 40;
-    /* hidden: nothing is read into a pocket, and the wake is kept for the return (going hidden locks the vault and
-       redraws, which reads once on its own: that settles before the count starts) */
+    /* hidden: nothing is read into a pocket, and the wake is kept for the return (what the page reads on
+       its own as it hides settles before the count starts) */
     shown = "hidden"; w.document.dispatchEvent(new w.Event("visibilitychange")); await settle(); fresh();
     wakeUp({ salt: "wake" }); await nap(250); await settle();
     const pocket = reads();
@@ -44609,10 +44610,10 @@ await (async () => {
   vaultGate.close();
 })();
 
-section("F14: one unlock opens the names and the places on one passphrase, and every lock clears both");
+section("F14: one unlock opens the names and the places on one passphrase, for thirty minutes, and every lock clears both");
 await (async () => {
-  /* F14: vaultReveal keeps no passphrase, so it opens every envelope on the one it is given; lockVault, which the build hands
-     leaving the app to, clears them together. The envelopes are sealed here by the laptop's own vaultEncrypt, which the desk
+  /* F14: vaultReveal keeps no passphrase, so it opens every envelope on the one it is given; lockVault clears them together, and
+     vaultLapse calls it thirty minutes on (its mutations: ./desk-thirty.mutations.json). The envelopes are sealed here by the laptop's own vaultEncrypt, which the desk
      opens. Proved red by mutation. */
   const { openMaster: omU } = await import("../tools/payload.mjs");
   const { webcrypto: wcU } = await import("node:crypto");
@@ -44644,8 +44645,26 @@ await (async () => {
     const half = rdU("{names:Object.keys(vaultNames).length,places:Object.keys(vaultPlaces).length,msg:vaultRevealMsg}");
     ok(half.names === 1 && half.places === 0 && /places did not open/.test(half.msg), "F14: places sealed under another passphrase stay shut, and the reveal says so: " + JSON.stringify(half));
     wU.eval("lockVault();");
-    const built = readFileSync(join(REPO, "public", "desk.html"), "utf8");
-    ok(/visibilityState==='hidden'&&typeof lockVault==='function'/.test(built), "F14: the built desk still locks on leaving the app through lockVault, so the places go there too");
+    /* THIRTY MINUTES (his word of 30 Dec 2026): the page's clock moved by hand, and its own look at it caught as it is set */
+    wU.eval(stub(places) + "(function(){var now=Date.now,every=window.setInterval;window.__skew=0;Date.now=function(){return now.call(Date)+window.__skew;};window.__looks=[];"
+      + "window.setInterval=function(f,ms){if(ms===10000)window.__looks.push(f);return every.apply(window,arguments);};window.__vis='visible';"
+      + "Object.defineProperty(document,'visibilityState',{configurable:true,get:function(){return window.__vis;}});Object.defineProperty(document,'hidden',{configurable:true,get:function(){return window.__vis==='hidden';}});"
+      + "window.__turn=function(v){window.__vis=v;document.dispatchEvent(new Event('visibilitychange'));};})();");
+    const lit = () => rdU("{names:Object.keys(vaultNames).length,places:Object.keys(vaultPlaces).length,shown:namesShown()}"), openU = (x) => x.names === 1 && x.places === 2 && x.shown === true, shutU = (x) => x.names === 0 && x.places === 0 && x.shown === false;
+    await wU.eval("vaultReveal('pw')");
+    const at0 = lit(); wU.eval("window.__turn('hidden')"); const hid = lit(); wU.eval("window.__skew+=29*60000;window.__turn('visible');window.__looks.forEach(function(f){f();})"); const at29 = lit();
+    ok(openU(at0) && openU(hid) && openU(at29), "F14: the app left and come back to twenty-nine minutes after the reveal still shows names and places: " + JSON.stringify([at0, hid, at29]));
+    wU.eval("window.__skew+=60000;window.__looks.forEach(function(f){f();})"); const at30 = lit(), looks = rdU("window.__looks.length");
+    ok(shutU(at30) && looks === 1, "F14: thirty minutes after the reveal they lock by themselves with the desk on screen: " + JSON.stringify([at30, looks]));
+    await wU.eval("vaultReveal('pw')"); const two = lit(); wU.eval("window.__turn('hidden');window.__skew+=30*60000;window.__turn('visible')"); const back = lit();
+    ok(openU(two) && shutU(back), "F14: come back to thirty minutes on, they are locked as the page shows, before any timer: " + JSON.stringify([two, back]));
+    await wU.eval("vaultReveal('pw')"); const three = lit(); wU.eval("window.__skew-=5*60000;window.__looks[window.__looks.length-1]()"); const put = lit();
+    ok(openU(three) && shutU(put), "F14: a clock put back past the reveal locks them: " + JSON.stringify([three, put]));
+    await wU.eval("vaultReveal('pw')"); const four = lit(), hint = wU.eval("idOpen=true;renderReveal();document.getElementById('idPanel').textContent"); wU.eval("window.__skew+=30*60000;window.dispatchEvent(new Event('pageshow'))"); const cached = lit();
+    ok(openU(four) && shutU(cached), "F14: a page the browser restores thirty minutes on is locked: " + JSON.stringify([four, cached]));
+    ok(/Open for 30 minutes, then they lock\./.test(hint), "F14: the Names panel says how long they stay open");
+    wU.eval("idOpen=true;renderReveal();document.getElementById('vrpass').value='half';window.__turn('hidden')");
+    ok(rdU("document.getElementById('vrpass').value") === "", "F14: a passphrase half typed goes as the page hides");
   } finally { await new Promise((r) => setTimeout(r, 200)); try { wU.close(); } catch (e) { /* best effort */ } }
 })();
 
@@ -49679,7 +49698,7 @@ await (async () => {
   await (await import("./admin-claim-card.mjs")).run({ ok, pageWork });
 })();
 
-section("Salt Admin: one unlock opens names, places and the slip key, every place reads it, and hiding the page locks them all");
+section("Salt Admin: one unlock opens names, places and the slip key, every place reads it, and thirty minutes on it locks them all");
 await (async () => {
   await (await import("./admin-one-unlock.mjs")).run({ ok, pageWork });
 })();

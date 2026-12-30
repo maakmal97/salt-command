@@ -361,13 +361,15 @@ export async function run({ ok, pageWork }) {
   const turns = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 5)); };
   byAct(d, "backup.go").click(); for (let i = 0; i < 50 && p.say() !== "Fetching."; i++) await turns();   /* the key opens first, slowly on a busy machine */
   const midSay = p.say();
-  Object.defineProperty(d, "hidden", { configurable: true, get: () => true }); d.dispatchEvent(new p.w.Event("visibilitychange")); await turns();
+  const now13 = p.w.Date.now;
+  Object.defineProperty(d, "hidden", { configurable: true, get: () => true }); d.dispatchEvent(new p.w.Event("visibilitychange")); await turns(); const hidSay = p.say();
+  p.w.Date.now = () => now13.call(p.w.Date) + 1800000; d.dispatchEvent(new p.w.Event("visibilitychange")); await turns(); p.w.Date.now = now13;
   Object.defineProperty(d, "hidden", { configurable: true, get: () => false });
   const lockedSay = p.say();
   delete held["backup/" + DAY]; release(); await new Promise((r) => setTimeout(r, 40)); await p.work.quiet();
-  ok(midSay === "Fetching." && lockedSay === "Stopped when names locked. Nothing was kept." && p.say() === lockedSay && p.rows().length === 0 && p.fileSay() === "Key file chosen."
+  ok(midSay === "Fetching." && hidSay === "Fetching." && lockedSay === "Stopped when names locked. Nothing was kept." && p.say() === lockedSay && p.rows().length === 0 && p.fileSay() === "Key file chosen."
     && !!answerCopy.signal && answerCopy.signal.aborted === true,
-    "P13 the page hidden while a copy is on its way locks names, aborts the fetch and stops the check; the copy that lands after draws nothing; the key file stays for the next try: " + [midSay, lockedSay, p.say()].join(" | "));
+    "P13 the page hidden while a copy is on its way leaves the check going, and names locking thirty minutes on aborts the fetch and stops the check; the copy that lands after draws nothing; the key file stays for the next try: " + [midSay, lockedSay, p.say()].join(" | "));
   await p.tap(byAct(p.sheet(), "backup.close"));
   const closed = !p.sheet();
   await p.openSheet();

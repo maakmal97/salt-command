@@ -2374,7 +2374,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   the slip is sealed and offers the one Unlock (`vault.unlock`, keyed by the claim), never a password field of its own; **no ciphertext is fetched that the
   page cannot open**. With the key held, a card opened draws its slip at once, from the key. The picture is a `blob:` URL on a button (`claim.slip`, the
   44px token both ways) that a tap enlarges in place and the next shrinks, as the Desk's View slip draws it whole. **The URL is revoked on the lock**
-  (`vault.lock` on the card is the lock, which seals the card again), **on the page hidden, and when the card closes**; a read held across any of them paints
+  (`vault.lock` on the card is the lock, which seals the card again) **and when the card closes**; a read held across any of them paints
   nothing (`makerSlipGeneration`). A slip that could not be opened offers Open the slip again (`claim.view-slip`). **The unlock is the page's, not Orders'**:
   it survives a move between the parts of Orders and leaving Orders, going only with the lock; leaving Payments lets the picture go and shuts the card,
   and a card opened again draws its slip from the key at once. A vault with no slip key filed still opens the names and places, and the card says no key is filed.
@@ -2386,8 +2386,8 @@ conversation moved into Customers > Messages: an order's thread opens there from
   with no second question, as the confirm was not asked twice; a second tap on a Sheet already closed sends nothing, since the Sheet is shut before
   the request goes. An answered claim leaves the list and its line stands in its place ("Recorded. CX4-ABC is told."). An order's claim uses
   `makerAsk`, so its Sheet restates the order, and `makerTap` and `makerMove` still carry its request id and the Desk's single flight.
-- **One unlock opens the names, the places and the slip key, every place reads it, and hiding the page locks them all** (Phase 4b, 12 Oct 2026, his decision
-  3 of 11 Oct: one unlock per page for names, places and the slip key, on the device only, cleared on hide; `test/admin-one-unlock.mjs`, its mutations in
+- **One unlock opens the names, the places and the slip key, every place reads it, and thirty minutes on it locks them all** (Phase 4b, 12 Oct 2026, his decision
+  3 of 11 Oct: one unlock per page for names, places and the slip key, on the device only; the thirty minutes are his word of 30 Dec 2026, in place of locking on hide; `test/admin-one-unlock.mjs`, its mutations in
   `test/admin-one-unlock.mutations.json`). **One Sheet with one password field** (`#vaultSheet`; acts `vault.passphrase`, `vault.open`, `vault.cancel`,
   `vault.close`) opens all three envelopes through the roads that already read them (`GET /all/maker/vault`, `/vault/pair` or `/vault/addr`, and
   `/vault/key`): the names and places under the one password, then the slip key sealed under it. A wrong password opens none and leaves the page locked with
@@ -2475,9 +2475,9 @@ conversation moved into Customers > Messages: an order's thread opens there from
   loses face or fingerprint for names a year after the passkey's last use there. **The phones that kept a passkey of their own for names** (`v: 1`, 19 Dec 2026, sealed under its PRF secret; `v: 2`, 20 Dec 2026, a share filed as
   `abio:<sha256 of the credential id>`) forget it as the page opens: that passkey is dropped (`signalUnknownCredential`, where the browser has it), a `v: 2` share
   is dropped from the Worker (`/all/bio/remove {id}`), and the next Sheet says why; the old save road is gone and no `abio:` record is opened any more.
-  **The lock is unchanged**: the vault shuts whenever the page hides and the next Unlock asks the face again, and a face that answers while the page is hidden opens
+  **The lock is the one unlock's**: the vault shuts thirty minutes after it opened and the next Unlock asks the face again, and a face that answers while the page is hidden opens
   nothing behind it. Between the password and Save the password is held in the page's memory alone, let go when the Sheet is closed or the page hides; a hide
-  while the passkey itself is being asked (a phone's own passkey sheet can hide the page) still locks the vault but leaves that save to finish, since the passkey
+  while the passkey itself is being asked (a phone's own passkey sheet can hide the page) brings the Sheet down but leaves that save to finish, since the passkey
   answers only after the face or the finger; a save so left that then ends without saving lets the password go and says so (L2), names asked again meanwhile
   included.
   **Backup check opens one sealed copy on this phone** (20 Dec 2026, his card pick "Build it on Salt Admin", after the laptop that opened one was lost on 17 Dec;
@@ -2501,7 +2501,9 @@ conversation moved into Customers > Messages: an order's thread opens there from
   Sheet with whatever was typed in it, **the last pair Add ID, Amend ID and Place on the map prepared** (each lists its draft in `pairDrafts` and the lock clears
   them; Phase 4c, 12 Oct 2026, Fable's note on #146: a prepared pair carries the plain places map until the form strips it, and Place on the map, which asks the
   gazetteer for a locality after the pair is prepared, stripped it only on the way that reached the send, so it is stripped in a `finally` now;
-  `test/admin-place-drafts.mjs`, its mutations in `test/admin-place-drafts.mutations.json`), and the gates, the Shop row and the card read Locked again. It fires **on the page hidden** (`visibilitychange`), **on
+  `test/admin-place-drafts.mjs`, its mutations in `test/admin-place-drafts.mutations.json`), and the gates, the Shop row and the card read Locked again. It fires **thirty minutes after the unlock** (`makerVaultLapse`, his word of 30 Dec
+  2026: read off the clock every ten seconds and as the page is come back to, on screen or not; a page hidden inside them stays open and draws what it was still
+  reading, while one hidden shut, or with an unlock still being read, locks at once, and what was typed in the Sheet goes either way), **on
   `ended()`** (Access has ended), **on a lapse** (`lapseHooks`, which `lapsed()` runs first: the customer's page holds an empty list and the owner's script adds the
   lock, so a customer's page names nothing of his) and **on Lock** (Shop, or the slip card's own). An unlock still being read when the lock comes lands on nothing
   (`makerVaultTurn`). The claim card's own unlock and lock (`claim.passphrase`, `claim.lock-slip`) and the password fields of Add ID, Amend ID, Place on the map

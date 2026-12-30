@@ -283,7 +283,7 @@ export async function run({ ok, pageWork }) {
        VZ5-VVV's address also has parts that open with Lot and Unit ("Lot 8 Jalvek Orvik", "Unit 3A-12 Menvar Quolt"), and one that opens
        with Block ("Block 7 Fennic Ulvar"), no house word, so a part with a figure between its words is still matched by its bare words alone */
     const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd", TAMIL2 = "\u0b9e\u0bca\u0bb4\u0bc1", HANGUL2 = "\ubd64\ub7ed", HAN2 = "\u9f98\u9f49", HAN1 = "\u9ef7";
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "','VZ4-UUU':'" + HAN2 + " " + HAN1 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra, Lot 8 Jalvek Orvik, Unit 3A-12 Menvar Quolt, Block 7 Fennic Ulvar'}},slip:null}");
+    await p.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "','VZ4-UUU':'" + HAN2 + " " + HAN1 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra, Lot 8 Jalvek Orvik, Unit 3A-12 Menvar Quolt, Block 7 Fennic Ulvar'}},slip:null}");
     const v = async (text) => p.words(text);
     const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, DREVIN vemaro quolth, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Drevin Vemaro Quolth", "near Tanjung Varo",
         "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today", "dropped at No 12 Drevin Orlen", "rang " + TAMIL2 + " today",
@@ -347,7 +347,7 @@ export async function run({ ok, pageWork }) {
       return q;
     };
     const anchors = (q) => edits(q).filter((b) => b.kind === "anchor");
-    const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
+    const vault = "makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
     let q = await openMarket();
     try {
       await q.w.__owner(vault); await q.stand("Zaphod asked for the clearance");
@@ -387,7 +387,7 @@ export async function run({ ok, pageWork }) {
     const SAY_OVER = "20 over the Ceiling of 175 at 1 unit. Give a reason and it stands as a one-off.";
     const outside = (side) => ({ outside: side === "under" ? { side, by: 45, floor: 65, ceiling: 175 } : { side, by: 20, floor: 65, ceiling: 175 } });
     const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
-    const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}", NOT_SENT = " Nothing was sent.";
+    const vault = "makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}", NOT_SENT = " Nothing was sent.";
     const q = await richOwnerPage({ pageWork, probe: true, bare: true,
       review: (j) => { j.orders.push({ ...base, id: "ord-z1", status: "done", mode: "collect", qty: 1, total: 100, moved: 1, paid: 100 }, { ...base, id: "ord-z2", status: "acknowledged", mode: "collect", qty: 1, total: 120 }); return j; },
       extra: (route, body) => (/[/]ord-p1[/]preview$/.test(route) && body && body.total < 65 && !body.oneOff ? { refuse: SAY_UNDER, detail: outside("under") }
@@ -540,7 +540,7 @@ export async function run({ ok, pageWork }) {
   {
     const SAY_UNDER = "45 under the Floor of 65 at 1 unit: a loss of 45 on this order. Give a reason and it stands as a one-off.";
     const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
-    const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
+    const vault = "makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
     const q = await richOwnerPage({ pageWork, probe: true, bare: true,
       review: (j) => { j.orders.push({ ...base, id: "ord-n1", status: "ready", mode: "collect", qty: 20, total: 2000, moved: 0, paid: 0 }, { ...base, id: "ord-n2", status: "done", mode: "collect", qty: 1, total: 100, moved: 1, paid: 100 }); return j; },
       extra: (route, body) => (/[/]ord-p1[/]preview$/.test(route) && body && body.total < 65 && !body.oneOff ? { refuse: SAY_UNDER, detail: { outside: { side: "under", by: 45, floor: 65, ceiling: 175 } } } : undefined) });
@@ -655,7 +655,7 @@ export async function run({ ok, pageWork }) {
     q.pick = (id) => go(byAct(q.card(id), "draft.approve"));
     q.confirm = () => go(byAct(q.d.getElementById("apBar"), "approve.confirm"));
     q.many = () => q.posts.filter((x) => x.route === "/all/maker/drafts/decide-many").map((x) => x.body);
-    q.ownVault = async () => { await q.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}"); };
+    q.ownVault = async () => { await q.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}"); };
     return q;
   };
   p = await approveOpen();

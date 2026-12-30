@@ -350,7 +350,7 @@ export async function run({ ok, pageWork }) {
     ok(edits().length === 0 && /Open the vault to check the words\./.test(t(sh.querySelector(".amb-sheet__foot"))), "P29 and a Send forced anyway is refused by the one sender, which says to open the vault: " + t(sh.querySelector(".amb-sheet__foot")));
     /* the vault open, with an invented name */
     sh = await noteSheetNow(); ta = byAct(sh, "vend.note-text", "SP2-LUM"); if (!ta.value) type(p, ta, TEXT);
-    await V("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}; makerVaultNotify();"); await p.work.quiet();
+    await V("makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}; makerVaultNotify();"); await p.work.quiet();
     sh = sheetNow(); ta = byAct(sh, "vend.note-text", "SP2-LUM"); send = byAct(sh, "vend.note-send", "SP2-LUM");
     ok(sh.querySelector(".amb-notice").hidden === true && send.disabled === false && !sh.querySelector(".amb-field.is-error") && /Checked against the vault on this device\. 30 of 300 characters\./.test(t(sh.querySelector("label.amb-field .amb-field__hint"))),
       "P30 opening the vault under the sheet reads the words again: the notice goes, Send is free and the field counts its characters: " + t(sh.querySelector("label.amb-field")));
@@ -376,7 +376,7 @@ export async function run({ ok, pageWork }) {
   {
     const q = await open(pageWork, { extra: (route) => (route === "/all/maker/inputs/edit" ? { refuse: "A follow-up day is a real date in YYYY-MM-DD." } : undefined) });
     await toVendors(q); await openVendor(q, "SP2-LUM");
-    await q.w.__owner("makerVault={base:null,names:{},places:{},slip:null}; makerVaultNotify();");
+    await q.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}; makerVaultNotify();");
     await press(q, byAct(pageOf(q), "vend.note", "SP2-LUM"));
     const sh = q.d.getElementById("vSheet"); type(q, byAct(sh, "vend.note-text", "SP2-LUM"), "A plain note"); await press(q, byAct(sh, "vend.note-send", "SP2-LUM"));
     const kept = q.d.getElementById("vSheet"), said = kept ? t(kept.querySelector(".amb-sheet__foot")) : "(the sheet closed)";
@@ -390,7 +390,7 @@ export async function run({ ok, pageWork }) {
     const q = await open(pageWork);
     try {
       await toVendors(q); await openVendor(q, "SP2-LUM");
-      await q.w.__owner("makerVault={base:null,names:{},places:{},slip:null}; makerVaultNotify();");
+      await q.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{},places:{},slip:null}; makerVaultNotify();");
       const posts = () => q.posts.filter((x) => x.route === "/all/maker/inputs/edit"), sheetOf = () => q.d.getElementById("vSheet");
       const note = async (words) => { await press(q, byAct(pageOf(q), "vend.note", "SP2-LUM")); type(q, byAct(sheetOf(), "vend.note-text", "SP2-LUM"), words); return sheetOf(); };
       let sh = await note("Gas at 52 a unit from December"), send = byAct(sh, "vend.note-send", "SP2-LUM");

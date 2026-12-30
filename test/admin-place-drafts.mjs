@@ -2,11 +2,11 @@
  *
  * Add ID, Amend ID and Place on the map each keep the last pair of sealed maps they prepared as a draft, so a second tap seals nothing twice. A prepared pair carries the
  * places map in plain text (placeMap) until the form strips it. Place on the map reads it, then asks the gazetteer for a locality (an await); stripped only on the way
- * that reaches the send, a place not on the list would leave the plain map in the draft. So it is stripped in a finally, and the lock (a page hidden, ended(), a
+ * that reaches the send, a place not on the list would leave the plain map in the draft. So it is stripped in a finally, and the lock (thirty minutes on, ended(), a
  * lapse, Lock) lets all three drafts go with the keys. Each check is red under its own mutation (test/admin-place-drafts.mutations.json, run with tools/section.mjs).
  *   A  each form lists its draft with the page, three in all
  *   B  a tap that fails after the pair is prepared leaves a draft with no plain places map in it, Place on the map's included (its locality is not on the list)
- *   C  the lock (Lock, and a page hidden) lets all three drafts go, having held them until then
+ *   C  the lock (Lock, and a page hidden thirty minutes on) lets all three drafts go, having held them until then
  * Drawn by the maker harness (test/maker-act.mjs), which seals the invented names, places and slip key under one invented password. */
 import { richOwnerPage, byAct, slipFixture, unlockPage, wakeForms } from "./maker-act.mjs";
 
@@ -56,7 +56,7 @@ export async function run({ ok, pageWork }) {
   /* C. THE LOCK LETS ALL THREE GO */
   for (const [name, trigger] of [
     ["Lock in Shop", async (q) => { q.d.getElementById("vaultSwitch").click(); }],
-    ["a page hidden", async (q) => { Object.defineProperty(q.d, "hidden", { configurable: true, get: () => true }); q.d.dispatchEvent(new q.w.Event("visibilitychange")); }]
+    ["a page hidden thirty minutes on", async (q) => { const now = q.w.Date.now; q.w.Date.now = () => now.call(q.w.Date) + 1800000; Object.defineProperty(q.d, "hidden", { configurable: true, get: () => true }); q.d.dispatchEvent(new q.w.Event("visibilitychange")); }]
   ]) {
     p = await held();
     try {

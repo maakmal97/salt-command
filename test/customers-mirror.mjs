@@ -338,7 +338,7 @@ export async function run({ ok, pageWork }) {
       const footed = sheetNow() ? t(sheetNow().querySelector(".amb-sheet__foot")) : "(the sheet closed)";
       ok(edits().length === 0 && /Open the vault to check the words\./.test(footed),
         "N2b with the vault shut a Send forced anyway is refused by the one sender, which says to open the vault, and nothing leaves: " + footed);
-      await q.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}; makerVaultNotify();"); await settle(q);
+      await q.w.__owner("makerVaultAt=Date.now(); makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}; makerVaultNotify();"); await settle(q);
       sh = await noteSheetNow(); ta = byAct(sh, "vend.note-text", "CX1-ZED"); send = byAct(sh, "vend.note-send", "CX1-ZED");
       type(q, ta, "Zaphod collects on Saturdays");
       const bad = sh.querySelector(".amb-field.is-error");

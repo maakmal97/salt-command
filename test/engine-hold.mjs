@@ -65,6 +65,9 @@ export async function run({ ok }) {
       "H2 a book held is looked at once in a whole replay and once in a booking, and by the next question after either; guarded, or not held, at every question: " + J(L));
 
     /* ---- H3 ---- */
+    /* begun on an engine of its own: what earlier sections left in the one there could outgrow its room in the middle of a stretch, which is then held of nothing (H6)
+       and guards nothing. The one there is ended as H6 ends one below: its memory grown to its end, and a list that finds no room in it */
+    at(false, () => { const its = W.engine(); its.memory.grow(1152 - its.memory.buffer.byteLength / 65536); said(() => places(new Array(2e6).fill(1.5), WHO)); });
     const guarded = (write) => at(true, () => said(() => { const b = fresh(); return W.holding([b], () => { one(b); write(b); return bookEntry(b, structuredClone(items[1]), lawCtx(derived, DAY), null).ok; }); }));
     const hands = {
       nothing: () => {}, "a figure": (b) => { b.sales[3].total += 1; }, "a new key": (b) => { b.sales[3].extra = 1; }, "a key taken out": (b) => { delete b.sales[3].total; }, "keys in another order": (b) => { const t = b.sales[3].total; delete b.sales[3].total; b.sales[3].total = t; },
