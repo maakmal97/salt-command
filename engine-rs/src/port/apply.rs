@@ -53,6 +53,12 @@ pub fn isBooked(src: V) -> bool {
     src.t() && src.get(k::row).t() && !src.get(k::row).get(k::booked_seq).nil()
 }
 
+/// a change of way as the desk writes it on a Correction (stages amendEntry): from one of the two ways to the other
+pub fn wayOk(w: V) -> bool {
+    w.t()
+        && (w.get(k::was).is(s!("collect")) && w.get(k::to).is(s!("deliver")) || w.get(k::was).is(s!("deliver")) && w.get(k::to).is(s!("collect")))
+}
+
 pub fn prodOf(row: V) -> V {
     row.and(|| row.get(k::product)).or(|| s!("salt"))
 }
@@ -365,6 +371,10 @@ pub fn applyAmend(row: V, pay: V, dir: V, note: V) {
             // and the one-off mark it replaced or took off, so an undo of this step can put it back with the figures (restateTap in stages.rs)
             if !dir.is(s!("BUY")) && !pay.get(k::oneOff).is_undef() && before.get(k::oneOff).t() {
                 step.set(k::oneOffWas, before.get(k::oneOff));
+            }
+            // and the change of way it carried, which the row itself does not say until goods go out, so an undo of this step puts the way back
+            if !dir.is(s!("BUY")) && !undo.t() && wayOk(pay.get(k::way)) {
+                step.set(k::way, obj! { was: pay.get(k::way).get(k::was), to: pay.get(k::way).get(k::to) });
             }
             if undo.t() {
                 step.set(k::undoes, undo.get(k::i));
@@ -1405,6 +1415,10 @@ pub fn planBatch(book: V, staged: V, _notes: V, ctx: V) -> V {
                             continue;
                         }
                         entry.get(k::pay).set(k::oneOff, pay.get(k::oneOff));
+                    }
+                    // and the change of way it carries, for its step alone: it moves nothing on the row
+                    if dir.is(s!("SELL")) && wayOk(pay.get(k::way)) {
+                        entry.get(k::pay).set(k::way, obj! { was: pay.get(k::way).get(k::was), to: pay.get(k::way).get(k::to) });
                     }
                     // plan 4: an undo names the step it undoes, and is refused unless that step is still the newest move on the row as this batch
                     // leaves it and the figures are the ones undoing it sets: a move folded since, in this batch or before, refuses it

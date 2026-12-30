@@ -52,7 +52,7 @@ export async function run({ ok }) {
     "M5: the Desk's maker gate takes the way on a restate, alone or with a figure, and refuses any other");
   /* M7 (Fable's review): a change of way the site took at the tap and he then rejected is healed by the return leg off the row, only where the two contradict */
   const back1 = termsFromRow(order({ mode: "collect", delivery: 0 }), { qty: 1, total: 105, delivery: 15, handover: "delivered" }, 1);
-  const back2 = termsFromRow(order({ mode: "deliver", delivery: 15 }), { qty: 1, total: 105, delivery: 0, handover: "collected" }, 1);
+  const back2 = termsFromRow(order({ mode: "deliver", delivery: 15 }), { qty: 1, total: 105, delivery: 0, handover: "collected", deliveredQty: 1 }, 1);
   const kept = termsFromRow(order({ mode: "deliver", delivery: 0 }), { qty: 1, total: 105, delivery: 0 }, 1);
   const done = settledFromRow(order({ status: "done", mode: "deliver", delivery: 15, queued: { paid: 0, moved: 1 } }), { qty: 1, total: 105, delivery: 0, handover: "collected", deliveredQty: 1 });
   ok(back1 && back1.mode === "deliver" && back1.delivery === 15 && back2 && back2.mode === "collect" && back2.delivery === 0 && kept === null && done && done.mode === "collect",

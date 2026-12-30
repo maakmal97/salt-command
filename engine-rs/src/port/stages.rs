@@ -648,7 +648,7 @@ pub fn amendEntry(order: V, code: V, figs: V, was: V, now: V, mode: V) -> V {
         if way.t() && order.get(k::moved).n0() > 0.0004 {
             fields.set(k::handover, way);
         }
-        obj! {
+        let entry = obj! {
             at: dates::to_iso(at),
             r#type: "SELL",
             party: books,
@@ -675,7 +675,14 @@ pub fn amendEntry(order: V, code: V, figs: V, was: V, now: V, mode: V) -> V {
                 fields,
                 note: cat!["Amended after Accept for order ", order.get(k::id), ": ", said.join(s!(", ")), "."],
             },
+        };
+        // THE CHANGE OF WAY IS KEPT ON THE CORRECTION ITSELF, beside its fields: a row says no way until goods go out, so an undo, a rejection or the
+        // same change sent again could not say which way the order goes back to, or on to
+        if way.t() {
+            let was = if order.get(k::mode).is(s!("deliver")) { s!("deliver") } else { s!("collect") };
+            entry.get(k::payload).set(k::way, obj! { was, to: mode });
         }
+        entry
     })
 }
 
@@ -2102,7 +2109,7 @@ pub fn rowWay(o: V, row: V, delivery: f64) -> V {
     if delivery > 0.004 && !o.get(k::mode).is(s!("deliver")) {
         return s!("deliver");
     }
-    if !(delivery > 0.004) && row.get(k::handover).is(s!("collected")) && o.get(k::mode).is(s!("deliver")) {
+    if !(delivery > 0.004) && row.get(k::handover).is(s!("collected")) && rowOut(row) > 0.0004 && o.get(k::mode).is(s!("deliver")) {
         return s!("collect");
     }
     NULL
@@ -2264,7 +2271,25 @@ pub fn restateTap(o: V, at: V, body: V, ctx: V) -> V {
         if body.t() && !body.get(k::mode).is_undef() && !list!["collect", "deliver"].includes(body.get(k::mode)) {
             return obj! { error: "the way is collect or deliver" };
         }
-        let mode = if body.t() && !body.get(k::mode).is_undef() { body.get(k::mode) } else { o.get(k::mode) };
+        // AN UNDO PUTS THE WAY BACK WITH THE FIGURES: the way the undone change replaced, kept on its step, while the order still goes the way that
+        // change made it; a step from before the way was kept says none, and a charge put back is a delivery's all the same
+        let undoRow =
+            if body.t() && !body.get(k::undo).is_undef() && body.get(k::mode).is_undef() { orderRow(book, o) } else { NULL };
+        let undoWay =
+            if undoRow.t() && js::whole(body.get(k::undo)) && undoRow.get(k::amend).t() && undoRow.get(k::amend).at(body.get(k::undo)).t() {
+                undoRow.get(k::amend).at(body.get(k::undo)).get(k::way)
+            } else {
+                NULL
+            };
+        let mode = if body.t() && !body.get(k::mode).is_undef() {
+            body.get(k::mode)
+        } else if undoWay.t() && undoWay.get(k::to).same(o.get(k::mode)) {
+            undoWay.get(k::was)
+        } else if undoRow.t() && delivery.n() > 0.0 {
+            s!("deliver")
+        } else {
+            o.get(k::mode)
+        };
         if delivery.n() > 0.0 && !mode.is(s!("deliver")) {
             return obj! { error: "a collection carries no delivery charge" };
         }
@@ -2407,7 +2432,7 @@ pub fn restateTap(o: V, at: V, body: V, ctx: V) -> V {
                 && js::abs(row.get(k::qty).n() - figs.get(k::qty).n()) < 0.0004
                 && js::abs(row.get(k::total).n() - figs.get(k::total).n()) < 0.004
                 && js::abs(row.get(k::delivery).n0() - figs.get(k::delivery).n()) < 0.004
-                && !row.get(k::handover).t()
+                && !(row.get(k::handover).t() && rowOut(row) > 0.0004)
                 && !row.get(k::trip).t()
             {
                 return obj! {
@@ -2427,7 +2452,7 @@ pub fn restateTap(o: V, at: V, body: V, ctx: V) -> V {
         // undoing it sets, which the drafter and the fold check again, and the site's restate says it is an undo, which tells the customer
         let mut undone = NULL;
         if body.t() && !body.get(k::undo).is_undef() {
-            if wayMoves {
+            if !body.get(k::mode).is_undef() && wayMoves {
                 return obj! { status: 409.0, error: "an undo puts back figures, never the way" };
             }
             let row = book.and(|| orderRow(book, o));
@@ -2618,8 +2643,14 @@ pub fn lowerTap(o: V, at: V, body: V, ctx: V) -> V {
             fields.set(k::deliveredQty, newDeliv);
             expect.set(k::deliveredQty, deliv);
             said.push(cat!["handed over ", nowMoved, " to ", moved, " unit"]);
-            if row.get(k::deliveredOn).t() && !(newDeliv + row.get(k::advanceUnits).n0() + row.get(k::settledKg).n0() > 0.0004) {
-                fields.set(k::deliveredOn, NULL);
+            if !(newDeliv + row.get(k::advanceUnits).n0() + row.get(k::settledKg).n0() > 0.0004) {
+                if row.get(k::deliveredOn).t() {
+                    fields.set(k::deliveredOn, NULL);
+                }
+                // nothing is out, so the row says no way: goods going out later say their own
+                if row.get(k::handover).t() {
+                    fields.set(k::handover, NULL);
+                }
             }
         }
         let atD = if dates::is(at) { at } else { dates::from(at) };

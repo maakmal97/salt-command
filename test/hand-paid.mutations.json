@@ -200,8 +200,8 @@
   {
     "name": "H8 the Counter's bridge does not know the road",
     "file": "stmt/maker.js",
-    "find": "withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path)",
-    "replace": "withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path)"
+    "find": "withdraw|handed|cash|handpaid|received|again|notfound|move|restate|lower|hold)$/.test(path)",
+    "replace": "withdraw|handed|cash|received|again|notfound|move|restate|lower|hold)$/.test(path)"
   },
   {
     "name": "H8 the Counter's owner route does not know the road",

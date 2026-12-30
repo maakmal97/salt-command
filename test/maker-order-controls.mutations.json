@@ -62,8 +62,8 @@
  {
   "name": "The Counter bridge names neither offer nor withdraw again",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path)",
-  "replace": "(preview|accept|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path)"
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|lower|hold)$/.test(path)",
+  "replace": "(preview|accept|handed|cash|handpaid|received|again|notfound|move|restate|lower|hold)$/.test(path)"
  },
  {
   "name": "The Desk's internal gate names neither offer nor withdraw again",

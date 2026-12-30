@@ -30,7 +30,7 @@ import { admitInput, admitInputs } from "./input-admission.js";
 import { makerRequestFingerprint, orderRequestId, orderOperation } from "./maker-request.js";
 import PRICING_ENGINE from "../engine/pricing.mjs";
 /* S1b: THE ENTRY EACH STAGE MAKES lives in engine/stages.mjs (pure); this reads, calls it, and queues. The builders stay named here for every importer. */
-import { rewardCrossOf, rewardReading, loyalReading, rwdOf, withCredit, rowPaidFor, importPlan, orderlessSales } from "../engine/stages.mjs";
+import { rewardCrossOf, rewardReading, loyalReading, rwdOf, withCredit, rowPaidFor, importPlan, orderlessSales, orderRow } from "../engine/stages.mjs";
 import { creditFor } from "./credit.js";
 import { TEST_USERS } from "../stmt/testusers.js";
 import { deskHeaders } from "../stmt/wire.js";
@@ -38,7 +38,7 @@ import { byHead } from "./acting.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
 import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, jobEntry, againEntry, keyGivenBack,
-  handoverTap, receivedTap, cashTap, OWED_MOVED, handPaidTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
+  keyOnBook, handoverTap, receivedTap, cashTap, OWED_MOVED, handPaidTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
   stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor, holdStale } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
   amendEntry, stageAt, advanceOf, claimOrderFlight, rowFor } from "../engine/stages.mjs";
@@ -81,6 +81,7 @@ const NEWS_WORD = { pay: "A customer says they paid", cancel: "A customer cancel
 /* the book the return leg last told the site about. A fold mints a new version and re-seeds
    the mirror, so comparing the version is one cheap read a minute and a full pass only when there
    is something new to say. It moves only when the whole pass got through. */
+const TOLD_REDO = "orders:retell";   /* his newest Reject of a change: a pass already running then leaves the mark off, so the next one runs */
 const TOLD_MARK = "orders:told", TOLD_SEEN = "orders:seen";   /* S5f-4: TOLD_SEEN is the revision the tie-out last saw and when (the Book as the source) */
 /* A PASS SPEAKS FOR THE BOOK IT READ. With the Book as the source the token (`book@<rev>`, the Book's /revno, read first) and the book read after it
    (bookOf's version, `book@<rev>` of the same row) are equal on a quiet minute, after a tap, a void or a compaction too (the documents' own revision trails a tap, so it is never this test). They
@@ -1241,6 +1242,36 @@ export async function amendOrder(env, id, body) {
  * when that row lands, and the card can say so ("waits": true). The pricing version is not part of it,
  * because the first row landing is itself a fold. */
 const IMPORTED_SAYS = "an older sale's order changes on the book, not here";
+/* THE SALE AN ORDER'S OWN ACCEPT MADE, NAMED BY ITS ID. The Counter is told an order's rid only once the day's fold has landed its Accept, so on the day it
+   was accepted an order names its row by its key alone; and a key names a finished row too loosely to be taken (rowReady: a hand-typed twin of it). The Book
+   wrote the rid it minted onto the Accept's own draft (src/book-tap.js ridStmts), under the id the order holds as its `queued.ack`, so nothing is matched by
+   customer, day or figure. Null where the Accept is not the Book's own booking, or cannot be read. */
+async function acceptRid(db, o) {
+  const ack = o && o.queued && o.queued.ack;
+  if (!db || !ack) return null;
+  try {
+    const d = await db.prepare("SELECT CASE WHEN json_valid(row) THEN json_extract(row,'$.rids[0]') END AS rid FROM draft WHERE id=?1 AND status='approved' AND amends IS NULL").bind(ack).first();
+    return d && STAMP_RID_RE.test(String(d.rid || "")) ? d.rid : null;
+  } catch (e) { return null; }
+}
+/* and for the return leg, every order of the pass that holds no rid yet, asked for together: read by its key alone, an order whose change moved its row's key
+   was left on the old one, and a finished twin still under that key was read as its row, so the order went back and they were told a second time. On this
+   pass's own list only: the Counter is still told a rid by the stamp alone (stampable), once the row has landed. A read that fails names none, as before */
+async function acceptRids(db, orders) {
+  const want = (orders || []).filter((o) => o && !o.rid && o.queued && o.queued.ack && ROWED_ON_SITE.includes(o.status)), rids = new Map();
+  try {
+    for (let i = 0; i < want.length; i += 50) {
+      const part = [...new Set(want.slice(i, i + 50).map((o) => o.queued.ack))];
+      for (const d of (await db.prepare("SELECT id, CASE WHEN json_valid(row) THEN json_extract(row,'$.rids[0]') END AS rid FROM draft WHERE status='approved' AND amends IS NULL AND id IN ("
+        + part.map((_, k) => "?" + (k + 1)).join(",") + ")").bind(...part).all()).results || []) if (STAMP_RID_RE.test(String(d.rid || ""))) rids.set(d.id, d.rid);
+    }
+  } catch (e) { return; }
+  for (const o of want) if (rids.has(o.queued.ack)) o.rid = rids.get(o.queued.ack);
+}
+/* A CHANGE THAT COULD NEVER BE BOOKED IS REFUSED AT THE TAP. Its row is on the book, finished, and nothing says it is the order's own (no rid), so the minute's
+   pass would hold the entry for good (rowReady) while the order had moved and they had been told. A row not on the book yet is waited for, as before. */
+const UNTIED = "the book has not tied this order to its sale yet, so nothing was changed: try again tomorrow";
+const untied = (bk, pay) => !!pay && !pay.rid && !rowReady(bk || {}, pay) && keyOnBook(bk, pay.orderKey);
 async function stagePreview(env, o, stage, entry, mirror) {
   const db = env.SALT_LEDGER;
   /* an older sale's order changes on the book, never from here */
@@ -1290,7 +1321,8 @@ async function stageTap(env, id, body, by, now, stage, build, mirror) {
   if (!ROWED_ON_SITE.includes(o.status)) return { ok: false, status: 409, error: "this order is " + o.status + ", so there is nothing to record against it" };
   if (!o.ledgerKey) return { ok: false, status: 409, error: "its pending row is not queued yet: accept it first" };
   if (isImported(o) && stage === "amend") return { ok: false, status: 409, error: IMPORTED_SAYS };   /* an older sale's order changes on the book, before any price is weighed */
-  const b = build(o, at);
+  if (stage === "amend" && !o.rid) { const rid = await acceptRid(db, o); if (rid) o.rid = rid; }   /* on the day of its Accept the Counter holds none */
+  const b = await build(o, at);
   /* a staff tap waits while any row he rejected stands on the order, and never offers one again: that is his to do */
   const staff = ofStaff(body);
   if (staff && (b.again || ((await againOf(db, [id]))[id] || []).length)) return { ok: false, status: 409, code: "rejected", error: "a rejected row waits on this order: the owner answers it first" };
@@ -1303,6 +1335,7 @@ async function stageTap(env, id, body, by, now, stage, build, mirror) {
     return { ok: true, order: Object.assign(o, { mode: r.order.mode, status: r.order.status }), push: r.push || null, siteOnly: true };
   }
   mirror = mirror || (db ? bookOnce(db) : null);   /* the tap's one read: the preview, the yes it tests and the route's tail */
+  if (stage === "amend" && untied(await mirror(), b.entry.payload)) return { ok: false, status: 409, error: UNTIED };
   const pv = await stagePreview(env, o, stage, b.entry, mirror);
   if (!pv.ok) return pv;
   if (b.refund > 0.004) {
@@ -1432,7 +1465,9 @@ export async function notFoundOrder(env, id, body, now, covered, by) {
   if (at) await dropQueued(env, [at]);
   const verdict = covered ? { kind: "received", covered: true, claim: p.at, amount: p.amount } : { kind: "notfound", claim: p.at, amount: p.amount };
   /* Counter Admin's tap carries an immutable id, which the order book keeps so a retry lands once */
-  return moveOrder(env, o.u, id, Object.assign({ verdict }, typeof body.rid === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(body.rid) ? { rid: body.rid } : {}), by);
+  const r = await moveOrder(env, o.u, id, Object.assign({ verdict }, typeof body.rid === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(body.rid) ? { rid: body.rid } : {}), by);
+  if (r.ok) await tellAgain(env, (now || new Date()).toISOString());   /* what waited on the claim, a change he turned down among it */
+  return r;
 }
 /** POST /claims/<id>/notfound {amount}: a claim against the account has not arrived. Nothing was queued for it. */
 export async function notFoundClaim(env, id, body, by) {
@@ -1881,7 +1916,14 @@ export async function restateOrder(env, id, body, by, now, mirror) {
   const book = mirror ? await mirror().catch(() => null) : null;
   const earlier = db ? await db.prepare("SELECT id,status,committed_at FROM draft WHERE entry LIKE ?1 AND entry LIKE '%\"status\":\"Amendment\"%' ORDER BY id DESC").bind('%"orderId":"' + id + '"%').all().catch(() => ({ results: [] })) : { results: [] };
   const live = db ? await livePre(db, id, "amend").catch(() => null) : null;
-  return stageTap(env, id, body, by, now, "amend", (o, at) => restateTap(o, at, body, { book, room, earlier: earlier.results || [], live }), mirror);
+  return stageTap(env, id, body, by, now, "amend", async (o, at) => {
+    const st = o.wayHeld && db ? await wayStatus(db, o) : null, owed = st && st.status === "rejected" ? wayOwed(o, orderRow(book, o), st.status) : null;
+    if (owed && at.getTime() - Date.parse(st.at) < BACK_MS) return { status: 409, error: PUTTING_BACK };
+    const b = restateTap(o, at, body, { book, room, earlier: earlier.results || [], live });
+    /* the order holds the change of way that his Approve or Reject is still to decide, so the return leg can put back the way it replaced (wayOwed) */
+    if (b.entry && b.site.restate.mode) b.site.restate.held = wayHeldOf(o, at.toISOString(), b.site.restate.mode, owed ? owed.mode : undefined);
+    return b;
+  }, mirror);
 }
 
 /** POST /orders/<id>/lower {paid?, moved?, why}: what is paid or handed over, taken back from
@@ -2035,12 +2077,24 @@ export async function againOrder(env, id, body, by, now, mirror) {
   if (stage === "move" && Math.abs((+o.moved || 0) - (+((rej.entry.payload.fields || {}).deliveredQty) || 0)) > 0.0004)
     return { ok: false, status: 409, error: "the order has moved on since that handover: record the handover as it stands" };
   const entry = againEntry(rej.entry, o, at);   /* V4a: a move rejected before the row key named the product is offered again under the key as it is now */
+  /* and a change offered again names the order's own row, which the first may have been drafted without */
+  if (stage === "amend" && entry.payload && !entry.payload.rid) {
+    const rid = o.rid || await acceptRid(db, o);
+    if (rid) entry.payload = Object.assign({}, entry.payload, { rid });
+    else if (untied(await mirror(), entry.payload)) return { ok: false, status: 409, error: UNTIED };
+  }
   /* a payment offered again answers to what the row can still take, as the tap that made it does now */
   if (stage === "pay" || stage === "cash") { const past = pastRoom(await rowRoom(db, "SELL", undefined, mirror), againRoomOrder(o, rej, stage), entry, "offered again", false, stage === "cash"); if (past) return Object.assign({ ok: false }, past); }
   const pv = await stagePreview(env, o, stage, entry, mirror);
   if (!pv.ok) return pv;
   /* a close offered again restates the row once more, so later stages wait for it under the name it will leave, as the
      reconcile had them wait when it first queued it */
+  /* and a change of way offered again is the one the order's way stands on from here */
+  if (stage === "amend" && entry.payload && entry.payload.way) {
+    const m = await markOrder(env, o.u, id, { wayHeld: Object.assign(wayHeldOf(o, at.toISOString(), entry.payload.way.to, o.mode === entry.payload.way.to ? entry.payload.way.was : undefined),
+      o.mode === entry.payload.way.to && o.wayHeld && o.wayHeld.out && (+o.moved || 0) > 0.0004 ? { out: true } : {}) });   /* goods gone out that way since are out still */
+    if (!m || !m.ok) return { ok: false, status: 502, error: "the order could not be marked for the change offered again" + (m ? " (http " + m.status + ")" : "") };
+  }
   if (entry.status === "Close" || entry.redate) {
     const m = await markOrder(env, o.u, id, { ledgerKey: keyAfter(o, entry) });
     if (!m || !m.ok) return { ok: false, status: 502, error: "the order could not be marked for the close offered again" + (m ? " (http " + m.status + ")" : "") };
@@ -2507,7 +2561,14 @@ export async function dropQueued(env, ats) {
  * (stageAt), the drafter would skip it as decided, and the mark would be written again. Offering the
  * move again is a fold of its own. */
 const REJECTED_WHAT = { Pending: "pending row", Payment: "payment entry", Handover: "handover entry", Close: "closing correction", Cancellation: "cancellation entry", Amendment: "amendment entry" };
+/* the return leg runs at the next minute though no book moved */
+async function tellAgain(env, at) {
+  if (env.SALT_QUEUE) try { await env.SALT_QUEUE.put(TOLD_REDO, String(at)); await env.SALT_QUEUE.delete(TOLD_MARK); } catch (e) { /* the next booking runs it */ }
+}
 export async function rejectedOnOrder(env, entry, at) {
+  /* A CHANGE HE REJECTS IS PUT BACK BY THE NEXT MINUTE'S RETURN LEG. A rejection moves no book, and the leg runs once a book, so the order kept the figures he had
+     turned down until something else was booked */
+  if (entry && entry.orderId) await tellAgain(env, at);   /* any of its rows: a change turned down may have waited on another */
   /* the entry names the order and never its account (the ledger's side knows codes), so the account
      is found among the site's orders, closed ones included */
   const id = entry && entry.orderId;
@@ -2751,6 +2812,50 @@ export async function termsInFlight(env, o, at) {
     return !!(await env.SALT_LEDGER.prepare("SELECT 1 FROM preapproval WHERE order_id=?1 AND stage='amend' AND status='waiting' AND (entry_at IS NOT NULL OR at > ?2) LIMIT 1").bind(o.id, yesFresh()).first());
   } catch (e) { return true; }
 }
+/* THE WAY AN ORDER IS OWED, where its row does not say one. A row says how goods go only once they are out, so a change of way that he rejected, or sent again
+   after that, left the order's figures following the book and its way behind (rowWay reads the shapes a row does contradict). It is never worked out from the
+   figures: the order itself holds the drafted change that last set its way (`wayHeld`: the tap's moment, the way before it, the way it made),
+   and whatever else sets the way since, his own tap or goods going out, takes that off (stmt/orders.js), so a way he chose later is never put back.
+     rejected   the way before it
+     undone     the row's newest step undid it on the row itself, the goods out: the way before it
+     approved   the way it made, where the order had gone back in between (offered again)
+   Goods already out the way the order says leave it alone, and a charge on the row is never a collection. On a trip, whose delivery an order otherwise keeps its
+   own of (termsFromRow), the charge that goes with the way is the row's, never one remembered. `status`: what became of that change's draft. */
+const WAY_SAID = { deliver: "delivered", collect: "collected" };
+export function wayOwed(o, row, status) {
+  const h = o && o.wayHeld;
+  if (!h || !row || !["approved", "rejected"].includes(status)) return null;
+  if (h.out && (+o.moved || 0) > 0.0004) return null;   /* goods went out after the change, and are out */
+  const out = POSITION_ENGINE.txPhys(row) > 0.0004 && row.handover;
+  if (out && row.handover === WAY_SAID[o.mode]) return null;
+  const am = row.amend || [], last = am[am.length - 1], off = last && last.undoes != null ? (am[last.undoes] || {}).way : null;
+  const back = status === "rejected" || (!!out && !!off && off.to === h.now), mode = back ? h.was : h.now;
+  if (mode === o.mode || (mode === "collect" && (+row.delivery || 0) > 0.004)) return null;
+  return Object.assign({ mode }, row.trip ? { delivery: +(+row.delivery || 0).toFixed(2) } : {});
+}
+/* what became of the drafted change an order's way stands on, by the tap's own yes, whose entry may have been queued a millisecond on */
+async function wayStatus(db, o) {
+  if (!o || !o.wayHeld) return null;
+  const d = await db.prepare("SELECT d.status AS status, d.decided_at AS at FROM preapproval p JOIN draft d ON d.id=p.entry_at WHERE p.id=?1").bind(o.id + "|amend|" + o.wayHeld.at).first();
+  return d || null;
+}
+/* the change a tap drafts, as the order holds it */
+const wayHeldOf = (o, at, now, was) => ({ at, was: was || (o.mode === "deliver" ? "deliver" : "collect"), now });
+/* NOTHING IS CHANGED ON AN ORDER STILL SHOWING A WAY HE TURNED DOWN: the next minute puts it back (tellSite), and a change measured before that would be measured on it. Only while that is
+   due: past BACK_MS something else holds it (a claim of theirs, a twin's money), and a change is taken as ever, from the way before the one turned down */
+const BACK_MS = 5 * 60000;
+const PUTTING_BACK = "the change you rejected is being put back on this order: try again in a minute";
+const termsSame = (o, row) => Math.abs(+row.qty - +o.qty) < 0.0004 && Math.abs(+row.total - +o.total) < 0.004 && (!!row.trip || Math.abs((+row.delivery || 0) - (+o.delivery || 0)) < 0.004);
+/* what the return leg states, with the way owed beside it; where the figures agree already, the way alone */
+const agreedWay = (o, row, moved, way) => { const t = termsFromRow(o, row, moved);
+  return !way ? t : t ? Object.assign(t, way) : termsSame(o, row) && !(o.payments || []).some((p) => p && p.claim === "waiting")
+    ? { qty: +(+o.qty).toFixed(3), total: +(+o.total).toFixed(2), delivery: +(+(o.delivery || 0)).toFixed(2), ...way } : null; };
+const settledWay = (o, row, way) => { const s = settledFromRow(o, row);
+  if (!way) return s;
+  if (s) return Object.assign(s, way);
+  const t = agreedWay(o, row, 0, way), q = o.queued || {};
+  return t && Math.abs(rowPaidFor(o, row) - (+o.paid || 0)) < 0.004 && Math.abs(rowOut(row) - (+o.moved || 0)) < 0.0004 && !((+o.paid || 0) > (+q.paid || 0) + 0.004)
+    && !((+o.moved || 0) > (+q.moved || 0) + 0.0004) ? Object.assign(t, { paid: +(+o.paid || 0).toFixed(2), moved: +(+o.moved || 0).toFixed(3) }) : null; };
 /* `opts.force` is the outbox's pass (src/outbox.js): a booked sale tells the orders NOW, whatever version the Counter was last told of. It skips the "already told this version" exit and
    leaves TOLD_MARK and TOLD_FAILED to the regular pass, which owns them (a clean forced pass must not hide the global pass's fault, or move the mark past a fold it never read). Every message it sends is
    the leg's own: state, raise-only (credit only lowers), safe to send twice. */
@@ -2764,12 +2869,14 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   /* a forced pass with no revision to read (git as the source while a seed deletes the snapshot) told nobody, so it is not clean either; the regular pass answers as before */
   if (!v) return opts.force ? { ok: false, error: "the book's revision could not be read" } : { ok: true, told: 0 };
   if (!opts.force && (await env.SALT_QUEUE.get(TOLD_MARK)) === v) return { ok: true, told: 0, v };
+  const redo = opts.force ? null : await env.SALT_QUEUE.get(TOLD_REDO);
   const r = await listOrders(env, true);   /* every order: a finished one follows its row too */
   if (!r.ok) return { ok: false, error: r.error };
   const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER)).catch(() => null);
   const sales = (book && book.sales) || [];
   /* a forced pass that read no book told nobody, so it is not clean: the drain counts a try and keeps its rows. The regular pass answers as before, its mark unmoved */
   if (!sales.length) return opts.force ? { ok: false, error: "the book could not be read" } : { ok: true, told: 0, v };
+  await acceptRids(env.SALT_LEDGER, r.orders);
   const { byKey, rows, byRid, ended } = rowIndex(sales), ix = { byKey, byRid }, tally = new Map();
   const at = boundOf(book);   /* the flight checks take the bound of THIS book */
   /* with the Book the source a tapped row is on the book read here, and an amendment names its row by rid (AMENDS), so the
@@ -2788,11 +2895,14 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   for (const o of r.orders) {
     if (only && !only.has(o.id)) continue;
     if (!o.ledgerKey || ["cancelled", "declined"].includes(o.status)) continue;
-    const { row, k } = rowFor(o, ix, tally, "return leg");   /* V4a: never a salt twin's row by the old shape; item 3A: by its rid first */
+    const { row, k, by } = rowFor(o, ix, tally, "return leg");   /* V4a: never a salt twin's row by the old shape; item 3A: by its rid first */
     if (!row) continue;
     /* a key two live orders name is neither's row: one re-dated away and another landed under its old key */
     if (named.get(k) > 1) continue;
-    const sole = rows.get(k) === 1;   /* a key two rows share names neither: byKey keeps one of the twins */
+    /* a key two rows share names neither: byKey keeps one of the twins. A rid names its own, but only for what an order buys: where its money and goods
+       already agree. What a twin's row says of money is left to the fixes (undoFixes), which pass such a row over, so nothing is taken off an order twice */
+    const sole = rows.get(k) === 1;
+    const mine = sole || (by === "rid" && Math.abs(rowPaidFor(o, row) - (+o.paid || 0)) < 0.004 && Math.abs(rowOut(row) - (+o.moved || 0)) < 0.0004);
     /* what the book ended, the order ends: a row cancelled there cancels its order, and a write-off marks it written off
        (or undone, clears it), once nothing of the order's own is on its way to the row */
     /* a cancel of a row with goods out (a hand fold) is not the order's: the site would refuse it for good, so it is never sent (Fable's review) */
@@ -2815,9 +2925,12 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
       if (!w || !w.ok) failed.push({ id: o.id, why: "the site would not take its reward word" + (w ? " (http " + w.status + ")" : "") });
       else told++;
     }
+    /* read once an order; one that cannot be read is tried again next minute */
+    let way = null, wayWhole = null;   /* wayWhole: beside the row's figures whole, sent only with nothing on its way, so its goods out are the row's (a handover he rejected is not out) */
+    if (mine && !fixWaits.has(o.id)) try { const st = ((await wayStatus(env.SALT_LEDGER, o)) || {}).status; way = wayOwed(o, row, st); wayWhole = wayOwed(Object.assign({}, o, { moved: rowOut(row) }), row, st); } catch (e) { failed.push({ id: o.id, why: "its last change could not be read" }); continue; }
     if (o.status === "done") {
       /* a settled order takes all its row states, its money and goods included, once nothing is on its way to the row */
-      const s = sole && !fixWaits.has(o.id) ? settledFromRow(o, row) : null;
+      const s = mine && !fixWaits.has(o.id) ? settledWay(o, row, wayWhole) : null;
       if (!s || await orderInFlight(env, o, at)) continue;
       const d = await site(env, "/desk/orders/" + encodeURIComponent(o.u) + "/" + encodeURIComponent(o.id), {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ restate: Object.assign({}, s, { book: true }) })
@@ -2831,7 +2944,7 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
     /* money or goods LOWERED on the book (a Correction, never an undo, which its fix tells) reach an agreed order too, as the
        book's figures whole, once nothing of the order's own is on its way and the site holds no move the book has not heard */
     if (sole && !fixWaits.has(o.id) && (paid < (+o.paid || 0) - 0.004 || moved < (+o.moved || 0) - 0.0004)) {
-      const s = settledFromRow(Object.assign({}, o, { status: "done" }), row);
+      const s = settledWay(Object.assign({}, o, { status: "done" }), row, wayWhole);
       if (s && !(await orderInFlight(env, o, at))) {
         const d = await site(env, "/desk/orders/" + encodeURIComponent(o.u) + "/" + encodeURIComponent(o.id), {
           method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ restate: { ...s, book: true } })
@@ -2860,7 +2973,7 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
     /* AND THE ORDER STATES WHAT ITS ROW STATES. A Correction on the row (Counter Admin's Corrections, a hand fold) changed
        the book alone, so the order kept its old figure (CR3-DAM's s263: 65 on the book, 80 on the order). The row wins, except
        while a change of the order's own is on its way to the row: his Amend and a close tell the order at the tap, before it folds. */
-    const terms = sole ? termsFromRow(o, row, ledger.moved) : null;
+    const terms = mine ? agreedWay(o, row, ledger.moved, way) : null;
     if (!terms || await termsInFlight(env, o, at)) continue;
     const t = await site(env, "/desk/orders/" + encodeURIComponent(o.u) + "/" + encodeURIComponent(o.id), {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ restate: terms })
@@ -2876,7 +2989,7 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   failed.push(...(fx.failed || []));
   /* the mark moves only on a clean pass, so an order the site refused is tried again next minute
      rather than waiting for the next fold; and only on the book its token names (bookIsToken), else the next minute runs again */
-  if (!failed.length && !opts.force && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);
+  if (!failed.length && !opts.force && bookIsToken(book, v) && (await env.SALT_QUEUE.get(TOLD_REDO)) === redo) await env.SALT_QUEUE.put(TOLD_MARK, v);
   /* and what held it, for the tie-out to name (Fable's review): the stall is then an order's, not the return leg's */
   if (!opts.force) try { if (failed.length) await env.SALT_QUEUE.put(TOLD_FAILED, JSON.stringify({ v, at: new Date().toISOString(), failed: failed.slice(0, 20) })); else await env.SALT_QUEUE.delete(TOLD_FAILED); } catch (e) {}
   const ridFallback = [...tally.values()].reduce((n, l) => n + l.size, 0);   /* item 3A: orders read by key that should name their row by rid, counted */

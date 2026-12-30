@@ -26,8 +26,8 @@
 {
 "name": "R2: a reader looks the row up by key alone again",
 "file": "src/orders.js",
-"find": "    const { row, k } = rowFor(o, ix, tally, \"return leg\");",
-"replace": "    const { row, k } = rowFor(o, ix, tally, \"return leg\"); void byKey.get(ledgerKeyOf(o));"
+"find": "    const { row, k, by } = rowFor(o, ix, tally, \"return leg\");",
+"replace": "    const { row, k, by } = rowFor(o, ix, tally, \"return leg\"); void byKey.get(ledgerKeyOf(o));"
 },
 {
 "name": "R3: a fresh stamp moves a rid the order holds",
@@ -68,8 +68,8 @@
 {
 "name": "R5: the return leg reads by key alone",
 "file": "src/orders.js",
-"find": "    const { row, k } = rowFor(o, ix, tally, \"return leg\");",
-"replace": "    const { row, k } = rowFor({ ...o, rid: null }, ix, tally, \"return leg\");"
+"find": "    const { row, k, by } = rowFor(o, ix, tally, \"return leg\");",
+"replace": "    const { row, k, by } = rowFor({ ...o, rid: null }, ix, tally, \"return leg\");"
 },
 {
 "name": "R5: the tie-out reads by key alone",

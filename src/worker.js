@@ -3650,7 +3650,7 @@ export default {
       if (r.ok && cc[2] === "received") await liveTell(env, ctx, "orders");
       return json(r, r.ok ? 200 : (r.status || 502));
     }
-    const cm = /^\/orders\/([^/]+)\/(preview|accept|handed|cash|received|again|restate|offer|withdraw)$/.exec(p);
+    const cm = /^\/orders\/([^/]+)\/(preview|accept|handed|cash|received|again|restate|lower|offer|withdraw)$/.exec(p);
     if (cm) {
       if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
       let b = {};
@@ -3674,7 +3674,7 @@ export default {
           /* S11 11.12: Collected, Cash received and Received record his yes, then the site hears the move and the
              ledger is told in the request's tail, as any move of his is */
           const mirror = env.SALT_LEDGER ? bookOnce(env.SALT_LEDGER) : null;   /* the tap and its tail read the mirror once */
-          r = await ({ handed: handedOrder, cash: cashOrder, restate: restateOrder, received: receivedOrder, again: againOrder })[cm[2]](env, id, b, by, undefined, mirror);
+          r = await ({ handed: handedOrder, cash: cashOrder, restate: restateOrder, lower: lowerOrder, received: receivedOrder, again: againOrder })[cm[2]](env, id, b, by, undefined, mirror);
           if (r.ok && r.preapproval && r.preapproval.spent === "applied") await afterApproval(env, ctx, [r.preapproval.draft]);
           if (r.ok) reconcileOnTap(env, ctx, mirror);
         }

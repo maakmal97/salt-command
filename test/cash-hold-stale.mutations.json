@@ -32,8 +32,8 @@
  {
   "name": "the bridge without hold",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
-  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|lower|hold)$/.test(path) && method === \"POST\"",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|lower)$/.test(path) && method === \"POST\""
  },
  {
   "name": "the Desk's gate without hold",

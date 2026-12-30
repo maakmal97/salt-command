@@ -68,13 +68,13 @@
  {
   "name": "a forced pass moves the told mark",
   "file": "src/orders.js",
-  "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);",
-  "replace": "if (!failed.length && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);"
+  "find": "if (!failed.length && !opts.force && bookIsToken(book, v) && (await env.SALT_QUEUE.get(TOLD_REDO)) === redo) await env.SALT_QUEUE.put(TOLD_MARK, v);",
+  "replace": "if (!failed.length && bookIsToken(book, v) && (await env.SALT_QUEUE.get(TOLD_REDO)) === redo) await env.SALT_QUEUE.put(TOLD_MARK, v);"
  },
  {
   "name": "the regular pass never moves the told mark",
   "file": "src/orders.js",
-  "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);",
+  "find": "if (!failed.length && !opts.force && bookIsToken(book, v) && (await env.SALT_QUEUE.get(TOLD_REDO)) === redo) await env.SALT_QUEUE.put(TOLD_MARK, v);",
   "replace": "if (false) await env.SALT_QUEUE.put(TOLD_MARK, v);"
  },
  {
