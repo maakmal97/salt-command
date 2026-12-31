@@ -3724,8 +3724,9 @@ const CLIENT_JS = `
      begun, and the hours with no room left out (GET /slots, read when Deliver is chosen; the order book counts again at Place) */
   /*__WINDOW__*/
   var START=__START__, winFull=[], winFullAt=0;
+  var winOrders=null;   /* Salt Admin's own read of every order, set by stmt/owner.js; none on Salt Counter */
   function winFullRead(){
-    if(act){ winFull=typeof makerData!=='undefined'&&makerData&&makerData.orders?slotsFull(slotLoad(makerData.orders,Date.now(),START),START):[]; return; }
+    if(act){ var every=winOrders&&winOrders(); winFull=every?slotsFull(slotLoad(every,Date.now(),START),START):[]; return; }
     if(Date.now()-winFullAt<60000) return;
     winFullAt=Date.now();
     api('/slots').then(function(r){ var f=r&&r.body&&r.body.ok&&Array.isArray(r.body.full)?r.body.full:[]; if(f.join()===winFull.join()) return; winFull=f; if(osh&&draft.step==='form'&&draft.mode==='deliver') sheetDraw(); });

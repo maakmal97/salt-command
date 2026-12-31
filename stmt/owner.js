@@ -7907,6 +7907,7 @@ export const OWNER_JS = `
    (makerCashHold). What it owes is the Desk's cash measure (cashTap): goods and delivery, less what is paid, their credit and what they say they sent. */
   function paidDue(o){ return Math.max(0,+(ordDue(o)-(+(o&&o.claimed)||0)).toFixed(2)); }
   /* PAYMENT FIRST (stmt/window.js, THE CLOCK): an agreed delivery, or one paid in advance, waits on 60% of its goods, and is not made ready until it is in (the order book refuses it) */
+  winOrders=function(){ return makerData&&makerData.orders||null; };   /* the full hours of Order for them read what is loaded here (stmt/page.js winFullRead) */
   function payFirst(o){ return !!o&&o.status==='acknowledged'&&(o.mode==='deliver'||o.prepay===true)&&startNeed(o,START)>0; }
   function makerBig(o){ var t=0; ((makerData&&makerData.orders)||[]).forEach(function(x){ if(x.id===o.id||(o.sheet&&x.sheet===o.sheet&&x.u===o.u)) t+=+x.total||0; }); return (t||+o.total||0)>START.big+0.004; }
   /* the hour asked for, against the clock: until when it is held while the money is awaited, or that it is not held and the first hour with room */
