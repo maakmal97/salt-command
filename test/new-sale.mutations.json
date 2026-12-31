@@ -50,8 +50,8 @@
   {
     "name": "N4b the card's customer is not chosen",
     "file": "stmt/owner.js",
-    "find": "if(me) choose(me); else draw();",
-    "replace": "draw();"
+    "find": "if(me) choose(me); else salePaint();",
+    "replace": "salePaint();"
   },
   {
     "name": "N5 Book it leaves at once",
@@ -62,8 +62,8 @@
   {
     "name": "N5 Undo leaves the sale to be sent",
     "file": "stmt/owner.js",
-    "find": "clearInterval(tick); saleJobs=saleJobs.filter(function(x){ return x!==j; }); draw(); }); body.appendChild(u);",
-    "replace": "draw(); }); body.appendChild(u);"
+    "find": "clearInterval(tick); saleJobs=saleJobs.filter(function(x){ return x!==j; }); salePaint(); }); body.appendChild(u);",
+    "replace": "salePaint(); }); body.appendChild(u);"
   },
   {
     "name": "N6 every line carries the charge",

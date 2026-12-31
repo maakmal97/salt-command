@@ -2075,7 +2075,7 @@ export const OWNER_JS = `
     var sh=vSheetOpen(WORD.newSale, from, true), body=sh.body, foot=sh.foot, S=null, pool=[], codes={}, turn=0, tick=null, shown=null;
     var why=el('p','amb-field__hint'), go=aBtn('Book it','amb-pill amb-pill--block','sale.book');
     why.setAttribute('role','status'); foot.appendChild(why); foot.appendChild(go);
-    function fresh(){ S={a:null, data:null, err:'', find:'', pick:{}, other:'', way:'', fee:null, feeOther:false, place:'', gave:'paid', friend:null, all:false, day:tripToday(), slot:''}; }
+    function saleFresh(){ S={a:null, data:null, err:'', find:'', pick:{}, other:'', way:'', fee:null, feeOther:false, place:'', gave:'paid', friend:null, all:false, day:tripToday(), slot:''}; }
     sh.shut=function(){ clearInterval(tick); saleDraw=null; saleFlush(); };
     saleDraw=function(job){ if(vSh!==sh) return; if(shown&&shown===job) doneDraw(); else if(!shown) jobsDraw(); };
     function sold1(){ return ((S.data&&S.data.list.products)||[]).filter(function(P){ return P.sizes&&P.sizes.length; }).map(function(P){ return forWho(P,S.friend===true); }); }
@@ -2107,17 +2107,17 @@ export const OWNER_JS = `
       var w=missing(); foot.hidden=!S.a; why.textContent=w||sayLine(); go.textContent=w?'Book it':'Book it, '+rm(sum()); go.setAttribute('aria-disabled',String(!!w));
     }
     function choose(a){
-      var t=++turn; S.a=a; S.data=null; S.err=''; draw();
+      var t=++turn; S.a=a; S.data=null; S.err=''; salePaint();
       saleRead(a).then(function(d){
         if(t!==turn||vSh!==sh) return;
-        S.data=d; S.way=d.way==='deliver'||d.way==='collect'?d.way:''; S.fee=d.fee; S.place=d.place; S.feeOther=d.fee!=null&&SALE_FEES.indexOf(d.fee)<0; draw();
-      }).catch(function(e){ if(t!==turn||vSh!==sh) return; S.err=sentence(e&&e.message||'Their prices could not be read.'); draw(); });
+        S.data=d; S.way=d.way==='deliver'||d.way==='collect'?d.way:''; S.fee=d.fee; S.place=d.place; S.feeOther=d.fee!=null&&SALE_FEES.indexOf(d.fee)<0; salePaint();
+      }).catch(function(e){ if(t!==turn||vSh!==sh) return; S.err=sentence(e&&e.message||'Their prices could not be read.'); salePaint(); });
     }
     function lastPick(){ var out={}; if(S.data) S.data.last.forEach(function(o){ var P=sold1().filter(function(x){ return x.product===o.product; })[0]; if(P&&priceAt(P,+o.qty)!=null) out[o.product]=+o.qty; }); return out; }
     function drawWho(){
       if(S.a){
         var g=sGroup(null,'salewho'), r=sRead(S.a.code,null), ch=aPill('Change','sale.change',null,true,true); whoTag(r.firstChild,S.a.code);
-        ch.addEventListener('click',function(){ turn++; fresh(); draw(); }); r.appendChild(ch); g.list.appendChild(sLi(r)); body.appendChild(g);
+        ch.addEventListener('click',function(){ turn++; saleFresh(); salePaint(); }); r.appendChild(ch); g.list.appendChild(sLi(r)); body.appendChild(g);
         return;
       }
       var i=actOn(el('input','amb-input'),'sale.find'), box=el('div','salehits'); i.type='search'; i.placeholder='Find a code'; i.autocomplete='off'; i.setAttribute('autocapitalize','none'); i.value=S.find;
@@ -2136,7 +2136,7 @@ export const OWNER_JS = `
         var same=aBtn('Same as last time','amb-pill amb-pill--quiet amb-pill--block','sale.same');
         same.setAttribute('aria-label','Same as last time: '+lastK.map(function(k){ return bookWord(k)+' '+L[k]; }).join(', '));
         lastK.forEach(function(k){ same.appendChild(bookChip(k)); same.appendChild(document.createTextNode(String(L[k]))); });
-        same.addEventListener('click',function(){ S.pick=lastPick(); S.other=''; draw(); }); body.appendChild(same);
+        same.addEventListener('click',function(){ S.pick=lastPick(); S.other=''; salePaint(); }); body.appendChild(same);
       }
       var lead=S.data.last.map(function(o){ return o.product; }), order=all.filter(function(P){ return lead.indexOf(P.product)>=0; }).concat(all.filter(function(P){ return lead.indexOf(P.product)<0; }));
       var see=S.all?order:order.filter(function(P,i){ return i<2||S.pick[P.product]>0; });
@@ -2145,28 +2145,28 @@ export const OWNER_JS = `
         head.appendChild(bookChip(k)); if(q>0) head.appendChild(document.createTextNode(' '+units(q)+(t==null?'':', '+rm(t))));
         saleSeg(body,{node:head, say:bookWord(k)+', units'},'sale.size',P.sizes.filter(function(z){ return +z.price>0; }).map(function(z){ return {v:+z.q, t:String(z.q), note:rm(z.price), k:k+'-'+z.q, say:bookWord(k)+' '+units(+z.q)+', '+rm(z.price)}; })
           .concat([{v:'other', t:q>0&&!on?String(q):'Other', k:k, act:'sale.other', say:bookWord(k)+', another size'}]), S.other===k||q>0&&!on?'other':q, function(v){
-            if(v==='other'){ S.other=S.other===k?'':k; draw(); var x=body.querySelector('[data-act="sale.other-units"]'); if(x) x.focus(); return; }
-            if(S.pick[k]===v) delete S.pick[k]; else S.pick[k]=v; if(S.other===k) S.other=''; draw();
+            if(v==='other'){ S.other=S.other===k?'':k; salePaint(); var x=body.querySelector('[data-act="sale.other-units"]'); if(x) x.focus(); return; }
+            if(S.pick[k]===v) delete S.pick[k]; else S.pick[k]=v; if(S.other===k) S.other=''; salePaint();
           }, true);
         if(S.other===k){
           var oi=actOn(el('input','amb-input'),'sale.other-units',k); oi.type='number'; oi.inputMode='decimal'; oi.min='0'; oi.step='any'; oi.value=q>0?String(q):'';
           oi.addEventListener('input',function(){ if(+oi.value>0) S.pick[k]=+oi.value; else delete S.pick[k]; footDraw(); });
-          oi.addEventListener('change',function(){ if(S.pick[k]>0) S.other=''; draw(); }); body.appendChild(sField('How many units',oi));
+          oi.addEventListener('change',function(){ if(S.pick[k]>0) S.other=''; salePaint(); }); body.appendChild(sField('How many units',oi));
         }
       });
-      if(see.length<order.length){ var m=aPill('Show the others','sale.others',null,true,true); m.addEventListener('click',function(){ S.all=true; draw(); }); body.appendChild(m); }
+      if(see.length<order.length){ var m=aPill('Show the others','sale.others',null,true,true); m.addEventListener('click',function(){ S.all=true; salePaint(); }); body.appendChild(m); }
     }
     function drawHow(){
-      saleSeg(body,'How they get it','sale.way',[{v:'collect',t:'Collected',k:'collect'},{v:'deliver',t:'Delivered',k:'deliver'}],S.way,function(v){ S.way=v; draw(); });
+      saleSeg(body,'How they get it','sale.way',[{v:'collect',t:'Collected',k:'collect'},{v:'deliver',t:'Delivered',k:'deliver'}],S.way,function(v){ S.way=v; salePaint(); });
       if(S.way==='deliver'){
         saleSeg(body,'Delivery charge','sale.fee',SALE_FEES.map(function(v){ return {v:v, t:v?String(v):'Free', k:String(v)}; }).concat([{v:'other', t:'Other', k:'other'}]),S.feeOther?'other':S.fee,function(v){
-          S.feeOther=v==='other'; S.fee=v==='other'?null:v; draw(); if(v==='other'){ var x=body.querySelector('[data-act="sale.fee-other"]'); if(x) x.focus(); } },true);
+          S.feeOther=v==='other'; S.fee=v==='other'?null:v; salePaint(); if(v==='other'){ var x=body.querySelector('[data-act="sale.fee-other"]'); if(x) x.focus(); } },true);
         if(S.feeOther){ var fi=actOn(el('input','amb-input'),'sale.fee-other'); fi.type='number'; fi.inputMode='decimal'; fi.min='0'; fi.step='any'; fi.value=S.fee==null?'':String(S.fee);
           fi.addEventListener('input',function(){ S.fee=fi.value===''?null:+(+fi.value).toFixed(2); footDraw(); }); body.appendChild(sField('Another charge',fi)); }
         var ai=actOn(el('input','amb-input'),'sale.area'); ai.type='text'; ai.maxLength=60; ai.autocomplete='off'; ai.value=S.place;
         ai.addEventListener('input',function(){ S.place=ai.value; footDraw(); }); body.appendChild(sField('Area',ai,S.data.place?'As last time.':'Asked once. The next delivery starts from it.'));
       }
-      saleSeg(body,WORD.handedOver,'sale.gave',[{v:'paid',t:'Yes, paid',k:'paid'},{v:'owes',t:'Yes, owes',k:'owes'},{v:'later',t:'Not yet',k:'later'}],S.gave,function(v){ S.gave=v; draw(); });
+      saleSeg(body,WORD.handedOver,'sale.gave',[{v:'paid',t:'Yes, paid',k:'paid'},{v:'owes',t:'Yes, owes',k:'owes'},{v:'later',t:'Not yet',k:'later'}],S.gave,function(v){ S.gave=v; salePaint(); });
       if(S.gave!=='later'){
         var di=actOn(el('input','amb-input'),'sale.day'); di.type='date'; di.max=tripToday(); di.min=dayPlus(tripToday(),-30); di.value=S.day; di.addEventListener('change',function(){ S.day=di.value; footDraw(); }); body.appendChild(sField('Day of the sale',di));
       }else if(S.way==='deliver'){
@@ -2191,20 +2191,20 @@ export const OWNER_JS = `
       var c=sAction('Clear','sale.clear',j.id); c.addEventListener('click',function(){ saleJobs=saleJobs.filter(function(x){ return x!==j; }); if(shown===j) next(); else jobsDraw(); }); out.push(c);
       return out;
     }
-    function draw(){
+    function salePaint(){
       var a=document.activeElement, key=a&&body.contains(a)?[a.getAttribute('data-act'),a.getAttribute('data-key')]:null, y=body.scrollTop, y2=sh.box.scrollTop, was=body.getAttribute('data-who')||'';
       body.textContent=''; shown=null; jobsDraw(); drawWho();
       if(S.a&&S.err){ var e=aPill('Try again','sale.reread',null,true,true); e.addEventListener('click',function(){ choose(S.a); }); body.appendChild(e); }
       if(S.a&&!S.data&&!S.err) body.appendChild(el('p','amb-empty','Reading their prices.'));
       if(S.data){
-        if(S.data.assoc) saleSeg(body,'Who is it for','sale.friend',[{v:false,t:'For them',k:'them'},{v:true,t:'Their customer',k:'friend'}],S.friend,function(v){ S.friend=v; draw(); });
+        if(S.data.assoc) saleSeg(body,'Who is it for','sale.friend',[{v:false,t:'For them',k:'them'},{v:true,t:'Their customer',k:'friend'}],S.friend,function(v){ S.friend=v; salePaint(); });
         drawWhat(); drawHow();
       }
       body.setAttribute('data-who',S.a?S.a.username:''); if(was===(S.a?S.a.username:'')){ body.scrollTop=y; sh.box.scrollTop=y2; }else{ body.scrollTop=0; sh.box.scrollTop=0; }
       footDraw();
       if(key){ var b=[].filter.call(body.querySelectorAll('[data-act="'+key[0]+'"]'),function(x){ return x.getAttribute('data-key')===key[1]; })[0]; if(b&&b!==document.activeElement){ try{ b.focus({preventScroll:true}); }catch(e2){} } }
     }
-    function next(){ clearInterval(tick); saleFlush(); shown=null; fresh(); draw(); }
+    function next(){ clearInterval(tick); saleFlush(); shown=null; saleFresh(); salePaint(); }
     /* the end of a sale: what was booked, Next sale, and Undo while it still costs nothing */
     function doneDraw(){
       var j=shown; body.textContent=''; foot.hidden=true; body.setAttribute('data-who','');
@@ -2213,7 +2213,7 @@ export const OWNER_JS = `
       body.appendChild(el('p','amb-muted',j.why&&j.state!=='sending'&&j.state!=='wait'?j.why:j.line));
       if(j.state==='failed'||j.state==='part'){ var g=sGroup(null,'saleacts'); jobActs(j).forEach(function(b){ g.list.appendChild(sLi(b)); }); body.appendChild(g); }
       var n=aBtn('Next sale','amb-pill amb-pill--block','sale.next'); n.addEventListener('click',next); body.appendChild(n);
-      if(j.state==='wait'){ var u=aBtn('Undo, '+j.left+' s','amb-pill amb-pill--quiet amb-pill--block','sale.undo'); u.addEventListener('click',function(){ clearInterval(tick); saleJobs=saleJobs.filter(function(x){ return x!==j; }); draw(); }); body.appendChild(u); }
+      if(j.state==='wait'){ var u=aBtn('Undo, '+j.left+' s','amb-pill amb-pill--quiet amb-pill--block','sale.undo'); u.addEventListener('click',function(){ clearInterval(tick); saleJobs=saleJobs.filter(function(x){ return x!==j; }); salePaint(); }); body.appendChild(u); }
     }
     go.addEventListener('click',function(){
       if(missing()){ footDraw(); return; }
@@ -2234,7 +2234,7 @@ export const OWNER_JS = `
       },1000);
       try{ body.querySelector('[data-act="sale.next"]').focus({preventScroll:true}); }catch(e){}
     });
-    fresh(); body.appendChild(el('p','amb-empty','Reading.')); foot.hidden=true;
+    saleFresh(); body.appendChild(el('p','amb-empty','Reading.')); foot.hidden=true;
     try{
       if(!sheet) await loadSheet(true);
       if(!makerData) loadMaker(true);
@@ -2243,7 +2243,7 @@ export const OWNER_JS = `
     if(vSh!==sh) return;
     pool=tellPool(sheetRows).slice().sort(function(a,b){ var x=codes[a.code]||{}, y=codes[b.code]||{}; return String(y.last||'').localeCompare(String(x.last||''))||(y.n||0)-(x.n||0)||String(a.code).localeCompare(String(b.code)); });
     var me=code?pool.filter(function(a){ return a.code===code; })[0]:null;
-    if(me) choose(me); else draw();
+    if(me) choose(me); else salePaint();
   }
   /* a form is wanted by its slug and filled once the forms stand, as a loan's repayment is. formWake puts the forms' sheet up on the form and reads the forms once;
      every home's row (a party's page, Needs you's Stock by book, Settings' Pricing, an order's card, a row of Ledger check) and every old jump goes through it, so no place is shown for a form */
