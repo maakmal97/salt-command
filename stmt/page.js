@@ -3704,7 +3704,7 @@ const CLIENT_JS = `
     if(draft.mode==='deliver'&&String(draft.place||'').trim().length<2&&!draft.pin&&!draft.pinKept) return [tw('sh.whyWhere'),'#oWhere'];
     /* and where to leave it if nobody meets us (his word of 29 Dec 2026), on every new delivery of theirs; optional on Order as them */
     if(draft.mode==='deliver'&&!draft.amend&&!act&&leaveCut(draft.leave).length<LEAVE_MIN) return [tw('sh.whyLeave'),'#oLeave'];
-    if(draft.mode==='deliver'&&!draft.slot&&(draft.byHour||winMust())) return [tw('sh.whyHour'),'#oDay'];
+    if(draft.mode==='deliver'&&!draft.slot&&draft.byHour) return [tw('sh.whyHour'),'#oDay'];
     if(draft.mode!=='deliver'&&draft.when==='day'&&!wantOk(draft.wantBy)) return [tw('sh.whyWhen',{n:WANT_DAYS}),'#oWant'];
     return ['',''];
   }
@@ -3722,8 +3722,8 @@ const CLIENT_JS = `
   function klPlus(n){ var d=new Date(todayKL()+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
   function wantOk(v){ return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(v||''))&&v>=klPlus(1)&&v<=klPlus(WANT_DAYS); }
   /* A DELIVERY'S TIME, as soon as it can or one hour of one day inside the Counter's hours (the Worker's slotsOn and slotSpan, carried below);
-     an hour partly inside says the part inside. THE CLOCK's rules are stmt/window.js's: how far ahead an hour is asked for, 60% paid before anything is
-     begun, and the hours with no room left out (GET /slots, read when Deliver is chosen; the order book counts again at Place) */
+     an hour partly inside says the part inside. THE CLOCK's rules are stmt/window.js's (how far ahead is usual, 60% paid before anything is begun, how many go
+     out in an hour: GET /slots, read when Deliver is chosen), and they warn: an hour near or busy may still be asked for, and it is confirmed with them */
   /*__WINDOW__*/
   var START=__START__, winFull=[], winFullAt=0;
   var winOrders=null;   /* every order, where the page holds them all, which is never here */
@@ -3735,8 +3735,8 @@ const CLIENT_JS = `
   }
   function bigOf(o){ var t=0; orders.forEach(function(x){ if(x.id===o.id||(o.sheet&&x.sheet===o.sheet)) t+=+x.total||0; }); return t>START.big+0.004; }
   function winCfg(){ return !hoursError&&counterHours&&counterHours.config||null; }
-  function winOpen(){ var now=Date.now(), out=[]; for(var k=0;k<=7;k++) out=out.concat(slotsOn(klPlus(k),winCfg(),now)); var lead=leadMs(winMust(),START);
-    return out.filter(function(n){ return slotStart(n.slot)-now>=lead&&winFull.indexOf(n.slot)<0; }); }
+  function winOpen(){ var now=Date.now(), out=[]; for(var k=0;k<=7;k++) out=out.concat(slotsOn(klPlus(k),winCfg(),now)); return out; }
+  function winWarn(slot){ return winFull.indexOf(slot)>=0?'sh.winFull':slotStart(slot)-Date.now()<leadMs(winMust(),START)?'sh.winSoon':''; }
   function winMust(){ var qs=quotes(), t=0; qs.forEach(function(x){ t+=+x.total||0; }); return draft.mode==='deliver'&&!draft.pool&&(t>START.big+0.004||qs.some(function(x){ return x.over; })); }
   function winDay(slot){ return String(slot||'').slice(0,10); }
   function winPart(span,i){ return String(span||'').split('-')[i]||''; }
@@ -4109,19 +4109,19 @@ const CLIENT_JS = `
       else if(draft.amend&&!act){ var anp=el('p','amb-field__hint',tw('sh.amendNoPt')); anp.id='oAmendNoPt'; B.appendChild(anp); }
     }
     /* A DELIVERY asks for a time: as soon as it can, or a day and an hour of it, each open now; an hour no longer open (the clock moved,
-       or the hours) is asked again. Over START.big of goods as soon as it can is not offered */
+       or the hours) is asked again. One near or busy, and as soon as it can over START.big, are said to be confirmed (winWarn) */
     if(draft.mode==='deliver'){
       winFullRead();
       var WO=winOpen(), must=winMust(), own=draft.amend&&draft.ownSlot;
       /* an amendment keeps the order's own hour while it is still to end, begun or not; one placed before a delivery was by the hour holds
-         four, which the Worker no longer writes, so its hour is asked again, as it is of one grown past START.big */
-      if(own&&(+winPart(own.span,1).slice(0,2)-+own.slot.slice(11,13)>1||must&&!(+(oFind(draft.amend)||{}).total>START.big+0.004))) own=null;
+         four, which the Worker no longer writes, so its hour is asked again */
+      if(own&&+winPart(own.span,1).slice(0,2)-+own.slot.slice(11,13)>1) own=null;
       if(own&&!WO.some(function(n){ return n.slot===own.slot; })
         &&Date.parse(winDay(own.slot)+'T00:00:00Z')+(+own.slot.slice(11,13)-7)*3600000>Date.now()) WO.unshift(own);
       if(draft.slot&&!WO.some(function(n){ return n.slot===draft.slot; })){ draft.slot=''; draft.byHour=true; }
-      if(!must) B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['hour',tw('sh.winHour')]],draft.byHour||draft.slot?'hour':'soon','win',
+      B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['hour',tw('sh.winHour')]],draft.byHour||draft.slot?'hour':'soon','win',
         function(v){ draft.byHour=v==='hour'; draft.slot=''; draft.slotDay=''; sheetDraw(); }));
-      if(must||draft.byHour||draft.slot){
+      if(draft.byHour||draft.slot){
         if(!WO.length) B.appendChild(el('p','amb-field__hint',tw('sh.winNone')));
         else{
           var dys=[]; WO.forEach(function(n){ var d=winDay(n.slot); if(dys.indexOf(d)<0) dys.push(d); });
@@ -4133,12 +4133,12 @@ const CLIENT_JS = `
             B.appendChild(ambField(label,id,w));
           };
           pick('oDay','winday',tw('sh.winDay'),dys.map(function(d){ return [d,ymdDay(d)]; }),dAt,function(v){ draft.slotDay=v; draft.slot=''; });
-          pick('oHour','winhour',tw('sh.winTime'),[['',tw('sh.winPick')]].concat(WO.filter(function(n){ return winDay(n.slot)===dAt; }).map(function(n){ return [n.slot,tw('sh.winAt',{a:winPart(n.span,0), b:winPart(n.span,1)})]; })),
+          pick('oHour','winhour',tw('sh.winTime'),[['',tw('sh.winPick')]].concat(WO.filter(function(n){ return winDay(n.slot)===dAt; }).map(function(n){ return [n.slot,tw(winFull.indexOf(n.slot)>=0?'sh.winAtFull':'sh.winAt',{a:winPart(n.span,0), b:winPart(n.span,1)})]; })),
             draft.slot||'',function(v){ draft.slot=v; draft.slotDay=dAt; });
         }
       }
       var cho=WO.filter(function(n){ return n.slot===draft.slot; })[0];
-      B.appendChild(el('p','amb-field__hint',cho?tw('sh.winSpan',{a:winPart(cho.span,0), b:winPart(cho.span,1), d:ymdDay(winDay(cho.slot))})+' '+tw('sh.winPay',{t:oDay(new Date(slotStart(cho.slot)-leadMs(must,START)).toISOString())+' '+hhmm(new Date(slotStart(cho.slot)-leadMs(must,START)).toISOString())}):must?tw('sh.winMust',{c:rm(START.big)}):tw('sh.winHint')));
+      B.appendChild(el('p','amb-field__hint',cho?tw('sh.winSpan',{a:winPart(cho.span,0), b:winPart(cho.span,1), d:ymdDay(winDay(cho.slot))})+' '+(winWarn(cho.slot)?tw(winWarn(cho.slot)):'')+(slotStart(cho.slot)-Date.now()<leadMs(must,START)?'':(winWarn(cho.slot)?' ':'')+tw('sh.winPay',{t:oDay(new Date(slotStart(cho.slot)-leadMs(must,START)).toISOString())+' '+hhmm(new Date(slotStart(cho.slot)-leadMs(must,START)).toISOString())})):must?tw('sh.winMust',{c:rm(START.big)}):tw('sh.winHint')));
     } else
     /* when they want it, as soon as it can come unless they pick a day */
     B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['day',tw('sh.onDay')]],draft.when==='day'?'day':'soon','when',
@@ -5145,7 +5145,7 @@ const CLIENT_JS = `
     /* the time asked for, while the goods are still to go */
     if(o.slot&&o.slotSpan&&!(mv>0)&&OPEN_ST.indexOf(s)>=0){ p.appendChild(document.createTextNode(' '));
       put('ow.window',{a:esch(winPart(o.slotSpan,0)), b:esch(winPart(o.slotSpan,1)), d:function(L){ return esch(ymdDay(winDay(o.slot),L)); }}); }
-    if(d&&o.slot&&!(mv>0)&&(s==='acknowledged'||s==='ready')&&slotStart(o.slot)>Date.now()&&slotKept(o,bigOf(o),Date.now(),START)===false){ p.appendChild(document.createTextNode(' ')); put('ow.hourGone'); }
+    if(d&&o.slot&&!(mv>0)&&s==='acknowledged'&&slotStart(o.slot)>Date.now()&&slotKept(o,bigOf(o),Date.now(),START)===false){ p.appendChild(document.createTextNode(' ')); put('ow.hourGone'); }
     if(o.pinned&&o.mode==='deliver'&&!(mv>0)&&OPEN_ST.indexOf(s)>=0){ p.appendChild(document.createTextNode(' ')); put('ow.pinned'); }
     if(o.closed&&o.closed.qty){ p.appendChild(document.createTextNode(' ')); put('ow.closed',{a:sz(o.qty), b:esch(o.closed.qty), rm:rm(o.total)}); }
     w.appendChild(p);
@@ -6848,7 +6848,7 @@ const CLIENT_JS = `
     return s;
   }
   function cashWay(){
-    var o=oFind(PS.ctx.id), d=o&&o.mode==='deliver', pre=!!(o&&o.prepay), st=!pre&&d&&startNeed(o,START)>0, no=pre||st||heldUnpaid();
+    var o=oFind(PS.ctx.id), d=o&&o.mode==='deliver', pre=!!(o&&o.prepay), st=!pre&&d&&o.status!=='ready'&&startNeed(o,START)>0, no=pre||st||heldUnpaid();
     return {v:'cod', label:d?'pay.cashArrives':'pay.cashCollect', g:'cash', off:no,
       detail:pre?'pay.cashPrepay':st?'pay.cashStart':no?'pay.cashOff':'pay.cashOn'};
   }

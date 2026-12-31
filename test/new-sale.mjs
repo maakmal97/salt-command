@@ -8,7 +8,7 @@
  *   N5  Same as last time and Book it send nothing for ten seconds; Undo sends nothing at all
  *   N6  what is sent: their list's figures and stamp, a line a book under one sheet, the charge on the first line alone, the day when it is not today
  *   N7  Next sale, Close and the page hidden send it at once
- *   N8  a sale not handed over: over 250 it needs an hour, six ahead or more
+ *   N8  a sale not handed over: as soon as possible over 250, an hour nearer than six and a full one warn and are still booked
  *   N9  an associate's sale asks who it is for, and one for their customer reads the friend's figures
  *   N10 a sale refused says so and Try again sends it under the same request id; one booked in part sends the rest alone; moved prices offer no Try again
  *   N11 Order for them reads the full hours off every order Salt Admin holds */
@@ -104,8 +104,8 @@ export async function run({ ok, pageWork }) {
     const slot = (h) => new Date(Math.floor(Date.now() / 36e5) * 36e5 + (8 + h) * 36e5).toISOString().slice(0, 13);
     pickHour(w, sheet(), "sale.hour", slot(3)); const near = foot(); pickHour(w, sheet(), "sale.hour", slot(8)); const far = foot(); await tap("sale.book"); await second(10); const b8 = sent().pop();
     await start(); await tap("sale.size", "salt-1"); await tap("sale.gave", "later"); const small = foot(), ownS = at("sale.hour-day").options[0].textContent;
-    ok(/needs an hour, at least 6 hours/.test(no) && own === "Pick a day" && /too soon/.test(near) && /They pay 60% first[.]Book it, 310/.test(far) && b8.slot === slot(8) && !("now" in b8) && b8.delivery === 20 && /Book it, 120/.test(small) && /As soon as/.test(ownS),
-      "N8 not handed over, over 250 it needs an hour six ahead and a small one does not, and the hour goes with it: " + J([no, own, near, far, b8.slot, small, ownS]));
+    ok(/^Check first[.] Over 250[.]00 usually needs 6 hours/.test(no) && /Book it, 310/.test(no) && /^Check first[.] That hour is less than 6 hours away[.].*Book it, 310/.test(near) && !/Check first/.test(far + small) && /They pay 60% first[.]Book it, 310/.test(far) && b8.slot === slot(8) && !("now" in b8) && b8.delivery === 20 && /Book it, 120/.test(small) && /As soon as/.test(ownS),
+      "N8 not handed over, over 250 as soon as possible and an hour near are warned about and may be booked, a small one is not, and the hour goes with it: " + J([no, own, near, far, b8.slot, small, ownS]));
     /* N9 */
     assoc = true; await tap("sale.change"); await start(); const ask = foot(); await tap("sale.friend", "friend"); await tap("sale.size", "salt-1"); await tap("sale.way", "collect"); const fr = foot(); await tap("sale.book"); await second(10); const b9 = sent().pop(); assoc = false;
     ok(/Say who it is for/.test(ask) && /Book it, 120/.test(fr) && b9.forFriend === true && b9.total === 120, "N9 an associate's sale asks who it is for, and one for their customer is at the friend's figure: " + J([ask, fr, b9]));

@@ -716,7 +716,7 @@ if('serviceWorker' in navigator){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="551607bc370468d9";
+var SALT_BUILD_ID="f7cac92a14a7e7fe";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6806,7 +6806,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.6.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.7.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13783,7 +13783,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1774","app":"v5.6.0","d":"31 Dec 2026","t":"NEW SALE, IN FOUR TAPS","n":["<b>ONE SHEET.</b> New sale is at the top of Needs you, Orders and Customers on Salt Admin, and on each customer's card. Pick who, pick a size with its price beside it, say how it went, and book it.","<b>SAME AS LAST TIME.</b> The sheet starts from the customer's last sale: one tap picks the same goods, and collected or delivered, the charge and the area are filled in already.","<b>A DELIVERY IN ONE GO.</b> The delivery charge is chosen on the sheet, so a delivery is agreed, handed over and paid at once. It can also be handed over and still owed, or not handed over yet, when the hourly delivery rules apply.","<b>TEN SECONDS TO UNDO.</b> A sale leaves ten seconds after Book it, or at once with Next sale or Close. One that did not book says why and can be sent again without booking twice. Order for them stays for anything unusual."]}];
+const evolution=[{"v":"v1775","app":"v5.7.0","d":"31 Dec 2026","t":"DELIVERY RULES WARN, YOU DECIDE","n":["<b>A WARNING, NOT A STOP.</b> The hourly delivery rules no longer refuse anything. An hour too near, an hour with three deliveries in it, and an order over RM250 wanted ASAP are said over Agree, and over Book it on New sale. Your tap is the yes.","<b>READY OR HANDED OVER BEFORE THE MONEY.</b> Where 60% is not paid yet, Paid is still the main button, and Ready and Handed over stand under it. Each asks once, and what they owe stays on the order.","<b>CUSTOMERS CAN ASK.</b> On Salt Counter every hour ahead is offered, and ASAP on any order. A near or busy hour, and ASAP over RM250, say the time will be confirmed with them. They are still asked for 60% first.","<b>GOODS OUT AND STILL OWED.</b> An order handed over before it was paid now says Delivered or Collected and offers Paid."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13951,7 +13951,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='31 Dec 2026, 12:27 KL';
+const LAST_UPDATED='31 Dec 2026, 15:53 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

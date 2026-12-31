@@ -234,9 +234,6 @@ export async function run({ ok }) {
 
     /* Ready with how the goods go */
     const idAck = make("acknowledged");
-    const early = await owner("/all/maker/orders/" + idAck + "/move", { status: "ready", mode: "deliver", rid: rid(14) }), said = (await early.json()).error;
-    ok(early.status === 409 && said === O.PAID_FIRST && book(idAck).status === "acknowledged", "Ready to deliver waits for 60% of the goods to be paid: " + said);
-    harness.book.run("desk", { u, id: idAck, body: { cash: { amount: +book(idAck).total } } });
     const readyDeliver = { status: "ready", mode: "deliver", rid: rid(4) };
     const m1 = await owner("/all/maker/orders/" + idAck + "/move", readyDeliver), m2 = await owner("/all/maker/orders/" + idAck + "/move", readyDeliver);
     ok(m1.status === 200 && book(idAck).status === "ready" && book(idAck).mode === "deliver" && m2.status === 200 && (await m2.json()).again === true,

@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1775",
+  "app": "v5.7.0",
+  "d": "31 Dec 2026",
+  "t": "DELIVERY RULES WARN, YOU DECIDE",
+  "n": [
+   "<b>A WARNING, NOT A STOP.</b> The hourly delivery rules no longer refuse anything. An hour too near, an hour with three deliveries in it, and an order over RM250 wanted ASAP are said over Agree, and over Book it on New sale. Your tap is the yes.",
+   "<b>READY OR HANDED OVER BEFORE THE MONEY.</b> Where 60% is not paid yet, Paid is still the main button, and Ready and Handed over stand under it. Each asks once, and what they owe stays on the order.",
+   "<b>CUSTOMERS CAN ASK.</b> On Salt Counter every hour ahead is offered, and ASAP on any order. A near or busy hour, and ASAP over RM250, say the time will be confirmed with them. They are still asked for 60% first.",
+   "<b>GOODS OUT AND STILL OWED.</b> An order handed over before it was paid now says Delivered or Collected and offers Paid."
+  ]
+ },
+ {
   "v": "v1774",
   "app": "v5.6.0",
   "d": "31 Dec 2026",

@@ -32,8 +32,8 @@
   {
     "name": "B3 the book drops the lights",
     "file": "stmt/orderbook.js",
-    "find": "hours: a.hours || null, mine, lights: a.lights || null, off: a.off || null,",
-    "replace": "hours: a.hours || null, mine, off: a.off || null,"
+    "find": "hours: a.hours || null, mine, lights: a.lights || null, off: a.off || null }",
+    "replace": "hours: a.hours || null, mine, off: a.off || null }"
   },
   {
     "name": "B3 a malformed store taken as lights",

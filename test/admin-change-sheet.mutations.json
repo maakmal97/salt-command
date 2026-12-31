@@ -80,8 +80,8 @@
  {
   "name": "the Ready pill hands over one unit",
   "file": "stmt/owner.js",
-  "find": "makerTap(order,'handed',{qty:Number(order.qty)},'Handover sent to the Desk.');",
-  "replace": "makerTap(order,'handed',{qty:1},'Handover sent to the Desk.');"
+  "find": "\n          makerTap(order,'handed',{qty:Number(order.qty)},'Handover sent to the Desk.');",
+  "replace": "\n          makerTap(order,'handed',{qty:1},'Handover sent to the Desk.');"
  },
  {
   "name": "the Change row is not marked",

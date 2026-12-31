@@ -1263,22 +1263,23 @@ dated at the acknowledgement under the same key, its note carrying ", wanted by 
 (`pendingEntry`, never their text), and the term and the chase count from the handover, so nothing that prices or chases
 reads it.
 
-**THE CLOCK OF A DELIVERY** (his words of 31 Dec 2026; `stmt/window.js`, `START`; `test/delivery-clock.mjs`). The slot is an hour, no longer four. **Nothing is begun until 60% of the
-goods is paid**, and that moment starts the clock (`startedAt`: a transfer counts from when they sent it, once received; their credit from the Accept). An hour is asked for at least one
-hour ahead, six over 250 of goods (a sheet's lines together), where ASAP is not offered; so an hour is held while 60% is in by that long before it (`payBy`, `slotKept`). One not paid for
-in time is not held: their order says so, Salt Admin's card says it with the first hour with room, and he moves it under Change; **it is never moved by itself**. **Three deliveries an
-hour** (`slotLoad`): a sheet is one, one out or ended none, one not held gives its place up, and an ASAP one takes the first hour with room after its clock. The page reads the full hours
-(`GET /slots`, hours alone, nobody named) and the order book counts again at Place (`slotLead`, `slotBig`, `slotNeed`, `slotFull`); an amendment keeps the hour it has. His own Order for
-them, his Accept and his Change are not refused by it: Salt Admin marks an hour full and the choice is his. **Ready waits for the money** (`PAID_FIRST` in `decideDesk`) on a delivery and
-on an order paid in advance; a collection on credit does not wait. Until then the card's stage is Payment first, its pill Paid, and the list heads it They pay first. A handover is still
-recorded, since it happened. A delivery takes no cash at the door before 60% is in (`cashStart`); the rest may be cash, unless it is paid in advance, whose rest is paid before the handover.
+**THE CLOCK OF A DELIVERY** (his words of 31 Dec 2026; `stmt/window.js`, `START`; `test/delivery-clock.mjs`). The slot is an hour, no longer four. An hour is usually asked for one hour ahead,
+six over 250 of goods (a sheet's lines together); 60% of the goods is usually paid before anything is begun, and that moment starts the clock (`startedAt`: a transfer counts from when they
+sent it, once received; their credit from the Accept); and three deliveries go out in an hour (`slotLoad`: a sheet is one, one out or ended none, and an ASAP one takes the first hour with
+room after its clock). **EACH WARNS AND NONE REFUSES** (his word later that day: "just need warning, and I will confirm. Sometimes I can get it ASAP. Also, I can choose to handover before
+payment"). On Salt Counter every hour ahead is offered, and ASAP on any order: a near hour, a busy one (`GET /slots`, hours alone, nobody named) and ASAP over 250 say they will be confirmed.
+On Salt Admin an order still to agree says what is out of the ordinary over Agree (`slotWarns`), and so does New sale over Book it; the tap is his yes. An hour is held while 60% is in by its
+lead (`payBy`, `slotKept`), or until it begins where he agreed to it nearer than that, and always once he has made the order ready; money later than that is said on the card, with the first
+hour with room, and **the order is never moved by itself**. Until 60% is in an agreed delivery, or an order paid in advance, stands at Payment first with Paid its pill, and the list heads it
+They pay first; **Ready and Handed over stand under it, each asking once**, and what they owe stays on the order. A customer is offered no cash at the door before 60% is in (`cashStart`),
+unless he made the order ready without waiting.
 
 **NEW SALE** (31 Dec 2026: "most customers do not use Salt Counter, so I filled up for them, but way too many steps for me"; `saleSheet` in `stmt/owner.js`; `test/new-sale.mjs`). One sheet
 from the head of Needs you, Orders and Customers and from an account's card: who (the eight latest, or a code), what (a size a book with its price beside it, Same as last time in one tap),
 how it went (Collected or Delivered as last time, the charge and the area as last time; Yes, paid, Yes, owes or Not yet; the day), then Book it with the sum. Every figure is their own sealed
 list's, opened with the master as View as them opens it; an associate's sale asks who it is for and reads the friend's figures. It sends Order for them's own request, a line a book under one
 sheet, with two words more (`stmt/maker.js`, the `place` operation): **`delivery`**, the charge he chose, so a delivery is agreed in the same request, on a sheet's first line alone; and **`owes`**, the
-goods handed over and no money taken. A sale not handed over follows THE CLOCK above: over 250 it needs an hour six ahead, and a delivery is paid 60% first. **Nothing leaves for ten seconds**, so
+goods handed over and no money taken. A sale not handed over follows THE CLOCK above: what is out of the ordinary about its time is said over Book it. **Nothing leaves for ten seconds**, so
 Undo costs nothing; Next sale, Close and the page hidden or left send it at once. Each line keeps its request id, so Try again books nothing twice, and a sale that did not book says so in the
 sheet and on the page's status line. A price of his own, a spot on the map or a size past the list is still Order for them.
 
@@ -4585,7 +4586,7 @@ it.
   reason at Decline or Cancel as the body, both checked by `siteWords` before they leave the desk. The acknowledgement is
   pay-now on an order paid in advance (`prepay`), else on credit. A record with no keys gets the payload-free wake
   and the fixed words. A tap opens that order (`#o=<id>`), and a page already open re-reads first.
-- **A delivery's window and exact spot** (his decisions of 10 Oct 2026): ASAP up to 250 of goods, or one hour of a day, its clock started by 60% paid, three deliveries an hour (31 Dec 2026, THE CLOCK above),
+- **A delivery's window and exact spot** (his decisions of 10 Oct 2026): ASAP or one hour of a day, its clock started by 60% paid; a near or busy hour, and ASAP over 250, are asked for and confirmed (31 Dec 2026, THE CLOCK above),
   one rule on page and Worker (`stmt/window.js`) over Salt Admin's weekly Hours (a close earlier than the open is the next day's, up to six spans a day, 00:00 to 24:00 all day, overlaps merged and dated days standing in for their weekday, one rule wherever the hours are read, `stmt/hours.js` `openParts`; his word and answers of 20 Oct 2026), its span the part inside; his Accept may
   answer an as-soon-as delivery with a window, and reminds them to pay now in words only. **A raise or another window than
   theirs is never his Accept's alone** (`needsYes`): it goes to them as an offer of the whole order, their Yes the take, their

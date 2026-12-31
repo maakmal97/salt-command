@@ -116,7 +116,7 @@
  {
   "name": "goods all out still says To hand over",
   "file": "stmt/owner.js",
-  "find": "if(s==='ready'&&(+order.qty||0)>0&&(+order.moved||0)>=(+order.qty||0)-0.0005) return ['verdigris',dl?'Delivered':'Collected','ticks'];",
+  "find": "if((s==='ready'||s==='acknowledged')&&allOut(order)) return ['verdigris',dl?'Delivered':'Collected','ticks'];",
   "replace": ""
  },
  {
