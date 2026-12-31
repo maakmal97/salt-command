@@ -694,7 +694,7 @@ export const OWNER_JS = `
   function acctOrders(a){
     var has=!a.test&&!!a.code, n=has?acctOrderCount(a.code):null;
     return {value:has?(n?ordersWord(n):'Not read yet'):null, rated:n&&n.rated?(Math.round(n.stars/n.rated*10)/10)+' of 5 on '+n.rated+(n.rated===1?' order':' orders'):'', act:'acct.orders', key:has?a.code:'', open:function(){ ordersFor(a.code,'sales'); },
-      acts:[['Order for them','acct.order-for',function(){ makerForAccount(a); }, a.account===false?'No account yet':'']]};
+      acts:(a.test?[]:[[WORD.newSale,'acct.sale',function(ev){ saleSheet(a.code, ev&&ev.currentTarget); }, a.account===false?'No account yet':'']]).concat([['Order for them','acct.order-for',function(){ makerForAccount(a); }, a.account===false?'No account yet':'']])};
   }
   /* the code's notes are read with This customer, as the card's prices are (GET /all/maker/customer-of/<CODE>, which carries the contacts rows of how note); a read that failed is said in the journal's place */
   function acctNotes(a, put){
@@ -2015,6 +2015,236 @@ export const OWNER_JS = `
     var discard=box.querySelector(':scope > button[data-act="record.trade.send.cancel-retained"]');
     send.classList.add('amb-pill--block'); foot.appendChild(send); if(discard) foot.appendChild(discard); foot.appendChild(say); foot.appendChild(hint);
   }
+  /* ---- NEW SALE -------------------------------------------------------------------------------------------------------------------------
+     The owner's own sheet for a sale he fills in for a customer, on one page: who, what, how it went, Book it (their word of 31 Dec 2026: most customers do
+     not use Salt Counter, and Order for them was too many steps). It starts from their last sale and reads their own sealed list, so every figure is the list's and
+     nothing is worked out here. It sends the same request Order for them sends (actPlace), so the book, the rules and the order's own record are one road; Order for them stays for
+     anything unusual (a price of his own, a spot on the map, a size past the list). BOOK IT WAITS TEN SECONDS before it leaves, so Undo costs nothing; Next sale, Close, and the page
+     hidden or left send it at once, and each line keeps its request id, so Try again books nothing twice. A sale that did not book is said here and on the page's
+     status line, and stays in the list at the sheet's head until it is sent or cleared. */
+  var SALE_FEES=[0,10,15,20,25,30], SALE_HOLD=10, saleJobs=[], saleDraw=null;
+  function saleSum(job){ return rm(job.sum); }
+  function saleFlush(){ saleJobs.forEach(function(j){ if(j.state==='wait') saleSend(j); }); }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) saleFlush(); });
+  window.addEventListener('pagehide',saleFlush);
+  async function saleSend(job){
+    if(job.state==='sending'||job.state==='booked') return;
+    job.state='sending'; job.why=''; if(saleDraw) saleDraw(job);
+    for(var i=0;i<job.lines.length;i++){
+      var l=job.lines[i]; if(l.done) continue;
+      var r=await actPlace(job.u,l.body), g=r.body&&r.body.agreed;
+      if(!r.body||!r.body.ok){
+        job.moved=!!r.body&&(r.body.code==='pricesMoved'||r.body.error==='prices moved');
+        job.why=job.moved?'Their prices have moved since. Enter the sale again.':(r.body&&r.body.error?sentence(r.body.error):'It did not reach the Desk.'); break;
+      }
+      l.done=true; l.why=''; if(g&&g.prepay&&!l.body.now) job.line='Agreed. They pay in advance.';
+      if(g&&g.accepted===false) l.why='Not agreed yet. '+sentence(g.why||'It waits under Orders.');
+      else if(g&&g.accepted&&l.body.now&&g.handed===false){ l.done=false; l.why=(g.paid&&!l.body.owes?'Paid, but not handed over. ':'Agreed, but not handed over. ')+sentence(g.why||''); }
+    }
+    var said=job.lines.map(function(x){ return x.why; }).filter(Boolean);
+    job.state=job.why?(job.lines.some(function(x){ return x.done||x.why; })?'part':'failed'):said.length?'part':'booked';
+    if(!job.why) job.why=said[0]||'';
+    if(saleDraw) saleDraw(job); else if(job.state!=='booked') say(job.code+', '+saleSum(job)+': '+(job.state==='failed'?'not booked. ':'')+job.why,'bad');
+    loadMaker(true); loadSheet(true);
+  }
+  /* what the sheet needs of one customer: their list, opened with the master as View as them opens it, and their orders for the last sale */
+  async function saleRead(a){
+    var both=await Promise.all([fetch('/open',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:a.username,password:OWNER.master,master:OWNER.master})}).then(function(r){ return r.json(); }),
+      refs('/all/orders/'+encodeURIComponent(a.username))]), o=both[0];
+    if(!o.ok||!o.wrapMaster) throw new Error(o.error?sentence(o.error):'Their account did not open.');
+    if(!o.prices) throw new Error('They have no price list yet.');
+    var list=await openList(await unwrap(OWNER.master,o.wrapMaster),o.prices), all=(both[1].orders||[]).filter(function(x){ return x.status!=='cancelled'&&x.status!=='declined'&&!x.pool; })
+      .sort(function(x,y){ return String(y.at).localeCompare(String(x.at)); });
+    var top=all[0], last=top?all.filter(function(x){ return x===top||top.sheet&&x.sheet===top.sheet; }):[], sent=all.filter(function(x){ return x.mode==='deliver'; })[0]||null;
+    return {list:list, assoc:o.assoc===true, last:last, way:top?top.mode:'', fee:sent?all.filter(function(x){ return x===sent||sent.sheet&&x.sheet===sent.sheet; }).reduce(function(m,x){ return Math.max(m,+x.delivery||0); },0):null,
+      place:(all.filter(function(x){ return x.mode==='deliver'&&x.place; })[0]||{}).place||''};
+  }
+  function saleSeg(root,label,act,items,cur,pick,wrap){
+    var f=el('div','amb-field'), g=el('div','amb-segment'+(wrap?' amb-segment--wrap':''));
+    if(typeof label==='string') f.appendChild(el('span','amb-field__label',label)); else f.appendChild(label.node);
+    g.setAttribute('role','group'); g.setAttribute('aria-label',typeof label==='string'?label:label.say);
+    items.forEach(function(x){
+      var b=aBtn(x.t,'amb-segment__opt',x.act||act,x.k); b.setAttribute('aria-pressed',String(x.v===cur)); if(x.say) b.setAttribute('aria-label',x.say);
+      if(x.note){ b.appendChild(document.createTextNode(' ')); b.appendChild(el('span','amb-segment__count',x.note)); }
+      b.addEventListener('click',function(){ pick(x.v); }); g.appendChild(b);
+    });
+    f.appendChild(g); root.appendChild(f); return g;
+  }
+  async function saleSheet(code, from){
+    if(!OWNER.master){ say('This page cannot open accounts yet.','bad'); return; }
+    var sh=vSheetOpen(WORD.newSale, from, true), body=sh.body, foot=sh.foot, S=null, pool=[], codes={}, turn=0, tick=null, shown=null;
+    var why=el('p','amb-field__hint'), go=aBtn('Book it','amb-pill amb-pill--block','sale.book');
+    why.setAttribute('role','status'); foot.appendChild(why); foot.appendChild(go);
+    function fresh(){ S={a:null, data:null, err:'', find:'', pick:{}, other:'', way:'', fee:null, feeOther:false, place:'', gave:'paid', friend:null, all:false, day:tripToday(), slot:''}; }
+    sh.shut=function(){ clearInterval(tick); saleDraw=null; saleFlush(); };
+    saleDraw=function(job){ if(vSh!==sh) return; if(shown&&shown===job) doneDraw(); else if(!shown) jobsDraw(); };
+    function sold1(){ return ((S.data&&S.data.list.products)||[]).filter(function(P){ return P.sizes&&P.sizes.length; }).map(function(P){ return forWho(P,S.friend===true); }); }
+    function lines(){ return sold1().filter(function(P){ return S.pick[P.product]>0; }).map(function(P){ return {product:P.product, q:S.pick[P.product], total:priceAt(P,S.pick[P.product])}; }); }
+    function goods(){ return lines().reduce(function(t,l){ return t+(l.total||0); },0); }
+    function big(){ return goods()>START.big+0.004; }
+    function sum(){ return goods()+(S.way==='deliver'?S.fee||0:0); }
+    function missing(){
+      if(!S.a) return 'Pick who it is for.';
+      if(S.err) return S.err;
+      if(!S.data) return 'Reading their prices.';
+      if(S.data.assoc&&S.friend===null) return 'Say who it is for.';
+      var L=lines(), odd=L.filter(function(l){ return l.total==null; })[0];
+      if(!L.length) return 'Pick a size.';
+      if(odd) return units(odd.q)+' is not on their list. Pick another size, or use Order for them.';
+      if(!S.way) return 'Say if it is collected or delivered.';
+      if(S.way==='deliver'&&(S.fee===null||!(S.fee>=0)||S.fee>1000)) return 'Pick the delivery charge.';
+      if(S.way==='deliver'&&S.place.trim().length<2) return 'Type the area it goes to.';
+      if(S.way==='deliver'&&S.gave==='later'&&big()&&!S.slot) return 'Over '+rm(START.big)+' needs an hour, at least '+START.bigLead+' hours ahead.';
+      if(S.way==='deliver'&&S.gave==='later'&&S.slot&&slotStart(S.slot)-Date.now()<leadMs(big(),START)-600000) return 'That hour is too soon. Pick one at least '+(big()?START.bigLead+' hours':'an hour')+' ahead.';
+      if(S.gave!=='later'&&(!S.day||S.day>tripToday())) return 'The day of the sale cannot be after today.';
+      return '';
+    }
+    function sayLine(){
+      return lines().map(function(l){ return bookWord(l.product)+' '+l.q; }).join(', ')+(S.way==='deliver'?(S.fee?', with '+rm(S.fee)+' delivery':', free delivery'):', collected')+'. '
+        +{paid:'Handed over and paid.', owes:'Handed over, they owe it.', later:S.way==='deliver'?'Agreed. They pay '+Math.round(START.share*100)+'% first.':'Agreed, not handed over yet.'}[S.gave];
+    }
+    function footDraw(){
+      var w=missing(); foot.hidden=!S.a; why.textContent=w||sayLine(); go.textContent=w?'Book it':'Book it, '+rm(sum()); go.setAttribute('aria-disabled',String(!!w));
+    }
+    function choose(a){
+      var t=++turn; S.a=a; S.data=null; S.err=''; draw();
+      saleRead(a).then(function(d){
+        if(t!==turn||vSh!==sh) return;
+        S.data=d; S.way=d.way==='deliver'||d.way==='collect'?d.way:''; S.fee=d.fee; S.place=d.place; S.feeOther=d.fee!=null&&SALE_FEES.indexOf(d.fee)<0; draw();
+      }).catch(function(e){ if(t!==turn||vSh!==sh) return; S.err=sentence(e&&e.message||'Their prices could not be read.'); draw(); });
+    }
+    function lastPick(){ var out={}; if(S.data) S.data.last.forEach(function(o){ var P=sold1().filter(function(x){ return x.product===o.product; })[0]; if(P&&priceAt(P,+o.qty)!=null) out[o.product]=+o.qty; }); return out; }
+    function drawWho(){
+      if(S.a){
+        var g=sGroup(null,'salewho'), r=sRead(S.a.code,null), ch=aPill('Change','sale.change',null,true,true); whoTag(r.firstChild,S.a.code);
+        ch.addEventListener('click',function(){ turn++; fresh(); draw(); }); r.appendChild(ch); g.list.appendChild(sLi(r)); body.appendChild(g);
+        return;
+      }
+      var i=actOn(el('input','amb-input'),'sale.find'), box=el('div','salehits'); i.type='search'; i.placeholder='Find a code'; i.autocomplete='off'; i.setAttribute('autocapitalize','none'); i.value=S.find;
+      body.appendChild(sField('Who',i)); body.appendChild(box);
+      function hits(){
+        box.textContent=''; var q=S.find.trim().toLowerCase();
+        var got=q?pool.filter(function(a){ return SIDES.customer.hay(a).toLowerCase().indexOf(q)>=0; }).slice(0,12):pool.slice(0,8);
+        if(!got.length){ box.appendChild(el('p','amb-field__hint',q?'No customer has that code.':'No customer has an account yet.')); return; }
+        saleSeg(box,q?'Found':'Latest','sale.who',got.map(function(a){ return {v:a, t:a.code, k:a.username}; }),null,choose,true);
+      }
+      i.addEventListener('input',function(){ S.find=i.value; hits(); }); hits();
+    }
+    function drawWhat(){
+      var L=lastPick(), lastK=Object.keys(L), all=sold1();
+      if(lastK.length){
+        var same=aBtn('Same as last time','amb-pill amb-pill--quiet amb-pill--block','sale.same');
+        same.setAttribute('aria-label','Same as last time: '+lastK.map(function(k){ return bookWord(k)+' '+L[k]; }).join(', '));
+        lastK.forEach(function(k){ same.appendChild(bookChip(k)); same.appendChild(document.createTextNode(String(L[k]))); });
+        same.addEventListener('click',function(){ S.pick=lastPick(); S.other=''; draw(); }); body.appendChild(same);
+      }
+      var lead=S.data.last.map(function(o){ return o.product; }), order=all.filter(function(P){ return lead.indexOf(P.product)>=0; }).concat(all.filter(function(P){ return lead.indexOf(P.product)<0; }));
+      var see=S.all?order:order.filter(function(P,i){ return i<2||S.pick[P.product]>0; });
+      see.forEach(function(P){
+        var k=P.product, q=S.pick[k], on=P.sizes.some(function(z){ return +z.q===q; }), t=q>0?priceAt(P,q):null, head=el('span','amb-field__label');
+        head.appendChild(bookChip(k)); if(q>0) head.appendChild(document.createTextNode(' '+units(q)+(t==null?'':', '+rm(t))));
+        saleSeg(body,{node:head, say:bookWord(k)+', units'},'sale.size',P.sizes.filter(function(z){ return +z.price>0; }).map(function(z){ return {v:+z.q, t:String(z.q), note:rm(z.price), k:k+'-'+z.q, say:bookWord(k)+' '+units(+z.q)+', '+rm(z.price)}; })
+          .concat([{v:'other', t:q>0&&!on?String(q):'Other', k:k, act:'sale.other', say:bookWord(k)+', another size'}]), S.other===k||q>0&&!on?'other':q, function(v){
+            if(v==='other'){ S.other=S.other===k?'':k; draw(); var x=body.querySelector('[data-act="sale.other-units"]'); if(x) x.focus(); return; }
+            if(S.pick[k]===v) delete S.pick[k]; else S.pick[k]=v; if(S.other===k) S.other=''; draw();
+          }, true);
+        if(S.other===k){
+          var oi=actOn(el('input','amb-input'),'sale.other-units',k); oi.type='number'; oi.inputMode='decimal'; oi.min='0'; oi.step='any'; oi.value=q>0?String(q):'';
+          oi.addEventListener('input',function(){ if(+oi.value>0) S.pick[k]=+oi.value; else delete S.pick[k]; footDraw(); });
+          oi.addEventListener('change',function(){ if(S.pick[k]>0) S.other=''; draw(); }); body.appendChild(sField('How many units',oi));
+        }
+      });
+      if(see.length<order.length){ var m=aPill('Show the others','sale.others',null,true,true); m.addEventListener('click',function(){ S.all=true; draw(); }); body.appendChild(m); }
+    }
+    function drawHow(){
+      saleSeg(body,'How they get it','sale.way',[{v:'collect',t:'Collected',k:'collect'},{v:'deliver',t:'Delivered',k:'deliver'}],S.way,function(v){ S.way=v; draw(); });
+      if(S.way==='deliver'){
+        saleSeg(body,'Delivery charge','sale.fee',SALE_FEES.map(function(v){ return {v:v, t:v?String(v):'Free', k:String(v)}; }).concat([{v:'other', t:'Other', k:'other'}]),S.feeOther?'other':S.fee,function(v){
+          S.feeOther=v==='other'; S.fee=v==='other'?null:v; draw(); if(v==='other'){ var x=body.querySelector('[data-act="sale.fee-other"]'); if(x) x.focus(); } },true);
+        if(S.feeOther){ var fi=actOn(el('input','amb-input'),'sale.fee-other'); fi.type='number'; fi.inputMode='decimal'; fi.min='0'; fi.step='any'; fi.value=S.fee==null?'':String(S.fee);
+          fi.addEventListener('input',function(){ S.fee=fi.value===''?null:+(+fi.value).toFixed(2); footDraw(); }); body.appendChild(sField('Another charge',fi)); }
+        var ai=actOn(el('input','amb-input'),'sale.area'); ai.type='text'; ai.maxLength=60; ai.autocomplete='off'; ai.value=S.place;
+        ai.addEventListener('input',function(){ S.place=ai.value; footDraw(); }); body.appendChild(sField('Area',ai,S.data.place?'As last time.':'Asked once. The next delivery starts from it.'));
+      }
+      saleSeg(body,WORD.handedOver,'sale.gave',[{v:'paid',t:'Yes, paid',k:'paid'},{v:'owes',t:'Yes, owes',k:'owes'},{v:'later',t:'Not yet',k:'later'}],S.gave,function(v){ S.gave=v; draw(); });
+      if(S.gave!=='later'){
+        var di=actOn(el('input','amb-input'),'sale.day'); di.type='date'; di.max=tripToday(); di.min=dayPlus(tripToday(),-30); di.value=S.day; di.addEventListener('change',function(){ S.day=di.value; footDraw(); }); body.appendChild(sField('Day of the sale',di));
+      }else if(S.way==='deliver'){
+        var h=makerHours2('sale.hour',null,big()?'Pick a day':'As soon as they have paid','',S.slot,Date.now()); S.slot=h.value;
+        body.appendChild(sField('Day of the delivery',sSelect(h.day))); body.appendChild(sField('Hour',sSelect(h),big()?'Over '+rm(START.big)+': at least '+START.bigLead+' hours ahead.':null));
+        h.addEventListener('change',function(){ S.slot=h.value; footDraw(); });
+      }
+    }
+    function jobsDraw(){
+      var old=body.querySelector('.salejobs'), J=saleJobs.filter(function(j){ return j!==shown; }).slice(-3).reverse(); if(old) old.remove(); if(!J.length||shown) return;
+      var g=sGroup('Just now','salejobs');
+      J.forEach(function(j){
+        g.list.appendChild(sLi(sRead(j.code+', '+saleSum(j),{wait:'Booking',sending:'Booking',booked:'Booked',part:'Look at it',failed:'Not booked'}[j.state])));
+        if(j.why&&j.state!=='sending') g.list.appendChild(sLi(sRead(j.why,null)));
+        if(j.state==='failed'||j.state==='part') jobActs(j).forEach(function(b){ g.list.appendChild(sLi(b)); });
+      });
+      body.insertBefore(g,body.firstChild);
+    }
+    function jobActs(j){
+      var out=[];
+      if(!j.moved&&j.lines.some(function(l){ return !l.done; })){ var t=sAction('Try again','sale.retry',j.id); t.addEventListener('click',function(){ saleSend(j); }); out.push(t); }
+      var c=sAction('Clear','sale.clear',j.id); c.addEventListener('click',function(){ saleJobs=saleJobs.filter(function(x){ return x!==j; }); if(shown===j) next(); else jobsDraw(); }); out.push(c);
+      return out;
+    }
+    function draw(){
+      var a=document.activeElement, key=a&&body.contains(a)?[a.getAttribute('data-act'),a.getAttribute('data-key')]:null, y=body.scrollTop, y2=sh.box.scrollTop, was=body.getAttribute('data-who')||'';
+      body.textContent=''; shown=null; jobsDraw(); drawWho();
+      if(S.a&&S.err){ var e=aPill('Try again','sale.reread',null,true,true); e.addEventListener('click',function(){ choose(S.a); }); body.appendChild(e); }
+      if(S.a&&!S.data&&!S.err) body.appendChild(el('p','amb-empty','Reading their prices.'));
+      if(S.data){
+        if(S.data.assoc) saleSeg(body,'Who is it for','sale.friend',[{v:false,t:'For them',k:'them'},{v:true,t:'Their customer',k:'friend'}],S.friend,function(v){ S.friend=v; draw(); });
+        drawWhat(); drawHow();
+      }
+      body.setAttribute('data-who',S.a?S.a.username:''); if(was===(S.a?S.a.username:'')){ body.scrollTop=y; sh.box.scrollTop=y2; }else{ body.scrollTop=0; sh.box.scrollTop=0; }
+      footDraw();
+      if(key){ var b=[].filter.call(body.querySelectorAll('[data-act="'+key[0]+'"]'),function(x){ return x.getAttribute('data-key')===key[1]; })[0]; if(b&&b!==document.activeElement){ try{ b.focus({preventScroll:true}); }catch(e2){} } }
+    }
+    function next(){ clearInterval(tick); saleFlush(); shown=null; fresh(); draw(); }
+    /* the end of a sale: what was booked, Next sale, and Undo while it still costs nothing */
+    function doneDraw(){
+      var j=shown; body.textContent=''; foot.hidden=true; body.setAttribute('data-who','');
+      body.appendChild(el('h3','amb-section',j.code+', '+saleSum(j)));
+      var p=el('p','amb-lead',{wait:'Booking it.',sending:'Booking it.',booked:'Booked.',part:'Booked in part.',failed:'Not booked.'}[j.state]); p.setAttribute('role','status'); body.appendChild(p);
+      body.appendChild(el('p','amb-muted',j.why&&j.state!=='sending'&&j.state!=='wait'?j.why:j.line));
+      if(j.state==='failed'||j.state==='part'){ var g=sGroup(null,'saleacts'); jobActs(j).forEach(function(b){ g.list.appendChild(sLi(b)); }); body.appendChild(g); }
+      var n=aBtn('Next sale','amb-pill amb-pill--block','sale.next'); n.addEventListener('click',next); body.appendChild(n);
+      if(j.state==='wait'){ var u=aBtn('Undo, '+j.left+' s','amb-pill amb-pill--quiet amb-pill--block','sale.undo'); u.addEventListener('click',function(){ clearInterval(tick); saleJobs=saleJobs.filter(function(x){ return x!==j; }); draw(); }); body.appendChild(u); }
+    }
+    go.addEventListener('click',function(){
+      if(missing()){ footDraw(); return; }
+      var L=lines(), now=S.gave!=='later', list=S.data.list, sheetId=L.length>1?mintRid():'';
+      var job={id:mintRid(), u:S.a.username, code:S.a.code, sum:sum(), line:sayLine(), state:'wait', left:SALE_HOLD, why:'', lines:L.map(function(l,i){
+        var b={product:l.product, qty:l.q, mode:S.way, unit:+(l.total/l.q).toFixed(2), total:l.total, place:S.way==='deliver'?S.place.trim():'', forFriend:S.data.assoc&&S.friend===true, rid:mintRid(), week:(list.week&&list.week.monday)||'', digest:list.digest||''};
+        if(sheetId) b.sheet=sheetId;
+        if(S.way==='deliver') b.delivery=i?0:S.fee;   /* one trip, one charge: it rides the first line */
+        if(now){ b.now=true; if(S.gave==='owes') b.owes=true; if(S.day!==tripToday()) b.on=S.day; }
+        else if(S.way==='deliver'&&S.slot) b.slot=S.slot;
+        return {body:b, done:false, why:''};
+      })};
+      saleJobs.push(job); shown=job; doneDraw(); clearInterval(tick);
+      tick=setInterval(function(){
+        if(job.state!=='wait'){ clearInterval(tick); return; }
+        job.left--; if(job.left<=0){ clearInterval(tick); saleSend(job); return; }
+        var u=body.querySelector('[data-act="sale.undo"]'); if(u) u.textContent='Undo, '+job.left+' s';
+      },1000);
+      try{ body.querySelector('[data-act="sale.next"]').focus({preventScroll:true}); }catch(e){}
+    });
+    fresh(); body.appendChild(el('p','amb-empty','Reading.')); foot.hidden=true;
+    try{
+      if(!sheet) await loadSheet(true);
+      if(!makerData) loadMaker(true);
+      var aud=await refs('/all/maker/audience').catch(function(){ return null; }); codes=aud&&aud.reading&&aud.reading.codes||{};
+    }catch(e){ if(vSh!==sh) return; body.textContent=''; refusal(body.appendChild(el('p','amb-field__hint')),e); return; }
+    if(vSh!==sh) return;
+    pool=tellPool(sheetRows).slice().sort(function(a,b){ var x=codes[a.code]||{}, y=codes[b.code]||{}; return String(y.last||'').localeCompare(String(x.last||''))||(y.n||0)-(x.n||0)||String(a.code).localeCompare(String(b.code)); });
+    var me=code?pool.filter(function(a){ return a.code===code; })[0]:null;
+    if(me) choose(me); else draw();
+  }
   /* a form is wanted by its slug and filled once the forms stand, as a loan's repayment is. formWake puts the forms' sheet up on the form and reads the forms once;
      every home's row (a party's page, Needs you's Stock by book, Settings' Pricing, an order's card, a row of Ledger check) and every old jump goes through it, so no place is shown for a form */
   function formWake(slug){ if(!fOpen) fFrom=document.activeElement; fOpen=slug; sweep(); loadMakerInputs(); }
@@ -2046,9 +2276,9 @@ export const OWNER_JS = `
   var vSh=null;
   function vSheetShut(){
     if(!vSh) return;
-    var from=vSh.from;
+    var from=vSh.from, shut=vSh.shut;
     try{ if(vSh.box.close) vSh.box.close(); }catch(e){}
-    vSh.box.remove(); vSh=null;
+    vSh.box.remove(); vSh=null; if(shut) shut();
     try{ if(from&&from.isConnected) from.focus(); }catch(e){}
   }
   function vSheetOpen(title, from, withFoot){
@@ -13877,6 +14107,7 @@ export const OWNER_JS = `
   [['shop.sizes','printed-sizes'],['shop.reminders','desk-reminders']].forEach(function(x){ var b=document.querySelector('[data-act="'+x[0]+'"]'); if(b) b.addEventListener('click', function(){ formFor(x[1],[]); }); });
   formSheetBuild();   /* the forms' sheet stands with the page, shut, its forms drawn on the first home that opens one */
   document.querySelector('[data-act="vend.new"]').addEventListener('click', function(){ newParty('supplier'); });
+  [].forEach.call(document.querySelectorAll('[data-act="sale.new"]'), function(b){ b.addEventListener('click', function(){ saleSheet('', b); }); });
   document.querySelector('[data-act="acct.new"]').addEventListener('click', function(){ newParty('customer'); });
   /* the row at the head of Messages, on Salt Admin itself and never the test surface */
   var tellRow=document.querySelector('[data-act="chat.tell"]'); if(tellRow) tellRow.addEventListener('click', function(){ tellOpen(tellRow); });

@@ -508,6 +508,8 @@ const aSay = (id, parts, acts) => '<div class="amb-lede amb-lede--beside alede"'
   + (acts ? '<div class="amb-lede__acts">' + acts + "</div>" : "") + "</div>";
 /* a lede's action: a quiet small pill, the plus before its word */
 const sayAdd = (word, label, act) => '<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm" data-act="' + act + '" aria-label="' + label + '">' + AMB.glyph("plus", "sm") + word + "</button>";
+/* New sale, the one thing he does most, the filled pill at the head of Needs you, Orders and Customers (stmt/owner.js saleSheet) */
+const saleAdd = () => '<button type="button" class="amb-pill amb-pill--sm" data-act="sale.new">' + AMB.glyph("plus", "sm") + "New sale</button>";
 const aLead = (id, parts) => '<p class="amb-lead" id="' + id + '"' + (parts ? ' data-in="' + parts + '"' : "") + ">Reading.</p>";
 /* the device engine as the page's script carries it, built once */
 const deviceJs = (words) => "var DEVICE=(function(){var NOTIFY=" + (words ? JSON.stringify(DEVICE_ENGINE.NOTIFY) : "{}") + ",INSTALL=" + (words ? JSON.stringify(DEVICE_ENGINE.INSTALL) : "{}")
@@ -740,7 +742,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* each place is an amb-place, and so is a place's body and each part that holds a split
            with filters before it, so the shown chain reaches the split and its two panes take the screen and scroll apart; a split that is itself a part
            (Orders' stages, Shop's hours) is never an amb-place. The parts segment stays before the body (asked) */
-        + '<div id="mHome" class="amb-place" data-in="needs">' + aHero("Needs you") + aHead(adminParts("needs", test), { live: true, acts: !test }) + aLede("nCount")
+        + '<div id="mHome" class="amb-place" data-in="needs">' + aHero("Needs you") + aHead(adminParts("needs", test), { live: true, acts: !test }) + (test ? aLede("nCount") : '<div class="amb-lede amb-lede--beside alede"><div class="amb-lede__say" id="nCount"><p class="amb-lede__figure">Reading</p><p class="amb-lede__line"> what needs you.</p></div><div class="amb-lede__acts">' + saleAdd() + "</div></div>")
         /* plan 1: a read that failed leads the page, with a Retry (stmt/owner.js drawFail) */
         /* the head is one stack: a read that failed (Ambient's warning Notice) and the kinds (counted filters, one chosen); the glance (Ambient's tiles, each a link
            to Orders: Ready, To approve, Receivables with its meter) heads the queue's pane. Under the head the queue and the open card, two columns from
@@ -762,7 +764,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
            (#makerOrderList, a row an order); a row opens that order's card in #makerReview, beside the list from 860px and in its place
            below it (PHASE 1c). Order for them, opened from an account, stands at the head of the place. */
         + '<div id="oOrders" class="aplace amb-place" data-in="orders" hidden>'
-        + aHero("Orders") + aHead(adminParts("orders", test), { acts: !test }) + aSay("makerReviewStatus", null, test ? "" : " ")
+        + aHero("Orders") + aHead(adminParts("orders", test), { acts: !test }) + aSay("makerReviewStatus", null, test ? "" : saleAdd())
         + '<div class="abody amb-place">'
         /* the orders are two panes, the queue (its groups, then More) and the record, which ends in its one main action as its foot;
            from 960px they stand side by side, below it the open order takes the list's place and has its way back */
@@ -794,7 +796,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* CUSTOMERS: the people. Accounts is S9 9.2's list, one list for what Send and Review were: found by a word, narrowed by a
            filter, and a row opens the account beside the list from 860px, in its place below it on a phone. */
         + '<div id="oCustomers" class="aplace amb-place" data-in="customers" hidden>'
-        + aHero("Customers") + aHead(adminParts("customers", test), { acts: !test }) + aSay("mFoot", "customers.accounts", sayAdd("New", "New customer", "acct.new"))   /* the count of accounts */
+        + aHero("Customers") + aHead(adminParts("customers", test), { acts: !test }) + aSay("mFoot", "customers.accounts", saleAdd() + sayAdd("New", "New customer", "acct.new"))   /* the count of accounts */
         + '<div class="abody amb-place">'
         + '<div id="oAccts" class="amb-place" data-in="customers.accounts">'
         /* a notice leads, money first, then the find field and the filters, counted, as Ambient's Search and Filters; the accounts are

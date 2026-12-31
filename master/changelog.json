@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1774",
+  "app": "v5.6.0",
+  "d": "31 Dec 2026",
+  "t": "NEW SALE, IN FOUR TAPS",
+  "n": [
+   "<b>ONE SHEET.</b> New sale is at the top of Needs you, Orders and Customers on Salt Admin, and on each customer's card. Pick who, pick a size with its price beside it, say how it went, and book it.",
+   "<b>SAME AS LAST TIME.</b> The sheet starts from the customer's last sale: one tap picks the same goods, and collected or delivered, the charge and the area are filled in already.",
+   "<b>A DELIVERY IN ONE GO.</b> The delivery charge is chosen on the sheet, so a delivery is agreed, handed over and paid at once. It can also be handed over and still owed, or not handed over yet, when the hourly delivery rules apply.",
+   "<b>TEN SECONDS TO UNDO.</b> A sale leaves ten seconds after Book it, or at once with Next sale or Close. One that did not book says why and can be sent again without booking twice. Order for them stays for anything unusual."
+  ]
+ },
+ {
   "v": "v1773",
   "app": "v5.5.0",
   "d": "31 Dec 2026",

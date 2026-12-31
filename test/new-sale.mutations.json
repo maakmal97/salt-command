@@ -1,0 +1,164 @@
+[
+  {
+    "name": "N1 the charge never reaches the preview",
+    "file": "stmt/maker.js",
+    "find": "const at = deliver ? { delivery: charge } : {};",
+    "replace": "const at = {};"
+  },
+  {
+    "name": "N1 a delivery handed over with no charge is taken",
+    "file": "stmt/maker.js",
+    "find": "parsed.body.mode !== \"collect\" && charge === undefined))",
+    "replace": "false))"
+  },
+  {
+    "name": "N2 owes takes the cash all the same",
+    "file": "stmt/maker.js",
+    "find": "if (owed > 0.004 && !owes) await",
+    "replace": "if (owed > 0.004) await"
+  },
+  {
+    "name": "N2 owes says paid",
+    "file": "stmt/maker.js",
+    "find": "paid = !owes || !(owed > 0.004);",
+    "replace": "paid = true;"
+  },
+  {
+    "name": "N3 a charge on a collection is taken",
+    "file": "stmt/maker.js",
+    "find": "charge !== undefined && (parsed.body.mode !== \"deliver\" || ",
+    "replace": "charge !== undefined && ("
+  },
+  {
+    "name": "N3 owes with nothing handed over is taken",
+    "file": "stmt/maker.js",
+    "find": "|| parsed.body.owes && parsed.body.now !== true))",
+    "replace": "))"
+  },
+  {
+    "name": "N4 a cancelled sale is the last one",
+    "file": "stmt/owner.js",
+    "find": "all=(both[1].orders||[]).filter(function(x){ return x.status!=='cancelled'&&x.status!=='declined'&&!x.pool; })",
+    "replace": "all=(both[1].orders||[]).slice()"
+  },
+  {
+    "name": "N4 no New sale at the head of Orders",
+    "file": "stmt/page.js",
+    "find": "aSay(\"makerReviewStatus\", null, test ? \"\" : saleAdd())",
+    "replace": "aSay(\"makerReviewStatus\", null, test ? \"\" : \" \")"
+  },
+  {
+    "name": "N4b the card's customer is not chosen",
+    "file": "stmt/owner.js",
+    "find": "if(me) choose(me); else draw();",
+    "replace": "draw();"
+  },
+  {
+    "name": "N5 Book it leaves at once",
+    "file": "stmt/owner.js",
+    "find": "saleJobs.push(job); shown=job; doneDraw();",
+    "replace": "saleJobs.push(job); shown=job; doneDraw(); saleSend(job);"
+  },
+  {
+    "name": "N5 Undo leaves the sale to be sent",
+    "file": "stmt/owner.js",
+    "find": "clearInterval(tick); saleJobs=saleJobs.filter(function(x){ return x!==j; }); draw(); }); body.appendChild(u);",
+    "replace": "draw(); }); body.appendChild(u);"
+  },
+  {
+    "name": "N6 every line carries the charge",
+    "file": "stmt/owner.js",
+    "find": "b.delivery=i?0:S.fee;",
+    "replace": "b.delivery=S.fee;"
+  },
+  {
+    "name": "N6 the day of the sale is left off",
+    "file": "stmt/owner.js",
+    "find": "if(S.day!==tripToday()) b.on=S.day;",
+    "replace": ""
+  },
+  {
+    "name": "N6 the lines share no sheet",
+    "file": "stmt/owner.js",
+    "find": "if(sheetId) b.sheet=sheetId;",
+    "replace": ""
+  },
+  {
+    "name": "N7 Next sale does not send the one waiting",
+    "file": "stmt/owner.js",
+    "find": "function next(){ clearInterval(tick); saleFlush();",
+    "replace": "function next(){ clearInterval(tick);"
+  },
+  {
+    "name": "N7 Close drops the one waiting",
+    "file": "stmt/owner.js",
+    "find": "clearInterval(tick); saleDraw=null; saleFlush(); };",
+    "replace": "clearInterval(tick); saleDraw=null; };"
+  },
+  {
+    "name": "N7 leaving the page drops it",
+    "file": "stmt/owner.js",
+    "find": "if(document.hidden) saleFlush();",
+    "replace": ""
+  },
+  {
+    "name": "N7 owes is not said",
+    "file": "stmt/owner.js",
+    "find": "if(S.gave==='owes') b.owes=true;",
+    "replace": ""
+  },
+  {
+    "name": "N8 over 250 needs no hour",
+    "file": "stmt/owner.js",
+    "find": "S.gave==='later'&&big()&&!S.slot)",
+    "replace": "false)"
+  },
+  {
+    "name": "N8 an hour three ahead is taken over 250",
+    "file": "stmt/owner.js",
+    "find": "slotStart(S.slot)-Date.now()<leadMs(big(),START)-600000)",
+    "replace": "slotStart(S.slot)-Date.now()<leadMs(false,START)-600000)"
+  },
+  {
+    "name": "N8 the hour is not sent",
+    "file": "stmt/owner.js",
+    "find": "else if(S.way==='deliver'&&S.slot) b.slot=S.slot;",
+    "replace": ""
+  },
+  {
+    "name": "N9 an associate is not asked",
+    "file": "stmt/owner.js",
+    "find": "if(S.data.assoc&&S.friend===null)",
+    "replace": "if(false)"
+  },
+  {
+    "name": "N9 the friend's figures are not read",
+    "file": "stmt/owner.js",
+    "find": "return forWho(P,S.friend===true); }); }",
+    "replace": "return P; }); }"
+  },
+  {
+    "name": "N10 a line that landed is sent again",
+    "file": "stmt/owner.js",
+    "find": "var l=job.lines[i]; if(l.done) continue;",
+    "replace": "var l=job.lines[i];"
+  },
+  {
+    "name": "N10 a refusal is said booked",
+    "file": "stmt/owner.js",
+    "find": "job.state=job.why?(",
+    "replace": "job.state=false?("
+  },
+  {
+    "name": "N10 moved prices offer Try again",
+    "file": "stmt/owner.js",
+    "find": "if(!j.moved&&j.lines.some",
+    "replace": "if(j.lines.some"
+  },
+  {
+    "name": "N11 Order for them reads no order",
+    "file": "stmt/owner.js",
+    "find": "winOrders=function(){ return makerData&&makerData.orders||null; };",
+    "replace": "winOrders=function(){ return null; };"
+  }
+]

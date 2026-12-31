@@ -1273,6 +1273,15 @@ them, his Accept and his Change are not refused by it: Salt Admin marks an hour 
 on an order paid in advance; a collection on credit does not wait. Until then the card's stage is Payment first, its pill Paid, and the list heads it They pay first. A handover is still
 recorded, since it happened. A delivery takes no cash at the door before 60% is in (`cashStart`); the rest may be cash, unless it is paid in advance, whose rest is paid before the handover.
 
+**NEW SALE** (31 Dec 2026: "most customers do not use Salt Counter, so I filled up for them, but way too many steps for me"; `saleSheet` in `stmt/owner.js`; `test/new-sale.mjs`). One sheet
+from the head of Needs you, Orders and Customers and from an account's card: who (the eight latest, or a code), what (a size a book with its price beside it, Same as last time in one tap),
+how it went (Collected or Delivered as last time, the charge and the area as last time; Yes, paid, Yes, owes or Not yet; the day), then Book it with the sum. Every figure is their own sealed
+list's, opened with the master as View as them opens it; an associate's sale asks who it is for and reads the friend's figures. It sends Order for them's own request, a line a book under one
+sheet, with two words more (`stmt/maker.js`, the `place` operation): **`delivery`**, the charge he chose, so a delivery is agreed in the same request, on a sheet's first line alone; and **`owes`**, the
+goods handed over and no money taken. A sale not handed over follows THE CLOCK above: over 250 it needs an hour six ahead, and a delivery is paid 60% first. **Nothing leaves for ten seconds**, so
+Undo costs nothing; Next sale, Close and the page hidden or left send it at once. Each line keeps its request id, so Try again books nothing twice, and a sale that did not book says so in the
+sheet and on the page's status line. A price of his own, a spot on the map or a size past the list is still Order for them.
+
 **A DELIVERY ASKS ASAP, OR AN HOUR OF A DAY** (his decisions of 10 Oct 2026, by the hour since 31 Dec 2026, six four-hour windows before; the word ASAP his of 20 Oct 2026, for "as soon as it
 can", on Salt Counter and Salt Admin): a delivery's When is ASAP or an hour of one of the next seven days whose start is ahead (`slotsOn`). An order placed before keeps the four hours its span says. One rule on page and Worker (`stmt/window.js`, its ES5 carried into the page as
 text): a window the Counter's weekly Hours leave none of is not offered, and one they leave part of says "Delivery will be
@@ -3680,6 +3689,31 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `acct.rename` | Account card, the end group (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Change a name or place form with this code chosen. |
 | `acct.place` | Account card, the end group (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Place on the map form with this code chosen. |
 | `acct.order-for` | Account card, Orders, the action row (key: the code, none for a practice account), 07 Dec 2026 (Vendors part 9: moved from Sign-in, its act kept) | Order for them: opens their own page by the master with ordering live, so New order, Review and Place are theirs, at their sealed prices. Disabled, saying No account yet, while the ID has no account. |
+| `acct.sale` | Account card, Orders, the first action row (key: the code, none for a practice account), 31 Dec 2026 | New sale: opens the New sale sheet with this customer chosen. Disabled, saying No account yet, while the ID has no account. |
+| `sale.new` | The head of Needs you, Orders and Customers, 31 Dec 2026 | Opens the New sale sheet. Sends nothing. |
+| `sale.find` | New sale, Who | Finds a customer by code or username. |
+| `sale.who` | New sale, Latest or Found (key: the username) | Chooses the customer, opens their price list and reads their last sale. |
+| `sale.change` | New sale, beside the code | Lets the customer go and starts the sheet again. |
+| `sale.reread` | New sale, when their prices could not be read | Reads them again. |
+| `sale.friend` | New sale, Who is it for, an associate alone (key: `them` or `friend`) | Their own order, or one for their customer at the friend's figures. |
+| `sale.same` | New sale, Same as last time | Picks their last sale's books and sizes at today's prices. |
+| `sale.size` | New sale, a size of a book (key: the book and the size) | Picks that size; a second tap lets it go. |
+| `sale.other` | New sale, Other, after a book's sizes (key: the book) | Opens a field for a size not among them. |
+| `sale.other-units` | New sale, How many units (key: the book) | A size typed, priced off the same list; one the list does not price is refused. |
+| `sale.others` | New sale, Show the others | Shows the books they did not buy last time. |
+| `sale.way` | New sale, How they get it (key: `collect` or `deliver`) | Collected or delivered. |
+| `sale.fee` | New sale, Delivery charge (key: the figure or `other`) | The charge of the whole delivery. |
+| `sale.fee-other` | New sale, Another charge | A charge typed. |
+| `sale.area` | New sale, Area | Where it goes, as last time until it is typed over. |
+| `sale.gave` | New sale, Handed over (key: `paid`, `owes` or `later`) | Handed over and paid, handed over and owed, or agreed and still to go out. |
+| `sale.day` | New sale, Day of the sale | The day it was handed over, today at first. |
+| `sale.hour-day` | New sale, Day of the delivery, when it is not handed over yet | The day it goes out, or as soon as they have paid. |
+| `sale.hour` | New sale, Hour, beside it | The hour it goes out, full hours marked. |
+| `sale.book` | New sale, the foot | Books it: it leaves ten seconds on, or at once by Next sale, Close or leaving the page. |
+| `sale.undo` | New sale, after Book it | Takes it back before it leaves; the sheet stands as it was. |
+| `sale.next` | New sale, after Book it | Sends the one waiting and starts the next. |
+| `sale.retry` | New sale, a sale that did not book (key: the sale) | Sends what did not land again, under the same request ids. |
+| `sale.clear` | New sale, a sale that did not book (key: the sale) | Takes it off the list. |
 | `acct.orders` | Account card, Orders, Their orders (key: the code), 07 Dec 2026 (Vendors part 9) | Opens Orders with the code in the find field and its side set to Sales (a side chosen on Orders is not kept), in the first part that holds one of its sales, as a vendor's `vend.orders` does with Purchases. The row says "1 open, 12 done" (open is To do and Open together), counted off the orders Orders reads with no cut, where Orders lists fifty a closed stage, the code compared whole (its resale account counted with it, a code that begins it never). |
 | `acct.note` | Account card, Notes, Add a note (key: the code), 07 Dec 2026 (Vendors part 9) | Opens the sheet that writes a note on the account's code, the vendor page's own sheet (its controls are the `vend.note-*` acts below). |
 | `acct.also` | Account card, Both sides, Also a vendor (key: the code), 07 Dec 2026 (Vendors part 9) | Opens that vendor's page under Vendors. Drawn only for a code the vendors' list holds (it was bought from, or added with the Vendor role); its figure is said again in place when that list is read and the lot has moved on. |

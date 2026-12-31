@@ -42,7 +42,7 @@
   { "name": "O1c Order for them opens the page without ordering live", "file": "stmt/owner.js",
     "find": "function(){ makerForAccount(a); }, a.account===false", "replace": "function(){ openAcct(a); }, a.account===false" },
   { "name": "O1d an ID with no account is offered Order for them with no reason", "file": "stmt/owner.js",
-    "find": "a.account===false?'No account yet':''", "replace": "''" },
+    "find": "makerForAccount(a); }, a.account===false?'No account yet':''", "replace": "makerForAccount(a); }, ''" },
   { "name": "O1e a practice account has its orders counted", "file": "stmt/owner.js",
     "find": "var has=!a.test&&!!a.code, n=has?acctOrderCount(a.code):null;", "replace": "var has=true, n=has?acctOrderCount(a.code):null;" },
   { "name": "O1e a practice account draws Notes", "file": "stmt/owner.js",
