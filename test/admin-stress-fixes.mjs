@@ -9,7 +9,7 @@
  *      and the order card, whose figures stand under the inputs grid and not a screen below the charge, and whose answer, when its card has gone, scrolls the list's line
  *   3  (none: Order for them opens their own page, whose sheet asks who an order is for, so there is no For a friend tick here)
  * Drawn by the maker harness (test/maker-act.mjs). Every name, code and figure is invented. */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, pickHour } from "./maker-act.mjs";
 
 const previews = (p, id) => p.posts.filter((x) => /[/]preview$/.test(x.route) && x.route.includes("/" + id + "/"));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -93,8 +93,9 @@ export async function run({ ok, pageWork }) {
     /* the time: one select of When, ASAP (theirs) first; a window chosen and not read goes back to the one before it */
     const whenSel = () => byAct(p.d, "order.window", "ord-p2");
     const when = () => whenSel().value;
-    const choose = async (v) => { const sel = whenSel(); sel.value = v; sel.dispatchEvent(new p.w.Event("change", { bubbles: true })); await p.work.quiet(); };
-    const pick = [...whenSel().options].find((o) => o.value !== "");
+    const day = byAct(p.d, "order.window-day", "ord-p2");
+    const choose = async (v) => { pickHour(p.w, p.d, "order.window", v, "ord-p2"); await p.work.quiet(); };
+    const pick = day && { value: [...day.options].map((o) => o.value).filter(Boolean)[1] + "T10" };
     ok(!!pick && when() === "", "the time starts on the customer's own, the first option");
     await p.pick("10");
     down = true;

@@ -9288,6 +9288,8 @@ await (async () => {
     && b.push && b.push.sent === 0 && /not configured/.test(b.push.error || ""),
     "acknowledged from the desk, with the delivery charge typed there (v502, moved to the acknowledgement at v694); with no push key on the site the wake is reported as not configured, not thrown");
   b = await (await stmtWorker.fetch(sj("/desk/orders/" + un + "/" + id, { status: "ready" }, D), senv)).json();
+  ok(!b.ok && /60% of this order is paid first/.test(b.error), "a delivery with nothing paid is not made ready (31 Dec 2026): " + b.error);
+  b = { ok: true, order: bk.madeReady(un, id).order };   /* one made ready before that rule, which the rest of this walk follows */
   ok(b.ok && b.order.status === "ready" && b.order.delivery === 12, "ready to deliver, and the charge set at the acknowledgement stands");
   ok((await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "jompay", account: "wise" }, S), senv)).status === 400
     && (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "paypal" }, S), senv)).status === 400
@@ -15719,7 +15721,7 @@ await (async () => {
   const C9 = await import("../tools/stmt-crypto.mjs");
   const { webcrypto: wc9 } = await import("node:crypto");
   const { JSDOM: JD9 } = await import("jsdom");
-  const ONE = "You pay the price shown plus delivery, charged by distance from where we are: 2 a km, or 3 a km at peak hours, Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. A time window that touches those hours is charged at peak, and ASAP goes by when we confirm. We tell you the charge when we confirm your order, before you pay, and you can cancel then at no cost.";
+  const ONE = "You pay the price shown plus delivery, charged by distance from where we are: 2 a km, or 3 a km at peak hours, Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. A delivery hour that touches those hours is charged at peak, and ASAP goes by when we confirm. We tell you the charge when we confirm your order, before you pay, and you can cancel then at no cost.";
   ok(PG.DELIVERY === ONE, "the sentence is the plan's, word for word");
   /* the guest's board is retired with the links */
   const u = "abcd-efgh", pass = "fixture-pass-s49", ck = await C9.contentKey("test-secret", u);
@@ -22510,7 +22512,7 @@ await (async () => {
   /* ---- 1. WHERE IT IS GOING, and nothing is placed on one tap ---- */
   ok((await J(await post("/orders", { product: "salt", qty: 2.5, mode: "deliver", unit: 120, total: 300, week: "" }, S94))).status === 400,
     "a delivery with no general location is refused");
-  let r94 = await J(await post("/orders", { product: "salt", qty: 2.5, mode: "deliver", unit: 120, total: 300, place: "  Bangsar   South ", week: "" }, S94));
+  let r94 = await J(await post("/orders", { product: "salt", qty: 2.5, mode: "deliver", unit: 120, total: 300, place: "  Bangsar   South ", week: "", slot: new Date(Date.now() + 8 * 36e5 + 3 * 864e5).toISOString().slice(0, 10) + "T12" }, S94));
   const ord = r94.b.order, id94 = ord.id;
   ok(r94.b.ok && ord.place === "Bangsar South" && ord.paid === 0 && ord.moved === 0 && Array.isArray(ord.payments),
     "a delivery carries the location, tidied to one line, and both tracks start at nothing");
@@ -31559,7 +31561,7 @@ await (async () => {
   /* Step 1b: acknowledged on credit (none of these is over a cap), ready to collect, and a
      handover of all of it, each with the case its body is chosen by; his line with its words and its own moment */
   ok(JSON.stringify(kinds) === JSON.stringify(["confirmed-credit", "ready-collect", "reply", "part-collected", "collected", "paid",
-    "confirmed-credit", "delivered", "complete", "declined", "confirmed-credit", "cancelled"]),
+    "confirmed", "delivered", "complete", "declined", "confirmed-credit", "cancelled"]),
     "acknowledged, ready to collect, a reply, part and then all of it collected, a payment he recorded, a delivery the book carried back, "
     + "his Received of a claim of theirs that completes it, not taken, and cancelled: " + JSON.stringify(kinds));
   ok(JSON.stringify(rides) === JSON.stringify(["||", "owed||", "|Come after five|m", "||", "owed||", "||", "||", "owed||", "||", "||", "||", "||"]),
@@ -32522,7 +32524,7 @@ await (async () => {
   };
   const bookRoad = await play();
   const want = ["confirmed-credit@0", "ready-collect@0", "reply@0", "part-collected@0", "collected@0", "paid@0",
-    "confirmed-credit@1", "delivered@1", "paid@1", "complete@1", "declined@2", "confirmed-credit@3", "bare", "cancelled@3"];
+    "confirmed@1", "delivered@1", "paid@1", "complete@1", "declined@2", "confirmed-credit@3", "bare", "cancelled@3"];
   ok(JSON.stringify(bookRoad.kinds) === JSON.stringify(want),
     "in the order book each move of his names its kind and its order; his mark, their rail, their claims and their line wake nobody; "
     + "his Received of each claim says paid, and of the one that completes it complete; a handover of nothing still wakes, with no kind: " + JSON.stringify(bookRoad.kinds));
@@ -35199,8 +35201,11 @@ await (async () => {
   };
   const oR = await agreed(rdy, "deliver");
   await agreed(agr, "collect");
-  await O.customerMove(senv, U, oR.id, "method", { method: "cod" });
-  const made = await O.deskMove(senv, U, oR.id, { status: "ready", mode: "deliver" });
+  /* cash on handover chosen and made ready before a delivery had to be 60% paid first, which refuses both today */
+  const codNow = await O.customerMove(senv, U, oR.id, "method", { method: "cod" });
+  ok(codNow.code === "cashStart", "a delivery with nothing paid takes no cash on handover: " + codNow.error);
+  bko.book.append(null, U, oR.id, { kind: "method", at: new Date().toISOString(), method: "cod", account: null }, bko.book.order(U, oR.id));
+  bko.madeReady(U, oR.id); const made = {};
   const site = async () => (await O.ordersOf(senv, U)).find((x) => x.id === oR.id);
   const rowsOf = (j) => JSON.stringify((j.rows || []).map((x) => [x.rid, x.owed, x.rm])) + " left " + j.left;
 
@@ -38343,7 +38348,7 @@ await (async () => {
       "To pay now is the sealed 70.00, never the statement's 90.00, with what it is for in one line and the one filled Pay straight under it, the late account's note after: " + JSON.stringify([head71, tile71 && tile71.textContent, line71.slice(0, 120)]));
     const rows = (id) => [...D.querySelectorAll("#" + id + " [data-row]")].map((r) => r.getAttribute("data-row")).join(",");
     ok(rows("hNeeds") === "oR" && /a reply: Ready Thursday\./i.test(D.getElementById("hNeeds").textContent)
-      && rows("hComing") === "oC,oK,oP" && /150.00 still to pay, now or when it arrives/.test(D.getElementById("hComing").textContent)
+      && rows("hComing") === "oC,oK,oP" && /150.00 still to pay, 60% before we start on it/.test(D.getElementById("hComing").textContent)
       && /90.00 still to pay, now or when you collect/.test(D.getElementById("hComing").textContent)
       && /waiting for us to confirm/i.test(D.getElementById("hComing").textContent),
       "Needs you holds the reply not yet shown, and Coming up the orders agreed or sent and not handed over, with what is still to pay and when, by the way it comes: "
@@ -40911,11 +40916,11 @@ await (async () => {
     const { w, d, posted } = A;
     await size(d, w, 1); const at1 = line(d);
     await size(d, w, 2); const at2 = line(d);
-    ok(at1 === "" && at2 === "Over 440.00 owed with this order: likely paid in advance.",
+    ok(at1 === "" && at2 === "Over 440.00 owed with this order: you pay at least 60% first, then we start on it.",
       "the sheet forecasts paid in advance once what they owe and the order are over the sealed ceiling, and says nothing at it: " + JSON.stringify([at1, at2]));
     d.getElementById("oGo").click();
     const chk = rows(d), say = line(d);
-    ok(/Payment Likely in advance/.test(chk) && say.includes("We confirm it when we accept, then it is paid before we hand it over"),   /* the one sentence that keeps cash on handover */
+    ok(/Payment You pay first/.test(chk) && say.includes("You pay 60% once we accept and the rest before we hand it over, never as cash on handover."),   /* the one sentence that keeps cash on handover */
       "the check carries the forecast from Review, a row and the one sentence: " + JSON.stringify([chk, say]));
     d.getElementById("oPlace").click();
     await until(() => posted.length === 1);
@@ -40954,13 +40959,13 @@ await (async () => {
     await basketAdd(d, "salt", 1); await basketAdd(d, "oil", 1); await toSheet(d);
     if (d.getElementById("oBack")) d.getElementById("oBack").click();
     const both = line(d);
-    ok(one === "" && both === "Over 440.00 owed with this order: likely paid in advance.",
+    ok(one === "" && both === "Over 440.00 owed with this order: you pay at least 60% first, then we start on it.",
       "a sheet of salt 1 and oil 1 is over as one verdict though neither line is alone: " + JSON.stringify([one, both]));
     await size(N.d, N.w, 2);
     ok(line(N.d) === "", "and a list sealed with no ceiling forecasts nothing: " + JSON.stringify(line(N.d)));
     /* every part counts: 440 is over 435 only with the 30 now, the 20 coming up and oN's 100 all in */
     await size(Q.d, Q.w, 1);
-    ok(line(Q.d) === "Over 435.00 owed with this order: likely paid in advance.",
+    ok(line(Q.d) === "Over 435.00 owed with this order: you pay at least 60% first, then we start on it.",
       "to pay now, coming up and an agreed order not on the book each count toward the ceiling: " + JSON.stringify(line(Q.d)));
   } finally { await new Promise((r) => setTimeout(r, 100)); M.w.close(); N.w.close(); Q.w.close(); }
 })();
@@ -47100,9 +47105,14 @@ section("Negotiate price, a price asked, his offer filed as his yes, their Accep
 await (async () => {
   await (await import("./negotiate.mjs")).run({ ok, skip: skipOff });
 })();
-section("A delivery's time window, as soon as it can or four hours inside the Counter's hours, one rule on page and Worker");
+section("A delivery's time window, as soon as it can or one hour inside the Counter's hours, one rule on page and Worker");
 await (async () => {
   await (await import("./delivery-window.mjs")).run({ ok });
+})();
+
+section("A delivery's clock: 60% paid starts it, one hour ahead or six over 250, three an hour, on the page, in the order book and on Salt Admin");
+await (async () => {
+  await (await import("./delivery-clock.mjs")).run({ ok, pageWork });
 })();
 
 section("Opening hours past midnight: one rule (openParts) for the status, the open minutes, the check of the week and the delivery windows");
@@ -50231,7 +50241,7 @@ await (async () => {
   ok(!ex.error && exAgain.order.id === ex.order.id && isExample(testUser, ex.order.id)
     && fixtureBook.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n === 0 && exRow.orders.filter((o) => o.id === ex.order.id).length === 1
     && FEATURES.find(([name]) => name.startsWith("order replaced"))[1](fix),
-    "test-account replacement has its acceptance case, retries once and writes only its fixture");
+    "test-account replacement has its acceptance case, retries once and writes only its fixture: " + JSON.stringify([ex.error, exAgain.error]));
   const C = await import("../tools/stmt-crypto.mjs");
   const { webcrypto } = await import("node:crypto");
   const { JSDOM } = await import("jsdom");

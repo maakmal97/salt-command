@@ -53,7 +53,7 @@ export async function run({ ok }) {
     const pvW = await act("20261019010000-exaa2", "preview", { delivery: 10, slot: day + "T12" });
     const accW = await act("20261019010000-exaa2", "accept", { delivery: 10, slot: day + "T12", hash: pvW.body.hash });
     const a2 = await state("20261019010000-exaa2");
-    ok(accW.status === 200 && a2.status === "acknowledged" && a2.slot === day + "T12" && a2.slotSpan === "12:00-16:00" && a2.delivery === 10,
+    ok(accW.status === 200 && a2.status === "acknowledged" && a2.slot === day + "T12" && a2.slotSpan === "12:00-13:00" && a2.delivery === 10,
       "An Accept with a window on a delivery that asked for none carries the window and its span: " + JSON.stringify([accW.status, accW.body.error, a2.slot, a2.slotSpan, a2.delivery]));
 
     /* 4. Handed over, a close short, Cash, Received */

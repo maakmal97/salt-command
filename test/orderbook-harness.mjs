@@ -77,6 +77,8 @@ export function orderBook(env) {
     get() { return { fetch: (url, init) => { calls++; return h.book.fetch(new Request(url, init)); } }; }
   };
   h.calls = () => calls;
+  /* an order made ready before 60% of a delivery had to be paid first (31 Dec 2026), as the book still holds some: the event itself, past the rule */
+  h.madeReady = (u, id, mode = "deliver") => h.book.append(null, u, id, { kind: "status", at: new Date().toISOString(), status: "ready", by: "desk", mode }, h.book.order(u, id));
   h.restart = () => { h.book = new OrderBook(state, env); return h.book; };
   return h;
 }

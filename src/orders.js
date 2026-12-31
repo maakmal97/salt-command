@@ -433,16 +433,16 @@ export function toldOf(o) {
 /* A WINDOW AT ACCEPT, only on a delivery that asked for none (as soon as it can, no day wanted), so no
    window goes out without their yes: theirs is never changed this version (his Q2). Its end ahead and its start at most eight
    days off; the Counter cuts it to its hours as it moves the order. Absent or empty, none. Returns { slot } or { error }. */
-export const ACCEPT_SLOT_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T(00|04|08|12|16|20)$/;
+export const ACCEPT_SLOT_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3])$/;
 export function slotOf(b, o, at) {
   const s = b && b.slot;
   if (s === undefined || s === null || s === "") return { slot: null };
-  if (typeof s !== "string" || !ACCEPT_SLOT_RE.test(s)) return { error: "a time window is a day and one of the six four-hour windows", status: 400 };
+  if (typeof s !== "string" || !ACCEPT_SLOT_RE.test(s)) return { error: "a time window is a day and one hour of it", status: 400 };
   if (!o || o.mode !== "deliver") return { error: "only a delivery takes a time window", status: 400 };
   if (o.wantBy) return { error: "they chose their own day, and it stands", status: 409 };
   if (o.slot === s) return { slot: null };   /* their own window, named again: it stands as it is */
   const start = Date.parse(s.slice(0, 10) + "T00:00:00Z") + (+s.slice(11, 13) - 8) * 3600e3, now = at.getTime();
-  if (!(start + 4 * 3600e3 > now) || start - now > 8 * 86400e3) return { error: "that window has passed or is more than a week off: choose another", status: 400 };
+  if (!(start + 3600e3 > now) || start - now > 8 * 86400e3) return { error: "that window has passed or is more than a week off: choose another", status: 400 };
   return { slot: s, change: !!o.slot };
 }
 /* VERSION 2: WHAT NEEDS THEIR YES. Goods above what they placed it at, to 2 places, or a window
@@ -465,7 +465,7 @@ export const acceptClosed = (o, at) => !!(o && o.price && o.price.from === "acce
 export function acceptUntil(at, slot) {
   const t = at.getTime(), max = t + OFFER_HOURS * 3600e3;
   if (!slot) return new Date(max).toISOString();
-  const start = Date.parse(slot.slice(0, 10) + "T00:00:00Z") + (+slot.slice(11, 13) - 8) * 3600e3, end = start + 4 * 3600e3;
+  const start = Date.parse(slot.slice(0, 10) + "T00:00:00Z") + (+slot.slice(11, 13) - 8) * 3600e3, end = start + 3600e3;
   return new Date(start - t >= 3600e3 ? Math.min(start, max) : Math.min(end, max)).toISOString();
 }
 /* their card at this size: the desk's own cardQuote, carried in the pricing snapshot (tools/book.mjs), read and never worked out */

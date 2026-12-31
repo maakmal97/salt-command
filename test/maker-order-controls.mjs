@@ -234,6 +234,9 @@ export async function run({ ok }) {
 
     /* Ready with how the goods go */
     const idAck = make("acknowledged");
+    const early = await owner("/all/maker/orders/" + idAck + "/move", { status: "ready", mode: "deliver", rid: rid(14) }), said = (await early.json()).error;
+    ok(early.status === 409 && said === O.PAID_FIRST && book(idAck).status === "acknowledged", "Ready to deliver waits for 60% of the goods to be paid: " + said);
+    harness.book.run("desk", { u, id: idAck, body: { cash: { amount: +book(idAck).total } } });
     const readyDeliver = { status: "ready", mode: "deliver", rid: rid(4) };
     const m1 = await owner("/all/maker/orders/" + idAck + "/move", readyDeliver), m2 = await owner("/all/maker/orders/" + idAck + "/move", readyDeliver);
     ok(m1.status === 200 && book(idAck).status === "ready" && book(idAck).mode === "deliver" && m2.status === 200 && (await m2.json()).again === true,
@@ -261,7 +264,7 @@ export async function run({ ok }) {
     /* an acceptance order: Ready with a mode moves its fixture alone */
     const exId = "20261003080000-exbb1";
     const exOrder = { ...O.decidePlace(TEST_USER, { ...base, rid: "controls-fixture-ex-pad-pad" }, [], at, digest).ev.order,
-      id: exId, status: "acknowledged", history: [{ at, status: "placed", by: "customer" }, { at, status: "acknowledged", by: "desk" }] };
+      id: exId, status: "acknowledged", paid: base.total, history: [{ at, status: "placed", by: "customer" }, { at, status: "acknowledged", by: "desk" }] };
     await store.put("u:" + TEST_USER, JSON.stringify({ test: true, wrap: { salt: "controls-wrap" } }));
     await store.put(fixKey(TEST_USER), JSON.stringify({ v: FIX_VERSION, salt: "controls-wrap", at: "2026-10-03T08:00:00.000Z",
       env: { iv: "controls-iv" }, claims: [], orders: [], makerBook: { sales: [] }, makerOrders: [exOrder] }));

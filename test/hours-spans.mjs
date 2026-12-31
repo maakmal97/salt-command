@@ -29,7 +29,7 @@ export async function run({ ok }) {
   ok(same(s1, [true, false, iso("2026-10-19T14:00:00")]), "a day with a break is closed in the break and opens again after it: " + JSON.stringify(s1));
   ok(safe(() => openMinutes(split, kl("2026-10-19T12:00:00"), kl("2026-10-19T16:00:00"))) === 180,
     "the open minutes leave the break out: " + JSON.stringify(safe(() => openMinutes(split, kl("2026-10-19T12:00:00"), kl("2026-10-19T16:00:00")))));
-  ok(same(slotSpan("2026-10-19T12", split, kl("2026-10-19T08:00:00")), { from: 720, to: 960 }), "the window over the break is said from its first start to its last end");
+  ok(same(slotSpan("2026-10-19T12", split, kl("2026-10-19T08:00:00")), { from: 720, to: 780 }) && slotSpan("2026-10-19T13", split, kl("2026-10-19T08:00:00")) === null, "the hour before the break is open and the break's own is not");
   /* 2 */
   const all = { schedule: { days: week(d("00:00", "24:00")) } };
   const s2 = safe(() => hoursStatus(all, kl("2026-10-19T23:59:00")));
@@ -65,7 +65,7 @@ export async function run({ ok }) {
   const env = { STMT: { get: async (k, t) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null), put: async (k, v) => { puts.push(k); kv.set(k, v); } } };
   const call = async (body) => (await handleMaker(new Request("https://counter.test/all/maker/hours", { method: body ? "POST" : "GET", ...(body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}) }), env, "/all/maker/hours", { email: "maakmal97@icloud.com" })).json();
   const pv = await (await handleMaker(new Request("https://counter.test/all/maker/hours?preview=" + encodeURIComponent(JSON.stringify({ days: week([d("09:00", "13:00"), d("14:00", "18:00")]) }))), env, "/all/maker/hours", { email: "maakmal97@icloud.com" })).json();
-  ok(pv.ok && puts.length === 0 && pv.preview.week.length === 7 && pv.preview.week[0].said === "09:00 to 13:00, 14:00 to 18:00" && pv.preview.week[0].windows.some((x) => x.w === 12 && x.span === "12:00-16:00") && typeof pv.preview.status.open === "boolean",
+  ok(pv.ok && puts.length === 0 && pv.preview.week.length === 7 && pv.preview.week[0].said === "09:00 to 13:00, 14:00 to 18:00" && pv.preview.week[0].windows.some((x) => x.w === 12 && x.span === "12:00-13:00") && !pv.preview.week[0].windows.some((x) => x.w === 13) && typeof pv.preview.status.open === "boolean",
     "a preview says what customers would see, each day's hours and windows, and stores nothing: " + JSON.stringify(pv.preview && pv.preview.week[0]));
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const saved = await call({ schedule: { days: week([d("13:00", "17:00"), d("09:00", "13:00")]), dates: { [today]: null } } });

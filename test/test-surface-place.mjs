@@ -52,7 +52,7 @@ export async function run({ ok }) {
       "Three more fit and the sixth open order is refused at the limit, the five open the page's own GET /orders counts: " + JSON.stringify([more.map((r) => r.status), openN, sixth]));
 
     /* 4. a window the Counter's hours leave none of */
-    await s.store.put(HOURS_KEY, JSON.stringify({ schedule: { days: Array.from({ length: 7 }, () => ({ open: "09:00", close: "10:00" })) } }));
+    await s.store.put(HOURS_KEY, JSON.stringify({ schedule: { days: Array.from({ length: 7 }, () => ({ open: "08:30", close: "10:00" })) } }));
     const day = new Date(Date.now() + 8 * 3600e3 + 2 * 86400e3).toISOString().slice(0, 10);
     const s2 = await (async () => { /* a fresh fixture row of room: Reset is P4's, so a second fixture account is not needed; cancel one first */
       const lst = (await exampleAccount(s.env, "0000-0002")).orders.find((o) => o.status === "placed" && /-ex[0-9a-f]{6}$/.test(o.id));
@@ -60,7 +60,7 @@ export async function run({ ok }) {
     })();
     const late = await call("0000-0002", "/orders", rice({ mode: "deliver", place: "Taman Rekaan", slot: day + "T20" }));
     const fine = await call("0000-0002", "/orders", rice({ mode: "deliver", place: "Taman Rekaan", slot: day + "T08" }));
-    ok(s2.status === 200 && late.status !== 200 && late.body.code === "slot" && fine.status === 200 && (fine.body.order || {}).slotSpan === "09:00-10:00",
+    ok(s2.status === 200 && late.status !== 200 && late.body.code === "slot" && fine.status === 200 && (fine.body.order || {}).slotSpan === "08:30-09:00",
       "A delivery window wholly outside the Counter's hours is refused in the fixture and one they leave part of is taken with its span: " + JSON.stringify([s2.status, late, fine.status, fine.body.order && fine.body.order.slotSpan]));
     await s.store.delete(HOURS_KEY);
 

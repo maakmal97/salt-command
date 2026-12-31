@@ -138,7 +138,7 @@ export async function run({ ok, pageWork }) {
   const rid = "rid-order-changes-v4-0001";
   ok(makerOrderFault("lower", { rid, paid: 50, why: "abc" }) === "" && makerOrderFault("lower", { rid, why: "abc" }) !== "" && makerOrderFault("lower", { rid, paid: 50 }) !== ""
     && makerOrderFault("lower", { rid, paid: 50, why: "abc", qty: 1 }) !== "" && makerOrderFault("move", { rid, slot: "2026-11-20T08" }) === "" && makerOrderFault("move", { rid, winWithdraw: true }) === ""
-    && makerOrderFault("move", { rid, slot: "2026-11-20T09" }) !== "" && makerOrderFault("move", { rid, slot: "2026-11-20T08", message: "hi" }) !== ""
+    && makerOrderFault("move", { rid, slot: "2026-11-20T24" }) !== "" && makerOrderFault("move", { rid, slot: "2026-11-20T08", message: "hi" }) !== ""
     && makerOrderFault("move", { rid, back: true }) === "" && makerOrderFault("move", { rid, back: false }) !== "",
   "V7: the Desk's maker gate takes a take-back with its reason and a window alone, and refuses the shapes it does not make");
 
@@ -214,9 +214,9 @@ export async function run({ ok, pageWork }) {
     /* V10 */
     const winLine = async (id) => {
       for (const pt of ["todo", "open", "done"]) { if (cardOf(id)) break; await part(pt); await tapRow(id); }
-      const s = await changeSheet(P, cardOf(id), { go: false }), sel = byAct(s, "order.change-window");
-      const v = sel && [...sel.querySelectorAll("option")].map((o) => o.value).filter(Boolean)[0];
-      if (v) set(s, "order.change-window", v);
+      const s = await changeSheet(P, cardOf(id), { go: false }), day = byAct(s, "order.change-window-day");
+      if (day) set(s, "order.change-window-day", [...day.options].map((o) => o.value).filter(Boolean)[1]);
+      const v = byAct(s, "order.change-window") && byAct(s, "order.change-window").value;
       return { s, v, line: told(s) };
     };
     const later = await winLine("ord-w1");

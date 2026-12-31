@@ -144,7 +144,7 @@ function fresh(now, u) {
     order(oid(6, "f3"), list, T(6), { product: "salt", qty: 1, mode: "collect" }, [[T(6, 20), "desk", { status: "acknowledged" }], [T(5), "desk", READY_AT()],
       [T(5, 30), "desk", { handover: { units: 1 } }], [T(5, 31), "desk", { cash: { amount: 110 } }]]),
     order(oid(9, "f4"), list, T(9), { product: "rice", qty: 2, mode: "deliver", place: "Taman Rekaan" }, [[T(9, 20), "desk", { status: "acknowledged", delivery: 3 }],
-      [T(8), "desk", { status: "ready" }], [T(8, 30), "desk", { handover: { units: 2, mode: "deliver" } }], [T(8, 31), "desk", { cash: { amount: 20 } }]]),
+      [T(8, 30), "desk", { handover: { units: 2, mode: "deliver" } }], [T(8, 31), "desk", { cash: { amount: 20 } }]]),
     order(oid(12, "f5"), was, T(12), { product: "oil", qty: 2, mode: "collect" }, [[T(12, 20), "desk", { status: "acknowledged" }], [T(11), "desk", READY_AT()],
       [T(11, 30), "desk", { handover: { units: 2 } }], [T(11, 40), "customer", Object.assign({ action: "method" }, rail)],
       [T(11, 45), "customer", Object.assign({ action: "pay", amount: 78 }, rail)], [T(11, 50), "desk", { verdict: { kind: "received", claim: T(11, 45), amount: 78 } }]]),
@@ -189,7 +189,7 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
   const sheet = "exampleSheet0001";
   /* and wanted by a day five days on, which a sheet's lines share */
   const wantBy = klDay(new Date(now.getTime() + 5 * 864e5));
-  O.push(order(oid(0, "01"), list, T(0, 5), { product: "salt", qty: 12.5, mode: "deliver", place: "Jalan Contoh", sheet, wantBy,
+  O.push(order(oid(0, "01"), list, T(0, 5), { product: "salt", qty: 1, mode: "deliver", place: "Jalan Contoh", sheet, wantBy,
     note: "Please ring when you are outside." }, []));
   O.push(order(oid(0, "02"), list, T(0, 5), { product: "rice", qty: 2, mode: "deliver", place: "Jalan Contoh", sheet, wantBy }, []));
   const replaced = order(oid(1, "24"), list, T(1), { product: "rice", qty: 1, mode: "collect" },
@@ -235,8 +235,8 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
   const sheet2 = "exampleSheet0002";
   for (const [k, product, qty, deliv, paid] of [["12", "oil", 1, 4, 44], ["13", "candy", 1, 0, 12]]) {
     O.push(order(oid(6, k), list, T(6), { product, qty, mode: "deliver", place: "Taman Rekaan", sheet: sheet2 }, [
-      [T(6, 20), "desk", { status: "acknowledged", delivery: deliv }], [T(5), "desk", { status: "ready" }],
-      [T(5, 30), "desk", { handover: { units: qty, mode: "deliver" } }], [T(5, 31), "desk", { cash: { amount: paid } }]]));
+      [T(6, 20), "desk", { status: "acknowledged", delivery: deliv }], [T(6, 40), "desk", { cash: { amount: paid } }],
+      [T(5), "desk", { status: "ready" }], [T(5, 30), "desk", { handover: { units: qty, mode: "deliver" } }]]));
   }
   /* READY AGAIN FOR THE REST (Step 1b): paid in advance, the desk's verdict at Accept (V5b2a), by a transfer, half handed
      over, and the rest ready */
@@ -283,12 +283,12 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
   /* A DELIVERY'S TIME AND PLACE. One asked for in a window with their exact spot shared (sealed to his key on their
      phone: the fixture names an invented id and files nothing), one in a window the Counter's hours leave part of, the part said;
      and one asked for as soon as it can that he answered at Accept with a window, which reminds them to pay now */
-  const HOURS = { schedule: { days: Array.from({ length: 7 }, () => ({ open: "09:00", close: "18:00" })) } };
+  const HOURS = { schedule: { days: Array.from({ length: 7 }, () => ({ open: "08:30", close: "18:00" })) } };
   const next = (w) => slotNext(w, null, now.getTime()).slot;
   O.push(order(oid(0, "41"), list, T(0, 4), { product: "candy", qty: 4, mode: "deliver", place: "Taman Rekaan", slot: next(12), pin: "f0a1b2c3d4e5f60718293a4b5c6d7e8f" }, []));
   O.push(order(oid(0, "42"), list, T(0, 4), { product: "oil", qty: 1, mode: "deliver", place: "Taman Rekaan", slot: next(8) }, [], HOURS));
   O.push(order(oid(1, "43"), list, T(1, 4), { product: "candy", qty: 1, mode: "deliver", place: "Taman Rekaan" }, [
-    [T(1, 30), "desk", { status: "acknowledged", delivery: 4, slot: next(12), slotSpan: "12:00-16:00" }]]));
+    [T(1, 30), "desk", { status: "acknowledged", delivery: 4, slot: next(12), slotSpan: "12:00-13:00" }]]));
   /* HIS ACCEPT FOR THEIR YES. A raise waiting on them, another window waiting on them, and an offer
      that lapsed, the order then agreed at their own terms */
   const yesAt = (at, id, x) => [at, "desk", { offer: Object.assign({ id, kind: "accept", delivery: 4, slot: null,
@@ -296,14 +296,14 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
   O.push(order(oid(1, "44"), list, T(1, 4), { product: "salt", qty: 2, mode: "deliver", place: "Taman Rekaan" },
     [yesAt(T(0, 20), "fex44", { total: priceOf(list, "salt", 2) + 20 })]));
   O.push(order(oid(1, "45"), list, T(1, 5), { product: "oil", qty: 1, mode: "deliver", place: "Taman Rekaan", slot: next(8) },
-    [yesAt(T(0, 21), "fex45", { total: priceOf(list, "oil", 1), slot: next(16), slotSpan: "16:00-20:00" })]));
+    [yesAt(T(0, 21), "fex45", { total: priceOf(list, "oil", 1), slot: next(16), slotSpan: "16:00-17:00" })]));
   /* The order-changes plan, version 4: A LATER WINDOW ASKED AFTER WE CONFIRMED, theirs standing until they say yes */
   const dayOn = (s) => new Date(Date.parse(s.slice(0, 10) + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) + s.slice(10);
   /* and READY, THEN BACK TO AGREED with nothing handed over, told as changed, before the later window was asked: one open order
      carries both, since the open account's placements need room under the five */
   O.push(order(oid(1, "61"), list, T(1, 6), { product: "oil", qty: 1, mode: "deliver", place: "Taman Rekaan", slot: next(8) }, [
-    [T(1, 25), "desk", { status: "acknowledged", delivery: 4 }], [T(1, 40), "desk", { status: "ready", mode: "deliver", maker: true }], [T(1, 45), "desk", { back: true }],
-    [T(0, 22), "desk", { slot: dayOn(next(8)), slotSpan: "08:00-12:00" }]], HOURS));
+    [T(1, 25), "desk", { status: "acknowledged", delivery: 4 }], [T(1, 35), "desk", { cash: { amount: 24 } }], [T(1, 40), "desk", { status: "ready", mode: "deliver", maker: true }], [T(1, 45), "desk", { back: true }],
+    [T(0, 22), "desk", { slot: dayOn(next(8)), slotSpan: "08:30-09:00" }]], HOURS));
   O.push(order(oid(4, "46"), list, T(4, 3), { product: "candy", qty: 1, mode: "deliver", place: "Taman Rekaan" }, [
     yesAt(T(4, 20), "fex46", { total: priceOf(list, "candy", 1) + 10 }), [T(1, 30), "desk", { status: "acknowledged", delivery: 4 }]]));
 
@@ -416,7 +416,7 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
 const has = (f, p) => f.orders.some(p);
 const onGrid = (g, q) => !!g && Math.abs((q - g.min) / g.step - Math.round((q - g.min) / g.step)) < 1e-6 && q >= g.min - 1e-9 && q <= g.max + 1e-9;
 /* a window's whole four hours, as its span reads when the hours leave all of it */
-const spanWhole = (slot) => { const w = +String(slot).slice(11, 13), p = (n) => String(n).padStart(2, "0"); return p(w) + ":00-" + p(w + 4) + ":00"; };
+const spanWhole = (slot) => { const w = +String(slot).slice(11, 13), p = (n) => String(n).padStart(2, "0"); return p(w) + ":00-" + p(w + 1) + ":00"; };
 const hist = (o, p) => (o.history || []).some(p);
 /* the lines the page draws under To pay now (stmt/page.js nowOf): each part the publish sealed, and each order at Ready still owing
    that no part accounts for (its part is the one on its row's day, of its whole figure and the friend's bucket or not) */

@@ -24,7 +24,7 @@ const EXTRA = (u) => [
   { ...base, u, id: "ord-c4", status: "ready", mode: "collect", qty: 1, total: 100, credit: 25 },
   { ...base, u, id: "ord-h1", status: "ready", mode: "collect", qty: 5, moved: 2, total: 500 },
   { ...base, u, id: "ord-y1", status: "ready", mode: "collect", qty: 1, moved: 0, total: 100 },
-  { ...base, u, id: "ord-f1", status: "acknowledged", mode: "deliver", qty: 2, total: 200 },
+  { ...base, u, id: "ord-f1", status: "acknowledged", mode: "deliver", qty: 2, total: 200, paid: 120 },
   { ...base, u, id: "ord-q1", status: "placed", mode: "deliver", qty: 1, total: 100, delivery: 15 }
 ];
 
@@ -51,7 +51,7 @@ export async function run({ ok, pageWork }) {
     await part("open");
     ok(inPart("ord-c1", "open") && inPart("ord-c2", "open") && headOf("ord-c1") === "Get ready" && headOf("ord-c2") === "Paid, hand over", "an order its credit settles stands under Paid, hand over, one it leaves owing under Get ready: "
       + [headOf("ord-c1"), headOf("ord-c2")].join(", "));
-    ok(/^950 owed on 6 open orders/.test(lead()), "Open's lead counts what credit leaves owed (75 on c1, nothing on c2, 75 on c4, 500, 100 and 200): " + lead());
+    ok(/^830 owed on 6 open orders/.test(lead()), "Open's lead counts what credit leaves owed (75 on c1, nothing on c2, 75 on c4, 500, 100 and 80): " + lead());
     /* 7: focus after Not now */
     await click(pill("ord-f1")); await click(byAct(row("ord-f1"), "order.move-no", "ord-f1"));
     ok(d.activeElement === pill("ord-f1"), "Not now leaves focus on the row's own move: " + (d.activeElement && d.activeElement.outerHTML.slice(0, 80)));

@@ -81,7 +81,7 @@ import { booksOff } from "./books.js";
 import { sendReminders } from "./remind.js";
 import { deskHeaders, deskKeyOk as deskOk, sessionToken } from "./wire.js";
 import { mintSession, newSessionToken, dropSession, sessionUser, sessionOfToken, sessionOfSocket, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, orderParity, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
-  threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell, turnedOrders, doorPing } from "./orders.js";
+  threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, fullHours, ownerTell, turnedOrders, doorPing } from "./orders.js";
 
 const UKEY = (u) => "u:" + u;
 const FKEY = (k) => "fail:" + k;          // keyed on address AND username; see handleOpen
@@ -615,6 +615,10 @@ async function handleCustomer(request, env, p, m, ctx) {
     const b = await readJson(request);
     const r = isTest(u) ? (() => { const c = checkQuote(b); return c.error ? { error: c.error, status: 400 } : { ok: true }; })() : await fileQuote(env, u, b);
     return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json({ ok: true });
+  }
+  if (p === "/slots") {
+    if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+    return json({ ok: true, full: isTest(u) ? [] : await fullHours(env) });
   }
   if (p === "/pools") {
     if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
@@ -2355,7 +2359,7 @@ const worker = {
     if (p === "/orders" || p.startsWith("/orders/") || p === "/push/subscribe" || p === "/remember" || p === "/logout" || p === "/account" || p === "/account/stamp" || p === "/account/look" || p === "/tally"
       || p === "/account/claim" || p === "/claims" || p === "/slip/key" || p === "/pay/accounts" || p === "/devices" || p === "/devices/signout" || p === "/push/unsubscribe" || p === "/push/test"
       || p === "/passkey/new" || p === "/passkey/save" || p === "/passkey/link" || p === "/passkey/wrap" || p === "/passkey/remove"
-      || p === "/thread" || p === "/pools" || p.startsWith("/pools/") || p === "/place/search" || p === "/quote") return handleCustomer(request, env, p, m, ctx);
+      || p === "/thread" || p === "/slots" || p === "/pools" || p.startsWith("/pools/") || p === "/place/search" || p === "/quote") return handleCustomer(request, env, p, m, ctx);
     /* chat step 4: this phone's own key for his photos, and one of his read back, on their session alone */
     if (p === "/photo/key" || p.startsWith("/pics/")) return handleCustomer(request, env, p, m, ctx);
     /* an associate's own links, on a session like the orders, and never under /all */

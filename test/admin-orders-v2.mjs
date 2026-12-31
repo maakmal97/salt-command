@@ -25,7 +25,7 @@ const J = JSON.stringify;
 const U = "abcd-efgh";
 const base = { u: U, product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [], mode: "collect", qty: 1, total: 100, at: ago(3) };
 const EXTRA = [
-  { ...base, id: "ord-ag1", status: "acknowledged", mode: "deliver", qty: 3, total: 300, at: ago(26) },
+  { ...base, id: "ord-ag1", status: "acknowledged", mode: "deliver", qty: 3, total: 300, paid: 180, at: ago(26) },
   { ...base, id: "ord-out1", status: "ready", qty: 1, moved: 1, total: 100, at: ago(60) }
 ];
 const D = "2026-10-14";

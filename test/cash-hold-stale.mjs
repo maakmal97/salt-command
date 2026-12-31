@@ -304,10 +304,10 @@ export async function run({ ok, skip }) {
       s.harness.book.append(null, U, order.id, { kind: "place", at, order }, null);
       for (const body of steps.slice(0, 1)) s.harness.book.run("desk", { u: U, id: order.id, body });
       if (mark) s.harness.book.append(null, U, order.id, { kind: "mark", at, mark }, s.harness.book.order(U, order.id));
-      for (const body of steps.slice(1)) s.harness.book.run("desk", { u: U, id: order.id, body });
+      for (const body of steps.slice(1)) if (body === READY) s.harness.madeReady(U, order.id); else s.harness.book.run("desk", { u: U, id: order.id, body });
       return order.id;
     };
-    const ACK = { status: "acknowledged", mode: "deliver", delivery: 0 }, READY = { status: "ready", maker: true };   /* a delivery is ready with no point named */
+    const ACK = { status: "acknowledged", mode: "deliver", delivery: 0 }, READY = { status: "ready", maker: true };   /* a delivery made ready before 60% of it had to be paid first, as some on the book are */
     const keyOf = (d) => CODE + "|" + d + "|100";
     row("s9801", "2026-12-01"); row("s9802", "2026-12-02", { defaulted: true }); row("s9803", "2026-12-03", { cash: 0, deliveredQty: 2 });
     row("s9804", "2026-12-04", { cash: 100, deliveredQty: 2 }); row("s9805", "2026-12-05", { cash: 100, deliveredQty: 2 }); row("s9806", "2026-12-06", { cash: 100, deliveredQty: 2 });

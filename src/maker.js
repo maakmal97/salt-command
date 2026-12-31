@@ -184,8 +184,8 @@ export function makerOrderFault(action, body) {
   if (["preview", "accept", "offer"].includes(action) && body.mode !== undefined && !["collect", "deliver"].includes(body.mode))
     return "The way is collect or deliver.";
   /* a delivery's time window, written as stmt/window.js writes it (SLOT_RE there) */
-  if (body.slot !== undefined && body.slot !== "" && (typeof body.slot !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T(00|04|08|12|16|20)$/.test(body.slot)))
-    return "A time window is a day and one of the six four-hour windows.";
+  if (body.slot !== undefined && body.slot !== "" && (typeof body.slot !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3])$/.test(body.slot)))
+    return "A time window is a day and one hour of it.";
   /* its length and its line are the tap's to refuse, in one sentence (engine/oneoff.mjs reasonOf) */
   if (body.oneOff !== undefined && typeof body.oneOff !== "string") return "A reason is a line of text.";
   if (body.close !== undefined && typeof body.close !== "boolean") return "Close must be a boolean.";
@@ -221,7 +221,7 @@ export function makerOrderFault(action, body) {
     const kinds = [body.status !== undefined, body.message !== undefined, body.noReply !== undefined, body.point !== undefined && body.status === undefined,
       body.slot !== undefined, body.winWithdraw !== undefined, body.back !== undefined, body.seen !== undefined, body.del !== undefined, body.react !== undefined].filter(Boolean).length;
     if (kinds !== 1) return "Send one move: a status, a reply, No reply needed, a collection point or a window.";
-    if (body.slot !== undefined && (typeof body.slot !== "string" || !body.slot)) return "A time window is a day and one of the six four-hour windows.";
+    if (body.slot !== undefined && (typeof body.slot !== "string" || !body.slot)) return "A time window is a day and one hour of it.";
     if (body.winWithdraw !== undefined && body.winWithdraw !== true) return "Withdraw the window is true or absent.";
     if (body.back !== undefined && body.back !== true) return "Back to Agreed is true or absent.";
     if (body.point !== undefined && (typeof body.point !== "string" || !/^[A-Z][0-9]{1,2}$/.test(body.point)))

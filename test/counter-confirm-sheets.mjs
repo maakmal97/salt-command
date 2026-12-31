@@ -298,7 +298,7 @@ export async function run({ ok }) {
     const TF = await import("../tools/testfix.mjs"), all = TF.buildAll(new Date());
     const paid = TF.FEATURES.map(([n]) => n).find((n) => /paid before anything moved/.test(n)), atLimit = TF.FEATURES.map(([n]) => n).find((n) => /at the limit/.test(n));
     const strip = (keep) => TF.missing(Object.fromEntries(Object.entries(all).map(([s, f]) => [s, Object.assign({}, f, { orders: f.orders.filter(keep) })])));
-    const noPaid = strip((o) => !/ex47$/.test(o.id)), noOpen = strip((o) => !O.OPEN_STATES.includes(o.status));
+    const noPaid = strip((o) => !/ex(47|61)$/.test(o.id)), noOpen = strip((o) => !O.OPEN_STATES.includes(o.status));
     ok(!!paid && !!atLimit && TF.missing(all).length === 0 && noPaid.includes(paid) && !noPaid.includes(atLimit) && noOpen.includes(atLimit) && noOpen.includes(paid),
       "the practice accounts show every Sheet, an order paid before anything moved, the order limit and the links, and a fixture without a case is red by its line: " + JSON.stringify({ paid: paid || null, atLimit: atLimit || null, missing: TF.missing(all), noPaid, noOpen: noOpen.length }));
   } finally { for (const w of wins) { try { w.close(); } catch (e) { /* jsdom */ } } }

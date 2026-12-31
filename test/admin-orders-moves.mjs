@@ -12,7 +12,7 @@ const J = JSON.stringify;
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const base = { product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [], at: "2026-10-10T00:00:00.000Z" };
 const EXTRA = (u) => [
-  { ...base, u, id: "ord-d1", status: "acknowledged", mode: "deliver", qty: 3, total: 300 },
+  { ...base, u, id: "ord-d1", status: "acknowledged", mode: "deliver", qty: 3, total: 300, paid: 180 },
   { ...base, u, id: "ord-s1", status: "acknowledged", mode: "collect", qty: 1, total: 100, payments: [{ claim: "waiting", amount: 50, at: "2026-10-10T03:00:00.000Z" }] },
   { ...base, u, id: "ord-m1", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, imported: true }
 ];

@@ -37,7 +37,7 @@ export async function run({ ok, pageWork }) {
   try {
     /* ---- 1 ---- */
     const html = B.P.landingPage("abcd-efgh", "n", null);
-    ok(/__name\(spanTake, "spanTake"\)/.test(html) && /__name\(nextHm, "nextHm"\)/.test(html),
+    ok(/__name\(spanTake, "spanTake"\)/.test(html) && /__name\(onHm, "onHm"\)/.test(html),
       "1 the bundle writes __name inside the windows' functions, so the page must answer it");
 
     /* ---- 2 ---- */
