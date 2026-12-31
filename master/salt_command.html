@@ -6614,7 +6614,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.4.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.4.1">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13591,7 +13591,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1771","app":"v5.4.0","d":"30 Dec 2026","t":"NAMES STAY OPEN FOR THIRTY MINUTES","n":["<b>THIRTY MINUTES FROM THE UNLOCK.</b> Names and places shown on the Desk or on Salt Admin now stay open for 30 minutes, the app left and come back to included. Before, they locked the moment the app was left.","<b>THEN THEY LOCK BY THEMSELVES.</b> At 30 minutes they lock, on screen or not. Hide names on the Desk and Lock on Salt Admin still lock at once, and so does a sign-in that has ended.","<b>KEPT IN MEMORY ALONE.</b> Nothing opened is written to the phone, so a page that is reloaded, or that the phone has closed, starts locked. The Desk's own reload for a new build waits while names are open and offers the chip."]}];
+const evolution=[{"v":"v1772","app":"v5.4.1","d":"31 Dec 2026","t":"A BLANK FREIGHT IS NOTHING","n":["<b>BLANK MEANS 0 ON LOG A PURCHASE.</b> Freight, Paid now and Goods received now may be left blank, on an added book too, and each books as 0. Before, a blank one was refused with \"Delivery cannot be negative.\" or \"Figures cannot be negative.\" Freight cleared on a purchase's Change sheet is 0 as well.","<b>UNITS AND PRICE ARE STILL ASKED FOR.</b> A price left out by mistake would book the lot as free and pull the book's cost down, so the sheet asks for it by name. A free lot is a typed 0.","<b>A REFUSED PURCHASE IS NOT KEPT.</b> One the Desk refuses for a figure is no longer held half sent on the phone, where every later Send sent the old figures again: put the figure right and Send sends the new one."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13759,7 +13759,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='30 Dec 2026, 20:12 KL';
+const LAST_UPDATED='31 Dec 2026, 09:00 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

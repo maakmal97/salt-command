@@ -1,0 +1,26 @@
+[
+  {
+    "name": "a purchase's blank figures are refused again",
+    "file": "src/maker-inputs.js",
+    "find": "  if (!sale) body = { ...body,",
+    "replace": "  if (false) body = { ...body,"
+  },
+  {
+    "name": "a blank price is read as 0",
+    "file": "src/maker-inputs.js",
+    "find": "[\"cash\", \"movedUnits\", \"freight\"].filter(",
+    "replace": "[\"total\", \"cash\", \"movedUnits\", \"freight\"].filter("
+  },
+  {
+    "name": "a sale's blank figures are read as 0 too",
+    "file": "src/maker-inputs.js",
+    "find": "  if (!sale) body = { ...body,",
+    "replace": "  body = { ...body,"
+  },
+  {
+    "name": "a purchase's refused freight is called carriage",
+    "file": "src/maker-inputs.js",
+    "find": " : \"Freight must be a finite, non-negative number.\" };",
+    "replace": " : \"Carriage must be a finite, non-negative number.\" };"
+  }
+]

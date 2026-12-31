@@ -200,6 +200,9 @@ export async function run({ ok, pageWork }) {
   // An absent field, not a sale-only field whose value happens to be undefined.
   const buy = body({ handover: "delivered" }); delete buy.delivery; buy.freight = 0;
   const bought = makerTradeBatch("purchase", buy, b);
+  const blanks = (v) => makerTradeBatch("purchase", { ...buy, handover: null, cash: v, movedUnits: v, freight: v, extras: buy.extras.map((x) => ({ ...x, cash: v, movedUnits: v })) }, b);
+  ok(!blanks(null).error && blanks(null).entries.length === 1 + buy.extras.length && JSON.stringify(blanks(null)) === JSON.stringify(blanks(0)),
+    "TR a purchase of several books with every freight, cash and goods received left blank books as one with 0 in each, the added books too: " + JSON.stringify([blanks(null).error, blanks(0).error]));
   ok(noDelivery.entries?.length === 2 && noDelivery.entries.every((e) => !e.payload.trip)
     && bought.entries?.length === 2 && bought.entries.every((e) => e.type === "BUY" && !e.payload.trip)
     && !!purchase.error,

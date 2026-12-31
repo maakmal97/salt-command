@@ -376,5 +376,11 @@
     "file": "stmt/owner.js",
     "find": "if(time.value&&!o.expectedOn) m.onTime=",
     "replace": "if(time.value) m.onTime="
+  },
+  {
+    "name": "C5b a cleared Freight on the Change sheet is left as it was",
+    "file": "stmt/owner.js",
+    "find": "      if(Math.abs(fv-f)>0.004) fields.freight=fv;",
+    "replace": "      if(fr.value!==''&&Math.abs(fv-f)>0.004) fields.freight=fv;"
   }
 ]

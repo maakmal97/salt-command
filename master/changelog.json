@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1772",
+  "app": "v5.4.1",
+  "d": "31 Dec 2026",
+  "t": "A BLANK FREIGHT IS NOTHING",
+  "n": [
+   "<b>BLANK MEANS 0 ON LOG A PURCHASE.</b> Freight, Paid now and Goods received now may be left blank, on an added book too, and each books as 0. Before, a blank one was refused with \"Delivery cannot be negative.\" or \"Figures cannot be negative.\" Freight cleared on a purchase's Change sheet is 0 as well.",
+   "<b>UNITS AND PRICE ARE STILL ASKED FOR.</b> A price left out by mistake would book the lot as free and pull the book's cost down, so the sheet asks for it by name. A free lot is a typed 0.",
+   "<b>A REFUSED PURCHASE IS NOT KEPT.</b> One the Desk refuses for a figure is no longer held half sent on the phone, where every later Send sent the old figures again: put the figure right and Send sends the new one."
+  ]
+ },
+ {
   "v": "v1771",
   "app": "v5.4.0",
   "d": "30 Dec 2026",

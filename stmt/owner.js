@@ -1965,14 +1965,20 @@ export const OWNER_JS = `
     /* the vendor is fixed, so only the roster can refuse it: a vendor whose Add ID waits under Approve is on the roster the catalogue serves, as it was under Who */
     async function purchaseSubmit(confirmed, send){
       if(busy) return;
-      var b={product:tBook.value,party:code,date:tDate.value,qty:tQty.value===''?null:Number(tQty.value),total:tTotal.value===''?null:Number(tTotal.value),
-        cash:tCash.value===''?null:Number(tCash.value),movedUnits:tMoved.value===''?null:Number(tMoved.value),handover:tWay.value||null};
-      b.freight=tFreight.value===''?null:Number(tFreight.value);
+      /* Freight, Paid now and Goods received now left blank are 0 (the owner's word of 31 Dec 2026). Units and Price are asked for: a price left out by mistake would book the lot as free and pull the book's cost down */
+      var blank=[{qty:tQty,total:tTotal}].concat(extras).map(function(x,i){
+        var ask=x.qty.value===''?'type the units.':x.total.value===''?'type the price. For a free lot, type 0.':'';
+        return !ask?'':i?'Another book: '+ask:ask.charAt(0).toUpperCase()+ask.slice(1);
+      }).filter(Boolean)[0];
+      if(blank){ say.textContent=blank; return; }
+      var b={product:tBook.value,party:code,date:tDate.value,qty:Number(tQty.value),total:Number(tTotal.value),
+        cash:Number(tCash.value||0),movedUnits:Number(tMoved.value||0),handover:tWay.value||null};
+      b.freight=Number(tFreight.value||0);
       if(cat.parties.indexOf(code)<0){ say.textContent='That vendor is not on the list yet. Add it with New vendor first.'; return; }
       if(!wholly(tMoved,tQty)&&tDue.value) b.expectedOn=tDue.value;
       if(extras.length) b.extras=extras.map(function(x){
-        var input={product:x.product.value,qty:x.qty.value===''?null:Number(x.qty.value),total:x.total.value===''?null:Number(x.total.value),cash:x.cash.value===''?null:Number(x.cash.value),
-          movedUnits:x.moved.value===''?null:Number(x.moved.value)};
+        var input={product:x.product.value,qty:Number(x.qty.value),total:Number(x.total.value),cash:Number(x.cash.value||0),
+          movedUnits:Number(x.moved.value||0)};
         if(!wholly(x.moved,x.qty)&&x.due.value) input.expectedOn=x.due.value;
         return input;
       });
@@ -2335,6 +2341,7 @@ export const OWNER_JS = `
     'Trade figures must be finite, non-negative numbers.':'Figures cannot be negative.',
     'Units must be above zero.':'Units must be above zero.',
     'Carriage must be a finite, non-negative number.':'Delivery cannot be negative.',
+    'Freight must be a finite, non-negative number.':'Freight cannot be negative.',
     'Handover is delivered, collected or not stated.':'Say whether it was delivered or collected, or leave it blank.',
     'Choose a buyer on the roster. Register a new buyer under Salt Admin > Add ID first, then pick the code.':'Choose a customer from the list. A new customer is added with New customer, at the head of Customers, first.',
     'Choose a supplier on the roster. Register a new supplier under Salt Admin > Add ID first, then pick the code.':'Choose a vendor from the list. A new vendor is added with New vendor, at the head of Vendors, first.',
@@ -5499,6 +5506,8 @@ export const OWNER_JS = `
         /* a point the Desk refuses (not an official locality) leaves nothing to retry, and its word must not stay saved */
         if(error.status===400&&(path==='/all/maker/inputs/add-id'||path==='/all/maker/inputs/amend-id'||path==='/all/maker/inputs/place')){makerClear(path);pending=null;cancel.hidden=true;}
         if(error.status===400&&path==='/all/maker/inputs/house-sizes'){makerClear(path);pending=null;cancel.hidden=true;}
+        /* a purchase the Desk refused for what it holds (400) recorded nothing, and sent again as it stood it is refused for good, so it is not kept: the next Send sends the sheet's own figures */
+        if(error.status===400&&path==='/all/maker/inputs/purchase'){makerClear(path);pending=null;pendingYes=null;cancel.hidden=true;}
         /* plan 3: an order's payment or join the Desk refused whole (a split that changed, a share its row cannot take) left nothing queued, so nothing is kept to retry */
         if((error.status===400||error.status===409)&&(path==='/all/maker/inputs/trip-pay'||path==='/all/maker/inputs/trip-join')){makerClear(path);pending=null;cancel.hidden=true;}
         /* a list of readings the Desk refused (one moved, one already waits) left nothing queued, and the next Send reads the list again, so nothing is kept to retry */
@@ -9666,7 +9675,7 @@ export const OWNER_JS = `
       var fields={}, q=Number(qty.value), t=Number(tot.value), fv=Number(fr.value), g=Number(got.value), pay=cash.value===''?0:Math.round(Number(cash.value)*100)/100;
       if(qty.value!==''&&Math.abs(q-(+o.qty||0))>0.0004) fields.qty=q;
       if(tot.value!==''&&Math.abs(t-(+o.total||0))>0.004) fields.total=t;
-      if(fr.value!==''&&Math.abs(fv-f)>0.004) fields.freight=fv;
+      if(Math.abs(fv-f)>0.004) fields.freight=fv;   /* a cleared Freight is 0, as Log a purchase reads it */
       if(!dueBox.hidden&&due.value!==(o.expectedOn||'')) fields.expectedOn=due.value||null;
       var terms=Object.keys(fields).length>0, up=got.value!==''&&g>recv+0.0004, down=got.value!==''&&g<recv-0.0004;
       if(held){ up=false; down=false; pay=0; }   /* review round 2: held, whatever a hidden field holds */
