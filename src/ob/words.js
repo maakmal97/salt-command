@@ -291,7 +291,7 @@ export const EN = {
   "help.pay": "Paying",
   "help.payA": "Pay by transfer or scan the code under To pay, with your username as the reference. Then tell us you sent it. It counts once we confirm it arrived.",
   "help.deliv": "Delivery",
-  "help.delivA": "Choose ASAP, or a day and an hour, at least one hour ahead. An order over 250 takes an hour at least six hours ahead, never ASAP. We start once 60% is paid, and each hour takes three deliveries. We confirm the time when we accept. If we need another time, we ask you first. Say where to leave the order in case we do not meet you in person. You pay the price shown plus delivery, 2 a km from where we are, or 3 a km at peak hours: Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. An hour that touches those hours is at peak, and ASAP goes by when we confirm.",
+  "help.delivA": "Choose ASAP, or a day and an hour. We usually need one hour, or six for an order over 250. You can ask for sooner, or for a busy hour, and we will tell you if we can. We start once 60% is paid. We confirm the time when we accept. If we need another time, we ask you first. Say where to leave the order in case we do not meet you in person. You pay the price shown plus delivery, 2 a km from where we are, or 3 a km at peak hours: Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. An hour that touches those hours is at peak, and ASAP goes by when we confirm.",
   "help.coll": "Collecting",
   "help.collA": "We tell you when it is ready and where to collect it. Pay before you come, or in cash when you collect where your order offers it.",
   "help.change": "Changing an order",

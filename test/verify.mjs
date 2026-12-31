@@ -9288,9 +9288,7 @@ await (async () => {
     && b.push && b.push.sent === 0 && /not configured/.test(b.push.error || ""),
     "acknowledged from the desk, with the delivery charge typed there (v502, moved to the acknowledgement at v694); with no push key on the site the wake is reported as not configured, not thrown");
   b = await (await stmtWorker.fetch(sj("/desk/orders/" + un + "/" + id, { status: "ready" }, D), senv)).json();
-  ok(!b.ok && /60% of this order is paid first/.test(b.error), "a delivery with nothing paid is not made ready (31 Dec 2026): " + b.error);
-  b = { ok: true, order: bk.madeReady(un, id).order };   /* one made ready before that rule, which the rest of this walk follows */
-  ok(b.ok && b.order.status === "ready" && b.order.delivery === 12, "ready to deliver, and the charge set at the acknowledgement stands");
+  ok(b.ok && b.order.status === "ready" && b.order.delivery === 12, "ready to deliver with nothing paid, on the owner's word (31 Dec 2026), and the charge set at the acknowledgement stands");
   ok((await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "jompay", account: "wise" }, S), senv)).status === 400
     && (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "paypal" }, S), senv)).status === 400
     && (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "transfer", account: "nope" }, S), senv)).status === 400,

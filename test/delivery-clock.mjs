@@ -19,6 +19,7 @@ import { richOwnerPage, byAct, cardOf, pickHour } from "./maker-act.mjs";
 
 const J = JSON.stringify, H = 3600000, iso = (t) => new Date(t).toISOString(), slotOf = (t) => iso(Math.floor(t / H) * H + 8 * H).slice(0, 13);
 export async function run({ ok, pageWork }) {
+  const left = H - Date.now() % H; if (left < 20000) await new Promise((r) => setTimeout(r, left + 500));   /* the hours below are read off the real clock, so the checks never straddle one */
   const Wn = await import("../stmt/window.js"), O = await import("../stmt/orders.js"), W = await import("../stmt/words.js"), S = Wn.START;
   const now = Date.parse("2026-12-30T04:20:00.000Z");   /* 12:20 in Kuala Lumpur */
   const ord = (o = {}) => Object.assign({ id: "o1", u: "a", at: iso(now - 3 * H), product: "salt", qty: 1, total: 100, delivery: 10, mode: "deliver", status: "acknowledged", paid: 0, moved: 0, payments: [],

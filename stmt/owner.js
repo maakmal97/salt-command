@@ -9636,7 +9636,7 @@ export const OWNER_JS = `
           });
           rdy.setAttribute('data-mode',way); ynTag(rdy,'early-ready:'+order.id);
           if(order.imported!==true&&!(Number(order.moved||0)>0.0004)){ var gone=aActBtn(stageRows,['Handed over, not paid yet','order.handed'],async function(){
-            if(!await early(gone,'early-hand','Hand over '+units(order.qty)+' before they pay?','Handed over')) return;
+            if(!await early(gone,'early-hand','Hand over '+units(order.qty)+' before they pay?',WORD.handedOver)) return;
             return makerTap(order,'handed',{qty:Number(order.qty)},'Handover sent to the Desk.');
           }); ynTag(gone,'early-hand:'+order.id); }
         }else stageOf('Ready');

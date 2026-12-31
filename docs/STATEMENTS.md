@@ -4586,7 +4586,7 @@ it.
   reason at Decline or Cancel as the body, both checked by `siteWords` before they leave the desk. The acknowledgement is
   pay-now on an order paid in advance (`prepay`), else on credit. A record with no keys gets the payload-free wake
   and the fixed words. A tap opens that order (`#o=<id>`), and a page already open re-reads first.
-- **A delivery's window and exact spot** (his decisions of 10 Oct 2026): ASAP up to 250 of goods, or one hour of a day, its clock started by 60% paid, three deliveries an hour (31 Dec 2026, THE CLOCK above),
+- **A delivery's window and exact spot** (his decisions of 10 Oct 2026): ASAP or one hour of a day, its clock started by 60% paid; a near or busy hour, and ASAP over 250, are asked for and confirmed (31 Dec 2026, THE CLOCK above),
   one rule on page and Worker (`stmt/window.js`) over Salt Admin's weekly Hours (a close earlier than the open is the next day's, up to six spans a day, 00:00 to 24:00 all day, overlaps merged and dated days standing in for their weekday, one rule wherever the hours are read, `stmt/hours.js` `openParts`; his word and answers of 20 Oct 2026), its span the part inside; his Accept may
   answer an as-soon-as delivery with a window, and reminds them to pay now in words only. **A raise or another window than
   theirs is never his Accept's alone** (`needsYes`): it goes to them as an offer of the whole order, their Yes the take, their
