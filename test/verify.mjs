@@ -47115,6 +47115,11 @@ await (async () => {
   await (await import("./delivery-clock.mjs")).run({ ok, pageWork });
 })();
 
+section("New sale: a sale filled in for a customer on one sheet, sent on Order for them's road, a delivery agreed with its charge");
+await (async () => {
+  await (await import("./new-sale.mjs")).run({ ok, pageWork });
+})();
+
 section("Opening hours past midnight: one rule (openParts) for the status, the open minutes, the check of the week and the delivery windows");
 await (async () => {
   await (await import("./hours-overnight.mjs")).run({ ok });

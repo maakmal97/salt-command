@@ -6614,7 +6614,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.5.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.6.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13591,7 +13591,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1773","app":"v5.5.0","d":"31 Dec 2026","t":"DELIVERY BY THE HOUR, PAID FIRST","n":["<b>AN HOUR, NOT FOUR.</b> A delivery on the Counter is ASAP, or a day and one hour of it. An hour is picked at least one hour ahead. Over RM250 it is at least six hours ahead, and ASAP is not offered.","<b>60% PAID STARTS THE CLOCK.</b> A delivery, or an order over RM250, cannot be marked ready until 60% of its goods is paid. The customer sees how much is still to pay and by when to keep the hour. On Salt Admin the card says Payment first, with Paid in place of Ready. Cash at the door is not offered before then.","<b>THREE DELIVERIES AN HOUR.</b> A full hour is not offered to customers, and the order book refuses a fourth. An order of several products counts once. On Salt Admin a full hour is marked and the choice stays yours.","<b>PAID TOO LATE FOR THE HOUR.</b> The hour is then not held. The order says so to both sides, and Salt Admin names the first hour with room. You move it under Change; nothing moves by itself."]}];
+const evolution=[{"v":"v1774","app":"v5.6.0","d":"31 Dec 2026","t":"NEW SALE, IN FOUR TAPS","n":["<b>ONE SHEET.</b> New sale is at the top of Needs you, Orders and Customers on Salt Admin, and on each customer's card. Pick who, pick a size with its price beside it, say how it went, and book it.","<b>SAME AS LAST TIME.</b> The sheet starts from the customer's last sale: one tap picks the same goods, and collected or delivered, the charge and the area are filled in already.","<b>A DELIVERY IN ONE GO.</b> The delivery charge is chosen on the sheet, so a delivery is agreed, handed over and paid at once. It can also be handed over and still owed, or not handed over yet, when the hourly delivery rules apply.","<b>TEN SECONDS TO UNDO.</b> A sale leaves ten seconds after Book it, or at once with Next sale or Close. One that did not book says why and can be sent again without booking twice. Order for them stays for anything unusual."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13759,7 +13759,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='31 Dec 2026, 11:56 KL';
+const LAST_UPDATED='31 Dec 2026, 12:27 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

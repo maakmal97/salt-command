@@ -584,6 +584,18 @@ export async function auditStates({ pageWork }) {
     await p.click(byAct(p.d, "need.turn-skip"));
     states.push(["the turn done", actAudit(p.d)]);
   } finally { p.w.close(); }
+  /* the New sale sheet, each of its steps drawn: a list that could not be read, an associate's sale, a size and a charge typed, one over 250 still to go out, Undo, and one the Counter refused */
+  const sk = await C.contentKey("sale-act-secret", U1), sl = { at: ISO, week: { monday: "2026-10-05", label: "This week" }, soon: [], digest: "sale-act-list",
+    products: ["salt", "oil", "rice"].map((product) => ({ product, unit: "unit", basis: "tier", sizes: [{ q: 1, price: 100 }, { q: 5, price: 450 }] })) };
+  const so = { ok: true, byMaster: true, session: "", assoc: true, wrapMaster: await C.wrapKey("fixture-master", sk), prices: Object.assign({ at: sl.at, week: sl.week.monday, digest: sl.digest }, await C.encryptWith(sk, JSON.stringify(sl))) };
+  const sp = await richOwnerPage({ pageWork, bare: true, extra: (route) => (route === "/open" ? so : route === "/all/maker/customers/" + U1 + "/orders" ? { refuse: "they have five orders open already" }
+    : route === "/all/orders/" + U1 ? { ok: true, claims: [], links: [], max: 0, orders: [{ id: "20261002000000-aaaa", at: "2026-10-02T00:00:00.000Z", status: "done", product: "salt", qty: 1, mode: "deliver", delivery: 20, place: "Taman Contoh", total: 100 }] } : undefined) });
+  try {
+    const tap = async (a, k) => { await sp.click(byAct(sp.d.getElementById("vSheet"), a, k)); await sp.work.quiet(); }, snap = (t) => states.push(["New sale, " + t, actAudit(sp.d)]);
+    await sp.work.quiet(); await sp.click(byAct(sp.d, "sale.new")); snap("who"); sp.fail.add("/all/orders/" + U1); await tap("sale.who", U1); snap("their prices unread"); sp.fail.delete("/all/orders/" + U1);
+    await tap("sale.reread"); await tap("sale.friend", "them"); snap("an associate's"); await tap("sale.other", "salt"); await tap("sale.fee", "other"); snap("a size and a charge typed");
+    await tap("sale.fee", "20"); await tap("sale.size", "salt-5"); await tap("sale.gave", "later"); snap("still to go out"); await tap("sale.gave", "paid"); await tap("sale.book"); snap("Undo offered"); await tap("sale.next"); snap("one refused");
+  } finally { sp.w.close(); }
   /* a day with purchases on Orders and Needs you (test/vendor-fixtures.mjs ORDERS_LIST): Needs you's purchase cards, a purchase's card and its three sheets, each audited as it stands */
   const pu = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/vendors" ? { ok: true, reading: ORDERS_LIST } : route === "/all/maker/stock" ? STOCK_ANSWER : undefined) });
   try {

@@ -645,12 +645,15 @@ function internalOperation(path) {
 /* Fable's review of version 2: a row the preview flags under today's Floor is never agreed blind (rule 5), it waits for him under Orders; a verdict of
    paid in advance is said on Sent; and an answer lost after the Accept landed is settled by the order as it stands (a replay of the same request). */
 const oneSentence = (s) => { const t = String(s == null ? "" : s).slice(0, 200), m = /^.*?[.!?](?=\s|$)/.exec(t); return (m ? m[0] : t).trim(); };
-async function asPlaced(env, o, reread) {
-  if (o.mode === "deliver") return { accepted: false, why: "Set its delivery charge under Orders to agree it." };
+/* a delivery whose charge he chose with it (the New sale sheet) is agreed at that charge, the preview and the Accept naming the same one */
+async function asPlaced(env, o, reread, charge) {
+  const deliver = o.mode === "deliver";
+  if (deliver && charge === undefined) return { accepted: false, why: "Set its delivery charge under Orders to agree it." };
+  const at = deliver ? { delivery: charge } : {};
   try {
-    const pv = await deskCall(env, "/_internal/maker/orders/" + o.id + "/preview", "POST", {});
+    const pv = await deskCall(env, "/_internal/maker/orders/" + o.id + "/preview", "POST", at);
     if (heldUnder(pv)) return { accepted: false, why: "Its list price is under " + heldSays(pv) + ", so agree it under Orders." };
-    const ac = await deskCall(env, "/_internal/maker/orders/" + o.id + "/accept", "POST", { hash: pv.hash });
+    const ac = await deskCall(env, "/_internal/maker/orders/" + o.id + "/accept", "POST", Object.assign({ hash: pv.hash }, at));
     if (ac.approved) return pv.prepay ? { accepted: true, prepay: true } : { accepted: true };
     return { accepted: false, why: ac.differs ? "Its row differs from the price you saw, so it waits under Approve." : "Its row is being drafted, so it is agreed once it lands." };
   } catch (error) {
@@ -663,17 +666,18 @@ async function asPlaced(env, o, reread) {
    the Accept counted) is paid what it owes through the Desk's own Cash received, first, so a verdict of paid in advance never holds the goods, and
    then handed over whole through its own handover tap, each under a request id fixed by the Place's, so a retry books nothing twice. Their rows
    fold as every stage's do, in order; nothing new is booked here. A step that did not record says why, and the order keeps what landed. */
-async function handedPaid(env, o, rid, reread) {
+/* `owes` (the New sale sheet's Yes, owes): the goods went and no money came, so the handover alone is recorded and what it owes stands on the order */
+async function handedPaid(env, o, rid, reread, owes) {
   const base = String(rid).slice(0, 58);
   let paid = false;   /* Fable's review: the cash that landed is said, and a replay goes on to the handover */
   try {
     const now = await reread(), ord = now && now.order;
     if (!ord || !ord.id) throw new Error("The order could not be read again.");
     const owed = dueOf(ord);
-    if (owed > 0.004) await deskCall(env, "/_internal/maker/orders/" + o.id + "/cash", "POST", { amount: owed, due: owed, rid: base + "-cash" });
-    paid = true;
+    if (owed > 0.004 && !owes) await deskCall(env, "/_internal/maker/orders/" + o.id + "/cash", "POST", { amount: owed, due: owed, rid: base + "-cash" });
+    paid = !owes || !(owed > 0.004);
     if (+ord.qty - (+ord.moved || 0) > 0.0004) await deskCall(env, "/_internal/maker/orders/" + o.id + "/handed", "POST", { qty: +ord.qty, rid: base + "-hand" });
-    return { handed: true, paid: true };
+    return { handed: true, paid };
   } catch (error) { return { handed: false, paid, why: oneSentence(error && error.message || error) }; }
 }
 
@@ -1163,13 +1167,19 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       if (method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
       const parsed = await bodyOf(request);
       if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
-      const fields = ["product", "qty", "mode", "unit", "total", "place", "forFriend", "rid", "week", "digest", "wantBy", "sheet", "slot", "pin", "againOf", "now", "on", "buyer"];
+      const fields = ["product", "qty", "mode", "unit", "total", "place", "forFriend", "rid", "week", "digest", "wantBy", "sheet", "slot", "pin", "againOf", "now", "on", "buyer", "owes", "delivery"];
       if (Object.keys(parsed.body).some((key) => !fields.includes(key)) || !RID_RE.test(String(parsed.body.rid || ""))
         || typeof parsed.body.digest !== "string" || typeof parsed.body.forFriend !== "boolean")
         return json({ ok: false, error: "Send a quoted order and its request id, without private fields." }, 400);
-      /* plan version 3: Handed over and paid now, his alone, for a collected order (a delivery waits on the charge he chooses) */
-      if (parsed.body.now !== undefined && (typeof parsed.body.now !== "boolean" || parsed.body.now && parsed.body.mode !== "collect"))
-        return json({ ok: false, error: "Handed over and paid now is for an order collected here." }, 400);
+      /* the New sale sheet: the delivery charge he chose with the sale, so a delivery is agreed in the same request */
+      const charge = parsed.body.delivery;
+      if (charge !== undefined && (parsed.body.mode !== "deliver" || typeof charge !== "number" || !Number.isFinite(charge) || charge < 0 || charge > 1000 || Math.abs(charge * 100 - Math.round(charge * 100)) > 1e-6))
+        return json({ ok: false, error: "A delivery charge is a figure from 0 to 1,000, on a delivery." }, 400);
+      /* plan version 3: Handed over and paid now, his alone, for a collected order, or a delivery that names its charge */
+      if (parsed.body.now !== undefined && (typeof parsed.body.now !== "boolean" || parsed.body.now && parsed.body.mode !== "collect" && charge === undefined))
+        return json({ ok: false, error: "Handed over and paid now is for an order collected here, or a delivery with its charge." }, 400);
+      if (parsed.body.owes !== undefined && (typeof parsed.body.owes !== "boolean" || parsed.body.owes && parsed.body.now !== true))
+        return json({ ok: false, error: "They owe it is for a sale handed over now." }, 400);
       /* plan version 4 (Fable's F2): a day of the sale only on a sale handed over and paid now, so its handover and its payment take that day too;
          the order book bounds it (onFaultSite) and the Desk's preview holds it to the book's newest lot */
       if (parsed.body.on !== undefined && parsed.body.now !== true)
@@ -1179,8 +1189,8 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       if (!account) return json({ ok: false, error: "account not found" }, 404);
       const tp = await takePin(parsed.body);
       if (tp.error) return json({ ok: false, error: tp.error, ...(tp.code ? { code: tp.code } : {}) }, tp.status || 400);
-      const body = tp.body, handNow = body.now === true;
-      delete body.now;   /* his word on this Place, never the order's: the order book keeps what a customer's Place keeps */
+      const body = tp.body, handNow = body.now === true, owes = body.owes === true;
+      delete body.now; delete body.owes; delete body.delivery;   /* his word on this Place, never the order's: the order book keeps what a customer's Place keeps */
       if (isTest(op.u) && body.pin) delete body.pin;
       /* a test account's order goes to its fixture on this road too, never the book (the test surface, Ask 4) */
       const result = isTest(op.u) ? await examplePlace(env, op.u, body, "desk") : await placeOrder(env, op.u, body, "desk");
@@ -1194,10 +1204,10 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       const reread = () => placeOrder(env, op.u, body, "desk");
       const agreed = isTest(op.u) ? { accepted: false, why: "A practice order waits for you to agree it under Orders." }
         : result.again ? (result.order.status === "done" ? { accepted: true, handed: true, paid: true } : result.order.status !== "placed" ? { accepted: true } : null)
-        : await asPlaced(env, result.order, reread);
+        : await asPlaced(env, result.order, reread, charge);
       /* plan version 3: and, agreed, handed over and paid in the same request (handedPaid); a replay of it finishes what the first left (Fable's
          review), its two steps answered from their first answer by their fixed request ids */
-      if (handNow && agreed && agreed.accepted && !agreed.handed) Object.assign(agreed, await handedPaid(env, result.order, parsed.body.rid, reread));
+      if (handNow && agreed && agreed.accepted && !agreed.handed) Object.assign(agreed, await handedPaid(env, result.order, parsed.body.rid, reread, owes));
       return json(Object.assign({ ok: true, order: customerView(result.order) }, agreed ? { agreed } : {}));
     }
     if (op.kind === "review") {

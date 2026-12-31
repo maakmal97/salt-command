@@ -234,7 +234,7 @@ export async function run({ ok, pageWork }) {
     const lead = d.getElementById("nCount");
     /* the lead is the headline under the head (its parts, then its status), a p.amb-lead, not the hero's line.
        It is a lede, its one figure large and the rest of the same sentence the line under it */
-    ok(p.todo() === 16 && lead.tagName === "DIV" && lead.className === "amb-lede" && lead.firstElementChild.matches("p.amb-lede__figure") && lead.firstElementChild.textContent === "1,000" && lead.lastElementChild.matches("p.amb-lede__line") && lead.previousElementSibling.matches("div.amb-head") && lead.previousElementSibling.previousElementSibling.matches("#mHome > header.amb-hero")
+    ok(p.todo() === 16 && lead.tagName === "DIV" && lead.parentElement.matches("div.amb-lede") && !!lead.parentElement.querySelector(':scope > .amb-lede__acts [data-act="sale.new"]') && lead.firstElementChild.matches("p.amb-lede__figure") && lead.firstElementChild.textContent === "1,000" && lead.lastElementChild.matches("p.amb-lede__line") && lead.parentElement.previousElementSibling.matches("div.amb-head") && lead.parentElement.previousElementSibling.previousElementSibling.matches("#mHome > header.amb-hero")
       && !d.querySelector("#mHome .amb-hero__sub")
       && lead.textContent.startsWith("1,000 waits on your tap now: 600 to confirm, 400 to agree.") && !/to do now|soon/.test(lead.textContent),
     "the lead is one Insight of the money that waits on his tap now, summed off the payment and the placed-order cards of To do (530 + 50 + 20 to confirm, 200 + 100 + 100 to agree), no practice item in it: " + lead.textContent);

@@ -171,9 +171,9 @@ export async function run({ ok, pageWork }) {
   await toCustomers(p); await openAccount(p, U1);
   {
     const c = card(p), g = c.querySelector(".aorders"), rowO = byAct(g, "acct.orders", "CX1-ZED"), forO = byAct(g, "acct.order-for", "CX1-ZED"), sign = c.querySelector(".asign");
-    ok(!!g && t(g.querySelector("h3")) === "Orders" && g.querySelectorAll("li").length === 2 && !!rowO && rowO.classList.contains("amb-setting") && t(rowO.querySelector(".amb-setting__name")) === "Their orders" && !!rowO.querySelector("svg")
+    ok(!!g && t(g.querySelector("h3")) === "Orders" && g.querySelectorAll("li").length === 3 && !!byAct(g, "acct.sale", "CX1-ZED") && !!rowO && rowO.classList.contains("amb-setting") && t(rowO.querySelector(".amb-setting__name")) === "Their orders" && !!rowO.querySelector("svg")
       && !!forO && t(forO) === "Order for them" && forO.classList.contains("amb-action") && forO.tagName === "BUTTON" && forO.disabled === false && g.getAttribute("aria-label") === "Orders",
-    "O1a the Orders group is the vendor page's: the row Their orders with its chevron and Order for them as an action row, keyed by the code: " + t(g));
+    "O1a the Orders group is the vendor page's: the row Their orders with its chevron, then New sale and Order for them as action rows, keyed by the code: " + t(g));
     /* a card with no Order for them, or no Sign-in, fails this check, it does not throw */
     const signActs = sign ? [...sign.querySelectorAll("button")].map((b) => b.getAttribute("data-act")) : [];
     ok(!!sign && !!forO && !byAct(sign, "acct.order-for") && J(signActs) === J(["acct.show-code", "acct.view-as", "acct.sent"]) && forO.closest(".asign") === null,
@@ -415,7 +415,7 @@ export async function run({ ok, pageWork }) {
         seen[width] = { views, tall: Object.values(views).flatMap((v) => v.tall), wides: Object.values(views).flatMap((v) => v.wides) };
       } finally { q.w.close(); }
     }
-    ok([390, 1180, 1440, 1920].every((x) => { const v = seen[x].views; return v.orders.controls === 2 && v.notes.controls === 1 && v.also.controls === 1 && v.card.controls > 8 && v.sheet.controls >= 5 && seen[x].tall.length === 0; }),
+    ok([390, 1180, 1440, 1920].every((x) => { const v = seen[x].views; return v.orders.controls === 3 && v.notes.controls === 1 && v.also.controls === 1 && v.card.controls > 8 && v.sheet.controls >= 5 && seen[x].tall.length === 0; }),
       "D1a every control of the card's Orders, Notes and Also a vendor groups, the card and the Add a note sheet is 44px high by the system's own rule at 390, 1180, 1440 and 1920: "
       + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, Object.entries(s.views).map(([n, v]) => n + " " + v.controls).join(", ") + "; short: " + J(s.tall)]))));
     ok([390, 1180, 1440, 1920].every((x) => seen[x].wides.length === 0),
