@@ -267,7 +267,7 @@ export async function run({ ok, pageWork }) {
     /* Agree, the one pill, is the card's pinned foot, so it is the card's last control, after Decline the order */
     /* the thread's controls left the card for Messages; the card keeps one Messages row that opens it */
     /* Charge by distance stands under the charge (test/admin-fee-distance.mjs) */
-    const want = ["order.total", "order.qty", "order.mode", "order.fee", "order.fee-other-amount", "order.fee-distance", "order.window", "order.messages", "order.customer", "order.decline", "order.accept"];
+    const want = ["order.total", "order.qty", "order.mode", "order.fee", "order.fee-other-amount", "order.fee-distance", "order.window-day", "order.window", "order.messages", "order.customer", "order.decline", "order.accept"];
     const got = p.acts("ord-p1");
     ok(same(got, want), "the card has the controls it had, less the reason, which is asked on the Decline's Sheet, and Details for its reference: " + JSON.stringify(got));
     /* the card reads its own preview on opening, once, and has no Preview button */

@@ -68,7 +68,7 @@ import { refusal, clip } from "./words.js";
 import LINKS from "./links.js";
 import { SLIP_ID_RE } from "./slip.js";
 import { accountRecord } from "./testfix.js";
-import { slotTake, SLOT_RE, SPAN_RE } from "./window.js";
+import { slotTake, SLOT_RE, SPAN_RE, START, startNeed, slotStart, leadMs } from "./window.js";
 import { hoursConfig } from "./hours.js";
 import { booksOff } from "./books.js";
 import { isPointCode } from "./points.js";
@@ -837,7 +837,7 @@ export function checkPlacement(body, open, at, poolOk = false, steps = null, hou
   if (wantByFault(body.wantBy, at)) return refusal("wantBy", { n: WANT_DAYS });
   const wantBy = body.wantBy ? body.wantBy : "";
   /* A DELIVERY'S WINDOW (stmt/window.js): as soon as it can when none is sent, else
-     one of six four-hour windows, taken while its end is ahead and it is not wholly outside the Counter's hours read now; its
+     one hour of a day, taken while its end is ahead and it is not wholly outside the Counter's hours read now; its
      span, the part inside them, is written beside it, so every reader says what the customer was told. A day is a
      collection's; a window is a delivery's */
   let slot = "", span = "";
@@ -948,6 +948,16 @@ export function decidePlace(u, body, open, at, digest, by = "customer", pool = n
   }
   /* a book he has turned off is on no customer's list; his own order for them is not held by it */
   if (by !== "desk" && ctx && Array.isArray(ctx.off) && ctx.off.includes(c.order.product)) return refusal("bookOff");
+  /* THE HOUR OF A DELIVERY OF THEIRS (stmt/window.js, THE CLOCK): over START.big of goods, a sheet's lines together, it names one; it is asked for
+     far enough ahead, ten minutes allowed for a sheet left open; and an hour with START.max in it takes no more (`ctx.load`, counted by the order
+     book without this sheet's own lines). His own order for them is not held: it may be on its way already */
+  if (by !== "desk" && c.order.mode === "deliver") {
+    const big = open.filter((o) => c.order.sheet && o.sheet === c.order.sheet).reduce((t, o) => t + (+o.total || 0), c.order.total) > START.big + 0.004;
+    if (big && !c.order.slot) return refusal("slotNeed", { c: START.big });
+    const own = ctx && ctx.own, same = !!own && own.slot === c.order.slot && (!big || +own.total > START.big + 0.004);   /* an amendment keeps the hour it has, unless it grows past START.big */
+    if (c.order.slot && !same && slotStart(c.order.slot) - Date.parse(at) < leadMs(big, START) - 600000) return refusal(big ? "slotBig" : "slotLead", { n: big ? START.bigLead : START.lead, c: START.big });
+    if (c.order.slot && ctx && ctx.load && ctx.load[c.order.slot] >= START.max) return refusal("slotFull");
+  }
   /* a stamped list is checked whatever the page sends, a Place with no stamp included; a list published with none has
      nothing to check */
   if (digest ? body.digest !== String(digest) : body.digest !== undefined && String(body.digest || "") !== "") return refusal("pricesMoved");
@@ -985,7 +995,7 @@ export function decideReplace(order, body, mine, at, digest, ctx = {}) {
     return Object.assign(refusal("amendShape"), { status: 400 });
   /* an amendment keeps the exact spot the order shared, while it is still delivered */
   const next = Object.assign({}, body, order.sheet ? { sheet: order.sheet } : {}, order.pin && body.mode === "deliver" ? { pin: order.pin } : {});
-  const placed = decidePlace(order.u, next, mine.filter((item) => item.id !== order.id && OPEN_STATES.includes(item.status)), at, digest, "customer", null, ctx);
+  const placed = decidePlace(order.u, next, mine.filter((item) => item.id !== order.id && OPEN_STATES.includes(item.status)), at, digest, "customer", null, Object.assign({}, ctx, { own: order }));
   if (placed.error) return placed;
   placed.ev.order.replaces = order.id;
   return { cancel: { kind: "status", at, status: "cancelled", by: "customer", replacement: placed.ev.order.id }, place: placed.ev };
@@ -1503,7 +1513,7 @@ export function decideDesk(order, body, at) {
     if (order.mode !== "deliver") return { error: "only a delivery has a window", status: 409 };
     if (owedUnits(order) <= 0.004) return { error: "everything on this order is handed over, so it waits for no window", status: 409 };
     if (typeof body.slot !== "string" || !SLOT_RE.test(body.slot) || typeof body.slotSpan !== "string" || !SPAN_RE.test(body.slotSpan))
-      return { error: "a window is a day and one of the six four-hour windows", status: 400 };
+      return { error: "a window is a day and one hour of it", status: 400 };
     if (order.slot === body.slot && winOpen(order)) return { ev: { kind: "winanswer", at, state: "withdrawn", by: "desk", offer: order.winOffer.id } };
     if (order.slot === body.slot) return { none: true };
     if (winEarlier(order, body.slot)) return { ev: { kind: "window", at, slot: body.slot, slotSpan: body.slotSpan, tell: "changed" } };
@@ -1552,6 +1562,9 @@ export function decideDesk(order, body, at) {
   if (!again && !NEXT[status].includes(order.status)) return { error: "an order that is " + order.status + " cannot become " + status, status: 409 };
   if (status === "cancelled" && (+order.moved || 0) > 0) return { error: "the goods are already out, so this cannot be cancelled", status: 409 };
   if (status === "cancelled" && claimWaits(order)) return { error: "a payment they say they sent waits on this order: answer it first, Received or Not found", status: 409 };
+  /* PAYMENT FIRST (the owner's words of 31 Dec 2026): a delivery, and an order paid in advance, is not made ready until START.share of its goods is
+     paid. Its handover is a fact and is still recorded */
+  if (status === "ready" && !again && (order.prepay || (body && MODES.includes(body.mode) ? body.mode : order.mode) === "deliver") && startNeed(order, START) > 0) return { error: PAID_FIRST, status: 409 };
   /* Salt Admin's moves (`maker`): Ready only on an acknowledged order. Cancel takes a paid
      order, as the Desk's own does: the fold raises the refund from what was paid. Held here so a retry,
      answered earlier from its request id, is never refused for the order having moved on */
@@ -1948,7 +1961,7 @@ export function backTo(order, qty, total, delivery, mode) {
 export const wasOf = (o) => ({ qty: +o.qty, total: +(+o.total || 0).toFixed(2), delivery: +(+o.delivery || 0).toFixed(2), mode: o.mode === "deliver" ? "deliver" : "collect" });
 /* the acknowledgement splits by case: paid in advance (`prepay`, the desk's verdict at Accept, V5b2a) pays now; else on
    credit, due at Ready (V2) */
-const ackNews = (o) => (o && o.prepay ? "confirmed" : "confirmed-credit");
+const ackNews = (o) => (o && (o.prepay || o.mode === "deliver" && startNeed(o, START) > 0) ? "confirmed" : "confirmed-credit");   /* a delivery is not begun until START.share is in, so it asks as plainly */
 const readyNews = (o) => "ready-" + (o.mode === "deliver" ? "deliver" : "collect");
 /* a handover of all of it takes a case, since delivered or collected is complete only when nothing is owed */
 function handedWake(order, o) {
@@ -2039,6 +2052,8 @@ export async function stockLightsNow(env) {
   } catch (e) { return null; }
 }
 
+/** The hours with no room left, for a page to leave off its list; the order book counts again at Place. */
+export const fullHours = async (env) => (await book(env, "slots", {})).full || [];
 export async function placeOrder(env, u, body, by = "customer") {
   /* S4 4.2: the account's list as it stands; a moved list is answered with itself, sealed, for the page to re-open */
   const rec = await accountRecord(env, u), prices = (rec && rec.prices) || null, digest = (prices && prices.digest) || "";   /* the test account's fixture list */
@@ -2092,6 +2107,9 @@ function pickRail(order, body, mine, down) {
   if (!METHODS.includes(method)) return Object.assign(refusal("railNone"), { status: 400 });
   if (method === "cod" && order && order.prepay)
     return Object.assign(refusal("cashPrepay"), { status: 409 });
+  /* cash at the door starts no clock: a delivery is paid START.share first, and the rest may be cash */
+  if (method === "cod" && order && order.mode === "deliver" && startNeed(order, START) > 0)
+    return Object.assign(refusal("cashStart"), { status: 409 });
   if (method === "cod" && hasUnpaidAdvance(mine))
     return Object.assign(refusal("cashWithheld"), { status: 409 });
   let account = null;
@@ -2141,7 +2159,7 @@ function acceptOfferEv(order, f, at) {
     || typeof f.until !== "string" || !(Date.parse(f.until) > Date.parse(at)))
     return { error: "an offer for their yes is a figure for the goods, a delivery charge, its own name and when it lapses", status: 400 };
   if (f.slot != null && (!deliver || typeof f.slot !== "string" || !SLOT_RE.test(f.slot) || typeof f.slotSpan !== "string" || !SPAN_RE.test(f.slotSpan)))
-    return { error: "a window is a day and one of the six four-hour windows, on a delivery", status: 400 };
+    return { error: "a window is a day and one hour of it, on a delivery", status: 400 };
   return { ev: { kind: "offer", at, offer: { id: f.id, kind: "accept", total: +f.total.toFixed(2), delivery: +f.delivery.toFixed(2),
     slot: f.slot || null, slotSpan: f.slot ? f.slotSpan : null, until: new Date(Date.parse(f.until)).toISOString(), product: order.product, qty, mode,
     termsChanged: true, wasQty: f.wasQty === undefined ? order.qty : f.wasQty, wasMode: f.wasMode === undefined ? order.mode : f.wasMode } } };
@@ -2150,6 +2168,7 @@ function acceptOfferEv(order, f, at) {
    before it, the way it made. A way set by anything else takes it off */
 const heldOk = (h, now) => !!h && typeof h.at === "string" && Number.isFinite(Date.parse(h.at)) && MODES.includes(h.was) && MODES.includes(h.now) && (now === undefined || h.now === now);
 const heldOf = (h) => ({ at: h.at.slice(0, 40), was: h.was, now: h.now, ...(h.out === true ? { out: true } : {}) });
+export const PAID_FIRST = "60% of this order is paid first: record its payment, then mark it ready";
 export const READY_CHARGED = "this delivery carries a charge: make it a collection in the Change sheet first, then mark it ready";
 const NEXT = { acknowledged: ["placed"], ready: ["acknowledged", "placed"], done: ["ready", "acknowledged"],
   declined: OPEN_STATES, cancelled: OPEN_STATES };

@@ -33,7 +33,7 @@ import GEO from "../engine/geo.mjs";
 import DEVICE from "../engine/device.mjs";
 import { FEE, feePeak, feePeakFor, feeRate, feeOf } from "../stmt/fee.js";
 import { EN } from "../stmt/words.js";
-import { richOwnerPage, byAct, slipFixture } from "./maker-act.mjs";
+import { richOwnerPage, byAct, slipFixture, pickHour } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -60,8 +60,8 @@ export async function run({ ok, pageWork }) {
   const moments = [["2026-12-28T06:59", false], ["2026-12-28T07:00", true], ["2026-12-28T09:59", true], ["2026-12-28T10:00", false], ["2026-12-28T16:59", false],
     ["2026-12-28T17:00", true], ["2027-01-01T19:59", true], ["2027-01-01T20:00", false], ["2026-12-26T08:00", false], ["2026-12-27T18:00", false], ["2026-12-28T00:30", false]];
   ok(moments.every(([x, want]) => at(x) === want), "peak is Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00 in Kuala Lumpur, its first minute in and its last out: " + J(moments.filter(([x, w]) => at(x) !== w)));
-  const wins = [["2026-12-28T04", "", true], ["2026-12-28T04", "04:00-07:00", false], ["2026-12-28T08", "", true], ["2026-12-28T08", "10:00-12:00", false], ["2026-12-28T12", "", false],
-    ["2026-12-28T16", "", true], ["2026-12-28T20", "20:00-24:00", false], ["2026-12-27T16", "", false], ["2026-12-26T20", "", false]];
+  const wins = [["2026-12-28T04", "", false], ["2026-12-28T06", "", false], ["2026-12-28T07", "", true], ["2026-12-28T04", "04:00-08:00", true], ["2026-12-28T04", "04:00-07:00", false], ["2026-12-28T08", "", true], ["2026-12-28T08", "10:00-12:00", false], ["2026-12-28T12", "", false],
+    ["2026-12-28T16", "", false], ["2026-12-28T17", "", true], ["2026-12-28T20", "20:00-24:00", false], ["2026-12-27T16", "", false], ["2026-12-26T20", "", false]];
   ok(wins.every(([x, sp, want]) => feePeakFor(x, sp, NOON, FEE) === want) && feePeakFor("", "", PEAK, FEE) && !feePeakFor(null, null, NOON, FEE),
     "a window is at peak if any part of it, inside the hours where they are known, is; with none, the moment itself: " + J(wins.filter(([x, sp, w]) => feePeakFor(x, sp, NOON, FEE) !== w)));
   ok(feeRate(false, FEE) === 2 && feeRate(true, FEE) === 3 && feeOf(10, false, FEE) === 20 && feeOf(10, true, FEE) === 30 && feeOf(14.43, false, FEE) === 29 && feeOf(0, true, FEE) === 0,
@@ -295,16 +295,12 @@ export async function run({ ok, pageWork }) {
     /* the window: theirs at peak, one he answers with, and ASAP by the clock */
     g = phone(p, HERE); await at("ord-f7");
     ok(read("ord-f7").other === String(fee(HERE, THEIRS, 3)) && /, at 3\.00 a km, peak hours\.$/.test(read("ord-f7").line), "a window of theirs at peak is charged 3 a km, whatever the hour now: " + J(read("ord-f7")));
-    const ws = () => byAct(p.card("ord-f7"), "order.window"), pick = async (v) => { ws().value = v; ws().dispatchEvent(new p.w.Event("change", { bubbles: true })); await p.work.quiet(); };
+    const ws = () => byAct(p.card("ord-f7"), "order.window"), pick = async (v) => { pickHour(p.w, p.card("ord-f7"), "order.window", v); await p.work.quiet(); };
     await pick("2026-12-31T12");
     ok(g.asks === 1 && ws().value === "2026-12-31T12" && read("ord-f7").other === "57.5" && / at 2\.00 a km\.$/.test(read("ord-f7").line) && last("ord-f7").delivery === 57.5 && last("ord-f7").slot === "2026-12-31T12",
       "a window he answers with off peak brings the charge to 2 a km, with no location read again: " + J({ asks: g.asks, ...read("ord-f7") }));
-    /* 08:00 to 12:00 touches peak, but a Counter that opens at 10:00 delivers in the part after it */
-    p.w.__owner("makerData.hours={schedule:{days:[1,2,3,4,5,6,7].map(function(){ return {open:'10:00',close:'20:00'}; })}}; 1");
-    await pick("2026-12-31T08"); const cut = read("ord-f7");
-    p.w.__owner("makerData.hours=null; 1");
-    await pick(""); await pick("2026-12-31T08");
-    ok(cut.other === "57.5" && read("ord-f7").other === "86.5", "a window is judged by its part inside the Counter's hours: " + J([cut, read("ord-f7")]));
+    await pick("2026-12-31T15"); const off = read("ord-f7"); await pick("2026-12-31T17");
+    ok(off.other === "57.5" && read("ord-f7").other === "86.5", "the hour he picks sets the charge, off peak and at peak: " + J([off, read("ord-f7")]));
     await pick("");
     ok(read("ord-f7").other === "86.5" && last("ord-f7").delivery === 86.5, "and theirs again, back to 3: " + J(read("ord-f7")));
     now(BEFORE); p.w.__owner("delete makerFee['ord-f1']; delete makerQuotes['ord-f1']; 1"); await at("ord-f1");
@@ -329,14 +325,14 @@ export async function run({ ok, pageWork }) {
       const card = () => p.card("ord-g1"), agree = () => card() && card().querySelector("[data-accept]"), line = () => t(card().querySelector("[data-fee-distance]"));
       const read = () => ({ sel: byAct(card(), "order.fee").value, other: byAct(card(), "order.fee-other-amount").value, line: line() });
       const sends = () => p.posts.filter((x) => /\/orders\/ord-g1\/(accept|offer)$/.test(x.route));
-      const pick = async (v) => { const w = byAct(card(), "order.window"); w.value = v; w.dispatchEvent(new p.w.Event("change", { bubbles: true })); await p.work.quiet(); };
+      const pick = async (v) => { pickHour(p.w, card(), "order.window", v); await p.work.quiet(); };
       const unlock = async () => { await click(byAct(d, "vault.unlock") || byAct(d, "vault.unlock", "spot:ord-g1")); const f = byAct(d, "vault.passphrase"); if (f) f.value = p.slipPass; await click(byAct(d, "vault.open")); };
       now(NOON); await click(byAct(d, "nav.orders")); phone(p, undefined); await at(); await unlock();
       let g = phone(p, HERE); p.w.__owner("dirty.makerReview=false; delete makerFee['ord-g1']; 1"); await at();
       const n = reads; p.w.__owner("loadMaker(true); 1"); await p.work.quiet();
       ok(read().other === "57.5" && p.w.__owner("!!dirty.makerReview") === false && reads > n, "a charge filled by itself is no touch of his, so the page goes on following the orders: " + J({ ...read(), reads: reads - n }));
       /* a read that fails: the window, then the clock */
-      bad = true; await pick("2026-12-31T16"); const back = read(); bad = false; await pick("2026-12-31T16");
+      bad = true; await pick("2026-12-31T17"); const back = read(); bad = false; await pick("2026-12-31T17");
       ok(back.other === "57.5" && /^57\.50: /.test(back.line) && read().other === "86.5", "the figures' read failing puts the charge and its line back, still following the window he picks next: " + J([back, read()]));
       await pick("");
       now(BEFORE); p.w.__owner("delete makerFee['ord-g1']; delete makerQuotes['ord-g1']; 1"); phone(p, HERE); await at();

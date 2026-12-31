@@ -32,7 +32,7 @@ export async function run({ ok }) {
   const at = new Date("2026-10-10T02:00:00.000Z");   /* 10:00 in Kuala Lumpur */
   const until = (a, s) => D.acceptUntil(new Date(a), s);
   ok(until(at, null) === "2026-10-12T02:00:00.000Z" && until(at, "2026-10-10T16") === "2026-10-10T08:00:00.000Z"
-    && until(at, "2026-10-10T08") === "2026-10-10T04:00:00.000Z" && until("2026-10-10T03:30:00.000Z", "2026-10-10T12") === "2026-10-10T08:00:00.000Z"
+    && until(at, "2026-10-10T10") === "2026-10-10T03:00:00.000Z" && until("2026-10-10T03:30:00.000Z", "2026-10-10T12") === "2026-10-10T05:00:00.000Z"
     && until(at, "2026-10-14T20") === "2026-10-12T02:00:00.000Z",
     "an offer is open 48 hours, or until the window starts when that is an hour or more ahead and sooner, else until it ends");
   const priced = (state, untilAt, from) => ({ status: "placed", price: { state, from, offer: { until: untilAt } } });
@@ -148,7 +148,7 @@ export async function run({ ok }) {
     const orderOf = async (id) => (await O.allOrders(senv, true)).find((x) => x.id === id);
     const preOf = (id) => db.prepare("SELECT status,shown FROM preapproval WHERE order_id=? ORDER BY at DESC").get(id) || null;
     const pv = async (o, total) => (await call("/orders/" + o.id + "/preview", Object.assign({ delivery: 10 }, total != null ? { total } : {}))).j;
-    const now = Date.now(), s8 = Wn.slotNext(8, null, now).slot, s12 = Wn.slotNext(12, null, now).slot;
+    const now = Date.now(), s8 = Wn.slotNext(9, null, now + 864e5).slot, s12 = Wn.slotNext(12, null, now + 864e5).slot;
 
     /* a raise: Accept refuses it, the offer carries it, their yes moves the order at it */
     const a = await place();
@@ -185,7 +185,7 @@ export async function run({ ok }) {
     const sBw = await orderOf(bw.id), vBw = O.customerView(sBw).price;
     await O.customerMove(senv, U1, bw.id, "take", { rid: rid() });
     const tkBw = await D.takeOffer(denv, bw.id), gBw = await orderOf(bw.id);
-    ok(ofBw.status === 200 && vBw.slot === s8 && vBw.slotSpan === "09:00-12:00" && tkBw.approved === true && gBw.status === "acknowledged" && gBw.slot === s8 && gBw.slotSpan === "09:00-12:00"
+    ok(ofBw.status === 200 && vBw.slot === s8 && vBw.slotSpan === "09:00-10:00" && tkBw.approved === true && gBw.status === "acknowledged" && gBw.slot === s8 && gBw.slotSpan === "09:00-10:00"
       && JSON.parse(preOf(bw.id).shown).terms.slot === s8,
       "another window goes for their yes with its span cut to the hours, and once taken the order carries it: " + JSON.stringify([ofBw.status, ofBw.j.error, vBw, gBw.slot, gBw.slotSpan, tkBw.error]));
     await O.customerMove(senv, U1, bw.id, "cancel", { rid: rid() });   /* the account stays under its five open orders */
@@ -196,7 +196,7 @@ export async function run({ ok }) {
     delete shBl.terms; delete shBl.offer.mode; db.prepare("UPDATE preapproval SET shown=? WHERE id=?").run(JSON.stringify(shBl), rowBl.id);
     await O.customerMove(senv, U1, bl.id, "take", { rid: rid() });
     const tkBl = await D.takeOffer(denv, bl.id), gBl = await orderOf(bl.id);
-    ok(ofBl.status === 200 && tkBl.approved === true && gBl.status === "acknowledged" && gBl.slot === s8 && gBl.slotSpan === "09:00-12:00",
+    ok(ofBl.status === 200 && tkBl.approved === true && gBl.status === "acknowledged" && gBl.slot === s8 && gBl.slotSpan === "09:00-10:00",
       "a yes filed with no terms record still carries the offer's window to the order: " + JSON.stringify([ofBl.status, tkBl.approved, tkBl.error, gBl.status, gBl.slot]));
     await O.customerMove(senv, U1, bl.id, "cancel", { rid: rid() });
 
@@ -380,7 +380,7 @@ export async function run({ ok }) {
   const orderOf2 = (id, patch = {}) => ({ id, u: "mbab-cdef", product: "salt", qty: 1, total: 100, status: "placed", mode: "deliver", history: [], ...patch });
   const A = "20261010070001-ayes", T = "20261010070002-ayes", K = "20261010070003-ayes",
     G = "20261010070004-ayes", M = "20261010070005-ayes", RF = "20261010070006-ayes";
-  const reviewBody = { ok: true, drafts: [], orders: [orderOf2(A), orderOf2(T, { slot: s12, slotSpan: "12:00-16:00" }),
+  const reviewBody = { ok: true, drafts: [], orders: [orderOf2(A), orderOf2(T, { slot: s12, slotSpan: "12:00-13:00" }),
     orderOf2(K, { price: { state: "offered", from: "accept", offer: { id: "k1", kind: "accept", total: 120, delivery: 10, until: new Date(Date.now() + 20 * H).toISOString() } } }),
     orderOf2(G, { pool: "p20261010070000-aaaa", mode: "collect" }), orderOf2(M), orderOf2(RF)] };
   const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }), {
@@ -433,8 +433,8 @@ export async function run({ ok }) {
     ok(oA && oA.body.total === 125 && oA.body.delivery === 10 && oA.body.hash === "b".repeat(64) && !("slot" in oA.body), "its offer carries the goods, his charge and the offer's digest: " + JSON.stringify(oA && oA.body));
     await new Promise((r) => setTimeout(r, 250));
     choose(feeSel(T), "0");
-    const other = [...whenSel(T).options].find((o) => o.value && o.value !== s12);
-    choose(whenSel(T), other.value);
+    const day = acard(T).querySelector('select[data-act="order.window-day"]'); choose(day, [...day.options].map((o) => o.value).filter(Boolean)[2]);
+    const other = { value: whenSel(T).value };
     await wait(() => button(T, "Ask them"));
     button(T, "Ask them").click();
     await wait(() => posts.some((p) => p.kind === "offer" && p.path.includes(T)));

@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1773",
+  "app": "v5.5.0",
+  "d": "31 Dec 2026",
+  "t": "DELIVERY BY THE HOUR, PAID FIRST",
+  "n": [
+   "<b>AN HOUR, NOT FOUR.</b> A delivery on the Counter is ASAP, or a day and one hour of it. An hour is picked at least one hour ahead. Over RM250 it is at least six hours ahead, and ASAP is not offered.",
+   "<b>60% PAID STARTS THE CLOCK.</b> A delivery, or an order over RM250, cannot be marked ready until 60% of its goods is paid. The customer sees how much is still to pay and by when to keep the hour. On Salt Admin the card says Payment first, with Paid in place of Ready. Cash at the door is not offered before then.",
+   "<b>THREE DELIVERIES AN HOUR.</b> A full hour is not offered to customers, and the order book refuses a fourth. An order of several products counts once. On Salt Admin a full hour is marked and the choice stays yours.",
+   "<b>PAID TOO LATE FOR THE HOUR.</b> The hour is then not held. The order says so to both sides, and Salt Admin names the first hour with room. You move it under Change; nothing moves by itself."
+  ]
+ },
+ {
   "v": "v1772",
   "app": "v5.4.1",
   "d": "31 Dec 2026",

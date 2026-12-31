@@ -14,14 +14,14 @@
   {
     "name": "Accept takes an ended window",
     "file": "src/orders.js",
-    "find": "  if (!(start + 4 * 3600e3 > now) || start - now > 8 * 86400e3)",
+    "find": "  if (!(start + 3600e3 > now) || start - now > 8 * 86400e3)",
     "replace": "  if (start - now > 8 * 86400e3)"
   },
   {
     "name": "Accept takes a window weeks off",
     "file": "src/orders.js",
-    "find": "  if (!(start + 4 * 3600e3 > now) || start - now > 8 * 86400e3)",
-    "replace": "  if (!(start + 4 * 3600e3 > now) || start - now > 80 * 86400e3)"
+    "find": "  if (!(start + 3600e3 > now) || start - now > 8 * 86400e3)",
+    "replace": "  if (!(start + 3600e3 > now) || start - now > 80 * 86400e3)"
   },
   {
     "name": "Accept reads no window",
@@ -161,10 +161,10 @@
     "find": "      ? Object.assign({ slot: null }, body.reserveReview) : body.reserveReview;",
     "replace": "      ? body.reserveReview : body.reserveReview;"
   },
- {
-  "name": "V3: the yes filed with an as-soon-as order names a window",
-  "file": "src/orders.js",
-  "find": "(win.slot || o.slot || null)",
-  "replace": "(win.slot || o.slot || \"2026-10-11T08\")"
- }
+  {
+    "name": "V3: the yes filed with an as-soon-as order names a window",
+    "file": "src/orders.js",
+    "find": "(win.slot || o.slot || null)",
+    "replace": "(win.slot || o.slot || \"2026-10-11T08\")"
+  }
 ]

@@ -92,6 +92,6 @@ export async function run({ ok, pageWork }) {
 
   /* 6. the delivery windows, whatever day it is built on: asked, asked where the hours leave part of it, given at his Accept, offered, and asked later */
   const windows = all["0000-0000"].orders.filter((o) => /4[1235]$|61$/.test(o.id)).map((o) => [o.id.slice(-2), String(o.slot || "").slice(11), o.slotSpan || null]).sort();
-  ok(JSON.stringify(windows) === JSON.stringify([["41", "12", "12:00-16:00"], ["42", "08", "09:00-12:00"], ["43", "12", "12:00-16:00"], ["45", "08", "08:00-12:00"], ["61", "08", "09:00-12:00"]]),
+  ok(JSON.stringify(windows) === JSON.stringify([["41", "12", "12:00-13:00"], ["42", "08", "08:30-09:00"], ["43", "12", "12:00-13:00"], ["45", "08", "08:00-09:00"], ["61", "08", "08:30-09:00"]]),
     "the example account carries each kind of delivery window, the Counter's hours read where they cut one: " + JSON.stringify(windows));
 }

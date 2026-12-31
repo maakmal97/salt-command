@@ -8,7 +8,7 @@
  *   4  spans that touch or overlap are one stretch: no change at the join, and no minute counted twice
  *   5  the check of the week: a close before the open is taken, the same time refused, a day opening before the day before closes
  *      refused (Saturday into Sunday too), touching taken, an unreadable time refused in its own words
- *   6  the delivery windows follow: Saturday 00-04 reads 00:00-02:00 off Friday's tail, a closed Sunday's 00-04 off Saturday's, and a
+ *   6  the delivery windows follow: Saturday 00 and 01 open off Friday's tail, a closed Sunday's off Saturday's, and a
  *      window holding two stretches is said from the first's start to the last's end */
 import { hoursStatus, openMinutes, openParts, validateWeeklyHours } from "../stmt/hours.js";
 import { slotSpan, slotNext } from "../stmt/window.js";
@@ -64,11 +64,11 @@ export async function run({ ok }) {
   ok(!v(joined).error && v(bad).error === "Use valid 24-hour times.", "touching is taken; an unreadable time is refused in its own words: " + JSON.stringify([v(joined), v(bad)]));
   /* 6 */
   const fri = kl("2026-10-16T13:00:00");
-  ok(JSON.stringify(slotSpan("2026-10-17T00", canvas, fri)) === JSON.stringify({ from: 0, to: 120 }) && JSON.stringify(slotNext(0, canvas, fri)) === JSON.stringify({ slot: "2026-10-17T00", span: "00:00-02:00" }),
-    "Friday's tail opens Saturday's 00-04 window as 00:00-02:00: " + JSON.stringify(slotNext(0, canvas, fri)));
-  ok(JSON.stringify(slotSpan("2026-10-18T00", canvas, fri)) === JSON.stringify({ from: 0, to: 120 }) && slotSpan("2026-10-18T04", canvas, fri) === null,
-    "a closed Sunday's 00-04 window opens off Saturday's tail, and its 04-08 stays shut");
-  const gap = wk(); gap[6] = d("03:00", "12:00");
-  ok(JSON.stringify(slotSpan("2026-10-17T00", cfgOf(gap), fri)) === JSON.stringify({ from: 0, to: 240 }),
-    "a window holding two stretches is said from the first's start to the last's end: " + JSON.stringify(slotSpan("2026-10-17T00", cfgOf(gap), fri)));
+  ok(JSON.stringify(slotSpan("2026-10-17T00", canvas, fri)) === JSON.stringify({ from: 0, to: 60 }) && JSON.stringify(slotNext(1, canvas, fri)) === JSON.stringify({ slot: "2026-10-17T01", span: "01:00-02:00" }) && slotSpan("2026-10-17T02", canvas, fri) === null,
+    "Friday's tail opens Saturday's first two hours and no third: " + JSON.stringify(slotNext(0, canvas, fri)));
+  ok(JSON.stringify(slotSpan("2026-10-18T01", canvas, fri)) === JSON.stringify({ from: 60, to: 120 }) && slotSpan("2026-10-18T04", canvas, fri) === null,
+    "a closed Sunday's second hour opens off Saturday's tail, and its fifth stays shut");
+  const gap = wk(); gap[6] = d("01:30", "12:00"); gap[5] = d("09:00", "01:10");
+  ok(JSON.stringify(slotSpan("2026-10-17T01", cfgOf(gap), fri)) === JSON.stringify({ from: 60, to: 120 }),
+    "an hour holding two stretches is said from the first's start to the last's end: " + JSON.stringify(slotSpan("2026-10-17T01", cfgOf(gap), fri)));
 }

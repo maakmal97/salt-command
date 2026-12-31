@@ -309,7 +309,7 @@ const tr = { mode: "collect", wayHeld: { at: ACK, was: "deliver", now: "collect"
     const at = "2031-02-03T03:00:00.000Z", base = { id: ID, status: "acknowledged", mode: "deliver", qty: 1, total: 100, delivery: 15, moved: 0, paid: 0, history: [], payments: [] };
     const pt = { point: "A2", pointAt: { lat: 3.1, lng: 101.7 } };
     const no = C.decideDesk(copy(base), { status: "ready", mode: "collect", ...pt }, at), noMaker = C.decideDesk(copy(base), { status: "ready", mode: "collect", maker: true, ...pt }, at);
-    const free = C.decideDesk({ ...copy(base), delivery: 0 }, { status: "ready", mode: "collect", ...pt }, at), del = C.decideDesk(copy(base), { status: "ready", mode: "deliver" }, at);
+    const free = C.decideDesk({ ...copy(base), delivery: 0 }, { status: "ready", mode: "collect", ...pt }, at), del = C.decideDesk({ ...copy(base), paid: +base.total }, { status: "ready", mode: "deliver" }, at);
     const owner = readFileSync(join(REPO, "stmt/owner.js"), "utf8");
     ok(no.status === 409 && no.error === C.READY_CHARGED && noMaker.error === C.READY_CHARGED && !no.ev && /Change sheet/.test(no.error) && free.ev && free.ev.mode === "collect" && del.ev && del.ev.status === "ready",
       "F11: Ready to collect on a delivery with a charge is refused and names the Change sheet; a free one, and Ready to deliver, are taken: " + J([no.error, free.error, del.error]));

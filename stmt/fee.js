@@ -30,7 +30,7 @@ export function feePeakFor(slot, span, now, F) {
   if (!m) return feePeak(now, now, F);
   var day = Date.parse(m[1] + "T00:00:00Z") - 8 * H, s = /^([0-9]{2}):([0-9]{2})-([0-9]{2}):([0-9]{2})$/.exec(String(span || ""));
   if (s) return feePeak(day + (+s[1]) * H + (+s[2]) * 60000, day + (+s[3]) * H + (+s[4]) * 60000, F);
-  return feePeak(day + (+m[2]) * H, day + (+m[2] + 4) * H, F);
+  return feePeak(day + (+m[2]) * H, day + (+m[2] + 1) * H, F);
 }
 
 /** What a km comes to, and the charge for so many, to the nearest step. */

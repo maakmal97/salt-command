@@ -53,6 +53,7 @@
 import { BOOK_NAME, OPEN_STATES, LAST_PLACED, LAST_TOUCHED, LAST_SAID, LAST_THEIRS, decidePlace, decideReplace, decideCustomer, decideDesk,
   applyEvent, marksOf, wakes, isClaimId, decideAccountClaim, decideClaimDesk, rateAskable, THREAD_ID, isThreadId, decideThread, RID_RE,
   isPoolId, decidePoolOpen, decidePoolJoin, decidePoolClose, joinLive, poolUnits, POOL_SHOWN_DAYS, claimWaits, isAdvance, graceOver, SESSION_TTL, OWNER_TELL_KINDS } from "./orders.js";
+import { START, slotLoad, slotsFull } from "./window.js";
 import { TEST_USERS, TEST_FRESH } from "./testusers.js";
 import { wakeOwner, onSheet } from "./push.js";
 
@@ -718,6 +719,8 @@ export class OrderBook {
       const u = String(a.u || "");
       return { ok: true, orders: this.ordersOf(u), claims: this.claimsOf(u), thread: this.order(u, THREAD_ID) };
     }
+    /* the hours that hold as many deliveries as may go out, and nothing of whose they are */
+    if (op === "slots") return { ok: true, full: slotsFull(slotLoad(this.all(), Date.parse(at), START), START) };
     if (op === "replacement") {
       const u = String(a.u || ""), id = String(a.id || "");
       const seen = a.rid ? this.event("c:" + u + ":" + id + ":replace:" + a.rid) : null;
@@ -819,7 +822,8 @@ export class OrderBook {
          or against the account, which Negotiate reads; both read here, in the one step nobody comes between */
       const mine = this.ordersOf(u), overdue = mine.some((o) => isAdvance(o) && graceOver(o, at)), claimWaiting = mine.some(claimWaits)
         || this.state.storage.sql.exec("SELECT doc FROM acl WHERE u = ?", u).toArray().some((r) => JSON.parse(r.doc).state === "waiting");
-      const d = decidePlace(u, a.body, mine.filter((o) => OPEN_STATES.includes(o.status)), at, a.digest, a.by === "desk" ? "desk" : "customer", null, { steps: a.steps || null, claimWaiting, overdue, hours: a.hours || null, mine, lights: a.lights || null, off: a.off || null });
+      const d = decidePlace(u, a.body, mine.filter((o) => OPEN_STATES.includes(o.status)), at, a.digest, a.by === "desk" ? "desk" : "customer", null, { steps: a.steps || null, claimWaiting, overdue, hours: a.hours || null, mine, lights: a.lights || null, off: a.off || null,
+        load: this.loadFor(a.body, at, (o) => o.u === u && !!o.sheet && o.sheet === a.body.sheet) });
       if (d.error) return no(d, 400);
       return this.append(eid, u, d.ev.order.id, d.ev, null);
     }
@@ -829,7 +833,8 @@ export class OrderBook {
       const seen = eid ? this.event(eid) : null;
       if (seen) return { ok: true, order: this.order(u, seen.oid), again: true };
       const order = this.order(u, id);
-      const d = decideReplace(order, a.body, this.ordersOf(u), at, a.digest, { steps: a.steps || null, hours: a.hours || null, lights: a.lights || null, off: a.off || null });
+      const d = decideReplace(order, a.body, this.ordersOf(u), at, a.digest, { steps: a.steps || null, hours: a.hours || null, lights: a.lights || null, off: a.off || null,
+        load: this.loadFor(a.body, at, (o) => o.u === u && (o.id === id || !!order && !!order.sheet && o.sheet === order.sheet)) });
       if (d.error) return no(d, d.status || 400);
       return this.state.storage.transactionSync(() => {
         this.append(null, u, id, d.cancel, order, true);
@@ -1027,6 +1032,8 @@ export class OrderBook {
     }
     return u ? list.filter((p) => p.state === "open" || (p.mine && Date.parse(p.closedAt || p.at) >= since)) : list;
   }
+  /* the deliveries of each hour as they stand, `own` left out; counted only for a Place that names an hour */
+  loadFor(body, at, own) { return body && body.slot ? slotLoad(this.all().filter((o) => !own(o)), Date.parse(at), START) : null; }
   all() { return this.state.storage.sql.exec("SELECT doc FROM ord ORDER BY at DESC, u, oid").toArray().map((r) => JSON.parse(r.doc)); }
   /* THE PARITY READ. Each night the Desk restores this object's dump into the Book and
      asks this object and its copy there the same fixed list of reads (PARITY_ALL, PARITY_EACH, parityReads), comparing answer for answer. It

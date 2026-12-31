@@ -13,7 +13,7 @@ import { open, txt } from "./counter-b-kit.mjs";
 
 const ANSWERS = [
   ["Paying", "Pay by transfer or scan the code under To pay, with your username as the reference. Then tell us you sent it. It counts once we confirm it arrived."],
-  ["Delivery", "Choose ASAP, or a four-hour window. We confirm the time when we accept. If we need another time, we ask you first. Say where to leave the order in case we do not meet you in person. You pay the price shown plus delivery, 2 a km from where we are, or 3 a km at peak hours: Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. A window that touches those hours is at peak, and ASAP goes by when we confirm."],
+  ["Delivery", "Choose ASAP, or a day and an hour, at least one hour ahead. An order over 250 takes an hour at least six hours ahead, never ASAP. We start once 60% is paid, and each hour takes three deliveries. We confirm the time when we accept. If we need another time, we ask you first. Say where to leave the order in case we do not meet you in person. You pay the price shown plus delivery, 2 a km from where we are, or 3 a km at peak hours: Monday to Friday, 07:00 to 10:00 and 17:00 to 20:00. An hour that touches those hours is at peak, and ASAP goes by when we confirm."],
   ["Collecting", "We tell you when it is ready and where to collect it. Pay before you come, or in cash when you collect where your order offers it."],
   ["Changing an order", "Until we confirm it, open the order and tap Change order. After that, send us a message on the order and we change it for you."],
 ];

@@ -109,7 +109,7 @@ export async function run({ ok, pageWork }) {
     ok(/uns on into the next day.s hours: one stretch/.test(p.d.querySelector(".maker-dayedit").textContent), "a stretch past midnight that reaches the next day's opening is said to run on as one: " + p.label("Friday") + " / " + p.label("Saturday") + " / " + p.d.querySelector(".maker-dayedit").textContent.slice(0, 200));
     /* 7 */
     const pv = p.d.getElementById("makerHoursPreview");
-    ok(/^Customers would see: (Open|Closed).*Fri [0-9]+ [A-Z][a-z]{2}: 00:00 to 03:00, 20:00 to 24:00\. Delivery windows 00-04 as 00:00-03:00, 20-24\.$/.test(pv.textContent)
+    ok(/^Customers would see: (Open|Closed).*Fri [0-9]+ [A-Z][a-z]{2}: 00:00 to 03:00, 20:00 to 24:00\. Delivery by the hour while open\.$/.test(pv.textContent)
       && p.posts.every((x) => !String(x.route).includes("preview")), "what customers would see is read for the day being changed, its hours and windows, and sent as a read: " + pv.textContent);
     /* 8 */
     ok(!!byAct(p.d, "hours.discard"), "Discard changes stands while the week differs from the saved one");

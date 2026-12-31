@@ -910,3 +910,10 @@ export async function run({ ok, pageWork }) {
       + (absent.length ? ", not in the table: " + JSON.stringify(absent) : "") + (stale.length ? ", in the table and not drawn: " + JSON.stringify(stale) : "")
       + (dupes.length ? ", twice: " + JSON.stringify(dupes) : ""));
 }
+
+/* a day and an hour (Salt Admin's When and Hour, makerHours2): the day picked, then the hour, as a person picks them; '' is no hour */
+export function pickHour(w, root, act, slot, key) {
+  const one = (a) => [...root.querySelectorAll('[data-act="' + a + '"]')].find((n) => key === undefined || n.getAttribute("data-key") === key), day = one(act + "-day"), set = (c, v) => { c.value = v; c.dispatchEvent(new w.Event("change", { bubbles: true })); };
+  set(day, slot ? slot.slice(0, 10) : ""); if (slot && one(act).value !== slot) set(one(act), slot);
+  return one(act).value;
+}

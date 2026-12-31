@@ -1,8 +1,8 @@
 /* test/delivery-accept-window.mjs: HIS ACCEPT CARRIES THE WINDOW, AND REMINDS THEM TO PAY NOW. A
- * delivery asked for as soon as it can may be answered at Accept with one of the six windows (Q3), needing no yes of theirs;
+ * delivery asked for as soon as it can may be answered at Accept with one hour of a day (Q3), needing no yes of theirs;
  * a window they chose stands and is never changed this version (Q2). The yes carries the window in what he was shown, and the
  * Counter cuts it to its hours as it moves the order, his choice standing whole when the hours leave none of it; one already
- * past is left off rather than stall an approved row. Salt Admin offers the six windows as one When choice, a sheet's
+ * past is left off rather than stall an approved row. Salt Admin offers a day and its hours, a sheet's
  * lines taking its first order's. The acknowledgement's words remind them to pay now, words only (Q4). Every code, name and
  * place is invented. Every assertion was proved red by its own mutation. */
 import { readFileSync, readdirSync } from "node:fs";
@@ -21,11 +21,11 @@ export async function run({ ok, KV, assets }) {
   const at = new Date("2026-10-10T02:00:00.000Z");   /* 10:00 in Kuala Lumpur */
   const dlv = { mode: "deliver" }, said = (b, o) => { const r = D.slotOf(b, o, at); return r.error ? r.status : r.slot; };
   ok(said({}, dlv) === null && said({ slot: "" }, dlv) === null && said({ slot: "2026-10-10T12" }, dlv) === "2026-10-10T12"
-    && said({ slot: "2026-10-10T08" }, dlv) === "2026-10-10T08" && said({ slot: "2026-10-17T20" }, dlv) === "2026-10-17T20",
-    "Accept takes no window, or one of the six whose end is ahead, the window running now included");
-  ok(said({ slot: "2026-10-10T10" }, dlv) === 400 && said({ slot: 12 }, dlv) === 400 && said({ slot: "2026-10-10T04" }, dlv) === 400
+    && said({ slot: "2026-10-10T10" }, dlv) === "2026-10-10T10" && said({ slot: "2026-10-17T20" }, dlv) === "2026-10-17T20",
+    "Accept takes no window, or an hour whose end is ahead, the one running now included");
+  ok(said({ slot: "2026-10-10T24" }, dlv) === 400 && said({ slot: 12 }, dlv) === 400 && said({ slot: "2026-10-10T09" }, dlv) === 400
     && said({ slot: "2026-10-19T00" }, dlv) === 400,
-    "a window is refused that is not one of the six, has ended, or starts more than eight days off");
+    "an hour is refused that is none, has ended, or starts more than eight days off");
   const other = D.slotOf({ slot: "2026-10-10T12" }, { mode: "deliver", slot: "2026-10-11T08" }, at), same = D.slotOf({ slot: "2026-10-11T08" }, { mode: "deliver", slot: "2026-10-11T08" }, at);
   ok(said({ slot: "2026-10-10T12" }, { mode: "collect" }) === 400 && other.slot === "2026-10-10T12" && other.change === true && same.slot === null
     && said({ slot: "2026-10-10T12" }, { mode: "deliver", wantBy: "2026-10-12" }) === 409 && said({}, { mode: "deliver", slot: "2026-10-11T08" }) === null
@@ -79,8 +79,8 @@ export async function run({ ok, KV, assets }) {
     setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
     db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
     const skv = new KV(), sbk = orderBook({}), dkv = new KV(), senv = { ORDERBOOK: sbk.ns, STMT: skv, SIGNINS: signIns(skv), STMT_DESK_KEY: "desk-key" };
-    /* the Counter's hours: every day 09:00 to 18:00 */
-    await skv.put("maker:hours", JSON.stringify({ schedule: { days: Array.from({ length: 7 }, () => ({ open: "09:00", close: "18:00" })) } }));
+    /* the Counter's hours: every day 09:30 to 18:00 */
+    await skv.put("maker:hours", JSON.stringify({ schedule: { days: Array.from({ length: 7 }, () => ({ open: "09:30", close: "18:00" })) } }));
     await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
     const reserves = [];
     const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
@@ -92,27 +92,27 @@ export async function run({ ok, KV, assets }) {
       return { status: r.status, j: await r.json() };
     };
     /* two equal orders of one account rowed the same day are refused at Accept, the book keeping one row
-       a key, so each order here is its own size, the units counting up from one at 100 a unit */
+       a key, so each order here is its own size, the units counting up from one at 50 a unit, so none is over 250 */
     let size = 0;
-    const place = async (mode, extra) => { size++; return (await O.placeOrder(senv, U1, Object.assign({ product: "salt", qty: size, mode, place: mode === "deliver" ? "by the old market" : "", unit: 100, total: 100 * size, week: "" }, extra || {}))).order; };
+    const place = async (mode, extra) => { size++; return (await O.placeOrder(senv, U1, Object.assign({ product: "salt", qty: size, mode, place: mode === "deliver" ? "by the old market" : "", unit: 50, total: 50 * size, week: "" }, extra || {}))).order; };
     const orderOf = async (id) => (await O.allOrders(senv, true)).find((x) => x.id === id);
     const shownOf = (id) => { const r = db.prepare("SELECT shown FROM preapproval WHERE order_id=? ORDER BY at DESC").get(id); return r ? JSON.parse(r.shown) : null; };
     const accept = async (o, extra) => { const d = o.mode === "deliver" ? 10 : 0, pv = await call("/orders/" + o.id + "/preview", { delivery: d });
       return call("/orders/" + o.id + "/accept", Object.assign({ delivery: d, hash: pv.j.hash }, extra || {})); };
-    const now = Date.now(), s8 = Wn.slotNext(8, null, now).slot, s20 = Wn.slotNext(20, null, now).slot, s12 = Wn.slotNext(12, null, now).slot;
+    const now = Date.now(), s8 = Wn.slotNext(9, null, now + 864e5).slot, s20 = Wn.slotNext(20, null, now).slot, s12 = Wn.slotNext(12, null, now + 864e5).slot;
     const o1 = await place("deliver"), r1 = await accept(o1, { slot: s8 }), g1 = await orderOf(o1.id);
-    ok(r1.status === 200 && r1.j.approved === true && g1.status === "acknowledged" && g1.slot === s8 && g1.slotSpan === "09:00-12:00" && shownOf(o1.id).terms.slot === s8,
+    ok(r1.status === 200 && r1.j.approved === true && g1.status === "acknowledged" && g1.slot === s8 && g1.slotSpan === "09:30-10:00" && shownOf(o1.id).terms.slot === s8,
       "Accept with a window: his yes carries it, the row is approved, and the order is acknowledged with the window cut to the hours: "
       + JSON.stringify({ st: r1.status, ap: r1.j.approved, err: r1.j.error, order: g1 && [g1.status, g1.slot, g1.slotSpan], shown: shownOf(o1.id) }));
     const o2 = await place("deliver"), r2 = await accept(o2, { slot: s20 }), g2 = await orderOf(o2.id);
-    ok(r2.j.approved === true && g2.slot === s20 && g2.slotSpan === "20:00-24:00", "a window the hours leave none of is his choice, and it stands whole: " + JSON.stringify(g2 && [g2.slot, g2.slotSpan]));
+    ok(r2.j.approved === true && g2.slot === s20 && g2.slotSpan === "20:00-21:00", "a window the hours leave none of is his choice, and it stands whole: " + JSON.stringify(g2 && [g2.slot, g2.slotSpan]));
     const o3 = await place("collect"), r3 = await accept(o3, { slot: s8 }), g3 = await orderOf(o3.id);
     const o4 = await place("deliver", { slot: s12 }), r4 = await accept(o4, { slot: s8 }), g4a = await orderOf(o4.id);
     ok(r3.status === 400 && g3.status === "placed" && !shownOf(o3.id) && r4.status === 409 && g4a.status === "placed" && g4a.slot === s12,
       "a collection is refused a window at Accept, and so is an order that chose its own, which stands: " + JSON.stringify([r3.status, r3.j.error, r4.status, r4.j.error]));
     const r4b = await accept(o4, {}), g4 = await orderOf(o4.id);
     const o5 = await place("deliver"), r5 = await accept(o5, {}), g5 = await orderOf(o5.id);
-    ok(r4b.j.approved === true && g4.status === "acknowledged" && g4.slot === s12 && g4.slotSpan === "12:00-16:00" && r5.j.approved === true && g5.status === "acknowledged" && !g5.slot && !shownOf(o5.id).terms.slot,
+    ok(r4b.j.approved === true && g4.status === "acknowledged" && g4.slot === s12 && g4.slotSpan === "12:00-13:00" && r5.j.approved === true && g5.status === "acknowledged" && !g5.slot && !shownOf(o5.id).terms.slot,
       "their own window rides through Accept unchanged, and an Accept with none moves the order as it always did: " + JSON.stringify([g4.slot, g4.slotSpan, g5.slot]));
     ok(reserves.length >= 4 && reserves.filter((r) => "slot" in r).length === 1 && reserves.some((r) => r.slot === s12),
       "the desk names the window in its review only on the order that has one, so a Counter yet to carry windows still reserves the rest: " + JSON.stringify(reserves.map((r) => r.slot)));
@@ -126,7 +126,7 @@ export async function run({ ok, KV, assets }) {
   const U = "pyab-cdef", PASS = "fixture-pass-paynow-3", ck = await C.contentKey("test-secret", U);
   const order = (id, x) => Object.assign({ id, at: "2026-10-09T01:00:00Z", product: "salt", qty: 1, unit: 100, total: 100, delivery: 10, mode: "deliver", paid: 0, moved: 0, status: "acknowledged",
     history: [{ at: "2026-10-09T01:00:00Z", status: "placed", by: "customer" }, { at: "2026-10-09T02:00:00Z", status: "acknowledged", by: "desk" }], msgs: [] }, x);
-  const ORDERS = [order("20261009010000-cred"), order("20261009010000-prep", { prepay: true }), order("20261009010000-paid", { paid: 110 }), order("20261009010000-plcd", { status: "placed", history: [] })];
+  const ORDERS = [order("20261009010000-cred", { mode: "collect", delivery: 0 }), order("20261009010000-prep", { prepay: true, mode: "collect", delivery: 0, paid: 60 }), order("20261009010000-paid", { paid: 110 }), order("20261009010000-plcd", { status: "placed", history: [] })];
   const body = { ok: true, wrap: await C.wrapKey(PASS, ck), session: "sess-pay",
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] })) };
   const dom = new JSDOM(landingPage(U, "npay", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
@@ -164,7 +164,7 @@ export async function run({ ok, KV, assets }) {
   const posts = [];
   const orderOf2 = (id, patch = {}) => ({ id, u: "maab-cdef", product: "salt", qty: 1, total: 100, status: "placed", mode: "deliver", history: [], ...patch });
   const A = "20261010060001-awin", B = "20261010060002-awin", T = "20261010060003-awin", PN = "20261010060004-awin";
-  const reviewBody = { ok: true, drafts: [], orders: [orderOf2(A, { sheet: "sa1" }), orderOf2(B, { sheet: "sa1" }), orderOf2(T, { slot: s12w(), slotSpan: "12:00-16:00" }),
+  const reviewBody = { ok: true, drafts: [], orders: [orderOf2(A, { sheet: "sa1" }), orderOf2(B, { sheet: "sa1" }), orderOf2(T, { slot: s12w(), slotSpan: "12:00-13:00" }),
     orderOf2(PN, { pin: "ab".repeat(16) })] };
   const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }), {
     url: "https://counter.fixture.test/all", runScripts: "dangerously", pretendToBeVisual: true,
@@ -194,9 +194,9 @@ export async function run({ ok, KV, assets }) {
     const doc = browser.window.document;
     const acard = (id) => cardOf(doc, id);
     const button = (id, text) => acard(id) && [...acard(id).querySelectorAll("button")].find((b) => b.textContent === text);
-    /* the charge and the time are each ONE select in the Agree grid, the time (data-when) listing ASAP or theirs, then every window ahead */
+    /* the charge and the time are each ONE select in the Agree grid, the time a day (ASAP or theirs first) and its hours (data-when) */
     const whenOf = (id) => acard(id) ? acard(id).querySelector("select[data-when]") : null;
-    const wins = (id) => whenOf(id) ? [...whenOf(id).options].map((o) => [o.value, o.textContent]) : [];
+    const dayOf = (id) => acard(id) ? acard(id).querySelector('select[data-act="order.window-day"]') : null, opts = (c) => c ? [...c.options].map((o) => [o.value, o.textContent]) : [];
     const feeOf = (id) => acard(id).querySelector('select[data-act="order.fee"]');
     const choose = (sel, v) => { sel.value = v; sel.dispatchEvent(new browser.window.Event("change", { bubbles: true })); };
     doc.querySelector('[data-act="nav.orders"]').click();
@@ -204,20 +204,21 @@ export async function run({ ok, KV, assets }) {
     /* an Accept reloads the review, so each card is found again once the reload has settled */
     const acceptOf = async (id) => { await new Promise((r) => setTimeout(r, 250)); await wait(() => acard(id).querySelector("[data-accept]")); acard(id).querySelector("[data-accept]").click();
       await wait(() => posts.some((p) => p.kind === "accept" && p.path.includes(id))); return posts.filter((p) => p.kind === "accept" && p.path.includes(id)).pop().body; };
-    /* what the card must offer, worked here from the clock and the Worker's six windows alone: Kuala Lumpur's next eight days, and on a
+    /* what the card must offer, worked here from the clock and the Worker's hours alone: Kuala Lumpur's next eight days, and on a
        day the windows whose start is still ahead (the Counter's hours are unset in this fixture, so every window is open) */
     const HR = 3600e3, MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], p2 = (n) => String(n).padStart(2, "0");
     const t0 = Date.now(), dayN = (i) => new Date(t0 + 8 * HR + i * 864e5).toISOString().slice(0, 10), dayName = (d) => (+d.slice(8)) + " " + MON[+d.slice(5, 7) - 1];
-    const winsOn = (day) => Wn.WINDOWS.filter((h) => Date.parse(day + "T00:00:00Z") + (h - 8) * HR > t0).map((h) => [day + "T" + p2(h), p2(h) + ":00 to " + p2(h + 4) + ":00"]);
+    const winsOn = (day) => Wn.WINDOWS.filter((h) => Date.parse(day + "T00:00:00Z") + (h - 8) * HR > t0).map((h) => [day + "T" + p2(h), p2(h) + ":00 to " + p2(h + 1) + ":00"]);
     const days = [0, 1, 2, 3, 4, 5, 6, 7].map(dayN).filter((d) => winsOn(d).length), tDay = s12w().slice(0, 10);
     const WKD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], dayLabel = (d) => d === dayN(0) ? "Today" : d === dayN(1) ? "Tomorrow" : WKD[new Date(d + "T00:00:00Z").getUTCDay()] + " " + dayName(d);
-    const listed = (skip) => days.flatMap((d) => winsOn(d).filter((x) => x[0] !== skip).map((x) => [x[0], dayLabel(d) + ", " + x[1]]));
-    ok(Wn.WINDOWS.length === 6 && days.length >= 7 && JSON.stringify(wins(A)) === JSON.stringify([["", "ASAP"]].concat(listed()))
-      && !whenOf(B) && JSON.stringify(wins(T)) === JSON.stringify([["", "Theirs, 12:00 to 16:00 on " + dayName(tDay)]].concat(listed(s12w()))),
-      "Salt Admin offers one When: ASAP, then every window still to start on each of the coming week's days, each saying its day, none on a sheet's other lines, and theirs first on an order with its own: "
-      + JSON.stringify({ a: wins(A).slice(0, 4), b: wins(B), t: wins(T).slice(0, 3), days }));
-    const first = winsOn(days[0])[0];
-    choose(feeOf(A), "10"); choose(whenOf(A), first[0]);
+    const dayList = days.map((d) => [d, dayLabel(d)]), hoursAt = (id, d) => { choose(dayOf(id), d); return opts(whenOf(id)).map((x) => [x[0], x[1].split(", ")[0]]); };
+    ok(Wn.WINDOWS.length === 24 && days.length >= 7 && JSON.stringify(opts(dayOf(A))) === JSON.stringify([["", "ASAP"]].concat(dayList)) && JSON.stringify(hoursAt(A, days[1])) === JSON.stringify(winsOn(days[1]))
+      && !whenOf(B) && JSON.stringify(opts(dayOf(T))) === JSON.stringify([["", "Theirs, 12:00 to 13:00 on " + dayName(tDay)]].concat(dayList)) && !hoursAt(T, tDay).some((x) => x[0] === s12w()),
+      "Salt Admin offers a day and its hours: ASAP or theirs first, then each of the coming week's days and every hour of it still to start, none on a sheet's other lines, and never theirs twice: "
+      + JSON.stringify({ a: opts(dayOf(A)), t: opts(dayOf(T)).slice(0, 2), h: opts(whenOf(A)).slice(0, 3) }));
+    choose(dayOf(T), "");
+    const first = winsOn(days[1])[3];
+    choose(feeOf(A), "10"); choose(dayOf(A), days[1]); choose(whenOf(A), first[0]);
     choose(feeOf(T), "0");
     const bA = await acceptOf(A), bB = await acceptOf(B), bT = await acceptOf(T);
     ok(bA.slot === first[0] && bB.slot === first[0] && !("slot" in bT) && bA.delivery === 10 && bB.delivery === 0,

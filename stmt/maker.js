@@ -104,7 +104,7 @@ export function orderMoveFault(action, body) {
   if ((body.react !== undefined) !== (body.emoji !== undefined) || body.react !== undefined && (typeof body.react !== "string" || !LID_RE.test(body.react) || typeof body.emoji !== "string"))
     return "A reaction names one line and its reaction, or an empty one to take it back.";
   /* a new window after Accept, and his window offer withdrawn */
-  if (body.slot !== undefined && (typeof body.slot !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T(00|04|08|12|16|20)$/.test(body.slot))) return "A time window is a day and one of the six four-hour windows.";
+  if (body.slot !== undefined && (typeof body.slot !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3])$/.test(body.slot))) return "A time window is a day and one hour of it.";
   if (body.winWithdraw !== undefined && body.winWithdraw !== true) return "Withdraw the window is true or absent.";
   if (body.back !== undefined && body.back !== true) return "Back to Agreed is true or absent.";
   if (body.point !== undefined && !isPointCode(body.point)) return "A collection point is one capital letter and one or two digits.";

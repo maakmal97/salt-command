@@ -1263,9 +1263,18 @@ dated at the acknowledgement under the same key, its note carrying ", wanted by 
 (`pendingEntry`, never their text), and the term and the chase count from the handover, so nothing that prices or chases
 reads it.
 
-**A DELIVERY ASKS ASAP, OR A FOUR-HOUR WINDOW** (his decisions of 10 Oct 2026; the word ASAP his of 20 Oct 2026, for "as soon as it
-can", on Salt Counter and Salt Admin): a delivery's When is ASAP or one of six windows, 00-04 to 20-24 Kuala Lumpur, each its next occurrence within `SLOT_DAYS` (7) whose start
-is ahead (`slotNext`), and never a day. One rule on page and Worker (`stmt/window.js`, its ES5 carried into the page as
+**THE CLOCK OF A DELIVERY** (his words of 31 Dec 2026; `stmt/window.js`, `START`; `test/delivery-clock.mjs`). The slot is an hour, no longer four. **Nothing is begun until 60% of the
+goods is paid**, and that moment starts the clock (`startedAt`: a transfer counts from when they sent it, once received; their credit from the Accept). An hour is asked for at least one
+hour ahead, six over 250 of goods (a sheet's lines together), where ASAP is not offered; so an hour is held while 60% is in by that long before it (`payBy`, `slotKept`). One not paid for
+in time is not held: their order says so, Salt Admin's card says it with the first hour with room, and he moves it under Change; **it is never moved by itself**. **Three deliveries an
+hour** (`slotLoad`): a sheet is one, one out or ended none, one not held gives its place up, and an ASAP one takes the first hour with room after its clock. The page reads the full hours
+(`GET /slots`, hours alone, nobody named) and the order book counts again at Place (`slotLead`, `slotBig`, `slotNeed`, `slotFull`); an amendment keeps the hour it has. His own Order for
+them, his Accept and his Change are not refused by it: Salt Admin marks an hour full and the choice is his. **Ready waits for the money** (`PAID_FIRST` in `decideDesk`) on a delivery and
+on an order paid in advance; a collection on credit does not wait. Until then the card's stage is Payment first, its pill Paid, and the list heads it They pay first. A handover is still
+recorded, since it happened. A delivery takes no cash at the door before 60% is in (`cashStart`); the rest may be cash, unless it is paid in advance, whose rest is paid before the handover.
+
+**A DELIVERY ASKS ASAP, OR AN HOUR OF A DAY** (his decisions of 10 Oct 2026, by the hour since 31 Dec 2026, six four-hour windows before; the word ASAP his of 20 Oct 2026, for "as soon as it
+can", on Salt Counter and Salt Admin): a delivery's When is ASAP or an hour of one of the next seven days whose start is ahead (`slotsOn`). An order placed before keeps the four hours its span says. One rule on page and Worker (`stmt/window.js`, its ES5 carried into the page as
 text): a window the Counter's weekly Hours leave none of is not offered, and one they leave part of says "Delivery will be
 between x and y", the part inside (`slotSpan`, manual override included). The hours are Salt Admin's own (`maker:hours`,
 served with `GET /hours` as `config`, the weekly schedule and any override in the open, as the page already says them in
@@ -3951,7 +3960,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.change-why-twice` | Same sheet, the Option tile Paid twice above the reason, shown with money taken back (09 Dec 2026) | Fills the reason with the page's own words, "Paid twice.", which need no vault (`reasonOwn`); typing clears the pick. |
 | `order.change-why-refunded` | Same sheet, the Option tile Refunded above the reason, shown with money taken back (09 Dec 2026) | Fills the reason with the page's own words, "Refunded to them.", which need no vault (`reasonOwn`); typing clears the pick. |
 | `order.change-why-other` | Same sheet, the Option tile Other above the reason, shown with any take-back (09 Dec 2026) | Empties the reason of a tile's words and puts the cursor in it; what he types is read against the vault. |
-| `order.change-window` | Same sheet, a delivery agreed or ready with goods to come (18 Nov 2026) | A window: earlier than theirs is told; later (or any, where they asked for none) is asked of them. Sent last, as a `move` with `slot`. |
+| `order.change-window-day` | Same sheet, before the hour (31 Dec 2026) | When: the day the hour is chosen on; it takes that day's first open hour with room. |
+| `order.change-window` | Same sheet, a delivery agreed or ready with goods to come (18 Nov 2026) | Hour: earlier than theirs is told; later (or any, where they asked for none) is asked of them. Sent last, as a `move` with `slot`. |
 | `order.change-win-withdraw` | Same sheet, a later window waiting on them | Withdraws the ask (`move` with `winWithdraw`); theirs stands. |
 | `order.change-stage` | Same sheet, Ready with nothing handed over (18 Nov 2026, his answer) | Back to Agreed (`move` with `back`), told as changed; goes with terms or a bank payment alone. |
 | `order.change-rest` | Same sheet, a part handover typed (key: more or all) | More to come, or That is all (the handover then sends `close`). |
@@ -3971,7 +3981,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.fee` | Order card (key: the order id), placed for delivery | The delivery charge, one select beside Goods (22 Oct 2026): Choose (nothing chosen, nothing sent), 0, 10, 15 or Other. A choice reads the figures again. |
 | `order.fee-other-amount` | Order card (key: the order id), placed for delivery | His own delivery charge,, shown once Other is chosen. |
 | `order.fee-distance` | Order card (key: the order id), placed for delivery | Charge by distance (19 Dec 2026; one way, and half as much again at peak, since 29 Dec 2026): reads where his phone is, once and fresh (else his filed base), measures by road to their spot, filed place or area, and fills Other with `stmt/fee.js`'s charge, to 0.50. The card does it by itself from his own location, so the tap measures again. Its line says the distance and the rate, never a point; nothing is sent until Agree. |
-| `order.window` | Order card (key: the order id), placed for delivery with no time asked | When, one select across both columns (22 Oct 2026): theirs first (ASAP, needing no day, or the window they chose), then every window ahead, each with its own day; a choice other than theirs goes to them for their yes. |
+| `order.window-day` | Order card (key: the order id), placed for delivery (31 Dec 2026) | When: theirs first (ASAP, or the hour they chose), then each day ahead; a day takes its first open hour with room. |
+| `order.window` | Same, beside the day | Hour: that day's hours, each saying how many deliveries it holds and which are full; a choice other than theirs goes to them for their yes. |
 | `order.handed` | Order card (key: the order id), ready | Records the handover of every unit left (the full quantity). Part of them, or a finish at fewer, is the Change sheet's. |
 | `order.handpaid` | Order card (key: the order id), Ready with nothing handed over yet, told or not, and money owed, as Paid is offered, and not an order whose first handover would move its row's day (19 Dec 2026, his pick of the redundant steps review) | Handed over and paid, X: holds every unit and exactly what the order owes ten seconds with its Undo, as Paid's cash is, then sends both to the Desk's one road (`handpaid`), which books one row that settles the order and wakes them once, Order complete. Any other figure is Handed over, then Paid. |
 | `order.paid` | Order card (key: the order id), Ready with every unit out and money owed, no claim of theirs waiting, no cash held, not an older sale, not written off, no stage offered again (11 Dec 2026, his word) | Paid, the stage's one pill: opens the Paid sheet (Paid in cash). |
@@ -4540,7 +4551,7 @@ it.
   reason at Decline or Cancel as the body, both checked by `siteWords` before they leave the desk. The acknowledgement is
   pay-now on an order paid in advance (`prepay`), else on credit. A record with no keys gets the payload-free wake
   and the fixed words. A tap opens that order (`#o=<id>`), and a page already open re-reads first.
-- **A delivery's window and exact spot** (his decisions of 10 Oct 2026): ASAP (his word of 20 Oct 2026) or one of six four-hour windows,
+- **A delivery's window and exact spot** (his decisions of 10 Oct 2026): ASAP up to 250 of goods, or one hour of a day, its clock started by 60% paid, three deliveries an hour (31 Dec 2026, THE CLOCK above),
   one rule on page and Worker (`stmt/window.js`) over Salt Admin's weekly Hours (a close earlier than the open is the next day's, up to six spans a day, 00:00 to 24:00 all day, overlaps merged and dated days standing in for their weekday, one rule wherever the hours are read, `stmt/hours.js` `openParts`; his word and answers of 20 Oct 2026), its span the part inside; his Accept may
   answer an as-soon-as delivery with a window, and reminds them to pay now in words only. **A raise or another window than
   theirs is never his Accept's alone** (`needsYes`): it goes to them as an offer of the whole order, their Yes the take, their

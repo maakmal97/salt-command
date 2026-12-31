@@ -236,25 +236,25 @@
   {
     "name": "H9 offered with a handover on its way",
     "file": "stmt/owner.js",
-    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
-    "replace": "return paidOffer(o)&&!o.closed&&!(Number(q.moved||0)>0.0004)&&!redates;"
+    "find": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(q.moved||0)>0.0004)&&!redates;"
   },
   {
     "name": "H9 offered on a row it would redate",
     "file": "stmt/owner.js",
-    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
-    "replace": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004);"
+    "find": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004);"
   },
   {
     "name": "H9 offered with a handover told and taken back",
     "file": "stmt/owner.js",
-    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
-    "replace": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!redates;"
+    "find": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!redates;"
   },
   {
     "name": "H9 offered beside a claim or with nothing owed",
     "file": "stmt/owner.js",
-    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "find": "return paidOffer(o)&&o.status==='ready'&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
     "replace": "return !o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;"
   },
   {
