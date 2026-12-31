@@ -3724,7 +3724,7 @@ const CLIENT_JS = `
      begun, and the hours with no room left out (GET /slots, read when Deliver is chosen; the order book counts again at Place) */
   /*__WINDOW__*/
   var START=__START__, winFull=[], winFullAt=0;
-  var winOrders=null;   /* Salt Admin's own read of every order, set by stmt/owner.js; none on Salt Counter */
+  var winOrders=null;   /* every order, where the page holds them all, which is never here */
   function winFullRead(){
     if(act){ var every=winOrders&&winOrders(); winFull=every?slotsFull(slotLoad(every,Date.now(),START),START):[]; return; }
     if(Date.now()-winFullAt<60000) return;
