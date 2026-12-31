@@ -102,6 +102,17 @@ export async function run({ ok, KV } = {}) {
   for (const key of ["qty", "total", "cash", "movedUnits", "delivery"])
     for (const value of [-1, NaN, Infinity, "2", null, 1000001])
       check(!!sale({ [key]: value }).error, key + " refuses an invalid figure.");
+  /* a purchase's Freight, Paid now and Goods received left blank mean nothing (his word of 31 Dec 2026); its units and price are always asked for */
+  const blank = purchase({ cash: null, movedUnits: null, freight: null, handover: null }), typed = purchase({ cash: 0, movedUnits: 0, freight: 0, handover: null });
+  check(!blank.error && JSON.stringify(blank) === JSON.stringify(typed) && blank.draft?.row.pending === true && blank.entry.payload.cash === 0 && blank.entry.payload.freight === 0,
+    "A purchase with its freight, cash and goods received blank books exactly as one with 0 typed in each: " + JSON.stringify([blank.error, typed.error]));
+  for (const key of ["cash", "movedUnits", "freight"])
+    check(!purchase({ handover: null, [key]: null }).error, "A purchase's blank " + key + " alone is 0, never a refusal.");
+  for (const key of ["qty", "total"]) check(!!purchase({ [key]: null }).error, "A purchase's blank " + key + " is refused, never read as 0.");
+  for (const key of ["qty", "total", "cash", "movedUnits", "freight"]) for (const value of [-1, NaN, Infinity, "", "2", false, 1000001])
+    check(!!purchase({ handover: null, [key]: value }).error, "A purchase's " + key + " refuses an invalid figure.");
+  check(purchase({ handover: null, freight: -1 }).error === "Freight must be a finite, non-negative number." && sale({ delivery: -1 }).error === "Carriage must be a finite, non-negative number.",
+    "A purchase's refused freight is called freight, and a sale's delivery is not.");
   check(!!sale({ qty: 0 }).error, "Zero units are refused.");
   check(!!sale({ party: "CX9-ZED" }).error && !!sale({ party: "Invented Person" }).error,
     "Unknown codes and plaintext parties are refused.");

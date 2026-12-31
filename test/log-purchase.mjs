@@ -8,6 +8,7 @@
  *   B   its fields in order, in his words (Paid now, Goods received now, Ordered on), each keeping the act it had on Record; the money fields are plain inputs, units and goods received now the stepper; the starting values
  *   C   Expected: shown while goods received now is less than the units (a lot within the drafter's 0.005 of a unit of full counts as received), left out of the body while hidden or empty, carried by each added book under its own rule, its hint naming the book; a day before the day ordered is said on the sheet and sent nowhere
  *   D   the body: byte for byte the old form's for the same inputs (a fixture of what Record's form posted, test/fixtures/log-purchase-old.json), plus expectedOn in the place after freight; one POST to the one route
+ *       A cleared Freight, Paid now or Goods received now is sent as 0, a blank Units or Price is asked for by name, and a purchase the Desk refuses for a figure is not kept (D4 to D6)
  *   E   the kept entry: kept under saltMakerPending:/all/maker/inputs/purchase when the answer is lost and sent again byte for byte; an entry kept by the old form is drawn in the sheet with its card (Resend, Update and send, Discard) and
  *       sent from there, the card offering Resend and Discard (Update and send needs a sealed name or place, which a purchase never holds) and its words, and the banner's, saying so; Record's Entry draws and counts no card for a kept purchase and its other cards keep
  *       Update and send; a different Send is refused while one is kept and leaves no body of that tap behind, so the next Send, once the kept one is discarded, sends what the sheet then holds; the banner stands over Vendors and its Open and the Soon card open the sheet,
@@ -214,17 +215,19 @@ export async function run({ ok, pageWork }) {
   /* ---- D: the body, against the old form's ---- */
   await guarded("D", async () => {
     const mismatch = [], counts = [], pages = [];
+    /* the old form sent a cleared Freight, Paid now or Goods received as null, which the Desk refused; blank means 0 since his word of 31 Dec 2026, so the sheet sends 0 there and the rest as the old form did */
+    const nought = (b) => { const c = JSON.parse(J(b)); for (const x of [c, ...(c.extras || [])]) for (const k of ["cash", "movedUnits", "freight"]) if (x[k] === null) x[k] = 0; return c; };
     for (const s of OLD.sets) {
       const p = await open(pageWork);
       try {
         await openRow(p, "SP2-LUM"); await fill(p, s.inputs);
         byAct(sheet(p), "record.trade.send").click(); await q2(p);
         const posted = sent(p); counts.push(posted.length);
-        if (!posted.length || J(strip(posted.at(-1).body)) !== J(strip(s.body))) mismatch.push([s.inputs.name, posted.length && strip(posted.at(-1).body), strip(s.body)]);
+        if (!posted.length || J(strip(posted.at(-1).body)) !== J(strip(nought(s.body)))) mismatch.push([s.inputs.name, posted.length && strip(posted.at(-1).body), strip(nought(s.body))]);
       } finally { p.w.close(); }
     }
     ok(OLD.sets.length === 6 && mismatch.length === 0 && counts.every((n) => n === 1),
-      "D1 for the same inputs the sheet posts the body Record's form posted, key for key and value for value (stamp apart): six inputs, an order, paid only, goods received, part received, cleared figures and two books: " + J(mismatch.length ? mismatch : counts));
+      "D1 for the same inputs the sheet posts the body Record's form posted, key for key and value for value (stamp apart, and a cleared Freight, Paid now or Goods received now 0): six inputs, an order, paid only, goods received, part received, cleared figures and two books: " + J(mismatch.length ? mismatch : counts));
     const p = await open(pageWork);
     try {
       const s = OLD.sets[5], old = s.body;
@@ -238,6 +241,45 @@ export async function run({ ok, pageWork }) {
       const posts = p.posts.filter((x) => /^\/all\/maker\/inputs\//.test(x.route));
       ok(posts.length === 1 && posts[0].route === ROUTE, "D3 one send is one POST, to the one route /all/maker/inputs/purchase: " + J(posts.map((x) => x.route)));
     } finally { p.w.close(); }
+  });
+
+  /* ---- D4: blank means 0, but for the units and the price ---- */
+  await guarded("D4", async () => {
+    const says = (p) => t(sheet(p).querySelector('.amb-sheet__foot [role="status"]'));
+    const p = await open(pageWork);
+    try {
+      await openRow(p, "SP2-LUM"); await fill(p, { ...OLD.sets[5].inputs });
+      const sh = sheet(p), row = sh.querySelector(".maker-extra-trade");
+      for (const a of ["record.trade.delivery", "record.trade.cash", "record.trade.moved"]) put(p, sh, a, "");
+      for (const a of ["record.trade.extra-cash", "record.trade.extra-moved"]) put(p, row, a, "");
+      byAct(sh, "record.trade.send").click(); await q2(p);
+      const b = (sent(p)[0] || {}).body || { extras: [{}] }, x = (b.extras || [{}])[0];
+      ok(sent(p).length === 1 && J([b.freight, b.cash, b.movedUnits, x.cash, x.movedUnits]) === J([0, 0, 0, 0, 0]),
+        "D4 Freight, Paid now and Goods received now left blank are sent as 0, an added book's too: " + J([sent(p).length, b.freight, b.cash, b.movedUnits, x.cash, x.movedUnits]));
+    } finally { p.w.close(); }
+    const p2 = await open(pageWork);
+    try {
+      await openRow(p2, "SP2-LUM"); await fill(p2, OLD.sets[5].inputs);
+      const said = [], sh = sheet(p2), row = sh.querySelector(".maker-extra-trade"), go = async () => { byAct(sheet(p2), "record.trade.send").click(); await q2(p2); said.push(says(p2)); };
+      const was = (r, a) => byAct(r, a).value;
+      for (const [r, a] of [[sh, "record.trade.units"], [sh, "record.trade.total"], [row, "record.trade.extra-units"], [row, "record.trade.extra-total"]]) {
+        const old = was(r, a); put(p2, r, a, ""); await go(); put(p2, r, a, old);
+      }
+      ok(J(said) === J(["Type the units.", "Type the price. For a free lot, type 0.", "Another book: type the units.", "Another book: type the price. For a free lot, type 0."]) && sent(p2).length === 0 && p2.w.localStorage.getItem(KEY) === null,
+        "D5 blank units and a blank price are asked for by name, an added book's too, with nothing sent and nothing kept: " + J([said, sent(p2).length]));
+      put(p2, sh, "record.trade.total", "0"); await go();
+      ok(sent(p2).length === 1 && sent(p2)[0].body.total === 0, "D5b a price of 0 typed in is sent, a free lot: " + J(sent(p2).map((s) => s.body.total)));
+    } finally { p2.w.close(); }
+    /* a purchase the Desk refuses for what it holds (400) booked nothing and never will as it stands: it is not kept, so the figure put right is what the next Send sends */
+    const p3 = await open(pageWork, { extra: (route, body) => (route !== ROUTE ? undefined : body && body.freight < 0 ? { refuse: "Freight must be a finite, non-negative number.", status: 400 } : { ok: true }) });
+    try {
+      await openRow(p3, "SP2-LUM"); await fill(p3, OLD.sets[0].inputs);
+      put(p3, sheet(p3), "record.trade.delivery", "-5"); byAct(sheet(p3), "record.trade.send").click(); await q2(p3);
+      const after = [says(p3), p3.w.localStorage.getItem(KEY), byAct(sheet(p3), "record.trade.send.cancel-retained").hidden];
+      put(p3, sheet(p3), "record.trade.delivery", "5"); byAct(sheet(p3), "record.trade.send").click(); await q2(p3);
+      ok(/^Freight cannot be negative[.]/.test(after[0]) && J(after.slice(1)) === J([null, true]) && J(sent(p3).map((s) => s.body.freight)) === J([-5, 5]) && p3.w.localStorage.getItem(KEY) === null,
+        "D6 a purchase the Desk refuses for a figure is said in the sheet's words and not kept half sent, so once the figure is put right Send sends the new one: " + J([after, sent(p3).map((s) => s.body.freight)]));
+    } finally { p3.w.close(); }
   });
 
   /* ---- E: the kept entry ---- */

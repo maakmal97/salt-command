@@ -174,10 +174,10 @@
     "replace": "handover:tWay.value};"
   },
   {
-    "name": "D1 a cleared freight goes as nought",
+    "name": "D1, D4 a cleared freight goes as nothing again, not as 0",
     "file": "stmt/owner.js",
-    "find": "b.freight=tFreight.value===''?null:Number(tFreight.value);",
-    "replace": "b.freight=tFreight.value===''?0:Number(tFreight.value);"
+    "find": "b.freight=Number(tFreight.value||0);",
+    "replace": "b.freight=tFreight.value===''?null:Number(tFreight.value);"
   },
   {
     "name": "D1 the vendor leads the body",
@@ -278,8 +278,8 @@
   {
     "name": "F1 cash and goods received swap in the body",
     "file": "stmt/owner.js",
-    "find": "cash:tCash.value===''?null:Number(tCash.value),movedUnits:tMoved.value===''?null:Number(tMoved.value),handover",
-    "replace": "cash:tMoved.value===''?null:Number(tMoved.value),movedUnits:tCash.value===''?null:Number(tCash.value),handover"
+    "find": "cash:Number(tCash.value||0),movedUnits:Number(tMoved.value||0),handover",
+    "replace": "cash:Number(tMoved.value||0),movedUnits:Number(tCash.value||0),handover"
   },
   {
     "name": "F2 the foot calls a landed lot ordered",
@@ -400,5 +400,41 @@
     "file": "stmt/owner.js",
     "find": "if(Object.keys(homes).length>1) showPlace(",
     "replace": "if(true) showPlace("
+  },
+  {
+    "name": "D4 a cleared Paid now goes as nothing again",
+    "file": "stmt/owner.js",
+    "find": "cash:Number(tCash.value||0),movedUnits:Number(tMoved.value||0)",
+    "replace": "cash:tCash.value===''?null:Number(tCash.value),movedUnits:Number(tMoved.value||0)"
+  },
+  {
+    "name": "D4 a cleared Goods received now goes as nothing again",
+    "file": "stmt/owner.js",
+    "find": "cash:Number(tCash.value||0),movedUnits:Number(tMoved.value||0)",
+    "replace": "cash:Number(tCash.value||0),movedUnits:tMoved.value===''?null:Number(tMoved.value)"
+  },
+  {
+    "name": "D4 an added book's cleared goods go as nothing again",
+    "file": "stmt/owner.js",
+    "find": "movedUnits:Number(x.moved.value||0)};",
+    "replace": "movedUnits:x.moved.value===''?null:Number(x.moved.value)};"
+  },
+  {
+    "name": "D5 a blank price is sent as 0, a free lot nobody meant",
+    "file": "stmt/owner.js",
+    "find": ":x.total.value===''?'type the price. For a free lot, type 0.':'';",
+    "replace": ":'';"
+  },
+  {
+    "name": "D5 an added book's blanks are not asked for",
+    "file": "stmt/owner.js",
+    "find": "var blank=[{qty:tQty,total:tTotal}].concat(extras).map(",
+    "replace": "var blank=[{qty:tQty,total:tTotal}].map("
+  },
+  {
+    "name": "D6 a purchase refused for a figure is kept half sent again",
+    "file": "stmt/owner.js",
+    "find": "if(error.status===400&&path==='/all/maker/inputs/purchase'){",
+    "replace": "if(false){"
   }
 ]

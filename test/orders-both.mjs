@@ -175,6 +175,9 @@ export async function run({ ok, pageWork }) {
       put(p, byAct(sh, "lot.change-goods"), "5"); put(p, byAct(sh, "lot.change-paid"), "100"); await press(p, byAct(sh, "lot.change-send"));
       await press(p, byAct(await card("lot:p075", "open"), "lot.change"));
       sh = sheet(p); put(p, byAct(sh, "lot.change-goods"), "2"); await press(p, byAct(sh, "lot.change-send"));
+      /* p071's Freight cleared: blank is 0 */
+      await press(p, byAct(await card("lot:p071", "todo"), "lot.change"));
+      sh = sheet(p); put(p, byAct(sh, "lot.change-freight"), ""); await press(p, byAct(sh, "lot.change-send"));
       /* the ember rows, each asked on the Sheet and answered yes */
       for (const [id, act, part] of [["lot:p072", "lot.never", "open"], ["lot:p070", "lot.cancel", "todo"]]) {
         await press(p, byAct(await card(id, part), act)); const go = d.getElementById("ynGo"); if (go) await press(p, go);
@@ -192,9 +195,10 @@ export async function run({ ok, pageWork }) {
         { rid: "p072", kind: "Receipt", date: TODAY, movedUnits: 5 },
         { rid: "p072", kind: "Payment", date: TODAY, cash: 100 },
         { rid: "p075", kind: "Correction", date: TODAY, fields: { receivedQty: 2 }, expect: { receivedQty: 4 } },
+        { rid: "p071", kind: "Correction", date: TODAY, fields: { freight: 0 } },
         { rid: "p072", kind: "Default", date: TODAY },
         { rid: "p070", kind: "Cancellation", date: TODAY }];
-      ok(others.length === 0 && amends.length === 8 && edits.length === 2,
+      ok(others.length === 0 && amends.length === 9 && edits.length === 2,
         "C5a every control of a purchase card posts /all/maker/inputs/ledger-amend or /all/maker/inputs/edit and no other route: " + J(all.map((x) => x.route)));
       ok(J(shape) === J(want) && amends.every((x) => typeof x.body.at === "string" && Object.keys(x.body).every((k) => KEYS.includes(k)) && typeof x.body.rid === "string" && x.body.rid.length > 0)
         && new Set(amends.map((x) => x.body.at)).size === amends.length,

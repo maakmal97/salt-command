@@ -48,6 +48,8 @@ export function makerTradeEntry(operation, body, book, trip = null, pending = []
   if (sale && object(body) && body.expectedOn !== undefined) return { error: "An expected day belongs to a purchase, never a sale." };
   if (!object(body) || Object.keys(body).some((key) => !fields.includes(key)))
     return { error: "Unsupported trade input fields." };
+  /* a purchase's freight, cash and goods received left blank are nothing (his word of 31 Dec 2026); its units and price are never read so */
+  if (!sale) body = { ...body, ...Object.fromEntries(["cash", "movedUnits", "freight"].filter((key) => body[key] === null).map((key) => [key, 0])) };
   if (!timestamp(body.at)) return { error: "A trade needs its canonical request timestamp." };
   if (!date(body.date)) return { error: "A trade needs a real date in YYYY-MM-DD." };
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };
@@ -67,7 +69,7 @@ export function makerTradeEntry(operation, body, book, trip = null, pending = []
   if (!(body.qty > 0)) return { error: "Units must be above zero." };
   const carry = sale ? "delivery" : "freight";
   if (body[carry] !== undefined && !figure(body[carry]))
-    return { error: "Carriage must be a finite, non-negative number." };
+    return { error: sale ? "Carriage must be a finite, non-negative number." : "Freight must be a finite, non-negative number." };
   if (body.expectedOn !== undefined && body.expectedOn !== null && !date(body.expectedOn))
     return { error: "The expected day is a real date in YYYY-MM-DD." };
   if (body.handover !== undefined && body.handover !== null && !POSITION_ENGINE.HANDOVER.includes(body.handover))
