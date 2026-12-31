@@ -8,8 +8,8 @@
   {
     "name": "P1 an older sale is offered Paid",
     "file": "stmt/owner.js",
-    "find": "return !!o&&!o.test&&o.imported!==true&&(o.status==='ready'||payFirst(o))&&",
-    "replace": "return !!o&&!o.test&&(o.status==='ready'||payFirst(o))&&"
+    "find": "return !!o&&!o.test&&o.imported!==true&&(o.status==='ready'||payFirst(o)||o.status==='acknowledged'&&allOut(o))&&",
+    "replace": "return !!o&&!o.test&&(o.status==='ready'||payFirst(o)||o.status==='acknowledged'&&allOut(o))&&"
   },
   {
     "name": "P6 a claim waiting is offered Paid",
@@ -104,7 +104,7 @@
   {
     "name": "P8 a written-off order is offered Paid",
     "file": "stmt/owner.js",
-    "find": "(o.status==='ready'||payFirst(o))&&!o.writtenOff&&",
+    "find": "(o.status==='ready'||payFirst(o)||o.status==='acknowledged'&&allOut(o))&&!o.writtenOff&&",
     "replace": "o.status==='ready'&&"
   },
   {

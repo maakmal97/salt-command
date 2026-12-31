@@ -118,10 +118,18 @@ export function startedAt(o, S) {
   for (var i = 0; i < lines.length; i++) { got += +lines[i].amount || 0; if (got >= need - 0.004) return Date.parse(lines[i].at); }
   return lines.length ? Date.parse(lines[lines.length - 1].at) : ack;
 }
-/** The last moment the clock may start for the hour asked for to be held, in ms; null with no hour. */
-export function payBy(o, big, S) { return o.slot ? slotStart(o.slot) - leadMs(big, S) : null; }
-/** Whether the hour asked for is held: null with none, true while there is time to pay for it or it was paid for in time. */
+/** The last moment the clock may start for the hour asked for to be held, in ms; null with no hour. An hour the owner agreed to nearer than that (they
+ *  decide, 31 Dec 2026) is held until it begins. */
+export function payBy(o, big, S) {
+  if (!o.slot) return null;
+  var from = slotStart(o.slot), by = from - leadMs(big, S), agreed = NaN;
+  (o.history || []).forEach(function (h) { if (h && (h.status === "acknowledged" && !(agreed === agreed) || /^window (moved|taken)/.test(h.note || ""))) agreed = Date.parse(h.at); });
+  return agreed > by ? from : by;
+}
+/** Whether the hour asked for is held: null with none, true while there is time to pay for it or it was paid for in time, and
+ *  once the owner has made the order ready, paid for or not. */
 export function slotKept(o, big, now, S) {
+  if (o.slot && o.status === "ready") return true;
   var by = payBy(o, big, S), at = startedAt(o, S);
   return by === null ? null : (at === null ? now : at) <= by;
 }

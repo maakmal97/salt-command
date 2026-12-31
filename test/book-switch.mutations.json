@@ -62,8 +62,8 @@
   {
     "name": "4 the order book is not told",
     "file": "stmt/orderbook.js",
-    "find": "mine, lights: a.lights || null, off: a.off || null,",
-    "replace": "mine, lights: a.lights || null,"
+    "find": "mine, lights: a.lights || null, off: a.off || null }",
+    "replace": "mine, lights: a.lights || null }"
   },
   {
     "name": "5 a change is not held",

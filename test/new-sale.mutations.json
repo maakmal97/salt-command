@@ -108,18 +108,6 @@
     "replace": ""
   },
   {
-    "name": "N8 over 250 needs no hour",
-    "file": "stmt/owner.js",
-    "find": "S.gave==='later'&&big()&&!S.slot)",
-    "replace": "false)"
-  },
-  {
-    "name": "N8 an hour three ahead is taken over 250",
-    "file": "stmt/owner.js",
-    "find": "slotStart(S.slot)-Date.now()<leadMs(big(),START)-600000)",
-    "replace": "slotStart(S.slot)-Date.now()<leadMs(false,START)-600000)"
-  },
-  {
     "name": "N8 the hour is not sent",
     "file": "stmt/owner.js",
     "find": "else if(S.way==='deliver'&&S.slot) b.slot=S.slot;",
@@ -160,5 +148,17 @@
     "file": "stmt/owner.js",
     "find": "winOrders=function(){ return makerData&&makerData.orders||null; };",
     "replace": "winOrders=function(){ return null; };"
+  },
+  {
+    "name": "N8 over 250 nothing is said",
+    "file": "stmt/owner.js",
+    "find": "function warns(){ return S.way==='deliver'",
+    "replace": "function warns(){ return false&&S.way==='deliver'"
+  },
+  {
+    "name": "N8 over 250 as soon as possible is refused",
+    "file": "stmt/owner.js",
+    "find": "      if(S.gave!=='later'&&(!S.day",
+    "replace": "      if(S.gave==='later'&&big()&&!S.slot) return 'Pick an hour.';\n      if(S.gave!=='later'&&(!S.day"
   }
 ]

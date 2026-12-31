@@ -42,58 +42,10 @@
     "replace": "else if (false) soon.push("
   },
   {
-    "name": "K4 an hour just ahead is taken",
-    "file": "stmt/orders.js",
-    "find": "if (c.order.slot && !same && slotStart(c.order.slot)",
-    "replace": "if (false && slotStart(c.order.slot)"
-  },
-  {
-    "name": "K4 as soon as possible is taken over 250",
-    "file": "stmt/orders.js",
-    "find": "if (big && !c.order.slot) return refusal(\"slotNeed\"",
-    "replace": "if (false) return refusal(\"slotNeed\""
-  },
-  {
-    "name": "K4 a full hour is taken",
-    "file": "stmt/orders.js",
-    "find": "ctx.load[c.order.slot] >= START.max) return",
-    "replace": "ctx.load[c.order.slot] >= 99) return"
-  },
-  {
-    "name": "K4 an amendment loses the hour it has",
-    "file": "stmt/orders.js",
-    "find": "Object.assign({}, ctx, { own: order }));",
-    "replace": "ctx);"
-  },
-  {
-    "name": "K5 the order book counts no hour at Place",
-    "file": "stmt/orderbook.js",
-    "find": "loadFor(body, at, own) { return body && body.slot ?",
-    "replace": "loadFor(body, at, own) { return false ?"
-  },
-  {
-    "name": "K6 Ready does not wait for the money",
-    "file": "stmt/orders.js",
-    "find": "if (status === \"ready\" && !again && (order.prepay ||",
-    "replace": "if (false && (order.prepay ||"
-  },
-  {
     "name": "K6 cash at the door before anything is paid",
     "file": "stmt/orders.js",
-    "find": "if (method === \"cod\" && order && order.mode === \"deliver\" && startNeed(order, START) > 0)",
+    "find": "if (method === \"cod\" && order && order.mode === \"deliver\" && order.status !== \"ready\" && startNeed(order, START) > 0)",
     "replace": "if (false)"
-  },
-  {
-    "name": "K7 as soon as it can is offered over 250",
-    "file": "stmt/page.js",
-    "find": "      if(!must) B.appendChild(oChoice(tw(act?'sh.actWhen'",
-    "replace": "      if(true) B.appendChild(oChoice(tw(act?'sh.actWhen'"
-  },
-  {
-    "name": "K7 a full hour is offered",
-    "file": "stmt/page.js",
-    "find": "&&winFull.indexOf(n.slot)<0; }); }",
-    "replace": "; }); }"
   },
   {
     "name": "K7 the order says nothing of what starts it",
@@ -106,12 +58,6 @@
     "file": "stmt/page.js",
     "find": "slotKept(o,bigOf(o),Date.now(),START)===false){",
     "replace": "false){"
-  },
-  {
-    "name": "K8 Ready is offered before the money",
-    "file": "stmt/owner.js",
-    "find": "function payFirst(o){ return !!o&&",
-    "replace": "function payFirst(o){ return false&&"
   },
   {
     "name": "K8 an hour not held is not said",
@@ -130,5 +76,89 @@
     "file": "stmt/owner.js",
     "find": ":payFirst(o)?'first':'prep');",
     "replace": ":'prep');"
+  },
+  {
+    "name": "K2 an hour the owner agreed to near is not held",
+    "file": "stmt/window.js",
+    "find": "return agreed > by ? from : by;",
+    "replace": "return by;"
+  },
+  {
+    "name": "K2 a customer's own move extends the hour",
+    "file": "stmt/window.js",
+    "find": "(h.status === \"acknowledged\" && !(agreed === agreed) ||",
+    "replace": "(h.status === \"acknowledged\" ||"
+  },
+  {
+    "name": "K2 an order made ready loses its hour",
+    "file": "stmt/window.js",
+    "find": "if (o.slot && o.status === \"ready\") return true;",
+    "replace": ""
+  },
+  {
+    "name": "K4 a large order as soon as possible is refused",
+    "file": "stmt/orders.js",
+    "find": "  /* a stamped list is checked whatever the page sends, a Place",
+    "replace": "  if (by !== \"desk\" && c.order.mode === \"deliver\" && !c.order.slot && c.order.total > START.big) return refusal(\"slot\");\n  /* a stamped list is checked whatever the page sends, a Place"
+  },
+  {
+    "name": "K6 Ready waits for the money",
+    "file": "stmt/orders.js",
+    "find": "  /* Salt Admin's moves (`maker`): Ready only",
+    "replace": "  if (status === \"ready\" && !again && startNeed(order, START) > 0) return { error: \"paid first\", status: 409 };\n  /* Salt Admin's moves (`maker`): Ready only"
+  },
+  {
+    "name": "K6 cash at the door waits on an order made ready",
+    "file": "stmt/orders.js",
+    "find": "order.mode === \"deliver\" && order.status !== \"ready\" &&",
+    "replace": "order.mode === \"deliver\" &&"
+  },
+  {
+    "name": "K7 a busy hour is not said",
+    "file": "stmt/page.js",
+    "find": "return winFull.indexOf(slot)>=0?'sh.winFull':",
+    "replace": "return "
+  },
+  {
+    "name": "K7 a near hour is not said",
+    "file": "stmt/page.js",
+    "find": "leadMs(winMust(),START)?'sh.winSoon':'';",
+    "replace": "leadMs(winMust(),START)?'':'';"
+  },
+  {
+    "name": "K7 a busy hour looks like any other",
+    "file": "stmt/page.js",
+    "find": "tw(winFull.indexOf(n.slot)>=0?'sh.winAtFull':'sh.winAt'",
+    "replace": "tw('sh.winAt'"
+  },
+  {
+    "name": "K8 Ready before the money asks nothing",
+    "file": "stmt/owner.js",
+    "find": "if(!await early(rdy,'early-ready','Mark it ready before they pay?','Mark it ready')) return;",
+    "replace": ""
+  },
+  {
+    "name": "K8 the handover before the money is not offered",
+    "file": "stmt/owner.js",
+    "find": "if(order.imported!==true&&!(Number(order.moved||0)>0.0004)){ var gone=",
+    "replace": "if(false){ var gone="
+  },
+  {
+    "name": "K8 a large order as soon as possible warns of nothing",
+    "file": "stmt/owner.js",
+    "find": "if(!slot) return big?[",
+    "replace": "if(!slot) return false?["
+  },
+  {
+    "name": "K8 a full hour warns of nothing",
+    "file": "stmt/owner.js",
+    "find": "if(n>=START.max) out.push(",
+    "replace": "if(false) out.push("
+  },
+  {
+    "name": "K8 goods out and owed are not offered Paid",
+    "file": "stmt/owner.js",
+    "find": "||o.status==='acknowledged'&&allOut(o))&&!o.writtenOff",
+    "replace": ")&&!o.writtenOff"
   }
 ]
