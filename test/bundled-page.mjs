@@ -44,7 +44,7 @@ export async function run({ ok, pageWork }) {
     const p = await open({ ok, pageWork, hours: HOURS, page: B.P });
     try {
       await basketAdd(p, SHAPE.salt, 1); await toSheet(p);
-      const deliver = p.d.querySelector('#osheet [data-k="mode:1"]'); if (deliver) { deliver.click(); await p.settle(); }
+      const deliver = p.d.querySelector('#osheet [data-k="mode:1"]'); if (deliver) { deliver.click(); await p.settle(); p.d.querySelector('#osheet [data-k="win:0"]')?.click(); await p.settle(); }
       let err = "";
       try { addSpot(p.d, p.w, "Veloria"); await p.settle(); } catch (e) { err = e && e.message; }
       const go = p.d.getElementById("oGo"), body = txt(p.d.querySelector("#osheet .amb-sheet__body"));

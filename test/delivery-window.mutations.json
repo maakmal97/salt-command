@@ -44,7 +44,7 @@
   {
     "name": "the page carries other functions",
     "file": "stmt/page.js",
-    "find": ".replace(\"/*__WINDOW__*/\", () => [slotSpan, slotsOn, openParts, slotStart, leadMs, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String).join(\"\\n\"))",
+    "find": ".replace(\"/*__WINDOW__*/\", () => [slotSpan, slotsOn, openParts, slotStart, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String).join(\"\\n\"))",
     "replace": ".replace(\"/*__WINDOW__*/\", () => \"function slotSpan(){return null}\\nfunction slotNext(w){return w===8?{slot:'x',span:'x'}:null}\")"
   },
   {
@@ -128,8 +128,8 @@
   {
     "name": "the span is never said",
     "file": "stmt/page.js",
-    "find": "cho?tw('sh.winSpan',",
-    "replace": "false?tw('sh.winSpan',"
+    "find": "if(cho){\n      out.push(tw('sh.winSpan',",
+    "replace": "if(false){\n      out.push(tw('sh.winSpan',"
   },
   {
     "name": "the check says no delivery time",
@@ -176,8 +176,8 @@
   {
     "name": "the page leaves the hours rule behind",
     "file": "stmt/page.js",
-    "find": "[slotSpan, slotsOn, openParts, slotStart, leadMs, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String)",
-    "replace": "[slotSpan, slotNext].map(String)"
+    "find": "[slotSpan, slotsOn, openParts, slotStart, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String)",
+    "replace": "[slotSpan, slotsOn, slotStart, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String)"
   },
   {
     "name": "an amendment's sizes draw no mark thumb",
@@ -190,5 +190,7 @@
     "file": "stmt/page.js",
     "find": "lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(shapeName(P.product,'pmark__name'));",
     "replace": "lg.appendChild(markThumb(P.product,'sm'));"
-  }
+  },
+  {"name": "a new delivery is reviewed with no time chosen", "file": "stmt/page.js", "find": "if(draft.mode==='deliver'&&winWay()==='') return", "replace": "if(false) return"},
+  {"name": "a change of an ASAP delivery asks its time again", "file": "stmt/page.js", "find": "draft.asap=!!(amend&&amend.mode==='deliver'&&!amend.slot);", "replace": "draft.asap=false;"}
 ]

@@ -56,7 +56,7 @@ async function drive({ keys, test = false }) {
     await wait(() => !!d.getElementById("oNew"), 600);
     await startAt(d);
     await wait(() => !!d.querySelector('#osheet [data-k="mode:1"]'));
-    d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click();
     await wait(() => !!d.getElementById("spAdd"));
     d.getElementById("spAdd").click();
     await wait(() => !!d.getElementById("spName"));

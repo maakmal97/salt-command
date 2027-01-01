@@ -38,7 +38,7 @@ import { AMB_TOKENS, AMB_CSS, AMB_JS, AMB_ICONS, AMB_THEME, SITE_CSS } from "./s
 import { PAY_ACCOUNTS } from "./pay.js";
 import { OWNER_JS } from "./owner.js";
 import { MAX_OPEN, OPEN_STATES, WANT_DAYS } from "./orders.js";
-import { slotSpan, slotsOn, START, slotStart, leadMs, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull } from "./window.js";
+import { slotSpan, slotsOn, START, slotStart, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull } from "./window.js";
 import { openParts } from "./hours.js";
 import { PLACE_LINK_JS } from "./place-link.js";
 import GEO_ENGINE from "./geo.js";
@@ -1026,7 +1026,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       /* a delivery's time window, the Worker's own rule carried as it is (stmt/window.js), so the sheet offers
          exactly the windows the Worker takes */
       .replace("/*__PLACELINK__*/", () => "var placeLink=" + PLACE_LINK_JS + ";")
-      .replace("/*__WINDOW__*/", () => [slotSpan, slotsOn, openParts, slotStart, leadMs, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String).join("\n")).replace("__START__", JSON.stringify(START))
+      .replace("/*__WINDOW__*/", () => [slotSpan, slotsOn, openParts, slotStart, startNeed, startedAt, payBy, slotKept, slotLoad, slotsFull].map(String).join("\n")).replace("__START__", JSON.stringify(START))
       /* S4 4.6: the open-order limit the Worker refuses at, so the page can say it before the form */
       .replace("__MAX_OPEN__", String(MAX_OPEN)).replace("__WANT_DAYS__", String(WANT_DAYS)).replace("__OPEN_STATES__", JSON.stringify(OPEN_STATES)).replace("__TEST_USERS__", JSON.stringify(TEST_USERS))
       /* S7 7.1: the places, so the script names them as the markup does */
@@ -3357,6 +3357,7 @@ const CLIENT_JS = `
   function sheetOpen(product,q,opener,amend,pool,againOf){
     var sp=startPlace; startPlace='';   /* spent before any early return, so a tap the lapse sheet stopped carries no place into a later sheet */
     draft.byHour=false; draft.slotDay='';
+    draft.asap=!!(amend&&amend.mode==='deliver'&&!amend.slot);   /* a delivery's time is never preset (his word of 1 Jan 2027): only a change of one shows what it has */
     draft.now=false; draft.on=''; draft.buyer='';   /* plan version 3 (Fable's review): Handed over and paid now is asked afresh on every sheet; version 4: its day and their customer too */
     if(ro()||hold||!sold().length||!lapse.hidden) return;
     draft.amend=amend?amend.id:'';
@@ -3369,7 +3370,7 @@ const CLIENT_JS = `
       draft.wantBy=wantOk(amend.wantBy)?amend.wantBy:'';
       draft.when=draft.wantBy?'day':'soon'; draft.sheetKeep='';
       draft.slot=amend.slot||'';
-    } else if(draft.slot==null) draft.slot='';
+    } else draft.slot='';   /* and a new sheet asks it afresh, an hour as ASAP */
     /* the exact spot is asked afresh on every sheet and kept nowhere; an amendment keeps the order's own */
     draft.pin=null; draft.pinMsg=''; draft.pinPlace=''; draft.pinQ=''; draft.pinPend=false; draft.pinBusy=false; pinTurn++; draft.pinKept=!!(amend&&amend.pinned);
     draft.leave=''; draft.leaveOf='';
@@ -3705,6 +3706,7 @@ const CLIENT_JS = `
     /* and where to leave it if nobody meets us (his word of 29 Dec 2026), on every new delivery of theirs; optional on Order as them */
     if(draft.mode==='deliver'&&!draft.amend&&!act&&leaveCut(draft.leave).length<LEAVE_MIN) return [tw('sh.whyLeave'),'#oLeave'];
     if(draft.mode==='deliver'&&!draft.slot&&draft.byHour) return [tw('sh.whyHour'),'#oDay'];
+    if(draft.mode==='deliver'&&winWay()==='') return [tw('sh.whyTime'),'[data-k="win:0"]'];
     if(draft.mode!=='deliver'&&draft.when==='day'&&!wantOk(draft.wantBy)) return [tw('sh.whyWhen',{n:WANT_DAYS}),'#oWant'];
     return ['',''];
   }
@@ -3722,8 +3724,9 @@ const CLIENT_JS = `
   function klPlus(n){ var d=new Date(todayKL()+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
   function wantOk(v){ return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(v||''))&&v>=klPlus(1)&&v<=klPlus(WANT_DAYS); }
   /* A DELIVERY'S TIME, as soon as it can or one hour of one day inside the Counter's hours (the Worker's slotsOn and slotSpan, carried below);
-     an hour partly inside says the part inside. THE CLOCK's rules are stmt/window.js's (how far ahead is usual, 60% paid before anything is begun, how many go
-     out in an hour: GET /slots, read when Deliver is chosen), and they warn: an hour near or busy may still be asked for, and it is confirmed with them */
+     an hour partly inside says the part inside. They choose one of the two before Review; Order as them stands at ASAP (the delivery rules never stop the
+     owner). THE CLOCK's rules are stmt/window.js's (60% paid before anything is begun, how many go out in an hour: GET /slots, read when Deliver is
+     chosen), and they warn: a busy hour may still be asked for, and it is confirmed with them */
   /*__WINDOW__*/
   var START=__START__, winFull=[], winFullAt=0;
   var seeOrder=null;   /* where See the order goes when it is not this page, which it always is here */
@@ -3734,11 +3737,24 @@ const CLIENT_JS = `
     winFullAt=Date.now();
     api('/slots').then(function(r){ var f=r&&r.body&&r.body.ok&&Array.isArray(r.body.full)?r.body.full:[]; if(f.join()===winFull.join()) return; winFull=f; if(osh&&draft.step==='form'&&draft.mode==='deliver') sheetDraw(); });
   }
-  function bigOf(o){ var t=0; orders.forEach(function(x){ if(x.id===o.id||(o.sheet&&x.sheet===o.sheet)) t+=+x.total||0; }); return t>START.big+0.004; }
   function winCfg(){ return !hoursError&&counterHours&&counterHours.config||null; }
   function winOpen(){ var now=Date.now(), out=[]; for(var k=0;k<=7;k++) out=out.concat(slotsOn(klPlus(k),winCfg(),now)); return out; }
-  function winWarn(slot){ return winFull.indexOf(slot)>=0?'sh.winFull':slotStart(slot)-Date.now()<leadMs(winMust(),START)?'sh.winSoon':''; }
-  function winMust(){ var qs=quotes(), t=0; qs.forEach(function(x){ t+=+x.total||0; }); return draft.mode==='deliver'&&!draft.pool&&(t>START.big+0.004||qs.some(function(x){ return x.over; })); }
+  function winWay(){ return draft.slot||draft.byHour?'hour':draft.asap||act?'soon':''; }
+  function winBig(){ var qs=quotes(), t=0; qs.forEach(function(x){ t+=+x.total||0; }); return draft.mode==='deliver'&&!draft.pool&&(t>START.big+0.004||qs.some(function(x){ return x.over; })); }
+  /* what is said under a delivery's time: the hour chosen, a busy one and by when to pay for it; ASAP's wait at a busy time; a large order's resupply run */
+  function winSay(cho){
+    var out=[];
+    if(cho){
+      out.push(tw('sh.winSpan',{a:winPart(cho.span,0), b:winPart(cho.span,1), d:ymdDay(winDay(cho.slot))}));
+      if(winFull.indexOf(cho.slot)>=0) out.push(tw('sh.winFull'));
+      if(slotStart(cho.slot)>Date.now()){ var by=new Date(slotStart(cho.slot)).toISOString(); out.push(tw('sh.winPay',{t:oDay(by)+' '+hhmm(by)})); }
+    } else {
+      if(winWay()==='soon') out.push(tw('sh.winAsap'));
+      out.push(tw('sh.winHint'));
+    }
+    if(winBig()) out.push(tw('sh.winBig'));
+    return out.join(' ');
+  }
   function winDay(slot){ return String(slot||'').slice(0,10); }
   function winPart(span,i){ return String(span||'').split('-')[i]||''; }
   /* A DELIVERY'S EXACT SPOT. Read once on this phone (Use my location), found by search, or out of a map link they
@@ -4110,18 +4126,18 @@ const CLIENT_JS = `
       else if(draft.amend&&!act){ var anp=el('p','amb-field__hint',tw('sh.amendNoPt')); anp.id='oAmendNoPt'; B.appendChild(anp); }
     }
     /* A DELIVERY asks for a time: as soon as it can, or a day and an hour of it, each open now; an hour no longer open (the clock moved,
-       or the hours) is asked again. One near or busy, and as soon as it can over START.big, are said to be confirmed (winWarn) */
+       or the hours) is asked again. What it says under it is winSay's */
     if(draft.mode==='deliver'){
       winFullRead();
-      var WO=winOpen(), must=winMust(), own=draft.amend&&draft.ownSlot;
+      var WO=winOpen(), own=draft.amend&&draft.ownSlot;
       /* an amendment keeps the order's own hour while it is still to end, begun or not; one placed before a delivery was by the hour holds
          four, which the Worker no longer writes, so its hour is asked again */
       if(own&&+winPart(own.span,1).slice(0,2)-+own.slot.slice(11,13)>1) own=null;
       if(own&&!WO.some(function(n){ return n.slot===own.slot; })
         &&Date.parse(winDay(own.slot)+'T00:00:00Z')+(+own.slot.slice(11,13)-7)*3600000>Date.now()) WO.unshift(own);
       if(draft.slot&&!WO.some(function(n){ return n.slot===draft.slot; })){ draft.slot=''; draft.byHour=true; }
-      B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['hour',tw('sh.winHour')]],draft.byHour||draft.slot?'hour':'soon','win',
-        function(v){ draft.byHour=v==='hour'; draft.slot=''; draft.slotDay=''; sheetDraw(); }));
+      B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['hour',tw('sh.winHour')]],winWay(),'win',
+        function(v){ draft.byHour=v==='hour'; draft.asap=v==='soon'; draft.slot=''; draft.slotDay=''; sheetDraw(); },!winWay()));
       if(draft.byHour||draft.slot){
         if(!WO.length) B.appendChild(el('p','amb-field__hint',tw('sh.winNone')));
         else{
@@ -4139,7 +4155,7 @@ const CLIENT_JS = `
         }
       }
       var cho=WO.filter(function(n){ return n.slot===draft.slot; })[0];
-      B.appendChild(el('p','amb-field__hint',cho?tw('sh.winSpan',{a:winPart(cho.span,0), b:winPart(cho.span,1), d:ymdDay(winDay(cho.slot))})+' '+(winWarn(cho.slot)?tw(winWarn(cho.slot)):'')+(slotStart(cho.slot)-Date.now()<leadMs(must,START)?'':(winWarn(cho.slot)?' ':'')+tw('sh.winPay',{t:oDay(new Date(slotStart(cho.slot)-leadMs(must,START)).toISOString())+' '+hhmm(new Date(slotStart(cho.slot)-leadMs(must,START)).toISOString())})):must?tw('sh.winMust',{c:rm(START.big)}):tw('sh.winHint')));
+      B.appendChild(el('p','amb-field__hint',winSay(cho)));
     } else
     /* when they want it, as soon as it can come unless they pick a day */
     B.appendChild(oChoice(tw(act?'sh.actWhen':'sh.when'),[['soon',tw('sh.soon')],['day',tw('sh.onDay')]],draft.when==='day'?'day':'soon','when',
@@ -5134,7 +5150,7 @@ const CLIENT_JS = `
     else if(s==='ready') put(d?'ow.readyDeliver':'ow.readyCollect',{d:Dd(oDay,firstAt(o,'ready'))});
     else put('ow.confirmed',{d:Dd(oDay,firstAt(o,'acknowledged'))});
     /* his Accept reminds them to pay now, in words only; every term stands */
-    if(s==='acknowledged'&&!(mv>0)&&(+o.total||0)+(+o.delivery||0)-paid-oClaimed(o)>0.004){ p.appendChild(document.createTextNode(' ')); var sn=(d||o.prepay)?startNeed(o,START):0, pb=payBy(o,bigOf(o),START);
+    if(s==='acknowledged'&&!(mv>0)&&(+o.total||0)+(+o.delivery||0)-paid-oClaimed(o)>0.004){ p.appendChild(document.createTextNode(' ')); var sn=(d||o.prepay)?startNeed(o,START):0, pb=payBy(o);
       if(!sn) put(o.prepay?'ow.payNow':'ow.payNowCredit');
       else if(pb!==null&&Date.now()<=pb) put('ow.startBy',{rm:rm(sn), t:esch(hhmm(new Date(pb).toISOString())), d:Dd(oDay,new Date(pb).toISOString())});
       else put('ow.start',{rm:rm(sn)});
@@ -5146,7 +5162,7 @@ const CLIENT_JS = `
     /* the time asked for, while the goods are still to go */
     if(o.slot&&o.slotSpan&&!(mv>0)&&OPEN_ST.indexOf(s)>=0){ p.appendChild(document.createTextNode(' '));
       put('ow.window',{a:esch(winPart(o.slotSpan,0)), b:esch(winPart(o.slotSpan,1)), d:function(L){ return esch(ymdDay(winDay(o.slot),L)); }}); }
-    if(d&&o.slot&&!(mv>0)&&s==='acknowledged'&&slotStart(o.slot)>Date.now()&&slotKept(o,bigOf(o),Date.now(),START)===false){ p.appendChild(document.createTextNode(' ')); put('ow.hourGone'); }
+    if(d&&o.slot&&!(mv>0)&&s==='acknowledged'&&slotKept(o,Date.now(),START)===false){ p.appendChild(document.createTextNode(' ')); put('ow.hourGone'); }
     if(o.pinned&&o.mode==='deliver'&&!(mv>0)&&OPEN_ST.indexOf(s)>=0){ p.appendChild(document.createTextNode(' ')); put('ow.pinned'); }
     if(o.closed&&o.closed.qty){ p.appendChild(document.createTextNode(' ')); put('ow.closed',{a:sz(o.qty), b:esch(o.closed.qty), rm:rm(o.total)}); }
     w.appendChild(p);

@@ -10,11 +10,11 @@
  * span says, and every reader says the span.
  *
  * THE CLOCK (the owner's words of 31 Dec 2026). Nothing is begun on a delivery, or on an order paid in advance, until at least START.share of its goods is
- * paid: that moment is when its clock starts (startedAt), a transfer counting from when they sent it once it is received. An hour is asked for at
- * least START.lead hours ahead, START.bigLead over START.big of goods (a sheet's lines together), where as soon as possible is not offered. So
- * an hour is held while the clock starts no later than that long before it (payBy); one paid for later is not held (slotKept) and gives up its
- * place. No more than START.max deliveries go out in an hour (slotLoad): a sheet of several books is one, and one wanted as soon as possible
- * takes the first hour with room after its clock and its lead.
+ * paid: that moment is when its clock starts (startedAt), a transfer counting from when they sent it once it is received. Any hour from the next one
+ * on may be asked for, on any order (his word of 1 Jan 2027, no lead ahead of it): it is held while the clock starts before it begins (payBy), and
+ * one paid for later is not held (slotKept) and gives up its place. Over START.big of goods (a sheet's lines together) the page says a resupply
+ * run may be needed, and nothing else turns on the size. No more than START.max deliveries go out in an hour (slotLoad): a sheet of several books
+ * is one, and one wanted as soon as possible takes the first hour with room after its clock.
  *
  * slotSpan, slotNext, slotsOn and the clock's functions are ES5 and call nothing outside themselves but each other and stmt/hours.js openParts, the one rule
  * of the weekly hours, carried beside them: the Counter's page carries their source as it is, so the sheet
@@ -29,7 +29,7 @@
  * offers the weekday's windows, and the Worker's slotTake, on the new rule, refuses a slot the date shuts at Place. */
 import { openParts } from "./hours.js";
 export const WINDOWS = Array.from({ length: 24 }, (_, h) => h);
-export const START = { share: 0.6, lead: 1, bigLead: 6, big: 250, max: 3 };
+export const START = { share: 0.6, big: 250, max: 3 };
 export const SLOT_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3])$/;
 export const SPAN_RE = /^([01][0-9]|2[0-4]):[0-5][0-9]-([01][0-9]|2[0-4]):[0-5][0-9]$/;
 export const SLOT_DAYS = 7;
@@ -102,9 +102,8 @@ export function slotTake(slot, cfg, at) {
   return { slot, span: hm(sp.from) + "-" + hm(sp.to) };
 }
 
-/** THE CLOCK. `S` is START; `big` whether the order, its sheet's lines together, is over S.big of goods. */
+/** THE CLOCK. `S` is START. */
 export function slotStart(slot) { return Date.parse(String(slot || "").slice(0, 10) + "T00:00:00Z") + (+String(slot || "").slice(11, 13) - 8) * 3600000; }
-export function leadMs(big, S) { return (big ? S.bigLead : S.lead) * 3600000; }
 /** What is still to come in before the clock starts, 0 once it has. */
 export function startNeed(o, S) {
   var left = +((+o.total || 0) * S.share - (+o.paid || 0) - (+o.credit || 0)).toFixed(2);
@@ -122,19 +121,13 @@ export function startedAt(o, S) {
   for (var i = 0; i < lines.length; i++) { got += +lines[i].amount || 0; if (got >= need - 0.004) return Date.parse(lines[i].at); }
   return lines.length ? Date.parse(lines[lines.length - 1].at) : ack;
 }
-/** The last moment the clock may start for the hour asked for to be held, in ms; null with no hour. An hour the owner agreed to nearer than that (they
- *  decide, 31 Dec 2026) is held until it begins. */
-export function payBy(o, big, S) {
-  if (!o.slot) return null;
-  var from = slotStart(o.slot), by = from - leadMs(big, S), agreed = NaN;
-  (o.history || []).forEach(function (h) { if (h && (h.status === "acknowledged" && !(agreed === agreed) || /^window (moved|taken)/.test(h.note || ""))) agreed = Date.parse(h.at); });
-  return agreed > by ? from : by;
-}
+/** The last moment the clock may start for the hour asked for to be held, in ms: when that hour begins. Null with no hour. */
+export function payBy(o) { return o.slot ? slotStart(o.slot) : null; }
 /** Whether the hour asked for is held: null with none, true while there is time to pay for it or it was paid for in time, and
  *  once the owner has made the order ready, paid for or not. */
-export function slotKept(o, big, now, S) {
+export function slotKept(o, now, S) {
   if (o.slot && o.status === "ready") return true;
-  var by = payBy(o, big, S), at = startedAt(o, S);
+  var by = payBy(o), at = startedAt(o, S);
   return by === null ? null : (at === null ? now : at) <= by;
 }
 /** The deliveries of each hour still to go out, {slot: how many}, over every order given. An hour not held takes no place. */
@@ -146,11 +139,10 @@ export function slotLoad(orders, now, S) {
     (by[k] = by[k] || []).push(o);
   });
   Object.keys(by).forEach(function (k) {
-    var g = by[k], o = g[0], sum = 0, at = null, all = true;
-    g.forEach(function (x) { var t = startedAt(x, S); sum += +x.total || 0; if (t === null) all = false; else if (at === null || t > at) at = t; });
-    var big = sum > S.big + 0.004;
-    if (o.slot) { if (slotStart(o.slot) + H > now && g.some(function (x) { return slotKept(x, big, now, S); })) load[o.slot] = (load[o.slot] || 0) + 1; }
-    else if (all && !o.wantBy) soon.push(at + leadMs(big, S));
+    var g = by[k], o = g[0], at = null, all = true;
+    g.forEach(function (x) { var t = startedAt(x, S); if (t === null) all = false; else if (at === null || t > at) at = t; });
+    if (o.slot) { if (slotStart(o.slot) + H > now && g.some(function (x) { return slotKept(x, now, S); })) load[o.slot] = (load[o.slot] || 0) + 1; }
+    else if (all && !o.wantBy) soon.push(at);
   });
   soon.sort(function (a, b) { return a - b; }).forEach(function (t) {
     var h = Math.ceil(t / H) * H, key = function () { return new Date(h + 8 * H).toISOString().slice(0, 13); };

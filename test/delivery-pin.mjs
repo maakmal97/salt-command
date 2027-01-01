@@ -215,7 +215,7 @@ export async function run({ ok }) {
   try {
     const { d, posted, asked } = A;
     await startAt(d);
-    d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     ok(!d.getElementById("oPinHere") && (d.getElementById("oGo").getAttribute("aria-disabled") === "true"), "the form itself no longer draws the exact spot; with no spot picked Review waits (Counter Batch C, his answer 4 of 20 Oct 2026)");
     d.getElementById("spAdd").click();
     await wait(() => !!d.getElementById("spName"));
@@ -240,7 +240,7 @@ export async function run({ ok }) {
   const T = await drive(pub, null);
   try {
     const { d, w, posted } = T;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
     type(w, d, "spName", "Shop"); type(w, d, "spAddr", "12 Jalan Contoh, Taman Ulvar");
     d.getElementById("spUse").click();
@@ -255,7 +255,7 @@ export async function run({ ok }) {
   const B = await drive(null, null);
   try {
     const { d, w, posted } = B;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
     type(w, d, "spName", "Shop"); type(w, d, "spAddr", "12 Jalan Contoh");
     d.getElementById("spUse").click();
@@ -267,7 +267,7 @@ export async function run({ ok }) {
   const D = await drive(pub, null);
   try {
     const { d } = D;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
     await wait(() => !!d.getElementById("oPinHere")); d.getElementById("oPinHere").click();
     /* and says which it was, the way to allow it on this device (the test's page reads as a computer's browser), and the other way in */
@@ -279,7 +279,7 @@ export async function run({ ok }) {
   const E = await drive(pub, null);
   try {
     const { d, w, posted } = E;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
     type(w, d, "spName", "Work"); type(w, d, "spAddr", "https://www.google.com/maps?q=3.0738,101.7255");
     ok(await wait(() => !!d.getElementById("oPinOff")) && !d.getElementById("spAddr"), "a pasted map link is read to a point and the address field gives way to Remove");
@@ -295,7 +295,7 @@ export async function run({ ok }) {
   const H = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 9 });
   try {
     const { d, w, posted, asked } = H;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     const here = d.getElementById("spHere"), add = d.getElementById("spAdd");
     ok(!!here && here.textContent === W.EN["sh.pinHere"] && !!add && (here.compareDocumentPosition(add) & w.Node.DOCUMENT_POSITION_FOLLOWING) !== 0
       && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
@@ -320,7 +320,7 @@ export async function run({ ok }) {
   const N = await drive(pub, null);
   try {
     const { d } = N;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere")?.click();
     ok(await wait(() => d.getElementById("spHereSay")?.textContent === said("sh.pinBlocked") + " " + said("loc.deskTab")) && !d.querySelector('#osheet input[name="ospot"]')
       && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
@@ -338,7 +338,7 @@ export async function run({ ok }) {
   const R = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 9 }, { ua: ANDROID });
   try {
     const { d } = R;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     const lg = () => d.querySelector("#osheet .ospots > legend"), here = () => d.getElementById("spHere");
     ok(!!lg() && !!lg().querySelector(".amb-chip--warn") && lg().textContent.includes(W.EN["sh.choose"]) && d.getElementById("spNeed")?.textContent === W.EN["sh.whereNeed"],
       "R1 choosing Deliver asks where to as every open question is, Choose one beside it, and says delivery is charged by distance: " + (lg() && lg().textContent));
@@ -353,7 +353,7 @@ export async function run({ ok }) {
   const IPHONE_CHROME = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1";
   const RA = await drive(pub, null, { ua: ANDROID }), RI = await drive(pub, null, { ua: IPHONE, code: 2 }), RN = await drive(pub, null, { nogeo: true }), RC = await drive(pub, null, { ua: IPHONE_CHROME });
   try {
-    for (const x of [RA, RI, RN, RC]) { await startAt(x.d); x.d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(x.d); x.d.getElementById("spHere")?.click(); }
+    for (const x of [RA, RI, RN, RC]) { await startAt(x.d); x.d.querySelector('#osheet [data-k="mode:1"]').click(); x.d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(x.d); x.d.getElementById("spHere")?.click(); }
     const say = (x) => x.d.getElementById("spHereSay")?.textContent;
     ok(await wait(() => say(RA) === said("sh.pinBlocked") + " " + said("loc.droidTab", { browser: "Chrome", dev: "phone" })) && !!RA.d.getElementById("spLink"),
       "R4 an Android tab told no says it is blocked and how to allow it there, the mark at the left of the address bar, then Chrome's own permission: " + say(RA));
@@ -368,7 +368,7 @@ export async function run({ ok }) {
   const RR = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 2480 }, { ua: ANDROID }), RM = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 420 });
   const RK = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 290 });
   try {
-    for (const x of [RR, RM, RK]) { await startAt(x.d); x.d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(x.d); x.d.getElementById("spHere").click(); }
+    for (const x of [RR, RM, RK]) { await startAt(x.d); x.d.querySelector('#osheet [data-k="mode:1"]').click(); x.d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(x.d); x.d.getElementById("spHere").click(); }
     const { d } = RR, sub = (x) => x.d.querySelector('#osheet input[name="ospot"]:checked')?.closest(".ospot")?.querySelector(".amb-option__sub")?.textContent;
     ok(await wait(() => d.getElementById("spHereSay")?.textContent === said("sh.pinRough", { far: "2.5 km" }) + " " + said("loc.precisePhone", { browser: "Chrome" }))
       && sub(RR) === said("sp.rough", { far: "2.5 km" }) + " \u00b7 " + W.EN["sp.once"]
@@ -382,7 +382,7 @@ export async function run({ ok }) {
   const RE = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 2480 }, { ua: ANDROID });
   try {
     const { d } = RE;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("oPinHere"));
     d.getElementById("oPinHere").click(); await wait(() => !!d.getElementById("oPinOff"));
     const lead = d.querySelector("#osheet .opin .amb-field__hint")?.textContent, hint = d.getElementById("spHint")?.textContent;
@@ -397,7 +397,7 @@ export async function run({ ok }) {
   try {
     const { d, w } = RS;
     w.localStorage.setItem("salt-spots:" + U, JSON.stringify([{ id: "s1", label: "Shop", addr: "12 Jalan Contoh, Taman Ulvar" }]));
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     const sub = d.querySelector("#osheet .ospot .amb-option__sub")?.textContent, here = d.getElementById("spHere");
     ok(sub === "12 Jalan Contoh, Taman Ulvar \u00b7 " + W.EN["sp.noPt"] && d.getElementById("spAddPt")?.textContent === W.EN["sp.addPt"]
       && !!here && here.classList.contains("amb-pill--quiet") && d.getElementById("oGo").getAttribute("aria-disabled") !== "true",
@@ -411,15 +411,15 @@ export async function run({ ok }) {
     let yes = null;
     Object.defineProperty(w.navigator, "geolocation", { configurable: true, value: { getCurrentPosition(okf) { yes = okf; } } });
     const answer = () => { const f = yes; yes = null; if (f) f({ coords: { latitude: 3.1569, longitude: 101.7123, accuracy: 9 } }); };
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere")?.click();
     d.getElementById("spAdd")?.click(); await wait(() => !!d.getElementById("spName"));
     answer(); await new Promise((r) => setTimeout(r, 30));
     ok(!!d.getElementById("spName") && !d.getElementById("oPinOff") && !d.getElementById("osheet").textContent.includes(W.EN["sh.pinOk"]),
       "an answer that comes while a spot's editor is open sets no point there: " + !!d.getElementById("oPinOff"));
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere")?.click();
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     answer(); await new Promise((r) => setTimeout(r, 30));
     ok(!d.querySelector('#osheet input[name="ospot"]') && !d.getElementById("spHereSay") && d.getElementById("spHere") && !d.getElementById("spHere").disabled
       && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
@@ -431,7 +431,7 @@ export async function run({ ok }) {
   try {
     const { d, w, held } = LE;
     w.localStorage.setItem("salt-spots:" + U, JSON.stringify([{ id: "s1", label: "Shop", addr: "12 Jalan Contoh, Taman Ulvar" }]));
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("oPinHere"));
     d.getElementById("oPinHere").click(); await wait(() => held.length === 1);
     d.querySelector('#osheet [data-k="back"]').click(); await wait(() => !!d.querySelector('#osheet [data-k="spotedit:0"]'));
@@ -458,7 +458,7 @@ export async function run({ ok }) {
   try {
     const { d, w, held, posted } = LC;
     w.localStorage.setItem("salt-spots:" + U, JSON.stringify([{ id: "s1", label: "Shop", addr: "12 Jalan Contoh, Taman Ulvar" }]));
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere").click(); await wait(() => held.length === 1);
     d.getElementById("oGo").click(); await wait(() => !!d.getElementById("oPlace"));
     held[0].ok({ coords: { latitude: 3.1569, longitude: 101.7123, accuracy: 9 } }); await new Promise((r) => setTimeout(r, 30));
@@ -475,7 +475,7 @@ export async function run({ ok }) {
   const LW = await drive(pub, null, { hold: true, fast: true });
   try {
     const { d, held } = LW;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere").click();
     ok(await wait(() => d.getElementById("spHereSay")?.textContent === said("sh.pinNoAnswer")) && !!d.getElementById("spLink") && !d.getElementById("spHere").disabled
       && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
@@ -492,7 +492,7 @@ export async function run({ ok }) {
   try {
     const { d, w, held } = LR;
     const tap = (id) => d.getElementById(id)?.click(), typeIn = (id, v) => { if (d.getElementById(id)) type(w, d, id, v); };
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     tap("spAdd"); await wait(() => !!d.getElementById("oPinHere"));
     tap("oPinHere"); await wait(() => held.length === 1);
     held[0]?.ok({ coords: { latitude: 3.1569, longitude: 101.7123, accuracy: 2480 } }); await wait(() => !!d.getElementById("oPinOff"));
@@ -524,7 +524,7 @@ export async function run({ ok }) {
   const LB = await drive(pub, null, { hold: true });
   try {
     const { d, held } = LB;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere").click(); await wait(() => held.length === 1);
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
     d.querySelector('#osheet [data-k="back"]').click(); await wait(() => !!d.getElementById("spHere"));
@@ -536,7 +536,7 @@ export async function run({ ok }) {
   try {
     const { d, w, held } = LF;
     w.localStorage.setItem("salt-spots:" + U, JSON.stringify([{ id: "s1", label: "Shop", addr: "12 Jalan Contoh, Taman Ulvar" }]));
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere").click(); await wait(() => held.length === 1);
     d.getElementById("oGo").click(); await wait(() => !!d.getElementById("oPlace"));
     await new Promise((r) => setTimeout(r, 120));
@@ -549,7 +549,7 @@ export async function run({ ok }) {
   const LT = await drive(pub, null, { ua: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Safari/537.36", platform: "Linux aarch64", touch: 10 });
   try {
     const { d } = LT;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); leaveAt(d);
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click(); leaveAt(d);
     d.getElementById("spHere").click();
     const want = said("sh.pinBlocked") + " " + said("loc.droidSamsung", { dev: "tablet" });
     ok(await wait(() => d.getElementById("spHereSay")?.textContent === want), "T1 a Galaxy tablet asking for the desktop site is told its tablet's steps: " + d.getElementById("spHereSay")?.textContent);

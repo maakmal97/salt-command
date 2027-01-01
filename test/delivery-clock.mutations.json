@@ -18,12 +18,6 @@
     "replace": "return Date.parse(lines[i].at); }"
   },
   {
-    "name": "K2 a large order is held to one hour",
-    "file": "stmt/window.js",
-    "find": "return (big ? S.bigLead : S.lead) * 3600000;",
-    "replace": "return S.lead * 3600000;"
-  },
-  {
     "name": "K2 an hour paid for late is held",
     "file": "stmt/window.js",
     "find": "return by === null ? null : (at === null ? now : at) <= by;",
@@ -56,13 +50,13 @@
   {
     "name": "K7 an hour not held is not said",
     "file": "stmt/page.js",
-    "find": "slotKept(o,bigOf(o),Date.now(),START)===false){",
+    "find": "slotKept(o,Date.now(),START)===false){",
     "replace": "false){"
   },
   {
     "name": "K8 an hour not held is not said",
     "file": "stmt/owner.js",
-    "find": "if(slotKept(o,big,now,START)) return",
+    "find": "if(slotKept(o,now,START)) return",
     "replace": "if(true) return"
   },
   {
@@ -76,18 +70,6 @@
     "file": "stmt/owner.js",
     "find": ":payFirst(o)?'first':'prep');",
     "replace": ":'prep');"
-  },
-  {
-    "name": "K2 an hour the owner agreed to near is not held",
-    "file": "stmt/window.js",
-    "find": "return agreed > by ? from : by;",
-    "replace": "return by;"
-  },
-  {
-    "name": "K2 a customer's own move extends the hour",
-    "file": "stmt/window.js",
-    "find": "(h.status === \"acknowledged\" && !(agreed === agreed) ||",
-    "replace": "(h.status === \"acknowledged\" ||"
   },
   {
     "name": "K2 an order made ready loses its hour",
@@ -116,14 +98,8 @@
   {
     "name": "K7 a busy hour is not said",
     "file": "stmt/page.js",
-    "find": "return winFull.indexOf(slot)>=0?'sh.winFull':",
-    "replace": "return "
-  },
-  {
-    "name": "K7 a near hour is not said",
-    "file": "stmt/page.js",
-    "find": "leadMs(winMust(),START)?'sh.winSoon':'';",
-    "replace": "leadMs(winMust(),START)?'':'';"
+    "find": "out.push(tw('sh.winFull'));",
+    "replace": ""
   },
   {
     "name": "K7 a busy hour looks like any other",
@@ -146,8 +122,8 @@
   {
     "name": "K8 a large order as soon as possible warns of nothing",
     "file": "stmt/owner.js",
-    "find": "if(!slot) return big?[",
-    "replace": "if(!slot) return false?["
+    "find": "if(big) out.push('Over '",
+    "replace": "if(false) out.push('Over '"
   },
   {
     "name": "K8 a full hour warns of nothing",
@@ -160,5 +136,35 @@
     "file": "stmt/owner.js",
     "find": "||o.status==='acknowledged'&&allOut(o))&&!o.writtenOff",
     "replace": ")&&!o.writtenOff"
+  },
+  {
+    "name": "K2 an hour is held to an hour before it",
+    "file": "stmt/window.js",
+    "find": "return o.slot ? slotStart(o.slot) : null;",
+    "replace": "return o.slot ? slotStart(o.slot) - 3600000 : null;"
+  },
+  {
+    "name": "K7 ASAP is preset",
+    "file": "stmt/page.js",
+    "find": "draft.asap||act?'soon':''",
+    "replace": "'soon'"
+  },
+  {
+    "name": "K7 ASAP says nothing of the busy times",
+    "file": "stmt/page.js",
+    "find": "out.push(tw('sh.winAsap'));",
+    "replace": ""
+  },
+  {
+    "name": "K7 a large order says nothing of a resupply run",
+    "file": "stmt/page.js",
+    "find": "if(winBig()) out.push(tw('sh.winBig'));",
+    "replace": ""
+  },
+  {
+    "name": "K7 a new sheet keeps the hour",
+    "file": "stmt/page.js",
+    "find": "    } else draft.slot='';   /* and a new sheet asks it afresh, an hour as ASAP */\n",
+    "replace": "    }\n"
   }
 ]

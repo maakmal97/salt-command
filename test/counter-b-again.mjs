@@ -45,7 +45,7 @@ export async function run({ ok, pageWork }) {
     A.d.querySelector('.oscreen [data-part="again"] [data-again]').click(); await A.settle();
     /* a delivery opens on the form, no spot picked, Review waiting: the area is added as a spot, then Review */
     const waits = !!A.d.getElementById("spAdd") && (A.d.getElementById("oGo").getAttribute("aria-disabled") === "true");
-    addSpot(A.d, A.w, "Veloria"); await A.settle();
+    addSpot(A.d, A.w, "Veloria"); await A.settle(); A.d.querySelector('#osheet [data-k="win:0"]').click(); await A.settle();   /* and ASAP: never preset */
     A.d.getElementById("oGo").click(); await A.settle();
     const sheet = A.d.getElementById("osheet"), checkTxt = txt(sheet);
     A.d.getElementById("oPlace").click(); await A.settle();
