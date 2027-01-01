@@ -27,7 +27,7 @@ import { startAt, basketAdd, toSheet, sizeRow, emptyBasket, SLIP_PUB, leaveAt } 
 /* a spot is a name and an address; the name is the order's place, so it carries the place an older check names */
 const spotAddTo = (d, w, place) => { d.getElementById("spAdd").click();
   const type = (id, v) => { const x = d.getElementById(id); x.value = v; x.dispatchEvent(new w.Event("input", { bubbles: true })); };
-  type("spName", String(place).slice(0, 24)); type("spAddr", "12 Jalan " + place); d.getElementById("spUse").click(); leaveAt(d, w); };
+  type("spName", String(place).slice(0, 24)); type("spAddr", "12 Jalan " + place); d.getElementById("spUse").click(); leaveAt(d, w); d.querySelector('#osheet [data-k="win:0"]')?.click(); };   /* and ASAP: a delivery's time is chosen, never preset */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");

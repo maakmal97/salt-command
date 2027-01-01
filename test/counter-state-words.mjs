@@ -209,7 +209,7 @@ export async function run({ ok }) {
     /* a spot is a name and an address */
     L.d.getElementById("spAdd").click();
     for (const [id, v] of [["spName", "Old market"], ["spAddr", "12 Jalan Old market"]]) { const x = L.d.getElementById(id); x.value = v; x.dispatchEvent(new L.w.Event("input", { bubbles: true })); }
-    L.d.getElementById("spUse").click(); leaveAt(L.d);
+    L.d.getElementById("spUse").click(); leaveAt(L.d); L.d.querySelector('#osheet [data-k="win:0"]').click();
     const formText = t(L.d.getElementById("osheet"));
     L.d.getElementById("oGo").click();
     const checkText = t(L.d.getElementById("osheet")), delRow = [...L.d.querySelectorAll("#osheet .amb-setting")].find((r) => t(r.querySelector(".amb-setting__name")) === "Delivery");   /* the check's rows are the system's settings */
