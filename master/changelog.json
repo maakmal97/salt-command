@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1779",
+  "app": "v5.10.1",
+  "d": "02 Jan 2027",
+  "t": "A PART RECEIVED LOT COSTS WHAT IT WAS BOUGHT AT",
+  "n": [
+   "<b>PART RECEIVED.</b> A purchase only part received is now costed at its total over the units ordered, not over the units received: 25 for 1,400 with 12.5 in is 56 a unit, not 112. A vendor's own rate a lot reads the same way.",
+   "<b>ORDERS ALREADY COSTED.</b> A cost already stamped on an order is not changed by this; correct it on the row."
+  ]
+ },
+ {
   "v": "v1778",
   "app": "v5.10.0",
   "d": "01 Jan 2027",

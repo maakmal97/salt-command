@@ -3134,7 +3134,8 @@ pub fn stockBasis(purchases: V, stock: f64, opening: V) -> V {
 }
 
 /// COGS A UNIT, HIS SETTLED RULE (salt first; oil, candy and rice to follow): the LATEST purchase entry's
-/// quote total plus its trip freight, over its units. Not the shelf's weighted goods rate (stockBasis above, which is
+/// quote total plus its trip freight, over the units it was ordered for (his word of 01 Jan 2027: a lot part landed is not charged with the whole
+/// bill). Not the shelf's weighted goods rate (stockBasis above, which is
 /// what the inventory is CARRIED at and leaves freight out), not a trailing average, and no leakage. The caller passes one
 /// book's lots. A lot counts once something of it has landed (poLive, poRecvUnits), on its receivedOn else its date; with
 /// `onOrBefore`, a lot landing after that day is not yet the latest. On one day the lot later in the list wins, so a lot
@@ -3142,7 +3143,7 @@ pub fn stockBasis(purchases: V, stock: f64, opening: V) -> V {
 /// HIS ANSWERS: A SMALL LOT NO LONGER SETS THE FLOOR. The book's
 /// minimum is COST_MIN in the rules, read here by the newest lot's book (no product is salt), so no caller can forget it. When the
 /// newest lot holds that many units or more, the answer is that lot alone, exactly as before. Under it, the lots that may be read are
-/// taken newest first, each at its own quote and freight over its units received, the last only for the units still needed: cost is
+/// taken newest first, each at its own rate and only the units it has received, the last only for the units still needed: cost is
 /// what the newest N units cost. Lots that together fall short are all taken whole. p, rid and date stay the newest lot's; quote,
 /// freight and units are the shares counted, rate their sum over the units; and `lots` ([{rid, date, units, rate, draft}], newest
 /// first) names each lot, the units taken from it and its own rate. `lots` is present only when a blend is in force.
@@ -3183,13 +3184,16 @@ pub fn latestCogs(purchases: V, onOrBefore: V) -> V {
                 b.get(k::i).n() - a.get(k::i).n()
             }
         });
-        // a lot partly landed is costed over the units RECEIVED, the whole quote and freight on what is on the
-        // shelf, so the floor never rests on goods still on the road; a lot with nothing received is not landed and is passed over
+        // a lot partly landed is costed over the units ORDERED (poRate and unsoldCogs read it the same way): the units still on the road carry
+        // their own share of the bill. It counts for the units received, with that share of its quote and freight; a lot with nothing received is
+        // not landed and is passed over
         let lotOf = move |x: V| -> V {
             let p = x.get(k::p);
             let fr: f64 = if p.get(k::freight).n().is_finite() { p.get(k::freight).n() } else { 0.0 };
-            let u: f64 = js::min(p.get(k::qty).n(), poRecvUnits(p).n());
-            obj! { p, date: x.get(k::date), quote: p.get(k::total).n(), freight: fr, units: u, rate: js::fix((p.get(k::total).n() + fr) / u, 4) }
+            let q: f64 = p.get(k::qty).n();
+            let u: f64 = js::min(q, poRecvUnits(p).n());
+            let share: f64 = u / q;
+            obj! { p, date: x.get(k::date), quote: p.get(k::total).n() * share, freight: fr * share, units: u, rate: js::fix((p.get(k::total).n() + fr) / q, 4) }
         };
         let n = lotOf(live.nth(0.0));
         let book = n.get(k::p).get(k::product).or(|| s!("salt"));
@@ -3282,7 +3286,7 @@ pub fn unsoldCogs(purchases: V, stock: f64) -> V {
 /// ONE COPY, TWO DRAWINGS. The Desk's Sourcing tab (its supplierStats, now a one-line wrapper) and Salt Admin's Vendors
 /// readings both call these, so the two can never tell one vendor two ways. Everything is read off the lots and the day
 /// passed in, never a page's PROD or TODAY.
-/// A LOT'S OWN RATE is its quote and freight over the units it landed, the lot alone. Never latestCogs, which blends a
+/// A LOT'S OWN RATE is its quote and freight over the units it was ordered for, the lot alone, as latestCogs reads it. Never latestCogs, which blends a
 /// small lot with the lots before it (COST_MIN): p057 reads its own 94 a unit while candy's cost reads 47.20. The
 /// vendor page shows each lot's own rate and says so; the book's cost a unit is the trade reading's. A lot that has
 /// landed nothing (pending, cancelled, defaulted, in transit) has no rate.
@@ -3290,12 +3294,11 @@ pub fn lotRate(p: V) -> V {
     if !p.t() || !poLive(p) || !p.get(k::total).n().is_finite() {
         return NULL;
     }
-    let u: f64 = js::min(p.get(k::qty).n(), poRecvUnits(p).n());
-    if !(u > 0.0001) {
+    if !(js::min(p.get(k::qty).n(), poRecvUnits(p).n()) > 0.0001) {
         return NULL;
     }
     let landed: f64 = p.get(k::total).n() + (if p.get(k::freight).n().is_finite() { p.get(k::freight).n() } else { 0.0 });
-    V::num(js::fix(landed / u, 4))
+    V::num(js::fix(landed / p.get(k::qty).n(), 4))
 }
 
 /// LEAD TIME: whole days from the day a lot was ordered (`date`) to the day its goods were received (`receivedOn`), once
