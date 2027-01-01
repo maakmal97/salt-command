@@ -50935,16 +50935,16 @@ await (async () => {
   ok(/Gold is not a % from -100 to \+100/.test(byBook[0]) && /40% lift is not a % from -30 to \+30 \(-0\.3 to 0\.3\)/.test(byBook[1]) && /Gold is not a % from -30 to \+30/.test(byBook[2])
     && /Gold is not a % from -100 to \+100/.test(byBook[3]) && byBook[4] === "" && byBook[5] === "",
     "the fold refuses what is not a % in the book's own range: a level on salt (-100 to +100) or oil (-30 to +30) and 40% on oil are refused; a % on salt or oil is filed, at a tier entry and at Add ID: " + JSON.stringify(byBook));
-  /* 15. A LOT PARTLY LANDED IS COSTED OVER THE UNITS RECEIVED; one with nothing received is passed over */
+  /* 15. A LOT PARTLY LANDED IS COSTED OVER THE UNITS ORDERED, and counts for the units received; one with nothing received is passed over */
   const PE = (await import("../engine/position.mjs")).default;
   const lots15 = [{ rid: "pA", date: "2026-09-01", qty: 10, total: 500, freight: 20 },
     { rid: "pB", date: "2026-10-01", qty: 12.5, total: 750, freight: 50, receivedQty: 10 },
     { rid: "pC", date: "2026-10-03", qty: 5, total: 300, inTransit: true }];
   const lc15 = PE.latestCogs(lots15);
-  /* 10 units received is under salt's minimum of 12.5, so pB, at its own 80 over the 10 received, is blended
-     with 2.5 of pA at 52: 930 over 12.5, 74.40. pB's own rate is still its whole quote and freight over the units received */
-  ok(lc15 && lc15.rid === "pB" && lc15.units === 12.5 && lc15.rate === 74.4 && JSON.stringify((lc15.lots || []).map((l) => [l.rid, l.units, l.rate])) === JSON.stringify([["pB", 10, 80], ["pA", 2.5, 52]]),
-    "a lot partly landed is costed over the 10 units received, 800 over 10, 80 a unit, then blended to salt's minimum with 2.5 of pA, 74.40, and a lot still on the road is passed over: " + JSON.stringify(lc15 && [lc15.rid, lc15.units, lc15.rate, lc15.lots]));
+  /* 10 units received is under salt's minimum of 12.5, so pB, at its own 64 over the 12.5 ordered, is blended
+     with 2.5 of pA at 52: 770 over 12.5, 61.60 */
+  ok(lc15 && lc15.rid === "pB" && lc15.units === 12.5 && lc15.rate === 61.6 && JSON.stringify((lc15.lots || []).map((l) => [l.rid, l.units, l.rate])) === JSON.stringify([["pB", 10, 64], ["pA", 2.5, 52]]),
+    "a lot partly landed is costed over the 12.5 units ordered, 800 over 12.5, 64 a unit, its 10 received then blended to salt's minimum with 2.5 of pA, 61.60, and a lot still on the road is passed over: " + JSON.stringify(lc15 && [lc15.rid, lc15.units, lc15.rate, lc15.lots]));
   /* 16. A BUCKET'S ORDERS ARE ITS ASSOCIATE'S RECORD: driftSignals reads the owner's merged history, the -R bucket included */
   const s16 = rd("(function(){var b=roster.find(function(c){return /-R$/.test(c)&&pSales('salt').some(function(s){return s.customer===c&&s.total>0;});});if(!b)return null;"
     + "var o=ownerOf(b),own=pSales('salt').filter(function(s){return s.customer===o&&s.total>0;}).length,buck=pSales('salt').filter(function(s){return s.customer===b&&s.total>0;}).length;"

@@ -16,15 +16,15 @@
   A book with no landed lot falls through to the older roads with nothing added for the leak. The fold costs a sale moving
   goods with no cost of its own at `latestCogs` over that book's lots landed by the movement's day, as the drafter's
   `cogsFor` does; a gift or reward keeps the shelf's rate. A lot partly landed is costed over the units
-  received (`poRecvUnits`), its whole quote and freight on what is on the shelf; a lot with nothing
-  received is not landed and is passed over (review of 05 Oct 2026).
+  it was ordered for, its quote and freight, as the shelf and salt's Floor read it (his word of 01 Jan 2027; over the units received until then,
+  which doubled the cost of a lot half landed); it counts for the units received, and a lot with nothing received is passed over.
 - **A small lot no longer sets the Floor** (his answers of 24 and 25 Nov 2026). `COST_MIN` in
   `engine/rules.mjs`, carried in `PRICING_RULES`, is the fewest units a book's cost is read over, his figures typed per book: salt 12.5,
   oil 10, candy 10, rice 100, gas 1; a book it does not name has nought, the latest lot alone. `latestCogs` reads it itself, by the
   newest lot's book, so no caller can forget it (the import is exactly `import PRICING_RULES from "./rules.mjs";`, the form
   `tools/engine.mjs --sync` drops; in the master the rules block's global answers it). When the newest landed lot reaches the minimum,
   the answer is that lot alone, byte for byte as before. Under it, the lots it may read (live, something received, landed on or
-  before the day) are taken newest first, each at its own quote and freight over its units received, the last only for the units
+  before the day) are taken newest first, each at its own quote and freight over its units ordered and only the units it has received, the last only for the units
   still needed; lots that together fall short are all taken whole. `p`, `rid` and `date` stay the newest lot's; `quote`, `freight`
   and `units` are the shares counted and `rate` their sum over the units; `lots` (`[{rid, date, units, rate, draft}]`, newest first)
   is present only when a blend is in force, and the snapshot's `latest` and the stack's carry it. Every reader follows: the Floor and

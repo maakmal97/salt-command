@@ -5,7 +5,7 @@
  *   L2  at or over the minimum the answer is the old rule's object, byte for byte (the old function, written out below), on every book of both books
  *       and every day a lot landed; the only days that differ are salt's 23 Jul 2026, and on the live book candy's 17 Nov 2026
  *   L3  the edges: lots short of the minimum are all taken whole; a lot after the day, a pending, a defaulted and a cancelled lot are never
- *       counted; a partly landed lot counts over its units received; the later in the list is the newer on one day; a book COST_MIN does not
+ *       counted; a partly landed lot counts its units received at its rate over the units ordered; the later in the list is the newer on one day; a book COST_MIN does not
  *       name keeps the latest lot alone; only the newest lot's book is blended
  *   L4  COST_MIN is the rules' own, his five figures, and the page's is the module's
  *   L5  the page against the module, on a book holding candy's lots and a master rendered from it: the Desk in jsdom, the module and the drafter
@@ -109,8 +109,14 @@ export async function run({ ok }) {
   ok(dead && dead.rate === 24 && J((dead.lots || []).map((l) => l.rid)) === J(["pB", "pA"]),
     "L3: a cancelled, a defaulted and a pending lot are never counted in a blend: " + J(dead && [dead.rate, (dead.lots || []).map((l) => l.rid)]));
   const part = PE.latestCogs([lot("pA", "2026-01-01", 20, 400), lot("pB", "2026-01-05", 10, 300, { receivedQty: 4 })]);
-  ok(part && J(part.lots) === J([{ rid: "pB", date: "2026-01-05", units: 4, rate: 75, draft: null }, { rid: "pA", date: "2026-01-01", units: 6, rate: 20, draft: null }]) && part.rate === 42,
-    "L3: a partly landed lot counts over its units received, its whole quote on them: 4 of pB at MYR 75 and 6 of pA at MYR 20, MYR 42: " + J(part && [part.rate, part.lots]));
+  ok(part && J(part.lots) === J([{ rid: "pB", date: "2026-01-05", units: 4, rate: 30, draft: null }, { rid: "pA", date: "2026-01-01", units: 6, rate: 20, draft: null }]) && part.rate === 24,
+    "L3: a partly landed lot counts its units received at its rate over the units ordered: 4 of pB at MYR 30 and 6 of pA at MYR 20, MYR 24: " + J(part && [part.rate, part.lots]));
+  /* the case that doubled a cost: 25 ordered for 1,400, 12.5 landed, is 56 a unit and never 112, with freight over the units ordered too */
+  const half = PE.latestCogs([lot("pA", "2026-01-01", 25, 1400, { receivedQty: 12.5, product: "salt" })]);
+  const halfFr = PE.latestCogs([lot("pA", "2026-01-01", 25, 1400, { receivedQty: 12.5, product: "salt", freight: 100 })]);
+  ok(half && half.rate === 56 && half.units === 12.5 && half.quote === 700 && halfFr && halfFr.rate === 60 && halfFr.freight === 50
+    && PE.lotRate(lot("pA", "2026-01-01", 25, 1400, { receivedQty: 12.5, freight: 100 })) === 60,
+    "L3: a lot half landed is costed over the units ordered, 1,400 over 25 for MYR 56, and MYR 60 with 100 of freight: " + J([half && [half.rate, half.units, half.quote], halfFr && [halfFr.rate, halfFr.freight]]));
   const day = PE.latestCogs([lot("pA", "2026-01-05", 1, 50), lot("pB", "2026-01-05", 1, 90), lot("pC", "2026-01-01", 20, 400)]);
   ok(day && day.rid === "pB" && J((day.lots || []).map((l) => l.rid)) === J(["pB", "pA", "pC"]) && day.rate === 30,
     "L3: on one day the later in the list is the newer, then the one before it: pB, pA, then 8 of pC, MYR 30: " + J(day && [day.rid, day.rate, (day.lots || []).map((l) => l.rid)]));
@@ -227,7 +233,7 @@ export async function run({ ok }) {
   const m = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const own = m.replace(/\/\* ==== ENGINE (\w+):[\s\S]*?\/\* ==== END ENGINE \1 ==== \*\//g, "").replace(/\/\* ==== BOOK[\s\S]*?\/\* ==== END BOOK ==== \*\//, "");
   strip(own).split("\n").forEach((l, i) => { if (COST(l) && !EXEMPT.some((e) => l.includes(e))) hits.push("master:" + (i + 1)); });
-  const pos = strip(readFileSync(join(REPO, "engine-rs", "src", "port", "position.rs"), "utf8")).split("\n").filter((l) => /\(p\.get\(k::total\)\.n\(\) \+ fr\) \/ u/.test(l)).length;
+  const pos = strip(readFileSync(join(REPO, "engine-rs", "src", "port", "position.rs"), "utf8")).split("\n").filter((l) => /\(p\.get\(k::total\)\.n\(\) \+ fr\) \/ q/.test(l)).length;
   const shapes = ["x=(+lot.total+(+lot.freight||0))/lot.qty", "r=(freight + total) / units", "(+p.total+fr)/u", "((+p.total||0)+(+p.freight||0))/q", "(Number(p.total)+Number(p.freight))/u", "+p.total/u+(+p.freight||0)/u", "js::fix((lot.get(k::total).n() + lot.get(k::freight).n0()) / u, 4)"];
   ok(files.length > 40 && hits.length === 0 && pos === 1 && shapes.every(COST) && !COST("const lot=+LC.quote/+LC.units;") && strip("a=1; // (+p.total+p.freight)/u") === "a=1; ",
     "L7: no file but the position engine works out a cost from a lot's quote and freight (" + files.length + " files and the master's own script read, seven shapes caught): " + (hits.join(", ") || "none"));

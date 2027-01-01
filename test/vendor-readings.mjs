@@ -104,7 +104,7 @@ export async function run({ ok }) {
   ok(J(got) === J(Object.fromEntries(Object.keys(want).sort().map((k) => [k, want[k]]))) && !("a8" in got) && page("SX1-AAA").orders.done === 2,
     "R1: a lot of each kind reads its word and stage (Late, Goods short, Goods received unpaid, Ordered, On the way, Goods part received, done, Cancelled, Never delivered); the list "
     + "carries the lots open or waiting and those closed in the last 30 days (a8, closed in August, is counted done on the page and not listed): " + J(got));
-  ok(lotOf("a1").expectedOn === "2026-11-20" && lotOf("b1").word === "Ordered" && lotOf("a7").short === 1 && lotOf("a7").stage === "done" && lotOf("a3").onTime === false && lotOf("a2").onTime === true && lotOf("b3").rate === 108,
+  ok(lotOf("a1").expectedOn === "2026-11-20" && lotOf("b1").word === "Ordered" && lotOf("a7").short === 1 && lotOf("a7").stage === "done" && lotOf("a3").onTime === false && lotOf("a2").onTime === true && lotOf("b3").rate === 45,
     "R1: the expected day itself is not late, a mark that says short does not undo a lot done, and a lot carries its own rate and on-time word: "
     + J([lotOf("b1").expectedOn, lotOf("a7").short, lotOf("a3").onTime, lotOf("a2").onTime, lotOf("b3").rate]));
 
@@ -189,9 +189,9 @@ export async function run({ ok }) {
   /* R9: one vendor's page */
   const sx = page("SX1-AAA"), sy = page("SY2-BBB"), sz = page("SZ3-CCC"), tile = (p, b) => p.prices.find((x) => x.book === b);
   const cost = cogsFor(book, "salt", TODAY).cost;
-  ok(J(sx.books) === J(["salt"]) && J(sy.prices.map((p) => p.book)) === J(["salt", "oil"]) && J(tile(sx, "salt").spark) === J([48, 55.5556, 52, 53.3333]) && J(tile(sx, "salt").history.map((h) => [h.rid, h.date, h.units, h.rate]))
-    === J([["a7", "2026-11-25", 6, 53.3333], ["a3", "2026-11-17", 10, 52], ["a2", "2026-11-14", 18, 55.5556], ["a8", "2026-08-01", 10, 48]])
-    && tile(sx, "salt").rateNow === 53.3333 && tile(sx, "salt").rateLow === 48 && tile(sx, "salt").rateHigh === 55.5556 && tile(sx, "salt").lots === 4 && tile(sx, "salt").units === 46 && tile(sx, "salt").last === "2026-11-25",
+  ok(J(sx.books) === J(["salt"]) && J(sy.prices.map((p) => p.book)) === J(["salt", "oil"]) && J(tile(sx, "salt").spark) === J([48, 50, 52, 53.3333]) && J(tile(sx, "salt").history.map((h) => [h.rid, h.date, h.units, h.rate]))
+    === J([["a7", "2026-11-25", 6, 53.3333], ["a3", "2026-11-17", 10, 52], ["a2", "2026-11-14", 18, 50], ["a8", "2026-08-01", 10, 48]])
+    && tile(sx, "salt").rateNow === 53.3333 && tile(sx, "salt").rateLow === 48 && tile(sx, "salt").rateHigh === 53.3333 && tile(sx, "salt").lots === 4 && tile(sx, "salt").units === 46 && tile(sx, "salt").last === "2026-11-25",
     "R9: a book's tile is the vendor's own lots: the newest landed rate a unit (a7, MYR 320 over 6 units), the range, the last six rates oldest first and the landed lots newest first, "
     + "with a pending lot in no rate: " + J(tile(sx, "salt")));
   ok(cost > 0 && tile(sx, "salt").costNow === +cost.toFixed(2) && tile(sy, "salt").costNow === tile(sx, "salt").costNow && tile(sx, "salt").costNow !== tile(sx, "salt").rateNow && tile(sy, "oil").costNow === null,
@@ -217,8 +217,8 @@ export async function run({ ok }) {
 
   /* R10: Compare */
   const cmpSalt = L.compare.salt;
-  ok(J(cmpSalt) === J([{ code: "SX1-AAA", rateNow: 53.3333, rateMedian: 52.6667, lots: 4, units: 46, lead: 1, leadOf: 4, onTime: 1, timed: 2, last: "2026-11-25" },
-    { code: "SY2-BBB", rateNow: 108, rateMedian: 108, lots: 2, units: 24.5, lead: 1, leadOf: 1, onTime: 0, timed: 0, last: "2026-11-26" }])
+  ok(J(cmpSalt) === J([{ code: "SX1-AAA", rateNow: 53.3333, rateMedian: 51, lots: 4, units: 46, lead: 1, leadOf: 4, onTime: 1, timed: 2, last: "2026-11-25" },
+    { code: "SY2-BBB", rateNow: 45, rateMedian: 45, lots: 2, units: 24.5, lead: 1, leadOf: 1, onTime: 0, timed: 0, last: "2026-11-26" }])
     && J(Object.keys(L.compare)) === J(["salt", "candy"]) && L.compare.candy.length === 1 && L.compare.candy[0].code === "CM6-FFF" && L.compare.candy[0].rateNow === 30,
     "R10: each book's vendors who sold it, the units bought first: salt from SX1-AAA and SY2-BBB (a resale lot under its owner), no oil row while no oil lot has landed or is booked past pending: " + J(L.compare));
 

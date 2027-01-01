@@ -36,10 +36,10 @@
     "replace": "((if !p.get(k::receivedQty).nil() { p.get(k::receivedQty).n() } else { p.get(k::qty).n() }) > 0.0"
   },
   {
-    "name": "a partly landed lot is read over its whole quantity",
+    "name": "a partly landed lot is costed over the units received",
     "file": "engine-rs/src/port/position.rs",
-    "find": "js::min(p.get(k::qty).n(), poRecvUnits(p).n());\n            ",
-    "replace": "p.get(k::qty).n();\n            "
+    "find": "let share: f64 = u / q;\n            obj! { p, date: x.get(k::date), quote: p.get(k::total).n() * share, freight: fr * share, units: u, rate: js::fix((p.get(k::total).n() + fr) / q, 4) }",
+    "replace": "let share: f64 = 1.0;\n            let _ = q;\n            obj! { p, date: x.get(k::date), quote: p.get(k::total).n() * share, freight: fr * share, units: u, rate: js::fix((p.get(k::total).n() + fr) / u, 4) }"
   },
   {
     "name": "on one day the earlier in the list is the newer",

@@ -105,10 +105,10 @@ export async function run({ ok }) {
   const CANDY = [P027, P031, P057, P062];
   const cs = PE.vendorStats(CANDY, "2026-11-25"), kep = cs.find((r) => r.id === "SM4-KEP"), to = cs.find((r) => r.id === "CM4-TO-R");
   ok(RULES.COST_MIN && RULES.COST_MIN.candy === 10 && PE.latestCogs(CANDY).rate === 47.2 && PE.lotRate(P057) === 94 && PE.lotRate(P031) === 42 && PE.lotRate(P062) === null
-    && PE.lotRate(Object.assign({}, P031, { receivedQty: 5, freight: 15 })) === 129
+    && PE.lotRate(Object.assign({}, P031, { receivedQty: 5, freight: 15 })) === 43
     && kep && kep.rateNow === 94 && kep.rateLow === 38 && kep.rateHigh === 94 && J(kep.landed.map((x) => [x.rid, x.rate])) === J([["p057", 94], ["p031", 42], ["p027", 38]])
     && to && to.rateNow === null && to.landed.length === 0,
-    "V3: with COST_MIN present a lot reads its own rate: p057 MYR 94, the vendor's newest, while candy's cost reads MYR 47.20; a lot part landed over its units received; the pending p062 has none: "
+    "V3: with COST_MIN present a lot reads its own rate: p057 MYR 94, the vendor's newest, while candy's cost reads MYR 47.20; a lot part landed over its units ordered; the pending p062 has none: "
     + J({ cogs: PE.latestCogs(CANDY).rate, kep: kep && [kep.rateNow, kep.rateLow, kep.rateHigh, kep.landed.map((x) => x.rid + "@" + x.rate)], to: to && [to.rateNow, to.landed.length] }));
 
   /* V4: the shares are per book; `key` folds a resale account onto its owner */
