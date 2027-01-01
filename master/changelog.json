@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1780",
+  "app": "v5.11.0",
+  "d": "02 Jan 2027",
+  "t": "THE 60% RULE IS REMOVED",
+  "n": [
+   "<b>NOTHING WAITS ON A PAYMENT.</b> No 60% before a delivery or an order is begun: an hour asked for is held, and cash at the door is offered as before.",
+   "<b>SALT ADMIN.</b> An accepted order offers Ready with no Payment first step, and the They pay first list is gone. Paid is offered at Ready or once the goods are out.",
+   "<b>OVER THE CREDIT LIMIT.</b> An order that is paid in advance still is, before it is handed over."
+  ]
+ },
+ {
   "v": "v1779",
   "app": "v5.10.1",
   "d": "02 Jan 2027",

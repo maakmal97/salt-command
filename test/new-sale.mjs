@@ -104,7 +104,7 @@ export async function run({ ok, pageWork }) {
     const slot = (h) => new Date(Math.floor(Date.now() / 36e5) * 36e5 + (8 + h) * 36e5).toISOString().slice(0, 13);
     pickHour(w, sheet(), "sale.hour", slot(3)); const near = foot(); pickHour(w, sheet(), "sale.hour", slot(8)); const far = foot(); await tap("sale.book"); await second(10); const b8 = sent().pop();
     await start(); await tap("sale.size", "salt-1"); await tap("sale.gave", "later"); const small = foot(), ownS = at("sale.hour-day").options[0].textContent;
-    ok(/^Check first[.] Over 250[.]00, so it may need a resupply run[.]/.test(no) && /Book it, 310/.test(no) && near === no && far === no && !/Check first/.test(small) && /They pay 60% first[.]Book it, 310/.test(far) && b8.slot === slot(8) && !("now" in b8) && b8.delivery === 20 && /Book it, 120/.test(small) && /As soon as/.test(ownS),
+    ok(/^Check first[.] Over 250[.]00, so it may need a resupply run[.]/.test(no) && /Book it, 310/.test(no) && near === no && far === no && !/Check first/.test(small) && /Agreed, not handed over yet[.]Book it, 310/.test(far) && b8.slot === slot(8) && !("now" in b8) && b8.delivery === 20 && /Book it, 120/.test(small) && /As soon as/.test(ownS),
       "N8 not handed over, a large one is warned of a resupply run in any hour and may be booked, a small one is not, and the hour goes with it: " + J([no, own, near, far, b8.slot, small, ownS]));
     /* N9 */
     assoc = true; await tap("sale.change"); await start(); const ask = foot(); await tap("sale.friend", "friend"); await tap("sale.size", "salt-1"); await tap("sale.way", "collect"); const fr = foot(); await tap("sale.book"); await second(10); const b9 = sent().pop(); assoc = false;

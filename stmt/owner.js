@@ -2132,7 +2132,7 @@ export const OWNER_JS = `
     function warns(){ return S.way==='deliver'&&S.gave==='later'?slotWarns(big(),S.slot).join(' '):''; }
     function sayLine(){
       return lines().map(function(l){ return bookWord(l.product)+' '+l.q; }).join(', ')+(S.way==='deliver'?(S.fee?', with '+rm(S.fee)+' delivery':', free delivery'):', collected')+'. '
-        +{paid:'Handed over and paid.', owes:'Handed over, they owe it.', later:S.way==='deliver'?'Agreed. They pay '+Math.round(START.share*100)+'% first.':'Agreed, not handed over yet.'}[S.gave];
+        +{paid:'Handed over and paid.', owes:'Handed over, they owe it.', later:'Agreed, not handed over yet.'}[S.gave];
     }
     function footDraw(){
       var w=missing(); foot.hidden=!S.a; why.textContent=w||(warns()?'Check first. '+warns()+' ':'')+sayLine(); go.textContent=w?'Book it':'Book it, '+rm(sum()); go.setAttribute('aria-disabled',String(!!w));
@@ -2750,7 +2750,6 @@ export const OWNER_JS = `
     'its row differs from what you saw and waits under Approve':'Its row came out different, so it waits under Approve.',
     'a sheet of several lines is agreed by one Accept: lower it to what they placed, keep their window, or Decline':'A sheet of several orders is agreed in one go: keep their price and window, or decline it.',
     'a time window is a day and one hour of it':'Choose a day and an hour of it.',
-    '60% of this order is paid first: record its payment, then mark it ready':'60% of this order is paid first. Record its payment, then mark it ready.',
     'only a delivery takes a time window':'Only a delivery takes a time window.',
     'they chose their own day, and it stands':'They chose their own day, and it stands.',
     'that window has passed or is more than a week off: choose another':'That window has passed or is more than a week off. Choose another.',
@@ -8157,7 +8156,6 @@ export const OWNER_JS = `
     if(o.status==='placed') return makerAccHeld(o)&&o.price.state==='offered'?'Withdraw':makerAccHeld(o)?'':makerAsked(o)?'Offer':'Agree';
     if(o.status!=='acknowledged'&&o.status!=='ready') return '';
     if(ordPays(o).length) return 'Received';
-    if(!out&&payFirst(o)) return paidOffer(o)?'Paid':'Message';
     if(!out) return o.status==='acknowledged'?'Ready':'Handed';
     return owed>0.004?(paidOffer(o)?'Paid':'Message'):'';
   }
@@ -8168,12 +8166,9 @@ export const OWNER_JS = `
    too much and a refund each handled), and sends it by the one cash road, the ten seconds with Undo
    (makerCashHold). What it owes is the Desk's cash measure (cashTap): goods and delivery, less what is paid, their credit and what they say they sent. */
   function paidDue(o){ return Math.max(0,+(ordDue(o)-(+(o&&o.claimed)||0)).toFixed(2)); }
-  /* PAYMENT FIRST (stmt/window.js, THE CLOCK): an agreed delivery, or one paid in advance, waits on 60% of its goods. It warns and never stops the owner ("just need warning, and I will
-     confirm", 31 Dec 2026): Ready and Handed over stand under Paid, each asking once */
   /* See the order, after Order for them: their page is left and the order opens on this one, the owner's own card of it (31 Dec 2026) */
   seeOrder=function(id){ document.getElementById('lock').click(); if(id) wantGo(['order',id]); else showPlace('orders','todo',{fresh:true, push:true}); };
   winOrders=function(){ return makerData&&makerData.orders||null; };   /* the full hours of Order for them read what is loaded here (stmt/page.js winFullRead) */
-  function payFirst(o){ return !!o&&o.status==='acknowledged'&&(o.mode==='deliver'||o.prepay===true)&&!allOut(o)&&startNeed(o,START)>0; }
   function allOut(o){ return (+o.qty||0)>0&&(+o.moved||0)>=(+o.qty||0)-0.0005; }
   /* what is out of the ordinary about a delivery, each a sentence: over START.big, so a resupply run may be needed; an hour that has begun; an hour with START.max in it already (own, the order or the sheet it is, left out) */
   function slotWarns(big,slot,own){
@@ -8184,17 +8179,8 @@ export const OWNER_JS = `
     return out;
   }
   function makerBig(o){ var t=0; ((makerData&&makerData.orders)||[]).forEach(function(x){ if(x.id===o.id||(o.sheet&&x.sheet===o.sheet&&x.u===o.u)) t+=+x.total||0; }); return (t||+o.total||0)>START.big+0.004; }
-  /* the hour asked for, against the clock: until when it is held while the money is awaited, or that it came late, with the first hour with room; keeping it or moving it is the owner's */
-  function hourSays(o){
-    if(o.mode!=='deliver'||!o.slot||o.status!=='acknowledged'||(+o.moved||0)>0) return '';
-    var by=payBy(o), at=startedAt(o,START), now=Date.now(), t=function(ms){ return fmtWhen(new Date(ms).toISOString()); };
-    if(slotKept(o,now,START)) return at===null?'The hour is held if 60% is paid by '+t(by)+'.':'';
-    var from=at===null?now:at, load=slotLoad((makerData&&makerData.orders)||[],now,START), h=Math.ceil(Math.max(from,now)/3600000)*3600000, k=function(){ return new Date(h+288e5).toISOString().slice(0,13); };
-    while((load[k()]||0)>=START.max) h+=3600000;
-    return (at===null?'60% was not paid by '+t(by):'60% was paid at '+t(at)+', after '+t(by))+'. Keep the hour, or move it under Change.'+(at===null?'':' First hour with room: '+t(h)+'.');
-  }
   function paidOffer(o){
-    return !!o&&!o.test&&o.imported!==true&&(o.status==='ready'||payFirst(o)||o.status==='acknowledged'&&allOut(o))&&!o.writtenOff&&!(o.again||[]).length&&paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&!makerCashHeld[o.id]&&!makerCashStorageError;
+    return !!o&&!o.test&&o.imported!==true&&(o.status==='ready'||o.status==='acknowledged'&&allOut(o))&&!o.writtenOff&&!(o.again||[]).length&&paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&!makerCashHeld[o.id]&&!makerCashStorageError;
   }
   /* HANDED OVER AND PAID, ONE TAP. An order at Ready with units still to hand
      over and money owed is also offered the handover and its cash together, a row under the stage's Handed over pill: every unit and exactly what it owes,
@@ -8259,7 +8245,7 @@ export const OWNER_JS = `
      somebody else after it. A head says where the order stands only where that is what tells two apart: Paid, hand over is money in and goods to go, Out, collect payment goods gone and money owed */
   var STEPS=[['held','Cash held'],['confirm','Confirm payment'],['hand','Paid, hand over'],['collect','Out, collect payment'],['agree','New, agree or offer'],['reply','Reply'],['again','Send again'],
     ['give','Hand over'],['prep','Get ready'],['receive','Receive goods'],['pay','Pay the vendor'],['records','Set records right'],['accounts','Sort accounts'],
-    ['first','They pay first'],['theirs','Offered, their yes'],['approve','Waits under Approve'],['settled','Out and paid'],['ordered','Ordered'],['onway','On the way'],['partin','Goods part received'],['practice','Practice']];
+    ['theirs','Offered, their yes'],['approve','Waits under Approve'],['settled','Out and paid'],['ordered','Ordered'],['onway','On the way'],['partin','Goods part received'],['practice','Practice']];
   function stepRank(k){ for(var i=0;i<STEPS.length;i++) if(STEPS[i][0]===k) return i; return STEPS.length; }
   function stepHead(k){ var s=STEPS[stepRank(k)]; return s?s[1]:'Open'; }
   /* goods all gone or not, money all in or not: the one reading of a site order, a row of the book, an order of several books and a buyer's same day */
@@ -8277,7 +8263,7 @@ export const OWNER_JS = `
     if(ordPays(o).length) return 'confirm';
     if(orderAsked(o)) return 'reply';
     if(o.again&&o.again.length) return 'again';
-    return stepOf((+o.qty||0)>0&&(+o.moved||0)>=(+o.qty||0)-0.0005,ordDue(o),ordPaidAll(o))||(o.status==='ready'?'give':payFirst(o)?'first':'prep');
+    return stepOf((+o.qty||0)>0&&(+o.moved||0)>=(+o.qty||0)-0.0005,ordDue(o),ordPaidAll(o))||(o.status==='ready'?'give':'prep');
   }
   /* within a step what is late leads, then the longest waiting: an order by the moment it was placed, a purchase by the day it is expected; no date goes last */
   function ordLateNow(e){
@@ -9259,7 +9245,7 @@ export const OWNER_JS = `
       function part(name,cls){ var p=el('section','odecide__part amb-stack'+(cls?' '+cls:'')); if(name){ p.setAttribute('aria-label',name); p.appendChild(el('h2','amb-section',name)); } dec.appendChild(p); return p; }
       /* the delivery time they asked for, the part of its window inside the hours, while goods are still to go */
       if(order.mode==='deliver'&&order.slot&&order.slotSpan&&!((+order.moved||0)>=(+order.qty||0)-0.004))
-        dec.appendChild(el('p','amb-field__hint maker-facts','Wanted '+String(order.slotSpan).replace('-',' to ')+' on '+fmtWhen(String(order.slot).slice(0,10))+'.'+(payFirst(order)?'':(hourSays(order)?' '+hourSays(order):''))));
+        dec.appendChild(el('p','amb-field__hint maker-facts','Wanted '+String(order.slotSpan).replace('-',' to ')+' on '+fmtWhen(String(order.slot).slice(0,10))+'.'));
       /* Salt Admin A to C, P4: their exact spot, opened here after the one unlock; a practice order's is never filed, so it offers nothing */
       if(order.mode==='deliver'&&order.pin&&!order.test) makerSpotControl(dec,order);
       else if(order.mode==='deliver'&&order.pin) dec.appendChild(el('p','amb-field__hint maker-facts','A practice spot is never filed.'));
@@ -9652,25 +9638,9 @@ export const OWNER_JS = `
       }else if(againAck){
         quoteStart=makerAcceptAgain(card,order,acts,stageOf('Agree again'));
       }else if(order.status==='acknowledged'&&!allOut(order)){
-        /* Ready says how the goods go, as the Desk's card does; the order book records the mode at Ready. Their way is the pill, the other a row.
-           Where 60% is still to come (payFirst) the pill records it, and Ready and the handover are rows that ask once, the owner's to go ahead with */
-        if(payFirst(order)){
-          stageOf('Payment first');
-          stage.appendChild(el('p','msg','60% is usually paid before you start: '+rm(startNeed(order,START))+' more. '+hourSays(order)));
-          if(paidOffer(order)){ var firstB=makerButton(lead,['Paid','order.paid',order.id],function(){ paidOpen(order,firstB); },true); makerAskTag(order,firstB,'paid'); }
-          var early=function(b,key,title,go){ return ownerAsk(b,key+':'+order.id,{title:title, row:makerAskRow(order), say:['60% is not paid yet: '+rm(startNeed(order,START))+' more. What they owe stays on the order.'], go:go, keep:'Not yet', plain:true}); };
-          var way=order.mode||'collect', rdy=aActBtn(stageRows,[way==='deliver'?'Ready to deliver, not paid yet':'Ready to collect, not paid yet','order.ready-'+way],async function(){
-            if(!await early(rdy,'early-ready','Mark it ready before they pay?','Mark it ready')) return;
-            if(way==='collect'){ pointPick(order,rdy,'ready'); return; }
-            return makerMove(order,{status:'ready',mode:way},'Order marked ready to deliver.');
-          });
-          rdy.setAttribute('data-mode',way); ynTag(rdy,'early-ready:'+order.id);
-          if(order.imported!==true&&!(Number(order.moved||0)>0.0004)){ var gone=aActBtn(stageRows,['Handed over, not paid yet','order.handed'],async function(){
-            if(!await early(gone,'early-hand','Hand over '+units(order.qty)+' before they pay?',WORD.handedOver)) return;
-            return makerTap(order,'handed',{qty:Number(order.qty)},'Handover sent to the Desk.');
-          }); ynTag(gone,'early-hand:'+order.id); }
-        }else stageOf('Ready');
-        if(!payFirst(order)) [['collect','Ready to collect'],['deliver','Ready to deliver']].forEach(function(m){
+        /* Ready says how the goods go, as the Desk's card does; the order book records the mode at Ready. Their way is the pill, the other a row */
+        stageOf('Ready');
+        [['collect','Ready to collect'],['deliver','Ready to deliver']].forEach(function(m){
           var mine=(order.mode||'collect')===m[0];
           var b=makerButton(mine?lead:stageRows,[m[1],'order.ready-'+m[0]],function(){
             /* Counter Batch A: a collection is ready at one of his points, chosen on a Sheet (with one point, sent in the tap: pointPick) */
