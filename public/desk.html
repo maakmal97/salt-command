@@ -716,7 +716,7 @@ if('serviceWorker' in navigator){
    localStorage and the load reads it straight back.
    THE TICK POSTS NOTHING, from 21 Dec 2026 (item 4 step E1: the Desk reads only and Salt Admin does
    every write). It retried a held entry on /queue every ten seconds; the Desk sends nothing now. */
-var SALT_BUILD_ID="b84db666965cb4a1";
+var SALT_BUILD_ID="593ad415ed24e2c9";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6806,7 +6806,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
      (renderNow). The mood is the theme chosen, on <html> (THEME); the market's heat is said in the status, Supply tight, and colours nothing. -->
 <div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk">
-  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.8.0">
+  <main class="amb-screen amb-screen--docked" id="deskcol" data-amb-version="v5.9.0">
     <header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh" id="deskbar"><p class="amb-hero__kicker" id="deskKick"></p><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
     <div class="amb-head" id="deskHead">
       <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
@@ -13816,7 +13816,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    would carry the rest. A bump REPLACES this entry (tools/fold.mjs does), the one it replaces
    being in the changelog already, because the gate refuses a master whose version the
    changelog lacks. */
-const evolution=[{"v":"v1776","app":"v5.8.0","d":"01 Jan 2027","t":"NEEDS YOU, A CARD A SECTION","n":["<b>A CARD A SECTION.</b> Under the glance on Salt Admin's Needs you, Stock by book, Turned away, the week, Forecast and Next 30 days each stand as a card: side by side on a wide screen, one column on a phone.","<b>FIGURES YOU CAN READ.</b> The run-on lines are now tables. The week's margin and each week's lowest cash are bar charts, with every figure one tap under them.","<b>FORMS OUT OF THE WAY.</b> Set target and Set figures open their own sheet, so the dashboard is for reading.","<b>NEXT 30 DAYS, FIXED.</b> The card no longer goes missing when its figures arrive after the rest."]}];
+const evolution=[{"v":"v1777","app":"v5.9.0","d":"01 Jan 2027","t":"BACK, TABS AND SHEETS","n":["<b>THE PHONE'S BACK.</b> It now does what the arrow at the top left does: an open order, payment, account, chat or vendor closes to its list, and a customer's page opened from Salt Admin closes back to the account.","<b>TAP A TAB AGAIN.</b> Tapping the tab you are already on goes up one page at a time: what is open closes, then the tab's main page shows.","<b>SEE THE ORDER.</b> After Order for them, See the order opens your own card of the order, not the customer's page.","<b>ORDERS BY STAGE.</b> The lists group orders by stage alone. An order of a sheet still says Sheet 1 of 3; tap it for the list of the others and open any of them.","<b>PART HANDED OVER.</b> The button says how many are left, not the whole order."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13984,7 +13984,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='01 Jan 2027, 14:42 KL';
+const LAST_UPDATED='01 Jan 2027, 21:54 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

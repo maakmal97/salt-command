@@ -131,13 +131,13 @@ export async function run({ ok, pageWork }) {
     await p.tap("part.orders.open");
     const pills = stripsOf("orders").flatMap((x) => [...x.querySelectorAll("button")]).map((b) => b.getAttribute("aria-pressed")).join();   /* a Segment's option is pressed, not selected */
     ok(p.where() === "orders orders/open" && pills === "false,true,false,false", "a part he taps is the one marked, and only that one: " + p.where() + " " + pills);
-    /* its mutation, a tap on the place he is in going back to its first part, was noticed by no check, before this one; Needs you, which has parts now, is asked too */
+    /* its mutation, a tap on the place he is in, was noticed by no check, before this one; Needs you, which has parts now, is asked too */
     await p.tap("nav.orders");
-    ok(p.where() === "orders orders/open", "a tap on the place he is in leaves him on the part he is on: " + p.where());
-    await p.tap("nav.customers"); await p.tap("nav.orders");
+    ok(p.where() === "orders orders/todo", "a tap on the place he is in goes up to its first part (31 Dec 2026): " + p.where());
+    await p.tap("part.orders.open"); await p.tap("nav.customers"); await p.tap("nav.orders");
     ok(p.where() === "orders orders/todo", "and a place he comes back to opens on its first part again: " + p.where());
     await p.tap("nav.needs"); await p.tap("part.needs.pending"); await p.tap("nav.needs");
-    ok(p.where() === "needs needs/pending", "a tap on Needs you while he is on Pending leaves him there: " + p.where());
+    ok(p.where() === "needs needs/todo", "a tap on Needs you while he is on Pending goes up to To do: " + p.where());
     await p.tap("part.needs.todo");
     const counts = [...d.querySelectorAll(".amb-tabbar [data-count]")].map((e) => e.getAttribute("data-count") + "=" + e.textContent).filter((x) => !/=$/.test(x));
     ok(counts.some((c) => c === "customers=1") && !counts.some((c) => /^shop=/.test(c)),

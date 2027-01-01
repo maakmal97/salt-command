@@ -47113,6 +47113,11 @@ await (async () => {
   await (await import("./delivery-clock.mjs")).run({ ok, pageWork });
 })();
 
+section("Salt Admin: the phone's Back is the way back at the top left, a place's tab goes up one page at a time, and See the order is the owner's card");
+await (async () => {
+  await (await import("./admin-back.mjs")).run({ ok, pageWork });
+})();
+
 section("New sale: a sale filled in for a customer on one sheet, sent on Order for them's road, a delivery agreed with its charge");
 await (async () => {
   await (await import("./new-sale.mjs")).run({ ok, pageWork });
@@ -49445,7 +49450,7 @@ await (async () => {
   await (await import("./admin-ac-cost.mjs")).run({ ok, pageWork });
 })();
 
-section("Salt Admin A to C: a sheet's orders as one group, the band's Sheet link and one Needs card for the sheet");
+section("Salt Admin A to C: a sheet's orders each under its stage, the band's list of the sheet and one Needs card for the sheet");
 await (async () => {
   await (await import("./admin-ac-sheet.mjs")).run({ ok, pageWork });
 })();

@@ -74,8 +74,8 @@
  {
   "name": "Record handover stands in the body of the card",
   "file": "stmt/owner.js",
-  "find": "        var handed=makerButton(lead,['Handed over, '+units(order.qty),'order.handed']",
-  "replace": "        var handed=makerButton(card,['Handed over, '+units(order.qty),'order.handed']"
+  "find": "outN=Number(order.moved||0), handed=makerButton(lead,['Handed over, '+(outN",
+  "replace": "outN=Number(order.moved||0), handed=makerButton(card,['Handed over, '+(outN"
  },
  {
   "name": "Accept again stands in the body of the card",
@@ -308,8 +308,8 @@
  {
   "name": "Handed over stays in the foot",
   "file": "stmt/owner.js",
-  "find": "var handed=makerButton(lead,['Handed over, '",
-  "replace": "var handed=makerButton(acts,['Handed over, '"
+  "find": "handed=makerButton(lead,['Handed over, '",
+  "replace": "handed=makerButton(acts,['Handed over, '"
  },
  {
   "name": "Decline stands in the foot",

@@ -104,8 +104,8 @@
   {
     "name": "O3 Open's heads are not a step at a time",
     "file": "stmt/owner.js",
-    "find": "var rank=function(g){ return live?stepRank(g.step)*2+(g.sheet?1:0):0; };",
-    "replace": "var rank=function(g){ return 0; };"
+    "find": "return [live?stepRank(g.step):0,i,g]; }",
+    "replace": "return [0,i,g]; }"
   },
   {
     "name": "O4 the find takes no vendor's code",

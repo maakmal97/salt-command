@@ -32,8 +32,8 @@
  {
   "name": "Open has no stage heads",
   "file": "stmt/owner.js",
-  "find": "}else if(live) putGroup('step:'+step,stepHead(step),e).step=step;",
-  "replace": "}else if(live) putGroup('step:open','Open',e).step=step;"
+  "find": "putGroup('step:'+step,stepHead(step),e).step=step; }",
+  "replace": "putGroup('step:open','Open',e).step=step; }"
  },
  {
   "name": "an order of several books has no +N",
@@ -92,7 +92,7 @@
  {
   "name": "a group has no head",
   "file": "stmt/owner.js",
-  "find": "sec.appendChild(el('h2','amb-section'+(g.step&&!g.sheet?'':' amb-section--quiet'),g.head)); sec.appendChild(ul); return sec;",
+  "find": "sec.appendChild(el('h2','amb-section'+(g.step?'':' amb-section--quiet'),g.head)); sec.appendChild(ul); return sec;",
   "replace": ";sec.appendChild(ul); return sec;"
  },
  {

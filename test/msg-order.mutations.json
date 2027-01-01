@@ -47,7 +47,7 @@
  {"name": "overdue is not told", "file": "stmt/owner.js", "find": "    if(holdDue()) say.push", "replace": "    if(false) say.push"},
  {"name": "a payment waiting on him is still overdue", "file": "stmt/page.js", "find": "function holdDue(){ return odLeft()>0.004&&!(sentWaiting()>0.004); }", "replace": "function holdDue(){ return odLeft()>0.004; }"},
  {"name": "the way back forgets the chat", "file": "stmt/owner.js", "find": "    if(!m){ showPlace('customers','accounts',{fresh:true,push:true}); return; }", "replace": "    { showPlace('customers','accounts',{fresh:true,push:true}); return; }"},
- {"name": "the way back leaves the message behind", "file": "stmt/owner.js", "find": "var m=actMsg; actMsg=null;\n    if(!m)", "replace": "var m=actMsg;\n    if(!m)"},
+ {"name": "the way back leaves the message behind", "file": "stmt/owner.js", "find": "var m=actMsg; actMsg=null;\n    try{ history.replaceState(", "replace": "var m=actMsg;\n    try{ history.replaceState("},
  {"name": "the line's menu stands open on the way back", "file": "stmt/owner.js", "find": "    chatLineOpen=null; showPlace('customers','messages'", "replace": "    showPlace('customers','messages'"},
  {"name": "the way back is not at the line", "file": "stmt/owner.js", "find": "if(t) try{ t.focus({preventScroll:true}); t.scrollIntoView", "replace": "if(t) try{ t.scrollIntoView"},
  {"name": "the bar keeps the old words", "file": "stmt/owner.js", "find": "cd.textContent=msg?LINKS.plain(msg.text):'';", "replace": "cd.textContent='';"},

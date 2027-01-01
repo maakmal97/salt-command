@@ -1,6 +1,6 @@
 {
- "v": "v1776",
- "stamped": "01 Jan 2027, 14:42 KL",
+ "v": "v1777",
+ "stamped": "01 Jan 2027, 21:54 KL",
  "source": "master/salt_command.html",
  "ledger": {
   "PRODUCTS": {
@@ -57303,10 +57303,10 @@
      "suggest": null
     }
    },
-   "v": "v1776"
+   "v": "v1777"
   },
   "OPEN": {
-   "at": "2027-01-01T06:42:52.562Z",
+   "at": "2027-01-01T13:54:58.248Z",
    "count": 20,
    "byKey": {
     "CD4-CYB|2026-12-31|5|rice": {
@@ -57732,7 +57732,7 @@
     "ricejelly": "2026-12-26",
     "salt": "2026-12-31"
    },
-   "v": "v1776"
+   "v": "v1777"
   },
   "TERMS": {
    "ceiling": 250,
@@ -57740,7 +57740,7 @@
    "lockDays": 4,
    "lateResetRepeat": 3,
    "lateWindowDays": 90,
-   "v": "v1776"
+   "v": "v1777"
   },
   "REWARD": {
    "stated": {
@@ -57762,7 +57762,7 @@
      }
     }
    },
-   "v": "v1776"
+   "v": "v1777"
   },
   "STOCK": {
    "today": "2027-01-01",
@@ -57831,7 +57831,7 @@
      "heat": "neutral"
     }
    },
-   "v": "v1776"
+   "v": "v1777"
   },
   "FORECAST": {
    "today": "2027-01-01",
@@ -57963,7 +57963,7 @@
      "nextLot": null
     }
    },
-   "v": "v1776"
+   "v": "v1777"
   },
   "FORECAST_LOG": {
    "weeks": [
