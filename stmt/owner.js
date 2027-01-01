@@ -8175,10 +8175,10 @@ export const OWNER_JS = `
   winOrders=function(){ return makerData&&makerData.orders||null; };   /* the full hours of Order for them read what is loaded here (stmt/page.js winFullRead) */
   function payFirst(o){ return !!o&&o.status==='acknowledged'&&(o.mode==='deliver'||o.prepay===true)&&!allOut(o)&&startNeed(o,START)>0; }
   function allOut(o){ return (+o.qty||0)>0&&(+o.moved||0)>=(+o.qty||0)-0.0005; }
-  /* what is out of the ordinary about a delivery's time, each a sentence: over START.big as soon as possible, an hour nearer than usual, an hour with START.max in it already (own, the order or the sheet it is, left out) */
+  /* what is out of the ordinary about a delivery, each a sentence: over START.big, so a resupply run may be needed; an hour that has begun; an hour with START.max in it already (own, the order or the sheet it is, left out) */
   function slotWarns(big,slot,own){
-    var out=[], now=Date.now(); if(!slot) return big?['Over '+rm(START.big)+' usually needs '+START.bigLead+' hours, and this is as soon as possible.']:out;
-    if(slotStart(slot)-now<leadMs(big,START)-600000) out.push('That hour is less than '+(big?START.bigLead+' hours':'an hour')+' away.');
+    var out=[], now=Date.now(); if(big) out.push('Over '+rm(START.big)+', so it may need a resupply run.'); if(!slot) return out;
+    if(slotStart(slot)<=now) out.push('That hour has begun.');
     var n=slotLoad(((makerData&&makerData.orders)||[]).filter(function(x){ return !own||x.id!==own.id&&!(own.sheet&&x.sheet===own.sheet&&x.u===own.u); }),now,START)[slot]||0;
     if(n>=START.max) out.push('That hour has '+n+' deliveries already.');
     return out;
@@ -8187,9 +8187,9 @@ export const OWNER_JS = `
   /* the hour asked for, against the clock: until when it is held while the money is awaited, or that it came late, with the first hour with room; keeping it or moving it is the owner's */
   function hourSays(o){
     if(o.mode!=='deliver'||!o.slot||o.status!=='acknowledged'||(+o.moved||0)>0) return '';
-    var big=makerBig(o), by=payBy(o,big,START), at=startedAt(o,START), now=Date.now(), t=function(ms){ return fmtWhen(new Date(ms).toISOString()); };
-    if(slotKept(o,big,now,START)) return at===null?'The hour is held if 60% is paid by '+t(by)+'.':'';
-    var from=(at===null?now:at)+leadMs(big,START), load=slotLoad((makerData&&makerData.orders)||[],now,START), h=Math.ceil(Math.max(from,now)/3600000)*3600000, k=function(){ return new Date(h+288e5).toISOString().slice(0,13); };
+    var by=payBy(o), at=startedAt(o,START), now=Date.now(), t=function(ms){ return fmtWhen(new Date(ms).toISOString()); };
+    if(slotKept(o,now,START)) return at===null?'The hour is held if 60% is paid by '+t(by)+'.':'';
+    var from=at===null?now:at, load=slotLoad((makerData&&makerData.orders)||[],now,START), h=Math.ceil(Math.max(from,now)/3600000)*3600000, k=function(){ return new Date(h+288e5).toISOString().slice(0,13); };
     while((load[k()]||0)>=START.max) h+=3600000;
     return (at===null?'60% was not paid by '+t(by):'60% was paid at '+t(at)+', after '+t(by))+'. Keep the hour, or move it under Change.'+(at===null?'':' First hour with room: '+t(h)+'.');
   }

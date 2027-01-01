@@ -35,7 +35,7 @@ export async function run({ ok, pageWork }) {
   const pages = [];
   const page = async (o) => { const p = await open(Object.assign({ pageWork }, o)); pages.push(p); return p; };
   const sheet = async (p) => { p.d.querySelector('button[data-t="order"]').click(); await p.settle(); await startAt(p.d); await p.settle();
-    p.d.querySelector('#osheet [data-k="mode:1"]').click(); await p.settle(); };
+    p.d.querySelector('#osheet [data-k="mode:1"]').click(); p.d.querySelector('#osheet [data-k="win:0"]')?.click(); await p.settle(); };
   const close = async (p) => { p.d.querySelector('#osheet [data-k="close"]').click(); await p.settle(); };
   const list = (p) => [...p.d.querySelectorAll("#osheet .ospot")].map((r) => ({ label: txt(r.querySelector(".amb-option__title")), on: r.querySelector("input").checked, edit: r.querySelector(".ospot__edit").getAttribute("aria-label") }));
   const review = (p) => p.d.getElementById("oGo");
@@ -190,7 +190,7 @@ export async function run({ ok, pageWork }) {
       const chg = [...F.d.querySelectorAll("#pOrder .oscreen button")].find((b) => b.textContent === EN["ord.amend"]);
       chg?.click(); await F.settle();
       const before = !!F.d.getElementById("oAmendNoPt");
-      F.d.querySelector('#osheet [data-k="mode:1"]')?.click(); await F.settle();
+      F.d.querySelector('#osheet [data-k="mode:1"]')?.click(); F.d.querySelector('#osheet [data-k="win:0"]')?.click(); await F.settle();
       ok(!!chg && !before && !!F.d.getElementById("oWhere") && txt(F.d.getElementById("oAmendNoPt")) === EN["sh.amendNoPt"],
         "14 a collection changed to a delivery asks its area and says how to give the exact spot: " + JSON.stringify([!!chg, before, txt(F.d.getElementById("oAmendNoPt"))]));
       await close(F);

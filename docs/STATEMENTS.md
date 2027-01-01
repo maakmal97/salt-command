@@ -1263,13 +1263,13 @@ dated at the acknowledgement under the same key, its note carrying ", wanted by 
 (`pendingEntry`, never their text), and the term and the chase count from the handover, so nothing that prices or chases
 reads it.
 
-**THE CLOCK OF A DELIVERY** (his words of 31 Dec 2026; `stmt/window.js`, `START`; `test/delivery-clock.mjs`). The slot is an hour, no longer four. An hour is usually asked for one hour ahead,
-six over 250 of goods (a sheet's lines together); 60% of the goods is usually paid before anything is begun, and that moment starts the clock (`startedAt`: a transfer counts from when they
+**THE CLOCK OF A DELIVERY** (his words of 31 Dec 2026 and 1 Jan 2027; `stmt/window.js`, `START`; `test/delivery-clock.mjs`). The slot is an hour, no longer four. Any hour from the next one on may be asked for, on any order, with no lead
+ahead of it; 60% of the goods is usually paid before anything is begun, and that moment starts the clock (`startedAt`: a transfer counts from when they
 sent it, once received; their credit from the Accept); and three deliveries go out in an hour (`slotLoad`: a sheet is one, one out or ended none, and an ASAP one takes the first hour with
-room after its clock). **EACH WARNS AND NONE REFUSES** (his word later that day: "just need warning, and I will confirm. Sometimes I can get it ASAP. Also, I can choose to handover before
-payment"). On Salt Counter every hour ahead is offered, and ASAP on any order: a near hour, a busy one (`GET /slots`, hours alone, nobody named) and ASAP over 250 say they will be confirmed.
-On Salt Admin an order still to agree says what is out of the ordinary over Agree (`slotWarns`), and so does New sale over Book it; the tap is his yes. An hour is held while 60% is in by its
-lead (`payBy`, `slotKept`), or until it begins where he agreed to it nearer than that, and always once he has made the order ready; money later than that is said on the card, with the first
+room after its clock). **THE CUSTOMER CHOOSES**, ASAP or an hour, before Review, neither preset; a change of a delivery shows what it has, and Order as them stands at ASAP. **EACH RULE WARNS AND NONE REFUSES** (his word of 31 Dec: "just need warning, and I will confirm. Sometimes I can get it ASAP. Also, I can choose to handover before
+payment"). On Salt Counter ASAP says it may take longer at busy times; a busy hour (`GET /slots`, hours alone, nobody named) says it will be confirmed; and over 250 of goods (a sheet's lines together) says a large order may require a resupply run and that prompt payment may be necessary to fulfil it, in place of the six hours asked before.
+On Salt Admin an order still to agree says what is out of the ordinary over Agree (`slotWarns`), and so does New sale over Book it; the tap is his yes. An hour is held while 60% is in before it
+begins (`payBy`, `slotKept`), and always once he has made the order ready; money later than that is said on the card, with the first
 hour with room, and **the order is never moved by itself**. Until 60% is in an agreed delivery, or an order paid in advance, stands at Payment first with Paid its pill, and the list heads it
 They pay first; **Ready and Handed over stand under it, each asking once**, and what they owe stays on the order. A customer is offered no cash at the door before 60% is in (`cashStart`),
 unless he made the order ready without waiting.

@@ -76,7 +76,7 @@ export async function run({ ok }) {
   /* one order through the sheet: a new spot named Shop, its address or its exact spot if asked; returns what Place sent */
   const place = async (A, { addr = "", here = false, link = "", leave = "With the guard at Gate Zarvo" } = {}) => {
     const { d } = A;
-    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click(); d.querySelector('#osheet [data-k="win:0"]')?.click();
     d.getElementById("spAdd").click(); await wait(() => !!d.getElementById("spName"));
     await wait(() => !!d.getElementById("oPinHere"));
     type(A, "spName", "Shop");
@@ -143,7 +143,7 @@ export async function run({ ok }) {
     /* ---- 9 ---- */
     const F = await drive(); closeAll.push(F);
     F.w.localStorage.setItem("salt-spots:" + U, J([{ id: "t1", label: "N".repeat(40), place: "Veloria", unit: "U".repeat(1200) }]));
-    await startAt(F.d); F.d.querySelector('#osheet [data-k="mode:1"]').click();
+    await startAt(F.d); F.d.querySelector('#osheet [data-k="mode:1"]').click(); F.d.querySelector('#osheet [data-k="win:0"]')?.click();
     await wait(() => !!F.d.querySelector('#osheet [data-k="spot:0"]'));
     F.d.querySelector('#osheet [data-k="spot:0"]').click(); leaveAt(F.d);
     await wait(() => !!F.d.getElementById("oGo") && !(F.d.getElementById("oGo").getAttribute("aria-disabled") === "true"));

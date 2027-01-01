@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1778",
+  "app": "v5.10.0",
+  "d": "01 Jan 2027",
+  "t": "THE CUSTOMER CHOOSES THE DELIVERY TIME",
+  "n": [
+   "<b>CHOOSE A TIME.</b> A delivery on Salt Counter now waits for ASAP or an hour, neither preset. A change of one keeps what it had, and Order as them stands at ASAP.",
+   "<b>FROM THE NEXT HOUR.</b> Any hour from the next one on, with no lead. It is held if 60% is paid before it begins. ASAP says it may take longer at busy times.",
+   "<b>LARGE ORDERS.</b> The six hour rule is gone. Over 250 says a large order may require a resupply run and prompt payment may be necessary; Salt Admin says it may need a resupply run."
+  ]
+ },
+ {
   "v": "v1777",
   "app": "v5.9.0",
   "d": "01 Jan 2027",

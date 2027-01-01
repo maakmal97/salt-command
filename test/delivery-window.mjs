@@ -147,8 +147,8 @@ export async function run({ ok }) {
     d.querySelector('#osheet [data-k="mode:1"]').click();
     const wins = () => [...d.querySelectorAll('#osheet [data-k^="win:"]')], days = () => [...(d.getElementById("oDay") || { options: [] }).options].map((x) => x.value), hrs = () => [...(d.getElementById("oHour") || { options: [] }).options].map((x) => x.value);
     const set = (id, v) => { const c = d.getElementById(id); c.value = v; c.dispatchEvent(new w.Event("change", { bubbles: true })); };
-    ok(await wait(() => wins().length === 2) && wins()[0].textContent === W.EN["sh.soon"] && wins()[0].getAttribute("aria-pressed") === "true" && wins()[1].textContent === "Pick an hour" && !d.getElementById("oDay"),
-      "a delivery's When is As soon as it can, chosen to start with, or an hour he picks: " + wins().map((b) => b.textContent).join(" | "));
+    ok(await wait(() => wins().length === 2) && wins()[0].textContent === W.EN["sh.soon"] && wins().every((b) => b.getAttribute("aria-pressed") === "false") && wins()[1].textContent === "Pick an hour" && !d.getElementById("oDay"),
+      "a delivery's When is As soon as it can or an hour he picks, neither chosen to start with: " + wins().map((b) => b.textContent).join(" | "));
     ok(!d.getElementById("oWant") && !d.querySelector('#osheet [data-k^="when:"]'), "a delivery is never asked for a day beside its hour");
     wins()[1].click();
     ok(days().length >= 6 && hrs().length === 2 && hrs()[0] === "" && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
@@ -157,7 +157,7 @@ export async function run({ ok }) {
     ok(hrs()[1] === day2 + "T09", "another day brings its own hours: " + JSON.stringify(hrs()));
     set("oHour", day2 + "T09"); const nx = { slot: day2 + "T09" };
     const hint = [...d.querySelectorAll("#osheet .amb-field__hint")].map((x) => x.textContent).join(" | ");
-    ok(/Delivery will be between 09:15 and 09:45 on .* To keep it, 60% is paid by .* 08:00\./.test(hint), "an hour partly inside the hours says the part inside, and until when 60% is paid: " + hint);
+    ok(/Delivery will be between 09:15 and 09:45 on .* To keep it, 60% is paid by .* 09:00\./.test(hint), "an hour partly inside the hours says the part inside, and until when 60% is paid: " + hint);
     /* the area lives in a spot, picked through Add a spot, so the window is chosen first and the spot after */
     d.getElementById("spAdd").click(); await new Promise((r) => setTimeout(r, 60));
     for (const [id, v] of [["spName", "Home"], ["spAddr", "12 Jalan Taman Contoh"]]) { d.getElementById(id).value = v; d.getElementById(id).dispatchEvent(new w.Event("input", { bubbles: true })); }
@@ -209,4 +209,32 @@ export async function run({ ok }) {
     ok(check.includes(W.EN["sh.winRow"]) && new RegExp("between " + String(wNow).padStart(2, "0") + ":00 and ").test(check),
       "and the check screen says that window, as Place sends it: " + check.slice(0, 300));
   } finally { await new Promise((r) => setTimeout(r, 80)); S3.w.close(); }
+
+  /* 10. A CHANGE OF ONE WANTED AS SOON AS IT CAN STANDS AT ASAP: it has its time already, so it is not asked for again */
+  const soon = Object.assign({}, mine, { id: "20261010050000-asap", slot: undefined, slotSpan: undefined });
+  const S4 = await drive(null, { orders: [soon] });
+  try {
+    const { d } = S4, amendBtn = () => [...d.querySelectorAll("#pOrder button")].find((b) => b.textContent === W.EN["ord.amend"]);
+    await wait(() => d.querySelector('#pOrder [data-row="' + soon.id + '"]'));
+    d.querySelector('#pOrder [data-row="' + soon.id + '"]').click();
+    await wait(() => amendBtn());
+    amendBtn().click();
+    ok(await wait(() => d.querySelector('#osheet [data-k="win:0"]')) && d.querySelector('#osheet [data-k="win:0"]').getAttribute("aria-pressed") === "true" && d.getElementById("oGo").getAttribute("aria-disabled") !== "true",
+      "amending an order wanted as soon as it can, ASAP stands chosen and Review goes");
+  } finally { await new Promise((r) => setTimeout(r, 80)); S4.w.close(); }
+
+  /* 11. A NEW DELIVERY WAITS FOR ITS TIME: with the spot and where to leave it given, Review still asks for ASAP or an hour */
+  const S5 = await drive(null);
+  try {
+    const { w, d } = S5;
+    await startAt(d);
+    d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.getElementById("spAdd").click(); await new Promise((r) => setTimeout(r, 60));
+    for (const [id, v] of [["spName", "Home"], ["spAddr", "12 Jalan Taman Contoh"]]) { d.getElementById(id).value = v; d.getElementById(id).dispatchEvent(new w.Event("input", { bubbles: true })); }
+    d.getElementById("spUse").click(); await new Promise((r) => setTimeout(r, 60)); leaveAt(d);
+    const go = () => d.getElementById("oGo").getAttribute("aria-disabled") === "true", foot = () => d.querySelector("#osheet .ototal").textContent;
+    const before = [go(), foot().includes(W.EN["sh.whyTime"])];
+    d.querySelector('#osheet [data-k="win:0"]').click();
+    ok(before[0] && before[1] && !go() && !foot().includes(W.EN["sh.whyTime"]), "a new delivery is not reviewed until ASAP or an hour is chosen, and the foot says so: " + JSON.stringify(before));
+  } finally { await new Promise((r) => setTimeout(r, 80)); S5.w.close(); }
 }

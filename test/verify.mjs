@@ -47108,7 +47108,7 @@ await (async () => {
   await (await import("./delivery-window.mjs")).run({ ok });
 })();
 
-section("A delivery's clock: 60% paid starts it, one hour ahead or six over 250, three an hour, on the page, in the order book and on Salt Admin");
+section("A delivery's clock: 60% paid starts it, any hour from the next one, three an hour, on the page, in the order book and on Salt Admin");
 await (async () => {
   await (await import("./delivery-clock.mjs")).run({ ok, pageWork });
 })();
