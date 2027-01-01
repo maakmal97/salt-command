@@ -152,8 +152,8 @@
  {
   "name": "U10 Stock by book draws no Units out row",
   "file": "stmt/owner.js",
-  "find": "cg.add(ob); s.appendChild(cg);",
-  "replace": "s.appendChild(cg);"
+  "find": "ways.appendChild(ob); card.appendChild(ways);",
+  "replace": "card.appendChild(ways);"
  },
  {
   "name": "U10 a later day may be chosen",

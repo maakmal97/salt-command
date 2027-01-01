@@ -148,10 +148,11 @@ export async function run({ ok, pageWork }) {
       const box = d.querySelector("#nStock [data-turned]");
       const lines = box ? [...box.querySelectorAll("li.amb-row")].map((li) => t(li)) : [];
       ok(!!box && /^Turned away\s*30 d$/.test(t(box.querySelector("h2"))), "B9 Stock by book carries a Turned away part, its head saying the 30 days: " + (box ? t(box.querySelector("h2")) : "none"));
+      const book = box ? [...box.querySelectorAll(".aturned__book th, .aturned__book td")].map((c) => t(c)) : [];
       ok(lines.length === 2 && /2\.5 units · Cannot deliver there/.test(lines[0]) && /Declined 16 Dec · CA4-DAM/.test(lines[0]) && /Pre-order/.test(lines[0]) && /Short/.test(lines[0])
         && /5 units · No reason/.test(lines[1]) && /Cancelled by them 10 Dec/.test(lines[1]) && !/Pre-order|Short/.test(lines[1])
-        && /2 orders, 7\.5 units, 680\.00/.test(t(box.querySelector(".aturned__book"))) && /1 pre-order waiting, 2\.5 units/.test(t(box.querySelector("[data-pre]"))),
-      "B9 each order turned away reads its units, its reason and its kind and day, with Pre-order and Short where they apply, under one line a book and the pre-orders waiting: " + J(lines));
+        && same(book, ["Salt", "680.00", "2", "7.5"]) && /1 pre-order waiting, 2\.5 units/.test(t(box.querySelector("[data-pre]"))),
+      "B9 each order turned away reads its units, its reason and its kind and day, with Pre-order and Short where they apply, under a table a book (value, orders, units) and the pre-orders waiting: " + J([book, lines]));
     } finally { p.w.close(); }
     /* the tile's key rides the Decline; typing after a pick sends own */
     const q = await richOwnerPage({ pageWork });

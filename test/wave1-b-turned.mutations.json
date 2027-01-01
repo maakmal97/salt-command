@@ -122,7 +122,7 @@
   {
     "name": "B9 Turned away never drawn",
     "file": "stmt/owner.js",
-    "find": "    drawTurned(s);\n",
+    "find": "    drawTurned(dash);\n",
     "replace": ""
   },
   {
@@ -212,7 +212,7 @@
   {
     "name": "B9 the pre-orders waiting draw no units",
     "file": "stmt/owner.js",
-    "find": "      var waitUnits=+t.pre.waitingUnits||0;\n",
-    "replace": "      var waitUnits=0;\n"
+    "find": "var waitUnits=+t.pre.waitingUnits||0",
+    "replace": "var waitUnits=0"
   }
 ]

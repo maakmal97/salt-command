@@ -12935,29 +12935,101 @@ export const OWNER_JS = `
     if(!cashOut&&Date.now()-cashAt>6e4){ cashOut=true; refs('/all/maker/cash').then(function(j){ cashRead=j&&j.reading||null; },function(){})
       .then(function(){ cashOut=false; cashAt=Date.now(); drawGlanceAll(); redrawLead(); }); }
   }
-  /* TURNED AWAY, under Stock by book. The orders he declined, the ones cancelled with nothing
-     handed over and the prices that lapsed, the last 30 days, read off the Counter's order book (codes and figures only: his words on an order never
-     reach this reading), and the pre-orders still waiting. One line a book first (orders, units), then each order, newest first. */
+  /* THE DASHBOARD UNDER THE LIST. One card a section on Ambient's dashboard grid (amb-dash), which answers the room it is given: one column on a phone
+     or a narrow pane, two from 720px, halves and full widths from 960px. A figure is read off the Desk's reading and drawn: nothing here works one out
+     but the lowest of a week's own days and a scale. A chart stands beside its figures, which are one tap under it, and a form stands in a sheet, never
+     in the page a read redraws. */
+  var dashOpen={};   /* what he opened stays open when a read draws the cards again */
+  function dashShort(n){ var v=+n||0, a=Math.abs(v), s=a>=999.5?(Math.round(a/100)/10).toLocaleString('en-MY')+'k':String(Math.round(a)); return (v<0&&Math.round(a)?'\\u2212':'')+s; }
+  function dashDay(iso){ var d=new Date(iso+'T04:00:00Z'); return d.getUTCDate()+'/'+(d.getUTCMonth()+1); }
+  function dashRoom(node){ var r=el('div','amb-room'); r.appendChild(node); return r; }
+  /* a card: the pane, its head (the title, the one note beside it and, where there is one, the card's one way) */
+  function dashCard(span, cls, title, note, way){
+    var pane=el('div','amb-pane amb-pane--'+span+' '+cls), head=el('div','adash__head'), h=el('h2','amb-section',title);
+    h.setAttribute('data-head','');
+    if(note) h.appendChild(el('span','amb-section__note',note));
+    head.appendChild(h); if(way) head.appendChild(way); pane.appendChild(head);
+    return pane;
+  }
+  /* a table: a caption a reader hears, a head a column, its figures at the right; a row head may carry lines under it */
+  function dashTable(cls, said, heads){
+    var tb=el('table','amb-table'+(cls?' '+cls:'')), hd=el('thead'), hr=el('tr'), bd=el('tbody');
+    tb.appendChild(el('caption','amb-vh',said));
+    heads.forEach(function(k,i){ var th=el('th',i?'is-num':null,k); th.scope='col'; hr.appendChild(th); });
+    hd.appendChild(hr); tb.appendChild(hd); tb.appendChild(bd);
+    return {table:tb, body:bd, heads:heads};
+  }
+  function dashRow(t, head, cells){
+    var tr=el('tr'), th=el('th'); th.scope='row';
+    if(typeof head==='string') th.textContent=head; else th.appendChild(head);
+    tr.appendChild(th);
+    cells.forEach(function(c,i){
+      var td=el('td','is-num'+(c&&c.cls?' '+c.cls:''), c&&typeof c==='object'?c.text:c); td.setAttribute('data-label',t.heads[i+1]);
+      if(c&&typeof c==='object'&&c.sub) td.appendChild(el('span','amb-table__sub',c.sub));   /* a text cell has a sub of its own, the built-in one */
+      tr.appendChild(td);
+    });
+    t.body.appendChild(tr); return tr;
+  }
+  /* the scale of a chart: a round step, the top over the highest and, where anything runs under nought, the floor under the lowest */
+  function dashSteps(hi, lo){
+    var high=Math.max(hi,0), low=Math.min(lo,0), raw=(high-low||1)/4, mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10));
+    var step=[1,2,2.5,5,10].map(function(k){ return k*mag; }).filter(function(s){ return s>=raw-1e-9; })[0]||10*mag;
+    var top=Math.ceil(high/step-1e-9)*step, floor=-Math.ceil(-low/step-1e-9)*step;
+    if(!(top>floor)) top=floor+step;
+    return {top:top, floor:floor, step:step, n:Math.round((top-floor)/step)};
+  }
+  /* Ambient's bar chart, a bar a point, oldest first, each figure under its bar; ref is one line across them (a target), keys what the marks are */
+  function dashChart(o){
+    var NS='http://www.w3.org/2000/svg', n=o.points.length, all=o.points.map(function(p){ return +p.value||0; });
+    if(o.ref!=null) all.push(+o.ref);
+    var sc=dashSteps(Math.max.apply(null,all), Math.min.apply(null,all)), signed=sc.floor<0;
+    var fig=el('figure','amb-chart'), cap=el('figcaption','amb-chart__title',o.title);
+    if(o.note) cap.appendChild(el('span','amb-chart__note',o.note));
+    var plot=el('div','amb-chart__plot'+(signed?' amb-chart__plot--signed':'')), scale=el('ol','amb-chart__scale'), values=el('ol','amb-chart__values'), axis=el('ol','amb-chart__axis');
+    [scale,values,axis].forEach(function(x){ x.setAttribute('aria-hidden','true'); });
+    for(var i=sc.n;i>=0;i--){ var at=sc.floor+sc.step*i; scale.appendChild(el('li',signed&&Math.abs(at)<1e-9?'amb-chart__zero':null,dashShort(at))); }
+    var svg=document.createElementNS(NS,'svg'), g=document.createElementNS(NS,'g');
+    svg.setAttribute('class','amb-chart__marks'); svg.setAttribute('viewBox','0 0 '+n+' '+(sc.top-sc.floor)); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('aria-hidden','true');
+    g.setAttribute('transform','translate(0 '+sc.top+') scale(1 -1)');
+    if(o.ref!=null){ var ln=document.createElementNS(NS,'polyline'); ln.setAttribute('class','amb-chart__ref'); ln.setAttribute('points','0,'+o.ref+' '+n+','+o.ref); g.appendChild(ln); }
+    o.points.forEach(function(p,k){
+      var v=+p.value||0, r=document.createElementNS(NS,'rect');
+      r.setAttribute('class','amb-series-1'+(p.dim?' amb-chart__dim':'')); r.setAttribute('x',String(k+0.2)); r.setAttribute('y',String(Math.min(0,v))); r.setAttribute('width','0.6'); r.setAttribute('height',String(Math.abs(v)));
+      g.appendChild(r);
+      values.appendChild(el('li',p.dim?'amb-chart__dim':null,dashShort(v))); axis.appendChild(el('li',null,p.label));
+    });
+    svg.appendChild(g); plot.appendChild(scale); plot.appendChild(svg); plot.appendChild(values); plot.appendChild(axis);
+    fig.appendChild(cap); fig.appendChild(plot);
+    if(o.keys&&o.keys.length){ var lg=el('ul','amb-legend'); o.keys.forEach(function(k){ var li=el('li'); li.appendChild(el('span','amb-legend__key '+k[0])); li.appendChild(el('span','amb-legend__name',k[1])); lg.appendChild(li); }); fig.appendChild(lg); }
+    return fig;
+  }
+  /* the figures behind a chart, one tap away */
+  function dashFold(word, act, node){
+    var det=el('details','amb-chart__figures'); det.appendChild(actOn(el('summary',null,word),act)); det.appendChild(dashRoom(node));
+    if(dashOpen[act]) det.open=true;
+    det.addEventListener('toggle', function(){ dashOpen[act]=det.open; });
+    return det;
+  }
+  /* TURNED AWAY. The orders he declined, the ones cancelled with nothing handed over and the prices that lapsed, the last 30 days, read off the
+     Counter's order book (codes and figures only: his words on an order never reach this reading), and the pre-orders still waiting. A line a book
+     first (orders, units, what it came to), then each order one tap under, newest first. */
   var turnedRead=null, turnedOut=false, turnedAt=0, TURN_SHOWN=8;   /* read again a minute on, or at once after a Decline or Cancel */
   var TURN_KIND={declined:'Declined',cancelledByUs:'Cancelled by us',cancelledByThem:'Cancelled by them',lapsed:'Price lapsed',typed:'Lost sale'},
     TURN_WHY={place:'Cannot deliver there',price:'Prices changed',stock:'Out of stock',own:'Own words',none:'No reason'};
-  function drawTurned(s){
+  function drawTurned(dash){
     var t=turnedRead; if(!t||!Array.isArray(t.rows)) return;
-    var h=el('h2','amb-section','Turned away'); h.setAttribute('data-head','');
-    h.appendChild(el('span','amb-section__note',(+t.days||30)+' d'));
-    var wrap=el('div','aturned'); wrap.setAttribute('data-turned',''); wrap.appendChild(h);
+    var days=+t.days||30, card=dashCard('half','aturned','Turned away',days+' d'); card.setAttribute('data-turned','');
+    if(!t.rows.length) card.appendChild(el('p','amb-muted','None in '+days+' d.'));
     var books=Object.keys(t.byBook||{});
-    if(!t.rows.length) wrap.appendChild(el('p','amb-muted','None in '+(+t.days||30)+' d.'));
-    books.forEach(function(p){
-      var b=t.byBook[p]; var line=el('p','aturned__book'); line.setAttribute('data-book',p);
-      line.appendChild(nBook(p)); line.appendChild(document.createTextNode(' '+b.orders+' order'+(b.orders===1?'':'s')+', '+units(b.units)+', '+rm(b.rm)));
-      wrap.appendChild(line);
-    });
+    if(books.length){
+      var sum=dashTable('amb-table--stack amb-table--brief','Turned away in '+days+' days, by book',['Book','Value','Orders','Units']);
+      books.forEach(function(p){ var b=t.byBook[p], tr=dashRow(sum,nBook(p),[{text:rm(b.rm),cls:'amb-table__lead'},String(b.orders),stockFig(b.units)]); tr.className='aturned__book'; tr.setAttribute('data-book',p); });
+      card.appendChild(dashRoom(sum.table));
+    }
     if(t.pre&&t.pre.waiting>0){
-      var waitUnits=+t.pre.waitingUnits||0;
-      var pl=el('p','aturned__pre'); pl.setAttribute('data-pre','');
+      var waitUnits=+t.pre.waitingUnits||0, pl=el('p','amb-muted aturned__pre'); pl.setAttribute('data-pre','');
       pl.textContent=t.pre.waiting+' pre-order'+(t.pre.waiting===1?'':'s')+' waiting'+(waitUnits>0?', '+units(waitUnits):'');
-      wrap.appendChild(pl);
+      card.appendChild(pl);
     }
     if(t.rows.length){
       var ul=el('ul','amb-list amb-list--ruled'); ul.setAttribute('aria-label','Orders turned away, newest first');
@@ -12973,133 +13045,163 @@ export const OWNER_JS = `
         if(r.rm!=null) li.appendChild(el('span','amb-row__amount',rm(r.rm)));
         ul.appendChild(li);
       });
-      var room=el('div','amb-room'); room.appendChild(ul); wrap.appendChild(room);
-      if(t.rows.length>TURN_SHOWN) wrap.appendChild(el('p','amb-muted',(t.rows.length-TURN_SHOWN)+' more in '+(+t.days||30)+' d.'));
+      var body=el('div','amb-stack aturned__each'); body.appendChild(dashRoom(ul));
+      if(t.rows.length>TURN_SHOWN) body.appendChild(el('p','amb-basis',(t.rows.length-TURN_SHOWN)+' more in '+days+' d.'));
+      card.appendChild(dashFold('Each order, newest first','turned.each',body));
     }
-    s.appendChild(wrap);
+    dash.appendChild(card);
   }
-  /* THE WEEK, under Turned away. Monday to Sunday; this week part-way, and said so.
-     Four tiles for all books (revenue, gross margin against his target, cash in, turned away), then a line a book, then the last eight weeks for all
-     books in a stacking table, and his weekly target, a gross margin, set a book at a time. Every figure is the Desk's (weekScore): nothing is
-     worked out here. Units are never added across books. A margin under target is a warn word, never red. */
+  /* THE WEEK. Monday to Sunday; this week part-way, and said so. Four figures for all books (revenue, gross margin against his target, cash in,
+     turned away), then a line a book, then the gross margin week by week with the target across it, the figures one tap under, and his weekly target
+     set from the card's head. Every figure is the Desk's (weekScore). Units are never added across books. A margin under target is a warn word,
+     never red. */
   var weekRead=null, weekOut=false, weekAt=0, weekTgAt=null, weekTgSig='';
   function weekPct(n){ return (n>0?'+':n<0?'\\u2212':'')+Math.abs(n)+'%'; }
   function weekTile(row,label,figure,note,tone,key){
     var t=el('div','amb-tile'); t.setAttribute('data-week',key);
     t.appendChild(el('span','amb-tile__label',label)); t.appendChild(el('span','amb-tile__figure',figure));
-    t.appendChild(el('span','amb-tile__delta '+(tone||'amb-muted'),note)); row.appendChild(t);
+    t.appendChild(el('span','amb-tile__delta '+(tone||'amb-muted'),note)); row.appendChild(t); return t;
   }
-  function drawWeek(s){
+  function drawWeek(dash){
     var w=weekRead; if(!w||!Array.isArray(w.all)||!w.all.length) return;
     var now=w.all[0], last=w.all[1]||null, ag=w.against&&w.against.all;
-    var wrap=el('div','aweek'); wrap.setAttribute('data-week-part','');
-    var h=el('h2','amb-section','Week of '+glanceDay(now.week)); h.setAttribute('data-head','');
-    h.appendChild(el('span','amb-section__note',now.partial?'to date, '+(+w.days||0)+' d':'whole week'));
-    wrap.appendChild(h);
-    var tiles=el('div','amb-tiles');
+    var setB=aPill('Set target','week.target.open',null,true,true); setB.addEventListener('click', function(){ targetSheet(setB); });
+    var card=dashCard('full','aweek','Week of '+glanceDay(now.week), now.partial?'to date, '+(+w.days||0)+' d':'whole week', setB);
+    card.setAttribute('data-week-part','');
+    var tiles=el('div','amb-tiles amb-tiles--strip');
     weekTile(tiles,'Revenue',rm(now.revenue),last?rm(last.revenue)+' last week':'No week before',null,'revenue');
     /* this week is part-way, so it is never warned; last week, whole, is held to the target, under it a warn word */
     var mNote=ag?ag.pct+'% of target'+(ag.lastPct!=null?', last week '+ag.lastPct+'%':''):'No target set', mTone=ag&&ag.lastPct!=null&&ag.lastPct<100?'amb-warn':null;
-    if(w.wow&&w.wow.all!=null) mNote+=' \\u00b7 last week '+weekPct(w.wow.all)+' on the week before';
-    weekTile(tiles,'Gross margin',rm(now.margin),mNote+(now.noCost?' \\u00b7 '+now.noCost+' with no cost':''),mTone,'margin');
-    weekTile(tiles,'Cash in',rm(now.cashIn),now.undatedPays?now.undatedPays+' on the order\\u2019s day':'Each payment on its day',null,'cash');
-    weekTile(tiles,'Turned away',w.turnedUnread?'Not measured':now.turned.orders+' order'+(now.turned.orders===1?'':'s'),'New '+now.fresh+' \\u00b7 lapsed '+now.lapsed,null,'turned');
-    wrap.appendChild(tiles);
-    Object.keys(w.books||{}).forEach(function(p){
-      var b=w.books[p][0]; if(!b||!(b.revenue||b.units||b.cashIn||b.turned.orders)) return;
-      var line=el('p','aweek__book'); line.setAttribute('data-book',p);
-      line.appendChild(nBook(p));
-      line.appendChild(document.createTextNode(' '+units(b.units)+', '+rm(b.revenue)+', margin '+rm(b.margin)+(b.cover!=null?', '+b.cover+' d cover':'')+(w.against&&w.against[p]?', '+w.against[p].pct+'% of target':'')));
-      wrap.appendChild(line);
-    });
-    var tb=el('table','amb-table amb-table--stack amb-table--figures'), cap=el('caption','amb-vh','The last eight weeks, all books, newest first');
-    tb.appendChild(cap);
-    var hd=el('thead'), hr=el('tr');
-    ['Week','Revenue','Margin','Cash in','New','Lapsed'].forEach(function(k,i){ var th=el('th',i?'is-num':null,k); th.scope='col'; hr.appendChild(th); });
-    hd.appendChild(hr); tb.appendChild(hd);
-    var bd=el('tbody');
+    var mt=weekTile(tiles,'Gross margin',rm(now.margin),mNote+(now.noCost?' \\u00b7 '+now.noCost+' with no cost':''),mTone,'margin');
+    if(ag){ var meter=el('progress','amb-meter amb-meter--goods'); meter.max=100; meter.value=Math.max(0,Math.min(100,+ag.pct||0)); meter.setAttribute('aria-label',ag.pct+'% of this week\\u2019s target'); mt.appendChild(meter); }
+    weekTile(tiles,'Cash in',rm(now.cashIn),(last?rm(last.cashIn)+' last week':'No week before')+(now.undatedPays?' \\u00b7 '+now.undatedPays+' on the order\\u2019s day':''),null,'cash');
+    weekTile(tiles,'Turned away',w.turnedUnread?'Not measured':now.turned.orders+' order'+(now.turned.orders===1?'':'s'),'Customers: '+now.fresh+' new, '+now.lapsed+' lapsed',null,'turned');
+    tiles.appendChild(el('p','amb-basis',(now.partial?'Week to date.':'Whole week.')+' Margin is at stamped cost; cash counts on the day it is paid.'));
+    card.appendChild(dashRoom(tiles));
+    var act=Object.keys(w.books||{}).filter(function(p){ var b=w.books[p][0]; return b&&(b.revenue||b.units||b.cashIn||b.turned.orders); });
+    if(act.length){
+      var by=dashTable('amb-table--stack amb-table--brief','This week by book',['Book','Revenue','Units','Margin','Cover']);
+      act.forEach(function(p){
+        var b=w.books[p][0], mine=w.against&&w.against[p];
+        var tr=dashRow(by,nBook(p),[{text:rm(b.revenue),cls:'amb-table__lead'},stockFig(b.units),{text:rm(b.margin),sub:mine?mine.pct+'% of target':''},b.cover!=null?b.cover+' d':'']);
+        tr.className='aweek__book'; tr.setAttribute('data-book',p);
+      });
+      card.appendChild(dashRoom(by.table));
+    }
+    var weeks=w.all.slice(0,6).reverse();   /* six bars: each keeps its figure and date on the narrowest phone; the fold holds all eight */
+    var tg=ag&&ag.marginRM>0?+ag.marginRM:null, part=weeks.some(function(r){ return r.partial; });
+    var fig=dashChart({title:'Gross margin, week by week', note:w.wow&&w.wow.all!=null?'Last week '+weekPct(w.wow.all)+' on the week before':'',
+      points:weeks.map(function(r){ return {label:dashDay(r.week), value:r.margin, dim:!!r.partial}; }), ref:tg,
+      keys:(part?[['amb-series-1','Whole week'],['amb-series-1 amb-chart__dim','This week, to date']]:[]).concat(tg!=null?[['amb-chart__ref','Target, '+rmShort(tg)]]:[])});
+    var eight=dashTable('','The last eight weeks, all books, newest first',['Week','Revenue','Margin','Cash in']);
     w.all.forEach(function(r){
-      var tr=el('tr'), th=el('th',null,glanceDay(r.week)+(r.partial?' (to date)':'')); th.scope='row'; tr.appendChild(th);
-      [['Revenue',r.revenue],['Margin',r.margin],['Cash in',r.cashIn]].forEach(function(c){ var td=el('td','is-num',stockFig(c[1])); td.setAttribute('data-label',c[0]); tr.appendChild(td); });
-      [['New',r.fresh],['Lapsed',r.lapsed]].forEach(function(c){ var td=el('td','is-num',String(c[1])); td.setAttribute('data-label',c[0]); tr.appendChild(td); });
-      bd.appendChild(tr);
+      var head=document.createDocumentFragment(); head.appendChild(document.createTextNode(glanceDay(r.week)+(r.partial?' (to date)':'')));
+      head.appendChild(el('span','amb-table__sub','New '+r.fresh+' \\u00b7 lapsed '+r.lapsed));
+      dashRow(eight,head,[stockFig(r.revenue),stockFig(r.margin),stockFig(r.cashIn)]);
     });
-    tb.appendChild(bd); wrap.appendChild(tb);
-    /* Wave 1, item 5: THE FORECAST SCORED, a line a book: what the Desk forecasts for the next seven days, then last week's forecast against the units
-       ordered, then the weeks it has scored (how far off on average, and which way it runs). A week the day's export did not keep is rebuilt
-       from the orders before it, and said so with a chip. Every figure is the Desk's (forecastScore); nothing is worked out here. */
-    Object.keys(w.forecast||{}).forEach(function(p){
-      var f=w.forecast[p]; if(!f||(f.next7==null&&!f.n)) return;
-      var line=el('p','aweek__forecast amb-muted'); line.setAttribute('data-forecast',p);
-      line.appendChild(nBook(p));
-      var said=' '+(f.next7!=null?'Forecast '+units(f.next7)+' in the next 7 d.':'No forecast today.');
-      if(f.last){ var l=f.last, way=l.pct==null?'nothing ordered':l.pct===0?'on the mark':Math.abs(l.pct)+'% '+(l.pct<0?'under':'over');
-        said+=' 7 d from '+glanceDay(l.on)+': '+units(l.forecast)+' forecast, '+units(l.actual)+' ordered, '+way+'.'; }
-      if(f.scored>1&&f.mape!=null) said+=' '+f.scored+' wk: '+f.mape+'% off on average, '+(f.bias<-5?'runs under':f.bias>5?'runs over':'no lean')+'.';   /* the weeks the average reads (Fable's review, L4) */
-      line.appendChild(document.createTextNode(said));
-      var rebuilt=(f.rows||[]).filter(function(r){ return r.kind==='rebuilt'; }).length;
-      if(rebuilt){ var c=el('span','amb-chip',rebuilt===f.n?'Rebuilt':rebuilt+' of '+f.n+' rebuilt'); c.setAttribute('data-rebuilt',''); line.appendChild(document.createTextNode(' ')); line.appendChild(c); }
-      wrap.appendChild(line);
-    });
-    /* his target: a book, or all, and a weekly gross margin ; blank clears it. Kept in the Desk's KV, approving nothing */
-    var tg=el('div','amb-stack aweek__target'); tg.appendChild(el('h3','amb-section','Weekly target'));
+    fig.appendChild(dashFold('The figures','week.figures',eight.table));
+    card.appendChild(fig);
+    dash.appendChild(card);
+  }
+  /* his target: a book, or all, and a weekly gross margin ; blank clears it. Kept in the Desk's KV, approving nothing */
+  function targetSheet(from){
+    var w=weekRead; if(!w) return;
+    var sh=vSheetOpen('Weekly target',from,false); sh.dash='week.target.open';
+    var tg=el('div','amb-stack aweek__target'); sh.body.appendChild(tg);
+    tg.appendChild(el('p','amb-field__hint','A gross margin a week, for one book or all of them. Blank clears it.'));
     var pick=actOn(el('select'),'week.target.book');
     [['all','All books']].concat(Object.keys(w.books||{}).map(function(p){ return [p,bookWord(p)]; })).forEach(function(o){ var op=el('option',null,o[1]); op.value=o[0]; pick.appendChild(op); });
     makerRow(tg,'Book',pick);
     var fig=makerField(tg,['Gross margin a week','week.target.rm'],'number','');
-    var cur=function(){ var t=w.targets||{}, x=pick.value==='all'?t.all:(t.books||{})[pick.value]; fig.value=x&&x.marginRM!=null?String(x.marginRM):''; };
+    var cur=function(){ var t=(weekRead&&weekRead.targets)||{}, x=pick.value==='all'?t.all:(t.books||{})[pick.value]; fig.value=x&&x.marginRM!=null?String(x.marginRM):''; };
     pick.onchange=cur; cur();
     var say=el('p','msg'); say.setAttribute('role','status'); tg.appendChild(say);
     makerButton(tg,['Save target','week.target.save'],async function(send){
       var v=String(fig.value||'').trim(), n=v===''?null:Number(v);
       if(n!==null&&!(n>=0&&n<=1000000&&Math.abs(n*100-Math.round(n*100))<1e-6)){ say.textContent='A target is 0 to 1,000,000, to 2 places, or blank to clear it.'; return; }
       var sig=pick.value+'|'+v; if(sig!==weekTgSig){ weekTgSig=sig; weekTgAt=new Date().toISOString(); }
-      try{ await send('/all/maker/inputs/targets',{at:weekTgAt,book:pick.value,marginRM:n}); say.textContent=n===null?'Target cleared.':'Target saved.'; weekAt=0; weekTgSig=''; }
+      try{ await send('/all/maker/inputs/targets',{at:weekTgAt,book:pick.value,marginRM:n}); say.textContent=n===null?'Target cleared.':'Target saved.'; weekAt=0; weekTgSig=''; stockRead(); }
       catch(error){ refusal(say,error); }
-    },false,function(){ weekTgAt=null; weekTgSig=''; });
-    wrap.appendChild(tg);
-    s.appendChild(wrap);
+    },true,function(){ weekTgAt=null; weekTgSig=''; });
   }
-  /* THE NEXT 30 DAYS OF CASH, under the Week. A planner: it reads and writes nothing to the
-     book. His two figures first (the cash he holds today, his running costs a month), kept in the Desk's KV and approving nothing; then four tiles
-     (the lowest point, in and out over 30 days, the cash after the next lot); a notice where the cash goes under nought; each day that moves money,
-     its lines under it with how sure each is; then the cash loans the book gives no day, each with a day to set. Every figure is the Desk's
-     (cashPlan); nothing is worked out here. */
+  /* THE FORECAST SCORED, a line a book: what the Desk forecasts for the next seven days, then last week's forecast against the units ordered, then
+     the weeks it has scored (how far off on average, and which way it runs). A week the day's export did not keep is rebuilt from the orders before
+     it, and said so with a chip. Every figure is the Desk's (forecastScore); nothing is worked out here. */
+  function drawForecast(dash){
+    var w=weekRead, f0=w&&w.forecast||{};
+    var books=Object.keys(f0).filter(function(p){ var f=f0[p]; return f&&!(f.next7==null&&!f.n); });
+    if(!books.length) return;
+    var card=dashCard('full','afc','Forecast','units in the next 7 d');
+    var tb=dashTable('amb-table--stack amb-table--brief','The forecast by book, and last week\\u2019s scored',['Book','Next 7 d','Forecast','Ordered','Off by']);
+    books.forEach(function(p){
+      var f=f0[p], l=f.last, head=document.createDocumentFragment(), said=[];
+      head.appendChild(nBook(p));
+      if(l) said.push('7 d from '+glanceDay(l.on));
+      if(f.scored>1&&f.mape!=null) said.push(f.scored+' wk: '+f.mape+'% off on average, '+(f.bias<-5?'runs under':f.bias>5?'runs over':'no lean'));   /* the weeks the average reads (Fable's review, L4) */
+      if(said.length) head.appendChild(el('span','amb-table__sub',said.join(' \\u00b7 ')));
+      var rebuilt=(f.rows||[]).filter(function(r){ return r.kind==='rebuilt'; }).length;
+      if(rebuilt){ var c=el('span','amb-chip',rebuilt===f.n?'Rebuilt':rebuilt+' of '+f.n+' rebuilt'); c.setAttribute('data-rebuilt',''); var cw=el('span','amb-table__sub'); cw.appendChild(c); head.appendChild(cw); }
+      var way=!l?'':l.pct==null?'Nothing ordered':l.pct===0?'On the mark':Math.abs(l.pct)+'% '+(l.pct<0?'under':'over');
+      var tr=dashRow(tb,head,[{text:f.next7!=null?stockFig(f.next7):'None today',cls:'amb-table__lead'},l?stockFig(l.forecast):'',l?stockFig(l.actual):'',way]);
+      tr.setAttribute('data-forecast',p);
+    });
+    card.appendChild(dashRoom(tb.table));
+    card.appendChild(el('p','amb-basis','Last week\\u2019s forecast against the units ordered. A rebuilt week was worked out again from the orders before it.'));
+    dash.appendChild(card);
+  }
+  /* THE NEXT 30 DAYS OF CASH. A planner: it reads and writes nothing to the book. Four figures (the lowest point, in and out over 30 days, the
+     cash after the next lot); a notice where the cash goes under nought; the lowest cash of each week as bars; each day that moves money one tap
+     under, its lines with how sure each is; then the cash loans the book gives no day. His figures (the cash he holds today, his running costs a
+     month) are set from the card's head and kept in the Desk's KV, approving nothing. Every figure is the Desk's (cashPlan). */
   var cashRead=null, cashOut=false, cashAt=0, cashSig='', cashReqAt=null, CASH_SURE={booked:'booked',agreed:'agreed',estimate:'estimate',plan:'your plan'};
   function cashRm(n){ var v=Math.round((+n||0)*100)/100; return (v<0?'\\u2212':'')+rmShort(Math.abs(v)); }
-  function drawCash(s){
+  function drawCash(dash){
     var c=cashRead; if(!c||!Array.isArray(c.rows)||!c.rows.length) return;
-    var wrap=el('div','acash'); wrap.setAttribute('data-cash-part','');
-    var h=el('h2','amb-section','Next 30 days'); h.setAttribute('data-head','');
-    h.appendChild(el('span','amb-section__note',c.known?'from '+cashRm(c.opening)+(c.cashOn&&c.cashOn!==c.today?', typed '+glanceDay(c.cashOn):''):'Cash today not set: the movement from nought'));
-    wrap.appendChild(h);
-    if(c.under&&c.known){ var nt=amb.node(amb.notice('Under nought from '+glanceDay(c.under.day)+': '+cashRm(-c.under.rm)+' short.',true)); nt.setAttribute('data-cash-under',''); wrap.appendChild(nt); }
-    var tiles=el('div','amb-tiles'), tile=function(label,figure,note,key,tone){ var t=el('div','amb-tile'); t.setAttribute('data-cash',key);
+    var setB=aPill('Set figures','cash.plan.open',null,true,true); setB.addEventListener('click', function(){ cashSheet(setB); });
+    var card=dashCard('full','acash','Next 30 days', c.known?'from '+cashRm(c.opening)+(c.cashOn&&c.cashOn!==c.today?', typed '+glanceDay(c.cashOn):''):'Cash today not set: the movement from nought', setB);
+    card.setAttribute('data-cash-part','');
+    if(c.under&&c.known){ var nt=amb.node(amb.notice('Under nought from '+glanceDay(c.under.day)+': '+cashRm(-c.under.rm)+' short.',true)); nt.setAttribute('data-cash-under',''); card.appendChild(nt); }
+    var tiles=el('div','amb-tiles amb-tiles--strip'), tile=function(label,figure,note,key,tone){ var t=el('div','amb-tile'); t.setAttribute('data-cash',key);
       t.appendChild(el('span','amb-tile__label',label)); t.appendChild(el('span','amb-tile__figure'+(tone?' '+tone:''),figure)); t.appendChild(el('span','amb-tile__delta amb-muted',note)); tiles.appendChild(t); };
-    tile('Lowest',c.low?cashRm(c.low.rm):'\\u2014',c.low?glanceDay(c.low.day)+(c.lowSure?' \\u00b7 booked and agreed alone '+cashRm(c.lowSure.rm)+' on '+glanceDay(c.lowSure.day):''):'','low',c.known&&c.low&&c.low.rm<0?'amb-warn':null);
+    tile('Lowest',c.low?cashRm(c.low.rm):'None',c.low?glanceDay(c.low.day)+(c.lowSure?' \\u00b7 booked and agreed alone '+cashRm(c.lowSure.rm)+' on '+glanceDay(c.lowSure.day):''):'','low',c.known&&c.low&&c.low.rm<0?'amb-warn':null);
     tile('In, 30 d',cashRm(c.inAll),c.forecastToday?'Forecast sales included':'No forecast today: booked and agreed only','in');
     tile('Out, 30 d',cashRm(c.outAll),c.run?'With '+cashRm(c.run)+' running costs':'No running costs set','out');
-    tile('After the next lot',c.nextLot?cashRm(c.nextLot.after):'\\u2014',c.nextLot?cashRm(c.nextLot.rm)+' on '+glanceDay(c.nextLot.day):c.forecastToday?'No lot due in 30 d':'Not measured today','next',c.known&&c.nextLot&&c.nextLot.after<0?'amb-warn':null);
-    wrap.appendChild(tiles);
-    if(c.ordersRead===false){ var nr=el('p','amb-muted','The Counter could not be read: open orders are left out.'); nr.setAttribute('data-cash-unread',''); wrap.appendChild(nr); }
-    var tb=el('table','amb-table amb-table--stack amb-table--figures'); tb.appendChild(el('caption','amb-vh','Each day that moves money, the next 30 days'));
-    var hd=el('thead'), hr=el('tr');
-    ['Day','In','Out','Cash'].forEach(function(k,i){ var th=el('th',i?'is-num':null,k); th.scope='col'; hr.appendChild(th); });
-    hd.appendChild(hr); tb.appendChild(hd);
-    var bd=el('tbody'), moved=0;
-    c.rows.forEach(function(r){
+    tile('After the next lot',c.nextLot?cashRm(c.nextLot.after):'None',c.nextLot?cashRm(c.nextLot.rm)+' on '+glanceDay(c.nextLot.day):c.forecastToday?'No lot due in 30 d':'Not measured today','next',c.known&&c.nextLot&&c.nextLot.after<0?'amb-warn':null);
+    var basis=el('p','amb-basis acash__basis'); basis.appendChild(el('span','amb-claim amb-claim--estimate','Estimate'));
+    basis.appendChild(document.createTextNode(' Forecast sales at the last 60 days\\u2019 price a unit, paid after the book\\u2019s usual delay, no more than the inventory held, an open order the first of it; no price change, no season. A placed order not yet accepted is an estimate.'+(c.refundsRead===false?' Refunds owed could not be read.':'')+' It books nothing.'));
+    tiles.appendChild(basis); card.appendChild(dashRoom(tiles));
+    if(c.ordersRead===false){ var nr=el('p','amb-muted','The Counter could not be read: open orders are left out.'); nr.setAttribute('data-cash-unread',''); card.appendChild(nr); }
+    var days=dashTable('amb-table--stack amb-table--brief','Each day that moves money, the next 30 days',['Day','Cash','In','Out']), moved=0, weeks=[];
+    c.rows.forEach(function(r,idx){
+      var k=Math.floor((r.d!=null?+r.d:idx)/7), cash=+r.cash||0;
+      if(!weeks[k]) weeks[k]={label:dashDay(r.day), value:cash}; else weeks[k].value=Math.min(weeks[k].value,cash);
       if(!(r.in>0.009||r.out>0.009)) return; moved++;
-      var tr=el('tr'); tr.setAttribute('data-cash-day',r.day);
-      var th=el('th',null,glanceDay(r.day)); th.scope='row';
-      (r.lines||[]).forEach(function(l){ var sub=el('span','amb-table__sub',l.label+' '+(l.dir==='out'?'\\u2212':'')+rmShort(l.rm)+' \\u00b7 '+(CASH_SURE[l.sure]||l.sure)); sub.setAttribute('data-sure',l.sure); th.appendChild(sub); });
-      tr.appendChild(th);
-      [['In',r.in],['Out',r.out],['Cash',r.cash]].forEach(function(x){ var td=el('td','is-num'+(c.known&&x[0]==='Cash'&&x[1]<0?' amb-warn':''),stockFig(x[1])); td.setAttribute('data-label',x[0]); tr.appendChild(td); });
-      bd.appendChild(tr);
+      var head=document.createDocumentFragment(); head.appendChild(document.createTextNode(glanceDay(r.day)));
+      (r.lines||[]).forEach(function(l){ var sub=el('span','amb-table__sub',l.label+' '+(l.dir==='out'?'\\u2212':'')+rmShort(l.rm)+' \\u00b7 '+(CASH_SURE[l.sure]||l.sure)); sub.setAttribute('data-sure',l.sure); head.appendChild(sub); });
+      var tr=dashRow(days,head,[{text:stockFig(r.cash),cls:'amb-table__lead'+(c.known&&r.cash<0?' amb-warn':'')},stockFig(r.in),stockFig(r.out)]);
+      tr.setAttribute('data-cash-day',r.day);
     });
-    if(!moved){ var none=el('tr'), td=el('td',null,'Nothing moves in the next 30 days.'); td.colSpan=4; none.appendChild(td); bd.appendChild(none); }
-    tb.appendChild(bd); wrap.appendChild(tb);
-    /* his figures: blank clears; a cash loan the book gives no day stands outside the walk until he sets one */
-    var fg=el('div','amb-stack acash__plan'); fg.appendChild(el('h3','amb-section','Your figures'));
+    if(!moved){ var none=el('tr'), td=el('td',null,'Nothing moves in the next 30 days.'); td.colSpan=4; none.className='amb-table__none'; none.appendChild(td); days.body.appendChild(none); }
+    var fold=dashFold('Each day that moves money','cash.days',days.table);
+    weeks=weeks.filter(Boolean);
+    if(weeks.length>1&&weeks.some(function(x){ return Math.abs(x.value)>0.004; })){
+      var fig=dashChart({title:c.known?'Lowest cash, each week':'Lowest movement, each week', note:'The lowest day of each seven, from today', points:weeks});
+      fig.appendChild(fold); card.appendChild(fig);
+    } else card.appendChild(fold);
+    /* a cash loan the book gives no day stands outside the walk until he sets one */
+    var und=(c.undated||[]);
+    var later=und.filter(function(u){ return u.after; }); und=und.filter(function(u){ return !u.after; });
+    if(und.length){ var ul=el('p','amb-basis acash__undated'); ul.setAttribute('data-cash-undated','');
+      ul.textContent='Not dated, outside the plan: '+und.map(function(u){ return u.label+' '+rmShort(u.rm); }).join(' \\u00b7 ')+'.'; card.appendChild(ul); }
+    if(later.length){ var al=el('p','amb-basis acash__undated'); al.setAttribute('data-cash-later','');
+      al.textContent='After 30 days: '+later.map(function(u){ return u.label+' '+rmShort(u.rm)+', '+glanceDay(u.day); }).join(' \\u00b7 ')+'.'; card.appendChild(al); }
+    dash.appendChild(card);
+  }
+  /* his figures: blank clears; a cash loan's day puts it into the walk */
+  function cashSheet(from){
+    var c=cashRead; if(!c) return;
+    var sh=vSheetOpen('Your figures',from,false); sh.dash='cash.plan.open';
+    var fg=el('div','amb-stack acash__plan'); sh.body.appendChild(fg);
     var cashF=makerField(fg,['Cash today','cash.plan.cash'],'number',c.opening), runF=makerField(fg,['Running costs a month','cash.plan.run'],'number',c.run);
     var loans=(c.loans||[]), pick=null, dayF=null;
     if(loans.length){
@@ -13110,12 +13212,6 @@ export const OWNER_JS = `
       dayF=makerField(fg,['Its day','cash.plan.loan-day'],'date','');
       pick.onchange=function(){ var l=loans.find(function(x){ return x.rid===pick.value; }); dayF.value=l&&l.day?l.day:''; };
     }
-    var und=(c.undated||[]);
-    var later=und.filter(function(u){ return u.after; }); und=und.filter(function(u){ return !u.after; });
-    if(und.length){ var ul=el('p','amb-muted acash__undated'); ul.setAttribute('data-cash-undated','');
-      ul.textContent='Not dated, outside the plan: '+und.map(function(u){ return u.label+' '+rmShort(u.rm); }).join(' \\u00b7 ')+'.'; fg.appendChild(ul); }
-    if(later.length){ var al=el('p','amb-muted acash__undated'); al.setAttribute('data-cash-later','');
-      al.textContent='After 30 days: '+later.map(function(u){ return u.label+' '+rmShort(u.rm)+', '+glanceDay(u.day); }).join(' \\u00b7 ')+'.'; fg.appendChild(al); }
     var say=el('p','msg'); say.setAttribute('role','status'); fg.appendChild(say);
     makerButton(fg,['Save figures','cash.plan.save'],async function(send){
       var num=function(f,hi){ var v=String(f.value||'').trim(); if(v==='') return null; var n=Number(v); return n>=0&&n<=hi&&Math.abs(n*100-Math.round(n*100))<1e-6?n:NaN; };
@@ -13125,12 +13221,9 @@ export const OWNER_JS = `
       var body={cash:cv,run:rv,loan:loan,loanDay:ld}, sig=JSON.stringify(body);
       if(sig!==cashSig){ cashSig=sig; cashReqAt=new Date().toISOString(); }
       body.at=cashReqAt;
-      try{ await send('/all/maker/inputs/plan',{at:body.at,cash:cv,run:rv,loan:loan,loanDay:ld}); say.textContent='Figures saved.'; cashAt=0; cashSig=''; }
+      try{ await send('/all/maker/inputs/plan',{at:body.at,cash:cv,run:rv,loan:loan,loanDay:ld}); say.textContent='Figures saved.'; cashAt=0; cashSig=''; stockRead(); }
       catch(error){ refusal(say,error); }
-    },false,function(){ cashReqAt=null; cashSig=''; });
-    wrap.appendChild(fg);
-    wrap.appendChild(el('p','amb-muted acash__basis','Estimate. Forecast sales at the last 60 days\\u2019 price a unit, paid after the book\\u2019s usual delay, no more than the inventory held, an open order the first of it; no price change, no season. A placed order not yet accepted is an estimate.'+(c.refundsRead===false?' Refunds owed could not be read.':'')+' It books nothing.'));
-    s.appendChild(wrap);
+    },true,function(){ cashReqAt=null; cashSig=''; });
   }
   /* The restock light made plain: STOCK BY BOOK under the glance, every book, the worst light first and then the least
      cover: its mark, the light in the Counter's own words and colour, then the Desk's figures, the shelf, what is agreed, what is free, the days of
@@ -13164,17 +13257,13 @@ export const OWNER_JS = `
         days:days==null?STOCK_SCALE:Math.min(STOCK_SCALE,days),
         lot:transit>0.009?'+'+stockFig(transit)+(by?' due '+glanceDay(by):''):by?'Lot due '+glanceDay(by):light==='green'?'':'None on order'};
     });
-    var sig=JSON.stringify([glanceStock.today,rows,turnedRead,weekRead]);
+    var sig=JSON.stringify([glanceStock.today,rows,turnedRead,weekRead,cashRead]);   /* every reading a card draws: one left out never draws when it lands last */
     if(s.hidden) s.hidden=false;
     if(s.getAttribute('data-sig')===sig) return;
     s.setAttribute('data-sig',sig); s.textContent='';
-    /* ONE TABLE, which stands as labelled lines on a phone (Ambient's stack table) and in columns from 720px: the book's
-       chip (its hue on the dot, its name in ink), the light as a chip with its dot and word, then the figures, the meter of what is agreed of the shelf, the
-       cover and the next lot. */
-    var h=el('h2','amb-section','Stock by book'); h.setAttribute('data-head','');
-    if(glanceStock.today) h.title='As measured on '+glanceDay(glanceStock.today);
-    h.appendChild(el('span','amb-section__note','Units'+(glanceStock.today?' \u00b7 as at '+glanceDay(glanceStock.today):'')));   /* the title says As measured on; the associates' note says As at */
-    s.appendChild(h);
+    var dash=el('div','amb-dash adash');
+    var card=dashCard('half','astock','Stock by book','Units'+(glanceStock.today?' \u00b7 as at '+glanceDay(glanceStock.today):''));   /* the title says As measured on; the associates' note says As at */
+    if(glanceStock.today) card.querySelector('h2').title='As measured on '+glanceDay(glanceStock.today);
     /* a status list, worst first: Ambient's meter rows, the Counter's Availability row (the book's coin, its name, the light in words); one device a
        meaning, the hue the coin's alone, the tone the word's alone, the bar untoned */
     var ul=el('ul','amb-list amb-list--ruled');
@@ -13194,18 +13283,22 @@ export const OWNER_JS = `
       m.max=STOCK_SCALE; m.value=r.days; m.setAttribute('aria-hidden','true'); li.appendChild(m);
       ul.appendChild(li);
     });
-    /* the list lays out by the room it stands in, the queue's pane from 960px, so a pane of a phone's width drops
-       what trails a row under its words as a phone does */
-    var room=el('div','amb-room'); room.appendChild(ul); s.appendChild(room);
-    /* THE STOCK COUNT'S HOME. One row under the list opens the Stock count form in the forms' sheet, which asks the book and the units on the shelf and sends what Record's form sent */
-    var cg=aGroup(null,'astockcount'), cb=aBtn('Count the shelf','amb-action','need.count'); cb.addEventListener('click', function(){ formFor('stock-count',[]); }); cg.add(cb);
+    /* the list lays out by the room it stands in, so a card of a phone's width drops what trails a row under its words as a phone does */
+    card.appendChild(dashRoom(ul));
+    /* THE STOCK COUNT'S HOME, the restock day's and the units out: three small ways under the list, each to its form */
+    var ways=el('div','amb-cluster astock__ways'), cb=aPill('Count the shelf','need.count',null,true,true); cb.addEventListener('click', function(){ formFor('stock-count',[]); });
     /* and the restock day's, which the Desk's Restock date card alone set until now */
-    var rb=aBtn('Set a restock day','amb-action','need.restock'); rb.addEventListener('click', function(){ restockSheet(rb); }); cg.add(rb);
+    var rb=aPill('Set a restock day','need.restock',null,true,true); rb.addEventListener('click', function(){ restockSheet(rb); });
     /* and units that left with no sale, the Units out form in the forms' sheet */
-    var ob=aBtn('Units out, no sale','amb-action','need.nonrev'); ob.addEventListener('click', function(){ formFor('units-out',[]); }); cg.add(ob); s.appendChild(cg);
-    drawTurned(s);
-    drawWeek(s);
-    drawCash(s);
+    var ob=aPill('Units out, no sale','need.nonrev',null,true,true); ob.addEventListener('click', function(){ formFor('units-out',[]); });
+    ways.appendChild(cb); ways.appendChild(rb); ways.appendChild(ob); card.appendChild(ways);
+    dash.appendChild(card);
+    drawTurned(dash);
+    drawWeek(dash);
+    drawForecast(dash);
+    drawCash(dash);
+    s.appendChild(dashRoom(dash));
+    if(vSh&&vSh.dash){ var back=s.querySelector('[data-act="'+vSh.dash+'"]'); if(back) vSh.from=back; }   /* the cards were drawn again: Close gives the focus to the new way */
   }
   /* Item 4 step A, the redundant steps review, his "Next": HIS RESTOCK DAY, SET ON SALT ADMIN. One block a book, in Stock by book's order: its chip
      and the light in the Counter's words, what customers read now (the Desk's Restock date card's own words), and, where a day can show (any light but green)

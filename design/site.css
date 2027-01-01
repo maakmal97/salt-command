@@ -73,6 +73,19 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 /* the glance heads the queue's pane: its quiet head over three rows on one card (Ambient's
    list on a card); the card takes the pane's edge as the queue under it does */
 .nglancebox > .amb-list { margin-inline: 0; }
+/* the glance stands on the edges of the cards under it, however wide its column; a row's last words break together */
+.nglancebox > .amb-list { max-width: none; }
+.nrows .amb-row__sub { text-wrap: pretty; }
+/* UNDER THE GLANCE, A CARD A SECTION on Ambient's dashboard grid (amb-dash), which answers the room it stands in: the pane from 960px, the
+   queue's column below it. The grid takes the room whole, its cards the glance's own edges; a card's head is its title, note and one way on a
+   line; four figures stand in one strip; a chart keeps a width its bars can be read at. */
+.adash.amb-dash { width: 100%; padding: 0; }
+.adash__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--amb-space-2) var(--amb-space-3); min-width: 0; }
+.adash__head > .amb-section { flex: 1 1 12rem; flex-wrap: wrap; justify-content: flex-start; min-width: 0; padding: 0; }
+.adash__head > .amb-pill { flex: none; }
+.adash .amb-tiles--strip > .amb-tile > .amb-meter { margin-top: var(--amb-space-2); }
+.adash .amb-chart { max-width: 44rem; }
+.astock__ways { flex-wrap: wrap; justify-content: flex-start; gap: var(--amb-space-2); margin-top: 0; }
 /* a group's to-do rows stand on one card at the stack's own edge, as the glance's do; a row's code is the mono face */
 .nlist .nrows { margin-inline: 0; }
 .nrows .need-who--code { font-family: var(--amb-font-mono); }
@@ -546,7 +559,7 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 /* AN UPRIGHT TABLET STANDS THE TWO SIDE BY SIDE: the queue beside the glance, and a list beside the record that is open */
 @media (min-height: 640px) and (min-width: 720px) and (max-width: 959.98px) {
   .adm .amb-split--panes:not(.amb-split--alone) { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: start; }
-  .adm .nsplit.amb-split--panes { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); }
+  .adm .nsplit.amb-split--panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }   /* halves: its second column holds tables and charts */
   .adm .aplace .aback, .adm .chatgrid .chathead > .amb-circle:first-child { display: none; }
 }
 /* Shop hours with no day open: now, and the dates, beside the week from 960px */

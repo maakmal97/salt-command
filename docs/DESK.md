@@ -1289,8 +1289,8 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   accounts and imports left out), the window read on the turn's own day. The Desk's `GET /_internal/maker/turned` puts the code on, and
   `turnedAway(rows, lostDemand, {since, until, shelfOn})` counts a Decline, his Cancel, their own Cancel with no replacement and a lapsed
   price; goods handed over, even taken back or cancelled by a fix, a book's own cancellation and a change of size are not turned away.
-  `short` is said only for today, where the shelf is known. Salt Admin draws it as Turned away under Stock by book (30 d): a line a book,
-  the pre-orders still waiting with their own units, then each order.
+  `short` is said only for today, where the shelf is known. Salt Admin draws it as the Turned away card after Stock by book (30 d): a table a
+  book (value, orders, units), the pre-orders still waiting with their own units, and each order under a fold.
 - **W1-C, the week.** `weekOf(day)` and `weekScore(book, {turned, cover, targets}, today, {weeks: 8})`: Monday to Sunday by the Kuala
   Lumpur day, the current week part-way (`partial`, `days`). Units (by the handover day, never added across books), revenue (`txGoods`,
   no cancelled order, goodwill or reward), gross margin (stamped cost only, `noCost` counted), cash in (each Payment step on its day, the
@@ -1298,7 +1298,8 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   away (W1-B's rows by the day turned away), new (an owner code's first order on any book) and lapsed (two or more orders, the last 45
   days old inside the week). `against` reads his target, a weekly gross margin , a book or all, in Desk KV `targets`
   (`makerTargets`, `targetsPut`), written by Salt Admin's `inputs/targets` once per request id (no draft, no fold) and read by the
-  keyed `GET /targets`. `GET /_internal/maker/week` (`makerWeek`) serves Salt Admin's Week, drawn under Turned away.
+  keyed `GET /targets`. `GET /_internal/maker/week` (`makerWeek`) serves Salt Admin's week card: four figures, a row a book, the last six
+  weeks of margin as bars against the target with all eight weeks' figures folded under them, and the target itself in a sheet (Set target).
 - **What each sale made** (27 Dec 2026). `GET /_internal/maker/margins` (`saleMargins`, `src/margins.js`) serves Salt Admin each sale's gross margin,
   its share of the salt missing at a count included, and whether salt is due a count: `docs/STATEMENTS.md`, "WHAT EACH SALE MADE". It prices nothing.
 - **W1-D, the forecast scored.** `forecastSnapshot(w)` (`tools/book.mjs`) reads `restockFor(p)`'s forecast per book in the desk's
@@ -1309,7 +1310,7 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   the readcheck (measured by the day, as STOCK). `forecastScore(log, sales, today)` scores `use7` against the units ORDERED over
   (on, on + 7] (the forecast's own measure, `obsDemandRows`), once the seventh day has passed; a week the log lacks is rebuilt
   (`backcast`: `restockPlan` as of that Monday over the orders before it, no rhythm and no names due) and marked `rebuilt`. `makerWeek`
-  carries it as `forecast`, drawn as a line a book under the Week's table.
+  carries it as `forecast`, drawn as the Forecast card, a row a book.
 - **W1-E, the next 30 days of cash.** A planner: it reads and books nothing. `cashEvents(book, opts)` (`engine/measure.mjs`) dates each
   line with where it came from and how sure it is: receivables at the credit day from the order (floored at today), net of the
   provision ladder from the handover (`booked`); the Counter's open orders on their wanted day, else tomorrow, an order whose rid is on
@@ -1323,7 +1324,8 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   figures are KV `plan` in the Desk queue (`planStoreGet`, `makerPlan`, `planStorePut` in `src/maker-inputs.js`): cash 0 to 10,000,000,
   running costs 0 to 100,000 a month, a day for an open cash loan; written by `/all/maker/inputs/plan` (no queue entry, no fold),
   read by the Desk at `/plan`. `/_internal/maker/cash` (`/all/maker/cash`) walks it, the open orders left out and said so where the
-  Counter cannot be read, forecast sales only off a forecast measured today. Salt Admin draws it under the Week. Fable's review (20 Dec
+  Counter cannot be read, forecast sales only off a forecast measured today. Salt Admin draws it as the Next 30 days card: four figures, each
+  week's lowest cash as bars, the days that move money folded under them, and his figures in a sheet (Set figures). Fable's review (20 Dec
   2026) settled: loans are read off `book.state.loans` (the Worker's book has no top-level `loans`; a fixture that puts them there proves
   nothing); every book's next lot is planned, but the Desk sizes it off the shelf alone, so a booked lot still on its way covers it first
   (whole: dropped and noted; part: only what is left is paid) and its goods land the book's `lead` after it is paid; an open order's owed

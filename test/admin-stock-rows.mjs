@@ -10,7 +10,7 @@
  *   5  the shelf is the one figure, its unit said to a reader and not drawn
  *   6  the next lot: +units due on its day, +units alone with no day, Lot due on its day with none on the way, None on order unless the light is green, which says nothing
  *   7  the bar is the days of cover on a scale of 28, empty with nothing free, full from four weeks, never past its end, hidden from a reader
- *   8  no chip but the title's book chip, no pill, no Free and no Agreed: the tone and the figures say it once
+ *   8  no chip but the title's book chip, no pill in the list (the three ways stand under it), no Free and no Agreed: the tone and the figures say it once
  *   9  a book with no light says why alone, in no toned word, and carries no light
  *  10  a book with something free and no cover left (cover rounds to 0 d) says it lasts 0 d and never that it is promised
  * Drawn by the maker harness (test/maker-act.mjs). */
@@ -82,7 +82,9 @@ export async function run({ ok, pageWork }) {
       "the bar is the days of cover on four weeks: empty with nothing free, full where the cover has no end, hidden from a reader: " + J(r.rows.map((x) => [x.value, x.max, x.hidden])));
     /* 8 */
     const said = t(r.s);
-    ok(!r.s.querySelector(".amb-chip:not(.amb-row__title > .amb-chip), .amb-pill, table, svg.psym") && !/\b(Free|Agreed|Of shelf|Cover)\b/.test(said), "no chip but the title's book chip (v1588 part 13), no pill, no Free and no Agreed: " + said.slice(0, 160));
+    const ways = [...r.s.querySelectorAll(".amb-pill")].map((x) => x.getAttribute("data-act"));
+    ok(!r.s.querySelector(".amb-chip:not(.amb-row__title > .amb-chip), table, svg.psym") && !r.s.querySelector("ul .amb-pill") && J(ways) === J(["need.count", "need.restock", "need.nonrev"])
+      && !/\b(Free|Agreed|Of shelf|Cover)\b/.test(said), "no chip but the title's book chip (v1588 part 13), no pill in the list, the three ways under it, no Free and no Agreed: " + J([ways, said.slice(0, 160)]));
     /* 9, and the rest of 6 and 7, on the next read */
     await A.tick();
     const r2 = A.read(), gas = r2.rows[0];
