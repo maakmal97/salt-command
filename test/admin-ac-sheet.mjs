@@ -32,22 +32,23 @@ export async function run({ ok, pageWork }) {
       "Needs you shows one card for the sheet, saying how many and the sum of both orders, none for its second order, and the lone order its own: " + said + " | " + fig);
     /* 1 */
     await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.todo"));
-    /* a sheet's orders at one step stand under one head, Sheet and its reference with the delivery charge and the step, each its own row */
-    const g = d.querySelector('#makerOrderList section[data-sheet="sh-9"]'), rows = g ? [...g.querySelectorAll("[data-order]")].map((r) => r.getAttribute("data-order")) : [];
-    const head = g ? t(g.querySelector("h2.amb-section")) : "";
-    ok(!!g && JSON.stringify(rows.sort()) === JSON.stringify(["ord-s1", "ord-s2"]) && /^Sheet [A-Z0-9]{4}-[A-Z0-9]{3} \u00b7 10 delivery \u00b7 New, agree or offer$/.test(head)
-      && g.querySelectorAll("ul.amb-list > .ordcard").length === 2
-      && !d.querySelector('#makerOrderList [data-order="ord-s3"]').closest("section[data-sheet]") && !d.querySelector('#makerOrderList [data-order="ord-s4"]').closest("section[data-sheet]"),
-      "a sheet's orders stand in one group under its reference and the sheet's delivery, each its own row; a lone order, or one whose sheet has moved on, stands alone: " + JSON.stringify([rows, head]));
+    /* a sheet's orders stand each under its own step, with every other order there, and no head names a sheet (31 Dec 2026) */
+    const secOf = (id) => { const r = d.querySelector('#makerOrderList [data-order="' + id + '"]'); return r && r.closest("section[data-step]"); }, four = ["ord-s1", "ord-s2", "ord-s3"].map(secOf);
+    ok(four.every((s) => s && s === four[0]) && t(four[0].querySelector("h2.amb-section")) === "New, agree or offer" && !d.querySelector("#makerOrderList [data-sheet]") && !/Sheet /.test(t(d.getElementById("makerOrderList"))),
+      "a sheet's orders stand by their stage with the rest, and the list names no sheet: " + JSON.stringify(four.map((s) => s && t(s.querySelector("h2")))));
     await click(byAct(d, "part.orders.open"));
-    const parted = ["ord-s5", "ord-s6"].map((id) => { const r = d.querySelector('#makerOrderList [data-order="' + id + '"]'), s = r && r.closest("section[data-step]"); return s ? [s.getAttribute("data-step"), s.hasAttribute("data-sheet")] : null; });
+    const parted = ["ord-s5", "ord-s6"].map((id) => { const r = d.querySelector('#makerOrderList [data-order="' + id + '"]'), s = r && r.closest("section[data-step]"); return s ? [s.getAttribute("data-step"), s.contains(d.querySelector('#makerOrderList [data-order="' + (id === "ord-s5" ? "ord-s6" : "ord-s5") + '"]'))] : null; });
     ok(JSON.stringify(parted) === JSON.stringify([["prep", false], ["give", false]]), "two of a sheet at different steps in Open stand each under its own step: " + JSON.stringify(parted));
     await click(byAct(d, "part.orders.todo"));
     /* 2 */
     await click(byAct(d, "order.open", "ord-s2"));
     const link = byAct(d, "order.sheet", "ord-s2");
     ok(!!link && link.tagName === "BUTTON" && t(link) === "Sheet 2 of 2" && !!link.closest(".ohead"), "an order of a sheet says which of it in its band: " + t(link));
-    await click(link);
-    ok(!d.querySelector("#makerReview .ohead") && !!d.querySelector('#makerOrderList section[data-sheet="sh-9"]'), "and the link closes the order, back to the sheet's group: " + t(d.querySelector("#makerReview")).slice(0, 80));
+    const menu = d.getElementById("oSheetMenu"), rows2 = [...menu.querySelectorAll('[data-act="order.sheet-pick"]')];
+    ok(menu.hidden && link.getAttribute("aria-controls") === "oSheetMenu" && link.getAttribute("aria-expanded") === "false" && rows2.length === 2 && rows2.every((r) => /^[0-9.]+ units? ?[A-Z]/.test(t(r))) && JSON.stringify(rows2.map((r) => r.getAttribute("aria-pressed"))) === '["false","true"]',
+      "its list names each order of the sheet by size and book, the open one ticked: " + JSON.stringify(rows2.map(t)));
+    await click(rows2[0]);
+    const now = byAct(d, "order.sheet", "ord-s1");
+    ok(!!now && t(now) === "Sheet 1 of 2", "and a tap on another opens it: " + (now && t(now)));
   } finally { p.w.close(); }
 }

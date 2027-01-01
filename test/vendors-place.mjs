@@ -558,6 +558,7 @@ export async function run({ ok, pageWork }) {
     const unknown = [...used].filter((c) => !known.has(c) && !shared.has(c) && !HOOKS.includes(c)), stale = HOOKS.filter((c) => !used.has(c));
     ok(unknown.length === 0 && stale.length === 0 && /\.avend__tiles/.test(SITE_CSS) && !/#(?:oVend|vlist|vside|vopen)\b[^{]*\{[^}]*#[0-9a-f]{3,6}\b/i.test(SITE_CSS),
       "D2 the recipes are worn: every class the Vendors place draws is Ambient's, the site layer's or a hook Customers' own parts share, apart from " + HOOKS.length + " named hooks that carry no rule, and none of them is left undrawn: " + J({ unknown, stale }));
+    await toVendors(p); await openVendor(p, "SP2-LUM");   /* a vendor's page is drawn while it is open: the tab tapped again closes it (31 Dec 2026) */
     const ids = ["oVendors", "oVend", "vlist", "vside", "vnone", "vopen", "vCompare", "vlead", "vq", "vfil", "vcount"], missingIds = ids.filter((i) => !d.getElementById(i));
     const siteVendor = [...new Set([...SITE_CSS.matchAll(/(#v[A-Za-z]+|#oVend\b|\.avend__\w+|\.ovendor)/g)].map((m) => m[1]))];
     const dead = siteVendor.filter((s) => { try { return !d.querySelector(s); } catch (e) { return true; } });

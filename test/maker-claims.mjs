@@ -150,7 +150,8 @@ export async function run({ ok }) {
   } });
   const browserCrypto = { subtle, getRandomValues: (a) => webcrypto.getRandomValues(a), randomUUID: () => webcrypto.randomUUID() };
   const ids = [claim.id, "a20261003070000-ex2"];
-  const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }), {
+  /* the seam richOwnerPage's probe uses: code read inside the page script's own scope, the page otherwise as served */
+  const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }).replace("  function fmtWhen(v){", "  window.__owner=function(s){return eval(s);};\n  function fmtWhen(v){"), {
     url: "https://counter.fixture.test/all", runScripts: "dangerously", pretendToBeVisual: true,
     beforeParse(window) {
       Object.defineProperty(window, "crypto", { value: browserCrypto });
@@ -256,7 +257,8 @@ export async function run({ ok }) {
       "A slip read held across lock and a new unlock cannot use the key or paint under the newer session: "
       + created + "/" + (derives - derivedBefore));
     const drawn = created, shut = revoked;
-    doc.querySelector('[data-act="nav.orders"]').click();
+    /* the read that entering Orders makes, which draws the claims again; a tap on Orders now closes the open card first (31 Dec 2026) */
+    window.__owner("loadMakerClaims()");
     await until(() => created === drawn + 1 && !!thumb());
     ok(revoked === shut + 1 && doc.querySelectorAll("[data-maker-slip]").length === 1 && thumb().querySelector("img").src === "blob:fixture-" + created,
       "Redrawing the claims revokes the picture rendered, and the card still open draws its slip again from the key the page holds: " + revoked);

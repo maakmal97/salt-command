@@ -134,8 +134,8 @@
   {
     "name": "3 no choice of where it answers is pressed",
     "file": "stmt/owner.js",
-    "find": "r.setAttribute('aria-pressed',on?'true':'false');",
-    "replace": "r.setAttribute('aria-pressed','false');"
+    "find": "r.type='button'; r.setAttribute('aria-pressed',on?'true':'false'); r.appendChild(ambIcon('check'));\n        r.addEventListener(",
+    "replace": "r.type='button'; r.setAttribute('aria-pressed','false'); r.appendChild(ambIcon('check'));\n        r.addEventListener("
   },
   {
     "name": "8 the way down names no count",

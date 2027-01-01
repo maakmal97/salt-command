@@ -32,8 +32,8 @@
  {
   "name": "a tap on Vendors in the dock opens Settings",
   "file": "stmt/owner.js",
-  "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
-  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors') mm='shop'; if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "find": "var mm=b.getAttribute('data-m'); if(mm===placeNow&&!b.getAttribute('data-p'))",
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors') mm='shop'; if(mm===placeNow&&!b.getAttribute('data-p'))",
   "note": "06 Dec 2026, Vendors part 7 review round 2 (the class swept): was \"a tap on Record in the dock opens Settings\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, and re-aimed this section's checks at Vendors but not this mutation, which then changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {

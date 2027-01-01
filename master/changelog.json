@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1777",
+  "app": "v5.9.0",
+  "d": "01 Jan 2027",
+  "t": "BACK, TABS AND SHEETS",
+  "n": [
+   "<b>THE PHONE'S BACK.</b> It now does what the arrow at the top left does: an open order, payment, account, chat or vendor closes to its list, and a customer's page opened from Salt Admin closes back to the account.",
+   "<b>TAP A TAB AGAIN.</b> Tapping the tab you are already on goes up one page at a time: what is open closes, then the tab's main page shows.",
+   "<b>SEE THE ORDER.</b> After Order for them, See the order opens your own card of the order, not the customer's page.",
+   "<b>ORDERS BY STAGE.</b> The lists group orders by stage alone. An order of a sheet still says Sheet 1 of 3; tap it for the list of the others and open any of them.",
+   "<b>PART HANDED OVER.</b> The button says how many are left, not the whole order."
+  ]
+ },
+ {
   "v": "v1776",
   "app": "v5.8.0",
   "d": "01 Jan 2027",

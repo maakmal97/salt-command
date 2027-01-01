@@ -3726,6 +3726,7 @@ const CLIENT_JS = `
      out in an hour: GET /slots, read when Deliver is chosen), and they warn: an hour near or busy may still be asked for, and it is confirmed with them */
   /*__WINDOW__*/
   var START=__START__, winFull=[], winFullAt=0;
+  var seeOrder=null;   /* where See the order goes when it is not this page, which it always is here */
   var winOrders=null;   /* every order, where the page holds them all, which is never here */
   function winFullRead(){
     if(act){ var every=winOrders&&winOrders(); winFull=every?slotsFull(slotLoad(every,Date.now(),START),START):[]; return; }
@@ -4524,7 +4525,7 @@ const CLIENT_JS = `
     /* Step 1b: Sent's ask retired; the bell in the saved app's header asks, on every view, until notifications are on */
     var see=el('button','amb-pill amb-pill--block',tw('sh.see')); see.type='button'; see.id='oSee'; see.setAttribute('data-k','see');
     /* stage 5's own screen for it; an order the list has not brought back yet opens on the next draw that has it */
-    see.addEventListener('click',function(){ var id=draft.sent; sheetClose(); placeShow('order');
+    see.addEventListener('click',function(){ var id=draft.sent; sheetClose(); if(act&&seeOrder){ seeOrder(id); return; } placeShow('order');
       if(id&&oFind(id)) oOpen(id); else { wantOrder=id||''; drawOrder(); } });
     B.appendChild(see);
   }

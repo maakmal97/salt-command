@@ -1,0 +1,68 @@
+[
+  {
+    "name": "B1 an order has no entry",
+    "file": "stmt/owner.js",
+    "find": "else if(ordOpened) L.push(closeOrder); }",
+    "replace": "}"
+  },
+  {
+    "name": "B1 Back does not close it",
+    "file": "stmt/owner.js",
+    "find": "while(up.length>have) up.pop()(); }",
+    "replace": "}"
+  },
+  {
+    "name": "B2 an entry is not handed back",
+    "file": "stmt/owner.js",
+    "find": "if(have>want){ recStep=true; history.go(want-have); } else",
+    "replace": "if(have>want){} else"
+  },
+  {
+    "name": "B3 a chat has no entry",
+    "file": "stmt/owner.js",
+    "find": "if(makerThreadUser||chatOrder) L.push(",
+    "replace": "if(false) L.push("
+  },
+  {
+    "name": "B3 an account has no entry",
+    "file": "stmt/owner.js",
+    "find": "else if(partNow==='accounts'&&aOpen) L.push(",
+    "replace": "else if(false) L.push("
+  },
+  {
+    "name": "B3 a vendor has no entry",
+    "file": "stmt/owner.js",
+    "find": "partNow==='vendors'&&vOpen) L.push(",
+    "replace": "false) L.push("
+  },
+  {
+    "name": "B5 the tab closes nothing",
+    "file": "stmt/owner.js",
+    "find": "var up=upList(true); if(up.length){ up.pop()(); return; } }",
+    "replace": "}"
+  },
+  {
+    "name": "B5 the tab keeps its part",
+    "file": "stmt/owner.js",
+    "find": "showPlace(mm, b.getAttribute('data-p')||'', {fresh:true,push:true}); return; }",
+    "replace": "showPlace(mm, b.getAttribute('data-p')||(mm===placeNow?partNow:''), {fresh:true,push:true}); return; }"
+  },
+  {
+    "name": "B6 their page has no entry",
+    "file": "stmt/owner.js",
+    "find": "    if(view) L.push(function(){ document.getElementById('lock').click(); });\n",
+    "replace": ""
+  },
+  {
+    "name": "B7 See the order stays on their page",
+    "file": "stmt/page.js",
+    "find": "if(act&&seeOrder){ seeOrder(id); return; } ",
+    "replace": ""
+  },
+  {
+    "name": "B8 the pill says the whole order",
+    "file": "stmt/owner.js",
+    "find": "outN>0.0004?'the last '",
+    "replace": "false?'the last '"
+  }
+]

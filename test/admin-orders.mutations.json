@@ -230,15 +230,15 @@
  {
   "name": "Vendors' dock button opens the wrong part",
   "file": "stmt/owner.js",
-  "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
-  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors'){ showPlace('vendors','compare',{fresh:true,push:true}); return; } if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "find": "var mm=b.getAttribute('data-m'); if(mm===placeNow&&!b.getAttribute('data-p'))",
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors'){ showPlace('vendors','compare',{fresh:true,push:true}); return; } if(mm===placeNow&&!b.getAttribute('data-p'))",
   "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button opens the wrong part\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button, whose check now says the tap opens Vendors on its list"
  },
  {
   "name": "Vendors' dock button opens nothing",
   "file": "stmt/owner.js",
-  "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
-  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors') return; if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "find": "var mm=b.getAttribute('data-m'); if(mm===placeNow&&!b.getAttribute('data-p'))",
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors') return; if(mm===placeNow&&!b.getAttribute('data-p'))",
   "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button opens nothing\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {
@@ -476,7 +476,7 @@
  {
   "name": "a tap on Orders keeps the card open",
   "file": "stmt/owner.js",
-  "find": "if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } ",
+  "find": "var up=upList(true); if(up.length){ up.pop()(); return; } ",
   "replace": ""
  },
  {

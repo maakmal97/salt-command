@@ -3588,7 +3588,12 @@ Salt Admin catches up with Counter Batches A to C, his side of each (canvas Salt
   reference; the mark, the units and the code; the goods total; the way (a delivery's place, ASAP or its window and charge, or Collect at the
   point, which is itself the link to the point's pin); the placed time; on a placed order the waited meter, counted in Counter hours only
   ("Waited in hours", `openMinutes`), against the usual confirm time. No page title, no Details fold, no back link (the rail or the app bar is
-  the way back). An order of a sheet says "Sheet 1 of 2", a link back to the sheet's group.
+  the way back). An order of a sheet says "Sheet 1 of 2", which opens the list of the sheet's orders, each by its size and its book ("3 units Salt"), the open one ticked; a tap opens that
+  order in whichever part it stands. The lists hold no sheet: its orders stand each under its own stage (his word of 31 Dec 2026).
+- **BACK IS THE WAY BACK AT THE TOP LEFT** (his word of 31 Dec 2026; `upList`, `recSync` and `recPop` in `stmt/owner.js`; `test/admin-back.mjs`). An order, a payment, an account, a chat or a
+  vendor that takes the list's place, and a customer's page opened over it, each have one entry in the history at the same address (`{rec:n}`), so the phone's Back closes the top one; one closed
+  by its own control hands its entry back, and an entry whose record has gone is stepped off as it is met. **A place's own tab, tapped again, goes up one page at a time**: what is open closes,
+  then the place's first part shows, and a tap more reads it again. **See the order, after Order for them, opens his own card of it** (`seeOrder`), never the customer's page.
 - **Steps with Paid**, the fifth step on Admin and the Counter alike, fourth in order: Placed, Agreed, Ready, Paid, Delivered or Collected; a
   part payment shows "40/70" as its moment, and Paid may light before the goods are out.
 - **The Bill**: Goods (with what they cost, `POST /all/maker/trade-reading`, read once an order), Delivery cost (with the distance measured in
@@ -3845,7 +3850,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `backup.file` | The Backup check Sheet, hidden | The file input Choose key file presses; the file is read on the phone and checked. |
 | `backup.go` | The Backup check Sheet, Open and check | Opens the key file with the one unlock, fetches the copy still sealed and checks every table. |
 | `more.test-page` | Shop, Practice, while all three are made | The row that opens the test surface, `/all/test`. |
-| `nav.customers` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Customers, on its Accounts. |
+| `nav.customers` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Customers, on its Accounts. Tapped again there, it goes up one page: the account or the chat open closes, then Accounts shows. |
 | `nav.needs` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Needs you. |
 | `nav.orders` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Orders, on the first stage with something waiting (Placed when none), reading the orders and the claims again. |
 | `nav.vendors` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Vendors, on its list, reading the vendors again. It took Record's slot and its tag on 05 Dec 2026; Record is retired (06 Dec 2026, Vendors part 8) and its address lands here. |
