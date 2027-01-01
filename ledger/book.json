@@ -98,7 +98,14 @@
     {"date":"2026-12-29","drift":-2,"product":"salt","qty":1,"was":3},
     {"date":"2026-12-29","drift":10,"product":"oil","qty":10,"was":0},
     {"date":"2026-12-30","drift":-3,"product":"rice","qty":0,"was":3},
-    {"date":"2026-12-31","drift":-3,"product":"salt","qty":3,"was":6}
+    {"date":"2026-12-31","drift":-3,"product":"salt","qty":3,"was":6},
+    {"date":"2027-01-01","drift":5,"product":"rice","qty":5,"was":0},
+    {"date":"2027-01-01","drift":-0.25,"product":"flour","qty":5,"was":5.25},
+    {"date":"2027-01-01","drift":2,"product":"rice","qty":7,"was":5},
+    {"date":"2027-01-01","drift":-0.25,"product":"salt","qty":8.5,"was":8.75},
+    {"date":"2027-01-01","drift":-6,"product":"ricejelly","qty":3,"was":9},
+    {"date":"2027-01-01","drift":-20,"product":"oil","qty":10,"was":30},
+    {"date":"2027-01-01","drift":-2,"product":"rice","qty":5,"was":7}
   ],
   "INTRODUCTIONS": [
     {"by":"CJ4-OKR","customer":"CC9-OKR","note":"Declared network, counted retrospectively on his word of 13 Sep 2026."},
@@ -313,7 +320,10 @@
     {"cash":700,"date":"2026-12-31","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-31","qty":12.5,"receivedOn":"2026-12-31","receivedQty":12.5,"rid":"p119","road":"admin","status":"paid","supplier":"SA5-BTR","total":700},
     {"cash":250,"date":"2026-12-31","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-31","product":"oil","qty":30,"receivedOn":"2026-12-31","receivedQty":30,"rid":"p121","road":"admin","status":"paid","supplier":"SP7-PUD","total":250},
     {"cash":500,"date":"2026-12-31","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-31","qty":12.5,"receivedOn":"2026-12-31","receivedQty":12.5,"rid":"p122","road":"admin","status":"paid","supplier":"SS6-CK","total":500},
-    {"cash":200,"date":"2026-12-31","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-31","product":"candy","qty":6,"receivedOn":"2026-12-31","receivedQty":6,"rid":"p123","road":"admin","status":"paid","supplier":"SI5-SEN","total":200}
+    {"cash":200,"date":"2026-12-31","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","paidOn":"2026-12-31","product":"candy","qty":6,"receivedOn":"2026-12-31","receivedQty":6,"rid":"p123","road":"admin","status":"paid","supplier":"SI5-SEN","total":200},
+    {"cash":100,"date":"2027-01-01","freight":20,"note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","product":"gas","qty":2,"receivedOn":"2027-01-01","receivedQty":2,"rid":"p124","road":"admin","status":"paid","supplier":"SP7-PUD","total":100},
+    {"cash":250,"date":"2027-01-01","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","product":"oil","qty":30,"receivedOn":"2027-01-01","receivedQty":30,"rid":"p125","road":"admin","status":"paid","supplier":"SP7-PUD","total":250},
+    {"cash":500,"date":"2027-01-01","expectedOn":"2027-01-01","inTransit":true,"note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","qty":12.5,"receivedQty":0,"rid":"p126","road":"admin","status":"paid","supplier":"SS6-CK","total":500}
   ],
   "roster": [
     "CA5-SEN",
@@ -1152,7 +1162,14 @@
     {"amend":[{"cash":0,"date":"2026-12-31","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2026-12-31","kg":0,"kind":"Correction","note":"corrected on 2026-12-31: total 405 to 200; delivery (unset) to 0","was":{"delivery":null,"total":405}},{"cash":0,"date":"2026-12-31","kg":0,"kind":"Correction","note":"corrected on 2026-12-31: total 200 to 180","oneOffWas":{"by":70,"side":"under","why":"Friendly"},"was":{"total":200}},{"cash":100,"date":"2026-12-31","kg":0,"kind":"Fulfilment"},{"cash":0,"cost":160,"date":"2026-12-31","kg":4,"kind":"Correction","note":"corrected on 2026-12-31: deliveredQty 0 to 4; deliveredOn (unset) to 2026-12-31; handover (unset) to collected","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":0,"date":"2026-12-31","kg":0,"kind":"Correction","note":"corrected on 2026-12-31: total 180 to 250","oneOffWas":{"by":90,"side":"under","why":"Friendlies"},"was":{"total":180}},{"cash":0,"date":"2026-12-31","kg":0,"kind":"Correction","note":"corrected on 2026-12-31: cash 100 to 0","was":{"cash":100}}],"cash":0,"cost":160,"customer":"SS6-CK","date":"2026-12-31","deliveredOn":"2026-12-31","deliveredQty":4,"delivery":0,"handover":"collected","listQty":4,"listRM":405,"medQty":4,"medRM":405,"mod":"corrected on 2026-12-31: total 405 to 200; delivery (unset) to 0, then corrected on 2026-12-31: total 200 to 180, then corrected on 2026-12-31: deliveredQty 0 to 4; deliveredOn (unset) to 2026-12-31; handover (unset) to collected, then corrected on 2026-12-31: total 180 to 250, then corrected on 2026-12-31: cash 100 to 0","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","oneOff":{"by":20,"side":"under","why":"Red"},"qty":4,"rid":"s718","road":"site","total":250},
     {"cash":0,"cost":66.67,"customer":"SI5-SEN","date":"2026-12-31","deliveredOn":"2026-12-31","deliveredQty":2,"goodwill":true,"note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","product":"candy","qty":2,"rid":"s719","road":"admin","settledRM":66.67,"total":66.67},
     {"auto":true,"cash":0,"cost":40,"customer":"CZ5-TM","date":"2026-12-31","deliveredOn":"2026-12-31","deliveredQty":1,"given":45,"goodwill":true,"handover":"collected","note":"<b>REWARD UNIT: 1 UNIT OF SALT TO CZ5-TM AT COST, NO CHARGE.</b> Their margin on their own buying and resale reached the step of 400 (10 units at 40 landed on 2026-12-31) with s710, paid in full. Raised by the fold at 40 and settled by the reward, so it is cost and not revenue; it goes with s710's delivery, or with their next salt order where that has gone. 45 was given under their own price since the last reward (his information only).","product":"salt","qty":1,"rebate":true,"rebateKg":1,"rewardOf":"s710","rid":"s720","road":"fold","settledRM":40,"total":40},
-    {"amend":[{"cash":0,"date":"2026-12-31","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":120,"date":"2026-12-31","kg":3,"kind":"Correction","note":"corrected on 2026-12-31: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-31; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}}],"cash":0,"cost":120,"customer":"CA9-UK","date":"2026-12-31","deliveredOn":"2026-12-31","deliveredQty":3,"handover":"delivered","listQty":3,"listRM":345,"medQty":3,"medRM":320,"mod":"corrected on 2026-12-31: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-31; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","qty":3,"rid":"s721","road":"site","total":345}
+    {"amend":[{"cash":0,"date":"2026-12-31","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":120,"date":"2026-12-31","kg":3,"kind":"Correction","note":"corrected on 2026-12-31: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-31; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":345,"date":"2027-01-01","kg":0,"kind":"Fulfilment"}],"cash":345,"cost":120,"customer":"CA9-UK","date":"2026-12-31","deliveredOn":"2026-12-31","deliveredQty":3,"handover":"delivered","listQty":3,"listRM":345,"medQty":3,"medRM":320,"mod":"corrected on 2026-12-31: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-31; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2027-01-01. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","qty":3,"rid":"s721","road":"site","total":345},
+    {"amend":[{"cash":0,"date":"2027-01-01","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":83.33,"date":"2027-01-01","kg":10,"kind":"Correction","note":"corrected on 2027-01-01: deliveredQty 0 to 10; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":0,"date":"2027-01-01","kg":0,"kind":"Correction","note":"corrected on 2027-01-01: total 130 to 100","was":{"total":130}},{"cash":120,"date":"2027-01-01","kg":0,"kind":"Fulfilment"}],"cash":120,"cost":83.33,"customer":"CF5-WM","date":"2027-01-01","deliveredOn":"2027-01-01","deliveredQty":10,"delivery":20,"handover":"delivered","mod":"corrected on 2027-01-01: deliveredQty 0 to 10; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered, then corrected on 2027-01-01: total 130 to 100","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","oneOff":{"by":5,"side":"under","why":"Floor"},"paidOn":"2027-01-01","product":"oil","qty":10,"rid":"s722","road":"site","total":100,"trip":"t5844278528667193"},
+    {"amend":[{"cash":0,"date":"2027-01-01","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":66.87,"date":"2027-01-01","kg":2,"kind":"Correction","note":"corrected on 2027-01-01: deliveredQty 0 to 2; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}},{"cash":0,"date":"2027-01-01","kg":0,"kind":"Correction","note":"corrected on 2027-01-01: total 120 to 100; delivery (unset) to 0","was":{"delivery":null,"total":120}},{"cash":100,"date":"2027-01-01","kg":0,"kind":"Fulfilment"}],"cash":100,"cost":66.87,"customer":"CF5-WM","date":"2027-01-01","deliveredOn":"2027-01-01","deliveredQty":2,"delivery":0,"handover":"delivered","mod":"corrected on 2027-01-01: deliveredQty 0 to 2; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered, then corrected on 2027-01-01: total 120 to 100; delivery (unset) to 0","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","product":"candy","qty":2,"rid":"s723","road":"site","total":100,"trip":"t5844278528667193"},
+    {"amend":[{"cash":0,"date":"2027-01-01","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"cost":60,"date":"2027-01-01","kg":1,"kind":"Correction","note":"corrected on 2027-01-01: deliveredQty 0 to 1; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}}],"cash":0,"cost":60,"customer":"CM4-TO-R","date":"2027-01-01","deliveredOn":"2027-01-01","deliveredQty":1,"delivery":25,"handover":"delivered","mod":"corrected on 2027-01-01: deliveredQty 0 to 1; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","product":"gas","qty":1,"rev":"R2","rid":"s724","road":"site","total":75},
+    {"amend":[{"cash":0,"date":"2027-01-01","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":120,"date":"2027-01-01","kg":0,"kind":"Fulfilment"},{"cash":0,"cost":83.33,"date":"2027-01-01","kg":10,"kind":"Correction","note":"corrected on 2027-01-01: deliveredQty 0 to 10; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered","was":{"deliveredOn":null,"deliveredQty":0,"handover":null}}],"cash":120,"cost":83.33,"customer":"CF7-KUC","date":"2027-01-01","deliveredOn":"2027-01-01","deliveredQty":10,"handover":"delivered","mod":"corrected on 2027-01-01: deliveredQty 0 to 10; deliveredOn (unset) to 2027-01-01; handover (unset) to delivered","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","product":"oil","qty":10,"rid":"s725","road":"site","total":120},
+    {"amend":[{"cash":0,"date":"2027-01-01","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2027-01-01","kg":0,"kind":"Correction","note":"corrected on 2027-01-01: delivery 5 to 20","was":{"delivery":5}},{"cash":130,"date":"2027-01-01","kg":0,"kind":"Fulfilment"}],"cash":130,"customer":"CS6-BS","date":"2027-01-01","deliveredQty":0,"delivery":20,"listQty":1,"listRM":110,"medQty":1,"medRM":130,"mod":"corrected on 2027-01-01: delivery 5 to 20","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","qty":1,"rid":"s726","road":"site","total":110,"trip":"t6451507366842735"},
+    {"amend":[{"cash":0,"date":"2027-01-01","kg":0,"kind":"Fulfilment","note":"as booked"},{"cash":0,"date":"2027-01-01","kg":0,"kind":"Correction","note":"corrected on 2027-01-01: total 16 to 15; delivery (unset) to 0","was":{"delivery":null,"total":16}},{"cash":15,"date":"2027-01-01","kg":0,"kind":"Fulfilment"}],"cash":15,"customer":"CS6-BS","date":"2027-01-01","deliveredQty":0,"delivery":0,"mod":"corrected on 2027-01-01: total 16 to 15; delivery (unset) to 0","note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","paidOn":"2027-01-01","product":"rice","qty":2,"rid":"s727","road":"site","total":15,"trip":"t6451507366842735"},
+    {"cash":0,"customer":"SS6-CK","date":"2027-01-01","deliveredQty":0,"note":"Booked when it was approved and written into this book by the export of 2027-01-02. Written by the tool, not a model: the figures are the row's own.","product":"candy","qty":3,"rid":"s728","road":"site","total":180}
   ],
   "selfUseLog": [
     {"date":"2026-08-23","kg":6.8,"note":"Self use, the 20 in his 20:80; dated at the count.","product":"oil","why":"personal"},
@@ -1205,12 +1222,12 @@
   },
   "COUNT_ON": {
     "candy": "2026-11-07",
-    "flour": null,
+    "flour": "2027-01-01",
     "gas": "2026-12-26",
-    "oil": "2026-12-29",
-    "rice": "2026-12-30",
-    "ricejelly": "2026-12-26",
-    "salt": "2026-12-31"
+    "oil": "2027-01-01",
+    "rice": "2027-01-01",
+    "ricejelly": "2027-01-01",
+    "salt": "2027-01-01"
   },
   "MARKET": {
     "salt": {
@@ -1228,6 +1245,13 @@
           "price": 120,
           "q": 1,
           "x": 3
+        },
+        {
+          "at": "2027-01-01T05:28:13.551Z",
+          "from": "2027-01-01",
+          "price": 275,
+          "q": 2.5,
+          "x": 2.75
         }
       ]
     }
@@ -1245,6 +1269,12 @@
       "v781, 22 Sep 2026: WHO EARNS IS A FIELD ON THE BOOK NOW. The reward scheme was salt-only by five bare string comparisons in the master and two in the drafter, so no book opened after salt could ever earn without a code edit, whatever the book said about itself. reward is true on salt and false on every other book, which is exactly what those comparisons meant, so nothing moves today. Whether candy or rice ever earn is his decision and a data one."
     ],
     "PROD_OPENING": [
+      "COUNTED AT the tap on 2027-01-01: the rice inventory held 5 against 7 on the roll, a difference of -2. A COUNT AND NOT A ROLL, so COUNT_ON.rice moves to 2027-01-01.",
+      "COUNTED AT the tap on 2027-01-01: the oil inventory held 10 against 30 on the roll, a difference of -20. A COUNT AND NOT A ROLL, so COUNT_ON.oil moves to 2027-01-01.",
+      "COUNTED AT the tap on 2027-01-01: the ricejelly inventory held 3 against 9 on the roll, a difference of -6. A COUNT AND NOT A ROLL, so COUNT_ON.ricejelly moves to 2027-01-01.",
+      "COUNTED AT the tap on 2027-01-01: the rice inventory held 7 against 5 on the roll, a difference of 2. A COUNT AND NOT A ROLL, so COUNT_ON.rice moves to 2027-01-01.",
+      "COUNTED AT the tap on 2027-01-01: the flour inventory held 5 against 5.25 on the roll, a difference of -0.25. A COUNT AND NOT A ROLL, so COUNT_ON.flour moves to 2027-01-01.",
+      "COUNTED AT the tap on 2027-01-01: the rice inventory held 5 against 0 on the roll, a difference of 5. A COUNT AND NOT A ROLL, so COUNT_ON.rice moves to 2027-01-01.",
       "COUNTED AT the tap on 2026-12-30: the rice inventory held 0 against 3 on the roll, a difference of -3. A COUNT AND NOT A ROLL, so COUNT_ON.rice moves to 2026-12-30.",
       "COUNTED AT the tap on 2026-12-29: the oil inventory held 10 against 0 on the roll, a difference of 10. A COUNT AND NOT A ROLL, so COUNT_ON.oil moves to 2026-12-29.",
       "COUNTED AT the tap on 2026-12-29: the oil inventory held 0 against 20 on the roll, a difference of -20. A COUNT AND NOT A ROLL, so COUNT_ON.oil moves to 2026-12-29.",
@@ -1380,6 +1410,7 @@
       "RETIRED AT v549 on 2026-09-09, his instruction. The key held one hand-typed lot: 50 unit by 2026-08-28, stated on the 24th. He read it on 9 September with the date twelve days gone and four lots landed since (25 unit on 26 Aug, 25 on 31 Aug, 25 on 03 Sep and 50 on 08 Sep), and said he generally has no information on when he purchases. The Sourcing section is now about the CURRENT lot, and the cadence is measured off the book rather than typed. One standing fact from the retired basis is kept here because it is not a plan: the purchase ceiling of RM4,500 resets on the 28th of each month and anything beyond it comes out of rolling cash. The rest was the 24 Aug reasoning, that the 100 unit tier was the recommendation and he took the 50, at a landed RM45.20 a unit against RM43.60."
     ],
     "STATED_STOCK": [
+      "COUNTED AT the tap on 2027-01-01: the salt inventory held 8.5 against 8.75 on the roll, a difference of -0.25. A COUNT AND NOT A ROLL, so COUNT_ON.salt moves to 2027-01-01.",
       "COUNTED AT the tap on 2026-12-31: the salt inventory held 3 against 6 on the roll, a difference of -3. A COUNT AND NOT A ROLL, so COUNT_ON.salt moves to 2026-12-31.",
       "COUNTED AT the tap on 2026-12-29: the salt inventory held 1 against 3 on the roll, a difference of -2. A COUNT AND NOT A ROLL, so COUNT_ON.salt moves to 2026-12-29.",
       "COUNTED AT the tap on 2026-12-27: the salt inventory held 10 against 18 on the roll, a difference of -8. A COUNT AND NOT A ROLL, so COUNT_ON.salt moves to 2026-12-27.",
@@ -2226,32 +2257,32 @@
     "candy": {
       "costPerKg": null,
       "qty": 0,
-      "stated": 2
+      "stated": 0
     },
     "flour": {
       "costPerKg": null,
       "qty": 0,
-      "stated": 5.25
+      "stated": 5
     },
     "gas": {
       "costPerKg": 50,
       "qty": 0,
-      "stated": 1
+      "stated": 2
     },
     "oil": {
       "costPerKg": 7.666666666666667,
       "qty": 5,
-      "stated": 20
+      "stated": 10
     },
     "rice": {
       "costPerKg": null,
       "qty": 0,
-      "stated": 0
+      "stated": 5
     },
     "ricejelly": {
       "costPerKg": null,
       "qty": 0,
-      "stated": 9
+      "stated": 3
     },
     "salt": {
       "costPerKg": 64,
@@ -2259,7 +2290,7 @@
       "stated": null
     }
   },
-  "QUEUE_COMMITTED": "2026-12-31T15:39:56.489Z",
+  "QUEUE_COMMITTED": "2027-01-01T15:57:11.282Z",
   "QUOTES": {
     "candy": {
       "kind": "live quote",
@@ -2474,274 +2505,304 @@
       "upTo": "s411"
     }
   },
-  "STATED_STOCK": 8.75,
+  "STATED_STOCK": 8.5,
   "TIER_OF": {
     "CA2-SEN": {
       "salt": -0.8
     },
     "CA3-KP": {
-      "salt": 0
+      "salt": "rm120"
     },
     "CA3-PJ": {
-      "salt": 0.25
+      "salt": "rm130"
     },
     "CA4-DAM": {
-      "salt": 0.3
+      "salt": "rm110"
+    },
+    "CA4-P1": {
+      "salt": "rm130"
     },
     "CA4-SJ": {
-      "salt": 0
+      "salt": "rm110"
     },
     "CA5-BAN": {
-      "salt": -0.4
+      "salt": "rm100"
     },
     "CA5-KS": {
-      "salt": 0.4
+      "salt": "rm130"
     },
     "CA5-PUD": {
-      "salt": -0.05
+      "salt": "rm140"
     },
     "CA5-SEN": {
-      "salt": -0.05
+      "salt": "rm120"
     },
     "CA5-TM": {
-      "salt": 0.3
+      "salt": "rm150"
     },
     "CA6-BB": {
-      "salt": 0.4
+      "salt": "rm130"
     },
     "CA6-CYB": {
-      "salt": -0.5
+      "salt": "rm100"
     },
     "CA6-SET": {
-      "salt": 0.45
+      "salt": "rm140"
     },
     "CA6-TBC": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CA7-AMP": {
-      "salt": -0.21
+      "salt": "rm110"
     },
     "CA9-UK": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CAY4-DAM": {
-      "salt": 0.17
+      "salt": "rm130"
     },
     "CB7-BJ": {
-      "salt": -0.7
+      "salt": "rm100"
     },
     "CB8-SEG": {
-      "salt": 0.2
+      "salt": "rm140"
     },
     "CC10-BB": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CC2-TD": {
-      "salt": 0.1
+      "salt": "rm120"
     },
     "CC6-PER": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CC9-OKR": {
-      "salt": -0.65
+      "salt": "rm100"
     },
     "CD3-BAN": {
-      "salt": -0.2
+      "salt": "rm130"
     },
     "CD4-CS": {
-      "salt": 0.75
+      "salt": "rm150"
     },
     "CD4-CYB": {
-      "salt": 0.3
+      "salt": "rm150"
     },
     "CD4-DAM": {
-      "salt": -0.41
+      "salt": "rm90"
     },
     "CD4-OKR": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CD7-MK": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CD7-SEG": {
-      "salt": -0.7
+      "salt": "rm100"
     },
     "CE4-AD": {
-      "salt": -0.35
+      "salt": "rm100"
     },
     "CE4-CHE": {
-      "salt": -0.45
+      "salt": "rm100"
     },
     "CE4-PUD": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CE4-SEN": {
-      "salt": 0.3
+      "salt": "rm120"
     },
     "CE5-SA": {
-      "salt": -0.35
+      "salt": "rm110"
     },
     "CF5-WM": {
-      "salt": 0
+      "salt": "rm90"
     },
     "CF6-BBN": {
       "rice": -0.25,
-      "salt": -0.35
+      "salt": "rm130"
     },
     "CF7-KUC": {
       "oil": -0.05,
       "salt": "rm130"
     },
     "CG5-SB": {
-      "salt": -0.35
+      "salt": "rm110"
     },
     "CH4-KS": {
-      "salt": -0.3
+      "salt": "rm120"
     },
     "CH4-MAL": {
-      "salt": -0.4
+      "salt": "rm110"
     },
     "CH5-KLC": {
-      "salt": 0.5
+      "salt": "rm130"
     },
     "CH6-AD": {
-      "salt": -0.35
+      "salt": "rm110"
     },
     "CH6-CK": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CH6-SET": {
-      "salt": -0.55
+      "salt": "rm100"
     },
     "CH6-WM": {
-      "salt": -0.05
+      "salt": "rm120"
     },
     "CI2-DAM": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CI4-OKR": {
-      "salt": -0.6
+      "salt": "rm100"
     },
     "CI5-PER": {
       "candy": 0.25,
-      "salt": -0.1
+      "salt": "rm120"
     },
     "CJ2-KUC": {
-      "salt": 0.2
+      "salt": "rm120"
     },
     "CJ4-BJ": {
-      "salt": -0.5
+      "salt": "rm100"
+    },
+    "CJ4-OKR": {
+      "salt": "rm130"
     },
     "CJ5-CHE": {
-      "salt": 0
+      "salt": "rm130"
     },
     "CK4-SEN": {
-      "salt": -0.2
+      "salt": "rm120"
     },
     "CK5-PUD": {
       "candy": -0.25,
-      "salt": 0
-    },
-    "CM4-CHE": {
-      "salt": 0.45
-    },
-    "CM4-MK": {
-      "salt": -0.1
-    },
-    "CM4-SK": {
-      "salt": -0.65
-    },
-    "CM6-HCM": {
-      "salt": 1
-    },
-    "CM6-PJ": {
-      "salt": -0.5
-    },
-    "CN3-PJ": {
-      "salt": 0.3
-    },
-    "CN3-WM": {
-      "salt": 0.3
-    },
-    "CN5-TAI": {
-      "salt": -0.4
-    },
-    "CN6-KB": {
-      "salt": 0.3
-    },
-    "CP5-PJ": {
-      "salt": 0.3
-    },
-    "CR3-DAM": {
-      "salt": 0.3
-    },
-    "CR3-PUD": {
-      "salt": -0.4
-    },
-    "CR3-UK": {
-      "salt": 0.3
-    },
-    "CR4-DAM": {
-      "salt": 0.3
-    },
-    "CR4-KB": {
-      "salt": 0.2
-    },
-    "CR4-PJ": {
-      "salt": -0.65
-    },
-    "CR6-KD": {
-      "salt": 0.3
-    },
-    "CS11-AMP": {
-      "salt": 0.15
-    },
-    "CS3-WM": {
-      "salt": 0.3
-    },
-    "CS4-AMP": {
-      "salt": -0.15
-    },
-    "CS5-KLC": {
-      "salt": 0.4
-    },
-    "CS6-BS": {
-      "salt": -0.15
-    },
-    "CS6-DAM": {
-      "salt": 0
-    },
-    "CS6-PER": {
-      "salt": -0.5
-    },
-    "CV3-DAM": {
       "salt": "rm120"
     },
+    "CM4-CHE": {
+      "salt": "rm140"
+    },
+    "CM4-MK": {
+      "salt": "rm110"
+    },
+    "CM4-SK": {
+      "salt": "rm100"
+    },
+    "CM6-HCM": {
+      "salt": "rm150"
+    },
+    "CM6-PJ": {
+      "salt": "rm100"
+    },
+    "CN3-PJ": {
+      "salt": "rm130"
+    },
+    "CN3-WM": {
+      "salt": "rm130"
+    },
+    "CN4-MC": {
+      "salt": "rm130"
+    },
+    "CN5-TAI": {
+      "salt": "rm110"
+    },
+    "CN6-KB": {
+      "salt": "rm130"
+    },
+    "CP5-PJ": {
+      "salt": "rm140"
+    },
+    "CR3-DAM": {
+      "salt": "rm120"
+    },
+    "CR3-PUD": {
+      "salt": "rm110"
+    },
+    "CR3-UK": {
+      "salt": "rm130"
+    },
+    "CR4-DAM": {
+      "salt": "rm130"
+    },
+    "CR4-KB": {
+      "salt": "rm130"
+    },
+    "CR4-PJ": {
+      "salt": "rm100"
+    },
+    "CR6-KD": {
+      "salt": "rm140"
+    },
+    "CS11-AMP": {
+      "salt": "rm130"
+    },
+    "CS3-WM": {
+      "salt": "rm130"
+    },
+    "CS4-AMP": {
+      "salt": "rm130"
+    },
+    "CS5-KLC": {
+      "salt": "rm130"
+    },
+    "CS6-BS": {
+      "salt": "rm110"
+    },
+    "CS6-DAM": {
+      "salt": "rm120"
+    },
+    "CS6-PER": {
+      "salt": "rm110"
+    },
+    "CV3-DAM": {
+      "salt": "rm110"
+    },
     "CV7-CK": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CW5-CK": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CW6-OKR": {
-      "salt": 0.3
+      "salt": "rm130"
     },
     "CY2-NIL": {
-      "salt": -0.55
+      "salt": "rm100"
     },
     "CY4-KLC": {
-      "salt": "rm130"
+      "salt": "rm140"
     },
     "CZ4-MK": {
       "candy": -0.25,
       "oil": -0.1,
-      "salt": -0.35
+      "salt": "rm110"
     },
     "CZ5-TM": {
-      "salt": -0.3
+      "salt": "rm100"
     },
     "CZ6-WM": {
-      "salt": -0.4
+      "salt": "rm100"
+    },
+    "SA5-BTR": {
+      "salt": "rm100"
+    },
+    "SD4-KB": {
+      "salt": "rm100"
+    },
+    "SF6-KLC": {
+      "salt": "rm100"
+    },
+    "SI5-SEN": {
+      "salt": "rm100"
+    },
+    "SM4-KEP": {
+      "salt": "rm100"
+    },
+    "SP7-PUD": {
+      "salt": "rm100"
+    },
+    "SS6-CK": {
+      "salt": "rm100"
     }
   },
   "opening": {
