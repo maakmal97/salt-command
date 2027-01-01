@@ -188,8 +188,9 @@ export async function run({ ok, pageWork }) {
     try {
       const d = p.d; await p.work.quiet();
       byAct(d, "nav.needs").click(); await p.work.quiet(); await p.work.quiet();
-      const line = d.querySelector('#nStock [data-forecast="salt"]'), said = t(line);
-      ok(!!line && /Forecast 21 units? in the next 7 d\. 7 d from 07 Dec: 17 units? forecast, 20 units? ordered, 15% under\. 3 wk: 15% off on average, runs under\./.test(said)
+      const line = d.querySelector('#nStock tr[data-forecast="salt"]'), said = t(line);
+      const cells = line ? [...line.querySelectorAll("td")].map(t) : [], head = line ? t(line.querySelector("th")) : "";
+      ok(!!line && J(cells) === J(["21", "17", "20", "15% under"]) && /7 d from 07 Dec · 3 wk: 15% off on average, runs under/.test(head)
         && t(line.querySelector("[data-rebuilt]")) === "2 of 3 rebuilt",
         "D9 Salt Admin draws a book's forecast, last week scored and the weeks scored, and says how many were rebuilt: " + said);
     } finally { p.w.close(); }

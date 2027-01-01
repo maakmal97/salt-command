@@ -2,8 +2,8 @@
  {
   "name": "the list stands in no room",
   "file": "stmt/owner.js",
-  "find": "var room=el('div','amb-room'); room.appendChild(ul); s.appendChild(room);",
-  "replace": "var room=el('div'); room.appendChild(ul); s.appendChild(room);"
+  "find": "card.appendChild(dashRoom(ul));",
+  "replace": "card.appendChild(ul);"
  },
  {
   "name": "the list has no name",

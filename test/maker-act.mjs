@@ -811,16 +811,26 @@ export async function auditStates({ pageWork }) {
     await se.click(byAct(se.d, "ledger.open", "row-1")); await se.work.quiet();
     states.push(["a Ledger row open in the sale form", actAudit(se.d)]);
   } finally { se.w.close(); }
-  /* Stock by book draws the week, its Weekly target three controls */
+  /* Needs you draws every card under the list, then the two sheets their ways open: the weekly target, and his cash figures with a loan to date */
   const wkStock = { ok: true, today: "2026-12-18", books: { salt: { shelf: 3, free: 1, commit: 2, coverDays: 7, transit: 0, light: "amber" } }, by: {} };
   const wkRow = (week, partial) => ({ week, partial, units: null, revenue: 100, margin: 40, noCost: 0, cashIn: 90, undatedPays: 0, cover: null, turned: { orders: 0, units: null }, fresh: 0, lapsed: 0, freshCodes: [], lapsedCodes: [] });
   const wkReading = { today: "2026-12-18", weeks: ["2026-12-14", "2026-12-07"], days: 5, books: { salt: [wkRow("2026-12-14", true), wkRow("2026-12-07", false)] },
     all: [wkRow("2026-12-14", true), wkRow("2026-12-07", false)], targets: { v: 1, at: null, books: {}, all: null }, against: { salt: null, all: null }, wow: { all: null, salt: null } };
-  const wk = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/stock" ? wkStock : route === "/all/maker/week" ? { ok: true, reading: wkReading } : undefined) });
+  const wkTurned = { since: "2026-11-19", until: "2026-12-18", days: 30, preOrders: [], pre: { orders: 0, units: 0, waiting: 0, waitingUnits: 0 }, byBook: { salt: { orders: 1, units: 1, rm: 100, byWhy: { none: 1 } } },
+    rows: [{ id6: "a1b2c3", code: "CA4-DAM", product: "salt", units: 1, rm: 100, at: "2026-12-16T03:00:00Z", day: "2026-12-16", kind: "declined", why: "none", pre: false, short: false }] };
+  const wkCash = { today: "2026-12-18", known: true, opening: 500, cashOn: "2026-12-18", run: 0, inAll: 100, outAll: 0, ordersRead: true, refundsRead: true, forecastToday: true,
+    low: { day: "2026-12-18", rm: 500 }, lowSure: null, under: null, nextLot: null, loans: [{ rid: "l001", direction: "in", party: "CS6-PER", day: null }], undated: [],
+    rows: [{ d: 0, day: "2026-12-18", in: 100, out: 0, cash: 600, lines: [{ label: "CX1-ZED pays", dir: "in", rm: 100, sure: "agreed" }] }] };
+  const wk = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/stock" ? wkStock : route === "/all/maker/week" ? { ok: true, reading: wkReading }
+    : route === "/all/maker/turned" ? { ok: true, reading: wkTurned } : route === "/all/maker/cash" ? { ok: true, reading: wkCash } : undefined) });
   try {
     await wk.work.quiet();
     await wk.click(byAct(wk.d, "nav.needs")); await wk.work.quiet(); await wk.work.quiet();
     states.push(["Stock by book with the week", actAudit(wk.d)]);
+    for (const [act, name] of [["week.target.open", "the weekly target's sheet"], ["cash.plan.open", "the cash figures' sheet"]]) {
+      await wk.click(byAct(wk.d, act)); await wk.work.quiet();
+      states.push([name, actAudit(wk.d)]);
+    }
   } finally { wk.w.close(); }
   /* a salt count is due: its to-do, and the count form it opens */
   const ctRead = { sales: {}, keys: {}, count: { book: "salt", every: 2, since: 2, due: true, last: { day: "2026-10-06", at: null, qty: 11, short: 0, unshared: false } } };

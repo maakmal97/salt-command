@@ -182,20 +182,20 @@
   {
     "name": "C11 the codes drawn",
     "file": "stmt/owner.js",
-    "find": "'New '+now.fresh+' \\\\u00b7 lapsed '+now.lapsed,null,'turned'",
-    "replace": "'New '+now.freshCodes.join(' ')+' \\\\u00b7 lapsed '+now.lapsed,null,'turned'"
+    "find": "'Customers: '+now.fresh+' new, '",
+    "replace": "'Customers: '+now.freshCodes.join(' ')+' new, '"
   },
   {
     "name": "C11 the book line drops its target",
     "file": "stmt/owner.js",
-    "find": "(w.against&&w.against[p]?', '+w.against[p].pct+'% of target':'')",
-    "replace": "''"
+    "find": "sub:mine?mine.pct+'% of target':''",
+    "replace": "sub:''"
   },
   {
     "name": "C11 the week not drawn",
     "file": "stmt/owner.js",
-    "find": "    drawTurned(s);\n    drawWeek(s);\n",
-    "replace": "    drawTurned(s);\n"
+    "find": "    drawTurned(dash);\n    drawWeek(dash);\n",
+    "replace": "    drawTurned(dash);\n"
   },
   {
     "name": "C11 last week's share not drawn",

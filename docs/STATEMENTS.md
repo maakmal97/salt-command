@@ -2581,7 +2581,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   Make an associate, Name or place, Map point, New customer or New vendor by its Role, Change a row, Correct a row, Reopen an order, Printed sizes, Desk reminders); its own heading is read aloud and not drawn; the line saying
   what it is for stands once under it (`FORM_WHAT`). Leaving the place, Close (`record.form-back`), the scrim and Escape shut it; an address that moves him shuts it.
   **Where each form opens** (`formFor(slug, fills)` fills what the home knows, a party's code, a loan, a row):
-  - Stock count: Needs you, Stock by book, one row under the list, **Count the shelf** (`need.count`), which is a decision of this part, the plan naming "Count" for it.
+  - Stock count: Needs you, Stock by book, a button under the list, **Count the shelf** (`need.count`), which is a decision of this part, the plan naming "Count" for it.
   - Gift, Rewards, Offsets, Make an associate: the account card's group **Give and set**, folded shut since 27 Dec 2026 (`acct.give`; `acct.gift`, `acct.rewards`, `acct.offsets`, `acct.associate`, each keyed by the code); Offsets and Rewards list every holder and every offer, so
     they open whole, and Offsets stands on the customer's card alone, since an offset sets a customer's reward or units against an order (a decision of this part; a vendor has none).
   - Loan and Repayment: Loans on either page: **Lend or borrow** (`acct.loan`, `vend.loan`) and a loan's row (`acct.repay`, `vend.repay`).
@@ -3604,6 +3604,12 @@ Salt Admin catches up with Counter Batches A to C, his side of each (canvas Salt
   goods and delivery less what is paid; each tile opens Orders. Read off the orders the page holds; a practice order counts only on the test
   surface. **The kinds are one sliding row** (canvas V56), each with its count, practice apart, beside a fixed **Jump to** opening a menu of
   every kind with its count; a kind with nothing waiting is no pill and a line in mist that cannot be chosen; Escape or a tap outside closes it.
+- **Under the glance, a card a section** (1 Jan 2027, his note that sections were drawn without due care). Ambient's dashboard grid (`amb-dash`)
+  answers the room it stands in: one column on a phone, two from 720px, Stock by book and Turned away half each from 960px and the rest the full
+  width. The cards in order: Stock by book (the book rows, then Count the shelf, Set a restock day and Units out, no sale), Turned away, the week,
+  Forecast, Next 30 days. A figure is a tile or a table, never a run-on line; a chart is bars with its figures one tap under it; a form (the
+  weekly target, his cash figures) stands in a sheet its card's head opens, never in the page a read redraws. On an upright tablet the queue and
+  these stand in halves. `stmt/owner.js` `drawStockBooks`; its redraw signature holds every reading a card draws.
 - **Stock cover and Next lot** (canvas V62, his word of 20 Oct 2026) follow Ready and Owed to you, four across from 1080px and two by two below,
   for the book with the least cover, one with nothing free first, its mark by the title. Stock cover: the shelf, then what is free (the shelf less
   what is owed out) and the days of cover, "0 d" with nothing free, "over 4 wk" with no cover figure. Next lot: the restock day he set (on Salt Admin since
@@ -4172,9 +4178,19 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `record.tip.for` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | How long: seven or thirty days, or dismiss. |
 | `record.tip.send` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | Hushes the tip. |
 | `record.tip.tip` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | The tip to hush. |
-| `week.target.book` | Needs you, Stock by book, Week's Weekly target | The book the target is for, or All books (18 Dec 2026, Wave 1 W1-C). |
-| `week.target.rm` | Needs you, Stock by book, Week's Weekly target | The weekly gross margin ; blank clears it. |
-| `week.target.save` | Needs you, Stock by book, Week's Weekly target | Saves the target in the Desk's KV, approving nothing. |
+| `week.target.open` | Needs you, the week's card, its head: Set target | Opens the Weekly target sheet. Sends nothing itself. |
+| `week.target.book` | Weekly target sheet | The book the target is for, or All books (18 Dec 2026, Wave 1 W1-C). |
+| `week.target.rm` | Weekly target sheet | The weekly gross margin ; blank clears it. |
+| `week.target.save` | Weekly target sheet | Saves the target in the Desk's KV, approving nothing. |
+| `week.figures` | Needs you, the week's card, under its chart: The figures | Opens or shuts the eight weeks' table. Sends nothing. |
+| `turned.each` | Needs you, the Turned away card: Each order, newest first | Opens or shuts the orders turned away. Sends nothing. |
+| `cash.plan.open` | Needs you, the Next 30 days card, its head: Set figures | Opens the Your figures sheet. Sends nothing itself. |
+| `cash.plan.cash` | Your figures sheet | Cash today; blank clears it. |
+| `cash.plan.run` | Your figures sheet | Running costs a month; blank clears them. |
+| `cash.plan.loan` | Your figures sheet, while a cash loan is open | The loan to give a day. |
+| `cash.plan.loan-day` | Your figures sheet, while a cash loan is open | The day that loan moves; blank clears it. |
+| `cash.plan.save` | Your figures sheet | Saves his figures in the Desk's KV, approving nothing. |
+| `cash.days` | Needs you, the Next 30 days card: Each day that moves money | Opens or shuts the days' table. Sends nothing. |
 | `record.trade.add-book` | Log a purchase sheet (from Vendors' list or a vendor's page) | Adds another book to the same purchase (its own units, price, paid now, goods received now and Expected). |
 | `record.trade.associate` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The associate. |
 | `record.trade.book` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The book. |

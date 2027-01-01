@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1776",
+  "app": "v5.8.0",
+  "d": "01 Jan 2027",
+  "t": "NEEDS YOU, A CARD A SECTION",
+  "n": [
+   "<b>A CARD A SECTION.</b> Under the glance on Salt Admin's Needs you, Stock by book, Turned away, the week, Forecast and Next 30 days each stand as a card: side by side on a wide screen, one column on a phone.",
+   "<b>FIGURES YOU CAN READ.</b> The run-on lines are now tables. The week's margin and each week's lowest cash are bar charts, with every figure one tap under them.",
+   "<b>FORMS OUT OF THE WAY.</b> Set target and Set figures open their own sheet, so the dashboard is for reading.",
+   "<b>NEXT 30 DAYS, FIXED.</b> The card no longer goes missing when its figures arrive after the rest."
+  ]
+ },
+ {
   "v": "v1775",
   "app": "v5.7.0",
   "d": "31 Dec 2026",

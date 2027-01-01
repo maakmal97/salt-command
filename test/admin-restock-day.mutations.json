@@ -104,8 +104,8 @@
  {
   "name": "R9 no row under Stock by book",
   "file": "stmt/owner.js",
-  "find": "rb.addEventListener('click', function(){ restockSheet(rb); }); cg.add(rb);",
-  "replace": "rb.addEventListener('click', function(){ restockSheet(rb); });"
+  "find": "ways.appendChild(cb); ways.appendChild(rb);",
+  "replace": "ways.appendChild(cb);"
  },
  {
   "name": "R9 the sheet keeps the read order, not the worst first",

@@ -25,7 +25,7 @@
  {"name": "E12 the plan store written before its check", "file": "src/worker.js", "find": "      const made = makerPlan(body, book, today);\n      if (made.error) return json({ ok: false, ...made }, 400);", "replace": "      const made = makerPlan(body, book, today);\n      if (made.error) { await env.SALT_QUEUE.put(\"plan\", JSON.stringify(body)); return json({ ok: false, ...made }, 400); }"},
  {"name": "E12 the Counter unread not said", "file": "src/worker.js", "find": "const reading = makerCash(book, listed.ok ? listed.orders : [], plan, today, !!listed.ok);", "replace": "const reading = makerCash(book, listed.ok ? listed.orders : [], plan, today, true);"},
  {"name": "E12 the practice surface answers nothing", "file": "stmt/maker.js", "find": "  if (op.kind === \"cash\") return json({ ok: true, test: true, reading: EXAMPLE_CASH });\n", "replace": ""},
- {"name": "E13 the cash plan not drawn", "file": "stmt/owner.js", "find": "    drawWeek(s);\n    drawCash(s);", "replace": "    drawWeek(s);"},
+ {"name": "E13 the cash plan not drawn", "file": "stmt/owner.js", "find": "    drawForecast(dash);\n    drawCash(dash);", "replace": "    drawForecast(dash);"},
  {"name": "E13 how sure a line is not said", "file": "stmt/owner.js", "find": "sub.setAttribute('data-sure',l.sure);", "replace": "sub.setAttribute('data-sure','booked');"},
  {"name": "E13 the notice under nought missing", "file": "stmt/owner.js", "find": "    if(c.under&&c.known){ var nt=", "replace": "    if(false){ var nt="},
  {"name": "E13 a quiet day drawn", "file": "stmt/owner.js", "find": "      if(!(r.in>0.009||r.out>0.009)) return; moved++;", "replace": "      moved++;"},
@@ -45,7 +45,8 @@
  {"name": "E14 a loan past the horizon said as undated", "file": "engine/measure.mjs", "find": "line,isDay(d)?{day:d,after:true}:{}));", "replace": "line));"},
  {"name": "E13 a low tile warns with no cash typed", "file": "stmt/owner.js", "find": "c.known&&c.low&&c.low.rm<0?'amb-warn':null", "replace": "c.low&&c.low.rm<0?'amb-warn':null"},
  {"name": "E13 the next lot tile warns with no cash typed", "file": "stmt/owner.js", "find": "c.known&&c.nextLot&&c.nextLot.after<0?'amb-warn':null", "replace": "c.nextLot&&c.nextLot.after<0?'amb-warn':null"},
- {"name": "E13 a day's cash warns with no cash typed", "file": "stmt/owner.js", "find": "(c.known&&x[0]==='Cash'&&x[1]<0?", "replace": "(x[0]==='Cash'&&x[1]<0?"},
+ {"name": "E13 a day's cash warns with no cash typed", "file": "stmt/owner.js", "find": "(c.known&&r.cash<0?' amb-warn':'')", "replace": "(r.cash<0?' amb-warn':'')"},
  {"name": "E13 a stale forecast says No lot due", "file": "stmt/owner.js", "find": "c.forecastToday?'No lot due in 30 d':'Not measured today'", "replace": "'No lot due in 30 d'"},
- {"name": "E12 the cash route reads no refunds on the mirror's road", "file": "src/worker.js", "find": "    const book = await withRefunds(env.SALT_LEDGER, await readBook(env.SALT_LEDGER));   /* refunds owed leave cash today, on either road */", "replace": "    const book = await readBook(env.SALT_LEDGER);"}
+ {"name": "E12 the cash route reads no refunds on the mirror's road", "file": "src/worker.js", "find": "    const book = await withRefunds(env.SALT_LEDGER, await readBook(env.SALT_LEDGER));   /* refunds owed leave cash today, on either road */", "replace": "    const book = await readBook(env.SALT_LEDGER);"},
+ {"name": "E13 the cash read that lands last is never drawn", "file": "stmt/owner.js", "find": "[glanceStock.today,rows,turnedRead,weekRead,cashRead]", "replace": "[glanceStock.today,rows,turnedRead,weekRead]"}
 ]

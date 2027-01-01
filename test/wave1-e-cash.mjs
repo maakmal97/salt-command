@@ -236,6 +236,7 @@ export async function run({ ok, pageWork, KV, worker, REPO }) {
       const rows = box ? [...box.querySelectorAll("tr[data-cash-day]")] : [];
       const sures = box ? [...box.querySelectorAll("[data-sure]")].map((e) => e.getAttribute("data-sure")) : [];
       const under = box && box.querySelector("[data-cash-under]"), und = box && box.querySelector("[data-cash-undated]");
+      byAct(d, "cash.plan.open").click(); await p.work.quiet();
       const cashF = byAct(d, "cash.plan.cash"), runF = byAct(d, "cash.plan.run"), before = cashF ? cashF.value : null;
       runF.value = "75.5"; runF.dispatchEvent(new p.w.Event("input", { bubbles: true }));
       cashF.value = ""; cashF.dispatchEvent(new p.w.Event("input", { bubbles: true }));
@@ -246,7 +247,7 @@ export async function run({ ok, pageWork, KV, worker, REPO }) {
         && box.querySelectorAll(".amb-tiles .amb-warn").length === 2 && before === "1200"
         && sent.length === 1 && sent[0].cash === null && sent[0].run === 75.5 && sent[0].loan === null && Object.keys(sent[0]).sort().join() === "at,cash,loan,loanDay,run",
         "E13 Salt Admin draws four tiles, the notice under nought, a row a day that moves money with how sure each line is and the undated loan, and Save sends the five fields, blank as null: "
-        + J([tiles, rows.length, sures, sent, t(d.querySelector("[data-cash-part] .acash__plan [role=status]"))]));
+        + J([tiles, rows.length, sures, sent, t(d.querySelector(".acash__plan [role=status]"))]));
     } finally { p.w.close(); }
     /* no cash typed (the next lot kept, under nought by its figure): no notice, no tone; no forecast today and no lot: Not measured */
     const seen = [];
@@ -263,6 +264,16 @@ export async function run({ ok, pageWork, KV, worker, REPO }) {
     ok(seen[0].box && !seen[0].under && seen[0].warn === 0 && /Cash today not set/.test(seen[0].head) && /1,300|1300/.test(seen[0].next)
       && seen[1].box && /Not measured today/.test(seen[1].next) && !/No lot due/.test(seen[1].next),
       "E13 with no cash typed nothing reads as under nought and no tone warns; with no forecast today the next lot is Not measured, never No lot due: " + J(seen));
+    /* his read of the cash plan answers after the stock's has drawn, released by hand: the card is still drawn, for the redraw's signature holds it */
+    let land = null;
+    const late = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/stock" ? stock : route === "/all/maker/cash" ? new Promise((r) => { land = () => r({ ok: true, reading }); }) : undefined) });
+    try {
+      const d = late.d; await late.work.quiet();
+      byAct(d, "nav.needs").click(); await late.work.quiet();
+      const first = !!d.querySelector("#nStock li[data-book]") && !d.querySelector("#nStock [data-cash-part]");
+      land(); await new Promise((r) => setTimeout(r, 50)); await late.work.quiet();
+      ok(first && !!d.querySelector("#nStock [data-cash-part]"), "E13 Next 30 days is drawn when its read is the last to land: " + J([first]));
+    } finally { late.w.close(); }
   });
 
   await guarded("E14", async () => {

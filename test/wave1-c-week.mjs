@@ -157,14 +157,16 @@ export async function run({ ok, pageWork, KV, worker, REPO }) {
       byAct(d, "nav.needs").click(); await p.work.quiet(); await p.work.quiet();
       const box = d.querySelector("#nStock [data-week-part]");
       const tiles = box ? [...box.querySelectorAll("[data-week]")].map((x) => x.getAttribute("data-week") + ":" + [...x.children].map(t).join(" ")) : [];
-      const rows = box ? box.querySelectorAll("tbody tr").length : 0;
+      const rows = box ? box.querySelectorAll(".amb-chart__figures tbody tr").length : 0;
+      const salt = box ? [...box.querySelectorAll('tr.aweek__book[data-book="salt"] th, tr.aweek__book[data-book="salt"] td')].map(t) : [];
+      const bars = box ? box.querySelectorAll(".amb-chart__marks rect").length : 0;
       ok(!!box && /^Week of 14 Dec\s*to date, 5 d$/.test(t(box.querySelector("h2"))), "C11 the week's head names its Monday and says it is part-way: " + (box ? t(box.querySelector("h2")) : "none"));
       ok(tiles.length === 4 && /^revenue:Revenue 1,250\.00 1,000\.00 last week$/.test(tiles[0]) && /^margin:Gross margin 410\.00 50% of target/.test(tiles[1])
-        && /^cash:Cash in 1,100\.00/.test(tiles[2]) && /^turned:Turned away 1 order New 1 · lapsed 0$/.test(tiles[3])
-        && /12\.5 units, 1,250\.00, margin 410\.00, 7 d cover, 82% of target/.test(t(box.querySelector('[data-book="salt"]'))) && rows === 2
+        && /^cash:Cash in 1,100\.00/.test(tiles[2]) && /^turned:Turned away 1 order Customers: 1 new, 0 lapsed$/.test(tiles[3])
+        && salt.length === 5 && salt[0] === "Salt" && salt[1] === "1,250.00" && salt[2] === "12.5" && /^410\.00\s*82% of target$/.test(salt[3]) && salt[4] === "7 d" && rows === 2 && bars === 2
         && /50% of target, last week 37%/.test(tiles[1]) && !/CN4-NEW/.test(t(box)) && box.querySelectorAll(".amb-tiles .amb-warn").length === 1
         && !!box.querySelector('[data-week="margin"] .amb-warn'),
-        "C11 four tiles for all books, a line a book with its cover and target, a row a week, no code in sight, and last week's whole week under target warned: " + J([tiles, rows]));
+        "C11 four tiles for all books, a row a book with its cover and target, a bar and a row a week, no code in sight, and last week's whole week under target warned: " + J([tiles, salt, rows, bars]));
     } finally { p.w.close(); }
   });
 
@@ -173,6 +175,7 @@ export async function run({ ok, pageWork, KV, worker, REPO }) {
     try {
       const d = p.d; await p.work.quiet();
       byAct(d, "nav.needs").click(); await p.work.quiet(); await p.work.quiet();
+      byAct(d, "week.target.open").click(); await p.work.quiet();
       const pick = byAct(d, "week.target.book"), fig = byAct(d, "week.target.rm");
       const before = fig ? fig.value : null;
       pick.value = "salt"; pick.dispatchEvent(new p.w.Event("change", { bubbles: true }));
