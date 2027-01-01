@@ -8,7 +8,7 @@
   {
     "name": "the Counter's sh.prepayP back to its old words",
     "file": "stmt/words.js",
-    "find": "\"sh.prepayP\": \"You pay 60% once we accept and the rest before we hand it over, never as cash on handover.\"",
+    "find": "\"sh.prepayP\": \"We confirm it when we accept, then it is paid before we hand it over, never as cash on handover.\"",
     "replace": "\"sh.prepayP\": \"We confirm it when we accept. An order paid in advance is paid before we hand it over, and cash on handover is not offered.\""
   },
   {

@@ -8,7 +8,7 @@
   {
     "name": "the cash way gives no reason when paid in advance",
     "file": "stmt/page.js",
-    "find": "detail:pre?'pay.cashPrepay':st?'pay.cashStart':no?'pay.cashOff':'pay.cashOn'};",
+    "find": "detail:pre?'pay.cashPrepay':no?'pay.cashOff':'pay.cashOn'};",
     "replace": "detail:no?'pay.cashOff':'pay.cashOn'};"
   }
 ]

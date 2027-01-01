@@ -64,7 +64,7 @@ import { refusal, clip } from "./words.js";
 import LINKS from "./links.js";
 import { SLIP_ID_RE } from "./slip.js";
 import { accountRecord } from "./testfix.js";
-import { slotTake, SLOT_RE, SPAN_RE, START, startNeed } from "./window.js";
+import { slotTake, SLOT_RE, SPAN_RE } from "./window.js";
 import { hoursConfig } from "./hours.js";
 import { booksOff } from "./books.js";
 import { isPointCode } from "./points.js";
@@ -1946,7 +1946,7 @@ export function backTo(order, qty, total, delivery, mode) {
 export const wasOf = (o) => ({ qty: +o.qty, total: +(+o.total || 0).toFixed(2), delivery: +(+o.delivery || 0).toFixed(2), mode: o.mode === "deliver" ? "deliver" : "collect" });
 /* the acknowledgement splits by case: paid in advance (`prepay`, the desk's verdict at Accept, V5b2a) pays now; else on
    credit, due at Ready (V2) */
-const ackNews = (o) => (o && (o.prepay || o.mode === "deliver" && startNeed(o, START) > 0) ? "confirmed" : "confirmed-credit");   /* a delivery is not begun until START.share is in, so it asks as plainly */
+const ackNews = (o) => (o && o.prepay ? "confirmed" : "confirmed-credit");
 const readyNews = (o) => "ready-" + (o.mode === "deliver" ? "deliver" : "collect");
 /* a handover of all of it takes a case, since delivered or collected is complete only when nothing is owed */
 function handedWake(order, o) {
@@ -2092,9 +2092,6 @@ function pickRail(order, body, mine, down) {
   if (!METHODS.includes(method)) return Object.assign(refusal("railNone"), { status: 400 });
   if (method === "cod" && order && order.prepay)
     return Object.assign(refusal("cashPrepay"), { status: 409 });
-  /* cash at the door starts no clock: a delivery is paid START.share first, and the rest may be cash, unless the owner made it ready without waiting */
-  if (method === "cod" && order && order.mode === "deliver" && order.status !== "ready" && startNeed(order, START) > 0)
-    return Object.assign(refusal("cashStart"), { status: 409 });
   if (method === "cod" && hasUnpaidAdvance(mine))
     return Object.assign(refusal("cashWithheld"), { status: 409 });
   let account = null;

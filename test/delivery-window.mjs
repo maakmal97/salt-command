@@ -34,11 +34,11 @@ export async function run({ ok }) {
     "the Worker takes a window begun but not ended, and refuses one ended, one wholly outside the hours, one past eight days, an hour not a window's, a day that is not one");
 
   /* 2. ONE RULE ON BOTH SIDES: the page carries the Worker's own source, ES5, and computes the same over a grid of times */
-  const src = [Wn.slotSpan, Wn.slotsOn, H.openParts, Wn.slotStart, Wn.leadMs, Wn.startNeed, Wn.startedAt, Wn.payBy, Wn.slotKept, Wn.slotLoad, Wn.slotsFull].map(String).join("\n");
+  const src = [Wn.slotSpan, Wn.slotsOn, H.openParts, Wn.slotStart, Wn.slotLoad, Wn.slotsFull].map(String).join("\n");
   ok(!/[\\`]|=>|\blet\b|\bconst\b/.test(src), "the window rule the page carries is ES5 with no backslash or backtick, so it rides in the template literal as it is");
   const { landingPage } = await import("../stmt/page.js");
   const html = landingPage("", "nw", null, null), script = html.slice(html.lastIndexOf('<script nonce="nw">') + 19, html.lastIndexOf("</script>"));
-  ok([Wn.slotsOn, Wn.slotSpan, H.openParts, Wn.startedAt, Wn.payBy, Wn.slotKept, Wn.slotLoad].every((f) => script.includes(f.toString())) && !script.includes("__WINDOW") && script.includes("var START=" + JSON.stringify(Wn.START)),
+  ok([Wn.slotsOn, Wn.slotSpan, H.openParts, Wn.slotStart, Wn.slotLoad, Wn.slotsFull].every((f) => script.includes(f.toString())) && !script.includes("__WINDOW") && script.includes("var START=" + JSON.stringify(Wn.START)),
     "the page's script carries the functions and the clock's figures as the Worker has them, the hours' one rule (openParts) included");
   /* the functions as the page's own script holds them, never the Worker's source again: a page carrying anything else differs */
   const s0 = script.indexOf("function slotSpan("), s1 = script.indexOf("var START=");
@@ -157,7 +157,7 @@ export async function run({ ok }) {
     ok(hrs()[1] === day2 + "T09", "another day brings its own hours: " + JSON.stringify(hrs()));
     set("oHour", day2 + "T09"); const nx = { slot: day2 + "T09" };
     const hint = [...d.querySelectorAll("#osheet .amb-field__hint")].map((x) => x.textContent).join(" | ");
-    ok(/Delivery will be between 09:15 and 09:45 on .* To keep it, 60% is paid by .* 09:00\./.test(hint), "an hour partly inside the hours says the part inside, and until when 60% is paid: " + hint);
+    ok(/Delivery will be between 09:15 and 09:45 on /.test(hint) && !/60%/.test(hint), "an hour partly inside the hours says the part inside: " + hint);
     /* the area lives in a spot, picked through Add a spot, so the window is chosen first and the spot after */
     d.getElementById("spAdd").click(); await new Promise((r) => setTimeout(r, 60));
     for (const [id, v] of [["spName", "Home"], ["spAddr", "12 Jalan Taman Contoh"]]) { d.getElementById(id).value = v; d.getElementById(id).dispatchEvent(new w.Event("input", { bubbles: true })); }
